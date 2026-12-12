@@ -213,6 +213,7 @@ dl.wm-stats { gap: 6px 24px; margin: 0 0 18px; }
 dl.wm-stats > div { flex: 0 0 auto; flex-direction: row-reverse; align-items: baseline; gap: 6px; }
 dl.wm-stats dd, html:not([lang^="zh"]) dl.wm-stats dd { font-family: inherit; font-size: 14.5px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
 dl.wm-stats dt { font-size: 14.5px; line-height: 22px; color: var(--ink2); white-space: nowrap; }
+@media (max-width: 480px) { dl.wm-stats { display: grid; grid-template-columns: repeat(var(--wm-n, 3), max-content); } }
 @media (max-width: 640px) { dl.wm-stats { gap: 4px 16px; } dl.wm-stats dd, html:not([lang^="zh"]) dl.wm-stats dd, dl.wm-stats dt { font-size: 13.5px; line-height: 20px; } }
 
 /* Documents: a list of files, one a row, on the page */

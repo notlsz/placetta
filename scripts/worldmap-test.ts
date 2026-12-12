@@ -1,6 +1,14 @@
 /* The world map's ground truth (src/geo/places.ts, src/geo/world.ts): an address finds its city, then its state, then
    its country, and never a city hiding inside another word; stores in one city share a marker; every world layer names
-   its source and the day it was read; and the sample's stores and supply chain all land on the map. npm run test:map. */
+   its source and the day it was read; the two lists are read from their sources' pages and composed without adding
+   anything; only what touches a business is its to see; and the sample's stores and supply chain all land on the map.
+   npm run test:map. */
+import { readFileSync } from "node:fs";
+import { conflictsOn, next, programsOn, wars } from "./world-read.mjs";
+import { compose } from "../src/geo/world";
+import { NEAR_KM, countryOf, relevantWorld } from "../src/geo/relevant";
+import placesFile from "../src/geo/worldPlaces.json";
+import type { Store, TradeItem } from "../src/model";
 import { BOX, COUNTRIES, cluster, locate } from "../src/geo/places";
 import { CONFLICTS, EMBARGO } from "../src/geo/world";
 import { SAMPLE } from "../src/model";
@@ -28,6 +36,56 @@ ok(EMBARGO.countries.every(c => COUNTRIES[c.cc] && c.program.en && c.program.zh)
 ok(CONFLICTS.items.every(c => c.name.en && c.name.zh && c.type.en && c.status.en && Math.abs(c.lat) <= 90 && Math.abs(c.lng) <= 180) && new Set(CONFLICTS.items.map(c => c.id)).size === CONFLICTS.items.length, "each war has the tracker's name, type and status, and a place");
 const text = JSON.stringify([EMBARGO, CONFLICTS]);
 ok(!/[·•—]/.test(text), "no dot separators or em dashes in what the map says");
+
+console.log("\n# World map: the lists are read, not kept by hand");
+// the three pages as their sources served them on 2026-12-12, cut down to the markup the parsers read
+const fx = (f: string) => readFileSync("scripts/fixtures/world/" + f, "utf8");
+const programs = programsOn(fx("ofac.html")), civil = conflictsOn(fx("tracker-civil.html")), inter = conflictsOn(fx("tracker-interstate.html")), listed = wars(civil, inter);
+ok(programs.length === 36 && programs.every(p => /^https:\/\/ofac\.treasury\.gov\//.test(p.url) && /^\d{4}-\d{2}-\d{2}$/.test(p.updated)), "OFAC's page: every program with its address and the day it was last updated", programs.length);
+ok(["Cuba Sanctions", "Iran Sanctions", "North Korea Sanctions"].every(n => programs.some(p => p.name === n)), "the three whole-country programs are on it by the names the map keeps");
+ok(civil.length === 4 && inter.length === 5 && listed.length === 9 && new Set(listed.map(c => c.name)).size === 9, "the tracker's two war pages: four civil wars and five interstate wars, nine in all", [civil.length, inter.length]);
+ok(listed.find(c => c.name === "Conflict in Ethiopia")?.status === "Worsening" && listed.find(c => c.name === "Conflict in Yemen and the Red Sea")?.types.join() === "Civil War,Terrorism", "each with the tracker's own types and status, word for word");
+const throws = (f: () => unknown) => { try { f(); return false; } catch { return true; } };
+ok(throws(() => programsOn("<html>Access denied</html>")) && throws(() => conflictsOn("<html>Just a moment</html>")), "a page that isn't the page is an error, never an empty world");
+ok(throws(() => conflictsOn(fx("tracker-civil.html").replace(">Worsening<", ">Frozen<"))) && throws(() => conflictsOn(fx("tracker-civil.html").replace(/>Type<\/dt>/, ">Kind</dt>"))), "a status the map doesn't know, or an entry with no type, stops the reading");
+const reading = { embargo: { read: "2026-12-12", programs }, conflicts: { read: "2026-12-12", listed } };
+ok(next(reading, { programs, listed }, "2026-12-12") === null, "the same reading on the same day writes nothing");
+ok(next(reading, { programs, listed }, "2026-12-13")?.conflicts.read === "2026-12-13", "the same reading a day later re-dates the file, so the date on the map is true");
+ok(next(reading, { programs, listed: listed.slice(1) }, "2026-12-12")?.conflicts.listed.length === 8 && next(null, { programs, listed }, "2026-12-12") !== null, "a changed reading is written the same day");
+const places = placesFile as Parameters<typeof compose>[1];
+const made = compose(reading, places);
+ok(made.items.length === 9 && made.pending.length === 0 && made.countries.length === 3, "every war the tracker lists has a place, and every embargo its program", made.pending);
+ok(made.items.every(c => /^https:\/\/www\.cfr\.org\/global-conflict-tracker\/conflict\//.test(c.url)) && made.countries.every(e => /^\d{4}-\d{2}-\d{2}$/.test(e.updated)), "each war links to its own page on the tracker; each embargo carries OFAC's last-updated day");
+const dropped = compose({ ...reading, conflicts: { read: "2026-12-12", listed: listed.filter(c => c.name !== "War in Ukraine") } }, places);
+ok(dropped.items.length === 8 && !dropped.items.some(c => c.id === "ukraine"), "a war the tracker drops stops being drawn with that reading");
+const added = compose({ ...reading, conflicts: { read: "2026-12-12", listed: [...listed, { name: "A War Nobody Placed", url: "https://www.cfr.org/global-conflict-tracker/conflict/x", types: ["Civil War"], status: "Worsening" }] } }, places);
+ok(added.items.length === 9 && added.pending.join() === "A War Nobody Placed", "a war the tracker adds is reported as pending, and not drawn until it has a place");
+ok(compose({ ...reading, embargo: { read: "2026-12-12", programs: programs.filter(p => p.name !== "Cuba Sanctions") } }, places).countries.map(c => c.cc).join() === "IR,KP", "an embargo whose program leaves OFAC's page stops being drawn");
+ok(CONFLICTS.items.length >= 5 && CONFLICTS.pending.length === 0 && EMBARGO.countries.length === 3, "the reading in the repo: wars placed, none pending, three embargoes", CONFLICTS.pending);
+
+console.log("\n# World map: only what touches the business");
+const B = (en: string, zh = en) => ({ en, zh });
+const shop = (address: string): Store => ({ ...(SAMPLE.stores ?? [])[0], id: "x", name: B("Test shop", "测试店"), address });
+const sup = (place: string): TradeItem => ({ id: "s", kind: "supplier", name: B("Test supplier", "测试供应商"), place });
+const ship = (place: string, to: string): TradeItem => ({ id: "h", kind: "shipment", name: B("Test load", "测试货物"), place, to });
+const touch = (stores: Store[], trade: TradeItem[]) => { const t = relevantWorld(stores, trade, made.items, made.countries); return { wars: t.conflicts.map(x => x.of.id).sort().join(), emb: t.embargoes.map(x => x.of.cc).sort().join(), why: [...t.conflicts, ...t.embargoes].map(x => x.why) }; };
+const sample = touch(SAMPLE.stores ?? [], SAMPLE.trade ?? []);
+ok(sample.wars === "" && sample.emb === "", "the sample (shops in California and New York, suppliers in China and Taiwan, loads across the Pacific): nothing", sample);
+ok(touch([shop("100 N First St, San Jose, CA 95113")], []).wars === "", "a shop in California alone: nothing");
+ok(touch([], [sup("Kyiv, Ukraine")]).wars === "ukraine", "a supplier in Ukraine: the war in Ukraine, and only it", touch([], [sup("Kyiv, Ukraine")]));
+ok(touch([], [sup("Tehran, Iran")]).wars === "iran" && touch([], [sup("Tehran, Iran")]).emb === "IR", "a supplier in Iran: the war and the embargo", touch([], [sup("Tehran, Iran")]));
+ok(touch([], [sup("Lahore, Pakistan")]).wars === "afpak,inpak" && touch([], [sup("Mumbai, India")]).wars === "inpak", "a supplier in Pakistan: both wars the tracker names Pakistan in; one in India: the one with India", touch([], [sup("Lahore, Pakistan")]));
+// near: a war 300 km from a city the map knows touches it, with the distance; the same war by a place known only to its country doesn't
+const nearby = { ...made.items[0], id: "near", ccs: [], lat: 27.9, lng: 55.27 };
+const byCity = relevantWorld([], [sup("Dubai, UAE")], [nearby], []), byCountry = relevantWorld([], [sup("Jeddah, Saudi Arabia")], [{ ...nearby, lat: 24, lng: 45 }], []);
+ok(byCity.conflicts.length === 1 && /about 300 km away/.test(byCity.conflicts[0].why.en) && NEAR_KM === 600, "a war within 600 km of a city the map knows: shown, with the distance", byCity.conflicts[0]?.why);
+ok(byCountry.conflicts.length === 0, "a place known only to its country has no distance, so none is claimed");
+ok(touch([], [ship("Shenzhen, China", "Rotterdam, Netherlands")]).wars === "yemen" && /Red Sea/.test(touch([], [ship("Shenzhen, China", "Rotterdam, Netherlands")]).why[0].en), "a load from Shenzhen to Rotterdam: the Red Sea, by its usual route", touch([], [ship("Shenzhen, China", "Rotterdam, Netherlands")]));
+ok(touch([], [ship("Xiamen, China", "Port of Oakland, CA")]).wars === "" && touch([], [ship("Hamburg, Germany", "New York, NY")]).wars === "", "a load across the Pacific or the Atlantic: not the Red Sea");
+ok(touch([], [sup("Havana, Cuba")]).emb === "CU" && touch([], [sup("Seoul, South Korea")]).emb === "", "a supplier in Cuba: the embargo; one in South Korea: none");
+ok(countryOf("Kyiv, Ukraine") === "UA" && countryOf("Fuzhou, China (sample)") === "CN" && countryOf("100 N First St, San Jose, CA 95113") === "US" && countryOf("") === null && countryOf(undefined) === null, "a written place names its country, or nothing", [countryOf("Kyiv, Ukraine"), countryOf("Fuzhou, China (sample)")]);
+const everyWhy = [sup("Kyiv, Ukraine"), sup("Tehran, Iran"), sup("Lahore, Pakistan"), sup("Havana, Cuba"), ship("Shenzhen, China", "Rotterdam, Netherlands")].flatMap(t => touch([], [t]).why);
+ok(everyWhy.length >= 6 && everyWhy.every(w => w.en.length > 12 && /[一-鿿]/.test(w.zh) && !/[·•—]/.test(w.en + w.zh) && !/undefined|null/.test(w.en + w.zh)), "every reason is a whole sentence in both languages", everyWhy);
 
 console.log("\n# World map: the sample");
 ok((SAMPLE.stores ?? []).length > 0 && (SAMPLE.stores ?? []).every(s => locate(s.address)), "every sample store is on the map", (SAMPLE.stores ?? []).filter(s => !locate(s.address)).map(s => s.address));

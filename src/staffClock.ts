@@ -47,6 +47,12 @@ export const CLOCKS: Clock[] = [
   // Oregon's Food Handler Program Rules (OAR 333-175), as OHA's own page words them (read 2026-12-12; the library's proof)
   { id: "or-food-handler", quote: "Food service workers are required to get a food handler card within 30 days of beginning work.",
     url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", checked: "2026-12-12", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
+  // Maricopa County's Environmental Health Code, Chapter VII, Regulation 2(a) (Rev 08/19/2026, read 2026-12-12; the library's proof).
+  // The sentence's tail (the whole is 35 words): "The Person in Charge of a food establishment shall ensure Food Employee(s) are
+  // trained on foodborne disease prevention in accordance with Chapter VIII, Section 2 of the [code], within 30 days ...".
+  // The duty is the person in charge's; the card from Regulation 4 is the proof of it, so each person is reminded.
+  { id: "mc-food-handler", quote: "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.",
+    url: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF", checked: "2026-12-12", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
 ];
 
 /** Counts an agency writes out in words (Washington's rule says "fourteen calendar days"). */
@@ -55,7 +61,7 @@ const WORDS: Record<string, number> = { seven: 7, ten: 10, fourteen: 14, fifteen
 /** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
 export function clockDays(id: string | undefined): number | null {
   const c = CLOCKS.find(x => x.id === id);
-  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment|of beginning work)\\b`, "i"));
+  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment|of beginning work|of performing any food employee activity)\\b`, "i"));
   if (!m) return null;
   return /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS[m[1].toLowerCase()];
 }

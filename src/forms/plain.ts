@@ -117,6 +117,7 @@ export const PLAIN: Record<string, Bi> = {
   "phx-co": B("The city's permit for your build-out, which ends in the certificate that lets you occupy the space.", "市政府的装修施工许可，完工后生成允许您使用该场所的占用证。"),
   "mc-plan-review": B("The county reviews your food place's plans before you build. Apply 6 to 8 weeks ahead.", "县政府在施工前审查食品场所的图纸。建议提前 6 至 8 周申请。"),
   "mc-food-permit": B("The permit that lets a food place open in Maricopa County, after the final inspection.", "马里科帕县食品经营场所开业必须的许可证，最终检查后发放。"),
+  "mc-food-handler": B("Food safety training every food employee in Maricopa County finishes within 30 days of starting food work. The card is good for 3 years.", "马里科帕县每位食品从业人员须在开始食品工作后 30 天内完成的食品安全培训。证书有效期 3 年。"),
 
   /* Massachusetts and Boston */
   "ma-sos": B("Forms your Massachusetts LLC. Skip it if the company already exists.", "在马萨诸塞州成立您的 LLC。公司已成立的可跳过。"),

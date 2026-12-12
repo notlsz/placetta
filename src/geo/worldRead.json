@@ -1,0 +1,268 @@
+{
+ "embargo": {
+  "read": "2026-12-12",
+  "programs": [
+   {
+    "name": "Afghanistan-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/afghanistan-related-sanctions",
+    "updated": "2022-02-25"
+   },
+   {
+    "name": "Balkans-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/balkans-related-sanctions",
+    "updated": "2026-12-07"
+   },
+   {
+    "name": "Belarus Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/belarus-sanctions",
+    "updated": "2026-10-21"
+   },
+   {
+    "name": "Burma-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/burma",
+    "updated": "2026-10-09"
+   },
+   {
+    "name": "Central African Republic Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/central-african-republic-sanctions",
+    "updated": "2023-12-08"
+   },
+   {
+    "name": "Chinese Military Companies Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/chinese-military-companies-sanctions",
+    "updated": "2022-06-01"
+   },
+   {
+    "name": "Counter Narcotics Trafficking Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/counter-narcotics-trafficking-sanctions",
+    "updated": "2026-12-09"
+   },
+   {
+    "name": "Counter Terrorism Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/counter-terrorism-sanctions",
+    "updated": "2026-12-10"
+   },
+   {
+    "name": "Countering America's Adversaries Through Sanctions Act-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/countering-americas-adversaries-through-sanctions-act-related-sanctions",
+    "updated": "2026-02-24"
+   },
+   {
+    "name": "Cuba Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions",
+    "updated": "2026-11-20"
+   },
+   {
+    "name": "Cyber-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/sanctions-related-to-significant-malicious-cyber-enabled-activities",
+    "updated": "2026-11-19"
+   },
+   {
+    "name": "Democratic Republic of the Congo-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/democratic-republic-of-the-congo-related-sanctions",
+    "updated": "2026-10-28"
+   },
+   {
+    "name": "Foreign Interference in a United States Election Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/foreign-interference-in-a-united-states-election-sanctions",
+    "updated": "2024-12-31"
+   },
+   {
+    "name": "Global Magnitsky Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/global-magnitsky-sanctions",
+    "updated": "2026-05-28"
+   },
+   {
+    "name": "Hong Kong-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/hong-kong-related-sanctions",
+    "updated": "2026-07-17"
+   },
+   {
+    "name": "Hostages and Wrongfully Detained U.S. Nationals Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/hostages-and-wrongfully-detained-us-nationals-sanctions",
+    "updated": "2025-03-25"
+   },
+   {
+    "name": "International Criminal Court-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/international-criminal-court-related-sanctions",
+    "updated": "2026-10-09"
+   },
+   {
+    "name": "Iran Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/iran-sanctions",
+    "updated": "2026-12-08"
+   },
+   {
+    "name": "Iraq-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/iraq-related-sanctions",
+    "updated": "2026-10-05"
+   },
+   {
+    "name": "Lebanon-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/lebanon-related-sanctions",
+    "updated": "2026-02-27"
+   },
+   {
+    "name": "Libya Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/libya-sanctions",
+    "updated": "2026-09-30"
+   },
+   {
+    "name": "Magnitsky Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/the-magnitsky-sanctions",
+    "updated": "2023-08-17"
+   },
+   {
+    "name": "Mali-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/mali-related-sanctions",
+    "updated": "2026-05-28"
+   },
+   {
+    "name": "Nicaragua-related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/nicaragua-related-sanctions",
+    "updated": "2026-12-07"
+   },
+   {
+    "name": "Non-Proliferation Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/non-proliferation-sanctions",
+    "updated": "2026-12-07"
+   },
+   {
+    "name": "North Korea Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/north-korea-sanctions",
+    "updated": "2026-10-28"
+   },
+   {
+    "name": "Promoting Accountability for Assad and Regional Stabilization Sanctions (PAARSS)",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/paarss",
+    "updated": "2026-09-24"
+   },
+   {
+    "name": "Rough Diamond Trade Controls",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/rough-diamond-trade-controls",
+    "updated": "2018-06-18"
+   },
+   {
+    "name": "Russian Harmful Foreign Activities Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/russian-harmful-foreign-activities-sanctions",
+    "updated": "2026-12-08"
+   },
+   {
+    "name": "Somalia Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/somalia-sanctions",
+    "updated": "2026-12-07"
+   },
+   {
+    "name": "South Sudan-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/south-sudan-related-sanctions",
+    "updated": "2023-12-08"
+   },
+   {
+    "name": "Sudan and Darfur Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/sudan-and-darfur-sanctions",
+    "updated": "2026-12-07"
+   },
+   {
+    "name": "Transnational Criminal Organizations",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/transnational-criminal-organizations",
+    "updated": "2026-11-05"
+   },
+   {
+    "name": "Ukraine-/Russia-related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/ukraine-russia-related-sanctions",
+    "updated": "2026-10-09"
+   },
+   {
+    "name": "Venezuela-Related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/venezuela-related-sanctions",
+    "updated": "2026-12-10"
+   },
+   {
+    "name": "Yemen-related Sanctions",
+    "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/yemen-related-sanctions",
+    "updated": "2021-11-18"
+   }
+  ]
+ },
+ "conflicts": {
+  "read": "2026-12-12",
+  "listed": [
+   {
+    "name": "Conflict With Iran",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/confrontation-between-united-states-and-iran",
+    "types": [
+     "Interstate War"
+    ],
+    "status": "Worsening"
+   },
+   {
+    "name": "Conflict Between India and Pakistan",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/conflict-between-india-and-pakistan",
+    "types": [
+     "Interstate War"
+    ],
+    "status": "Unchanging"
+   },
+   {
+    "name": "Conflict Between Afghanistan and Pakistan",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/war-afghanistan",
+    "types": [
+     "Interstate War",
+     "Terrorism"
+    ],
+    "status": "Unchanging"
+   },
+   {
+    "name": "Conflict With Hezbollah in Lebanon",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/political-instability-lebanon",
+    "types": [
+     "Interstate War",
+     "Terrorism"
+    ],
+    "status": "Unchanging"
+   },
+   {
+    "name": "War in Ukraine",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/conflict-ukraine",
+    "types": [
+     "Interstate War"
+    ],
+    "status": "Unchanging"
+   },
+   {
+    "name": "Civil War in Sudan",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/power-struggle-sudan",
+    "types": [
+     "Civil War"
+    ],
+    "status": "Worsening"
+   },
+   {
+    "name": "Conflict in Ethiopia",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/conflict-ethiopia",
+    "types": [
+     "Civil War",
+     "Political Instability"
+    ],
+    "status": "Worsening"
+   },
+   {
+    "name": "Conflict in Yemen and the Red Sea",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/war-yemen",
+    "types": [
+     "Civil War",
+     "Terrorism"
+    ],
+    "status": "Worsening"
+   },
+   {
+    "name": "Civil War in Myanmar",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/rohingya-crisis-myanmar",
+    "types": [
+     "Civil War"
+    ],
+    "status": "Unchanging"
+   }
+  ]
+ }
+}
