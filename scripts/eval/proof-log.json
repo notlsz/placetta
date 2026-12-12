@@ -24983,5 +24983,15 @@
   "found": true,
   "sha256": "a864814a81bfd025",
   "context": "od handler for a food service establishment unless the person: (a) successfully completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services; and (b) obtains a food handler permit within 30 days after the day on which th"
+ },
+ {
+  "id": "abq-food-handler",
+  "read": "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf",
+  "quote": "Valid Food Handler Card within thirty (30) days of employment in a Food",
+  "checked": "2026-12-12",
+  "method": "curl",
+  "found": true,
+  "sha256": "bc3836adb4ee49db",
+  "context": "ndler training program, approved by the enforcement authority, and possess a 19 valid food handler card within thirty (30) days of employment in a food 20 establishment unless: 21 the food employee is a certified food protection ma"
  }
 ]
