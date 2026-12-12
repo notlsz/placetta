@@ -179,6 +179,9 @@ item in a row on one axis, one focus per screen).
   line is the one the other states show), so fit-check wasn't run. Item 1 passed over for the reason the 05:00 run
   gave; items 3 and 4 still wait on a connection and on keys. Score 9.2 against Gusto's and Lindy's onboarding
   reminders: one state more, read from the rule itself; the sweep for other proved counts is new item 30.
+  The first push failed CI's crawler check: the run ran npm run guides, as its prompt says, and not npm run seo:all,
+  as CLAUDE.md says after a guide changes, so the sitemap index kept yesterday's dates; fixed in the next commit. A
+  run that changes a guide runs seo:all (it includes guides).
 
 - 2026-12-11 21:00 UTC, autonomy builder: A sentence typed as a team member's name in Square or Toast is no longer a
   row, a reminder or a line Odelia reads (item 5). cleanName (src/staffRoster.ts) took any run of letters and spaces,
