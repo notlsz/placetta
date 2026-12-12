@@ -126,7 +126,9 @@ export const PROOF: Record<string, Proof> = {
   /* Washington, Nevada, Illinois, Massachusetts */
   "wa-sos": at("https://sos.wa.gov/node/13051", "Certificate of Formation for a Limited Liability Company governed by RCW 25.15 is used to create a new business entity"),
   "wa-bls": p("https://dor.wa.gov/open-business/business-licensing-and-renewals-faqs", "You need a license if you meet one or more of the following criteria: Your business requires city and state endorsements."),
-  "wa-food-worker": p("https://doh.wa.gov/node/5754", "All food workers are required, per Chapter 246-217 WAC , to have a valid food worker card to work in Washington."),
+  // WAC 246-217-015(1) on the Legislature's own page, read with curl on 2026-12-11 (src/staffClock.ts reads its day count);
+  // DOH's food worker page (doh.wa.gov/node/5754), the proof before, has answered the shell 403 since 2026-12-11
+  "wa-food-worker": { quote: "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment", checked: "2026-12-11", read: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015", link: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015" },
   "sea-business-license": p("https://www.seattle.gov/licenses", "Anyone doing business in Seattle must have a Seattle business license tax certificate, also known as a business license or general business license."),
   "kc-plan-review": at(KC_FOOD, "Food business owners must submit plans for review before construction, remodeling, or changing ownership takes place."),
   "sea-food": p(KC_FOOD, "A successful plan review approval and pre-operational inspection are required prior to starting operations."),
@@ -144,6 +146,8 @@ export const PROOF: Record<string, Proof> = {
   "il-ides": p("https://ides.illinois.gov/employer-resources/tax-employer-information.html", "You can access the form online through MyTax Illinois and then Register a new business (Form REG-1) ."),
   // IDPH's own food handler page, read with curl on 2026-12-11 (src/staffClock.ts reads its day count)
   "il-food-handler": { quote: "Generally, employees should receive training within 30 days of hire and may be required to renew their training every three years.", checked: "2026-12-11", read: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html", link: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html" },
+  // OHA's own food handler page, read with curl on 2026-12-12 (src/staffClock.ts reads its day count)
+  "or-food-handler": { quote: "Food service workers are required to get a food handler card within 30 days of beginning work.", checked: "2026-12-12", read: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", link: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx" },
   "chi-sanitation": p("https://chicago.gov/city/en/depts/cdph/provdrs/food_safety/svcs/enroll_in_a_foodsanitationcertificationcourse.html", "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course."),
   "chi-plan-review": at("https://www.chicago.gov/content/dam/city/depts/bacp/general/Retail%20Food%20Guide.pdf", "The Plan Review is coordinated between the Department of Public Heath and the Department of Buildings"),
   "chi-license": p("https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html", "A City of Chicago Retail Food Establishment license is required any time food is prepared, served, stored, sold, or distributed"),
