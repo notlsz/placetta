@@ -297,6 +297,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the opening by chat: "we're opening a <business> at <address>: add the store, map every permit, prepare
+  each one, add the dates" now runs with no model call (src/openingScript.ts): the same tools and guards, 19 ms at the
+  median on the eval's 15 openings against 20.7 s modeled with a model, and the model takes the run the moment a tool
+  answers anything the script doesn't expect. Asked across two turns, for several stores, or with only a month for the
+  opening, it is still the model's (docs/100X.md, 2026-12-12).
 - 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, and the
   reader is fixed. CI on main was green on its newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk
   failing" is still open from the walk of 2026-12-11 00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk
