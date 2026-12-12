@@ -214,6 +214,16 @@ group("landing page readable without JavaScript", () => {
     for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
       if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
     check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
+  // on a phone the serif is asked for after the first paint (docs/LESSONS.md, 2026-12-12): the home pages hold it back
+  // with the stand-ins the stylesheet already names, the loader releases it, a page without scripts isn't held, and
+  // /more.html, which preloads the serif at every width, doesn't carry the hold
+  { const css = read("site/landing.css"), full = /--serif:("Newsreader",[^;}]+)[;}]/.exec(css)?.[1] ?? "", bad = [];
+    for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) { const p = read(f), held = /<style id="serifLate">@media \(max-width:767px\)\{html:not\(\.fl\)\{--serif:([^}]+)\}\}<\/style>\n<noscript><style>@media \(max-width:767px\)\{html:not\(\.fl\)\{--serif:([^}]+)\}\}<\/style><\/noscript>/.exec(p);
+      if (!held || `"Newsreader",${held[1]}` !== full || held[2] !== full || p.indexOf('id="serifLate"') < p.indexOf('href="/landing.css')) bad.push(f);
+      if (/rel="preload" as="font"[^>]*newsreader[^>]*>/.test(p) && !/rel="preload" as="font"[^>]*newsreader[^>]*media="\(min-width:768px\)"/.test(p)) bad.push(`${f} preloads the serif on a phone and holds it back too`); }
+    if (read("site/more.html").includes("serifLate")) bad.push("site/more.html carries the hold");
+    if (!/classList\.add\("fl"\)/.test(read("site/late.js"))) bad.push("site/late.js never releases it");
+    check("on a phone the home pages ask for the serif after the first paint, in the stylesheet's own stand-ins until then, and /more.html is not held", bad.length === 0, bad.join(", ")); }
   { const js = read("site/landing.js"), late = read("site/late.js");
     check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
     check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
