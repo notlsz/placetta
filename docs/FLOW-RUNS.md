@@ -311,9 +311,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   sources, 2,389 found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 61 not readable today
   and carried on their last-seen day (one newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again,
   Burkina Faso's short-stay lines), one behind a not-found page (Texas's stormwater page, still); none lost, none set
-  back. Every suite passed before and after: sectors, agent (3,695), lessons (697 properties), home, smart, edges,
-  invariants, jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build, the leak
-  check, seo (254). Widened by one renewal rule: the City of San Diego's Business Tax Certificate renews every year
+  back. Every suite passed before and after: sectors, agent (3,704 once merged), lessons (697 properties), home,
+  smart, edges, invariants, jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build,
+  the leak check, seo (263). Seven commits from other sessions (the landing's late scripts, Washington's food worker
+  card) landed during the run and were merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's Business Tax Certificate renews every year
   (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the Business Tax Certificate is based on the
   number of employees:", read 2026-12-11 local time). No page gives the day, so Odelia asks for the one printed on the
   certificate. Read on the way and found to state no term: Milpitas's Apply and Renew pages, and San Diego County's
