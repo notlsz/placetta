@@ -464,6 +464,7 @@
 "tx-tabc": {"s":"wet","f":"wet","p":"portal","site":"tabcaims.elicense365.com","src":"https://www.tabc.texas.gov/services/tabc-licenses-permits/new-tabc-licenses-permits/","chk":"2026-10-24"},
 "tx-twc": {"s":"typed","f":"esign","p":"none","site":"apps.twc.texas.gov","src":"https://www.twc.texas.gov/services/register-tax","chk":"2026-10-18"},
 "ut-corp-form": {"s":"typed","f":"esign","p":"portal","site":"businessregistration.utah.gov","src":"https://commerce.utah.gov/corporations/business-entities/domestic-profit-corporation/","chk":"2026-10-18"},
+"ut-food-handler": {"s":"none","f":"none","p":"in_person","owner":true,"src":"https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html","chk":"2026-12-12"},
 "ut-llc": {"s":"typed","f":"esign","p":"portal","site":"businessregistration.utah.gov","src":"https://commerce.utah.gov/corporations/business-entities/domestic-limited-liability-company/","chk":"2026-10-18"},
 "ut-tax": {"s":"typed","f":"esign","p":"none","site":"tap.tax.utah.gov","src":"https://tax.utah.gov/business/create-manage/tax-info-business/","chk":"2026-10-18"},
 "ut-udaf-manufactured-plan": {"s":"wet","f":"wet","src":"https://ag.utah.gov/regulatory-services/manufactured-food/","chk":"2026-10-28"},
