@@ -285,7 +285,7 @@ export const CITIES: City[] = [
   c("US-INDY", "US", "Indianapolis", "印第安纳波利斯", ["indianapolis", "印第安纳波利斯", "印第安纳波利斯市"], false, "IN"),
   c("QCY", "US", "Quincy", "昆西", ["quincy, ma", "quincy, massachusetts", "昆西"], false, "MA"),
   c("ROC", "US", "Rockville", "罗克维尔", ["rockville, md", "rockville, maryland", "rockville md", "罗克维尔", "洛克维尔"], true, "MD"),
-  ...([["Detroit", "底特律", "MI"], ["Charlotte", "夏洛特", "NC"], ["Nashville", "纳什维尔", "TN"], ["Salt Lake City", "盐湖城", "UT"]] as const)
+  ...([["Detroit", "底特律", "MI"], ["Charlotte", "夏洛特", "NC"], ["Nashville", "纳什维尔", "TN"], ["Salt Lake City", "盐湖城", "UT"], ["Albuquerque", "阿尔伯克基", "NM"]] as const)
     .map(([en, zh, st]) => c("US-" + en.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 6), "US", en, zh, [en.toLowerCase(), zh], false, st)),
   // added in the growth run of 2026-11-30 with the national and state steps until local ones are sourced: St. Louis
   // (Toastique's first Missouri cafe, downtown at 100 N. Broadway, Nov 21, 2026) and Louisville (Barrio Burrito Bar's
