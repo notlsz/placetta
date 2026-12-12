@@ -13,7 +13,7 @@
 // corporation") or what the owner says, read by src/entityHome.ts entityKindNeeds into the Needs flags below.
 import { B, type Bi } from "../bi";
 import type { Needs, OfficialForm, Segment } from "./registry";
-import { ENTITY_STATES } from "./entity-data";
+import { ENTITY_STATES } from "./entityStates";
 
 export const READ_KINDS = "2026-12-04";
 export type MoreKind = "np" | "lp" | "llp" | "pllc" | "pc" | "bc";

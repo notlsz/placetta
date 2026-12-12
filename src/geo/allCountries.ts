@@ -68,7 +68,9 @@ const ALSO: Record<string, string[]> = {
  *  country's name and a suffix the reader would keep as the city (危地马拉城 would be 城). */
 export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   JP: { osaka: "Osaka", "大阪": "Osaka", kyoto: "Kyoto", yokohama: "Yokohama", "横滨": "Yokohama", "横浜": "Yokohama", nagoya: "Nagoya", "名古屋": "Nagoya", fukuoka: "Fukuoka", "福冈": "Fukuoka" },
-  KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu" },
+  KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu",
+    // in Korean: until 2026-12-09 (bug hunt) 서울 alone was read as no country, and so as a US filer
+    "서울": "Seoul", "서울특별시": "Seoul", "서울시": "Seoul", "부산": "Busan", "부산광역시": "Busan", "인천": "Incheon", "대구": "Daegu", "대전": "Daejeon", "광주": "Gwangju", "울산": "Ulsan" },
   IN: { "new delhi": "New Delhi", "新德里": "New Delhi", mumbai: "Mumbai", "孟买": "Mumbai", bengaluru: "Bengaluru", bangalore: "Bengaluru", "班加罗尔": "Bengaluru", chennai: "Chennai", "金奈": "Chennai",
     kolkata: "Kolkata", "加尔各答": "Kolkata", pune: "Pune", ahmedabad: "Ahmedabad", gurugram: "Gurugram", gurgaon: "Gurugram", noida: "Noida", jaipur: "Jaipur", "斋浦尔": "Jaipur", lucknow: "Lucknow", "勒克瑙": "Lucknow", chandigarh: "Chandigarh", "昌迪加尔": "Chandigarh", indore: "Indore", "印多尔": "Indore", surat: "Surat", nagpur: "Nagpur", "那格浦尔": "Nagpur" },
   PK: { karachi: "Karachi", "卡拉奇": "Karachi", lahore: "Lahore", "拉合尔": "Lahore", islamabad: "Islamabad", "伊斯兰堡": "Islamabad", peshawar: "Peshawar", "白沙瓦": "Peshawar", faisalabad: "Faisalabad", "费萨拉巴德": "Faisalabad", rawalpindi: "Rawalpindi", "拉瓦尔品第": "Rawalpindi", multan: "Multan", "木尔坦": "Multan" },
@@ -263,7 +265,8 @@ export function countryInOtherWords(part: string): AnyCountry | undefined {
 /** Names that are only ever the country when said with these: a bare "Georgia" is the US state. */
 const NOT_BARE = new Set(["georgia"]);
 
-const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase();
+// NFC at the end puts Korean letters back together: NFD splits 서울 into its jamo, so until 2026-12-09 no name in Korean matched
+const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase().normalize("NFC");
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
 

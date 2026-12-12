@@ -8,3 +8,5 @@ export type PlanForText = { line: StartLine; name: string; state: Record<string,
 export declare function readStart(text: string): StartLine | null;
 export declare function readPart(text: string): { what?: string; where?: string };
 export declare function planForText(text: string, now?: Date): PlanForText | null;
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;

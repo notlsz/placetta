@@ -36,6 +36,9 @@ export { instantLane } from "../instantLane";
 export { templateLane } from "../sellerTemplates";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
+// The open places database (src/geo/gazetteer.ts): fetched from the site once per isolate, so the server reads places as
+// the app and the tests do. Without it the readers fall back on the lists typed by hand.
+export { preloadGazetteer } from "../geo/gazetteer";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
 export { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
 // Every stored file laid over the saved state, as the app shows Documents (src/storedDocs.ts)

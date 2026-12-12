@@ -30,7 +30,7 @@ import { NATIONS_FIXES, NATIONS_FORMS } from "./nations";
 import { MIDWEST_FORMS } from "./states/midwest";
 import { applyEntities, buildState, sElection } from "./entities";
 import { applyKinds } from "./entityKinds";
-import { ENTITY_STATES } from "./entity-data";
+import { ENTITY_STATES } from "./entityStates";
 import { MIDATLANTIC_FORMS } from "./states/midatlantic";
 import { VISA_FORMS } from "./visa";
 import { VISA_PORTAL_FORMS } from "./visaPortals";

@@ -1,0 +1,76 @@
+# The open places database
+
+Added 2026-12-10. The founder, 2026-12-09: "Figure out why those mistakes happened and make locations in the future
+smarter: add an open-source database of worldwide cities and countries and states and provinces so it doesn't happen
+again."
+
+## What it is
+
+`public/data/places-v1.json` (763 KB, about 356 KB gzipped), served at `/app/data/places-v1.json`:
+
+- 38,316 places: every US place of 1,000 people or more, and every place abroad of 15,000 or more, plus every capital
+  and province seat. Each has its country, its first-level division and its population in thousands.
+- 3,940 first-level divisions (states, provinces, prefectures, Länder) in 245 countries, with their ISO 3166-2 codes,
+  their English names, a second English name where one is common, and a Chinese name where the source has one.
+- 3,143 US counties and the states each name is in.
+
+`src/geo/subdivisionCodes.ts` holds, for the 11 countries whose ISO code is also a US state's (CA, DE, IN, CO, ID, IL,
+LA, MD, PA, AZ, SD), their division codes, so "Toronto, ON, CA" reads as Canada even before the file has loaded.
+
+## Where it comes from, and its license
+
+| Source | License | Used for |
+|---|---|---|
+| GeoNames, cities1000 (geonames.org), through the npm package `all-the-cities` 3.1.0 | CC BY 4.0 (package code MIT) | places, populations, divisions |
+| GeoNames, second-level divisions, through the npm package `cities.json` 1.1.67 | CC BY 4.0 | US counties |
+| ISO 3166-2 through the npm package `iso3166-2-db` 2.3.11 | MIT | division codes and names |
+
+CC BY 4.0 asks for credit and a note of what was changed: the file's own `sources` field says both, and this page
+does. Not used: `country-state-city` (GPL-3.0, would bind the code) and `@countrystatecity` (ODbL, share-alike on the
+database). GeoNames' own download site (download.geonames.org) refused this environment, so the data came from the
+npm registry, where the same GeoNames files are published as packages.
+
+## How it is read
+
+`src/geo/gazetteer.ts` loads it and answers four questions for the place reader (`worldPlaces`, `src/forms/world.ts`),
+which every part of the product goes through:
+
+- `codeAbroad`: a two-letter code at the end that is both a country's and a US state's ("Fes, MA", "Vientiane, LA",
+  "Panaji, GA, IN"). Every part before it is weighed for both readings, and the US wins a tie.
+- `townThenCode`: a town and its state's code with no comma ("Shreveport LA", "a bakery in Lafayette LA").
+- `cityInRegion` and `cityAbroadAlone`: a city with its province ("Nagpur, Maharashtra"), or a city of 900,000 people
+  or more that no US place goes by, named alone ("Ulsan", "a restaurant in Nagpur").
+- A city abroad matched only by a district's name that a US city of 50,000 also has is not it ("Hanoi Pho in
+  Westminster" is not London).
+
+The hand-typed lists (`src/geo/allCountries.ts`, `src/forms/usplace.ts`, the CITIES list in `src/forms/world.ts`)
+still come first. The database settles what they leave open, and never turns a place the lists read as the US into
+another country by itself, except through `codeAbroad`.
+
+The readers that go through it: `worldPlaces` itself, the plan's state (`stateOf`, `src/plan/preview.ts`), the visa
+routes' country (`countryOf`, `src/visas/index.ts`) and a form's address check (`placeOfAddress`,
+`src/forms/addressCheck.ts`). Not yet: billing's count of states and countries (`placeOf`, `src/modules.ts`), which
+the billing and monitor functions import from the source as it is; routing it through `worldPlaces` would pull the
+whole forms library into both and past the server's size limit. It reads only the code at the end, so "…, Toronto, ON,
+CA" would count California there.
+
+Who loads it: the Node tests and scripts read it from the repo (`PLACETTA_NO_PLACES_DB=1` turns it off,
+`PLACETTA_PLACES_DB` points at another file); the app fetches it in the background at start (`src/main.tsx`); the
+server functions (agent-run, partner-api, mcp, monitor, and text-to-start) fetch it from the site once per isolate,
+with a 3-second limit. Until it arrives, places are read by the lists alone, as before.
+
+## Rebuilding it
+
+    mkdir /tmp/places-src && cd /tmp/places-src
+    for p in all-the-cities@3.1.0 cities.json@1.1.67 iso3166-2-db@2.3.11; do npm pack $p; done
+    for f in *.tgz; do d=${f%-*}; mkdir -p $d; tar -xzf $f -C $d; done
+    cd - && node scripts/places/build-gazetteer.mjs /tmp/places-src
+
+The script writes `public/data/places-v1.json` and `src/geo/subdivisionCodes.ts`. Bump the `v1` in the name, and the
+paths in `src/geo/gazetteer.ts`, when the shape changes.
+
+## Tests
+
+`npm run test:places` (in CI): 149 addresses from every continent, in the ways people write them, including every
+place bug of 2026-12-09, and the US places that share a name or a code with a place abroad. With
+`PLACETTA_NO_PLACES_DB=1` it shows what the lists alone read (123 of 149 on 2026-12-10).

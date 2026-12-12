@@ -48,6 +48,12 @@ export function countryOf(place: string): string | undefined {
   // town and the state decide; a street or a name before them doesn't
   const tail = usAddressTail(t);
   if (tail !== null) return tail;
+  // and a US state the one place reader reads (src/forms/world.ts, worldPlaces, on the open places database) makes it
+  // the US where the rules above don't reach: no comma before the state ("Shreveport LA"), or a street named for a place
+  // abroad with no ZIP ("Macau Street, Los Angeles, CA"). A country written with its own code ("Malta, MT", "Panama,
+  // PA") stays that country.
+  const said = worldPlaces(t);
+  if (said.state && !said.country && !ownCodeCountry(t)) return "US";
   // "a work visa for New Mexico" asked about the US state, and was answered with Mexico's routes (2026-12-09): a name
   // that holds a country's and is somewhere else is no country's name here, as in the place reader
   const bare = t.replace(HOLDS_A_COUNTRY, " ");
@@ -92,6 +98,18 @@ function usAddressTail(t: string): string | undefined | null {
   }
   const r = countryOf(`${town}, ${lastPart}`);
   return r === undefined ? "US" : r;
+}
+
+/** "Malta, MT", "Panama, PA", "Macau, MO", "Tbilisi, Georgia": a country, or a place in it, followed by that country's
+ *  own code or name and no ZIP. The code is the country's, not a US state's. */
+function ownCodeCountry(t: string): boolean {
+  const parts = t.split(",").map(x => x.trim()).filter(Boolean);
+  if (parts.length < 2) return false;
+  const lastPart = parts[parts.length - 1], town = parts[parts.length - 2];
+  if (/\d{5}/.test(lastPart)) return false;
+  const named = [...MORE_COUNTRIES, ...WORLD_COUNTRIES].find(c => c.names.test(town));
+  const code = lastPart.replace(/\.$/, "").toUpperCase();
+  return !!named && (named.code === code || (named.code === "MAC" && code === "MO") || named.names.test(lastPart));
 }
 
 function usTownNamedForCountry(t: string): boolean {

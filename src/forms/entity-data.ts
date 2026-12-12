@@ -2,7 +2,6 @@
 // builder). Each quote was copied from the page as fetched on READ_ENT and found there by scripts/eval/proof-read.py's
 // matcher. Where a page refused automated reads, `blocked` says so and the row states nothing.
 import type { CustomTier, Report, StateData, T, Tier } from "./entities";
-import { MORE_STATES } from "./entity-data-2";
 
 /* ------------------------------------------------------------------ Delaware */
 const DE_FEES = "https://corpfiles.delaware.gov/Fee_Schedule/AugustFee2026.pdf";
@@ -66,7 +65,7 @@ const NJ_FEES = "https://www.nj.gov/treasury/revenue/fees.shtml";
 const NJ_LLC_X = "Same Day service fee (FAX filing only) 2 hour service fee, per document 1 hour service fee, per document $25.00 $50.00 $500.00 $1000.00";
 const NJ_CORP_X = "per filing for corporations and limited partnerships 2 hour service fee, per document 1 hour service fee, per document $15.00 $500.00 $1000.00";
 const NJ_COUNTER: T = ["Over the counter in Trenton", "仅限特伦顿柜台办理"];
-const NJ_CORP_TIERS: (Tier | CustomTier)[] = [
+const NJ_CORP_TIERS = (): (Tier | CustomTier)[] => [
   { label: ["Expedited (counter)", "柜台加急"], turn: ["handled ahead of the queue; no time is stated on the fee page", "优先处理；收费页面未注明时限"], hours: null, fee: 15,
     q: [NJ_FEES, NJ_CORP_X], note: ["Over-the-counter transactions only", "仅限柜台办理"] },
   ["2h", 500, [NJ_FEES, NJ_CORP_X], NJ_COUNTER], ["1h", 1000, [NJ_FEES, NJ_CORP_X], NJ_COUNTER],
@@ -95,7 +94,7 @@ const PA_X: (Tier | CustomTier)[] = [
 ];
 const PA_REPORT: Report = { name: ["Annual Report", "年度报告"], fee: 7, due: ["Every year", "每年"], q: [PA_FEES, "All other annual reports (for profit entities) $7"] };
 
-export const ENTITY_STATES: StateData[] = [
+export const FIRST_STATES: StateData[] = [
   {
     st: "DE", name: ["Delaware", "特拉华州"], agency: ["Delaware Division of Corporations", "特拉华州公司处"],
     site: DE_HOW, portal: "https://corp.delaware.gov/document-upload-service-information/",
@@ -216,7 +215,7 @@ export const ENTITY_STATES: StateData[] = [
       ["same", 150, [WA_FEES, "Same-day service: This service charges a \"same-day\" fee of $150 per business entity."],
         ["At the front counter in Tumwater. The Secretary's LLC page says the same-day fee isn't charged for now, due to system limitations.", "仅限 Tumwater 柜台办理。州务卿 LLC 页面称，因系统限制，当日加急费暂不收取。"]]],
     agent: ["https://www.sos.wa.gov/corporations-charities/business-entities/online-filing-instructions/start-domestic-wa-limited-liability-company-llc-online", "All businesses must designate a Registered Agent in Washington State, as required by RCW"],
-    report: { llc: WA_REPORT, corp: WA_REPORT },
+    report: { llc: WA_REPORT, corp: { ...WA_REPORT } },
     rows: {
       "llc-form": { id: "wa-sos", fee: 180, proof: [WA_OLINE + "start-domestic-wa-limited-liability-company-llc-online", "Filing Fee: $180 in addition to an online processing fee."] },
       "corp-form": { form: "Articles of Incorporation (Washington profit corporation, RCW 23B)", fee: 180, url: WA_OLINE + "start-domestic-wa-profit-corporation-online",
@@ -274,11 +273,11 @@ export const ENTITY_STATES: StateData[] = [
     },
     rows: {
       "llc-form": { id: "nj-formation", fee: 100, proof: [NJ_FEES, "Certificate of formation $100.00 Certificate of registration for a foreign LLC $100.00"] },
-      "corp-form": { doc: ["Certificate of Incorporation", "公司注册证书"], form: "Certificate of Incorporation (Public Records Filing for New Business Entity)", fee: 100, x: NJ_CORP_TIERS,
+      "corp-form": { doc: ["Certificate of Incorporation", "公司注册证书"], form: "Certificate of Incorporation (Public Records Filing for New Business Entity)", fee: 100, x: NJ_CORP_TIERS(),
         proof: [NJ_FEES, "Certificate of incorporation or limited partnership $100.00 Certificate of authority for a foreign corporation or limited partnership $100.00"] },
       "llc-qualify": { id: "nj-foreign-registration", doc: ["Certificate of Registration (foreign LLC)", "外州 LLC 注册证书"], form: "Certificate of Registration of a Foreign LLC (Public Records Filing for New Business Entity)", fee: 100,
         proof: [NJ_FEES, "Certificate of formation $100.00 Certificate of registration for a foreign LLC $100.00"] },
-      "corp-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Certificate of Authority for a Foreign Corporation (Public Records Filing for New Business Entity)", fee: 100, x: NJ_CORP_TIERS,
+      "corp-qualify": { doc: ["Certificate of Authority", "营业授权证书"], form: "Certificate of Authority for a Foreign Corporation (Public Records Filing for New Business Entity)", fee: 100, x: NJ_CORP_TIERS(),
         proof: [NJ_FEES, "Certificate of incorporation or limited partnership $100.00 Certificate of authority for a foreign corporation or limited partnership $100.00"] },
     },
   },
@@ -332,7 +331,7 @@ export const ENTITY_STATES: StateData[] = [
   {
     st: "PA", name: ["Pennsylvania", "宾夕法尼亚州"], agency: ["Pennsylvania Department of State, Bureau of Corporations and Charitable Organizations", "宾夕法尼亚州州务厅公司与慈善组织局"],
     site: PA_FEES, portal: "https://file.dos.pa.gov/forms/business", x: PA_X,
-    report: { llc: PA_REPORT, corp: PA_REPORT },
+    report: { llc: PA_REPORT, corp: { ...PA_REPORT } },
     rows: {
       "llc-form": { id: "pa-dos", fee: 125, proof: [PA_FEES, "Domestic Limited Liability Company Fee Certificate of Organization $125"] },
       "corp-form": { doc: ["Articles of Incorporation", "公司章程"], form: "Articles of Incorporation (for-profit corporation)", fee: 125,
@@ -345,5 +344,3 @@ export const ENTITY_STATES: StateData[] = [
   },
 ];
 
-// the rest of the states, alphabetically (src/forms/entity-data-2.ts)
-ENTITY_STATES.push(...MORE_STATES);

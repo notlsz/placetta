@@ -47,6 +47,8 @@ jobs:
       # the landing form and these workflows, each held to the country a place is in (docs/RELEASE-CHECKLIST.md).
       # Known gaps ratchet: scripts/prevention/known-gaps.json
       - run: npm run test:prevention
+      # addresses from every continent, read through the open places database (public/data/places-v1.json, src/geo/gazetteer.ts)
+      - run: npm run test:places
       # the agent loop against a scripted model that misbehaves on purpose: approvals, made-up ids, planted
       # instructions, SSNs, remote channels, limits, racing runs, Chinese, every tool, model failover
       - run: npm run test:extreme

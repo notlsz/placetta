@@ -5,7 +5,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { handle, type Deps, type PlanRow, type ReferralRow } from "./logic.ts";
 // @ts-types="./plan.d.ts"
-import { previewPlan, stateOf } from "./plan.js";
+import { preloadGazetteer, previewPlan, stateOf } from "./plan.js";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
@@ -42,6 +42,8 @@ const deps: Deps = {
 
 Deno.serve(async (req) => {
   try {
+    // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
+    await preloadGazetteer(`${origin}/app/data/places-v1.json`, 3000);
     return await handle(req, deps);
   } catch (e) {
     console.error("partner-api:", (e as Error).message?.slice(0, 200));

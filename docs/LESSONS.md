@@ -8034,6 +8034,31 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
 
+## 2026-12-10: a week of place bugs came from lists typed by hand, so places now read through an open database
+
+**What happened.** On 2026-12-09 alone the bug hunt found places read in the wrong country five times: "Toronto, ON,
+CA" in California, "Berlin, BE, DE" in Delaware, "Mumbai, IN" in Indiana; "South San Francisco" as San Francisco;
+"Holland, MI 49423", "Lebanon, PA 17042" and "Jamaica, New York 11432" as those countries; 서울 as no country, so the
+US; "Hanoi Pho in Westminster" in London. Each was fixed for the shape it was found in, and the next shape broke.
+
+**Why.** Every reader worked from lists typed by hand (the cities, the big cities abroad, the towns, the provinces)
+and patterns tried in order, where the first match wins. A name on no list counted as the US. A name was matched inside
+other text (a business's name, a street, a bigger town's name). The code at the end was read with only the part right
+before it. And four readers (worldPlaces, the plan's stateOf, the visa routes' countryOf, a form's address check) each
+read the place their own way, so a fix in one left the others wrong.
+
+**Rules.**
+- What places exist, and where, comes from data, not from a list typed by hand: the open places database
+  (docs/PLACES.md: GeoNames, CC BY 4.0, and ISO 3166-2; 38,316 places, 3,940 provinces and states, 3,143 US counties).
+  A hand list stays only to settle what the data can't (a nickname, a Chinese name, a district).
+- A code that is both a country's and a US state's is weighed with every part before it, for both readings, and the US
+  wins a tie (codeAbroad).
+- A place the readers can't place stays unknown; it is never the US by default. A big city abroad named alone (900,000
+  people or more, that no US place goes by) is its country.
+- Every reader of a place goes through worldPlaces first. A reader that can't (billing's count of states,
+  src/modules.ts placeOf, which the server imports raw) is named in docs/PLACES.md until it can.
+- Every place bug is a row in `npm run test:places`, with the US places that share its name or code, so a fix for one
+  side can't break the other.
 ## 2026-12-10: a law firm in Arizona or Vermont was told to get a sales tax license
 
 **What happened.** The Dec 9 fix ("a law firm in Michigan or Ohio was told to get a sales tax license") still left a

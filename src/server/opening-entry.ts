@@ -15,3 +15,6 @@ export { appealFor, deadlineFor, daysLeft, NOT_A_LAW_FIRM, TIERS } from "../appe
 export { chaseMail, contactsOf, MAX_ASKS, morning, morningUpdate, newToken, weekday, REF_RE } from "../initiative";
 // New hires with nobody asking (src/staffRoster.ts): which workspaces' staff lists the weekly team read may fill
 export { teamLists } from "../staffRoster";
+// The open places database (src/geo/gazetteer.ts): fetched from the site once per isolate, so the server reads places as
+// the app and the tests do. Without it the readers fall back on the lists typed by hand.
+export { preloadGazetteer } from "../geo/gazetteer";
