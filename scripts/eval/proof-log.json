@@ -2830,15 +2830,6 @@
   "note": "HTTP 403 on 2026-12-11; last seen 2026-12-01"
  },
  {
-  "id": "wa-food-worker",
-  "read": "https://doh.wa.gov/node/5754",
-  "quote": "All food workers are required, per Chapter 246-217 WAC , to have a valid food worker card to work in Washington.",
-  "checked": "2026-12-01",
-  "method": "curl",
-  "found": true,
-  "note": "HTTP 403 on 2026-12-11; last seen 2026-12-01"
- },
- {
   "id": "sea-business-license",
   "read": "https://www.seattle.gov/licenses",
   "quote": "Anyone doing business in Seattle must have a Seattle business license tax certificate, also known as a business license or general business license.",
@@ -24946,5 +24937,15 @@
   "found": true,
   "sha256": "770fa45ad87b044c",
   "context": "tnership ( lp), limited liability partnership ( llp), or voluntary association, you are required by law to register with workforce west virginia. once you register, the agency will determine whether your business meets the l"
+ },
+ {
+  "id": "wa-food-worker",
+  "read": "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015",
+  "quote": "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment",
+  "checked": "2026-12-11",
+  "method": "curl",
+  "found": true,
+  "sha256": "6999e8a3cff436ba",
+  "context": "25 pdf wac 246-217-015 applicability. agency filings affecting this section (1) all food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment, except as provided in subsection (4) of this section. (2) in the case of tempo"
  }
 ]

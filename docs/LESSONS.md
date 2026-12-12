@@ -12390,3 +12390,27 @@ happened? Page events (parsed, loaded), then the visitor's (focus, submit, a tap
 page loads is a test of that moment: keep it, and add one that holds the script back so the moment is tested on
 purpose and not by luck.
 
+
+## 2026-12-11: Washington's 14 days were written as a condition, and the clock read only digits
+
+**What happened.** The library's Washington food worker card row said "A new worker may start before getting the
+card, for up to 14 days, if the employer gives food safety training." WAC 246-217-015, read on the Legislature's page,
+says two separate things: every food service worker "must obtain a food worker card within fourteen calendar days from
+the beginning of employment", and a worker without a card gets food safety information or training before handling
+food. The row made the 14 days depend on the training. And the staff clock (src/staffClock.ts clockDays) read only a
+count in digits with "days of hire" or "from the date of employment", so the rule as the State writes it ("fourteen
+calendar days from the beginning of employment") gave no clock: Seattle restaurants never had their list start.
+The row's proof was DOH's page, which has answered the shell 403 since Dec 11, so it had been aging toward abstaining.
+Found by the autonomy builder before any reminder went out on it.
+
+**Why.** The row's words were a summary of DOH's page, not the rule, and nobody read the rule's own sentence; and the
+clock's pattern was written from the three sentences it was first given, in digits.
+
+**The fix.** The row's proof is now WAC 246-217-015(1) on app.leg.wa.gov (read with curl, logged), the row and its
+plain line say the 14 days for everyone and the training as the separate duty it is, and clockDays reads a count
+written in words and "from the beginning of employment". scripts/initiative-test.ts asks for 14 and for a Seattle
+restaurant's list to start itself.
+
+**Rule.** A day count in the library is read from the rule's own sentence, not from a page that summarizes it; when a
+summary adds an "if", find the rule and see whether the "if" is there. A pattern that reads agency text is tested on
+the way each new agency writes it (words, not only digits) before a run says "this state has no count".

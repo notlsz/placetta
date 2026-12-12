@@ -53,13 +53,14 @@ item in a row on one axis, one focus per screen).
    npm run econ (21.9% on 2026-12-10, 24.2% before).
 2. Staff clocks beyond California, Texas and Illinois: the lists start themselves wherever the library has a clock
    (src/staffClock.ts CLOCKS): California's food handler card and RBS, Texas's food handler certificate and Illinois's
-   food handler training. Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
+   food handler training, and Washington's food worker card (WAC 246-217-015, 2026-12-11 night run). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
    state law" (its 30 days from hire is a condition of safe harbor, not a duty); Nevada's SNHD card page
    (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
    either. Left: Illinois's BASSET (ILCC's site no longer has a BASSET page and ilga.gov's certificate chain fails in the
    shell; needs a page that opens), then the next states by restaurants in the plans, each read for a count from hire
-   before any clock.
+   before any clock: Oregon's food handler card, Arizona's counties (Maricopa), Utah and New Mexico have rows to look
+   for first; Florida's employee training (DBPR) has no library row yet.
 3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either. Waits on the
@@ -155,8 +156,29 @@ item in a row on one axis, one focus per screen).
     (src/placesOnConnect.ts) and a job title (needsCredential only matches it, but get_staff hands it to the model) get
     the same check as a person's name (src/staffRoster.ts cleanName: the injection detector and the shape of what it
     names), with a test of a sentence typed as each.
+30. Every other "days from hire" in the library: clockDays now reads counts in words and "from the beginning of
+    employment". Sweep every proved sentence in FORMS (src/forms/proof.ts) for a count from hire or employment that
+    no clock uses yet, and list each one here with its row, so no state with a proved count waits on a run finding it.
 
 ## Log
+
+- 2026-12-11 night (started 00:58 UTC Dec 12), autonomy builder: Washington restaurants get their food worker card
+  list by themselves (item 2). The library had the row (wa-food-worker) but no clock: its proof was DOH's page, which
+  names no count and has answered the shell 403 since Dec 11, and its words said a new worker may go 14 days without a
+  card "if the employer gives food safety training", which isn't what the rule says. Read today with curl on the
+  Legislature's page, WAC 246-217-015(1): "All food service workers must obtain a food worker card within fourteen
+  calendar days from the beginning of employment at a food service establishment" is now the row's proof and its
+  clock, and the row and its plain line say the 14 days for everyone, with the training before handling food as the
+  separate duty it is. clockDays read only counts in digits; it now reads one written in words and "from the beginning
+  of employment". Before and after: states whose staff lists start themselves 3, now 4; a Seattle or Bellevue food
+  business's lists started by themselves 0, now 1, and each new hire there is reminded from day 4 (14-day clock, 10
+  days ahead) with no owner step; the Washington row's claim no longer ages toward abstaining on a page that refuses
+  the shell. Nine new checks in scripts/initiative-test.ts fail without the change (test:agent 3704 passed);
+  test:accuracy met every target (its 25-word cap on a quote trimmed the sentence before the adult family home
+  exception, which no restaurant falls under). Lesson and its row added. No screen's layout changed (the row's clock
+  line is the one the other states show), so fit-check wasn't run. Item 1 passed over for the reason the 05:00 run
+  gave; items 3 and 4 still wait on a connection and on keys. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one state more, read from the rule itself; the sweep for other proved counts is new item 30.
 
 - 2026-12-11 21:00 UTC, autonomy builder: A sentence typed as a team member's name in Square or Toast is no longer a
   row, a reminder or a line Odelia reads (item 5). cleanName (src/staffRoster.ts) took any run of letters and spaces,
