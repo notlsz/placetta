@@ -12583,3 +12583,28 @@ in vercel.json, served by the CDN with no function (it no longer carries the HST
 
 **Rule.** Nothing runs code on every page. A redirect, a header or a rewrite goes in vercel.json; a function is matched
 to the exact paths that need it. Before adding one, read the plan's limits on the Usage page.
+
+## 2026-12-12: the pause's other causes: a build for every push, and our own measurements a tenth of the traffic
+
+**What happened.** The entry above fixed what tripped the limit: the middleware on every request. The account's usage
+page and the firewall's traffic view, read the same day, showed what stood behind it. In 30 days: 975,000 CDN
+requests, 788,000 function invocations, 4 h 10 m of CPU against the plan's 4, 24 GB transferred, 78 h 38 m of build
+CPU and 56 GB of stored deployments. In the firewall's last 24 hours (41,900 requests): headless Chrome 4,200, which
+is this repo's own Lighthouse and browser runs against the live site, two days of them from one task; ElevenLabs'
+crawler 2,800; Amazonbot 2,400; Meta 2,800; and 214 requests to each new deployment's own address, with dozens of
+deployments a day. One home page visit is 54 requests. Every push to main was a build of the whole site (6,760 guides,
+1.4 GB out), whatever it changed: `deploy-site.yml`'s batching waits on a secret that was never set.
+
+**Why.** The speed work measured the live site because that is where the number that matters is, run after run, and
+nobody counted the runs as traffic. A build per push was cheap when pushes were few; the scheduled runs made them
+dozens a day. No check reads the account's usage, so the first sign of any of it was the site going dark.
+
+**The fix.** `scripts/vercel-ignore.sh` (vercel.json `ignoreCommand`) skips the build of a push that changes nothing
+the site is built from, and builds whenever it can't tell. Pictures, logos and films are kept a day by browsers. The
+apex's answers are asked to carry the HSTS preload header the middleware used to send (not checkable until
+deployments resume; placetta.com is on the preload list today). CLAUDE.md now says where to measure.
+
+**Rule.** Speed, layout and links are measured on a local build. The live site is measured once per deploy, three
+runs a page at most, never in a loop. A plan's limits are read the day a thing is put on it, and the question for
+anything on a request path, a push or a schedule is "times how many".
+

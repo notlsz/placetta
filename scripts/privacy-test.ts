@@ -1,7 +1,7 @@
 // Privacy (20261105090600_privacy_recording_age.sql): 18 or older (src/age.ts), the words people agree to before being
 // recorded (src/recordingConsent.ts, the same as the database's), the region the site's middleware reads, and the
 // policy text. Run from scripts/agent-test.ts.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { ageOn, ageVerdict, parseBirthdate } from "../src/age";
 import { RECORDING_CONSENT_VERSION, RECORDING_KINDS } from "../src/recordingConsent";
 import { LEGAL } from "../src/legal.ts";
@@ -43,6 +43,18 @@ export function privacyTests(ok: Ok, eq: Eq) {
   eq(middlewareConfig.matcher, ["/app/region.json"], "the middleware runs on /app/region.json only, never on every page");
   const vj = JSON.parse(readFileSync("vercel.json", "utf8"));
   ok(vj.redirects.some((r: { has?: { type: string; value: string }[]; destination: string }) => r.has?.some(x => x.type === "host" && x.value === "placetta.com") && r.destination.startsWith("https://www.placetta.com/")), "placetta.com redirects to www in vercel.json, with no function");
+  /* The rest of what the pause showed (docs/LESSONS.md, 2026-12-12, the second entry): nothing else of ours may run on
+     the host, the apex's answers are asked to carry the preload header the middleware used to send, a push that changes
+     nothing the site is built from is not built, and pictures are kept a day so a second visit asks for less. */
+  {
+    const v = vj as { functions?: unknown; crons?: unknown; ignoreCommand?: string; headers: { source: string; has?: { type: string; value?: string }[]; headers: { key: string; value: string }[] }[] };
+    ok(!["middleware.ts", "middleware.mjs", "src/middleware.ts", "api"].some(f => existsSync(f)) && !v.functions && !v.crons, "the one middleware is the only code of ours on the site's host: no functions, no cron, no second middleware");
+    ok(v.headers.some(h => h.has?.some(x => x.type === "host" && x.value === "placetta.com") && h.headers.some(x => x.key === "Strict-Transport-Security" && /includeSubDomains; preload/.test(x.value))), "the apex's answers are asked to carry the HSTS preload header");
+    // one plain rule a folder, so the Cloudflare config written from this file (scripts/cloudflare-pages.mjs) carries them too
+    ok(["logos", "img", "media"].every(d => v.headers.some(h => h.source === `/${d}/(.*)` && !h.has && h.headers.some(x => x.key === "Cache-Control" && /max-age=86400/.test(x.value)))), "pictures, logos and films are kept a day by the browser");
+    const ig = readFileSync("scripts/vercel-ignore.sh", "utf8").split("\n").filter(l => !l.trim().startsWith("#")).join("\n");
+    ok(v.ignoreCommand === "bash scripts/vercel-ignore.sh" && /VERCEL_GIT_PREVIOUS_SHA/.test(ig) && (ig.match(/exit 1/g) ?? []).length >= 4 && (ig.match(/exit 0/g) ?? []).length === 1, "builds are skipped only when nothing the site is built from changed; every doubt builds");
+  }
 
   // the policy says what the code does
   const doc = (id: string) => LEGAL.find(d => d.id === id)!.body;
