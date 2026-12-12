@@ -12471,3 +12471,44 @@ slow run and a fast one, before naming a cause: each is a race, and the cause is
 the first screen can be drawn without (a script, a font with a stand-in) is asked for after the first paint on
 purpose, not left to arrive when it happens to.
 
+## 2026-12-12: on a phone the first tap on a long picker opened its sheet and closed it, and three nights of re-walks ran on another browser
+
+**What happened.** The nightly walk failed a third time on the same step (2026-12-09, 12-11, 12-12): at 390 the "Add"
+button of the Never rule sheet wasn't found, in English and in Chinese. This time the finding said why ("no sheet,
+menu or list" open; the picker "showed no choice: Escape was pressed") and the run kept its picture: the side sheet
+was gone. Every re-walk by the fixing task had passed, alone, under load and with the processor slowed.
+
+**Why.** Two causes, one in the product and one in how it was looked for.
+- `src/Picker.tsx` learned that it was on a phone one render after it opened (`phone` started false and was set in
+  a layout effect). A picker with more than 8 choices shows a search line in place of its field on a wide screen, so
+  on a phone the first tap took the button out, put the search line in, took that out and put a new button back, all
+  inside the tap. The field sits in a `<label>`. Chromium 141 finishes a click whose target has left the page by
+  pressing the label, the label presses its control, which is now the new button, and the second click closes the
+  sheet that the first opened (logged in the page: `click button.sel.pk`, `- button`, `+ span.pk-field`, `- span`,
+  `+ button.open`, `+ div.pk-sheet`, `click button.sel.pk.open`, `- div.pk-sheet`, within 9 ms). Chromium 158 does
+  not press the label, and the sheet stays. So a person on an older Chrome tapped "Never", saw nothing happen, and
+  had to tap again; the walk then pressed Escape, which closed the side sheet.
+- The walk in CI runs on worker/filer's playwright-core 1.56 (Chromium 141). The fixing task's re-walks ran on the
+  session's own Playwright (Chromium 158), because `scripts/qa-walk.mjs` took the first Playwright it could import
+  and never said which browser that was. 4 of 4 failed on 141 the first time it was tried; 0 of 29 on 158.
+
+**The fix.** The picker reads the window's width before its first render (`useState(narrowNow)`) and again in the same
+breath as anything opens it, so on a phone the field is a button before, during and after: 12 of 12 on Chromium 141,
+and the walk's flow at 390 and 1280 in both languages on 141 and 158. The walk starts the filer's Playwright first,
+falls to the next when its browser isn't installed, and prints "Browser: Chromium N, the one CI walks on" or "NOT the
+one CI walks on". Its picker helper holds the field it taps and records a finding when that element has left the page
+after the tap, on any browser: on the old picker it fires on 158 too.
+
+**The guard.** `test:lessons`, two "picker:" properties (the width is known before the first render; every line that
+opens the menu reads it first; both fail on the code as it was). `test:qa:sample`, "a picker's field was replaced by
+another element while its sheet opened".
+
+**Rules.**
+- A failure that only CI shows is re-run on CI's own browser before anything else is tried: the same Playwright and
+  the same Chromium build (`npm ci --prefix worker/filer`, then its `playwright-core install chromium`). Load, speed
+  and luck come after the version. A browser test says which browser it ran on in its first line.
+- What a component needs to know to draw itself (the width, the language, the theme) it knows before its first
+  render, not one render later. A control that is replaced by another element while its own click is being handled
+  is a bug wherever it sits in a `<label>` or a link: what the browser does next with that click differs by version.
+- "Seen on the way, harmless so far" is a finding. The swap was written down on 2026-12-11 under the very failure it
+  caused, and left.

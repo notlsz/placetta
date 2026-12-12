@@ -32,6 +32,13 @@ not once in its first seven hours. So the fixing task is the watch that keeps ti
 watch's own two checks and the whole walk itself, whatever GitHub did, and first runs `node scripts/schedule-age.mjs`,
 which names each schedule GitHub has left unstarted for three of its periods. Late schedules go in the log line.
 
+A walk in a browser is CI's walk only on CI's browser (2026-12-12): the nightly walk uses worker/filer's playwright-core
+and its Chromium, and a step failed there three nights while every re-walk passed on a newer one. Before
+`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `npm ci --prefix worker/filer`, then
+`cd worker/filer && node node_modules/playwright-core/cli.js install chromium` (into a folder named by
+`PLAYWRIGHT_BROWSERS_PATH` when the default one is another version's). The QA walk's first line says which Chromium
+it started and whether it is CI's.
+
 ## Around the clock (the founder, 2026-12-05)
 
 "build a autonomous system that surfaces underlying issues with odelia's autonomous systems for different
@@ -136,15 +143,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   609b56118) and "Settings > Language > Español (España): the whole app follows" (56015490b, dcbb48a92) both counted a
   page before it had asked the server for a word. Every such wait in `scripts/locale-test.mjs` now starts at the first
   question (`asked()`), and a pass with the catalog held 2.5 s proves it (docs/LESSONS.md, 2026-12-11, twice).
-- The Never rule sheet at 390 (2026-12-11): twice the nightly walk could not find the sheet's "Add" button at 390
-  (2026-12-09 in Chinese, 2026-12-11 in English and Chinese), and passed on every re-walk. Pressing Escape before the
-  step gives the same line with no sheet open, so the likeliest reading is that the sheet had closed: on a phone the
-  "Never" field opens a sheet of its own (`.pk-sheet`, src/Picker.tsx), any Escape that no picker takes closes the
-  side sheet (src/ui.tsx `Sheet`), and the walk's picker helper presses Escape when it sees no choice. Not shown: five
-  re-walks (alone, six at a time under load, the browser's processor slowed six and eight times) found a choice every
-  time. The next failure carries its picture and says what was open (the walk's upload, `openLayers`); read those
-  first. One thing seen on the way, harmless so far: on a phone a picker with more than eight choices draws its
-  desktop search field for one render on first open, so its button is taken out and put back and loses focus.
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
   accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits

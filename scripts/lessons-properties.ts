@@ -5742,6 +5742,20 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+/* 2026-12-12: on a phone the first tap on a picker with a search line swapped its field for the search line and back
+   inside the tap (the width was learned one render after the menu opened). Chromium 141 then pressed the label around
+   the removed field, the new field took a second click, and the sheet closed as it opened. The width is known before
+   the first render and read again by everything that opens the menu. The walk checks it in a browser
+   (scripts/qa-walk.mjs pickFirst); this holds the three places in the source. */
+{
+  const src = readFileSync("src/Picker.tsx", "utf8");
+  const opens = src.split("\n").filter(l => /setOpen\((?:true|o => !o)\)/.test(l)).map(l => l.trim().slice(0, 160));
+  forEvery("picker: the phone's width is known before the first render (useState(narrowNow)), so the field a tap lands on is never swapped for the search line and back inside the tap",
+    [src], x => /const \[phone, setPhone\] = useState\(narrowNow\)/.test(x) && /const narrowNow = \(\) => typeof window !== "undefined" && window\.innerWidth <= 640/.test(x) || "src/Picker.tsx no longer starts `phone` from the window's width");
+  forEvery("picker: everything that opens the menu (a tap, a key) reads the width in the same breath as it opens",
+    opens.length >= 2 ? opens : ["the picker's opening lines weren't found in src/Picker.tsx"], line => /setPhone\(narrowNow\(\)\);\s*setOpen\(/.test(line) || `"${line}" opens the menu without reading the width first`);
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));
