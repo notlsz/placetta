@@ -32,6 +32,13 @@ not once in its first seven hours. So the fixing task is the watch that keeps ti
 watch's own two checks and the whole walk itself, whatever GitHub did, and first runs `node scripts/schedule-age.mjs`,
 which names each schedule GitHub has left unstarted for three of its periods. Late schedules go in the log line.
 
+A walk in a browser is CI's walk only on CI's browser (2026-12-12): the nightly walk uses worker/filer's playwright-core
+and its Chromium, and a step failed there three nights while every re-walk passed on a newer one. Before
+`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `npm ci --prefix worker/filer`, then
+`cd worker/filer && node node_modules/playwright-core/cli.js install chromium` (into a folder named by
+`PLAYWRIGHT_BROWSERS_PATH` when the default one is another version's). The QA walk's first line says which Chromium
+it started and whether it is CI's.
+
 ## Around the clock (the founder, 2026-12-05)
 
 "build a autonomous system that surfaces underlying issues with odelia's autonomous systems for different
@@ -136,24 +143,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   609b56118) and "Settings > Language > Español (España): the whole app follows" (56015490b, dcbb48a92) both counted a
   page before it had asked the server for a word. Every such wait in `scripts/locale-test.mjs` now starts at the first
   question (`asked()`), and a pass with the catalog held 2.5 s proves it (docs/LESSONS.md, 2026-12-11, twice).
-- The Never rule sheet at 390 (2026-12-11): twice the nightly walk could not find the sheet's "Add" button at 390
-  (2026-12-09 in Chinese, 2026-12-11 in English and Chinese), and passed on every re-walk. Pressing Escape before the
-  step gives the same line with no sheet open, so the likeliest reading is that the sheet had closed: on a phone the
-  "Never" field opens a sheet of its own (`.pk-sheet`, src/Picker.tsx), any Escape that no picker takes closes the
-  side sheet (src/ui.tsx `Sheet`), and the walk's picker helper presses Escape when it sees no choice. Not shown: five
-  re-walks (alone, six at a time under load, the browser's processor slowed six and eight times) found a choice every
-  time. The next failure carries its picture and says what was open (the walk's upload, `openLayers`); read those
-  first. One thing seen on the way, harmless so far: on a phone a picker with more than eight choices draws its
-  desktop search field for one render on first open, so its button is taken out and put back and loses focus.
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
   Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
-  accounts; across the whole library 79 licences of kinds that usually renew carry no rule (2026-12-10: health permits
+  accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
-  in Las Vegas, Clark County, Henderson, Tampa, Miami, San Diego, Cupertino, Milpitas and Alhambra; the
+  in Las Vegas, Clark County, Henderson, Tampa, Miami, Cupertino, Milpitas and Alhambra; the
   states' alcohol licences), one a run. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
-  (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Miami's and
+  (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
+  and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
+  notices go out 45 days before the licence expires; try the municipal code), and San Diego County's food FAQ and
+  new-business booklet (publications_newbusiness664.pdf). Clark County's billing FAQ
+  (clarkcountynv.gov/.../business_license_billing___payments/faq) says the term depends on the licence's category
+  ("Gross fee licenses are renewable and payable every six months."; flat fee ones yearly), so `cc-business-license`
+  needs the category a business falls in before it gets a rule. Miami's and
   Henderson's licence pages answer curl with 403: read them with WebFetch. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Done: Nevada's state business license (2026-12-10, NRS
+  build-out, not a licence that renews: off this list. Done: the City of San Diego's Business Tax Certificate (2026-12-12:
+  yearly, on the Treasurer's rates page, "The annual fee for the Business Tax Certificate"; no page gives a day, so
+  Odelia asks for the one printed on the certificate); Nevada's state business license (2026-12-10, NRS
   76.130(1): yearly, by the last day of the anniversary month, or with the annual list); Bellevue's business licence
   (2026-12-11: it does not expire, the city's own sentence on `renewsProof`); California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
@@ -289,6 +295,61 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (04:48 UTC): the nightly walk's step that failed three nights is found and fixed, in
+  the product. "Nightly flow walk failing" carried a new failure (the walk of 01:18 UTC on cde82b7ac): at 390 the
+  Never rule sheet's "Add" wasn't found, English and Chinese, and this time the finding said the picker "showed no
+  choice" and no sheet was open. Cause: on a phone the first tap on a picker with a search line (more than 8 choices)
+  swapped its field for the search line and back inside the tap, because `src/Picker.tsx` learned the width one
+  render late; Chromium 141, which CI walks on, then pressed the label around the removed field, the new field took
+  a second click, and the sheet closed as it opened. A person on that Chrome had to tap twice. Every re-walk before
+  had run on this session's Chromium 158, which leaves the label alone: 4 of 4 failed on 141 the first time it was
+  tried. Fixed: the picker reads the width before its first render and as it opens (12 of 12 on 141; the whole QA
+  walk on 141, 0 findings over 17 flows and 1,622 screens, twice, before and after the merges); the walk starts
+  CI's Playwright first and says which Chromium it runs on; its picker helper records a field that leaves the page
+  during its tap, on any browser (it fires on the old picker on 158); two "picker:" properties in `test:lessons`
+  (docs/LESSONS.md, 2026-12-12, with its row). The walk's issue closes on GitHub's next walk. No watch issue open;
+  the sweep and its coverage check held before and after (483 places, 11 kinds, 5,313 plans, baseline met). CI on
+  main was green on the commits it had finished (c00639a2b, a961fc323). 3 of 12 schedules late: the heartbeat
+  4.4 h, the watch 14.2 h, the log export 14.4 h; the watch's two checks ran here. The re-read: 2,508 sources, 2,375
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 75 not readable today and carried
+  on their last-seen day (the proxy's tunnel closed on a run of German, Swiss, Italian, Mexican and Saudi sites), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back; `es-ss`, the row in "Quality
+  sweep: facts to re-read", was found on its page. Every suite passed on the merged tree: sectors, agent (3,730),
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, abroad 38
+  of 38, 872 deno tests, the type check, the build, the leak check, seo (266), site links. Six commits from other sessions (the
+  opening by chat, Florida's food managers, the Intuit page) landed during the run and were merged under it. Nothing
+  widened: the 00:48 run widened today. The 00:48 line had been written twice by a merge; one is kept.
+- 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, the
+  nightly sweep then reported the same row as a changed rule, and both readers are fixed. CI on main was green on its
+  newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk failing" is still open from the walk of 2026-12-11
+  00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk since, and the next one closes it. No watch issue
+  open; the sweep and its coverage check held before and after (483 places, 11 kinds, 5,313 plans, baseline met). 3 of
+  12 schedules late: the heartbeat 15.7 h, the watch 8 h, the log export 8.2 h (neither hourly schedule has started
+  since 16:48 UTC); the watch's two checks ran here. The one: Spain's Seguridad Social answered its employer
+  registration page in English, so `es-ss`'s Spanish sentence was "not on the fetched page"; at 02:44 UTC the Quality
+  run opened "Quality sweep: facts to re-read" with the same row, high. Cause: the site's cache keeps one language per
+  address, whoever asks, and neither reader looked past it. Fixed in `scripts/eval/proof-read.py` and
+  `src/qa/language.ts` (a real page without the sentence is asked in its country's own language, then in English, at
+  its own address and then at one no cache holds; docs/LESSONS.md, 2026-12-12, five properties). The first fix sent
+  only the language, was pushed (c80179622, CI green) and failed against the cached page an hour later; the second was
+  run on both readers against the live page while its cache held English, and both found the sentence. `es-ss` never
+  stopped claiming; the next Quality run closes its issue. The re-read: 2,508 sources, 2,390 found with curl today, 46
+  by WebFetch and 12 in a browser on their listed days, 60 not readable today and carried on their last-seen day (one
+  newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again, Burkina Faso's short-stay lines), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every suite passed before and
+  after: sectors, agent (3,704 once merged), lessons (700 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads (224), 872 deno tests, the type check, the build, the leak check, seo (263). Seven commits
+  from other sessions (the landing's late scripts, Washington's food worker card) landed during the run and were
+  merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's
+  Business Tax Certificate renews every year (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the
+  Business Tax Certificate is based on the number of employees:", read 2026-12-11 local time). No page gives the day,
+  so Odelia asks for the one printed on the certificate. Read on the way and found to state no term: Milpitas's Apply
+  and Renew pages, and San Diego County's food FAQ and new-business booklet.
+- 2026-12-12, the opening by chat: "we're opening a <business> at <address>: add the store, map every permit, prepare
+  each one, add the dates" now runs with no model call (src/openingScript.ts): the same tools and guards, 19 ms at the
+  median on the eval's 15 openings against 20.7 s modeled with a model, and the model takes the run the moment a tool
+  answers anything the script doesn't expect. Asked across two turns, for several stores, or with only a month for the
+  opening, it is still the model's (docs/100X.md, 2026-12-12).
 - 2026-12-11, the fixing task (20:48 UTC): the proof re-read found two sentences gone, both true and both moved, and
   re-quoted them from the agency's own page the same hour. CI on main was green on its newest commit (9543f27ed) and
   both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's

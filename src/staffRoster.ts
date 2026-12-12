@@ -31,6 +31,9 @@ import { CLOCKS, personContact } from "./staffClock";
  *     or manage (ABC: "Alcohol servers and managers"); a person with no
  *     job title is on the food handler list, where leaving someone off
  *     is the costly mistake, and never on the RBS one.
+ *   - put someone on Florida's food manager list whose job title doesn't
+ *     say they manage (509.039, F.S.: "All managers employed by a food
+ *     service establishment"); a person with no job title isn't on it.
  * Names and emails were typed into another company's app: read as data,
  * kept to letters and the usual name marks.
  * ------------------------------------------------------------------ */
@@ -77,10 +80,15 @@ const NOT_FOOD = /\b(owner|accountant|bookkeep\w*|office|admin\w*|human resource
 /** Jobs that serve alcohol or manage those who do (ABC's "Alcohol servers and managers"). */
 const SERVES = /\b(server|servers|bartender|bar ?back|waiter|waitress|wait ?staff|sommelier|manager|supervisor|shift lead|captain)\b|服务员|调酒师|经理|主管|领班/i;
 
+/** Jobs that manage a food place (section 509.039, F.S.: "All managers employed by a food service establishment"). A
+ *  supervisor or shift lead isn't named a manager, and an office or marketing manager is no food manager (NOT_FOOD). */
+const MANAGES = /\b(managers?|gm|general manager)\b|经理|店长/i;
+
 /** Who needs this clock's credential, by the job titles the point of sale gives. */
 export function needsCredential(clock: string, jobs: string[] | undefined): boolean {
   const t = (jobs ?? []).map(j => String(j ?? "").trim()).filter(Boolean);
   if (clock === "ca-abc-rbs") return t.some(j => SERVES.test(j));
+  if (clock === "fl-food-manager") return t.some(j => MANAGES.test(j) && !NOT_FOOD.test(j));
   return !t.length || t.some(j => !NOT_FOOD.test(j));
 }
 

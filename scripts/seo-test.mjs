@@ -214,6 +214,16 @@ group("landing page readable without JavaScript", () => {
     for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
       if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
     check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
+  // on a phone the serif is asked for after the first paint (docs/LESSONS.md, 2026-12-12): the home pages hold it back
+  // with the stand-ins the stylesheet already names, the loader releases it, a page without scripts isn't held, and
+  // /more.html, which preloads the serif at every width, doesn't carry the hold
+  { const css = read("site/landing.css"), full = /--serif:("Newsreader",[^;}]+)[;}]/.exec(css)?.[1] ?? "", bad = [];
+    for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) { const p = read(f), held = /<style id="serifLate">@media \(max-width:767px\)\{html:not\(\.fl\)\{--serif:([^}]+)\}\}<\/style>\n<noscript><style>@media \(max-width:767px\)\{html:not\(\.fl\)\{--serif:([^}]+)\}\}<\/style><\/noscript>/.exec(p);
+      if (!held || `"Newsreader",${held[1]}` !== full || held[2] !== full || p.indexOf('id="serifLate"') < p.indexOf('href="/landing.css')) bad.push(f);
+      if (/rel="preload" as="font"[^>]*newsreader[^>]*>/.test(p) && !/rel="preload" as="font"[^>]*newsreader[^>]*media="\(min-width:768px\)"/.test(p)) bad.push(`${f} preloads the serif on a phone and holds it back too`); }
+    if (read("site/more.html").includes("serifLate")) bad.push("site/more.html carries the hold");
+    if (!/classList\.add\("fl"\)/.test(read("site/late.js"))) bad.push("site/late.js never releases it");
+    check("on a phone the home pages ask for the serif after the first paint, in the stylesheet's own stand-ins until then, and /more.html is not held", bad.length === 0, bad.join(", ")); }
   { const js = read("site/landing.js"), late = read("site/late.js");
     check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
     check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
@@ -417,6 +427,25 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("the Help Center's faint text reads at least 4.5:1 on its page and its cards", [[251, 251, 250], [255, 255, 255]].every(bg => ratio(over([5, 10, 20], ink3, bg), bg) >= 4.5), ink3);
     const news = readdirSync("site/news").map(d => `site/news/${d}/index.html`).filter(f => existsSync(f));
     check(`the ${news.length} news pages' muted text reads at least 4.5:1 on their page`, news.length >= 7 && news.every(f => ratio(hex(/--muted:(#[0-9A-Fa-f]{6});/.exec(read(f))?.[1] ?? "#ffffff"), hex("#F4F5F7")) >= 4.5));
+    // 2026-12-11: making Intuit's page from TikTok's, one replace of the title also renamed the TikTok card under "More
+    // from Placetta" (docs/LESSONS.md): each card there carries the title of the page it opens, in its own language
+    {
+      const blocks = f => Object.fromEntries([...read(f).matchAll(/<article data-block="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)].map(m => [m[1], m[2]]));
+      const h1 = (f, l) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(blocks(f)[l] ?? "")?.[1].trim();
+      const bad = [];
+      let cards = 0;
+      for (const f of news) for (const [l, b] of Object.entries(blocks(f))) {
+        for (const li of (/<section class="more">([\s\S]*?)<\/section>/.exec(b)?.[1] ?? "").split("<li>").slice(1)) {
+          const slug = /href="\/news\/([^/"]+)\/"/.exec(li)?.[1], h3 = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(li)?.[1].trim(), t = `site/news/${slug}/index.html`;
+          cards++;
+          if (!slug || !existsSync(t) || h1(t, l) !== h3) bad.push(`${f} ${l} → ${slug}: "${h3}" is not "${slug && existsSync(t) ? h1(t, l) : "a page"}"`);
+        }
+      }
+      check(`each of the ${cards} cards under "More from Placetta" carries the title of the news page it opens, in the same language`, cards >= 30 && bad.length === 0, bad.join(" | "));
+      // the same day: "31,000+" ran 10px past its column at 375 on every partner page, and a two-word figure met the next
+      const facts = news.filter(f => read(f).includes(".facts b{"));
+      check(`the facts under the ${facts.length} partner announcements shrink on a phone and stack under 360px, so a figure keeps to its column`, facts.length >= 7 && facts.every(f => read(f).includes("@media (max-width:479px){.facts b{font-size:min(32px,7.2vw)}}") && read(f).includes("@media (max-width:359px){.facts{grid-template-columns:minmax(0,1fr);gap:20px}}")), facts.filter(f => !read(f).includes("@media (max-width:479px){.facts b{")).join(" "));
+    }
     const lj = read("site/locale.js"), fb = /\.pl-locale-r\{color:var\(--muted,(#[0-9A-Fa-f]{6})\)\}/.exec(lj)?.[1] ?? "#ffffff";
     check("the language button's region reads at least 4.5:1 on its pill where a page sets no muted colour", ratio(hex(fb), hex("#EDEFF3")) >= 4.5, fb);
     check("the language button's name starts with what it shows", lj.includes('"Language: ") + p[0] + (p[1] ? " " + p[1] : "")') && lj.includes('<span class="pl-locale-n"></span> <span class="pl-locale-r"></span>'));

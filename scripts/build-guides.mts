@@ -183,7 +183,13 @@ const countryName = (code: string): Bi => { const c = COUNTRIES.find(x => x.code
 /* ------------------------------------------------------------ the shell */
 
 const priv = readFileSync("site/privacy.html", "utf8");
-const BRAND = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? [""])[0];
+const BRAND_INLINE = (priv.match(/<span class="wm">[\s\S]*?<\/svg><\/span>/) ?? [""])[0];
+// The wordmark (English and Chinese) was 52 KB of each 70 KB guide page, inlined twice on 15,000 pages. It now lives
+// once in /guides/wordmark.svg (cached a year) and each page points at it with <use>; the paths carry no fill, so
+// they still take the text colour (2026-12-12).
+const WM_SVGS = [...BRAND_INLINE.matchAll(/<svg class="(wm-[a-z]+)" viewBox="([^"]+)"[^>]*>([\s\S]*?)<\/svg>/g)];
+const WORDMARK_SPRITE = `<svg xmlns="http://www.w3.org/2000/svg">${WM_SVGS.map(([, id, vb, body]) => `<symbol id="${id}" viewBox="${vb}">${body}</symbol>`).join("")}</svg>`;
+const BRAND = WM_SVGS.length ? `<span class="wm">${WM_SVGS.map(([, id, vb]) => `<svg class="${id}" viewBox="${vb}" aria-hidden="true"><use href="/guides/wordmark.svg#${id}"/></svg>`).join("")}</span>` : BRAND_INLINE;
 const FAVICON = (priv.match(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>/g) ?? []).join("\n");
 // self-hosted (npm run fonts): no request to Google Fonts, so no third party sees each visit
 const FONTS = "/fonts/fonts.css";
@@ -953,6 +959,7 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
 /* ------------------------------------------------------------ assets, data and the files engines read */
 
 writeFileSync("site/guides/guides.css", readFileSync("scripts/guides.css", "utf8"));
+writeFileSync("site/guides/wordmark.svg", WORDMARK_SPRITE);
 writeFileSync("site/guides/guides.js", readFileSync("scripts/guides.js", "utf8"));
 if (keepOg) writeFileSync("site/guides/og.png", keepOg);
 if (LOGOS.length) { mkdirSync("site/guides/sponsors", { recursive: true }); for (const x of LOGOS) writeFileSync(`site/guides/sponsors/${x.file}`, x.bytes); }

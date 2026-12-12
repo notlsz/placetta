@@ -42,7 +42,7 @@ export const OWNER_KIND: Record<string, OwnerKind> = {
   "tx-food-manager": "exam", "tx-food-handler": "exam", "fl-food-manager": "exam", "chi-sanitation": "exam", "ga-food-manager": "exam",
   "mn-cfpm": "exam", "oh-pic": "exam", "ca-food-manager": "exam", "nyc-fpc": "exam", "ma-food-manager": "exam", "ma-allergen": "exam",
   "va-food-manager": "exam", "wa-food-worker": "exam", "snhd-food-handler": "exam", "ca-food-handler": "exam", "snhd-cfsm": "exam",
-  "il-food-handler": "exam",
+  "il-food-handler": "exam", "or-food-handler": "exam",
   "phl-food-safety": "id", "dc-food-manager": "id", "moco-cfsm": "id",
   "bos-cert": "notary",
   "ca-abc-217": "office", "ca-abc-258": "office", "ca-abc-247": "office", "ca-abc-243": "office", "ca-abc-256": "office", "ca-abc-244": "office",
@@ -1172,6 +1172,14 @@ export const DEST: Record<string, Dest> = {
     signature: "wet", payment: "invoice", onBehalf: "unstated",
     checked: "2026-10-18", source: "https://www.columbus.gov/files/sharedassets/city/v/10/public-health/planreview-application.pdf",
     also: ["https://www.columbus.gov/Services/Food-Protection-Program"],
+  },
+  "or-food-handler": {
+    owner: {
+      why: "Each food service worker gets the card themselves, from the county or an approved provider: \"Food service workers are required to get a food handler card within 30 days of beginning work.\"",
+      url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-12", source: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
   },
   "or-payroll": {
     // "Register online for a BIN using Revenue Online" (revenueonline.dor.oregon.gov); the paper form: "Mail your completed
