@@ -561,6 +561,18 @@ export const LOCAL_US: OfficialForm[] = [
     fee: null, feeNote: B("The code sets no price for it; the course sets its own.", "法规未规定费用，由培训课程自行定价。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
   },
 
+  /* ------------------------------------------------ Albuquerque ------------------------------------------------ */
+  {
+    // The 2026 Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B) (effective November 13, 2026, per
+    // the City's ordinance page), read with curl on 2026-12-12. The City's own ordinance, so Albuquerque's limits only:
+    // Los Ranchos de Albuquerque, Tijeras and the county's unincorporated places aren't "US-ALBUQU".
+    id: "abq-food-handler", form: "Food handler card (Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B), each food employee)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("City of Albuquerque Environmental Health Department", "阿尔伯克基市环境卫生局"), level: "city", where: "US-ALBUQU", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every employee who handles open food passes a test from an approved food handler training program and holds a valid food handler card within 30 days of starting work, unless they are a Certified Food Protection Manager or don't prepare or handle time and temperature controlled food (they are trained by the business instead). Each person keeps the card on them at work, or the business keeps a copy on file.", "每位接触未包装食品的员工须在开始工作后 30 天内通过经批准的食品处理员培训课程考试，并持有有效的食品处理员卡；持有食品安全管理员认证（CFPM）的人，或不制作、不接触需控温控时食品的人除外（由店内自行培训）。每人上班时随身携带该卡，或由店内存档复印件。"),
+    url: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf", info: "https://www.cabq.gov/environmentalhealth/food-safety/food-safety-ordinance",
+    fee: null, feeNote: B("The rules set no price for it; the course sets its own.", "规则未规定费用，由培训课程自行定价。"), checked: "page", fields: [],
+  },
+
   /* ------------------------------------------- Massachusetts and Boston ------------------------------------------- */
   // The state's food manager and allergen rules apply in every Massachusetts town; Boston's own steps follow.
   {
