@@ -34,7 +34,8 @@ item in a row on one axis, one focus per screen).
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.
 3. Build it, with tests that would fail without it. Check: npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
-   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches; screenshots at 375, 768 and
+   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
+   test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
    npm run build:agent).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
@@ -190,7 +191,10 @@ item in a row on one axis, one focus per screen).
   and sitemaps rebuilt (1468 form pages). No screen's layout changed, so fit-check wasn't run. Item 1 passed over: its
   sites and Nevada's portal haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's onboarding
   reminders: one more place, end to end from the code's own words to the reminder; Tucson (Pima) and the rest of Arizona
-  are next, each read for its own count.
+  are next, each read for its own count. The first push failed CI's market check: a new library row changes
+  docs/MARKET_COVERAGE.md, and the run hadn't run npm run markets:write, which LESSONS.md (Nov 2 entry) already asks of
+  a form change; fixed in the next commit, and step 3 above now names the suites a library row needs, so the next run
+  reads them in its own plan.
 - 2026-12-12 09:00 UTC (Dec 12 early morning, Eastern), autonomy builder: Oregon restaurants get their food handler
   card list by themselves (item 2). The library had no Oregon food handler row, so a Portland restaurant's plan never
   named the card and no staff list could start. OHA's own page, read today with curl, says "Food service workers are
