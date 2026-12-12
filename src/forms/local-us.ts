@@ -368,6 +368,11 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://pay.sandiego.gov/BTaxApp", info: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow",
     fee: null, feeNote: B("Set by the city; a per-employee Minimum Wage Enforcement Fee applies.", "由市政府核定，另按员工人数收取最低工资执法费。"),
     takes: B("Allow up to two weeks to receive the certificate.", "收到证书最长约两周。"), takesSource: SRC12("https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow"),
+    // the Treasurer's rates page says the certificate's fee is yearly (read 2026-12-11); the application's instructions
+    // speak of "the certificate expiration date" and no page gives the day, so no date is read from this line and
+    // Odelia asks for the one printed on the certificate
+    renews: B("Every year, by the date printed on the certificate.", "每年续期，日期以证书所印为准。"),
+    renewsProof: { quote: "The annual fee for the Business Tax Certificate is based on the number of employees:", read: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxfees", checked: "2026-12-11" },
     checked: "page", fields: [],
   },
   {

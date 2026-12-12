@@ -12314,3 +12314,24 @@ and a sentence in English, Chinese or Spanish is no row, no line and no list sta
 **Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
 in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
 alphabet.
+
+## 2026-12-12: Spain's page answered in English, and its Spanish sentence was called gone
+
+**What happened.** The re-read of 00:48 UTC called one sentence lost: `es-ss`, the Seguridad Social's employer
+registration page (seg-social.es/.../Empresarios/Inscripcion/1227/1234), found there in Spanish eight hours before.
+The page had not changed. Asked with no language named, the site now answered in English ("Applications for
+Contribution Account Codes, changes to details or end of active contributor status must be formalised by filling in
+the following forms:"); asked in Spanish it gave the sentence the row quotes, word for word. Left as written, the row
+would have stopped claiming Spain's social security registration over a sentence that was on the page.
+
+**Why.** The reader sent no `Accept-Language`, so a site that keeps one address for several languages chose for it,
+and chose differently from one read to the next. "Not on the fetched page" was taken to mean "gone" without asking
+whether the page fetched was the page quoted.
+
+**The fix.** `scripts/eval/proof-read.py`: a real page (not a wall, not a stand-in) that doesn't hold the sentence is
+asked again in its country's own language, by the ending of its address (`OWN_LANGUAGE`, 39 endings), then in English
+(`other_language`), each reading fetched once per page. A sentence in neither reading is lost, as before; the first
+read still names no language. `es-ss` was read again the same hour and found.
+
+**Rule.** A page is quoted in a language, so it is re-read in that language. Before a sentence is called gone, the
+page is asked the way a reader in its own country asks for it.

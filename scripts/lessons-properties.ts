@@ -433,6 +433,32 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-12: Spain's Seguridad Social answered its employer registration page in English to a reader who names no
+// language, where it had answered in Spanish that afternoon, and the Spanish sentence the row quotes was called gone.
+// A real page without the sentence is asked again in its country's own language, then in English; a sentence in
+// neither reading is still gone, and a page whose address names no one language is asked in English only.
+{
+  const es = "Inscripción del empresario. Las comunicaciones de solicitud de Código de Cuenta de Cotización deberán formalizarse mediante los siguientes modelos:";
+  const en = "Employer Registration. Applications for Contribution Account Codes must be formalised by filling in the following forms:";
+  const cases: [string, string, string, Record<string, string>, boolean, string[]][] = [
+    ["Spain's page, Spanish sentence, English by default", "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234", "deberán formalizarse mediante los siguientes modelos:", { es, en }, true, ["es-ES,es;q=0.9"]],
+    ["Spain's page, English sentence, Spanish by default", "https://www.seg-social.es/x", "must be formalised by filling in the following forms:", { es, en }, true, ["es-ES,es;q=0.9", "en-US,en;q=0.9"]],
+    ["a sentence in neither reading is gone", "https://www.seg-social.es/x", "Este párrafo ya no está.", { es, en }, false, ["es-ES,es;q=0.9", "en-US,en;q=0.9"]],
+    ["a .gov page is asked in English only", "https://www.irs.gov/x", "deberán formalizarse", { es, en }, false, ["en-US,en;q=0.9"]],
+    ["Germany's page, German sentence", "https://www.berlin.de/x", "Das Gewerbe ist anzuzeigen.", { de: "Hinweis. Das Gewerbe ist anzuzeigen.", en: "Notice. The trade must be notified." }, true, ["de-DE,de;q=0.9"]],
+    ["a reading that couldn't be fetched finds nothing", "https://www.seg-social.es/x", "deberán formalizarse", {}, false, ["es-ES,es;q=0.9", "en-US,en;q=0.9"]],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor url,quote,pages in json.load(sys.stdin):\n    asked=[]\n    def fetch(lang):\n        asked.append(lang); t=pages.get(lang[:2]); return (t,'200') if t else (None,'000')\n    out.append([m.other_language(fetch,url,quote) is not None,asked])\nprint(json.dumps(out))"],
+    { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: [boolean, string[]][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answers in another language is asked in its country's own, then in English, before its sentence is called gone", cases.map((c, i) => [c[0], c[4], c[5], got[i]] as const),
+    ([name, found, asked, out]) => (!!out && out[0] === found && JSON.stringify(out[1]) === JSON.stringify(asked)) || `${name}: ${out ? JSON.stringify(out) : "no output " + py.stderr.slice(0, 200)}`);
+  // and the request itself carries the language: the header is on curl's line only when a language is asked for
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8");
+  forEvery("re-read: the language asked for goes on the request, and a first read names none", [src], t =>
+    /\*\(\["-H", "Accept-Language: " \+ lang\] if lang else \[\]\)/.test(t) && /def text_of\(url, ua=UA, lang=None\)/.test(t) && /other_language\(in_language, url, p\["quote"\]\)/.test(t) || "text_of no longer sends Accept-Language, or main no longer asks");
+}
+
 // 2026-12-09 (evening): the autonomy builder read its two new proofs (San Francisco's grease page) and the script, run
 // for real, wrote a log 363 entries shorter: it kept the old log keyed by page and sentence, so every pair of proofs
 // quoting one sentence from one page (a form and a kind's note, a form and its fee) came back as one. Run end to end on
