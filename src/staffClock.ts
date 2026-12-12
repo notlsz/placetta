@@ -39,6 +39,11 @@ export const CLOCKS: Clock[] = [
   // Washington's WAC 246-217-015(1), on the Legislature's own page (read 2026-12-11; the library's proof)
   { id: "wa-food-worker", quote: "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment",
     url: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015", checked: "2026-12-11", what: B("food worker card", "食品从业人员卡"), es: "tarjeta de manipulador de alimentos" },
+  // Florida's food manager certification, as DBPR's own page words section 509.039, F.S. (read 2026-12-11 Eastern; the library's
+  // proof). The statute says the same ("Managers have a period of 30 days after employment to pass the required test").
+  // Managers only: src/staffRoster.ts needsCredential puts on this list just the crew whose job title says they manage.
+  { id: "fl-food-manager", quote: "Florida law requires food managers to complete training and pass a certification exam within 30 days of employment.",
+    url: "https://www2.myfloridalicense.com/hotels-restaurants/food-lodging/food-manager/", checked: "2026-12-11", what: B("food manager certification", "食品经理认证"), es: "certificación de gerente de alimentos" },
 ];
 
 /** Counts an agency writes out in words (Washington's rule says "fourteen calendar days"). */

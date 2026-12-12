@@ -53,7 +53,8 @@ item in a row on one axis, one focus per screen).
    npm run econ (21.9% on 2026-12-10, 24.2% before).
 2. Staff clocks beyond California, Texas and Illinois: the lists start themselves wherever the library has a clock
    (src/staffClock.ts CLOCKS): California's food handler card and RBS, Texas's food handler certificate and Illinois's
-   food handler training, and Washington's food worker card (WAC 246-217-015, 2026-12-11 night run). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
+   food handler training, Washington's food worker card (WAC 246-217-015, 2026-12-11 night run) and Florida's food
+   manager certification, managers only (DBPR's page and 509.039 F.S., 2026-12-12 04:00 UTC run). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
    state law" (its 30 days from hire is a condition of safe harbor, not a duty); Nevada's SNHD card page
    (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
@@ -156,11 +157,32 @@ item in a row on one axis, one focus per screen).
     (src/placesOnConnect.ts) and a job title (needsCredential only matches it, but get_staff hands it to the model) get
     the same check as a person's name (src/staffRoster.ts cleanName: the injection detector and the shape of what it
     names), with a test of a sentence typed as each.
-30. Every other "days from hire" in the library: clockDays now reads counts in words and "from the beginning of
-    employment". Sweep every proved sentence in FORMS (src/forms/proof.ts) for a count from hire or employment that
-    no clock uses yet, and list each one here with its row, so no state with a proved count waits on a run finding it.
+30. Every other "days from hire" in the library (swept 2026-12-12 04:00 UTC run, over src/forms and
+    scripts/eval/proof-log.json). Florida's food manager count now has its clock. The rest of the proved counts from a
+    hire are per-person filings by the employer, not a credential the employee earns, so they need a different reminder
+    (to the owner or Odelia's own filing, not the employee): new hire reporting within 20 days (life:new-hire-report,
+    federal; life:ny-new-hire, 20 calendar days), Poland's ZUS registration within 7 days of starting work (pl-zus),
+    China's social insurance within thirty days (cn-social, 三十日内), Hong Kong's MPF enrolment within the first 60 days
+    (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
+    each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
+    it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
 
 ## Log
+
+- 2026-12-12 04:58 UTC (Dec 11 night, Eastern), autonomy builder: Florida restaurants get their food manager list by
+  themselves, managers only (item 2, found by item 30's sweep). The library's fl-food-manager row already held a proved
+  count, DBPR's "Florida law requires food managers to complete training and pass a certification exam within 30 days
+  of employment.", read again today with curl, and section 509.039 F.S. on the Legislature's page says the same
+  ("Managers have a period of 30 days after employment to pass the required test"), yet no clock used it. It is now a
+  clock, and needsCredential puts on it only the crew whose job title says they manage (manager, general manager, GM,
+  经理, 店长; not an office or marketing manager, a shift lead, or someone with no title), since the statute is about
+  "All managers employed by a food service establishment". Before and after: states whose staff lists start themselves
+  4, now 5; a Miami restaurant's manager list started by itself 0, now 1, and a manager hired Nov 20 is reminded from
+  Dec 10 for Dec 20 with no owner step. Twelve new checks in scripts/initiative-test.ts (six fail without the change;
+  test:agent 3716 passed). The sweep's other proved per-hire counts are employer filings, not employee credentials, and
+  are listed in item 30 as the next build. No screen's layout changed, so fit-check wasn't run; no form row changed, so
+  no guide either. Score 9.1 against Gusto's and Lindy's onboarding reminders: one more state from the rule itself, and
+  the first role-scoped clock beyond RBS; a manager with no job title in the point of sale still isn't reminded.
 
 - 2026-12-11 night (started 00:58 UTC Dec 12), autonomy builder: Washington restaurants get their food worker card
   list by themselves (item 2). The library had the row (wa-food-worker) but no clock: its proof was DOH's page, which
