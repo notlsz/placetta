@@ -829,7 +829,7 @@ const COUNTY_OF_FORM: Record<string, string> = {
   "ac-plan-check": "ALA", "ac-health-permit": "ALA", "oc-plan-check": "ORC", "oc-health-permit": "ORC", "sdc-plan-check": "SDC", "sdc-health-permit": "SDC",
   "sacc-plan-review": "SACC", "sacc-health-permit": "SACC", "kc-plan-review": "KC", "sea-food": "KC",
   "snhd-food-handler": "SNHD", "snhd-cfsm": "SNHD", "snhd-plan-review": "SNHD", "lv-food": "SNHD",
-  "mc-plan-review": "MARI", "mc-food-permit": "MARI", "mult-plan-review": "MULT", "mult-food-license": "MULT",
+  "mc-plan-review": "MARI", "mc-food-permit": "MARI", "mc-food-handler": "MARI", "mult-plan-review": "MULT", "mult-food-license": "MULT",
   "fulton-plan-review": "FULC", "fulton-food-permit": "FULC", "hc-business-tax": "HILL", "ocfl-business-tax": "ORFL", "mdc-btr": "MDC",
 };
 for (const f of FORMS) if (COUNTY_OF_FORM[f.id]) f.where = COUNTY_OF_FORM[f.id];

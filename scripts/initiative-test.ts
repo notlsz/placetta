@@ -411,6 +411,10 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(listsToStart(bistro({ goal: same("Run a restaurant in Phoenix"), stores: [phoenix] }), team), ["mc-food-handler"], "a Phoenix restaurant: the Maricopa food handler list starts by itself (before, nothing did)");
       eq(listsToStart(bistro({ goal: same("Run a restaurant in Phoenix"), stores: [phoenix], declined: [{ official: "mc-food-handler", name: same("Food handler card"), at: "2026-11-01" }] }), team), [], "...and not once the owner said it doesn't apply");
       eq(listsToStart(ws({ business: B("Lucky Leaf Gifts", "礼品"), goal: same("Sell gifts in Phoenix"), stores: [phoenix] }), team), [], "a Phoenix gift shop gets no food handler list");
+      // 2026-12-12 bug hunt: the row was filed under Phoenix, not the county, so a restaurant in Mesa, Tempe or Scottsdale
+      // (Maricopa County's code binds them all) never named the training and no list started
+      for (const [town, address] of [["Mesa", "20 E Main St, Mesa, AZ 85201"], ["Tempe", "520 S Mill Ave, Tempe, AZ 85281"], ["Scottsdale", "7014 E Camelback Rd, Scottsdale, AZ 85251"], ["Chandler", "3 S Arizona Ave, Chandler, AZ 85225"]])
+        eq(listsToStart(bistro({ goal: same(`Run a restaurant in ${town}`), stores: [store({ address })] }), team), ["mc-food-handler"], `a ${town} restaurant: Maricopa County's food handler list starts too`);
       eq(listsToStart(bistro({ goal: same("Run a restaurant in Portland"), stores: [store({ address: "1037 SW Morrison St, Portland, OR 97205" })] }), team), ["or-food-handler"], "...and Portland still gets Oregon's, not Maricopa's");
       const mcFilled = withRoster(bistro({ stores: [phoenix], apps: [app("mcfh", { official: "mc-food-handler", checklist: [] })] }), team, "Square").ws;
       ok(mcFilled.apps[0].checklist.length > 0 && mcFilled.apps[0].checklist.every(c => c.clock === "mc-food-handler"), "its rows run on the Maricopa clock", mcFilled.apps[0].checklist);

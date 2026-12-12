@@ -12711,3 +12711,19 @@ payroll or similar manager is no food manager; `NOT_FOOD` reads 办公室 and �
 
 **Rule.** When one list of job titles has just been widened to the crew's languages, every new list beside it starts
 from that widened list, not from English and Simplified Chinese.
+
+## 2026-12-12: a Mesa, Tempe or Scottsdale restaurant got no Maricopa County food handler list (bug hunt)
+
+**What broke.** 256c3c8f5 added Maricopa County's food handler training (Chapter VII of the county's Environmental Health
+Code) as a row filed under Phoenix (`where: "PHX"`). The code binds every food employee in the county, but a
+restaurant in Mesa, Tempe, Scottsdale, Chandler, Gilbert or Glendale had no "PHX" place, so its plan never named the
+training and the staff list never started. The county's other food steps were already moved to the county by
+`COUNTY_OF_FORM` in src/forms/registry.ts; the new row wasn't added there.
+
+**Why.** The same mistake that list was written to undo on Dec 9: a county's step researched for one city and filed
+under that city.
+
+**The fix.** `"mc-food-handler": "MARI"` in `COUNTY_OF_FORM`.
+
+**Rule.** A step a county health department issues is filed under the county, never the city it was first read for.
+`npm run test:lessons` now checks every step whose agency is a county health department the library knows.
