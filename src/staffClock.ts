@@ -44,6 +44,9 @@ export const CLOCKS: Clock[] = [
   // Managers only: src/staffRoster.ts needsCredential puts on this list just the crew whose job title says they manage.
   { id: "fl-food-manager", quote: "Florida law requires food managers to complete training and pass a certification exam within 30 days of employment.",
     url: "https://www2.myfloridalicense.com/hotels-restaurants/food-lodging/food-manager/", checked: "2026-12-11", what: B("food manager certification", "食品经理认证"), es: "certificación de gerente de alimentos" },
+  // Oregon's Food Handler Program Rules (OAR 333-175), as OHA's own page words them (read 2026-12-12; the library's proof)
+  { id: "or-food-handler", quote: "Food service workers are required to get a food handler card within 30 days of beginning work.",
+    url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", checked: "2026-12-12", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
 ];
 
 /** Counts an agency writes out in words (Washington's rule says "fourteen calendar days"). */
@@ -52,7 +55,7 @@ const WORDS: Record<string, number> = { seven: 7, ten: 10, fourteen: 14, fifteen
 /** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
 export function clockDays(id: string | undefined): number | null {
   const c = CLOCKS.find(x => x.id === id);
-  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment)\\b`, "i"));
+  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment|of beginning work)\\b`, "i"));
   if (!m) return null;
   return /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS[m[1].toLowerCase()];
 }

@@ -54,14 +54,17 @@ item in a row on one axis, one focus per screen).
 2. Staff clocks beyond California, Texas and Illinois: the lists start themselves wherever the library has a clock
    (src/staffClock.ts CLOCKS): California's food handler card and RBS, Texas's food handler certificate and Illinois's
    food handler training, Washington's food worker card (WAC 246-217-015, 2026-12-11 night run) and Florida's food
-   manager certification, managers only (DBPR's page and 509.039 F.S., 2026-12-12 04:00 UTC run). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
+   manager certification, managers only (DBPR's page and 509.039 F.S., 2026-12-12 04:00 UTC run), and Oregon's food
+   handler card (OHA's page, "within 30 days of beginning work", 2026-12-12 09:00 UTC run; restaurants only, since the
+   page names food service workers and Oregon's grocery stores answer to ODA, not OHA). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
    state law" (its 30 days from hire is a condition of safe harbor, not a duty); Nevada's SNHD card page
    (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
    either. Left: Illinois's BASSET (ILCC's site no longer has a BASSET page and ilga.gov's certificate chain fails in the
    shell; needs a page that opens), then the next states by restaurants in the plans, each read for a count from hire
-   before any clock: Oregon's food handler card, Arizona's counties (Maricopa), Utah and New Mexico have rows to look
-   for first; Florida's employee training (DBPR) has no library row yet.
+   before any clock: Arizona's counties (Maricopa), Utah and New Mexico have rows to look for first; Florida's
+   employee training (DBPR) has no library row yet. Oregon's grocery and market staff (ODA's retail food rules) need
+   their own read before any list for a Portland market.
 3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either. Waits on the
@@ -169,6 +172,19 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-12 09:00 UTC (Dec 12 early morning, Eastern), autonomy builder: Oregon restaurants get their food handler
+  card list by themselves (item 2). The library had no Oregon food handler row, so a Portland restaurant's plan never
+  named the card and no staff list could start. OHA's own page, read today with curl, says "Food service workers are
+  required to get a food handler card within 30 days of beginning work." with the $10 fee, the 3 years and that a food
+  manager certificate counts instead; it is now the row's proof (proof-log, proofChecks), its owner route (each worker
+  gets the card from the county or an approved provider, OWNER_KIND exam) and its clock (clockDays reads "of beginning
+  work" now). Restaurants only: the page is about food service workers. Before and after: states whose staff lists
+  start themselves 5, now 6; a Portland restaurant's list started by itself 0, now 1, and a worker hired Nov 25 is
+  reminded from Dec 15 for Dec 25 with no owner step. Nine new checks in scripts/initiative-test.ts (six fail without
+  the clock; test:agent 3742 passed; deno 872 passed); the guides and sitemaps were rebuilt (1467 form pages). No
+  screen's layout changed, so fit-check wasn't run. Score 9.2 against Gusto's and Lindy's onboarding reminders: one more
+  state from the agency's own sentence, end to end from plan to reminder; a Portland market's staff are still asked of
+  the owner until ODA's rule is read.
 - 2026-12-12 04:58 UTC (Dec 11 night, Eastern), autonomy builder: Florida restaurants get their food manager list by
   themselves, managers only (item 2, found by item 30's sweep). The library's fl-food-manager row already held a proved
   count, DBPR's "Florida law requires food managers to complete training and pass a certification exam within 30 days

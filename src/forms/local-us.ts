@@ -1476,6 +1476,14 @@ export const LOCAL_US: OfficialForm[] = [
     takesSource: SRC17("https://www.oregon.gov/dor/programs/businesses/Pages/Withholding-and-Payroll-tax.aspx"), checked: "page", fields: [],
   },
   {
+    // OHA's own food handler page (the Food Handler Program Rules, OAR 333-175), read with curl on 2026-12-12
+    id: "or-food-handler", form: "Oregon Food Handler Card (OAR 333-175, each food service worker)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Oregon Health Authority, through the county environmental health offices", "俄勒冈州卫生局（经各县环境卫生办公室）"), level: "state", where: "OR", segments: [R], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food service worker gets an Oregon food handler card within 30 days of beginning work, from the county's environmental health office or an approved online provider. The card is good for 3 years and anywhere in Oregon; a valid food manager training certificate counts instead, and a card from another state doesn't.", "每位餐饮服务员工须在开始工作后 30 天内，通过所在县的环境卫生办公室或经批准的在线机构取得俄勒冈州食品处理员卡。卡有效期 3 年，全州通用；持有有效的食品经理培训证书者可替代，外州的卡不予承认。"),
+    url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", info: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+    fee: 10, feeNote: B("$10 for the card; a duplicate from the county office is $5.", "办卡 10 美元；向县办公室补办 5 美元。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
+  },
+  {
     id: "pdx-tax", form: "Business Tax Registration (Portland Revenue Online)", title: B("Portland business tax registration", "波特兰营业税登记"),
     agency: B("City of Portland Revenue Division", "波特兰市税务处"), level: "city", where: "PDX", segments: [R, T, S, W], method: "online", order: 50,
     how: B("One Revenue Division account covers the Portland Business License Tax, the Multnomah County Business Income Tax and the Metro Supportive Housing Services tax. Register online in Portland Revenue Online with the tax ID, entity type, locations and owners, or mail, fax or bring the paper form.", "一个税务处账户涵盖波特兰营业执照税、摩特诺玛县营业所得税和大都会支持性住房服务税。通过波特兰税务在线系统登记，提供税号、实体类型、营业地点和业主信息，或邮寄、传真、现场递交纸质表格。"),
