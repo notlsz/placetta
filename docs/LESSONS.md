@@ -12461,3 +12461,23 @@ slow run and a fast one, before naming a cause: each is a race, and the cause is
 the first screen can be drawn without (a script, a font with a stand-in) is asked for after the first paint on
 purpose, not left to arrive when it happens to.
 
+
+## 2026-12-12: a check read by its last lines, and a function 4 KB under its line with nothing saying so
+
+**What happened.** The push of the opening script stopped in its first ten seconds on two checks. `test:lint` failed:
+a helper inside `openingTurn` was named `use`, which the React hooks rule reads as a hook called outside a component.
+I had run lint before the push and read its last lines, which were two old warnings; the three errors were above them
+and the exit code was 1. And "functions" failed: agent-run was 5.8 KB over its 4.6 MB line. The new module is 9.9 KB
+minified, so the function had stood about 4 KB under the line, printing "ok 4.60 MB", for nobody knows how long.
+
+**Why.** A check's answer is its exit code, and I took its tail for the answer. And the size check said only "ok" or
+"over": a function with 4 KB of room and one with 400 KB read the same.
+
+**The fix.** The helper is `call`. agent.js no longer carries its own copy of the injection detector
+(`supabase/functions/_shared/injection.ts`, 29 KB minified): it is one of agent-run's own files, imported by its
+index.ts already, and `scripts/build-agent.mjs` now has agent.js import that copy. agent-run is 22 KB under its line,
+with the new module in. `scripts/function-size.mjs` says how much room is left when it is under 60 KB.
+
+**Rule.** Read a check's exit code, never its last lines: run it as `cmd > log; echo $?`, and look in the log only
+after the code. A limit that fails at a line also says how close to the line it stands, before anyone crosses it.
+Before pushing a new server module, run `node scripts/function-size.mjs deno`.

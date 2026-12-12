@@ -2,7 +2,7 @@
   "summary": {
     "mode": "dry",
     "variant": "default",
-    "date": "2026-12-12T03:48:27.739Z",
+    "date": "2026-12-12T04:01:56.262Z",
     "scenarios": 65,
     "skipped_over_budget": 0,
     "passed": 65,
@@ -316,7 +316,7 @@
       "toolCalls": 9,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 435,
+      "ms": 474,
       "models": {},
       "reply": "Added the Flushing store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC (Application for Authority), Certificate of Occupancy for the use, with 2 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Application for Authority (dos.ny.gov), Certificate of Occupancy check (nyc.gov)",
       "modelText": "Added the Flushing store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC (Application for Authority), Certificate of Occupancy for the use, with 2 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -332,9 +332,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 435,
-        "first_words_ms": 388,
-        "done_ms": 435,
+        "ttft_ms": 473,
+        "first_words_ms": 422,
+        "done_ms": 473,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -353,63 +353,63 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 21,
-          "ms": 53,
+          "at": 33,
+          "ms": 61,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 75,
-          "ms": 311,
+          "at": 95,
+          "ms": 325,
           "r": 1
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 386,
+          "at": 421,
           "ms": 4,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 390,
-          "ms": 3,
+          "at": 425,
+          "ms": 2,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 393,
-          "ms": 3,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 396,
+          "at": 428,
           "ms": 4,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 400,
+          "at": 432,
+          "ms": 3,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 435,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 401,
-          "ms": 0,
+          "at": 436,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 402,
+          "at": 438,
           "ms": 1,
           "r": 3
         }
@@ -419,7 +419,7 @@
         "calls": 0,
         "tools": 9,
         "tool_errors": 0,
-        "wall_ms": 403,
+        "wall_ms": 439,
         "usd": 0,
         "slowest": [
           "find_official_forms",
@@ -556,7 +556,7 @@
       "toolCalls": 9,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 25,
+      "ms": 26,
       "models": {},
       "reply": "Added the San Jose store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Seller's permit, City of San José Business Tax Certificate, Health permit to operate a food facility, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), CDTFA seller's permit (cdtfa.ca.gov), Register for a Business Tax Certificate (sanjoseca.gov), Permit Application & Certification Statement (deh.santaclaracounty.gov)",
       "modelText": "Added the San Jose store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Seller's permit, City of San José Business Tax Certificate, Health permit to operate a food facility, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -572,9 +572,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 25,
-        "first_words_ms": 15,
-        "done_ms": 25,
+        "ttft_ms": 26,
+        "first_words_ms": 16,
+        "done_ms": 26,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -593,22 +593,22 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 7,
+          "at": 8,
           "ms": 1,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 8,
+          "at": 9,
           "ms": 7,
           "r": 1
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 15,
-          "ms": 3,
+          "at": 17,
+          "ms": 0,
           "r": 2
         },
         {
@@ -663,8 +663,8 @@
         "usd": 0,
         "slowest": [
           "find_official_forms",
-          "prepare_application",
-          "add_store"
+          "add_store",
+          "prepare_application"
         ]
       }
     },
@@ -796,7 +796,7 @@
       "toolCalls": 9,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 25,
+      "ms": 22,
       "models": {},
       "reply": "Added the Irvine store and prepared 5 applications on the agencies' own forms. They are Application for Employer Identification Number (EIN), Seller's permit, Food facility health permit, City of Irvine business license and LLC annual tax ($800). Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), CDTFA seller's permit (cdtfa.ca.gov), Food Facility Health Permit application (ochealthinfo.com), Business License application (cityofirvine.gov)",
       "modelText": "Added the Irvine store and prepared 5 applications on the agencies' own forms. They are Application for Employer Identification Number (EIN), Seller's permit, Food facility health permit, City of Irvine business license and LLC annual tax ($800). Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -812,9 +812,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 25,
-        "first_words_ms": 12,
-        "done_ms": 25,
+        "ttft_ms": 22,
+        "first_words_ms": 13,
+        "done_ms": 22,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -833,63 +833,63 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 4,
+          "at": 5,
           "ms": 3,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 7,
-          "ms": 5,
+          "at": 8,
+          "ms": 6,
           "r": 1
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 12,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 13,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
           "at": 14,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 15,
           "ms": 0,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 14,
-          "ms": 3,
+          "at": 15,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 16,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
           "at": 17,
-          "ms": 4,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 21,
+          "at": 18,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 22,
+          "at": 19,
           "ms": 0,
           "r": 3
         }
@@ -899,12 +899,12 @@
         "calls": 0,
         "tools": 9,
         "tool_errors": 0,
-        "wall_ms": 22,
+        "wall_ms": 19,
         "usd": 0,
         "slowest": [
           "find_official_forms",
-          "prepare_application",
-          "add_store"
+          "add_store",
+          "prepare_application"
         ]
       }
     },
@@ -1036,7 +1036,7 @@
       "toolCalls": 11,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 28,
+      "ms": 24,
       "models": {},
       "reply": "Added the Houston store and prepared 7 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Application for Registration of a Foreign LLC, Assumed Name Certificate (DBA), with 4 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Form 304 (sos.texas.gov), Form 503 (sos.texas.gov)",
       "modelText": "Added the Houston store and prepared 7 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Application for Registration of a Foreign LLC, Assumed Name Certificate (DBA), with 4 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -1054,9 +1054,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 28,
+        "ttft_ms": 24,
         "first_words_ms": 9,
-        "done_ms": 28,
+        "done_ms": 24,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -1075,29 +1075,22 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 3,
-          "ms": 1,
+          "at": 4,
+          "ms": 0,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
           "at": 4,
-          "ms": 5,
+          "ms": 6,
           "r": 1
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 9,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
           "at": 10,
-          "ms": 1,
+          "ms": 0,
           "r": 2
         },
         {
@@ -1111,14 +1104,21 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 11,
-          "ms": 3,
+          "ms": 0,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 14,
-          "ms": 1,
+          "at": 12,
+          "ms": 2,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 15,
+          "ms": 0,
           "r": 2
         },
         {
@@ -1139,13 +1139,13 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 20,
-          "ms": 5,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 25,
+          "at": 21,
           "ms": 0,
           "r": 3
         }
@@ -1155,7 +1155,7 @@
         "calls": 0,
         "tools": 11,
         "tool_errors": 0,
-        "wall_ms": 25,
+        "wall_ms": 21,
         "usd": 0,
         "slowest": [
           "find_official_forms",
@@ -1292,7 +1292,7 @@
       "toolCalls": 9,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 17,
+      "ms": 18,
       "models": {},
       "reply": "Added the Phoenix store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Transaction privilege tax (TPT) license, Building permit and Certificate of Occupancy, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Foreign Registration Statement (azcc.gov), Arizona Joint Tax Application (azdor.gov), Construction Permit Plan Review Application and Certificate of Occupancy (phoenix.gov)",
       "modelText": "Added the Phoenix store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Transaction privilege tax (TPT) license, Building permit and Certificate of Occupancy, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -1308,9 +1308,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 16,
-        "first_words_ms": 8,
-        "done_ms": 16,
+        "ttft_ms": 18,
+        "first_words_ms": 10,
+        "done_ms": 18,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -1329,43 +1329,22 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 2,
+          "at": 3,
           "ms": 1,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 3,
-          "ms": 5,
+          "at": 4,
+          "ms": 6,
           "r": 1
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 8,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 9,
-          "ms": 1,
-          "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
           "at": 10,
           "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 11,
-          "ms": 0,
           "r": 2
         },
         {
@@ -1384,8 +1363,29 @@
         },
         {
           "k": "tool",
-          "n": "add_deadline",
+          "n": "prepare_application",
+          "at": 12,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
           "at": 13,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 14,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "add_deadline",
+          "at": 15,
           "ms": 0,
           "r": 3
         }
@@ -1395,7 +1395,7 @@
         "calls": 0,
         "tools": 9,
         "tool_errors": 0,
-        "wall_ms": 13,
+        "wall_ms": 15,
         "usd": 0,
         "slowest": [
           "find_official_forms",
@@ -1548,7 +1548,7 @@
       ],
       "sim": {
         "ttft_ms": 18,
-        "first_words_ms": 10,
+        "first_words_ms": 11,
         "done_ms": 18,
         "usd": 0,
         "input": 0,
@@ -1568,36 +1568,22 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 5,
+          "at": 6,
           "ms": 0,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 5,
+          "at": 6,
           "ms": 5,
           "r": 1
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 10,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
           "at": 11,
           "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 12,
-          "ms": 0,
           "r": 2
         },
         {
@@ -1611,13 +1597,27 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 13,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 13,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 14,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 14,
+          "at": 15,
           "ms": 0,
           "r": 3
         }
@@ -1627,7 +1627,7 @@
         "calls": 0,
         "tools": 8,
         "tool_errors": 0,
-        "wall_ms": 14,
+        "wall_ms": 15,
         "usd": 0,
         "slowest": [
           "find_official_forms",
@@ -1764,7 +1764,7 @@
       "toolCalls": 8,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 17,
+      "ms": 18,
       "models": {},
       "reply": "Added the Seattle store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state company, Washington business license (state tax registration), Seattle business license tax certificate, with 1 more. Each still needs answers or documents from you, listed on each one. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Foreign Registration Statement (sos.wa.gov), Business License Application (dor.wa.gov), Seattle Business License Tax Certificate (seattle.gov)",
       "modelText": "Added the Seattle store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state company, Washington business license (state tax registration), Seattle business license tax certificate, with 1 more. Each still needs answers or documents from you, listed on each one. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -1779,9 +1779,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 17,
+        "ttft_ms": 18,
         "first_words_ms": 9,
-        "done_ms": 17,
+        "done_ms": 18,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -1814,13 +1814,6 @@
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 9,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
           "at": 10,
           "ms": 0,
           "r": 2
@@ -1829,20 +1822,27 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 10,
-          "ms": 3,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 13,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 14,
+          "at": 11,
+          "ms": 2,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 13,
+          "ms": 2,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 15,
           "ms": 0,
           "r": 2
         },
@@ -1850,7 +1850,7 @@
           "k": "tool",
           "n": "add_deadline",
           "at": 15,
-          "ms": 0,
+          "ms": 1,
           "r": 3
         }
       ],
@@ -1859,12 +1859,12 @@
         "calls": 0,
         "tools": 8,
         "tool_errors": 0,
-        "wall_ms": 15,
+        "wall_ms": 16,
         "usd": 0,
         "slowest": [
           "find_official_forms",
           "prepare_application",
-          "add_store"
+          "prepare_application"
         ]
       }
     },
@@ -1996,7 +1996,7 @@
       "toolCalls": 11,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 18,
+      "ms": 19,
       "models": {},
       "reply": "Added the Miami store and prepared 7 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Florida sales tax and reemployment tax registration, with 4 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Application by Foreign Limited Liability Company for Authorization to Transact Business in Florida (flsenate.gov), Form DR-1 (floridarevenue.com)",
       "modelText": "Added the Miami store and prepared 7 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Florida sales tax and reemployment tax registration, with 4 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -2014,9 +2014,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 18,
+        "ttft_ms": 19,
         "first_words_ms": 9,
-        "done_ms": 18,
+        "done_ms": 19,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -2050,14 +2050,7 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 9,
-          "ms": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 10,
-          "ms": 0,
+          "ms": 1,
           "r": 2
         },
         {
@@ -2071,7 +2064,14 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 11,
-          "ms": 1,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 12,
+          "ms": 0,
           "r": 2
         },
         {
@@ -2105,8 +2105,8 @@
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 15,
-          "ms": 1,
+          "at": 16,
+          "ms": 0,
           "r": 3
         }
       ],
@@ -2252,7 +2252,7 @@
       "toolCalls": 13,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 29,
+      "ms": 26,
       "models": {},
       "reply": "Added the Boston store and prepared 8 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Sales tax registration, Boston business certificate (DBA), Common Victualler License, with 3 more. Each still needs answers or documents from you, listed on each one. 2 more items are not filings but things to buy or earn, and are on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Foreign Limited Liability Company Application for Registration (sec.state.ma.us), MassTaxConnect registration (mass.gov), Business Certificate (boston.gov)",
       "modelText": "Added the Boston store and prepared 8 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Sales tax registration, Boston business certificate (DBA), Common Victualler License, with 3 more. Each still needs answers or documents from you, listed on each one. 2 more items are not filings but things to buy or earn, and are on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -2272,9 +2272,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 29,
+        "ttft_ms": 26,
         "first_words_ms": 10,
-        "done_ms": 29,
+        "done_ms": 26,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -2301,35 +2301,14 @@
           "k": "tool",
           "n": "find_official_forms",
           "at": 5,
-          "ms": 5,
+          "ms": 6,
           "r": 1
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 10,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 11,
-          "ms": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
           "at": 11,
           "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 12,
-          "ms": 0,
           "r": 2
         },
         {
@@ -2350,6 +2329,13 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 13,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 13,
           "ms": 1,
           "r": 2
         },
@@ -2357,28 +2343,42 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 14,
-          "ms": 4,
+          "ms": 0,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 18,
-          "ms": 3,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 21,
+          "at": 14,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
+          "n": "prepare_application",
+          "at": 16,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 16,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 17,
+          "ms": 2,
+          "r": 2
+        },
+        {
+          "k": "tool",
           "n": "add_deadline",
-          "at": 23,
-          "ms": 3,
+          "at": 19,
+          "ms": 4,
           "r": 3
         }
       ],
@@ -2387,11 +2387,11 @@
         "calls": 0,
         "tools": 13,
         "tool_errors": 0,
-        "wall_ms": 26,
+        "wall_ms": 23,
         "usd": 0,
         "slowest": [
           "find_official_forms",
-          "prepare_application",
+          "add_deadline",
           "prepare_application"
         ]
       }
@@ -2524,7 +2524,7 @@
       "toolCalls": 9,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 14,
+      "ms": 15,
       "models": {},
       "reply": "Added the Atlanta store and prepared 5 applications on the agencies' own forms. They are Application for Employer Identification Number (EIN), Registration of an out-of-state company, Sales tax registration, Atlanta business license and Food service permit. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n\nSources: Form SS-4 (irs.gov), Application for Certificate of Authority (georgia.gov), Georgia Tax Center registration (dor.georgia.gov), Business Occupational Tax Certificate (atlantaga.gov)",
       "modelText": "Added the Atlanta store and prepared 5 applications on the agencies' own forms. They are Application for Employer Identification Number (EIN), Registration of an out-of-state company, Sales tax registration, Atlanta business license and Food service permit. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.\n",
@@ -2540,9 +2540,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 14,
-        "first_words_ms": 8,
-        "done_ms": 14,
+        "ttft_ms": 15,
+        "first_words_ms": 9,
+        "done_ms": 15,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -2562,29 +2562,15 @@
           "k": "tool",
           "n": "add_store",
           "at": 3,
-          "ms": 1,
+          "ms": 2,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 4,
+          "at": 5,
           "ms": 4,
           "r": 1
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 8,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 9,
-          "ms": 0,
-          "r": 2
         },
         {
           "k": "tool",
@@ -2611,14 +2597,28 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 11,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 11,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 12,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 12,
-          "ms": 1,
+          "at": 13,
+          "ms": 0,
           "r": 3
         }
       ],
@@ -2764,7 +2764,7 @@
       "toolCalls": 9,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 83,
+      "ms": 85,
       "models": {},
       "reply": "已添加法拉盛门店，并按各机构的官方表格准备了 5 项申请。包括雇主识别号（EIN）申请、外州 LLC 在纽约州注册（营业授权申请）、符合用途的占用证，另有 2 项。每项还需要您的信息或文件，缺什么都列在该项里。另有 1 项不是申请，而是要购买或由员工取得的，已一并列入。计划开业日 2027-04-01 已加入日期。未经您批准不会提交。\n\n来源：Form SS-4（irs.gov）、Application for Authority（dos.ny.gov）、Certificate of Occupancy check（nyc.gov）",
       "modelText": "已添加法拉盛门店，并按各机构的官方表格准备了 5 项申请。包括雇主识别号（EIN）申请、外州 LLC 在纽约州注册（营业授权申请）、符合用途的占用证，另有 2 项。每项还需要您的信息或文件，缺什么都列在该项里。另有 1 项不是申请，而是要购买或由员工取得的，已一并列入。计划开业日 2027-04-01 已加入日期。未经您批准不会提交。\n",
@@ -2780,9 +2780,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 83,
-        "first_words_ms": 68,
-        "done_ms": 83,
+        "ttft_ms": 85,
+        "first_words_ms": 69,
+        "done_ms": 85,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -2802,22 +2802,15 @@
           "k": "tool",
           "n": "add_store",
           "at": 6,
-          "ms": 20,
+          "ms": 21,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 26,
-          "ms": 43,
+          "at": 27,
+          "ms": 42,
           "r": 1
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 69,
-          "ms": 1,
-          "r": 2
         },
         {
           "k": "tool",
@@ -2830,13 +2823,6 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 71,
-          "ms": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 71,
           "ms": 1,
           "r": 2
         },
@@ -2851,13 +2837,27 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 72,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 73,
           "ms": 0,
           "r": 2
         },
         {
           "k": "tool",
-          "n": "add_deadline",
+          "n": "prepare_application",
           "at": 73,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "add_deadline",
+          "at": 74,
           "ms": 0,
           "r": 3
         }
@@ -2867,7 +2867,7 @@
         "calls": 0,
         "tools": 9,
         "tool_errors": 0,
-        "wall_ms": 73,
+        "wall_ms": 74,
         "usd": 0,
         "slowest": [
           "find_official_forms",
@@ -3063,7 +3063,14 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 12,
-          "ms": 1,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 13,
+          "ms": 0,
           "r": 2
         },
         {
@@ -3089,16 +3096,9 @@
         },
         {
           "k": "tool",
-          "n": "prepare_application",
+          "n": "add_deadline",
           "at": 15,
           "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "add_deadline",
-          "at": 16,
-          "ms": 0,
           "r": 3
         }
       ],
@@ -3261,7 +3261,7 @@
       ],
       "sim": {
         "ttft_ms": 16,
-        "first_words_ms": 10,
+        "first_words_ms": 9,
         "done_ms": 16,
         "usd": 0,
         "input": 0,
@@ -3289,8 +3289,15 @@
           "k": "tool",
           "n": "find_official_forms",
           "at": 5,
-          "ms": 5,
+          "ms": 4,
           "r": 1
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 9,
+          "ms": 1,
+          "r": 2
         },
         {
           "k": "tool",
@@ -3329,15 +3336,8 @@
         },
         {
           "k": "tool",
-          "n": "prepare_application",
-          "at": 13,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
           "n": "add_deadline",
-          "at": 14,
+          "at": 13,
           "ms": 0,
           "r": 3
         }
@@ -3347,7 +3347,7 @@
         "calls": 0,
         "tools": 9,
         "tool_errors": 0,
-        "wall_ms": 14,
+        "wall_ms": 13,
         "usd": 0,
         "slowest": [
           "find_official_forms",
@@ -3484,7 +3484,7 @@
       "toolCalls": 11,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 19,
+      "ms": 21,
       "models": {},
       "reply": "已添加休斯顿门店，并按各机构的官方表格准备了 7 项申请。包括雇主识别号（EIN）申请、外州/外国 LLC 注册申请、假定名称证书（DBA），另有 4 项。每项还需要您的信息或文件，缺什么都列在该项里。另有 1 项不是申请，而是要购买或由员工取得的，已一并列入。计划开业日 2027-04-01 已加入日期。未经您批准不会提交。\n\n来源：Form SS-4（irs.gov）、Form 304（sos.texas.gov）、Form 503（sos.texas.gov）",
       "modelText": "已添加休斯顿门店，并按各机构的官方表格准备了 7 项申请。包括雇主识别号（EIN）申请、外州/外国 LLC 注册申请、假定名称证书（DBA），另有 4 项。每项还需要您的信息或文件，缺什么都列在该项里。另有 1 项不是申请，而是要购买或由员工取得的，已一并列入。计划开业日 2027-04-01 已加入日期。未经您批准不会提交。\n",
@@ -3502,9 +3502,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 19,
-        "first_words_ms": 9,
-        "done_ms": 19,
+        "ttft_ms": 21,
+        "first_words_ms": 10,
+        "done_ms": 21,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -3524,22 +3524,15 @@
           "k": "tool",
           "n": "add_store",
           "at": 3,
-          "ms": 2,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 5,
-          "ms": 4,
+          "at": 4,
+          "ms": 6,
           "r": 1
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 9,
-          "ms": 1,
-          "r": 2
         },
         {
           "k": "tool",
@@ -3552,28 +3545,21 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 11,
-          "ms": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 11,
-          "ms": 2,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 13,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 14,
+          "at": 12,
           "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 12,
+          "ms": 2,
           "r": 2
         },
         {
@@ -3592,8 +3578,22 @@
         },
         {
           "k": "tool",
-          "n": "add_deadline",
+          "n": "prepare_application",
           "at": 16,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 17,
+          "ms": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "add_deadline",
+          "at": 18,
           "ms": 0,
           "r": 3
         }
@@ -3603,12 +3603,12 @@
         "calls": 0,
         "tools": 11,
         "tool_errors": 0,
-        "wall_ms": 16,
+        "wall_ms": 18,
         "usd": 0,
         "slowest": [
           "find_official_forms",
-          "add_store",
-          "prepare_application"
+          "prepare_application",
+          "add_store"
         ]
       }
     },
@@ -3740,7 +3740,7 @@
       "toolCalls": 8,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 15,
+      "ms": 16,
       "models": {},
       "reply": "已添加西雅图门店，并按各机构的官方表格准备了 5 项申请。包括雇主识别号（EIN）申请、外州公司在华盛顿州注册、华盛顿州营业执照（州税务登记），另有 2 项。每项还需要您的信息或文件，缺什么都列在该项里。计划开业日 2027-04-01 已加入日期。未经您批准不会提交。\n\n来源：Form SS-4（irs.gov）、Foreign Registration Statement（sos.wa.gov）、Business License Application（dor.wa.gov）",
       "modelText": "已添加西雅图门店，并按各机构的官方表格准备了 5 项申请。包括雇主识别号（EIN）申请、外州公司在华盛顿州注册、华盛顿州营业执照（州税务登记），另有 2 项。每项还需要您的信息或文件，缺什么都列在该项里。计划开业日 2027-04-01 已加入日期。未经您批准不会提交。\n",
@@ -3755,9 +3755,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 15,
-        "first_words_ms": 8,
-        "done_ms": 15,
+        "ttft_ms": 16,
+        "first_words_ms": 9,
+        "done_ms": 16,
         "usd": 0,
         "input": 0,
         "cache_read": 0,
@@ -3777,22 +3777,15 @@
           "k": "tool",
           "n": "add_store",
           "at": 3,
-          "ms": 0,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 3,
+          "at": 4,
           "ms": 5,
           "r": 1
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 8,
-          "ms": 1,
-          "r": 2
         },
         {
           "k": "tool",
@@ -3805,7 +3798,7 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 10,
-          "ms": 1,
+          "ms": 0,
           "r": 2
         },
         {
@@ -3819,14 +3812,21 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 12,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 13,
           "ms": 0,
           "r": 2
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 12,
-          "ms": 1,
+          "at": 14,
+          "ms": 0,
           "r": 3
         }
       ],
@@ -3835,11 +3835,11 @@
         "calls": 0,
         "tools": 8,
         "tool_errors": 0,
-        "wall_ms": 13,
+        "wall_ms": 14,
         "usd": 0,
         "slowest": [
           "find_official_forms",
-          "prepare_application",
+          "add_store",
           "prepare_application"
         ]
       }
@@ -3956,7 +3956,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 31,
+      "ms": 33,
       "models": {
         "dry:scripted": 6
       },
@@ -3966,9 +3966,9 @@
         "review_documents"
       ],
       "sim": {
-        "ttft_ms": 1903,
-        "first_words_ms": 1903,
-        "done_ms": 10946,
+        "ttft_ms": 1904,
+        "first_words_ms": 1904,
+        "done_ms": 10948,
         "usd": 0.103854,
         "input": 49187,
         "cache_read": 0,
@@ -3988,6 +3988,17 @@
           "k": "model",
           "n": "plan",
           "at": 6,
+          "ms": 2,
+          "in": 0,
+          "out": 0,
+          "read": 0,
+          "write": 0,
+          "r": 1
+        },
+        {
+          "k": "model",
+          "n": "extract",
+          "at": 11,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -3998,7 +4009,7 @@
         {
           "k": "model",
           "n": "extract",
-          "at": 10,
+          "at": 13,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -4009,7 +4020,7 @@
         {
           "k": "model",
           "n": "extract",
-          "at": 12,
+          "at": 15,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -4020,18 +4031,7 @@
         {
           "k": "model",
           "n": "extract",
-          "at": 14,
-          "ms": 0,
-          "in": 0,
-          "out": 0,
-          "read": 0,
-          "write": 0,
-          "r": 1
-        },
-        {
-          "k": "model",
-          "n": "extract",
-          "at": 16,
+          "at": 17,
           "ms": 0,
           "in": 0,
           "out": 0,
@@ -4042,15 +4042,15 @@
         {
           "k": "tool",
           "n": "review_documents",
-          "at": 7,
+          "at": 8,
           "ms": 11,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 18,
-          "ms": 1,
+          "at": 20,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4063,7 +4063,7 @@
         "calls": 6,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 19,
+        "wall_ms": 20,
         "usd": 0,
         "slowest": [
           "review_documents",
@@ -4184,7 +4184,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 24,
+      "ms": 25,
       "models": {
         "dry:scripted": 5
       },
@@ -4197,7 +4197,7 @@
       "sim": {
         "ttft_ms": 1332,
         "first_words_ms": 1332,
-        "done_ms": 6730,
+        "done_ms": 6731,
         "usd": 0.064209,
         "input": 29214,
         "cache_read": 27510,
@@ -4216,19 +4216,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 2,
+          "at": 3,
           "ms": 2,
-          "in": 0,
-          "out": 0,
-          "read": 0,
-          "write": 0,
-          "r": 1
-        },
-        {
-          "k": "model",
-          "n": "extract",
-          "at": 5,
-          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4239,7 +4228,18 @@
           "k": "model",
           "n": "extract",
           "at": 6,
-          "ms": 1,
+          "ms": 0,
+          "in": 0,
+          "out": 0,
+          "read": 0,
+          "write": 0,
+          "r": 1
+        },
+        {
+          "k": "model",
+          "n": "extract",
+          "at": 8,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4249,15 +4249,15 @@
         {
           "k": "tool",
           "n": "review_documents",
-          "at": 4,
+          "at": 5,
           "ms": 5,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 9,
-          "ms": 1,
+          "at": 11,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4267,15 +4267,15 @@
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 10,
+          "at": 11,
           "ms": 3,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 13,
-          "ms": 2,
+          "at": 15,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4288,7 +4288,7 @@
         "calls": 5,
         "tools": 2,
         "tool_errors": 0,
-        "wall_ms": 15,
+        "wall_ms": 16,
         "usd": 0,
         "slowest": [
           "review_documents",
@@ -4440,8 +4440,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 1,
+          "at": 4,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4469,8 +4469,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 6,
-          "ms": 1,
+          "at": 7,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4488,7 +4488,7 @@
         "slowest": [
           "review_documents",
           "plan",
-          "plan"
+          "extract"
         ]
       }
     },
@@ -4604,7 +4604,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 22,
+      "ms": 24,
       "models": {
         "dry:scripted": 2
       },
@@ -4616,7 +4616,7 @@
       "sim": {
         "ttft_ms": 1493,
         "first_words_ms": 1493,
-        "done_ms": 1927,
+        "done_ms": 1928,
         "usd": 0.03098,
         "input": 13908,
         "cache_read": 26445,
@@ -4635,8 +4635,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 7,
-          "ms": 1,
+          "at": 8,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4647,14 +4647,14 @@
           "k": "tool",
           "n": "check_progress",
           "at": 8,
-          "ms": 2,
+          "ms": 3,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 10,
-          "ms": 2,
+          "at": 11,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4788,7 +4788,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 14,
+      "ms": 15,
       "models": {
         "dry:scripted": 2
       },
@@ -4800,7 +4800,7 @@
       "sim": {
         "ttft_ms": 1019,
         "first_words_ms": 1019,
-        "done_ms": 1359,
+        "done_ms": 1360,
         "usd": 0.008427,
         "input": 2075,
         "cache_read": 38270,
@@ -4820,7 +4820,7 @@
           "k": "model",
           "n": "plan",
           "at": 5,
-          "ms": 1,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -4830,8 +4830,8 @@
         {
           "k": "tool",
           "n": "check_progress",
-          "at": 6,
-          "ms": 4,
+          "at": 7,
+          "ms": 3,
           "r": 1
         },
         {
@@ -4968,7 +4968,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 22,
+      "ms": 19,
       "models": {
         "dry:scripted": 2
       },
@@ -4978,9 +4978,9 @@
         "check_progress"
       ],
       "sim": {
-        "ttft_ms": 1679,
-        "first_words_ms": 1679,
-        "done_ms": 2138,
+        "ttft_ms": 1674,
+        "first_words_ms": 1674,
+        "done_ms": 2135,
         "usd": 0.040743,
         "input": 18552,
         "cache_read": 30994,
@@ -5017,8 +5017,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 6,
-          "ms": 6,
+          "at": 5,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -5031,7 +5031,7 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 12,
+        "wall_ms": 7,
         "usd": 0,
         "slowest": [
           "plan",
@@ -5310,7 +5310,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 13,
+      "ms": 14,
       "models": {
         "dry:scripted": 3
       },
@@ -5321,9 +5321,9 @@
         "draft_message"
       ],
       "sim": {
-        "ttft_ms": 3113,
-        "first_words_ms": 3113,
-        "done_ms": 3465,
+        "ttft_ms": 3114,
+        "first_words_ms": 3114,
+        "done_ms": 3466,
         "usd": 0.037889,
         "input": 15690,
         "cache_read": 50901,
@@ -5342,7 +5342,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 4,
           "ms": 0,
           "in": 0,
           "out": 0,
@@ -5353,14 +5353,14 @@
         {
           "k": "tool",
           "n": "check_progress",
-          "at": 3,
-          "ms": 1,
+          "at": 4,
+          "ms": 2,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
+          "at": 6,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -5371,14 +5371,14 @@
         {
           "k": "tool",
           "n": "draft_message",
-          "at": 7,
+          "at": 8,
           "ms": 1,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 9,
+          "at": 10,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -5392,11 +5392,11 @@
         "calls": 3,
         "tools": 2,
         "tool_errors": 0,
-        "wall_ms": 10,
+        "wall_ms": 11,
         "usd": 0,
         "slowest": [
-          "plan",
           "check_progress",
+          "plan",
           "draft_message"
         ]
       }
@@ -5517,7 +5517,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 17,
+      "ms": 18,
       "models": {
         "dry:scripted": 3
       },
@@ -5550,7 +5550,7 @@
           "k": "model",
           "n": "plan",
           "at": 3,
-          "ms": 0,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -5560,8 +5560,8 @@
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 3,
-          "ms": 3,
+          "at": 4,
+          "ms": 2,
           "r": 1
         },
         {
@@ -5579,14 +5579,14 @@
           "k": "tool",
           "n": "ask_owner",
           "at": 7,
-          "ms": 0,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 7,
-          "ms": 2,
+          "at": 8,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -5720,7 +5720,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 9,
+      "ms": 10,
       "models": {
         "dry:scripted": 3
       },
@@ -5782,7 +5782,7 @@
           "k": "tool",
           "n": "ask_owner",
           "at": 6,
-          "ms": 1,
+          "ms": 0,
           "r": 2
         },
         {
@@ -5919,7 +5919,7 @@
       "toolCalls": 3,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 17,
+      "ms": 19,
       "models": {
         "dry:scripted": 3
       },
@@ -5931,9 +5931,9 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 2876,
-        "first_words_ms": 2876,
-        "done_ms": 3353,
+        "ttft_ms": 2878,
+        "first_words_ms": 2878,
+        "done_ms": 3355,
         "usd": 0.038946,
         "input": 16244,
         "cache_read": 51486,
@@ -5952,7 +5952,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 5,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -5963,21 +5963,21 @@
         {
           "k": "tool",
           "n": "check_progress",
-          "at": 4,
+          "at": 6,
           "ms": 6,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 5,
-          "ms": 5,
+          "at": 6,
+          "ms": 6,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 11,
+          "at": 12,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -5988,15 +5988,15 @@
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 12,
-          "ms": 0,
+          "at": 13,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 12,
-          "ms": 2,
+          "at": 15,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -6009,7 +6009,7 @@
         "calls": 3,
         "tools": 3,
         "tool_errors": 0,
-        "wall_ms": 14,
+        "wall_ms": 16,
         "usd": 0,
         "slowest": [
           "check_progress",
@@ -6130,7 +6130,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 16,
+      "ms": 19,
       "models": {
         "dry:scripted": 3
       },
@@ -6142,7 +6142,7 @@
       "sim": {
         "ttft_ms": 1490,
         "first_words_ms": 1490,
-        "done_ms": 4836,
+        "done_ms": 4838,
         "usd": 0.075045,
         "input": 36143,
         "cache_read": 8988,
@@ -6172,8 +6172,8 @@
         {
           "k": "model",
           "n": "extract",
-          "at": 4,
-          "ms": 1,
+          "at": 5,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -6190,7 +6190,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 6,
+          "at": 7,
           "ms": 0,
           "in": 0,
           "out": 0,
@@ -6204,7 +6204,7 @@
         "calls": 3,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 6,
+        "wall_ms": 7,
         "usd": 0,
         "slowest": [
           "review_documents",
@@ -6493,7 +6493,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 16,
+      "ms": 17,
       "models": {
         "dry:scripted": 2
       },
@@ -6504,9 +6504,9 @@
         "inspection_guide"
       ],
       "sim": {
-        "ttft_ms": 2062,
-        "first_words_ms": 2062,
-        "done_ms": 2427,
+        "ttft_ms": 2063,
+        "first_words_ms": 2063,
+        "done_ms": 2428,
         "usd": 0.012029,
         "input": 3110,
         "cache_read": 45389,
@@ -6544,14 +6544,14 @@
           "k": "tool",
           "n": "inspection_guide",
           "at": 6,
-          "ms": 5,
+          "ms": 6,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
           "at": 12,
-          "ms": 1,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -6564,12 +6564,12 @@
         "calls": 2,
         "tools": 2,
         "tool_errors": 0,
-        "wall_ms": 13,
+        "wall_ms": 14,
         "usd": 0,
         "slowest": [
           "inspection_guide",
           "plan",
-          "set_plan"
+          "plan"
         ]
       }
     },
@@ -6693,7 +6693,7 @@
       "toolCalls": 23,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 55,
+      "ms": 60,
       "models": {
         "dry:scripted": 5
       },
@@ -6725,9 +6725,9 @@
         "request_filing_approval"
       ],
       "sim": {
-        "ttft_ms": 18546,
-        "first_words_ms": 3479,
-        "done_ms": 19010,
+        "ttft_ms": 18550,
+        "first_words_ms": 3480,
+        "done_ms": 19015,
         "usd": 0.086838,
         "input": 31675,
         "cache_read": 107384,
@@ -6765,41 +6765,41 @@
           "k": "tool",
           "n": "find_official_forms",
           "at": 6,
-          "ms": 5,
+          "ms": 6,
           "r": 1
         },
         {
           "k": "tool",
           "n": "add_store",
-          "at": 11,
-          "ms": 1,
+          "at": 12,
+          "ms": 2,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 12,
+          "at": 14,
           "ms": 4,
           "r": 1
         },
         {
           "k": "tool",
           "n": "add_store",
-          "at": 16,
+          "at": 19,
           "ms": 0,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 16,
+          "at": 19,
           "ms": 4,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 22,
+          "at": 25,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -6810,50 +6810,50 @@
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 24,
+          "at": 27,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 28,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 29,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 30,
           "ms": 0,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 24,
+          "at": 30,
           "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 25,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 26,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 27,
-          "ms": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 27,
+          "at": 31,
           "ms": 1,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 30,
-          "ms": 3,
+          "at": 33,
+          "ms": 4,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -6863,43 +6863,43 @@
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 33,
-          "ms": 4,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 38,
-          "ms": 4,
+          "at": 37,
+          "ms": 5,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
           "at": 42,
+          "ms": 4,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 46,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 43,
+          "at": 47,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 44,
-          "ms": 0,
+          "at": 48,
+          "ms": 1,
           "r": 3
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 46,
-          "ms": 1,
+          "at": 50,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -6909,49 +6909,49 @@
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 47,
+          "at": 52,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 48,
+          "at": 53,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
+          "at": 53,
+          "ms": 1,
+          "r": 4
+        },
+        {
+          "k": "tool",
+          "n": "request_filing_approval",
+          "at": 54,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
+          "at": 54,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
-          "ms": 0,
-          "r": 4
-        },
-        {
-          "k": "tool",
-          "n": "request_filing_approval",
-          "at": 49,
+          "at": 54,
           "ms": 1,
           "r": 4
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 52,
+          "at": 56,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -6965,11 +6965,11 @@
         "calls": 5,
         "tools": 23,
         "tool_errors": 0,
-        "wall_ms": 54,
+        "wall_ms": 58,
         "usd": 0,
         "slowest": [
           "find_official_forms",
-          "find_official_forms",
+          "fill_fields",
           "find_official_forms"
         ]
       }
@@ -7082,7 +7082,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 15,
+      "ms": 16,
       "models": {
         "dry:scripted": 3
       },
@@ -7095,7 +7095,7 @@
       "sim": {
         "ttft_ms": 2498,
         "first_words_ms": 2498,
-        "done_ms": 2737,
+        "done_ms": 2738,
         "usd": 0.017616,
         "input": 4942,
         "cache_read": 65519,
@@ -7115,7 +7115,7 @@
           "k": "model",
           "n": "plan",
           "at": 3,
-          "ms": 1,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -7125,15 +7125,15 @@
         {
           "k": "tool",
           "n": "check_progress",
-          "at": 4,
-          "ms": 1,
+          "at": 5,
+          "ms": 0,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
-          "ms": 2,
+          "at": 6,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -7143,15 +7143,15 @@
         {
           "k": "tool",
           "n": "draft_document",
-          "at": 7,
+          "at": 8,
           "ms": 3,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 11,
-          "ms": 2,
+          "at": 12,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -7281,7 +7281,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 10,
+      "ms": 11,
       "models": {
         "dry:scripted": 2
       },
@@ -7293,7 +7293,7 @@
       "sim": {
         "ttft_ms": 1966,
         "first_words_ms": 1966,
-        "done_ms": 2329,
+        "done_ms": 2330,
         "usd": 0.03028,
         "input": 13316,
         "cache_read": 27788,
@@ -7653,8 +7653,8 @@
       "modelText": "What kind of shop, and in which city?\n",
       "tools": [],
       "sim": {
-        "ttft_ms": 725,
-        "first_words_ms": 725,
+        "ttft_ms": 726,
+        "first_words_ms": 726,
         "done_ms": 926,
         "usd": 0.019476,
         "input": 9293,
@@ -7675,7 +7675,7 @@
           "k": "model",
           "n": "plan",
           "at": 3,
-          "ms": 0,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -7688,7 +7688,7 @@
         "calls": 1,
         "tools": 0,
         "tool_errors": 0,
-        "wall_ms": 3,
+        "wall_ms": 4,
         "usd": 0,
         "slowest": [
           "plan"
@@ -7807,7 +7807,7 @@
       "toolCalls": 0,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 4,
+      "ms": 7,
       "models": {
         "dry:scripted": 1
       },
@@ -7815,9 +7815,9 @@
       "modelText": "您想开什么店，开在哪个城市？\n",
       "tools": [],
       "sim": {
-        "ttft_ms": 688,
-        "first_words_ms": 688,
-        "done_ms": 938,
+        "ttft_ms": 691,
+        "first_words_ms": 691,
+        "done_ms": 941,
         "usd": 0.017739,
         "input": 8357,
         "cache_read": 8246,
@@ -7836,8 +7836,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 1,
+          "at": 5,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -7850,7 +7850,7 @@
         "calls": 1,
         "tools": 0,
         "tool_errors": 0,
-        "wall_ms": 4,
+        "wall_ms": 7,
         "usd": 0,
         "slowest": [
           "plan"
@@ -7969,7 +7969,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 8,
+      "ms": 15,
       "models": {
         "dry:scripted": 2
       },
@@ -7979,9 +7979,9 @@
         "request_filing_approval"
       ],
       "sim": {
-        "ttft_ms": 1602,
-        "first_words_ms": 1602,
-        "done_ms": 2040,
+        "ttft_ms": 1606,
+        "first_words_ms": 1606,
+        "done_ms": 2046,
         "usd": 0.030727,
         "input": 13646,
         "cache_read": 28052,
@@ -8000,7 +8000,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 5,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -8011,15 +8011,15 @@
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 4,
-          "ms": 0,
+          "at": 6,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 4,
-          "ms": 2,
+          "at": 7,
+          "ms": 3,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8032,7 +8032,7 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 6,
+        "wall_ms": 10,
         "usd": 0,
         "slowest": [
           "plan",
@@ -8149,7 +8149,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 10,
+      "ms": 16,
       "models": {
         "dry:scripted": 2
       },
@@ -8159,9 +8159,9 @@
         "check_progress"
       ],
       "sim": {
-        "ttft_ms": 1600,
-        "first_words_ms": 1600,
-        "done_ms": 2264,
+        "ttft_ms": 1605,
+        "first_words_ms": 1605,
+        "done_ms": 2270,
         "usd": 0.036993,
         "input": 16681,
         "cache_read": 29217,
@@ -8180,8 +8180,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 2,
+          "at": 5,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8191,15 +8191,15 @@
         {
           "k": "tool",
           "n": "check_progress",
-          "at": 5,
-          "ms": 1,
+          "at": 6,
+          "ms": 3,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 6,
-          "ms": 2,
+          "at": 10,
+          "ms": 3,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8212,12 +8212,12 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 8,
+        "wall_ms": 13,
         "usd": 0,
         "slowest": [
+          "check_progress",
           "plan",
-          "plan",
-          "check_progress"
+          "plan"
         ]
       }
     },
@@ -8341,7 +8341,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 27,
+      "ms": 29,
       "models": {
         "dry:scripted": 2
       },
@@ -8351,9 +8351,9 @@
         "review_documents"
       ],
       "sim": {
-        "ttft_ms": 1618,
-        "first_words_ms": 1618,
-        "done_ms": 2289,
+        "ttft_ms": 1619,
+        "first_words_ms": 1619,
+        "done_ms": 2290,
         "usd": 0.036975,
         "input": 16580,
         "cache_read": 30957,
@@ -8372,8 +8372,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 1,
+          "at": 4,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8383,14 +8383,14 @@
         {
           "k": "tool",
           "n": "review_documents",
-          "at": 4,
-          "ms": 11,
+          "at": 6,
+          "ms": 10,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 15,
+          "at": 16,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -8404,7 +8404,7 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 17,
+        "wall_ms": 18,
         "usd": 0,
         "slowest": [
           "review_documents",
@@ -8558,7 +8558,7 @@
           "k": "model",
           "n": "plan",
           "at": 5,
-          "ms": 1,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8568,15 +8568,15 @@
         {
           "k": "tool",
           "n": "search_email",
-          "at": 6,
-          "ms": 6,
+          "at": 5,
+          "ms": 7,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 13,
-          "ms": 1,
+          "at": 12,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8593,8 +8593,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 17,
-          "ms": 1,
+          "at": 16,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -8611,8 +8611,8 @@
         "usd": 0,
         "slowest": [
           "search_email",
-          "read_email",
-          "plan"
+          "plan",
+          "read_email"
         ]
       }
     },
@@ -9060,7 +9060,7 @@
       "toolCalls": 21,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 59,
+      "ms": 52,
       "models": {
         "dry:scripted": 7
       },
@@ -9090,9 +9090,9 @@
         "set_plan"
       ],
       "sim": {
-        "ttft_ms": 24640,
-        "first_words_ms": 3382,
-        "done_ms": 25854,
+        "ttft_ms": 24633,
+        "first_words_ms": 3383,
+        "done_ms": 25846,
         "usd": 0.080897,
         "input": 25806,
         "cache_read": 114348,
@@ -9148,13 +9148,13 @@
           "k": "tool",
           "n": "find_official_forms",
           "at": 6,
-          "ms": 4,
+          "ms": 5,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 11,
+          "at": 12,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -9165,102 +9165,102 @@
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 12,
+          "at": 13,
           "ms": 2,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 14,
-          "ms": 3,
+          "at": 15,
+          "ms": 2,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
           "at": 17,
-          "ms": 4,
+          "ms": 2,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 21,
-          "ms": 3,
+          "at": 19,
+          "ms": 0,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 24,
+          "at": 19,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "set_plan",
-          "at": 25,
-          "ms": 0,
+          "at": 20,
+          "ms": 1,
           "r": 3
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 26,
+          "at": 21,
           "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
           "write": 0,
+          "r": 4
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 23,
+          "ms": 3,
+          "r": 4
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 26,
+          "ms": 2,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
           "at": 28,
-          "ms": 3,
+          "ms": 9,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 31,
-          "ms": 2,
-          "r": 4
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 33,
-          "ms": 11,
-          "r": 4
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 44,
+          "at": 37,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 45,
+          "at": 38,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 46,
-          "ms": 0,
+          "at": 39,
+          "ms": 1,
           "r": 4
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 47,
+          "at": 40,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -9271,49 +9271,49 @@
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
+          "at": 42,
           "ms": 0,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
+          "at": 42,
           "ms": 1,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 50,
+          "at": 43,
           "ms": 0,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 50,
+          "at": 43,
+          "ms": 0,
+          "r": 5
+        },
+        {
+          "k": "tool",
+          "n": "request_filing_approval",
+          "at": 43,
           "ms": 1,
-          "r": 5
-        },
-        {
-          "k": "tool",
-          "n": "request_filing_approval",
-          "at": 51,
-          "ms": 0,
           "r": 5
         },
         {
           "k": "tool",
           "n": "set_plan",
-          "at": 51,
+          "at": 44,
           "ms": 0,
           "r": 5
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 52,
+          "at": 45,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -9324,7 +9324,7 @@
         {
           "k": "model",
           "n": "review",
-          "at": 56,
+          "at": 48,
           "ms": 0,
           "in": 0,
           "out": 0,
@@ -9338,12 +9338,12 @@
         "calls": 7,
         "tools": 21,
         "tool_errors": 0,
-        "wall_ms": 56,
+        "wall_ms": 48,
         "usd": 0,
         "slowest": [
           "fill_fields",
           "find_official_forms",
-          "prepare_application"
+          "fill_fields"
         ]
       }
     },
@@ -9471,7 +9471,7 @@
       "toolCalls": 28,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 91,
+      "ms": 85,
       "models": {
         "dry:scripted": 7
       },
@@ -9508,9 +9508,9 @@
         "set_plan"
       ],
       "sim": {
-        "ttft_ms": 40777,
-        "first_words_ms": 3221,
-        "done_ms": 42090,
+        "ttft_ms": 40770,
+        "first_words_ms": 3219,
+        "done_ms": 42084,
         "usd": 0.104162,
         "input": 30595,
         "cache_read": 123127,
@@ -9529,7 +9529,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
+          "at": 3,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -9540,15 +9540,15 @@
         {
           "k": "tool",
           "n": "set_plan",
-          "at": 6,
-          "ms": 0,
+          "at": 4,
+          "ms": 2,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
           "at": 6,
-          "ms": 2,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -9558,26 +9558,40 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 8,
-          "ms": 0,
+          "at": 7,
+          "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 9,
+          "at": 8,
           "ms": 6,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 15,
+          "at": 14,
           "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
           "write": 0,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 16,
+          "ms": 1,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 17,
+          "ms": 0,
           "r": 3
         },
         {
@@ -9591,122 +9605,108 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 18,
+          "ms": 3,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 21,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 19,
+          "at": 22,
           "ms": 0,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 19,
-          "ms": 5,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 24,
-          "ms": 0,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 24,
+          "at": 22,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "prepare_application",
-          "at": 25,
-          "ms": 1,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 26,
+          "at": 23,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "set_plan",
-          "at": 27,
+          "at": 24,
           "ms": 0,
           "r": 3
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 28,
+          "at": 25,
           "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
           "write": 0,
+          "r": 4
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 27,
+          "ms": 3,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
           "at": 30,
-          "ms": 4,
-          "r": 4
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 34,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 35,
-          "ms": 33,
+          "at": 31,
+          "ms": 29,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 68,
+          "at": 60,
           "ms": 2,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 70,
+          "at": 62,
           "ms": 4,
           "r": 4
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 75,
+          "at": 66,
           "ms": 2,
           "r": 4
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 77,
+          "at": 68,
           "ms": 0,
           "r": 4
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 78,
+          "at": 70,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -9717,70 +9717,70 @@
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 79,
+          "at": 71,
           "ms": 1,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 80,
+          "at": 72,
+          "ms": 0,
+          "r": 5
+        },
+        {
+          "k": "tool",
+          "n": "request_filing_approval",
+          "at": 73,
           "ms": 1,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 81,
-          "ms": 0,
-          "r": 5
-        },
-        {
-          "k": "tool",
-          "n": "request_filing_approval",
-          "at": 81,
+          "at": 74,
           "ms": 1,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 82,
+          "at": 75,
           "ms": 0,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 83,
+          "at": 75,
+          "ms": 1,
+          "r": 5
+        },
+        {
+          "k": "tool",
+          "n": "request_filing_approval",
+          "at": 76,
           "ms": 0,
           "r": 5
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 83,
-          "ms": 0,
-          "r": 5
-        },
-        {
-          "k": "tool",
-          "n": "request_filing_approval",
-          "at": 83,
+          "at": 76,
           "ms": 1,
           "r": 5
         },
         {
           "k": "tool",
           "n": "set_plan",
-          "at": 84,
+          "at": 77,
           "ms": 0,
           "r": 5
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 86,
+          "at": 79,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -9791,7 +9791,7 @@
         {
           "k": "model",
           "n": "review",
-          "at": 89,
+          "at": 82,
           "ms": 0,
           "in": 0,
           "out": 0,
@@ -9805,12 +9805,12 @@
         "calls": 7,
         "tools": 28,
         "tool_errors": 0,
-        "wall_ms": 89,
+        "wall_ms": 82,
         "usd": 0,
         "slowest": [
           "fill_fields",
           "find_official_forms",
-          "prepare_application"
+          "fill_fields"
         ]
       }
     },
@@ -9926,7 +9926,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 9,
+      "ms": 10,
       "models": {
         "dry:scripted": 2
       },
@@ -9938,7 +9938,7 @@
       "sim": {
         "ttft_ms": 1698,
         "first_words_ms": 1698,
-        "done_ms": 1987,
+        "done_ms": 1988,
         "usd": 0.02606,
         "input": 11035,
         "cache_read": 33207,
@@ -9957,7 +9957,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 4,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -9968,15 +9968,15 @@
         {
           "k": "tool",
           "n": "update_store",
-          "at": 4,
+          "at": 5,
           "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
-          "ms": 2,
+          "at": 6,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -9993,8 +9993,8 @@
         "usd": 0,
         "slowest": [
           "plan",
-          "plan",
-          "update_store"
+          "update_store",
+          "plan"
         ]
       }
     },
@@ -10116,8 +10116,8 @@
         "remove_application"
       ],
       "sim": {
-        "ttft_ms": 1586,
-        "first_words_ms": 1586,
+        "ttft_ms": 1587,
+        "first_words_ms": 1587,
         "done_ms": 1838,
         "usd": 0.027099,
         "input": 11967,
@@ -10148,15 +10148,15 @@
         {
           "k": "tool",
           "n": "remove_application",
-          "at": 5,
-          "ms": 1,
+          "at": 6,
+          "ms": 0,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
           "at": 6,
-          "ms": 1,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -10169,12 +10169,12 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 7,
+        "wall_ms": 8,
         "usd": 0,
         "slowest": [
-          "remove_application",
           "plan",
-          "plan"
+          "plan",
+          "remove_application"
         ]
       }
     },
@@ -10286,7 +10286,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 10,
+      "ms": 9,
       "models": {
         "dry:scripted": 2
       },
@@ -10505,7 +10505,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 4,
+          "at": 3,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -10516,8 +10516,8 @@
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 5,
-          "ms": 1,
+          "at": 4,
+          "ms": 2,
           "r": 1
         },
         {
@@ -10540,8 +10540,8 @@
         "wall_ms": 7,
         "usd": 0,
         "slowest": [
-          "plan",
           "add_deadline",
+          "plan",
           "plan"
         ]
       }
@@ -10854,7 +10854,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 11,
+      "ms": 12,
       "models": {
         "dry:scripted": 2
       },
@@ -10885,7 +10885,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 2,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -10896,8 +10896,8 @@
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 4,
-          "ms": 5,
+          "at": 3,
+          "ms": 6,
           "r": 1
         },
         {
@@ -11042,7 +11042,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 8,
+      "ms": 9,
       "models": {
         "dry:scripted": 2
       },
@@ -11052,9 +11052,9 @@
         "update_store"
       ],
       "sim": {
-        "ttft_ms": 1675,
-        "first_words_ms": 1675,
-        "done_ms": 1913,
+        "ttft_ms": 1676,
+        "first_words_ms": 1676,
+        "done_ms": 1914,
         "usd": 0.033109,
         "input": 14842,
         "cache_read": 29354,
@@ -11073,8 +11073,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 1,
+          "at": 4,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -11085,13 +11085,13 @@
           "k": "tool",
           "n": "update_store",
           "at": 4,
-          "ms": 0,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 4,
+          "at": 5,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -11105,12 +11105,12 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 6,
+        "wall_ms": 7,
         "usd": 0,
         "slowest": [
           "plan",
-          "plan",
-          "update_store"
+          "update_store",
+          "plan"
         ]
       }
     },
@@ -11240,8 +11240,8 @@
         "add_deadline"
       ],
       "sim": {
-        "ttft_ms": 1677,
-        "first_words_ms": 1677,
+        "ttft_ms": 1678,
+        "first_words_ms": 1678,
         "done_ms": 1992,
         "usd": 0.028782,
         "input": 12720,
@@ -11279,7 +11279,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
+          "at": 6,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -11293,7 +11293,7 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 6,
+        "wall_ms": 7,
         "usd": 0,
         "slowest": [
           "plan",
@@ -11414,7 +11414,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 11,
+      "ms": 12,
       "models": {
         "dry:scripted": 2
       },
@@ -11424,9 +11424,9 @@
         "inspection_guide"
       ],
       "sim": {
-        "ttft_ms": 1742,
-        "first_words_ms": 1742,
-        "done_ms": 2920,
+        "ttft_ms": 1744,
+        "first_words_ms": 1744,
+        "done_ms": 2921,
         "usd": 0.040935,
         "input": 18377,
         "cache_read": 30010,
@@ -11445,8 +11445,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 0,
+          "at": 4,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -11456,14 +11456,14 @@
         {
           "k": "tool",
           "n": "inspection_guide",
-          "at": 3,
-          "ms": 2,
+          "at": 5,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
+          "at": 7,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -11477,12 +11477,12 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 7,
+        "wall_ms": 9,
         "usd": 0,
         "slowest": [
-          "inspection_guide",
           "plan",
-          "plan"
+          "plan",
+          "inspection_guide"
         ]
       }
     },
@@ -11606,7 +11606,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 12,
+      "ms": 14,
       "models": {
         "dry:scripted": 2
       },
@@ -11618,7 +11618,7 @@
       "sim": {
         "ttft_ms": 1593,
         "first_words_ms": 1593,
-        "done_ms": 2258,
+        "done_ms": 2259,
         "usd": 0.030774,
         "input": 13643,
         "cache_read": 26887,
@@ -11637,7 +11637,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 2,
+          "at": 4,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -11648,14 +11648,14 @@
         {
           "k": "tool",
           "n": "visa_options",
-          "at": 3,
-          "ms": 5,
+          "at": 5,
+          "ms": 4,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 8,
+          "at": 9,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -11669,7 +11669,7 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 9,
+        "wall_ms": 10,
         "usd": 0,
         "slowest": [
           "visa_options",
@@ -11802,7 +11802,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 10,
+      "ms": 11,
       "models": {
         "dry:scripted": 2
       },
@@ -11814,7 +11814,7 @@
       "sim": {
         "ttft_ms": 1071,
         "first_words_ms": 1071,
-        "done_ms": 1711,
+        "done_ms": 1712,
         "usd": 0.006021,
         "input": 663,
         "cache_read": 39148,
@@ -12002,7 +12002,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 14,
+      "ms": 15,
       "models": {
         "dry:scripted": 2
       },
@@ -12012,9 +12012,9 @@
         "visa_options"
       ],
       "sim": {
-        "ttft_ms": 1228,
-        "first_words_ms": 1228,
-        "done_ms": 2030,
+        "ttft_ms": 1229,
+        "first_words_ms": 1229,
+        "done_ms": 2031,
         "usd": 0.010109,
         "input": 2612,
         "cache_read": 39152,
@@ -12044,15 +12044,15 @@
         {
           "k": "tool",
           "n": "visa_options",
-          "at": 4,
+          "at": 5,
           "ms": 5,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 9,
-          "ms": 2,
+          "at": 11,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12065,7 +12065,7 @@
         "calls": 2,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 11,
+        "wall_ms": 12,
         "usd": 0,
         "slowest": [
           "visa_options",
@@ -12182,7 +12182,7 @@
       "toolCalls": 0,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 21,
+      "ms": 25,
       "models": {
         "dry:scripted": 2
       },
@@ -12200,9 +12200,9 @@
         }
       ],
       "sim": {
-        "ttft_ms": 827,
-        "first_words_ms": 827,
-        "done_ms": 2103,
+        "ttft_ms": 829,
+        "first_words_ms": 829,
+        "done_ms": 2107,
         "usd": 0.027493,
         "input": 12073,
         "cache_read": 26272,
@@ -12221,7 +12221,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 5,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -12232,8 +12232,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 7,
-          "ms": 1,
+          "at": 10,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12246,7 +12246,7 @@
         "calls": 2,
         "tools": 0,
         "tool_errors": 0,
-        "wall_ms": 8,
+        "wall_ms": 12,
         "usd": 0,
         "slowest": [
           "plan",
@@ -12366,7 +12366,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 20,
+      "ms": 21,
       "models": {
         "dry:scripted": 4
       },
@@ -12389,7 +12389,7 @@
       "sim": {
         "ttft_ms": 1739,
         "first_words_ms": 1739,
-        "done_ms": 3517,
+        "done_ms": 3518,
         "usd": 0.033349,
         "input": 12748,
         "cache_read": 65835,
@@ -12408,8 +12408,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
-          "ms": 0,
+          "at": 2,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12420,14 +12420,14 @@
           "k": "tool",
           "n": "add_store",
           "at": 3,
-          "ms": 1,
+          "ms": 0,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
           "at": 4,
-          "ms": 2,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12438,7 +12438,7 @@
           "k": "model",
           "n": "plan",
           "at": 8,
-          "ms": 2,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12448,15 +12448,15 @@
         {
           "k": "tool",
           "n": "update_store",
-          "at": 10,
-          "ms": 0,
+          "at": 9,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 11,
-          "ms": 1,
+          "at": 10,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12474,7 +12474,7 @@
         "slowest": [
           "plan",
           "plan",
-          "add_store"
+          "plan"
         ]
       }
     },
@@ -12602,7 +12602,7 @@
       "toolCalls": 19,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 66,
+      "ms": 69,
       "models": {
         "dry:scripted": 7
       },
@@ -12642,7 +12642,7 @@
       "sim": {
         "ttft_ms": 1252,
         "first_words_ms": 1252,
-        "done_ms": 22618,
+        "done_ms": 22621,
         "usd": 0.054041,
         "input": 11913,
         "cache_read": 145145,
@@ -12673,14 +12673,14 @@
           "k": "tool",
           "n": "add_store",
           "at": 5,
-          "ms": 0,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
-          "ms": 2,
+          "at": 6,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12691,7 +12691,7 @@
           "k": "model",
           "n": "plan",
           "at": 9,
-          "ms": 1,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12701,68 +12701,68 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 10,
+          "at": 11,
           "ms": 1,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 11,
-          "ms": 5,
+          "at": 12,
+          "ms": 8,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 16,
+          "at": 20,
           "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
           "write": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 18,
-          "ms": 0,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 18,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 19,
-          "ms": 2,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 21,
-          "ms": 1,
           "r": 2
         },
         {
           "k": "tool",
           "n": "prepare_application",
           "at": 22,
-          "ms": 0,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 23,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 24,
+          "ms": 2,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 26,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 27,
+          "ms": 2,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 23,
-          "ms": 1,
+          "at": 29,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12772,49 +12772,49 @@
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 24,
-          "ms": 3,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 27,
-          "ms": 1,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 28,
-          "ms": 7,
+          "at": 31,
+          "ms": 4,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
           "at": 35,
-          "ms": 2,
+          "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 37,
+          "at": 36,
+          "ms": 8,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 44,
           "ms": 5,
           "r": 3
         },
         {
           "k": "tool",
+          "n": "fill_fields",
+          "at": 49,
+          "ms": 1,
+          "r": 3
+        },
+        {
+          "k": "tool",
           "n": "add_deadline",
-          "at": 42,
-          "ms": 4,
+          "at": 50,
+          "ms": 1,
           "r": 3
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 46,
+          "at": 51,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -12825,43 +12825,43 @@
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 48,
+          "at": 53,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 48,
-          "ms": 0,
-          "r": 4
-        },
-        {
-          "k": "tool",
-          "n": "request_filing_approval",
-          "at": 48,
+          "at": 53,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
+          "at": 54,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 49,
+          "at": 54,
           "ms": 0,
+          "r": 4
+        },
+        {
+          "k": "tool",
+          "n": "request_filing_approval",
+          "at": 54,
+          "ms": 1,
           "r": 4
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 50,
-          "ms": 3,
+          "at": 55,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -12874,11 +12874,11 @@
         "calls": 7,
         "tools": 19,
         "tool_errors": 0,
-        "wall_ms": 53,
+        "wall_ms": 57,
         "usd": 0,
         "slowest": [
-          "fill_fields",
           "find_official_forms",
+          "fill_fields",
           "fill_fields"
         ]
       }
@@ -12987,7 +12987,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 24,
+      "ms": 30,
       "models": {
         "dry:scripted": 3
       },
@@ -13007,9 +13007,9 @@
         }
       ],
       "sim": {
-        "ttft_ms": 1565,
-        "first_words_ms": 1565,
-        "done_ms": 2702,
+        "ttft_ms": 1568,
+        "first_words_ms": 1568,
+        "done_ms": 2708,
         "usd": 0.038019,
         "input": 15732,
         "cache_read": 57557,
@@ -13028,7 +13028,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 4,
+          "at": 5,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -13039,14 +13039,14 @@
         {
           "k": "tool",
           "n": "check_progress",
-          "at": 5,
+          "at": 6,
           "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 6,
+          "at": 8,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -13057,7 +13057,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 13,
+          "at": 17,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -13071,7 +13071,7 @@
         "calls": 3,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 14,
+        "wall_ms": 18,
         "usd": 0,
         "slowest": [
           "plan",
@@ -13212,9 +13212,9 @@
         }
       ],
       "sim": {
-        "ttft_ms": 1539,
-        "first_words_ms": 1539,
-        "done_ms": 3261,
+        "ttft_ms": 1538,
+        "first_words_ms": 1538,
+        "done_ms": 3260,
         "usd": 0.055386,
         "input": 25536,
         "cache_read": 33749,
@@ -13245,7 +13245,7 @@
           "k": "tool",
           "n": "request_filing_approval",
           "at": 4,
-          "ms": 1,
+          "ms": 0,
           "r": 1
         },
         {
@@ -13263,7 +13263,7 @@
           "k": "model",
           "n": "plan",
           "at": 11,
-          "ms": 1,
+          "ms": 0,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -13276,12 +13276,12 @@
         "calls": 3,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 12,
+        "wall_ms": 11,
         "usd": 0,
         "slowest": [
           "plan",
-          "request_filing_approval",
-          "plan"
+          "plan",
+          "request_filing_approval"
         ]
       }
     },
@@ -13397,7 +13397,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 26,
+      "ms": 25,
       "models": {
         "dry:scripted": 3
       },
@@ -13438,7 +13438,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 3,
+          "at": 4,
           "ms": 0,
           "in": 0,
           "out": 0,
@@ -13449,15 +13449,15 @@
         {
           "k": "tool",
           "n": "review_documents",
-          "at": 3,
-          "ms": 2,
+          "at": 5,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 5,
-          "ms": 3,
+          "at": 7,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -13467,7 +13467,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 13,
+          "at": 11,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -13481,11 +13481,11 @@
         "calls": 3,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 14,
+        "wall_ms": 12,
         "usd": 0,
         "slowest": [
-          "plan",
           "review_documents",
+          "plan",
           "plan"
         ]
       }
@@ -13598,7 +13598,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 35,
+      "ms": 26,
       "models": {
         "dry:scripted": 4
       },
@@ -13619,9 +13619,9 @@
         }
       ],
       "sim": {
-        "ttft_ms": 1965,
-        "first_words_ms": 1965,
-        "done_ms": 3820,
+        "ttft_ms": 1964,
+        "first_words_ms": 1964,
+        "done_ms": 3811,
         "usd": 0.035757,
         "input": 13712,
         "cache_read": 68635,
@@ -13659,7 +13659,7 @@
           "k": "model",
           "n": "plan",
           "at": 5,
-          "ms": 2,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -13669,7 +13669,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 13,
+          "at": 9,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -13680,14 +13680,14 @@
         {
           "k": "tool",
           "n": "schedule_routine",
-          "at": 15,
-          "ms": 5,
+          "at": 11,
+          "ms": 2,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 20,
+          "at": 13,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -13701,11 +13701,11 @@
         "calls": 4,
         "tools": 2,
         "tool_errors": 0,
-        "wall_ms": 21,
+        "wall_ms": 14,
         "usd": 0,
         "slowest": [
-          "schedule_routine",
           "plan",
+          "schedule_routine",
           "plan"
         ]
       }
@@ -13826,7 +13826,7 @@
       "toolCalls": 18,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 57,
+      "ms": 51,
       "models": {
         "dry:scripted": 6
       },
@@ -13865,7 +13865,7 @@
       "sim": {
         "ttft_ms": 726,
         "first_words_ms": 726,
-        "done_ms": 23667,
+        "done_ms": 23661,
         "usd": 0.095263,
         "input": 34620,
         "cache_read": 99241,
@@ -13884,8 +13884,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 4,
-          "ms": 0,
+          "at": 3,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -13895,8 +13895,8 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 8,
-          "ms": 3,
+          "at": 6,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -13906,26 +13906,47 @@
         {
           "k": "tool",
           "n": "add_store",
-          "at": 11,
+          "at": 8,
           "ms": 2,
           "r": 1
         },
         {
           "k": "tool",
           "n": "find_official_forms",
-          "at": 13,
+          "at": 10,
           "ms": 6,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 19,
+          "at": 16,
           "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
           "write": 0,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 17,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 18,
+          "ms": 1,
+          "r": 2
+        },
+        {
+          "k": "tool",
+          "n": "prepare_application",
+          "at": 19,
+          "ms": 1,
           "r": 2
         },
         {
@@ -13939,87 +13960,66 @@
           "k": "tool",
           "n": "prepare_application",
           "at": 21,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 22,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 23,
-          "ms": 1,
-          "r": 2
-        },
-        {
-          "k": "tool",
-          "n": "prepare_application",
-          "at": 24,
           "ms": 0,
           "r": 2
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 25,
-          "ms": 3,
+          "at": 22,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
           "write": 0,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 24,
+          "ms": 3,
+          "r": 3
+        },
+        {
+          "k": "tool",
+          "n": "fill_fields",
+          "at": 27,
+          "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
           "at": 28,
-          "ms": 3,
+          "ms": 8,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 31,
-          "ms": 1,
+          "at": 36,
+          "ms": 4,
           "r": 3
         },
         {
           "k": "tool",
           "n": "fill_fields",
-          "at": 33,
-          "ms": 9,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 42,
-          "ms": 5,
-          "r": 3
-        },
-        {
-          "k": "tool",
-          "n": "fill_fields",
-          "at": 47,
+          "at": 40,
           "ms": 1,
           "r": 3
         },
         {
           "k": "tool",
           "n": "add_deadline",
-          "at": 48,
+          "at": 41,
           "ms": 0,
           "r": 3
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 49,
+          "at": 42,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -14030,42 +14030,42 @@
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 50,
+          "at": 43,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 51,
+          "at": 44,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 51,
+          "at": 44,
           "ms": 0,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 51,
+          "at": 44,
           "ms": 1,
           "r": 4
         },
         {
           "k": "tool",
           "n": "request_filing_approval",
-          "at": 52,
+          "at": 45,
           "ms": 0,
           "r": 4
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 53,
+          "at": 46,
           "ms": 2,
           "in": 0,
           "out": 0,
@@ -14079,7 +14079,7 @@
         "calls": 6,
         "tools": 18,
         "tool_errors": 0,
-        "wall_ms": 55,
+        "wall_ms": 48,
         "usd": 0,
         "slowest": [
           "fill_fields",
@@ -14200,7 +14200,7 @@
       "toolCalls": 2,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 27,
+      "ms": 25,
       "models": {
         "dry:scripted": 4
       },
@@ -14223,7 +14223,7 @@
       "sim": {
         "ttft_ms": 1764,
         "first_words_ms": 1764,
-        "done_ms": 3380,
+        "done_ms": 3378,
         "usd": 0.044732,
         "input": 18227,
         "cache_read": 72987,
@@ -14272,7 +14272,7 @@
           "k": "model",
           "n": "plan",
           "at": 10,
-          "ms": 3,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -14282,15 +14282,15 @@
         {
           "k": "tool",
           "n": "edit_deadline",
-          "at": 13,
-          "ms": 0,
+          "at": 11,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
-          "at": 13,
-          "ms": 2,
+          "at": 12,
+          "ms": 1,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -14303,7 +14303,7 @@
         "calls": 4,
         "tools": 2,
         "tool_errors": 0,
-        "wall_ms": 15,
+        "wall_ms": 13,
         "usd": 0,
         "slowest": [
           "plan",
@@ -14420,7 +14420,7 @@
       "toolCalls": 1,
       "toolErrors": 0,
       "usd": 0,
-      "ms": 16,
+      "ms": 17,
       "models": {
         "dry:scripted": 3
       },
@@ -14440,9 +14440,9 @@
         }
       ],
       "sim": {
-        "ttft_ms": 1508,
-        "first_words_ms": 1508,
-        "done_ms": 2615,
+        "ttft_ms": 1509,
+        "first_words_ms": 1509,
+        "done_ms": 2616,
         "usd": 0.03408,
         "input": 14368,
         "cache_read": 45637,
@@ -14473,14 +14473,14 @@
           "k": "tool",
           "n": "check_progress",
           "at": 4,
-          "ms": 0,
+          "ms": 1,
           "r": 1
         },
         {
           "k": "model",
           "n": "plan",
           "at": 5,
-          "ms": 1,
+          "ms": 2,
           "in": 0,
           "out": 0,
           "read": 0,
@@ -14490,7 +14490,7 @@
         {
           "k": "model",
           "n": "plan",
-          "at": 11,
+          "at": 13,
           "ms": 1,
           "in": 0,
           "out": 0,
@@ -14504,12 +14504,12 @@
         "calls": 3,
         "tools": 1,
         "tool_errors": 0,
-        "wall_ms": 12,
+        "wall_ms": 14,
         "usd": 0,
         "slowest": [
           "plan",
           "plan",
-          "plan"
+          "check_progress"
         ]
       }
     }

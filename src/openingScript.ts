@@ -136,13 +136,13 @@ const MAX_FORMS = 14;
 export function openingTurn(s: OpeningScript, calls: ScriptCall[]): ScriptTurn | null {
   if (calls.some(c => c.error)) return null;
   let n = calls.length;
-  const use = (name: string, input: Record<string, unknown>): ScriptBlock => ({ type: "tool_use", id: `toolu_script_${s.from}_${n++}`, name, input });
+  const call = (name: string, input: Record<string, unknown>): ScriptBlock => ({ type: "tool_use", id: `toolu_script_${s.from}_${n++}`, name, input });
   const of = (name: string) => calls.filter(c => c.name === name);
   const zh = s.lang === "zh", address = `${s.street}, ${s.city}, ${s.state}${s.zip ? ` ${s.zip}` : ""}`;
   // 1. the store, and what the library says this business needs here
   if (!of("add_store").length) return { stop_reason: "tool_use", content: [
-    use("add_store", { name: s.city, address, city: s.city, state: s.state, ...(s.opening ? { planned_open: s.opening } : {}) }),
-    use("find_official_forms", { business: s.biz, place: `${s.city}, ${s.state}` }) ] };
+    call("add_store", { name: s.city, address, city: s.city, state: s.state, ...(s.opening ? { planned_open: s.opening } : {}) }),
+    call("find_official_forms", { business: s.biz, place: `${s.city}, ${s.state}` }) ] };
   const store = of("add_store")[0].out, found = of("find_official_forms")[0]?.out;
   if (!store.store_id || store.already_there || store.note || !found) return null;
   const forms = (Array.isArray(found.forms) ? found.forms : []) as Form[];
@@ -152,7 +152,7 @@ export function openingTurn(s: OpeningScript, calls: ScriptCall[]): ScriptTurn |
   if (found.country !== "US" || !forms.length || forms.length > MAX_FORMS || forms.some(f => !f.official_form_id || f.claim !== true || f.in_workspace || f.owner_said_not_needed) || steps.some(x => x.claim !== true)) return null;
   // 2. each form, prepared for this store (it fills the business's own facts itself)
   const prepared = of("prepare_application");
-  if (!prepared.length) return { stop_reason: "tool_use", content: forms.map(f => use("prepare_application", { official_form_id: f.official_form_id, store_id: store.store_id })) };
+  if (!prepared.length) return { stop_reason: "tool_use", content: forms.map(f => call("prepare_application", { official_form_id: f.official_form_id, store_id: store.store_id })) };
   if (prepared.length !== forms.length) return null;
   // a form already here or already filed is a plan the model words better than a script
   if (prepared.some(p => !p.out.application_id || p.out.already_in_workspace || p.out.already_filed)) return null;
@@ -162,8 +162,8 @@ export function openingTurn(s: OpeningScript, calls: ScriptCall[]): ScriptTurn |
   const gaps = (p: ScriptCall) => { const o = p.out as Prepared; return [o.empty_fields, o.missing_documents].some(x => !Array.isArray(x) || x.length); };
   const complete = filings.filter(p => !gaps(p));
   // 3. the opening day in Dates, when they gave one and asked for the dates; what is complete goes up for approval
-  const third = [...(s.dates && s.opening ? [use("add_deadline", { date: s.opening, title: zh ? `${s.cityZh ?? s.city}店计划开业` : `Planned opening, ${s.city}`, kind: "due" })] : []),
-    ...complete.map(p => use("request_filing_approval", { application_id: p.out.application_id }))];
+  const third = [...(s.dates && s.opening ? [call("add_deadline", { date: s.opening, title: zh ? `${s.cityZh ?? s.city}店计划开业` : `Planned opening, ${s.city}`, kind: "due" })] : []),
+    ...complete.map(p => call("request_filing_approval", { application_id: p.out.application_id }))];
   if (third.length && !of("add_deadline").length && !of("request_filing_approval").length) return { stop_reason: "tool_use", content: third };
   const ready = of("request_filing_approval").filter(c => c.out.approval_id).length;
   if (ready !== of("request_filing_approval").length) return null;
