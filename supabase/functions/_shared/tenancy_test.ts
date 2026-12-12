@@ -25,6 +25,8 @@ const PROOF: Record<string, RegExp[]> = {
   "sso": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt, "admin"\)/],
   "team": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/],
   "tts": [/auth\.getUser\(/, /accessFor\(/],
+  // Odelia in Chrome (extension/): the session, then the person's role in the workspace, before the model is asked
+  "browser-step": [/auth\.getUser\(/, /accessRpc\(admin, ws, auth\.user\.id, jwt\)/, /if \(!WORKS\.has\(/],
   // every action: the session, then access_for on the workspace; a recording only from the workspace's own folder
   "voice": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /startsWith\(`\$\{a\.ws\}\/`\)/],
   "forms": [/requireUser\(req\)/, /monitor_key_ok/],
