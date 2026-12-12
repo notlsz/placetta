@@ -12481,3 +12481,18 @@ with the new module in. `scripts/function-size.mjs` says how much room is left w
 **Rule.** Read a check's exit code, never its last lines: run it as `cmd > log; echo $?`, and look in the log only
 after the code. A limit that fails at a line also says how close to the line it stands, before anyone crosses it.
 Before pushing a new server module, run `node scripts/function-size.mjs deno`.
+
+## 2026-12-12: the check for the early moment raced a clock of its own
+
+**What happened.** The push of the opening script failed `test:site-links` on a check written the day before: "the box
+was entered with the scripts already done; the step no longer tests the early moment". The step held the landing
+script back 1.5 seconds and clicked the box; on the push's busy machine the click came later than that. The check said
+so itself (it was written to), so nothing false passed, but a push of unrelated work lost 27 minutes to it.
+
+**Why.** The lesson it was written for says a test of a moment must make the moment on purpose, and then the test
+made it with a timer. A fixed delay is a race with the machine, whichever side it is on.
+
+**The fix.** The step holds the script on a promise and lets it go after the visitor has acted.
+
+**Rule.** A test orders two things by holding one until the other has happened, never by a number of milliseconds.
+
