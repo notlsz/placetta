@@ -35,6 +35,14 @@ const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
   .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
 
 let fails = 0;
+/* What the movement checks (steps 8, 8a, 8b) run in each page: the sum of its layout shifts, and what moved, so a
+   failure names the part and where it went (2026-12-11: "/guides/ at 375px: 0.0007" on a busy machine named nothing,
+   and 94 more loads never showed it again). */
+const watchShifts = () => { window.__ls = 0; window.__moved = [];
+  const name = (n) => { const e = n && (n.nodeType === 1 ? n : n.parentElement); return e ? e.tagName.toLowerCase() + (e.id ? "#" + e.id : "") + (typeof e.className === "string" && e.className.trim() ? "." + e.className.trim().split(/\s+/)[0] : "") : "a part since removed"; };
+  const box = (r) => `${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}`;
+  new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__ls += e.value; for (const s of e.sources || []) window.__moved.push(`${name(s.node)} from ${box(s.previousRect)} to ${box(s.currentRect)} at ${Math.round(e.startTime)}ms`); } }).observe({ type: "layout-shift", buffered: true }); };
+const moved = async (p) => { const m = await p.evaluate(() => window.__moved.slice(0, 3)); return m.length ? ` (${m.join("; ")})` : ""; };
 const fail = (what, detail = "") => { fails++; console.log(`FAIL ${what}${detail ? ": " + detail : ""}`); };
 const ok = what => console.log(`ok   ${what}`);
 
@@ -59,8 +67,13 @@ if (BUILT && !CSP) { console.log("FAIL vercel.json has no Content-Security-Polic
 const server = createServer((req, res) => {
   const path = decodeURIComponent(new URL(req.url, "http://x").pathname), f = route(path);
   if (!f) { res.writeHead(404, { "content-type": "text/plain" }); res.end("404"); return; }
-  res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", ...(CSP && f.endsWith(".html") ? { "content-security-policy": CSP } : {}) }); res.end(readFileSync(f));
+  res.writeHead(200, { "content-type": TYPES[extname(f)] || "application/octet-stream", ...(CSP && f.endsWith(".html") ? { "content-security-policy": CSP } : {}) });
+  // a page asked for with the cookie cut=N arrives in two parts, the first N bytes and the rest CUT_PAUSE later, as a
+  // slow connection hands it over (step 8a: what a browser draws from a page it has only half read)
+  const cut = f.endsWith(".html") ? Number(/(?:^|;\s*)cut=(\d+)/.exec(req.headers.cookie ?? "")?.[1] ?? 0) : 0, body = readFileSync(f);
+  if (cut > 0 && cut < body.length) { res.write(body.subarray(0, cut)); setTimeout(() => res.end(body.subarray(cut)), CUT_PAUSE); } else res.end(body);
 });
+const CUT_PAUSE = 450;
 await new Promise(r => server.listen(0, "127.0.0.1", r));
 const BASE = `http://127.0.0.1:${server.address().port}`;
 
@@ -345,12 +358,12 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     // own run caught /zh at 0.0011 that a fast, idle run never saw)
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await p.route(/\/index\.json/, async (r) => { await new Promise((x) => setTimeout(x, 800)); await r.continue(); });
-    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.addInitScript(watchShifts);
     await p.goto(BASE + path, { waitUntil: "load" });
     await p.waitForTimeout(3500);
-    const cls = await p.evaluate(() => window.__ls);
+    const cls = await p.evaluate(() => window.__ls), what = cls >= 0.0005 ? await moved(p) : "";
     // 2026-12-10, the founder: "Hit 0.000": what Lighthouse shows as 0.000, under 0.0005
-    if (cls >= 0.0005) bad.push(`${path} at ${w}px: ${cls.toFixed(4)}`);
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px: ${cls.toFixed(4)}${what}`);
     await ctx.close();
   }
   // and each logo's size on its <img> is the file's own (site/landing.js LOGO_DIMS): a wrong one would shuffle the strip
@@ -360,6 +373,78 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   for (const f of srcs) { const want = existsSync(join(SITE, f)) ? pngSize(join(SITE, f)) : null; if (!want || JSON.stringify(dims[f]) !== JSON.stringify(want)) bad.push(`${f}: LOGO_DIMS says ${JSON.stringify(dims[f])}, the file is ${JSON.stringify(want)}`); }
   if (bad.length) fail("the landing moves while it loads (layout shift 0.0005 or more)", bad.join(", "));
   else ok(`the landing holds still while it loads: layout shift 0.000 at 375, 768, 1024 and 1280, English and Chinese, and ${srcs.length} logos carry their own sizes`);
+}
+
+/* ------------------------------------------------------------ 8a. nothing is drawn from a half-read landing page
+   docs/LESSONS.md, 2026-12-11: on a busy machine the browser drew the home page before it had read all of the first
+   screen, and the parts already drawn moved as the rest arrived ("See it working" dropped 36px when the trust line
+   above it was read, 0.0008; the demo's question box grew from 34px to 362px, 0.0078). The push's own run failed on
+   it; an idle run never drew early. The page now says which part ends its first screen (<link rel="expect"
+   blocking="render">) and the browser draws nothing before it has read that far. Here the page is handed over in two
+   parts, cut at four points before that part, and nothing may be drawn until the second part has arrived. */
+{
+  const bad = []; let loads = 0;
+  for (const path of ["/", "/zh", "/zh-hant", "/more.html"]) {
+    const html = readFileSync(route(path)), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(html.toString("utf8"))?.[1];
+    const main = html.indexOf("<main"), part = id ? html.lastIndexOf("<", html.indexOf(` id="${id}"`)) : -1;
+    if (!id || part < main || main < 0) { bad.push(`${path}: no <link rel="expect" blocking="render"> naming a part of the page after <main>`); continue; }
+    if (html.indexOf(`<link rel="expect"`) > html.indexOf(`<link rel="stylesheet"`)) bad.push(`${path}: the rel="expect" line sits after the stylesheet; it belongs in the head, before anything is drawn`);
+    for (const [w, cut] of [[1024, main + Math.round((part - main) * .08)], [1024, main + Math.round((part - main) * .5)], [1024, main + Math.round((part - main) * .9)], [1024, part - 1], [375, part - 1]]) {
+      const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
+      await ctx.addCookies([{ name: "cut", value: String(cut), url: BASE }]);
+      const p = await ctx.newPage();
+      await p.addInitScript(watchShifts);
+      await p.addInitScript(() => { window.__fp = -1;
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "first-paint") window.__fp = e.startTime; }).observe({ type: "paint", buffered: true }); });
+      await p.goto(BASE + path, { waitUntil: "load" });
+      await p.waitForTimeout(1200);
+      const r = await p.evaluate((id) => ({ cls: window.__ls, fp: window.__fp, top: document.getElementById(id)?.getBoundingClientRect().top ?? -1, h: innerHeight }), id);
+      loads++;
+      if (r.fp >= 0 && r.fp < CUT_PAUSE) bad.push(`${path} at ${w}px, cut at byte ${cut}: drawn at ${Math.round(r.fp)}ms, before the rest of the page arrived`);
+      if (r.cls >= 0.0005) bad.push(`${path} at ${w}px, cut at byte ${cut}: moved ${r.cls.toFixed(4)}${await moved(p)}`);
+      if (r.top < r.h) bad.push(`${path} at ${w}px: #${id}, the part the page waits for, starts at ${Math.round(r.top)}px, inside the first screen (${r.h}px)`);
+      await ctx.close();
+    }
+  }
+  if (bad.length) fail("a landing page is drawn before its first screen has been read", [...new Set(bad)].join(", "));
+  else ok(`nothing is drawn from a half-read landing page: /, /zh, /zh-hant and /more.html handed over in two parts, ${loads} loads, each drawn only after the part that ends the first screen arrived, and still`);
+}
+
+/* ------------------------------------------------------------ 8c. what a visitor does before the late scripts run is kept
+   docs/LESSONS.md, 2026-12-11: the landing's scripts start after the first paint (site/late.js), so for a moment the
+   page is on screen without them. A box entered in that moment was never heard (the Traditional page's dictionary
+   didn't load, and this suite's own step failed one run in five), and a plan asked for would have posted the form to
+   the page itself. Here the script is held back 1.5 s and the visitor is faster than it. */
+{
+  const bad = [];
+  const early = async (path) => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 940 }, reducedMotion: "reduce" }), p = await ctx.newPage(), seen = { dict: 0, posts: 0 };
+    p.on("request", (r) => { if (/opencc/.test(r.url())) seen.dict++; if (r.method() === "POST" && r.isNavigationRequest()) seen.posts++; });
+    await p.route("**/api/**", (r) => r.abort());
+    await p.route(/\/landing(\.hant)?\.js/, async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });
+    await p.goto(BASE + path, { waitUntil: "domcontentloaded" });
+    await p.locator("#st-hero").click();
+    return { ctx, p, seen, state: await p.evaluate(() => window.placettaLate) };
+  };
+  const plan = (p) => p.waitForFunction(() => { const a = document.getElementById("mnApp"); return a && !a.hidden && document.getElementById("mnTitle").textContent; }, null, { timeout: 12000 }).then((h) => h.jsonValue()).catch(() => "");
+  // the Traditional page: the box is entered before the script exists; the dictionary still comes, and the plan opens
+  { const { ctx, p, seen, state } = await early("/zh-hant");
+    if (state !== "loading") bad.push(`/zh-hant: the box was entered with the scripts already ${state}; the step no longer tests the early moment`);
+    await p.waitForFunction(() => !!window.OpenCC, null, { timeout: 15000 }).catch(() => {});
+    if (!seen.dict) bad.push("/zh-hant: a box entered before the scripts ran never fetched the dictionary");
+    await p.locator("#st-hero").fill("在纽约市开餐厅"); await p.locator("#st-hero").press("Enter");
+    const shown = await plan(p); if (!/紐約/.test(shown + await p.evaluate(() => document.getElementById("mnBody")?.textContent ?? ""))) bad.push(`/zh-hant: 在纽约市开餐厅 after an early entry opened "${String(shown).slice(0, 40)}"`);
+    await ctx.close(); }
+  // the home page: the plan is asked for before the script exists; it is held, not posted, and opens once the script runs
+  { const { ctx, p, seen, state } = await early("/");
+    if (state !== "loading") bad.push(`/: the box was entered with the scripts already ${state}; the step no longer tests the early moment`);
+    await p.locator("#st-hero").fill("restaurant in New York"); await p.locator("#st-hero").press("Enter");
+    const shown = await plan(p), at = new URL(p.url()).pathname;
+    if (seen.posts) bad.push("/: a plan asked for before the scripts ran posted the form to the page");
+    if (!shown) bad.push(`/: a plan asked for before the scripts ran never opened (the page is at ${at})`);
+    await ctx.close(); }
+  if (bad.length) fail("what a visitor does before the late scripts run is lost", bad.join(", "));
+  else ok("a box entered and a plan asked for before the late scripts ran are both kept: the dictionary comes, the plan opens, nothing is posted");
 }
 
 /* ------------------------------------------------------------ 8b. the other pages hold still too
@@ -373,11 +458,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     const ctx = await browser.newContext({ viewport: { width: w, height: w > 500 ? 940 : 800 } });
     const p = await ctx.newPage();
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.addInitScript(watchShifts);
     await p.goto(BASE + path, { waitUntil: "load" });
     await p.waitForTimeout(3500);
-    const cls = await p.evaluate(() => window.__ls);
-    if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})`);
+    const cls = await p.evaluate(() => window.__ls), what = cls >= max ? await moved(p) : "";
+    if (cls >= max) bad.push(`${path} at ${w}px: ${cls.toFixed(4)} (most ${max})${what}`);
     await ctx.close();
   }
   // the 简 / 繁 switch is in the page as it arrives (scripts/hant.mjs hantSwitches), and hant.js adopts it rather than adding one
@@ -405,11 +490,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     // Inter held back with it (2026-12-10): its stand-ins (INTER_FALLBACKS) keep the sans text's lines and buttons too
     await p.route(/newsreader-latin-opsz|inter-latin/, async (r) => { await new Promise((x) => setTimeout(x, 600)); await r.continue(); });
-    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.addInitScript(watchShifts);
     await p.goto(BASE + path, { waitUntil: "load" });
     await p.waitForTimeout(3500);
-    const cls = await p.evaluate(() => window.__ls);
-    if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader and Inter late: ${cls.toFixed(4)}`);
+    const cls = await p.evaluate(() => window.__ls), what = cls >= 0.0005 ? await moved(p) : "";
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px with Newsreader and Inter late: ${cls.toFixed(4)}${what}`);
     await ctx.close();
   }
   // the Chinese landings, as they load and with every font file 600ms late: the sans is the device's own under Noto's
@@ -420,11 +505,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     const p = await ctx.newPage();
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     if (late) await p.route(/\.woff2/, async (r) => { await new Promise((x) => setTimeout(x, late)); await r.continue(); });
-    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.addInitScript(watchShifts);
     await p.goto(BASE + path, { waitUntil: "load" });
     await p.waitForTimeout(3500);
-    const cls = await p.evaluate(() => window.__ls);
-    if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with every font late" : ""}: ${cls.toFixed(4)}`);
+    const cls = await p.evaluate(() => window.__ls), what = cls >= 0.0005 ? await moved(p) : "";
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with every font late" : ""}: ${cls.toFixed(4)}${what}`);
     await ctx.close();
   }
   // the guides index: on a desktop its region tabs sit on the first screen, and they were hidden until the script ran
@@ -435,11 +520,11 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
     const p = await ctx.newPage();
     await (await ctx.newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: 4 });
     if (late) await p.route(/\/guides\/sponsors\//, async (r) => { await new Promise((x) => setTimeout(x, late)); await r.continue(); });
-    await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await p.addInitScript(watchShifts);
     await p.goto(BASE + path, { waitUntil: "load" });
     await p.waitForTimeout(2500);
-    const cls = await p.evaluate(() => window.__ls);
-    if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with its sponsor logos late" : ""}: ${cls.toFixed(4)}`);
+    const cls = await p.evaluate(() => window.__ls), what = cls >= 0.0005 ? await moved(p) : "";
+    if (cls >= 0.0005) bad.push(`${path} at ${w}px${late ? " with its sponsor logos late" : ""}: ${cls.toFixed(4)}${what}`);
     await ctx.close();
   }
   if (bad.length) fail("a page moves while it loads", bad.join(", "));

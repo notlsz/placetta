@@ -12353,3 +12353,79 @@ the RBS list, and "Payroll prep" or a server admin is no food work.
 **Rule.** A crew's job titles are typed in the crew's own language: a word list that puts a person on (or takes them
 off) a credential list is written for every language the product serves, and a word that takes someone off is read
 together with the words beside it.
+
+## 2026-12-11: the landing scored 91 or 97 on the same bytes, by whether its script ran before the first frame
+
+**What happened.** Three phone Lighthouse runs of the live home page read 91, 91, 97, and /zh 90, 89, 89, with nothing
+changed between runs. Comparing the runs: when `landing.js` (150 KB) began to run at or before the first frame reached
+the screen, largest paint was about 3.2 s; when it began after, about 2.2 s. The two `defer` scripts ran as soon as
+the page was parsed, which on a slow phone is the same moment the first screen is ready to draw.
+
+**Why.** `defer` orders a script after parsing, not after painting. The first screen needs none of that script (the
+hero is in the HTML and the stylesheet), so 150 KB of work stood between a finished first screen and the screen.
+
+**The fix.** `site/late.js` (1 KB) starts the two scripts, in order, after the first paint and the fonts, at the first
+tap or key, when the tab is hidden, or at 2.5 s, whichever comes first; the pages name them with
+`<link rel="preload" as="script" data-late>` so they download early and wait. A script started this way can run after
+`DOMContentLoaded` and `load` are over, so `landing.js` no longer hangs anything on those events directly:
+`whenParsed` and `whenLoaded` run the work at once when the event has passed, and after the last late script when it
+hasn't. Clean section paths (/faq, /pricing), section links (/more.html#plans) and repeat visits were checked at 375,
+768 and 1280: every one scrolls where it did before.
+
+**Rule.** A script the first screen doesn't need starts after the first paint, not at `defer`. Any script that can
+start late never adds a listener for `DOMContentLoaded` or the window's `load` directly: it asks whether the event is
+already over. One score is not a reading: a page is measured three times, and two different answers on the same bytes
+is a finding to explain, not noise to average.
+
+## 2026-12-11: the home page was drawn half-read on a busy machine, and its hero moved as the rest arrived
+
+**What happened.** The push that carried the late scripts failed `test:site-links`: "/ at 1024px: 0.0005" and
+"/guides/ at 375px: 0.0007". Idle, both pages read 0.0000 on every run. On a busy machine (three busy loops beside the
+browser) about one load in ten of the home page moved, with the old scripts as with the new ones: "See it working"
+dropped 20 or 36px when the trust line above it was read, and "Get my plan" grew from 36px to 125px when its words were
+read. Handing the page over in two parts showed all of it on every load: cut in the middle of the hero the page moved
+0.0008, and cut in the demo below it 0.0078 (its question box grew from 34px to 362px).
+
+**Why.** A browser draws what it has read so far. Every earlier fix for movement was about what arrives after the
+page (fonts, images, what a script writes); none asked what the page looks like when only half of it has been read.
+Parts that sit above or beside later parts on screen (a line placed above its neighbour with `order`, a button
+anchored to the right) move when the later part is read. The check measured only whole pages, so only a slow run
+showed it, as a failure nobody could repeat.
+
+**The fix.** The home pages say where their first screen ends: `<link rel="expect" href="#does" blocking="render">`
+in the head, and the browser draws nothing until it has read as far as `#does`. Measured with the page cut in two:
+first paint at 84 to 216ms without the line (the first part alone), at 612 to 664ms with it (after the rest arrived),
+and no movement at any cut. A browser that doesn't know the line draws as before. /more.html moved too when half
+read (0.0040 cut inside its header, whose right side grew from 83px to 268px; 0.0004 under its carousel), and there
+`#does` is four fifths of the way down, so it waits for `#showEnd`, the line under the carousel, instead
+(scripts/seo/build.mjs swaps the name). The /guides/ reading was not repeated in 94 busy loads or 216 cuts, so its
+cause is not known; the movement checks now name what moved, where from and where to, so the next such failure says.
+
+**Rule.** A page is also measured half-read: handed over in two parts, cut before the end of its first screen, nothing
+may be drawn until the rest arrives. A part that is placed above or beside something later in the HTML is a part that
+can move. And a check that fails on a measurement says what it measured: a number alone ("0.0007") can't be chased.
+
+## 2026-12-11: a box entered before the late scripts ran was never heard
+
+**What happened.** With the landing's scripts starting after the first paint, `test:site-links` failed one run in
+five on the Traditional page: "entering the city box didn't fetch the dictionary". The step clicks the box the
+moment the page has loaded, which is now a moment before `landing.hant.js` exists. The script then added its
+listener for "focus" to a box that was already focused, and the dictionary never loaded. The same moment held a
+worse case nobody had hit: a plan asked for before the script ran would have posted the form to the page itself.
+Found before it shipped; the first version of the late loader was never on main.
+
+**Why.** Moving a script later moves every listener it adds later, and a listener only hears what happens after it is
+added. The first change asked that question for `DOMContentLoaded` and `load` and stopped there: focus and submit are
+events a visitor makes, at a time nobody chooses.
+
+**The fix.** `site/landing.js`: wherever it listens for a box being entered (three places) it also looks at whether
+the box is entered already (`entered()`). `site/late.js`: a touch or a key already starts the scripts at once; a plan
+asked for before they have run is held and asked again when they have. Buttons that only scripts answer are not
+replayed: other scripts on the page (the language picker, the film) answer their own buttons, and a second click
+would undo the first.
+
+**Rule.** When a script is made to start later, list every event it listens for and ask of each: what if it already
+happened? Page events (parsed, loaded), then the visitor's (focus, submit, a tap). A test that acts the instant a
+page loads is a test of that moment: keep it, and add one that holds the script back so the moment is tested on
+purpose and not by luck.
+

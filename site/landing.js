@@ -1,3 +1,12 @@
+/* This script runs after the page's first screen is drawn (site/late.js), which can be after the page has been parsed
+   and even after it has finished loading. A listener for an event that already happened would never run, so the two
+   below run their work at once when it has: after the last late script, when the loader is still running them. */
+const afterLate = fn => window.placettaLate === "loading" ? addEventListener("placetta:late", fn, { once: true }) : setTimeout(fn, 0);
+const whenParsed = fn => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : afterLate(fn);
+const whenLoaded = fn => document.readyState === "complete" ? afterLate(fn) : addEventListener("load", fn, { once: true });
+// This script can start after the visitor has already entered a box (site/late.js): a listener for "focus" added now
+// would never hear it. entered(el) says whether el, or any box when el is left out, is where the typing goes now.
+const entered = el => { const a = document.activeElement; return !!a && (el ? a === el : !!(a.matches && a.matches("input,textarea"))); };
 /* land9 (Oct 29): sections that left the home page for /more.html. An old link to one of them (/#agencies) lands there */
 (() => { const h = location.hash.slice(1), MOVED = ["studies", "csFold", "numbers", "calcFold", "plans", "prMore", "tiers", "franchise", "trust", "security", "cost", "industries", "together", "agencies", "cn", "experts"];
   if (MOVED.includes(h) && !document.getElementById(h)) location.replace("/more.html#" + h); })();
@@ -364,7 +373,7 @@ const VARIANT = (/^\/furniture\/?$/.test(location.pathname) || /[?&]for=furnitur
 if (VARIANT === "furniture") {
   document.documentElement.classList.add("ind-furniture");
   document.title = "Placetta for furniture brands";
-  addEventListener("load", () => { const b = document.querySelector('.inb[data-k="10"]'); if (b) b.click(); scrollTo(0, 0); });
+  whenLoaded(() => { const b = document.querySelector('.inb[data-k="10"]'); if (b) b.click(); scrollTo(0, 0); });
   const fuT = () => {
   Object.assign(T["en"], {"hero.h1":"Your showroom is built.<br><em>Your licenses aren't.</em>", "hero.sub":"Every month without them is rent on an empty showroom. Odelia handles the furniture licenses, safety rules and import filings for every showroom, warehouse and new market, in English or Chinese.", "brands.l":"Built for brands like", "st.ph":"Where are you opening? e.g. a showroom in Los Angeles",
     "fu.h":"What a furniture brand files to sell in a new market.", "fu.sub":"From the first container to the hundredth showroom, every filing comes from the agency's own rules. Odelia maps them for your markets, files with your approval and renews them before they lapse.", "fu.c1":"Importing into the US", "fu.c1a":"Lacey Act declaration", "fu.c1as":"A plant and plant product declaration (PPQ Form 505) for wood products, filed by the importer.", "fu.c1b":"Formaldehyde rules for composite wood", "fu.c1bs":"TSCA import certification, and a TSCA Title VI compliance label on finished goods with the fabricator's name and production date.", "fu.c1c":"Tip-over standard", "fu.c1cs":"Dressers, chests and armoires must pass three stability tests, ship with an anti-tip device and carry a certificate of compliance (16 CFR part 1261).", "fu.c2":"Selling in each state", "fu.c2a":"California furniture license", "fu.c2as":"A state license before you operate as a retailer, importer, wholesaler or manufacturer of upholstered furniture.", "fu.c2b":"Sales tax and business registration", "fu.c2bs":"Registration in each state where you open, sell or store inventory, with returns and renewals on a calendar.", "fu.c3":"Showrooms and warehouses", "fu.c3a":"Every showroom", "fu.c3as":"Business license, certificate of occupancy and sign permits, in the order the city issues them.", "fu.c3b":"Every warehouse", "fu.c3bs":"Fire and storage permits, and the inspections that keep them current.", "fu.c4":"Expanding overseas", "fu.c4a":"EU Deforestation Regulation", "fu.c4as":"Due diligence for wood products placed on the EU market, applying to large companies from 30 December 2026.", "fu.c4b":"EU General Product Safety Regulation", "fu.c4bs":"Products from outside the EU need a responsible economic operator in the EU.", "fu.c5":"Customs and tariffs", "fu.c5a":"Importer of record and bond", "fu.c5as":"A single-entry or continuous customs bond, and from January 5, 2027 a foreign importer of record must be CTPAT validated or use a CTPAT validated broker.", "fu.c5b":"Section 301 and 232 tariffs", "fu.c5bs":"Most Chinese-origin furniture pays an added Section 301 duty. Upholstered wooden furniture, kitchen cabinets and vanities pay Section 232 tariffs, set to rise on January 1, 2027.", "fu.c5c":"Antidumping order on bedroom furniture", "fu.c5cs":"Wooden beds, nightstands, dressers and armoires from China fall under order A-570-890, with a cash deposit at entry.", "fu.c5d":"Forced labor proof", "fu.c5ds":"Goods made in Xinjiang or by entities on the UFLPA list are presumed barred, so every input needs a traceable supply chain.", "fu.c6":"California product rules", "fu.c6a":"CARB formaldehyde", "fu.c6as":"Composite wood meets California's formaldehyde limits through a third-party certifier, with a label on finished goods.", "fu.c6b":"Proposition 65", "fu.c6bs":"Warnings for listed chemicals on products sold in California. From January 1, 2028 the short-form warning names a chemical.", "fu.c6c":"TB 117-2013", "fu.c6cs":"Upholstered furniture meets the smolder standard and carries a label saying whether it contains added flame retardants.", "fu.c7":"Building a US plant", "fu.c7a":"Air permits for finishing lines", "fu.c7as":"A state permit before spray booths and finishing lines go in, and EPA's wood furniture rule (40 CFR 63 subpart JJ) for major sources.", "fu.c7b":"Stormwater and worker safety", "fu.c7bs":"Industrial stormwater coverage, and OSHA's wood dust and combustible dust rules.", "fu.c7c":"Zoning, building and fire", "fu.c7cs":"Zoning approval, building permits, fire inspections and the certificate of occupancy, in the order the county issues them.", "fu.c8":"Buying US land", "fu.c8a":"CFIUS review", "fu.c8as":"A foreign buyer's purchase or lease of land near a listed military installation can come under federal review.", "fu.c8b":"State land laws", "fu.c8bs":"Florida bars companies based in China from owning most real property, and Texas restricts buyers tied to designated countries. Other states limit farmland and sites near military bases.", "fu.note":"Agencies change their rules. Odelia re-reads each official source before she files. Tariff rates depend on each product's HTS code and origin."});
@@ -372,7 +381,7 @@ if (VARIANT === "furniture") {
     "fu.h":"家具品牌进入新市场需要申报什么。", "fu.sub":"从第一个货柜到第一百个展厅，每项申报都依据主管机构自己的规定。Odelia 为您的市场逐项梳理，经您批准后提交，并在到期前续办。", "fu.c1":"进口到美国", "fu.c1a":"《雷斯法案》申报", "fu.c1as":"木制品须由进口商提交植物及植物产品申报（PPQ 505 表）。", "fu.c1b":"复合木材甲醛规定", "fu.c1bs":"TSCA 进口证明；含复合木材的成品须贴 TSCA Title VI 合规标签，注明制造商名称和生产年月。", "fu.c1c":"防倾倒标准", "fu.c1cs":"斗柜、五斗柜和衣柜须通过三项稳定性测试，随附防倾倒装置，并出具合规证书（16 CFR 第 1261 部分）。", "fu.c2":"在各州销售", "fu.c2a":"加州家具执照", "fu.c2as":"在加州以软体家具零售商、进口商、批发商或制造商身份经营前，须取得州执照。", "fu.c2b":"销售税与营业登记", "fu.c2bs":"在开店、销售或存放库存的每个州完成登记，报税和续期按日历进行。", "fu.c3":"展厅与仓库", "fu.c3a":"每个展厅", "fu.c3as":"营业执照、使用许可证和招牌许可，按城市的审批顺序办理。", "fu.c3b":"每个仓库", "fu.c3bs":"消防和仓储许可，以及保持有效所需的检查。", "fu.c4":"拓展海外", "fu.c4a":"欧盟《零毁林法规》", "fu.c4as":"在欧盟市场投放木制品须开展尽职调查，大型企业自 2026 年 12 月 30 日起适用。", "fu.c4b":"欧盟《通用产品安全法规》", "fu.c4bs":"欧盟以外的产品须在欧盟境内指定负责的经济经营者。", "fu.c5":"清关与关税", "fu.c5a":"进口商与海关保证金", "fu.c5as":"单次或连续海关保证金；自 2027 年 1 月 5 日起，境外进口商须通过 CTPAT 验证，或委托通过 CTPAT 验证的报关行。", "fu.c5b":"301 与 232 关税", "fu.c5bs":"多数中国原产家具须加征 301 关税。木制软体家具、橱柜和浴室柜须缴纳 232 关税，并定于 2027 年 1 月 1 日上调。", "fu.c5c":"卧室家具反倾销令", "fu.c5cs":"中国产木制床、床头柜、斗柜和衣柜受 A-570-890 号反倾销令约束，入境时须缴纳现金保证金。", "fu.c5d":"强迫劳动举证", "fu.c5ds":"在新疆生产或由 UFLPA 清单实体生产的货物被推定禁止入境，因此每种原料都须有可追溯的供应链。", "fu.c6":"加州产品规定", "fu.c6a":"CARB 甲醛规定", "fu.c6as":"复合木材须经第三方认证机构认证符合加州甲醛限值，成品须贴标签。", "fu.c6b":"65 号提案", "fu.c6bs":"在加州销售的产品须就所列化学物质作出警示。自 2028 年 1 月 1 日起，简短警示须写明化学物质名称。", "fu.c6c":"TB 117-2013", "fu.c6cs":"软体家具须符合阴燃标准，并贴标签注明是否添加阻燃剂。", "fu.c7":"在美国建厂", "fu.c7a":"涂装线空气许可", "fu.c7as":"安装喷漆房和涂装线前须取得州许可；主要排放源还须符合 EPA 木制家具规定（40 CFR 63 JJ 子部分）。", "fu.c7b":"雨水排放与职业安全", "fu.c7bs":"工业雨水排放许可，以及 OSHA 的木粉尘和可燃粉尘规定。", "fu.c7c":"分区、建筑与消防", "fu.c7cs":"分区审批、建筑许可、消防检查和使用许可证，按县里的审批顺序办理。", "fu.c8":"在美国购地", "fu.c8a":"CFIUS 审查", "fu.c8as":"外国买方在所列军事设施附近购买或租赁土地，可能须接受联邦审查。", "fu.c8b":"各州土地法", "fu.c8bs":"佛罗里达州禁止总部在中国的公司拥有大部分不动产，德州限制与指定国家相关的买方。其他州限制农地及军事基地附近的场地。", "fu.note":"主管机构会修改规定。Odelia 每次提交前都会重新核对官方来源。关税税率取决于每种产品的 HTS 编码和原产地。"});
   };
   fuT();
-  addEventListener("DOMContentLoaded", () => { fuT(); if (typeof applyAll === "function") applyAll(); if (typeof renderStrip === "function") renderStrip(); });
+  whenParsed(() => { fuT(); if (typeof applyAll === "function") applyAll(); if (typeof renderStrip === "function") renderStrip(); });
 }
 
 const CLAIMS = {
@@ -1057,7 +1066,7 @@ const marketLabelEn = () => { const m = MARKETS.find(x => x[0] === Q.market); re
 let beamP = null;
 function beamLoad(){ return beamP || (beamP = new Promise(r => { const sc = document.createElement("script"); sc.src = "/beam.js"; sc.async = true; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); })); }
 function beam(on){ if (!on && !beamP) return; beamLoad().then(() => window.placettaBeam && window.placettaBeam(on && !modal.hidden)); }
-addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
+whenLoaded(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
 function openForm(src, preset){
   source = src; lastFocus = document.activeElement; leaveShown = false;
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
@@ -2515,7 +2524,7 @@ const HANT_PAGE = document.documentElement.getAttribute("data-zh-script") === "h
 const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to ? window.PlacettaHant.to(String(s || "")) : s);
 const MN_JSON = HANT_PAGE ? ".hant.json" : ".json";
 if (HANT_PAGE) { const need = e => { if (!(e.target && e.target.matches && e.target.matches("input,textarea"))) return; document.removeEventListener("focusin", need);
-  const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); }
+  const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); if (entered()) need({ target: document.activeElement }); }
 const mnFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
 const mnRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mnCjk = s => /[^\x00-\x7f]/.test(s);
@@ -2651,7 +2660,7 @@ document.getElementById("rdG")?.addEventListener("click", e => {
 if (document.getElementById("mnApp")) {
   // the list of cities and kinds loads when the page is idle, and at the latest when the box is touched
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => mnIndex().then(() => mnReady()));
-  ["st-hero", "st-final"].forEach(id => document.getElementById(id)?.addEventListener("focus", () => mnIndex(), {once: true}));
+  ["st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", () => mnIndex(), {once: true}); if (entered(el)) mnIndex(); });
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
 Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
@@ -3098,7 +3107,7 @@ track("page_view", {});
     function pick(i){ const c = rows[i]; if (!c) return; inp.value = nameOf(c); picked = true; close();
       inp.dispatchEvent(new Event("input", {bubbles: true}));
       if (typeof track === "function") track("city_suggestion_pick", {source: form.dataset.src, city: c[0], typed: !!inp.value}); inp.focus(); }
-    inp.addEventListener("focus", () => { if (!picked) render(); });
+    inp.addEventListener("focus", () => { if (!picked) render(); }); if (entered(inp) && !inp.value) render();
     inp.addEventListener("click", () => { if (box.hidden) render(); });
     inp.addEventListener("input", e => { if (e.isTrusted) { picked = false; render(); } });
     inp.addEventListener("keydown", e => {
@@ -3143,10 +3152,10 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
 // to it once loaded, its fold opened first. Dropping it sent every such link to the top of /more.html (docs/LESSONS.md,
 // 2026-12-07: every "Read the case study" on /customers opened the top of /more.html).
 (function(){ let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch(e){}
-  if (h && !SEC_PATH[h] && document.getElementById(h)) { addEventListener("load", () => setTimeout(() => goSec(h, false), 60), {once: true}); return; }
+  if (h && !SEC_PATH[h] && document.getElementById(h)) { whenLoaded(() => setTimeout(() => goSec(h, false), 60)); return; }
   const sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
   if (location.hash) history.replaceState(null, "", (sec ? SEC_PATH[sec] : location.pathname) + location.search);
-  if (sec && sec !== "top") addEventListener("load", () => setTimeout(() => goSec(sec, false), 60), {once: true}); })();
+  if (sec && sec !== "top") whenLoaded(() => setTimeout(() => goSec(sec, false), 60)); })();
 
 /* experts: one line per category, "Show all" opens them; phones: each case study's plan folds behind "See the plan" */
 (function(){

@@ -245,6 +245,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
   status) are shown in English there. Translate them on the server, where they are written, before they are sent,
   and keep them out of the public catalog.
+- A filing destination's `source` is never read again (2026-12-11): `supabase/functions/file/dest/*.ts` cites a page
+  for each portal, address and signature rule, and only the day typed beside it says it was read. West Virginia's moved
+  to another site and answered 200 with a front page; it was caught because a proof on the same site moved too. Give
+  the destinations a re-read like the proofs' (each `source` fetched, a redirect to another path or a not-found page
+  named), and a quoted line where the comment already carries one.
 
 ## Waiting on the founder
 
@@ -284,6 +289,29 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-11, the fixing task (20:48 UTC): the proof re-read found two sentences gone, both true and both moved, and
+  re-quoted them from the agency's own page the same hour. CI on main was green on its newest commit (9543f27ed) and
+  both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's
+  next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
+  baseline met). 3 of 12 schedules late: the heartbeat 11.7 h, the watch 4 h, the log export 4.2 h; the watch's two
+  checks ran here. The two: the IRS reissued the Instructions for Form 5472 (12/2026) and put "available at
+  IRS.gov/Form1120" inside the sentence `irs-1120` quoted, so the row now quotes the part before it ("it will now be
+  required to file a pro forma Form 1120, U.S. Corporation Income Tax Return"; the fax number, the Ogden address and the
+  $25,000 penalty read the same); and West Virginia's Secretary of State moved Business 4 West Virginia from
+  business4.wv.gov to sos.wv.gov, where the old addresses answer 200 with the hub's front page. `wv-ui` reads the same
+  sentence at sos.wv.gov/business-4-west-virginia/register-business, and `wv-tax`'s filing destination cites the One
+  Stop instructions at their new address (the same document, Rev. 9/10/2018, both quoted lines in it). Both rows had
+  been found at 16:48 UTC, so neither stopped claiming for more than a few hours. The re-read: 2,507 sources, 2,385
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 64 not readable today and carried on
+  their last-seen day (13 newly, the proxy's tunnel closing: Berlin's trade notice and hygiene certificate, Gothenburg's
+  three, Canada's work permit, visitor visa and adviser lines, Burkina Faso's short-stay lines; 22 read again, EUR-Lex's
+  nine among them), one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every
+  suite passed before and after: sectors, agent (3,695), lessons (695 properties), home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build, the leak check, seo (254).
+  docs/COVERAGE.md was stale (the TTB rows of 2026-12-10 never reached it) and is regenerated. Another session's
+  roster fix (49407e77f) landed during the run and was merged under the readings. Nothing widened: the 04:48 run
+  widened today. One thing for "Open work": a filing destination's `source` is read by nothing after the day it is
+  typed.
 - 2026-12-11, the fixing task (16:48 UTC): nothing stopped. CI on main was green on its newest commit (269579188) and
   both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's
   next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
