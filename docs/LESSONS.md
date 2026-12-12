@@ -12629,3 +12629,25 @@ entry's heading. A war the tracker adds is reported and not drawn until a person
 **Rule.** A list that comes from a page somebody else keeps is read by a program on a schedule, never typed in. The
 program writes what the page says and nothing else; what is ours lives in a second file. A reading that can't be made
 changes nothing and says so. Before copying any outside list into the repo, ask "who re-reads this, and when".
+
+## 2026-12-12: Settings > Español went red a third time: the wait took the picker's Arabic question for the page's Spanish one
+
+**What happened.** GitHub's check of 515345f38 (the world map) failed one line of `test:locale`, "Settings > Language >
+Español (España): the whole app follows", and both deploys were skipped. The same commit passed all 65 suites on the
+push's own machine, and nothing in it touches the language picker. It is the line fixed on Dec 11 ("counted before
+the page had asked for a word").
+
+**Why.** That fix waits until "a question is on its way" since the click that opens the picker. The app is in Arabic
+at that step, so opening the picker asks for the picker's own words in Arabic. Measured on this machine: Arabic asked
+275 ms after the click, Spanish 645 ms after. The Arabic question satisfied the wait; on a slow runner the Spanish one
+came after the 900 ms that follow, and the page was counted while it stood in English between the two. Yesterday's
+rule was right and its test was not specific: "something has been in flight" has to be the thing waited for.
+
+**The fix.** The stand-in server in `scripts/locale-test.mjs` records when each language was last asked for, and
+`asked(p, since, lang)` waits for a question in that language (15 s at most). The Español step passes "es-ES".
+`LOCALE_SHOW=1` prints what the wait saw.
+
+**Rule.** A wait names the event it is waiting for: the request for this language, the answer to this question. "Any
+request since" is satisfied by whatever else the page happens to ask. When a flaky line comes back after a fix, measure
+what the first fix's condition actually saw before writing the second.
+
