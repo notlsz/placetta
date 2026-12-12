@@ -295,6 +295,30 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (04:48 UTC): the nightly walk's step that failed three nights is found and fixed, in
+  the product. "Nightly flow walk failing" carried a new failure (the walk of 01:18 UTC on cde82b7ac): at 390 the
+  Never rule sheet's "Add" wasn't found, English and Chinese, and this time the finding said the picker "showed no
+  choice" and no sheet was open. Cause: on a phone the first tap on a picker with a search line (more than 8 choices)
+  swapped its field for the search line and back inside the tap, because `src/Picker.tsx` learned the width one
+  render late; Chromium 141, which CI walks on, then pressed the label around the removed field, the new field took
+  a second click, and the sheet closed as it opened. A person on that Chrome had to tap twice. Every re-walk before
+  had run on this session's Chromium 158, which leaves the label alone: 4 of 4 failed on 141 the first time it was
+  tried. Fixed: the picker reads the width before its first render and as it opens (12 of 12 on 141; the whole QA
+  walk on 141, 0 findings over 17 flows and 1,622 screens, twice, before and after the merges); the walk starts
+  CI's Playwright first and says which Chromium it runs on; its picker helper records a field that leaves the page
+  during its tap, on any browser (it fires on the old picker on 158); two "picker:" properties in `test:lessons`
+  (docs/LESSONS.md, 2026-12-12, with its row). The walk's issue closes on GitHub's next walk. No watch issue open;
+  the sweep and its coverage check held before and after (483 places, 11 kinds, 5,313 plans, baseline met). CI on
+  main was green on the commits it had finished (c00639a2b, a961fc323). 3 of 12 schedules late: the heartbeat
+  4.4 h, the watch 14.2 h, the log export 14.4 h; the watch's two checks ran here. The re-read: 2,508 sources, 2,375
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 75 not readable today and carried
+  on their last-seen day (the proxy's tunnel closed on a run of German, Swiss, Italian, Mexican and Saudi sites), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back; `es-ss`, the row in "Quality
+  sweep: facts to re-read", was found on its page. Every suite passed on the merged tree: sectors, agent (3,730),
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, abroad 38
+  of 38, 872 deno tests, the type check, the build, the leak check, seo (266), site links. Six commits from other sessions (the
+  opening by chat, Florida's food managers, the Intuit page) landed during the run and were merged under it. Nothing
+  widened: the 00:48 run widened today. The 00:48 line had been written twice by a merge; one is kept.
 - 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, the
   nightly sweep then reported the same row as a changed rule, and both readers are fixed. CI on main was green on its
   newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk failing" is still open from the walk of 2026-12-11
@@ -326,28 +350,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   median on the eval's 15 openings against 20.7 s modeled with a model, and the model takes the run the moment a tool
   answers anything the script doesn't expect. Asked across two turns, for several stores, or with only a month for the
   opening, it is still the model's (docs/100X.md, 2026-12-12).
-- 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, and the
-  reader is fixed. CI on main was green on its newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk
-  failing" is still open from the walk of 2026-12-11 00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk
-  since, and the next one closes it. No watch issue open; the sweep and its coverage check held before and after (483
-  places, 11 kinds, 5,313 plans, baseline met). 3 of 12 schedules late: the heartbeat 15.7 h, the watch 8 h, the log
-  export 8.2 h (neither hourly schedule has started since 16:48 UTC); the watch's two checks ran here. The one: Spain's
-  Seguridad Social answered its employer registration page in English to a reader who names no language, where it
-  answered in Spanish at 20:48, so `es-ss`'s Spanish sentence was "not on the fetched page". Cause: the reader sent no
-  language and the site chose. Fixed in `scripts/eval/proof-read.py` (a real page without the sentence is asked in its
-  country's own language, then in English, before the sentence is called gone; docs/LESSONS.md, 2026-12-12, with two
-  properties); `es-ss` was read again the same hour and found, so the row never stopped claiming. The re-read: 2,508
-  sources, 2,389 found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 61 not readable today
-  and carried on their last-seen day (one newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again,
-  Burkina Faso's short-stay lines), one behind a not-found page (Texas's stormwater page, still); none lost, none set
-  back. Every suite passed before and after: sectors, agent (3,704 once merged), lessons (697 properties), home,
-  smart, edges, invariants, jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build,
-  the leak check, seo (263). Seven commits from other sessions (the landing's late scripts, Washington's food worker
-  card) landed during the run and were merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's Business Tax Certificate renews every year
-  (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the Business Tax Certificate is based on the
-  number of employees:", read 2026-12-11 local time). No page gives the day, so Odelia asks for the one printed on the
-  certificate. Read on the way and found to state no term: Milpitas's Apply and Renew pages, and San Diego County's
-  food FAQ and new-business booklet.
 - 2026-12-11, the fixing task (20:48 UTC): the proof re-read found two sentences gone, both true and both moved, and
   re-quoted them from the agency's own page the same hour. CI on main was green on its newest commit (9543f27ed) and
   both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's
