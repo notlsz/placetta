@@ -12332,6 +12332,7 @@ is. A guard written for one word order doesn't cover the other.
   trade's clients ("Plumbing for bars", "Electrician who helps restaurants"), the place is run with the trade
   ("Pharmacy & café"), or the trade is a hotel's or a gun range's own.
 - When a trade gains new words, test them as a name before an eating word and after one.
+
 ## 2026-12-12: Spain's page answered in English, and its Spanish sentence was called gone
 
 **What happened.** The re-read of 00:48 UTC called one sentence lost: `es-ss`, the Seguridad Social's employer
