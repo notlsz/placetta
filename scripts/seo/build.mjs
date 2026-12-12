@@ -285,6 +285,10 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const ms = page.indexOf("<main>") + "<main>".length, me = page.indexOf("</main>"), hw = page.indexOf('<div class="hwrap">');
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
+  // the home page draws nothing until it has read #does, the part after its first screen (rel="expect"). Here #does is
+  // four fifths of the way down, and this page's first screen ends under its carousel: it waits for #showEnd instead
+  if (!page.includes('<link rel="expect" href="#does" blocking="render">') || !main.includes(' id="showEnd"')) throw new Error("site/more.html: the rel=\"expect\" line or #showEnd, the part it waits for here, is missing");
+  page = page.replace('<link rel="expect" href="#does" blocking="render">', '<link rel="expect" href="#showEnd" blocking="render">').replace("The page draws once #does, the section after the", "The page draws once #showEnd, the line after the");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");

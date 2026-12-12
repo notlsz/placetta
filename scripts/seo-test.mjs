@@ -207,9 +207,17 @@ group("landing page readable without JavaScript", () => {
     const p = read(f), late = [...p.matchAll(/<link rel="preload" as="script" href="\/([a-z.]+)\.js\?v=[0-9a-f]{10}" fetchpriority="low" data-late>/g)].map(m => m[1]);
     check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === 2 && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
   }
+  // nothing is drawn from a half-read page (docs/LESSONS.md, 2026-12-11): each landing page names the part that ends
+  // its first screen, in the head, before the stylesheet: #does on the home pages, #showEnd on /more.html (where #does
+  // is four fifths of the way down)
+  { const bad = [];
+    for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
+      if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
+    check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
   { const js = read("site/landing.js"), late = read("site/late.js");
     check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
-    check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late)); }
+    check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
+    check("an early plan request is held by the loader, and the landing script looks at the box already entered wherever it listens for focus", /addEventListener\("submit", hold, true\)/.test(late) && /requestSubmit/.test(late) && (js.match(/addEventListener\("focus(in)?"/g) || []).length === (js.match(/if \(entered\(/g) || []).length, `${(js.match(/addEventListener\("focus(in)?"/g) || []).length} focus listeners, ${(js.match(/if \(entered\(/g) || []).length} looks at the box already entered`); }
   check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${(h.match(/<title>([^<]*)</) ?? [])[1]}";`));
   check("the home page stays light (under 400 KB)", h.length < 400_000, h.length);
   const more = pages.get("site/more.html") ?? read("site/more.html");

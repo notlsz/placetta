@@ -4,6 +4,9 @@
 const afterLate = fn => window.placettaLate === "loading" ? addEventListener("placetta:late", fn, { once: true }) : setTimeout(fn, 0);
 const whenParsed = fn => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : afterLate(fn);
 const whenLoaded = fn => document.readyState === "complete" ? afterLate(fn) : addEventListener("load", fn, { once: true });
+// This script can start after the visitor has already entered a box (site/late.js): a listener for "focus" added now
+// would never hear it. entered(el) says whether el, or any box when el is left out, is where the typing goes now.
+const entered = el => { const a = document.activeElement; return !!a && (el ? a === el : !!(a.matches && a.matches("input,textarea"))); };
 /* land9 (Oct 29): sections that left the home page for /more.html. An old link to one of them (/#agencies) lands there */
 (() => { const h = location.hash.slice(1), MOVED = ["studies", "csFold", "numbers", "calcFold", "plans", "prMore", "tiers", "franchise", "trust", "security", "cost", "industries", "together", "agencies", "cn", "experts"];
   if (MOVED.includes(h) && !document.getElementById(h)) location.replace("/more.html#" + h); })();
@@ -2521,7 +2524,7 @@ const HANT_PAGE = document.documentElement.getAttribute("data-zh-script") === "h
 const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to ? window.PlacettaHant.to(String(s || "")) : s);
 const MN_JSON = HANT_PAGE ? ".hant.json" : ".json";
 if (HANT_PAGE) { const need = e => { if (!(e.target && e.target.matches && e.target.matches("input,textarea"))) return; document.removeEventListener("focusin", need);
-  const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); }
+  const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); if (entered()) need({ target: document.activeElement }); }
 const mnFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
 const mnRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mnCjk = s => /[^\x00-\x7f]/.test(s);
@@ -2657,7 +2660,7 @@ document.getElementById("rdG")?.addEventListener("click", e => {
 if (document.getElementById("mnApp")) {
   // the list of cities and kinds loads when the page is idle, and at the latest when the box is touched
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => mnIndex().then(() => mnReady()));
-  ["st-hero", "st-final"].forEach(id => document.getElementById(id)?.addEventListener("focus", () => mnIndex(), {once: true}));
+  ["st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", () => mnIndex(), {once: true}); if (entered(el)) mnIndex(); });
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
 Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
@@ -3104,7 +3107,7 @@ track("page_view", {});
     function pick(i){ const c = rows[i]; if (!c) return; inp.value = nameOf(c); picked = true; close();
       inp.dispatchEvent(new Event("input", {bubbles: true}));
       if (typeof track === "function") track("city_suggestion_pick", {source: form.dataset.src, city: c[0], typed: !!inp.value}); inp.focus(); }
-    inp.addEventListener("focus", () => { if (!picked) render(); });
+    inp.addEventListener("focus", () => { if (!picked) render(); }); if (entered(inp) && !inp.value) render();
     inp.addEventListener("click", () => { if (box.hidden) render(); });
     inp.addEventListener("input", e => { if (e.isTrusted) { picked = false; render(); } });
     inp.addEventListener("keydown", e => {
