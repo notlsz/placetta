@@ -190,10 +190,10 @@ def decode(data):
         return data.decode("utf-8", errors="replace")
 
 
-def text_of(url, ua=UA):
+def text_of(url, ua=UA, lang=None):
     with tempfile.NamedTemporaryFile(delete=False) as t:
         path = t.name
-    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, "-o", path, "-w", "%{http_code}", url], capture_output=True, text=True)
+    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code}", url], capture_output=True, text=True)
     data = open(path, "rb").read(); os.unlink(path)
     if not r.stdout.startswith("200"):
         return None, r.stdout
@@ -294,6 +294,53 @@ def read_again(fetch, quote, tries=4, wait=5):
     return None
 
 
+# The language a country's own sites are written in, by the ending of the address. A site that keeps one address for
+# several languages picks one for a reader who names none, and may pick differently from one day to the next: Spain's
+# Seguridad Social answered its employer registration page in Spanish on the afternoon of 2026-12-11 and in English
+# that night ("Applications for Contribution Account Codes ... must be formalised by filling in the following forms:"),
+# and the Spanish sentence, still there for anyone who asks in Spanish, was called gone. What chose was the site's
+# cache, not the site: it answers "vary: Accept-Encoding" and "cdn-cache; desc=HIT", so every reader of one address
+# gets the language of whoever asked first after the cache emptied, whatever language they ask in. An address the cache
+# has never seen (one more query parameter) reaches the site itself, which answers in the language asked for.
+OWN_LANGUAGE = {
+    "es": "es-ES,es;q=0.9", "mx": "es-MX,es;q=0.9", "ar": "es-AR,es;q=0.9", "cl": "es-CL,es;q=0.9", "co": "es-CO,es;q=0.9", "pe": "es-PE,es;q=0.9",
+    "de": "de-DE,de;q=0.9", "at": "de-AT,de;q=0.9", "ch": "de-CH,de;q=0.9,fr-CH;q=0.8,it-CH;q=0.7", "fr": "fr-FR,fr;q=0.9", "it": "it-IT,it;q=0.9",
+    "pt": "pt-PT,pt;q=0.9", "br": "pt-BR,pt;q=0.9", "nl": "nl-NL,nl;q=0.9", "be": "nl-BE,nl;q=0.9,fr-BE;q=0.8", "se": "sv-SE,sv;q=0.9", "dk": "da-DK,da;q=0.9",
+    "no": "nb-NO,nb;q=0.9,no;q=0.8", "fi": "fi-FI,fi;q=0.9", "pl": "pl-PL,pl;q=0.9", "cz": "cs-CZ,cs;q=0.9", "hu": "hu-HU,hu;q=0.9", "ro": "ro-RO,ro;q=0.9",
+    "gr": "el-GR,el;q=0.9", "tr": "tr-TR,tr;q=0.9", "ru": "ru-RU,ru;q=0.9", "ua": "uk-UA,uk;q=0.9", "il": "he-IL,he;q=0.9", "sa": "ar-SA,ar;q=0.9",
+    "ae": "ar-AE,ar;q=0.9", "jp": "ja-JP,ja;q=0.9", "kr": "ko-KR,ko;q=0.9", "cn": "zh-CN,zh;q=0.9", "tw": "zh-TW,zh;q=0.9", "hk": "zh-HK,zh;q=0.9",
+    "mo": "zh-MO,zh;q=0.9,pt;q=0.8", "th": "th-TH,th;q=0.9", "vn": "vi-VN,vi;q=0.9", "id": "id-ID,id;q=0.9",
+}
+ENGLISH = "en-US,en;q=0.9"
+
+
+def own_language(url):
+    """The language to ask a page in, from its address's country ending; None where the ending names no one language."""
+    m = re.match(r"https?://([^/:?#]+)", url)
+    return OWN_LANGUAGE.get(m.group(1).rsplit(".", 1)[-1].lower()) if m else None
+
+
+def fresh(url):
+    """The same page at an address no cache holds yet: one more query parameter, before any fragment."""
+    page, mark, frag = url.partition("#")
+    return f"{page}{'&' if '?' in page else '?'}_={int(time.time() * 1000)}{mark}{frag}"
+
+
+def other_language(fetch, url, quote):
+    """A real page that doesn't hold the sentence is asked again in its country's own language, then in English, each
+    first at its own address and then at one no cache holds, before the sentence is called gone. `fetch(lang, new)`
+    returns (text, status); `new` asks at a fresh address. Returns the first (text, status) that holds the sentence, or
+    None: a sentence in no reading is gone, as before."""
+    for lang in [own_language(url), ENGLISH]:
+        if not lang:
+            continue
+        for new in (False, True):
+            text, status = fetch(lang, new)
+            if text is not None and norm(quote) in norm(text):
+                return text, status
+    return None
+
+
 # A page read in a browser or through WebFetch is one curl can't read: a wall, a refusal, a page drawn by script. A 404 or
 # a 410 is none of those. It is the server saying the page is gone, and until 2026-12-09 the note said "curl got 404" and
 # the page kept its browser day, so the moved-page list never saw it: Istanbul's food registration guide was cited at an
@@ -354,7 +401,7 @@ def main():
     except (OSError, ValueError):
         before_all = []
     before = {(e["read"], e["quote"]): e for e in before_all}
-    cache, log, bad, retried, patient = {}, [], [], set(), set()
+    cache, log, bad, retried, patient, spoken = {}, [], [], set(), set(), {}
     for p in proofs:
         url = p["read"]
         if url not in cache:
@@ -378,6 +425,17 @@ def main():
             got = read_again(lambda ua: text_of(url, ua), p["quote"])
             if got:
                 cache[url] = got; text, status = got
+        # a real page without the sentence may be the same page in another language (OWN_LANGUAGE): asked in its own,
+        # then in English, past the site's cache when it has to be, each reading fetched once however many sentences
+        # the page carries
+        if text is not None and not walled(text) and norm(p["quote"]) not in norm(text):
+            def in_language(lang, new):
+                if (url, lang, new) not in spoken:
+                    spoken[(url, lang, new)] = text_of(fresh(url) if new else url, UA, lang)
+                return spoken[(url, lang, new)]
+            got = other_language(in_language, url, p["quote"])
+            if got:
+                text, status = got
         entry = {"id": p["id"], "read": url, "quote": p["quote"], "checked": today}
         # a page recorded for what it doesn't ask (esign.ts SILENT): the day it starts asking, the record no longer holds
         added = states(text, p.get("lacks"))

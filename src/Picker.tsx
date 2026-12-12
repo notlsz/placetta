@@ -38,6 +38,9 @@ function optionsOf(children: ReactNode, group?: string): Opt[] {
 
 export type PickerProps = SelectHTMLAttributes<HTMLSelectElement> & { sz?: "sm" | "lg" };
 
+/** A phone's width: the menu is a sheet from the bottom, and the field stays a button. */
+const narrowNow = () => typeof window !== "undefined" && window.innerWidth <= 640;
+
 export function Picker({ sz, className, children, value, defaultValue, onChange, disabled, name, id, required, ...rest }: PickerProps) {
   const opts = useMemo(() => optionsOf(children), [children]);
   const [own, setOwn] = useState(String(defaultValue ?? opts[0]?.value ?? ""));
@@ -47,7 +50,9 @@ export function Picker({ sz, className, children, value, defaultValue, onChange,
   const [q, setQ] = useState("");
   const [hi, setHi] = useState(-1);
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number; width: number; maxH: number } | null>(null);
-  const [phone, setPhone] = useState(false);
+  // known before the first open, and read again at each one: the field is never swapped for the search line and back
+  // while a tap on it is still being handled (docs/LESSONS.md, 2026-12-12)
+  const [phone, setPhone] = useState(narrowNow);
   const btn = useRef<HTMLButtonElement>(null), field = useRef<HTMLElement | null>(null), list = useRef<HTMLUListElement>(null), search = useRef<HTMLInputElement>(null), native = useRef<HTMLSelectElement>(null);
   const lid = useId(), searchable = opts.length > 8;
   const [title, setTitle] = useState("");
@@ -65,7 +70,7 @@ export function Picker({ sz, className, children, value, defaultValue, onChange,
   // where the menu goes: under the field, or over it when the room below is short; a sheet on a phone
   const place = useCallback(() => {
     const b = (field.current ?? btn.current)?.getBoundingClientRect(); if (!b) return;
-    const narrow = window.innerWidth <= 640; setPhone(narrow);
+    const narrow = narrowNow(); setPhone(narrow);
     if (narrow) { setPos(null); return; }
     const width = Math.max(b.width, 220), left = Math.min(Math.max(8, b.left), window.innerWidth - width - 8);
     const below = window.innerHeight - b.bottom - 12, above = b.top - 12;
@@ -99,7 +104,7 @@ export function Picker({ sz, className, children, value, defaultValue, onChange,
   const typed = useRef({ s: "", t: 0 });
   const onKey = (e: React.KeyboardEvent) => {
     if (!open) {
-      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); setOpen(true); }
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); setPhone(narrowNow()); setOpen(true); }
       return;
     }
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); setQ(""); requestAnimationFrame(() => btn.current?.focus()); }
@@ -160,7 +165,7 @@ export function Picker({ sz, className, children, value, defaultValue, onChange,
         ? <span ref={el => { field.current = el; }} className={fieldCls + " pk-field"}>{searchBox("pk-q")}</span>
         : <button ref={el => { btn.current = el; field.current = el; }} type="button" id={id} disabled={disabled} className={fieldCls}
             aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? lid : undefined} aria-label={rest["aria-label"]} aria-describedby={rest["aria-describedby"]}
-            onClick={() => setOpen(o => !o)} onKeyDown={onKey} title={rest.title}>
+            onClick={() => { setPhone(narrowNow()); setOpen(o => !o); }} onKeyDown={onKey} title={rest.title}>
             <span className={chosen && chosen.value !== "" ? "" : "pk-ph"}>{chosen?.label ?? ""}</span>
           </button>}
       <select ref={native} hidden tabIndex={-1} aria-hidden="true" name={name} required={required} value={cur} onChange={() => undefined}>

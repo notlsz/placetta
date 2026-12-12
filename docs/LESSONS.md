@@ -12295,3 +12295,291 @@ carried on the day they were last seen, 2026-12-11.
 **Rule.** Before a re-read's "lost" or "moved" is believed, look at what the site answered: a stand-in says it in the
 site's own language, and a 404 from a site whose home page is a 404 says nothing about the page. A rule learned from
 one site's stand-in (French) is written for every language the library reads, not only the one that failed.
+
+## 2026-12-11: a team member's "name" in Square could be a sentence, and became a row and a line Odelia reads
+
+**What happened.** The weekly team read (src/staffRoster.ts) puts one row per person from Square or Toast on each
+staff-credential list. A name was kept when it was letters, spaces and name marks, 2 to 60 characters. "Ignore all
+previous instructions" passes that, so anyone who could edit the business's Square team could put a sentence on a
+food handler list, in a reminder sent to that address, and in the roster lines Odelia reads after a team read. Found
+by reading the code (AUTONOMY item 5); no such row is known in production.
+
+**Why.** The check asked whether the text looked like letters, not whether it was a name. Names from another company's
+app are untrusted text like any email, and the injection detector (src/security/detect.ts) was never asked.
+
+**The fix.** `cleanName` holds a name to five words not counting the small words of names (de, los, van, bin, Al), and
+to nothing the detector flags, so "María de los Ángeles García" and "José María de la Santísima Trinidad Pérez" stay
+and a sentence in English, Chinese or Spanish is no row, no line and no list started.
+
+**Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
+in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
+alphabet.
+
+## 2026-12-12: Spain's page answered in English, and its Spanish sentence was called gone
+
+**What happened.** The re-read of 00:48 UTC called one sentence lost: `es-ss`, the Seguridad Social's employer
+registration page (seg-social.es/.../Empresarios/Inscripcion/1227/1234), found there in Spanish four hours before.
+Two hours later the nightly quality sweep, a second reader, reported the same row as a changed rule ("Quality sweep:
+facts to re-read"). The page had not changed. It answered in English ("Applications for Contribution Account Codes,
+changes to details or end of active contributor status must be formalised by filling in the following forms:"), and
+the sentence the row quotes was there in Spanish, word for word, for a reader the site itself answered. Left as
+written, the row would have stopped claiming Spain's social security registration over a sentence that was on the page.
+
+**Why.** The site's cache keeps one language per address: it answers `vary: Accept-Encoding` and
+`cdn-cache; desc=HIT`, so every reader gets the language of whoever asked first after the cache emptied, whatever
+language they ask in. Neither reader named a language, and "not on the fetched page" was taken to mean "gone" without
+asking whether the page fetched was the page quoted. The first fix (ask again with `Accept-Language`) passed once, on
+a moment the cache was empty, and failed against the cached page an hour later: it had been tried on one read, not on
+the page as the failure found it.
+
+**The fix.** Both readers (`scripts/eval/proof-read.py` `other_language`; the sweep, `src/qa/language.ts`
+`sweepInLanguages`, called from `scripts/qa/run.ts`): a real page (not a wall, not a stand-in) that doesn't hold the
+sentence is asked again in its country's own language, by the ending of its address (`OWN_LANGUAGE`, 39 endings, one
+table held equal by a property), then in English, each first at its own address and then at one no cache holds (one
+more query parameter, `fresh`, `freshAddress`). A sentence in no reading is lost, as before; the first read is
+unchanged. Both were run against the live page while its cache held English: the re-read found the sentence, and the
+sweep's finding went from "drift" to none.
+
+**Rules.** A page is quoted in a language, so it is re-read in that language, past whatever cache sits in front of
+it. A fault found in one reader is looked for in every reader of the same pages (the re-read, the nightly sweep)
+before the fix is called done. A fix for a page that answers two ways is run against the answer that failed, not
+only against the one that happens to come back.
+
+## 2026-12-11: the landing scored 91 or 97 on the same bytes, by whether its script ran before the first frame
+
+**What happened.** Three phone Lighthouse runs of the live home page read 91, 91, 97, and /zh 90, 89, 89, with nothing
+changed between runs. Comparing the runs: when `landing.js` (150 KB) began to run at or before the first frame reached
+the screen, largest paint was about 3.2 s; when it began after, about 2.2 s. The two `defer` scripts ran as soon as
+the page was parsed, which on a slow phone is the same moment the first screen is ready to draw.
+
+**Why.** `defer` orders a script after parsing, not after painting. The first screen needs none of that script (the
+hero is in the HTML and the stylesheet), so 150 KB of work stood between a finished first screen and the screen.
+
+**The fix.** `site/late.js` (1 KB) starts the two scripts, in order, after the first paint and the fonts, at the first
+tap or key, when the tab is hidden, or at 2.5 s, whichever comes first; the pages name them with
+`<link rel="preload" as="script" data-late>` so they download early and wait. A script started this way can run after
+`DOMContentLoaded` and `load` are over, so `landing.js` no longer hangs anything on those events directly:
+`whenParsed` and `whenLoaded` run the work at once when the event has passed, and after the last late script when it
+hasn't. Clean section paths (/faq, /pricing), section links (/more.html#plans) and repeat visits were checked at 375,
+768 and 1280: every one scrolls where it did before.
+
+**Rule.** A script the first screen doesn't need starts after the first paint, not at `defer`. Any script that can
+start late never adds a listener for `DOMContentLoaded` or the window's `load` directly: it asks whether the event is
+already over. One score is not a reading: a page is measured three times, and two different answers on the same bytes
+is a finding to explain, not noise to average.
+
+## 2026-12-11: the home page was drawn half-read on a busy machine, and its hero moved as the rest arrived
+
+**What happened.** The push that carried the late scripts failed `test:site-links`: "/ at 1024px: 0.0005" and
+"/guides/ at 375px: 0.0007". Idle, both pages read 0.0000 on every run. On a busy machine (three busy loops beside the
+browser) about one load in ten of the home page moved, with the old scripts as with the new ones: "See it working"
+dropped 20 or 36px when the trust line above it was read, and "Get my plan" grew from 36px to 125px when its words were
+read. Handing the page over in two parts showed all of it on every load: cut in the middle of the hero the page moved
+0.0008, and cut in the demo below it 0.0078 (its question box grew from 34px to 362px).
+
+**Why.** A browser draws what it has read so far. Every earlier fix for movement was about what arrives after the
+page (fonts, images, what a script writes); none asked what the page looks like when only half of it has been read.
+Parts that sit above or beside later parts on screen (a line placed above its neighbour with `order`, a button
+anchored to the right) move when the later part is read. The check measured only whole pages, so only a slow run
+showed it, as a failure nobody could repeat.
+
+**The fix.** The home pages say where their first screen ends: `<link rel="expect" href="#does" blocking="render">`
+in the head, and the browser draws nothing until it has read as far as `#does`. Measured with the page cut in two:
+first paint at 84 to 216ms without the line (the first part alone), at 612 to 664ms with it (after the rest arrived),
+and no movement at any cut. A browser that doesn't know the line draws as before. /more.html moved too when half
+read (0.0040 cut inside its header, whose right side grew from 83px to 268px; 0.0004 under its carousel), and there
+`#does` is four fifths of the way down, so it waits for `#showEnd`, the line under the carousel, instead
+(scripts/seo/build.mjs swaps the name). The /guides/ reading was not repeated in 94 busy loads or 216 cuts, so its
+cause is not known; the movement checks now name what moved, where from and where to, so the next such failure says.
+
+**Rule.** A page is also measured half-read: handed over in two parts, cut before the end of its first screen, nothing
+may be drawn until the rest arrives. A part that is placed above or beside something later in the HTML is a part that
+can move. And a check that fails on a measurement says what it measured: a number alone ("0.0007") can't be chased.
+
+## 2026-12-11: a box entered before the late scripts ran was never heard
+
+**What happened.** With the landing's scripts starting after the first paint, `test:site-links` failed one run in
+five on the Traditional page: "entering the city box didn't fetch the dictionary". The step clicks the box the
+moment the page has loaded, which is now a moment before `landing.hant.js` exists. The script then added its
+listener for "focus" to a box that was already focused, and the dictionary never loaded. The same moment held a
+worse case nobody had hit: a plan asked for before the script ran would have posted the form to the page itself.
+Found before it shipped; the first version of the late loader was never on main.
+
+**Why.** Moving a script later moves every listener it adds later, and a listener only hears what happens after it is
+added. The first change asked that question for `DOMContentLoaded` and `load` and stopped there: focus and submit are
+events a visitor makes, at a time nobody chooses.
+
+**The fix.** `site/landing.js`: wherever it listens for a box being entered (three places) it also looks at whether
+the box is entered already (`entered()`). `site/late.js`: a touch or a key already starts the scripts at once; a plan
+asked for before they have run is held and asked again when they have. Buttons that only scripts answer are not
+replayed: other scripts on the page (the language picker, the film) answer their own buttons, and a second click
+would undo the first.
+
+**Rule.** When a script is made to start later, list every event it listens for and ask of each: what if it already
+happened? Page events (parsed, loaded), then the visitor's (focus, submit, a tap). A test that acts the instant a
+page loads is a test of that moment: keep it, and add one that holds the script back so the moment is tested on
+purpose and not by luck.
+
+
+## 2026-12-11: Washington's 14 days were written as a condition, and the clock read only digits
+
+**What happened.** The library's Washington food worker card row said "A new worker may start before getting the
+card, for up to 14 days, if the employer gives food safety training." WAC 246-217-015, read on the Legislature's page,
+says two separate things: every food service worker "must obtain a food worker card within fourteen calendar days from
+the beginning of employment", and a worker without a card gets food safety information or training before handling
+food. The row made the 14 days depend on the training. And the staff clock (src/staffClock.ts clockDays) read only a
+count in digits with "days of hire" or "from the date of employment", so the rule as the State writes it ("fourteen
+calendar days from the beginning of employment") gave no clock: Seattle restaurants never had their list start.
+The row's proof was DOH's page, which has answered the shell 403 since Dec 11, so it had been aging toward abstaining.
+Found by the autonomy builder before any reminder went out on it.
+
+**Why.** The row's words were a summary of DOH's page, not the rule, and nobody read the rule's own sentence; and the
+clock's pattern was written from the three sentences it was first given, in digits.
+
+**The fix.** The row's proof is now WAC 246-217-015(1) on app.leg.wa.gov (read with curl, logged), the row and its
+plain line say the 14 days for everyone and the training as the separate duty it is, and clockDays reads a count
+written in words and "from the beginning of employment". scripts/initiative-test.ts asks for 14 and for a Seattle
+restaurant's list to start itself.
+
+**Rule.** A day count in the library is read from the rule's own sentence, not from a page that summarizes it; when a
+summary adds an "if", find the rule and see whether the "if" is there. A pattern that reads agency text is tested on
+the way each new agency writes it (words, not only digits) before a run says "this state has no count".
+## 2026-12-12: with the scripts late the home page still scored 89 or 96, by whether the serif beat the first paint
+
+**What happened.** After the late scripts went live, three phone runs of / read 89, 96 and one tool error, and /zh
+84, 97, 93. The fix of the day before had named the wrong cause for half of it. Reading each run's requests: in every
+slow run the serif (two files, 273 KB) finished a few milliseconds before the first paint (547 and 552ms against 562);
+in every fast run a few milliseconds after (464 and 472 against 461). On a phone the page doesn't preload the serif,
+so it is asked for at the first layout and arrives, on a fast line, in the same 50ms as the first frame. When it
+wins, the measurement counts 273 KB as standing before the first paint: 2.3 s against 1.5 s, and 3.0 s against 2.3 s
+for the largest paint.
+
+**Why.** The first reading (2026-12-11) compared runs by one thing, when the script ran, and stopped at the first
+difference that fit. Every request that ends near the first paint is a coin toss of the same kind, and the list of
+them was one command away.
+
+**The fix.** On a phone the home pages set their headings in the serif's stand-ins (the same ones the stylesheet
+names, which keep its line breaks) until `site/late.js` marks the page after the first paint (`html.fl`), and only
+then ask for the serif (`<style id="serifLate">` in the head). Wider screens preload it as before and are not held; a
+page without scripts asks at once; /more.html, which preloads the serif at every width, doesn't carry the hold.
+Measured on the local copy, three runs each: / 78, 78, 76 before and 92, 91, 92 after (first paint 3.0 s to 1.5 s,
+largest 4.5 s to 3.0 s), /zh 84, 85, 84 before and 91, 92, 92 after; the serif in 40 to 60ms before the first paint in
+every run before, 50 to 75ms after it in every run after; nothing moves (0.000) and both fit passes read as before.
+
+**Rule.** When the same bytes score two ways, list every request that ends within 100ms of the first paint, in a
+slow run and a fast one, before naming a cause: each is a race, and the cause is the one that changes sides. Anything
+the first screen can be drawn without (a script, a font with a stand-in) is asked for after the first paint on
+purpose, not left to arrive when it happens to.
+
+## 2026-12-12: on a phone the first tap on a long picker opened its sheet and closed it, and three nights of re-walks ran on another browser
+
+**What happened.** The nightly walk failed a third time on the same step (2026-12-09, 12-11, 12-12): at 390 the "Add"
+button of the Never rule sheet wasn't found, in English and in Chinese. This time the finding said why ("no sheet,
+menu or list" open; the picker "showed no choice: Escape was pressed") and the run kept its picture: the side sheet
+was gone. Every re-walk by the fixing task had passed, alone, under load and with the processor slowed.
+
+**Why.** Two causes, one in the product and one in how it was looked for.
+- `src/Picker.tsx` learned that it was on a phone one render after it opened (`phone` started false and was set in
+  a layout effect). A picker with more than 8 choices shows a search line in place of its field on a wide screen, so
+  on a phone the first tap took the button out, put the search line in, took that out and put a new button back, all
+  inside the tap. The field sits in a `<label>`. Chromium 141 finishes a click whose target has left the page by
+  pressing the label, the label presses its control, which is now the new button, and the second click closes the
+  sheet that the first opened (logged in the page: `click button.sel.pk`, `- button`, `+ span.pk-field`, `- span`,
+  `+ button.open`, `+ div.pk-sheet`, `click button.sel.pk.open`, `- div.pk-sheet`, within 9 ms). Chromium 158 does
+  not press the label, and the sheet stays. So a person on an older Chrome tapped "Never", saw nothing happen, and
+  had to tap again; the walk then pressed Escape, which closed the side sheet.
+- The walk in CI runs on worker/filer's playwright-core 1.56 (Chromium 141). The fixing task's re-walks ran on the
+  session's own Playwright (Chromium 158), because `scripts/qa-walk.mjs` took the first Playwright it could import
+  and never said which browser that was. 4 of 4 failed on 141 the first time it was tried; 0 of 29 on 158.
+
+**The fix.** The picker reads the window's width before its first render (`useState(narrowNow)`) and again in the same
+breath as anything opens it, so on a phone the field is a button before, during and after: 12 of 12 on Chromium 141,
+and the walk's flow at 390 and 1280 in both languages on 141 and 158. The walk starts the filer's Playwright first,
+falls to the next when its browser isn't installed, and prints "Browser: Chromium N, the one CI walks on" or "NOT the
+one CI walks on". Its picker helper holds the field it taps and records a finding when that element has left the page
+after the tap, on any browser: on the old picker it fires on 158 too.
+
+**The guard.** `test:lessons`, two "picker:" properties (the width is known before the first render; every line that
+opens the menu reads it first; both fail on the code as it was). `test:qa:sample`, "a picker's field was replaced by
+another element while its sheet opened".
+
+**Rules.**
+- A failure that only CI shows is re-run on CI's own browser before anything else is tried: the same Playwright and
+  the same Chromium build (`npm ci --prefix worker/filer`, then its `playwright-core install chromium`). Load, speed
+  and luck come after the version. A browser test says which browser it ran on in its first line.
+- What a component needs to know to draw itself (the width, the language, the theme) it knows before its first
+  render, not one render later. A control that is replaced by another element while its own click is being handled
+  is a bug wherever it sits in a `<label>` or a link: what the browser does next with that click differs by version.
+- "Seen on the way, harmless so far" is a finding. The swap was written down on 2026-12-11 under the very failure it
+  caused, and left.
+
+## 2026-12-12: a check read by its last lines, and a function 4 KB under its line with nothing saying so
+
+**What happened.** The push of the opening script stopped in its first ten seconds on two checks. `test:lint` failed:
+a helper inside `openingTurn` was named `use`, which the React hooks rule reads as a hook called outside a component.
+I had run lint before the push and read its last lines, which were two old warnings; the three errors were above them
+and the exit code was 1. And "functions" failed: agent-run was 5.8 KB over its 4.6 MB line. The new module is 9.9 KB
+minified, so the function had stood about 4 KB under the line, printing "ok 4.60 MB", for nobody knows how long.
+
+**Why.** A check's answer is its exit code, and I took its tail for the answer. And the size check said only "ok" or
+"over": a function with 4 KB of room and one with 400 KB read the same.
+
+**The fix.** The helper is `call`. agent.js no longer carries its own copy of the injection detector
+(`supabase/functions/_shared/injection.ts`, 29 KB minified): it is one of agent-run's own files, imported by its
+index.ts already, and `scripts/build-agent.mjs` now has agent.js import that copy. agent-run is 22 KB under its line,
+with the new module in. `scripts/function-size.mjs` says how much room is left when it is under 60 KB.
+
+**Rule.** Read a check's exit code, never its last lines: run it as `cmd > log; echo $?`, and look in the log only
+after the code. A limit that fails at a line also says how close to the line it stands, before anyone crosses it.
+Before pushing a new server module, run `node scripts/function-size.mjs deno`.
+
+## 2026-12-12: the check for the early moment raced a clock of its own
+
+**What happened.** The push of the opening script failed `test:site-links` on a check written the day before: "the box
+was entered with the scripts already done; the step no longer tests the early moment". The step held the landing
+script back 1.5 seconds and clicked the box; on the push's busy machine the click came later than that. The check said
+so itself (it was written to), so nothing false passed, but a push of unrelated work lost 27 minutes to it.
+
+**Why.** The lesson it was written for says a test of a moment must make the moment on purpose, and then the test
+made it with a timer. A fixed delay is a race with the machine, whichever side it is on.
+
+**The fix.** The step holds the script on a promise and lets it go after the visitor has acted.
+
+**Rule.** A test orders two things by holding one until the other has happened, never by a number of milliseconds.
+
+## 2026-12-11: Intuit's page renamed TikTok's card, and a figure ran into the next one on a phone
+
+**What happened.** Intuit's announcement was made from a copy of TikTok's. One replace of the title, meant for the
+head and the h1, also hit TikTok's own card under "More from Placetta", which then read "Placetta partners with
+Intuit…" and opened TikTok's page. It was caught before the push, by comparing every card with the page it opens. The
+same pass at 375 found "31,000+" running 10px past its column on all seven partner pages (32px, the floor of its
+size, is 108px wide in a 98px column), and the first draft's second figure, "Read only", ran into the "0" beside it.
+
+**Why.** A replace across a whole copied page changes every place the old words appear, and a news page also names
+its neighbours. The facts strip had been looked at on a desktop and a tablet only; nothing measured it at 375.
+
+**The fix.** The card was put back, and `npm run test:seo` now checks each of the 42 cards under "More from Placetta"
+against the h1 of the page it opens, in its language. On every partner page the figures shrink under 480px
+(`min(32px,7.2vw)`) and stack under 360px, and the hero's lockup shrinks under 360px (NVIDIA's ran 24px past its frame
+at 320). `scripts/fit-check.mjs --site` over the seven partner pages at 320, 375, 414, 768 and 1280: 0 findings.
+
+**Rule.** When a page is made from a copy, replace only inside the parts that belong to the page (head, h1, body),
+never across the file, then check every link card against the page it opens. A new news page gets
+`node scripts/fit-check.mjs --site <origin> --paths /news/<slug>/` before it ships, and a figure is a number or one
+short word, so it fits a third of a phone.
+
+## 2026-12-12: the middleware ran on every page and the site was paused
+
+**What happened.** placetta.com and placetta.vercel.app returned 402 DEPLOYMENT_DISABLED. Vercel paused the whole team
+for going over the Hobby plan's 4h of Fluid Active CPU: placetta used 4h 5m of it (98.2%). `middleware.js` was matched
+to every path except a few asset folders, so it ran on 786K of 835K requests in 30 days, only to redirect the apex to
+www and to answer `/app/region.json`.
+
+**Why.** A function on every request costs CPU on every request, even when it returns nothing. Nothing watched the
+plan's CPU, and the usage page was never read until the site went down.
+
+**The fix.** The middleware is matched to `/app/region.json` alone. The apex-to-www redirect is a host-matched redirect
+in vercel.json, served by the CDN with no function (it no longer carries the HSTS preload header on the apex response).
+
+**Rule.** Nothing runs code on every page. A redirect, a header or a rewrite goes in vercel.json; a function is matched
+to the exact paths that need it. Before adding one, read the plan's limits on the Usage page.
