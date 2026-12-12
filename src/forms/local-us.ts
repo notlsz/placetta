@@ -552,6 +552,14 @@ export const LOCAL_US: OfficialForm[] = [
     fee: null, feeNote: B("$373 to $411 a year depending on the class.", "按类别每年 373 至 411 美元。"),
     renews: B("Every year from the issue date.", "自签发之日起每年续期。"), checked: "page", fields: [],
   },
+  {
+    // The county's Environmental Health Code, Chapter VII, Regulations 2 and 4 (Rev 08/19/2026), read with curl on 2026-12-12
+    id: "mc-food-handler", form: "Food handler training (Maricopa County Environmental Health Code, Chapter VII, each food employee)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food employee (anyone who handles, prepares, serves or sells unpackaged food, or the utensils and equipment for it) is trained in food safety within 30 days of starting food work, and the place keeps each one's proof on file. A food handler card from the county's course, an accredited (ANSI) course or another Arizona county counts; the county's and an accredited course's certificate is good for 3 years.", "每位食品从业人员（处理、制作、供应或出售未包装食品，或接触相关器具设备的人）须在开始从事食品工作后 30 天内完成食品安全培训，店内须为每人存档培训证明。县政府课程、经认证（ANSI）的课程或亚利桑那州其他县颁发的食品处理员卡均可；县政府和认证课程的证书有效期 3 年。"),
+    url: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF", info: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+    fee: null, feeNote: B("The code sets no price for it; the course sets its own.", "法规未规定费用，由培训课程自行定价。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
+  },
 
   /* ------------------------------------------- Massachusetts and Boston ------------------------------------------- */
   // The state's food manager and allergen rules apply in every Massachusetts town; Boston's own steps follow.
@@ -1474,6 +1482,14 @@ export const LOCAL_US: OfficialForm[] = [
     fee: null, feeNote: NO_FEE,
     takes: B("The state gives 30 business days online (60 on paper), and up to 14 business days through the Oregon Business Registry.", "州政府称在线约 30 个工作日（纸质 60 个工作日），通过俄勒冈企业登记系统最长 14 个工作日。"), takesDays: 42,
     takesSource: SRC17("https://www.oregon.gov/dor/programs/businesses/Pages/Withholding-and-Payroll-tax.aspx"), checked: "page", fields: [],
+  },
+  {
+    // OHA's own food handler page (the Food Handler Program Rules, OAR 333-175), read with curl on 2026-12-12
+    id: "or-food-handler", form: "Oregon Food Handler Card (OAR 333-175, each food service worker)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Oregon Health Authority, through the county environmental health offices", "俄勒冈州卫生局（经各县环境卫生办公室）"), level: "state", where: "OR", segments: [R], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food service worker gets an Oregon food handler card within 30 days of beginning work, from the county's environmental health office or an approved online provider. The card is good for 3 years and anywhere in Oregon; a valid food manager training certificate counts instead, and a card from another state doesn't.", "每位餐饮服务员工须在开始工作后 30 天内，通过所在县的环境卫生办公室或经批准的在线机构取得俄勒冈州食品处理员卡。卡有效期 3 年，全州通用；持有有效的食品经理培训证书者可替代，外州的卡不予承认。"),
+    url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", info: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+    fee: 10, feeNote: B("$10 for the card; a duplicate from the county office is $5.", "办卡 10 美元；向县办公室补办 5 美元。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
   },
   {
     id: "pdx-tax", form: "Business Tax Registration (Portland Revenue Online)", title: B("Portland business tax registration", "波特兰营业税登记"),

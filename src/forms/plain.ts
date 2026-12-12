@@ -117,6 +117,7 @@ export const PLAIN: Record<string, Bi> = {
   "phx-co": B("The city's permit for your build-out, which ends in the certificate that lets you occupy the space.", "市政府的装修施工许可，完工后生成允许您使用该场所的占用证。"),
   "mc-plan-review": B("The county reviews your food place's plans before you build. Apply 6 to 8 weeks ahead.", "县政府在施工前审查食品场所的图纸。建议提前 6 至 8 周申请。"),
   "mc-food-permit": B("The permit that lets a food place open in Maricopa County, after the final inspection.", "马里科帕县食品经营场所开业必须的许可证，最终检查后发放。"),
+  "mc-food-handler": B("Food safety training every food employee in Maricopa County finishes within 30 days of starting food work. The card is good for 3 years.", "马里科帕县每位食品从业人员须在开始食品工作后 30 天内完成的食品安全培训。证书有效期 3 年。"),
 
   /* Massachusetts and Boston */
   "ma-sos": B("Forms your Massachusetts LLC. Skip it if the company already exists.", "在马萨诸塞州成立您的 LLC。公司已成立的可跳过。"),
@@ -242,6 +243,7 @@ export const PLAIN: Record<string, Bi> = {
   /* Oregon, Portland and Multnomah County */
   "or-payroll": B("Registers you as an employer with Oregon before the first paycheck. Oregon has no sales tax.", "首次发薪前向俄勒冈州登记为雇主。俄勒冈州没有销售税。"),
   "pdx-tax": B("Portland's business tax account, which also covers the county and Metro business taxes.", "波特兰的营业税账户，同时涵盖县和大都会区的营业税。"),
+  "or-food-handler": B("A food safety card every food service worker in Oregon gets within 30 days of starting. $10, good for 3 years.", "俄勒冈州每位餐饮服务员工在开始工作后 30 天内取得的食品安全卡。10 美元，有效期 3 年。"),
   "mult-plan-review": B("The county reviews your restaurant plans before you build, answering within 15 business days.", "县政府在施工前审查餐厅图纸，15 个工作日内答复。"),
   "mult-food-license": B("The license that lets a restaurant open in Portland, after the pre-opening inspection.", "波特兰餐厅开业必须的执照，开业前检查通过后发放。"),
 

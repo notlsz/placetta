@@ -1,0 +1,18 @@
+{
+  "embargoes": [
+    { "cc": "CU", "program": "Cuba Sanctions", "en": "Cuba Sanctions (31 CFR Part 515): comprehensive embargo", "zh": "古巴制裁（31 CFR 第 515 部分）：全面禁运" },
+    { "cc": "IR", "program": "Iran Sanctions", "en": "Iran Sanctions: comprehensive", "zh": "伊朗制裁：全面" },
+    { "cc": "KP", "program": "North Korea Sanctions", "en": "North Korea Sanctions (31 CFR Part 510): comprehensive", "zh": "朝鲜制裁（31 CFR 第 510 部分）：全面" }
+  ],
+  "conflicts": {
+    "War in Ukraine": { "id": "ukraine", "zh": "乌克兰战争", "lat": 48.5, "lng": 35.0, "ccs": ["UA"] },
+    "Civil War in Sudan": { "id": "sudan", "zh": "苏丹内战", "lat": 15.5, "lng": 32.5, "ccs": ["SD"] },
+    "Conflict in Ethiopia": { "id": "ethiopia", "zh": "埃塞俄比亚冲突", "lat": 11.5, "lng": 39.0, "ccs": ["ET"] },
+    "Civil War in Myanmar": { "id": "myanmar", "zh": "缅甸内战", "lat": 21.0, "lng": 96.0, "ccs": ["MM"] },
+    "Conflict in Yemen and the Red Sea": { "id": "yemen", "zh": "也门与红海冲突", "lat": 15.0, "lng": 43.5, "ccs": ["YE"], "lane": "red-sea" },
+    "Conflict With Iran": { "id": "iran", "zh": "与伊朗的冲突", "lat": 32.4, "lng": 53.7, "ccs": ["IR"] },
+    "Conflict With Hezbollah in Lebanon": { "id": "lebanon", "zh": "与黎巴嫩真主党的冲突", "lat": 33.6, "lng": 35.6, "ccs": ["LB"] },
+    "Conflict Between Afghanistan and Pakistan": { "id": "afpak", "zh": "阿富汗与巴基斯坦冲突", "lat": 33.0, "lng": 70.0, "ccs": ["AF", "PK"] },
+    "Conflict Between India and Pakistan": { "id": "inpak", "zh": "印度与巴基斯坦冲突", "lat": 34.2, "lng": 74.6, "ccs": ["IN", "PK"] }
+  }
+}

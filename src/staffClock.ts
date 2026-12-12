@@ -39,6 +39,20 @@ export const CLOCKS: Clock[] = [
   // Washington's WAC 246-217-015(1), on the Legislature's own page (read 2026-12-11; the library's proof)
   { id: "wa-food-worker", quote: "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment",
     url: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015", checked: "2026-12-11", what: B("food worker card", "食品从业人员卡"), es: "tarjeta de manipulador de alimentos" },
+  // Florida's food manager certification, as DBPR's own page words section 509.039, F.S. (read 2026-12-11 Eastern; the library's
+  // proof). The statute says the same ("Managers have a period of 30 days after employment to pass the required test").
+  // Managers only: src/staffRoster.ts needsCredential puts on this list just the crew whose job title says they manage.
+  { id: "fl-food-manager", quote: "Florida law requires food managers to complete training and pass a certification exam within 30 days of employment.",
+    url: "https://www2.myfloridalicense.com/hotels-restaurants/food-lodging/food-manager/", checked: "2026-12-11", what: B("food manager certification", "食品经理认证"), es: "certificación de gerente de alimentos" },
+  // Oregon's Food Handler Program Rules (OAR 333-175), as OHA's own page words them (read 2026-12-12; the library's proof)
+  { id: "or-food-handler", quote: "Food service workers are required to get a food handler card within 30 days of beginning work.",
+    url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", checked: "2026-12-12", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
+  // Maricopa County's Environmental Health Code, Chapter VII, Regulation 2(a) (Rev 08/19/2026, read 2026-12-12; the library's proof).
+  // The sentence's tail (the whole is 35 words): "The Person in Charge of a food establishment shall ensure Food Employee(s) are
+  // trained on foodborne disease prevention in accordance with Chapter VIII, Section 2 of the [code], within 30 days ...".
+  // The duty is the person in charge's; the card from Regulation 4 is the proof of it, so each person is reminded.
+  { id: "mc-food-handler", quote: "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.",
+    url: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF", checked: "2026-12-12", what: B("food handler card", "食品处理员卡"), es: "tarjeta de manipulador de alimentos" },
 ];
 
 /** Counts an agency writes out in words (Washington's rule says "fourteen calendar days"). */
@@ -47,7 +61,7 @@ const WORDS: Record<string, number> = { seven: 7, ten: 10, fourteen: 14, fifteen
 /** Days the employee has, read from the clock's own sentence; null when the sentence doesn't state a count from hire. */
 export function clockDays(id: string | undefined): number | null {
   const c = CLOCKS.find(x => x.id === id);
-  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment)\\b`, "i"));
+  const m = c?.quote.match(new RegExp(`\\b(\\d{1,3}|${Object.keys(WORDS).join("|")}) (?:calendar )?days (?:after the date of hire|of (?:hire|employment)|from (?:their|the) date of (?:employment|hire)|from the beginning of employment|of beginning work|of performing any food employee activity)\\b`, "i"));
   if (!m) return null;
   return /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS[m[1].toLowerCase()];
 }

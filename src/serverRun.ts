@@ -12,6 +12,7 @@ import { withLearned } from "./prompt/learned";
 import { groupOf, groupsFor, toolLoader } from "./toolIntent";
 import { instantAnswer } from "./plan/instant";
 import { instantLane } from "./instantLane";
+import { openingAsk, openingTurn, scriptCalls, type OpeningScript } from "./openingScript";
 import { templateLane } from "./sellerTemplates";
 import { typedStart } from "./start";
 import { chainApproval, weldedReply } from "./oneRound";
@@ -72,6 +73,11 @@ export type RunState = {
   rounds: number;
   /** Answered by the instant lane (src/instantLane.ts): no model call was made. */
   instant?: boolean;
+  /** The opening script (src/openingScript.ts): while set, each round's calls come from it and no model is called. It is
+   *  cleared the moment the script can't go on, and the model takes the run from there. */
+  script?: OpeningScript;
+  /** Rounds the script wrote (no model call), for the trace and the team's Agent health page. */
+  scripted?: number;
   text: string;
   lastToolAt: number;
   sources: Source[];
@@ -595,6 +601,15 @@ async function roundsLoop(o: {
       }
     }
   }
+  /* The opening script (src/openingScript.ts; 2026-12-12): "we're opening a milk tea shop at <address>: add the store,
+     map every permit, prepare each one, add the dates" is the same calls in the same order every time, so they are
+     written in code and run through the same tools and guards as a model's, with no model call. The same fresh-turn
+     conditions as the lanes above; the request must be that job and nothing else, and the script hands the run to
+     the model the moment a tool answers anything it doesn't expect. */
+  if (st.rounds === 0 && o.instant !== false && !cmd && !o.child && !st.waiting && mainRole !== "watch" && st.request && !(o.files?.size) && !st.script
+    && !channelRefuses(from, "prepare_application", {}) && !channelRefuses(from, "add_store", {})) {
+    try { st.script = openingAsk(st.request, daysFromNow(0), st.messages.length) ?? undefined; } catch { /* the model takes it */ }
+  }
   const mode = ctl.mode;
   const childJob = o.child ? (o.ws().jobs ?? []).find(j => j.id === o.child!.job) : undefined;
   /* The system prompt in cache order (src/odeliaMemory/cache.ts): the rules, then the workspace profile (briefs, the
@@ -650,9 +665,17 @@ async function roundsLoop(o: {
       // streamed into the draft: the app shows the words as the model writes them, not when the round ends
       const before = st.text;
       // (the last round's save went out alongside this call, and has landed before anything acts on its answer)
-      const data = await o.send({ messages: context(), max_tokens: room, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
+      // the opening script writes this round itself while it can (src/openingScript.ts); when it can't, it is dropped
+      // for good and the model reads everything it did
+      let scripted: { content: Block[]; stop_reason: string } | null = null;
+      if (st.script) {
+        try { scripted = openingTurn(st.script, scriptCalls(st.messages, st.script.from)) as { content: Block[]; stop_reason: string } | null; } catch { scripted = null; }
+        if (scripted) st.scripted = (st.scripted ?? 0) + 1; else st.script = undefined;
+      }
+      if (scripted) await landed();
+      const data = scripted ?? await o.send({ messages: context(), max_tokens: room, system, tools: defsOf(loader.offered()), cache_breaks: shaped.breaks, cache_key: shaped.prefix }, o.deep, mainRole,
         o.draft ? t => { if (t) o.draft!(clean((before ? before + "\n\n" + t : t).slice(made.lastToolAt))); } : undefined).finally(landed);
-      counted(data as { usage?: unknown });
+      if (!scripted) counted(data as { usage?: unknown });
       /* Cut off at the length limit: a tool call cut off has an incomplete input (it never runs), words cut off end
          mid-sentence, and a turn that thought until the limit has none. The same round is asked again, once, with room
          (ROOMY_TOKENS), and what was cut off is dropped: until 2026-12-05 the cut-off turn was taken as the run's end,

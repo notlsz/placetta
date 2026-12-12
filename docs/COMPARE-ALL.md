@@ -558,8 +558,25 @@ Anthropic and OpenAI". Built in src/WorldMap.tsx (loaded only on Stores), src/ge
 |---|---|---|
 | Locations | A solid blue dot (open) or a hollow one (opening); same city, one marker with a count; the business's countries in blue dots | The workspace's stores, placed by address |
 | Supply chain | Ink: a square for a supplier, a ring for a customer, a diamond on a dashed route for goods on the way | The workspace's own records (model.ts `TradeItem`). The sample has made-up ones, marked as sample |
-| Embargoes | The country in rose dots; its card names the programme | OFAC's comprehensive programmes (Cuba, Iran, North Korea), read 2026-12-03 |
-| Wars | A small ring; its card gives the tracker's name, type and status | CFR Global Conflict Tracker's interstate and civil wars, read 2026-12-03 |
+| Embargoes | The country in rose dots; its card names the programme, why it is the owner's, and the day OFAC last updated it | OFAC's comprehensive programmes (Cuba, Iran, North Korea), re-read twice a day |
+| Wars | A filled dot for one that touches the business, a ring for the rest (shown only on "Show all"); one slow ring when the tracker says worsening; its card gives the tracker's name, type and status, the sentence that says why it is the owner's, and a link to its own page | CFR Global Conflict Tracker's interstate and civil wars, re-read twice a day |
+
+**Live, and only the owner's (Dec 12).** The founder: "make the active Embargoes, Wars, live. show relevant ones to the
+owner if its irrelevant dont show it… when clicked map zooms in… with animations and effects." The two lists were a
+copy made by hand on Dec 3; nine days later the tracker listed a war the map didn't (Ethiopia). Now
+`.github/workflows/world-watch.yml` runs `scripts/world-read.mjs` at 06:17 and 18:17 UTC: one plain request to each of
+three pages, parsed into `src/geo/worldRead.json` exactly as the pages say, committed only after `npm run test:map`
+passes on it. What is ours is `src/geo/worldPlaces.json` (where a war's marker stands, its Chinese name, the
+countries it is fought in or between). A war the tracker drops stops being drawn; one it adds is not drawn until a
+person places it, and opens the "World watch" issue. The data rides the next deploy: the browser never calls either
+source, and no code runs on a visit.
+What an owner sees is `src/geo/relevant.ts`: a place of theirs in the war's or the embargo's country, a city of theirs
+within 600 km, or a shipment between Europe and Asia for the Red Sea. With none, one line says so and the two layers
+aren't offered; "Show all 9 wars and 3 embargoes" is a tap away. It reads places, not parties or goods, and says so.
+Motion: a tap on anything on the world glides there; a war draws its 600 km; a worsening one breathes; the card
+rises. All of it is off under reduced motion.
+Limit, said to the founder: until an owner can record suppliers and shipments (below), relevance runs on store
+addresses alone, so today's customers see "No war or embargo touches your locations."
 
 Copied from Anthropic and OpenAI: the page's own light ground, land as a quiet field of dots, one brand colour, one row
 of plain numbers above, the app's own typeface, no glow and no readouts. One tap does everything: a country chip or a

@@ -84,6 +84,7 @@ import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
@@ -433,30 +434,52 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
 }
 
-// 2026-12-12: Spain's Seguridad Social answered its employer registration page in English to a reader who names no
-// language, where it had answered in Spanish that afternoon, and the Spanish sentence the row quotes was called gone.
-// A real page without the sentence is asked again in its country's own language, then in English; a sentence in
-// neither reading is still gone, and a page whose address names no one language is asked in English only.
+// 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
+// Spanish that afternoon, and the Spanish sentence the row quotes was called gone by the re-read, then reported as a
+// changed rule by the nightly sweep. Its cache keeps one language per address, whoever asks. A real page without the
+// sentence is asked again in its country's own language, then in English, each at its own address and then at one no
+// cache holds; a sentence in no reading is still gone, and a page whose address names no one language is asked in
+// English only. `pages`: what the site answers by language ("es"), and past its cache ("es+") when that differs.
 {
   const es = "Inscripción del empresario. Las comunicaciones de solicitud de Código de Cuenta de Cotización deberán formalizarse mediante los siguientes modelos:";
   const en = "Employer Registration. Applications for Contribution Account Codes must be formalised by filling in the following forms:";
-  const cases: [string, string, string, Record<string, string>, boolean, string[]][] = [
-    ["Spain's page, Spanish sentence, English by default", "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234", "deberán formalizarse mediante los siguientes modelos:", { es, en }, true, ["es-ES,es;q=0.9"]],
-    ["Spain's page, English sentence, Spanish by default", "https://www.seg-social.es/x", "must be formalised by filling in the following forms:", { es, en }, true, ["es-ES,es;q=0.9", "en-US,en;q=0.9"]],
-    ["a sentence in neither reading is gone", "https://www.seg-social.es/x", "Este párrafo ya no está.", { es, en }, false, ["es-ES,es;q=0.9", "en-US,en;q=0.9"]],
-    ["a .gov page is asked in English only", "https://www.irs.gov/x", "deberán formalizarse", { es, en }, false, ["en-US,en;q=0.9"]],
-    ["Germany's page, German sentence", "https://www.berlin.de/x", "Das Gewerbe ist anzuzeigen.", { de: "Hinweis. Das Gewerbe ist anzuzeigen.", en: "Notice. The trade must be notified." }, true, ["de-DE,de;q=0.9"]],
-    ["a reading that couldn't be fetched finds nothing", "https://www.seg-social.es/x", "deberán formalizarse", {}, false, ["es-ES,es;q=0.9", "en-US,en;q=0.9"]],
+  const ES = "es-ES,es;q=0.9", EN = "en-US,en;q=0.9", DE = "de-DE,de;q=0.9";
+  const cases: [string, string, string, Record<string, string>, boolean, [string, boolean][]][] = [
+    ["Spain's page as it was that night: the cache holds English, the site answers Spanish", "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234", "deberán formalizarse mediante los siguientes modelos:", { es: en, "es+": es, en }, true, [[ES, false], [ES, true]]],
+    ["a site that answers by language at its own address", "https://www.seg-social.es/x", "deberán formalizarse mediante los siguientes modelos:", { es, en }, true, [[ES, false]]],
+    ["Spain's page, English sentence, Spanish by default", "https://www.seg-social.es/x", "must be formalised by filling in the following forms:", { es, en }, true, [[ES, false], [ES, true], [EN, false]]],
+    ["a sentence in no reading is gone", "https://www.seg-social.es/x", "Este párrafo ya no está.", { es, en }, false, [[ES, false], [ES, true], [EN, false], [EN, true]]],
+    ["a .gov page is asked in English only", "https://www.irs.gov/x", "deberán formalizarse", { es, en }, false, [[EN, false], [EN, true]]],
+    ["Germany's page, German sentence", "https://www.berlin.de/x", "Das Gewerbe ist anzuzeigen.", { de: "Hinweis. Das Gewerbe ist anzuzeigen.", en: "Notice. The trade must be notified." }, true, [[DE, false]]],
+    ["a reading that couldn't be fetched finds nothing", "https://www.seg-social.es/x", "deberán formalizarse", {}, false, [[ES, false], [ES, true], [EN, false], [EN, true]]],
   ];
-  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor url,quote,pages in json.load(sys.stdin):\n    asked=[]\n    def fetch(lang):\n        asked.append(lang); t=pages.get(lang[:2]); return (t,'200') if t else (None,'000')\n    out.append([m.other_language(fetch,url,quote) is not None,asked])\nprint(json.dumps(out))"],
+  const answer = (pages: Record<string, string>, lang: string, fresh: boolean) => (fresh ? pages[lang.slice(0, 2) + "+"] : undefined) ?? pages[lang.slice(0, 2)];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor url,quote,pages in json.load(sys.stdin):\n    asked=[]\n    def fetch(lang,new):\n        asked.append([lang,new]); t=(pages.get(lang[:2]+'+') if new else None) or pages.get(lang[:2]); return (t,'200') if t else (None,'000')\n    out.append([m.other_language(fetch,url,quote) is not None,asked])\nprint(json.dumps([out,m.fresh('https://a.gov/p'),m.fresh('https://a.gov/p?x=1#top'),m.OWN_LANGUAGE,m.ENGLISH]))"],
     { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
-  const got: [boolean, string[]][] = py.status === 0 ? JSON.parse(py.stdout) : [];
-  forEvery("re-read: a page that answers in another language is asked in its country's own, then in English, before its sentence is called gone", cases.map((c, i) => [c[0], c[4], c[5], got[i]] as const),
+  const said = py.status === 0 ? JSON.parse(py.stdout) as [[boolean, [string, boolean][]][], string, string, Record<string, string>, string] : null;
+  forEvery("re-read: a page that answers in another language is asked in its country's own, then in English, past the site's cache, before its sentence is called gone", cases.map((c, i) => [c[0], c[4], c[5], said?.[0][i]] as const),
     ([name, found, asked, out]) => (!!out && out[0] === found && JSON.stringify(out[1]) === JSON.stringify(asked)) || `${name}: ${out ? JSON.stringify(out) : "no output " + py.stderr.slice(0, 200)}`);
+  // the nightly sweep is a second reader with the same blind spot: it reported the same row as a changed rule two hours
+  // later (issue "Quality sweep: facts to re-read", 2026-12-12). It asks the same way, from the same table.
+  const pad = "<p>" + "The department reviews each application in the order received and answers by mail. ".repeat(20) + "</p>";
+  const swept = await Promise.all(cases.map(async c => { const asked: [string, boolean][] = [];
+    const f = await sweepInLanguages({ id: "x", url: c[1], quote: c[2], checked: "2026-12-01" }, { status: 200, text: pad + "<p>Otra cosa.</p>" },
+      async (lang, fresh) => { asked.push([lang, fresh]); const t = answer(c[3], lang, fresh); return t ? { status: 200, text: pad + `<p>${t}</p>` } : { status: 0, text: "" }; }, "2026-12-01");
+    return [f === null, asked] as const; }));
+  forEvery("sweep: a page that answers in another language is asked in its country's own, then in English, past the site's cache, before its sentence is reported changed", cases.map((c, i) => [c[0], c[4], c[5], swept[i]] as const),
+    ([name, found, asked, out]) => (out[0] === found && JSON.stringify(out[1]) === JSON.stringify(asked)) || `${name}: ${JSON.stringify(out)}`);
+  const once = await Promise.all(([["Sentence here.", "<p>Sentence here.</p>"], ["", "<p>The fee is $70.</p>"]] as const).map(async ([quote, text]) => { let n = 0;
+    await sweepInLanguages({ id: "x", url: "https://www.seg-social.es/x", quote, checked: "2026-12-01", ...(quote ? {} : { fee: 85 }) }, { status: 200, text: pad + text }, async () => { n++; return { status: 200, text: "" }; }, "2026-12-01");
+    return [quote || "fee", n] as const; }));
+  forEvery("sweep: a sentence the first read finds is asked for once, and a fee check never asks again", once, ([what, n]) => n === 0 || `${what}: ${n} more reads`);
+  forEvery("re-read and sweep: both readers ask from one table of languages, and a fresh address is the same page with one more parameter", [said], t =>
+    (!!t && JSON.stringify([t[3], t[4]]) === JSON.stringify([OWN_LANGUAGE, ENGLISH]) && /^https:\/\/a\.gov\/p\?_=\d+$/.test(t[1]) && /^https:\/\/a\.gov\/p\?x=1&_=\d+#top$/.test(t[2])
+      && freshAddress("https://a.gov/p", 7) === "https://a.gov/p?_=7" && freshAddress("https://a.gov/p?x=1#top", 7) === "https://a.gov/p?x=1&_=7#top") || (t ? `${t[1]} ${t[2]}` : "no output " + py.stderr.slice(0, 200)));
   // and the request itself carries the language: the header is on curl's line only when a language is asked for
-  const src = readFileSync("scripts/eval/proof-read.py", "utf8");
-  forEvery("re-read: the language asked for goes on the request, and a first read names none", [src], t =>
-    /\*\(\["-H", "Accept-Language: " \+ lang\] if lang else \[\]\)/.test(t) && /def text_of\(url, ua=UA, lang=None\)/.test(t) && /other_language\(in_language, url, p\["quote"\]\)/.test(t) || "text_of no longer sends Accept-Language, or main no longer asks");
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8"), run = readFileSync("scripts/qa/run.ts", "utf8");
+  forEvery("re-read and sweep: the language asked for goes on the request, and a first read names none", [src], t =>
+    (/\*\(\["-H", "Accept-Language: " \+ lang\] if lang else \[\]\)/.test(t) && /def text_of\(url, ua=UA, lang=None\)/.test(t) && /other_language\(in_language, url, p\["quote"\]\)/.test(t)
+      && /\.\.\.\(lang \? \{ "accept-language": lang \} : \{\}\)/.test(run) && /sweepInLanguages\(p, pg, \(lang, fresh\) => get\(p\.url, lang, fresh\)/.test(run)) || "a reader no longer sends Accept-Language, or no longer asks");
 }
 
 // 2026-12-09 (evening): the autonomy builder read its two new proofs (San Francisco's grease page) and the script, run
@@ -5738,6 +5761,20 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
       ["Coffee shop electrician", "contractor"], ["Bar security", "security"], ["Pub security company", "security"], ["Restaurant insurance", "insurance"],
       ["Pharmacy & café", "pharmacy"], ["Smith Trucking", "motorCarrier"], ["Taxi company", "forHire"], ["Antique store", "secondhand"], ["Handyman", "contractor"]] as const,
     ([w, k]) => tradesOf(w).includes(k) || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
+}
+
+/* 2026-12-12: on a phone the first tap on a picker with a search line swapped its field for the search line and back
+   inside the tap (the width was learned one render after the menu opened). Chromium 141 then pressed the label around
+   the removed field, the new field took a second click, and the sheet closed as it opened. The width is known before
+   the first render and read again by everything that opens the menu. The walk checks it in a browser
+   (scripts/qa-walk.mjs pickFirst); this holds the three places in the source. */
+{
+  const src = readFileSync("src/Picker.tsx", "utf8");
+  const opens = src.split("\n").filter(l => /setOpen\((?:true|o => !o)\)/.test(l)).map(l => l.trim().slice(0, 160));
+  forEvery("picker: the phone's width is known before the first render (useState(narrowNow)), so the field a tap lands on is never swapped for the search line and back inside the tap",
+    [src], x => /const \[phone, setPhone\] = useState\(narrowNow\)/.test(x) && /const narrowNow = \(\) => typeof window !== "undefined" && window\.innerWidth <= 640/.test(x) || "src/Picker.tsx no longer starts `phone` from the window's width");
+  forEvery("picker: everything that opens the menu (a tap, a key) reads the width in the same breath as it opens",
+    opens.length >= 2 ? opens : ["the picker's opening lines weren't found in src/Picker.tsx"], line => /setPhone\(narrowNow\(\)\);\s*setOpen\(/.test(line) || `"${line}" opens the menu without reading the width first`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

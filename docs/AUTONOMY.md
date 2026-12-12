@@ -34,7 +34,8 @@ item in a row on one axis, one focus per screen).
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.
 3. Build it, with tests that would fail without it. Check: npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
-   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches; screenshots at 375, 768 and
+   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
+   test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
    npm run build:agent).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
@@ -53,14 +54,21 @@ item in a row on one axis, one focus per screen).
    npm run econ (21.9% on 2026-12-10, 24.2% before).
 2. Staff clocks beyond California, Texas and Illinois: the lists start themselves wherever the library has a clock
    (src/staffClock.ts CLOCKS): California's food handler card and RBS, Texas's food handler certificate and Illinois's
-   food handler training, and Washington's food worker card (WAC 246-217-015, 2026-12-11 night run). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
+   food handler training, Washington's food worker card (WAC 246-217-015, 2026-12-11 night run) and Florida's food
+   manager certification, managers only (DBPR's page and 509.039 F.S., 2026-12-12 04:00 UTC run), and Oregon's food
+   handler card (OHA's page, "within 30 days of beginning work", 2026-12-12 09:00 UTC run; restaurants only, since the
+   page names food service workers and Oregon's grocery stores answer to ODA, not OHA). Maricopa County's food handler training
+   (Phoenix; the county's Environmental Health Code, Chapter VII, Regulation 2(a), "within 30 days of performing any Food
+   Employee activity", 2026-12-12 13:00 UTC run; restaurants and food stores, since the code's food employee is anyone
+   handling unpackaged food). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
    state law" (its 30 days from hire is a condition of safe harbor, not a duty); Nevada's SNHD card page
    (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
    either. Left: Illinois's BASSET (ILCC's site no longer has a BASSET page and ilga.gov's certificate chain fails in the
    shell; needs a page that opens), then the next states by restaurants in the plans, each read for a count from hire
-   before any clock: Oregon's food handler card, Arizona's counties (Maricopa), Utah and New Mexico have rows to look
-   for first; Florida's employee training (DBPR) has no library row yet.
+   before any clock: Arizona's other counties (Pima for Tucson), Utah and New Mexico have rows to look for first; Florida's
+   employee training (DBPR) has no library row yet. Oregon's grocery and market staff (ODA's retail food rules) need
+   their own read before any list for a Portland market.
 3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
    (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either. Waits on the
@@ -156,11 +164,64 @@ item in a row on one axis, one focus per screen).
     (src/placesOnConnect.ts) and a job title (needsCredential only matches it, but get_staff hands it to the model) get
     the same check as a person's name (src/staffRoster.ts cleanName: the injection detector and the shape of what it
     names), with a test of a sentence typed as each.
-30. Every other "days from hire" in the library: clockDays now reads counts in words and "from the beginning of
-    employment". Sweep every proved sentence in FORMS (src/forms/proof.ts) for a count from hire or employment that
-    no clock uses yet, and list each one here with its row, so no state with a proved count waits on a run finding it.
+30. Every other "days from hire" in the library (swept 2026-12-12 04:00 UTC run, over src/forms and
+    scripts/eval/proof-log.json). Florida's food manager count now has its clock. The rest of the proved counts from a
+    hire are per-person filings by the employer, not a credential the employee earns, so they need a different reminder
+    (to the owner or Odelia's own filing, not the employee): new hire reporting within 20 days (life:new-hire-report,
+    federal; life:ny-new-hire, 20 calendar days), Poland's ZUS registration within 7 days of starting work (pl-zus),
+    China's social insurance within thirty days (cn-social, 三十日内), Hong Kong's MPF enrolment within the first 60 days
+    (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
+    each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
+    it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
 
 ## Log
+
+- 2026-12-12 13:00 UTC (Dec 12 morning, Eastern), autonomy builder: Phoenix restaurants and food stores get their food
+  handler list by themselves (item 2). The library had no Maricopa County food handler row, so a Phoenix plan never named
+  the training and no staff list could start. The county's own Environmental Health Code, Chapter VII (Rev 08/19/2026,
+  read today with curl as a PDF), says the person in charge "shall ensure Food Employee(s) are trained ... within 30 days
+  of performing any Food Employee activity", that a county, accredited (ANSI) or other Arizona county card is the proof,
+  and that it expires 3 years from issue; its tail (the whole sentence is 35 words, over the 25-word limit) is now the
+  row's proof (proof-log, proofChecks), its owner route (each food employee takes the course, OWNER_KIND exam) and its
+  clock (clockDays reads "of performing any food employee activity" now). No price is claimed: the code sets none.
+  Before and after: places whose staff lists start themselves 6, now 7; a Phoenix restaurant's list started by itself
+  0, now 1, and a worker hired Dec 1 is reminded from Dec 21 for Dec 31 with no owner step. Twelve new checks in
+  scripts/initiative-test.ts (seven fail without the clock; test:agent 3758 passed; deno 872 passed); the strict Phoenix
+  case expects the row (test:accuracy 100%, it was 99.5% until the case was updated); owner packets 29, now 30; guides
+  and sitemaps rebuilt (1468 form pages). No screen's layout changed, so fit-check wasn't run. Item 1 passed over: its
+  sites and Nevada's portal haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one more place, end to end from the code's own words to the reminder; Tucson (Pima) and the rest of Arizona
+  are next, each read for its own count. The first push failed CI's market check: a new library row changes
+  docs/MARKET_COVERAGE.md, and the run hadn't run npm run markets:write, which LESSONS.md (Nov 2 entry) already asks of
+  a form change; fixed in the next commit, and step 3 above now names the suites a library row needs, so the next run
+  reads them in its own plan.
+- 2026-12-12 09:00 UTC (Dec 12 early morning, Eastern), autonomy builder: Oregon restaurants get their food handler
+  card list by themselves (item 2). The library had no Oregon food handler row, so a Portland restaurant's plan never
+  named the card and no staff list could start. OHA's own page, read today with curl, says "Food service workers are
+  required to get a food handler card within 30 days of beginning work." with the $10 fee, the 3 years and that a food
+  manager certificate counts instead; it is now the row's proof (proof-log, proofChecks), its owner route (each worker
+  gets the card from the county or an approved provider, OWNER_KIND exam) and its clock (clockDays reads "of beginning
+  work" now). Restaurants only: the page is about food service workers. Before and after: states whose staff lists
+  start themselves 5, now 6; a Portland restaurant's list started by itself 0, now 1, and a worker hired Nov 25 is
+  reminded from Dec 15 for Dec 25 with no owner step. Nine new checks in scripts/initiative-test.ts (six fail without
+  the clock; test:agent 3742 passed; deno 872 passed); the guides and sitemaps were rebuilt (1467 form pages). No
+  screen's layout changed, so fit-check wasn't run. Score 9.2 against Gusto's and Lindy's onboarding reminders: one more
+  state from the agency's own sentence, end to end from plan to reminder; a Portland market's staff are still asked of
+  the owner until ODA's rule is read.
+- 2026-12-12 04:58 UTC (Dec 11 night, Eastern), autonomy builder: Florida restaurants get their food manager list by
+  themselves, managers only (item 2, found by item 30's sweep). The library's fl-food-manager row already held a proved
+  count, DBPR's "Florida law requires food managers to complete training and pass a certification exam within 30 days
+  of employment.", read again today with curl, and section 509.039 F.S. on the Legislature's page says the same
+  ("Managers have a period of 30 days after employment to pass the required test"), yet no clock used it. It is now a
+  clock, and needsCredential puts on it only the crew whose job title says they manage (manager, general manager, GM,
+  经理, 店长; not an office or marketing manager, a shift lead, or someone with no title), since the statute is about
+  "All managers employed by a food service establishment". Before and after: states whose staff lists start themselves
+  4, now 5; a Miami restaurant's manager list started by itself 0, now 1, and a manager hired Nov 20 is reminded from
+  Dec 10 for Dec 20 with no owner step. Twelve new checks in scripts/initiative-test.ts (six fail without the change;
+  test:agent 3716 passed). The sweep's other proved per-hire counts are employer filings, not employee credentials, and
+  are listed in item 30 as the next build. No screen's layout changed, so fit-check wasn't run; no form row changed, so
+  no guide either. Score 9.1 against Gusto's and Lindy's onboarding reminders: one more state from the rule itself, and
+  the first role-scoped clock beyond RBS; a manager with no job title in the point of sale still isn't reminded.
 
 - 2026-12-11 night (started 00:58 UTC Dec 12), autonomy builder: Washington restaurants get their food worker card
   list by themselves (item 2). The library had the row (wa-food-worker) but no clock: its proof was DOH's page, which
