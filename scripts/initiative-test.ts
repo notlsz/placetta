@@ -212,6 +212,7 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(clockDays("wa-food-worker"), 14, "Washington food worker card: fourteen calendar days from the beginning of employment (WAC 246-217-015, in words)");
       eq(clockDays("or-food-handler"), 30, "Oregon food handler card: within 30 days of beginning work (OHA's own page)");
       eq(clockDays("mc-food-handler"), 30, "Maricopa County food handler training: within 30 days of performing any Food Employee activity (the county code, Chapter VII)");
+      eq(clockDays("ut-food-handler"), 14, "Utah food handler training: within 14 days after the day the person begins food handler work (Utah Code 26B-7-413(2)(a)), the earlier of its two counts");
       eq(clockDays("fl-food-manager"), 30, "Florida food manager certification: within 30 days of employment (DBPR's page, section 509.039 F.S.)");
       eq(clockDays("nyc-fpc"), null, "a row with no clock gives no count");
       eq(staffDue({ hired: "2026-11-20", clock: "tx-food-handler", state: "missing" }, "2026-12-11")?.due, "2026-12-20", "a Texas hire on Nov 20 is due Dec 20");
@@ -417,6 +418,18 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2026-12-12")?.phase, "quiet", "...so with 19 days left nobody hears anything yet");
       eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2026-12-21")?.phase, "remind", "...from Dec 21 Odelia reminds them herself");
       eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2027-01-01")?.phase, "late", "...and on Jan 1 the owner hears it's late");
+      // Utah (2026-12-12): Utah Code 26B-7-413 gives each food handler 14 days for the training (and 30 for the permit, which needs it)
+      const slc = store({ address: "155 S Main St, Salt Lake City, UT 84111" });
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Salt Lake City"), stores: [slc] }), team), ["ut-food-handler"], "a Salt Lake City restaurant: the Utah food handler list starts by itself (before, nothing did)");
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Salt Lake City"), stores: [slc], declined: [{ official: "ut-food-handler", name: same("Food handler permit"), at: "2026-11-01" }] }), team), [], "...and not once the owner said it doesn't apply");
+      eq(listsToStart(ws({ business: B("Lucky Leaf Gifts", "礼品"), goal: same("Sell gifts in Salt Lake City"), stores: [slc] }), team), [], "a Salt Lake City gift shop gets no food handler list");
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Phoenix"), stores: [phoenix] }), team), ["mc-food-handler"], "...and Phoenix still gets Maricopa's, not Utah's");
+      const utFilled = withRoster(bistro({ stores: [slc], apps: [app("utfh", { official: "ut-food-handler", checklist: [] })] }), team, "Square").ws;
+      ok(utFilled.apps[0].checklist.length > 0 && utFilled.apps[0].checklist.every(c => c.clock === "ut-food-handler"), "its rows run on the Utah clock", utFilled.apps[0].checklist);
+      eq(staffDue({ hired: "2026-12-01", clock: "ut-food-handler", state: "missing" }, "2026-12-04")?.due, "2026-12-15", "a Salt Lake City hire on Dec 1 is due Dec 15, not Dec 31");
+      eq(staffDue({ hired: "2026-12-01", clock: "ut-food-handler", state: "missing" }, "2026-12-04")?.phase, "quiet", "...so on Dec 4, with 11 days left, nobody hears anything yet");
+      eq(staffDue({ hired: "2026-12-01", clock: "ut-food-handler", state: "missing" }, "2026-12-05")?.phase, "remind", "...from Dec 5 Odelia reminds them herself");
+      eq(staffDue({ hired: "2026-12-01", clock: "ut-food-handler", state: "missing" }, "2026-12-16")?.phase, "late", "...and on Dec 16 the owner hears it's late");
       // a food handler list Odelia started is the staff's own certificate (yours), and before this it was never filled or followed
       const mine = ws({ apps: [app("fh2", { official: "ca-food-handler", yours: "certificate", status: "todo", checklist: [] })] });
       const mineFilled = withRoster(mine, team, "Square").ws;
