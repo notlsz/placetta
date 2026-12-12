@@ -21,6 +21,7 @@ import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sell
 import { servedOut, tradeFirst } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import { firmTwin } from "../src/forms/twins";
+import { needsCredential } from "../src/staffRoster";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -5775,6 +5776,34 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     [src], x => /const \[phone, setPhone\] = useState\(narrowNow\)/.test(x) && /const narrowNow = \(\) => typeof window !== "undefined" && window\.innerWidth <= 640/.test(x) || "src/Picker.tsx no longer starts `phone` from the window's width");
   forEvery("picker: everything that opens the menu (a tap, a key) reads the width in the same breath as it opens",
     opens.length >= 2 ? opens : ["the picker's opening lines weren't found in src/Picker.tsx"], line => /setPhone\(narrowNow\(\)\);\s*setOpen\(/.test(line) || `"${line}" opens the menu without reading the width first`);
+}
+
+/* 2026-12-11 (bug hunt): a server's job title read in English and Simplified Chinese only, and an owner who cooks read
+   by "owner" alone. Square and Toast keep job titles in the crew's own words; the RBS list and the Texas and Illinois
+   food handler lists are made from them. */
+{
+  forEvery("roster: a server, bartender or manager titled in Traditional Chinese, Spanish, French, German, Korean, Japanese, Vietnamese or as Mgr/GM is on California's RBS list",
+    ["服務員", "調酒師", "經理", "領班", "Mesero", "Mesera", "Cantinero", "Camarero", "Gerente", "Encargada", "Serveur", "Gérant", "Kellnerin", "Barkeeper", "바텐더", "매니저", "バーテンダー", "店長", "Phục vụ", "Quản lý", "Garçom", "GM", "Asst. Mgr", "Bar Mgr"],
+    j => needsCredential("ca-abc-rbs", [j]) || `${j}: left off the RBS list`);
+  forEvery("roster: a cook, a host, a busser, a dishwasher or a barista is never put on the RBS list",
+    ["Cook", "Host", "Busser", "Dishwasher", "Barista", "Cocinero", "厨师", "廚師"], j => !needsCredential("ca-abc-rbs", [j]) || `${j}: on the RBS list`);
+  forEvery("roster: an owner, driver or office worker whose title also names food work is on the Texas and Illinois food handler lists",
+    ["Owner/Chef", "Chef-Owner", "Owner & Cook", "Owner, Line Cook", "老板兼厨师", "Driver / Cook", "Kitchen admin", "Dueño y cocinero"],
+    j => (needsCredential("tx-food-handler", [j]) && needsCredential("il-food-handler", [j])) || `${j}: left off the food handler list`);
+  forEvery("roster: an accountant, driver, security or office worker titled in Traditional Chinese or Spanish is not on a food handler list (and Payroll prep, server admin are no food work)",
+    ["會計", "司機", "Contador", "Chofer", "Repartidor", "Seguridad", "Oficina", "辦公室", "Payroll prep", "IT support / server admin", "Owner", "Bookkeeper"],
+    j => !needsCredential("tx-food-handler", [j]) || `${j}: on the food handler list`);
+}
+
+/* 2026-12-12 (bug hunt): Florida's food manager list (bbcd94e72) read a manager's title in English and Simplified
+   Chinese only, and took an owner who manages off it by "owner" alone. Miami's crews title themselves in Spanish. */
+{
+  forEvery("roster: a manager titled in Spanish, Traditional Chinese, French, German, Korean, Japanese, Vietnamese, as Mgr/AGM or as owner and manager is on Florida's food manager list",
+    ["Gerente", "Gerente General", "Gerente de cocina", "Encargado", "Encargada", "經理", "店長", "Gérant", "Geschäftsführer", "매니저", "점장", "マネージャー", "Quản lý", "Store Mgr", "Kitchen Mgr", "Asst. Mgr", "AGM", "Owner/Manager", "Owner & GM", "Dueño y gerente", "老闆兼經理", "Manager", "Kitchen Manager", "GM", "店长", "经理"],
+    j => needsCredential("fl-food-manager", [j]) || `${j}: left off Florida's food manager list`);
+  forEvery("roster: an office, marketing, payroll or social media manager, a supervisor, a server, a cook or an owner who doesn't say they manage is never on Florida's food manager list",
+    ["Office Manager", "Marketing Manager", "Payroll Manager", "Social Media Manager", "Gerente de oficina", "Gerente de mercadeo", "辦公室經理", "办公室经理", "Shift Lead", "Supervisor", "Server", "Mesero", "Cook", "Owner", "Dueño"],
+    j => !needsCredential("fl-food-manager", [j]) || `${j}: on Florida's food manager list`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
