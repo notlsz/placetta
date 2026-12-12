@@ -86,8 +86,10 @@ export const MIDATLANTIC_DEST: Record<string, Dest> = {
     // portal fee will apply to all filings processed through the online portal."
     portal: "onestop.wv.gov", portalUrl: "https://onestop.wv.gov/", account: "business",
     signature: "typed", payment: "portal", onBehalf: "unstated",
-    checked: "2026-10-28", source: "https://business4.wv.gov/Documents/OneStopBizRegInstr.pdf",
-    also: ["https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx", "https://business4.wv.gov/startmybusiness/Pages/Register-Your-Business.aspx"],
+    // (the Secretary of State moved Business 4 West Virginia to sos.wv.gov; the same instructions, Rev. 9/10/2018, read
+    // again there on 2026-12-11)
+    checked: "2026-12-11", source: "https://sos.wv.gov/media/808/download?inline",
+    also: ["https://tax.wv.gov/Business/BusinessRegistration/Pages/BusinessRegistrationQuestionsAndAnswers.aspx", "https://sos.wv.gov/business-4-west-virginia/register-business"],
   },
   "wv-ui": {
     // "The completed application can be emailed to: uctaxunit@wv.gov , which is the preferred method."

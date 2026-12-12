@@ -126,7 +126,9 @@ export const PROOF: Record<string, Proof> = {
   /* Washington, Nevada, Illinois, Massachusetts */
   "wa-sos": at("https://sos.wa.gov/node/13051", "Certificate of Formation for a Limited Liability Company governed by RCW 25.15 is used to create a new business entity"),
   "wa-bls": p("https://dor.wa.gov/open-business/business-licensing-and-renewals-faqs", "You need a license if you meet one or more of the following criteria: Your business requires city and state endorsements."),
-  "wa-food-worker": p("https://doh.wa.gov/node/5754", "All food workers are required, per Chapter 246-217 WAC , to have a valid food worker card to work in Washington."),
+  // WAC 246-217-015(1) on the Legislature's own page, read with curl on 2026-12-11 (src/staffClock.ts reads its day count);
+  // DOH's food worker page (doh.wa.gov/node/5754), the proof before, has answered the shell 403 since 2026-12-11
+  "wa-food-worker": { quote: "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment", checked: "2026-12-11", read: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015", link: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015" },
   "sea-business-license": p("https://www.seattle.gov/licenses", "Anyone doing business in Seattle must have a Seattle business license tax certificate, also known as a business license or general business license."),
   "kc-plan-review": at(KC_FOOD, "Food business owners must submit plans for review before construction, remodeling, or changing ownership takes place."),
   "sea-food": p(KC_FOOD, "A successful plan review approval and pre-operational inspection are required prior to starting operations."),

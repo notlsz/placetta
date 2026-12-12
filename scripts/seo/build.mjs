@@ -95,7 +95,7 @@ const { T, FAQ, TIERS } = landingData(landingJs);
 /** The page's own script and stylesheet, each linked with a version from its content, so a deploy never pairs a page with
  *  an old copy of either. */
 const assetV = f => createHash("sha256").update(read(f)).digest("hex").slice(0, 10);
-const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/src="\/landing\.js(\?v=[0-9a-f]+)?"/, `src="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/src="\/crew\.js(\?v=[0-9a-f]+)?"/, `src="/crew.js?v=${assetV(CREW_JS)}"`);
+const versioned = h => h.replace(/href="\/landing\.css(\?v=[0-9a-f]+)?"/, `href="/landing.css?v=${assetV(LANDING_CSS)}"`).replace(/(src|href)="\/landing\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/landing.js?v=${assetV(LANDING_JS)}"`).replace(/(src|href)="\/crew\.js(\?v=[0-9a-f]+)?"/, (_, a) => `${a}="/crew.js?v=${assetV(CREW_JS)}"`);
 /** The copy the script sets (data-i18n, aria labels, placeholders), written into html[lo, hi) in one language. */
 function fillCopy(html, lo, hi, get) {
   const ok = k => typeof get(k) === "string";
@@ -261,9 +261,10 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
     for (const [src, name] of [[LANDING_JS, "landing"], [CREW_JS, "crew"]]) {
       const js = hantScript(read(src));
       put(`site/${name}.hant.js`, js);
-      const at = new RegExp(`src="/${name}\\.js(\\?v=[0-9a-f]+)?"`);
-      if (!at.test(hant)) throw new Error(`zh-hant: no <script src="/${name}.js"> to point at ${name}.hant.js`);
-      hant = hant.replace(at, `src="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
+      // the page names its script on a preload it runs after the first paint (site/late.js), or on a <script>
+      const at = new RegExp(`(src|href)="/${name}\\.js(\\?v=[0-9a-f]+)?"`);
+      if (!at.test(hant)) throw new Error(`zh-hant: nothing names /${name}.js to point at ${name}.hant.js`);
+      hant = hant.replace(at, (_, a) => `${a}="/${name}.hant.js?v=${createHash("sha256").update(js).digest("hex").slice(0, 10)}"`);
     }
     put("site/zh-hant.html", hant);
   }
@@ -284,6 +285,10 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   const ms = page.indexOf("<main>") + "<main>".length, me = page.indexOf("</main>"), hw = page.indexOf('<div class="hwrap">');
   const hwrap = page.slice(hw, closeOf(page, "div", page.indexOf(">", hw) + 1) + "</div>".length);
   page = page.slice(0, ms) + "\n" + hwrap + "\n" + main + "\n" + page.slice(me);
+  // the home page draws nothing until it has read #does, the part after its first screen (rel="expect"). Here #does is
+  // four fifths of the way down, and this page's first screen ends under its carousel: it waits for #showEnd instead
+  if (!page.includes('<link rel="expect" href="#does" blocking="render">') || !main.includes(' id="showEnd"')) throw new Error("site/more.html: the rel=\"expect\" line or #showEnd, the part it waits for here, is missing");
+  page = page.replace('<link rel="expect" href="#does" blocking="render">', '<link rel="expect" href="#showEnd" blocking="render">').replace("The page draws once #does, the section after the", "The page draws once #showEnd, the line after the");
   const title = "More about Placetta: case studies, coverage and plans", desc = "Placetta's case studies and example plans, a typical opening priced line by line, plans for chains, trust and security, where we work and every agency we handle.";
   const d = dated("/more.html", versioned(page));
   page = block(page, "head", head({ path: "/more.html", title, desc, extra: SERIF_PRELOAD, ld: [orgLd(), webPageLd({ path: "/more.html", title, desc, d }), crumbsLd([["Placetta", "/"], ["More about Placetta", "/more.html"]])] }), "</title>");

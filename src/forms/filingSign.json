@@ -536,7 +536,7 @@
 "wi-seller": {"s":"typed","f":"esign","p":"invoice","site":"tap.revenue.wi.gov","src":"https://www.revenue.wi.gov/Pages/FAQS/using-mta-general-questions.aspx","chk":"2026-10-28"},
 "wi-ui": {"s":"typed","f":"esign","p":"none","site":"unemployment.wisconsin.gov","src":"https://www.dwd.wisconsin.gov/uitax/","chk":"2026-10-28"},
 "wi-withholding": {"s":"typed","f":"esign","p":"invoice","site":"tap.revenue.wi.gov","src":"https://www.revenue.wi.gov/Pages/FAQS/using-mta-general-questions.aspx","chk":"2026-10-28"},
-"wv-tax": {"s":"typed","f":"esign","p":"portal","site":"onestop.wv.gov","src":"https://business4.wv.gov/Documents/OneStopBizRegInstr.pdf","chk":"2026-10-28"},
+"wv-tax": {"s":"typed","f":"esign","p":"portal","site":"onestop.wv.gov","src":"https://sos.wv.gov/media/808/download?inline","chk":"2026-12-11"},
 "wv-ui": {"s":"wet","f":"wet","p":"none","src":"https://workforcewv.org/businesses/unemployment-tax-information/navigate-the-unemployment-process/","chk":"2026-10-28"},
 "wy-corp-form": {"s":"typed","f":"esign","p":"portal","site":"wyobiz.wyo.gov","src":"https://sos.wyo.gov/Business/Default.aspx","chk":"2026-12-04"},
 "wy-dws": {"s":"typed","f":"esign","site":"wyui.wyo.gov","src":"https://dws.wyo.gov/dws-division/workers-compensation/new-employers/","chk":"2026-10-28"},
