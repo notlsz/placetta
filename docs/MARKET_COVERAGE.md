@@ -31,7 +31,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | Rowland Heights (unincorporated Los Angeles County) | 13 | 12 | 5 | 9 | 1 |
 | Tysons (Fairfax County) | 11 | 10 | 2 | 8 | 1 |
 | Tampa | 10 | 9 | 4 | 8 | 1 |
-| Phoenix | 9 | 9 | 3 | 5 | 0 |
+| Phoenix | 10 | 10 | 3 | 6 | 0 |
 | Sacramento | 12 | 11 | 5 | 8 | 1 |
 | Columbus | 10 | 9 | 1 | 6 | 1 |
 | California | 8 | 8 | 3 | 7 | 0 |
@@ -48,7 +48,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | Arizona | 5 | 5 | 2 | 3 | 0 |
 | Hawaii | 6 | 6 | 1 | 4 | 0 |
 | Florida | 7 | 7 | 4 | 6 | 0 |
-| Utah | 4 | 4 | 0 | 4 | 0 |
+| Utah | 5 | 5 | 0 | 5 | 0 |
 
 ## 1. New York City: Queens
 
@@ -495,6 +495,7 @@ Read at 668 N 44th St, Phoenix, AZ 85008. Jurisdictions: US, AZ, PHX, MARI. Mari
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Transaction privilege tax (TPT) license | `az-tpt` Arizona Joint Tax Application (JT-1/UC-001) · [PDF](https://www.azdor.gov/sites/default/files/2023-03/FORMS_TPT_10196_f.pdf) · portal www.aztaxes.gov | yes | portal (www.aztaxes.gov) |  |
 | Certified food protection manager | `mc-cfpm` Certified Food Protection Manager (Maricopa County Environmental Health Code, Chapter VII) | no | Placetta team: not researched | Online only (www.maricopa.gov): Placetta prepares the answers summary for the agency's site. |
+| Food handler cards for staff | `mc-food-handler` Food handler training (Maricopa County Environmental Health Code, Chapter VII, each food employee) | no | Owner packet: Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity." | The owner (or the person certified) does it: Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity." |
 | Food establishment plan review | `mc-plan-review` Plan Review Application (food establishment) · portal maricopacountyaz-energovweb.tylerhost.net | no | portal (maricopacountyaz-energovweb.tylerhost.net) | Online only (maricopacountyaz-energovweb.tylerhost.net): Placetta prepares the answers summary for the agency's site. |
 | Employer registration for withholding and unemployment insurance (JT-1) | `az-jt1` Arizona Joint Tax Application (Form JT-1), on AZTaxes.gov | no | Placetta team: not researched | Online only (www.aztaxes.gov): Placetta prepares the answers summary for the agency's site. |
 | Workers' compensation insurance | `az-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
@@ -725,4 +726,5 @@ Read at 3390 S State St, Salt Lake City, UT 84115. Jurisdictions: US, UT.
 | LLC formation (Certificate of Organization) | `ut-llc` Certificate of Organization (online) · portal businessregistration.utah.gov | no | portal (businessregistration.utah.gov) (an agency fee keeps email, fax and mail with the team) | Online only (businessregistration.utah.gov): Placetta prepares the answers summary for the agency's site. |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Utah sales tax license and withholding account | `ut-tax` Utah State Business and Tax Registration (online, formerly TC-69) · portal tap.tax.utah.gov | no | portal (tap.tax.utah.gov) | Online only (tap.tax.utah.gov): Placetta prepares the answers summary for the agency's site. |
+| Food handler permits for staff | `ut-food-handler` Utah food handler permit (Utah Code 26B-7-413, each food handler) | no | Owner packet: Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services". | The owner (or the person certified) does it: Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services". |
 | New employer registration (unemployment insurance) | `ut-ui` Employer Registration (online) · portal jobs.utah.gov | no | portal (jobs.utah.gov) | Online only (jobs.utah.gov): Placetta prepares the answers summary for the agency's site. |

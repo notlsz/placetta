@@ -243,6 +243,7 @@ export const PLAIN: Record<string, Bi> = {
   /* Oregon, Portland and Multnomah County */
   "or-payroll": B("Registers you as an employer with Oregon before the first paycheck. Oregon has no sales tax.", "首次发薪前向俄勒冈州登记为雇主。俄勒冈州没有销售税。"),
   "pdx-tax": B("Portland's business tax account, which also covers the county and Metro business taxes.", "波特兰的营业税账户，同时涵盖县和大都会区的营业税。"),
+  "ut-food-handler": B("Food safety training every food handler in a Utah restaurant finishes within 14 days of starting, then a permit from the local health department within 30. Good for 3 years.", "犹他州餐厅每位食品处理员须在开始工作后 14 天内完成的食品安全培训，并在 30 天内向地方卫生局领取许可证。有效期 3 年。"),
   "or-food-handler": B("A food safety card every food service worker in Oregon gets within 30 days of starting. $10, good for 3 years.", "俄勒冈州每位餐饮服务员工在开始工作后 30 天内取得的食品安全卡。10 美元，有效期 3 年。"),
   "mult-plan-review": B("The county reviews your restaurant plans before you build, answering within 15 business days.", "县政府在施工前审查餐厅图纸，15 个工作日内答复。"),
   "mult-food-license": B("The license that lets a restaurant open in Portland, after the pre-opening inspection.", "波特兰餐厅开业必须的执照，开业前检查通过后发放。"),
