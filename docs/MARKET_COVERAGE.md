@@ -48,7 +48,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | Arizona | 5 | 5 | 2 | 3 | 0 |
 | Hawaii | 6 | 6 | 1 | 4 | 0 |
 | Florida | 7 | 7 | 4 | 6 | 0 |
-| Utah | 4 | 4 | 0 | 4 | 0 |
+| Utah | 5 | 5 | 0 | 5 | 0 |
 
 ## 1. New York City: Queens
 
@@ -726,4 +726,5 @@ Read at 3390 S State St, Salt Lake City, UT 84115. Jurisdictions: US, UT.
 | LLC formation (Certificate of Organization) | `ut-llc` Certificate of Organization (online) · portal businessregistration.utah.gov | no | portal (businessregistration.utah.gov) (an agency fee keeps email, fax and mail with the team) | Online only (businessregistration.utah.gov): Placetta prepares the answers summary for the agency's site. |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Utah sales tax license and withholding account | `ut-tax` Utah State Business and Tax Registration (online, formerly TC-69) · portal tap.tax.utah.gov | no | portal (tap.tax.utah.gov) | Online only (tap.tax.utah.gov): Placetta prepares the answers summary for the agency's site. |
+| Food handler permits for staff | `ut-food-handler` Utah food handler permit (Utah Code 26B-7-413, each food handler) | no | Owner packet: Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services". | The owner (or the person certified) does it: Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services". |
 | New employer registration (unemployment insurance) | `ut-ui` Employer Registration (online) · portal jobs.utah.gov | no | portal (jobs.utah.gov) | Online only (jobs.utah.gov): Placetta prepares the answers summary for the agency's site. |
