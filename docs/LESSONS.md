@@ -12567,3 +12567,19 @@ at 320). `scripts/fit-check.mjs --site` over the seven partner pages at 320, 375
 never across the file, then check every link card against the page it opens. A new news page gets
 `node scripts/fit-check.mjs --site <origin> --paths /news/<slug>/` before it ships, and a figure is a number or one
 short word, so it fits a third of a phone.
+
+## 2026-12-12: the middleware ran on every page and the site was paused
+
+**What happened.** placetta.com and placetta.vercel.app returned 402 DEPLOYMENT_DISABLED. Vercel paused the whole team
+for going over the Hobby plan's 4h of Fluid Active CPU: placetta used 4h 5m of it (98.2%). `middleware.js` was matched
+to every path except a few asset folders, so it ran on 786K of 835K requests in 30 days, only to redirect the apex to
+www and to answer `/app/region.json`.
+
+**Why.** A function on every request costs CPU on every request, even when it returns nothing. Nothing watched the
+plan's CPU, and the usage page was never read until the site went down.
+
+**The fix.** The middleware is matched to `/app/region.json` alone. The apex-to-www redirect is a host-matched redirect
+in vercel.json, served by the CDN with no function (it no longer carries the HSTS preload header on the apex response).
+
+**Rule.** Nothing runs code on every page. A redirect, a header or a rewrite goes in vercel.json; a function is matched
+to the exact paths that need it. Before adding one, read the plan's limits on the Usage page.
