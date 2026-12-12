@@ -24953,5 +24953,15 @@
   "found": true,
   "sha256": "65323e948c2531b8",
   "context": "page view the food handler program rules (oar 333-175) about food handler cards food service workers are required to get a food handler card within 30 days of beginning work. the cost of the card is $10.00 and the card is valid for three years. food hand"
+ },
+ {
+  "id": "mc-food-handler",
+  "read": "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+  "quote": "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.",
+  "checked": "2026-12-12",
+  "method": "curl",
+  "found": true,
+  "sha256": "c4c27253537678db",
+  "context": " foodborne disease prevention in accordance with chapter viii, section 2 of the maricopa county environmental health code, within 30 days of performing any food employee activity. b. the person in charge of a temporary food establishment, seasonal food establ"
  }
 ]

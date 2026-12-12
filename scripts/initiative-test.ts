@@ -211,6 +211,7 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(clockDays("il-food-handler"), 30, "Illinois food handler training: within 30 days of hire (IDPH's own page)");
       eq(clockDays("wa-food-worker"), 14, "Washington food worker card: fourteen calendar days from the beginning of employment (WAC 246-217-015, in words)");
       eq(clockDays("or-food-handler"), 30, "Oregon food handler card: within 30 days of beginning work (OHA's own page)");
+      eq(clockDays("mc-food-handler"), 30, "Maricopa County food handler training: within 30 days of performing any Food Employee activity (the county code, Chapter VII)");
       eq(clockDays("fl-food-manager"), 30, "Florida food manager certification: within 30 days of employment (DBPR's page, section 509.039 F.S.)");
       eq(clockDays("nyc-fpc"), null, "a row with no clock gives no count");
       eq(staffDue({ hired: "2026-11-20", clock: "tx-food-handler", state: "missing" }, "2026-12-11")?.due, "2026-12-20", "a Texas hire on Nov 20 is due Dec 20");
@@ -401,6 +402,18 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       eq(staffDue({ hired: "2026-11-25", clock: "or-food-handler", state: "missing" }, "2026-12-12")?.due, "2026-12-25", "a Portland hire on Nov 25 is due Dec 25");
       eq(staffDue({ hired: "2026-11-25", clock: "or-food-handler", state: "missing" }, "2026-12-12")?.phase, "quiet", "...so with 13 days left nobody hears anything yet");
       eq(staffDue({ hired: "2026-11-25", clock: "or-food-handler", state: "missing" }, "2026-12-15")?.phase, "remind", "...and from Dec 15 Odelia reminds them herself");
+      // Maricopa County (2026-12-12): the county's Environmental Health Code gives food employees 30 days from starting food work
+      const phoenix = store({ address: "400 E Van Buren St, Phoenix, AZ 85004" });
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Phoenix"), stores: [phoenix] }), team), ["mc-food-handler"], "a Phoenix restaurant: the Maricopa food handler list starts by itself (before, nothing did)");
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Phoenix"), stores: [phoenix], declined: [{ official: "mc-food-handler", name: same("Food handler card"), at: "2026-11-01" }] }), team), [], "...and not once the owner said it doesn't apply");
+      eq(listsToStart(ws({ business: B("Lucky Leaf Gifts", "礼品"), goal: same("Sell gifts in Phoenix"), stores: [phoenix] }), team), [], "a Phoenix gift shop gets no food handler list");
+      eq(listsToStart(bistro({ goal: same("Run a restaurant in Portland"), stores: [store({ address: "1037 SW Morrison St, Portland, OR 97205" })] }), team), ["or-food-handler"], "...and Portland still gets Oregon's, not Maricopa's");
+      const mcFilled = withRoster(bistro({ stores: [phoenix], apps: [app("mcfh", { official: "mc-food-handler", checklist: [] })] }), team, "Square").ws;
+      ok(mcFilled.apps[0].checklist.length > 0 && mcFilled.apps[0].checklist.every(c => c.clock === "mc-food-handler"), "its rows run on the Maricopa clock", mcFilled.apps[0].checklist);
+      eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2026-12-12")?.due, "2026-12-31", "a Phoenix hire on Dec 1 is due Dec 31");
+      eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2026-12-12")?.phase, "quiet", "...so with 19 days left nobody hears anything yet");
+      eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2026-12-21")?.phase, "remind", "...from Dec 21 Odelia reminds them herself");
+      eq(staffDue({ hired: "2026-12-01", clock: "mc-food-handler", state: "missing" }, "2027-01-01")?.phase, "late", "...and on Jan 1 the owner hears it's late");
       // a food handler list Odelia started is the staff's own certificate (yours), and before this it was never filled or followed
       const mine = ws({ apps: [app("fh2", { official: "ca-food-handler", yours: "certificate", status: "todo", checklist: [] })] });
       const mineFilled = withRoster(mine, team, "Square").ws;
