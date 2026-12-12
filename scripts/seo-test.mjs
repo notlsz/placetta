@@ -200,7 +200,24 @@ group("landing page readable without JavaScript", () => {
   check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.webp"'));
   check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
   // the page's script is its own file since land9 (site/landing.js), shared by /, /zh and /more.html
-  check("the page links its script and stylesheet with a version", /src="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
+  check("the page links its script and stylesheet with a version", /href="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
+  // the landing's two big scripts run after the first screen is drawn (site/late.js; docs/LESSONS.md, 2026-12-11): each
+  // page names them on a low-priority preload, in order, and no page runs one as a plain deferred script again
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/more.html"]) {
+    const p = read(f), late = [...p.matchAll(/<link rel="preload" as="script" href="\/([a-z.]+)\.js\?v=[0-9a-f]{10}" fetchpriority="low" data-late>/g)].map(m => m[1]);
+    check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === 2 && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
+  }
+  // nothing is drawn from a half-read page (docs/LESSONS.md, 2026-12-11): each landing page names the part that ends
+  // its first screen, in the head, before the stylesheet: #does on the home pages, #showEnd on /more.html (where #does
+  // is four fifths of the way down)
+  { const bad = [];
+    for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
+      if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
+    check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
+  { const js = read("site/landing.js"), late = read("site/late.js");
+    check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
+    check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
+    check("an early plan request is held by the loader, and the landing script looks at the box already entered wherever it listens for focus", /addEventListener\("submit", hold, true\)/.test(late) && /requestSubmit/.test(late) && (js.match(/addEventListener\("focus(in)?"/g) || []).length === (js.match(/if \(entered\(/g) || []).length, `${(js.match(/addEventListener\("focus(in)?"/g) || []).length} focus listeners, ${(js.match(/if \(entered\(/g) || []).length} looks at the box already entered`); }
   check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${(h.match(/<title>([^<]*)</) ?? [])[1]}";`));
   check("the home page stays light (under 400 KB)", h.length < 400_000, h.length);
   const more = pages.get("site/more.html") ?? read("site/more.html");
@@ -453,7 +470,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   {
     const hant = read("site/zh-hant.html");
     for (const n of ["landing", "crew"]) {
-      check(`/zh-hant loads ${n}.hant.js, the landing's ${n}.js with its Chinese in Traditional`, new RegExp(`<script defer src="/${n}\\.hant\\.js\\?v=[0-9a-f]{10}">`).test(hant) && !new RegExp(`src="/${n}\\.js`).test(hant) && read(`site/${n}.hant.js`) === hantScript(read(`site/${n}.js`)));
+      check(`/zh-hant loads ${n}.hant.js, the landing's ${n}.js with its Chinese in Traditional`, new RegExp(`<link rel="preload" as="script" href="/${n}\\.hant\\.js\\?v=[0-9a-f]{10}" fetchpriority="low" data-late>`).test(hant) && !new RegExp(`(src|href)="/${n}\\.js`).test(hant) && read(`site/${n}.hant.js`) === hantScript(read(`site/${n}.js`)));
     }
     const js = read("site/landing.js"), hjs = read("site/landing.hant.js");
     check("landing.hant.js says in Traditional what landing.js says (a line it changes holds Chinese)", js.split("\n").length === hjs.split("\n").length && js.split("\n").every((l, i) => l === hjs.split("\n")[i] || /[\u4e00-\u9fff]/.test(l)));

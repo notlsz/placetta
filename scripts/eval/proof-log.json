@@ -1337,6 +1337,16 @@
   "context": "laración de alta infórmate de cuándo tienes que presentar el modelo 036 de alta debes presentar la declaración censal de alta antes del inicio de tus actividades u operaciones, del nacimiento de la obligación de retener o ingresar a cuenta sobre las renta"
  },
  {
+  "id": "es-ss",
+  "read": "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234",
+  "quote": "Las comunicaciones de solicitud de Código de Cuenta de Cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos:",
+  "checked": "2026-12-11",
+  "method": "curl",
+  "found": true,
+  "sha256": "1d6906fffcdf4fa3",
+  "context": "nscripción inscripción del empresario modelos de solicitud modelos de solicitud las comunicaciones de solicitud de código de cuenta de cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos: régimen inscripción | c.c.c. principal solicitud c.c.c. secundarios o sucesivos"
+ },
+ {
   "id": "es-mad-dr",
   "read": "https://www.madrid.es/portales/munimadrid/es/Como-poner-en-marcha-una-actividad-economica/?vgnextfmt=default&vgnextoid=b13a369f792f7710VgnVCM1000001d4a900aRCRD&vgnextchannel=2af331d3b28fe410VgnVCM1000000b205a0aRCRD",
   "quote": "Declaración responsable, con carácter general, que permite una tramitación ágil y directa.",
@@ -2404,6 +2414,16 @@
   "context": "tion new business tax receipt application this business tax application form is the first step in applying for a business tax receipt for a new business operating in the city of tampa. a possible on-site inspection may be required. if you need assistance completin"
  },
  {
+  "id": "sdg-business-tax",
+  "read": "https://www.sandiego.gov/treasurer/taxesfees/btax",
+  "quote": "All businesses operating in the City of San Diego are required to obtain a Business Tax Certificate.",
+  "checked": "2026-12-11",
+  "method": "curl",
+  "found": true,
+  "sha256": "f5a80ac106f96b1c",
+  "context": " fire protection, street maintenance, libraries, parks and other city services. all businesses operating in the city of san diego are required to obtain a business tax certificate. this includes home-based businesses, self-employed persons and independent cont"
+ },
+ {
   "id": "sdg-co",
   "read": "https://www.sandiego.gov/development-services/forms-publications/information-bulletin/585",
   "quote": "A Certificate of Occupancy is issued upon final approval of all inspections for work authorized under a building permit and associated permits.",
@@ -2803,15 +2823,6 @@
   "id": "wa-bls",
   "read": "https://dor.wa.gov/open-business/business-licensing-and-renewals-faqs",
   "quote": "You need a license if you meet one or more of the following criteria: Your business requires city and state endorsements.",
-  "checked": "2026-12-01",
-  "method": "curl",
-  "found": true,
-  "note": "HTTP 403 on 2026-12-11; last seen 2026-12-01"
- },
- {
-  "id": "wa-food-worker",
-  "read": "https://doh.wa.gov/node/5754",
-  "quote": "All food workers are required, per Chapter 246-217 WAC , to have a valid food worker card to work in Washington.",
   "checked": "2026-12-01",
   "method": "curl",
   "found": true,
@@ -3645,16 +3656,6 @@
   "found": true,
   "sha256": "476449fb4d0a1613",
   "context": "ications help with forms and instructions comment on tax forms and publications use form 7004 to request an automatic 6-month extension of time to file certain business income tax, information, and other returns. information on e-filing form 7004. current revision form 7004 pdf instructions "
- },
- {
-  "id": "irs-1120",
-  "read": "https://www.irs.gov/instructions/i5472",
-  "quote": "it will now be required to file a pro forma Form 1120, U.S. Corporation Income Tax Return",
-  "checked": "2026-12-11",
-  "method": "curl",
-  "found": true,
-  "sha256": "c891c277a3cc0c29",
-  "context": "eturn filing requirement, as a result of final regulations under section 6038a, it will now be required to file a pro forma form 1120, u.s. corporation income tax return, available at irs.gov/form1120, with form 5472 attached by the due date (includ"
  },
  {
   "id": "uspto-provisional",
@@ -9119,16 +9120,6 @@
   "found": true,
   "sha256": "540dbf750fea9ef2",
   "context": "y person who is engaging in any business activity in the state of west virginia must register with the west virginia state tax division before commencing business activities in the state. this includes, but is not limited to, any individual, firm, partn"
- },
- {
-  "id": "wv-ui",
-  "read": "https://sos.wv.gov/business-4-west-virginia/register-business",
-  "quote": "you are required by law to register with WorkForce West Virginia",
-  "checked": "2026-12-11",
-  "method": "curl",
-  "found": true,
-  "sha256": "770fa45ad87b044c",
-  "context": "tnership ( lp), limited liability partnership ( llp), or voluntary association, you are required by law to register with workforce west virginia. once you register, the agency will determine whether your business meets the l"
  },
  {
   "id": "visa-vn-evisa",
@@ -24931,24 +24922,34 @@
   "context": "icans federal, state, territory, county, and municipal courts local governments find contact information for local governments by state. select or type your state or territory: alabama (al) alaska (ak) arizona (az) a"
  },
  {
-  "id": "es-ss",
-  "read": "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234",
-  "quote": "Las comunicaciones de solicitud de Código de Cuenta de Cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos:",
+  "id": "irs-1120",
+  "read": "https://www.irs.gov/instructions/i5472",
+  "quote": "it will now be required to file a pro forma Form 1120, U.S. Corporation Income Tax Return",
   "checked": "2026-12-11",
   "method": "curl",
   "found": true,
-  "sha256": "1d6906fffcdf4fa3",
-  "context": "nscripción inscripción del empresario modelos de solicitud modelos de solicitud las comunicaciones de solicitud de código de cuenta de cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos: régimen inscripción | c.c.c. principal solicitud c.c.c. secundarios o sucesivos"
+  "sha256": "c891c277a3cc0c29",
+  "context": "eturn filing requirement, as a result of final regulations under section 6038a, it will now be required to file a pro forma form 1120, u.s. corporation income tax return, available at irs.gov/form1120, with form 5472 attached by the due date (includ"
  },
  {
-  "id": "sdg-business-tax",
-  "read": "https://www.sandiego.gov/treasurer/taxesfees/btax",
-  "quote": "All businesses operating in the City of San Diego are required to obtain a Business Tax Certificate.",
+  "id": "wv-ui",
+  "read": "https://sos.wv.gov/business-4-west-virginia/register-business",
+  "quote": "you are required by law to register with WorkForce West Virginia",
   "checked": "2026-12-11",
   "method": "curl",
   "found": true,
-  "sha256": "f5a80ac106f96b1c",
-  "context": " fire protection, street maintenance, libraries, parks and other city services. all businesses operating in the city of san diego are required to obtain a business tax certificate. this includes home-based businesses, self-employed persons and independent cont"
+  "sha256": "770fa45ad87b044c",
+  "context": "tnership ( lp), limited liability partnership ( llp), or voluntary association, you are required by law to register with workforce west virginia. once you register, the agency will determine whether your business meets the l"
+ },
+ {
+  "id": "wa-food-worker",
+  "read": "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015",
+  "quote": "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment",
+  "checked": "2026-12-11",
+  "method": "curl",
+  "found": true,
+  "sha256": "6999e8a3cff436ba",
+  "context": "25 pdf wac 246-217-015 applicability. agency filings affecting this section (1) all food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment, except as provided in subsection (4) of this section. (2) in the case of tempo"
  },
  {
   "id": "renews:sdg-business-tax",
