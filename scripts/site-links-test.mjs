@@ -414,31 +414,36 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    docs/LESSONS.md, 2026-12-11: the landing's scripts start after the first paint (site/late.js), so for a moment the
    page is on screen without them. A box entered in that moment was never heard (the Traditional page's dictionary
    didn't load, and this suite's own step failed one run in five), and a plan asked for would have posted the form to
-   the page itself. Here the script is held back 1.5 s and the visitor is faster than it. */
+   the page itself. Here the script is held back until the visitor has acted. */
 {
   const bad = [];
   const early = async (path) => {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 940 }, reducedMotion: "reduce" }), p = await ctx.newPage(), seen = { dict: 0, posts: 0 };
     p.on("request", (r) => { if (/opencc/.test(r.url())) seen.dict++; if (r.method() === "POST" && r.isNavigationRequest()) seen.posts++; });
     await p.route("**/api/**", (r) => r.abort());
-    await p.route(/\/landing(\.hant)?\.js/, async (r) => { await new Promise((x) => setTimeout(x, 1500)); await r.continue(); });
+    // the script is held until the step lets it go, so the visitor is first however slow the machine is (the first
+    // version held it 1.5 s by the clock, and a busy push took longer than that to click: docs/LESSONS.md, 2026-12-12)
+    let release; const held = new Promise((x) => { release = x; });
+    await p.route(/\/landing(\.hant)?\.js/, async (r) => { await Promise.race([held, new Promise((x) => setTimeout(x, 20000))]); await r.continue(); });
     await p.goto(BASE + path, { waitUntil: "domcontentloaded" });
     await p.locator("#st-hero").click();
-    return { ctx, p, seen, state: await p.evaluate(() => window.placettaLate) };
+    return { ctx, p, seen, release, state: await p.evaluate(() => window.placettaLate) };
   };
   const plan = (p) => p.waitForFunction(() => { const a = document.getElementById("mnApp"); return a && !a.hidden && document.getElementById("mnTitle").textContent; }, null, { timeout: 12000 }).then((h) => h.jsonValue()).catch(() => "");
   // the Traditional page: the box is entered before the script exists; the dictionary still comes, and the plan opens
-  { const { ctx, p, seen, state } = await early("/zh-hant");
+  { const { ctx, p, seen, state, release } = await early("/zh-hant");
     if (state !== "loading") bad.push(`/zh-hant: the box was entered with the scripts already ${state}; the step no longer tests the early moment`);
+    release();
     await p.waitForFunction(() => !!window.OpenCC, null, { timeout: 15000 }).catch(() => {});
     if (!seen.dict) bad.push("/zh-hant: a box entered before the scripts ran never fetched the dictionary");
     await p.locator("#st-hero").fill("在纽约市开餐厅"); await p.locator("#st-hero").press("Enter");
     const shown = await plan(p); if (!/紐約/.test(shown + await p.evaluate(() => document.getElementById("mnBody")?.textContent ?? ""))) bad.push(`/zh-hant: 在纽约市开餐厅 after an early entry opened "${String(shown).slice(0, 40)}"`);
     await ctx.close(); }
   // the home page: the plan is asked for before the script exists; it is held, not posted, and opens once the script runs
-  { const { ctx, p, seen, state } = await early("/");
+  { const { ctx, p, seen, state, release } = await early("/");
     if (state !== "loading") bad.push(`/: the box was entered with the scripts already ${state}; the step no longer tests the early moment`);
     await p.locator("#st-hero").fill("restaurant in New York"); await p.locator("#st-hero").press("Enter");
+    release();
     const shown = await plan(p), at = new URL(p.url()).pathname;
     if (seen.posts) bad.push("/: a plan asked for before the scripts ran posted the form to the page");
     if (!shown) bad.push(`/: a plan asked for before the scripts ran never opened (the page is at ${at})`);
