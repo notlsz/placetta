@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=58f25917ff">
+<link rel="stylesheet" href="/landing.css?v=c4e4c30999">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -475,6 +475,12 @@ body .edge + .vdemo{margin-top:56px!important}
         <a class="pt97a" href="/news/tiktok/" data-track="partner_tiktok"><span data-i18n="pt97.nl">阅读公告</span><i aria-hidden="true">→</i></a>
       </article>
       <article class="pt97c">
+        <div class="pt97l"><img class="pt97it" src="logos/brands/intuit-word.svg" alt="Intuit" decoding="async" draggable="false"></div>
+        <h3 data-i18n="pt97.ih">携手 Intuit。</h3>
+        <p data-i18n="pt97.ip">Intuit 旗下的 QuickBooks，为全球数以百万计的小企业记账。</p>
+        <a class="pt97a" href="/news/intuit/" data-track="partner_intuit"><span data-i18n="pt97.nl">阅读公告</span><i aria-hidden="true">→</i></a>
+      </article>
+      <article class="pt97c">
         <div class="pt97l" role="img" aria-label="bp"><img class="pt97bp" src="logos/brands/bp-helios.svg" alt="" decoding="async" draggable="false"><span aria-hidden="true">bp</span></div>
         <h3 data-i18n="pt97.bh">携手英国石油。</h3>
         <p data-i18n="pt97.bp">英国石油为世界各地的家庭、企业和城市供应能源。</p>
@@ -713,6 +719,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=95d8d8f6f5" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=0becfc7583" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>
