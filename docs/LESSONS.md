@@ -12608,3 +12608,24 @@ deployments resume; placetta.com is on the preload list today). CLAUDE.md now sa
 runs a page at most, never in a loop. A plan's limits are read the day a thing is put on it, and the question for
 anything on a request path, a push or a schedule is "times how many".
 
+## 2026-12-12: a list copied by hand from a live source was wrong in nine days
+
+**What happened.** The world map's wars and embargoes (`src/geo/world.ts`) were typed in on Dec 3 from OFAC's program
+page and the Council on Foreign Relations' conflict tracker, each with "read 2026-12-03" beside it. On Dec 12 the
+tracker's civil-war page listed nine wars and the map eight: "Conflict in Ethiopia" had been added, typed as a civil
+war and worsening. The date on the map was honest and the map was still wrong, and nothing would have said so until
+somebody compared the two by eye. The first parser written to replace the copy had a miss of its own: an entry with
+no type read the next entry's, because its block ran 8,000 characters on.
+
+**Why.** A copy has no way to know its source moved. A date beside it says how old it is, which is not the same as
+saying it is still true, and nobody re-reads a list that looks fine.
+
+**The fix.** `scripts/world-read.mjs` reads both sources twice a day (`.github/workflows/world-watch.yml`) and writes
+what they say into `src/geo/worldRead.json`; the map composes from that and from `src/geo/worldPlaces.json`, which
+holds only what is ours (a marker's place, a Chinese name). A page that isn't the page, an entry with no type, or a
+status outside the three the tracker uses is an error that keeps the last reading. An entry's block ends at the next
+entry's heading. A war the tracker adds is reported and not drawn until a person places it.
+
+**Rule.** A list that comes from a page somebody else keeps is read by a program on a schedule, never typed in. The
+program writes what the page says and nothing else; what is ours lives in a second file. A reading that can't be made
+changes nothing and says so. Before copying any outside list into the repo, ask "who re-reads this, and when".
