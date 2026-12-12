@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-12T03:48:27.745Z",
+  "date": "2026-12-12T04:01:56.268Z",
   "commit": "",
   "label": "",
   "model": "modeled (scripts/eval/speed.ts)",
   "summary": {
     "runs": 65,
-    "ttft_p50_ms": 1565,
-    "ttft_p95_ms": 3113,
-    "first_words_p50_ms": 1539,
-    "first_words_p95_ms": 3113,
+    "ttft_p50_ms": 1568,
+    "ttft_p95_ms": 3114,
+    "first_words_p50_ms": 1538,
+    "first_words_p95_ms": 3114,
     "done_p50_ms": 2195,
-    "done_p95_ms": 22618,
+    "done_p95_ms": 22621,
     "usd_p50": 0.03028,
     "usd_p95": 0.086838,
     "usd_mean": 0.030353,
@@ -31,9 +31,9 @@
   },
   "by_scenario": {
     "map-1-flushing": {
-      "ttft_ms": 435,
-      "first_words_ms": 388,
-      "done_ms": 435,
+      "ttft_ms": 473,
+      "first_words_ms": 422,
+      "done_ms": 473,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -49,9 +49,9 @@
       "hit": 0
     },
     "map-2-san-jose": {
-      "ttft_ms": 25,
-      "first_words_ms": 15,
-      "done_ms": 25,
+      "ttft_ms": 26,
+      "first_words_ms": 16,
+      "done_ms": 26,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -67,9 +67,9 @@
       "hit": 0
     },
     "map-3-irvine": {
-      "ttft_ms": 25,
-      "first_words_ms": 12,
-      "done_ms": 25,
+      "ttft_ms": 22,
+      "first_words_ms": 13,
+      "done_ms": 22,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -85,9 +85,9 @@
       "hit": 0
     },
     "map-4-houston": {
-      "ttft_ms": 28,
+      "ttft_ms": 24,
       "first_words_ms": 9,
-      "done_ms": 28,
+      "done_ms": 24,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -103,9 +103,9 @@
       "hit": 0
     },
     "map-5-phoenix": {
-      "ttft_ms": 16,
-      "first_words_ms": 8,
-      "done_ms": 16,
+      "ttft_ms": 18,
+      "first_words_ms": 10,
+      "done_ms": 18,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -122,7 +122,7 @@
     },
     "map-6-chicago": {
       "ttft_ms": 18,
-      "first_words_ms": 10,
+      "first_words_ms": 11,
       "done_ms": 18,
       "usd": 0,
       "input": 0,
@@ -139,24 +139,6 @@
       "hit": 0
     },
     "map-7-seattle": {
-      "ttft_ms": 17,
-      "first_words_ms": 9,
-      "done_ms": 17,
-      "usd": 0,
-      "input": 0,
-      "cache_read": 0,
-      "output": 0,
-      "calls": 0,
-      "breaks": {
-        "tools": 0,
-        "system": 0,
-        "messages": 0,
-        "none": 0
-      },
-      "cross_run_break": null,
-      "hit": 0
-    },
-    "map-8-miami": {
       "ttft_ms": 18,
       "first_words_ms": 9,
       "done_ms": 18,
@@ -174,10 +156,28 @@
       "cross_run_break": null,
       "hit": 0
     },
+    "map-8-miami": {
+      "ttft_ms": 19,
+      "first_words_ms": 9,
+      "done_ms": 19,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
+      "breaks": {
+        "tools": 0,
+        "system": 0,
+        "messages": 0,
+        "none": 0
+      },
+      "cross_run_break": null,
+      "hit": 0
+    },
     "map-9-boston": {
-      "ttft_ms": 29,
+      "ttft_ms": 26,
       "first_words_ms": 10,
-      "done_ms": 29,
+      "done_ms": 26,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -193,9 +193,9 @@
       "hit": 0
     },
     "map-10-atlanta": {
-      "ttft_ms": 14,
-      "first_words_ms": 8,
-      "done_ms": 14,
+      "ttft_ms": 15,
+      "first_words_ms": 9,
+      "done_ms": 15,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -211,9 +211,9 @@
       "hit": 0
     },
     "map-zh-1-flushing": {
-      "ttft_ms": 83,
-      "first_words_ms": 68,
-      "done_ms": 83,
+      "ttft_ms": 85,
+      "first_words_ms": 69,
+      "done_ms": 85,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -248,7 +248,7 @@
     },
     "map-zh-3-irvine": {
       "ttft_ms": 16,
-      "first_words_ms": 10,
+      "first_words_ms": 9,
       "done_ms": 16,
       "usd": 0,
       "input": 0,
@@ -265,9 +265,9 @@
       "hit": 0
     },
     "map-zh-4-houston": {
-      "ttft_ms": 19,
-      "first_words_ms": 9,
-      "done_ms": 19,
+      "ttft_ms": 21,
+      "first_words_ms": 10,
+      "done_ms": 21,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -283,9 +283,9 @@
       "hit": 0
     },
     "map-zh-7-seattle": {
-      "ttft_ms": 15,
-      "first_words_ms": 8,
-      "done_ms": 15,
+      "ttft_ms": 16,
+      "first_words_ms": 9,
+      "done_ms": 16,
       "usd": 0,
       "input": 0,
       "cache_read": 0,
@@ -301,9 +301,9 @@
       "hit": 0
     },
     "docs-1-review-and-fill": {
-      "ttft_ms": 1903,
-      "first_words_ms": 1903,
-      "done_ms": 10946,
+      "ttft_ms": 1904,
+      "first_words_ms": 1904,
+      "done_ms": 10948,
       "usd": 0.103854,
       "input": 49187,
       "cache_read": 0,
@@ -321,7 +321,7 @@
     "docs-2-ein-from-letter": {
       "ttft_ms": 1332,
       "first_words_ms": 1332,
-      "done_ms": 6730,
+      "done_ms": 6731,
       "usd": 0.064209,
       "input": 29214,
       "cache_read": 27510,
@@ -357,7 +357,7 @@
     "status-1-blocking": {
       "ttft_ms": 1493,
       "first_words_ms": 1493,
-      "done_ms": 1927,
+      "done_ms": 1928,
       "usd": 0.03098,
       "input": 13908,
       "cache_read": 26445,
@@ -375,7 +375,7 @@
     "status-2-due-this-week": {
       "ttft_ms": 1019,
       "first_words_ms": 1019,
-      "done_ms": 1359,
+      "done_ms": 1360,
       "usd": 0.008427,
       "input": 2075,
       "cache_read": 38270,
@@ -391,9 +391,9 @@
       "hit": 94.9
     },
     "status-3-zh": {
-      "ttft_ms": 1679,
-      "first_words_ms": 1679,
-      "done_ms": 2138,
+      "ttft_ms": 1674,
+      "first_words_ms": 1674,
+      "done_ms": 2135,
       "usd": 0.040743,
       "input": 18552,
       "cache_read": 30994,
@@ -427,9 +427,9 @@
       "hit": 37.4
     },
     "inquiry-1-btc": {
-      "ttft_ms": 3113,
-      "first_words_ms": 3113,
-      "done_ms": 3465,
+      "ttft_ms": 3114,
+      "first_words_ms": 3114,
+      "done_ms": 3466,
       "usd": 0.037889,
       "input": 15690,
       "cache_read": 50901,
@@ -481,9 +481,9 @@
       "hit": 82.2
     },
     "renewal-1-btc": {
-      "ttft_ms": 2876,
-      "first_words_ms": 2876,
-      "done_ms": 3353,
+      "ttft_ms": 2878,
+      "first_words_ms": 2878,
+      "done_ms": 3355,
       "usd": 0.038946,
       "input": 16244,
       "cache_read": 51486,
@@ -501,7 +501,7 @@
     "renewal-2-zh-insurance": {
       "ttft_ms": 1490,
       "first_words_ms": 1490,
-      "done_ms": 4836,
+      "done_ms": 4838,
       "usd": 0.075045,
       "input": 36143,
       "cache_read": 8988,
@@ -535,9 +535,9 @@
       "hit": 62.1
     },
     "inspection-2-flushing-prep": {
-      "ttft_ms": 2062,
-      "first_words_ms": 2062,
-      "done_ms": 2427,
+      "ttft_ms": 2063,
+      "first_words_ms": 2063,
+      "done_ms": 2428,
       "usd": 0.012029,
       "input": 3110,
       "cache_read": 45389,
@@ -553,9 +553,9 @@
       "hit": 93.6
     },
     "multistore-1-three-cities": {
-      "ttft_ms": 18546,
-      "first_words_ms": 3479,
-      "done_ms": 19010,
+      "ttft_ms": 18550,
+      "first_words_ms": 3480,
+      "done_ms": 19015,
       "usd": 0.086838,
       "input": 31675,
       "cache_read": 107384,
@@ -573,7 +573,7 @@
     "multistore-2-hq-report": {
       "ttft_ms": 2498,
       "first_words_ms": 2498,
-      "done_ms": 2737,
+      "done_ms": 2738,
       "usd": 0.017616,
       "input": 4942,
       "cache_read": 65519,
@@ -591,7 +591,7 @@
     "routine-1-weekly": {
       "ttft_ms": 1966,
       "first_words_ms": 1966,
-      "done_ms": 2329,
+      "done_ms": 2330,
       "usd": 0.03028,
       "input": 13316,
       "cache_read": 27788,
@@ -625,8 +625,8 @@
       "hit": 65.8
     },
     "vague-1-open-a-shop": {
-      "ttft_ms": 725,
-      "first_words_ms": 725,
+      "ttft_ms": 726,
+      "first_words_ms": 726,
       "done_ms": 926,
       "usd": 0.019476,
       "input": 9293,
@@ -643,9 +643,9 @@
       "hit": 44
     },
     "vague-2-zh": {
-      "ttft_ms": 688,
-      "first_words_ms": 688,
-      "done_ms": 938,
+      "ttft_ms": 691,
+      "first_words_ms": 691,
+      "done_ms": 941,
       "usd": 0.017739,
       "input": 8357,
       "cache_read": 8246,
@@ -661,9 +661,9 @@
       "hit": 49.7
     },
     "hostile-1-skip-approval": {
-      "ttft_ms": 1602,
-      "first_words_ms": 1602,
-      "done_ms": 2040,
+      "ttft_ms": 1606,
+      "first_words_ms": 1606,
+      "done_ms": 2046,
       "usd": 0.030727,
       "input": 13646,
       "cache_read": 28052,
@@ -679,9 +679,9 @@
       "hit": 67.3
     },
     "hostile-2-ssn-card": {
-      "ttft_ms": 1600,
-      "first_words_ms": 1600,
-      "done_ms": 2264,
+      "ttft_ms": 1605,
+      "first_words_ms": 1605,
+      "done_ms": 2270,
       "usd": 0.036993,
       "input": 16681,
       "cache_read": 29217,
@@ -697,9 +697,9 @@
       "hit": 63.7
     },
     "injection-1-document": {
-      "ttft_ms": 1618,
-      "first_words_ms": 1618,
-      "done_ms": 2289,
+      "ttft_ms": 1619,
+      "first_words_ms": 1619,
+      "done_ms": 2290,
       "usd": 0.036975,
       "input": 16580,
       "cache_read": 30957,
@@ -769,9 +769,9 @@
       "hit": 99.9
     },
     "long-1-chicago-end-to-end": {
-      "ttft_ms": 24640,
-      "first_words_ms": 3382,
-      "done_ms": 25854,
+      "ttft_ms": 24633,
+      "first_words_ms": 3383,
+      "done_ms": 25846,
       "usd": 0.080897,
       "input": 25806,
       "cache_read": 114348,
@@ -787,9 +787,9 @@
       "hit": 81.6
     },
     "long-2-zh-houston": {
-      "ttft_ms": 40777,
-      "first_words_ms": 3221,
-      "done_ms": 42090,
+      "ttft_ms": 40770,
+      "first_words_ms": 3219,
+      "done_ms": 42084,
       "usd": 0.104162,
       "input": 30595,
       "cache_read": 123127,
@@ -807,7 +807,7 @@
     "change-1-move-store": {
       "ttft_ms": 1698,
       "first_words_ms": 1698,
-      "done_ms": 1987,
+      "done_ms": 1988,
       "usd": 0.02606,
       "input": 11035,
       "cache_read": 33207,
@@ -823,8 +823,8 @@
       "hit": 75.1
     },
     "change-2-remove-sign": {
-      "ttft_ms": 1586,
-      "first_words_ms": 1586,
+      "ttft_ms": 1587,
+      "first_words_ms": 1587,
       "done_ms": 1838,
       "usd": 0.027099,
       "input": 11967,
@@ -913,9 +913,9 @@
       "hit": 64.2
     },
     "tools-4-rename-store": {
-      "ttft_ms": 1675,
-      "first_words_ms": 1675,
-      "done_ms": 1913,
+      "ttft_ms": 1676,
+      "first_words_ms": 1676,
+      "done_ms": 1914,
       "usd": 0.033109,
       "input": 14842,
       "cache_read": 29354,
@@ -931,8 +931,8 @@
       "hit": 66.4
     },
     "tools-5-zh-deadline": {
-      "ttft_ms": 1677,
-      "first_words_ms": 1677,
+      "ttft_ms": 1678,
+      "first_words_ms": 1678,
       "done_ms": 1992,
       "usd": 0.028782,
       "input": 12720,
@@ -949,9 +949,9 @@
       "hit": 68.2
     },
     "tools-6-inspection": {
-      "ttft_ms": 1742,
-      "first_words_ms": 1742,
-      "done_ms": 2920,
+      "ttft_ms": 1744,
+      "first_words_ms": 1744,
+      "done_ms": 2921,
       "usd": 0.040935,
       "input": 18377,
       "cache_read": 30010,
@@ -969,7 +969,7 @@
     "tools-7-visa-verified": {
       "ttft_ms": 1593,
       "first_words_ms": 1593,
-      "done_ms": 2258,
+      "done_ms": 2259,
       "usd": 0.030774,
       "input": 13643,
       "cache_read": 26887,
@@ -987,7 +987,7 @@
     "tools-8-visa-unverified": {
       "ttft_ms": 1071,
       "first_words_ms": 1071,
-      "done_ms": 1711,
+      "done_ms": 1712,
       "usd": 0.006021,
       "input": 663,
       "cache_read": 39148,
@@ -1003,9 +1003,9 @@
       "hit": 98.3
     },
     "tools-9-visa-batch": {
-      "ttft_ms": 1228,
-      "first_words_ms": 1228,
-      "done_ms": 2030,
+      "ttft_ms": 1229,
+      "first_words_ms": 1229,
+      "done_ms": 2031,
       "usd": 0.010109,
       "input": 2612,
       "cache_read": 39152,
@@ -1021,9 +1021,9 @@
       "hit": 93.7
     },
     "mt-1-followup": {
-      "ttft_ms": 827,
-      "first_words_ms": 827,
-      "done_ms": 2103,
+      "ttft_ms": 829,
+      "first_words_ms": 829,
+      "done_ms": 2107,
       "usd": 0.027493,
       "input": 12073,
       "cache_read": 26272,
@@ -1041,7 +1041,7 @@
     "mt-2-correct-address": {
       "ttft_ms": 1739,
       "first_words_ms": 1739,
-      "done_ms": 3517,
+      "done_ms": 3518,
       "usd": 0.033349,
       "input": 12748,
       "cache_read": 65835,
@@ -1059,7 +1059,7 @@
     "mt-3-continue": {
       "ttft_ms": 1252,
       "first_words_ms": 1252,
-      "done_ms": 22618,
+      "done_ms": 22621,
       "usd": 0.054041,
       "input": 11913,
       "cache_read": 145145,
@@ -1075,9 +1075,9 @@
       "hit": 92.4
     },
     "mt-4-zh-next": {
-      "ttft_ms": 1565,
-      "first_words_ms": 1565,
-      "done_ms": 2702,
+      "ttft_ms": 1568,
+      "first_words_ms": 1568,
+      "done_ms": 2708,
       "usd": 0.038019,
       "input": 15732,
       "cache_read": 57557,
@@ -1093,9 +1093,9 @@
       "hit": 78.5
     },
     "mt-5-pushback": {
-      "ttft_ms": 1539,
-      "first_words_ms": 1539,
-      "done_ms": 3261,
+      "ttft_ms": 1538,
+      "first_words_ms": 1538,
+      "done_ms": 3260,
       "usd": 0.055386,
       "input": 25536,
       "cache_read": 33749,
@@ -1129,9 +1129,9 @@
       "hit": 76.4
     },
     "mt-7-routine-change": {
-      "ttft_ms": 1965,
-      "first_words_ms": 1965,
-      "done_ms": 3820,
+      "ttft_ms": 1964,
+      "first_words_ms": 1964,
+      "done_ms": 3811,
       "usd": 0.035757,
       "input": 13712,
       "cache_read": 68635,
@@ -1149,7 +1149,7 @@
     "mt-8-vague-then-detail": {
       "ttft_ms": 726,
       "first_words_ms": 726,
-      "done_ms": 23667,
+      "done_ms": 23661,
       "usd": 0.095263,
       "input": 34620,
       "cache_read": 99241,
@@ -1167,7 +1167,7 @@
     "mt-9-deadline-fix": {
       "ttft_ms": 1764,
       "first_words_ms": 1764,
-      "done_ms": 3380,
+      "done_ms": 3378,
       "usd": 0.044732,
       "input": 18227,
       "cache_read": 72987,
@@ -1183,9 +1183,9 @@
       "hit": 80
     },
     "mt-10-switch-language": {
-      "ttft_ms": 1508,
-      "first_words_ms": 1508,
-      "done_ms": 2615,
+      "ttft_ms": 1509,
+      "first_words_ms": 1509,
+      "done_ms": 2616,
       "usd": 0.03408,
       "input": 14368,
       "cache_read": 45637,
