@@ -12583,3 +12583,71 @@ in vercel.json, served by the CDN with no function (it no longer carries the HST
 
 **Rule.** Nothing runs code on every page. A redirect, a header or a rewrite goes in vercel.json; a function is matched
 to the exact paths that need it. Before adding one, read the plan's limits on the Usage page.
+
+## 2026-12-12: the pause's other causes: a build for every push, and our own measurements a tenth of the traffic
+
+**What happened.** The entry above fixed what tripped the limit: the middleware on every request. The account's usage
+page and the firewall's traffic view, read the same day, showed what stood behind it. In 30 days: 975,000 CDN
+requests, 788,000 function invocations, 4 h 10 m of CPU against the plan's 4, 24 GB transferred, 78 h 38 m of build
+CPU and 56 GB of stored deployments. In the firewall's last 24 hours (41,900 requests): headless Chrome 4,200, which
+is this repo's own Lighthouse and browser runs against the live site, two days of them from one task; ElevenLabs'
+crawler 2,800; Amazonbot 2,400; Meta 2,800; and 214 requests to each new deployment's own address, with dozens of
+deployments a day. One home page visit is 54 requests. Every push to main was a build of the whole site (6,760 guides,
+1.4 GB out), whatever it changed: `deploy-site.yml`'s batching waits on a secret that was never set.
+
+**Why.** The speed work measured the live site because that is where the number that matters is, run after run, and
+nobody counted the runs as traffic. A build per push was cheap when pushes were few; the scheduled runs made them
+dozens a day. No check reads the account's usage, so the first sign of any of it was the site going dark.
+
+**The fix.** `scripts/vercel-ignore.sh` (vercel.json `ignoreCommand`) skips the build of a push that changes nothing
+the site is built from, and builds whenever it can't tell. Pictures, logos and films are kept a day by browsers. The
+apex's answers are asked to carry the HSTS preload header the middleware used to send (not checkable until
+deployments resume; placetta.com is on the preload list today). CLAUDE.md now says where to measure.
+
+**Rule.** Speed, layout and links are measured on a local build. The live site is measured once per deploy, three
+runs a page at most, never in a loop. A plan's limits are read the day a thing is put on it, and the question for
+anything on a request path, a push or a schedule is "times how many".
+
+## 2026-12-12: a list copied by hand from a live source was wrong in nine days
+
+**What happened.** The world map's wars and embargoes (`src/geo/world.ts`) were typed in on Dec 3 from OFAC's program
+page and the Council on Foreign Relations' conflict tracker, each with "read 2026-12-03" beside it. On Dec 12 the
+tracker's civil-war page listed nine wars and the map eight: "Conflict in Ethiopia" had been added, typed as a civil
+war and worsening. The date on the map was honest and the map was still wrong, and nothing would have said so until
+somebody compared the two by eye. The first parser written to replace the copy had a miss of its own: an entry with
+no type read the next entry's, because its block ran 8,000 characters on.
+
+**Why.** A copy has no way to know its source moved. A date beside it says how old it is, which is not the same as
+saying it is still true, and nobody re-reads a list that looks fine.
+
+**The fix.** `scripts/world-read.mjs` reads both sources twice a day (`.github/workflows/world-watch.yml`) and writes
+what they say into `src/geo/worldRead.json`; the map composes from that and from `src/geo/worldPlaces.json`, which
+holds only what is ours (a marker's place, a Chinese name). A page that isn't the page, an entry with no type, or a
+status outside the three the tracker uses is an error that keeps the last reading. An entry's block ends at the next
+entry's heading. A war the tracker adds is reported and not drawn until a person places it.
+
+**Rule.** A list that comes from a page somebody else keeps is read by a program on a schedule, never typed in. The
+program writes what the page says and nothing else; what is ours lives in a second file. A reading that can't be made
+changes nothing and says so. Before copying any outside list into the repo, ask "who re-reads this, and when".
+
+## 2026-12-12: Settings > Español went red a third time: the wait took the picker's Arabic question for the page's Spanish one
+
+**What happened.** GitHub's check of 515345f38 (the world map) failed one line of `test:locale`, "Settings > Language >
+Español (España): the whole app follows", and both deploys were skipped. The same commit passed all 65 suites on the
+push's own machine, and nothing in it touches the language picker. It is the line fixed on Dec 11 ("counted before
+the page had asked for a word").
+
+**Why.** That fix waits until "a question is on its way" since the click that opens the picker. The app is in Arabic
+at that step, so opening the picker asks for the picker's own words in Arabic. Measured on this machine: Arabic asked
+275 ms after the click, Spanish 645 ms after. The Arabic question satisfied the wait; on a slow runner the Spanish one
+came after the 900 ms that follow, and the page was counted while it stood in English between the two. Yesterday's
+rule was right and its test was not specific: "something has been in flight" has to be the thing waited for.
+
+**The fix.** The stand-in server in `scripts/locale-test.mjs` records when each language was last asked for, and
+`asked(p, since, lang)` waits for a question in that language (15 s at most). The Español step passes "es-ES".
+`LOCALE_SHOW=1` prints what the wait saw.
+
+**Rule.** A wait names the event it is waiting for: the request for this language, the answer to this question. "Any
+request since" is satisfied by whatever else the page happens to ask. When a flaky line comes back after a fix, measure
+what the first fix's condition actually saw before writing the second.
+
