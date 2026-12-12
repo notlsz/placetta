@@ -6,8 +6,10 @@ import { createServer } from "node:http";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
 const ROOT = resolve(new URL("..", import.meta.url).pathname), EXT = join(ROOT, "extension");
+// the filer's Playwright and the Chromium CI installs for it, as scripts/keyframes-test.mjs (the app job has no playwright)
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
+  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
 let fails = 0;
 const check = (c, what, d = "") => { if (c) console.log("ok   " + what); else { fails++; console.log(`FAIL ${what}${d ? ": " + d : ""}`); } };
 

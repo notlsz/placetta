@@ -12759,3 +12759,8 @@ Neither was tried in a window shorter than the hero or at any zoom but 100%. The
   smallest real push. Copying somebody's numbers copies their assumptions: test the copy where ours differ (our bar
   above the hero, our five panels, our users' zoom).
 
+## 2026-12-12: Odelia's Chrome extension test pushed straight to main imported playwright, which the app job doesn't install
+
+What happened: the extension commit (d4b1dacbfe) went to main without a pull request, with a new CI step whose script imported `playwright` alone. The app job installs only the filer's `playwright-core` and its Chromium, so main's app check went red and held every pull request behind it.
+
+Rule: a browser test loads Playwright the way scripts/keyframes-test.mjs does, falling back to `worker/filer/node_modules/playwright-core/index.mjs`, and a new CI step reaches main through a pull request whose checks ran it.
