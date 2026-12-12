@@ -1337,16 +1337,6 @@
   "context": "laración de alta infórmate de cuándo tienes que presentar el modelo 036 de alta debes presentar la declaración censal de alta antes del inicio de tus actividades u operaciones, del nacimiento de la obligación de retener o ingresar a cuenta sobre las renta"
  },
  {
-  "id": "es-ss",
-  "read": "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234",
-  "quote": "Las comunicaciones de solicitud de Código de Cuenta de Cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos:",
-  "checked": "2026-12-11",
-  "method": "curl",
-  "found": true,
-  "sha256": "1d6906fffcdf4fa3",
-  "context": "nscripción inscripción del empresario modelos de solicitud modelos de solicitud las comunicaciones de solicitud de código de cuenta de cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos: régimen inscripción | c.c.c. principal solicitud c.c.c. secundarios o sucesivos"
- },
- {
   "id": "es-mad-dr",
   "read": "https://www.madrid.es/portales/munimadrid/es/Como-poner-en-marcha-una-actividad-economica/?vgnextfmt=default&vgnextoid=b13a369f792f7710VgnVCM1000001d4a900aRCRD&vgnextchannel=2af331d3b28fe410VgnVCM1000000b205a0aRCRD",
   "quote": "Declaración responsable, con carácter general, que permite una tramitación ágil y directa.",
@@ -24960,5 +24950,15 @@
   "found": true,
   "sha256": "30e20310b8e38300",
   "context": "etroactively for up to three (3) years with a late fee applicable to each year. the annual fee for the business tax certificate is based on the number of employees: $34.00 for a business with twelve (12) employees or fewer. $125.00 plus $5.00 p"
+ },
+ {
+  "id": "es-ss",
+  "read": "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234",
+  "quote": "Las comunicaciones de solicitud de Código de Cuenta de Cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos:",
+  "checked": "2026-12-11",
+  "method": "curl",
+  "found": true,
+  "sha256": "1d6906fffcdf4fa3",
+  "context": "nscripción inscripción del empresario modelos de solicitud modelos de solicitud las comunicaciones de solicitud de código de cuenta de cotización, variación de datos y baja de empresa, deberán formalizarse mediante los siguientes modelos: régimen inscripción | c.c.c. principal solicitud c.c.c. secundarios o sucesivos"
  }
 ]

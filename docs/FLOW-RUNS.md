@@ -297,28 +297,32 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
-- 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, and the
-  reader is fixed. CI on main was green on its newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk
-  failing" is still open from the walk of 2026-12-11 00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk
-  since, and the next one closes it. No watch issue open; the sweep and its coverage check held before and after (483
-  places, 11 kinds, 5,313 plans, baseline met). 3 of 12 schedules late: the heartbeat 15.7 h, the watch 8 h, the log
-  export 8.2 h (neither hourly schedule has started since 16:48 UTC); the watch's two checks ran here. The one: Spain's
-  Seguridad Social answered its employer registration page in English to a reader who names no language, where it
-  answered in Spanish at 20:48, so `es-ss`'s Spanish sentence was "not on the fetched page". Cause: the reader sent no
-  language and the site chose. Fixed in `scripts/eval/proof-read.py` (a real page without the sentence is asked in its
-  country's own language, then in English, before the sentence is called gone; docs/LESSONS.md, 2026-12-12, with two
-  properties); `es-ss` was read again the same hour and found, so the row never stopped claiming. The re-read: 2,508
-  sources, 2,389 found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 61 not readable today
-  and carried on their last-seen day (one newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again,
-  Burkina Faso's short-stay lines), one behind a not-found page (Texas's stormwater page, still); none lost, none set
-  back. Every suite passed before and after: sectors, agent (3,704 once merged), lessons (697 properties), home,
-  smart, edges, invariants, jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build,
-  the leak check, seo (263). Seven commits from other sessions (the landing's late scripts, Washington's food worker
-  card) landed during the run and were merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's Business Tax Certificate renews every year
-  (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the Business Tax Certificate is based on the
-  number of employees:", read 2026-12-11 local time). No page gives the day, so Odelia asks for the one printed on the
-  certificate. Read on the way and found to state no term: Milpitas's Apply and Renew pages, and San Diego County's
-  food FAQ and new-business booklet.
+- 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, the
+  nightly sweep then reported the same row as a changed rule, and both readers are fixed. CI on main was green on its
+  newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk failing" is still open from the walk of 2026-12-11
+  00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk since, and the next one closes it. No watch issue
+  open; the sweep and its coverage check held before and after (483 places, 11 kinds, 5,313 plans, baseline met). 3 of
+  12 schedules late: the heartbeat 15.7 h, the watch 8 h, the log export 8.2 h (neither hourly schedule has started
+  since 16:48 UTC); the watch's two checks ran here. The one: Spain's Seguridad Social answered its employer
+  registration page in English, so `es-ss`'s Spanish sentence was "not on the fetched page"; at 02:44 UTC the Quality
+  run opened "Quality sweep: facts to re-read" with the same row, high. Cause: the site's cache keeps one language per
+  address, whoever asks, and neither reader looked past it. Fixed in `scripts/eval/proof-read.py` and
+  `src/qa/language.ts` (a real page without the sentence is asked in its country's own language, then in English, at
+  its own address and then at one no cache holds; docs/LESSONS.md, 2026-12-12, five properties). The first fix sent
+  only the language, was pushed (c80179622, CI green) and failed against the cached page an hour later; the second was
+  run on both readers against the live page while its cache held English, and both found the sentence. `es-ss` never
+  stopped claiming; the next Quality run closes its issue. The re-read: 2,508 sources, 2,390 found with curl today, 46
+  by WebFetch and 12 in a browser on their listed days, 60 not readable today and carried on their last-seen day (one
+  newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again, Burkina Faso's short-stay lines), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every suite passed before and
+  after: sectors, agent (3,704 once merged), lessons (700 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads (224), 872 deno tests, the type check, the build, the leak check, seo (263). Seven commits
+  from other sessions (the landing's late scripts, Washington's food worker card) landed during the run and were
+  merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's
+  Business Tax Certificate renews every year (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the
+  Business Tax Certificate is based on the number of employees:", read 2026-12-11 local time). No page gives the day,
+  so Odelia asks for the one printed on the certificate. Read on the way and found to state no term: Milpitas's Apply
+  and Renew pages, and San Diego County's food FAQ and new-business booklet.
 - 2026-12-11, the fixing task (20:48 UTC): the proof re-read found two sentences gone, both true and both moved, and
   re-quoted them from the agency's own page the same hour. CI on main was green on its newest commit (9543f27ed) and
   both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's

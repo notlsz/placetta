@@ -298,7 +298,10 @@ def read_again(fetch, quote, tries=4, wait=5):
 # several languages picks one for a reader who names none, and may pick differently from one day to the next: Spain's
 # Seguridad Social answered its employer registration page in Spanish on the afternoon of 2026-12-11 and in English
 # that night ("Applications for Contribution Account Codes ... must be formalised by filling in the following forms:"),
-# and the Spanish sentence, still there for anyone who asks in Spanish, was called gone.
+# and the Spanish sentence, still there for anyone who asks in Spanish, was called gone. What chose was the site's
+# cache, not the site: it answers "vary: Accept-Encoding" and "cdn-cache; desc=HIT", so every reader of one address
+# gets the language of whoever asked first after the cache emptied, whatever language they ask in. An address the cache
+# has never seen (one more query parameter) reaches the site itself, which answers in the language asked for.
 OWN_LANGUAGE = {
     "es": "es-ES,es;q=0.9", "mx": "es-MX,es;q=0.9", "ar": "es-AR,es;q=0.9", "cl": "es-CL,es;q=0.9", "co": "es-CO,es;q=0.9", "pe": "es-PE,es;q=0.9",
     "de": "de-DE,de;q=0.9", "at": "de-AT,de;q=0.9", "ch": "de-CH,de;q=0.9,fr-CH;q=0.8,it-CH;q=0.7", "fr": "fr-FR,fr;q=0.9", "it": "it-IT,it;q=0.9",
@@ -317,16 +320,24 @@ def own_language(url):
     return OWN_LANGUAGE.get(m.group(1).rsplit(".", 1)[-1].lower()) if m else None
 
 
+def fresh(url):
+    """The same page at an address no cache holds yet: one more query parameter, before any fragment."""
+    page, mark, frag = url.partition("#")
+    return f"{page}{'&' if '?' in page else '?'}_={int(time.time() * 1000)}{mark}{frag}"
+
+
 def other_language(fetch, url, quote):
-    """A real page that doesn't hold the sentence is asked again in its country's own language, then in English, before
-    the sentence is called gone. `fetch(lang)` returns (text, status). Returns the first (text, status) that holds the
-    sentence, or None: a sentence in neither reading is gone, as before."""
+    """A real page that doesn't hold the sentence is asked again in its country's own language, then in English, each
+    first at its own address and then at one no cache holds, before the sentence is called gone. `fetch(lang, new)`
+    returns (text, status); `new` asks at a fresh address. Returns the first (text, status) that holds the sentence, or
+    None: a sentence in no reading is gone, as before."""
     for lang in [own_language(url), ENGLISH]:
         if not lang:
             continue
-        text, status = fetch(lang)
-        if text is not None and norm(quote) in norm(text):
-            return text, status
+        for new in (False, True):
+            text, status = fetch(lang, new)
+            if text is not None and norm(quote) in norm(text):
+                return text, status
     return None
 
 
@@ -415,12 +426,13 @@ def main():
             if got:
                 cache[url] = got; text, status = got
         # a real page without the sentence may be the same page in another language (OWN_LANGUAGE): asked in its own,
-        # then in English, each reading fetched once however many sentences the page carries
+        # then in English, past the site's cache when it has to be, each reading fetched once however many sentences
+        # the page carries
         if text is not None and not walled(text) and norm(p["quote"]) not in norm(text):
-            def in_language(lang):
-                if (url, lang) not in spoken:
-                    spoken[(url, lang)] = text_of(url, UA, lang)
-                return spoken[(url, lang)]
+            def in_language(lang, new):
+                if (url, lang, new) not in spoken:
+                    spoken[(url, lang, new)] = text_of(fresh(url) if new else url, UA, lang)
+                return spoken[(url, lang, new)]
             got = other_language(in_language, url, p["quote"])
             if got:
                 text, status = got

@@ -12318,23 +12318,33 @@ alphabet.
 ## 2026-12-12: Spain's page answered in English, and its Spanish sentence was called gone
 
 **What happened.** The re-read of 00:48 UTC called one sentence lost: `es-ss`, the Seguridad Social's employer
-registration page (seg-social.es/.../Empresarios/Inscripcion/1227/1234), found there in Spanish eight hours before.
-The page had not changed. Asked with no language named, the site now answered in English ("Applications for
-Contribution Account Codes, changes to details or end of active contributor status must be formalised by filling in
-the following forms:"); asked in Spanish it gave the sentence the row quotes, word for word. Left as written, the row
-would have stopped claiming Spain's social security registration over a sentence that was on the page.
+registration page (seg-social.es/.../Empresarios/Inscripcion/1227/1234), found there in Spanish four hours before.
+Two hours later the nightly quality sweep, a second reader, reported the same row as a changed rule ("Quality sweep:
+facts to re-read"). The page had not changed. It answered in English ("Applications for Contribution Account Codes,
+changes to details or end of active contributor status must be formalised by filling in the following forms:"), and
+the sentence the row quotes was there in Spanish, word for word, for a reader the site itself answered. Left as
+written, the row would have stopped claiming Spain's social security registration over a sentence that was on the page.
 
-**Why.** The reader sent no `Accept-Language`, so a site that keeps one address for several languages chose for it,
-and chose differently from one read to the next. "Not on the fetched page" was taken to mean "gone" without asking
-whether the page fetched was the page quoted.
+**Why.** The site's cache keeps one language per address: it answers `vary: Accept-Encoding` and
+`cdn-cache; desc=HIT`, so every reader gets the language of whoever asked first after the cache emptied, whatever
+language they ask in. Neither reader named a language, and "not on the fetched page" was taken to mean "gone" without
+asking whether the page fetched was the page quoted. The first fix (ask again with `Accept-Language`) passed once, on
+a moment the cache was empty, and failed against the cached page an hour later: it had been tried on one read, not on
+the page as the failure found it.
 
-**The fix.** `scripts/eval/proof-read.py`: a real page (not a wall, not a stand-in) that doesn't hold the sentence is
-asked again in its country's own language, by the ending of its address (`OWN_LANGUAGE`, 39 endings), then in English
-(`other_language`), each reading fetched once per page. A sentence in neither reading is lost, as before; the first
-read still names no language. `es-ss` was read again the same hour and found.
+**The fix.** Both readers (`scripts/eval/proof-read.py` `other_language`; the sweep, `src/qa/language.ts`
+`sweepInLanguages`, called from `scripts/qa/run.ts`): a real page (not a wall, not a stand-in) that doesn't hold the
+sentence is asked again in its country's own language, by the ending of its address (`OWN_LANGUAGE`, 39 endings, one
+table held equal by a property), then in English, each first at its own address and then at one no cache holds (one
+more query parameter, `fresh`, `freshAddress`). A sentence in no reading is lost, as before; the first read is
+unchanged. Both were run against the live page while its cache held English: the re-read found the sentence, and the
+sweep's finding went from "drift" to none.
 
-**Rule.** A page is quoted in a language, so it is re-read in that language. Before a sentence is called gone, the
-page is asked the way a reader in its own country asks for it.
+**Rules.** A page is quoted in a language, so it is re-read in that language, past whatever cache sits in front of
+it. A fault found in one reader is looked for in every reader of the same pages (the re-read, the nightly sweep)
+before the fix is called done. A fix for a page that answers two ways is run against the answer that failed, not
+only against the one that happens to come back.
+
 ## 2026-12-11: the landing scored 91 or 97 on the same bytes, by whether its script ran before the first frame
 
 **What happened.** Three phone Lighthouse runs of the live home page read 91, 91, 97, and /zh 90, 89, 89, with nothing
