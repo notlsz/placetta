@@ -12314,6 +12314,7 @@ and a sentence in English, Chinese or Spanish is no row, no line and no list sta
 **Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
 in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
 alphabet.
+
 ## 2026-12-11: "The Plumbers Arms" took a contractor's licence step
 
 **What happened.** A pub, bar, café or burger place named for a trade got that trade's licence step: "The Plumbers
@@ -12331,6 +12332,7 @@ is. A guard written for one word order doesn't cover the other.
   trade's clients ("Plumbing for bars", "Electrician who helps restaurants"), the place is run with the trade
   ("Pharmacy & café"), or the trade is a hotel's or a gun range's own.
 - When a trade gains new words, test them as a name before an eating word and after one.
+
 ## 2026-12-11: a "Mesero", a 服務員 and a "Gerente" were left off California's RBS list, and an "Owner/Chef" off Texas's food handler list (bug hunt)
 
 **What happened.** The crew read from Square or Toast becomes one row per person on each staff-credential list
