@@ -56,13 +56,16 @@ item in a row on one axis, one focus per screen).
    food handler training, Washington's food worker card (WAC 246-217-015, 2026-12-11 night run) and Florida's food
    manager certification, managers only (DBPR's page and 509.039 F.S., 2026-12-12 04:00 UTC run), and Oregon's food
    handler card (OHA's page, "within 30 days of beginning work", 2026-12-12 09:00 UTC run; restaurants only, since the
-   page names food service workers and Oregon's grocery stores answer to ODA, not OHA). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
+   page names food service workers and Oregon's grocery stores answer to ODA, not OHA). Maricopa County's food handler training
+   (Phoenix; the county's Environmental Health Code, Chapter VII, Regulation 2(a), "within 30 days of performing any Food
+   Employee activity", 2026-12-12 13:00 UTC run; restaurants and food stores, since the code's food employee is anyone
+   handling unpackaged food). Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
    state law" (its 30 days from hire is a condition of safe harbor, not a duty); Nevada's SNHD card page
    (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
    either. Left: Illinois's BASSET (ILCC's site no longer has a BASSET page and ilga.gov's certificate chain fails in the
    shell; needs a page that opens), then the next states by restaurants in the plans, each read for a count from hire
-   before any clock: Arizona's counties (Maricopa), Utah and New Mexico have rows to look for first; Florida's
+   before any clock: Arizona's other counties (Pima for Tucson), Utah and New Mexico have rows to look for first; Florida's
    employee training (DBPR) has no library row yet. Oregon's grocery and market staff (ODA's retail food rules) need
    their own read before any list for a Portland market.
 3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
@@ -172,6 +175,22 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-12 13:00 UTC (Dec 12 morning, Eastern), autonomy builder: Phoenix restaurants and food stores get their food
+  handler list by themselves (item 2). The library had no Maricopa County food handler row, so a Phoenix plan never named
+  the training and no staff list could start. The county's own Environmental Health Code, Chapter VII (Rev 08/19/2026,
+  read today with curl as a PDF), says the person in charge "shall ensure Food Employee(s) are trained ... within 30 days
+  of performing any Food Employee activity", that a county, accredited (ANSI) or other Arizona county card is the proof,
+  and that it expires 3 years from issue; its tail (the whole sentence is 35 words, over the 25-word limit) is now the
+  row's proof (proof-log, proofChecks), its owner route (each food employee takes the course, OWNER_KIND exam) and its
+  clock (clockDays reads "of performing any food employee activity" now). No price is claimed: the code sets none.
+  Before and after: places whose staff lists start themselves 6, now 7; a Phoenix restaurant's list started by itself
+  0, now 1, and a worker hired Dec 1 is reminded from Dec 21 for Dec 31 with no owner step. Twelve new checks in
+  scripts/initiative-test.ts (seven fail without the clock; test:agent 3758 passed; deno 872 passed); the strict Phoenix
+  case expects the row (test:accuracy 100%, it was 99.5% until the case was updated); owner packets 29, now 30; guides
+  and sitemaps rebuilt (1468 form pages). No screen's layout changed, so fit-check wasn't run. Item 1 passed over: its
+  sites and Nevada's portal haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one more place, end to end from the code's own words to the reminder; Tucson (Pima) and the rest of Arizona
+  are next, each read for its own count.
 - 2026-12-12 09:00 UTC (Dec 12 early morning, Eastern), autonomy builder: Oregon restaurants get their food handler
   card list by themselves (item 2). The library had no Oregon food handler row, so a Portland restaurant's plan never
   named the card and no staff list could start. OHA's own page, read today with curl, says "Food service workers are

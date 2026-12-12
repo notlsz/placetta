@@ -109,6 +109,20 @@
       "agencyMatch": "maricopa"
     },
     {
+      "key": "mc-food-handler",
+      "name": "Food handler cards for staff",
+      "agency": "Maricopa County Environmental Services",
+      "level": "county",
+      "required": true,
+      "verified": true,
+      "fee": null,
+      "source": "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+      "quote": "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.",
+      "read": "2026-12-12",
+      "match": "\\bmc-food-handler\\b|food handler",
+      "agencyMatch": "maricopa county environmental"
+    },
+    {
       "key": "az-jt1",
       "name": "Employer registration for withholding and unemployment insurance (JT-1)",
       "agency": "Arizona Department of Revenue, with the Arizona Department of Economic Security",

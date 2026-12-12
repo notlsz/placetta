@@ -295,6 +295,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (08:48 UTC): nothing stopped; the walk that failed last night passes on CI's own
+  browser on today's main. "Nightly flow walk failing" is still open from the walk of 01:18 UTC (the picker, fixed at
+  5941a2449); GitHub's next walk closes it. Re-walked here on Chromium 141, the one CI walks on: the QA sample, 0
+  findings over 17 flows and 1,622 screens, and abroad, 38 of 38. No watch issue open; the sweep and its coverage
+  check held before and after the merges (483 places, 11 kinds, 5,313 plans, baseline met). CI on main was green on
+  the commits it had finished (2b0de302f, 7a8b15c5e). 3 of 12 schedules late: the heartbeat 6.2 h, the watch 16 h,
+  the log export 16.2 h; the watch's two checks ran here. The re-read: 2,508 sources, 2,373 found with curl today, 46
+  by WebFetch and 12 in a browser on their listed days, 77 not readable today and carried on their last-seen day (the
+  proxy's tunnel closed again on German, Italian, Mexican and Saudi sites), one behind a not-found page (Texas's
+  stormwater page, still); none lost, none set back. Every suite passed on the merged tree: sectors, agent (3,746),
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, 872 deno
+  tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. Two commits
+  from other sessions (Oregon's food handler cards, the deploy's skip) landed during the run and were merged under
+  it. Nothing widened: the 00:48 run widened today. Only the day's readings are committed.
 - 2026-12-12, the fixing task (04:48 UTC): the nightly walk's step that failed three nights is found and fixed, in
   the product. "Nightly flow walk failing" carried a new failure (the walk of 01:18 UTC on cde82b7ac): at 390 the
   Never rule sheet's "Add" wasn't found, English and Chinese, and this time the finding said the picker "showed no
