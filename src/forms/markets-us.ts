@@ -125,6 +125,15 @@ export const MARKETS_US: OfficialForm[] = [
     how: B("\"Create a new UI account for my business\" on Workforce Services' employer registration, after setting up a user account.", "先建立用户账户，再在劳动力服务部雇主登记中选择“Create a new UI account for my business”。"),
     url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
   },
+  {
+    // Utah Code 26B-7-413(2) and (5) (effective 5/3/2023), on the Legislature's own page, read with curl on 2026-12-12.
+    // Restaurants only: the section binds food service establishments; Utah's grocery stores answer to Agriculture and Food.
+    id: "ut-food-handler", form: "Utah food handler permit (Utah Code 26B-7-413, each food handler)", title: B("Food handler permits for staff", "员工食品处理员许可证"),
+    agency: B("Utah Department of Health and Human Services, through the local health departments", "犹他州卫生与公众服务部（经各地方卫生局）"), level: "state", where: "UT", segments: [R], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food handler (anyone working with unpackaged food, food equipment or utensils, or food-contact surfaces) finishes an approved food handler training program within 14 days of starting food work, then gets a food handler permit from the local health department within 30 days. The permit is good for 3 years and anywhere in Utah.", "每位食品处理员（接触未包装食品、食品设备器具或食品接触面的人）须在开始食品工作后 14 天内完成经批准的食品处理员培训课程，并在 30 天内向地方卫生局领取食品处理员许可证。许可证有效期 3 年，全州通用。"),
+    url: "https://le.utah.gov/xcode/Title26B/Chapter7/26B-7-S413.html", info: "https://le.utah.gov/xcode/Title26B/Chapter7/26B-7-S413.html",
+    fee: null, feeNote: B("The local health department sets the permit fee, up to a cap the state sets by rule; the course sets its own.", "许可证费用由地方卫生局在州规定的上限内确定；培训课程自行定价。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
+  },
 
   /* ------------------------------------------------ Virginia ------------------------------------------------ */
   {

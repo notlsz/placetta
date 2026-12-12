@@ -24968,5 +24968,15 @@
   "found": true,
   "sha256": "c4c27253537678db",
   "context": " foodborne disease prevention in accordance with chapter viii, section 2 of the maricopa county environmental health code, within 30 days of performing any food employee activity. b. the person in charge of a temporary food establishment, seasonal food establ"
+ },
+ {
+  "id": "ut-food-handler",
+  "read": "https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html",
+  "quote": "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services",
+  "checked": "2026-12-12",
+  "method": "curl",
+  "found": true,
+  "sha256": "a864814a81bfd025",
+  "context": "od handler for a food service establishment unless the person: (a) successfully completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services; and (b) obtains a food handler permit within 30 days after the day on which th"
  }
 ]
