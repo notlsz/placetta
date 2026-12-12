@@ -232,6 +232,7 @@
 "ma-pesticide-reg": {"s":"typed","f":"esign","p":"portal","site":"permitting.state.ma.us","src":"https://www.mass.gov/pesticide-product-registration","chk":"2026-10-28"},
 "ma-sos": {"s":"typed","f":"esign","p":"portal","site":"corp.sec.state.ma.us","src":"https://www.sec.state.ma.us/divisions/corporations/filing-by-subject/limited-liability/corporations-limited-liability-company.htm","chk":"2026-10-18"},
 "ma-tax": {"s":"typed","f":"esign","p":"none","site":"mtc.dor.state.ma.us","src":"https://mass.gov/info-details/register-your-business-with-masstaxconnect","chk":"2026-10-18"},
+"mc-food-handler": {"s":"none","f":"none","p":"in_person","owner":true,"src":"https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF","chk":"2026-12-12"},
 "mc-food-permit": {"s":"typed","f":"esign","p":"invoice","site":"maricopacountyaz-energovweb.tylerhost.net","src":"https://www.maricopa.gov/4996/New-Application-Guidance","chk":"2026-10-18"},
 "mc-plan-review": {"s":"typed","f":"esign","p":"invoice","site":"maricopacountyaz-energovweb.tylerhost.net","src":"https://www.maricopa.gov/4996/New-Application-Guidance","chk":"2026-10-18"},
 "md-corp-form": {"s":"typed","f":"esign","p":"portal","site":"egov.maryland.gov","src":"https://egov.maryland.gov/BusinessExpress/Home/faq","chk":"2026-10-18"},

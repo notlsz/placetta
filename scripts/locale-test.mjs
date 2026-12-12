@@ -121,12 +121,14 @@ async function page(width = 1280, height = 900, late = 0) {
   p.asked = 0;
   // the translations asked for and not yet answered, and when the last one was answered (quiet, below)
   p.pending = 0; p.lastAt = Date.now();
+  // when each language was last asked for (asked(), below, waits for the one a step switched to)
+  p.askedAt = {};
   // the server, answering as the real one does: kept translations on GET, new ones on POST, catalog keys only
   await p.route("**/i18n-api**", async route => {
     const req = route.request();
     if (req.method() === "GET") return route.fulfill({ json: { lang: new URL(req.url()).searchParams.get("lang"), t: {} } });
     const body = JSON.parse(req.postData() || "{}");
-    p.asked += body.keys.length; p.pending++;
+    p.asked += body.keys.length; p.pending++; p.askedAt[body.lang] = Date.now();
     // Arabic as Arabic letters of the same length (a layout check needs the real script and a real length); the others
     // marked "[code] English"
     const A = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي", arabic = src => src.replace(/\{\d+\}|[A-Za-z]/g, c => c.length > 1 ? c : A[(c.toLowerCase().charCodeAt(0) - 97) % A.length]);
@@ -158,7 +160,15 @@ const settle = p => p.waitForTimeout(900).then(() => quiet(p));
 /** After a change of language that must ask the server: wait for the first question to be on its way (at most 8 s),
  *  then settle. settle alone reads "quiet" when the page hasn't asked yet, which a slow machine does 900 ms after the
  *  click: GitHub's runner counted Settings > Español before its first answer (dcbb48a92, 2026-12-11). */
-const asked = async (p, since) => { const end = since + 8000; while (Date.now() < end && !p.pending && p.lastAt < since) await p.waitForTimeout(100); await settle(p); };
+/* With `lang`, the question must be for that language: opening the language picker in Arabic asks for the picker's
+   own words in Arabic, and that answer, landing after `since`, read as "the page has asked" before the page had asked
+   for a word of Spanish (Dec 12, the third red main from this line). */
+const asked = async (p, since, lang) => {
+  const end = since + (lang ? 15000 : 8000);
+  while (Date.now() < end && (lang ? (p.askedAt[lang] ?? 0) < since : !p.pending && p.lastAt < since)) await p.waitForTimeout(100);
+  if (process.env.LOCALE_SHOW && lang) console.log("     asked:", JSON.stringify({ waited: Date.now() - since, askedAt: Object.fromEntries(Object.entries(p.askedAt).map(([k, v]) => [k, v - since])), answeredAfterClick: p.lastAt - since }));
+  await settle(p);
+};
 /** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
  *  than a third of the smaller one (one inside the other doesn't count). */
 const overlaps = p => p.evaluate(() => {
@@ -321,7 +331,7 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   ok(await change.count() > 0, "Settings has its Language row");
   if (await change.count()) {
     const t0 = Date.now();
-    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await asked(p, t0);
+    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await asked(p, t0, "es-ES");
     ok(await p.evaluate(() => document.documentElement.lang) === "es-ES" && (await visible(p)).marked > 10, "Settings > Language > Español (España): the whole app follows");
     // 中文 from Settings
     await p.locator("#set-language button.sg-link").first().click(); await p.locator(".langpick input").fill("简体"); await p.locator(".langpick [role=option]").first().click(); await settle(p);

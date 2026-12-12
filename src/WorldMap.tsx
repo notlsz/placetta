@@ -1,5 +1,5 @@
 import { nOf } from "./count.ts";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { storeState, worstOf } from "./standing.ts";
 import { geoInterpolate, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import { feature } from "topojson-client";
@@ -10,7 +10,8 @@ import { I } from "./ui";
 import { daysFromNow, fmtDay } from "./time";
 import type { Store, TradeItem } from "./model";
 import { BOX, COUNTRIES, cityName, cluster, locate, type Point } from "./geo/places";
-import { CONFLICTS, EMBARGO } from "./geo/world";
+import { CONFLICTS, EMBARGO, type Conflict } from "./geo/world";
+import { NEAR_KM, relevantWorld } from "./geo/relevant";
 import "./worldmap.css";
 
 /* The world map: every location of the business on one screen. Asked for on Dec 3 ("see all their locations and click
@@ -23,7 +24,15 @@ import "./worldmap.css";
    - Stores: the workspace's own, placed by address (src/geo/places.ts). Same city, one marker with a count.
    - Supply chain: suppliers, customers and shipments from the workspace's records (model.ts TradeItem). A workspace with
      none has no such layer; nothing is invented to fill it.
-   - Embargoes and wars: public lists, each with its source and the day it was read (src/geo/world.ts).
+   - Embargoes and wars: public lists, read from their sources twice a day (src/geo/world.ts), each with its source
+     and the day it was read. Only the ones that touch this business are drawn (src/geo/relevant.ts: a place of
+     theirs in the country, within 600 km, or a shipment whose usual route passes), each with the sentence that says
+     why; with none, the map says so in one line. The rest of the world's are one tap away, never on by default
+     (Dec 12: "show relevant ones to the owner; if it's irrelevant don't show it").
+
+   Motion (Dec 12: "when clicked map zooms in… with animations and effects"): anything tapped on the world takes the map
+   there (a store or a supplier to its country, a war to itself with the 600 km the rule means by "near" drawn round it); a war the tracker calls worsening breathes one slow ring; a
+   card rises into place. All of it stops for anyone who asks for less motion.
 
    How it works: one projection of the whole world, drawn once. A country is opened by moving and scaling that drawing
    (a CSS transform, so it glides); markers are HTML buttons laid over it at the same point, which keeps them a constant
@@ -93,7 +102,13 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
     return [...n.entries()].sort((a, b) => b[1] - a[1]);
   }, [placed]);
   const mine = useMemo(() => new Set(countries.map(([cc]) => COUNTRIES[cc]?.num)), [countries]);
-  const embargoed = useMemo(() => new Map(EMBARGO.countries.map(c => [COUNTRIES[c.cc]?.num, c])), []);
+  // what of the world touches this business, and why; the rest stays off the map until asked for
+  const touch = useMemo(() => relevantWorld(stores, trade, CONFLICTS.items, EMBARGO.countries), [stores, trade]);
+  const [all, setAll] = useState(false);
+  const wars = all ? CONFLICTS.items : touch.conflicts.map(t => t.of), embs = all ? EMBARGO.countries : touch.embargoes.map(t => t.of);
+  const whyWar = (id: string) => touch.conflicts.find(t => t.of.id === id), whyEmb = (cc: string) => touch.embargoes.find(t => t.of.cc === cc);
+  const touching = touch.conflicts.length + touch.embargoes.length;
+  const embargoed = useMemo(() => new Map(embs.map(c => [COUNTRIES[c.cc]?.num, c])), [embs]);
 
   // a business in one country opens on that country; in several, on the world
   const home = countries.length === 1 ? countries[0][0] : null;
@@ -117,6 +132,17 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   useEffect(() => { if (!sel) return; const key = (e: KeyboardEvent) => { if (e.key === "Escape") setSel(null); }; document.addEventListener("keydown", key); return () => document.removeEventListener("keydown", key); }, [sel]);
 
   const world = () => { setAt(null); setView(WORLD); setSel(null); };
+  /* a war, tapped: the map glides to it, wide enough to hold the 600 km the rule calls near and the place of the
+     business that brought it up */
+  const openWar = (c: Conflict) => {
+    const why = whyWar(c.id), dLat = (NEAR_KM / 111) * 2.4, dLng = dLat / Math.max(.35, Math.cos(c.lat * Math.PI / 180));
+    const pts = [xy({ lat: c.lat + dLat, lng: c.lng - dLng }), xy({ lat: c.lat - dLat, lng: c.lng + dLng }), ...(why?.at ? [xy(why.at)] : [])];
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    setAt("war:" + c.id); setView(fit(Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys))); setSel({ kind: "conflict", id: c.id });
+  };
+  // a place of the business, tapped on the world: the map goes to its country as its card opens
+  const goTo = (cc: string) => { if (view.k < 1.6 && cc && (BOX[cc] || COUNTRIES[cc])) { setAt(cc); setView(viewOf(cc)); } };
+  const openEmb = (cc: string) => { setAt(cc); setView(viewOf(cc)); setSel({ kind: "country", cc, name: cname(cc, cc) }); };
   const open = (cc: string | undefined, name: string, shapeId?: string) => {
     setAt(cc ?? name); setView(cc ? viewOf(cc, shapeId) : viewOf("", shapeId));
     const here = cc ? marks.filter(m => m.at.cc === cc) : [];
@@ -137,7 +163,10 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   });
   // where a point of the drawing sits in the frame now, as a share of it (markers are laid over the drawing)
   const spot = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); return { left: `${((x * view.k + view.x) / W) * 100}%`, top: `${((y * view.k + view.y) / H) * 100}%` }; };
-  const inFrame = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); const fx = x * view.k + view.x, fy = y * view.k + view.y; return fx > 4 && fx < W - 4 && fy > 4 && fy < H - 4; };
+  // zoomed in, a marker shows only when its whole 44px target is inside the frame (half of it, in the drawing's units);
+  // on the world nothing of the business sits that near the edge, and a store must never drop off for a margin
+  const edge = view.k > 1 ? 23 * unit : 4;
+  const inFrame = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); const fx = x * view.k + view.x, fy = y * view.k + view.y; return fx > edge && fx < W - edge && fy > edge && fy < H - edge; };
   const cname = (cc: string | undefined, fallback: string) => (cc && COUNTRIES[cc] ? b(COUNTRIES[cc].name) : fallback);
   /** "in the United States", "in Japan": English names that take "the" */
   const inEn = (name: string) => (/^(United|Netherlands|Philippines|Bahamas|Dominican|Czech|Central African|Democratic|Republic)/.test(name) ? "the " : "") + name;
@@ -156,16 +185,20 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
     { id: "stores", label: zh ? "网点" : "Locations", n: stores.length, show: true },
     { id: "trade", label: zh ? "供应链" : "Supply chain", n: trade.length, show: trade.length > 0 },
     // on the map of the United States there is neither, so the legend doesn't offer a layer with nothing on it
-    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: at !== "US" },
-    { id: "conflict", label: zh ? "战争" : "Wars", show: at !== "US" },
+    // and a layer with nothing on it for this business isn't offered either
+    { id: "embargo", label: zh ? "禁运" : "Embargoes", show: at !== "US" && embs.length > 0 },
+    { id: "conflict", label: zh ? "战争" : "Wars", show: at !== "US" && wars.length > 0 },
   ];
   const conflict = sel?.kind === "conflict" ? CONFLICTS.items.find(c => c.id === sel.id) : undefined;
   const selEmbargo = sel?.kind === "country" && sel.cc ? EMBARGO.countries.find(c => c.cc === sel.cc) : undefined;
+  // the 600 km the rule calls near, in the drawing's own units, around the war that is open
+  const near = conflict ? (() => { const [x, y] = xy(conflict), [, y2] = xy({ lat: Math.min(84, conflict.lat + NEAR_KM / 111), lng: conflict.lng }); return { x, y, r: Math.abs(y - y2) }; })() : null;
   const day = (iso: string) => fmtDay(iso, lang, true);
 
   return (
     <section className="wm" aria-label={zh ? "世界地图" : "World map"}>
-      <dl className="wm-stats">{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd></div>)}</dl>
+      {/* on a phone the numbers stand in even rows (five as three and two, never four and one): --wm-n is a row's count */}
+      <dl className="wm-stats" style={{ "--wm-n": stats.length <= 3 ? stats.length : Math.ceil(stats.length / 2) } as CSSProperties}>{stats.map(x => <div key={x.l}><dt>{x.l}</dt><dd>{x.n}</dd></div>)}</dl>
       <div className="wm-top">
         <div className="wm-places" role="group" aria-label={zh ? "切换国家" : "Switch country"}>
           <button type="button" aria-pressed={!at} onClick={world}>{zh ? "全球" : "World"}</button>
@@ -177,7 +210,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
       </div>
 
       <div className="wm-body">
-      <div className="wm-frame" ref={frame}>
+      <div className="wm-frame" ref={frame} data-surface="">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? "世界地图，标有您的网点" : "Map of the world with your locations"}>
           {/* the land is a field of dots; the pattern is scaled back by the zoom so a dot is the same size at every scale */}
           <defs>
@@ -194,15 +227,16 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
                 onClick={() => open(cc, s.name, s.id)}><title>{cname(cc, s.name)}</title></path>;
             })}
             {on.trade && routes.map(r => <path key={r.t.id} className={"wm-route" + (r.t.progress ? " live" : "")} d={r.arc.d} />)}
+            {on.conflict && near && <circle key={conflict!.id} className="wm-near" cx={near.x} cy={near.y} r={near.r} />}
           </g>
         </svg>
 
         {/* markers: HTML over the drawing, so they keep their size and take a tap or a tab */}
-        {on.conflict && CONFLICTS.items.filter(inFrame).map(c => (
-          <button key={c.id} type="button" className={"wm-m m-conflict" + (sel?.kind === "conflict" && sel.id === c.id ? " on" : "")} style={spot(c)} onClick={() => setSel({ kind: "conflict", id: c.id })} aria-label={b(c.name)}><i aria-hidden="true" /></button>
+        {on.conflict && wars.filter(inFrame).map((c, n) => (
+          <button key={c.id} type="button" className={"wm-m m-conflict" + (whyWar(c.id) ? " mine" : "") + (c.worsening ? " worse" : "") + (sel?.kind === "conflict" && sel.id === c.id ? " on" : "")} style={{ ...spot(c), animationDelay: `${n * 60}ms` }} onClick={() => openWar(c)} aria-label={b(c.name)}><i aria-hidden="true" /></button>
         ))}
         {on.trade && tradeAt.filter(x => x.t.kind !== "shipment" && inFrame(x.at)).map(x => (
-          <button key={x.t.id} type="button" className={"wm-m m-" + x.t.kind + (sel?.kind === "trade" && sel.item.id === x.t.id ? " on" : "")} style={spot(x.at)} onClick={() => setSel({ kind: "trade", at: x.at, item: x.t })} aria-label={b(x.t.name)}><i aria-hidden="true" /></button>
+          <button key={x.t.id} type="button" className={"wm-m m-" + x.t.kind + (sel?.kind === "trade" && sel.item.id === x.t.id ? " on" : "")} style={spot(x.at)} onClick={() => { goTo(x.at.cc); setSel({ kind: "trade", at: x.at, item: x.t }); }} aria-label={b(x.t.name)}><i aria-hidden="true" /></button>
         ))}
         {on.trade && routes.map(r => { const p = r.arc.point(r.t.progress ?? 0); return inFrame(p) && (
           <button key={r.t.id} type="button" className={"wm-m m-ship" + (sel?.kind === "trade" && sel.item.id === r.t.id ? " on" : "")} style={spot(p)} onClick={() => setSel({ kind: "trade", at: { ...p, cc: "" }, item: r.t })} aria-label={b(r.t.name)}><i aria-hidden="true" /></button>
@@ -213,7 +247,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
           const state = worstOf(m.items.map(x => storeState(x.s, ws, today)));
           return (
             <button key={`${m.at.lat},${m.at.lng}`} type="button" className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
-              onClick={() => setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) })} aria-label={label}>
+              onClick={() => { goTo(m.at.cc); setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) }); }} aria-label={label}>
               <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{city ?? label}</span>}
             </button>
           );
@@ -244,16 +278,18 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
           {conflict && <>
             <p className="wm-k k-war">{b(conflict.type)}</p>
             <h3>{b(conflict.name)}</h3>
-            <p className="wm-d">{zh ? `追踪器标注的状态：${b(conflict.status)}` : `Status on the tracker: ${b(conflict.status)}`}</p>
-            <p className="wm-src"><a href={CONFLICTS.url} target="_blank" rel="noopener noreferrer">{CONFLICTS.source}<I.ext /></a>{zh ? `，${day(CONFLICTS.read)} 读取` : `, read ${day(CONFLICTS.read)}`}</p>
+            {whyWar(conflict.id) && <p className="wm-why">{b(whyWar(conflict.id)!.why)}</p>}
+            <p className="wm-d">{zh ? "追踪器标注的状态：" : "Status on the tracker: "}<span className={"wm-st" + (conflict.worsening ? " worse" : "")}>{b(conflict.status)}</span></p>
+            <p className="wm-src"><a href={conflict.url} target="_blank" rel="noopener noreferrer">{CONFLICTS.source}<I.ext /></a><span className="wm-read">{zh ? `${day(CONFLICTS.read)} 读取` : `Read ${day(CONFLICTS.read)}`}</span></p>
           </>}
           {sel.kind === "country" && <>
             <p className="wm-k">{zh ? "国家或地区" : "Country"}</p>
             <h3>{cname(sel.cc, sel.name)}</h3>
             {selEmbargo ? <>
               <p className="wm-d k-emb">{b(selEmbargo.program)}</p>
+              {whyEmb(selEmbargo.cc) && <p className="wm-why">{b(whyEmb(selEmbargo.cc)!.why)}</p>}
               <p className="wm-d">{zh ? "快哉不服务这个市场。" : "Placetta doesn't serve this market."}</p>
-              <p className="wm-src"><a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">{EMBARGO.source}<I.ext /></a>{zh ? `，${day(EMBARGO.read)} 读取` : `, read ${day(EMBARGO.read)}`}</p>
+              <p className="wm-src"><a href={selEmbargo.url} target="_blank" rel="noopener noreferrer">{EMBARGO.source}<I.ext /></a><span className="wm-read">{zh ? `${day(EMBARGO.read)} 读取。OFAC 于 ${day(selEmbargo.updated)} 更新该项目。` : `Read ${day(EMBARGO.read)}. OFAC last updated this program ${day(selEmbargo.updated)}.`}</span></p>
             </> : <>
               <p className="wm-d">{(() => { const n = sel.cc ? countries.find(c => c[0] === sel.cc)?.[1] ?? 0 : 0; return n ? (zh ? `您在这里有 ${n} 个网点。点一个标记查看。` : `You have ${nOf(n, "location")} here. Pick a marker to see ${n === 1 ? "it" : "one"}.`) : zh ? "您在这里还没有网点。" : "You have no locations here yet."; })()}</p>
               <button type="button" className="wm-go wide" disabled={busy} onClick={() => ask(zh ? `在${cname(sel.cc, sel.name)}开一家店需要什么？列出执照、谁可以代为提交，以及大概要多久。` : `What would it take to open a location in ${inEn(cname(sel.cc, sel.name))}? List the licenses, who may file them, and about how long it takes.`)}>{zh ? "在这里开店需要什么" : "What it takes to open here"}<I.chevR /></button>
@@ -263,11 +299,22 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
       )}
       </div>
 
+      {/* what of the world touches this business: each one a button that takes the map there; with none, one line that
+          says so; the rest of the world's a tap away */}
+      <div className="wm-watch">
+        {touching > 0
+          ? <p><span>{zh ? `${touching} 项与您的业务有关：` : `${touching === 1 ? "1 touches" : `${touching} touch`} your business:`}</span>
+              {touch.embargoes.map(t => <button key={t.of.cc} type="button" className="w-emb" onClick={() => openEmb(t.of.cc)}><i aria-hidden="true" />{b(t.of.program).split(/[:：(（]/)[0].trim()}</button>)}
+              {touch.conflicts.map(t => <button key={t.of.id} type="button" className="w-war" onClick={() => openWar(t.of)}><i aria-hidden="true" />{b(t.of.name)}</button>)}</p>
+          : <p><span>{/* it names only what it looked at: with no supplier or shipment on record, the locations */}{zh ? `没有战争或禁运涉及您的${trade.length ? "网点、供应商或货物" : "网点"}。${day(CONFLICTS.read)} 读取。` : `No war or embargo touches your ${trade.length ? "locations, suppliers or shipments" : "locations"}. Read ${day(CONFLICTS.read)}.`}</span></p>}
+        <button type="button" className="w-all" aria-pressed={all} onClick={() => { if (!all) world(); else if (sel?.kind === "conflict" && !whyWar(sel.id)) world(); setAll(a => !a); }}>{all ? (zh ? "只看与我有关的" : "Show only mine") : zh ? `查看全球 ${CONFLICTS.items.length} 场战争和 ${EMBARGO.countries.length} 项禁运` : `Show all ${CONFLICTS.items.length} wars and ${EMBARGO.countries.length} embargoes`}</button>
+      </div>
       {unplaced > 0 && <p className="wm-foot"><span>{zh ? `${unplaced} 个网点的地址还无法在图上定位。` : `${unplaced} ${unplaced === 1 ? "location has" : "locations have"} an address the map can't place yet.`} </span></p>}
       {/* where the layers come from: one word under the map, the sentences a tap away (Dec 3) */}
       <details className="wm-foot wm-srcs">
         <summary><span>{zh ? "地图仅供了解情况，不构成建议。" : "The map is for orientation, not advice."}</span><u>{zh ? "来源" : "Sources"}</u></summary>
         <p>
+        <span>{zh ? "两份名单每天从来源重新读取两次；只显示与您有关的。战争周围的虚线圆为 600 公里。" : "Both lists are read from their sources twice a day; only what touches your business is shown. The dashed circle around a war is 600 km. "}</span>
         {on.embargo && <span>{zh ? "禁运：" : "Embargoes: "}<a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">OFAC</a>{zh ? `（美国的全面制裁，${day(EMBARGO.read)} 读取）。` : ` (comprehensive United States programs, read ${day(EMBARGO.read)}). `}</span>}
         {on.conflict && <span>{zh ? "战争：" : "Wars: "}<a href={CONFLICTS.url} target="_blank" rel="noopener noreferrer">{zh ? "美国外交关系协会全球冲突追踪器" : "CFR Global Conflict Tracker"}</a>{zh ? `（${day(CONFLICTS.read)} 读取）。` : ` (read ${day(CONFLICTS.read)}). `}</span>}
         </p>
