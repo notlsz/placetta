@@ -115,6 +115,7 @@
     "probe": "node scripts/probe.mjs",
     "test:suggest": "esbuild scripts/suggest-test.ts --bundle --platform=node --format=esm --outfile=.suggest-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .suggest-test.mjs; s=$?; rm -f .suggest-test.mjs; exit $s",
     "test:lessons": "esbuild scripts/lessons-properties.ts --bundle --platform=node --format=esm --outfile=.lessons-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --external:react --external:react-dom --external:react/jsx-runtime --jsx=automatic --loader:.css=empty --log-level=error && TZ=UTC node .lessons-test.mjs > /dev/null && TZ=Asia/Shanghai node .lessons-test.mjs > /dev/null && TZ=America/New_York node .lessons-test.mjs; s=$?; rm -f .lessons-test.mjs; exit $s",
+    "test:fixes": "esbuild scripts/fix-properties.ts --bundle --platform=node --format=esm --outfile=.fixes-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --external:playwright-core --external:react --external:react-dom --external:react/jsx-runtime --jsx=automatic --loader:.css=empty --log-level=error && TZ=UTC node .fixes-test.mjs > /dev/null && TZ=Asia/Shanghai node .fixes-test.mjs > /dev/null && TZ=America/New_York node .fixes-test.mjs; s=$?; rm -f .fixes-test.mjs; exit $s",
     "test:hero": "node scripts/hero-check.mjs",
     "test:invite": "node scripts/invite-link-check.mjs",
     "test:functions": "deno test -A supabase/functions",

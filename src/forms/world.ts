@@ -826,6 +826,7 @@ export function businessNamesOut(text: string): string {
   return out;
 }
 const OUT_SEEN = new Map<string, string>();
+const COUNTY_PART = /^\s*(?:[a-z.'-]+\s+){1,4}(?:county|parish)\s*$/;
 function namesOut(text: string): string {
   const low = text.toLowerCase();
   if (low.length !== text.length) return text;
@@ -860,7 +861,9 @@ function namesOut(text: string): string {
   if (!stand) return text;
   for (let j = 0; j < i; j++) if (!aloneAt(parts[j].s.trim())) ranges.push([parts[j].at, parts[j].at + parts[j].s.length]);
   let out = text;
-  for (const [from, to] of ranges) if (latinAt(low.slice(from, to)).some(a => !fitsAny(a, stand!))) out = blankOut(out, from, to);
+  // a county is where the address is, never a business's name, though it be named for a state ("Delaware County, PA",
+  // "Washington County, OR"; until 2026-12-09, since c62ff5021, both were blanked and read as the state alone)
+  for (const [from, to] of ranges) if (!COUNTY_PART.test(low.slice(from, to)) && latinAt(low.slice(from, to)).some(a => !fitsAny(a, stand!))) out = blankOut(out, from, to);
   return out;
 }
 /** The same in Chinese, where a place's name has no word to end on: each name is blanked on its own. */
