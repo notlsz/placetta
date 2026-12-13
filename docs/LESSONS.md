@@ -12816,3 +12816,20 @@ The condition line (life-formula-retail) is gone.
   the agency applies to what you file is not a threshold on filing.
 - A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
   state.
+
+## 2026-12-13: a jazz bar's police permit was read as its permit to open, and the health permit abstained
+
+**What was wrong.** While making Los Angeles's café entertainment permit a step for a business whose words say live
+music (la-police-ces, docs/AUTONOMY.md item 8), a "Jazz bar" plan in Los Angeles put both that permit and the County's
+public health permit under "We'll confirm with ...": the plan reads a restaurant-only form whose name says "permit" as
+the permit that lets a food place open (roleOf, src/plan/preview.ts), found two such permits from two agencies, and
+abstained on both as a conflict. Caught before it shipped, by looking at the plan, not by a test.
+
+**The fix.** An entertainment or live performance permit is never the permit to open: roleOf leaves "entertainment" and
+"live performance" out of the food role, as it already did for alcohol, signs and assembly.
+
+**Rules.**
+- A new restaurant-only step is read through a whole plan before it ships: a step a plan abstains on, or a conflict
+  the plan lists, is a sign that the new step was read as a role it doesn't have.
+- The permit to open is the food permit. A permit only restaurants take for something else (entertainment, valet,
+  alcohol, a sign) is named in roleOf's list of what isn't one.
