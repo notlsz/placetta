@@ -126,9 +126,10 @@ export function stripePriceMatches(p: { unit_amount?: number | null; currency?: 
 
 /** The simple list. Public: the landing page shows these. Changing one changes a public price: don't, without the founder. */
 export const SIMPLE = {
-  planStoreMonthUsd: 149,   // the store plan, a store a month, billed yearly: tracking, renewal monitoring, alerts, the
-                            // document vault, Odelia's chat, and every renewal Odelia files on her own
-  planStoreMonthlyUsd: 179, // the same plan month to month, cancel anytime (founder, 2026-10-23)
+  planStoreMonthUsd: 149,   // the store plan, a store a month, month to month, cancel anytime: tracking, renewal
+                            // monitoring, alerts, the document vault, Odelia's chat, and every renewal Odelia files on her own
+  planStoreMonthlyUsd: 149, // the listed price month to month (founder, 2026-12-13: "change listed price to 149"; was $179)
+  planStoreYearUsd: 1490,   // the same plan billed yearly, a store: two months free (2026-12-13; was $1,788)
   /* Outcome pricing, the founder's decision of 2026-10-28, after Sierra and Decagon (pay per resolution), as he
      corrected it the same day. Approving the filing saves the owner's card with Stripe and charges nothing. Then:
        approved by the agency (with its confirmation or the license)   charged
@@ -145,11 +146,11 @@ export const SIMPLE = {
   chainMinStores: 10,       // 10 or more stores on the plan: every new license is included too
 } as const;
 
-/** A store plan year, the amount its Stripe price must have: $149 × 12. */
-export const PLAN_STORE_YEAR_USD = SIMPLE.planStoreMonthUsd * 12;
-/** What yearly saves against month to month, a store a year: ($179 − $149) × 12. */
-export const PLAN_STORE_YEAR_SAVES_USD = (SIMPLE.planStoreMonthlyUsd - SIMPLE.planStoreMonthUsd) * 12;
-/** How a store plan is billed: yearly ($149 a month, $1,788 at checkout) or monthly ($179, cancel anytime). */
+/** A store plan year, the amount its Stripe price must have: $1,490. */
+export const PLAN_STORE_YEAR_USD = SIMPLE.planStoreYearUsd;
+/** What yearly saves against month to month, a store a year: $149 × 12 − $1,490 = $298. */
+export const PLAN_STORE_YEAR_SAVES_USD = SIMPLE.planStoreMonthlyUsd * 12 - SIMPLE.planStoreYearUsd;
+/** How a store plan is billed: yearly ($1,490 at checkout) or monthly ($149, cancel anytime). */
 export type PlanInterval = "year" | "month";
 export const planItemOf = (interval: PlanInterval) => (interval === "month" ? "planMonthly" as const : "plan" as const);
 /** The subscription's plan name: the yearly store plan keeps "store"; month to month is "store_monthly", so the yearly
@@ -236,8 +237,10 @@ export const SIMPLE_PRICE_ENV = {
   /** $999, the same price as before (the existing placetta_license_complex price), now charged when the agency approves */
   complex: { env: "STRIPE_PRICE_LICENSE_COMPLEX", lookup: "placetta_license_complex", cents: SIMPLE.complexOnApprovalUsd * 100, interval: null },
   renewal: { env: "STRIPE_PRICE_RENEWAL", lookup: "placetta_renewal", cents: SIMPLE.renewalUsd * 100, interval: null },
-  plan: { env: "STRIPE_PRICE_STORE_PLAN", lookup: "placetta_store_plan_year", cents: PLAN_STORE_YEAR_USD * 100, interval: "year" },
-  planMonthly: { env: "STRIPE_PRICE_STORE_MONTHLY", lookup: "placetta_store_plan_month", cents: SIMPLE.planStoreMonthlyUsd * 100, interval: "month" },
+  /** New lookup keys for the 2026-12-13 prices, so the $1,788 and $179 prices stay as they are for the stores already on
+   *  them (STORE_PLAN_WAS); a new checkout is charged only at the new amount. */
+  plan: { env: "STRIPE_PRICE_STORE_PLAN", lookup: "placetta_store_plan_year_1490", cents: PLAN_STORE_YEAR_USD * 100, interval: "year" },
+  planMonthly: { env: "STRIPE_PRICE_STORE_MONTHLY", lookup: "placetta_store_plan_month_149", cents: SIMPLE.planStoreMonthlyUsd * 100, interval: "month" },
   /** an Odelia pack: $49 once, $25 more allowance, for a workspace on the store plan */
   pack: { env: "STRIPE_PRICE_PACK", lookup: "placetta_odelia_pack", cents: PUBLISHED.packUsd * 100, interval: null },
 } as const;
@@ -247,12 +250,16 @@ export type SimpleItem = keyof typeof SIMPLE_PRICE_ENV;
  *  them active, and the founder archives them there (billing health lists any that are still active). */
 export const LEGACY_LOOKUPS = ["placetta_entry", "placetta_essentials_year", "placetta_pro_year", "placetta_opening_retail", "placetta_opening_food", "placetta_guarantee"] as const;
 
-/** The store plan item a Stripe price is, by its id (the env var) or its lookup key; else null. */
+/** The store plan's prices before 2026-12-13 ($1,788 a year, $179 a month). Never offered to a new checkout, but a store
+ *  already subscribed at one keeps it and is still known as on the store plan. */
+export const STORE_PLAN_WAS = { plan: "placetta_store_plan_year", planMonthly: "placetta_store_plan_month" } as const;
+
+/** The store plan item a Stripe price is, by its id (the env var) or its lookup key, now or before; else null. */
 export function storePlanItemOf(p: { id?: string; lookup_key?: string | null } | null | undefined, env: (k: string) => string | undefined): "plan" | "planMonthly" | null {
   if (!p) return null;
   for (const k of ["plan", "planMonthly"] as const) {
     const d = SIMPLE_PRICE_ENV[k];
-    if ((p.id && env(d.env) === p.id) || (p.lookup_key && p.lookup_key === d.lookup)) return k;
+    if ((p.id && env(d.env) === p.id) || (p.lookup_key && (p.lookup_key === d.lookup || p.lookup_key === STORE_PLAN_WAS[k]))) return k;
   }
   return null;
 }
@@ -310,5 +317,5 @@ export function priceFacts(model: PriceModel = "simple"): string {
   const s = SIMPLE;
   return model === "legacy"
     ? "This workspace is on a plan it bought before October 2026 and keeps it unchanged; for its price, point the person to Settings, Billing. New customers pay per license."
-    : `Placetta's prices (new customers): the store plan, $${s.planStoreMonthUsd} a store a month billed yearly (or $${s.planStoreMonthlyUsd} a store month to month, cancel anytime), covers tracking, renewal monitoring, alerts, the document vault, chat with you and every renewal you file on your own; each new license, permit or registration filed and tracked to approval $${s.licenseOnApprovalUsd}, charged on the agency's decision: when it's approved, or when it's turned down for a reason that isn't Placetta's mistake (zoning, ineligible by law, wrong or incomplete information from the business, or the business withdrew it); turned down because of a Placetta mistake, nothing is charged and anything paid is refunded; approving the filing saves the owner's card with Stripe and charges nothing that day; complex licenses $${s.complexOnApprovalUsd}, charged the same way, only for ${COMPLEX_LIST.map(c => c.name.en.toLowerCase()).join(", ")}; a renewal that needs Placetta's team, or for a store without the plan, $${s.renewalUsd} after the owner's one-tap approval; ${s.chainMinStores} or more stores on the plan: every new license included too; the plan preview is free; government fees passed through at cost, never marked up. Every charge is shown to an owner before approval and nothing is charged without it. No discounts. Never quote any other number.`;
+    : `Placetta's prices (new customers): the store plan, $${s.planStoreMonthlyUsd} a store a month, cancel anytime (or $${s.planStoreYearUsd.toLocaleString("en-US")} a store a year, two months free), covers tracking, renewal monitoring, alerts, the document vault, chat with you and every renewal you file on your own; each new license, permit or registration filed and tracked to approval $${s.licenseOnApprovalUsd}, charged on the agency's decision: when it's approved, or when it's turned down for a reason that isn't Placetta's mistake (zoning, ineligible by law, wrong or incomplete information from the business, or the business withdrew it); turned down because of a Placetta mistake, nothing is charged and anything paid is refunded; approving the filing saves the owner's card with Stripe and charges nothing that day; complex licenses $${s.complexOnApprovalUsd}, charged the same way, only for ${COMPLEX_LIST.map(c => c.name.en.toLowerCase()).join(", ")}; a renewal that needs Placetta's team, or for a store without the plan, $${s.renewalUsd} after the owner's one-tap approval; ${s.chainMinStores} or more stores on the plan: every new license included too; the plan preview is free; government fees passed through at cost, never marked up. Every charge is shown to an owner before approval and nothing is charged without it. No discounts. Never quote any other number.`;
 }

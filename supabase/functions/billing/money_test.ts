@@ -16,13 +16,13 @@ Deno.test("the store plan's Checkout: the right price, one line for every store,
   assertEquals(y.success_url, `${back}?billing=success&session_id={CHECKOUT_SESSION_ID}`);
   assertEquals(y.cancel_url, `${back}?billing=cancel`);
   assertEquals([y["metadata[workspace_id]"], y["subscription_data[metadata][workspace_id]"], y["subscription_data[metadata][plan]"]], [WS, WS, "store"]);
-  assert(y["metadata[renewal_terms]"].includes("$7,152 a year"), y["metadata[renewal_terms]"]);
+  assert(y["metadata[renewal_terms]"].includes("$5,960 a year"), y["metadata[renewal_terms]"]);
   assertEquals(y["metadata[renewal_consent]"], "2026-10-27T18:00:00Z");
   // no discounts on the simple model, and no line but the plan
   assert(!("allow_promotion_codes" in y) && !Object.keys(y).some((k) => k.startsWith("discounts") || k.startsWith("line_items[1]")));
   const m = planCheckoutParams({ ws: WS, back, price: "price_m", qty: 1, interval: "month", consentAt: "x" });
   assertEquals([m["line_items[0][price]"], m["line_items[0][quantity]"], m["subscription_data[metadata][plan]"]], ["price_m", "1", "store_monthly"]);
-  assert(m["metadata[renewal_terms]"].includes("$179 a month") && m["metadata[renewal_terms]"].includes("Cancel anytime"));
+  assert(m["metadata[renewal_terms]"].includes("$149 a month") && m["metadata[renewal_terms]"].includes("Cancel anytime"));
   // every store counts, at least one, at most 2,000
   assertEquals([planQuantity(0), planQuantity(1), planQuantity(12), planQuantity(5000)], [1, 1, 12, 2000]);
 });

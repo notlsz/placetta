@@ -1568,8 +1568,8 @@ forEvery("documents: an employer registration is about staff, the employer ident
 {
   const play = readPlaybook("docs/SALES-PLAYBOOK.md");
   const usd = (n: number) => "$" + n.toLocaleString("en-US");
-  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreMonthlyUsd)} month to month`,
-    `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreMonthUsd * 12)}`, "when the agency decides"];
+  const must = [`${usd(SIMPLE.licenseOnApprovalUsd)} a new license`, `${usd(SIMPLE.complexOnApprovalUsd)} a complex one`, `${usd(SIMPLE.renewalUsd)} a renewal`, `${usd(SIMPLE.planStoreMonthUsd)} a store a month`, `${usd(SIMPLE.planStoreYearUsd)} a year`,
+    `${usd(typicalOpeningUsd())} to open`, `${TYPICAL_OPENING.licenses} licenses × ${usd(SIMPLE.licenseOnApprovalUsd)}`, `${usd(SIMPLE.planStoreYearUsd)}`, "when the agency decides"];
   forEvery("sales playbook: every price it quotes is the one the code charges", must, m => play.includes(m) || `the playbook doesn't say "${m}"`);
   forEvery("sales playbook: no price from before outcome pricing", ["$299 a new license", "$4,689", "Each is $299", "still $299", "Our $299"], old => !play.includes(old) || `the playbook still says "${old}"`);
 }

@@ -10,7 +10,7 @@ const facts = (name: string, fee: number | null = null) => ({ name, govFeeUsd: f
 
 Deno.test("the founder's numbers", () => {
   assertEquals([SIMPLE.planStoreMonthUsd, SIMPLE.licenseOnApprovalUsd, SIMPLE.complexOnApprovalUsd, SIMPLE.renewalUsd, SIMPLE.previewUsd, SIMPLE.chainMinStores], [149, 149, 999, 99, 0, 10]);
-  assertEquals(SIMPLE_PRICE_ENV.plan.cents, 178800);
+  assertEquals(SIMPLE_PRICE_ENV.plan.cents, 149000);
   assertEquals(typicalOpeningUsd(), 9 * 149 + 2 * 999);
 });
 
@@ -70,7 +70,7 @@ Deno.test("only the exact Stripe price is charged", () => {
   assert(simplePriceOk("license", { unit_amount: 14900, currency: "usd", recurring: null }));
   assert(!simplePriceOk("license", { unit_amount: 14900, currency: "usd", recurring: { interval: "year" } }));
   assert(!simplePriceOk("complex", { unit_amount: 99800, currency: "usd", recurring: null }));
-  assert(simplePriceOk("plan", { unit_amount: 178800, currency: "usd", recurring: { interval: "year", interval_count: 1 } }));
+  assert(simplePriceOk("plan", { unit_amount: 149000, currency: "usd", recurring: { interval: "year", interval_count: 1 } }));
   assert(!simplePriceOk("plan", { unit_amount: 14900, currency: "usd", recurring: { interval: "month" } }));
   assert(!simplePriceOk("renewal", null));
 });
@@ -86,25 +86,25 @@ Deno.test("a filing's facts: its name and the agency's fee, from the saved works
 Deno.test("the store plan, yearly or month to month: each from its own exact Stripe price", async () => {
   const { planCheckoutParams, planIntervalOf } = await import("./logic.ts");
   const { PLAN_STORE_YEAR_SAVES_USD, planChargeUsd, planItemOf, planNameOf, planTerms } = await import("../../../src/pricing.ts");
-  assertEquals([SIMPLE.planStoreMonthUsd, SIMPLE.planStoreMonthlyUsd, PLAN_STORE_YEAR_SAVES_USD], [149, 179, 360]);
-  assertEquals(SIMPLE_PRICE_ENV.planMonthly, { env: "STRIPE_PRICE_STORE_MONTHLY", lookup: "placetta_store_plan_month", cents: 17900, interval: "month" });
-  // the yearly price never passes for monthly, nor the other way round, nor a $179 yearly or a $1,788 monthly price
+  assertEquals([SIMPLE.planStoreMonthUsd, SIMPLE.planStoreMonthlyUsd, PLAN_STORE_YEAR_SAVES_USD], [149, 149, 298]);
+  assertEquals(SIMPLE_PRICE_ENV.planMonthly, { env: "STRIPE_PRICE_STORE_MONTHLY", lookup: "placetta_store_plan_month_149", cents: 14900, interval: "month" });
+  // the yearly price never passes for monthly, nor the other way round, nor a $149 yearly or a $1,490 monthly price
   const price = (unit_amount: number, interval: string) => ({ unit_amount, currency: "usd", active: true, type: "recurring", recurring: { interval, interval_count: 1, usage_type: "licensed" }, billing_scheme: "per_unit" });
-  assert(simplePriceOk("planMonthly", price(17900, "month")));
-  assert(simplePriceOk("plan", price(178800, "year")));
-  assert(!simplePriceOk("planMonthly", price(178800, "year")));
-  assert(!simplePriceOk("planMonthly", price(17900, "year")));
-  assert(!simplePriceOk("plan", price(17900, "month")));
-  assert(!simplePriceOk("plan", price(178800, "month")));
+  assert(simplePriceOk("planMonthly", price(14900, "month")));
+  assert(simplePriceOk("plan", price(149000, "year")));
+  assert(!simplePriceOk("planMonthly", price(149000, "year")));
+  assert(!simplePriceOk("planMonthly", price(14900, "year")));
+  assert(!simplePriceOk("plan", price(14900, "month")));
+  assert(!simplePriceOk("plan", price(149000, "month")));
   // the interval asked for: yearly when unsaid (an older app), monthly when asked, anything else refused
   assertEquals([planIntervalOf(undefined), planIntervalOf("year"), planIntervalOf("month"), planIntervalOf("week"), planIntervalOf(12)], ["year", "year", "month", null, null]);
   assertEquals([planItemOf("year"), planItemOf("month"), planNameOf("year"), planNameOf("month")], ["plan", "planMonthly", "store", "store_monthly"]);
-  assertEquals([planChargeUsd("year", 3), planChargeUsd("month", 3), planChargeUsd("month", 0)], [5364, 537, 179]);
+  assertEquals([planChargeUsd("year", 3), planChargeUsd("month", 3), planChargeUsd("month", 0)], [4470, 447, 149]);
   // the renewal terms match the interval
   const m = planTerms("month", 2), y = planTerms("year", 2);
-  assert(m.en.includes("$358 a month") && m.en.includes("Renews every month") && m.en.includes("Cancel anytime in Settings, Billing"), m.en);
+  assert(m.en.includes("$298 a month") && m.en.includes("Renews every month") && m.en.includes("Cancel anytime in Settings, Billing"), m.en);
   assert(!/year/i.test(m.en), m.en);
-  assert(y.en.includes("$3,576 a year") && y.en.includes("Renews every year"), y.en);
+  assert(y.en.includes("$2,980 a year") && y.en.includes("Renews every year"), y.en);
   assert(m.zh.includes("每月") && y.zh.includes("每年"));
   const pm = planCheckoutParams({ ws: "w1", back: "https://app.placetta.com/app", price: "price_m", qty: 2, interval: "month", consentAt: "2026-10-23T00:00:00Z" });
   assertEquals([pm["metadata[plan]"], pm["subscription_data[metadata][plan]"], pm["metadata[interval]"], pm["line_items[0][price]"], pm["line_items[0][quantity]"], pm["metadata[term_years]"]], ["store_monthly", "store_monthly", "month", "price_m", "2", undefined]);

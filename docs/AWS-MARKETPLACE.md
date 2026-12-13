@@ -18,7 +18,7 @@ licenses on its AWS bill. The listing text, prices and the founder's steps are i
 
 | Dimension API name | Kind | Price |
 | --- | --- | --- |
-| `store_plan` | contract, per store | $179 for 1 month, $1,788 for 12 months |
+| `store_plan` | contract, per store | $149 for 1 month, $1,490 for 12 months (2026-12-13 prices; use these when the listing can take paid pricing) |
 | `license_approved` | usage | $149, billed when the agency approves (or rejects, not Placetta's fault) |
 | `license_complex` | usage | $999, the same way |
 | `renewal_assisted` | usage | $99, when the owner approves the renewal |

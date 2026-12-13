@@ -32,11 +32,11 @@ Every page has a Markdown copy at the same address ending in .md: [https://www.p
 - [Placetta's MCP server](https://www.placetta.com/.well-known/mcp/server-card.json): at https://www.placetta.com/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices and a start link for the person; a customer's own stores are read only and ask them to sign in
 
 ## Pricing
-- Store plan: $149/store a month. Billed yearly. For every store, open or opening, kept current.
+- Store plan: $1,490/store a year. Billed yearly, two months free. For every store, open or opening, kept current.
 - New licenses: $149/license, when approved. $999 for a liquor license, building plan review or an import permit. Charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing.
 - Renewals outside the plan: $99/renewal. Only when the store plan doesn't include it. A renewal that needs our team, or for a store without the plan.
 - Plan preview: Free. No card needed. Every license a store needs, in order, with agency fees and timelines.
-- $149 a store a month on the store plan, billed yearly, or $179 month to month, cancel anytime: tracking, renewal monitoring, alerts, your document vault, Odelia, and the renewals she files on her own. Each new license is $149, or $999 for a liquor license, building plan review or an import permit, charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing. Turned down for another reason, such as zoning or information it was given, it's charged too. A renewal the plan doesn't include is $99. With 10 or more stores on the plan, every new license is included. Your plan preview is free. Government fees are paid at cost, by you directly to each agency.
+- $149 a store a month on the store plan, cancel anytime, or $1,490 a store a year (two months free): tracking, renewal monitoring, alerts, your document vault, Odelia, and the renewals she files on her own. Each new license is $149, or $999 for a liquor license, building plan review or an import permit, charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing. Turned down for another reason, such as zoning or information it was given, it's charged too. A renewal the plan doesn't include is $99. With 10 or more stores on the plan, every new license is included. Your plan preview is free. Government fees are paid at cost, by you directly to each agency.
 
 ## Guides by kind of business
 - [Restaurants](https://www.placetta.com/guides/business/restaurant.html)
