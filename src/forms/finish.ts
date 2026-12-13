@@ -25,6 +25,8 @@ type Entry = {
   title: T; agency: T; how: T; url: string; fee?: number | null; cur: string; feeNote?: T; takes?: T; renews?: T; foreign?: T; specialist?: T; plain?: T;
   /** [the page read, the sentence as written, its English translation when the page isn't in English] */
   proof?: readonly [string, string, string?];
+  /** the day the proof's page was read, when not the finishing pass's (READ_FIN) */
+  proofOn?: string;
   info?: string; except?: string[];
   /** internal only, never shown or cited: a secondary source that named the filing when no official page could be read */
   lead?: string;
@@ -37,7 +39,7 @@ function N(o: Entry): OfficialForm {
     fee: o.fee === undefined ? null : o.fee, currency: o.cur, ...(o.feeNote ? { feeNote: b(o.feeNote) } : {}), ...(o.takes ? { takes: b(o.takes) } : {}),
     ...(o.renews ? { renews: b(o.renews) } : {}), fields: [], ...(o.foreign ? { foreign: b(o.foreign) } : {}), ...(o.specialist ? { specialist: b(o.specialist) } : {}),
     ...(o.plain ? { plain: b(o.plain) } : {}), ...(o.except ? { except: o.except } : {}), ...(o.lead ? { lead: o.lead } : {}), checked: o.proof ? "page" : "known", order: o.order,
-    ...(o.proof ? { proof: { read: o.proof[0], quote: o.proof[1], checked: READ_FIN, ...(o.proof[2] ? { en: o.proof[2] } : {}) } } : {}),
+    ...(o.proof ? { proof: { read: o.proof[0], quote: o.proof[1], checked: o.proofOn ?? READ_FIN, ...(o.proof[2] ? { en: o.proof[2] } : {}) } } : {}),
   };
 }
 /** A proof added to an entry already in the registry: [id, the page read, the sentence, its English gloss, why]. */
@@ -733,6 +735,9 @@ const SF_SHARED = "https://www.sf.gov/apply-shared-spaces-permit-sidewalk-or-par
 const SF_SIDEWALK_FORM = "https://www.sf.gov/form-get-permission-to-use-the-sidewalk-for-your-business/";
 const SJ_OUTDOOR = "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining";
 const SJ_SEATING_FORM = "https://www.sanjoseca.gov/home/showpublisheddocument/58206/638961384697270000";
+const LA_CES = "https://lapdonlinestrgeacc.blob.core.usgovcloudapi.net/lapdonlinemedia/CESApplication.pdf";
+const SF_LIVE_PAGE = "https://www.sf.gov/get-limited-live-performance-permit/";
+const SF_LLP_APPLY = "https://digital.forms.sf.gov/t/m1xy6Kyosrus";
 const US_CITY_PERMITS: OfficialForm[] = [
   N({ id: "nyc-tobacco-dealer", where: "NYC", level: "city", segs: ["retail", "restaurant"], needs: { tobacco: true }, method: "online", order: 72, cur: "USD",
     form: "Tobacco Retail Dealer License (DCWP)", title: ["Tobacco retail dealer license", "烟草零售商执照"],
@@ -771,6 +776,24 @@ const US_CITY_PERMITS: OfficialForm[] = [
     how: ["Seating on the sidewalk or in a street parklet goes through Public Works' Al Fresco process, with its application and plan checklist; seating in a private parking lot takes a Planning permit instead.", "在人行道或街边停车位设座，须走公共工程局的 Al Fresco 流程，提交申请表和平面图清单；在私人停车场设座则须申请规划许可。"],
     url: SJ_SEATING_FORM,
     proof: [SJ_OUTDOOR, "convert an adjacent public sidewalk or street parklet to an outdoor use/dining space, you must use the Public Works Department's Al Fresco process"] }),
+  // regular live entertainment (docs/AUTONOMY.md items 8 and 10): a restaurant whose own words say live music, a DJ,
+  // karaoke or comedy (needs.shows) gets the city's entertainment permit as a step, where the rest are told "if you plan".
+  // Each read with curl on 2026-12-13: the LAPD's Cafe Entertainment and Shows application (Revised 11/24) and the
+  // City of San Francisco's Limited Live Performance page.
+  N({ id: "la-police-ces", where: "LA", level: "city", segs: ["restaurant"], needs: { shows: true }, method: "in_person", order: 74, cur: "USD", fee: 789,
+    form: "Cafe Entertainment and Shows (CES) application, LAMC Section 103.102 (Board of Police Commissioners)", title: ["Café entertainment and shows permit (Police Commission)", "咖啡馆娱乐与表演许可（警察委员会）"],
+    agency: ["City of Los Angeles Board of Police Commissioners, Permit Processing Section", "洛杉矶市警察委员会许可处理科"],
+    how: ["A business that regularly has live entertainment, karaoke included, applies to the Police Commission: the application goes by email to the Permit Processing Section, an investigator schedules an in-person appointment for the originals and the fee, and the business and its owners are investigated before the Board decides. The permit isn't transferable, so a new owner or a move applies again.", "定期提供现场娱乐（包括卡拉 OK）的企业须向警察委员会申请：申请材料通过电子邮件提交许可处理科，调查员安排面谈以递交原件并缴费，委员会作出决定前会对企业及其业主进行调查。该许可不可转让，更换业主或搬迁须重新申请。"],
+    url: LA_CES, info: LA_CES, feeNote: ["789 USD to process the application, which the Police Commission says is subject to change, paid to the Office of Finance at the appointment.", "申请处理费 789 美元，警察委员会注明可能调整，于面谈时向财政办公室缴纳。"],
+    plain: ["Los Angeles's police permit for a place with live music, a DJ, karaoke or shows on a regular basis.", "洛杉矶市对定期提供现场音乐、DJ、卡拉 OK 或表演的场所签发的警察许可。"],
+    proofOn: "2026-12-13", proof: [LA_CES, "is required for any business which regularly provides any form of live entertainment (including karaoke)."] }),
+  N({ id: "sf-llp", where: "SF", level: "city", segs: ["restaurant"], needs: { shows: true }, method: "online", order: 74, cur: "USD", fee: 612,
+    form: "Limited Live Performance (LLP) permit application (Entertainment Commission)", title: ["Limited Live Performance permit", "小型现场表演许可（Limited Live Performance）"],
+    agency: ["San Francisco Entertainment Commission", "旧金山娱乐委员会"],
+    how: ["Entertainment on an ongoing basis (a musician or band, a DJ, karaoke, comedy) as a secondary use of the business takes this permit, when performances end by 10 or 11 p.m. and the performance area is 200 square feet or less; a place where entertainment is the main use takes a Place of Entertainment permit instead. Apply online with a diagram of the performance area and speakers, meet the Deputy Director, pay the fee, post the notice for 30 days and attend the Commission's hearing. Recorded music needs no permit, nor does an unamplified solo performer indoors before 10 p.m.", "作为企业附属用途、持续提供娱乐（音乐人或乐队、DJ、卡拉 OK、喜剧）且表演在晚上 10 点或 11 点前结束、表演区不超过 200 平方英尺的，须申请此许可；以娱乐为主要用途的场所则须申请 Place of Entertainment 许可。在网上提交申请并附表演区和音箱位置图，与副主任面谈，缴费，张贴公告 30 天，并出席委员会听证会。播放录制音乐无需许可；晚上 10 点前在室内不使用扩音设备的单人表演也无需许可。"],
+    url: SF_LLP_APPLY, info: SF_LIVE_PAGE, feeNote: ["612 USD application fee; the City updates its fees every July.", "申请费 612 美元；市政府每年 7 月调整收费。"],
+    plain: ["San Francisco's permit for a restaurant or bar with live music, a DJ, karaoke or comedy on a regular basis.", "旧金山市对定期提供现场音乐、DJ、卡拉 OK 或喜剧的餐厅或酒吧签发的许可。"],
+    proofOn: "2026-12-13", proof: [SF_LIVE_PAGE, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity"] }),
   N({ id: "la-alarm-permit", where: "LA", level: "city", segs: ["restaurant", "retail", "warehouse"], needs: { reference: true }, method: "online", order: 85, cur: "USD",
     form: "Police Alarm Permit Application (Office of Finance, for the LAPD)", title: ["Alarm permit", "报警系统许可"],
     agency: ["City of Los Angeles Office of Finance, for the LAPD Alarm Section", "洛杉矶市财政办公室（代洛杉矶警察局报警科）"],

@@ -144,7 +144,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { atHome, dealsInFood, eventStall, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
+import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
@@ -676,6 +676,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         hazmat_or_batteries: { type: "boolean" }, sells_cosmetics: { type: "boolean" }, food_warehouse: { type: "boolean" }, manhattan_below_96th: { type: "boolean" },
         serves_alcohol: { type: "boolean", description: "Sells or serves beer, wine or spirits" },
         outdoor_seating: { type: "boolean", description: "Puts tables and chairs outside on the street or pavement (a terrace)" },
+        live_entertainment: { type: "boolean", description: "Has live music, a band, a DJ, karaoke, comedy or other shows on a regular basis (read from the business's own words when they say so: \"jazz bar\", \"live music on weekends\")" },
         people_inside: { type: "number", description: "A restaurant, café or bar: the seats or people inside at once, when they said or a floor plan says. Never a guess: leave it out and the plan says the count that matters" },
         manufactures: { type: "boolean", description: "Makes the products it sells (a furniture maker, a cosmetics or food manufacturer)" },
         sells_online: { type: "boolean", description: "Sells online (its own site or a marketplace like Amazon or Walmart)" },
@@ -707,6 +708,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
           ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? serviceNeeds(str(i.business) || get().business.en, !!i.hires_staff) : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
+          // live music, a DJ, karaoke or shows, said or in the words, at premises of its own: the city's entertainment permit is a step (la-police-ces, sf-llp)
+          ...((i.live_entertainment ?? liveShows(str(i.business) || get().business.en)) && !mobileFood(str(i.business) || get().business.en) && !atHome(str(i.business) || get().business.en) ? { shows: true } : {}),
           // enough seats for the city's place of assembly permit: said, in the words, or on file (a floor plan read)
           ...(assemblyRoom(placesOf(place), seats) ? { assembly: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)

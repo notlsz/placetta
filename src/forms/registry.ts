@@ -61,6 +61,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   tobacco?: boolean; vapes?: boolean;   // sells cigarettes, cigars or other tobacco (a smoke shop, a cigar lounge, a hookah lounge), or e-cigarettes and vapor products (a vape shop): the state's tobacco or vapor retailer licence (src/forms/sectors.ts)
   moneyServices?: boolean;   // sends money, changes currency or cashes cheques: FinCEN's registration, a state money transmitter licence, Hong Kong's MSO licence (src/forms/sectors.ts)
   terrace?: boolean;
+  shows?: boolean;   // regular live entertainment, by its own words (live music, a band, a DJ, karaoke, comedy, a jazz bar): Los Angeles's Police Commission permit for café entertainment and shows, San Francisco's Limited Live Performance permit (liveShows, src/plan/preview.ts)
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan

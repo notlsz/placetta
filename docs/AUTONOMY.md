@@ -96,17 +96,16 @@ item in a row on one axis, one focus per screen).
     done 2026-12-13 13:00 UTC: a second business's read of the same page and sentence counts on the first proposal.)
 7. (Done 2026-12-13 17:00 UTC: San Francisco's formula retail affidavit is a step of every restaurant and shop plan in
     true words, chain or not, with no "only if 11 or more locations" line; Planning's page and form packet read that day.)
-8. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
-    music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
-    Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
-    step. Read each attribute's name on the connected app's own docs that day before matching it.
+8. (Done 2026-12-13 21:00 UTC for the business's own words: "jazz bar", "live music", "karaoke", "a DJ", "open mic", 驻唱
+    make Los Angeles's Police Commission café entertainment permit a step (la-police-ces), with no "if you plan" line
+    beside it. Remainder, now item 34: the same from a connected app's attributes, and valet.)
 9. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
     (src/live.ts find_official_forms), but a plan made before the seats were known keeps its condition. When the Seats
     fact arrives, add the place of assembly permit to that store's plan by itself, with an Update saying why, and keep
     seats per store so a business with several locations counts too (src/plan/seats.ts seatsFact).
-10. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
-    as item 8 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
-    indoors before 10 p.m.) read that day.
+10. (Done 2026-12-13 21:00 UTC with item 8: San Francisco's Limited Live Performance permit (sf-llp) is a step for a
+    restaurant whose words say live music, a DJ or karaoke, with the City's exemptions and its Place of Entertainment
+    alternative in the step's words, read that day.)
 11. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
     (Store.permits) keeps last year's expiry until someone changes it. Put the new expiry there from the approval and the
     agency's published cycle, or from the licence itself when it's uploaded, so the store check reads it as current.
@@ -194,9 +193,40 @@ item in a row on one axis, one focus per screen).
     (the affidavit packet, Planning Code 303.1) names financial, personal and instructional services but no professional
     office. Read the office words a business uses (consultant, accountant, architect, agency) and give them the office
     plan, with the City's own sentence for what an office files.
+34. Live entertainment and valet from a connected app: a Google Business Profile or website that says "Live music" or
+    "Valet parking" should set the same need the words do (needs.shows, src/plan/preview.ts liveShows), so a business
+    whose description doesn't say it still gets the step. Read the attribute's name on Google's own Business Profile API
+    page that day before matching it. Valet stays an "if" line until then: the LAPD's page puts the permit on the valet
+    company, so the owner's step is asking the company for it, which needs its own wording.
+35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
+    of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
+    whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
 
 ## Log
 
+- 2026-12-13 21:00 UTC (Dec 13 afternoon, Eastern), autonomy builder: live entertainment the business already said is
+  now a step, not an "if" (items 8 and 10). A "jazz bar", "restaurant with live music", "karaoke restaurant", "coffee
+  shop with open mic nights" or 驻唱餐厅 in Los Angeles or San Francisco was told "If you plan entertainment or shows..."
+  as a side note, so the owner had to recognise themselves in it and go find the permit. Now the words set needs.shows
+  (liveShows, src/plan/preview.ts: its own words only, never "no live music", a DJ equipment store or a booking agency;
+  find_official_forms takes it from the words or a new live_entertainment answer; never a truck or a home kitchen), and
+  the plan holds the city's permit as a step with its fee and how it goes, and drops the "if" line beside it. Read today
+  with curl: the LAPD's Cafe Entertainment and Shows application (CESApplication.pdf, Revised 11/24), "is required for
+  any business which regularly provides any form of live entertainment (including karaoke).", email to Permit
+  Processing, an in-person appointment, 789 USD subject to change (la-police-ces); San Francisco's Limited Live
+  Performance page, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as
+  a secondary activity", 612 USD, online form, with the City's exemptions and its Place of Entertainment alternative in
+  the step's words (sf-llp). Both proofs found by proof-read.py today and merged into proofChecks.json and proof-log.json.
+  Building it, a Los Angeles jazz bar's plan abstained on both the police permit and the County health permit: roleOf
+  read the police permit as the permit to open (fixed; lesson added with its row). Before and after: for a business that
+  said it has live music, owner steps to find the entertainment permit (read a conditional line, decide it applies,
+  look up the agency, form and fee), 3, now 0: it's a claimed step in the plan. Tests: 26 new in test:plan, 16 failing
+  without the change; tsc, test:lint, agent, bot, extreme, lessons (711), edges, crash, touch, plan, forms, accuracy,
+  registry, eval, filing-coverage --check and deno (896) green; guides and seo:all re-dated (form count 1470 to 1472).
+  No screen's layout changed (a plan row like any other), so fit-check wasn't run. Score 9.5 against Harvey's and
+  EliseAI's reading of what the client already told them: the step follows from the business's own words, cited, and
+  nothing is claimed for a business that didn't say it. Items 1 to 5 still wait. Next found: items 34 (the same from a
+  connected app, and valet) and 35 (the other cities).
 - 2026-12-13 17:00 UTC (Dec 13 midday, Eastern), autonomy builder: San Francisco's formula retail affidavit now says who
   files it (item 7). Every San Francisco restaurant and shop plan had it as a step whose words said "Only for chains with
   11 or more other locations" and, in the same plan, a condition line "only if you have 11 or more other locations
