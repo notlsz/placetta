@@ -1,9 +1,9 @@
 // Run: deno test -A supabase/functions/integrations/places_test.ts
-// Store locations from Google Business Profile, Clover, Shopify and Square, and the company's profile from Xero, read
+// Store locations from Google Business Profile, Clover, Shopify, Square and Toast, and the company's profile from Xero, read
 // against recorded answers shaped like each API's documented response: what is asked, and what comes back.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { cloverPlaces, GBP_READ_MASK, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, xeroProfile } from "./places.ts";
-import { type Call, PosError } from "./pos.ts";
+import { cloverPlaces, GBP_READ_MASK, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, toastInfoPlace, toastLocations, xeroProfile } from "./places.ts";
+import { type Call, PosError, type ToastCtx } from "./pos.ts";
 
 type Seen = { url: string; method: string; headers: Headers; body: Record<string, unknown> | null };
 function api(routes: [(s: Seen) => boolean, (s: Seen) => unknown | Response][]) {
@@ -105,4 +105,45 @@ Deno.test("Xero: the organisation's legal name, addresses, phone and numbers, fo
   const empty = api([[() => true, () => ({ Organisations: [] })]]);
   await rejects(xeroProfile(empty.call, T), (e: unknown) => e instanceof PosError && e.status === 404);
   assert(true);
+});
+
+// Shaped like RestaurantInfo on doc.toasttab.com/openapi/restaurants/operation/restaurantsRestaurantGuidGet/ (read 2026-12-13)
+const TG1 = "aaaa0000-0000-0000-0000-000000000001", TG2 = "bbbb0000-0000-0000-0000-000000000002", TG3 = "cccc0000-0000-0000-0000-000000000003";
+const toastInfo = {
+  guid: TG1, general: { name: "Golden Ox", locationName: "Flushing", timeZone: "America/New_York" },
+  location: { address1: "136-20 Roosevelt Ave", address2: "Suite 2", city: "Flushing", stateCode: "NY", administrativeArea: "New York", zipCode: "11354", country: "US", phone: "7185550100", phoneCountryCode: "1" },
+  schedules: {
+    daySchedules: { wk: { scheduleName: "weekday", openTime: "11:00:00.000", closeTime: "22:00:00.000" }, we: { scheduleName: "weekend", openTime: "10:00:00.000", closeTime: "02:00:00.000" }, bad: { scheduleName: "broken", openTime: "late", closeTime: "22:00:00.000" } },
+    weekSchedule: { monday: null, tuesday: "wk", wednesday: "wk", thursday: "bad", friday: "we", saturday: "we", sunday: "gone" },
+  },
+};
+
+Deno.test("Toast: a restaurant's address, phone and each open day's hours; a closed day, an unknown schedule and a time that isn't one give no line", () => {
+  assertEquals(toastInfoPlace({ guid: TG1, name: "Golden Ox", location: "Flushing" }, toastInfo), {
+    source: "Toast", id: TG1, name: "Golden Ox Flushing",
+    address: { line1: "136-20 Roosevelt Ave", line2: "Suite 2", city: "Flushing", state: "NY", zip: "11354", country: "US" },
+    phone: "7185550100",
+    hours: ["TUESDAY 11:00-22:00", "WEDNESDAY 11:00-22:00", "FRIDAY 10:00-02:00", "SATURDAY 10:00-02:00"],
+  });
+  // the deprecated stateCode missing: the administrative area's name instead; no schedules, no hours; no city, no store
+  const bare = toastInfoPlace({ guid: TG2, name: "Golden Ox" }, { general: { name: "Golden Ox" }, location: { address1: "1 Main St", city: "San Jose", administrativeArea: "California", zipCode: "95113" } });
+  assertEquals(bare, { source: "Toast", id: TG2, name: "Golden Ox", address: { line1: "1 Main St", city: "San Jose", state: "California", zip: "95113", country: "" } });
+  assertEquals(toastInfoPlace({ guid: TG3, name: "Ghost" }, { location: { address1: "Online" } }), null);
+  // a schedule key that is an object's own name only ("constructor") is no schedule
+  const proto = toastInfoPlace({ guid: TG1, name: "X" }, { location: { city: "Flushing" }, schedules: { daySchedules: {}, weekSchedule: { monday: "constructor", tuesday: "toString" } } });
+  assertEquals(proto?.hours, undefined);
+});
+
+Deno.test("Toast: each connected restaurant read with its own header; one Toast won't open is left out; none readable is Toast's error", async () => {
+  const seen: { url: string; guid: string | null }[] = [];
+  const ctxOf = (answer: (guid: string) => Response): ToastCtx => ({
+    base: "https://ws-api.toasttab.com", token: async () => "tok", sleep: async () => {},
+    f: (async (u: string, init?: RequestInit) => { const h = new Headers(init?.headers); const g = h.get("toast-restaurant-external-id"); seen.push({ url: String(u), guid: g }); return answer(g ?? ""); }) as typeof fetch,
+  });
+  const json = (o: unknown) => new Response(JSON.stringify(o), { status: 200 });
+  const places = await toastLocations(ctxOf((g) => g === TG1 ? json(toastInfo) : new Response("", { status: 403 })), [{ guid: TG1, name: "Golden Ox" }, { guid: TG2, name: "Golden Ox" }]);
+  assertEquals(places.map((p) => [p.id, p.phone, p.hours?.length]), [[TG1, "7185550100", 4]]);
+  assertEquals(seen, [{ url: `https://ws-api.toasttab.com/restaurants/v1/restaurants/${TG1}`, guid: TG1 }, { url: `https://ws-api.toasttab.com/restaurants/v1/restaurants/${TG2}`, guid: TG2 }]);
+  await rejects(toastLocations(ctxOf(() => new Response("", { status: 403 })), [{ guid: TG2, name: "Golden Ox" }]), (e: unknown) => e instanceof PosError && e.status === 403);
+  assertEquals(await toastLocations(ctxOf(() => json(toastInfo)), []), []);
 });

@@ -9,15 +9,20 @@
 //   Shopify                  the store's locations through the GraphQL Admin API, the token in X-Shopify-Access-Token
 //                            (https://shopify.dev/docs/api/admin-graphql; REST's /locations.json is legacy since 2024-10)
 //   Square                   ListLocations, already used for sales (pos.ts)
+//   Toast                    each connected restaurant's RestaurantInfo: GET /restaurants/v1/restaurants/{guid}, its
+//                            location (address1, address2, city, stateCode or administrativeArea, zipCode, country,
+//                            phone) and schedules (weekSchedule names a day schedule for each day, null when closed;
+//                            each DaySchedule's openTime and closeTime, "06:00:00.000"), read 2026-12-13 on
+//                            doc.toasttab.com/openapi/restaurants/operation/restaurantsRestaurantGuidGet/
 //   Xero                     the organisation's legal name, addresses, phone and tax and registration numbers:
 //                            GET https://api.xero.com/api.xro/2.0/Organisation with xero-tenant-id
 // Field names not shown on a page this pass could read are marked "to confirm" in SETUP.md
 // (Integrations); a field that's missing is left out, never guessed. Free of the database and of Deno.env, so it's
 // tested with recorded answers (places_test.ts).
-import { type Call, PosError } from "./pos.ts";
+import { type Call, PosError, type ToastCtx, toastGet, type ToastPlace } from "./pos.ts";
 
 export type Place = {
-  source: "Google Business Profile" | "Clover" | "Shopify" | "Square";
+  source: "Google Business Profile" | "Clover" | "Shopify" | "Square" | "Toast";
   id: string;
   name: string;
   address: { line1: string; line2?: string; city: string; state: string; zip: string; country: string };
@@ -147,6 +152,57 @@ export async function squarePlaces(call: Call, base: string, version: string): P
     source: "Square" as const, id: s(l.id), name: s(l.name),
     address: { line1: s(l.address?.address_line_1), ...(s(l.address?.address_line_2) ? { line2: s(l.address?.address_line_2) } : {}), city: s(l.address?.locality), state: s(l.address?.administrative_district_level_1), zip: s(l.address?.postal_code), country: s(l.address?.country) },
     ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}) }));
+}
+
+/* ------------------------------------------------------------------ Toast */
+
+type ToastDay = { scheduleName?: string; openTime?: string; closeTime?: string };
+export type ToastInfo = {
+  guid?: string;
+  general?: { name?: string; locationName?: string };
+  location?: { address1?: string; address2?: string; city?: string; stateCode?: string; administrativeArea?: string; zipCode?: string; country?: string; phone?: string };
+  schedules?: { daySchedules?: Record<string, ToastDay>; weekSchedule?: Partial<Record<string, string | null>> };
+};
+const WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+/** "06:00:00.000" as "06:00"; anything else isn't a time. */
+const toastTime = (t: unknown) => { const m = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(s(t)); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1]}:${m[2]}` : ""; };
+
+/** One restaurant's RestaurantInfo as a place: its address and phone, and its hours one line a day as Google Business
+ *  Profile gives them ("MONDAY 11:00-22:00"), from the day schedule each day names. A day Toast leaves null is closed
+ *  and has no line; a day whose schedule has no readable open and close time has none either (never guessed). */
+export function toastInfoPlace(saved: ToastPlace, j: ToastInfo): Place | null {
+  const a = j.location;
+  if (!a || !s(a.city)) return null;
+  const days = j.schedules?.daySchedules ?? {}, week = j.schedules?.weekSchedule ?? {};
+  const hours = WEEK.flatMap((d) => {
+    const key = week[d];
+    const day = typeof key === "string" && Object.prototype.hasOwnProperty.call(days, key) ? days[key] : null;
+    const open = toastTime(day?.openTime), close = toastTime(day?.closeTime);
+    return open && close ? [`${d.toUpperCase()} ${open}-${close}`] : [];
+  });
+  const name = [s(j.general?.name) || s(saved.name), s(j.general?.locationName) || s(saved.location ?? "")].filter((v, i, all) => v && all.indexOf(v) === i).join(" ");
+  return {
+    source: "Toast", id: s(j.guid) || saved.guid, name,
+    address: { line1: s(a.address1), ...(s(a.address2) ? { line2: s(a.address2) } : {}), city: s(a.city), state: s(a.stateCode) || s(a.administrativeArea), zip: s(a.zipCode), country: s(a.country) },
+    ...(s(a.phone) ? { phone: s(a.phone) } : {}),
+    ...(hours.length ? { hours } : {}),
+  };
+}
+
+/** The connected Toast restaurants' places, one call each (Toast's partner token, pos.ts toastGet). A location Toast
+ *  hasn't opened or no longer knows is left out; when none could be read, Toast's own answer is the error. */
+export async function toastLocations(ctx: ToastCtx, saved: ToastPlace[]): Promise<Place[]> {
+  const out: Place[] = [];
+  let first: unknown = null;
+  for (const p of saved.slice(0, 25)) {
+    try {
+      const j = await toastGet<ToastInfo>(ctx, `/restaurants/v1/restaurants/${encodeURIComponent(p.guid)}`, p.guid);
+      const place = toastInfoPlace(p, j);
+      if (place) out.push(place);
+    } catch (e) { first ??= e; }
+  }
+  if (!out.length && first) throw first;
+  return out;
 }
 
 /* ------------------------------------------------------------------ Xero */
