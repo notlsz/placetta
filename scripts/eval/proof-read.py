@@ -35,6 +35,9 @@ WEBFETCH_SEEN = {
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection
     "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm": "2026-12-05",
+    # Cupertino's yearly business licence fee (markets-us.ts, cup-license renewsProof): the city's site answers some of
+    # curl's requests with 403; read with WebFetch, and by curl the same day
+    "https://cupertino.gov/i-want-to/apply-for/business-license-application": "2026-12-12",
     "https://permits.lacounty.gov/?p=315": "2026-10-21",
     "https://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm": "2026-10-21",
     "https://atlantaga.gov/government/departments/finance/office-of-revenue/frequently-asked-questions": "2026-10-21",
