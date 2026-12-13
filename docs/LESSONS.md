@@ -12816,3 +12816,26 @@ The condition line (life-formula-retail) is gone.
   the agency applies to what you file is not a threshold on filing.
 - A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
   state.
+## 2026-12-13: Odelia in Chrome asked first only for English buttons, and typed into secret boxes in other languages
+
+**What happened (bug hunt, before any owner met it).** The Chrome extension's rules (supabase/functions/browser-step
+policy.ts, pushed 2026-12-12) hold a click that files, pays, sends or agrees for the owner's Approve, and keep Odelia
+out of boxes that take a password, a code, a card or an ID number. Both were read from English words only. On a page
+in Chinese, Spanish, French, German, Japanese, Korean, Vietnamese or Russian, a "付款", "支付", "提交", "Pagar",
+"Enviar", "Payer", "Absenden", "購入", "결제", "Thanh toán" or "Оплатить" button went straight through with no
+approval, and Odelia was let type into "密码", "Contraseña", "验证码", "認証コード", "身份证号码", "Número de Seguro
+Social", "SS#", "Soc. Sec. No." or "OwnerSSN1".
+
+**Why.** The same mistake as the filing card's and the portal worker's secret labels (2026-12-10): a guard written as
+a third copy of a word list, in English, next to a page whose language the owner chooses.
+
+**The fix.** policy.ts reads its commit words in Spanish, French, German, Portuguese, Italian, Vietnamese and Russian
+and in Chinese, Japanese and Korean scripts, the codes and passwords in those languages, and takes the card, account
+and ID numbers from the filing card's own test (src/fieldMask.ts `secretLabel`), so the lists can't drift. A label that
+only names the owner or the business's own number ("Account holder name", "Name on card", "EIN", "Tax ID") stays
+Odelia's to type.
+
+**Rules.**
+- A guard that stops an agent before it pays, files or types a secret reads the page in every language an owner's page
+  comes in, and takes its words from the one shared list where one exists.
+- Being stricter in a guard is cheap (the owner taps Approve); being looser files or pays without a yes.
