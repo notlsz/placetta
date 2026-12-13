@@ -482,7 +482,7 @@ export type X = { model: Model; files: Map<string, File>; svc?: Services; signal
    *  call. A run without one gets a member's. */
   shield?: Shield };
 
-const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square"];
+const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square", "toast"];
 const APP_NAMES: Record<string, string> = { gmail: "Gmail", outlook_mail: "Outlook mail", gcal: "Google Calendar", outlook_cal: "Outlook Calendar", gdrive: "Google Drive", dropbox: "Dropbox", quickbooks: "QuickBooks", slack: "Slack", square: "Square", toast: "Toast",
   gbp: "Google Business Profile", clover: "Clover", shopify: "Shopify", xero: "Xero", dropbox_sign: "Dropbox Sign", mailbox: "mailbox" };
 
@@ -3847,10 +3847,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
       {
         name: "connected_locations",
-        description: "The business's store locations as its own apps keep them (Google Business Profile, Clover, Shopify or Square): each store's name, street address, phone and, from Google Business Profile, regular opening hours. Use it to add the stores they have instead of asking for each address, to check a store's address before filling a form, and for the hours lines some permits ask. It's the business's own record, not an agency's: say where each value came from.",
+        description: "The business's store locations as its own apps keep them (Google Business Profile, Clover, Shopify, Square or Toast): each store's name, street address, phone and, from Google Business Profile and Toast, regular opening hours. Use it to add the stores they have instead of asking for each address, to check a store's address before filling a form, and for the hours lines some permits ask. It's the business's own record, not an agency's: say where each value came from.",
         inputSchema: { type: "object", properties: { source: { type: "string", enum: PLACES } } },
         async execute(i) {
-          need(PLACES, "Google Business Profile, Clover, Shopify or Square");
+          need(PLACES, "Google Business Profile, Clover, Shopify, Square or Toast");
           const source = PLACES.includes(str(i.source)) ? str(i.source) : undefined;
           S("searching", L(`Reading your store locations from ${source ? APP_NAMES[source] : "your connected apps"}`, `从${source ? " " + APP_NAMES[source] + " " : "已连接的应用"}读取门店地点`), source);
           const r = await svc.integration<{ places: { source: string; name: string; address: Record<string, string>; phone?: string; hours?: string[] }[]; read: string[]; failed?: string[] }>("places_read", { source });

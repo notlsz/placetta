@@ -67,7 +67,7 @@ import { telegramBot } from "../_shared/telegram_db.ts";
 import { type Call, lastFullMonth, monthsBetween, PosError, type SavedToken, squareSales, squareStaff, teamOnly, type ToastCtx, toastMatches, toastPlace, type ToastPlace, toastSales, toastStaff, toastTokens } from "./pos.ts";
 import { mayRead, mayReadUnattended, READ_REFUSED } from "./access.ts";
 import { booksStaff } from "./books.ts";
-import { cloverPlaces, gbpPlaces, type Place, shopifyPlaces, squarePlaces, xeroProfile } from "./places.ts";
+import { cloverPlaces, gbpPlaces, type Place, shopifyPlaces, squarePlaces, toastLocations, xeroProfile } from "./places.ts";
 import { type CalEvent, googleEvents, graphEvents, rangeOf as calendarRange, withWords } from "./calendar.ts";
 import { checkSend, dsAccount, dsSend, dsStatus, SignError } from "./esign.ts";
 import { MCP_ACTIONS, mcpFinish, mcpRemote } from "./mcp.ts";
@@ -1981,18 +1981,25 @@ const feedUrl: Action = async (c) => {
 
 // ------------------------------------------------------------------ store locations, the company's profile, e-signature
 
-/** Where store locations come from: Google Business Profile, Clover, Shopify, Square (places.ts). */
-const PLACE_KINDS: Kind[] = ["gbp", "clover", "shopify", "square"];
+/** Where store locations come from: Google Business Profile, Clover, Shopify, Square, Toast (places.ts). */
+const PLACE_KINDS: Kind[] = ["gbp", "clover", "shopify", "square", "toast"];
 
 /** The business's store locations from every connected app that keeps them (or the one asked for): name, address,
- *  phone and, from Google Business Profile, regular hours. Read only. An owner, or the member who connected the app. */
+ *  phone and, from Google Business Profile and Toast, regular hours. Read only. An owner, or the member who connected
+ *  the app. Toast has no token of the business's own: its restaurants are read with Placetta's partner token, as sales
+ *  and staff are. */
 const placesRead: Action = async (c) => {
   const only = c.body.source === undefined || c.body.source === null || c.body.source === "" ? null : kindParam(c.body.source, PLACE_KINDS);
   const rows = (await listIntegrations(c.ws, only ? [only] : PLACE_KINDS)).filter((r) => mayRead(c.access, r, c.user.id));
-  if (!rows.length) throw new HttpError("not_connected", "Connect Google Business Profile, Clover, Shopify or Square in Settings.", "请在设置中连接 Google 商家资料、Clover、Shopify 或 Square。");
+  if (!rows.length) throw new HttpError("not_connected", "Connect Google Business Profile, Clover, Shopify, Square or Toast in Settings.", "请在设置中连接 Google 商家资料、Clover、Shopify、Square 或 Toast。");
   const places: Place[] = [], read: string[] = [], failed: string[] = [];
   for (const row of rows) {
     try {
+      if (row.kind === "toast") {
+        places.push(...await toastLocations(toastCtx(), (await toastPlaces(c.ws, null)).places));
+        read.push(NAMES[row.kind].en);
+        continue;
+      }
       const conn = await Conn.fromRow(row);
       const call: Call = (url, init) => conn.call(url, init ?? {}, 30000);
       if (row.kind === "gbp") places.push(...await gbpPlaces(call));

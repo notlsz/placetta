@@ -398,7 +398,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     }, 900);
   }, [cloud, ws, say, lang]);
 
-  // a location app connected (Square, Clover, Shopify, Google Business Profile): each store's phone and hours, and the
+  // a location app connected (Square, Clover, Shopify, Toast, Google Business Profile): each store's phone and hours, and the
   // empty lines that ask for them, from it once, with nobody asking (src/placesOnConnect.ts); never while a run is saving
   const placesReading = useRef("");
   const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
