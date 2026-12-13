@@ -24995,5 +24995,25 @@
   "found": true,
   "sha256": "ae46f971d6494432",
   "context": "the base business license fee? businesses required to obtain a business license subject to an annual base business license fee of $185.00 for the calendar year. this total consists of the following components: $181.00 – standard business li"
+ },
+ {
+  "id": "la-police-ces",
+  "read": "https://lapdonlinestrgeacc.blob.core.usgovcloudapi.net/lapdonlinemedia/CESApplication.pdf",
+  "quote": "is required for any business which regularly provides any form of live entertainment (including karaoke).",
+  "checked": "2026-12-13",
+  "method": "curl",
+  "found": true,
+  "sha256": "7b338ce0518ca9f1",
+  "context": " where a dance hall permit exists or in conjunction with a carnival permit, but is required for any business which regularly provides any form of live entertainment (including karaoke). o motion/still pictures require a separate police permit unless the use is prim"
+ },
+ {
+  "id": "sf-llp",
+  "read": "https://www.sf.gov/get-limited-live-performance-permit/",
+  "quote": "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity",
+  "checked": "2026-12-13",
+  "method": "curl",
+  "found": true,
+  "sha256": "62fb5dbaf30a0a7a",
+  "context": " hall permit center find contacts service get a limited live performance permit you need a limited live performance permit if you want to host entertainment on a regular basis as a secondary activity, like a restaurant with live music. entertainment commission what to know cost "
  }
 ]
