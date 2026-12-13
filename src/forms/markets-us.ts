@@ -172,6 +172,11 @@ export const MARKETS_US: OfficialForm[] = [
     how: B("Business license services moved to HdL on September 22, 2025: apply at cupertino.hdlgov.com.", "营业执照业务自 2025 年 9 月 22 日起转由 HdL 办理：在 cupertino.hdlgov.com 申请。"),
     url: "https://cupertino.hdlgov.com/", info: "https://cupertino.gov/i-want-to/apply-for/business-license-application",
     fee: 185, feeNote: B("$185 a year ($181 plus the $4 state fee); commercial-zone businesses also pay a square-footage tax.", "每年 185 美元（181 美元加州政府费用 4 美元）；商业区企业另按面积纳税。"), checked: "page",
+    // the city's licence page gives the base fee as yearly, for the calendar year (read 2026-12-12, with WebFetch and
+    // then by the re-read: the site answers some requests with 403); it speaks of "the license expiration date" and names no day, so no date is read
+    // from this line and Odelia asks for the one printed on the license
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "subject to an annual base business license fee of $185.00 for the calendar year.", read: "https://cupertino.gov/i-want-to/apply-for/business-license-application", checked: "2026-12-12" },
     fields: [
       F("legal_name", "Business", "Business legal name and DBA", "企业法定名称及 DBA"), F("location", "Business", "Business address in Cupertino", "库比蒂诺营业地址"),
       F("activity", "Business", "Business activity", "业务活动"), F("start", "Business", "Start date in Cupertino", "在库比蒂诺开始经营的日期"),

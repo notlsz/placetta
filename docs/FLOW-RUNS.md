@@ -147,7 +147,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
   accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
   in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
-  in Las Vegas, Clark County, Henderson, Tampa, Miami, Cupertino, Milpitas and Alhambra; the
+  in Las Vegas, Clark County, Henderson, Tampa, Miami, Milpitas and Alhambra; the
   states' alcohol licences), one a run. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
   (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
   and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
@@ -156,8 +156,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (clarkcountynv.gov/.../business_license_billing___payments/faq) says the term depends on the licence's category
   ("Gross fee licenses are renewable and payable every six months."; flat fee ones yearly), so `cc-business-license`
   needs the category a business falls in before it gets a rule. Miami's and
-  Henderson's licence pages answer curl with 403: read them with WebFetch. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Done: the City of San Diego's Business Tax Certificate (2026-12-12:
+  Henderson's licence pages answer curl with 403: read them with WebFetch. Read on 2026-12-12 and found to state no
+  term: the City of Las Vegas's licensing pages (lasvegasnevada.gov/Business/Business-License, its Apply, FAQ,
+  Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
+  food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
+  from a search's link. San José's fire protection system permit is a construction permit for the
+  build-out, not a licence that renews: off this list. Done: Cupertino's business license (2026-12-13: yearly, on the city's
+  licence page, "subject to an annual base business license fee of $185.00 for the calendar year."; the page speaks
+  of "the license expiration date" and gives no day, so Odelia asks for the one printed on the license); the City of San Diego's Business Tax Certificate (2026-12-12:
   yearly, on the Treasurer's rates page, "The annual fee for the Business Tax Certificate"; no page gives a day, so
   Odelia asks for the one printed on the certificate); Nevada's state business license (2026-12-10, NRS
   76.130(1): yearly, by the last day of the anniversary month, or with the annual list); Bellevue's business licence
@@ -295,6 +301,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-13, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open ("Nightly flow walk failing"
+  closed itself after the 23:23 UTC walk passed); CI was green on main at the start (558989645). The sweep and its
+  coverage check held before and after the merge (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 13
+  schedules late: the heartbeat 7.4 h, the watch 15.9 h, the log export 16 h; the watch's two checks ran here. The
+  re-read: 2,513 sources, 2,380 found with curl this run (2,411 dated today with the earlier runs' readings), 44 by
+  WebFetch and 12 in a browser on their listed days, 77 not read this run and carried on their last-seen day (German,
+  Swiss, Italian, Spanish, Portuguese, Mexican and Saudi sites again, and Canada's and New Zealand's visa pages), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every suite passed on main
+  and again on the merged tree with the change: sectors, agent (3,799), lessons (711 properties), home, smart,
+  edges, invariants, jurisdictions, registry (1,470 entries), accuracy, crash, bot, the deno tests, the type check,
+  the build, the leak check and test:seo. One commit from another session (Toast's phone and hours, b6d3bf838)
+  landed during the run and was merged under the readings. Widened by one renewal rule: Cupertino's business
+  license, yearly, with the city's sentence ("subject to an annual base business license fee of $185.00 for the
+  calendar year.", read with WebFetch and then found by the re-read's curl the same day; the site answers some
+  requests with 403). No page gives the day, so Odelia asks for the one printed on the license. The Cupertino
+  guides, their dates and the sitemaps were rebuilt. Read and found to state no term: the City of Las Vegas's
+  licensing pages (see Open work).
 - 2026-12-12, the fixing task (20:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
   of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since and the next one closes it. Not
   re-walked in a browser this run: nothing a flow's screens are built from changed since the 12:48 re-walk passed. No
