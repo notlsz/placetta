@@ -67,7 +67,7 @@ item in a row on one axis, one focus per screen).
    C26B-7-S413_2023050320230503.html, and an amendment makes it abstain until re-read). Albuquerque's food handler card (the
    City's 2026 Rules of the Food Service and Retail Ordinance, Part 16(B), effective 2026-11-13: "possess a Valid Food Handler
    Card within thirty (30) days of employment in a Food Establishment", 2026-12-12 21:00 UTC run; restaurants and food
-   stores, the City's limits only: Los Ranchos de Albuquerque, Tijeras and the unincorporated county are not "US-ALBUQU"). Settled on 2026-12-12 (17:00 run):
+   stores, the City's limits only: Los Ranchos de Albuquerque, Tijeras and the unincorporated county are not "US-ALBUQU"). Blocked on 2026-12-13 (01:00 run): Pinal County's, Coconino County's and Bernalillo County's own sites answer the reader with Cloudflare's 403 (a bot wall, never passed), so those three need a page that opens or a person's read. Settled on 2026-12-12 (17:00 run):
    Pima County (Tucson) gets no clock, since its own pages only "highly recommend" food handler certification
    (pima.gov/content/news/food-handler-training) and require only a certified food protection manager. Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
    TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
@@ -86,9 +86,11 @@ item in a row on one axis, one focus per screen).
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week. Needs a webhook
    signature key for each, which a run may not add: the founder sets SQUARE_WEBHOOK_SIGNATURE_KEY (and Toast's) first.
-5. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
-    Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
-    location's address, phone and hours, add it to integrations places_read, and it fills like Square.
+5. Square's and Clover's hours: Square's and Clover's locations fill a store's phone but no hours (places.ts
+    squarePlaces, cloverPlaces), so a Square or Clover shop with no Google Business Profile still types its hours on
+    every form that asks. Read Square's Location object (business_hours) and Clover's merchant opening hours on each
+    one's own docs that day, and give them the same one-line-a-day form Google's and Toast's take. (Toast's locations,
+    the item before, done 2026-12-13 01:00 UTC.)
 6. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
     that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
@@ -185,6 +187,23 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-13 01:00 UTC (Dec 12 evening, Eastern), autonomy builder: a Toast restaurant's phone and hours fill by
+  themselves the moment Toast connects (item 5). Toast wasn't a location app (src/placesOnConnect.ts PLACE_APPS,
+  integrations places_read), so a Toast restaurant typed its phone and hours on every form that asked, though Toast
+  keeps both. Toast's RestaurantInfo, read today on doc.toasttab.com (restaurantsRestaurantGuidGet), holds the location's
+  address1, address2, city, stateCode (deprecated, administrativeArea after it), zipCode, country and phone, and its
+  schedules: weekSchedule names a day schedule for each day ("If a day of the week value in this object is null, the
+  restaurant is closed on that day") and each DaySchedule's openTime and closeTime ("06:00:00.000"). places.ts
+  toastInfoPlace turns that into the same place Google gives (hours one line a day, "TUESDAY 11:00-22:00"; a closed day,
+  an unknown schedule or a time that isn't one gives no line, never a guess) and toastLocations reads each connected
+  restaurant with Placetta's partner token, leaving out one Toast won't open. Toast is now in PLACE_APPS, places_read
+  and connected_locations. Before and after: lines a Toast restaurant with no Google Business Profile types for each
+  store, its phone and its hours, 2, now 0; location apps 4, now 5. Two deno tests (places_test.ts, 894 passed) and
+  five checks in scripts/connector-facts-test.ts (test:agent 3799 passed); one older check assumed the test account had
+  no location app while it had Toast, and now turns Toast off. No screen changed, so fit-check wasn't run. Item 2
+  passed over this run: its next places (Pinal, Coconino, Bernalillo County) refuse the reader with Cloudflare's 403;
+  item 1 still waits on the founder. Score 9.4 against Square's and Lindy's connect-once setups: one more app's
+  locations read with no question, end to end; Square's and Clover's hours are next (item 5 now).
 - 2026-12-12 21:00 UTC (Dec 12 afternoon, Eastern), autonomy builder: Albuquerque restaurants and food stores get their
   food handler list by themselves (item 2). The library had no Albuquerque row and no Albuquerque place at all (an address
   there read only as Bernalillo County), so a plan never named the card and no staff list could start. The City's 2026
