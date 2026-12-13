@@ -12816,6 +12816,7 @@ The condition line (life-formula-retail) is gone.
   the agency applies to what you file is not a threshold on filing.
 - A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
   state.
+
 ## 2026-12-13: Odelia in Chrome asked first only for English buttons, and typed into secret boxes in other languages
 
 **What happened (bug hunt, before any owner met it).** The Chrome extension's rules (supabase/functions/browser-step
