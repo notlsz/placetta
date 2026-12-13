@@ -1,5 +1,5 @@
 /* The store's phone and hours from the business's own apps, the moment one connects, with nobody asking. Before this a
-   connected Square, Clover, Shopify or Google Business Profile was read only when someone asked Odelia to
+   connected Square, Clover, Shopify, Toast or Google Business Profile was read only when someone asked Odelia to
    (connected_locations), and even then each phone and hours line was offered as a question. Now, once such an app is
    connected, the app reads its locations once for each store it hasn't seen (integrations places_read, no model) and
    puts what fills an empty place there (src/connectorFacts.ts placeFills). What disagrees with the record, and a location
@@ -11,7 +11,7 @@ import type { Workspace } from "./model";
 import { detectInjection } from "./security/detect";
 
 /** The apps that keep the business's locations, as integrations names them. */
-export const PLACE_APPS = ["gbp", "clover", "shopify", "square"] as const;
+export const PLACE_APPS = ["gbp", "clover", "shopify", "square", "toast"] as const;
 
 /** The location apps to read now: connected, and with a store they haven't been read for (a store added since is read too). */
 export function placesDue(w: Pick<Workspace, "stores" | "meta">, connected: string[]): string[] {

@@ -1477,7 +1477,8 @@ async function placesAndCompany() {
   eq([f2.find(f => f.id === "biz-phone")!.value, f2.find(f => f.id === "biz-hours")!.value], ["+1 718-555-0100", "MONDAY 09:00-21:00"], "and on the store's empty phone and hours lines");
   ok(!((l2.parsed?.proposals ?? []) as { tool: string }[]).some(p => p.tool === "remember") && /phone \+1 718-555-0100/.test(String((l2.parsed?.filled as string[])?.[0])), "with nothing left to propose about them: Odelia is told what was filled", l2.parsed);
   ok(r2.w.audit.some(x => /^Filled 4 from Google Business Profile/.test(x.action.en)), "and the timeline says so", r2.w.audit.slice(0, 3).map(x => x.action.en));
-  const none = await agent({ ws: workspace(), svc: account().svc, prompt: "Add our stores from Clover", script: [() => ask(["connected_locations", {}]), () => say("Clover isn't connected.")] });
+  // Toast keeps locations too now (places.ts toastInfoPlace), so "no location app" is an account with Toast off as well
+  const none = await agent({ ws: workspace(), svc: { ...account().svc, connected: () => ["gmail", "gcal", "gdrive", "quickbooks"] }, prompt: "Add our stores from Clover", script: [() => ask(["connected_locations", {}]), () => say("Clover isn't connected.")] });
   ok(!callNamed(none, "connected_locations")[0].ok && /isn't connected/.test(callNamed(none, "connected_locations")[0].out), "without a location app it says to connect one in Settings");
 }
 
