@@ -86,11 +86,12 @@ item in a row on one axis, one focus per screen).
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
    so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week. Needs a webhook
    signature key for each, which a run may not add: the founder sets SQUARE_WEBHOOK_SIGNATURE_KEY (and Toast's) first.
-5. Square's and Clover's hours: Square's and Clover's locations fill a store's phone but no hours (places.ts
-    squarePlaces, cloverPlaces), so a Square or Clover shop with no Google Business Profile still types its hours on
-    every form that asks. Read Square's Location object (business_hours) and Clover's merchant opening hours on each
-    one's own docs that day, and give them the same one-line-a-day form Google's and Toast's take. (Toast's locations,
-    the item before, done 2026-12-13 01:00 UTC.)
+5. Clover's hours: a Clover merchant fills a store's phone but no hours (places.ts cloverPlaces), so a Clover shop with
+    no Google Business Profile still types its hours on every form that asks. Clover's opening_hours endpoints
+    (docs.clover.com/dev/reference/merchantgetmerchantopeninghours, merchantcreatemerchantopeninghours, read 2026-12-13)
+    name sunday to saturday as arrays of objects but show no field inside them and no time format, so nothing is built
+    from a guess: it needs a Clover page (or a recorded sandbox answer) that shows what one day's element holds. Then
+    give it the one-line-a-day form Google's, Toast's and Square's take. (Square's hours done 2026-12-13 05:00 UTC.)
 6. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
     that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
     her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
@@ -187,6 +188,22 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-13 05:00 UTC (Dec 13 small hours, Eastern), autonomy builder: a Square shop's hours fill by themselves the
+  moment Square connects (item 5, Square's half). squarePlaces read each location's address and phone from
+  ListLocations but dropped its business_hours, so a Square shop with no Google Business Profile typed its hours on
+  every form that asked, though Square keeps them in the same answer (no extra call). Read today on
+  developer.squareup.com: BusinessHoursPeriod's day_of_week, start_local_time and end_local_time ("partial-time RFC 3339
+  format", examples "8:30:00" and "21:00:00"), the Locations API's examples (periods for THU, FRI and SAT; an empty
+  business_hours, {}, on another location), and DayOfWeek's SUN to SAT. places.ts squareHours turns the periods into
+  Google's one line a period, Monday first ("MONDAY 08:30-14:00"; two periods a day are two lines; a day or a time that
+  isn't one, and an empty business_hours, give no line, never a guess). Clover's half stays open: its opening_hours
+  pages show no field inside a day and no time format, so nothing was built from a guess. Before and after: lines a
+  Square shop with no Google Business Profile types for each store, 1 (its hours), now 0; location apps that fill hours,
+  2 of 5 (Google, Toast), now 3. Two deno tests (places_test.ts, 896 passed; both fail on the old places.ts), tsc,
+  test:lint, agent (3805), bot, extreme, lessons, edges, crash, touch and plan green. No screen changed, so fit-check
+  wasn't run. Items 1 to 4 still wait (the founder, a bot wall, a connection, a webhook key). Score 9.4 against Square's
+  and Lindy's connect-once setups: one more app's hours read with no question, end to end through the client fills
+  already tested in connector-facts-test; short of 9.5 because Clover's hours remain unread.
 - 2026-12-13 01:00 UTC (Dec 12 evening, Eastern), autonomy builder: a Toast restaurant's phone and hours fill by
   themselves the moment Toast connects (item 5). Toast wasn't a location app (src/placesOnConnect.ts PLACE_APPS,
   integrations places_read), so a Toast restaurant typed its phone and hours on every form that asked, though Toast
