@@ -22,6 +22,7 @@ export type Services = {
   me?: string;
   setting?(key: string, value: string): string;
   network?(keys: string[]): Promise<Lesson[]>;
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Connected apps' tools (src/mcp.ts McpTool), from integrations mcp_tools. */
   mcpTools?(): Promise<Record<string, unknown>[]>;
   /** Store bots (split_job): start one run per store job; which started now and which wait their turn. */
@@ -135,6 +136,8 @@ export declare function parseDistill(text: string, o: { keys: string[]; existing
 export declare function lessonKeys(w: Workspace): string[];
 /** Each agency sentence a licence skill read today, as a registry proposal for the network (src/licenses/propose.ts). */
 export declare function proposalsToday(w: Workspace): NewLesson[];
+/** A proposal sent as the one already in the network with the same place, page and sentence, so a second business's read counts on it. */
+export declare function asEarlierRead(n: NewLesson, earlier: Pick<Lesson, "key" | "text" | "source_url" | "businesses">[]): NewLesson;
 export declare function lessonsBrief(ls: Lesson[], lang: "en" | "zh"): string;
 /** Her own slips a later call fixed, as live lessons for their forms and tools (src/selfLearn.ts). */
 export declare function fixLessons(fixes: unknown[]): NewLesson[];

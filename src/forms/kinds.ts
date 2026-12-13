@@ -49,5 +49,5 @@ export function kindFactsAt(kinds: StoreKind[], places: string[], have: Needs = 
   // abroad, a state, county or city fact is a US one (California's "CA" is also Canada's code, Massachusetts's "MA"
   // Morocco's): only national facts, or ones marked abroad, hold outside the US
   return KIND_FACTS.filter(k => (Array.isArray(k.where) ? k.where : [k.where]).some(w => places.includes(w)) && (!k.abroad || abroad) && (!abroad || k.abroad || k.level === "federal") && !(k.except ?? []).some(w => places.includes(w))
-    && (k.needs ?? []).every(n => have[n]) && !(premisesFact(k) && (have.mobile || have.home)) && (!k.ownedAbroad || !!have.foreignOwned || !!have.foreignEntity) && k.kinds.some(x => kinds.includes(x)));
+    && (k.needs ?? []).every(n => have[n]) && !(k.unless ?? []).some(n => have[n]) && !(premisesFact(k) && (have.mobile || have.home)) && (!k.ownedAbroad || !!have.foreignOwned || !!have.foreignEntity) && k.kinds.some(x => kinds.includes(x)));
 }

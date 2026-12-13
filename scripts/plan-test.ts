@@ -154,7 +154,39 @@ import { officialSource } from "./eval/official";
   eq(line("life-employer"), "State employer registration (free), within 15 days of paying over $100 in wages.", "SF: EDD within 15 days of $100 in wages");
   eq(line("life-workers-comp"), "Workers' compensation insurance, required with even one employee.", "SF: workers' comp with one employee");
   eq(line("life-bhgs-retail"), "California retail furniture dealer's license (Bureau of Household Goods and Services), if you sell upholstered furniture. Fee not confirmed.", "SF: the BHGS retail license, fee not confirmed");
-  eq(line("life-formula-retail").includes("only if you have 11 or more other locations worldwide"), true, "SF: formula retail only with 11 or more other locations");
+  // Planning asks the affidavit of "any applicant seeking a permit for any of the uses that may be considered formula
+  // retail" (read 2026-12-13), chain or not, and decides from it whether the business is a chain: a step in true words,
+  // never an "only if you have 11 or more other locations" line (docs/LESSONS.md, 2026-12-13)
+  for (const [what, o] of [["Upholstered furniture manufacturer", { manufactures: true }], ["Dumpling restaurant", {}], ["Clothing boutique", {}], ["Coffee shop", { entity: "existing" as const, buildout: false }]] as const) {
+    const p = previewPlan(what, "San Francisco, CA", "2027-04-01", { today: T, ...o });
+    const step = p.apps.find(a => (a.official ?? a.id) === "sf-formula-retail");
+    eq(!!step && /chain or not/.test(JSON.stringify(step)) && !/Only for chains/.test(JSON.stringify(step)), true, `SF ${what}: the formula retail affidavit is a step for a shop, chain or not`);
+    eq(p.also.filter(a => /formula/i.test(a.id + a.line.en) || /11 or more other locations/.test(a.line.en)).map(a => a.id), [], `SF ${what}: no condition line says only chains file it`);
+  }
+  eq(previewPlan("Law office", "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail"), false, "SF: a law office files no formula retail affidavit");
+  // a business whose own words say it has live entertainment (docs/AUTONOMY.md items 8 and 10, 2026-12-13): the city's
+  // entertainment permit is a step, claimed from the page read that day, and the "if you plan" line isn't said beside it
+  {
+    const T13 = "2026-12-13";
+    const step = (what: string, where: string, id: string) => previewPlan(what, where, "2027-04-01", { today: T13 }).apps.find(a => (a.official ?? a.id) === id);
+    const facts = (what: string, where: string) => ((previewPlan(what, where, "2027-04-01", { today: T13 }) as unknown as { facts?: { id: string }[] }).facts ?? []).map(f => f.id);
+    for (const what of ["Jazz bar", "Restaurant with live music on weekends", "Karaoke restaurant", "Coffee shop with open mic nights", "卡拉OK餐厅"]) {
+      const s = step(what, "Los Angeles, CA", "la-police-ces");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? "")], [true, false], `LA ${what}: the Police Commission's café entertainment permit is a step, claimed`);
+      eq(facts(what, "Los Angeles, CA").includes("la-police-entertainment"), false, `LA ${what}: no "if you plan entertainment" line beside the step`);
+    }
+    for (const what of ["Restaurant with live music", "Restaurant with a DJ on Fridays", "驻唱餐厅", "Wine bar with live jazz"]) {
+      const s = step(what, "San Francisco, CA", "sf-llp");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? "")], [true, false], `SF ${what}: the Limited Live Performance permit is a step, claimed`);
+      eq(facts(what, "San Francisco, CA").includes("sf-live-performance"), false, `SF ${what}: no "if you plan live music" line beside the step`);
+    }
+    for (const [what, where] of [["Restaurant", "Los Angeles, CA"], ["Restaurant, no live music", "Los Angeles, CA"], ["Food truck with live music", "Los Angeles, CA"], ["Restaurant", "San Francisco, CA"], ["DJ equipment store", "Los Angeles, CA"], ["Live music booking agency", "San Francisco, CA"]] as const) {
+      const p = previewPlan(what, where, "2027-04-01", { today: T13 });
+      eq(p.apps.some(a => ["la-police-ces", "sf-llp"].includes(a.official ?? a.id)), false, `${what} in ${where}: no entertainment permit step`);
+    }
+    eq(facts("Restaurant", "Los Angeles, CA").includes("la-police-entertainment"), true, "LA restaurant whose words say nothing: the line keeps its \"if you plan\"");
+    eq(previewPlan("Jazz bar", "Los Angeles, CA", "2027-04-01", { today: T13 }).conflicts, [], "LA jazz bar: the police permit is not read as the permit to open");
+  }
   eq(["life-law-label", "life-tb117", "life-tsca-label"].every(id => sf.also.find(a => a.id === id)?.group === "labels"), true, "SF: the law label, TB 117-2013 and TSCA labels are labels");
   eq(sf.also.find(a => a.id === "life-prop65-furniture")?.group, "decides", "SF: Prop 65 is OEHHA's to decide");
   const txt = alsoText(sf.also, sf.have, "en");
