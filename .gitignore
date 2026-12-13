@@ -62,3 +62,4 @@ supabase/functions/i18n/catalog.json
 
 # Cloudflare Pages local state
 .wrangler/
+dist-extension/
