@@ -154,7 +154,16 @@ import { officialSource } from "./eval/official";
   eq(line("life-employer"), "State employer registration (free), within 15 days of paying over $100 in wages.", "SF: EDD within 15 days of $100 in wages");
   eq(line("life-workers-comp"), "Workers' compensation insurance, required with even one employee.", "SF: workers' comp with one employee");
   eq(line("life-bhgs-retail"), "California retail furniture dealer's license (Bureau of Household Goods and Services), if you sell upholstered furniture. Fee not confirmed.", "SF: the BHGS retail license, fee not confirmed");
-  eq(line("life-formula-retail").includes("only if you have 11 or more other locations worldwide"), true, "SF: formula retail only with 11 or more other locations");
+  // Planning asks the affidavit of "any applicant seeking a permit for any of the uses that may be considered formula
+  // retail" (read 2026-12-13), chain or not, and decides from it whether the business is a chain: a step in true words,
+  // never an "only if you have 11 or more other locations" line (docs/LESSONS.md, 2026-12-13)
+  for (const [what, o] of [["Upholstered furniture manufacturer", { manufactures: true }], ["Dumpling restaurant", {}], ["Clothing boutique", {}], ["Coffee shop", { entity: "existing" as const, buildout: false }]] as const) {
+    const p = previewPlan(what, "San Francisco, CA", "2027-04-01", { today: T, ...o });
+    const step = p.apps.find(a => (a.official ?? a.id) === "sf-formula-retail");
+    eq(!!step && /chain or not/.test(JSON.stringify(step)) && !/Only for chains/.test(JSON.stringify(step)), true, `SF ${what}: the formula retail affidavit is a step for a shop, chain or not`);
+    eq(p.also.filter(a => /formula/i.test(a.id + a.line.en) || /11 or more other locations/.test(a.line.en)).map(a => a.id), [], `SF ${what}: no condition line says only chains file it`);
+  }
+  eq(previewPlan("Law office", "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail"), false, "SF: a law office files no formula retail affidavit");
   eq(["life-law-label", "life-tb117", "life-tsca-label"].every(id => sf.also.find(a => a.id === id)?.group === "labels"), true, "SF: the law label, TB 117-2013 and TSCA labels are labels");
   eq(sf.also.find(a => a.id === "life-prop65-furniture")?.group, "decides", "SF: Prop 65 is OEHHA's to decide");
   const txt = alsoText(sf.also, sf.have, "en");

@@ -219,12 +219,9 @@ export const LIFECYCLE: LifeItem[] = [
   },
 
   /* ------------------------------------------------------------ B. Open the location */
-  {
-    id: "life-formula-retail", stage: "open", kind: "filing", level: "city", refs: ["sf-formula-retail"], segments: ["restaurant", "retail"],
-    title: L("Formula retail affidavit", "连锁零售经营声明书"), detail: L("SF Planning", "旧金山规划局"),
-    when: L("only if you have 11 or more other locations worldwide", "仅当您在全球另有 11 家及以上门店时"),
-    why: L("San Francisco treats chains differently by district: some need a hearing, a few ban them.", "旧金山各街区对连锁店规定不同：有的需要听证，少数禁止。"), agency: L("San Francisco Planning Department", "旧金山规划局"),
-  },
+  /* San Francisco's formula retail affidavit is no condition line: Planning asks it of "any applicant seeking a permit
+     for any of the uses that may be considered formula retail" (read 2026-12-13), chain or not, and decides from it
+     whether the business is a chain. It is a step of every SF restaurant and shop plan (sf-formula-retail). */
   {
     id: "life-alarm", stage: "open", kind: "filing", level: "city", refs: ["la-alarm-permit"], segments: PREMISES,
     title: L("Alarm permit", "报警系统许可"), when: L("if you run a burglar alarm system", "如果您使用防盗报警系统"),

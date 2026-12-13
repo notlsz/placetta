@@ -92,15 +92,10 @@ item in a row on one axis, one focus per screen).
     name sunday to saturday as arrays of objects but show no field inside them and no time format, so nothing is built
     from a guess: it needs a Clover page (or a recorded sandbox answer) that shows what one day's element holds. Then
     give it the one-line-a-day form Google's, Toast's and Square's take. (Square's hours done 2026-12-13 05:00 UTC.)
-6. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
-    that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
-    her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
-7. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
-    restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
-    plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
-    use "must fill out our Affidavit for Formula Retail Establishments", and Planning's says it accompanies any tenant
-    improvement permit. Read both again that day and settle it: if every building permit takes it, one step in true
-    words and no condition line; if only chains do, a condition and no step.
+6. (Done 2026-12-13 09:00 UTC: license_rules hands an uncovered place's registry proposals on as leads; its remainder
+    done 2026-12-13 13:00 UTC: a second business's read of the same page and sentence counts on the first proposal.)
+7. (Done 2026-12-13 17:00 UTC: San Francisco's formula retail affidavit is a step of every restaurant and shop plan in
+    true words, chain or not, with no "only if 11 or more locations" line; Planning's page and form packet read that day.)
 8. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
     music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
     Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
@@ -185,9 +180,83 @@ item in a row on one axis, one focus per screen).
     (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
     each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
     it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
+31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
+    same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
+    business's starting page too.
+32. A lead whose page changed: when the next business re-reads a lead's page and the sentence is no longer there, nothing
+    tells the network, so the lead is handed to every later business in that city until the watch run reaches it. Let
+    her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
+    agent-run's lesson_vote), so a lead one read disproved stops being handed on (leadsFrom already drops one with as
+    many contradictions as confirmations).
+33. An office that isn't a shop: "Consulting business" and "Accounting firm" in San Francisco are read as retail
+    (segment retail, no office flag), so their plans get the formula retail affidavit, the tenant improvement permit and
+    the sign permit a storefront takes; "Law office" is read as an office and gets none. Formula retail's own list
+    (the affidavit packet, Planning Code 303.1) names financial, personal and instructional services but no professional
+    office. Read the office words a business uses (consultant, accountant, architect, agency) and give them the office
+    plan, with the City's own sentence for what an office files.
 
 ## Log
 
+- 2026-12-13 17:00 UTC (Dec 13 midday, Eastern), autonomy builder: San Francisco's formula retail affidavit now says who
+  files it (item 7). Every San Francisco restaurant and shop plan had it as a step whose words said "Only for chains with
+  11 or more other locations" and, in the same plan, a condition line "only if you have 11 or more other locations
+  worldwide", so a one-store owner was told twice to skip a paper Planning asks of them. Read today with curl:
+  Planning's chain stores page, "The Formula Retail Establishment Affidavit & Checklist must be submitted by any
+  applicant seeking a permit for any of the uses that may be considered formula retail"; its form packet, "This
+  affidavit for Formula Retail must accompany any Building Permit Application" for those uses (restaurant, retail,
+  services among them); and the City's construction page, "If you are changing the use of the property, you must fill
+  out our Affidavit for Formula Retail Establishments". The 11 locations are what Planning decides from the affidavit.
+  Now the step says every restaurant or shop files it with the building or sign permit, chain or not, and the city
+  decides from it whether you're a chain; its proof is that sentence (proof-read.py, found today, merged into
+  proofChecks.json and proof-log.json), and the condition line (life-formula-retail) is gone, with the furniture and
+  dumpling eval cases moved to the new sentence. Before and after: lines in a one-store San Francisco plan telling the
+  owner to skip a paper the City asks of them, 2, now 0. Lesson added (docs/LESSONS.md, its row in LESSONS-TESTS.md).
+  Tests: 9 new in test:plan (a furniture maker, a restaurant, a boutique and an existing coffee shop each get the step
+  in true words and no chain-only line; a law office gets none), 8 failing without the change; tsc, test:lint, agent,
+  bot, extreme, lessons (711), edges, crash, touch, plan, forms, accuracy, eval and registry green; guides and seo:all
+  re-dated, filing-coverage unchanged. No screen's layout changed (one step's plain line, shorter than before in
+  Chinese), so fit-check wasn't run. Score 9.5 against Harvey's and Legora's cited answers, which quote the clause that
+  says who must act, not the one about what follows. Items 1 to 5 still wait. Next found: item 33, a consulting firm
+  read as a storefront.
+- 2026-12-13 13:00 UTC (Dec 13 morning, Eastern), autonomy builder: two businesses' reads of one agency page now count
+  as two (item 6's remainder). The network found a proposal by its whole text, so a second business that read the same
+  page and sentence but named the licence its own way ("Irvine business license", "Business license in Irvine"), or
+  linked the page with a www or a trailing slash, made a second candidate of one business, and neither ever reached
+  the two businesses that confirm it. Now, after a run, the server reads that place's proposals already in the network,
+  candidates too (agent-run proposalsAt), and sends each new read as the earlier proposal with the same place, page and
+  sentence (src/licenses/propose.ts asEarlierRead, pageOf, sentenceOf: the host without www, no fragment or trailing
+  slash; the sentence whatever its spacing, apostrophes, case or closing full stop; a word changed is another sentence),
+  so lesson_add finds that lesson and the vote is a second business on it. The same identity now dedups one business's
+  proposals, the next business's leads and the watch run's issue. Before and after: businesses on one proposal when two
+  read the same page and worded the licence differently, 1 each on two lessons, now 2 on one. Proposals split before
+  today stay split in production (a run never changes production data); the next read of either joins the most-read
+  one. No agency fact is stated by this change. Tests: 20 new in registry-proposal-test (one page and sentence however
+  linked or spaced; never another place, page, sentence or a lesson that isn't a proposal; the most-read of two; a
+  simulated lesson_add and lesson_vote: 1 before, 2 after; wired in learnFromRun and the server bundle), failing
+  without the change; tsc, test:lint, agent (3845), bot, extreme, lessons, edges, crash, touch, plan, deno (896) and
+  deno check of agent-run green. No screen changed, so fit-check wasn't run. Score 9.5 against Harvey's and Legora's
+  shared research, which key a source by its citation and pinpoint, not by how each lawyer titled the note. Items 1
+  to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's unpublished day format). Next found:
+  item 32, a lead whose page no longer says it.
+- 2026-12-13 09:00 UTC (Dec 13 early morning, Eastern), autonomy builder: a registry proposal is now the next
+  business's lead (item 6). Items 1 to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's
+  unpublished day format). A licence one business researched was sent to the network as a proposal, but it stayed a
+  candidate until a second business confirmed it, and candidates reach no run: the next business in that city asking
+  license_rules got "not covered" and began again from a search. Now license_rules, for a place the library doesn't
+  hold and nothing was saved, asks the network for that place's proposals, candidates too (services leads, agent-run
+  lessonsFor live and candidate), and returns up to five as leads (src/licenses/propose.ts leadsFrom and leadKeys: only
+  that place's key, a government's https page, one clean sentence, not contradicted, one per page and sentence) with a
+  note that they are not facts: open each page today, say it only if the page still says it, and skill_save it with the
+  same licence, agency, page and sentence, which counts her read toward the library. Before and after: searches the next
+  business's run makes before it reaches an agency page another business already read, at least 1 (a web search), now 0;
+  places whose research reaches the next business, those confirmed twice, now any read once. No agency fact is stated by
+  this change (a lead is quoted only after that day's re-read). Tests: 13 in registry-proposal-test and 7 in agent-test
+  (Irvine gets the page, the own city when no place is named, Austin gets none, a library hit fetches none, no network
+  changes nothing), all failing without the change; tsc, test:lint, agent (3825), bot, extreme, lessons, edges, crash,
+  touch, plan and the deno tests green. No screen changed, so fit-check wasn't run. Score 9.5 against Harvey's and
+  Legora's shared research memory (one team's reading starts the next team's matter, cited, re-checked before use):
+  the next business starts at the page with no question and no search, and nothing is claimed before the re-read; what
+  keeps it from more is the fingerprint match in item 6's remainder.
 - 2026-12-13 05:00 UTC (Dec 13 small hours, Eastern), autonomy builder: a Square shop's hours fill by themselves the
   moment Square connects (item 5, Square's half). squarePlaces read each location's address and phone from
   ListLocations but dropped its business_hours, so a Square shop with no Google Business Profile typed its hours on
@@ -745,4 +814,3 @@ item in a row on one axis, one focus per screen).
 - 2026-12-07: search visibility. California's state filings no longer read "Canada, national" (632 pages; six more
   states the same way); form titles name their place; a guide per business per state in 18 states; IndexNow sends
   only what changed since the last live deploy. The baseline and what waits on the founder: docs/growth/VISIBILITY.md.
-
