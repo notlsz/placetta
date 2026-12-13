@@ -1,7 +1,7 @@
 // Registry proposals from research (src/licenses/propose.ts, scripts/registry-proposals.ts): a licence researched in a
 // city the library doesn't hold becomes a proposal the watch run can prove and add. Run from scripts/agent-test.ts.
 import { readFileSync } from "node:fs";
-import { leadKeys, leadsFrom, parseProposal, proposalKey, proposalsFor, proposalsFrom } from "../src/licenses/propose";
+import { asEarlierRead, leadKeys, leadsFrom, pageOf, parseProposal, proposalKey, proposalsFor, proposalsFrom, sentenceOf } from "../src/licenses/propose";
 import { lessonKeys } from "../src/learning";
 import { savedLicenses } from "../src/skills";
 import { report } from "./registry-proposals";
@@ -105,10 +105,49 @@ export function registryProposalTests(ok: Ok, eq: Eq) {
   eq(leadKeys("", ws([], { meta: { city: "Almaty", region: "" } })), ["place:almaty"], "abroad, by the city alone");
   eq(leadKeys("", ws([], { meta: {} })), [], "no place, no keys");
 
+  console.log("\n# Registry proposals: two reads of one page count as two (item 6's remainder)");
+  // a second Irvine business reads the same page and sentence, names the licence its own way, and its page link and
+  // spacing differ the way two readers' do
+  const first = proposalsFrom(skill(), TODAY, ws([]))[0];
+  const second = proposalsFrom(skill({ name: B("Irvine business license"), body: "x\n\nAgency: Irvine Finance Department",
+    sources: [{ url: "https://irvine.gov/business-license/#apply", quote: Q.replace(/ /g, "  ").replace(/\.$/, ""), read: TODAY }] }), TODAY, ws([]))[0];
+  ok(first && second && first.text.en !== second.text.en, "the two texts differ, as two businesses word them", second?.text.en);
+  eq(pageOf("https://www.irvine.gov/business-license/#apply"), pageOf("https://irvine.gov/business-license"), "one page however it's linked: www, a fragment, a trailing slash");
+  ok(pageOf("https://www.irvine.gov/business-license") !== pageOf("https://www.irvine.gov/business-licence"), "another path is another page");
+  eq(sentenceOf("It’s required  for every  business."), sentenceOf("it's required for every business"), "one sentence whatever the spacing, apostrophe, case or full stop");
+  ok(sentenceOf("A permit is required.") !== sentenceOf("A permit is not required."), "a word changed is another sentence");
+  const earlier = [{ key: first.key, text: first.text, source_url: first.source_url, businesses: 1 }];
+  const sent = asEarlierRead(second, earlier);
+  eq(sent.text, first.text, "the second business's read goes as the first one's proposal");
+  eq(sent.key, second.key, "same place");
+  eq(asEarlierRead(second, []), second, "nothing earlier, sent as it is");
+  eq(asEarlierRead(second, [{ ...earlier[0], key: "place:tustin-ca" }]), second, "never another place's");
+  eq(asEarlierRead(second, [{ ...earlier[0], source_url: "https://www.irvine.gov/other-page" }]), second, "never another page's, whatever it says");
+  const other = proposalsFrom(skill({ sources: [{ url: "https://www.irvine.gov/business-license", quote: "A home business needs a home occupation permit as well.", read: TODAY }] }), TODAY, ws([]))[0];
+  eq(asEarlierRead(other, earlier), other, "never another sentence from the same page");
+  eq(asEarlierRead(second, [{ key: first.key, text: B("Irvine wants the landlord letter with every business license application."), source_url: first.source_url, businesses: 4 }]), second, "never a lesson that isn't a proposal");
+  const twoEarlier = [{ ...earlier[0], businesses: 1 }, { key: first.key, text: B(first.text.en.replace("Business license in Irvine", "Irvine City license")), source_url: first.source_url, businesses: 3 }];
+  ok(asEarlierRead(second, twoEarlier).text.en.includes("Irvine City license"), "of two earlier ones, the most-read");
+  eq(proposalsFor(ws([skill(), skill({ id: "s2", name: B("Irvine business license") })]), TODAY).length, 1, "one business's two skills on one page and sentence send one proposal");
+  eq(leadsFrom([les(), les({ text: second.text, source_url: second.source_url })], ["place:irvine-ca"]).length, 1, "and the next business gets one lead for it, not two");
+
+  // the network, as lesson_add and lesson_vote keep it: one lesson per place and whole text, one vote per business
+  const network = (sends: { ws: string; n: typeof first }[]) => {
+    const votes = new Map<string, Set<string>>();
+    for (const { ws: id, n } of sends) { const fp = `${n.key}|${n.text.en.toLowerCase().replace(/[^a-z0-9]+/g, "")}`; votes.set(fp, (votes.get(fp) ?? new Set()).add(id)); }
+    return Math.max(...[...votes.values()].map(v => v.size));
+  };
+  eq(network([{ ws: "a", n: first }, { ws: "b", n: second }]), 1, "before: two businesses' reads were two lessons of one business each");
+  eq(network([{ ws: "a", n: first }, { ws: "b", n: asEarlierRead(second, earlier) }]), 2, "after: one lesson read by two businesses");
+
   console.log("\n# Registry proposals: wired");
   const server = readFileSync("supabase/functions/agent-run/index.ts", "utf8");
   const learn = server.slice(server.indexOf("export async function learnFromRun"), server.indexOf("export async function learnFromAgencies"));
   ok(/proposalsToday\(w\)[\s\S]*lesson_add/.test(learn) && learn.indexOf("sharesLearning(w)") < learn.indexOf("proposalsToday"), "after a run, a business that shares learning sends its proposals");
+  ok(/proposalsAt\(/.test(learn) && /asEarlierRead\(p, earlier\)\)\) await admin\.rpc\("lesson_add"/.test(learn), "each sent as the earlier proposal with its page and sentence");
+  const at = server.slice(server.indexOf("async function proposalsAt"), server.indexOf("const sharesLearning"));
+  ok(/\["live", "candidate"\]/.test(at) && /Registry proposal: %/.test(at), "the earlier ones read are the place's proposals, candidates too");
+  ok(/asEarlierRead/.test(readFileSync("src/server/agent-entry.ts", "utf8")), "the server bundle carries it");
   const q = readFileSync(".github/workflows/quality.yml", "utf8");
   ok(/registry-proposals/.test(q) && /Registry proposals from research/.test(q), "the nightly run keeps the issue");
   ok(/Registry proposals from research/.test(readFileSync("docs/FLOW-RUNS.md", "utf8")), "the fixing task reads it");

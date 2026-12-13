@@ -49,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -543,6 +543,13 @@ async function lessonsFor(keys: string[], status: string[] = ["live"]): Promise<
   const { data } = await admin.from("odelia_lessons").select(LESSON_COLS).in("key", keys.slice(0, 80)).in("status", status).order("updated_at", { ascending: false }).limit(80);
   return ((data ?? []) as LessonRow[]).map(toLesson);
 }
+/** The registry proposals already in the network for these places, live or still a candidate, most-read first. */
+async function proposalsAt(keys: string[]): Promise<Lesson[]> {
+  const { data, error } = await admin.from("odelia_lessons").select(LESSON_COLS).in("key", keys.slice(0, 20)).in("status", ["live", "candidate"])
+    .like("text_en", "Registry proposal: %").order("businesses", { ascending: false }).limit(200);
+  if (error) console.error("proposals at", error.code);
+  return ((data ?? []) as LessonRow[]).map(toLesson);
+}
 const sharesLearning = (w: Workspace) => (w as { shareLearning?: boolean }).shareLearning !== false;
 
 /** Ask the distiller about one piece of evidence and record its answer as votes and new lessons. */
@@ -610,7 +617,10 @@ export async function learnFromRun(run: Run, w: Workspace, st: RunState, reply: 
     if (!sharesLearning(w)) return;
     // a licence researched today (skill_save, kind license): each sentence from the agency's own page goes to the
     // network as a registry proposal, for the watch run to re-read, prove and add (src/licenses/propose.ts)
-    for (const n of proposalsToday(w)) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
+    // network: a sentence another business already proposed from the same page goes as that proposal, so it counts as a
+    // second business on it, whatever each called the licence (asEarlierRead)
+    const props = proposalsToday(w), earlier = props.length ? await proposalsAt([...new Set(props.map((n) => n.key))]) : [];
+    for (const n of props.map((p) => asEarlierRead(p, earlier))) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
     const ev = runEvidence(w, { started: String(st.started ?? run.heartbeat_at), reply: reply.text.map((t) => t.en).join("\n"), sources: (st.sources ?? []) as { url: string; title?: string }[], asked: String(st.request ?? run.prompt) });
     if (!worthLearning(ev)) return;
     await distill(run.workspace_id, w, ev, lessonKeys(w), { uid: run.created_by, spent: 0 });

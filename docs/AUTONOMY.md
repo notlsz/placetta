@@ -92,10 +92,8 @@ item in a row on one axis, one focus per screen).
     name sunday to saturday as arrays of objects but show no field inside them and no time format, so nothing is built
     from a guess: it needs a Clover page (or a recorded sandbox answer) that shows what one day's element holds. Then
     give it the one-line-a-day form Google's, Toast's and Square's take. (Square's hours done 2026-12-13 05:00 UTC.)
-6. (Done 2026-12-13 09:00 UTC: license_rules hands an uncovered place's registry proposals on as leads.) What's left of
-    it: a lead's page re-read and saved by the next business confirms the proposal only when her licence name and agency
-    match word for word (the fingerprint is the whole text); match on the page and sentence instead, server side, so two
-    reads of one page always count as two.
+6. (Done 2026-12-13 09:00 UTC: license_rules hands an uncovered place's registry proposals on as leads; its remainder
+    done 2026-12-13 13:00 UTC: a second business's read of the same page and sentence counts on the first proposal.)
 7. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
     restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
     plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
@@ -189,9 +187,34 @@ item in a row on one axis, one focus per screen).
 31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
     same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
     business's starting page too.
+32. A lead whose page changed: when the next business re-reads a lead's page and the sentence is no longer there, nothing
+    tells the network, so the lead is handed to every later business in that city until the watch run reaches it. Let
+    her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
+    agent-run's lesson_vote), so a lead one read disproved stops being handed on (leadsFrom already drops one with as
+    many contradictions as confirmations).
 
 ## Log
 
+- 2026-12-13 13:00 UTC (Dec 13 morning, Eastern), autonomy builder: two businesses' reads of one agency page now count
+  as two (item 6's remainder). The network found a proposal by its whole text, so a second business that read the same
+  page and sentence but named the licence its own way ("Irvine business license", "Business license in Irvine"), or
+  linked the page with a www or a trailing slash, made a second candidate of one business, and neither ever reached
+  the two businesses that confirm it. Now, after a run, the server reads that place's proposals already in the network,
+  candidates too (agent-run proposalsAt), and sends each new read as the earlier proposal with the same place, page and
+  sentence (src/licenses/propose.ts asEarlierRead, pageOf, sentenceOf: the host without www, no fragment or trailing
+  slash; the sentence whatever its spacing, apostrophes, case or closing full stop; a word changed is another sentence),
+  so lesson_add finds that lesson and the vote is a second business on it. The same identity now dedups one business's
+  proposals, the next business's leads and the watch run's issue. Before and after: businesses on one proposal when two
+  read the same page and worded the licence differently, 1 each on two lessons, now 2 on one. Proposals split before
+  today stay split in production (a run never changes production data); the next read of either joins the most-read
+  one. No agency fact is stated by this change. Tests: 20 new in registry-proposal-test (one page and sentence however
+  linked or spaced; never another place, page, sentence or a lesson that isn't a proposal; the most-read of two; a
+  simulated lesson_add and lesson_vote: 1 before, 2 after; wired in learnFromRun and the server bundle), failing
+  without the change; tsc, test:lint, agent (3845), bot, extreme, lessons, edges, crash, touch, plan, deno (896) and
+  deno check of agent-run green. No screen changed, so fit-check wasn't run. Score 9.5 against Harvey's and Legora's
+  shared research, which key a source by its citation and pinpoint, not by how each lawyer titled the note. Items 1
+  to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's unpublished day format). Next found:
+  item 32, a lead whose page no longer says it.
 - 2026-12-13 09:00 UTC (Dec 13 early morning, Eastern), autonomy builder: a registry proposal is now the next
   business's lead (item 6). Items 1 to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's
   unpublished day format). A licence one business researched was sent to the network as a proposal, but it stayed a

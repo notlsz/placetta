@@ -82,9 +82,46 @@ export function proposalsFrom(skill: Pick<Skill, "kind" | "place" | "sources" | 
  *  takes at most thirty votes a day from one business). */
 export function proposalsFor(w: Workspace, today: string): NewLesson[] {
   const out: NewLesson[] = [];
-  for (const s of w.skills ?? []) for (const p of proposalsFrom(s, today, w)) if (out.length < 6 && !out.some(o => o.key === p.key && o.text.en === p.text.en)) out.push(p);
+  for (const s of w.skills ?? []) for (const p of proposalsFrom(s, today, w)) if (out.length < 6 && !out.some(o => idOf(o) === idOf(p))) out.push(p);
   return out;
 }
+
+/** The page a proposal rests on, as two reads of it are one page: the host in lower case and without "www.", no
+ *  fragment, no trailing slash ("https://www.irvine.gov/Business-License/#apply" and "https://irvine.gov/Business-License"
+ *  are one page; the path keeps its case, since a server may not). */
+export function pageOf(url: string): string {
+  try {
+    const u = new URL(String(url ?? "").trim());
+    return `${u.protocol}//${u.host.toLowerCase().replace(/^www\./, "")}${u.pathname.replace(/\/+$/, "")}${u.search}`;
+  } catch { return String(url ?? "").trim(); }
+}
+
+/** The sentence, as two reads of it are one sentence: the same letters and words, whatever the spacing, the curly or
+ *  straight apostrophe, the case or a closing full stop. A word changed is another sentence. */
+export const sentenceOf = (q: string) => String(q ?? "").normalize("NFKC").replace(/[\u2018\u2019\u02bc]/g, "'").replace(/[\u201c\u201d]/g, '"')
+  .replace(/\s+/g, " ").trim().replace(/[.。]$/, "").toLowerCase();
+
+/** One read's identity: its place, its page and its sentence. Not the licence's name or its agency, which each business
+ *  words its own way ("Business license in Irvine", "Irvine business license"). Null for a lesson that isn't a proposal. */
+export function readOf(l: { key: string; text: { en: string }; source_url?: string | null }): string | null {
+  const p = parseProposal({ key: l.key, text_en: l.text?.en ?? "", source_url: l.source_url });
+  return p ? `${p.key}\n${pageOf(p.url)}\n${sentenceOf(p.quote)}` : null;
+}
+
+/** The network counts a read once per business on one lesson, and lesson_add finds that lesson by its whole text. So a
+ *  second business that read the same page and sentence but named the licence its own way made a second candidate, and
+ *  neither ever reached two businesses (docs/AUTONOMY.md item 6). This sends it as the proposal already there: the
+ *  earlier text, most-read first, so the second read is a second business on the first lesson. Unchanged when no
+ *  earlier proposal has this place, page and sentence. Pure; the server reads the earlier ones (agent-run
+ *  learnFromRun). */
+export function asEarlierRead(n: NewLesson, earlier: Pick<Lesson, "key" | "text" | "source_url" | "businesses">[]): NewLesson {
+  const me = readOf(n);
+  if (!me) return n;
+  const same = earlier.filter(e => e.key === n.key && readOf(e) === me).sort((a, b) => (b.businesses ?? 0) - (a.businesses ?? 0))[0];
+  return same && same.text.en !== n.text.en ? { ...n, text: { en: same.text.en, zh: same.text.zh || same.text.en } } : n;
+}
+
+const idOf = (l: NewLesson) => readOf(l) ?? `${l.key}\n${l.text.en}`;
 
 /** proposalsFor on the server's own day: skill_save stamps each source with daysFromNow(0) in the same process. */
 export const proposalsToday = (w: Workspace) => proposalsFor(w, daysFromNow(0));
@@ -113,7 +150,7 @@ export function leadsFrom(ls: Pick<Lesson, "key" | "text" | "source_url" | "busi
   for (const l of sorted) {
     if (!keys.includes(l.key) || (l.contradicts ?? 0) >= (l.confirms ?? 0)) continue;
     const p = parseProposal({ key: l.key, text_en: l.text?.en ?? "", source_url: l.source_url });
-    if (!p || out.some(o => o.page === p.url && o.page_said === p.quote)) continue;
+    if (!p || out.some(o => pageOf(o.page) === pageOf(p.url) && sentenceOf(o.page_said) === sentenceOf(p.quote))) continue;
     out.push({ ...(p.licence ? { licence: p.licence } : {}), ...(p.agency ? { agency: p.agency } : {}), page: p.url, page_said: p.quote, read_by: l.businesses ?? 1 });
     if (out.length >= 5) break;
   }
