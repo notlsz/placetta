@@ -10,6 +10,7 @@ import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
 import { licenseResearchCase } from "./licenses/research";
+import { leadKeys, leadsFrom } from "./licenses/propose";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
@@ -432,6 +433,9 @@ export type Services = {
   spend?<T>(action: string, body: Record<string, unknown>): Promise<T>;
   /** The network: live lessons other businesses' jobs taught Odelia, for these keys (src/learning.ts). */
   network?(keys: string[]): Promise<Lesson[]>;
+  /** Leads: the network's registry proposals for these place keys, candidates too (src/licenses/propose.ts leadsFrom),
+   *  which license_rules hands on as pages to re-read that day, never as claims. */
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Low-risk settings the agent may change for the person. Returns what it was set to. */
   setting?(key: string, value: string): string;
   /** Store bots (split_job): starts one run per store job on the server, a few at once (the workspace's parallel cap),
@@ -2877,7 +2881,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
-        if (!hits.length) return { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        const uncovered = { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        // what another business's research read in this place and the library hasn't proved yet (item 6): her research
+        // starts at that agency's page, re-read today, instead of at a search; never said as a fact before that re-read
+        const keys = !hits.length && x.svc?.leads ? leadKeys(str(i.place), get()) : [];
+        if (!hits.length && keys.length) return x.svc!.leads!(keys).catch(() => [] as Lesson[]).then(ls => {
+          const leads = leadsFrom(ls, keys).filter(l => take(`${l.licence ?? ""} ${l.agency ?? ""} ${l.page_said}`, { source: "lesson", id: l.page }, `lead ${l.page}`).detection.verdict === "clean");
+          return leads.length ? { ...uncovered, leads, leads_note: "leads are pages other businesses' research read for this place. They are not Placetta's verified library and not yet facts: open each page today (web_fetch) before saying anything from it. Only if the page still says that sentence, tell the person it's from your reading of the agency's page today, and skill_save it (kind license) with the same licence name, agency, page and sentence, which counts your read toward adding it to the library. If the page no longer says it, don't use it and research as research_case says." } : uncovered;
+        });
+        if (!hits.length) return uncovered;
         return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], ...(m.job ? (m.form ? { prepare_with: { official_form_id: m.form } } : {}) : { prepare_with: { license_id: m.id } }), who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),

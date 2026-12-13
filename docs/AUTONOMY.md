@@ -92,9 +92,10 @@ item in a row on one axis, one focus per screen).
     name sunday to saturday as arrays of objects but show no field inside them and no time format, so nothing is built
     from a guess: it needs a Clover page (or a recorded sandbox answer) that shows what one day's element holds. Then
     give it the one-line-a-day form Google's, Toast's and Square's take. (Square's hours done 2026-12-13 05:00 UTC.)
-6. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
-    that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
-    her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
+6. (Done 2026-12-13 09:00 UTC: license_rules hands an uncovered place's registry proposals on as leads.) What's left of
+    it: a lead's page re-read and saved by the next business confirms the proposal only when her licence name and agency
+    match word for word (the fingerprint is the whole text); match on the page and sentence instead, server side, so two
+    reads of one page always count as two.
 7. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
     restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
     plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
@@ -185,9 +186,31 @@ item in a row on one axis, one focus per screen).
     (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
     each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
     it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
+31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
+    same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
+    business's starting page too.
 
 ## Log
 
+- 2026-12-13 09:00 UTC (Dec 13 early morning, Eastern), autonomy builder: a registry proposal is now the next
+  business's lead (item 6). Items 1 to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's
+  unpublished day format). A licence one business researched was sent to the network as a proposal, but it stayed a
+  candidate until a second business confirmed it, and candidates reach no run: the next business in that city asking
+  license_rules got "not covered" and began again from a search. Now license_rules, for a place the library doesn't
+  hold and nothing was saved, asks the network for that place's proposals, candidates too (services leads, agent-run
+  lessonsFor live and candidate), and returns up to five as leads (src/licenses/propose.ts leadsFrom and leadKeys: only
+  that place's key, a government's https page, one clean sentence, not contradicted, one per page and sentence) with a
+  note that they are not facts: open each page today, say it only if the page still says it, and skill_save it with the
+  same licence, agency, page and sentence, which counts her read toward the library. Before and after: searches the next
+  business's run makes before it reaches an agency page another business already read, at least 1 (a web search), now 0;
+  places whose research reaches the next business, those confirmed twice, now any read once. No agency fact is stated by
+  this change (a lead is quoted only after that day's re-read). Tests: 13 in registry-proposal-test and 7 in agent-test
+  (Irvine gets the page, the own city when no place is named, Austin gets none, a library hit fetches none, no network
+  changes nothing), all failing without the change; tsc, test:lint, agent (3825), bot, extreme, lessons, edges, crash,
+  touch, plan and the deno tests green. No screen changed, so fit-check wasn't run. Score 9.5 against Harvey's and
+  Legora's shared research memory (one team's reading starts the next team's matter, cited, re-checked before use):
+  the next business starts at the page with no question and no search, and nothing is claimed before the re-read; what
+  keeps it from more is the fingerprint match in item 6's remainder.
 - 2026-12-13 05:00 UTC (Dec 13 small hours, Eastern), autonomy builder: a Square shop's hours fill by themselves the
   moment Square connects (item 5, Square's half). squarePlaces read each location's address and phone from
   ListLocations but dropped its business_hours, so a Square shop with no Google Business Profile typed its hours on
@@ -745,4 +768,3 @@ item in a row on one axis, one focus per screen).
 - 2026-12-07: search visibility. California's state filings no longer read "Canada, national" (632 pages; six more
   states the same way); form titles name their place; a guide per business per state in 18 states; IndexNow sends
   only what changed since the last live deploy. The baseline and what waits on the founder: docs/growth/VISIBILITY.md.
-

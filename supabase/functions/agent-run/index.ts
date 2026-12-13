@@ -421,6 +421,8 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       return { path };
     },
     network: (keys: string[]) => lessonsFor(keys),
+    // registry proposals one business read and the library hasn't proved yet: license_rules hands them on as leads
+    leads: (keys: string[]) => lessonsFor(keys, ["live", "candidate"]),
     // ask_specialist (src/escalate.ts): a review in the team's queue, marked as Odelia's, with the job that waits on it.
     // The database keeps it to one open per application and 3 a day per workspace (migration 20261102090000).
     async specialist(o) {

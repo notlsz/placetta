@@ -3095,6 +3095,35 @@ async function addresses() {
     ok(!other.parsed?.saved_research, "a different city doesn't get Almaty's research");
   }
 
+  console.log("\n# A registry proposal is the next business's lead: license_rules hands it on as the page to re-read (item 6)");
+  {
+    const Qi = "A business license is required for every person conducting business within the City of Irvine.";
+    const row = (key: string, en: string, url: string, over: Partial<Lesson> = {}): Lesson => ({ id: key + url, kind: "place", key, text: { en, zh: en }, source_url: url, businesses: 1, confirms: 1, contradicts: 0, wins: 0, losses: 0, ...over });
+    const net: Lesson[] = [
+      row("place:irvine-ca", `Registry proposal: Business license in Irvine, issued by City of Irvine Finance. The agency's page says: "${Qi}"`, "https://www.irvine.gov/business-license"),
+      row("place:almaty", `Registry proposal: The agency's page says: "${Qi}"`, "https://www.gov.kz/x"),
+      row("place:irvine-ca", "Irvine's counter closes at 4pm on Fridays.", "https://www.irvine.gov/hours"),
+    ];
+    const asked: string[][] = [];
+    const base = account().svc;
+    const withLeads: Services = { ...base, leads: async keys => { asked.push(keys); return net.filter(l => keys.includes(l.key)); } };
+    const w0 = workspace({ meta: { city: "Irvine", region: "CA" }, stores: [] });
+    const q = () => ask(["license_rules", { question: "open a tea shop", place: "Irvine, CA" }], ["license_rules", { question: "open a tea shop" }], ["license_rules", { question: "open a tea shop", place: "Austin, TX" }], ["license_rules", { question: "money transmitter", place: "Texas" }]);
+    const r = await agent({ ws: w0, svc: withLeads, prompt: "What licence for a tea shop in Irvine?", script: [q, () => say("Starting at the City's page.")] });
+    const [irv, own, aus, tx] = callNamed(r, "license_rules");
+    type Ld = { licence?: string; agency?: string; page: string; page_said: string };
+    const ld = (irv.parsed?.leads ?? []) as Ld[];
+    ok(irv.parsed?.covered === false && ld.length === 1 && ld[0].page === "https://www.irvine.gov/business-license" && ld[0].page_said === Qi && ld[0].agency === "City of Irvine Finance",
+      "the next Irvine business gets the page another business read, with its sentence", irv.out?.slice(0, 300));
+    ok(/not yet facts/.test(String(irv.parsed?.leads_note)) && /today/.test(String(irv.parsed?.leads_note)) && /skill_save/.test(String(irv.parsed?.leads_note)) && !!irv.parsed?.research_case, "as a page to re-read today, never a claim, and her research case stays");
+    ok(((own.parsed?.leads ?? []) as Ld[]).length === 1, "with no place named, the business's own city");
+    ok(!aus.parsed?.leads && aus.parsed?.covered === false, "another city's research is no lead for Austin");
+    ok(tx.parsed?.covered === true && !tx.parsed?.leads, "where the library holds it, the library answers and no lead is fetched");
+    ok(asked.every(k => k.length === 1) && asked.length === 3, "the network is asked once per uncovered question, for one place", asked);
+    const before = await agent({ ws: w0, svc: base, prompt: "What licence for a tea shop in Irvine?", script: [() => ask(["license_rules", { question: "open a tea shop", place: "Irvine, CA" }]), () => say("ok")] });
+    ok(!callNamed(before, "license_rules")[0].parsed?.leads, "without the network (the sample, a browser run) nothing changes");
+  }
+
   console.log("\n# Addresses: address_rules, and an address the agency doesn't accept stays off the form");
   const ws = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, Houston, TX 77002", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
   const rule = ADDRESS_RULES["tx-205"]?.fields.agent_address;

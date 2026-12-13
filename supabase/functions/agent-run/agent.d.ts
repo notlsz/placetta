@@ -22,6 +22,7 @@ export type Services = {
   me?: string;
   setting?(key: string, value: string): string;
   network?(keys: string[]): Promise<Lesson[]>;
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Connected apps' tools (src/mcp.ts McpTool), from integrations mcp_tools. */
   mcpTools?(): Promise<Record<string, unknown>[]>;
   /** Store bots (split_job): start one run per store job; which started now and which wait their turn. */

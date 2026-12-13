@@ -9,7 +9,7 @@
    Pure: the server (agent-run learnFromRun) sends what this returns through lesson_add; scripts/registry-proposals.ts
    reads them back with parseProposal. */
 import type { Skill, Workspace } from "../model";
-import { placeKey, scrubLesson, slug, type NewLesson } from "../learning";
+import { placeKey, scrubLesson, slug, type Lesson, type NewLesson } from "../learning";
 import { stateCode } from "../counties";
 import { agencyUrlOk } from "../security/registry";
 import { detectInjection } from "../security/detect";
@@ -99,4 +99,29 @@ export function parseProposal(row: { key: string; text_en: string; source_url?: 
   const m = /^Registry proposal: (?:(.+?)(?:, issued by (.+?))?\. )?The agency's page says: "([^"]{12,400})"$/.exec(t);
   if (!m || detectInjection(t).verdict !== "clean") return null;
   return { key: row.key, ...(m[1] ? { licence: m[1] } : {}), ...(m[2] ? { agency: m[2] } : {}), quote: m[3], url: row.source_url };
+}
+
+export type Lead = { licence?: string; agency?: string; page: string; page_said: string; read_by: number };
+
+/** The next business in that city (docs/AUTONOMY.md item 6): until the fixing task proves a proposal and adds it to the
+ *  library, license_rules hands it to her as the page to re-read that day, never as a claim. Only proposals for these
+ *  place keys, that still parse (a government's page, one clean sentence), that no more businesses contradicted than
+ *  confirmed; one per page and sentence, most-read first, at most five. Pure. */
+export function leadsFrom(ls: Pick<Lesson, "key" | "text" | "source_url" | "businesses" | "confirms" | "contradicts">[], keys: string[]): Lead[] {
+  const out: Lead[] = [];
+  const sorted = [...ls].sort((a, b) => (b.businesses ?? 0) - (a.businesses ?? 0));
+  for (const l of sorted) {
+    if (!keys.includes(l.key) || (l.contradicts ?? 0) >= (l.confirms ?? 0)) continue;
+    const p = parseProposal({ key: l.key, text_en: l.text?.en ?? "", source_url: l.source_url });
+    if (!p || out.some(o => o.page === p.url && o.page_said === p.quote)) continue;
+    out.push({ ...(p.licence ? { licence: p.licence } : {}), ...(p.agency ? { agency: p.agency } : {}), page: p.url, page_said: p.quote, read_by: l.businesses ?? 1 });
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+/** The place keys a license_rules question reads leads for: the place asked about, else the business's own city. */
+export function leadKeys(place: string, w: Pick<Workspace, "meta">): string[] {
+  const k = place.trim() ? proposalKey(place, w) : w.meta?.city ? proposalKey(w.meta.region ? `${w.meta.city}, ${w.meta.region}` : w.meta.city, w) : null;
+  return k ? [k] : [];
 }
