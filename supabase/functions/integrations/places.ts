@@ -8,7 +8,10 @@
 //                            (https://docs.clover.com/dev/reference/merchants)
 //   Shopify                  the store's locations through the GraphQL Admin API, the token in X-Shopify-Access-Token
 //                            (https://shopify.dev/docs/api/admin-graphql; REST's /locations.json is legacy since 2024-10)
-//   Square                   ListLocations, already used for sales (pos.ts)
+//   Square                   ListLocations, already used for sales (pos.ts), with each location's business_hours:
+//                            periods of day_of_week (DayOfWeek: SUN, MON, TUE, WED, THU, FRI, SAT), start_local_time
+//                            and end_local_time ("partial-time RFC 3339 format", "8:30:00", "21:00:00"), read
+//                            2026-12-13 on developer.squareup.com (objects/BusinessHoursPeriod, docs/locations-api)
 //   Toast                    each connected restaurant's RestaurantInfo: GET /restaurants/v1/restaurants/{guid}, its
 //                            location (address1, address2, city, stateCode or administrativeArea, zipCode, country,
 //                            phone) and schedules (weekSchedule names a day schedule for each day, null when closed;
@@ -144,14 +147,31 @@ export async function shopifyPlaces(call: Call, shop: string, version: string, m
 
 /* ------------------------------------------------------------------ Square */
 
-type SqLoc = { id?: string; name?: string; status?: string; phone_number?: string; address?: { address_line_1?: string; address_line_2?: string; locality?: string; administrative_district_level_1?: string; postal_code?: string; country?: string } };
+type SqPeriod = { day_of_week?: string; start_local_time?: string; end_local_time?: string };
+type SqLoc = { id?: string; name?: string; status?: string; phone_number?: string; business_hours?: { periods?: SqPeriod[] }; address?: { address_line_1?: string; address_line_2?: string; locality?: string; administrative_district_level_1?: string; postal_code?: string; country?: string } };
+const SQ_DAYS: Record<string, string> = { MON: "MONDAY", TUE: "TUESDAY", WED: "WEDNESDAY", THU: "THURSDAY", FRI: "FRIDAY", SAT: "SATURDAY", SUN: "SUNDAY" };
+/** "8:30:00" or "21:00:00" as "08:30" and "21:00"; anything else isn't a time. */
+const sqTime = (t: unknown) => { const m = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(s(t)); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : ""; };
+/** A Square location's business_hours, one line a period as Google Business Profile gives them ("MONDAY 11:00-22:00"),
+ *  Monday first. A period with a day that isn't one of Square's seven, or a time that isn't one, has no line; a day with
+ *  no period has none either (closed, or not set: never guessed). */
+export function squareHours(bh: SqLoc["business_hours"]): string[] {
+  const order = Object.keys(SQ_DAYS);
+  return (Array.isArray(bh?.periods) ? bh!.periods! : [])
+    .map((p) => ({ day: Object.prototype.hasOwnProperty.call(SQ_DAYS, s(p?.day_of_week)) ? s(p.day_of_week) : "", open: sqTime(p?.start_local_time), close: sqTime(p?.end_local_time) }))
+    .filter((p) => p.day && p.open && p.close)
+    .sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || a.open.localeCompare(b.open))
+    .map((p) => `${SQ_DAYS[p.day]} ${p.open}-${p.close}`)
+    .filter((h, i, all) => all.indexOf(h) === i);
+}
 
 export async function squarePlaces(call: Call, base: string, version: string): Promise<Place[]> {
   const j = await getJson<{ locations?: SqLoc[] }>(call, `${base}/v2/locations`, "Square", { headers: { "Square-Version": version } });
   return (j.locations ?? []).filter((l) => l.status !== "INACTIVE" && s(l.address?.locality)).slice(0, MAX).map((l) => ({
     source: "Square" as const, id: s(l.id), name: s(l.name),
     address: { line1: s(l.address?.address_line_1), ...(s(l.address?.address_line_2) ? { line2: s(l.address?.address_line_2) } : {}), city: s(l.address?.locality), state: s(l.address?.administrative_district_level_1), zip: s(l.address?.postal_code), country: s(l.address?.country) },
-    ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}) }));
+    ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}),
+    ...(() => { const hours = squareHours(l.business_hours); return hours.length ? { hours } : {}; })() }));
 }
 
 /* ------------------------------------------------------------------ Toast */

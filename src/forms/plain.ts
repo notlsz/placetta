@@ -52,7 +52,7 @@ export const PLAIN: Record<string, Bi> = {
 
   /* San Francisco */
   "sf-business-registration": B("San Francisco's business registration. Every business in the city has one, renewed each year.", "旧金山的商业登记。市内每家企业都要办，每年续期。"),
-  "sf-formula-retail": B("Only for chains with 11 or more other locations: a declaration the city uses to decide if a hearing is needed.", "只针对另有 11 家及以上门店的连锁品牌：市政府据此决定是否需要听证。"),
+  "sf-formula-retail": B("Every restaurant or shop files it with the building or sign permit, chain or not: the city decides from it if you're a chain.", "每家餐厅或商店都随建筑或招牌许可提交，无论是否连锁：市政府据此判断您是否算连锁。"),
   "sf-dph-plan-check": B("The health department reviews your kitchen plans with the building permit.", "公共卫生局随建筑许可一起审查厨房图纸。"),
   "sf-dbi-building": B("The city's permit for your build-out, routed to planning, fire and health at once.", "市政府的装修施工许可，会同时送规划、消防和卫生部门审查。"),
   "sf-dph-health-permit": B("The health permit that lets you open. Apply at least six weeks before opening day.", "让您开业的卫生许可证。至少在开业前六周申请。"),
