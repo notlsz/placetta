@@ -12711,6 +12711,22 @@ payroll or similar manager is no food manager; `NOT_FOOD` reads 办公室 and �
 
 **Rule.** When one list of job titles has just been widened to the crew's languages, every new list beside it starts
 from that widened list, not from English and Simplified Chinese.
+
+## 2026-12-12: a Mesa, Tempe or Scottsdale restaurant got no Maricopa County food handler list (bug hunt)
+
+**What broke.** 256c3c8f5 added Maricopa County's food handler training (Chapter VII of the county's Environmental Health
+Code) as a row filed under Phoenix (`where: "PHX"`). The code binds every food employee in the county, but a
+restaurant in Mesa, Tempe, Scottsdale, Chandler, Gilbert or Glendale had no "PHX" place, so its plan never named the
+training and the staff list never started. The county's other food steps were already moved to the county by
+`COUNTY_OF_FORM` in src/forms/registry.ts; the new row wasn't added there.
+
+**Why.** The same mistake that list was written to undo on Dec 9: a county's step researched for one city and filed
+under that city.
+
+**The fix.** `"mc-food-handler": "MARI"` in `COUNTY_OF_FORM`.
+
+**Rule.** A step a county health department issues is filed under the county, never the city it was first read for.
+`npm run test:lessons` now checks every step whose agency is a county health department the library knows.
 ## 2026-12-12: the Customers hero took every scroll: stuck in a short window, and a mouse at 150% turned nothing
 
 **What happened.** The founder sent a picture of /customers in a window about 1000 by 510 at a 1.5 pixel ratio: the
@@ -12743,3 +12759,8 @@ Neither was tried in a window shorter than the hero or at any zoom but 100%. The
   smallest real push. Copying somebody's numbers copies their assumptions: test the copy where ours differ (our bar
   above the hero, our five panels, our users' zoom).
 
+## 2026-12-12: Odelia's Chrome extension test pushed straight to main imported playwright, which the app job doesn't install
+
+What happened: the extension commit (d4b1dacbfe) went to main without a pull request, with a new CI step whose script imported `playwright` alone. The app job installs only the filer's `playwright-core` and its Chromium, so main's app check went red and held every pull request behind it.
+
+Rule: a browser test loads Playwright the way scripts/keyframes-test.mjs does, falling back to `worker/filer/node_modules/playwright-core/index.mjs`, and a new CI step reaches main through a pull request whose checks ran it.

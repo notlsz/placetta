@@ -295,6 +295,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-12, the fixing task (20:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
+  of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since and the next one closes it. Not
+  re-walked in a browser this run: nothing a flow's screens are built from changed since the 12:48 re-walk passed. No
+  watch issue open; the sweep and its coverage check held before and after the merge (484 places, 11 kinds, 5,324
+  plans, baseline met). CI was green on main at the start (19536d8d6). 3 of 13 schedules late: the heartbeat 4.5 h,
+  the watch 13.1 h, the log export 13.1 h; the watch's two checks ran here. The re-read: 2,512 sources, 2,405 found
+  with curl today (this run's 2,380, the rest carried from today's earlier readings, Albuquerque's food handler row
+  among them), 44 by WebFetch and 12 in a browser on their listed days, 51 not read today and carried on their
+  last-seen day (75 refused this run: German, Swiss, Italian, Spanish, Portuguese, Mexican and Saudi sites again),
+  one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Alaska's business licence
+  and pesticide registration pages, read by WebFetch until now, answered curl today. Every suite passed on the
+  merged tree: sectors, agent (3,790), lessons (710 properties), home, smart, edges, invariants, jurisdictions,
+  registry (1,470 entries), accuracy, crash, bot, 872 deno tests, the type check, the build, the leak check; the
+  guides and the filing coverage changed nothing. Commits from other sessions (Albuquerque's food handler card,
+  b5aa6b1; the Customers hero) landed during the run and were merged under the readings, the proof log entry by
+  entry. Nothing widened: the 00:48 run widened today. Only the day's readings are committed.
 - 2026-12-12, the fixing task (16:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
   of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since (its next is due about 00:50 UTC)
   and that one closes it. Not re-walked in a browser this run: nothing a flow is built from changed since the 12:48
