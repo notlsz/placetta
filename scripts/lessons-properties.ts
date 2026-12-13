@@ -29,7 +29,7 @@ import { DEST } from "../supabase/functions/file/destinations";
 import { gloveUntilOn, handBackDue, rerouteToGlove, TEAM_HAS } from "../supabase/functions/file/logic";
 import FILING_ROUTES from "../src/forms/filingRoutes.json";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
-import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
+import { COUNTIES, KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route, secretOn } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
@@ -5804,6 +5804,15 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("roster: an office, marketing, payroll or social media manager, a supervisor, a server, a cook or an owner who doesn't say they manage is never on Florida's food manager list",
     ["Office Manager", "Marketing Manager", "Payroll Manager", "Social Media Manager", "Gerente de oficina", "Gerente de mercadeo", "辦公室經理", "办公室经理", "Shift Lead", "Supervisor", "Server", "Mesero", "Cook", "Owner", "Dueño"],
     j => !needsCredential("fl-food-manager", [j]) || `${j}: on Florida's food manager list`);
+}
+
+/* 2026-12-12 (bug hunt): Maricopa County's food handler row (256c3c8f5) was filed under Phoenix, not the county, so a
+   restaurant in Mesa, Tempe or Scottsdale, bound by the same county code, never got it. A step a county health
+   department issues is filed under that county, so every city in it gets the step. */
+{
+  forEvery("county steps: a step whose agency is a county health department the library knows is filed under that county, so every city in it gets the step",
+    FORMS.filter(f => Object.values(COUNTIES).some(c => c.health && f.agency.en.includes(c.health.en))),
+    f => { const c = Object.values(COUNTIES).find(x => x.health && f.agency.en.includes(x.health.en))!; return f.where === c.code || f.where === c.state || `${f.id}: filed under ${f.where}, not ${c.code} (${c.en})`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
