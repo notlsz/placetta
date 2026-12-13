@@ -114,6 +114,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the entry for that city with its quote, page and date, so the next business there gets the step claimed instead of
   "We'll confirm". A page that says otherwise, or isn't the agency's, gets a line here saying why it wasn't added.
 
+- A reply in the wrong language (2026-12-13): the production probe's "asked in Chinese, answered in Chinese" got an
+  English reply once (2 Chinese characters, 278 Latin letters; only the Sources line was Chinese), for a New York
+  sales tax registration asked in Chinese with English names and an address in it. Nothing but Odelia's instructions
+  holds a reply's language (src/live.ts, "Reply in ..."). If the next probes show it again, check the final reply
+  where the server's loop accepts it (src/serverRun.ts): a question with Chinese in it and a reply with almost none
+  is asked once more for the same reply in Chinese, with a test on the scripted model.
+
 - `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
   route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
   with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
@@ -317,7 +324,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   calendar year.", read with WebFetch and then found by the re-read's curl the same day; the site answers some
   requests with 403). No page gives the day, so Odelia asks for the one printed on the license. The Cupertino
   guides, their dates and the sitemaps were rebuilt. Read and found to state no term: the City of Las Vegas's
-  licensing pages (see Open work).
+  licensing pages (see Open work). After the push the daily production probe (02:17 UTC, 21 of 23) opened
+  "Production probe failing". Fixed: its Dallas food permit never went up for approval because a value given with
+  `prepare_application` skipped the choice check `fill_fields` makes ("Type of Operation", Retail or Wholesale, held
+  "Counter service bao shop"); both tools check now, and a line named by its own question is labelled once
+  (docs/LESSONS.md, 2026-12-13; six checks in test:agent, 3,805). Not fixed: its Chinese case got an English reply
+  once (Open work). This run cannot start the probe; the next one closes the issue or shows what is left.
 - 2026-12-12, the fixing task (20:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
   of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since and the next one closes it. Not
   re-walked in a browser this run: nothing a flow's screens are built from changed since the 12:48 re-walk passed. No

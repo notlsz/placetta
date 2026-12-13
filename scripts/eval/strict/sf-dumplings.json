@@ -128,8 +128,8 @@
       "verified": true,
       "fee": null,
       "source": "https://sfplanning.org/permit/chain-stores-businesses",
-      "quote": "By a voter initiative in 2007 (Proposition G), formula retail use was made subject to a Conditional Use Authorization in any NC district",
-      "read": "2026-10-21",
+      "quote": "The Formula Retail Establishment Affidavit & Checklist must be submitted by any applicant seeking a permit for any of the uses",
+      "read": "2026-12-13",
       "match": "\\bsf-formula-retail\\b|formula retail",
       "agencyMatch": "planning",
       "condition": "Only for formula retail: a business with 11 or more locations worldwide."

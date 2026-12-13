@@ -12764,3 +12764,72 @@ Neither was tried in a window shorter than the hero or at any zoom but 100%. The
 What happened: the extension commit (d4b1dacbfe) went to main without a pull request, with a new CI step whose script imported `playwright` alone. The app job installs only the filer's `playwright-core` and its Chromium, so main's app check went red and held every pull request behind it.
 
 Rule: a browser test loads Playwright the way scripts/keyframes-test.mjs does, falling back to `worker/filer/node_modules/playwright-core/index.mjs`, and a new CI step reaches main through a pull request whose checks ran it.
+
+## 2026-12-13: a choice given with prepare_application skipped the check fill_fields makes, and Dallas's permit never went up
+
+**What happened.** The production probe of 02:17 UTC failed its Dallas food permit case: "an approval card is up for
+it: cards: none; status needs". Odelia had given the form's values with `prepare_application`, and "Type of Operation"
+(the form prints two boxes, Retail and Wholesale) held "Counter service bao shop". The fill ticked neither box, the
+read-back said so under all three replies ("didn't reach the form: it isn't one of the form's choices"), the line was
+never asked of the owner because it wasn't empty, and the application never went up. The owner also read the line's
+name twice each time: "Type of Operation: Type of Operation".
+
+**Why.** `fill_fields` has refused a value that isn't one of a line's choices since the probe of 2026-10-23 (AP-201
+line 8), and hands back the choices. On 2026-12-10 Odelia's instructions began to ask for a form's values in
+`prepare_application`'s own fields, to save a round, and that path put a given value on the line as it came: the
+address and SSN checks had been carried over to it, the choice check had not. The doubled name is how a line's label
+is built, "line: question", on the 34 lines the forms name by their own question.
+
+**The fix (src/live.ts).** `prepare_application` passes every value on a line with choices through the same
+`asChoice`: a choice in any case is kept as the form prints it, anything else leaves the line empty and comes back as
+`not_a_choice` with the choices, so the line is open and is filled again or asked. A line named by its own question
+is labelled with it once.
+
+**Rules.**
+- A check on what goes onto a form's line belongs to the line, not to the tool: when a second tool can write the
+  line, it runs every check the first one runs (an address the agency refuses, a number never kept, a choice the
+  form doesn't print). Moving the model to a shorter path moves its checks with it.
+- A value the read-back will refuse is refused when it is given, with what the form takes instead. A line that holds
+  a value the form can't print is not "filled": nobody is asked for it and nothing fixes it.
+- Not fixed here, one reading: the same probe's Chinese case got an English reply (2 Chinese characters, 278 Latin
+  letters) to a question asked in Chinese. The language of a reply is held only by Odelia's instructions; see
+  docs/FLOW-RUNS.md, Open work.
+
+## 2026-12-13: San Francisco's formula retail affidavit was told as "only for chains" in every shop's plan
+
+**What was wrong.** Every San Francisco restaurant and shop plan listed the Affidavit for Formula Retail Establishments
+as a step whose words said "Only for chains with 11 or more other locations", and the same plan said it again as a
+condition line, "only if you have 11 or more other locations worldwide". A one-store owner read both and would skip it.
+Planning's own page, read 2026-12-13 with curl, asks it of "any applicant seeking a permit for any of the uses that may
+be considered formula retail", and its form packet says it "must accompany any Building Permit Application" for such a
+use; the City's construction page says "If you are changing the use of the property, you must fill out our Affidavit
+for Formula Retail Establishments". The 11 locations are what Planning decides from the affidavit, not who files it.
+The step's proof quoted the sentence about the hearing chains get (Proposition G), so the quote held while the words
+around it said something the page doesn't.
+
+**The fix.** The step says it is filed with the building or sign permit for any restaurant or shop, chain or not, and
+that the city reads it to decide whether the business is a chain; its proof is the sentence that says who files it.
+The condition line (life-formula-retail) is gone.
+
+**Rules.**
+- A step's proof quotes the sentence that says who must file, not a sentence about what happens after. A threshold
+  the agency applies to what you file is not a threshold on filing.
+- A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
+  state.
+
+## 2026-12-13: a jazz bar's police permit was read as its permit to open, and the health permit abstained
+
+**What was wrong.** While making Los Angeles's café entertainment permit a step for a business whose words say live
+music (la-police-ces, docs/AUTONOMY.md item 8), a "Jazz bar" plan in Los Angeles put both that permit and the County's
+public health permit under "We'll confirm with ...": the plan reads a restaurant-only form whose name says "permit" as
+the permit that lets a food place open (roleOf, src/plan/preview.ts), found two such permits from two agencies, and
+abstained on both as a conflict. Caught before it shipped, by looking at the plan, not by a test.
+
+**The fix.** An entertainment or live performance permit is never the permit to open: roleOf leaves "entertainment" and
+"live performance" out of the food role, as it already did for alcohol, signs and assembly.
+
+**Rules.**
+- A new restaurant-only step is read through a whole plan before it ships: a step a plan abstains on, or a conflict
+  the plan lists, is a sign that the new step was read as a role it doesn't have.
+- The permit to open is the food permit. A permit only restaurants take for something else (entertainment, valet,
+  alcohol, a sign) is named in roleOf's list of what isn't one.

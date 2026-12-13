@@ -3095,6 +3095,35 @@ async function addresses() {
     ok(!other.parsed?.saved_research, "a different city doesn't get Almaty's research");
   }
 
+  console.log("\n# A registry proposal is the next business's lead: license_rules hands it on as the page to re-read (item 6)");
+  {
+    const Qi = "A business license is required for every person conducting business within the City of Irvine.";
+    const row = (key: string, en: string, url: string, over: Partial<Lesson> = {}): Lesson => ({ id: key + url, kind: "place", key, text: { en, zh: en }, source_url: url, businesses: 1, confirms: 1, contradicts: 0, wins: 0, losses: 0, ...over });
+    const net: Lesson[] = [
+      row("place:irvine-ca", `Registry proposal: Business license in Irvine, issued by City of Irvine Finance. The agency's page says: "${Qi}"`, "https://www.irvine.gov/business-license"),
+      row("place:almaty", `Registry proposal: The agency's page says: "${Qi}"`, "https://www.gov.kz/x"),
+      row("place:irvine-ca", "Irvine's counter closes at 4pm on Fridays.", "https://www.irvine.gov/hours"),
+    ];
+    const asked: string[][] = [];
+    const base = account().svc;
+    const withLeads: Services = { ...base, leads: async keys => { asked.push(keys); return net.filter(l => keys.includes(l.key)); } };
+    const w0 = workspace({ meta: { city: "Irvine", region: "CA" }, stores: [] });
+    const q = () => ask(["license_rules", { question: "open a tea shop", place: "Irvine, CA" }], ["license_rules", { question: "open a tea shop" }], ["license_rules", { question: "open a tea shop", place: "Austin, TX" }], ["license_rules", { question: "money transmitter", place: "Texas" }]);
+    const r = await agent({ ws: w0, svc: withLeads, prompt: "What licence for a tea shop in Irvine?", script: [q, () => say("Starting at the City's page.")] });
+    const [irv, own, aus, tx] = callNamed(r, "license_rules");
+    type Ld = { licence?: string; agency?: string; page: string; page_said: string };
+    const ld = (irv.parsed?.leads ?? []) as Ld[];
+    ok(irv.parsed?.covered === false && ld.length === 1 && ld[0].page === "https://www.irvine.gov/business-license" && ld[0].page_said === Qi && ld[0].agency === "City of Irvine Finance",
+      "the next Irvine business gets the page another business read, with its sentence", irv.out?.slice(0, 300));
+    ok(/not yet facts/.test(String(irv.parsed?.leads_note)) && /today/.test(String(irv.parsed?.leads_note)) && /skill_save/.test(String(irv.parsed?.leads_note)) && !!irv.parsed?.research_case, "as a page to re-read today, never a claim, and her research case stays");
+    ok(((own.parsed?.leads ?? []) as Ld[]).length === 1, "with no place named, the business's own city");
+    ok(!aus.parsed?.leads && aus.parsed?.covered === false, "another city's research is no lead for Austin");
+    ok(tx.parsed?.covered === true && !tx.parsed?.leads, "where the library holds it, the library answers and no lead is fetched");
+    ok(asked.every(k => k.length === 1) && asked.length === 3, "the network is asked once per uncovered question, for one place", asked);
+    const before = await agent({ ws: w0, svc: base, prompt: "What licence for a tea shop in Irvine?", script: [() => ask(["license_rules", { question: "open a tea shop", place: "Irvine, CA" }]), () => say("ok")] });
+    ok(!callNamed(before, "license_rules")[0].parsed?.leads, "without the network (the sample, a browser run) nothing changes");
+  }
+
   console.log("\n# Addresses: address_rules, and an address the agency doesn't accept stays off the form");
   const ws = workspace({ stores: [{ id: "st1", name: same("Main St"), address: "1 Main St, Houston, TX 77002", stage: "opening", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }] });
   const rule = ADDRESS_RULES["tx-205"]?.fields.agent_address;
@@ -4369,6 +4398,29 @@ console.log("\n# A line with set choices takes one of them (fill_fields)");
   const vals = r.w.apps.find(a => a.id === "ap201")!.fields.map(f => f.value);
   ok(vals.some(v => /^No\b/.test(v)) && !vals.includes("Not applicable: LLC"), "an answer the form's No box takes is kept", vals);
   ok(!/not_a_choice/.test(second.out), "and isn't refused", second.out.slice(0, 200));
+}
+
+console.log("\n# A line with set choices takes one of them when the form is prepared too (prepare_application)");
+{
+  // production probe, 2026-12-13: Odelia gave the Dallas food permit's values with prepare_application, as her
+  // instructions ask ("give them in prepare_application's fields"). "Type of Operation" (Retail or Wholesale) took
+  // "Counter service bao shop" unchecked, the fill ticked neither box, the read-back said so on every reply, and the
+  // application never went up for approval. The owner read "Type of Operation: Type of Operation: ..." each time.
+  const prep = (value: string) => agent({ ws: workspace({ apps: [] }), prompt: "Prepare the Dallas food permit", script: [
+    () => ask(["prepare_application", { official_form_id: "dal-food-permit", fields: [{ label: "Type of Operation", value }, { label: "Type of Food Establishment", value: "Restaurant" }] }]),
+    () => say("Prepared."),
+  ] });
+  const bad = await prep("Counter service bao shop"), out = callNamed(bad, "prepare_application")[0].out;
+  const line = (r: typeof bad, id: string) => r.w.apps.find(a => a.official === "dal-food-permit")!.fields.find(f => f.id === id)!;
+  ok(/not_a_choice/.test(out) && /"Retail","Wholesale"/.test(out) && /Counter service bao shop/.test(out), "a value that isn't a choice is refused, with the choices", out.slice(0, 400));
+  ok(line(bad, "type_of_operation").value === "" && /Type of Operation/.test(JSON.stringify(JSON.parse(out).empty_fields)), "the line stays open, and is listed among the empty ones", line(bad, "type_of_operation"));
+  ok(line(bad, "type_of_food_establishment").value === "Restaurant", "a value the form's own box takes is kept", line(bad, "type_of_food_establishment"));
+  ok(line(bad, "type_of_operation").label.en === "Type of Operation" && line(bad, "type_of_operation").label.zh === "经营方式", "a line named by its own question is labelled with it once", line(bad, "type_of_operation").label);
+  const good = await prep("retail");
+  ok(line(good, "type_of_operation").value === "Retail" && !/not_a_choice/.test(callNamed(good, "prepare_application")[0].out), "a choice in any case is kept as the form prints it", line(good, "type_of_operation"));
+  const numbered = await agent({ ws: workspace({ apps: [] }), prompt: "Prepare the AP-201", script: [() => ask(["prepare_application", { official_form_id: "tx-ap201", fields: [{ label: "8", value: "Not applicable: LLC" }] }]), () => say("Prepared.")] });
+  const ap = numbered.w.apps.find(a => a.official === "tx-ap201")!;
+  ok(/not_a_choice/.test(callNamed(numbered, "prepare_application")[0].out) && !ap.fields.some(f => f.value === "Not applicable: LLC") && ap.fields.some(f => /^Line 8: /.test(f.label.en)), "a numbered line is refused the same way and keeps its number in its label", ap.fields.filter(f => /^Line 8/.test(f.label.en)));
 }
 
 console.log("\n# Research tools paused mid-turn: every call sends each web lookup with its result (src/serverTools.ts)");

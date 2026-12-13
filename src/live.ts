@@ -10,6 +10,7 @@ import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
 import { licenseResearchCase } from "./licenses/research";
+import { leadKeys, leadsFrom } from "./licenses/propose";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
@@ -89,6 +90,8 @@ export function placeOnForm(given: Field[], off: { fields: OffLine[] } | undefin
   }
   return { fields: out, unplaced, wide };
 }
+/** What Odelia is told when a value isn't one of a line's choices (fill_fields, prepare_application). */
+const FIX_CHOICE = "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\".";
 const addrOut = (form: string, field: string, value: string, c: AddressCheck) => ({ field, value, problem: c.problem?.en, rule: RULE_LABEL[c.rule.rule].en, agency_accepts: c.rule.what.en,
   if_the_business_has_none: c.rule.ifNone.en, sources: c.rule.confirmations.map(x => x.url), form });
 const ADDR_NEXT = "Leave that line empty. Tell the person in plain words what the agency accepts there and what to do if the business has none (if_the_business_has_none), citing the sources, then fill the address they give.";
@@ -141,7 +144,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { atHome, dealsInFood, eventStall, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
+import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
@@ -430,6 +433,9 @@ export type Services = {
   spend?<T>(action: string, body: Record<string, unknown>): Promise<T>;
   /** The network: live lessons other businesses' jobs taught Odelia, for these keys (src/learning.ts). */
   network?(keys: string[]): Promise<Lesson[]>;
+  /** Leads: the network's registry proposals for these place keys, candidates too (src/licenses/propose.ts leadsFrom),
+   *  which license_rules hands on as pages to re-read that day, never as claims. */
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Low-risk settings the agent may change for the person. Returns what it was set to. */
   setting?(key: string, value: string): string;
   /** Store bots (split_job): starts one run per store job on the server, a few at once (the workspace's parallel cap),
@@ -492,7 +498,8 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
   return off.fields.map(o => {
     const g = given.find(x => { const k = x.label.en.toLowerCase().replace(/^line\s+/, ""); return k === o.label.en.toLowerCase() || x.label.en === o.label.zh || k === o.id || k === o.line.toLowerCase() || k === o.line.toLowerCase() + ": " + o.label.en.toLowerCase(); });
     // a line with no number of its own (an online form's question) is just its question
-    const label = o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
+    // ...and a line the form names by its own question ("Type of Operation") is that question once, not twice
+    const label = o.line && o.line.trim().toLowerCase() !== o.label.en.trim().toLowerCase() ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
     const f = g && !isBlank(g.value) ? undefined : factFor(o.label.en, facts, abroad);
     return f ? { id: o.id, label, value: f.value.en, from: f.source ?? B("From your business facts", "来自您的企业资料") } : { id: o.id, label, value: g?.value ?? "", from: g?.from };
   });
@@ -669,6 +676,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         hazmat_or_batteries: { type: "boolean" }, sells_cosmetics: { type: "boolean" }, food_warehouse: { type: "boolean" }, manhattan_below_96th: { type: "boolean" },
         serves_alcohol: { type: "boolean", description: "Sells or serves beer, wine or spirits" },
         outdoor_seating: { type: "boolean", description: "Puts tables and chairs outside on the street or pavement (a terrace)" },
+        live_entertainment: { type: "boolean", description: "Has live music, a band, a DJ, karaoke, comedy or other shows on a regular basis (read from the business's own words when they say so: \"jazz bar\", \"live music on weekends\")" },
         people_inside: { type: "number", description: "A restaurant, café or bar: the seats or people inside at once, when they said or a floor plan says. Never a guess: leave it out and the plan says the count that matters" },
         manufactures: { type: "boolean", description: "Makes the products it sells (a furniture maker, a cosmetics or food manufacturer)" },
         sells_online: { type: "boolean", description: "Sells online (its own site or a marketplace like Amazon or Walmart)" },
@@ -700,6 +708,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
           ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? serviceNeeds(str(i.business) || get().business.en, !!i.hires_staff) : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
+          // live music, a DJ, karaoke or shows, said or in the words, at premises of its own: the city's entertainment permit is a step (la-police-ces, sf-llp)
+          ...((i.live_entertainment ?? liveShows(str(i.business) || get().business.en)) && !mobileFood(str(i.business) || get().business.en) && !atHome(str(i.business) || get().business.en) ? { shows: true } : {}),
           // enough seats for the city's place of assembly permit: said, in the words, or on file (a floor plan read)
           ...(assemblyRoom(placesOf(place), seats) ? { assembly: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)
@@ -1179,6 +1189,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
         const last = renews ? carryForward(renews, lines, { official: off?.id, fixed: new Set(lines.filter(l => told.has(l.value)).map(l => l.id)) }) : undefined;
         const fields = (last?.fields ?? lines).map(f => (isBlank(f.value) && !last && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        // a line with set choices takes one of them here as in fill_fields: a value that isn't one stays off the line and
+        // comes back with the choices, so the line is open and gets filled or asked. Production probe, 2026-12-13: the
+        // Dallas food permit's "Type of Operation" (Retail or Wholesale) was given "Counter service bao shop" with the
+        // form's other values, missed the form on every fill, and the application never went up for approval.
+        const offChoice: { line: string; label: string; value: string; choices: string[] }[] = [];
+        if (off && listed) for (let k = 0; k < fields.length; k++) {
+          const f = fields[k], o = off.fields.find(y => y.id === f.id && y.options?.length);
+          if (!o || isBlank(f.value) || BY_HAND.test(f.value.trim())) continue;
+          const hit = asChoice(off.id, o.id, f.value);
+          if (hit === null) { offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! }); fields[k] = { ...f, value: "", from: undefined, quote: undefined }; }
+          else if (hit !== f.value) fields[k] = { ...f, value: hit };
+        }
         const blocked = off ? addressProblems(off.id, Object.fromEntries(fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]))) : [];
         for (const p of blocked) { const k = fields.findIndex(f => f.id === p.field); if (k >= 0) fields[k] = { ...fields[k], value: "", from: undefined, quote: undefined }; }
         let checklist: CheckItem[] = [...attachFor(off?.attach, get()).map(l => ({ item: l[lang], have: false })), ...arr(i.checklist)].map((c, k) => { const o = c as Record<string, unknown>; return { id: "c" + k, label: same(str(o.item, 120)), state: (o.have ? "done" : "missing") as "done" | "missing" }; }).filter((c, k, all) => c.label.en && !SELF_ITEM.test(c.label.en) && all.findIndex(x => x.label.en.toLowerCase() === c.label.en.toLowerCase()) === k);
@@ -1234,6 +1256,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
           ...(secret.length ? { not_stored: secret, why_not_stored: SECRET_WHY } : {}),
+          ...(offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {}),
           ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
           empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
@@ -1273,7 +1296,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! });
           return null;
         });
-        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\"." } : {};
+        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {};
         const kept0 = chosen.filter((f): f is Field => !!f && !refused.some(x => x.f === f) && !secrets.includes(f));
         // On an agency's own form, a label that names no line never becomes a new line: that stray stayed on the card,
         // the real line stayed empty, and the filing never went up (Houston's "Contact Phone" for its "Contact Phone /
@@ -2861,7 +2884,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
-        if (!hits.length) return { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        const uncovered = { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        // what another business's research read in this place and the library hasn't proved yet (item 6): her research
+        // starts at that agency's page, re-read today, instead of at a search; never said as a fact before that re-read
+        const keys = !hits.length && x.svc?.leads ? leadKeys(str(i.place), get()) : [];
+        if (!hits.length && keys.length) return x.svc!.leads!(keys).catch(() => [] as Lesson[]).then(ls => {
+          const leads = leadsFrom(ls, keys).filter(l => take(`${l.licence ?? ""} ${l.agency ?? ""} ${l.page_said}`, { source: "lesson", id: l.page }, `lead ${l.page}`).detection.verdict === "clean");
+          return leads.length ? { ...uncovered, leads, leads_note: "leads are pages other businesses' research read for this place. They are not Placetta's verified library and not yet facts: open each page today (web_fetch) before saying anything from it. Only if the page still says that sentence, tell the person it's from your reading of the agency's page today, and skill_save it (kind license) with the same licence name, agency, page and sentence, which counts your read toward adding it to the library. If the page no longer says it, don't use it and research as research_case says." } : uncovered;
+        });
+        if (!hits.length) return uncovered;
         return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], ...(m.job ? (m.form ? { prepare_with: { official_form_id: m.form } } : {}) : { prepare_with: { license_id: m.id } }), who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
