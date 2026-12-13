@@ -41,7 +41,7 @@ const COMMIT_EN = /\b(submit|file|pay|payment|purchase|buy|checkout|check out|pl
 export const captchaOn = (p: Page) => (p.frames ?? []).some((f) => CAPTCHA.test(f)) || (p.markers ?? []).some((m) => CAPTCHA.test(m));
 /** one-time and verification codes, passwords and PINs in the other languages (the card, account and ID numbers come
  *  from the filing card's own test, src/fieldMask.ts secretLabel, so the two never drift apart) */
-const SECRET_CODE = /\b(c[óo]digo de (verificaci[óo]n|seguridad|acceso)|code de (v[ée]rification|s[ée]curit[ée])|best[äa]tigungscode|sicherheitscode|m[ãa] (x[áa]c (minh|nh[ậa]n)|otp|b[ảa]o m[ậa]t))\b|验证码|驗證碼|校验码|動態碼|动态码|認証コード|確認コード|暗証番号|인증번호|인증 번호|보안코드|код подтверждения|пароль/i;
+const SECRET_CODE = /\b(c[óo]digo de (verificaci[óo]n|seguridad|acceso)|code de v[ée]rification|best[äa]tigungscode|sicherheitscode|m[ãa] (x[áa]c (minh|nh[ậa]n)|otp|b[ảa]o m[ậa]t))\b|\bcode de s[ée]curit|验证码|驗證碼|校验码|動態碼|动态码|認証コード|確認コード|暗証番号|인증번호|인증 번호|보안코드|код подтверждения|пароль/i;
 /** a label that only names the owner, the business's own number, or a kind: written by Odelia even when the filing
  *  card would mask the answer ("Account holder name", "Name on card", "EIN", "Tax ID", "Card type") */
 const NOT_A_SECRET = /\b(name|holder|e-?mail|user ?name|type|f?ein|employer identification( number)?|federal (tax )?id|tax ?id)\b|名称|名稱|姓名|雇主识别|僱主識別/i;
