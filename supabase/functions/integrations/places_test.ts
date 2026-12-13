@@ -2,7 +2,7 @@
 // Store locations from Google Business Profile, Clover, Shopify, Square and Toast, and the company's profile from Xero, read
 // against recorded answers shaped like each API's documented response: what is asked, and what comes back.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { cloverPlaces, GBP_READ_MASK, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, toastInfoPlace, toastLocations, xeroProfile } from "./places.ts";
+import { cloverPlaces, GBP_READ_MASK, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastInfoPlace, toastLocations, xeroProfile } from "./places.ts";
 import { type Call, PosError, type ToastCtx } from "./pos.ts";
 
 type Seen = { url: string; method: string; headers: Headers; body: Record<string, unknown> | null };
@@ -88,6 +88,37 @@ Deno.test("Square: active locations with their full address and phone, on the pi
   const places = await squarePlaces(call, "https://connect.squareup.com", "2026-09-16");
   assertEquals(seen[0].headers.get("square-version"), "2026-09-16");
   assertEquals(places, [{ source: "Square", id: "L1", name: "Flushing", address: { line1: "136-20 Roosevelt Ave", line2: "Suite 2", city: "Flushing", state: "NY", zip: "11354", country: "US" }, phone: "+1 718-555-0100" }]);
+});
+
+Deno.test("Square: a location's business_hours become one line a period, Monday first, as Google gives them", async () => {
+  const { call } = api([[(s) => s.url === "https://connect.squareup.com/v2/locations", () => ({ locations: [
+    { id: "L1", name: "Flushing", status: "ACTIVE", phone_number: "+1 718-555-0100", address: { address_line_1: "136-20 Roosevelt Ave", locality: "Flushing", administrative_district_level_1: "NY", postal_code: "11354", country: "US" },
+      business_hours: { periods: [
+        { day_of_week: "SAT", start_local_time: "10:00:00", end_local_time: "18:00:00" },
+        { day_of_week: "MON", start_local_time: "17:00:00", end_local_time: "22:00:00" },
+        { day_of_week: "MON", start_local_time: "8:30:00", end_local_time: "14:00:00" },
+        { day_of_week: "FRI", start_local_time: "18:00:00", end_local_time: "02:00:00" },
+      ] } },
+    { id: "L2", name: "Bare", status: "ACTIVE", address: { locality: "Queens" }, business_hours: {} },
+  ] })]]);
+  const places = await squarePlaces(call, "https://connect.squareup.com", "2026-09-16");
+  assertEquals(places[0].hours, ["MONDAY 08:30-14:00", "MONDAY 17:00-22:00", "FRIDAY 18:00-02:00", "SATURDAY 10:00-18:00"]);
+  assertEquals("hours" in places[1], false, "an empty business_hours (Square's own example) gives no hours, never a guess");
+});
+
+Deno.test("Square hours: a day or a time that isn't one gives no line", () => {
+  assertEquals(squareHours(undefined), []);
+  assertEquals(squareHours({ periods: [
+    { day_of_week: "MONDAY", start_local_time: "09:00:00", end_local_time: "17:00:00" },
+    { day_of_week: "constructor", start_local_time: "09:00:00", end_local_time: "17:00:00" },
+    { day_of_week: "TUE", start_local_time: "25:00:00", end_local_time: "17:00:00" },
+    { day_of_week: "WED", start_local_time: "09:00:00" },
+    { day_of_week: "THU", start_local_time: "9am", end_local_time: "5pm" },
+    { day_of_week: "SUN", start_local_time: "11:00:00", end_local_time: "16:00:00" },
+    { day_of_week: "SUN", start_local_time: "11:00:00", end_local_time: "16:00:00" },
+  ] }), ["SUNDAY 11:00-16:00"]);
+  // deno-lint-ignore no-explicit-any
+  assertEquals(squareHours({ periods: "nope" as any }), []);
 });
 
 Deno.test("Xero: the organisation's legal name, addresses, phone and numbers, for the tenant asked", async () => {

@@ -13,7 +13,7 @@
    "children": false
   }
  },
- "assumptions": "An upholstered furniture maker opening its own showroom in San Francisco, answering the intake: makes what it sells, doesn't import, doesn't sell online, no children's products. The company, tax, city and building filings are the registry's San Francisco entries, each quoted; beyond them, the plan states what the founder's example listed (formation with the $800 annual LLC tax, EDD within 15 days of $100 in wages, workers' comp with one employee, BHGS's retail license with its fee not confirmed, formula retail only with 11 or more other locations) and, because it manufactures, the law label, TB 117-2013, TSCA Title VI and Prop 65, the last as OEHHA's to decide.",
+ "assumptions": "An upholstered furniture maker opening its own showroom in San Francisco, answering the intake: makes what it sells, doesn't import, doesn't sell online, no children's products. The company, tax, city and building filings are the registry's San Francisco entries, each quoted; beyond them, the plan states what the founder's example listed (formation with the $800 annual LLC tax, EDD within 15 days of $100 in wages, workers' comp with one employee, BHGS's retail license with its fee not confirmed, formula retail as a step of every San Francisco shop's plan, chain or not) and, because it manufactures, the law label, TB 117-2013, TSCA Title VI and Prop 65, the last as OEHHA's to decide.",
  "items": [
   {
    "key": "ca-llc-1",
@@ -112,8 +112,8 @@
    "verified": true,
    "fee": null,
    "source": "https://sfplanning.org/permit/chain-stores-businesses",
-   "quote": "By a voter initiative in 2007 (Proposition G), formula retail use was made subject to a Conditional Use Authorization in any NC district",
-   "read": "2026-10-22",
+   "quote": "The Formula Retail Establishment Affidavit & Checklist must be submitted by any applicant seeking a permit for any of the uses",
+   "read": "2026-12-13",
    "match": "\\bsf-formula-retail\\b|formula retail \\(chain store\\) affidavit",
    "agencyMatch": "san francisco planning department"
   },
@@ -232,13 +232,6 @@
     "verified": true,
     "source": "https://www.govinfo.gov/content/pkg/CFR-2025-title31-vol3/pdf/CFR-2025-title31-vol3-sec1010-230.pdf",
     "quote": "Identify the beneficial owner(s) of each legal entity customer at the time a new account is opened"
-   },
-   {
-    "id": "life-formula-retail",
-    "group": "also",
-    "verified": true,
-    "source": "https://sfplanning.org/permit/chain-stores-businesses",
-    "quote": "By a voter initiative in 2007 (Proposition G), formula retail use was made subject to a Conditional Use Authorization in any NC district"
    },
    {
     "id": "music-license",

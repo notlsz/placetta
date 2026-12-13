@@ -88,7 +88,9 @@ export const PROOF: Record<string, Proof> = {
   // neighboring city's PDF cited as the source of a San José store's county permit (the 2026-10-23 sample review)
   "scc-health-permit": { quote: "After you have successfully completed one of these steps, you can file for an operating permit.", checked: "2026-10-23", read: SCC_DEH_FIXED, link: SCC_DEH_FIXED },
   "sf-business-registration": p("https://sftreasurer.org/registration", "In general, businesses must register if any of the below statements are true: Maintain a fixed place of business within San Francisco ."),
-  "sf-formula-retail": p("https://sfplanning.org/permit/chain-stores-businesses", "By a voter initiative in 2007 (Proposition G), formula retail use was made subject to a Conditional Use Authorization in any NC district"),
+  // read 2026-12-13 (curl): Planning's page asks it of "any applicant" for a use that "may be considered" formula retail,
+  // and its form packet says it "must accompany any Building Permit Application" for that use, chain or not
+  "sf-formula-retail": { quote: "The Formula Retail Establishment Affidavit & Checklist must be submitted by any applicant seeking a permit for any of the uses", checked: "2026-12-13", read: "https://sfplanning.org/permit/chain-stores-businesses" },
   "sf-dph-plan-check": p("https://sf.gov/guide-building-and-remodeling-food-facility", "Submit your plans The process for getting a building permit includes review by the Department of Public Health."),
   "sf-dbi-building": p("https://www.sf.gov/learn-about-our-building-permit-review-processes", "Building permit projects must be sent to the required permitting agencies."),
   "sf-dph-health-permit": at("https://www.sf.gov/guide-opening-restaurant", "Apply for your Health Permit to Operate Apply within 6-8 weeks of your planned open date."),
