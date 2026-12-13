@@ -12839,3 +12839,23 @@ Odelia's to type.
 - A guard that stops an agent before it pays, files or types a secret reads the page in every language an owner's page
   comes in, and takes its words from the one shared list where one exists.
 - Being stricter in a guard is cheap (the owner taps Approve); being looser files or pays without a yes.
+
+## 2026-12-13: two businesses' different sentences in Japanese or Chinese were one network lesson
+
+**What was wrong.** `lesson_add` found "the same lesson" by md5 of its text with everything but a to z and 0 to 9
+removed. A registry proposal carries the agency page's own sentence, so for a Shinjuku, Osaka or Taipei page the
+sentence counted for nothing: a second business's different sentence from the same place was taken as the first
+lesson, counted as a second business confirming it, and that sentence went live on two businesses though only one had
+read it. The second sentence never entered the network. Two Chinese lessons for one place did the same. The 2026-12-13
+push that sends a second read as the earlier proposal (asEarlierRead) compared sentences in every script; the database
+under it did not.
+
+**The fix.** `lesson_fp` drops only ASCII punctuation and spaces (migration 20261213200000). A lesson whose text is all
+ASCII keeps the fingerprint it had, so nothing stored changes, and a lesson stored before under the old fingerprint is
+still found by its own text.
+
+**Rules.**
+- A test of "the same text" drops what doesn't change the meaning (spacing, punctuation, case), never letters of a
+  script it doesn't list.
+- Two checks of one identity (the app's sentenceOf and the database's fingerprint) are held to agree on text in other
+  scripts.
