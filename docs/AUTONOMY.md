@@ -94,12 +94,8 @@ item in a row on one axis, one focus per screen).
     give it the one-line-a-day form Google's, Toast's and Square's take. (Square's hours done 2026-12-13 05:00 UTC.)
 6. (Done 2026-12-13 09:00 UTC: license_rules hands an uncovered place's registry proposals on as leads; its remainder
     done 2026-12-13 13:00 UTC: a second business's read of the same page and sentence counts on the first proposal.)
-7. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
-    restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
-    plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
-    use "must fill out our Affidavit for Formula Retail Establishments", and Planning's says it accompanies any tenant
-    improvement permit. Read both again that day and settle it: if every building permit takes it, one step in true
-    words and no condition line; if only chains do, a condition and no step.
+7. (Done 2026-12-13 17:00 UTC: San Francisco's formula retail affidavit is a step of every restaurant and shop plan in
+    true words, chain or not, with no "only if 11 or more locations" line; Planning's page and form packet read that day.)
 8. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
     music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
     Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
@@ -192,9 +188,36 @@ item in a row on one axis, one focus per screen).
     her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
     agent-run's lesson_vote), so a lead one read disproved stops being handed on (leadsFrom already drops one with as
     many contradictions as confirmations).
+33. An office that isn't a shop: "Consulting business" and "Accounting firm" in San Francisco are read as retail
+    (segment retail, no office flag), so their plans get the formula retail affidavit, the tenant improvement permit and
+    the sign permit a storefront takes; "Law office" is read as an office and gets none. Formula retail's own list
+    (the affidavit packet, Planning Code 303.1) names financial, personal and instructional services but no professional
+    office. Read the office words a business uses (consultant, accountant, architect, agency) and give them the office
+    plan, with the City's own sentence for what an office files.
 
 ## Log
 
+- 2026-12-13 17:00 UTC (Dec 13 midday, Eastern), autonomy builder: San Francisco's formula retail affidavit now says who
+  files it (item 7). Every San Francisco restaurant and shop plan had it as a step whose words said "Only for chains with
+  11 or more other locations" and, in the same plan, a condition line "only if you have 11 or more other locations
+  worldwide", so a one-store owner was told twice to skip a paper Planning asks of them. Read today with curl:
+  Planning's chain stores page, "The Formula Retail Establishment Affidavit & Checklist must be submitted by any
+  applicant seeking a permit for any of the uses that may be considered formula retail"; its form packet, "This
+  affidavit for Formula Retail must accompany any Building Permit Application" for those uses (restaurant, retail,
+  services among them); and the City's construction page, "If you are changing the use of the property, you must fill
+  out our Affidavit for Formula Retail Establishments". The 11 locations are what Planning decides from the affidavit.
+  Now the step says every restaurant or shop files it with the building or sign permit, chain or not, and the city
+  decides from it whether you're a chain; its proof is that sentence (proof-read.py, found today, merged into
+  proofChecks.json and proof-log.json), and the condition line (life-formula-retail) is gone, with the furniture and
+  dumpling eval cases moved to the new sentence. Before and after: lines in a one-store San Francisco plan telling the
+  owner to skip a paper the City asks of them, 2, now 0. Lesson added (docs/LESSONS.md, its row in LESSONS-TESTS.md).
+  Tests: 9 new in test:plan (a furniture maker, a restaurant, a boutique and an existing coffee shop each get the step
+  in true words and no chain-only line; a law office gets none), 8 failing without the change; tsc, test:lint, agent,
+  bot, extreme, lessons (711), edges, crash, touch, plan, forms, accuracy, eval and registry green; guides and seo:all
+  re-dated, filing-coverage unchanged. No screen's layout changed (one step's plain line, shorter than before in
+  Chinese), so fit-check wasn't run. Score 9.5 against Harvey's and Legora's cited answers, which quote the clause that
+  says who must act, not the one about what follows. Items 1 to 5 still wait. Next found: item 33, a consulting firm
+  read as a storefront.
 - 2026-12-13 13:00 UTC (Dec 13 morning, Eastern), autonomy builder: two businesses' reads of one agency page now count
   as two (item 6's remainder). The network found a proposal by its whole text, so a second business that read the same
   page and sentence but named the licence its own way ("Irvine business license", "Business license in Irvine"), or

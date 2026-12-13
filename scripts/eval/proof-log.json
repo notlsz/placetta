@@ -2182,12 +2182,12 @@
  {
   "id": "sf-formula-retail",
   "read": "https://sfplanning.org/permit/chain-stores-businesses",
-  "quote": "By a voter initiative in 2007 (Proposition G), formula retail use was made subject to a Conditional Use Authorization in any NC district",
-  "checked": "2026-12-12",
+  "quote": "The Formula Retail Establishment Affidavit & Checklist must be submitted by any applicant seeking a permit for any of the uses",
+  "checked": "2026-12-13",
   "method": "curl",
   "found": true,
   "sha256": "958326288441358a",
-  "context": "th the san francisco general plan and promotes the general welfare of the city. by a voter initiative in 2007 (proposition g), formula retail use was made subject to a conditional use authorization in any nc district, if not otherwise prohibited. a conditional use authorization is also required "
+  "context": ", and chinatown visitor retail district. applying for your permit & paying fees the formula retail establishment affidavit & checklist must be submitted by any applicant seeking a permit for any of the uses that may be considered formula retail within those districts. this page describ"
  },
  {
   "id": "sf-dph-plan-check",

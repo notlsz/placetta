@@ -12794,3 +12794,25 @@ is labelled with it once.
 - Not fixed here, one reading: the same probe's Chinese case got an English reply (2 Chinese characters, 278 Latin
   letters) to a question asked in Chinese. The language of a reply is held only by Odelia's instructions; see
   docs/FLOW-RUNS.md, Open work.
+
+## 2026-12-13: San Francisco's formula retail affidavit was told as "only for chains" in every shop's plan
+
+**What was wrong.** Every San Francisco restaurant and shop plan listed the Affidavit for Formula Retail Establishments
+as a step whose words said "Only for chains with 11 or more other locations", and the same plan said it again as a
+condition line, "only if you have 11 or more other locations worldwide". A one-store owner read both and would skip it.
+Planning's own page, read 2026-12-13 with curl, asks it of "any applicant seeking a permit for any of the uses that may
+be considered formula retail", and its form packet says it "must accompany any Building Permit Application" for such a
+use; the City's construction page says "If you are changing the use of the property, you must fill out our Affidavit
+for Formula Retail Establishments". The 11 locations are what Planning decides from the affidavit, not who files it.
+The step's proof quoted the sentence about the hearing chains get (Proposition G), so the quote held while the words
+around it said something the page doesn't.
+
+**The fix.** The step says it is filed with the building or sign permit for any restaurant or shop, chain or not, and
+that the city reads it to decide whether the business is a chain; its proof is the sentence that says who files it.
+The condition line (life-formula-retail) is gone.
+
+**Rules.**
+- A step's proof quotes the sentence that says who must file, not a sentence about what happens after. A threshold
+  the agency applies to what you file is not a threshold on filing.
+- A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
+  state.
