@@ -89,6 +89,8 @@ export function placeOnForm(given: Field[], off: { fields: OffLine[] } | undefin
   }
   return { fields: out, unplaced, wide };
 }
+/** What Odelia is told when a value isn't one of a line's choices (fill_fields, prepare_application). */
+const FIX_CHOICE = "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\".";
 const addrOut = (form: string, field: string, value: string, c: AddressCheck) => ({ field, value, problem: c.problem?.en, rule: RULE_LABEL[c.rule.rule].en, agency_accepts: c.rule.what.en,
   if_the_business_has_none: c.rule.ifNone.en, sources: c.rule.confirmations.map(x => x.url), form });
 const ADDR_NEXT = "Leave that line empty. Tell the person in plain words what the agency accepts there and what to do if the business has none (if_the_business_has_none), citing the sources, then fill the address they give.";
@@ -492,7 +494,8 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
   return off.fields.map(o => {
     const g = given.find(x => { const k = x.label.en.toLowerCase().replace(/^line\s+/, ""); return k === o.label.en.toLowerCase() || x.label.en === o.label.zh || k === o.id || k === o.line.toLowerCase() || k === o.line.toLowerCase() + ": " + o.label.en.toLowerCase(); });
     // a line with no number of its own (an online form's question) is just its question
-    const label = o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
+    // ...and a line the form names by its own question ("Type of Operation") is that question once, not twice
+    const label = o.line && o.line.trim().toLowerCase() !== o.label.en.trim().toLowerCase() ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
     const f = g && !isBlank(g.value) ? undefined : factFor(o.label.en, facts, abroad);
     return f ? { id: o.id, label, value: f.value.en, from: f.source ?? B("From your business facts", "来自您的企业资料") } : { id: o.id, label, value: g?.value ?? "", from: g?.from };
   });
@@ -1179,6 +1182,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
         const last = renews ? carryForward(renews, lines, { official: off?.id, fixed: new Set(lines.filter(l => told.has(l.value)).map(l => l.id)) }) : undefined;
         const fields = (last?.fields ?? lines).map(f => (isBlank(f.value) && !last && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        // a line with set choices takes one of them here as in fill_fields: a value that isn't one stays off the line and
+        // comes back with the choices, so the line is open and gets filled or asked. Production probe, 2026-12-13: the
+        // Dallas food permit's "Type of Operation" (Retail or Wholesale) was given "Counter service bao shop" with the
+        // form's other values, missed the form on every fill, and the application never went up for approval.
+        const offChoice: { line: string; label: string; value: string; choices: string[] }[] = [];
+        if (off && listed) for (let k = 0; k < fields.length; k++) {
+          const f = fields[k], o = off.fields.find(y => y.id === f.id && y.options?.length);
+          if (!o || isBlank(f.value) || BY_HAND.test(f.value.trim())) continue;
+          const hit = asChoice(off.id, o.id, f.value);
+          if (hit === null) { offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! }); fields[k] = { ...f, value: "", from: undefined, quote: undefined }; }
+          else if (hit !== f.value) fields[k] = { ...f, value: hit };
+        }
         const blocked = off ? addressProblems(off.id, Object.fromEntries(fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]))) : [];
         for (const p of blocked) { const k = fields.findIndex(f => f.id === p.field); if (k >= 0) fields[k] = { ...fields[k], value: "", from: undefined, quote: undefined }; }
         let checklist: CheckItem[] = [...attachFor(off?.attach, get()).map(l => ({ item: l[lang], have: false })), ...arr(i.checklist)].map((c, k) => { const o = c as Record<string, unknown>; return { id: "c" + k, label: same(str(o.item, 120)), state: (o.have ? "done" : "missing") as "done" | "missing" }; }).filter((c, k, all) => c.label.en && !SELF_ITEM.test(c.label.en) && all.findIndex(x => x.label.en.toLowerCase() === c.label.en.toLowerCase()) === k);
@@ -1234,6 +1249,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
           ...(secret.length ? { not_stored: secret, why_not_stored: SECRET_WHY } : {}),
+          ...(offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {}),
           ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
           empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
@@ -1273,7 +1289,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! });
           return null;
         });
-        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\"." } : {};
+        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {};
         const kept0 = chosen.filter((f): f is Field => !!f && !refused.some(x => x.f === f) && !secrets.includes(f));
         // On an agency's own form, a label that names no line never becomes a new line: that stray stayed on the card,
         // the real line stayed empty, and the filing never went up (Houston's "Contact Phone" for its "Contact Phone /

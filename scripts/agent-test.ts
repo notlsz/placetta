@@ -4371,6 +4371,29 @@ console.log("\n# A line with set choices takes one of them (fill_fields)");
   ok(!/not_a_choice/.test(second.out), "and isn't refused", second.out.slice(0, 200));
 }
 
+console.log("\n# A line with set choices takes one of them when the form is prepared too (prepare_application)");
+{
+  // production probe, 2026-12-13: Odelia gave the Dallas food permit's values with prepare_application, as her
+  // instructions ask ("give them in prepare_application's fields"). "Type of Operation" (Retail or Wholesale) took
+  // "Counter service bao shop" unchecked, the fill ticked neither box, the read-back said so on every reply, and the
+  // application never went up for approval. The owner read "Type of Operation: Type of Operation: ..." each time.
+  const prep = (value: string) => agent({ ws: workspace({ apps: [] }), prompt: "Prepare the Dallas food permit", script: [
+    () => ask(["prepare_application", { official_form_id: "dal-food-permit", fields: [{ label: "Type of Operation", value }, { label: "Type of Food Establishment", value: "Restaurant" }] }]),
+    () => say("Prepared."),
+  ] });
+  const bad = await prep("Counter service bao shop"), out = callNamed(bad, "prepare_application")[0].out;
+  const line = (r: typeof bad, id: string) => r.w.apps.find(a => a.official === "dal-food-permit")!.fields.find(f => f.id === id)!;
+  ok(/not_a_choice/.test(out) && /"Retail","Wholesale"/.test(out) && /Counter service bao shop/.test(out), "a value that isn't a choice is refused, with the choices", out.slice(0, 400));
+  ok(line(bad, "type_of_operation").value === "" && /Type of Operation/.test(JSON.stringify(JSON.parse(out).empty_fields)), "the line stays open, and is listed among the empty ones", line(bad, "type_of_operation"));
+  ok(line(bad, "type_of_food_establishment").value === "Restaurant", "a value the form's own box takes is kept", line(bad, "type_of_food_establishment"));
+  ok(line(bad, "type_of_operation").label.en === "Type of Operation" && line(bad, "type_of_operation").label.zh === "经营方式", "a line named by its own question is labelled with it once", line(bad, "type_of_operation").label);
+  const good = await prep("retail");
+  ok(line(good, "type_of_operation").value === "Retail" && !/not_a_choice/.test(callNamed(good, "prepare_application")[0].out), "a choice in any case is kept as the form prints it", line(good, "type_of_operation"));
+  const numbered = await agent({ ws: workspace({ apps: [] }), prompt: "Prepare the AP-201", script: [() => ask(["prepare_application", { official_form_id: "tx-ap201", fields: [{ label: "8", value: "Not applicable: LLC" }] }]), () => say("Prepared.")] });
+  const ap = numbered.w.apps.find(a => a.official === "tx-ap201")!;
+  ok(/not_a_choice/.test(callNamed(numbered, "prepare_application")[0].out) && !ap.fields.some(f => f.value === "Not applicable: LLC") && ap.fields.some(f => /^Line 8: /.test(f.label.en)), "a numbered line is refused the same way and keeps its number in its label", ap.fields.filter(f => /^Line 8/.test(f.label.en)));
+}
+
 console.log("\n# Research tools paused mid-turn: every call sends each web lookup with its result (src/serverTools.ts)");
 {
   // production, 2026-10-23: a web_fetch paused the turn (pause_turn) and a later call was refused with "web_fetch tool

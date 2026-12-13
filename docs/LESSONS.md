@@ -12764,3 +12764,33 @@ Neither was tried in a window shorter than the hero or at any zoom but 100%. The
 What happened: the extension commit (d4b1dacbfe) went to main without a pull request, with a new CI step whose script imported `playwright` alone. The app job installs only the filer's `playwright-core` and its Chromium, so main's app check went red and held every pull request behind it.
 
 Rule: a browser test loads Playwright the way scripts/keyframes-test.mjs does, falling back to `worker/filer/node_modules/playwright-core/index.mjs`, and a new CI step reaches main through a pull request whose checks ran it.
+
+## 2026-12-13: a choice given with prepare_application skipped the check fill_fields makes, and Dallas's permit never went up
+
+**What happened.** The production probe of 02:17 UTC failed its Dallas food permit case: "an approval card is up for
+it: cards: none; status needs". Odelia had given the form's values with `prepare_application`, and "Type of Operation"
+(the form prints two boxes, Retail and Wholesale) held "Counter service bao shop". The fill ticked neither box, the
+read-back said so under all three replies ("didn't reach the form: it isn't one of the form's choices"), the line was
+never asked of the owner because it wasn't empty, and the application never went up. The owner also read the line's
+name twice each time: "Type of Operation: Type of Operation".
+
+**Why.** `fill_fields` has refused a value that isn't one of a line's choices since the probe of 2026-10-23 (AP-201
+line 8), and hands back the choices. On 2026-12-10 Odelia's instructions began to ask for a form's values in
+`prepare_application`'s own fields, to save a round, and that path put a given value on the line as it came: the
+address and SSN checks had been carried over to it, the choice check had not. The doubled name is how a line's label
+is built, "line: question", on the 34 lines the forms name by their own question.
+
+**The fix (src/live.ts).** `prepare_application` passes every value on a line with choices through the same
+`asChoice`: a choice in any case is kept as the form prints it, anything else leaves the line empty and comes back as
+`not_a_choice` with the choices, so the line is open and is filled again or asked. A line named by its own question
+is labelled with it once.
+
+**Rules.**
+- A check on what goes onto a form's line belongs to the line, not to the tool: when a second tool can write the
+  line, it runs every check the first one runs (an address the agency refuses, a number never kept, a choice the
+  form doesn't print). Moving the model to a shorter path moves its checks with it.
+- A value the read-back will refuse is refused when it is given, with what the form takes instead. A line that holds
+  a value the form can't print is not "filled": nobody is asked for it and nothing fixes it.
+- Not fixed here, one reading: the same probe's Chinese case got an English reply (2 Chinese characters, 278 Latin
+  letters) to a question asked in Chinese. The language of a reply is held only by Odelia's instructions; see
+  docs/FLOW-RUNS.md, Open work.
