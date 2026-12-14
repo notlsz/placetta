@@ -9,11 +9,11 @@
   --gs:#7399C6; --gs-d:#4D73A3; --gs-ink:#3B5F8E; --gs-l:#DCE6F2; --gs-ll:#EEF3F9;
   --glass:rgba(15,27,51,.22); --glass2:rgba(15,27,51,.38); --soft:rgba(15,27,51,.05);
   --ok:#3F9A62; --okbg:rgba(63,154,98,.1); --no:#D0574A; --warn:#C68A2E;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro","SF Pro Display","SF Pro Text","Inter","PingFang SC","Noto Sans SC",system-ui,sans-serif;
-  --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro","SF Pro Display","SF Pro Text","Inter","Inter Roboto","Inter Arial","Inter DejaVu","PingFang SC","Noto Sans SC",system-ui,sans-serif;
+  --zh:"PingFang SC","Noto Sans SC",-apple-system,BlinkMacSystemFont,"Inter","Inter Roboto","Inter Arial","Inter DejaVu",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
-  --serif:"Newsreader","Iowan Old Style","Georgia","Noto Serif SC","Songti SC",serif;
-  --zhserif:"Noto Serif SC","Songti SC","STSong",serif;
+  --serif:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style","Georgia","Noto Serif SC","Noto Serif SC Songti","Songti SC",serif;
+  --zhserif:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -155,7 +155,7 @@ html[lang^="zh"] .tsr strong{letter-spacing:0}
 .tr{display:flex;gap:16px;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
 .tr:last-child{border-bottom:0}
 .tr>*{flex:1;min-width:0}
-.th{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.5)}
+.th{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.68)}
 /* ---------- difference + before/after ---------- */
 .drow{display:flex;flex-direction:column;gap:32px}
 @media (min-width:1024px){.drow{gap:40px}}
@@ -1041,6 +1041,9 @@ html[lang^="zh"] .tsx .tsl .tswm{font-family:var(--zhserif)}
 .tsbar.hold .tstab i b{animation-play-state:paused}
 @keyframes tsfill{to{width:100%}}
 @media (prefers-reduced-motion:reduce){.tstab[aria-selected="true"] i b{animation:none;width:100%}}
+/* /more.html's case tabs on a phone (Dec 9): two to a row, every tab the same width; when their count is odd, the last
+   (the example plans) takes its row alone, at full width, rather than half a row beside nothing */
+@media (max-width:520px){#caseTabs .tstab{flex:1 1 calc(50% - 4px);min-width:0}#caseTabs .tstab:last-child:nth-child(odd){flex-basis:100%}}
 .tsx .tsp .tsctl{display:flex;flex-direction:row;align-items:center;gap:6px;margin-left:auto}
 .tsx .tsp .tsw span{font-size:13px;color:var(--muted)}
 .tsx .tsp .tsn{display:inline;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-right:4px}
@@ -1205,7 +1208,7 @@ html[lang^="zh"] .ctas .ctah{letter-spacing:0;line-height:1.2}
 .ox .tr,.tr.ox{display:flex;gap:16px;align-items:center;padding:16px;border-bottom:1px solid var(--line)}
 .ox .tr:last-child,.tr.ox:last-child{border-bottom:0}
 .ox .tr>*,.tr.ox>*{flex:1;min-width:0}
-.ox .th,.th.ox{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.5)}
+.ox .th,.th.ox{padding:12px 16px;font-size:12px;font-weight:590;color:rgba(15,27,51,.68)}
 .ox .nr,.nr.ox{height:0;padding:0 16px;overflow:hidden;border-bottom:0;transition:height .5s cubic-bezier(.22,1,.36,1)}
 .ox .nr.open,.nr.open.ox{height:50px;border-bottom:1px solid var(--line)}
 .ox .nr>*,.nr.ox>*{font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px) scale(.95);transition:opacity .4s ease-out .15s,transform .4s ease-out .15s}
@@ -1454,10 +1457,10 @@ html[lang^="zh"] .xpc li{letter-spacing:0}
 .aglist{display:flex;flex-direction:column}
 .agb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:54px;border:0;background:none;padding:10px 0;font:inherit;text-align:left;color:var(--muted);cursor:pointer;transition:color .3s}
 .agb span{font-size:18px;line-height:1.2}
-.agb small{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;transition:color .3s}
+.agb small{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;transition:color .3s}
 .agb:hover{color:var(--ink2)}
-.agb[aria-selected="true"]{color:var(--ink)}
-.agb[aria-selected="true"] small{color:var(--ink2)}
+.agb:is([aria-selected="true"],[aria-expanded="true"]){color:var(--ink)}
+.agb:is([aria-selected="true"],[aria-expanded="true"]) small{color:var(--ink2)}
 .agb:focus-visible{outline:2px solid var(--gs);outline-offset:2px;border-radius:4px}
 .agright{min-width:0}
 .agcard{display:flex;flex-direction:column;gap:12px;border-radius:16px;background:var(--card);padding:10px}
@@ -1901,11 +1904,11 @@ html[lang^="zh"] .inpm li.inpmh{letter-spacing:.02em}
 #cn .dth{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 #cn .dav{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#F5F5F5;color:#1a1816;font-size:10px;font-weight:600}
 #cn .dth b{flex:1;font-size:12px;font-weight:510;color:#1a1816}
-#cn .dth small{font-size:11px;color:#9D9D9C}
+#cn .dth small{font-size:11px;color:#737373}
 #cn .dtr{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid #F3F3F3;font-size:11.5px;line-height:1.3;color:#1a1816}
 #cn .dtr>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cn .dtr svg{flex:none}
-#cn .dtr em{flex:none;font-style:normal;font-size:10.5px;color:#9D9D9C}
+#cn .dtr em{flex:none;font-style:normal;font-size:10.5px;color:#737373}
 #cn .dtr em.s-b{color:#B8483B}
 #cn .dspin{animation:dspin 1.6s linear infinite}
 @keyframes dspin{to{transform:rotate(360deg)}}
@@ -1940,10 +1943,14 @@ html[lang^="zh"] .inpm li.inpmh{letter-spacing:.02em}
 @media (min-width:1024px){.ptl{width:340px;flex:none;padding:24px 0}}
 .ptsub{font-size:15px;line-height:1.5;color:var(--ink2)}
 .ptsteps{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column}
-.ptsteps li{display:flex;flex-direction:column;gap:3px;padding:14px 0 14px 16px;border-left:2px solid var(--line);transition:border-color .4s,opacity .4s;opacity:.55}
-.ptsteps li.on{border-left-color:var(--ink);opacity:1}
-.ptsteps b{font-size:15px;font-weight:500;color:var(--ink)}
-.ptsteps span{font-size:13.5px;line-height:1.45;color:var(--ink2)}
+/* a step not yet reached is quieter by its colour, not by fading the whole row: at 55% its words read 4.2:1 and 2.6:1
+   (Lighthouse, 2026-12-10); in the muted colour they read 5.1:1 */
+.ptsteps li{display:flex;flex-direction:column;gap:3px;padding:14px 0 14px 16px;border-left:2px solid var(--line);transition:border-color .4s}
+.ptsteps li.on{border-left-color:var(--ink)}
+.ptsteps b{font-size:15px;font-weight:500;color:var(--muted);transition:color .4s}
+.ptsteps span{font-size:13.5px;line-height:1.45;color:var(--muted);transition:color .4s}
+.ptsteps li.on b{color:var(--ink)}
+.ptsteps li.on span{color:var(--ink2)}
 .ptpanel{position:relative;flex:1;min-width:0;max-width:852px;min-height:420px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 56px;overflow:hidden}
 .ptwin{position:relative;width:min(520px,100%);background:#fff;border:1px solid #EBEBEB;border-radius:14px;overflow:hidden}
 .ptbar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #F0F0F0;background:#FAFAFA}
@@ -2114,7 +2121,7 @@ body #agencies .agk-f .agt{color:rgba(255,255,255,.85)!important}
 #agencies .agk-p{background:#EAF1F8}
 #agencies .agk-m{background:#fff;box-shadow:inset 0 0 0 1px #DCE6F0}
 #agencies .agk-f .agh b,#agencies .agk-f small{color:var(--ink)}
-#agencies .agk-f span{color:rgba(15,27,51,.62)}
+#agencies .agk-f span{color:rgba(15,27,51,.7)}
 body #agencies .agi .agk-f .agt,body #agencies .agk-f .agt{color:#1F3F6B!important}
 #agencies .agkey .agt-f::after{background:#D5E3F2;box-shadow:inset 0 0 0 1px #B9CDE4}
 #agencies .agkey .agt-p::after{background:#EAF1F8;box-shadow:inset 0 0 0 1px #D3E0EE}
@@ -2605,7 +2612,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   #invR.fold95:not(.open95)>:nth-child(n+7){display:none}
 }
 @media (min-width:768px){#pricing .prlist+.more95,#pmCalc+.more95,#invR+.more95{display:none}}
-@media (max-width:1023px){#agTabs.fold95:not(.open95)>.agb:nth-of-type(n+5):not([aria-selected="true"]){display:none}}
+@media (max-width:1023px){#agTabs.fold95:not(.open95)>.agb:nth-of-type(n+5):not([aria-selected="true"],[aria-expanded="true"]){display:none}}
 @media (min-width:1024px){#agTabs+.more95{display:none}}
 #pricing .prlist+.more95{margin-top:4px}
 #pmCalc+.more95{justify-self:start}
@@ -2690,7 +2697,8 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   .xpmore::after{content:"";width:7px;height:7px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translate(-1px,-2px);transition:transform .2s}
   .xpmore[aria-expanded="true"]::after{transform:rotate(225deg) translate(-1px,-1px)}
   /* footer links: two even columns of 44px rows */
-  .flinks{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  /* the second column as wide as its widest link: support@placetta.com ran 9px past an even half at 375 (fit check) */
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -2934,6 +2942,11 @@ html[lang^="zh"] .c96big{font-family:var(--zhserif);font-weight:500;font-size:56
 .c96bd dt{font-size:15px;line-height:1.35;color:var(--ink)}
 .c96bd dd{margin:0;font-size:18px;font-weight:500;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .c96bd small{grid-column:1/-1;font-size:13px;line-height:1.45;color:var(--ink2)}
+/* each row's note, its button and its two boxes are <dd>s (2026-12-10): a <dl> group holds only <dt> and <dd>, and a
+   screen reader lost the list's shape at the <small> and the <button>. They draw as they did. */
+.c96bd dd.c96n{grid-column:1/-1;font-size:13px;line-height:1.45;font-weight:400;text-align:left;color:var(--ink2);white-space:normal;font-variant-numeric:normal}
+.c96bd dd.c96act{grid-column:1/-1;font-size:inherit;font-weight:400;text-align:left;white-space:normal}
+.c96bd dd.c96sl{margin-top:12px;font-size:inherit;font-weight:400;text-align:left;white-space:normal}
 .c96bd .net{border-top:1.5px solid var(--ink)}
 .c96bd .net dt{font-weight:600}
 .c96bd .net dd{font-size:22px;font-weight:600}
@@ -3770,9 +3783,14 @@ body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
 .sp-row.pre{opacity:0;transform:translateY(6px)}
 .sp-rn b{display:block;font-size:14.5px;font-weight:500;line-height:1.35;color:var(--ink)}
 .sp-rn small,.sp-rs small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--ink2)}
-.sp-rs{text-align:right;white-space:nowrap}
+/* a column, not a line: a line box takes its height from the page font's ascent, which changed by a pixel when Noto
+   Sans SC arrived and moved every row under it (0.0002 on /zh; docs/LESSONS.md, 2026-12-10) */
+.sp-rs{display:flex;flex-direction:column;align-items:flex-end;text-align:right;white-space:nowrap}
+.sp-rs > .sp-sx{height:22.4px}
 .sp-rs small{font-variant-numeric:tabular-nums}
 .sp-sx{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;line-height:1.5;color:var(--ink2)}
+/* one width whatever the status says, so a row's label doesn't move as the plan plays (layout shift, 2026-12-10) */
+.sp-rs .sp-sx{min-width:84px;justify-content:flex-end}
 .sp-sx.r{color:var(--ink)}
 .sp-sx.d{color:#2F7A4C}
 .sp-sx.d::before{content:"";width:12px;height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232F7A4C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -4040,8 +4058,8 @@ html[lang^="zh"] .pt97c h3{font-family:var(--zhserif);font-weight:500;font-size:
 .cr-eyes{transform-box:fill-box;transform-origin:center;animation:cr-blink 6.2s ease-in-out calc(var(--d) * 2.3) infinite}
 @keyframes cr-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes cr-blink{0%,93%,100%{transform:scaleY(1)}95.5%{transform:scaleY(.12)}}
-/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer and a
-   gingerbread man, in place of the lychee, the latte and the mangosteen. Off season, or with no script, none of it shows. */
+/* the holidays (site/crew.js, Dec 1 to Jan 6): Odelia's maroon hat, a store's Odelia in a green one, a reindeer, a
+   gingerbread man and a nutcracker, in place of the lychee, the latte, the mangosteen and the peach bun. Off season, or with no script, none of it shows. */
 .cr-x,.cr-hat{display:none}
 .cr-xmas .cr-x{display:block}
 .cr-xmas .cr-hat{display:inline}
@@ -4352,6 +4370,19 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 /* 2 ready plans under the box: one tap instead of typing (Grok Bot's "start with a Bot that knows the job", moved to
    the first screen). Filled by landing.js from the same list as the cards further down. */
 .hx{display:flex;align-items:center;gap:8px;margin:0;min-width:0;font-size:14px;line-height:20px;color:rgba(255,255,255,.78)}
+/* the example plans arrive from plan/index.json about a second after the page: their row holds its place meanwhile,
+   so nothing below it moves (Lighthouse desktop measured CLS 0.138 from this one row, 2026-12-09) */
+.hx.hx-wait{visibility:hidden;min-height:32px}
+@media (max-width:767px){html body .hero .hx.hx-wait{min-height:60px!important}}
+/* the brand logos are put in the row by the script: the row is their height before they arrive, so the demo below
+   doesn't drop 35px a moment after the page draws (CLS 0.134 at 1350px, 2026-12-09) */
+#mqt{min-height:32px}
+@media (min-width:768px){#mqt{min-height:40px}}
+@media (min-width:1024px){#mqt{min-height:42px}}
+/* and the line under the box ("Nothing filed or paid without your approval"), which the script writes in: one line's
+   height while it's empty */
+html body .hero .htr:empty{min-height:20px}
+@media (max-width:1023px){html body .hero .htr:empty{min-height:19px}}
 .hx[hidden]{display:none!important}
 .hx>span:first-child{flex:none;white-space:nowrap}
 .hx-r{display:flex;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -4437,7 +4468,7 @@ html body .hero.l10 .starter:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,
 html.hv{
   --hv-dark:#0F0E0D; --hv-dark-d:#2B2926;
   --bg:#FAFAF9; --card:#F2F1EF; --line:#E4E2DD; --chip:#F2F1EF; --offbg:#F2F1EF;
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; /* muted reads 5.1:1 on the page and at least 4.5:1 on every card (2026-12-09; was #8C8982, 3.3:1) */
   --navy:#0F0E0D; --navy2:#0F0E0D; --sky:#E4E2DD;
   --gs:#706D66; --gs-d:#33312C; --gs-ink:#33312C; --gs-l:#E4E2DD; --gs-ll:#E9E7E3;
   --soft:rgba(15,14,13,.05); --bd:rgba(15,14,13,.08);
@@ -4772,7 +4803,7 @@ html.hv body .sp-win{background:#fff!important;border:0!important;border-radius:
 html.hv body #how.sps .sp-note{margin-top:20px!important;color:var(--muted)!important}
 /* the bands that land13 set dark are the page's own white; the close stands on the tint */
 html.hv body #commitments,html.hv body #partners,html.hv body .ctas,html.hv body footer,html.hv body .lrow{
-  --ink:#0F0E0D; --ink2:#56534D; --muted:#8C8982; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
+  --ink:#0F0E0D; --ink2:#56534D; --muted:#6D6B65; --faint:#B5B2AB; --line:#E4E2DD; --card:#F2F1EF; --chip:#F2F1EF;
   --soft:rgba(15,14,13,.05); --gs:#706D66; --gs-ink:#33312C; --gs-d:#33312C; --bd:rgba(15,14,13,.08);
   background:var(--bg)!important;color:var(--ink)!important}
 html.hv body .ctas.ctas.ctas{background:var(--card)!important}
@@ -4870,8 +4901,13 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 .pt97l img.pt97tt{height:34px}
 .pt97l img.pt97bp{height:34px}
 .pt97l img.pt97sm{height:22px}
-@media (min-width:1024px){.pt97l img.pt97tt{height:30px}.pt97l img.pt97bp{height:30px}.pt97l img.pt97sm{height:20px}}
-@media (max-width:767px){.pt97more{margin-top:14px}.pt97l img.pt97tt{height:28px}.pt97l img.pt97bp{height:28px}.pt97l img.pt97sm{height:18px}}
+.pt97l img.pt97it{height:21px}
+@media (min-width:1024px){.pt97l img.pt97tt{height:30px}.pt97l img.pt97bp{height:30px}.pt97l img.pt97sm{height:20px}.pt97l img.pt97it{height:19px}}
+/* four partners behind "See more" (Dec 11, Intuit joined TikTok, bp and Siemens): four across where they fit, two by two
+   below that, so no row ends with one card on its own */
+@media (min-width:1024px) and (max-width:1199px){.pt97more{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
+@media (min-width:1200px){.pt97more{grid-template-columns:repeat(4,minmax(0,1fr))}.pt97more .pt97c{padding:36px 30px 30px}.pt97more .pt97c h3{font-size:30px}html[lang^="zh"] .pt97more .pt97c h3{font-size:27px}}
+@media (max-width:767px){.pt97more{margin-top:14px}.pt97l img.pt97tt{height:28px}.pt97l img.pt97bp{height:28px}.pt97l img.pt97sm{height:18px}.pt97l img.pt97it{height:17px}}
 .pt97x{display:flex;justify-content:center;margin-top:32px}
 .pt97b{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border:0;border-radius:999px;background:rgba(15,14,13,.06);color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
 .pt97b:hover{background:rgba(15,14,13,.1)}
@@ -4896,4 +4932,29 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 .fask svg{display:block;width:16px;height:16px}
 /* the slogan in Chinese is Su Shi's own couplet, the one our name comes from (一点浩然气，千里快哉风, Dec 7): set in the
    Chinese serif, as the English is in Newsreader, not in the bold sans every other footer line uses */
-html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
+html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
+
+/* The footer's foot: "Designed in USA" and the language picker (site/locale.js draws it and keeps its look), bottom
+   right, the way OpenAI's and Anthropic's footers end. */
+.fbase{display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;margin-top:18px;padding-inline:8px}
+@media (min-width:1024px){.fbase{padding-inline:0}}
+.fbase .fmade{margin:0!important}
+.fbase .fcp{margin:0;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.flocale{margin-left:auto}
+@media (max-width:720px){
+  .fbase{flex-direction:column;align-items:flex-start;margin-top:14px}
+  .flocale{margin-left:0}
+}
+/* a language read right to left: the page mirrors, the picker's list too */
+
+/* security and compliance, under the footer links (Dec 13): one quiet row like devin.ai's and openai.com's, each a
+   line icon centered with its name and status; every one says "In progress" until its report or page exists */
+.fcomp{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:40px;padding-inline:8px}
+.fc{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none}
+.fc svg{width:28px;height:28px;flex:none;color:var(--ink,#111)}
+.fc span{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.fc b{font-size:13px;font-weight:500;color:var(--ink,#111)}
+.fc i{font-style:normal;font-size:12px}
+.fc:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}}
+@media (min-width:768px){.fcomp{padding-inline:0;gap:16px 40px}}

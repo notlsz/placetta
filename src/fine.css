@@ -33,7 +33,7 @@
   --warm-soft: #F7EFDC;
   --lift: 0 0 0 1px rgba(20, 20, 19, .06), 0 28px 60px -32px rgba(20, 20, 19, .28), 0 4px 14px rgba(20, 20, 19, .04);
   --frost: 0 0 0 1px rgba(20, 20, 19, .07), 0 14px 32px -22px rgba(20, 20, 19, .22);
-  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --serif: "Newsreader", "Newsreader Georgia", "Newsreader Times", "Newsreader Noto", "Newsreader DejaVu", "Iowan Old Style", Georgia, serif;
   --hair: inset 0 0 0 1px var(--line);
 }
 
@@ -63,8 +63,8 @@ html:not([lang^="zh"]) .page.home > .dtn h2 { font-size: 28px; line-height: 34px
 .dtn { background: var(--card); box-shadow: var(--hair); }
 
 /* 4. one filled button, in ink; the rest are outlines or words */
-:is(.pill.quiet, .sbtn.quiet, .pill.primary, .hm-start-g > button) { background: var(--card); box-shadow: var(--hair); color: var(--ink); }
-:is(.pill.quiet, .sbtn.quiet, .pill.primary, .hm-start-g > button):hover:not(:disabled) { background: var(--mist); }
+:is(.pill.quiet, .sbtn.quiet, .pill.primary, .hm-start-g button) { background: var(--card); box-shadow: var(--hair); color: var(--ink); }
+:is(.pill.quiet, .sbtn.quiet, .pill.primary, .hm-start-g button):hover:not(:disabled) { background: var(--mist); }
 .sbtn.line { box-shadow: var(--hair); }
 
 /* the composer: a white field with one line and a soft shadow, the way Claude's and ChatGPT's sit on the page */
@@ -176,8 +176,8 @@ html[lang^="zh"] .page.home.simple-home > .dtn h2 { font-size: 24px; line-height
 
 .page.home.simple-home > .hm-start { order: 6; margin: 28px 0 auto; padding-bottom: 40px; }
 .page.home.simple-home .hm-start-g { justify-content: center; }
-.page.home.simple-home .hm-start-g > button { height: 34px; padding: 0 14px 0 11px; font-size: 13.5px; font-weight: 400; color: var(--ink2); }
-.page.home.simple-home .hm-start-g > button svg { width: 15px; height: 15px; color: var(--ink3); }
+.page.home.simple-home .hm-start-g button { height: 34px; padding: 0 14px 0 11px; font-size: 13.5px; font-weight: 400; color: var(--ink2); }
+.page.home.simple-home .hm-start-g button svg { width: 15px; height: 15px; color: var(--ink3); }
 
 .page.home.simple-home .hm-segs, .page.home.simple-home .hm-goal-bar { order: 7; width: 100%; max-width: none; margin: 0; }
 .page.home.simple-home .hm-segs i { height: 3px; border-radius: 2px; }
@@ -213,6 +213,7 @@ dl.wm-stats { gap: 6px 24px; margin: 0 0 18px; }
 dl.wm-stats > div { flex: 0 0 auto; flex-direction: row-reverse; align-items: baseline; gap: 6px; }
 dl.wm-stats dd, html:not([lang^="zh"]) dl.wm-stats dd { font-family: inherit; font-size: 14.5px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
 dl.wm-stats dt { font-size: 14.5px; line-height: 22px; color: var(--ink2); white-space: nowrap; }
+@media (max-width: 480px) { dl.wm-stats { display: grid; grid-template-columns: repeat(var(--wm-n, 3), max-content); } }
 @media (max-width: 640px) { dl.wm-stats { gap: 4px 16px; } dl.wm-stats dd, html:not([lang^="zh"]) dl.wm-stats dd, dl.wm-stats dt { font-size: 13.5px; line-height: 20px; } }
 
 /* Documents: a list of files, one a row, on the page */

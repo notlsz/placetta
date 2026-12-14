@@ -1,7 +1,8 @@
-import { B, same, type Approval, type Audit, type Doc, type Workspace } from "../model";
+import { B, same, type Approval, type Audit, type Workspace } from "../model";
 import type { AgencyLogin, Billing, DocRow, Filing, Integration, Me, Role, TermsStatus } from "./api";
 import type { HqRow } from "../hq";
 import type { Purchase } from "../spend.ts";
+import { storedDocs } from "../storedDocs";
 
 /** Everything a signed-in workspace starts with. */
 export type CloudSession = {
@@ -35,7 +36,6 @@ export type CloudSession = {
 
 export { normalizeState as normalize } from "../core";
 
-const kindOf = (name: string) => (name.split(".").pop()?.toLowerCase() ?? "pdf") as Doc["kind"];
 const money = (n: number) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 /**
@@ -63,12 +63,7 @@ export function withServer(w: Workspace, filings: Filing[], docs: DocRow[], purc
   const latest = new Map<string, Filing>();
   for (const f of filings) if (f.status !== "canceled" && !latest.has(f.app_id)) latest.set(f.app_id, f);   // newest first
   const pay: Approval[] = [];
-  const known = new Set(w.docs.map(d => d.path).filter(Boolean));
-  const extra: Doc[] = docs.filter(d => !known.has(d.path)).map(d => ({
-    id: "doc-" + d.id, name: d.name, kind: kindOf(d.name), size: d.size, at: d.created_at, app: d.app_id ?? undefined, path: d.path,
-    by: d.source === "agency" ? "agency" : d.source === "team" ? "team" : d.source === "agent" ? "agent" : "you",
-    tag: d.filing_id ? B("Receipt", "收据") : d.source === "agency" ? B("From the agency", "机构发来") : B("Uploaded", "已上传"),
-  }));
+  const extra = storedDocs(w.docs, docs);
   const allDocs = [...extra, ...w.docs];
   const apps = w.apps.map(a => {
     const f = latest.get(a.id);

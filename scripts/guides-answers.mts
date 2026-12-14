@@ -314,4 +314,32 @@ export const ANSWERS: Answer[] = [
          zh: "可以。德州法律不限制谁可以设立或持有企业实体，不需要是美国公民或居民；组织人只须具备订立合同的能力。LLC 向州务卿提交 205 表即可设立。" },
     forms: ["tx-205", "irs-ss4"], plan: [{ place: "houston", seg: "restaurant" }, { place: "dallas", seg: "retail" }, { place: "fort-worth", seg: "restaurant" }],
   },
+  {
+    slug: "how-much-does-a-liquor-license-cost-in-new-york",
+    q: { en: "How much does a restaurant beer and wine license cost in New York City?", zh: "纽约市餐厅啤酒和葡萄酒执照要多少钱？" },
+    a: { en: "$1,060 to start: $960 for the 2-year Restaurant Wine license in New York City's counties plus a $100 filing fee, from the State Liquor Authority's fee chart. It covers beer and wine with meals in a restaurant with a kitchen and a full menu; serving spirits takes an On-Premises Liquor license instead. The community board must be notified 30 days before you apply, and the license renews every 2 years.",
+         zh: "起步 1,060 美元：据纽约州酒类管理局收费表，纽约市各县 2 年期餐厅葡萄酒执照 960 美元，另加 100 美元申请费。适用于有厨房和完整菜单、随餐供应啤酒和葡萄酒的餐厅；供应烈酒须改申请堂饮酒类执照。申请前须提前 30 天通知社区委员会，执照每 2 年续期。" },
+    forms: ["ny-sla-rw"], plan: [{ place: "new-york-city", seg: "restaurant" }],
+  },
+  {
+    slug: "washington-restaurant-liquor-license-cost",
+    q: { en: "How much does a beer and wine license cost for a restaurant in Washington State?", zh: "华盛顿州餐厅啤酒和葡萄酒执照要多少钱？" },
+    a: { en: "$600 a year for beer and wine together, or $300 for one of them, under RCW 66.24.320. You add it to your Washington business license as a liquor license application, through the Department of Revenue's online system, and it renews every year.",
+         zh: "根据华盛顿州法典 RCW 66.24.320，啤酒和葡萄酒合并每年 600 美元，单项 300 美元。通过州税务局在线系统，作为酒类执照申请附加在华盛顿州营业执照上，每年续期。" },
+    forms: ["wa-lcb"], plan: [{ place: "seattle", seg: "restaurant" }],
+  },
+  {
+    slug: "texas-restaurant-alcohol-permit",
+    q: { en: "Which alcohol permit does a restaurant need in Texas?", zh: "德州餐厅需要哪种酒类许可证？" },
+    a: { en: "For beer and wine, the Wine and Malt Beverage Retailer's Permit (BG) from the Texas Alcoholic Beverage Commission; to serve spirits too, a Mixed Beverage (MB) permit. The application goes in with the Required Certifications form, signed by the city and county officials where the restaurant is.",
+         zh: "只供应啤酒和葡萄酒，向德州酒类饮料委员会申请葡萄酒和麦芽饮料零售许可证（BG）；同时供应烈酒，须申请混合饮料许可证（MB）。申请须附由餐厅所在市、县官员签署的必要认证表。" },
+    forms: ["tx-tabc"], plan: [{ place: "houston", seg: "restaurant" }, { place: "dallas", seg: "restaurant" }, { place: "austin", seg: "restaurant" }],
+  },
+  {
+    slug: "food-handler-vs-food-manager-california",
+    q: { en: "Food handler card or food manager certificate: which does a California restaurant need?", zh: "加州餐厅需要食品处理员卡还是食品经理证书？" },
+    a: { en: "Both, for different people. At least one owner or employee passes an accredited food protection manager exam, within 60 days of opening or of a change of owner, and renews every 5 years. Every other employee who prepares, stores or handles food gets a California Food Handler Card within 30 days of hire, good for 3 years; anyone with a valid manager certificate is exempt. Keep both on file for the inspector.",
+         zh: "两者都要，对象不同。至少一名业主或员工须通过认证机构的食品保护经理考试，在开业或更换业主后 60 天内取得，每 5 年更新。其他制作、储存或处理食品的员工须在入职 30 天内取得加州食品处理员卡，有效期 3 年；持有有效经理证书者免办。两者都须留存备检。" },
+    forms: ["ca-food-manager", "ca-food-handler"], plan: [{ place: "los-angeles", seg: "restaurant" }, { place: "san-francisco", seg: "restaurant" }],
+  },
 ];

@@ -48,6 +48,11 @@ export function landingData(html) {
   return { T: ctx.T, FAQ, TIERS };
 }
 
+/** The landing's sample plan (PLAN) and the day its week 1 starts (W0), for drawing the demo card into the page. */
+export function landingDemo(js) {
+  return { PLAN: run("(" + cutDecl(js, "PLAN").code + ")"), W0: run("(" + cutDecl(js, "W0").code + ")", { Date }) };
+}
+
 /** The Help Center: its UI strings, sections and articles, the start and featured lists and the icons. */
 export function helpData(html) {
   const names = ["UI", "IC", "CHEV", "S", "START", "FEAT"];

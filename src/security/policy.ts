@@ -43,7 +43,7 @@ export type Scope = "read" | "plan" | "write" | "draft" | "send" | "file" | "pay
  *  app_write from what their server declares. */
 export const TOOL_SCOPES: Record<string, Scope> = {
   find_official_forms: "read", plan_markets: "read", network_lessons: "read", skill_read: "read", memory_search: "read", search_past_chats: "read", show_licenses: "read", show_in_app: "read", memory_recall: "read",
-  city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", license_rules: "read", search_email: "read", read_email: "read",
+  city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", seller_template: "read", license_rules: "read", search_email: "read", read_email: "read",
   // src/live.ts study_tutorial: a tutorial the person sent (a recording, screenshots, a PDF guide, a video), read; changes nothing
   study_tutorial: "read",
   find_files: "read", get_income: "read", get_bank: "read", get_sales: "read", get_staff: "read", read_comments: "read", connected_locations: "read", company_profile: "read", read_calendar: "read",
@@ -63,7 +63,7 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   memory_save: "write", review_documents: "write", draft_document: "write", import_file: "write", add_calendar_event: "write", set_budgets: "write",
   // src/docFill.ts: lists what the owner's own document has to fill (read) or saves a filled copy beside it (write);
   // the original is never changed and nothing is sent
-  fill_document: "write", find_documents: "read", draft_sheet: "write", read_records: "read",
+  fill_document: "write", get_official_form: "write", find_documents: "read", draft_sheet: "write", read_records: "read",
   // agent memory (src/odeliaMemory/context.ts): a suggestion only waits for an owner or admin, so it is a draft
   memory_suggest: "draft",
   // src/replicate.ts: plans new locations like a store and puts one card up; nothing opens until an owner approves it

@@ -80,7 +80,7 @@ export function trustSnapshot(ws: Workspace, storeId: string, today: string): Tr
   const personal = new Set(ws.apps.filter(a => a.yours === "certificate").map(a => a.id));
   const r = buildReport(ws, today, { store: storeId });
   return {
-    business: ws.business, store: store.name, address: store.address, stage: store.stage, as_of: today,
+    business: r.business, store: store.name, address: store.address, stage: store.stage, as_of: today,
     rows: r.rows.filter(x => !personal.has(x.id)).map(x => ({
       id: x.id, name: x.name, status: x.status, level: x.status === "held" ? undefined : x.level, confirmed: x.confirmed, shared: x.shared || undefined,
       agency: x.agency, source: x.source?.url, expires: x.expires ?? (x.status === "approved" ? x.nextRenewal : undefined),
@@ -170,7 +170,7 @@ export function footerLink(origin: string, ref: string | null | undefined, lang:
 
 /** A page's headline, in the viewer's words: "3 of 5 licenses and permits in good standing". */
 export function headline(c: TrustView["counts"], lang: "en" | "zh", licensed = false): string {
-  if (licensed && c.total) return lang === "zh" ? `执照齐全：${c.total} 项执照与许可全部有效` : `Fully licensed: all ${c.total} licenses and permits active`;
+  if (licensed && c.total) return lang === "zh" ? `执照齐全：${c.total} 项执照与许可全部有效` : c.total === 1 ? "Fully licensed: its license is active" : `Fully licensed: all ${c.total} licenses and permits active`;
   if (!c.total) return lang === "zh" ? "暂无可显示的执照或许可" : "No licenses or permits to show yet";
   return lang === "zh" ? `${c.total} 项执照与许可中，${c.good} 项状态良好` : `${c.good} of ${c.total} licenses and permits in good standing`;
 }

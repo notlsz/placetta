@@ -1,3 +1,4 @@
+import { nOf } from "../count.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ZhButtons } from "../hant";
 import App from "../App";
@@ -39,6 +40,7 @@ import { partnerMe } from "./partnersApi";
 import { Paywall, Verified } from "./Paywall";
 import { EarlyAccess } from "./EarlyAccess";
 import { captureMcpAuth, McpConsent, pendingMcpAuth } from "./McpConsent";
+import { landingWorkspace } from "./link";
 
 /* Signed-in Placetta: sign in with Google, Microsoft or an email code, then two-step sign-in if it's on.
    Invites to a teammate's workspace are accepted on sign-in. New businesses start with onboarding (and the filing
@@ -47,6 +49,21 @@ import { captureMcpAuth, McpConsent, pendingMcpAuth } from "./McpConsent";
 
 const readLang = (): Lang => { try { const v = localStorage.getItem("placetta-lang") ?? localStorage.getItem("placetta-agent-lang"); if (v === "en" || v === "zh") return v; } catch { /* blocked */ } return navigator.language?.toLowerCase().startsWith("zh") ? "zh" : "en"; };
 const lastWs = { get: () => { try { return localStorage.getItem("placetta-ws") ?? ""; } catch { return ""; } }, set: (v: string) => { try { localStorage.setItem("placetta-ws", v); } catch { /* blocked */ } } };
+/** The workspace to open next (src/cloud/link.ts landingWorkspace): the one a link names, else the last one opened here.
+ *  Read at each step before the workspace opens (setting a password, the age question, two-step), so an invited person
+ *  lands in the workspace they were invited to. */
+const wanted = () => { try { return landingWorkspace(location.search, lastWs.get()); } catch { return lastWs.get(); } };
+
+/** The one-time code from AWS Marketplace's fulfillment URL (#aws_link=...), taken out of the address as soon as this
+ *  module loads and kept in this tab until a workspace owner links it (sign-in may come first). */
+function awsLinkCode(): string | null {
+  const m = /^#aws_link=([A-Za-z0-9_-]{43})$/.exec(location.hash);
+  try {
+    if (m) { sessionStorage.setItem("placetta-aws-link", m[1]); history.replaceState(null, "", location.pathname + location.search); }
+    return sessionStorage.getItem("placetta-aws-link");
+  } catch { return m?.[1] ?? null; }
+}
+if (typeof location !== "undefined") awsLinkCode();
 
 function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => void; children: React.ReactNode }) {
   const [doc, setDoc] = useState<string | null>(null);
@@ -309,7 +326,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     : step === "confirm" ? L(B(`We sent a confirmation link to ${email}. Open it, then sign in with your password.`, `确认链接已发送至 ${email}。打开链接后，用密码登录。`))
     : step === "reset" ? L(B(`If there's an account for ${email}, we sent it a link to set a new password. Open it on this device.`, `如果 ${email} 已注册，我们已向其发送设置新密码的链接。请在此设备上打开。`))
     : step === "password" ? null
-    : start ? L(B(`Sign in or create an account to open it: ${start.permits ?? 0} permits for ${start.what} in ${startPlace}, in order.`, `登录或创建账户即可打开：${startPlace}${start.what}需要的 ${start.permits ?? 0} 项许可，已按顺序排好。`))
+    : start ? L(B(`Sign in or create an account to open it: ${nOf(start.permits ?? 0, "permit")} for ${start.what} in ${startPlace}, in order.`, `登录或创建账户即可打开：${startPlace}${start.what}需要的 ${start.permits ?? 0} 项许可，已按顺序排好。`))
     : hand ? L(B("Confirm your email to keep it. Odelia starts on your first application right after.", "确认邮箱即可保存。随后 Odelia 就开始填写第一份申请。"))
     : came ? L(B(`Sign in or create an account to open it: ${came}. Free, no card.`, `登录或创建账户即可打开：${came}。免费，无需绑卡。`))
     : L(B("New or invited? Sign in with your work email.", "新用户或受邀成员，请用工作邮箱登录。"));
@@ -945,6 +962,10 @@ export function CloudRoot() {
       const mcpReq = pendingMcpAuth();
       if (mcpReq) { setPhase({ k: "mcp", email: me.email, req: mcpReq, rows: rows.filter(r => r.role === "owner" || r.role === "admin").map(r => ({ id: r.id, name: r.name })), start: row.id }); return; }
       if (joined) notice = lang === "zh" ? `已加入 ${joined} 个团队工作区。` : `You joined ${joined} team workspace${joined > 1 ? "s" : ""}.`;
+      // A link named a workspace this person isn't on (an invite that ran out or was withdrawn, or they were removed):
+      // say so, rather than opening another workspace with no word about the one they expected.
+      const named = landingWorkspace(location.search, "");
+      if (named && !joined && !rows.some(r => r.id === named) && !notice) notice = L(B("You're not on the workspace that link was for. If you were invited, the invite may have expired or been withdrawn: ask the person who invited you to send it again.", "您不在该链接对应的工作区中。如果您是受邀加入的，邀请可能已过期或被撤回，请让邀请人重新发送。"));
       lastWs.set(row.id);
       const params = new URLSearchParams(location.search);
       if (params.get("connect_finish")) {
@@ -965,6 +986,25 @@ export function CloudRoot() {
       if (params.get("billing") === "cancel" || params.get("billing") === "canceled") notice = lang === "zh" ? "已取消付款。" : "Checkout canceled.";
       // a brand's invite link (src/hqPlan.ts inviteLink): kept for Settings, Team, Headquarters, where an owner joins
       if (params.get("hq")) { try { sessionStorage.setItem("placetta-hq-invite", params.get("hq")!); } catch { /* storage off */ } notice = lang === "zh" ? "品牌邀请：在“设置 > 团队 > 总部”中点“加入品牌”。" : "A brand invited you: choose Join the brand in Settings, Team, Headquarters."; }
+      // AWS Marketplace: the fulfillment URL sends a buyer here with a one-time code in the fragment (kept across
+      // sign-in in sessionStorage, by awsLinkCode below). An owner links that AWS license to this workspace.
+      const awsCode = awsLinkCode();
+      if (awsCode) {
+        if (row.role === "owner") {
+          const r = await api.awsLink(row.id, awsCode);
+          try { sessionStorage.removeItem("placetta-aws-link"); } catch { /* storage off */ }
+          notice = r.ok
+            ? (lang === "zh" ? `已关联 AWS Marketplace 订阅：${r.stores ?? 0} 家门店的门店方案由 AWS 计费。` : `AWS Marketplace subscription linked: the store plan for ${r.stores ?? 0} ${r.stores === 1 ? "store is" : "stores are"} billed through AWS.`)
+            : r.code === "linked_elsewhere" ? (lang === "zh" ? "这个 AWS 订阅已关联到另一个工作区。" : "That AWS subscription is already linked to another workspace.")
+            : (lang === "zh" ? "AWS Marketplace 链接已过期。请在 AWS Marketplace 中再次点击“设置您的账户”。" : "That AWS Marketplace link has expired. Choose Set up your account in AWS Marketplace again.");
+        } else notice = lang === "zh" ? "只有工作区所有者可以关联 AWS Marketplace 订阅。" : "Only a workspace owner can link an AWS Marketplace subscription.";
+      }
+      if (/^#aws=/.test(location.hash)) {
+        notice = location.hash === "#aws=linked"
+          ? (lang === "zh" ? "这个 AWS Marketplace 订阅已关联。" : "This AWS Marketplace subscription is already linked.")
+          : (lang === "zh" ? "AWS Marketplace 未能完成设置，未收取任何费用。请在 AWS Marketplace 中重试，或联系 support@placetta.com。" : "AWS Marketplace couldn't finish setting up. Nothing was charged. Try again from AWS Marketplace, or write to support@placetta.com.");
+        history.replaceState(null, "", location.pathname + location.search);
+      }
       const backFromCheckout = params.get("billing") === "success";
       if ([...params.keys()].length) history.replaceState(null, "", location.pathname + location.hash);
       void api.rememberLang(lang);
@@ -1016,7 +1056,7 @@ export function CloudRoot() {
           const fresh = !!u?.created_at && Date.now() - Date.parse(u.created_at) < 30 * 60_000;
           if (u?.email && (r.kind === "session" || fresh)) { setPhase({ k: "verified", email: u.email, fresh, texted: !api.PREVIEW && !!pendingStart() }); return; }
         }
-        void open(new URLSearchParams(location.search).get("ws") || lastWs.get());
+        void open(wanted());
       });
     };
     void link.then(async r => {
@@ -1033,7 +1073,7 @@ export function CloudRoot() {
     });
     return () => sub.unsubscribe();
   }, [open, setPhase]);
-  const recovered = () => { recovering.current = false; booted.current = true; void open(lastWs.get()); };
+  const recovered = () => { recovering.current = false; booted.current = true; void open(wanted()); };
 
   // Sign in, sign up, reset, two-step and setup are always light; the workspace follows the person's appearance setting.
   const gate = phase.k !== "app" && phase.k !== "hq" && phase.k !== "partner";
@@ -1050,8 +1090,8 @@ export function CloudRoot() {
     <Frame lang={lang} setLang={setLang}>
       {phase.k === "loading" && <div className="gate-card"><div className="gate-bot"><GateBot busy /></div><p className="gate-sub">{L(B("Opening your workspace…", "正在打开工作区…"))}</p></div>}
       {phase.k === "signin" && <PlanFirst lang={lang}><SignIn lang={lang} start={start?.peek?.status === "ok" ? start.peek : null} note={linkNote} key={linkNote ? "note" : "plain"} /></PlanFirst>}
-      {phase.k === "claim" && <ClaimStart lang={lang} email={phase.email} token={phase.token} peek={phase.peek} onDone={(id, n) => { setStart(null); void open(id, n); }} onSkip={() => { clearStart(); setStart(null); void open(lastWs.get()); }} />}
-      {phase.k === "welcome" && <SetPassword lang={lang} invited onDone={() => void open(lastWs.get())} onCancel={() => void open(lastWs.get())} />}
+      {phase.k === "claim" && <ClaimStart lang={lang} email={phase.email} token={phase.token} peek={phase.peek} onDone={(id, n) => { setStart(null); void open(id, n); }} onSkip={() => { clearStart(); setStart(null); void open(wanted()); }} />}
+      {phase.k === "welcome" && <SetPassword lang={lang} invited onDone={() => void open(wanted())} onCancel={() => void open(wanted())} />}
       {phase.k === "recover" && <SetPassword lang={lang} onDone={recovered} onCancel={() => { recovering.current = false; void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "sso" && (
         <div className="gate-card">
@@ -1064,23 +1104,23 @@ export function CloudRoot() {
           <button type="button" className="lnk" onClick={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }}>{L(B("Sign out", "退出登录"))}</button>
         </div>
       )}
-      {phase.k === "age" && <AgeGate lang={lang} onDone={() => void open(lastWs.get())}
+      {phase.k === "age" && <AgeGate lang={lang} onDone={() => void open(wanted())}
         onRefused={() => { void api.signOut().catch(() => undefined).then(() => setPhase({ k: "age_refused" })); }}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "age_refused" && <AgeRefused lang={lang} onBack={() => setPhase({ k: "signin" })} />}
-      {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(lastWs.get())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
+      {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(wanted())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "mcp" && <McpConsent lang={lang} email={phase.email} req={phase.req} rows={phase.rows} start={phase.start} onDone={() => void open(phase.start)} />}
       {phase.k === "verified" && <Verified lang={lang} email={phase.email} fresh={phase.fresh} texted={phase.texted}
-        onGo={() => void open(new URLSearchParams(location.search).get("ws") || lastWs.get())}
+        onGo={() => void open(wanted())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "pay" && <Paywall lang={lang} email={phase.email} row={phase.row} rows={phase.rows} pending={phase.pending}
         onPaid={() => void open(phase.row.id)} onSwitch={id => void open(id)}
         onHq={phase.hq.length ? () => setPhase({ k: "hq", email: phase.email, rows: phase.hq }) : undefined}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
-      {phase.k === "early" && <EarlyAccess lang={lang} email={phase.email} waitlisted={phase.waitlisted} onIn={() => void open(lastWs.get())}
+      {phase.k === "early" && <EarlyAccess lang={lang} email={phase.email} waitlisted={phase.waitlisted} onIn={() => void open(wanted())}
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "onboard" && <Onboard lang={lang} email={phase.email} agreedAtSignup={!!phase.agreed} note={phase.note} onCreated={id => void open(id)} onCancel={phase.back !== undefined ? () => void open(phase.back!) : undefined} />}
-      {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(lastWs.get())}>{L(B("Try again", "重试"))}</button></div>}
+      {phase.k === "error" && <div className="gate-card"><h1>{L(B("Something went wrong.", "出了点问题。"))}</h1><p className="gate-sub">{phase.msg}</p><button type="button" className="sbtn ink" onClick={() => void open(wanted())}>{L(B("Try again", "重试"))}</button></div>}
     </Frame>
   );
 }

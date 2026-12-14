@@ -75,7 +75,7 @@ if (process.env.SUPABASE_ACCESS_TOKEN) {
     if (r.ok && Array.isArray(rows)) {
       checked.push("sweep");
       const age = rows[0]?.age;
-      if (typeof age === "number" && age > 5400) find("sweep", "stale", "high", "the customers' Sentinel sweep has stopped", `No business was reviewed for ${Math.round(age / 60)} minutes; it runs every 30. Check tick() (migration 20261209150000_sentinel) and the monitor function's logs for "sentinel".`);
+      if (typeof age === "number" && age > 5400) find("sweep", "stale", "high", "the customers' Sentinel sweep has stopped", `No business was reviewed for ${Math.round(age / 60)} minutes; it runs every 30. Check tick() (migration 20261214070000_sentinel) and the monitor function's logs for "sentinel".`);
     }
   } catch (e) { console.error("sweep check", String(e).slice(0, 200)); }
 }

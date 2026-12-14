@@ -47,7 +47,7 @@ jobs:
         id: scope
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then echo "run=1" >> "$GITHUB_OUTPUT"; exit 0; fi
-          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(src/(live|serverRun|skills|autonomy|guard|harness|jobs|finish|toolArgs|toolIntent)\.ts|src/forms/|src/prompt/|supabase/functions/(_shared/llm|_shared/stream|agent-run/)|scripts/live-eval\.ts|scripts/eval/|scripts/fixtures/eval/)'; then echo "run=1" >> "$GITHUB_OUTPUT"; else echo "run=0" >> "$GITHUB_OUTPUT"; echo "Nothing the agent runs changed: no live evaluation needed." >> "$GITHUB_STEP_SUMMARY"; fi
+          if git diff --name-only "origin/${{ github.base_ref }}...HEAD" | grep -Eq '^(src/(live|serverRun|skills|autonomy|guard|harness|jobs|finish|toolArgs|toolIntent|agent|agentCore|model|sampleScope|answer)\.ts|src/forms/|src/plan/|src/prompt/|supabase/functions/(_shared/llm|_shared/stream|agent-run/)|scripts/live-eval\.ts|scripts/eval/|scripts/fixtures/eval/)'; then echo "run=1" >> "$GITHUB_OUTPUT"; else echo "run=0" >> "$GITHUB_OUTPUT"; echo "Nothing the agent runs changed: no live evaluation needed." >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.scope.outputs.run == '1'
         with: { node-version: 22, cache: npm }
@@ -60,6 +60,13 @@ jobs:
           path: .eval-baseline
           key: eval-baseline-${{ github.run_id }}
           restore-keys: eval-baseline-
+      # a skipped evaluation must be seen, not read as a pass: the release checklist (docs/RELEASE-CHECKLIST.md) counts
+      # a release whose evaluation never ran as not evaluated
+      - name: Say so when no model key is set
+        if: steps.scope.outputs.run == '1' && env.ANTHROPIC_API_KEY == '' && env.GEMINI_API_KEY == '' && env.OPENAI_API_KEY == ''
+        run: |
+          echo "::warning title=Live evaluation skipped::No model key is set, so Odelia was not evaluated on real models for this change."
+          echo "**Live evaluation skipped: no model key.** This change was not evaluated on real models (docs/RELEASE-CHECKLIST.md)." >> "$GITHUB_STEP_SUMMARY"
       - name: Live evaluation (skips without a key)
         if: steps.scope.outputs.run == '1'
         run: |

@@ -6,7 +6,7 @@
 // every automated read, so its steps are quoted from the law they apply. IMSS's pages refused every read too, so the
 // employer registration abstains and names IMSS.
 import type { OfficialForm, Segment } from "./registry";
-import { E } from "./europe";
+import { E } from "./euEntry";
 
 type T = readonly [string, string];
 const PREMISES: Segment[] = ["restaurant", "retail", "warehouse"];

@@ -52,7 +52,7 @@ const VARIANTS: Variant[] = (opt("ab", "") || opt("variant", "default")).split("
 const HISTORY = resolve(process.env.LIVE_EVAL_ROOT ?? process.cwd(), opt("history", "docs/eval-history"));
 const GATE = opt("gate", ""), LABEL = opt("label", ""), COMMIT = opt("commit", process.env.GITHUB_SHA ?? "");
 /** --speed (with --dry): cost and speed on the fixtures, one scenario at a time so Placetta's own time is clean. */
-const SPEED = flag("speed"), TOOLS = opt("tools", "own"), SPEED_OUT = resolve(ROOT, opt("speed-out", "docs/eval-speed.json"));
+const SPEED = flag("speed"), TOOLS = opt("tools", "intent"), SPEED_OUT = resolve(ROOT, opt("speed-out", "docs/eval-speed.json"));
 const ONLY = opt("only", ""), CONCURRENCY = Math.max(1, Number(opt("concurrency", SPEED ? "1" : DRY ? "8" : "3")) || 3), BUDGET = Number(opt("budget", "25")) || 25;
 // --learned <file>: this text in place of the learned rules Odelia runs with (src/prompt/learned.ts): how the prompt
 // optimizer (scripts/eval/optimize.ts) tries a candidate exactly where it would go live
@@ -652,8 +652,9 @@ async function runOne(sc: Scenario, v: Variant = VARIANTS[0]): Promise<Outcome> 
         // every tool the run may call (tools by intent offer fewer a round; one called by name still runs)
         // --speed: the draft's first words, Placetta's own line from the registry included (src/plan/instant.ts)
         ...(clock ? { draft: (t: string) => { if (t.trim()) clock.words(); } } : {}),
-        // --tools: how tools are offered, for the cache A/B (src/serverRun.ts toolLoading): own (the default), intent, all
-        ...(TOOLS === "intent" ? { toolLoading: "intent" as const } : TOOLS === "all" ? { toolLoading: false } : {}),
+        // --tools: how tools are offered, for the cache A/B (src/serverRun.ts toolLoading): intent (the default since
+        // 2026-12-10), own (every one of Placetta's own groups, the default before), all
+        ...(TOOLS === "own" ? { toolLoading: "stable" as const } : TOOLS === "all" ? { toolLoading: false } : {}),
         onTools: defs => { for (const t of defs) schemas.set(t.name, t.input_schema as Schema); } });
       if ("reply" in out) reply = out.reply.text.map(t => t[sc.lang] || t.en).join("\n\n"); else paused = true;
     } catch (e) { error = scrub(String((e as Error)?.message ?? e)); } finally { clearTimeout(timer); }

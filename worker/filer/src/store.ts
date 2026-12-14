@@ -34,6 +34,10 @@ export interface Store {
   holdSkill?(s: Skill, why: string[]): Promise<void>;
   skillFailed(key: string): Promise<{ disabled: boolean }>;
   selfFiled(official: string): Promise<number>;
+  /** Whether this form's filings still wait for Placetta's check: its first `cap` self-filings, or until the team's last
+   *  three checks of it passed as they were (supabase/functions/file/logic.ts reviewDue; SQL public.filer_review_due).
+   *  null when the database can't say: the caller counts self-filings as before. */
+  reviewDue?(official: string, cap: number): Promise<boolean | null>;
   download(path: string): Promise<Uint8Array>;
   saveDoc(f: Filing, name: string, bytes: Uint8Array, mime: string): Promise<string | null>;
   /** A screenshot of a page Placetta filled, for the customer's live view and replay: stored with the workspace's files,
@@ -392,6 +396,11 @@ export class SupabaseStore implements Store, StatusStore {
   }
   async selfFiled(official: string) {
     return (await this.call<number | null>("filer_self_filed", { p_official: official }, "count")) ?? 0;
+  }
+  async reviewDue(official: string, cap: number) {
+    // a database without the function yet (its migration not applied): null, and the old count decides
+    try { const r = await this.call<boolean | null>("filer_review_due", { p_official: official, p_cap: cap }, "review due"); return typeof r === "boolean" ? r : null; }
+    catch { return null; }
   }
   async download(path: string) {
     const { data, error } = await this.db.storage.from("documents").download(path);

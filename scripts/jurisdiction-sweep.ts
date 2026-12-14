@@ -33,7 +33,11 @@
 
    Options: --only <text>  places containing this text   --json <file>  write the failures for the watch (or SWEEP_JSON)
             --quick  one place per country and state; the default is every place   --today <YYYY-MM-DD>  the plans' day
-            --baseline  check P8   --write-baseline  record today's coverage */
+            --baseline  check P8   --write-baseline  record today's coverage
+            --removed  check P8 with the plans made for the day the baseline was recorded, so no quote has aged since:
+                       what fails is a change that took rows out and didn't lower its own counts. `npm run
+                       test:jurisdictions` runs it after the sweep, so CI stops that change before the hourly watch
+                       opens its issue on main (docs/LESSONS.md, 2026-12-09, twice in one day) */
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import RELEASE from "./eval/release-set.json";
@@ -43,14 +47,17 @@ import { FORMS, placesOf, placeInfo } from "../src/forms/registry";
 import { allCountries } from "../src/geo/allCountries";
 import { US_STATE } from "../src/geo/places";
 import { money } from "../src/time";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
 const only = opt("--only")?.toLowerCase(), jsonOut = opt("--json") ?? process.env.SWEEP_JSON, quick = args.includes("--quick");
 // the day the plans are made for: today, so a quote that has aged past its 90 days shows as it would to a person
-const today = opt("--today") ?? new Date().toISOString().slice(0, 10);
 const BASELINE = "scripts/eval/jurisdiction-baseline.json";
-const baseline = args.includes("--baseline"), writeBaseline = args.includes("--write-baseline");
+const removed = args.includes("--removed");
+const baseline = args.includes("--baseline") || removed, writeBaseline = args.includes("--write-baseline");
+const recorded = removed && existsSync(BASELINE) ? (JSON.parse(readFileSync(BASELINE, "utf8")) as { day?: string }).day : undefined;
+const today = opt("--today") ?? recorded ?? new Date().toISOString().slice(0, 10);
 
 /** Each state's capital: a real place in every state, so a state the city list doesn't reach is still checked. */
 const CAPITALS: Record<string, string> = { AL: "Montgomery", AK: "Juneau", AZ: "Phoenix", AR: "Little Rock", CA: "Sacramento", CO: "Denver", CT: "Hartford", DE: "Dover", DC: "Washington", FL: "Tallahassee",
@@ -113,7 +120,11 @@ const STOP = new Set(["the", "a", "an", "of", "for", "and", "or", "to", "with", 
   "licenses", "licences", "registration", "application", "form", "certificate", "local", "state", "city", "county", "national", "federal", "new", "business", "use", "account", "number"]);
 const words = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter(w => w.length > 2);
 /** A row's own words: no stop words, and none of the place's (two rows that both say "South Dakota" are not one step). */
-const core = (s: string, place: Set<string>) => words(s.replace(/:\s*We'll confirm with .*$/, "")).filter(w => !STOP.has(w) && !place.has(w));
+// a retail, seller's or vendor's licence is a sales tax licence in other words: Rhode Island's "retail sales permit" and
+// South Carolina's "retail license" are each state's sales tax registration (until Dec 9 each stood beside "Sales tax
+// permit: We'll confirm with" the same Department, and one shared word was too few to see it)
+const SALES = /^(?:retail|retailers?|sellers?|vendors?)$/;
+const core = (s: string, place: Set<string>) => words(s.replace(/:\s*We'll confirm with .*$/, "")).filter(w => !STOP.has(w) && !place.has(w)).map(w => SALES.test(w) ? "sales" : w);
 /** A plan review, a course or card, and a permit are three steps even where their words agree ("Food establishment plan
  *  review" and "Retail food establishment license"). */
 const stepKind = (name: string) => /plan (review|check)/i.test(name) ? "plan" : /manager|handler|training|course|card/i.test(name) ? "course" : "permit";
@@ -145,7 +156,9 @@ for (const p of todo) {
     const lib = f.hits.filter(h => h.id && !/^pv-g-/.test(h.id)), gen = f.hits.filter(h => !h.id || /^pv-g-/.test(h.id));
     for (const g of gen) for (const r of lib) {
       const a = core(g.name.en, placeWords), b = new Set(core(r.name.en, placeWords)), both = [...new Set(a.filter(w => b.has(w)))];
-      if (both.length >= 2 && stepKind(g.name.en) === stepKind(r.name.en)) fail("P3 twice", p.where, `"${g.name.en}" beside ${r.id} "${r.name.en}" (${both.join(", ")})`, k.what);
+      // two words in common, or one besides "tax" where the same agency files both (a Department of Revenue's
+      // withholding registration isn't its sales tax permit)
+      if ((both.length >= 2 || both.some(w => w !== "tax") && g.agency.en === r.agency.en) && stepKind(g.name.en) === stepKind(r.name.en)) fail("P3 twice", p.where, `"${g.name.en}" beside ${r.id} "${r.name.en}" (${both.join(", ")})`, k.what);
     }
     // P4: the sentence counts the list; claimed rows carry their page and quote; abstentions state no fee and no quote
     const claimed = f.hits.filter(h => !h.abstain), abst = f.hits.filter(h => h.abstain);
@@ -193,7 +206,7 @@ if (baseline || writeBaseline) {
   if (writeBaseline) writeFileSync(BASELINE, JSON.stringify({ day: today, claimed: now }, null, 0).replace(/,"/g, ',\n"') + "\n");
   else if (existsSync(BASELINE)) {
     const was = (JSON.parse(readFileSync(BASELINE, "utf8")) as { claimed: Record<string, number> }).claimed;
-    for (const [key, n] of Object.entries(was)) if (key in now && now[key] < n) { const [place, kind] = key.split(" | "); fail("P8 coverage", place, `lists ${now[key]} rows from an official page, ${n} before: a quote aged out or a form left`, kind); }
+    for (const [key, n] of Object.entries(was)) if (key in now && now[key] < n) { const [place, kind] = key.split(" | "); fail("P8 coverage", place, removed ? `lists ${now[key]} rows from an official page, ${n} in the baseline of ${today}, read as of that same day: this change took a row out. If it meant to, lower this pair's count in ${BASELINE}` : `lists ${now[key]} rows from an official page, ${n} before: a quote aged out or a form left`, kind); }
   }
 }
 
@@ -207,4 +220,4 @@ for (const [prop, xs] of by) {
 }
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ at: new Date().toISOString(), places: todo.length, plans, failures }, null, 1));
 console.log(`\n${todo.length} places, ${KINDS.length} kinds, ${plans} plans in ${((Date.now() - t0) / 1000).toFixed(1)}s: ${failures.length ? `${failures.length} failures` : "every property holds"}`);
-process.exit(failures.length ? 1 : 0);
+exitWhenWritten(failures.length ? 1 : 0);

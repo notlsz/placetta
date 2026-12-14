@@ -42,6 +42,7 @@ export function oneTap(w: Workspace, today: string, o: { account: boolean; filin
     }
     if (a.kind === "send") {
       if (a.fee) { solo.push({ id: a.id, why: B("It carries a fee", "涉及费用") }); continue; }
+      if (a.files?.length) { solo.push({ id: a.id, why: B("It sends files from Documents", "会发送“文件”中的文件") }); continue; }
       if (a.auto) continue;   // already going out under an Always allow rule
       if (flagged(a)) { solo.push({ id: a.id, why: B("Something to check first", "有需要先核对的地方") }); continue; }
       ids.push(a.id);

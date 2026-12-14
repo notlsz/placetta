@@ -46,7 +46,7 @@ The founder's decision of 2026-10-28, copying Sierra and Decagon (pay per resolu
 | What the agency does | What the owner pays |
 | --- | --- |
 | Approves it (with its confirmation, the license number, the license PDF or an approval upload) | $149, or $999 for a complex license |
-| Rejects it because of Placetta's fault: a wrong value in the filing, the wrong form, or a missed document Placetta should have flagged | Nothing, and anything paid for that filing is refunded |
+| Rejects it because of Placetta's fault: a wrong value in the filing, the wrong form, or a missed document Placetta should have flagged | Nothing: anything paid for that filing is refunded, and an agency fee the agency keeps or charges again because of the mistake is paid back, in money (Terms of 2026-12-09) |
 | Rejects it for a reason that isn't Placetta's fault: zoning, the business ineligible by law, wrong or incomplete information from the owner, or the owner withdrew it | $149, or $999, charged when the team marks the reason |
 
 How the money moves (`supabase/functions/_shared/outcome.ts`, migration `20261105091200_outcome_pricing.sql`):
@@ -66,7 +66,9 @@ How the money moves (`supabase/functions/_shared/outcome.ts`, migration `2026110
 5. The team picks the reason from the fixed list, with a note, in the Team view. The owner sees it on the filing and can
    dispute it with one tap (`filing_dispute_rejection`), which opens a team task. Changing the reason to Placetta's
    fault refunds the charge (`refund_due`, then the sweep refunds it, or voids an invoice not paid yet).
-6. Agency fees are passed through as before and never refunded by Placetta.
+6. Agency fees are passed through as before. Since the Terms of 2026-12-09, when a rejection is Placetta's fault and the
+   agency keeps its fee or charges it again, the team pays the owner that amount back by hand, in money, never as a credit
+   (the founder's instruction: "pay real money back for your own mistakes"). Nothing automates this payback yet.
 
 Grandfathering is unchanged: legacy workspaces keep their plans. A simple-model charge paid up front at $299 before
 2026-10-28 keeps its price; a rejection of it because of Placetta's fault is refunded the same way.
@@ -153,7 +155,8 @@ Outcome pricing, per new license (all estimates): **cost about $11, so about $13
 What moves it:
 
 - Rejected because of Placetta's fault: no revenue, and the refund doesn't return Stripe's fee (about $5.36), so the
-  filing costs about $11 plus its team time, all absorbed. That is the incentive to file it right.
+  filing costs about $11 plus its team time, plus the agency's fee when the agency keeps it or charges it again, all
+  absorbed. That is the incentive to file it right.
 - Rejected for a reason that isn't Placetta's fault: charged like an approval, so the team time spent on it is paid for
   by the $149, the same as an approved license. A dispute the team upholds turns it into the case above.
 - Team time is the exposure: at $60 an hour, every 30 minutes on a $149 license takes $30 off the $138. Past about
@@ -161,6 +164,10 @@ What moves it:
   budget (`margin_rules`); keep the $149 license for filings Odelia sends on her own and quote the rest through the team
   when a form keeps needing hands.
 - SCA and refused cards delay revenue, they don't lose it: Stripe retries and the owner's pay link settles it.
+
+The floor per license, from first principles (2026-12-10): $24.53 today (est., corrected the same day from $43.51), $0.0089 on the routine path at scale,
+with collecting the price apart ($4.62 by card, $0.74 on an ACH invoice). The parts, the ladder and what it means for
+pricing are in `docs/UNIT-ECONOMICS.md`, "First principles: the floor per license".
 
 **Blended target: about 80% (est.).** A book of single stores and small operators sits above it; complex licenses and
 chains that open many stores at once sit below. Watch two things: a complex license that keeps needing more than about

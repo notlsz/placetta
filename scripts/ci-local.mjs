@@ -3,16 +3,19 @@
 
    Why (Dec 4): three new tools passed the suites run by hand and failed CI's test:extreme ("every tool, once with good
    input and once with bad"), a suite nobody ran. A list kept by hand drifts from CI's; this reads CI's own steps
-   (.github/workflows/ci.yml) and runs each `npm run test:*` there, four at a time, and says which failed.
+   (.github/workflows/ci.yml) and runs each `npm run test:*` there, as many at a time as the machine has CPUs (up to
+   four), and says which failed.
 
-   It builds what CI builds first (the site's scripts and the guides), so test:seo reads today's guides.
+   It builds what CI builds first (the site's scripts and the guides), so test:seo reads today's guides, and runs CI's
+   functions job (the server copy's build, its size against Supabase's limit, deno check and deno test) where Deno is.
    With Postgres installed it also runs CI's database job (db:migrations-and-tests: scripts/test-db-local.sh).
    Options: --skip a,b   leave some out (the browser ones need Playwright: test:crash, test:touch)
             --only a,b   run just these
    Exits 1 when any fails. */
 
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { spawn } from "node:child_process";
+import { availableParallelism } from "node:os";
 
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
@@ -64,8 +67,35 @@ if (tests.some(t => ["test:seo", "test:leak"].includes(t))) {
 }
 
 const failed = [];
-const queue = [...tests];
-await Promise.all(Array.from({ length: 4 }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
-for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed/.test(l)).slice(-15).join("\n")}`);
+// CI's functions job, none of whose steps is `npm run test:*` (Dec 9: agent-run went over its 4.6 MB line four times in
+// one day, twice on main, each found only by that job): the server copy built as CI builds it, every function measured
+// the way Supabase counts it, type-checked and tested. Before the suites, which rebuild the server copy while they run.
+// It needs Deno, as that job does; where there is none it says so and goes on.
+const FN = "functions (build:agent, function-size, deno check, deno test)";
+if (!skip.has("functions") && (!only.size || only.has("functions"))) {
+  const deno = await new Promise(res => spawn("deno", ["--version"], { stdio: "ignore" }).on("error", () => res(false)).on("close", c => res(c === 0)));
+  if (!deno) console.log(`skip ${FN}: no deno on PATH here, so only CI's functions job measures the functions`);
+  else {
+    const t0 = Date.now(), steps = [["npm", ["run", "-s", "build:agent"]], ["node", ["scripts/function-size.mjs", "deno"]],
+      ...readdirSync("supabase/functions").filter(d => existsSync(`supabase/functions/${d}/index.ts`)).sort().map(d => ["deno", ["check", `supabase/functions/${d}/index.ts`]]),
+      ["deno", ["test", "-A", "supabase/functions"]]];
+    let out = "", code = 0;
+    for (const [c, a] of steps) {
+      out += `$ ${c} ${a.join(" ")}\n`;
+      code = await new Promise(res => { const p = spawn(c, a, { stdio: ["ignore", "pipe", "pipe"] }); p.stdout.on("data", d => { out += d; }); p.stderr.on("data", d => { out += d; }); p.on("close", res); });
+      if (code !== 0) break;
+    }
+    console.log(`${code === 0 ? "ok  " : "FAIL"} ${FN} (${Math.round((Date.now() - t0) / 1000)}s)`);
+    tests.unshift(FN);
+    if (code !== 0) failed.push({ t: FN, code, out });
+  }
+}
+const queue = [...tests].filter(t => t !== FN);
+// as many suites at once as there are CPUs, up to four (Dec 9: on a 2-CPU machine four at once put the load at 9.8, and two
+// timing checks, test:human's 270-second token and test:lessons' "a long line is read in under a second", failed there
+// and passed alone)
+const WORKERS = Math.max(1, Math.min(4, availableParallelism()));
+await Promise.all(Array.from({ length: WORKERS }, async () => { for (let t; (t = queue.shift());) { const r = await run(t); if (r.code !== 0) failed.push(r); } }));
+for (const f of failed) console.log(`\n--- ${f.t}\n${f.out.split("\n").filter(l => /FAIL|Error|error|failed|^XX |too large|^\$ /.test(l)).slice(-15).join("\n")}`);
 console.log(`\n${tests.length - failed.length} of ${tests.length} suites passed${failed.length ? `; failed: ${failed.map(f => f.t).join(", ")}` : ""}`);
 process.exit(failed.length ? 1 : 0);

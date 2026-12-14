@@ -5,11 +5,21 @@
    简), and while the page is in Chinese with 繁 chosen it converts every text node and label, including whatever the page
    draws later (a MutationObserver). It never touches what people type (inputs, text areas, editable text).
    The choice is kept in localStorage "placetta-zh-script" ("hant" or "hans"); the language itself stays "zh", so every
-   page's own Chinese logic is unchanged. The dictionary (vendor/opencc-cn2t.js, about 1 MB) loads only when it's needed.
+   page's own Chinese logic is unchanged. The dictionary (vendor/opencc-cn2t.js, about 1 MB) loads only when it's needed:
+   when the reader chose 繁 on a Simplified page. A page published in Traditional never converts itself (see apply()).
    The app (src/i18n/hant.ts) does the same, from the same file. */
 (function () {
   "use strict";
+  // the other 32 languages and the language picker (site/locale.js) come with this file, so every page that switches
+  // between English and Chinese (every page of the site, the guides, the app) has all 35
+  if (!window.PlacettaLocale && !document.querySelector('script[src*="/locale.js"]')) {
+    var lj = document.createElement("script"); lj.src = "/locale.js"; lj.defer = true; (document.head || document.documentElement).appendChild(lj);
+  }
   if (window.PlacettaHant) return;
+  function after(s) {
+    return s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
+      .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
+  }
   var KEY = "placetta-zh-script";
   var read = function () { if (PINNED) return true; try { return localStorage.getItem(KEY) === "hant"; } catch (e) { return false; } };
   var write = function (on) { try { localStorage.setItem(KEY, on ? "hant" : "hans"); } catch (e) { /* storage off */ } };
@@ -37,9 +47,11 @@
     if (conv) return Promise.resolve(conv);
     if (loading) return loading;
     loading = new Promise(function (ok, no) {
-      // OpenCC reads 天后 as a word (the goddess, as in Tin Hau), so "5 天后到期" (due in 5 days) kept its Simplified 后:
-      // after a number it is always "days later" (Dec 9, the Licenses card in 繁)
-      var go = function () { try { var base = window.OpenCC.Converter({ from: "cn", to: "tw" }); conv = function (v) { return base(v).replace(/(\d\s*)天后/g, "$1天後"); }; ok(conv); } catch (e) { no(e); } };
+      // OpenCC reads 天后 (the goddess, as in Tin Hau) and 元后 (an empress) as words, so "5 天后到期" (due in 5 days),
+      // "今天后", "几十天后", "１０天后" and "100 美元后" (after $100) kept their Simplified 后. After a count, a day or an
+      // amount it is always "after"; 天后宫, 天后站 and 歌坛天后 stay hers (Dec 9; the same rule as src/hantText.ts
+      // hantAfter and scripts/hant.mjs)
+      var go = function () { try { var base = window.OpenCC.Converter({ from: "cn", to: "tw" }); conv = function (v) { return after(base(v)); }; ok(conv); } catch (e) { no(e); } };
       if (window.OpenCC) return go();
       var s = document.createElement("script");
       s.src = (window.PLACETTA_HANT_BASE || "/") + "vendor/opencc-cn2t.js";
@@ -104,14 +116,31 @@
     // the page sets lang="zh-CN"; with 繁 on it reads zh-Hant, so screen readers, fonts and search read it right
     if (read() && isZh() && root.lang !== "zh-Hant") root.lang = "zh-Hant";
   }
+  var warn = function (e) { console.warn(e && e.message); };
+  /* A page published in Traditional (PINNED) converts nothing: the page, its scripts and the data it reads are
+     Traditional already (scripts/hant.mjs hantPage, hantScript, hantData). Until 2026-12-10 it fetched the dictionary
+     (370 KB on the wire) and converted the whole page a second time. A second pass is not harmless: the dictionary
+     reads 里 as the Simplified of 裡, so 佛羅里達州 (Florida) became 佛羅裡達州 and 鄰里 became 鄰裡 on every Traditional
+     guide a moment after it drew (docs/LESSONS.md, 2026-12-10). Convert once, where the text is known to be
+     Simplified: here, only on a Simplified page whose reader chose 繁. A pinned page that reads typed Chinese asks
+     for the dictionary itself (load(), then to(); the landing's city box). */
   function apply() {
-    if (read() && isZh()) { langAttr(); load().then(start, function (e) { console.warn(e && e.message); }); }
+    if (read() && isZh()) { langAttr(); if (!PINNED) load().then(start, warn); }
     else stop();
     mark();
   }
 
   /* the switches: a 繁 next to each 中文, and the 中文 one named 简 */
   var LONG = /^(中文|简体中文|簡體中文)$/;
+  /* the 繁 the build already wrote next to a 简 (scripts/hant.mjs hantSwitches), so the header doesn't widen after it
+     draws (docs/LESSONS.md, 2026-12-10): in the next list item, or the next button past a "/" */
+  function partner(b) {
+    var wrap = b.parentNode && b.parentNode.nodeName === "LI" ? b.parentNode : null;
+    if (wrap) { var n = wrap.nextElementSibling; return n ? n.querySelector('[data-script="hant"]') : null; }
+    var x = b.nextElementSibling;
+    if (x && x.nodeName === "SPAN" && !x.hasAttribute("data-script")) x = x.nextElementSibling;
+    return x && x.getAttribute("data-script") === "hant" ? x : null;
+  }
   function mark() {
     var hant = read(), zh = isZh();
     var zhs = document.querySelectorAll('[data-lang="zh"]:not([data-script])');
@@ -119,11 +148,15 @@
       var b = zhs[i];
       var label = (b.textContent || "").trim();
       var long = label.length > 2 || /menuitem|option/.test(b.getAttribute("role") || "") || b.closest("[role=menu],[role=listbox],.mslang");
-      if (!b.hasAttribute("data-hant-done")) {
+      if (b.__hantWired) continue;
+      b.__hantWired = true;
+      var t = null;
+      if (b.hasAttribute("data-hant-done")) t = partner(b);
+      else {
         b.setAttribute("data-hant-done", "1");
         b.setAttribute("data-no-hant", "");
         if (LONG.test(label) || label === "中文") b.textContent = long ? "简体中文" : "简";
-        var t = b.cloneNode(true);
+        t = b.cloneNode(true);
         t.setAttribute("data-script", "hant");
         t.removeAttribute("id");
         t.textContent = long ? "繁體中文" : "繁";
@@ -136,6 +169,8 @@
           if (sep) { b.parentNode.insertBefore(sep, b.nextSibling); b.parentNode.insertBefore(t, sep.nextSibling); }
           else b.parentNode.insertBefore(t, b.nextSibling);
         }
+      }
+      if (t) {
         b.addEventListener("click", function (e) { if (viaHant) return; if (PINNED && HANS) { e.preventDefault(); e.stopPropagation(); write(false); location.href = HANS + location.search + location.hash; return; } if (read()) { write(false); if (isZh() || observer) location.reload(); } }, true);
         t.addEventListener("click", function (e) {
           e.preventDefault(); e.stopPropagation();
@@ -163,7 +198,41 @@
     }
   }
 
-  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load };
+  /* the Chinese faces are in their own sheet (scripts/fonts.mjs, 2026-12-10): an English page doesn't block on them;
+     the moment it shows another language (Chinese here, or one of site/locale.js's), the sheet is added.
+     That sheet, /fonts/fonts-zh.css, is five faces that name the device's own fonts and nothing to download. The 496
+     downloadable slices are /fonts/fonts-zh-web.css (760 KB of rules), fetched only when one of the five finds no font
+     on this device: asked for by name, a face with nothing behind it fails, and that is the signal. It goes before
+     the small sheet, so the device's faces and the headline's own font stay the family's last and are the ones drawn. */
+  var ZH = '/fonts/fonts-zh.css', WEB = '/fonts/fonts-zh-web.css';
+  var FACES = ['400 16px "Noto Sans SC"', '500 16px "Noto Sans SC"', '600 16px "Noto Sans SC"', '400 16px "Noto Serif SC"', '500 16px "Noto Serif SC"'];
+  var sheet = function (href) { return document.querySelector('link[href^="' + href + '"]'); };
+  var asked = false;
+  function webFonts() {
+    if (sheet(WEB)) return;
+    var l = document.createElement("link"), ref = sheet(ZH); l.rel = "stylesheet"; l.href = WEB;
+    if (ref && ref.parentNode) ref.parentNode.insertBefore(l, ref); else (document.head || root).appendChild(l);
+  }
+  function deviceFonts() {
+    if (asked) return; asked = true;
+    if (!document.fonts || !document.fonts.load || typeof Promise === "undefined") return webFonts();
+    // 的, the commonest character: every Chinese font has it
+    Promise.all(FACES.map(function (f) { return document.fonts.load(f, "\u7684"); })).then(function (got) {
+      for (var i = 0; i < got.length; i++) if (!got[i] || !got[i].length) return webFonts();
+    }, webFonts);
+  }
+  function zhFonts() {
+    if (/^en/i.test(root.lang || "en")) return;
+    var l = sheet(ZH);
+    if (!l) { l = document.createElement("link"); l.rel = "stylesheet"; l.href = ZH; (document.head || root).appendChild(l); }
+    if (sheet(WEB) || asked) return;
+    if (l.sheet) deviceFonts(); else if (l.addEventListener) { l.addEventListener("load", deviceFonts); l.addEventListener("error", webFonts); } else webFonts();
+  }
+  zhFonts();
+  new MutationObserver(zhFonts).observe(root, { attributes: true, attributeFilter: ["lang"] });
+
+  // to(): a string in Traditional once the dictionary is here, unchanged before (the landing reads typed city names with it)
+  window.PlacettaHant = { on: read, set: function (on) { write(on); apply(); }, apply: apply, load: load, after: after, to: function (s) { return conv ? conv(s) : s; } };
   // the page switches language by changing <html lang>; follow it (and add switches drawn later, like the app's)
   new MutationObserver(function () { apply(); }).observe(root, { attributes: true, attributeFilter: ["lang"] });
   var ready = function () {

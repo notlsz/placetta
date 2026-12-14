@@ -14,7 +14,7 @@ bug bounty in [BUG-BOUNTY.md](BUG-BOUNTY.md). A change to `src/security/`, `supa
 Server-only modules hold Odelia's instructions, her tool definitions, the filing playbooks and the server's run loop:
 
 - `src/live.ts` (the system prompt `rules()`, `makeTools()`), `src/harness.ts`, `src/serverRun.ts`, `src/held.ts`, `src/nextPath.ts`
-- `src/filingPlaybooks/`, `src/server/`, `src/localAgent.ts`
+- `src/filingPlaybooks/`, `src/sellerTemplates.ts`, `src/openingScript.ts`, `src/server/`, `src/localAgent.ts`
 - everything in `supabase/functions/` except the shared parsers listed in `vite.config.ts`
 
 They are bundled into the server (`npm run build:agent` → `agent-run`, the monitor, the MCP server). The app may import
@@ -25,6 +25,8 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
 
 - `vite.config.ts` `serverOnly()` fails `vite build` when the app's module graph reaches a server-only module. Add any
   new server-only module to `SERVER_ONLY` there and to `SERVER_ONLY_PATH` in `scripts/leak-test.mjs`.
+- The screens' catalog for the other languages (`scripts/i18n-catalog.mjs`, public at /i18n/catalog.json) never reads a
+  server-only module; `test:leak` builds it and checks it, since CI's build doesn't write it (2026-12-09).
 - `npm run test:leak` (CI, after the production build) scans `dist/` for prompt and playbook text (taken from the
   server-only sources themselves), tool definitions, model ids, source maps and secret patterns.
 - `__LOCAL_AGENT__` is the only way the whole agent runs in a browser: `npm run dev`, or a build with

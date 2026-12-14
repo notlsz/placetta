@@ -119,6 +119,15 @@ export function citiesIn(text: string | undefined | null): string[] {
 }
 const SPELLINGS_PLAIN = SPELLINGS.map(x => ({ n: x.n.normalize("NFD").replace(/([a-z])[\u0300-\u036f]+/g, "$1").normalize("NFC"), c: x.c }));
 
+/** A city of the table in the reader's language: in Chinese, its first spelling in Chinese characters (纽约 for New York,
+ *  香港 for Hong Kong); as written when the table has none, or for a city it doesn't hold. Dec 9: the map's store markers
+ *  said "New York" on the Chinese page. */
+export function cityName(city: string, zh: boolean): string {
+  if (!zh) return city;
+  const also = CITIES.find(c => c[0] === city)?.[4];
+  return also?.split("|").find(x => /[\u3400-\u9fff]/.test(x)) ?? city;
+}
+
 /** The point an address stands at: its city, else its US state, else its country; null when none is recognised. */
 export function locate(address: string | undefined | null): Point | null {
   const a = norm(address ?? "");

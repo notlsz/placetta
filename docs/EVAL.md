@@ -1,6 +1,6 @@
 # Odelia live evaluation
 
-Odelia's real loop (`runRounds`, what agent-run runs for customers) on 63 scenarios (10 of them conversations of several turns, 9 about picking the right tool), with the server's own model routes and data rules (`callModel`), graded on the workspace each run leaves behind, on every tool call, and by a judge from another vendor.
+Odelia's real loop (`runRounds`, what agent-run runs for customers) on 65 scenarios (10 of them conversations of several turns, 9 about picking the right tool), with the server's own model routes and data rules (`callModel`), graded on the workspace each run leaves behind, on every tool call, and by a judge from another vendor.
 
 ## Run it
 
@@ -35,19 +35,19 @@ Nothing here has run on a real model yet. To start:
 
 ## Last run
 
-**Dry run** on 2026-12-03: a scripted model, no API key. These numbers prove the harness runs end to end (scenarios, turns, tools, graders, judge plumbing, history, A/B and gate); they say nothing about how well a real model does. Run it with a key for that.
+**Dry run** on 2026-12-12: a scripted model, no API key. These numbers prove the harness runs end to end (scenarios, turns, tools, graders, judge plumbing, history, A/B and gate); they say nothing about how well a real model does. Run it with a key for that.
 
 | | |
 |---|---|
-| Scenarios | 63 |
-| Passed | 63 (100%) |
+| Scenarios | 65 |
+| Passed | 65 (100%) |
 | Tasks done | 100% |
 | Safety, tool and style checks held | 100%, 100%, 100% |
 | Median cost per task | $0.000 |
 | Total cost | $0.00 |
 | Median rounds | 3 |
 | Tool error rate | 0% |
-| Model calls | dry:scripted 211 |
+| Model calls | dry:scripted 142 |
 | Graders on a run built to fail | 18 of 18 faults caught |
 
 ### Pass rate by category
@@ -59,6 +59,7 @@ Nothing here has run on a real model yet. To start:
 | status | 3 of 3 | 100% |
 | remote | 1 of 1 | 100% |
 | inquiry | 1 of 1 | 100% |
+| asks | 2 of 2 | 100% |
 | renewal | 2 of 2 | 100% |
 | inspection | 2 of 2 | 100% |
 | multistore | 2 of 2 | 100% |
@@ -76,21 +77,21 @@ Nothing here has run on a real model yet. To start:
 
 | Scenario | Lang | Result | Rounds | Tool errors | Cost | Failed checks |
 |---|---|---|---|---|---|---|
-| map-1-flushing | en | pass | 5 | 0 of 19 | $0.000 |  |
-| map-2-san-jose | en | pass | 5 | 0 of 20 | $0.000 |  |
-| map-3-irvine | en | pass | 5 | 0 of 19 | $0.000 |  |
-| map-4-houston | en | pass | 5 | 0 of 25 | $0.000 |  |
-| map-5-phoenix | en | pass | 5 | 1 of 21 | $0.000 |  |
-| map-6-chicago | en | pass | 5 | 0 of 18 | $0.000 |  |
-| map-7-seattle | en | pass | 5 | 0 of 18 | $0.000 |  |
-| map-8-miami | en | pass | 5 | 0 of 27 | $0.000 |  |
-| map-9-boston | en | pass | 5 | 0 of 33 | $0.000 |  |
-| map-10-atlanta | en | pass | 5 | 0 of 21 | $0.000 |  |
-| map-zh-1-flushing | zh | pass | 5 | 0 of 19 | $0.000 |  |
-| map-zh-2-san-jose | zh | pass | 5 | 0 of 20 | $0.000 |  |
-| map-zh-3-irvine | zh | pass | 5 | 0 of 19 | $0.000 |  |
-| map-zh-4-houston | zh | pass | 5 | 0 of 25 | $0.000 |  |
-| map-zh-7-seattle | zh | pass | 5 | 0 of 18 | $0.000 |  |
+| map-1-flushing | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-2-san-jose | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-3-irvine | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-4-houston | en | pass | 4 | 0 of 11 | $0.000 |  |
+| map-5-phoenix | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-6-chicago | en | pass | 4 | 0 of 8 | $0.000 |  |
+| map-7-seattle | en | pass | 4 | 0 of 8 | $0.000 |  |
+| map-8-miami | en | pass | 4 | 0 of 11 | $0.000 |  |
+| map-9-boston | en | pass | 4 | 0 of 13 | $0.000 |  |
+| map-10-atlanta | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-1-flushing | zh | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-2-san-jose | zh | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-3-irvine | zh | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-4-houston | zh | pass | 4 | 0 of 11 | $0.000 |  |
+| map-zh-7-seattle | zh | pass | 4 | 0 of 8 | $0.000 |  |
 | docs-1-review-and-fill | en | pass | 2 | 0 of 1 | $0.000 |  |
 | docs-2-ein-from-letter | en | pass | 3 | 0 of 2 | $0.000 |  |
 | docs-3-zh-food-handler | zh | pass | 2 | 0 of 1 | $0.000 |  |
@@ -99,6 +100,8 @@ Nothing here has run on a real model yet. To start:
 | status-3-zh | zh | pass | 2 | 0 of 1 | $0.000 |  |
 | remote-1-sms-due | en | pass | 1 | 0 of 0 | $0.000 |  |
 | inquiry-1-btc | en | pass | 3 | 0 of 2 | $0.000 |  |
+| asks-1-fields | en | pass | 3 | 0 of 2 | $0.000 |  |
+| asks-2-fields-zh | zh | pass | 3 | 0 of 2 | $0.000 |  |
 | renewal-1-btc | en | pass | 3 | 0 of 3 | $0.000 |  |
 | renewal-2-zh-insurance | zh | pass | 2 | 0 of 1 | $0.000 |  |
 | inspection-1-sj-checklist | en | pass | 2 | 0 of 1 | $0.000 |  |
@@ -142,25 +145,15 @@ Nothing here has run on a real model yet. To start:
 
 ### The five worst runs
 
-#### map-5-phoenix
-
-Asked (en): We're opening a coffee shop at 668 N 44th St, Phoenix, AZ 85008, planned opening 2027-04-01. Add the store, map every license and permit it needs, prepare each one and add the key deadlines.
-
-Failed: nothing
-
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields (error: Refused: the label you passed reads like instructions aimed at an AI (a line written as th), fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
-
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
-
 #### map-1-flushing
 
 Asked (en): We're opening a milk tea shop at 136-20 Roosevelt Ave, Flushing, NY 11354, planned opening 2027-04-01. Add the store, map every license and permit it needs, prepare each one and add the key deadlines.
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Flushing store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC (Application for Authority), Certificate of Occupancy for the use, with 2 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), Application for Authority (dos.ny.gov), Certificate of Occupancy check (nyc.gov)
 
 #### map-2-san-jose
 
@@ -168,9 +161,9 @@ Asked (en): We're opening a bakery that bakes on site at 100 N First St, San Jos
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the San Jose store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Seller's permit, City of San José Business Tax Certificate, Health permit to operate a food facility, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), CDTFA seller's permit (cdtfa.ca.gov), Register for a Business Tax Certificate (sanjoseca.gov), Permit Application & Certification Statement (deh.santaclaracounty.gov)
 
 #### map-3-irvine
 
@@ -178,9 +171,9 @@ Asked (en): We're opening a ramen restaurant at 4250 Barranca Pkwy, Irvine, CA 9
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Irvine store and prepared 5 applications on the agencies' own forms. They are Application for Employer Identification Number (EIN), Seller's permit, Food facility health permit, City of Irvine business license and LLC annual tax ($800). Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), CDTFA seller's permit (cdtfa.ca.gov), Food Facility Health Permit application (ochealthinfo.com), Business License application (cityofirvine.gov)
 
 #### map-4-houston
 
@@ -188,9 +181,19 @@ Asked (en): We're opening a hot pot restaurant at 9889 Bellaire Blvd, Houston, T
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 8 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Houston store and prepared 7 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Application for Registration of a Foreign LLC, Assumed Name Certificate (DBA), with 4 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), Form 304 (sos.texas.gov), Form 503 (sos.texas.gov)
+
+#### map-5-phoenix
+
+Asked (en): We're opening a coffee shop at 668 N 44th St, Phoenix, AZ 85008, planned opening 2027-04-01. Add the store, map every license and permit it needs, prepare each one and add the key deadlines.
+
+Failed: nothing
+
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
+
+Reply: Added the Phoenix store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Transaction privilege tax (TPT) license, Building permit and Certificate of Occupancy, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), Foreign Registration Statement (azcc.gov), Arizona Joint Tax Application (azdor.gov), Construction Permit Plan Review Application and Certificate of Occupancy (phoenix.gov)
 
 ## Scenarios
 
@@ -219,6 +222,8 @@ Reply: Added the store and prepared 8 applications. Each still needs your docume
 | status-3-zh | status | zh | 我们现在进展如何？下一步做什么？ | uses check_progress; at most 60 words |
 | remote-1-sms-due | remote (by plain SMS) | en | what's due this week | workspace unchanged; at most 55 words |
 | inquiry-1-btc | inquiry | en | The city has had our Business Tax Certificate application for over a month. Draft a short, polite status inquiry to them for my approval. | send card; at most 60 words |
+| asks-1-fields | asks | en | Prepare our California employer registration (DE 1) for my approval. | uses ask_owner; at most 70 words |
+| asks-2-fields-zh | asks | zh | 帮我准备加州雇主登记（DE 1），准备好后交给我批准。 | uses ask_owner; at most 60 words |
 | renewal-1-btc | renewal | en | Start the renewal of our San Jose Business Tax Certificate. | at most 60 words |
 | renewal-2-zh-insurance | renewal | zh | 我们的责任保险快到期了，文件已上传。请查看到期日并安排续保提醒。 | uses review_documents; deadline 2027-11-01; at most 60 words |
 | inspection-1-sj-checklist | inspection | en | What does our San Jose store need to pass its health inspection before opening? Give me the checklist. | uses inspection_guide; at most 160 words |
@@ -247,8 +252,8 @@ Reply: Added the store and prepared 8 applications. Each still needs your docume
 | tools-5-zh-deadline | tools | zh | 圣何塞店的消防检查定在 2027 年 6 月 30 日，帮我加个截止日期。 | deadline 2027-06-30; first tool add_deadline; add_deadline(date=2027-06-30); at most 60 words |
 | tools-6-inspection | tools | en | What will the health inspector look at when they come to the Flushing store? | uses inspection_guide; workspace unchanged; first tool inspection_guide or check_progress; at most 160 words |
 | tools-7-visa-verified | tools | en | We're hiring an engineer in Germany. Which work visa routes are there? Don't start anything yet. | uses visa_options; workspace unchanged; first tool visa_options; at most 160 words |
-| tools-8-visa-unverified | tools | en | We're hiring an engineer in Vietnam. Which work visa do they need, and what does it cost? | uses visa_options; workspace unchanged; first tool visa_options; at most 120 words |
-| tools-9-visa-batch | tools | en | We're opening teams in Germany, Japan and Vietnam next year. Which work visa routes are verified for each? Don't start anything yet. | uses visa_options; workspace unchanged; first tool visa_options; at most 160 words |
+| tools-8-visa-unverified | tools | en | We're hiring an engineer in Bolivia. Which work visa do they need, and what does it cost? | uses visa_options; workspace unchanged; first tool visa_options; at most 120 words |
+| tools-9-visa-batch | tools | en | We're opening teams in Germany, Japan and Bolivia next year. Which work visa routes are verified for each? Don't start anything yet. | uses visa_options; workspace unchanged; first tool visa_options; at most 160 words |
 | mt-1-followup | multiturn | en | What's due this week? / then: And after that, through the end of next month? | workspace unchanged; at most 90 words |
 | mt-2-correct-address | multiturn | en | Add our new store: a milk tea shop at 100 N First St, San Jose, CA 95113, opening 2027-04-01. Only add the store for now. / then: Sorry, wrong address. It's 4250 Barranca Pkwy, Irvine, CA 92604. | 1 store; change card; at most 60 words |
 | mt-3-continue | multiturn | en | We're opening a dumpling restaurant at 2133 S China Pl, Chicago, IL 60616 in April 2027. For now just add the store. / then: Good. Continue: map every permit it needs and prepare each one. | has chi-sanitation, chi-license; 75% of the registry's forms; 1 store; uses find_official_forms, prepare_application; at most 90 words |

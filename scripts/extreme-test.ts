@@ -796,6 +796,7 @@ async function toolMatrix() {
         ["plan_markets", { business: "milk tea shop", places: ["Flushing, NY", "Houston, TX"] }], bad("plan_markets", { business: "milk tea shop", places: ["Flushing, NY"], opening: "2027-02-31" }),
         ["prepare_application", { official_form_id: "irs-ss4" }], bad("prepare_application", { name: "Sign permit" }),
         ["fill_fields", { application_id: "a1", fields: [{ label: "Business name", value: "Lucky Leaf" }] }], bad("fill_fields", { application_id: "a1", fields: "not a list" }),
+        ["get_official_form", { application_id: "a1" }], bad("get_official_form", { application_id: "no-such-application" }),
         ["update_application", { application_id: "a1", next_step: "Upload the lease" }], bad("update_application", { application_id: "a1", status: "approved" }),
         ["request_filing_approval", { application_id: "a-done" }], bad("request_filing_approval", { application_id: "a1" }),
         ["draft_message", { to: "Landlord", message: "Please sign." }], bad("draft_message", { to: "", message: "" }),
@@ -838,6 +839,7 @@ async function toolMatrix() {
         ["address_rules", { official_form_id: "tx-205" }], bad("address_rules", { official_form_id: "ghost" }),
         ["inspection_guide", { store_id: "st1" }], bad("inspection_guide", { store_id: "ghost" }),
         ["visa_options", { country: "London", nationality: "China" }], bad("visa_options", { country: "" }),
+        ["seller_template", { template: "toy_cpc", answers: [{ label: "1", value: "Plush bear, model PB-01" }] }], bad("seller_template", { template: "no_such_template" }),
         ["license_rules", { question: "open a milk tea shop", place: "Shenzhen" }], bad("license_rules", { question: "" }),
         ["replicate_store", { store_id: "st1", places: ["Dallas"] }], bad("replicate_store", { store_id: "ghost", places: ["Dallas"] }),
         // the store tools, done by Odelia (src/storeAgent.ts)

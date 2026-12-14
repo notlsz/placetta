@@ -13,7 +13,10 @@ import type { Move, Need } from "./initiative";
    - A notice is about a set of things, not a day. The same things waiting are the same notice, however many mornings
      pass (the key is made from the things, so the database's own uniqueness keeps it to one).
    - A reminder goes on day 3, day 10 and day 24, then once every 30 days. Nothing in between.
-   - A new thing waiting is a new set, so it is told at once.
+   - A new thing waiting is told at once, by itself: what they have already heard about is only counted beside it.
+     A run of hers that ended with a card waiting was the owner's first word of that card (agent-run finish), so the
+     next morning doesn't tell it again as new. Each notice records the things it named (body.keys), which is how the
+     next one knows.
    - What Odelia started on her own is her progress: it stays in the timeline and is never an email.
    - The Updates page shows what is waiting once, live, with its one tap (src/pages.tsx NeedsNow), and folds every
      notice that only repeats it. */
@@ -43,16 +46,19 @@ export function reminderNo(first: string, today: string): number {
   return n;
 }
 
-export type Notice = { dedupe: string; title: Bi; body: Bi };
+/** A notice's body, with the things it told the owner about ("a:<approval>" and the morning's other needs). */
+export type ToldBody = Bi & { keys?: string[] };
+export type Notice = { dedupe: string; title: Bi; body: ToldBody };
 
 const list = (xs: Bi[], lang: "en" | "zh") => xs.slice(0, 5).map(x => `- ${x[lang]}`).join("\n") + (xs.length > 5 ? (lang === "zh" ? `\n- 另有 ${xs.length - 5} 项` : `\n- and ${xs.length - 5} more`) : "");
 const SAFE = B("Nothing is filed, paid, signed or sent to an agency until you approve.", "您批准之前，不会提交、付款、签署或向机构发送任何内容。");
 
 /** The one notice a morning may write about what is waiting on the owner, or about what Odelia started.
  *  first: the day the first notice for exactly these things went (null: never). reminded: the last reminder already
- *  written for them. oneTap: how many of them passed every check and can be approved together. Null when there is
+ *  written for them. news: the ones no notice has named yet, when some of them were (toldOf). mixed: they were first
+ *  told on different days, and `first` is the oldest. oneTap: how many of them passed every check and can be approved together. Null when there is
  *  nothing new to say, which is most mornings. */
-export function standingNotice(needs: Pick<Need, "key" | "title">[], started: Pick<Move, "title">[], today: string, o: { first?: string | null; reminded?: number; oneTap?: number } = {}): Notice | null {
+export function standingNotice(needs: Pick<Need, "key" | "title">[], started: Pick<Move, "title">[], today: string, o: { first?: string | null; reminded?: number; oneTap?: number; news?: string[]; mixed?: boolean } = {}): Notice | null {
   const n = needs.length, k = started.length, tap = Math.min(n, o.oneTap ?? 0);
   const startedNote = (): Notice | null => !k ? null : {
     dedupe: `started:${today}`,
@@ -64,9 +70,21 @@ export function standingNotice(needs: Pick<Need, "key" | "title">[], started: Pi
   const how = tap > 1
     ? B(`Open Updates in Placetta: ${tap === n ? (n === 2 ? "both" : `all ${n}`) : `${tap} of them`} can be approved in one tap.`, `打开快哉的“动态”：${tap === n ? `这 ${n} 项` : `其中 ${tap} 项`}可以一键批准。`)
     : B("Open Updates in Placetta: each has its one tap there.", "打开快哉的“动态”：每一项都可以在那里一键处理。");
-  const body = (lead: Bi): Bi => B(
+  const body = (lead: Bi): ToldBody => ({ keys: needs.map(x => x.key), ...B(
     [lead.en, list(needs.map(x => x.title), "en"), how.en, k ? `Odelia is on these, and tells you if anything changes:\n${list(started.map(x => x.title), "en")}` : "", SAFE.en].filter(Boolean).join("\n\n"),
-    [lead.zh, list(needs.map(x => x.title), "zh"), how.zh, k ? `Odelia 正在处理，有变化会告诉您：\n${list(started.map(x => x.title), "zh")}` : "", SAFE.zh].filter(Boolean).join("\n\n"));
+    [lead.zh, list(needs.map(x => x.title), "zh"), how.zh, k ? `Odelia 正在处理，有变化会告诉您：\n${list(started.map(x => x.title), "zh")}` : "", SAFE.zh].filter(Boolean).join("\n\n")) });
+  const fresh = o.news ? needs.filter(x => o.news!.includes(x.key)) : [], rest = n - fresh.length;
+  if (!o.first && fresh.length && rest) {
+    const f = fresh.length, all = tap > 1 ? B(`Open Updates in Placetta: everything waiting is there, and ${tap === n ? (n === 2 ? "both" : `all ${n}`) : tap} can be approved in one tap.`, `打开快哉的“动态”：所有等您的事项都在那里，${tap === n ? `这 ${n} 项` : `其中 ${tap} 项`}可以一键批准。`)
+      : B("Open Updates in Placetta: everything waiting is there, each with its one tap.", "打开快哉的“动态”：所有等您的事项都在那里，每一项都可以一键处理。");
+    return {
+      dedupe: `needs:${key}`,
+      title: B(`${f} new thing${f === 1 ? " needs" : "s need"} you${k ? `. Odelia started ${k} on her own` : ""}`, `有 ${f} 项新事项需要您${k ? `。Odelia 已主动开始 ${k} 项` : ""}`),
+      body: { keys: fresh.map(x => x.key), ...B(
+        ["Only you can do " + (f === 1 ? "this:" : "these:"), list(fresh.map(x => x.title), "en"), `${rest} more you already know about ${rest === 1 ? "is" : "are"} still waiting.`, all.en, k ? `Odelia is on these, and tells you if anything changes:\n${list(started.map(x => x.title), "en")}` : "", SAFE.en].filter(Boolean).join("\n\n"),
+        ["只有您能做：", list(fresh.map(x => x.title), "zh"), `另有 ${rest} 项您已知道的事项仍在等您。`, all.zh, k ? `Odelia 正在处理，有变化会告诉您：\n${list(started.map(x => x.title), "zh")}` : "", SAFE.zh].filter(Boolean).join("\n\n")) },
+    };
+  }
   if (!o.first) return {
     dedupe: `needs:${key}`,
     title: B(`${n} thing${n === 1 ? " needs" : "s need"} you${k ? `. Odelia started ${k} on her own` : ""}`, `有 ${n} 项需要您${k ? `。Odelia 已主动开始 ${k} 项` : ""}`),
@@ -78,9 +96,42 @@ export function standingNotice(needs: Pick<Need, "key" | "title">[], started: Pi
   const days = dayNum(today.slice(0, 10)) - dayNum(o.first.slice(0, 10));
   return {
     dedupe: `needs:${key}:r${r}`,
-    title: B(`Still waiting on you: ${n} thing${n === 1 ? "" : "s"}, ${days <= 0 ? "since today" : `${days} day${days === 1 ? "" : "s"} now`}`, `仍在等您：${n} 项，${days <= 0 ? "今天起" : `已 ${days} 天`}`),
+    title: B(`Still waiting on you: ${n} thing${n === 1 ? "" : "s"}, ${days <= 0 ? "since today" : `${o.mixed && n > 1 ? "the oldest for " : ""}${days} day${days === 1 ? "" : "s"}${o.mixed && n > 1 ? "" : " now"}`}`, `仍在等您：${n} 项，${days <= 0 ? "今天起" : `${o.mixed && n > 1 ? "最早的" : ""}已 ${days} 天`}`),
     body: body(B("These have not moved since they were put to you:", "以下事项自提交给您以来没有进展：")),
   };
+}
+
+/** A thing no notice has named for this long is not "already told" any more: the longest wait between two reminders, and a
+ *  day for a morning missed. One answered and back a year later is news again. */
+const FORGET = REMIND_EVERY + 1;
+type ToldRow = { body?: unknown; created_at: string };
+
+/** When the owner first and last heard of each thing, from the notices that recorded what they named. */
+export function toldKeys(rows: ToldRow[], today: string): Map<string, { first: string; last: string }> {
+  const out = new Map<string, { first: string; last: string }>();
+  for (const r of [...rows].sort((x, y) => x.created_at.localeCompare(y.created_at))) {
+    const keys = (r.body as { keys?: unknown } | null)?.keys;
+    for (const k of Array.isArray(keys) ? keys : []) {
+      if (typeof k !== "string") continue;
+      const was = out.get(k);
+      out.set(k, was && dayNum(r.created_at) - dayNum(was.last) <= FORGET ? { first: was.first, last: r.created_at } : { first: r.created_at, last: r.created_at });
+    }
+  }
+  for (const [k, v] of out) if (dayNum(today) - dayNum(v.last) > FORGET) out.delete(k);
+  return out;
+}
+
+/** What the owner has been told of the things waiting now. `exact`: this very set's own rows (its first notice's day, and
+ *  the last reminder written for it), which is all a notice from before 2026-12-10 left. Every one told: reminders run
+ *  from the oldest. Some not: those are the news. */
+export function toldOf(rows: ToldRow[], keys: string[], today: string, exact: { first: string | null; reminded: number } = { first: null, reminded: 0 }): { first: string | null; reminded: number; news?: string[]; mixed?: boolean } {
+  const told = toldKeys(rows, today), all = [...new Set(keys)], known = all.map(k => told.get(k)).filter(x => !!x);
+  if (all.length && known.length === all.length) {
+    const old = known.reduce((x, y) => (y.first < x.first ? y : x));
+    return { first: old.first, reminded: Math.max(exact.reminded, reminderNo(old.first, old.last)), mixed: known.some(x => dayNum(x.first) !== dayNum(old.first)) };
+  }
+  if (exact.first) return exact;
+  return { first: null, reminded: exact.reminded, ...(known.length ? { news: all.filter(k => !told.has(k)) } : {}) };
 }
 
 /** The changeover from a notice every morning: a workspace that was already told about exactly these things by the old

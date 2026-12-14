@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { instantLane } from "./instantLane";
 import { ZhButtons } from "./hant";
@@ -15,9 +16,11 @@ import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
-import { HOLD_MINUTES, holdOf, startHold } from "./hold";
+import { HOLD_MINUTES, holdOf, holdsNow, startHold, undoHold } from "./hold";
 import { saidApprove, voicePick, type Said } from "./voiceApprove";
+import { saidUndo, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
 import { finishWork, stampFilings } from "./finish";
+import { cardFiles, SENDS_MAIL } from "./sendFiles";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
@@ -48,6 +51,8 @@ import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./
 import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
 import { navAsk, placeName, plainZh } from "./appPlaces";
+import { firstAsk } from "./storeAsk";
+import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
 import { WorkPage } from "./Work";
 import { ReplayDrawer } from "./Watch";
@@ -197,6 +202,13 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
     try { localStorage.setItem("placetta-lang", lang); localStorage.setItem("placetta-agent-lang", lang); } catch { /* storage blocked */ }
   }, [lang]);
+  // a language picked by /locale.js (src/locale.ts): Chinese shows the app's Chinese; the 33 others are translated over
+  // its English
+  useEffect(() => {
+    const on = (e: Event) => { const ui = (e as CustomEvent<{ ui?: string }>).detail?.ui; if (ui === "en" || ui === "zh") setLang(ui); };
+    document.addEventListener("placetta:lang", on);
+    return () => document.removeEventListener("placetta:lang", on);
+  }, []);
 
   /* layout */
   const wide = !useNarrow(1200);
@@ -386,7 +398,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     }, 900);
   }, [cloud, ws, say, lang]);
 
-  // a location app connected (Square, Clover, Shopify, Google Business Profile): each store's phone and hours, and the
+  // a location app connected (Square, Clover, Shopify, Toast, Google Business Profile): each store's phone and hours, and the
   // empty lines that ask for them, from it once, with nobody asking (src/placesOnConnect.ts); never while a run is saving
   const placesReading = useRef("");
   const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
@@ -519,6 +531,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     spend: async (action, body) => { const r = await api.spend<never>(cloud.wsId, action, body); void api.spendGet(cloud.wsId).then(sp => { if (sp) setPurchases(sp.purchases); }); return r; },
     saveFile: async (file, appId) => { const row = await api.uploadDoc(cloud.wsId, file, appId); paths.current.set(file.name, row.path); void refreshRef.current(); return { path: row.path }; },
     readFile: path => api.downloadDoc(path),
+    // the agency's own PDF of an official form (get_official_form), through the forms function: browsers can't fetch .gov
+    officialPdf: async url => new Uint8Array(await (await api.officialForm(url)).arrayBuffer()),
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,
@@ -810,6 +824,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const q = text.trim(); if (!q) return;
     // "Approve", "批准" said aloud: read back, then the same approve() as the button (src/voiceApprove.ts)
     if (voice) { const v = saidApprove(q); if (v) { voiceRef.current(v, q); return; } }
+    // "Undo", "don't send it", "撤销" said aloud while a send waits out its window: taken back, as the Undo button does
+    // (src/voiceUndo.ts); with nothing to take back it's an ordinary message
+    if (voice) { const u = saidUndo(q); if (u && undoRef.current(u, q)) return; }
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
@@ -834,14 +851,25 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         : (zh ? "已准备续期，沿用上次的答案。请核对后批准。" : "Renewal prepared with last time's answers. Check what changed, then approve."));
       return;
     }
+    // A store tool whose job starts with a question: the question, at once, and her answers go to Odelia with the job
+    // (src/storeAsk.ts firstAsk). Only in an account, where the chat's history goes with the next run.
+    const first = cloud && modelRef.current && !busyRef.current ? firstAsk(q, wsRef.current.stores ?? [], lang === "zh") : null;
+    if (first) {
+      pushTurn(q, { text: [first.say], asks: first.asks });
+      history.current.push({ role: "user", content: q }, { role: "assistant", content: lang === "zh" ? first.say.zh : first.say.en });
+      return;
+    }
     if (busyRef.current) {
       // In an account she starts it now, beside the job she's on (up to three at once); otherwise it waits its turn.
       if (cloud && !api.PREVIEW && modelRef.current) { void alongsideRef.current(q); return; }
       setQueued(l => [...l, { id: String(nid()), text: q }]); say(lang === "zh" ? "已排队，当前任务完成后开始。" : "Queued. Odelia starts it when she finishes the current job."); return;
     }
     run({ text: q }, q, voice);
-  }, [run, say, lang, cloud, plan]);   // eslint-disable-line react-hooks/exhaustive-deps
+  }, [run, say, lang, cloud, plan, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
+  const undoRef = useRef<(u: SaidUndo, shown: string) => boolean>(() => false);
+  const takeBackRef = useRef<(id: string, how: "stop" | "undo", quiet?: boolean) => Promise<Took>>(() => Promise.resolve("failed"));
+  const batchRef = useRef<VoiceBatch | null>(null);   // the last approvals given aloud, for "undo" (src/voiceUndo.ts)
   askRef.current = ask;   // an @mention of Odelia in a comment (Team review)
 
   /* A job started while another runs: it works on the server on its own and shows in the chat and in Work as it goes. */
@@ -1240,15 +1268,19 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       return;
     }
     if (a.kind === "send") {
+      const mail = integrations.find(i => SENDS_MAIL.includes(i.kind) && i.status === "connected"), { files, gone } = cardFiles(a, wsRef.current);
+      if (gone) { say(lang === "zh" ? "要发送的文件已不在“文件”中。请让 Odelia 重新起草。尚未发送任何内容。" : "A file it sends is no longer in Documents. Ask Odelia to draft it again. Nothing was sent."); return; }
+      // only the owner's own mailbox can carry the files, and a reply that says "attached" must not go without them: said
+      // at the tap, before the undo window, and the card stays until one is connected
+      if (files.length && !mail) { say(lang === "zh" ? `这封邮件附有${files.map(d => d.name).join("、")}。请先在“设置”中连接邮箱，然后再批准。尚未发送任何内容。` : `This one carries ${files.map(d => d.name).join(", ")}. Connect your email in Settings, then approve it. Nothing was sent.`); return; }
       if (holdFirst(a, sig)) return;
       const to = a.data?.find(f => f.id === "to")?.value ?? "", body = a.data?.find(f => f.id === "msg")?.value ?? "";
       const subject = a.data?.find(f => f.id === "subject")?.value || a.title.en;
-      const mail = integrations.find(i => (i.kind === "gmail" || i.kind === "outlook_mail") && i.status === "connected");
       const email = to.match(/\S+@\S+\.\S+/)?.[0] ?? "";
       try {
         if (mail && email) {
           const emails = to.split(/[,;\s]+/).filter(x => /\S+@\S+\.\S+/.test(x));
-          await api.integration(cloud.wsId, "mail_send", { kind: mail.kind, to: emails.length > 1 ? emails : email, subject, body, approved: true, ...(a.app ? { app_id: a.app } : {}) });
+          await api.integration(cloud.wsId, "mail_send", { kind: mail.kind, to: emails.length > 1 ? emails : email, subject, body, approved: true, ...(files.length ? { attachments: files.map(d => ({ path: d.path })) } : {}), ...(a.app ? { app_id: a.app } : {}) });
           setWs(x => audit("you", B("Approved and sent", "批准并发送"), a.title, same(email))(dropApproval(id)(x)));
           say(lang === "zh" ? `已从 ${mail.account ?? "您的邮箱"} 发出。对方回复时，Odelia 会第一时间告诉您。` : `Sent from ${mail.account ?? "your mailbox"}. Odelia tells you as soon as they reply.`);
         } else {
@@ -1284,7 +1316,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (!cloud) {
       // the undo window covers the group: one countdown, one Undo, then every filing in it goes together
       const ids = ok.map(a => a.id), go = () => (busyRef.current ? window.setTimeout(go, 1500) : void run({ approveAll: ids }, shown));
-      if (startHold({ ids, title: B(`${ok.length} filings`, `${ok.length} 份申请`), go })) { say(lang === "zh" ? `${HOLD_MINUTES} 分钟后提交，在此之前可以撤销。` : `Filing in ${HOLD_MINUTES} minutes. You can undo it until then.`); return; }
+      if (startHold({ ids, title: B(nOf(ok.length, "filing"), `${ok.length} 份申请`), go })) { say(lang === "zh" ? `${HOLD_MINUTES} 分钟后提交，在此之前可以撤销。` : `Filing in ${HOLD_MINUTES} minutes. You can undo it until then.`); return; }
       run({ approveAll: ids }, shown); return;
     }
     if (!ownerOk()) return;
@@ -1307,14 +1339,59 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     tts.speak(p.readback[lang], speakTag(lang));
     if ("open" in p) { go("overview"); setModal(p.open); return; }
     if (!("go" in p)) return;
-    const ids = p.go;
+    const items = p.go.map(id => wsRef.current.approvals.find(a => a.id === id)).filter((a): a is Approval => !!a);
+    const batch: VoiceBatch = { items: items.map(a => ({ id: a.id, app: a.app, title: a.title })), stop: false, given: [], now: null, over: false };
+    batchRef.current = batch;
     void (async () => {
-      // the readback first: a run that starts stops what's being read aloud
-      const t0 = Date.now();
+      // the readback first: a run that starts stops what's being read aloud. Talking over it opens the mic, which is
+      // often a "stop", so nothing is approved until they've been heard (src/voiceUndo.ts).
+      const t0 = Date.now(), hearing = () => !!document.querySelector(".voice:not(.talk)");
       await new Promise(res => setTimeout(res, 400));
-      while (speakingRef.current && Date.now() - t0 < 20000) await new Promise(res => setTimeout(res, 200));
-      for (const id of ids) if (wsRef.current.approvals.some(a => a.id === id)) await approve(id);
+      while (!batch.stop && ((speakingRef.current && Date.now() - t0 < 20000) || (hearing() && Date.now() - t0 < 90000))) await new Promise(res => setTimeout(res, 200));
+      for (const { id } of batch.items) {
+        if (batch.stop) break;
+        if (!wsRef.current.approvals.some(a => a.id === id)) continue;
+        batch.given.push(id);
+        batch.now = Promise.resolve(approve(id));
+        await batch.now;
+      }
+      batch.over = true;
     })();
+  };
+  /* Undo by voice (src/voiceUndo.ts): what this tab holds goes through undoHold, what the server holds through the file
+     function's undo, as the Undo button does; one whose window just closed is stopped the way the Stop button does it. */
+  undoRef.current = (u, shown) => {
+    const inTab = (): HeldSend[] => holdsNow().map(h => ({ key: h.key, where: "tab", title: h.title, about: h.app ? [...h.ids, h.app] : h.ids, at: h.at }));
+    const onServer = (fs: api.Filing[], also?: Set<string>): HeldSend[] => fs.filter(f => f.agent_state === "held" || (also?.has(f.id) && f.status !== "canceled"))
+      .map(f => ({ key: f.id, where: "server", title: f.title, about: [f.app_id], at: Date.parse(f.approved_at) }));
+    const before = onServer(filingsRef.current);
+    const batch = batchRef.current;
+    if (!undoApplies(u, [...inTab(), ...before], batch)) return false;
+    tts.stop();
+    setToast(null);   // "Sending in 10 minutes" isn't true any more
+    void undoAloud(u, batch, {
+      held: async () => {
+        if (!cloud) return inTab();
+        // one approved a second ago may not be on this screen yet, and one shown as held may have just gone
+        const fresh = await api.listFilings(cloud.wsId).catch(() => filingsRef.current);
+        filingsRef.current = fresh; setFilings(fresh);
+        return [...inTab(), ...onServer(fresh, new Set(before.map(h => h.key)))];
+      },
+      undo: async h => {
+        if (h.where === "tab") {
+          if (!undoHold(h.key)) return "gone";
+          setWs(audit("you", B("Undid the send before anything left", "在发出前撤销了发送"), h.title));
+          return "back";
+        }
+        if (!owner) return "owner";
+        const r = await takeBackRef.current(h.key, "undo", true);
+        return r === "gone" ? takeBackRef.current(h.key, "stop", true) : r;
+      },
+    }).then(said => {
+      pushTurn(shown, { text: [said] });
+      tts.speak(said[lang], speakTag(lang));
+    });
+    return true;
   };
 
   /* ---- Owner controls (src/autonomy.ts, src/commands.ts) ---- */
@@ -1469,8 +1546,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     };
     const fail = (e: unknown) => { const x = e as api.ApiError; say((lang === "zh" && x?.message_zh) || x?.message || String(e)); };
     /** Stop or Undo a filing before anything left: it comes back to you, exactly as it was before you approved it. */
-    const takeBack = async (id: string, how: "stop" | "undo") => {
-      const f = filings.find(x => x.id === id);
+    const takeBack = async (id: string, how: "stop" | "undo", quiet = false): Promise<Took> => {
+      const f = filingsRef.current.find(x => x.id === id);
       try {
         await (how === "undo" ? api.undoFiling : api.stopFiling)(cloud.wsId, id);
         if (f) setWs(x => {
@@ -1479,9 +1556,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           return back ? { ...w2, approvals: [back, ...w2.approvals.filter(a => a.id !== back.id)], closed: w2.closed.filter(a => a.id !== back.id) } : w2;
         });
         await refresh();
-        say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
-      } catch (e) { fail(e); }
+        if (!quiet) say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
+        return "back";
+      } catch (e) { if (!quiet) fail(e); return (e as api.ApiError)?.code === "too_late" ? "gone" : "failed"; }
     };
+    takeBackRef.current = takeBack;
     return {
       email: cloud.me.email, staff: cloud.me.staff, staffEmail: cloud.me.staff_email, twoStep: cloud.me.two_step, role: cloud.role, owner, admin, viewer,
       wsId: cloud.wsId, plan, billing, filings, integrations, logins, workspaces: cloud.workspaces, hq: cloud.hq, termsHold,
@@ -1807,6 +1886,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
             <section className="terms-band" role="region" aria-label={b(B("Updated Terms", "条款更新"))}>
               <div>
                 <b>{terms?.version ? b(B("We've updated our Terms. Review and accept to keep filing.", "我们更新了条款。请审阅并接受，以便继续申报。")) : b(B("Review and accept our Terms to start filing.", "请审阅并接受我们的条款，以便开始申报。"))}</b>
+                {terms?.version && terms.current === WHATS_NEW.version && <p className="tb-new">{b(WHATS_NEW)}</p>}
                 <p>{b(B("Review the ", "请审阅"))}<button type="button" className="lnk" onClick={() => setLegal("terms")}>{b(B("Terms of Service", "《服务条款》"))}</button>{b(B(" and ", "和"))}<button type="button" className="lnk" onClick={() => setLegal("privacy")}>{b(B("Privacy Policy", "隐私政策"))}</button>{b(B(
                   ". Clicking Accept means you agree to them for your business, including individual arbitration of disputes (you can opt out within 30 days). Until then you can read everything, but not approve filings or messages.",
                   "。点击“接受”即表示您代表企业同意这些条款，包括以个别仲裁方式解决争议（可在 30 天内选择退出）。接受之前，您仍可查看所有内容，但不能批准申报或消息。"))}</p>

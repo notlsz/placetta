@@ -74,6 +74,19 @@
       "agencyMatch": "department of public health|CDPH"
     },
     {
+      "key": "il-food-handler",
+      "name": "Food handler training for food employees",
+      "agency": "Illinois Department of Public Health",
+      "level": "state",
+      "required": true,
+      "verified": true,
+      "fee": null,
+      "note": "Generally within 30 days of hire (410 ILCS 625); certified food protection managers and unpaid volunteers exempt.",
+      "source": "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html",
+      "match": "food handler",
+      "agencyMatch": "illinois department of public health|IDPH"
+    },
+    {
       "key": "chi-rfe",
       "name": "Retail Food Establishment license",
       "agency": "City of Chicago, Business Affairs and Consumer Protection",

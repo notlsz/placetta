@@ -32,3 +32,10 @@ export function withoutLink(pathname: string, search: string, hash: string, keys
   const rest = keys.some(k => h.has(k)) ? "" : hash;
   return pathname + (q.toString() ? `?${q}` : "") + rest;
 }
+/** The workspace to open after sign-in: the one the address names (?ws=, as an invite's email and Odelia's texts do), else
+ *  the last one opened on this device. Without it, someone invited who already had a workspace of their own landed in
+ *  that one, with only a line saying they had joined another (Dec 2026). */
+export function landingWorkspace(search: string, last: string): string {
+  const ws = new URLSearchParams(search).get("ws") ?? "";
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(ws) ? ws : last;
+}

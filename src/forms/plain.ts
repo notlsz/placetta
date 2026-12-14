@@ -11,6 +11,8 @@ import { B, type Bi } from "../bi";
 export const PLAIN: Record<string, Bi> = {
   /* federal */
   "irs-ss4": B("Your business's federal tax number. Free from the IRS, and almost every other application asks for it first.", "企业的联邦税号。IRS 免费发放，之后几乎每一份申请都会先问到它。"),
+  "irs-w7": B("A US tax number for someone who needs one and can't get a Social Security number.", "为需要美国税号、但无法取得社会安全号的人申请。"),
+  "uspto-provisional": B("Your invention's filing date at the USPTO, held for 12 months while the full application is prepared.", "在美国专利商标局为发明取得申请日，保留 12 个月，用于准备正式申请。"),
 
   /* New York State and New York City */
   "ny-dos-1336": B("Forms your New York LLC. Skip it if the company already exists.", "在纽约州成立您的 LLC。公司已成立的可跳过。"),
@@ -36,7 +38,7 @@ export const PLAIN: Record<string, Bi> = {
   /* Los Angeles */
   "la-btrc": B("The City of Los Angeles business tax account. Register within 30 days of opening.", "洛杉矶市的营业税账户。开业后 30 天内登记。"),
   "lac-plan-check": B("The county reviews your kitchen plans before you build. Get this approved before signing a contractor.", "县政府在施工前审查厨房图纸。签承包商之前先拿到批准。"),
-  "lac-health-permit": B("The health permit that lets a food place open in LA County. Issued after plan approval and an inspection.", "洛杉矶县餐饮场所开业必须的卫生许可证。图纸获批并通过检查后发放。"),
+  "lac-health-permit": B("The health permit that lets a food place open in LA County. Issued after plan approval and an inspection.", "洛杉矶县食品经营场所开业必须的卫生许可证。图纸获批并通过检查后发放。"),
   "la-ladbs": B("The city's permission for your build-out and for using the space as a shop or restaurant.", "市政府对装修施工以及把场所用作店铺或餐厅的许可。"),
 
   /* San José and Santa Clara County */
@@ -50,7 +52,7 @@ export const PLAIN: Record<string, Bi> = {
 
   /* San Francisco */
   "sf-business-registration": B("San Francisco's business registration. Every business in the city has one, renewed each year.", "旧金山的商业登记。市内每家企业都要办，每年续期。"),
-  "sf-formula-retail": B("Only for chains with 11 or more other locations: a declaration the city uses to decide if a hearing is needed.", "只针对另有 11 家及以上门店的连锁品牌：市政府据此决定是否需要听证。"),
+  "sf-formula-retail": B("Every restaurant or shop files it with the building or sign permit, chain or not: the city decides from it if you're a chain.", "每家餐厅或商店都随建筑或招牌许可提交，无论是否连锁：市政府据此判断您是否算连锁。"),
   "sf-dph-plan-check": B("The health department reviews your kitchen plans with the building permit.", "公共卫生局随建筑许可一起审查厨房图纸。"),
   "sf-dbi-building": B("The city's permit for your build-out, routed to planning, fire and health at once.", "市政府的装修施工许可，会同时送规划、消防和卫生部门审查。"),
   "sf-dph-health-permit": B("The health permit that lets you open. Apply at least six weeks before opening day.", "让您开业的卫生许可证。至少在开业前六周申请。"),
@@ -59,14 +61,14 @@ export const PLAIN: Record<string, Bi> = {
 
   /* Irvine and Orange County */
   "irv-license": B("Irvine's business license, which is really a city tax. Check first that the address allows your use.", "尔湾市的营业执照，本质是市政税。先确认该地址允许您的经营用途。"),
-  "oc-plan-check": B("The county reviews your kitchen plans before you build. Usually about 20 working days.", "县政府在施工前审查厨房图纸，通常约 20 个工作日。"),
-  "oc-health-permit": B("The health permit every food place in Orange County needs to open.", "橙县每家餐饮场所开业都需要的卫生许可证。"),
+  "oc-plan-check": B("The county reviews your food place's plans before you build. Usually about 20 working days.", "县政府在施工前审查食品场所的图纸，通常约 20 个工作日。"),
+  "oc-health-permit": B("The health permit every food place in Orange County needs to open.", "橙县每家食品经营场所开业都需要的卫生许可证。"),
 
   /* San Diego */
   "sdg-business-tax": B("San Diego's business tax certificate. Register within 15 days of starting to avoid late fees.", "圣地亚哥市的营业税证书。开业 15 天内登记，以免滞纳金。"),
   "sdg-co": B("Confirms the space may be used as a shop or restaurant, after the build-out passes inspection.", "装修验收通过后，确认该场所可用作店铺或餐厅。"),
-  "sdc-plan-check": B("The county reviews your kitchen plans before the building permit is issued.", "县政府在签发建筑许可前审查厨房图纸。"),
-  "sdc-health-permit": B("The health permit every food place in San Diego County needs.", "圣地亚哥县每家餐饮场所都需要的卫生许可证。"),
+  "sdc-plan-check": B("The county reviews your food place's plans before the building permit is issued.", "县政府在签发建筑许可前审查食品场所的图纸。"),
+  "sdc-health-permit": B("The health permit every food place in San Diego County needs.", "圣地亚哥县每家食品经营场所都需要的卫生许可证。"),
 
   /* Texas */
   "tx-205": B("Forms your Texas LLC. Skip it if the company already exists.", "在德州成立您的 LLC。公司已成立的可跳过。"),
@@ -81,40 +83,41 @@ export const PLAIN: Record<string, Bi> = {
   /* Houston */
   "hou-co": B("Confirms the space may legally be used as your kind of business. Needed for a new tenant or a new use.", "确认该场所可以合法用于您这类经营。新租户或新用途都需要。"),
   "hou-sign": B("Permission from the city before your storefront sign goes up.", "安装门头招牌前需要市政府的许可。"),
-  "hou-plan-review": B("The health department reviews your kitchen plans before you build or remodel.", "卫生局在新建或改建前审查厨房图纸。"),
-  "hou-food-dealer": B("The permit that lets a food place open in Houston. Issued after plan review and an inspection.", "休斯顿餐饮场所开业必须的许可证。图纸审查和检查通过后发放。"),
+  "hou-plan-review": B("The health department reviews your food place's plans before you build or remodel.", "卫生局在新建或改建前审查食品场所的图纸。"),
+  "hou-food-dealer": B("The permit that lets a food place open in Houston. Issued after plan review and an inspection.", "休斯顿食品经营场所开业必须的许可证。图纸审查和检查通过后发放。"),
 
   /* Dallas */
   "dal-co": B("Confirms the space may legally be used as your kind of business. Needed for a new tenant or a new use.", "确认该场所可以合法用于您这类经营。新租户或新用途都需要。"),
   "dal-building": B("The city's permit for your build-out, with the plans reviewed first.", "市政府的装修施工许可，先审图。"),
   "dal-plan-review": B("The health side reviews and stamps your kitchen plans before you build.", "卫生部门在施工前审查并盖章厨房图纸。"),
-  "dal-food-permit": B("The permit that lets a food place open in Dallas. Bring your sales tax permit and book the inspection.", "达拉斯餐饮场所开业必须的许可证。带上销售税许可证并预约检查。"),
+  "dal-food-permit": B("The permit that lets a food place open in Dallas. Bring your sales tax permit and book the inspection.", "达拉斯食品经营场所开业必须的许可证。带上销售税许可证并预约检查。"),
   "dal-sign": B("Permission for your storefront sign, filed by a registered sign contractor.", "门头招牌的许可，由注册招牌承包商申请。"),
   "dal-fire-hood": B("A fire department permit for the fire suppression system over your cooking line.", "厨房灶台上方灭火系统需要的消防局许可。"),
 
   /* Austin */
   "aus-co": B("Confirms the space may legally be used as your kind of business, after construction or a change of use.", "施工完成或用途变更后，确认该场所可以合法用于您这类经营。"),
   "aus-building": B("The city's permit for your build-out, with plans reviewed first.", "市政府的装修施工许可，先审图。"),
-  "aus-food-plan-review": B("The health side reviews your kitchen plans before you build or remodel.", "卫生部门在新建或改建前审查厨房图纸。"),
+  "aus-food-plan-review": B("The health side reviews your food place's plans before you build or remodel.", "卫生部门在新建或改建前审查食品场所的图纸。"),
   "aus-food-preopening": B("The inspection you have to pass before the food permit is issued.", "拿到食品许可证前必须通过的检查。"),
-  "aus-food-permit": B("The permit that lets a food place open in Austin, issued once the inspection passes.", "奥斯汀餐饮场所开业必须的许可证，检查通过后发放。"),
+  "aus-food-permit": B("The permit that lets a food place open in Austin, issued once the inspection passes.", "奥斯汀食品经营场所开业必须的许可证，检查通过后发放。"),
   "aus-sign": B("Permission for any outdoor sign before it goes up.", "任何户外招牌安装前都需要的许可。"),
 
   /* San Antonio */
   "sat-co": B("Confirms the space may legally be used as your kind of business when it changes from what was there before.", "场所用途与之前不同时，确认它可以合法用于您这类经营。"),
-  "sat-food": B("The license that lets a food place open in San Antonio, bought once the space checks out.", "圣安东尼奥餐饮场所开业必须的执照，场所审核通过后购买。"),
+  "sat-food": B("The license that lets a food place open in San Antonio, bought once the space checks out.", "圣安东尼奥食品经营场所开业必须的执照，场所审核通过后购买。"),
 
   /* Fort Worth */
   "ftw-co": B("Every building in use in Fort Worth needs one. Issued after the final inspections pass.", "沃斯堡所有使用中的建筑都需要。全部最终检查通过后签发。"),
-  "ftw-plan-review": B("The health side reviews your kitchen plans before you build or remodel.", "卫生部门在新建或改建前审查厨房图纸。"),
-  "ftw-food-permit": B("The permit that lets a food place open in Fort Worth, after the occupancy certificate and an inspection.", "沃斯堡餐饮场所开业必须的许可证，取得占用证并通过检查后发放。"),
+  "ftw-plan-review": B("The health side reviews your food place's plans before you build or remodel.", "卫生部门在新建或改建前审查食品场所的图纸。"),
+  "ftw-food-permit": B("The permit that lets a food place open in Fort Worth, after the occupancy certificate and an inspection.", "沃斯堡食品经营场所开业必须的许可证，取得占用证并通过检查后发放。"),
 
   /* Arizona, Phoenix and Maricopa County */
   "az-llc": B("Forms your Arizona LLC. Skip it if the company already exists.", "在亚利桑那州成立您的 LLC。公司已成立的可跳过。"),
   "az-tpt": B("Arizona's version of a sales tax license, one per store. The same application registers you as an employer.", "亚利桑那州的销售税执照，每家店一张。同一份申请也完成雇主登记。"),
   "phx-co": B("The city's permit for your build-out, which ends in the certificate that lets you occupy the space.", "市政府的装修施工许可，完工后生成允许您使用该场所的占用证。"),
-  "mc-plan-review": B("The county reviews your kitchen plans before you build. Apply 6 to 8 weeks ahead.", "县政府在施工前审查厨房图纸。建议提前 6 至 8 周申请。"),
-  "mc-food-permit": B("The permit that lets a food place open in Maricopa County, after the final inspection.", "马里科帕县餐饮场所开业必须的许可证，最终检查后发放。"),
+  "mc-plan-review": B("The county reviews your food place's plans before you build. Apply 6 to 8 weeks ahead.", "县政府在施工前审查食品场所的图纸。建议提前 6 至 8 周申请。"),
+  "mc-food-permit": B("The permit that lets a food place open in Maricopa County, after the final inspection.", "马里科帕县食品经营场所开业必须的许可证，最终检查后发放。"),
+  "mc-food-handler": B("Food safety training every food employee in Maricopa County finishes within 30 days of starting food work. The card is good for 3 years.", "马里科帕县每位食品从业人员须在开始食品工作后 30 天内完成的食品安全培训。证书有效期 3 年。"),
 
   /* Massachusetts and Boston */
   "ma-sos": B("Forms your Massachusetts LLC. Skip it if the company already exists.", "在马萨诸塞州成立您的 LLC。公司已成立的可跳过。"),
@@ -150,7 +153,7 @@ export const PLAIN: Record<string, Bi> = {
 
   /* Washington, Seattle and King County */
   "wa-bls": B("Washington's one application for the state license and taxes. It also sets you up as an employer.", "华盛顿州的统一申请，办理州执照和税务登记，同时完成雇主登记。"),
-  "wa-food-worker": B("A short food safety test every food worker in Washington passes. $10 a card.", "华盛顿州每位食品从业人员都要通过的食品安全短测，每张卡 10 美元。"),
+  "wa-food-worker": B("A short food safety test every food worker in Washington passes within 14 days of starting. $10 a card.", "华盛顿州每位食品从业人员入职 14 天内都要通过的食品安全短测，每张卡 10 美元。"),
   "sea-business-license": B("Seattle's business license, online once you have the state's UBI number. $73 in the first year.", "西雅图的营业执照，取得州 UBI 号码后在线办理，首年 73 美元。"),
   "kc-plan-review": B("The county health department reviews your kitchen plans before you build. It can take 8 to 10 weeks right now.", "县卫生部门在施工前审查厨房图纸，目前可能需要 8 至 10 周。"),
   "sea-food": B("The permit that lets a food place open in Seattle and King County, after the plan review and the opening inspection.", "西雅图和金县餐饮场所开业必须的许可证，图纸审查和开业检查通过后发放。"),
@@ -167,6 +170,7 @@ export const PLAIN: Record<string, Bi> = {
   /* Illinois and Chicago */
   "il-tax": B("Lets you charge sales tax in Illinois. Register before your first sale; online takes a day or two.", "让您可以在伊利诺伊州收取销售税。首笔销售前登记，在线一两天即可。"),
   "il-ides": B("Registers you as an employer with the state, within 30 days of starting.", "开业后 30 天内向州政府登记为雇主。"),
+  "il-food-handler": B("A short food safety course for every staff member who handles food, generally within 30 days of starting. The state issues no card.", "每位接触食品的员工一般在入职 30 天内完成的食品安全短课。州政府不发证。"),
   "chi-sanitation": B("Chicago's own food safety certificate. Someone holding it has to be on site whenever you are open.", "芝加哥自己的食品安全证书。营业时间内必须有持证人在店。"),
   "chi-plan-review": B("The city's health inspectors review your kitchen plans as part of the building permit.", "市卫生检查员在建筑许可中一并审查厨房图纸。"),
   "chi-license": B("Chicago's license for any place that serves or sells food. Issued after a health inspection, renewed every 2 years.", "芝加哥供应或销售食品场所的执照。卫生检查通过后发放，每 2 年续期。"),
@@ -217,7 +221,7 @@ export const PLAIN: Record<string, Bi> = {
 
   /* Colorado and Denver */
   "co-tax": B("Lets you charge sales tax in Colorado and withhold tax from wages.", "让您可以在科罗拉多州收取销售税并预扣工资税。"),
-  "den-tax": B("Denver collects its own sales tax, so you register with the city too. Free.", "丹佛自行征收销售税，所以还要向市政府登记，免费。"),
+  "den-tax": B("Denver's own sales tax, and its $4 a month tax on each owner and worker (OPT), which every business there registers for. Free to register.", "丹佛自己的销售税，以及按每位业主和员工每月 4 美元征收的职业特权税（OPT），当地每家企业都须登记。登记免费。"),
   "den-zoning": B("Denver's zoning approval for your use. The food license won't issue without it.", "丹佛对您经营用途的分区批准。没有它食品执照不会发放。"),
   "den-plan-review": B("Denver's health department reviews a food place before it opens.", "丹佛卫生部门在餐饮场所开业前进行审查。"),
   "den-food-license": B("The license that lets a food place open in Denver, after the city's inspections.", "丹佛餐饮场所开业必须的执照，市政府检查通过后发放。"),
@@ -239,6 +243,9 @@ export const PLAIN: Record<string, Bi> = {
   /* Oregon, Portland and Multnomah County */
   "or-payroll": B("Registers you as an employer with Oregon before the first paycheck. Oregon has no sales tax.", "首次发薪前向俄勒冈州登记为雇主。俄勒冈州没有销售税。"),
   "pdx-tax": B("Portland's business tax account, which also covers the county and Metro business taxes.", "波特兰的营业税账户，同时涵盖县和大都会区的营业税。"),
+  "ut-food-handler": B("Food safety training every food handler in a Utah restaurant finishes within 14 days of starting, then a permit from the local health department within 30. Good for 3 years.", "犹他州餐厅每位食品处理员须在开始工作后 14 天内完成的食品安全培训，并在 30 天内向地方卫生局领取许可证。有效期 3 年。"),
+  "abq-food-handler": B("A food handler card every employee who handles open food in an Albuquerque restaurant or food store gets within 30 days of starting.", "阿尔伯克基餐厅或食品店每位接触未包装食品的员工须在开始工作后 30 天内取得的食品处理员卡。"),
+  "or-food-handler": B("A food safety card every food service worker in Oregon gets within 30 days of starting. $10, good for 3 years.", "俄勒冈州每位餐饮服务员工在开始工作后 30 天内取得的食品安全卡。10 美元，有效期 3 年。"),
   "mult-plan-review": B("The county reviews your restaurant plans before you build, answering within 15 business days.", "县政府在施工前审查餐厅图纸，15 个工作日内答复。"),
   "mult-food-license": B("The license that lets a restaurant open in Portland, after the pre-opening inspection.", "波特兰餐厅开业必须的执照，开业前检查通过后发放。"),
 

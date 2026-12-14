@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odelia</title>
+<link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+<header><img src="icons/32.png" alt="" width="20" height="20"><b>Odelia</b><button id="out" class="link" hidden></button></header>
+
+<section id="signin" hidden>
+  <h1 data-t="hi"></h1>
+  <p data-t="hiP"></p>
+  <form id="emailForm"><input id="email" type="email" autocomplete="email" required><button data-t="send"></button></form>
+  <form id="codeForm" hidden><input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required><button data-t="verify"></button></form>
+  <p id="signErr" class="err" role="alert"></p>
+</section>
+
+<section id="work" hidden>
+  <select id="ws" aria-label="Workspace"></select>
+  <ol id="log" aria-live="polite"></ol>
+  <div id="card" hidden>
+    <p id="cardText"></p>
+    <input id="answer" hidden>
+    <div class="row"><button id="yes"></button><button id="no" class="ghost"></button></div>
+  </div>
+  <form id="taskForm">
+    <textarea id="task" rows="3" required></textarea>
+    <div class="row"><button id="go" data-t="start"></button><button id="stop" type="button" class="ghost" data-t="stopB" hidden></button></div>
+  </form>
+  <p class="fine" data-t="fine"></p>
+</section>
+<script src="sidepanel.js"></script>
+</body>
+</html>

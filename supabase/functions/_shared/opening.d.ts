@@ -28,7 +28,8 @@ export declare function oneTap(w: Ws, today: string, o: { account: boolean; fili
 /** What waits on the owner, told once and reminded rarely (src/notice.ts). */
 export declare function noticeKey(keys: string[]): string;
 export declare function reminderNo(first: string, today: string): number;
-export declare function standingNotice(needs: { key: string; title: Bi }[], started: { title: Bi }[], today: string, o?: { first?: string | null; reminded?: number; oneTap?: number }): { dedupe: string; title: Bi; body: Bi } | null;
+export declare function standingNotice(needs: { key: string; title: Bi }[], started: { title: Bi }[], today: string, o?: { first?: string | null; reminded?: number; oneTap?: number; news?: string[]; mixed?: boolean }): { dedupe: string; title: Bi; body: Bi & { keys?: string[] } } | null;
+export declare function toldOf(rows: { body?: unknown; created_at: string }[], keys: string[], today: string, exact?: { first: string | null; reminded: number }): { first: string | null; reminded: number; news?: string[]; mixed?: boolean };
 export declare function toldBefore(rows: { body?: Bi | null; created_at: string }[], titles: string[]): { first: string; last: string } | null;
 export declare const REMIND_AFTER: number[];
 export declare const REMIND_EVERY: number;

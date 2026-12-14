@@ -101,7 +101,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "sf-formula-retail", form: "Affidavit for Formula Retail Establishments", title: B("Formula retail (chain store) affidavit", "连锁零售经营声明书"),
     agency: B("San Francisco Planning Department", "旧金山规划局"), level: "city", where: "SF", segments: [R, T], unless: ["office"], method: "portal", order: 54,
-    how: B("A chain with 11 or more other locations worldwide files this with the building permit. Many neighborhood districts then require a Conditional Use hearing, and a few ban chains.", "全球另有 11 家及以上门店的连锁品牌须随建筑许可提交此声明。许多社区商业区还需召开有条件使用听证会，少数街区禁止连锁店。"),
+    how: B("Filed with the building or sign permit for a restaurant, shop or other retail use, chain or not. Planning reads it to decide whether the business is formula retail (11 or more other locations worldwide and two standardized features); a chain then needs a Conditional Use hearing in many neighborhood districts, and a few ban chains.", "餐厅、商店或其他零售用途随建筑或招牌许可提交，无论是否连锁。规划局据此判断是否属于连锁零售（全球另有 11 家及以上门店并具备两项统一特征）；连锁店在许多社区商业区需召开有条件使用听证会，少数街区禁止连锁店。"),
     pdf: "https://sfplanning.org/sites/default/files/forms/Formula_Retail_Affidavit.pdf", url: "https://sfplanning.org/resource/formula-retail-establishments", info: "https://sfplanning.org/permit/chain-stores-businesses",
     fee: null, checked: "page", fields: [],
   },
@@ -172,7 +172,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "dal-food-permit", form: "Food Establishment Permit Application (CCS-FRM-424)", title: B("Food establishment permit", "食品经营场所许可证"),
-    agency: B("City of Dallas Code Compliance, Consumer Health", "达拉斯市法规执行局消费者健康处"), level: "city", where: "DAL", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("City of Dallas Code Compliance, Consumer Health", "达拉斯市法规执行局消费者健康处"), level: "city", where: "DAL", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("File CCS-FRM-424 with photo ID, the Texas sales tax permit and the fee, then book the health inspection. A registered food manager must be on site.", "携 CCS-FRM-424 表、带照片身份证件、德州销售税许可证和费用办理，然后预约卫生检查。现场须有一名注册食品经理。"),
     url: "https://dallascityhall.com/departments/sustainabledevelopment/buildinginspection/Pages/Health-Inspections.aspx",
     pdf: "https://dallascityhall.com/departments/codecompliance/legacy-website/ApplyforaPermit/Documents/CCS-FRM-424%20Food%20Establishment%20Applcation.pdf",
@@ -218,7 +218,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "aus-food-plan-review", form: "Food Enterprise Plan Review Application", title: B("Food establishment plan review", "食品经营场所图纸审查"),
-    agency: B("City of Austin Development Services, with Austin Public Health", "奥斯汀市开发服务局（会同奥斯汀公共卫生局）"), level: "city", where: "AUS", segments: [R], needs: { food: true, buildout: true }, method: "online", order: 66,
+    agency: B("City of Austin Development Services, with Austin Public Health", "奥斯汀市开发服务局（会同奥斯汀公共卫生局）"), level: "city", where: "AUS", segments: [R, T], needs: { food: true, buildout: true }, method: "online", order: 66,
     how: B("For new construction or a remodel: inside the City of Austin, apply online through Development Services; in unincorporated Travis County, through Austin Public Health's My Health Department portal.", "新建或改建适用：奥斯汀市内通过开发服务局在线申请；特拉维斯县非建制区通过奥斯汀公共卫生局 My Health Department 门户申请。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/programs/fixed-food-establishments",
     pdf: "https://austin.widen.net/content/dwggogoqte/original/10125PR.pdf?download=true",
@@ -269,15 +269,15 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "aus-food-preopening", form: "Pre-Opening Inspection Application", title: B("Pre-opening health inspection", "开业前卫生检查"),
-    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R], needs: { food: true }, method: "portal", order: 74,
-    how: B("Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
+    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R, T], needs: { food: true }, method: "portal", order: 74,
+    how: B("Part of the fixed food establishment program (restaurants, convenience stores, food manufacturers). Apply on the My Health Department portal (Retail and Wholesale Food Applications, Pre-Opening Inspection), in person at 1520 Rutherford Ln, or by mail. Needed for a new place, a remodel or a change of owner; the place must pass before the permit is issued.", "属于固定食品场所项目（餐厅、便利店、食品生产商）。通过 My Health Department 门户（零售与批发食品申请 → 开业前检查）申请，或到 Rutherford Ln 1520 号现场办理，或邮寄。新场所、改建或变更业主时需要；通过后才会发放许可证。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/programs/fixed-food-establishments",
     pdf: "https://austin.widen.net/content/lzcrvwjzpn/original/Food-Pre-Opening-Revise.pdf?download=true",
     fee: 178, feeNote: B("$178 in the City of Austin. A re-inspection is $134.", "奥斯汀市内 178 美元，复检 134 美元。"), checked: "page", fields: [],
   },
   {
     id: "aus-food-permit", form: "Food Enterprise Operational Permit Application", title: B("Food enterprise permit (fixed food establishment)", "食品企业许可证（固定食品场所）"),
-    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R], needs: { food: true }, method: "portal", order: 76,
+    agency: B("Austin Public Health, Environmental Health Services", "奥斯汀公共卫生局环境卫生服务处"), level: "city", where: "AUS", segments: [R, T], needs: { food: true }, method: "portal", order: 76,
     how: B("Issued after the pre-opening inspection passes. Apply on the My Health Department portal (Food Enterprise, Operational Permit Application) or in person at 1520 Rutherford Ln; the form says mailed applications are not accepted. A certified food manager must be on site whenever the place is open.", "开业前检查通过后发放。通过 My Health Department 门户（食品企业 → 营业许可申请）或到 Rutherford Ln 1520 号现场申请；表格注明不接受邮寄申请。营业期间须始终有一名注册食品经理在场。"),
     url: "https://www.austintexas.gov/health/programs/fixed-food-establishments", info: "https://www.austintexas.gov/health/permit-fee-schedule",
     fee: null, feeNote: B("$309 to $927 a year in the City of Austin, by risk level and annual food sales.", "奥斯汀市内每年 309 至 927 美元，按风险等级和年食品销售额计算。"),
@@ -335,7 +335,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sat-food", form: "Food Establishment License", title: B("Food establishment license", "食品经营场所执照"),
-    agency: B("San Antonio Metropolitan Health District (Metro Health)", "圣安东尼奥大都会卫生区（Metro Health）"), level: "city", where: "SAT", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("San Antonio Metropolitan Health District (Metro Health)", "圣安东尼奥大都会卫生区（Metro Health）"), level: "city", where: "SAT", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("Once the space is zoned for the use and the Certificate of Occupancy requirements are complete, buy the license at the Development and Business Services Center, 1901 S. Alamo.", "场所分区允许该用途且完成占用证要求后，到南阿拉莫街 1901 号开发与商业服务中心购买执照。"),
     url: "https://www.sanantonio.gov/Health/FoodLicensing/FAQs", info: "https://www.sanantonio.gov/Health/FoodLicensing",
     fee: null, checked: "page", fields: [],
@@ -368,6 +368,11 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://pay.sandiego.gov/BTaxApp", info: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow",
     fee: null, feeNote: B("Set by the city; a per-employee Minimum Wage Enforcement Fee applies.", "由市政府核定，另按员工人数收取最低工资执法费。"),
     takes: B("Allow up to two weeks to receive the certificate.", "收到证书最长约两周。"), takesSource: SRC12("https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow"),
+    // the Treasurer's rates page says the certificate's fee is yearly (read 2026-12-11); the application's instructions
+    // speak of "the certificate expiration date" and no page gives the day, so no date is read from this line and
+    // Odelia asks for the one printed on the certificate
+    renews: B("Every year, by the date printed on the certificate.", "每年续期，日期以证书所印为准。"),
+    renewsProof: { quote: "The annual fee for the Business Tax Certificate is based on the number of employees:", read: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxfees", checked: "2026-12-11" },
     checked: "page", fields: [],
   },
   {
@@ -379,7 +384,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sdc-plan-check", form: "Food facility plan check", title: B("Food facility plan check", "食品设施图纸审查"),
-    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R], needs: { food: true, buildout: true }, method: "in_person", order: 60,
+    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R, T], needs: { food: true, buildout: true }, method: "in_person", order: 60,
     how: B("Submit at least three sets of plans with the application and fee to a DEHQ office; plans are approved before the building permit is issued.", "向县环境卫生与质量局（DEHQ）办公室提交至少三套图纸及申请表和费用；图纸须在签发建筑许可前获批。"),
     url: "https://www.sandiegocounty.gov/content/sdc/deh/fhd/food/food_faq.html", info: "https://www.sandiegocounty.gov/content/dam/sdc/deh/fhd/food/pdf/publications_plancheckreference.pdf",
     fee: null, feeNote: B("Based on the size of the establishment.", "按场所面积计算。"),
@@ -388,7 +393,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "sdc-health-permit", form: "Public Health Permit (retail food facility)", title: B("Public health permit (food facility)", "公共卫生许可证（食品设施）"),
-    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("County of San Diego Department of Environmental Health and Quality", "圣地亚哥县环境卫生与质量局"), level: "county", where: "SDG", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("Required by law for every retail food facility in San Diego County.", "依法要求，圣地亚哥县所有零售食品设施都须取得。"),
     url: "https://www.sandiegocounty.gov/content/sdc/deh/fhd/food/food_faq.html", info: "https://www.sandiegocounty.gov/content/dam/sdc/deh/fhd/food/pdf/publications_newbusiness664.pdf",
     fee: null, feeNote: B("Based on the size and type of the business.", "按业务规模和类型计算。"), checked: "page", fields: [],
@@ -407,7 +412,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "oc-plan-check", form: "Food facility plan check", title: B("Food facility plan check", "食品设施图纸审查"),
-    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R], needs: { food: true, buildout: true }, method: "online", order: 60,
+    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R, T], needs: { food: true, buildout: true }, method: "online", order: 60,
     how: B("Submit the plan check online with three sets of plans and specifications before construction; the fee is set at conditional approval.", "施工前在线提交图纸审查申请及三套图纸和规格说明；费用在有条件批准时核定。"),
     url: "https://www.ochealthinfo.com/services-programs/environmental-health/plan-check", info: "https://www.ochealthinfo.com/services-programs/environmental-health/plan-check",
     fee: null, takes: B("The initial plan review usually takes 20 working days.", "首次图纸审查通常需要 20 个工作日。"), takesSource: SRC12("https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit"),
@@ -415,7 +420,7 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "oc-health-permit", form: "Food Facility Health Permit application", title: B("Food facility health permit", "食品设施卫生许可证"),
-    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R], needs: { food: true }, method: "pdf_mail", order: 76,
+    agency: B("Orange County Health Care Agency, Environmental Health", "橙县卫生保健局环境卫生处"), level: "county", where: "IRV", segments: [R, T], needs: { food: true }, method: "pdf_mail", order: 76,
     how: B("Every food facility that stores, prepares, packages, serves or vends food needs a valid health permit; book inspections 5 working days ahead.", "储存、加工、包装、供应或售卖食品的设施都须持有有效卫生许可证；检查须提前 5 个工作日预约。"),
     url: "https://ochealthinfo.com/sites/healthcare/files/2023-04/Food%20Health%20Permit%20Application%20W.pdf", info: "https://ochealthinfo.com/about-hca/public-health-services/environmental-health-division/food/food-facility-health-permit",
     fee: null, renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
@@ -479,14 +484,14 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "ftw-plan-review", form: "Food establishment plan review", title: B("Food establishment plan review", "食品经营场所图纸审查"),
-    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R], needs: { food: true, buildout: true }, method: "in_person", order: 60,
+    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R, T], needs: { food: true, buildout: true }, method: "in_person", order: 60,
     how: B("Needed before a food establishment is built, extensively remodeled or converted; fees are paid before the review starts.", "食品经营场所新建、大规模改建或改造前须先审查图纸；须先缴费才开始审查。"),
     url: "https://www.fortworthtexas.gov/departments/environmental-services/consumer-health/plan-review", info: "https://www.fortworthtexas.gov/departments/environmental-services/consumer-health/plan-review",
     fee: null, feeNote: B("$175 to $525, by square footage, per the city's fee schedule.", "按面积计算，175 至 525 美元（依市收费表）。"), checked: "page", fields: [],
   },
   {
     id: "ftw-food-permit", form: "Food establishment permit", title: B("Food establishment permit", "食品经营场所许可证"),
-    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R], needs: { food: true }, method: "in_person", order: 76,
+    agency: B("City of Fort Worth Consumer Health", "沃斯堡市消费者健康处"), level: "city", where: "FTW", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,
     how: B("Issued by Consumer Health after the Certificate of Occupancy and a permit inspection, before any food preparation starts.", "取得占用证并通过许可检查后，由消费者健康处在开始食品加工前签发。"),
     url: "https://www.fortworthtexas.gov/departments/environmental-services/consumer-health/plan-review", info: "https://www.fortworthtexas.gov/files/assets/public/v/2/environmental-services/health/documents/fw-food-ordinance-chpt-16.pdf",
     fee: null, feeNote: B("Three tiers from $258 to $773 in the city's fee schedule.", "依市收费表分三档，258 至 773 美元。"),
@@ -534,18 +539,38 @@ export const LOCAL_US: OfficialForm[] = [
   },
   {
     id: "mc-plan-review", form: "Plan Review Application (food establishment)", title: B("Food establishment plan review", "食品经营场所图纸审查"),
-    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R], needs: { food: true, buildout: true }, method: "online", order: 60,
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true, buildout: true }, method: "online", order: 60,
     how: B("Apply in the county Permit Center with the supporting documents before construction starts; the county advises applying 6 to 8 weeks ahead.", "开工前在县许可中心提交申请及证明文件；县政府建议提前 6 至 8 周申请。"),
     url: "https://maricopacountyaz-energovweb.tylerhost.net/apps/selfservice#/home", info: "https://www.maricopa.gov/3973/PermanentFixed-Businesses",
     fee: null, feeNote: B("$728 or $885 for eating and drinking places by seating, $919 for other food establishments.", "餐饮场所按座位数为 728 或 885 美元，其他食品场所为 919 美元。"), checked: "page", fields: [],
   },
   {
     id: "mc-food-permit", form: "Food Establishment Permit", title: B("Food establishment permit", "食品经营场所许可证"),
-    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R], needs: { food: true }, method: "online", order: 76,
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true }, method: "online", order: 76,
     how: B("Apply in the county Permit Center; after the final inspection, pay the annual permit fee to receive the permit and open.", "在县许可中心申请；最终检查后缴纳年度许可费即可领证开业。"),
     url: "https://maricopacountyaz-energovweb.tylerhost.net/apps/selfservice#/home", info: "https://www.maricopa.gov/4996/New-Application-Guidance",
     fee: null, feeNote: B("$373 to $411 a year depending on the class.", "按类别每年 373 至 411 美元。"),
     renews: B("Every year from the issue date.", "自签发之日起每年续期。"), checked: "page", fields: [],
+  },
+  {
+    // The county's Environmental Health Code, Chapter VII, Regulations 2 and 4 (Rev 08/19/2026), read with curl on 2026-12-12
+    id: "mc-food-handler", form: "Food handler training (Maricopa County Environmental Health Code, Chapter VII, each food employee)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food employee (anyone who handles, prepares, serves or sells unpackaged food, or the utensils and equipment for it) is trained in food safety within 30 days of starting food work, and the place keeps each one's proof on file. A food handler card from the county's course, an accredited (ANSI) course or another Arizona county counts; the county's and an accredited course's certificate is good for 3 years.", "每位食品从业人员（处理、制作、供应或出售未包装食品，或接触相关器具设备的人）须在开始从事食品工作后 30 天内完成食品安全培训，店内须为每人存档培训证明。县政府课程、经认证（ANSI）的课程或亚利桑那州其他县颁发的食品处理员卡均可；县政府和认证课程的证书有效期 3 年。"),
+    url: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF", info: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+    fee: null, feeNote: B("The code sets no price for it; the course sets its own.", "法规未规定费用，由培训课程自行定价。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
+  },
+
+  /* ------------------------------------------------ Albuquerque ------------------------------------------------ */
+  {
+    // The 2026 Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B) (effective November 13, 2026, per
+    // the City's ordinance page), read with curl on 2026-12-12. The City's own ordinance, so Albuquerque's limits only:
+    // Los Ranchos de Albuquerque, Tijeras and the county's unincorporated places aren't "US-ALBUQU".
+    id: "abq-food-handler", form: "Food handler card (Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B), each food employee)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("City of Albuquerque Environmental Health Department", "阿尔伯克基市环境卫生局"), level: "city", where: "US-ALBUQU", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every employee who handles open food passes a test from an approved food handler training program and holds a valid food handler card within 30 days of starting work, unless they are a Certified Food Protection Manager or don't prepare or handle time and temperature controlled food (they are trained by the business instead). Each person keeps the card on them at work, or the business keeps a copy on file.", "每位接触未包装食品的员工须在开始工作后 30 天内通过经批准的食品处理员培训课程考试，并持有有效的食品处理员卡；持有食品安全管理员认证（CFPM）的人，或不制作、不接触需控温控时食品的人除外（由店内自行培训）。每人上班时随身携带该卡，或由店内存档复印件。"),
+    url: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf", info: "https://www.cabq.gov/environmentalhealth/food-safety/food-safety-ordinance",
+    fee: null, feeNote: B("The rules set no price for it; the course sets its own.", "规则未规定费用，由培训课程自行定价。"), checked: "page", fields: [],
   },
 
   /* ------------------------------------------- Massachusetts and Boston ------------------------------------------- */
@@ -823,7 +848,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "wa-food-worker", form: "Washington State Food Worker Card", title: B("Food worker cards for staff", "员工食品从业人员卡"),
     agency: B("Washington State Department of Health, with local health departments", "华盛顿州卫生局（会同地方卫生部门）"), level: "state", where: "WA", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
-    how: B("Everyone who works with unpackaged food, food equipment or utensils takes the state training and exam, online only at foodworkercard.wa.gov or through a local health department. A new worker may start before getting the card, for up to 14 days, if the employer gives food safety training.", "凡接触未包装食品、食品设备或餐具的人员都须完成州培训和考试，在线考试仅限 foodworkercard.wa.gov，或通过地方卫生部门办理。若雇主提供食品安全培训，新员工可在取得卡前工作最多 14 天。"),
+    how: B("Everyone who works with unpackaged food, food equipment or utensils takes the state training and exam, online only at foodworkercard.wa.gov or through a local health department. Each new worker gets the card within 14 calendar days of starting; until they have it, the employer gives them food safety information or training before they handle food and keeps a record of it.", "凡接触未包装食品、食品设备或餐具的人员都须完成州培训和考试，在线考试仅限 foodworkercard.wa.gov，或通过地方卫生部门办理。每位新员工须在入职后 14 个日历日内取得此卡；取得前，雇主须在其接触食品前提供食品安全资料或培训，并留存记录。"),
     url: "https://www.foodworkercard.wa.gov", info: "https://doh.wa.gov/node/5754",
     fee: 10, feeNote: B("$10 a card.", "每张 10 美元。"), renews: B("The first card is valid 2 years; renewals 3 years, or 5 with extra food safety training.", "首张卡有效期 2 年；续期卡 3 年，完成额外食品安全培训可获 5 年。"), checked: "page", fields: [],
   },
@@ -962,6 +987,14 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("A new business registers with IDES within 30 days of starting, online through MyTax Illinois or on the paper REG-UI-1 form.", "新企业须在开业后 30 天内向就业保障局登记，可通过 MyTax Illinois 在线办理或填写纸质 REG-UI-1 表。"),
     url: "https://mytax.illinois.gov/", pdf: "https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/REG-UI-1.pdf", info: "https://ides.illinois.gov/employer-resources/tax-employer-information.html",
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
+  },
+  {
+    // IDPH's food handler page and its FAQ (the Food Handling Regulation Enforcement Act, 410 ILCS 625), read 2026-12-11
+    id: "il-food-handler", form: "ANSI-accredited food handler training (each food employee)", title: B("Food handler training for staff", "员工食品从业人员培训"),
+    agency: B("Illinois Department of Public Health", "伊利诺伊州公共卫生局"), level: "state", where: "IL", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food handler (anyone working with unpackaged food, food equipment or food-contact surfaces) takes ANSI-accredited food handler training, generally within 30 days of hire. Certified food protection managers and unpaid volunteers are exempt. The state issues no card: keep each person's training record for the health inspector.", "凡接触未包装食品、食品设备或食品接触面的员工，一般须在入职 30 天内完成 ANSI 认证的食品从业人员培训。持有食品保护经理证书者和无偿志愿者可免。州政府不发证：请保存每人的培训记录，供卫生检查员查阅。"),
+    url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html", info: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
+    fee: null, feeNote: B("Set by each accredited course; the employer isn't required to pay for it.", "由各认证课程定价；雇主无须承担费用。"), renews: B("ANSI certificates are good for 3 years.", "ANSI 证书有效期 3 年。"), checked: "page", fields: [],
   },
   {
     id: "chi-sanitation", form: "City of Chicago Food Service Sanitation Certificate", title: B("Chicago food service sanitation certificate", "芝加哥食品服务卫生证书"),
@@ -1333,7 +1366,10 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "den-tax", form: "Retailer's sales and use tax license (eBiz Tax Center)", title: B("Denver sales tax license", "丹佛销售税执照"),
     agency: B("City and County of Denver, Department of Finance, Treasury", "丹佛市县财政局财务处"), level: "city", where: "DEN", segments: [R, T, S], method: "online", order: 50,
-    how: B("Denver collects its own sales tax: a Denver business making retail sales registers in the eBiz Tax Center. With staff working in Denver, also register for the Occupational Privilege Tax.", "丹佛自行征收销售税：在丹佛进行零售的企业须在 eBiz Tax Center 登记。有员工在丹佛工作的，还须登记职业特权税。"),
+    // Denver's Tax Guide Topic 61: a business "is liable for a minimum of $4.00 per month for each month in which that
+    // entity has any activity in Denver", "Even though ABC has no taxable employees", and owners and partners count
+    // without the $500 test (read Dec 10), so the OPT is every business's, not only an employer's.
+    how: B("Denver collects its own sales tax and Occupational Privilege Tax (OPT), both registered in the eBiz Tax Center. A Denver business making retail sales gets the sales tax license; every business working in Denver, even one with no staff, registers for the Business OPT: $4 a month for each owner, partner and employee earning $500 or more a month there.", "丹佛自行征收销售税和职业特权税（OPT），均在 eBiz Tax Center 登记。在丹佛进行零售的企业须办理销售税执照；在丹佛经营的每家企业，即使没有员工，也须登记企业职业特权税：每位业主、合伙人及在当地月收入 500 美元以上的员工，每月 4 美元。"),
     url: "https://www.denvergov.org/ebiztax", info: "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
     fee: 0, feeNote: B("Denver no longer charges a license fee.", "丹佛已不再收取执照费。"), renews: B("Every 2 years.", "每 2 年。"), checked: "page", fields: [],
   },
@@ -1458,6 +1494,14 @@ export const LOCAL_US: OfficialForm[] = [
     fee: null, feeNote: NO_FEE,
     takes: B("The state gives 30 business days online (60 on paper), and up to 14 business days through the Oregon Business Registry.", "州政府称在线约 30 个工作日（纸质 60 个工作日），通过俄勒冈企业登记系统最长 14 个工作日。"), takesDays: 42,
     takesSource: SRC17("https://www.oregon.gov/dor/programs/businesses/Pages/Withholding-and-Payroll-tax.aspx"), checked: "page", fields: [],
+  },
+  {
+    // OHA's own food handler page (the Food Handler Program Rules, OAR 333-175), read with curl on 2026-12-12
+    id: "or-food-handler", form: "Oregon Food Handler Card (OAR 333-175, each food service worker)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Oregon Health Authority, through the county environmental health offices", "俄勒冈州卫生局（经各县环境卫生办公室）"), level: "state", where: "OR", segments: [R], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food service worker gets an Oregon food handler card within 30 days of beginning work, from the county's environmental health office or an approved online provider. The card is good for 3 years and anywhere in Oregon; a valid food manager training certificate counts instead, and a card from another state doesn't.", "每位餐饮服务员工须在开始工作后 30 天内，通过所在县的环境卫生办公室或经批准的在线机构取得俄勒冈州食品处理员卡。卡有效期 3 年，全州通用；持有有效的食品经理培训证书者可替代，外州的卡不予承认。"),
+    url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", info: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+    fee: 10, feeNote: B("$10 for the card; a duplicate from the county office is $5.", "办卡 10 美元；向县办公室补办 5 美元。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
   },
   {
     id: "pdx-tax", form: "Business Tax Registration (Portland Revenue Online)", title: B("Portland business tax registration", "波特兰营业税登记"),

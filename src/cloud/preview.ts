@@ -392,6 +392,19 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       return json(n);
     }
     case "paywall_status": return json({ paid: !unpaid(), grace_until: null });
+    // the whole audit trail for owners and admins, the export recorded first, as public.audit_export does (Dec 9: the
+    // preview answered "Not in the preview", and Settings showed "audit_export" in its toast)
+    case "audit_export": {
+      const ws = String(body.ws);
+      if (!isAdmin(ws, c)) return pgErr("Only an owner or admin can export the audit trail.");
+      const from = typeof body.p_from === "string" ? Date.parse(body.p_from) : NaN, to = typeof body.p_to === "string" ? Date.parse(body.p_to) : NaN;
+      audit(ws, c.sub, "you", "Exported the audit trail", "导出了审计记录", { en: "Audit trail (CSV)", zh: "审计记录（CSV）" });
+      save();
+      const bi = (v: unknown, k: "en" | "zh") => (v && typeof v === "object" ? (((v as Row)[k] as string | undefined) ?? null) : null);
+      return json(t("audit_log").filter(r => r.workspace_id === ws && (isNaN(from) || Date.parse(String(r.created_at)) >= from) && (isNaN(to) || Date.parse(String(r.created_at)) < to))
+        .map(r => ({ id: r.id, created_at: r.created_at, actor: r.actor, actor_email: r.actor_id ? userOf(String(r.actor_id))?.email ?? null : null,
+          action_en: bi(r.action, "en") ?? "", action_zh: bi(r.action, "zh"), object_en: bi(r.object, "en"), object_zh: bi(r.object, "zh"), detail_en: bi(r.detail, "en"), detail_zh: bi(r.detail, "zh") })));
+    }
     default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
   }
 }
@@ -632,6 +645,13 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         if (f.submit_clicked_at || ["submitted", "accepted", "rejected"].includes(String(f.status))) return fnErr("too_late", "It has already gone to the agency, so it can't be stopped.", 409);
         const shownSteps = ((f.preview_steps ?? []) as { at: string }[]).filter(x => x.at <= now());
         Object.assign(f, { status: "canceled", agent_state: "failed", preview_steps: [], agent_log: [...shownSteps, { at: now(), en: "Stopped before anything was sent to the agency", zh: "已在发送给机构之前停止", kind: "stopped" }] });
+        save();
+        return view();
+      }
+      // the undo window (the file function's undo): only while it's held, then it's the Stop button's
+      if (body.action === "undo") {
+        if (f.agent_state !== "held" || f.submit_clicked_at) return fnErr("too_late", "The time to undo is over: it's on its way. Use Stop until it reaches the agency.", 409);
+        Object.assign(f, { status: "canceled", agent_state: "failed", send_after: null, agent_log: [...(f.agent_log as unknown[] ?? []), { at: now(), en: "You undid it before it was sent. Nothing left Placetta.", zh: "您在发送前撤销了，没有任何内容发出。", kind: "undone" }] });
         save();
         return view();
       }

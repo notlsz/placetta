@@ -1,0 +1,79 @@
+/* Chinese fonts (npm run fonts): the device's own Noto Sans SC and Noto Serif SC, or their twins, one face per weight. The downloadable chunks are in /fonts/fonts-zh-web.css, which site/hant.js adds when the device has none. */
+:lang(zh-Hant) { font-feature-settings: "locl" 0 !important; }
+/* Noto Sans SC 400: the device's own */
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: local('Noto Sans CJK SC Regular'), local('NotoSansCJKsc-Regular'), local('Noto Sans CJK SC'), local('Noto Sans SC Regular'), local('NotoSansSC-Regular'), local('Source Han Sans SC Regular'), local('SourceHanSansSC-Regular'), local('Source Han Sans CN Regular'), local('SourceHanSansCN-Regular'), local('PingFang SC Regular'), local('PingFangSC-Regular'), local('Microsoft YaHei'), local('WenQuanYi Micro Hei'), local('WenQuanYi Zen Hei'), local('Droid Sans Fallback');
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+/* Noto Sans SC 500: the device's own */
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: local('Noto Sans CJK SC Medium'), local('NotoSansCJKsc-Medium'), local('Noto Sans SC Medium'), local('NotoSansSC-Medium'), local('Source Han Sans SC Medium'), local('SourceHanSansSC-Medium'), local('Source Han Sans CN Medium'), local('SourceHanSansCN-Medium'), local('PingFang SC Medium'), local('PingFangSC-Medium'), local('Noto Sans CJK SC Regular'), local('NotoSansCJKsc-Regular'), local('Noto Sans CJK SC'), local('Noto Sans SC Regular'), local('NotoSansSC-Regular'), local('Source Han Sans SC Regular'), local('SourceHanSansSC-Regular'), local('Source Han Sans CN Regular'), local('SourceHanSansCN-Regular'), local('PingFang SC Regular'), local('PingFangSC-Regular'), local('Microsoft YaHei'), local('WenQuanYi Micro Hei'), local('WenQuanYi Zen Hei'), local('Droid Sans Fallback');
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+/* Noto Sans SC 600: the device's own */
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: local('Noto Sans SC SemiBold'), local('NotoSansSC-SemiBold'), local('Noto Sans CJK SC Bold'), local('NotoSansCJKsc-Bold'), local('Source Han Sans SC Bold'), local('SourceHanSansSC-Bold'), local('Source Han Sans CN Bold'), local('SourceHanSansCN-Bold'), local('PingFang SC Semibold'), local('PingFangSC-Semibold'), local('Microsoft YaHei Bold'), local('MicrosoftYaHei-Bold');
+  ascent-override: 116%;
+  descent-override: 28.8%;
+  line-gap-override: 0%;
+}
+/* Noto Serif SC 400: the device's own */
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: local('Noto Serif CJK SC Regular'), local('NotoSerifCJKsc-Regular'), local('Noto Serif CJK SC'), local('Noto Serif SC Regular'), local('NotoSerifSC-Regular'), local('Source Han Serif SC Regular'), local('SourceHanSerifSC-Regular'), local('Source Han Serif CN Regular'), local('SourceHanSerifCN-Regular');
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+/* Noto Serif SC 500: the device's own */
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: local('Noto Serif CJK SC Medium'), local('NotoSerifCJKsc-Medium'), local('Noto Serif SC Medium'), local('NotoSerifSC-Medium'), local('Source Han Serif SC Medium'), local('SourceHanSerifSC-Medium'), local('Source Han Serif CN Medium'), local('SourceHanSerifCN-Medium'), local('Noto Serif CJK SC Regular'), local('NotoSerifCJKsc-Regular'), local('Noto Serif CJK SC'), local('Noto Serif SC Regular'), local('NotoSerifSC-Regular'), local('Source Han Serif SC Regular'), local('SourceHanSerifSC-Regular'), local('Source Han Serif CN Regular'), local('SourceHanSerifCN-Regular');
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+/* Noto Serif SC Songti: Noto Serif SC's stand-in while it loads */
+@font-face {
+  font-family: 'Noto Serif SC Songti';
+  font-display: swap;
+  src: local('Songti SC'), local('STSongti-SC-Regular'), local('STSong'), local('SimSun'), local('PingFang SC Regular'), local('PingFangSC-Regular'), local('Microsoft YaHei'), local('WenQuanYi Micro Hei'), local('WenQuanYi Zen Hei'), local('Droid Sans Fallback');
+  unicode-range: U+20, U+2E80-9FFF, U+F900-FAFF, U+FE30-FE4F, U+FF00-FFEF;
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}
+/* Noto Serif SC 400: the Chinese landing headline ( 。一到去品城市座开您想把每牌的開) */
+@font-face {
+  font-family: 'Noto Serif SC';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(hero/noto-serif-sc-hero-400.08d1541538.woff2) format('woff2');
+  unicode-range: U+20, U+3002, U+4e00, U+5230, U+53bb, U+54c1, U+57ce, U+5e02, U+5ea7, U+5f00, U+60a8, U+60f3, U+628a, U+6bcf, U+724c, U+7684, U+958b;
+  ascent-override: 115.1%;
+  descent-override: 28.6%;
+  line-gap-override: 0%;
+}

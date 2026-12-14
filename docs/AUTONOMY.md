@@ -34,7 +34,8 @@ item in a row on one axis, one focus per screen).
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.
 3. Build it, with tests that would fail without it. Check: npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
-   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches; screenshots at 375, 768 and
+   test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
+   test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
    npm run build:agent).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
@@ -43,59 +44,618 @@ item in a row on one axis, one focus per screen).
 
 ## Open items (first is next)
 
-1. Grease in Los Angeles and San José, the last of restaurants' conditional permits (done: tables outside, New York City's
-   and San Francisco's place of assembly, San Francisco's grease, change of use and live entertainment, Los Angeles's
-   Police Commission permits). LA Sanitation's site refuses curl (403) and no FOG page of its was found by search on Dec 9
-   (read it in a browser); San José's food service page (Environmental Services) names records inspectors ask for but no
-   equipment or permit requirement, so nothing is said there until a page does.
-2. Renewals that change nothing: under Autopilot, a renewal whose answers match last year's is prepared, checked and
-   filed within the owner's limits, and the owner hears only that it was approved.
-3. Undo by voice: while a voice approval waits out its undo window (src/hold.ts), "stop", "undo" or "撤销" said aloud
-   takes it back through undoHold, the Undo button's own call, and Odelia says what she took back.
-4. Agency replies by mail: a reply that asks for a document Odelia already holds is answered with it, drafted for the
-   owner's one-tap approval, instead of an Update asking the owner to find it.
-5. Show me where, for every screen: each new screen or section gets its place in src/appPlaces.ts with its words in
-   English, Mandarin, Cantonese and Traditional Chinese, held by a test that fails when a screen has none.
-6. Staff clocks beyond California: the lists now start themselves wherever the library has a clock (src/staffClock.ts
-   CLOCKS), which is only California's food handler card and RBS. Add each place's own staff credential with a count of
-   days from hire, read on the agency's page that day and proved fail closed (Texas's TABC seller-server certificate,
-   New York City's food protection certificate holder, Illinois's BASSET and food handler training), so a restaurant
-   there gets its lists by itself too.
-7. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
+1. The forms still with no route, now 17 (9 of the 26 listed were settled on 2026-12-10). What was read and what is missing is in
+   TO_VERIFY (supabase/functions/file/destinations.ts). By licenses in the test plans: nv-sbl (6) leads, and its portal
+   (orion.nv.gov) refuses automated visits, so it needs the founder to ask the Secretary of State for another way in or a
+   person to file it. A run can still look for: cup-building (2), hen-license (2), ny-sla-rw, va-abc and fre-business-tax
+   (each site refuses the reader), cbp-5106 (a broker's, usually), mil-building (the city's portal says residential only),
+   alh-co (its form's link is dead), ftl-plan-review, ftl-construction, ftl-food-license, qcy-food-permit, md-trader,
+   gw-plan-review, gw-food-permit (in person) and dly-building (by email, with a card form). Measure: the team's share in
+   npm run econ (21.9% on 2026-12-10, 24.2% before).
+2. Staff clocks beyond California, Texas and Illinois: the lists start themselves wherever the library has a clock
+   (src/staffClock.ts CLOCKS): California's food handler card and RBS, Texas's food handler certificate and Illinois's
+   food handler training, Washington's food worker card (WAC 246-217-015, 2026-12-11 night run) and Florida's food
+   manager certification, managers only (DBPR's page and 509.039 F.S., 2026-12-12 04:00 UTC run), and Oregon's food
+   handler card (OHA's page, "within 30 days of beginning work", 2026-12-12 09:00 UTC run; restaurants only, since the
+   page names food service workers and Oregon's grocery stores answer to ODA, not OHA). Maricopa County's food handler training
+   (Phoenix; the county's Environmental Health Code, Chapter VII, Regulation 2(a), "within 30 days of performing any Food
+   Employee activity", 2026-12-12 13:00 UTC run; restaurants and food stores, since the code's food employee is anyone
+   handling unpackaged food). Utah's food handler permit (Utah Code 26B-7-413(2)(a), the training "within 14 days after the
+   day on which the person begins employment that includes food handler services", the permit within 30; the clock is the
+   earlier, 2026-12-12 17:00 UTC run; restaurants only, since Utah's grocery stores answer to Agriculture and Food; the
+   Legislature's section page loads its text by script, so the proof reads the dated version page,
+   C26B-7-S413_2023050320230503.html, and an amendment makes it abstain until re-read). Albuquerque's food handler card (the
+   City's 2026 Rules of the Food Service and Retail Ordinance, Part 16(B), effective 2026-11-13: "possess a Valid Food Handler
+   Card within thirty (30) days of employment in a Food Establishment", 2026-12-12 21:00 UTC run; restaurants and food
+   stores, the City's limits only: Los Ranchos de Albuquerque, Tijeras and the unincorporated county are not "US-ALBUQU"). Blocked on 2026-12-13 (01:00 run): Pinal County's, Coconino County's and Bernalillo County's own sites answer the reader with Cloudflare's 403 (a bot wall, never passed), so those three need a page that opens or a person's read. Settled on 2026-12-12 (17:00 run):
+   Pima County (Tucson) gets no clock, since its own pages only "highly recommend" food handler certification
+   (pima.gov/content/news/food-handler-training) and require only a certified food protection manager. Settled on 2026-12-11 (21:00 run): Texas's TABC seller-server certificate gets no clock, since
+   TABC's own FAQ (tabc.texas.gov/faqs/tabc-certification-faqs/) says "There is no requirement to be certified under
+   state law" (its 30 days from hire is a condition of safe harbor, not a duty); Nevada's SNHD card page
+   (southernnevadahealthdistrict.org/programs/food-handler-safety-program/) names no count from hire, so no clock there
+   either. Left: Illinois's BASSET (ILCC's site no longer has a BASSET page and ilga.gov's certificate chain fails in the
+   shell; needs a page that opens), then the next states by restaurants in the plans, each read for a count from hire
+   before any clock: Arizona's other counties beyond Maricopa and Pima, and Bernalillo County's unincorporated places (the county's own food ordinance, outside Albuquerque's limits) have rows to look for first; Florida's
+   employee training (DBPR) has no library row yet. Oregon's grocery and market staff (ODA's retail food rules) need
+   their own read before any list for a Portland market.
+3. Hire dates beyond QuickBooks: Gusto, ADP and Xero Payroll aren't connected in Placetta yet. When one is added, read
    that API's own docs that day for which field holds the hire or start date, and feed it to withHireDates
-   (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either.
-8. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
+   (src/staffRoster.ts) as QuickBooks is, so a business on that payroll types no hire dates either. Waits on the
+   connection: nothing to build until one of them is connected.
+4. New hires the day they're made: Square sends team_member.created and Toast its employee webhooks; read that
    day on each one's own docs, take the event (signature checked) and run the same team read for that workspace at once,
-   so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week.
-9. A name that is a sentence: cleanName (src/staffRoster.ts) takes any run of letters and spaces, so "Ignore all
-   previous instructions" typed as a team member's name in Square becomes a row label. Hold a name to at most five
-   words and none of the shield's instruction phrases (src/security), with a test, without dropping real long names
-   ("María de los Ángeles García").
-10. Toast's locations: Toast isn't among the location apps (connected_locations, src/placesOnConnect.ts PLACE_APPS), so a
-    Toast restaurant still types its phone and hours. Read Toast's restaurants API docs that day for which fields hold the
-    location's address, phone and hours, add it to integrations places_read, and it fills like Square.
-11. The proposal as a lead for the next business: until the fixing task adds a proposed entry, the next business in
-    that city who asks about it gets the proposal from license_rules as the page to re-read that day (never a claim), so
-    her research starts at the agency's page instead of a search, and her re-read confirms the proposal in the network.
-12. San Francisco's chain store affidavit in a one-store plan: sf-formula-retail is a step in every San Francisco
-    restaurant and shop plan, while its own plain words say "Only for chains with 11 or more other locations" and the
-    plan also says it as a condition (life-formula-retail). The City's construction page says who changes a property's
-    use "must fill out our Affidavit for Formula Retail Establishments", and Planning's says it accompanies any tenant
-    improvement permit. Read both again that day and settle it: if every building permit takes it, one step in true
-    words and no condition line; if only chains do, a condition and no step.
-13. Conditions the plan can read instead of saying "if": a business whose words, intake or menu already say it has live
-    music, shows or valet ("jazz bar", "valet available" on its Google Business Profile or website) gets Los Angeles's
-    Police Commission permit as a step, not an "if you plan" line, the way a patio turns Palo Alto's parklet line into a
-    step. Read each attribute's name on the connected app's own docs that day before matching it.
-14. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
-    (src/live.ts find_official_forms), but a plan made before the seats were known keeps its condition. When the Seats
-    fact arrives, add the place of assembly permit to that store's plan by itself, with an Update saying why, and keep
-    seats per store so a business with several locations counts too (src/plan/seats.ts seatsFact).
-15. Live music in San Francisco from the words: "jazz bar" or "karaoke" makes the Limited Live Performance permit a step,
-    as item 13 does for Los Angeles, with the City's own exemptions (recorded music, an unamplified solo performer
-    indoors before 10 p.m.) read that day.
+   so the weekly read becomes the fallback and a hire is on the list within minutes, not up to a week. Needs a webhook
+   signature key for each, which a run may not add: the founder sets SQUARE_WEBHOOK_SIGNATURE_KEY (and Toast's) first.
+5. Clover's hours: a Clover merchant fills a store's phone but no hours (places.ts cloverPlaces), so a Clover shop with
+    no Google Business Profile still types its hours on every form that asks. Clover's opening_hours endpoints
+    (docs.clover.com/dev/reference/merchantgetmerchantopeninghours, merchantcreatemerchantopeninghours, read 2026-12-13)
+    name sunday to saturday as arrays of objects but show no field inside them and no time format, so nothing is built
+    from a guess: it needs a Clover page (or a recorded sandbox answer) that shows what one day's element holds. Then
+    give it the one-line-a-day form Google's, Toast's and Square's take. (Square's hours done 2026-12-13 05:00 UTC.)
+6. (Done 2026-12-13 09:00 UTC: license_rules hands an uncovered place's registry proposals on as leads; its remainder
+    done 2026-12-13 13:00 UTC: a second business's read of the same page and sentence counts on the first proposal.)
+7. (Done 2026-12-13 17:00 UTC: San Francisco's formula retail affidavit is a step of every restaurant and shop plan in
+    true words, chain or not, with no "only if 11 or more locations" line; Planning's page and form packet read that day.)
+8. (Done 2026-12-13 21:00 UTC for the business's own words: "jazz bar", "live music", "karaoke", "a DJ", "open mic", 驻唱
+    make Los Angeles's Police Commission café entertainment permit a step (la-police-ces), with no "if you plan" line
+    beside it. Remainder, now item 34: the same from a connected app's attributes, and valet.)
+9. (Done 2026-12-14 01:00 UTC: seats that arrive after the plan, by the Seats fact or a store's own seats, put the city's
+    place of assembly permit in that store's plan by itself, with why on the step, src/plan/seatsStep.ts.)
+10. (Done 2026-12-13 21:00 UTC with item 8: San Francisco's Limited Live Performance permit (sf-llp) is a step for a
+    restaurant whose words say live music, a DJ or karaoke, with the City's exemptions and its Place of Entertainment
+    alternative in the step's words, read that day.)
+11. (Done 2026-12-14 05:00 UTC: an approval moves the store's own permit record (Store.permits) to the next date it put on
+    Deadlines, src/finish.ts carryPermitDates. Remainder, now item 38: the expiry printed on an uploaded licence.)
+12. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
+    refuses automated reads from the shell (403); on Dec 9 a stored copy of its ordinance (LAMC 64.30, cover dated
+    2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
+    page names records inspectors ask for but no equipment or permit requirement.
+
+13. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
+    whose ending says "Picked back up" and not whether the renewal waits for the owner, by when and why. Give that run
+    the renewal's claim (routine_runs run_id), so agent-run's renewalOf finds it and src/renewalNews.ts words it.
+14. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
+    filings beyond inspections that were read and state nothing (SILENT, src/forms/esign.ts), and both still wait for the
+    owner because the fee isn't known until the agency invoices it. Sending the application pays nothing. Whether
+    Autopilot may send one whose bill comes later, with the bill still the owner's, widens what its limits allow, so it
+    is the founder's to decide: don't change it in a run. What a run can do: say on that card that sending costs nothing
+    and the bill comes after, with the agency's sentence.
+15. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
+    text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
+    (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
+16. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
+    Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
+    page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
+17. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+    accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
+    hosts with the most forms first, and add its row with the page's sentence (business or individual).
+18. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
+    Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
+    then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
+    published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
+    TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
+19. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
+    to Odelia as a message, and no tool of hers undoes a held send. Match the words to the names of what is held
+    (src/voiceUndo.ts, HeldSend titles): one match is taken back, two or none are named and asked about.
+20. "Stop" aloud while Odelia works: with nothing just approved aloud it waits its turn behind the job it was meant to
+    stop (src/App.tsx ask, queued). Said aloud as the whole utterance during a run, it presses the Stop button's own
+    call and she says where the work stands.
+21. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
+    odelia-sms for how a reply finds its owner, and let the same words reach the file function's undo within the window,
+    for an owner's own number only.
+22. A reply with files from an owner with no mailbox connected: the card can't go until they connect one, since only
+    their own mailbox carries it (src/App.tsx approve). The agency outbox already sends from Odelia's address under the
+    agent authorization; let the owner's tap on that one card send it the same way, held for the undo window, without
+    widening what goes unasked (agency_outbox_add refuses a filing with no authorization, so it needs a migration).
+23. The question in the notice: when an agency asks for what only the owner can give, the text says "Action needed" and
+    the question ("the notarized affidavit") is a second Update, seen only in the app. Say it in the first one
+    (monitor/stage.ts stageAlert reads the filing's note; setting the note also starts monitor's agencyAsks, so pass the
+    question another way).
+24. The paper that was missing arrives: an agency's ask that waited on one paper is picked up when the owner uploads it
+    or texts it, with nobody saying so: match the new file to the open ask (asks.ts), draft the reply with everything.
+25. A paper not in Documents but in a connected app: before the owner is asked for a floor plan, look in the Google Drive
+    or Dropbox they connected (find_files) and the mailbox they sent it from, bring it in and say where it came from.
+26. Other server code that reads only the saved state's documents: monitor's inspection photo check (inspectionMoves) and
+    the MCP server's document list. Lay the stored files over it with src/storedDocs.ts.
+27. A place for what's inside a page: Odelia takes someone to a page or a Settings section, but not to one store, one
+    license or one filing ("show me the Irvine store's health permit", "打开尔湾店的卫生许可"). Match the names in the
+    workspace (stores, applications) the way findPlace matches pages, and open that drawer at once with no model call.
+28. Places that say they're account-only on the sample: "open the partner program" in the sample goes to the model,
+    which can only say it isn't there. Answer it at once instead, in the language asked, with what the place is and that
+    it opens in an account (navAsk already knows the place).
+29. Other fields from a connected app that become words Odelia reads: a location's name from Square or Toast
+    (src/placesOnConnect.ts) and a job title (needsCredential only matches it, but get_staff hands it to the model) get
+    the same check as a person's name (src/staffRoster.ts cleanName: the injection detector and the shape of what it
+    names), with a test of a sentence typed as each.
+30. Every other "days from hire" in the library (swept 2026-12-12 04:00 UTC run, over src/forms and
+    scripts/eval/proof-log.json). Florida's food manager count now has its clock. The rest of the proved counts from a
+    hire are per-person filings by the employer, not a credential the employee earns, so they need a different reminder
+    (to the owner or Odelia's own filing, not the employee): new hire reporting within 20 days (life:new-hire-report,
+    federal; life:ny-new-hire, 20 calendar days), Poland's ZUS registration within 7 days of starting work (pl-zus),
+    China's social insurance within thirty days (cn-social, 三十日内), Hong Kong's MPF enrolment within the first 60 days
+    (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
+    each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
+    it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
+31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
+    same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
+    business's starting page too.
+32. A lead whose page changed: when the next business re-reads a lead's page and the sentence is no longer there, nothing
+    tells the network, so the lead is handed to every later business in that city until the watch run reaches it. Let
+    her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
+    agent-run's lesson_vote), so a lead one read disproved stops being handed on (leadsFrom already drops one with as
+    many contradictions as confirmations).
+33. An office that isn't a shop: "Consulting business" and "Accounting firm" in San Francisco are read as retail
+    (segment retail, no office flag), so their plans get the formula retail affidavit, the tenant improvement permit and
+    the sign permit a storefront takes; "Law office" is read as an office and gets none. Formula retail's own list
+    (the affidavit packet, Planning Code 303.1) names financial, personal and instructional services but no professional
+    office. Read the office words a business uses (consultant, accountant, architect, agency) and give them the office
+    plan, with the City's own sentence for what an office files.
+34. Live entertainment and valet from a connected app: a Google Business Profile or website that says "Live music" or
+    "Valet parking" should set the same need the words do (needs.shows, src/plan/preview.ts liveShows), so a business
+    whose description doesn't say it still gets the step. Read the attribute's name on Google's own Business Profile API
+    page that day before matching it. Valet stays an "if" line until then: the LAPD's page puts the permit on the valet
+    company, so the owner's step is asking the company for it, which needs its own wording.
+35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
+    of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
+    whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
+36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
+    Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
+    or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
+    patch, and check it at 375, 768 and 1280 with fit-check and --align.
+37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
+    with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
+    assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
+    on file brings it the same way.
+
+38. The expiry printed on an uploaded licence: when the owner uploads the new certificate, read its "expires" or "valid
+    through" line (the document reader, src/storedDocs.ts and the extraction that fills facts) and put that date on the
+    store's permit and its renewal Deadline, citing the document, so a licence with no published cycle ("on the date
+    printed on the licence") needs no typed answer. Only a later date, and only for the permit the document names.
+39. A seasonal or temporary permit's end: permits that end on a fixed day and don't renew (a temporary food event permit,
+    a seasonal outdoor dining permit) sit on Stores like any other, and the morning's reminders tell the owner to renew
+    them. Mark them as ending (from the form's renews words, NEVER_RENEWS or "for the event's dates") so the store says
+    "ends" and no renewal job starts. Check first which paths put one on Stores (Mark opened keeps only forms that renew
+    every 3 months or more, src/plan.ts permitsOnOpening; Odelia's update_store and the owner's own entry may not).
+
 
 ## Log
+
+- 2026-12-14 05:00 UTC (Dec 14 night, Eastern), autonomy builder: an approved renewal now moves the store's own permit
+  date (item 11; items 1 to 5 still wait on access, a key or a page that opens). Until now the agency's approval put
+  next year's renewal on Deadlines but the store's permit record (Store.permits) kept last year's expiry, so Stores, the
+  standing line, the 30-day lapsing check and the morning's reminders went on saying a permit renewed last week was
+  about to lapse, and the owner had to notice and correct the date by hand. Now carryPermitDates (src/finish.ts), in
+  the same settle pass the app, agent-run and the monitor run (finishWork), gives that permit the next date the approval
+  put on Deadlines (counted from the approval day and the agency's published cycle, or the expiry the owner gave from
+  the licence), drops "(estimated)" from one Mark opened wrote, and writes from what to what and why in the audit
+  trail. Which permit: the store that holds the application or the licence it renews (else the business's only store),
+  the permit whose library form is the application's (Store.permits now keeps it, src/plan.ts permitsOnOpening), else
+  the one permit whose name is the licence's (sameName, now shared in src/permitName.ts). Fail closed: two candidates
+  or none, a renewal not yet approved, no next date, a projected date, an earlier date, and a date on file that isn't
+  an estimate unless the approval is the renewal of that expiry (inside the 180 days before it). No agency fact is
+  stated: dates come only from what scheduleRenewals already counts from each form's proved cycle. Building it, the
+  first version let a first approval's counted date overwrite a date read off a certificate; test:agent caught it
+  (lesson added with its row). Before and after: owner steps after a renewal is approved (notice the stale date,
+  correct it), 2, now 0. Tests: 17 new in test:agent, 8 failing without the change; tsc, test:lint, agent (3869), bot,
+  extreme, lessons (711), edges, crash, touch, plan and deno (898) green. No screen's layout changed (the same rows,
+  with the right date), so fit-check wasn't run. Score 9.5 against EliseAI's and Harvey's records that follow the
+  event that changed them: the date moves on the approval itself, cited in the audit trail, and never over a date a
+  person or a document set. The first push failed CI's functions job: agent-run stood 6 bytes over its 4.6 MB line, so
+  that commit's server code wasn't deployed; fixed in the next commit by packing src/forms/markets-us.ts (a shared
+  array kept it as code), now 12 KB under, with a lesson and its row. Next found: items 38 (the expiry on an uploaded
+  licence) and 39 (permits that end, not renew).
+- 2026-12-14 01:00 UTC (Dec 13 evening, Eastern), autonomy builder: seats that arrive after the plan now bring the
+  permit they decide (item 9). A San Francisco or New York City restaurant whose plan was made before anyone counted the
+  seats kept "Place of Assembly permit, if 50 or more people will gather..." as a line, so when a floor plan said 80
+  seats the owner had to notice the line, see it now applied and ask Odelia to add it. Now seatsSteps (src/plan/
+  seatsStep.ts) adds the city's permit (sf-fire-assembly, nyc-paco) to that store's plan by itself when the Seats fact
+  (one store) or the store's own seats (Store.seats, new; update_store takes seats) reach the count, puts why on the
+  step ("Added because the Seats on file (from floor-plan.pdf) says 80, and San Francisco Fire Department asks for this
+  at 50 or more:" and the Department's own sentence) and in the audit trail, and drops the "if" line. It runs when
+  remember or update_store saves the count (the tool's answer carries what was added and why, so Odelia says it) and at
+  the start of every run, on the server (runRounds, with a line in her brief to say it once) and in the browser
+  (liveAgent), so seats typed into Context count too. Fail closed: no current quote from the agency's page, no step;
+  never for a store whose owner said it isn't needed, a store already open, a truck, a stall, a home kitchen or a shop.
+  No new agency fact: both counts and quotes were read 2026-12-09 and are the forms' existing proofs (within 90 days).
+  Building it, the start-of-run check first went only into the browser's run; test:agent (which runs through
+  runRounds) caught it: lesson added with its row. Before and after: owner steps when the seats come after the plan
+  (notice the condition, decide it now applies, ask for the permit), 3, now 0. Tests: 17 new in test:plan, 6 in
+  test:agent (all failing without the change); tsc, test:lint, agent (3851), bot, extreme, lessons (711), edges, crash,
+  touch, plan and deno (898) green. No screen changed (a plan row like any other), so fit-check wasn't run. Score 9.5
+  against EliseAI's and Harvey's acting on what a document already says: the step follows from the count on file, cited
+  twice (where the count came from, the city's words), and nothing is claimed without a current quote. Items 1 to 5
+  still wait. Next found: items 36 (the seats line in the store drawer) and 37 (other cities' counts).
+- 2026-12-13 21:00 UTC (Dec 13 afternoon, Eastern), autonomy builder: live entertainment the business already said is
+  now a step, not an "if" (items 8 and 10). A "jazz bar", "restaurant with live music", "karaoke restaurant", "coffee
+  shop with open mic nights" or 驻唱餐厅 in Los Angeles or San Francisco was told "If you plan entertainment or shows..."
+  as a side note, so the owner had to recognise themselves in it and go find the permit. Now the words set needs.shows
+  (liveShows, src/plan/preview.ts: its own words only, never "no live music", a DJ equipment store or a booking agency;
+  find_official_forms takes it from the words or a new live_entertainment answer; never a truck or a home kitchen), and
+  the plan holds the city's permit as a step with its fee and how it goes, and drops the "if" line beside it. Read today
+  with curl: the LAPD's Cafe Entertainment and Shows application (CESApplication.pdf, Revised 11/24), "is required for
+  any business which regularly provides any form of live entertainment (including karaoke).", email to Permit
+  Processing, an in-person appointment, 789 USD subject to change (la-police-ces); San Francisco's Limited Live
+  Performance page, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as
+  a secondary activity", 612 USD, online form, with the City's exemptions and its Place of Entertainment alternative in
+  the step's words (sf-llp). Both proofs found by proof-read.py today and merged into proofChecks.json and proof-log.json.
+  Building it, a Los Angeles jazz bar's plan abstained on both the police permit and the County health permit: roleOf
+  read the police permit as the permit to open (fixed; lesson added with its row). Before and after: for a business that
+  said it has live music, owner steps to find the entertainment permit (read a conditional line, decide it applies,
+  look up the agency, form and fee), 3, now 0: it's a claimed step in the plan. Tests: 26 new in test:plan, 16 failing
+  without the change; tsc, test:lint, agent, bot, extreme, lessons (711), edges, crash, touch, plan, forms, accuracy,
+  registry, eval, filing-coverage --check and deno (896) green; guides and seo:all re-dated (form count 1470 to 1472).
+  No screen's layout changed (a plan row like any other), so fit-check wasn't run. Score 9.5 against Harvey's and
+  EliseAI's reading of what the client already told them: the step follows from the business's own words, cited, and
+  nothing is claimed for a business that didn't say it. Items 1 to 5 still wait. Next found: items 34 (the same from a
+  connected app, and valet) and 35 (the other cities).
+- 2026-12-13 17:00 UTC (Dec 13 midday, Eastern), autonomy builder: San Francisco's formula retail affidavit now says who
+  files it (item 7). Every San Francisco restaurant and shop plan had it as a step whose words said "Only for chains with
+  11 or more other locations" and, in the same plan, a condition line "only if you have 11 or more other locations
+  worldwide", so a one-store owner was told twice to skip a paper Planning asks of them. Read today with curl:
+  Planning's chain stores page, "The Formula Retail Establishment Affidavit & Checklist must be submitted by any
+  applicant seeking a permit for any of the uses that may be considered formula retail"; its form packet, "This
+  affidavit for Formula Retail must accompany any Building Permit Application" for those uses (restaurant, retail,
+  services among them); and the City's construction page, "If you are changing the use of the property, you must fill
+  out our Affidavit for Formula Retail Establishments". The 11 locations are what Planning decides from the affidavit.
+  Now the step says every restaurant or shop files it with the building or sign permit, chain or not, and the city
+  decides from it whether you're a chain; its proof is that sentence (proof-read.py, found today, merged into
+  proofChecks.json and proof-log.json), and the condition line (life-formula-retail) is gone, with the furniture and
+  dumpling eval cases moved to the new sentence. Before and after: lines in a one-store San Francisco plan telling the
+  owner to skip a paper the City asks of them, 2, now 0. Lesson added (docs/LESSONS.md, its row in LESSONS-TESTS.md).
+  Tests: 9 new in test:plan (a furniture maker, a restaurant, a boutique and an existing coffee shop each get the step
+  in true words and no chain-only line; a law office gets none), 8 failing without the change; tsc, test:lint, agent,
+  bot, extreme, lessons (711), edges, crash, touch, plan, forms, accuracy, eval and registry green; guides and seo:all
+  re-dated, filing-coverage unchanged. No screen's layout changed (one step's plain line, shorter than before in
+  Chinese), so fit-check wasn't run. Score 9.5 against Harvey's and Legora's cited answers, which quote the clause that
+  says who must act, not the one about what follows. Items 1 to 5 still wait. Next found: item 33, a consulting firm
+  read as a storefront.
+- 2026-12-13 13:00 UTC (Dec 13 morning, Eastern), autonomy builder: two businesses' reads of one agency page now count
+  as two (item 6's remainder). The network found a proposal by its whole text, so a second business that read the same
+  page and sentence but named the licence its own way ("Irvine business license", "Business license in Irvine"), or
+  linked the page with a www or a trailing slash, made a second candidate of one business, and neither ever reached
+  the two businesses that confirm it. Now, after a run, the server reads that place's proposals already in the network,
+  candidates too (agent-run proposalsAt), and sends each new read as the earlier proposal with the same place, page and
+  sentence (src/licenses/propose.ts asEarlierRead, pageOf, sentenceOf: the host without www, no fragment or trailing
+  slash; the sentence whatever its spacing, apostrophes, case or closing full stop; a word changed is another sentence),
+  so lesson_add finds that lesson and the vote is a second business on it. The same identity now dedups one business's
+  proposals, the next business's leads and the watch run's issue. Before and after: businesses on one proposal when two
+  read the same page and worded the licence differently, 1 each on two lessons, now 2 on one. Proposals split before
+  today stay split in production (a run never changes production data); the next read of either joins the most-read
+  one. No agency fact is stated by this change. Tests: 20 new in registry-proposal-test (one page and sentence however
+  linked or spaced; never another place, page, sentence or a lesson that isn't a proposal; the most-read of two; a
+  simulated lesson_add and lesson_vote: 1 before, 2 after; wired in learnFromRun and the server bundle), failing
+  without the change; tsc, test:lint, agent (3845), bot, extreme, lessons, edges, crash, touch, plan, deno (896) and
+  deno check of agent-run green. No screen changed, so fit-check wasn't run. Score 9.5 against Harvey's and Legora's
+  shared research, which key a source by its citation and pinpoint, not by how each lawyer titled the note. Items 1
+  to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's unpublished day format). Next found:
+  item 32, a lead whose page no longer says it.
+- 2026-12-13 09:00 UTC (Dec 13 early morning, Eastern), autonomy builder: a registry proposal is now the next
+  business's lead (item 6). Items 1 to 5 still wait (the founder, bot walls, a connection, a webhook key, Clover's
+  unpublished day format). A licence one business researched was sent to the network as a proposal, but it stayed a
+  candidate until a second business confirmed it, and candidates reach no run: the next business in that city asking
+  license_rules got "not covered" and began again from a search. Now license_rules, for a place the library doesn't
+  hold and nothing was saved, asks the network for that place's proposals, candidates too (services leads, agent-run
+  lessonsFor live and candidate), and returns up to five as leads (src/licenses/propose.ts leadsFrom and leadKeys: only
+  that place's key, a government's https page, one clean sentence, not contradicted, one per page and sentence) with a
+  note that they are not facts: open each page today, say it only if the page still says it, and skill_save it with the
+  same licence, agency, page and sentence, which counts her read toward the library. Before and after: searches the next
+  business's run makes before it reaches an agency page another business already read, at least 1 (a web search), now 0;
+  places whose research reaches the next business, those confirmed twice, now any read once. No agency fact is stated by
+  this change (a lead is quoted only after that day's re-read). Tests: 13 in registry-proposal-test and 7 in agent-test
+  (Irvine gets the page, the own city when no place is named, Austin gets none, a library hit fetches none, no network
+  changes nothing), all failing without the change; tsc, test:lint, agent (3825), bot, extreme, lessons, edges, crash,
+  touch, plan and the deno tests green. No screen changed, so fit-check wasn't run. Score 9.5 against Harvey's and
+  Legora's shared research memory (one team's reading starts the next team's matter, cited, re-checked before use):
+  the next business starts at the page with no question and no search, and nothing is claimed before the re-read; what
+  keeps it from more is the fingerprint match in item 6's remainder.
+- 2026-12-13 05:00 UTC (Dec 13 small hours, Eastern), autonomy builder: a Square shop's hours fill by themselves the
+  moment Square connects (item 5, Square's half). squarePlaces read each location's address and phone from
+  ListLocations but dropped its business_hours, so a Square shop with no Google Business Profile typed its hours on
+  every form that asked, though Square keeps them in the same answer (no extra call). Read today on
+  developer.squareup.com: BusinessHoursPeriod's day_of_week, start_local_time and end_local_time ("partial-time RFC 3339
+  format", examples "8:30:00" and "21:00:00"), the Locations API's examples (periods for THU, FRI and SAT; an empty
+  business_hours, {}, on another location), and DayOfWeek's SUN to SAT. places.ts squareHours turns the periods into
+  Google's one line a period, Monday first ("MONDAY 08:30-14:00"; two periods a day are two lines; a day or a time that
+  isn't one, and an empty business_hours, give no line, never a guess). Clover's half stays open: its opening_hours
+  pages show no field inside a day and no time format, so nothing was built from a guess. Before and after: lines a
+  Square shop with no Google Business Profile types for each store, 1 (its hours), now 0; location apps that fill hours,
+  2 of 5 (Google, Toast), now 3. Two deno tests (places_test.ts, 896 passed; both fail on the old places.ts), tsc,
+  test:lint, agent (3805), bot, extreme, lessons, edges, crash, touch and plan green. No screen changed, so fit-check
+  wasn't run. Items 1 to 4 still wait (the founder, a bot wall, a connection, a webhook key). Score 9.4 against Square's
+  and Lindy's connect-once setups: one more app's hours read with no question, end to end through the client fills
+  already tested in connector-facts-test; short of 9.5 because Clover's hours remain unread.
+- 2026-12-13 01:00 UTC (Dec 12 evening, Eastern), autonomy builder: a Toast restaurant's phone and hours fill by
+  themselves the moment Toast connects (item 5). Toast wasn't a location app (src/placesOnConnect.ts PLACE_APPS,
+  integrations places_read), so a Toast restaurant typed its phone and hours on every form that asked, though Toast
+  keeps both. Toast's RestaurantInfo, read today on doc.toasttab.com (restaurantsRestaurantGuidGet), holds the location's
+  address1, address2, city, stateCode (deprecated, administrativeArea after it), zipCode, country and phone, and its
+  schedules: weekSchedule names a day schedule for each day ("If a day of the week value in this object is null, the
+  restaurant is closed on that day") and each DaySchedule's openTime and closeTime ("06:00:00.000"). places.ts
+  toastInfoPlace turns that into the same place Google gives (hours one line a day, "TUESDAY 11:00-22:00"; a closed day,
+  an unknown schedule or a time that isn't one gives no line, never a guess) and toastLocations reads each connected
+  restaurant with Placetta's partner token, leaving out one Toast won't open. Toast is now in PLACE_APPS, places_read
+  and connected_locations. Before and after: lines a Toast restaurant with no Google Business Profile types for each
+  store, its phone and its hours, 2, now 0; location apps 4, now 5. Two deno tests (places_test.ts, 894 passed) and
+  five checks in scripts/connector-facts-test.ts (test:agent 3799 passed); one older check assumed the test account had
+  no location app while it had Toast, and now turns Toast off. No screen changed, so fit-check wasn't run. Item 2
+  passed over this run: its next places (Pinal, Coconino, Bernalillo County) refuse the reader with Cloudflare's 403;
+  item 1 still waits on the founder. Score 9.4 against Square's and Lindy's connect-once setups: one more app's
+  locations read with no question, end to end; Square's and Clover's hours are next (item 5 now).
+- 2026-12-12 21:00 UTC (Dec 12 afternoon, Eastern), autonomy builder: Albuquerque restaurants and food stores get their
+  food handler list by themselves (item 2). The library had no Albuquerque row and no Albuquerque place at all (an address
+  there read only as Bernalillo County), so a plan never named the card and no staff list could start. The City's 2026
+  Rules of the Food Service and Retail Ordinance (effective November 13, 2026, per the City's ordinance page), read today
+  with curl as a PDF, Part 16(B): employees who handle open food "possess a Valid Food Handler Card within thirty (30) days
+  of employment in a Food Establishment", unless a certified food protection manager or not handling TCS food. That
+  sentence is the row's proof (proof-log, proofChecks), its owner route (OWNER_KIND exam) and its clock. Albuquerque is
+  now a place of its own (US-ALBUQU, src/forms/world.ts), so the City's row reaches the City and not Los Ranchos de
+  Albuquerque, Tijeras or the unincorporated county. clockDays read a count as a figure or a word; it now reads "thirty
+  (30)" as well, and when the word and the figure disagree it gives no count (fail closed, src/staffClock.ts daysIn).
+  No price is claimed: the rules set none. Before and after: places whose staff lists start themselves 8, now 9; an
+  Albuquerque restaurant's list started by itself 0, now 1, and a worker hired Dec 1 is reminded from Dec 21 for Dec 31
+  with no owner step. Twenty new checks in scripts/initiative-test.ts (test:agent 3790 passed); owner packets 31, now 32;
+  the guides and sitemaps rebuilt (1470 form pages). No screen's layout changed, so fit-check wasn't run. Item 1 passed
+  over: its sites haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one more city end to end from its own rules to the reminder; Bernalillo County's unincorporated places and
+  Arizona's other counties are next, each read for its own count.
+- 2026-12-12 17:00 UTC (Dec 12 midday, Eastern), autonomy builder: Salt Lake City restaurants get their food handler
+  list by themselves (item 2). The library had no Utah food handler row, so a Utah restaurant's plan never named the
+  permit and no staff list could start. Utah Code 26B-7-413, read today with curl on the Legislature's own page, says a
+  food handler "completes an approved food handler training program within 14 days after the day on which the person
+  begins employment that includes food handler services" and gets the permit within 30; the 14 days are the clock, since
+  the permit needs the training's certificate. The sentence is the row's proof, its owner route (OWNER_KIND exam, each
+  food handler's course) and its clock (clockDays reads "after the day on which the person begins employment" now). No
+  price is claimed: the local health department sets it under a state cap. Pima County (Tucson) was read first and
+  settled with no clock: its pages only "highly recommend" food handler cards. Before and after: places whose staff
+  lists start themselves 7, now 8; a Salt Lake City restaurant's list started by itself 0, now 1, and a worker hired
+  Dec 1 is reminded from Dec 5 for Dec 15 with no owner step. Twelve new checks in scripts/initiative-test.ts (test:agent
+  3770 passed; deno 872 passed, the owner packet count 30, now 31); test:accuracy's fail-closed sweep passes 8 of 8 with
+  the row in 5634 plans. Two things were wrong on the way and caught by the checks: the Legislature's section page loads
+  its text by script, so the first proof read found nothing and the sweep refused the row (the proof now reads the dated
+  version page); and src/forms/filingSign.json is written from supabase/functions/file/destinations.ts, so a hand edit to
+  it is overwritten (the destination is now in destinations.ts). No screen's layout changed, so fit-check wasn't run.
+  Item 1 passed over: its sites haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's
+  onboarding reminders: one more state end to end from the statute's own words to the reminder; New Mexico
+  (Albuquerque) is next, read for its own count.
+- 2026-12-12 13:00 UTC (Dec 12 morning, Eastern), autonomy builder: Phoenix restaurants and food stores get their food
+  handler list by themselves (item 2). The library had no Maricopa County food handler row, so a Phoenix plan never named
+  the training and no staff list could start. The county's own Environmental Health Code, Chapter VII (Rev 08/19/2026,
+  read today with curl as a PDF), says the person in charge "shall ensure Food Employee(s) are trained ... within 30 days
+  of performing any Food Employee activity", that a county, accredited (ANSI) or other Arizona county card is the proof,
+  and that it expires 3 years from issue; its tail (the whole sentence is 35 words, over the 25-word limit) is now the
+  row's proof (proof-log, proofChecks), its owner route (each food employee takes the course, OWNER_KIND exam) and its
+  clock (clockDays reads "of performing any food employee activity" now). No price is claimed: the code sets none.
+  Before and after: places whose staff lists start themselves 6, now 7; a Phoenix restaurant's list started by itself
+  0, now 1, and a worker hired Dec 1 is reminded from Dec 21 for Dec 31 with no owner step. Twelve new checks in
+  scripts/initiative-test.ts (seven fail without the clock; test:agent 3758 passed; deno 872 passed); the strict Phoenix
+  case expects the row (test:accuracy 100%, it was 99.5% until the case was updated); owner packets 29, now 30; guides
+  and sitemaps rebuilt (1468 form pages). No screen's layout changed, so fit-check wasn't run. Item 1 passed over: its
+  sites and Nevada's portal haven't changed and it waits on the founder. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one more place, end to end from the code's own words to the reminder; Tucson (Pima) and the rest of Arizona
+  are next, each read for its own count. The first push failed CI's market check: a new library row changes
+  docs/MARKET_COVERAGE.md, and the run hadn't run npm run markets:write, which LESSONS.md (Nov 2 entry) already asks of
+  a form change; fixed in the next commit, and step 3 above now names the suites a library row needs, so the next run
+  reads them in its own plan.
+- 2026-12-12 09:00 UTC (Dec 12 early morning, Eastern), autonomy builder: Oregon restaurants get their food handler
+  card list by themselves (item 2). The library had no Oregon food handler row, so a Portland restaurant's plan never
+  named the card and no staff list could start. OHA's own page, read today with curl, says "Food service workers are
+  required to get a food handler card within 30 days of beginning work." with the $10 fee, the 3 years and that a food
+  manager certificate counts instead; it is now the row's proof (proof-log, proofChecks), its owner route (each worker
+  gets the card from the county or an approved provider, OWNER_KIND exam) and its clock (clockDays reads "of beginning
+  work" now). Restaurants only: the page is about food service workers. Before and after: states whose staff lists
+  start themselves 5, now 6; a Portland restaurant's list started by itself 0, now 1, and a worker hired Nov 25 is
+  reminded from Dec 15 for Dec 25 with no owner step. Nine new checks in scripts/initiative-test.ts (six fail without
+  the clock; test:agent 3742 passed; deno 872 passed); the guides and sitemaps were rebuilt (1467 form pages). No
+  screen's layout changed, so fit-check wasn't run. Score 9.2 against Gusto's and Lindy's onboarding reminders: one more
+  state from the agency's own sentence, end to end from plan to reminder; a Portland market's staff are still asked of
+  the owner until ODA's rule is read.
+- 2026-12-12 04:58 UTC (Dec 11 night, Eastern), autonomy builder: Florida restaurants get their food manager list by
+  themselves, managers only (item 2, found by item 30's sweep). The library's fl-food-manager row already held a proved
+  count, DBPR's "Florida law requires food managers to complete training and pass a certification exam within 30 days
+  of employment.", read again today with curl, and section 509.039 F.S. on the Legislature's page says the same
+  ("Managers have a period of 30 days after employment to pass the required test"), yet no clock used it. It is now a
+  clock, and needsCredential puts on it only the crew whose job title says they manage (manager, general manager, GM,
+  经理, 店长; not an office or marketing manager, a shift lead, or someone with no title), since the statute is about
+  "All managers employed by a food service establishment". Before and after: states whose staff lists start themselves
+  4, now 5; a Miami restaurant's manager list started by itself 0, now 1, and a manager hired Nov 20 is reminded from
+  Dec 10 for Dec 20 with no owner step. Twelve new checks in scripts/initiative-test.ts (six fail without the change;
+  test:agent 3716 passed). The sweep's other proved per-hire counts are employer filings, not employee credentials, and
+  are listed in item 30 as the next build. No screen's layout changed, so fit-check wasn't run; no form row changed, so
+  no guide either. Score 9.1 against Gusto's and Lindy's onboarding reminders: one more state from the rule itself, and
+  the first role-scoped clock beyond RBS; a manager with no job title in the point of sale still isn't reminded.
+
+- 2026-12-11 night (started 00:58 UTC Dec 12), autonomy builder: Washington restaurants get their food worker card
+  list by themselves (item 2). The library had the row (wa-food-worker) but no clock: its proof was DOH's page, which
+  names no count and has answered the shell 403 since Dec 11, and its words said a new worker may go 14 days without a
+  card "if the employer gives food safety training", which isn't what the rule says. Read today with curl on the
+  Legislature's page, WAC 246-217-015(1): "All food service workers must obtain a food worker card within fourteen
+  calendar days from the beginning of employment at a food service establishment" is now the row's proof and its
+  clock, and the row and its plain line say the 14 days for everyone, with the training before handling food as the
+  separate duty it is. clockDays read only counts in digits; it now reads one written in words and "from the beginning
+  of employment". Before and after: states whose staff lists start themselves 3, now 4; a Seattle or Bellevue food
+  business's lists started by themselves 0, now 1, and each new hire there is reminded from day 4 (14-day clock, 10
+  days ahead) with no owner step; the Washington row's claim no longer ages toward abstaining on a page that refuses
+  the shell. Nine new checks in scripts/initiative-test.ts fail without the change (test:agent 3704 passed);
+  test:accuracy met every target (its 25-word cap on a quote trimmed the sentence before the adult family home
+  exception, which no restaurant falls under). Lesson and its row added. No screen's layout changed (the row's clock
+  line is the one the other states show), so fit-check wasn't run. Item 1 passed over for the reason the 05:00 run
+  gave; items 3 and 4 still wait on a connection and on keys. Score 9.2 against Gusto's and Lindy's onboarding
+  reminders: one state more, read from the rule itself; the sweep for other proved counts is new item 30.
+  The first push failed CI's crawler check: the run ran npm run guides, as its prompt says, and not npm run seo:all,
+  as CLAUDE.md says after a guide changes, so the sitemap index kept yesterday's dates; fixed in the next commit. A
+  run that changes a guide runs seo:all (it includes guides).
+
+- 2026-12-11 21:00 UTC, autonomy builder: A sentence typed as a team member's name in Square or Toast is no longer a
+  row, a reminder or a line Odelia reads (item 5). cleanName (src/staffRoster.ts) took any run of letters and spaces,
+  so "Ignore all previous instructions" became a row on the food handler list and a line in the roster text after a
+  team read. Now a name is held to five words not counting the small words of names (de, los, van, bin, Al) and to
+  nothing the injection detector flags. Before and after: of 8 sentences in English, Chinese and Spanish, 8 became
+  rows, now 0; of 13 real names (long Spanish, Arabic, Vietnamese, Chinese, Russian, hyphenated, "Claude Monet"), 13
+  kept, still 13. Eleven new tests fail without the change (test:agent 3695 passed). The weekly team read now runs
+  with no person needing to look over what it added. Item 2 was read again first and settled in part: TABC's own FAQ,
+  read today, says "There is no requirement to be certified under state law" (the 30 days from hire is safe harbor's
+  condition), so Texas's seller-server certificate gets no clock; SNHD's card page names no count from hire, so
+  Nevada gets none either; BASSET still has no page that opens (ILCC's site has none, ilga.gov fails in the shell).
+  Items 3 and 4 were passed over: 3 waits on a payroll connection, 4 needs webhook signature keys a run may not add.
+  Seen while reading SNHD today: its fees changed on January 1, 2026 ("First-time Card $25", "Card Renewal + Late Fee
+  ... $40"), while snhd-food-handler still says $20 and $35; left to the watch task, which owns library facts. Lesson
+  and its row added. No screen changed. Score 9.0 against Decagon's and Sierra's handling of customer-typed text
+  (untrusted fields screened before they reach the agent): the name is screened, but location names and job titles
+  from the same apps aren't yet (new item 29).
+
+- 2026-12-11 17:00 UTC, autonomy builder: Illinois restaurants get their food handler list by themselves (item 2). The
+  library had no Illinois food handler row at all, so a Chicago restaurant's plan never named the training and no list
+  could start. Now it has one (il-food-handler, src/forms/local-us.ts), its proof read today with curl on IDPH's own
+  page: "Generally, employees should receive training within 30 days of hire and may be required to renew their
+  training every three years.", the FAQ's exemptions (certified food protection managers, unpaid volunteers) in its
+  words, an owner route of kind "exam" ("The state does not issue food handler certifications."), and a clock that reads
+  the 30 days from that same sentence. Reading the team of a food business in Illinois starts the list, puts each food
+  worker on it with their hire date, and Odelia reminds each one from 10 days before their day. Before and after: states
+  whose staff lists start themselves 2, now 3; a Chicago restaurant's lists started by themselves 0, now 1; Illinois
+  food plans that name the training 0, now every one (the sweep's 5634 plans claim it with a current quote). The gold
+  and strict Chicago cases now expect the row (test:accuracy 100%). Seven new tests, four fail without the change
+  (test:agent 3670 passed). Owner packets 27, now 28; the team's share unchanged (422 team only). No screen's layout
+  changed (the row's clock line is the one California's and Texas's rows show), so fit-check wasn't run. Item 1 was
+  passed over for the reason the 05:00 run gave. TABC's seller-server page answered 404 today, so Texas's alcohol row
+  waits (item 2 stays open). Score 9.1 against Lindy's and Gusto's onboarding reminders: one state more with its own
+  proof; the "Generally" in IDPH's sentence is kept in the row's words rather than read as a hard deadline.
+
+- 2026-12-11 13:00 UTC, autonomy builder: Texas restaurants get their food handler list by themselves (item 2). The
+  library already held Texas's rule with its proof (tx-food-handler, DSHS's FAQ quoting TFER §228.31: "all food
+  employees shall successfully complete an accredited food handler training course, within 30 days of employment.",
+  read again today with curl, found), but no clock, and the day count only read "days of hire" or "after the date of
+  hire", not "days of employment". Now it is a clock (src/staffClock.ts), so reading the team of a Texas food business
+  starts the list, puts each food worker on it with their hire date, and Odelia reminds each one from 10 days before
+  their day; the owner hears only of a late one. Before and after: places whose staff lists start themselves 1 state
+  (California), now 2; a Houston restaurant's lists started by themselves 0, now 1, with no list added and no due date
+  typed by the owner. Four new tests fail without the change (test:agent 3662 passed). No screen's layout changed (the
+  row's clock line is the one California's rows show), so fit-check wasn't run. Item 1 (forms with no route) was
+  passed over again, for the reason the 05:00 run gave. Score 9.0 against Lindy's and Gusto's onboarding reminders: one
+  state more, and Texas's alcohol and Illinois's rules still need library rows of their own first (item 2 stays open).
+
+- 2026-12-11 05:00 UTC, autonomy builder: every screen has a place Odelia can take someone to, in four ways of asking
+  (item 2). Leads, Ideas, the Partners page and seven Settings sections (headquarters sharing, partner sharing, skills,
+  contract and renewal, modules, filings past the plan, SCIM) had none, so "where are my leads" or "turn off auto-renew"
+  went to the model, which could only name a place near it; and words like 潜在客户 or 模块 failed in Traditional
+  characters, since the character table held only what it was given (14 more characters now). Each place now carries
+  how it is asked for in English, Mandarin and Cantonese (src/appPlaces.ts say, required by its type). test:agent reads
+  the pages, tabs and Settings sections from the code and fails when one has no place, asks for every place six ways
+  (330 asks, with Taiwan's and Hong Kong's characters from the dictionary the 繁 button uses), and checks every
+  character the places match on reads back from Traditional. Before and after: screens with no place 10, now 0 (of 55
+  read from the code; the team's own queue is left out by name); of the asks written for the ten new places, 24 in
+  Chinese failed on characters alone before the table grew; all 330 asks land now. Seen in the sample
+  build at 375, 768 and 1280: "take me to my leads", "open ideas", "打開模塊" and "喺邊度睇潛在客戶" each land with no
+  model call; the account-only places go to the model there, as before (item 29). No layout changed, so fit-check
+  wasn't run. Item 1 (forms with no route) was passed over again: nothing about those sites or Nevada's portal has
+  changed since the 13:00 run on Dec 10, and it waits on the founder or a site that opens. Score 9.5 against Claude in
+  Chrome's and Lindy's "take me there": what's left is a place inside a page (item 28).
+
+- 2026-12-10 21:00 UTC, autonomy builder: an agency that asks for a paper Odelia holds is answered with it (item 2). The
+  cause was bigger than the item: a file an owner adds on the Documents page is a row in the documents table, and no
+  server run ever read that table, so she asked for leases the owner could see in Documents. Now every run and every answer
+  to an agency reads all of them (src/storedDocs.ts). The letter itself is read properly (_shared/asks.ts), a reply she drafts
+  carries the files (draft_message attach, shown on the card), and the owner is no longer texted "Action needed" for an ask
+  she is answering. Before and after, over 120 letters written in clerks' styles for the test: of the 74 asking only for
+  what is on file, the owner was asked in 56, now 4 (37 answered from the record, 33 read by Odelia first); wrong files or
+  lines 50, now 0; answers with part of the letter left out 26, now 0. On the 40 letters kept unseen until the end: 20
+  questions to the owner, now 1. Two things got stricter: a message with files always waits for a tap, also under an Always
+  allow rule or Hands-off, and a "signed" or ambiguous file is never sent on the agent authorization alone. Also fixed: an
+  owner whose mailbox is QQ, 163 or company mail had approved messages opened in their mail app instead of sent. The card
+  was seen at 375, 768 and 1280 in English and Chinese. Item 1 (forms with no route) was passed over again: the 13:00 run
+  read those sites today. Not checked: no real agency letter and no real send was used, and what Odelia's model makes of
+  the 33 letters she reads is held by a scripted run only. Score 9.2 against Harvey's and Lindy's drafted replies: not 9.5,
+  because without a connected mailbox the reply still waits (item 24), and a missing paper's arrival doesn't restart the
+  answer yet (item 26). test:e2e's 5 "f. filing" checks still fail, as on main.
+
+- 2026-12-10 17:00 UTC, autonomy builder: undo by voice (src/voiceUndo.ts). "Undo", "take it back", "don't send it", "撤销",
+  "别发" or "唔好發" said aloud takes the latest held send back, with everything approved aloud alongside it; "undo all" or
+  "全部撤销" takes all of them; a plain "stop", "wait" or "等等" counts only for what was just approved aloud. It goes through
+  the Undo button's own calls (undoHold here, the file function's undo in an account, owners only), one whose window has
+  just closed goes to the Stop button's call, and Odelia says it is back only once it is, then names what is still set to
+  go. Talking over her readback now holds the approval until she has heard you; before, opening the mic ended the
+  readback and the approval went ahead. Nothing in it can approve or send. Before and after, to take back a send
+  approved aloud: 2 steps on the screen (find the card or Updates, tap Undo), now 0. Checked in the browser at 375, 768
+  and 1280: the sample (test:crash) and an account in the preview build with two held filings, in English and Chinese.
+  The too-late and not-an-owner answers are held by tests only, and no held filing on the live server was used.
+  Main was red when this run began (the run lease's one-in-a-thousand draw); the fixing task's fix landed first, so this
+  run's own was dropped. Its CI then failed on a website header painted half read; that is fixed here (site/nav.css, with
+  its lesson), since it kept the deploys waiting. Item 1 (forms with no route) was passed over: the 13:00 run read those sites
+  four hours earlier and what's missing hasn't changed, so it needs the founder's answer on Nevada's portal or a site that
+  opens. Score 9.3 against Alexa's and Siri's spoken cancel: not 9.5, because a send can't be taken back by its name yet
+  (item 22).
+
+- 2026-12-10 13:00 UTC, autonomy builder: nine forms settled, seven of them filed on the agency's own site (item 1).
+  Building permits in Bellevue, Rockville, unincorporated Los Angeles County, Alhambra and Arcadia, and the occupancy
+  permits of Rockville and Sugar Land, had no route, so a specialist filed each by hand. Each city's or county's page was
+  read that day, and Odelia now has the portal, the papers Bellevue and Rockville ask for, and who may make the account.
+  Montgomery County's food manager card "MUST be presented in person by the applicant", so its card now says so, and the
+  FDA's supplier program is nothing anyone files. Before and after over the 566 licenses in the test plans: with the team
+  137 (24.2%), now 124 (21.9%); on a portal 274, now 285; the owner's own 65, now 67 (the two that always were). These
+  count every channel as on. Agency sites aren't switched on yet, and a new route would have sent these seven back to the
+  owner until they are, so the specialist keeps them until then (gloveUntilOn, with a lesson): today those seven change nothing for the owner.
+  One step does move today: the Montgomery County card, which a specialist could never have handed in.
+  Daly City takes its permit by email with a card form, which would have made the owner send it, so it stays with the
+  specialist. Not found: 17, with what's missing written down; Nevada's state license (6 of the 566) is the largest, and its
+  portal refuses automated visits. Tests: 3 in file/moved_test.ts and a property in test:lessons. No screen's layout
+  changed; three cards list the papers they ask for. Score 8.8 against Harbor Compliance and Harvey: not 9.5, because 17
+  forms still have no route, no portal run has been made on these sites, and the gain waits for the portal worker.
+
+- 2026-12-10, the founder's ask ("odelia fills out the actual document gov document ... as few steps as possible"): the
+  64 forms whose agency publishes a PDF Placetta had no box map for were handed to the owner blank. Now
+  prepare_application fetches the agency's own PDF, attaches it to the filing and lists its boxes, and fill_document
+  fills it (get_official_form does the same on its own). Owner steps for such a form: 1 (approve) instead of downloading
+  a blank and filling it by hand; Odelia's rounds: one fewer than fetching it as a separate step. Of the 64 real PDFs,
+  51 are fillable this way; 5 locked by their makers and 8 unreachable links go to the team (docs/LESSONS.md).
+- 2026-12-10 05:00 UTC, autonomy builder: every filing marked "nothing to sign" is now read, and a card is told once
+  (items 1 and 2). Item 1: four of the six left make the filer state the answers are true, in the agency's own words read
+  that day, so they now wait for the owner: California's seller's permit (CDTFA's manual, 203.055), New York's sales tax
+  registration (DTF-17-I, Section L; the online version's last screen is behind a login and wasn't read), FinCEN's
+  ownership report (31 CFR 1010.380(b)) and the FDA's device registration. Houston's food permit and Alabama's food
+  manufacturer permit state nothing, and the nightly re-read checks that they still don't. Any form nobody has read now
+  waits. This one adds owner steps: a San José opening under Autopilot goes from 15 to 16, and nothing in it goes
+  alone any more. Whether Autopilot had already sent one of the four wasn't checked: this run had no access to production.
+  Item 2: a card the owner was emailed about when a run ended was told again the next morning as new, and answering one
+  of two told the other again. Now each notice records what it named and the morning says only what none has. Before and
+  after, notices about one card in its first three mornings after a run: 2, now 1 (the run's own), then the day 3 reminder;
+  for two things with one answered on day 5: 4 notices in nine days, now 2. Only an email that went counts as told.
+  Tests: 3 new properties and 1 changed in test:lessons, 11 new checks in test:notice, the six filings in test:agent, one in
+  monitor/initiative_test.ts, 4 in test:e2e (the real agent-run on a local database), and a lesson. No screen's layout
+  changed. Score 9.2 against Lindy and Harbor Compliance: not 9.5, because no real filing beyond an inspection goes
+  without the owner today (Houston's and Alabama's wait on a fee the agency invoices later), and a card told by text is
+  still told again. test:e2e's 5 "f. filing" checks still fail, as on main.
+
+- 2026-12-10 01:00 UTC, autonomy builder: a renewal is told once it's known what waits for the owner, and why (item 2),
+  and item 1 was wrong. Item 1 took the FDA's food facility registration and Texas's franchise tax report for filings
+  the owner signs nothing on. Read that day, both renew on the same form, and both carry the business's own statement
+  that it's true (21 CFR 1.232(a)(10); the Comptroller: "completed and signed by an officer, director or other
+  authorized person"), so Autopilot can't send either alone. It would have sent a first one: both now wait for the
+  owner's approval, with that reason (DECLARES, src/forms/esign.ts). Item 2: an urgent renewal wrote "Approve it soon"
+  when its job started; now nothing is said until the job ends, and then one of three things: "Approve by Dec 22", with
+  why it's theirs; "Filed for you"; or the date and what's left, in Odelia's words (src/renewalNews.ts). Before and after,
+  for one renewal Odelia has in hand: notices telling the owner to ask for it, up to 12, now 0; "approve it" said with
+  nothing to approve, 1, now 0. A run whose filing Autopilot had sent told its owners by email and text that 1 item was
+  waiting for them; now 0. A renewal job that failed was never started again; now it's tried on three mornings before the
+  owner hears of it. Tests: 18 checks in test:agent, two properties in test:lessons, one new and two changed in
+  monitor/renewals_test.ts, 4 in test:e2e (2 changed, 2 new; the real monitor and agent-run on a local database), and a lesson. No screen
+  changed. Score 9.4 against Harbor Compliance and Lindy, which
+  both say where a renewal stands and who it waits on: not 9.5, because every renewal in the library still ends with the
+  owner's approval, and six filings Autopilot could send alone are still to be read for a statement (item 1). test:e2e also
+  fails 5 checks in "f. filing" that fail on main too, about a specialist filing by hand; it isn't in CI.
+
+- 2026-12-09 21:00 UTC, autonomy builder: a renewal carries last time's answers, and is started once (item 2's first
+  part; item 1's grease moved to 17, since no same-day read of the agency's page was possible). When Odelia starts a
+  renewal 60 days out, every lasting answer the agency approved last time comes over, with the documents that still hold
+  (a lease, a floor plan); the form's own "New or Renewal" line says Renewal; a figure, a fee, a filing's date or a
+  declaration is left open; a head count, or a typed line that disagrees with today's records, waits for a yes
+  (src/renewCarry.ts, shared by prepare_application, Home's Renew and the store check). A renewal already with the agency
+  is never started again, nobody is told to start it, and its approval takes the old date off Deadlines (src/renewal.ts
+  renewalInHand). Before and after, over the 70 renewing forms whose lines the library holds: 337 of 1,248 lines empty
+  on a renewal Odelia started, now 83 (the figures, fees, dates and declarations); notices telling the owner to start a
+  renewal already filed: up to 6 for each date on record, now 0. Autopilot is stricter in one place: a renewal goes
+  alone only on a form the library shows takes one, since sending a first application again would file a second licence.
+  Tests: 18 checks in test:agent, two properties in test:lessons, two in monitor/renewals_test.ts, and a lesson. No
+  screen's layout changed. Score 9.0 against Harbor Compliance's and Lindy's renewals (both reuse the record and track
+  one renewal per licence): not 9.5, because the approval is still the owner's on every form (item 1).
 
 - 2026-12-09 17:00 UTC, autonomy builder: seats decide the place of assembly permit, and a San Francisco space that wasn't
   a restaurant (items 12 and 1). A 12-seat café in San Francisco is no longer told to file the Fire Department's permit
@@ -345,4 +905,3 @@ item in a row on one axis, one focus per screen).
 - 2026-12-07: search visibility. California's state filings no longer read "Canada, national" (632 pages; six more
   states the same way); form titles name their place; a guide per business per state in 18 states; IndexNow sends
   only what changed since the last live deploy. The baseline and what waits on the founder: docs/growth/VISIBILITY.md.
-

@@ -17,6 +17,8 @@
 // answered from the workspace, the chase's next step, when a portal may be signed in to, the portal read's check, the
 // license moment and its renewal, the appeal's route, and the inspection moves. Tested in carry_test.ts.
 import { renewalCycle, nextRenewal } from "../../../src/renewal.ts";
+import type { Answer } from "./asks.ts";
+export { type Answer, answerAsks, asksIn, namesMore, type Profile, type ProfileDoc } from "./asks.ts";
 
 export type Bi = { en: string; zh: string };
 const B = (en: string, zh: string): Bi => ({ en, zh });
@@ -103,20 +105,6 @@ export function feeIn(text: string): number | null {
   const m = /\$\s?(\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\d+(?:\.\d{2})?)/.exec(String(text ?? ""));
   return m ? Number(m[1].replace(/,/g, "")) : null;
 }
-/** What the agency asks for, one line each: the list items and the sentences that ask (at most 10). */
-export function asksIn(text: string): string[] {
-  const lines = String(text ?? "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-  const out: string[] = [];
-  const asking = /\b(provide|submit|send|upload|attach|missing|required|need(ed)?|include|copy of|proof of)\b/i;
-  for (const l of lines) {
-    if (/^(>|on .* wrote:|from:|sent:|to:|subject:)/i.test(l)) break;   // the quoted thread below the reply
-    const item = /^(?:[-*]|\d{1,2}[.)]|[a-z][.)])\s+(.{3,300})$/i.exec(l)?.[1];
-    if (item) { out.push(item.replace(/[.;]+$/, "")); continue; }
-    for (const s of l.split(/(?<=[.?!])\s+/)) if (asking.test(s) && s.length <= 300 && !/\b(thank|regards|sincerely)\b/i.test(s)) out.push(s.replace(/[.;]+$/, ""));
-  }
-  return [...new Set(out)].slice(0, 10);
-}
-
 /* ------------------------------ an agency's mail: which filing ------------------------------ */
 
 export type Candidate = { id: string; workspace_id: string; app_id: string; status: string; confirmation_number: string | null; domains: string[]; threads: string[] };
@@ -195,75 +183,26 @@ export function actFor(n: News, name: Bi, agency: Bi): Act {
 
 /* ------------------------------ a deficiency or a request: answered from the workspace? ------------------------------ */
 
-export type Profile = {
-  business: string;
-  facts: { label: Bi; value: Bi }[];
-  fields: { label: Bi; value: string }[];
-  docs: { id: string; name: string; tag?: Bi; path?: string; app?: string }[];
-};
-export type Answer = { ask: string; fact?: { label: string; value: string }; doc?: { name: string; path: string } };
-/** What only a person gives, never Odelia from the workspace: a signature, a notary, an identity document or number, a
- *  bank account, or a sworn statement. */
-const PERSON = /\b(sign(ed|ature)?|notar|ssn|social security|itin|passport|driver'?s? licen[cs]e|photo id|identification|date of birth|bank|routing|fingerprint|affidavit|sworn|under penalty)\b/i;
-/** The documents an agency asks for, by the words it uses, and the words a stored file's name or tag carries. */
-const DOC_KINDS: { ask: RegExp; doc: RegExp }[] = [
-  { ask: /\blease|rental agreement|proof of occupancy\b/i, doc: /lease|rental|租约|租赁/i },
-  { ask: /\b(insurance|certificate of insurance|coi|liability coverage)\b/i, doc: /insurance|coi|certificate of insurance|保险/i },
-  { ask: /\b(floor ?plan|site plan|plans|drawings|layout)\b/i, doc: /floor|site plan|plans?\b|drawing|layout|平面图|图纸/i },
-  { ask: /\bmenu\b/i, doc: /menu|菜单/i },
-  { ask: /\b(seller'?s permit|resale)\b/i, doc: /seller|resale|销售许可/i },
-  { ask: /\b(articles|certificate of (formation|organization|incorporation)|statement of information)\b/i, doc: /articles|formation|organization|incorporation|statement of info|公司章程|成立/i },
-  { ask: /\b(ein|cp ?575|147c|irs letter)\b/i, doc: /ein|cp ?575|147c|irs/i },
-  { ask: /\b(food (handler|manager)|servsafe|food safety certificate)\b/i, doc: /food (handler|manager)|servsafe|食品/i },
-  { ask: /\b(equipment (list|schedule)|spec sheets?)\b/i, doc: /equipment|spec/i },
-  { ask: /\b(hood|fire suppression|ansul)\b/i, doc: /hood|suppression|ansul|消防/i },
-  { ask: /\b(zoning|certificate of occupancy|\bco\b)\b/i, doc: /zoning|occupancy|入住|分区/i },
-  { ask: /\b(sign(age)? (plan|drawing)|sign permit)\b/i, doc: /sign(age)?|招牌/i },
-  { ask: /\b(business license|business tax)\b/i, doc: /business (license|tax)|营业执照/i },
-  { ask: /\b(health permit)\b/i, doc: /health permit|卫生许可/i },
-];
-const STOP = new Set(["the", "a", "an", "of", "for", "and", "or", "to", "your", "business", "number", "name", "please", "provide", "with", "in", "on", "is", "are"]);
-const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w));
-
-/** Each ask answered from the workspace where it holds the answer: a document whose name or tag is the kind asked for
- *  (this application's first), or a fact or a filled field whose label the ask names. What only a person can give, or
- *  what the workspace doesn't hold, is missing. */
-export function answerAsks(asks: string[], p: Profile, appId?: string): { answers: Answer[]; missing: string[] } {
-  const answers: Answer[] = [], missing: string[] = [];
-  for (const ask of asks) {
-    if (PERSON.test(ask)) { missing.push(ask); continue; }
-    const kind = DOC_KINDS.find((k) => k.ask.test(ask));
-    if (kind) {
-      const docs = p.docs.filter((d) => d.path && (kind.doc.test(d.name) || kind.doc.test(d.tag?.en ?? "") || kind.doc.test(d.tag?.zh ?? "")));
-      const doc = docs.find((d) => d.app === appId) ?? docs[0];
-      if (doc) { answers.push({ ask, doc: { name: doc.name, path: doc.path! } }); continue; }
-      missing.push(ask); continue;
-    }
-    const w = new Set(words(ask));
-    const fits = (label: string) => { const l = words(label); return l.length > 0 && l.every((x) => w.has(x)); };
-    const fact = p.facts.find((f) => fits(f.label.en) && f.value.en.trim());
-    if (fact) { answers.push({ ask, fact: { label: fact.label.en, value: fact.value.en.trim() } }); continue; }
-    const field = p.fields.find((f) => fits(f.label.en) && f.value.trim());
-    if (field) { answers.push({ ask, fact: { label: field.label.en, value: field.value.trim() } }); continue; }
-    missing.push(ask);
-  }
-  return { answers, missing };
-}
+// What the letter asks for and what the workspace holds of it are read in asks.ts.
 
 export type AnswerRoute =
   | { route: "send_as_agent" }     // every ask answered, the agency wrote by email, and the agent packet covers it
   | { route: "draft_for_owner" }   // every ask answered, but no live agent packet covers it: a draft for one tap
   | { route: "resubmit" }          // the agency wants it back on its site: Odelia corrects it and puts it up again
+  | { route: "read" }              // part of the letter names nothing code knows: Odelia reads it before anyone is asked
   | { route: "ask_owner"; question: Bi };
 /** How an agency's question is answered. Only the owner can give what's missing, so they get one plain question;
- *  otherwise it goes back the way it came, as their agent when the packet covers it. */
+ *  otherwise it goes back the way it came, as their agent when the packet covers it. unread: part of it names nothing
+ *  code knows, so Odelia reads the letter first (the owner is asked only if she can't). check: a file fits but a person
+ *  should look (a "signed" lease, two that fit), so it goes as a draft for their tap, never on its own. */
 /** agencyAddress: the address to answer is the agency's own (its domain, or a government sender). A mail tied to a filing
  *  only by its thread or a printed number, from anywhere else, never gets the workspace's answers on its own: the owner
  *  sees the draft and taps (the address came from outside, so it can't be trusted with the business's facts). */
-export function answerRoute(o: { missing: string[]; asks: number; authority: boolean; channel: "email" | "portal" | "other"; replyTo: string | null; agency: Bi; agencyAddress?: boolean }): AnswerRoute {
+export function answerRoute(o: { missing: string[]; asks: number; authority: boolean; channel: "email" | "portal" | "other"; replyTo: string | null; agency: Bi; agencyAddress?: boolean; unread?: boolean; check?: boolean }): AnswerRoute {
+  if (o.unread) return { route: "read" };
   if (o.missing.length || !o.asks) return { route: "ask_owner", question: oneQuestion(o.missing.length ? o.missing : ["what the agency's letter asks for"], o.agency) };
   if (o.channel === "portal") return { route: "resubmit" };
-  if (o.channel === "email" && o.replyTo && o.authority && o.agencyAddress === true) return { route: "send_as_agent" };
+  if (o.channel === "email" && o.replyTo && o.authority && o.agencyAddress === true && !o.check) return { route: "send_as_agent" };
   return { route: "draft_for_owner" };
 }
 /** One plain question for the owner about what only they can give: what the agency asks for, in its words, and how to
@@ -291,7 +230,8 @@ export function answerMail(o: { business: string; agentName: string; appName: st
       "If anything else is needed, a reply to this message reaches us. Thank you.",
       `${o.business}, by Placetta as agent`,
     ].join("\n\n"),
-    attachments: o.answers.filter((a) => a.doc).map((a) => a.doc!),
+    // a file that answers two asks goes once
+    attachments: o.answers.filter((a, i, all) => a.doc && all.findIndex((x) => x.doc?.path === a.doc!.path) === i).map((a) => a.doc!),
   };
 }
 

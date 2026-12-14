@@ -37,8 +37,10 @@ const f = (o: Omit<OfficialForm, "checked" | "fields"> & { proof: Proof }): Offi
 
 export const BEACHHEAD: OfficialForm[] = [
   /* ------------------------------------------------ Maryland ------------------------------------------------ */
+  // A firm that sells only a service is no trader: "'Trader' means a person who operates a room or other place of business
+  // for selling goods" and goods are "tangible personal property" (Md. Code, Bus. Reg. § 17-101(c), (h), read Dec 10).
   f({ id: "md-trader", form: "Trader's License", title: B("Trader's license", "商贩执照（Trader's License）"),
-    agency: B("Clerk of the Circuit Court (your county)", "所在县巡回法院书记官"), level: "county", where: "MD", segments: [T, S], method: "in_person", order: 56,
+    agency: B("Clerk of the Circuit Court (your county)", "所在县巡回法院书记官"), level: "county", where: "MD", segments: [T, S], unless: ["services"], method: "in_person", order: 56,
     how: B("Anyone who sells goods in Maryland, other than a grower or manufacturer, gets this from the county's Circuit Court clerk before selling, after opening a sales tax account and registering the entity with SDAT.", "除种植者或制造商外，在马里兰州销售商品者须在销售前向所在县巡回法院书记官申领，申领前须已开立销售税账户并在 SDAT 登记实体。"),
     url: "https://www.marylandcomptroller.gov/businesses/new-business/business-licenses.html", info: "https://www.marylandcomptroller.gov/businesses/new-business/business-licenses.html",
     fee: null, feeNote: B("Set by the inventory value; the clerk bills it.", "按存货价值核定，由书记官开具账单。"), renews: B("Every year, by May 1.", "每年 5 月 1 日前。"),
@@ -46,15 +48,17 @@ export const BEACHHEAD: OfficialForm[] = [
     plain: B("Maryland's license to sell goods, from the county court clerk.", "马里兰州的商品销售执照，由县法院书记官发放。") }),
   // Montgomery County (Maryland): food licensing for the whole county, Rockville and Gaithersburg included
   f({ id: "moco-cfsm", form: "Certified Food Service Manager (Montgomery County Code 15-8)", title: B("Certified food service manager", "注册餐饮服务经理"),
-    agency: B("Montgomery County Department of Health and Human Services", "蒙哥马利县卫生与公众服务局"), level: "county", where: "MOCO", segments: [R, T], needs: { food: true }, method: "online", order: 40,
-    how: B("The facility must be under the immediate control of a Certified Food Service Manager, licensed by the county.", "场所须由经县政府认证的注册餐饮服务经理直接管理。"),
+    agency: B("Montgomery County Department of Health and Human Services", "蒙哥马利县卫生与公众服务局"), level: "county", where: "MOCO", segments: [R, T], needs: { food: true }, method: "in_person", order: 40,
+    how: B("The facility must be under the immediate control of a Certified Food Service Manager, licensed by the county; the manager brings the application and certificate in person.", "场所须由经县政府认证的注册餐饮服务经理直接管理；经理须本人携带申请表和证书到场办理。"),
     url: MOCO_FOOD, info: MOCO_FOOD, fee: null,
+    attach: [B("Certified Food Manager certification print-out", "食品经理证书打印件")],
     proof: P("a licensee must not operate a food service facility unless the facility is under the immediate control of a Certified Food Service Manager.", MOCO_FOOD) }),
   // Rockville issues its own building and occupancy permits
   f({ id: "rock-building", form: "Building and trade permits (MGO Connect)", title: B("Building permit for the build-out", "装修建筑许可证"),
     agency: B("City of Rockville Inspection Services", "罗克维尔市检查服务处"), level: "city", where: "ROC", segments: [R, T, W], needs: { buildout: true }, method: "portal", order: 65,
     how: B("Apply through MGO Connect before construction; most permits need inspections before the work is final.", "施工前通过 MGO Connect 申请；多数许可在完工前须经检查。"),
     url: "https://www.rockvillemd.gov/mgoconnect", info: ROCK, fee: null,
+    attach: [B("Building Design Checklist", "建筑设计核对表（Building Design Checklist）"), B("Architectural and Structural Drawings", "建筑和结构图纸"), B("Approved Site Plan", "已批准的场地平面图")],
     proof: P("Commercial and residential properties in the City of Rockville are required to obtain permits before starting construction projects", ROCK) }),
   f({ id: "rock-occupancy", form: "Commercial Occupancy Permit Application", title: B("Commercial occupancy permit", "商业使用许可"),
     agency: B("City of Rockville Inspection Services", "罗克维尔市检查服务处"), level: "city", where: "ROC", segments: [R, T, W], method: "portal", order: 62,
@@ -108,7 +112,7 @@ export const BEACHHEAD: OfficialForm[] = [
     url: SL, info: SL, fee: null, proof: P("Food permit application must be completed prior to requesting a final food inspection.", SL) }),
   f({ id: "sl-co", form: "Certificate of Occupancy", title: B("Certificate of Occupancy", "占用证"),
     agency: B("City of Sugar Land Permits Office", "糖城许可办公室"), level: "city", where: "SUG", segments: [R, T, W], method: "online", order: 62,
-    how: B("Issued by the Permits Office by email once the inspections pass.", "检查通过后由许可办公室通过电子邮件签发。"),
+    how: B("Apply on the city's Citizen Self-Service portal (Tenant Change of Occupancy Application); the Permits Office emails the certificate once Fire and Building approve.", "在市政府自助服务门户提交（Tenant Change of Occupancy Application）；消防和建筑检查通过后，许可办公室通过电子邮件签发。"),
     url: SL, info: SL, fee: null, proof: P("the permits office will issue you a new Certificate of Occupancy via email.", SL) }),
 
   /* ------------------------------------------------ Virginia, Washington, New Jersey, Massachusetts, Pennsylvania, Florida ------------------------------------------------ */
@@ -201,7 +205,7 @@ export const BEACHHEAD: OfficialForm[] = [
     proof: P("A Business License Tax Certificate must be obtained prior to conducting business in the City", "https://dalycity.org/438") }),
   f({ id: "dly-building", form: "Commercial tenant improvement permit", title: B("Building permit for the tenant improvement", "租户装修建筑许可证"),
     agency: B("City of Daly City Building Division", "戴利城建筑处"), level: "city", where: "DLY", segments: [R, T, W], needs: { buildout: true }, method: "in_person", order: 65,
-    how: B("Apply with the city's tenant improvement submittal; a restaurant includes plans approved by San Mateo County Health. Permits must be obtained within 180 days of applying.", "按市政府租户装修要求提交；餐厅须附圣马特奥县卫生部门批准的图纸。须在申请后 180 天内领取许可。"),
+    how: B("Email the Building Division the permit application and plans; a restaurant includes plans approved by San Mateo County Health. Permits must be obtained within 180 days of applying.", "将许可申请表和图纸通过电子邮件发给建筑处；餐厅须附圣马特奥县卫生部门批准的图纸。须在申请后 180 天内领取许可。"),
     url: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", info: "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement", fee: null,
     after: [{ form: "smc-plan-check", label: B("County-approved plans", "县政府批准的图纸") }],
     proof: P("Restaurant applications require a set of plans reviewed and approved by the San Mateo County Health Department.", "https://dalycity.org/206/Guide-to-Commercial-Tenant-Improvement") }),
@@ -309,12 +313,15 @@ export const BEACHHEAD: OfficialForm[] = [
     agency: B("City of Bellevue Finance, Tax Division", "贝尔维尤市财政局税务处"), level: "city", where: "BEL", segments: ALL, method: "online", order: 55,
     how: B("Needed once Bellevue gross receipts reach $4,000 a year (or for a regulated activity), after the Washington business license; apply through FileLocal. It doesn't expire, but tax returns are due on the assigned schedule.", "在贝尔维尤年营业额达 4,000 美元（或从事受监管活动）时须办理，须先取得华盛顿州营业执照；通过 FileLocal 申请。执照不过期，但须按指定频率申报税款。"),
     url: "https://www.filelocal-wa.gov/Default_FileLocal.aspx", info: BEL, fee: 119, feeNote: B("$119 registration fee for licenses obtained in 2026.", "2026 年办理的执照登记费 119 美元。"),
+    // the city's own sentence (read 2026-12-11): no renewal date is ever put on this licence
+    renews: B("Does not expire.", "永久有效，无需续期。"), renewsProof: { quote: "Bellevue business licenses do not expire and do not need to be renewed annually.", read: BEL, checked: "2026-12-11" },
     after: [{ form: "wa-bls", label: B("Washington business license for all locations", "所有门店的华盛顿州营业执照") }],
     proof: P("A business must have a Washington State Business License for all locations before applying for a Bellevue business license.", BEL) }),
   f({ id: "bel-building", form: "Building permit (Development Services)", title: B("Building permit for the tenant improvement", "租户装修建筑许可证"),
     agency: B("City of Bellevue Development Services", "贝尔维尤市发展服务局"), level: "city", where: "BEL", segments: [R, T, W], needs: { buildout: true }, method: "portal", order: 65,
     how: B("Tenant improvements need building and land-use permits from Development Services.", "租户装修须向发展服务局申请建筑和土地使用许可。"),
-    url: BEL, info: BEL, fee: null,
+    url: "https://bellevuewa.gov/city-government/departments/development/permits/commercial-building-permits/tenant-improvement-permit", info: BEL, fee: null,
+    attach: [B("Architectural Plan", "建筑平面图（Architectural Plan）"), B("Site Plan A", "场地平面图（Site Plan A）"), B("Value of Improvements Form", "装修造价表（Value of Improvements Form）")],
     proof: P("Construction, tenant improvements, and certain land use activities require building and land-use permits from the Development Services Department .", BEL) }),
   f({ id: "qcy-food-permit", form: "Food Establishment Application", title: B("Quincy food establishment permit", "昆西食品经营场所许可证"),
     agency: B("City of Quincy Health Department", "昆西市卫生局"), level: "city", where: "QCY", segments: [R, T], needs: { food: true }, method: "in_person", order: 76,

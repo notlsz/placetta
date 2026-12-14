@@ -1,9 +1,11 @@
+import { nOf } from "./count.ts";
 import { B, same, type Bi } from "./bi";
 import { audit, isBlank } from "./core";
 import { formById } from "./forms/registry";
 import { routeOf } from "./approvalRoute";
-import { ownerOnly, paymentOf, signPath, siteOf, SIGN_WHY, type SignPath } from "./forms/esign";
+import { ownerOnly, paymentOf, signPath, signRule, siteOf, SIGN_WHY, tapWhy, type SignPath } from "./forms/esign";
 import { detectInjection } from "./security/detect";
+import { takesRenewal } from "./renewCarry";
 import { preflight } from "./smart";
 import { holdsFor } from "./sentinel";
 import { agentCheck, agentOf, agentState, presigned } from "./agentPacket";
@@ -197,6 +199,10 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   else if (lc(off.agency.en) !== lc(agency) || (ap.agency && lc(ap.agency.en) !== lc(agency))) needs.push({ kind: "check", why: B(`The agency on it (${ap.agency?.en ?? agency}) isn't the agency that takes ${off.form} (${off.agency.en}).`, `申请上的机构（${ap.agency?.zh ?? app.agency.zh}）与受理 ${off.form} 的机构（${off.agency.zh}）不一致。`) });
   else passed.push("agency");
 
+  // a renewal goes alone only on a form the library shows the agency renews on: most forms are the first application, and
+  // sending one again would file a second licence instead of renewing the first (src/renewCarry.ts takesRenewal)
+  if (app.renewalOf && off && !takesRenewal(off)) needs.push({ kind: "check", why: B(`It renews a licence, and nothing on file shows ${off.agency.en} takes a renewal on ${off.form}. Check how it's renewed, then approve.`, `这是续期，而现有资料未显示${off.agency.zh}接受用 ${off.form} 续期。请先核对续期方式，再批准。`) });
+
   // the line check (the same second look as the approval card), no SSN or ITIN, nothing that reads like an instruction
   const pf = preflight(w, ap, o.now.slice(0, 10));
   const empty = app.fields.filter(f => isBlank(f.value)), missing = app.checklist.filter(c => c.state === "missing");
@@ -243,7 +249,7 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
     if (!ownerLater.length && (pre || contractor || !(ag.row?.owner ?? []).length)) passed.push("signature");
     else if (!ownerLater.length) needs.push({ kind: "wet", why: B("Your signature from the signup session isn't on file for it. Sign it once and Placetta carries on.", "注册时的签名尚未存档。签署一次后快哉即可继续。") });
   } else {
-    if (sign === "tap") needs.push({ kind: "law", why: SIGN_WHY.tap });
+    if (sign === "tap") needs.push({ kind: "law", why: tapWhy(form) });
     if (sign === "wet" || route === "faxSigned" || route === "emailSigned" || route === "kitReturn") { if (!needs.some(n => n.kind === "wet")) needs.push({ kind: "wet", why: SIGN_WHY.wet }); }
     if (sign === "adopted" || sign === "none") passed.push("signature");
   }
@@ -302,7 +308,7 @@ export function ownerTouches(w: Workspace, o: CheckCtx & { as: AutopilotGrant })
     const route = routeOf(a), fee = feeOf(a), pay = paymentOf(a.official), site = siteOf(a.official);
     const n = (t: string, z: string) => ({ what: B(`${a.name.en}: ${t}`, `${a.name.zh}：${z}`), app: a.id });
     const sends = route === "owner" || route === "ownerSigns" || route === "team" || route === "notReady";
-    const kit = route === "kitReturn", wet = r.sign === "wet" || route === "faxSigned" || route === "emailSigned" || kit, esign = r.sign === "tap" || r.sign === "adopted";
+    const kit = route === "kitReturn", wet = r.sign === "wet" || route === "faxSigned" || route === "emailSigned" || kit, declared = r.sign === "tap" && signRule(a.official).signs === "none", esign = !declared && (r.sign === "tap" || r.sign === "adopted");
     const pays = (fee === null || fee > 0) && !!pay && pay !== "none";
     const payWords = pay === "invoice" ? n("pay the agency's bill when it comes", "账单到了后支付") : n("pay the agency's fee on its site", "在机构网站上支付费用");
     const login = route === "portal" && !!site.site && !site.open;
@@ -316,7 +322,9 @@ export function ownerTouches(w: Workspace, o: CheckCtx & { as: AutopilotGrant })
     // after: nothing for a filing Autopilot takes alone; otherwise one act of the owner's own (a tap that signs a sworn
     // form with the saved signature, a hand signature, or an approval when a check didn't pass), then what only they do
     if (!r.alone) {
-      if (r.sign === "tap") after.push(n("tap to sign it with your saved signature (a sworn declaration is yours to make)", "点一下，用您保存的签名签署（宣誓声明须由您本人作出）"));
+      // no signature line, but a statement on the agency's own page: approved, never "signed"
+      if (declared) after.push(n("approve it: the statement that it's true is yours", "批准：属实声明须由您作出"));
+      else if (r.sign === "tap") after.push(n("tap to sign it with your saved signature (a sworn declaration is yours to make)", "点一下，用您保存的签名签署（宣誓声明须由您本人作出）"));
       else if (wet) after.push(kit ? n("sign the page Placetta mails you and post it back in its return envelope", "在快哉寄来的表格上签名，用回邮信封寄回")
         : route === "faxSigned" || route === "emailSigned" ? n("sign the page Placetta mails you, then upload a photo of it", "在快哉寄来的表格上签名，然后上传照片")
         : n("sign the printed packet by hand", "在打印件上亲笔签名"));
@@ -335,7 +343,7 @@ type P = (w: Workspace) => Workspace;
 /** The workspace's copy of a grant the database just recorded (or, outside an account, the grant itself), with the dial
  *  on Autopilot. */
 export const putGrant = (g: AutopilotGrant): P => w => audit("you", B("Signed the Autopilot authorization", "签署了自动驾驶授权"), B(`${g.by}, until ${g.expires.slice(0, 10)}`, `${g.by}，有效至 ${g.expires.slice(0, 10)}`),
-  B(`${g.scope.stores.length} stores, ${g.scope.agencies.length} agencies, ${g.scope.forms.length} filings; up to ${money(g.capFiling)} a filing and ${money(g.capMonth)} a month`, `${g.scope.stores.length} 家门店、${g.scope.agencies.length} 个机构、${g.scope.forms.length} 项申报；每项最多 ${money(g.capFiling)}，每月最多 ${money(g.capMonth)}`))(
+  B(`${nOf(g.scope.stores.length, "store")}, ${nOf(g.scope.agencies.length, "agency", "agencies")}, ${nOf(g.scope.forms.length, "filing")}; up to ${money(g.capFiling)} a filing and ${money(g.capMonth)} a month`, `${g.scope.stores.length} 家门店、${g.scope.agencies.length} 个机构、${g.scope.forms.length} 项申报；每项最多 ${money(g.capFiling)}，每月最多 ${money(g.capMonth)}`))(
   { ...w, controls: { ...(w.controls ?? {}), autopilot: g, autonomy: "autopilot" } });
 /** One tap off: the grant ends now, the dial goes back to asking each time, and any card marked to go under Autopilot
  *  is unmarked (it waits for the owner again). */

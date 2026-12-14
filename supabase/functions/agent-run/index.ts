@@ -36,6 +36,7 @@
 // Every run keeps its moments on steps (src/replay.ts): the job's replay in the app.
 // The app polls a run with the poll_agent_run RPC and stops one with stop_agent_run. When nobody is watching as it
 // finishes, the result becomes an Update and the owners get an email (with an email provider and MAIL_FROM set).
+import { allowed as allowedForm, fetchForm } from "../forms/fetch.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { appealTurn, callModel, canConverse, type Role } from "../_shared/llm.ts";
 import { accessRpc, WORKS } from "../_shared/access.ts";
@@ -48,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -75,11 +76,14 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane } from "./agent.js";
+import { instantLane, templateLane } from "./agent.js";
+import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
+import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 import { storageName } from "../../../src/storageKey.ts";
+import { workspaceToday } from "../../../src/localDay.ts";
 
 type Workspace = ReturnType<typeof normalizeState>;
 type Patch = (w: Workspace) => Workspace;
@@ -292,6 +296,12 @@ async function senderOf(run: Run): Promise<string | undefined> {
 }
 
 /** What a run and "settle" read of the filings: status, proof (confirmation, receipt, the decision) and how it went. */
+/** The files this workspace has stored, newest first; none when they can't be read (the run goes on with the state's). */
+async function storedOf(ws: string): Promise<StoredRow[]> {
+  const { data, error } = await admin.from("documents").select(STORED_COLS).eq("workspace_id", ws).order("created_at", { ascending: false }).limit(500);
+  if (error) { console.error("stored docs", ws, error.code); return []; }
+  return (data ?? []) as unknown as StoredRow[];
+}
 const FILING_COLS = "app_id, status, confirmation_number, receipt_path, submitted_at, decided_at, updated_at, note, payment_url, customer_paid_at, agent_state, channel, agent_log";
 
 /** settle: the filings' record onto the workspace, every job against its proof, renewals for what the agencies approved,
@@ -411,6 +421,8 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       return { path };
     },
     network: (keys: string[]) => lessonsFor(keys),
+    // registry proposals one business read and the library hasn't proved yet: license_rules hands them on as leads
+    leads: (keys: string[]) => lessonsFor(keys, ["live", "candidate"]),
     // ask_specialist (src/escalate.ts): a review in the team's queue, marked as Odelia's, with the job that waits on it.
     // The database keeps it to one open per application and 3 a day per workspace (migration 20261102090000).
     async specialist(o) {
@@ -438,6 +450,14 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.
     formPdf: (file: string) => sitePdf(file),
+    // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
+    // at most 15 MB, the same rules as the forms function
+    async officialPdf(url: string) {
+      const u = allowedForm(url);
+      if (!u) return null;
+      const got = await fetchForm(u);
+      return got.ok ? got.bytes : null;
+    },
     async readFile(path: string) {
       if (!path.startsWith(ws + "/")) throw new Error("That file belongs to another workspace.");
       const { data, error } = await admin.storage.from("documents").download(path);
@@ -523,6 +543,13 @@ async function lessonsFor(keys: string[], status: string[] = ["live"]): Promise<
   const { data } = await admin.from("odelia_lessons").select(LESSON_COLS).in("key", keys.slice(0, 80)).in("status", status).order("updated_at", { ascending: false }).limit(80);
   return ((data ?? []) as LessonRow[]).map(toLesson);
 }
+/** The registry proposals already in the network for these places, live or still a candidate, most-read first. */
+async function proposalsAt(keys: string[]): Promise<Lesson[]> {
+  const { data, error } = await admin.from("odelia_lessons").select(LESSON_COLS).in("key", keys.slice(0, 20)).in("status", ["live", "candidate"])
+    .like("text_en", "Registry proposal: %").order("businesses", { ascending: false }).limit(200);
+  if (error) console.error("proposals at", error.code);
+  return ((data ?? []) as LessonRow[]).map(toLesson);
+}
 const sharesLearning = (w: Workspace) => (w as { shareLearning?: boolean }).shareLearning !== false;
 
 /** Ask the distiller about one piece of evidence and record its answer as votes and new lessons. */
@@ -590,7 +617,10 @@ export async function learnFromRun(run: Run, w: Workspace, st: RunState, reply: 
     if (!sharesLearning(w)) return;
     // a licence researched today (skill_save, kind license): each sentence from the agency's own page goes to the
     // network as a registry proposal, for the watch run to re-read, prove and add (src/licenses/propose.ts)
-    for (const n of proposalsToday(w)) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
+    // network: a sentence another business already proposed from the same page goes as that proposal, so it counts as a
+    // second business on it, whatever each called the licence (asEarlierRead)
+    const props = proposalsToday(w), earlier = props.length ? await proposalsAt([...new Set(props.map((n) => n.key))]) : [];
+    for (const n of props.map((p) => asEarlierRead(p, earlier))) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
     const ev = runEvidence(w, { started: String(st.started ?? run.heartbeat_at), reply: reply.text.map((t) => t.en).join("\n"), sources: (st.sources ?? []) as { url: string; title?: string }[], asked: String(st.request ?? run.prompt) });
     if (!worthLearning(ev)) return;
     await distill(run.workspace_id, w, ev, lessonKeys(w), { uid: run.created_by, spent: 0 });
@@ -793,6 +823,7 @@ export async function work(runId: string, token: string | null, ticket: string |
   const who0P = actorOf(admin as never, run);
   const svcP = servicesFor(ws, run, token);
   const memP = memoryFor(run);
+  const docsP = storedOf(ws);
   for (const p of [who0P, svcP, memP] as Promise<unknown>[]) p.catch(() => undefined);   // met below; never unhandled if the run ends first
   const fresh = !run.state?.rounds && !(Array.isArray(run.steps) && run.steps.length);
   let firstP: Promise<unknown> = Promise.resolve();
@@ -806,7 +837,10 @@ export async function work(runId: string, token: string | null, ticket: string |
   const { data: row } = await rowP;
   await firstP;   // it lands before any later write of the steps, which always carries it
   if (!row) { await lease.write({ status: "failed", error: "The workspace is gone." }, { running: true }); await afterRun(run); return; }
-  let cur: Workspace = normalizeState(row.name, row.state ?? {});
+  // Documents as the person sees it: every stored file, not only those the saved state lists (src/storedDocs.ts). Laid
+  // over what this run reads; only its own changes are saved, so nothing is copied into the state.
+  let stored = await docsP;
+  let cur: Workspace = withStored(normalizeState(row.name, row.state ?? {}), stored);
   const pending: Patch[] = [];
   const steps: Step[] = Array.isArray(run.steps) ? [...run.steps] : [];
   let draft: string | null = null, flushT: ReturnType<typeof setTimeout> | undefined, flushing: PromiseLike<unknown> = Promise.resolve();
@@ -855,7 +889,7 @@ export async function work(runId: string, token: string | null, ticket: string |
     // The audit trail only for changes that were saved.
     const audit = w.audit.filter((a) => a.actor === "agent" || a.actor === "you").map((a) => ({ workspace_id: ws, client_id: a.id, actor: a.actor, actor_id: run.created_by, action: a.action, object: a.object, detail: a.detail ?? null }));
     if (audit.length) await admin.from("audit_log").upsert(audit, { onConflict: "workspace_id,client_id", ignoreDuplicates: true });
-    cur = { ...w, audit: cur.audit };   // and this job now sees what the others did
+    cur = withStored({ ...w, audit: cur.audit }, stored);   // and this job now sees what the others did
   }).catch((e) => { saveError = e as Error; console.error("commit", runId, String(e).slice(0, 160)); }));
   /** Saves what's pending, and stops the run if it couldn't be saved. */
   const save = async () => { await commit(); if (saveError) throw saveError; };
@@ -863,7 +897,8 @@ export async function work(runId: string, token: string | null, ticket: string |
   const sync = async () => {
     await save();
     const { data: fresh } = await admin.from("workspaces").select("name, state").eq("id", ws).maybeSingle();
-    if (fresh) cur = { ...normalizeState(fresh.name ?? row.name, fresh.state ?? {}), audit: cur.audit };
+    stored = await storedOf(ws);
+    if (fresh) cur = withStored({ ...normalizeState(fresh.name ?? row.name, fresh.state ?? {}), audit: cur.audit }, stored);
   };
 
   // Stop when the person says so, or when another instance has the run; renew the lease through long model calls.
@@ -924,12 +959,17 @@ export async function work(runId: string, token: string | null, ticket: string |
     const location = cur.meta?.city ? { city: cur.meta.city, region: cur.meta.region } : undefined;
     // memory: read alongside the work on a fresh run (a resumed one reads it when it ends), so it adds no wait
     // (not for a lookup the instant lane answers, src/instantLane.ts: that run makes no model call at all)
-    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && !!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur });
+    // (nor for a seller's template, src/sellerTemplates.ts: filled and written in code, the same way)
+    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && (!!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur }) || !!templateLane(run.prompt ?? "", (cur as { facts?: unknown[] }).facts ?? []));
     if (lookup) state.recalled = true;
     const recalling = !state.rounds && !state.recalled ? recallFor(run, cur, who) : null;
     const memory = await memP;
     const out = await runRounds({
       state, ws: () => cur, lang: run.lang, deep: run.deep, account: true, svc, signal: ctl.signal, until, maxTokens: TASK_TOKENS,
+      // tools by intent is the default (a cold run costs what its prefix weighs, and most runs start cold); set
+      // ODELIA_TOOLS=stable to offer every group every time once runs come minutes apart around the clock (above about
+      // 80% of runs finding a warm cache, one stable tool list is cheaper again: docs/UNIT-ECONOMICS.md)
+      ...(Deno.env.get("ODELIA_TOOLS") === "stable" ? { toolLoading: "stable" as const } : {}),
       apply: (p) => { cur = p(cur); pending.push(p); },
       step: (s) => { steps.push(s); flush(); },
       // after each round: save the work and where the conversation is (with what it has cost), so a fresh instance can carry on
@@ -1040,6 +1080,7 @@ export async function work(runId: string, token: string | null, ticket: string |
       if (failed && run.channel === "email") await mailBack(run, SAY.failed[run.lang], []).catch((x) => console.error("mail back", String(x).slice(0, 120)));
       if (failed && CHATS.has(run.channel ?? "")) await chatBack(run, SAY.failed[run.lang], []).catch(() => undefined);
       if (failed && counting) bg(toolCounts(runId, counting));
+      if (failed) await renewalFailed(run, cur).catch((x) => console.error("renewal failed", String(x).slice(0, 120)));
     }
   } finally {
     clearInterval(watchStop); clearTimeout(flushT); await flushing;
@@ -1273,6 +1314,41 @@ async function textInstead(run: Run, ids: string[], title: { en: string; zh: str
   if (rows.length) await admin.from("odelia_outbox").upsert(rows, { onConflict: "user_id,dedupe", ignoreDuplicates: true });
 }
 
+/** The renewal this run was started for by the monitor (its claim in routine_runs carries the run), or null. */
+async function renewalOf(run: Run): Promise<{ key: string; expires: string } | null> {
+  if (run.kind !== "watch" || !run.title) return null;
+  const { data } = await admin.from("routine_runs").select("routine_id, day").eq("workspace_id", run.workspace_id).eq("run_id", run.id).like("routine_id", "renewal:%").limit(1);
+  return data?.[0] ? { key: String(data[0].routine_id), expires: String(data[0].day).slice(0, 10) } : null;
+}
+/** How each owner who isn't skipped hears about finished work: by email, or by text when they asked for that. */
+async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: string }[], skip = new Set<string>()): Promise<{ emails: string[]; texts: string[] }> {
+  const emails: string[] = [], texts: string[] = [];
+  for (const o of owners) {
+    if (skip.has(o.user_id)) continue;
+    // how each owner asked to be reached (src/recall.ts): never by email when they said so; by text when they asked
+    if (!mayEmail(w, o.user_id)) { if (wantsTexts(w, o.user_id)) texts.push(o.user_id); continue; }
+    const { data } = await admin.auth.admin.getUserById(o.user_id); if (data?.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
+  }
+  return { emails, texts };
+}
+/** A renewal's run that failed: its claim is given back, so the monitor starts it again tomorrow, unless its job is
+ *  already hers to pick up. After three failures the owner hears it (src/renewalNews.ts renewalStuck). */
+async function renewalFailed(run: Run, w: Workspace) {
+  const rn = await renewalOf(run);
+  if (!rn || jobCarries((w as { jobs?: unknown }).jobs, run.id)) return;
+  // this renewal's tries only: its three wordings, since this expiry's window opened (src/renewalNews.ts renewalTries)
+  const tries = renewalTries(run.title!, rn.expires);
+  const { count } = await admin.from("agent_runs").select("id", { count: "exact", head: true }).eq("workspace_id", run.workspace_id).eq("kind", "watch").eq("status", "failed").in("title->>en", tries.titles).gte("created_at", tries.since);
+  const stuck = renewalStuck(run.title!, rn.expires, count ?? 1);
+  if (!stuck) { await admin.from("routine_runs").delete().eq("workspace_id", run.workspace_id).eq("run_id", run.id).eq("routine_id", rn.key); return; }
+  const { data: fresh } = await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "renewal", title: stuck.title, body: stuck.body, dedupe: `renewal-stuck:${rn.key}:${rn.expires}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true }).select("dedupe");
+  if (!fresh?.length) return;
+  const { data: owners } = await admin.from("workspace_members").select("user_id").eq("workspace_id", run.workspace_id).eq("role", "owner");
+  const by = await ownersBy(run, w, (owners ?? []) as { user_id: string }[]), app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
+  await sendMail(by.emails, stuck.title.en, `${stuck.body.en}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
+  await textInstead(run, by.texts, stuck.title, stuck.body);
+}
+
 async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: Workspace) {
   const now = new Date().toISOString();
   // The answer goes out only from the instance that marked the run done: not when it was stopped meanwhile, and not
@@ -1281,6 +1357,8 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // A store's bot answers the run that split the work, not the person: its one summary is the update they get.
   if (run.parent_run) return;
   const said = reply.text.map((t) => t.en).join(" ").trim();
+  // the cards that still need a person: one Autopilot just filed, or one taken back, is never announced as waiting
+  const up = stillWaiting(w, reply.approvals);
   // The agency's forms this run filled again (src/forms/versions.ts): attached to an email; by text or in a chat, a
   // short link that opens the filled PDF in the app for a member of the workspace, for seven days.
   const forms = (reply.forms ?? []) as FilledForm[];
@@ -1289,7 +1367,7 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   const formLine = linked.length ? filledLines(linked, run.lang) : "";
   // Asked by text or on a call: the answer goes back by text, which is where they're watching.
   if (run.channel === "sms" || run.channel === "voice") {
-    await textBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim() || SAY.ack[run.lang], reply.approvals ?? [], formLine, w).catch((e) => console.error("text back", String(e).slice(0, 120)));
+    await textBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim() || SAY.ack[run.lang], up, formLine, w).catch((e) => console.error("text back", String(e).slice(0, 120)));
     // Email for documents: filled forms also go to the address they sign in with, attached, unless they said not to email
     if (forms.length && run.created_by && mayEmail(w, run.created_by)) await mailForms(run, forms).catch((e) => console.error("mail forms", String(e).slice(0, 120)));
     return;
@@ -1297,13 +1375,13 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // Asked by email: the answer goes back by email, in their thread, with the filled forms attached.
   if (run.channel === "email") {
     const files = forms.length ? await formAttachments(admin, run.workspace_id, forms).catch(() => []) : [];
-    await mailBack(run, [reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), formLine].filter(Boolean).join("\n\n"), reply.approvals ?? [], files).catch((e) => console.error("mail back", String(e).slice(0, 120)));
+    await mailBack(run, [reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), formLine].filter(Boolean).join("\n\n"), up, files).catch((e) => console.error("mail back", String(e).slice(0, 120)));
     return;
   }
   // Asked in Slack, Lark or WeChat: the answer goes back to the same thread or chat, with the link to anything waiting
   // for approval.
   if (CHATS.has(run.channel ?? "")) {
-    await chatBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), reply.approvals ?? [], formLine).catch((e) => console.error("chat back", String(e).slice(0, 120)));
+    await chatBack(run, reply.text.map((t) => t[run.lang] || t.en).join("\n\n").trim(), up, formLine).catch((e) => console.error("chat back", String(e).slice(0, 120)));
     return;
   }
   if (run.kind === "watch" && /^no changes\.?$/i.test(said)) return;
@@ -1324,28 +1402,32 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // Someone watching in the app already sees it; otherwise it becomes an Update and an email.
   const { data: seen } = await admin.from("agent_runs").select("seen_at").eq("id", run.id).maybeSingle();
   if (run.kind === "task" && seen?.seen_at && Date.now() - Date.parse(seen.seen_at) < 20_000) return;
-  const title = run.title ? run.title
+  // A renewal she started on her own ends with what it came to: waiting for the owner, by when and why, filed, or not
+  // ready (src/renewalNews.ts). Nothing was said when it started.
+  const zh = reply.text.map((t) => t.zh).join(" ").trim();
+  const rn = await renewalOf(run);
+  const news = rn && w && run.title ? renewalNews(w, rn.key, rn.expires, workspaceToday(w.stores, new Date()), { title: run.title, said: { en: said, zh }, cards: up }) : null;
+  const title = news ? news.title : run.title ? run.title
     : run.kind === "watch" ? { en: "Weekly check: something changed", zh: "每周检查：有变化" }
     : { en: `Placetta finished: ${short(run.prompt)}`, zh: `快哉已完成：${short(run.prompt)}` };
-  const zh = reply.text.map((t) => t.zh).join(" ").trim();
-  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body: { en: short(said, 600), zh: short(zh, 600) }, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
+  const words = news ? news.body : { en: said, zh };
+  const body = { en: short(words.en, 600), zh: short(words.zh, 600) };
+  await admin.from("updates").upsert({ workspace_id: run.workspace_id, kind: "agent", title, body, dedupe: `run:${run.id}` }, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true });
   const { data: owners } = await admin.from("workspace_members").select("user_id").eq("workspace_id", run.workspace_id).eq("role", "owner");
-  const waiting = (reply.approvals ?? []).length;
+  const waiting = up.length;
   // One channel per owner (_shared/deliver.ts): an approval waiting goes by text to an owner who takes texts, and they
   // don't also get the email; everyone else gets the email, unless they said not to (then a text if they asked for one).
   const texters = waiting ? await approvalTexters(run.workspace_id, w, (owners ?? []).map((o) => o.user_id as string)).catch(() => []) : [];
   const byText = new Set(texters.map((t) => t.user_id));
-  const emails: string[] = [], texts: string[] = [];
-  for (const o of owners ?? []) {
-    if (byText.has(o.user_id)) continue;
-    // how each owner asked to be reached (src/recall.ts): never by email when they said so; by text when they asked
-    if (!mayEmail(w, o.user_id)) { if (wantsTexts(w, o.user_id)) texts.push(o.user_id); continue; }
-    const { data } = await admin.auth.admin.getUserById(o.user_id); if (data?.user?.email && data.user.email_confirmed_at) emails.push(data.user.email);
-  }
+  const { emails, texts } = await ownersBy(run, w, (owners ?? []) as { user_id: string }[], byText);
   const app = appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "";
-  await sendMail(emails, title.en, `${said}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
-  await textInstead(run, texts, title, { en: said, zh }).catch((e) => console.error("text instead", String(e).slice(0, 120)));
-  await queueApprovalTexts(run, reply.approvals ?? [], texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
+  const mailed = await sendMail(emails, title.en, `${words.en}${waiting ? `\n\n${waiting} item${waiting === 1 ? "" : "s"} waiting for your approval.` : ""}${app ? `\n\nOpen Placetta: ${app}/app/` : ""}\n`);
+  await textInstead(run, texts, title, words).catch((e) => console.error("text instead", String(e).slice(0, 120)));
+  await queueApprovalTexts(run, up, texters, w).catch((e) => console.error("approval texts", String(e).slice(0, 120)));
+  // the cards every owner was just emailed about, kept on the Update once the email went: the next morning tells only
+  // what they haven't heard (src/notice.ts toldOf)
+  const keys = announced(up, { emails: emails.length, mailed, texted: texters.length + texts.length });
+  if (keys.length) await admin.from("updates").update({ body: { ...body, keys } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
 }
 
 /** The forms a text or call filled, emailed to the person who asked, from Odelia's address: documents go by email, the

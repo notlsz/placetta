@@ -32,6 +32,7 @@ import { riskBlocks, riskFlags } from "./risk";
 import { RiskCard, useRisk } from "./RiskCard";
 import { ProofPanel } from "./Proof";
 import { OdeliaBrowser, embedUrl } from "./OdeliaBrowser";
+import { cardFiles, SENDS_MAIL } from "./sendFiles";
 import { FileCard, I, LevelTag, Modal, Pill, Sheet, StatusChip, feeText, feeTotal } from "./ui";
 import { INK, RouteLine } from "./pages";
 import { audit, filingBlockers, setCheck } from "./core";
@@ -457,8 +458,10 @@ function Fees({ a }: { a: Application }) {
         <div><dt>{t("th_takes")}</dt><dd>{b(a.est)}</dd></div>
         {a.renews && <div><dt>{t("k_renewal")}</dt><dd>{b(a.renews)}</dd></div>}
         {a.source.url && <div><dt>{t("source")}</dt><dd><a href={a.source.url} target="_blank" rel="noopener noreferrer">{a.source.label}<I.ext /></a></dd></div>}
-        {a.source.quote && <div><dt>{t("src_quote")}</dt><dd className="src-q">“{a.source.quote}”</dd></div>}
-        {a.source.quoteEn && <div><dt>{t("src_quote_en")}</dt><dd className="src-q">“{a.source.quoteEn}”</dd></div>}
+        {/* the agency's sentence as its page reads, marked in its language as SourceQuote marks it: a screen reader says
+            an English quote in English on the Chinese page (Dec 9) */}
+        {a.source.quote && <div><dt>{t("src_quote")}</dt><dd className="src-q" lang={a.source.quoteEn ? undefined : "en"}>“{a.source.quote}”</dd></div>}
+        {a.source.quoteEn && <div><dt>{t("src_quote_en")}</dt><dd className="src-q" lang="en">“{a.source.quoteEn}”</dd></div>}
         {a.specialist && <div><dt>{t("specialist")}</dt><dd>{b(a.specialist)}</dd></div>}
         {a.source.checked && <div><dt>{t("src_checked")}</dt><dd>{a.source.checked}</dd></div>}
       </dl>
@@ -524,7 +527,7 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
   if (!a) return null;
   const app = a.app ? ws.apps.find(x => x.id === a.app) : undefined;
   const fee = app && a.kind === "file" ? feeTotal(app) : 0;
-  const atts = app ? app.checklist.map(c => (c.doc ? ws.docs.find(d => d.id === c.doc) : undefined)).filter((d): d is Doc => !!d) : [];
+  const atts = a.kind === "send" ? cardFiles(a, ws).files : app ? app.checklist.map(c => (c.doc ? ws.docs.find(d => d.id === c.doc) : undefined)).filter((d): d is Doc => !!d) : [];
   const data = a.kind === "send" || a.kind === "change" ? a.data ?? [] : app?.fields ?? [];
   const off = app?.official ? formById(app.official) : undefined;
   // a signature line Placetta can place, on a form whose agency takes an electronic signature (src/forms/esign.ts) and
@@ -602,9 +605,9 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
             );
           })()}
           {a.kind === "send" && cloud && (() => {
-            const mail = cloud.integrations.find(i => (i.kind === "gmail" || i.kind === "outlook_mail") && i.status === "connected");
+            const mail = cloud.integrations.find(i => SENDS_MAIL.includes(i.kind) && i.status === "connected");
             return mail
-              ? <p className="note">{zh ? `批准后从 ${mail.account ?? (mail.kind === "gmail" ? "Gmail" : "Outlook")} 发出。对方回复时，Odelia 会第一时间告诉您。` : `Approving sends it from ${mail.account ?? (mail.kind === "gmail" ? "your Gmail" : "your Outlook")}. Odelia tells you as soon as they reply.`}</p>
+              ? <p className="note">{zh ? `批准后从 ${mail.account ?? (mail.kind === "gmail" ? "Gmail" : mail.kind === "mailbox" ? "您的邮箱" : "Outlook")} 发出。对方回复时，Odelia 会第一时间告诉您。` : `Approving sends it from ${mail.account ?? (mail.kind === "gmail" ? "your Gmail" : mail.kind === "mailbox" ? "your mailbox" : "your Outlook")}. Odelia tells you as soon as they reply.`}</p>
               : <p className="note">{zh ? "连接 Gmail、Outlook、QQ 邮箱、163 邮箱或企业邮箱后，批准即可直接发送并跟踪回复。" : "Connect Gmail, Outlook, or a QQ, 163 or company mailbox, and approving sends it for you and tracks the reply."} <button type="button" className="linkbtn" onClick={() => { onClose(); openSettings(go, "integrations"); }}>{zh ? "去连接" : "Connect now"}</button></p>;
           })()}
         </section>

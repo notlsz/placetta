@@ -115,6 +115,31 @@ test("with fee authority: the card goes into the agency's lines only, Pay is pre
   clean(store, model);
 });
 
+// Placetta's check (the two-key period) ends once the team's last three checks of a form passed as they were (the
+// founder, Dec 10: cut the overhead "without breaking anything"); the database answers through store.reviewDue
+test("a form whose last three checks passed clean submits without waiting for the team, still under the page check", async () => {
+  const p = await portal({ card: true }), store = new Mem(), model = new CardModel();
+  store.filed = 0;
+  const asked: [string, number][] = [];
+  (store as Store).reviewDue = async (official: string, cap: number) => { asked.push([official, cap]); return false; };
+  const r = await worker(store, model, p.url).run(store.f);
+  assert.equal(r?.kind, "submitted", JSON.stringify(store.f.agent_log.slice(-3)));
+  assert.deepEqual(asked, [["test-llc", 10]], "asked once, with the form and the cap");
+  assert.ok(store.f.agent_log.some((e) => e.kind === "submit" && /Checked the review page against what you approved/.test(e.en)), "the machine's check of the review page still ran");
+  clean(store, model);
+});
+
+test("a form still in its check stops for the team; a database that can't say falls back to the count", async () => {
+  for (const due of [true, null]) {
+    const p = await portal({ card: true }), store = new Mem(), model = new CardModel();
+    store.filed = 0;
+    (store as Store).reviewDue = async () => due;
+    const r = await worker(store, model, p.url).run(store.f);
+    assert.equal(r?.kind, "review", `reviewDue ${due}: ${JSON.stringify(store.f.agent_log.slice(-2))}`);
+    assert.equal(store.f.submit_clicked_at, null);
+  }
+});
+
 test("the recorded skill pays again on replay, with no model at all, and only with authority", async () => {
   const p = await portal({ card: true }), first = new Mem(), model = new CardModel();
   assert.equal((await worker(first, model, p.url).run(first.f))?.kind, "submitted");

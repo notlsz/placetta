@@ -1,6 +1,6 @@
 import { B, type Bi } from "./bi";
 import { hex, Paper, type FontFiles, type Rgb } from "./pdfDoc";
-import { LEVEL_WORDS, REPORT_NOTES, reportDay, reportFigures, reportLede, STATUS_SHORT, toneOf, type Report, type ReportLang, type ReportRow, type Tone } from "./report";
+import { LEVEL_WORDS, REPORT_NOTES, reportDay, reportFigures, reportLede, reportParts, STATUS_SHORT, toneOf, type Report, type ReportLang, type ReportRow, type Tone } from "./report";
 import { LANES } from "./runway";
 
 /* The license report (src/report.ts) as a PDF file: the same paper the screen shows (src/LicenseReport.tsx), drawn
@@ -24,18 +24,20 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
   const L = (en: string, zh: string) => B(en, zh);
   const title = one(L("License and permit report", "执照与许可报告"));
   const figs = reportFigures(r);
-  const levels = (["federal", "state", "county", "city"] as const).map(l => ({ l, rows: r.rows.filter(x => x.level === l && x.status !== "held") })).filter(g => g.rows.length);
-  const held = r.rows.filter(x => x.status === "held");
+  const headline = r.view === "store"
+    ? B(`${r.counts.approved} of ${r.counts.total} approved at this location`, `本门店 ${r.counts.total} 项中已批准 ${r.counts.approved} 项`)
+    : B(`${r.counts.approved} of ${r.counts.total} approved`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项`);
 
   // every string that may be drawn, so the right font slices are in before the first line is measured
-  const words: string[] = [title, "Placetta 快哉 / 0123456789 年月日 $,.-:;()“”\"'", one(r.business), one(r.scope), r.address ?? "", reportDay(r.asOf, "both"),
-    ...["Location", "门店", "Address", "地址", "As of", "截至", "License", "执照", "Agency fee", "机构费用", "Status", "状态", "On file", "已持有", "Renewals in the next 90 days", "未来 90 天的续期", "Expires", "到期",
+  const words: string[] = [title, "Placetta 快哉 / 0123456789 年月日 $,.-:;()“”\"'", one(r.business), one(r.title), one(r.company), one(r.scope), r.address ?? "", reportDay(r.asOf, "both"), ...two(headline),
+    ...r.sections.flatMap(g => [...two(g.title), ...two(g.note)]), ...reportParts(r).flatMap(x => [...two(x.name), ...two(x.count)]),
+    ...["Location", "门店", "Locations", "Address", "地址", "As of", "截至", "License", "执照", "Agency fee", "机构费用", "Status", "状态", "On file", "已持有", "Renewals in the next 90 days", "未来 90 天的续期", "Expires", "到期",
       "No expiry on record", "无到期记录", "Renews", "续期", "Renewal:", "续期：", "Confirmation", "确认号", "read", "核对于", "Sets the opening date", "决定开业日期", "answers still needed from you", "还需要您提供 项信息",
       "Not confirmed on an official page yet. Ask", "尚未在官方页面核实，请向 确认。", "Nothing renews in the next 90 days.", "未来 90 天没有需要续期的项目。", "License report", "许可报告", "of these aren't confirmed on an official page yet: each says who to ask.", "其中 项尚未在官方页面核实，各行已注明应向谁确认。"],
     ...figs.flatMap(f => [f.value, ...two(f.label)]), ...reportLede(r).flatMap(two), ...REPORT_NOTES.flatMap(two), ...Object.values(LEVEL_WORDS).flatMap(two), ...Object.values(STATUS_SHORT).flatMap(two), ...LANES.flatMap(l => two(l.label)),
     ...r.rows.flatMap(x => [...two(x.name), ...two(x.agency), ...two(x.form), ...two(x.fee), ...two(x.renews), x.approved?.confirmation ?? "", x.source?.quote ?? "", x.source?.label ?? "", x.source?.url ? host(x.source.url) : ""]),
     ...r.renewals.flatMap(x => [...two(x.name), ...two(x.holder), ...two(x.agency), ...two(x.next)])];
-  const p = await Paper.open({ title: `${one(r.business)}: ${title}`, subject: title, lang: lang === "zh" ? "zh-CN" : "en", text: words.join(" "), files, serif: true });
+  const p = await Paper.open({ title: `${one(r.title)}: ${title}`, subject: title, lang: lang === "zh" ? "zh-CN" : "en", text: words.join(" "), files, serif: true });
   const x0 = p.mx, w = p.W - p.mx * 2;
   // a license: its words on the left; where it stands, then the fee, on the right, both ending on the paper's edge
   const padX = 0, padY = 0, rowGap = 20, sideW = both ? 150 : 124, gap = 20, mainW = w - padX * 2 - sideW - gap, sideX = x0 + w - padX - sideW;
@@ -64,10 +66,11 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
   p.text("Placetta", { x: x0, y: p.y - 2, w: 200, size: 14, bold: true, serif: true, color: INK });
   p.text(title, { x: x0, y: p.y, w, size: 9.5, color: INK3, align: "right" });
   p.y += 58;
-  p.y += draw(r.business, { x: x0, y: p.y, w, size: 40, bold: true, serif: true, color: INK, lh: 44 });
+  if (r.company) p.y += draw(r.company, { x: x0, y: p.y, w, size: 11, color: INK3, lh: 15 }) + 8;
+  p.y += draw(r.title, { x: x0, y: p.y, w, size: 36, bold: true, serif: true, color: INK, lh: 40 });
   p.y += 14;
   // where and when, on one line
-  const meta: [Bi, string][] = [[L("Location", "门店"), one(r.scope)], ...(r.address ? [[L("Address", "地址"), r.address] as [Bi, string]] : []), [L("As of", "截至"), reportDay(r.asOf, lang)]];
+  const meta: [Bi, string][] = [...(r.view === "all" ? [[L("Locations", "门店"), String(r.locations)] as [Bi, string]] : []), ...(r.address ? [[L("Address", "地址"), r.address] as [Bi, string]] : []), [L("As of", "截至"), reportDay(r.asOf, lang)]];
   let mx = x0, my = p.y;
   for (const [k, v] of meta) {
     const kw = p.width(one(k), 10.5) + 6, vw = Math.min(p.width(v, 10.5), w - kw);
@@ -81,7 +84,7 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
   // the answer, bare: the sentence; how far along, as one bar; the four numbers in one serif and one size; then what
   // the numbers don't say
   {
-    p.y += draw(B(`${r.counts.approved} of ${r.counts.total} approved`, `${r.counts.total} 项中已批准 ${r.counts.approved} 项`), { x: x0, y: p.y, w, size: 26, bold: true, serif: true, color: INK, lh: 31 });
+    p.y += draw(headline, { x: x0, y: p.y, w, size: 26, bold: true, serif: true, color: INK, lh: 31 });
     if (r.counts.total > 0) {
       p.y += 16;
       const parts: [number, Tone][] = [[r.counts.approved, "ok"], [r.counts.moving, "mv"], [r.counts.toDo, "td"]];
@@ -99,6 +102,15 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
       draw(f.label, { x: fx + (f.tone ? 11 : 0), y: p.y + 38, w: colW - 20, size: 9.5, color: INK2, lh: 13 });
     });
     p.y += 38 + labelH + 20;
+    // every location's count taken apart: the name on the left, approved of total on the right
+    const parts = reportParts(r);
+    if (parts.length) {
+      for (const x of parts) {
+        const h = Math.max(draw(x.name, { x: x0, y: p.y, w: w - 170, size: 11, color: INK, lh: 15 }), draw(x.count, { x: x0 + w - 160, y: p.y, w: 160, size: 10.5, color: INK2, lh: 15, align: "right" }));
+        p.y += h + 5;
+      }
+      p.y += 12;
+    }
     for (const x of reportLede(r)) p.y += draw(x, { x: x0, y: p.y, w, size: 10.5, color: INK2, lh: 15.5 });
   }
 
@@ -141,17 +153,16 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
       : x.approved?.confirmation ? B(`Confirmation ${x.approved.confirmation}`, `确认号 ${x.approved.confirmation}`) : undefined;
     card({ name: x.name, sub: x.agency, note, warn: x.missing.length > 0 || x.proof === "open", link: x.source?.url, chip: [STATUS_SHORT[x.status], toneOf(x.status)], side: x.fee });
   };
-  levels.forEach(g => {
-    section(LEVEL_WORDS[g.l], g.rows.length, both ? 150 : 110);
-    g.rows.forEach(row);
+  // the same sections as the screen: a location's levels and what's on file, or each location, then the company's
+  r.sections.forEach(g => {
+    section(g.title, g.rows.length, both ? 150 : 110);
+    if (g.note) p.y += draw(g.note, { x: x0, y: p.y - 18, w: Math.min(w, 420), size: 9.5, color: INK3, lh: 13 }) + 4;
+    for (const x of g.rows) {
+      if (x.status === "held") card({ name: x.name, sub: x.agency, chip: [STATUS_SHORT.held, "ok"], side: x.expires ? B(`Expires ${reportDay(x.expires, "en")}`, `到期 ${reportDay(x.expires, "zh")}`) : L("No expiry on record", "无到期记录") });
+      else row(x);
+    }
     p.y -= rowGap;
   });
-
-  if (held.length) {
-    section(L("On file", "已持有"), held.length);
-    for (const x of held) card({ name: x.name, sub: x.agency, chip: [STATUS_SHORT.held, "ok"], side: x.expires ? B(`Expires ${reportDay(x.expires, "en")}`, `到期 ${reportDay(x.expires, "zh")}`) : L("No expiry on record", "无到期记录") });
-    p.y -= rowGap;
-  }
 
   section(L("Renewals in the next 90 days", "未来 90 天的续期"), r.renewals.length);
   if (!r.renewals.length) {
@@ -171,7 +182,7 @@ export async function reportPdf(r: Report, lang: ReportLang, files?: FontFiles):
   p.need(notes.reduce((s, n) => s + tall(n, { w, size: 8, lh: 12 }) + 6, 0));
   for (const n of notes) p.y += draw(n, { x: x0, y: p.y, w, size: 8, color: INK3, lh: 12 }) + 6;
 
-  const foot = lang === "zh" ? `${r.business.zh || r.business.en}，许可报告，${reportDay(r.asOf, "zh")}` : `${r.business.en}, license report, ${reportDay(r.asOf, "en")}`;
+  const foot = lang === "zh" ? `${r.title.zh || r.title.en}，许可报告，${reportDay(r.asOf, "zh")}` : `${r.title.en}, license report, ${reportDay(r.asOf, "en")}`;
   return p.save((pp, n, of) => {
     pp.text(foot, { x: x0, y: pp.H - 40, w: w - 60, size: 8, color: INK3, max: 1 });
     pp.text(`${n} / ${of}`, { x: x0, y: pp.H - 40, w, size: 8, color: INK3, align: "right" });

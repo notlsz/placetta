@@ -15,6 +15,7 @@
 
    Expansion prompts: when a customer adds a market or a module, say what it adds before anything is bought. Nothing in
    this file charges anything. No imports but the price list, so the monitor (Deno) sends the same notice. */
+import { nOf } from "./count.ts";
 import { APPROVED, termYearCents } from "./pricing.ts";
 
 type Bi = { en: string; zh: string };
@@ -116,6 +117,6 @@ export function expansions(x: ExpandIn): Expansion[] {
   if (x.imports && !x.modules.includes("imports")) out.push({ id: "module:imports", action: "module", module: "imports",
     title: B("You import goods", "您进口商品"), body: B("Add Imports and customs for the bond, the importer filings and FDA prior notice.", "添加“进口与海关”模块，处理担保、进口申报和 FDA 预先通知。") });
   if (x.locations >= 10 && !x.hq) out.push({ id: "hq", action: "hq",
-    title: B(`${x.locations} locations`, `${x.locations} 家门店`), body: B("A brand plan puts every location on one dashboard, and each new location joins with one invite.", "品牌方案把所有门店放在一个看板上，新门店凭一个邀请即可加入。") });
+    title: B(nOf(x.locations, "location"), `${x.locations} 家门店`), body: B("A brand plan puts every location on one dashboard, and each new location joins with one invite.", "品牌方案把所有门店放在一个看板上，新门店凭一个邀请即可加入。") });
   return out;
 }

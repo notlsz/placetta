@@ -32,6 +32,13 @@ not once in its first seven hours. So the fixing task is the watch that keeps ti
 watch's own two checks and the whole walk itself, whatever GitHub did, and first runs `node scripts/schedule-age.mjs`,
 which names each schedule GitHub has left unstarted for three of its periods. Late schedules go in the log line.
 
+A walk in a browser is CI's walk only on CI's browser (2026-12-12): the nightly walk uses worker/filer's playwright-core
+and its Chromium, and a step failed there three nights while every re-walk passed on a newer one. Before
+`npm run test:qa:sample`, `test:abroad` or any re-walk of a nightly failure: `npm ci --prefix worker/filer`, then
+`cd worker/filer && node node_modules/playwright-core/cli.js install chromium` (into a folder named by
+`PLAYWRIGHT_BROWSERS_PATH` when the default one is another version's). The QA walk's first line says which Chromium
+it started and whether it is CI's.
+
 ## Around the clock (the founder, 2026-12-05)
 
 "build a autonomous system that surfaces underlying issues with odelia's autonomous systems for different
@@ -51,6 +58,38 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The production probe of 2026-12-14 (02:10 UTC, 2 of 4, issue #263), not fixed yet. One: "store-tools", asked "Check
+  every store we run against what its city requires, and tell me only what needs me.", came back with a renewal
+  application nobody asked for (`rn-st-fl-nyc-fse`). Only `planFixes` makes that id, and in a live run only when
+  the model sends `plan: true` to check_stores (src/live.ts); the prompt and the tool's description both say "only
+  when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
+  11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
+  the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
+  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two: "wa-bls", the
+  follow-up run after the customer's answers was still going after 9 minutes (the probe removes its rows, so the
+  run's trace was gone when this run looked). To do: run the probe's wa-bls case against the preview build and read
+  where a run can wait that long (the same day dor.wa.gov answered the re-read with 403), and give the step that
+  waited a limit.
+- Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
+  runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
+  preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
+- The header's size (2026-12-10): it is 27,000 bytes on every page (both wordmarks' paths written out), so it arrives across
+  the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
+  docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each
+  wordmark's path once, in a `<symbol>` after `</header>` that the logo `<use>`s, about 1,500 bytes of header.
+- Pages that still move while they load (2026-12-10): measured in a browser with none of the site's fonts installed,
+  the guide pages shift 0.008 to 0.02 at 1280px and 0.003 on a phone (their panels and counts are written in by
+  script, and scripts/guides.css lists no stand-ins for Inter: adding them changes every guide page's stylesheet, so
+  do it with `npm run seo:all` and the dates), a customer story 0.0005 to 0.0009 at 1280px with its fonts late, and
+  /pricing reads 0.59 at 375px while the landing scrolls itself to its pricing section (check whether a person sees
+  a jump or only the scroll). `npm run test:site-links` holds the landing, Customers, More, About, Terms, a story and
+  a news page at 0.000; add a guide page to its step 8b when the guides hold still.
+- Stalls and trucks (2026-12-10): a market stall abroad still gets the premises' steps (London's business rates and
+  planning, Toronto's eating establishment licence), while a Hong Kong or Singapore market stall is a fixed stall in a
+  public market, so abroad needs each place read before a stall is planned like a truck. Where the state permits food
+  places, a truck's or stall's row asks that agency but abstains: each state's page on mobile and temporary food is still
+  to be read, and some cities run their own programs (Manchester and Nashua in New Hampshire, contracted counties in
+  Iowa, local programs in Wyoming).
 - Towns with no county (2026-12-09): Chicago Heights, Chicago Ridge, North Chicago, West Chicago, Naperville and West
   Sacramento are read as towns of their own but carry no county, because no county or town page naming theirs was read
   this run. A neighborhood the town table doesn't know ("East LA", "North Hollywood") still reads as the bigger place or
@@ -87,6 +126,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the entry for that city with its quote, page and date, so the next business there gets the step claimed instead of
   "We'll confirm". A page that says otherwise, or isn't the agency's, gets a line here saying why it wasn't added.
 
+- A reply in the wrong language (2026-12-13): the production probe's "asked in Chinese, answered in Chinese" got an
+  English reply once (2 Chinese characters, 278 Latin letters; only the Sources line was Chinese), for a New York
+  sales tax registration asked in Chinese with English names and an address in it. Nothing but Odelia's instructions
+  holds a reply's language (src/live.ts, "Reply in ..."). If the next probes show it again, check the final reply
+  where the server's loop accepts it (src/serverRun.ts): a question with Chinese in it and a reply with almost none
+  is asked once more for the same reply in Chinese, with a test on the scripted model.
+
 - `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
   route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
   with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
@@ -112,9 +158,41 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   specialist by hand, never to the portal (`namesOnPaper` on the rows, logic.ts `nameOnPaper`). Still open: each
   form's mail address, read from its own PDF, so the specialist's paper filing becomes a route Odelia sends herself.
 
+- `test:locale` failing some runs on CI (done 2026-12-11): "about.html in ar: translated (0 of 68)" (cdb6b3164,
+  609b56118) and "Settings > Language > Español (España): the whole app follows" (56015490b, dcbb48a92) both counted a
+  page before it had asked the server for a word. Every such wait in `scripts/locale-test.mjs` now starts at the first
+  question (`asked()`), and a pass with the catalog held 2.5 s proves it (docs/LESSONS.md, 2026-12-11, twice).
 - Approved licences whose form carries no renewal rule: read each agency's page and add the rule with its sentence.
-  Known to renew and missing: City of San Gabriel business license, the fire protection system permit. The walk
-  prints the full list. Done: California retail furniture dealer's license
+  Known to renew and missing: City of San Gabriel business license. The walk prints the list for its seventeen
+  accounts; across the whole library 79 licences of kinds that usually renew carried no rule (2026-12-10: health permits
+  in San Francisco, San Mateo, Alameda and San Diego counties and San Antonio; business licences and tax certificates
+  in Las Vegas, Clark County, Henderson, Tampa, Miami, Milpitas and Alhambra; the
+  states' alcohol licences), one a run. Read on 2026-12-11 and found to state no term: Tampa's business tax pages
+  (tampa.gov/business-tax, its "how do I" and "about us" pages and the new receipt application). Read on 2026-12-12
+  and found to state no term: Milpitas's business licence pages (milpitas.gov/243/Apply and /251/Renew say only that
+  notices go out 45 days before the licence expires; try the municipal code), and San Diego County's food FAQ and
+  new-business booklet (publications_newbusiness664.pdf). Clark County's billing FAQ
+  (clarkcountynv.gov/.../business_license_billing___payments/faq) says the term depends on the licence's category
+  ("Gross fee licenses are renewable and payable every six months."; flat fee ones yearly), so `cc-business-license`
+  needs the category a business falls in before it gets a rule. Miami's and
+  Henderson's licence pages answer curl with 403: read them with WebFetch. Read on 2026-12-12 and found to state no
+  term: the City of Las Vegas's licensing pages (lasvegasnevada.gov/Business/Business-License, its Apply, FAQ,
+  Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
+  food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
+  from a search's link. San José's fire protection system permit is a construction permit for the
+  build-out, not a licence that renews: off this list. Next, a sentence already in the library: San Mateo County's
+  plan review FAQ (20251104_plan_review_faqs.pdf, `smc-health-permit`'s proof) says "another invoice will be sent to
+  you for the annual health permit fee."; read it again and give `smc-health-permit` its rule. Done: California's
+  alcoholic beverage license (2026-12-14: yearly, on ABC's license fees page, "Annual fees are charged each year and
+  must be paid to keep a license active for the following year."; the page speaks of "the license expiration date"
+  and gives no day, so Odelia asks for the one printed on the license; the other states' alcohol licences are still
+  to be read); Cupertino's business license (2026-12-13: yearly, on the city's
+  licence page, "subject to an annual base business license fee of $185.00 for the calendar year."; the page speaks
+  of "the license expiration date" and gives no day, so Odelia asks for the one printed on the license); the City of San Diego's Business Tax Certificate (2026-12-12:
+  yearly, on the Treasurer's rates page, "The annual fee for the Business Tax Certificate"; no page gives a day, so
+  Odelia asks for the one printed on the certificate); Nevada's state business license (2026-12-10, NRS
+  76.130(1): yearly, by the last day of the anniversary month, or with the annual list); Bellevue's business licence
+  (2026-12-11: it does not expire, the city's own sentence on `renewsProof`); California retail furniture dealer's license
   (2026-12-03, every two years, `renewsProof` on the form); Los Angeles County's public health permit (2026-12-05:
   "Every year by June 30", the county's own sentence on `renewsProof`, read with WebFetch because the host gives curl
   no connection); Orange County's food facility health permit (2026-12-06: yearly, on the county's payment page, "pay
@@ -122,6 +200,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
+- A form's `info` page is never read again (2026-12-14): the re-read follows each proof's address, not the page a
+  form links to as its information. San Mateo County's health permit linked to smchealth.org/my-ehs-online-portal,
+  which has answered 404 since October (fixed: it links to the county's food program page, where its sentence is
+  read). Asked once each on 2026-12-14, nine more of the 300 `info` addresses in src/forms answered 404 to curl, and
+  each is to be opened and either found at its new address or confirmed as a wall, one or two a run:
+  chicago.gov/city/en/sites/chicago-business-licensing/home/business-licensing.html,
+  dos.fl.gov/sunbiz/manage-business/efile/fictitious-name-registration/, Sacramento County's "How to Obtain a Health
+  Permit" PDF and its PlanReview.aspx (emd.saccounty.gov), Fulton County's Restaurant-Inspection page,
+  recberlin.mfaic.gov.kh/en-us/cambodias-e-visa, Los Angeles's Restaurant_Bar Checklist PDF (business.lacity.gov),
+  southernnevadahealthdistrict.org/?p=299647, fda.gov/food/online-registration-food-facilities and
+  fmc.gov/resources-services/licensing-registration/. 49 more answered 403 and 7 gave no connection (walls, not
+  read). When the list is clean, have the re-read ask every `info` and `url` address and name the ones gone.
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -144,16 +234,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   started online must be completed online", which the new pages don't carry) and so the row's link in
   docs/FILING_COVERAGE.md. Re-read how the application is signed on the new site (its "apply online" link opens
   webapps1.chicago.gov, behind a sign-in) and update the record.
-- Hong Kong's Estate Agents Authority (2026-12-09): eaa.org.hk answered 404 on every page behind a notice on its home
-  page, "The EAA's website is currently under system maintenance. Services will be resumed at 04:00pm on 09 Dec 2026
-  (Wednesday)" (08:00 UTC). Its two rows (hk-eaa-company-licence, hk-eaa-statement-of-particulars) are carried on
-  2026-12-06, the day they were last read, and named in `KNOWN_MOVED`. The next re-read after that hour finds them at
-  the same address; take both off the list then (`test:lessons` fails until they are off).
 - The land review note for foreign-owned buyers (kind:us-cfius-land, added 2026-12-08) cited federalregister.gov, which
   answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
   is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
   A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
-- Three pages answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
+- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
   found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
@@ -201,6 +286,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 - Renewal rules that can't be dated from the approval (San José's business tax, Irvine's business license, a Texas
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
+- Odelia's server function has 43 KB left under its 4.6 MB line (2026-12-09, after the patent row moved out of
+  `src/forms/registry.ts` and Europe's table packed). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
+  ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
+  each time; `test:lessons` holds the count from rising.
+- What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
+  (docs/LESSONS.md), so the 147 fixed lines Odelia's server sends (an approval's wording, a playbook's note, a run's
+  status) are shown in English there. Translate them on the server, where they are written, before they are sent,
+  and keep them out of the public catalog.
+- A filing destination's `source` is never read again (2026-12-11): `supabase/functions/file/dest/*.ts` cites a page
+  for each portal, address and signature rule, and only the day typed beside it says it was read. West Virginia's moved
+  to another site and answered 200 with a front page; it was caught because a proof on the same site moved too. Give
+  the destinations a re-read like the proofs' (each `source` fetched, a redirect to another path or a not-found page
+  named), and a quoted line where the comment already carries one.
+
 ## Waiting on the founder
 
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
@@ -239,6 +338,427 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-14, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open; CI was green on main at the
+  start (bfd2060cd). The sweep and its coverage check held before and after the change (484 places, 11 kinds, 5,324
+  plans, baseline met). 3 of 13 schedules late: the heartbeat 2 h, the watch 10.1 h, the log export 10.1 h; the
+  watch's two checks ran here. The re-read: 2,516 sources, 2,381 found with curl this run, 44 by WebFetch and 12 in
+  a browser on their listed days, 79 not read this run and carried on their last-seen day (German, Swiss, Italian,
+  Spanish, Portuguese, Mexican, Belgian and Alaskan sites, the Schengen, Cambodian and Burkinabe visa pages among
+  them), one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Thailand's VAT page
+  answered once with the Revenue Department's not-found page and with its sentence on the next request: read again
+  and found. Every suite passed on main and again with the change: sectors, agent (3,845), lessons (711
+  properties), home, smart, edges, invariants, jurisdictions, registry (1,472 entries), accuracy, bot, crash, 898
+  deno tests, the type check, the build, the leak check and test:seo (266). Widened by one renewal rule:
+  California's alcoholic beverage license, yearly, with ABC's sentence ("Annual fees are charged each year and must
+  be paid to keep a license active for the following year.", found by the re-read's curl). No page gives the day,
+  so Odelia asks for the one printed on the license. Fixed on the way: San Mateo County's health permit linked to
+  a page that has answered 404 since October; it links to the county's food program page now. Nine more `info`
+  pages answered 404 when asked once (see Open work). The guides, their dates and the sitemaps were rebuilt.
+  One commit from another session (seats that add the place of assembly permit, dd7c14a7d) landed during the run
+  and was merged; every suite passed again on the merged tree (agent 3,851).
+  CI passed on the push (cfe5f22) and the site and the server deployed. "Production probe failing" (#263) stays
+  open: the 02:10 UTC probe on December 14 (on dd7c14a7d, before this push) passed Dallas and failed two other
+  checks, neither fixed this run (see Open work, first item).
+- 2026-12-13, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open ("Nightly flow walk failing"
+  closed itself after the 23:23 UTC walk passed); CI was green on main at the start (558989645). The sweep and its
+  coverage check held before and after the merge (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 13
+  schedules late: the heartbeat 7.4 h, the watch 15.9 h, the log export 16 h; the watch's two checks ran here. The
+  re-read: 2,513 sources, 2,380 found with curl this run (2,411 dated today with the earlier runs' readings), 44 by
+  WebFetch and 12 in a browser on their listed days, 77 not read this run and carried on their last-seen day (German,
+  Swiss, Italian, Spanish, Portuguese, Mexican and Saudi sites again, and Canada's and New Zealand's visa pages), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every suite passed on main
+  and again on the merged tree with the change: sectors, agent (3,799), lessons (711 properties), home, smart,
+  edges, invariants, jurisdictions, registry (1,470 entries), accuracy, crash, bot, the deno tests, the type check,
+  the build, the leak check and test:seo. One commit from another session (Toast's phone and hours, b6d3bf838)
+  landed during the run and was merged under the readings. Widened by one renewal rule: Cupertino's business
+  license, yearly, with the city's sentence ("subject to an annual base business license fee of $185.00 for the
+  calendar year.", read with WebFetch and then found by the re-read's curl the same day; the site answers some
+  requests with 403). No page gives the day, so Odelia asks for the one printed on the license. The Cupertino
+  guides, their dates and the sitemaps were rebuilt. Read and found to state no term: the City of Las Vegas's
+  licensing pages (see Open work). After the push the daily production probe (02:17 UTC, 21 of 23) opened
+  "Production probe failing". Fixed: its Dallas food permit never went up for approval because a value given with
+  `prepare_application` skipped the choice check `fill_fields` makes ("Type of Operation", Retail or Wholesale, held
+  "Counter service bao shop"); both tools check now, and a line named by its own question is labelled once
+  (docs/LESSONS.md, 2026-12-13; six checks in test:agent, 3,805). Not fixed: its Chinese case got an English reply
+  once (Open work). This run cannot start the probe; the next one closes the issue or shows what is left.
+- 2026-12-12, the fixing task (20:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
+  of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since and the next one closes it. Not
+  re-walked in a browser this run: nothing a flow's screens are built from changed since the 12:48 re-walk passed. No
+  watch issue open; the sweep and its coverage check held before and after the merge (484 places, 11 kinds, 5,324
+  plans, baseline met). CI was green on main at the start (19536d8d6). 3 of 13 schedules late: the heartbeat 4.5 h,
+  the watch 13.1 h, the log export 13.1 h; the watch's two checks ran here. The re-read: 2,512 sources, 2,405 found
+  with curl today (this run's 2,380, the rest carried from today's earlier readings, Albuquerque's food handler row
+  among them), 44 by WebFetch and 12 in a browser on their listed days, 51 not read today and carried on their
+  last-seen day (75 refused this run: German, Swiss, Italian, Spanish, Portuguese, Mexican and Saudi sites again),
+  one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Alaska's business licence
+  and pesticide registration pages, read by WebFetch until now, answered curl today. Every suite passed on the
+  merged tree: sectors, agent (3,790), lessons (710 properties), home, smart, edges, invariants, jurisdictions,
+  registry (1,470 entries), accuracy, crash, bot, 872 deno tests, the type check, the build, the leak check; the
+  guides and the filing coverage changed nothing. Commits from other sessions (Albuquerque's food handler card,
+  b5aa6b1; the Customers hero) landed during the run and were merged under the readings, the proof log entry by
+  entry. Nothing widened: the 00:48 run widened today. Only the day's readings are committed.
+- 2026-12-12, the fixing task (16:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
+  of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since (its next is due about 00:50 UTC)
+  and that one closes it. Not re-walked in a browser this run: nothing a flow is built from changed since the 12:48
+  re-walk passed. No watch issue open; the sweep and its coverage check held before and after the merge (483 places,
+  11 kinds, 5,313 plans, baseline met). CI was green on main at the start (db6c3ea3c). 3 of 13 schedules late: the
+  heartbeat 14.2 h, the watch 7.9 h, the log export 7.9 h; the watch's two checks ran here. The re-read: 2,511
+  sources, 2,399 found with curl today (this run's 2,385, and 14 the other session's readings carry for today,
+  Utah's food handler row among them), 46 by WebFetch and 12 in a browser on their listed days, 54 not read today by
+  either and carried on their last-seen day (67 refused this run: German, Swiss, Portuguese, Mexican and Saudi
+  sites again), one behind a not-found page (Texas's stormwater page,
+  still); none lost, none set back. Every suite passed on the merged tree: sectors, agent (3,770), lessons (702
+  properties), home, smart, edges, invariants, jurisdictions, registry (1,469 entries), accuracy, crash, bot, 872
+  deno tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. One
+  commit from another session (Utah's food handler permit, fbede52) landed during the run and was merged under the
+  readings, the proof log entry by entry. Nothing widened: the 00:48 run widened today. Only the day's readings are
+  committed.
+- 2026-12-12, the fixing task (12:48 UTC): nothing stopped. "Nightly flow walk failing" is still open from the walk
+  of 01:18 UTC (the picker, fixed at 5941a2449); GitHub has started no walk since, and its next one closes it.
+  Re-walked here on Chromium 141, the one CI walks on: the QA sample, 0 findings over 17 flows and 1,622 screens, and
+  abroad, 38 of 38. No watch issue open; the sweep and its coverage check held before and after the merges (483
+  places, 11 kinds, 5,313 plans, baseline met). CI went red once on main while the run was under way (515345f38, the
+  language test's Spanish step, both deploys skipped); the session that pushed it fixed the test's wait at 093a72536,
+  where CI is green and both deploys ran. 3 of 13 schedules late: the heartbeat 10.2 h, the watch 3.9 h, the log
+  export 3.9 h; the watch's two checks ran here. The re-read: 2,509 sources, 2,379 found with curl today, 46 by
+  WebFetch and 12 in a browser on their listed days, 72 not readable today and carried on their last-seen day (the
+  proxy's tunnel closed again on German, Swiss, Italian, Mexican and Saudi sites), one behind a not-found page
+  (Texas's stormwater page, still); none lost, none set back. Every suite passed on the merged tree: sectors, agent,
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, 872 deno
+  tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. Four commits
+  from other sessions (the language test's wait, Maricopa County's food handler row and its market coverage) landed
+  during the run and were merged under it; the readings log was merged row by row, keeping Maricopa's own reading.
+  Nothing widened: the 00:48 run widened today. Only the day's readings are committed.
+- 2026-12-12, the fixing task (08:48 UTC): nothing stopped; the walk that failed last night passes on CI's own
+  browser on today's main. "Nightly flow walk failing" is still open from the walk of 01:18 UTC (the picker, fixed at
+  5941a2449); GitHub's next walk closes it. Re-walked here on Chromium 141, the one CI walks on: the QA sample, 0
+  findings over 17 flows and 1,622 screens, and abroad, 38 of 38. No watch issue open; the sweep and its coverage
+  check held before and after the merges (483 places, 11 kinds, 5,313 plans, baseline met). CI on main was green on
+  the commits it had finished (2b0de302f, 7a8b15c5e). 3 of 12 schedules late: the heartbeat 6.2 h, the watch 16 h,
+  the log export 16.2 h; the watch's two checks ran here. The re-read: 2,508 sources, 2,373 found with curl today, 46
+  by WebFetch and 12 in a browser on their listed days, 77 not readable today and carried on their last-seen day (the
+  proxy's tunnel closed again on German, Italian, Mexican and Saudi sites), one behind a not-found page (Texas's
+  stormwater page, still); none lost, none set back. Every suite passed on the merged tree: sectors, agent (3,746),
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, 872 deno
+  tests, the type check, the build, the leak check; the guides and the filing coverage changed nothing. Two commits
+  from other sessions (Oregon's food handler cards, the deploy's skip) landed during the run and were merged under
+  it. Nothing widened: the 00:48 run widened today. Only the day's readings are committed.
+- 2026-12-12, the fixing task (04:48 UTC): the nightly walk's step that failed three nights is found and fixed, in
+  the product. "Nightly flow walk failing" carried a new failure (the walk of 01:18 UTC on cde82b7ac): at 390 the
+  Never rule sheet's "Add" wasn't found, English and Chinese, and this time the finding said the picker "showed no
+  choice" and no sheet was open. Cause: on a phone the first tap on a picker with a search line (more than 8 choices)
+  swapped its field for the search line and back inside the tap, because `src/Picker.tsx` learned the width one
+  render late; Chromium 141, which CI walks on, then pressed the label around the removed field, the new field took
+  a second click, and the sheet closed as it opened. A person on that Chrome had to tap twice. Every re-walk before
+  had run on this session's Chromium 158, which leaves the label alone: 4 of 4 failed on 141 the first time it was
+  tried. Fixed: the picker reads the width before its first render and as it opens (12 of 12 on 141; the whole QA
+  walk on 141, 0 findings over 17 flows and 1,622 screens, twice, before and after the merges); the walk starts
+  CI's Playwright first and says which Chromium it runs on; its picker helper records a field that leaves the page
+  during its tap, on any browser (it fires on the old picker on 158); two "picker:" properties in `test:lessons`
+  (docs/LESSONS.md, 2026-12-12, with its row). The walk's issue closes on GitHub's next walk. No watch issue open;
+  the sweep and its coverage check held before and after (483 places, 11 kinds, 5,313 plans, baseline met). CI on
+  main was green on the commits it had finished (c00639a2b, a961fc323). 3 of 12 schedules late: the heartbeat
+  4.4 h, the watch 14.2 h, the log export 14.4 h; the watch's two checks ran here. The re-read: 2,508 sources, 2,375
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 75 not readable today and carried
+  on their last-seen day (the proxy's tunnel closed on a run of German, Swiss, Italian, Mexican and Saudi sites), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back; `es-ss`, the row in "Quality
+  sweep: facts to re-read", was found on its page. Every suite passed on the merged tree: sectors, agent (3,730),
+  lessons (702 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, crash, bot, abroad 38
+  of 38, 872 deno tests, the type check, the build, the leak check, seo (266), site links. Six commits from other sessions (the
+  opening by chat, Florida's food managers, the Intuit page) landed during the run and were merged under it. Nothing
+  widened: the 00:48 run widened today. The 00:48 line had been written twice by a merge; one is kept.
+- 2026-12-12, the fixing task (00:48 UTC): the proof re-read called one sentence gone that was on its page, the
+  nightly sweep then reported the same row as a changed rule, and both readers are fixed. CI on main was green on its
+  newest commit (cde82b7ac) and both deploys ran. "Nightly flow walk failing" is still open from the walk of 2026-12-11
+  00:41 UTC (fixed at 80a5386ec); GitHub has not started a walk since, and the next one closes it. No watch issue
+  open; the sweep and its coverage check held before and after (483 places, 11 kinds, 5,313 plans, baseline met). 3 of
+  12 schedules late: the heartbeat 15.7 h, the watch 8 h, the log export 8.2 h (neither hourly schedule has started
+  since 16:48 UTC); the watch's two checks ran here. The one: Spain's Seguridad Social answered its employer
+  registration page in English, so `es-ss`'s Spanish sentence was "not on the fetched page"; at 02:44 UTC the Quality
+  run opened "Quality sweep: facts to re-read" with the same row, high. Cause: the site's cache keeps one language per
+  address, whoever asks, and neither reader looked past it. Fixed in `scripts/eval/proof-read.py` and
+  `src/qa/language.ts` (a real page without the sentence is asked in its country's own language, then in English, at
+  its own address and then at one no cache holds; docs/LESSONS.md, 2026-12-12, five properties). The first fix sent
+  only the language, was pushed (c80179622, CI green) and failed against the cached page an hour later; the second was
+  run on both readers against the live page while its cache held English, and both found the sentence. `es-ss` never
+  stopped claiming; the next Quality run closes its issue. The re-read: 2,508 sources, 2,390 found with curl today, 46
+  by WebFetch and 12 in a browser on their listed days, 60 not readable today and carried on their last-seen day (one
+  newly, Frankfurt's trade notice, the proxy's tunnel closing; four read again, Burkina Faso's short-stay lines), one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every suite passed before and
+  after: sectors, agent (3,704 once merged), lessons (700 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads (224), 872 deno tests, the type check, the build, the leak check, seo (263). Seven commits
+  from other sessions (the landing's late scripts, Washington's food worker card) landed during the run and were
+  merged under the readings, the two proof logs entry by entry. Widened by one renewal rule: the City of San Diego's
+  Business Tax Certificate renews every year (`sdg-business-tax`; the Treasurer's rates page, "The annual fee for the
+  Business Tax Certificate is based on the number of employees:", read 2026-12-11 local time). No page gives the day,
+  so Odelia asks for the one printed on the certificate. Read on the way and found to state no term: Milpitas's Apply
+  and Renew pages, and San Diego County's food FAQ and new-business booklet.
+- 2026-12-12, the opening by chat: "we're opening a <business> at <address>: add the store, map every permit, prepare
+  each one, add the dates" now runs with no model call (src/openingScript.ts): the same tools and guards, 19 ms at the
+  median on the eval's 15 openings against 20.7 s modeled with a model, and the model takes the run the moment a tool
+  answers anything the script doesn't expect. Asked across two turns, for several stores, or with only a month for the
+  opening, it is still the model's (docs/100X.md, 2026-12-12).
+- 2026-12-11, the fixing task (20:48 UTC): the proof re-read found two sentences gone, both true and both moved, and
+  re-quoted them from the agency's own page the same hour. CI on main was green on its newest commit (9543f27ed) and
+  both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's
+  next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
+  baseline met). 3 of 12 schedules late: the heartbeat 11.7 h, the watch 4 h, the log export 4.2 h; the watch's two
+  checks ran here. The two: the IRS reissued the Instructions for Form 5472 (12/2026) and put "available at
+  IRS.gov/Form1120" inside the sentence `irs-1120` quoted, so the row now quotes the part before it ("it will now be
+  required to file a pro forma Form 1120, U.S. Corporation Income Tax Return"; the fax number, the Ogden address and the
+  $25,000 penalty read the same); and West Virginia's Secretary of State moved Business 4 West Virginia from
+  business4.wv.gov to sos.wv.gov, where the old addresses answer 200 with the hub's front page. `wv-ui` reads the same
+  sentence at sos.wv.gov/business-4-west-virginia/register-business, and `wv-tax`'s filing destination cites the One
+  Stop instructions at their new address (the same document, Rev. 9/10/2018, both quoted lines in it). Both rows had
+  been found at 16:48 UTC, so neither stopped claiming for more than a few hours. The re-read: 2,507 sources, 2,385
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 64 not readable today and carried on
+  their last-seen day (13 newly, the proxy's tunnel closing: Berlin's trade notice and hygiene certificate, Gothenburg's
+  three, Canada's work permit, visitor visa and adviser lines, Burkina Faso's short-stay lines; 22 read again, EUR-Lex's
+  nine among them), one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Every
+  suite passed before and after: sectors, agent (3,695), lessons (695 properties), home, smart, edges, invariants,
+  jurisdictions, registry, accuracy, leads (224), 872 deno tests, the type check, the build, the leak check, seo (254).
+  docs/COVERAGE.md was stale (the TTB rows of 2026-12-10 never reached it) and is regenerated. Another session's
+  roster fix (49407e77f) landed during the run and was merged under the readings. Nothing widened: the 04:48 run
+  widened today. One thing for "Open work": a filing destination's `source` is read by nothing after the day it is
+  typed.
+- 2026-12-11, the fixing task (16:48 UTC): nothing stopped. CI on main was green on its newest commit (269579188) and
+  both deploys ran. "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec); GitHub's
+  next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
+  baseline met). 1 of 12 schedules late: the heartbeat 7.7 h (the watch and the log export started on their hour).
+  Every suite passed: sectors, agent (3,662), lessons (695 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads (224). The proof re-read: 2,506 sources, 2,375 found with curl today, 46 by WebFetch and
+  12 in a browser on their listed days, 73 not readable today and carried on their last-seen day (none newly; 7 read
+  again: Berlin's food hygiene certificate page, Germany's trade notice section, Kenya's business registry, Burkina
+  Faso's four short-stay visa lines, last seen 2026-12-08), one behind a not-found page (Texas's stormwater page,
+  still); none lost, none set back. Another session's Illinois food handler row (24ff20cca) landed during the run
+  and was merged under the readings. Nothing fixed, nothing widened: the 04:48 run widened today.
+- 2026-12-11, the fixing task (12:48 UTC): CI on main was red on its newest commit (609b56118, `test:locale`,
+  "about.html in ar: translated (0 of 68)"; the deploys after it were skipped). Cause: the walk of the website's other
+  pages counted a page 1,600 ms after it opened, whether or not it had asked the server for a word yet; the morning's
+  fix for Settings > Español had given one place the right wait and left this one. Fixed in
+  `scripts/locale-test.mjs` (that walk and the app's first screen wait for the first question), with a pass that holds
+  the catalog back 2.5 s: the old wait reads CI's own "0 of 68" there. docs/LESSONS.md, 2026-12-11, "about.html in
+  Arabic was counted". "Nightly flow walk failing" is still open from the walk of 00:41 UTC (fixed at 80a5386ec);
+  GitHub's next walk closes it. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313
+  plans, baseline met). 3 of 12 schedules late: the heartbeat 3.7 h, the watch 12.3 h, the log export 12.4 h (the
+  watch's two checks ran here). Every suite passed: sectors, agent (3,654), lessons (693 properties), home, smart,
+  edges, invariants, jurisdictions, registry, accuracy, leads, locale (154), 872 deno tests, the type check, the build,
+  the leak check. Pushed as 8f4dbc4bd; CI and both deploys are green on it. The proof re-read: 2,506 sources, 2,369
+  found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 79 not readable today and carried on
+  their last-seen day (10 newly: Berlin's accident insurance page, Louisiana's two food pages, Germany's Schengen visit
+  page, Taiwan's six visa pages; 11 read again: Berlin's three, last seen 2026-12-03 to 12-10, Florida's FDACS pages,
+  Germany's EORI page, Louisiana's pesticide page, New Zealand's adviser page), one behind a not-found page (Texas's
+  stormwater page, still); none lost, none set back. The re-read first called Poland's KRS sentence gone and
+  Louisiana's two pages moved: Biznes.gov.pl was serving its maintenance page with a 200, and ldh.la.gov a 404 at
+  every address, its home page too. Fixed in `scripts/eval/proof-read.py` (a stand-in page in the site's own
+  language; a 404 is a moved page only while the site's home page answers), with three properties;
+  docs/LESSONS.md, 2026-12-11, "Poland's maintenance page". Nothing widened: the 04:48 run widened today.
+- 2026-12-11, the fixing task (08:48 UTC): CI on main was red at the start (80a5386ec, `test:count-on`, "375 zh: the
+  seam is on the name's baseline: 350.203125 vs 348") and had been for six pushes; this run traced it to the same
+  cause the 04:48 run's session was already fixing (the Customers hero measured before the Chinese serif's slices
+  arrived on a device with no Chinese font) and dropped its own copy of the fix when d90146645 landed first. CI on
+  d90146645 is green and both deploys ran, so the six held commits are live. "Nightly flow walk failing" is still open
+  from the walk of 00:41 UTC on 8303a51fe (fixed at 80a5386ec); GitHub's next walk closes it. No watch issue open; the
+  sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met). 2 of 12 schedules late: the
+  watch 8.8 h, the log export 8.9 h (the watch's two checks ran here). Every suite passed on main: sectors, agent
+  (3,616), lessons (693 properties), home, smart, edges, invariants, jurisdictions, registry, accuracy, leads, 872
+  deno tests, the type check. The proof re-read: 2,506 sources, 2,368 found with curl today, 46 by WebFetch and 12 in
+  a browser on their listed days, 80 not readable today and carried on their last-seen day (14 newly: Florida's
+  FDACS pages, Poland's five, Germany's EORI page, Louisiana's pesticide page, Wyoming's workforce page, New
+  Zealand's adviser page; 7 read again: Berlin's accident insurance page, last seen 2026-12-03, Oregon's two,
+  Zapopan's two, Vermont's two), one behind a not-found page (Texas's stormwater page, still); none lost, none set
+  back. Nothing widened: the 04:48 run widened today.
+- 2026-12-11, the fixing task, after its push (08:50 UTC): CI failed on 80a5386ec at `test:count-on`, "375 zh: the seam
+  is on the name's baseline: 350.203125 vs 348", as it had on every run that reached that step since 05:13 UTC (five
+  other pushes; the deploys held). Cause: since the Chinese fonts were split in two (afb5edf62) the Customers hero
+  measured its seam before the slice holding the name arrived, on any device with no Chinese font; CI has none, the
+  sessions' machines do. Fixed in `site/count-on.js` (the name's face is asked for with the name's characters, the
+  slices' sheet is waited for, a face that loads late measures again), with `test:count-on` part 4, which hides the
+  machine's fonts and holds the files back: it fails on the old code with CI's numbers. docs/LESSONS.md, 2026-12-11,
+  "the seam sat 2px above the name". Seen on the way and not fixed: `test:locale` failed on two of the other pushes
+  ("about.html in ar: translated (0 of 68)" on cdb6b3164, "Settings > Language > Español (España): the whole app
+  follows" on 56015490b) and passed on 80a5386ec; it is under "Open work".
+- 2026-12-11, the fixing task (04:48 UTC): "Nightly flow walk failing" was open again: the walk of 00:41 UTC on
+  8303a51fe failed and its comment listed nine stage headings and no failing line. Read from the run's log:
+  `test:qa:sample` had 2 findings (the Never rule sheet's "Add" button not found at 390, English and Chinese; the step
+  that failed once on 2026-12-09), and `test:lessons` was cut off mid-word with no verdict. The second has its cause:
+  the suite called `process.exit()` after printing 107,445 bytes, a pipe holds 65,536, and the walk and GitHub's step
+  log both read through a pipe, so the BROKEN list and the verdict never arrived (it had passed). Fixed:
+  `scripts/exit-when-written.mjs` ends every stage of the walk and the sweep once its output is written; the walk
+  names the stage that stopped, its issue keeps `FIND` lines, and a failed walk uploads `walk.log`, `qa-out/` and
+  `abroad-out/`; a step the QA walk can't find says what was open and what the picker before it did. The first has no
+  cause yet: on main the whole QA walk passes (0 findings, 17 flows, 1,622 screens) and five re-walks of the step under
+  load found nothing; it is under "Open work" with what was tried. docs/LESSONS.md, 2026-12-11, "the nightly walk
+  failed and its issue named no failing line"; 2 properties "walk log:". No watch issue open; CI on main green
+  (bd5757a7a); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met). 3 of 12
+  schedules late: the heartbeat 10.9 h, the watch 4.3 h, the log export 4.4 h (the watch's two checks ran here).
+  Every suite passed: sectors, agent, lessons (693 properties), home, smart, edges, invariants, jurisdictions,
+  registry, accuracy, leads, abroad 38 of 38, 872 deno tests, the build, the leak check. The proof re-read: 2,506
+  sources, 2,375 found with curl today, 46 by WebFetch and 12 in a browser on their listed days, 73 not readable today
+  and carried on their last-seen day (8 newly: Berlin's trade office, Oregon's workers' compensation and LLC pages,
+  Kenya's registry, New Zealand's GST, Zapopan's two, Louisiana's unemployment page; 3 read again), one behind a
+  not-found page (Texas's stormwater page, still); none lost, none set back, and TTB's three pages answered curl for
+  the first time (a property that pinned their day to 2026-12-10 failed on it and now reads "or since"). Widened by one renewal rule: Bellevue's
+  business licence, "Bellevue business licenses do not expire and do not need to be renewed annually." (the city's own
+  page, found by curl), so no renewal date is put on it. Tampa's four business tax pages state no term; Miami's and
+  Henderson's refuse curl (403) and were not read.
+- 2026-12-10, the fixing task (20:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub's next walk is due about 22:45 UTC, and here on main the abroad
+  walk passes 38 of 38 in a real browser, so that walk closes it. No watch issue open; CI on main green (b6c3776b2,
+  both deploys done); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing
+  removed). 3 of 12 schedules late: the watch and the log export 13.8 h each, the heartbeat 2.9 h (the watch's two
+  checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the walk passed (sectors,
+  agent at 3,559, lessons at 629 properties, home, smart, edges, invariants, jurisdictions, accuracy, registry; 856
+  deno tests, the build, the leak check). The proof re-read: 2,505 sources, 2,379 found with curl today, 46 by
+  WebFetch and 12 in a browser on their listed days, 68 not readable today and carried on their last-seen day, one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back, 3 sentences' days moved
+  forward, and Mississippi's two health department pages, read in a browser until now, answered curl. Nothing to
+  fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
+- 2026-12-10, the fixing task (16:48 UTC): CI on main was red on 191dbd724 (the server's deploy waits for it), on a
+  test that push never touched: `agent-run/lease_test.ts`, "exactly one of two racing instances gets the run". The
+  cause was in the lease: a claim made in the millisecond its ticket was made drew the ticket's own random digits one
+  time in a thousand, put back the value it found, and the second claim on the same ticket matched too. Fixed
+  (42670673d): `stampAfter()` gives a claim, a renewal and a hand-over a value that is never the one it replaces; a
+  test with `Math.random` pinned fails on the code as it was; lesson "the same stamp" and its row added. CI on that
+  commit passed `functions` and went red on `app`, on one line the change cannot reach: /terms.html at 1280px moved
+  0.0016 while loading. Cause found and not fixed this run: the 27,000-byte header arrives across the browser's first
+  two reads of the page (first item under "Open work", with the measurements and the fix); the check was left as it
+  is and the failed job re-run. "Nightly flow walk failing" is still open from the walk of 22:45 UTC on 2ff7810f5
+  (`test:abroad`, fixed at 67744d9; here the abroad walk passes 38 of 38 in a real browser); GitHub has not started a
+  walk since (18 h). No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans,
+  baseline met, nothing removed). 3 of 12 schedules late: the heartbeat 14 h, the watch 9.8 h and the log export
+  9.9 h (the watch's two checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the
+  walk passed (sectors, agent at 3,430, lessons at 611 properties, home, smart, edges, invariants, jurisdictions,
+  accuracy, registry; 856 deno tests, the build, the leak check). The proof re-read: 2,505 sources, 2,373 found with
+  curl today, 46 by WebFetch and 14 in a browser on their listed days, 72 not readable today and carried on their
+  last-seen day, one behind a not-found page (Texas's stormwater page, still); none lost, none set back, 12
+  sentences' days moved forward. Not widened: today's widening was the first run's (Nevada's renewal rule).
+- 2026-12-10, the fixing task (12:48 UTC): "Nightly flow walk failing" is still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9); GitHub has not started a walk since (14 h), and here on main the
+  abroad walk passes 38 of 38 in a real browser, so the next walk closes it. No watch issue open; CI on main green
+  (403987012); the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing
+  removed). 3 of 12 schedules late: the heartbeat 9.9 h, the watch and the log export 5.8 h each (the watch's two
+  checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of the walk passed (sectors,
+  agent at 3,430, lessons at 430 properties, home, smart, edges, invariants, jurisdictions, accuracy, registry; 852
+  deno tests, the build, the leak check). The proof re-read: 2,502 sources, 2,368 found with curl today, 46 by
+  WebFetch and 16 in a browser on their listed days, 72 not readable today and carried on their last-seen day, one
+  behind a not-found page (Texas's stormwater page, still); none lost, none set back, 15 sentences' days moved
+  forward. Nothing to fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
+- 2026-12-10, the fixing task (08:48 UTC): CI on main was red, on fbc22bb40 and every push after it (over three
+  hours; the server's deploy waits for a green CI): `test:site-links`, the layout shift check added that morning, the
+  landing at 0.0171 on a phone, /terms and /about over the line. It had passed before each push because the machines
+  that write this repo have Inter installed; a visitor's without it (Windows, Android, CI's runner) drew each page in
+  the system's sans and again when Inter arrived. Fixed: Inter has stand-ins as Newsreader does (Roboto, Arial and
+  DejaVu Sans scaled to Inter's widths, scripts/fonts.mjs), listed after "Inter" in every stack on the website; no
+  bytes fetched, and the loaded pages are the same to the pixel at 375, 768 and 1280 (no word, colour or size changed
+  on the landing or the legal pages). A preload was tried first and dropped: 0.4s later first paint on a slow phone.
+  The check now hides the site's own fonts from its browser, fails on the old pages here as in CI, and holds Inter
+  late with Newsreader; `test:seo` holds the stacks; lesson and row added. That push (51052eb1a, 11:07 UTC) cleared
+  the landing in CI and CI stayed red on two lines: /about 0.0007, and the landing at 768px with both fonts late.
+  Both were the test's browser: CI's Chromium 141 snaps glyph widths to whole pixels, so matched stand-ins measured
+  narrow. Another session made the check lay text out unhinted (403987010, "snapped widths" in docs/LESSONS.md), and
+  CI went green on it at 12:34 UTC, five hours after it went red; the site and the server deployed. A second fix of
+  this run's, preloading Inter from 768px, was checked and not pushed: with the check unhinted it isn't needed, and
+  it would have had every desktop Mac fetch a font it never draws. "Nightly flow walk failing" is still open
+  from the walk of 22:45 UTC on 2ff7810f5 (`test:abroad`, fixed at 67744d9); tonight's walk closes it. No watch issue
+  open; the sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing removed).
+  1 of 12 schedules late: the heartbeat 5.9 h (see "Waiting on the founder"). Every suite of the walk passed
+  (sectors, agent, lessons, home, smart, edges, invariants, jurisdictions, accuracy, registry; the deno tests, the
+  build, the leak check, test:seo at 205, all of `test:ci-local` on the pushed tree). The proof re-read: 2,502
+  sources, 2,334 found with curl today, 46 by WebFetch and 16 in a browser on their listed days, 106 not readable
+  today and carried on their last-seen day, one behind a not-found page (Texas's stormwater page, still); none lost,
+  none set back, 15 sentences' days moved forward. Not widened: today's widening was the first run's (Nevada's
+  renewal rule). Still moving, outside the check: the guide pages, a story with late fonts, /pricing on a phone (open
+  work).
+- 2026-12-10, the fixing task (04:48 UTC): "Nightly flow walk failing" was still open from the walk of 22:45 UTC on
+  2ff7810f5 (`test:abroad`, fixed at 67744d9 before it was read); here on main the abroad walk passes 38 of 38 again,
+  and GitHub has not started a walk since, so the issue waits for tonight's to close it. No watch issue open; the
+  sweep and its coverage check held (483 places, 11 kinds, 5,313 plans, baseline met, nothing removed). 3 of 12
+  schedules late: the watch 13 h, the log export 13.1 h, the heartbeat 3.2 h (the watch's two checks ran here; the
+  heartbeat's cannot, see "Waiting on the founder"). CI on main went red once during the run, on 7ad30cf67
+  (`test:locale`, "Arabic reads right to left"); the test passed here on the same code, and another session made it
+  wait for the translated heading at ae1662733 (#202), green since 31c260bd0. Every suite of the walk passed on main
+  as merged (sectors, agent at 3,393, lessons at 419 properties, home, smart, edges, invariants, jurisdictions,
+  accuracy, registry; 850 deno tests, the build, the leak check, test:locale, test:seo at 201). The proof re-read:
+  2,495 sources (20 more than the last run, from the night's other work), 2,328 found with curl today, 46 by WebFetch
+  and 16 in a browser on their listed days, 105 not readable today and carried on their last-seen day, one behind a
+  not-found page (Texas's stormwater page, still); none lost, none set back, 1,977 sentences' days moved forward.
+  Seven more sources came in with 5acb553d4 while this run was reading and keep that push's own reading of today
+  (2,502 now). Nothing to fix. Not widened: today's widening was the first run's (Nevada's renewal rule).
+- 2026-12-10, the fixing task, first run of the day (00:48 UTC): "Nightly flow walk failing" was open from the walk of
+  22:45 UTC on 2ff7810f5: `test:abroad`, 38 of 38 sign-ups abroad with "EIN" on Home. That was fixed at 67744d9 the
+  same night (2026-12-09, night, below); here on main the abroad walk passes 38 of 38 in a real browser, and the next nightly
+  walk closes the issue. No watch issue open; the sweep and its coverage check held (483 places, 11 kinds, 5,313
+  plans, baseline met, nothing removed). 3 of 12 schedules late: the heartbeat 12.9 h, the watch and the log export
+  7.7 h each (the watch's two checks ran here; the heartbeat's cannot, see "Waiting on the founder"). Every suite of
+  the walk passed (sectors, agent at 3,328, lessons at 375 properties, home, smart, edges, invariants, jurisdictions,
+  accuracy, registry; 845 deno tests, the build, the leak check, test:seo at 203). The proof re-read: 2,475 sources,
+  2,319 found with curl today, 46 by WebFetch and 16 in a browser on their listed days, 94 not readable today and
+  carried on their last-seen day, one behind a not-found page (Texas's stormwater page, still); none lost, none set
+  back, 30 sentences' days moved forward. Nothing to fix. Widened: Nevada's state business license now carries its
+  renewal rule, from NRS 76.130(1) on the Legislature's own page (read by curl: "on the last day of the month in which
+  the anniversary date of issuance of the state business license occurs in each year"; a company that files an annual
+  list renews when it files the list). No one day follows from the approval alone, so Odelia asks for the date printed
+  on the license. Tried first and not done: San Gabriel's § 110.07 (a search still returns only the chapter's contents
+  page). The library holds 79 more licences of kinds that usually renew (health permits, business licences and tax
+  certificates, alcohol licences) with no rule read yet: named under open work. This session had no deno; it installs
+  from the npm registry (`npm install deno@2` in a folder outside the repo), and the functions' tests ran with it.
+- 2026-12-09, the fixing task (20:48 UTC): no watch or walk issue open, but the watch's coverage check failed here on
+  main: San Francisco restaurants, tea shops, bars, bakeries and cafés listed one row fewer from an official page than
+  recorded (14 for 15; a bar 17 for 18). GitHub had not started the hourly watch since 17:09, so no issue had opened
+  (3 of 12 schedules late: the heartbeat 8.9 h, the watch and the log export 3.7 h each; their checks ran here). The
+  row left on purpose at 17:48, with "Seats decide the place of assembly permit", and its counts weren't lowered: the
+  mistake the food truck lesson named that morning, which had a rule and no check. Fixed: the five counts lowered,
+  each checked (a 120-seat restaurant still lists the permit), and `npm run test:jurisdictions` now runs the sweep
+  again with `--removed`, the plans made for the baseline's own day, so CI fails a change that takes a row out
+  without lowering its counts (pushed as 7430555, CI passed). The walk passed whole (sectors, agent, lessons, home,
+  smart, edges, invariants, jurisdictions at 483 places, 11 kinds, 5,313 plans; accuracy, registry, the deno tests,
+  the build, the leak check, test:seo). The proof re-read: 2,469 sources, 2,272 found with curl today, 46 by WebFetch
+  and 16 in a browser on their listed days, 135 not readable today and carried on their last-seen day (37 refused
+  with 403, 32 gave no connection, 16 timed out at the proxy), one behind a not-found page (Texas's stormwater page,
+  still). The reader called two sentences gone that hadn't left, both fixed in the reader with a property: Macau's
+  dance hall licence, whose page sets the sentence across two elements (found by curl now, gov.mo being reachable
+  today), and the French customs EORI page, standing behind the site's "Portail de secours" (carried on the 8th). The
+  Estate Agents Authority's site is back and both its rows read again: off `KNOWN_MOVED` and out of open work. Two
+  lessons. Found on the way to the push: the leak check failed on main's own build. The public catalog for the 35
+  languages (placetta.com/i18n/catalog.json) had carried 147 lines from the server-only modules since that deploy, 59
+  of them from the filing playbooks: what Odelia says and shows, none of her instructions, no tool, model or secret.
+  CI had passed because its build doesn't write the catalog. The catalog now leaves those modules out and
+  `test:leak` builds and checks it itself (a third lesson). Those 147 lines stay in English in the 32 other
+  languages until the server translates what it says itself (open work). Then CI: main had been red since 22:21
+  UTC, before this run's pushes, on the functions job (agent-run 171 bytes over its deploy line, from the provisional
+  patent row written in registry.ts), so nothing had deployed, the catalog fix included. The row moved to
+  src/forms/more-us.ts, which packs (with Europe's table packed by another push, 43 KB under the line now), with a
+  property that counts registry.ts's rows (a fourth lesson). Last, main went red again at 00:20 UTC on a
+  property new that evening, "services: a long line is read in under a second": 1,006 ms in CI for 200,000 Chinese
+  characters (0.18 s alone; each pattern's first pass over such text is slow late in a long process). The kind is now
+  read from a line's first 2,000 characters, with a property for the time and the answer (a fifth lesson). CI passed
+  on 71067ca. "Nightly flow walk failing" opened at 23:09 UTC on 2ff7810 (`test:abroad`: 0 of 38 sign-ups reached
+  Home); on main as it stands after "Home offers the US filings only in the US" the same walk passes here, 38 of 38,
+  so tonight's walk should close it. No widening:
+  the first run did today's.
+- 2026-12-09, night: the walk failed at 2ff7810f5, the six starts on Home (licenses, permits, trademarks, patents, EIN
+  and ITIN). `test:abroad`: 38 of 38 sign-ups abroad showed "EIN" on Home, the new start offered to every business; the
+  trademark, patent, EIN and ITIN starts now go only to a business with a place in the US (`usBusiness`, src/start.ts),
+  and the walk passes 38 of 38. `test:qa:sample`: /locale.js answered 404 on every Chinese flow, since the 35 languages
+  load it on every page and the walk's sample server didn't serve it; it now serves locale.js and i18n/ as
+  vite.config.ts does, and the Home and Settings flows have 0 findings (the "Never rule" step that failed once at 390 in
+  Chinese passed on the re-walk). docs/LESSONS.md, 2026-12-09, "the six's first night".
+- 2026-12-09, round 3 of the founder's UX pass (afternoon, ET): Odelia checked end to end. `test:bot` (25,069 checks),
+  `test:turn`, `test:agent` (3,299), `test:crash` (every screen, the holidays too) and `test:lessons` passed; production
+  answered all 2,819 requests of the last 24 hours with 1xx or 2xx, and the functions logged only pdf-lib's XFA notice
+  (the filler drops XFA on purpose, src/forms/fill.ts), a city open-data page's 503, and the missing $149 Stripe price
+  below. The whole QA walk (sample and preview, English and Chinese, 1280 and 390, with the click-everything pass: 234
+  runs, 3,682 screens) first found what had moved (Stores' rows, the simple Home, the tour from Settings, the sidebar's
+  More, a first run's chips, the first filing starting on Approve in a workspace the preview opens as paid): its flows
+  now walk today's screens. Then 19
+  findings, four of them real and fixed: the Stores map named cities in English on the Chinese page; Settings, opened
+  from "Set up two-step sign-in", let the row under the still pointer take over (round 2's hover); the preview had no
+  audit export and showed "audit_export" in a toast; the Fees tab's agency quote wasn't marked as English. The rest
+  were the walk's own (an accented word counted as two, a quote the page marks English) and timing under six browsers
+  at once, which didn't recur alone. `npm run test:qa:sample` builds and serves the sample itself and now runs every
+  night in the flow walk: 68 runs, 1,610 screens, 0 findings. The fit check reaches the store pages again (skipped since
+  Dec 4; 0 offenders at 375, 768 and 1280) and no longer flags the footer's masked wordmark (docs/LESSONS.md, 2026-12-09).
 - 2026-12-09, the fixing task, first run of the day (00:49 UTC): no watch or walk issue open; CI on main was still
   running on d9788fc (the run before it cancelled by the next push); 2 of 11 schedules late (the jurisdiction watch and
   the log export, each last started 7.8 hours before; their checks ran here). The sweep held (470 places, 11 kinds,
@@ -278,6 +798,1252 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (gov.mo, read by curl: "the valid period of the license and registration certificate is two years from the date of
   issue"; the page also says to apply within 90 days before it ends). Tried first and not done: San Gabriel's
   § 110.07, whose page this run could not reach (see Open work).
+
+### 2026-12-11: gold buyers, secondhand and antique stores, scrap yards and junkyards
+
+Run for 50 ways of naming a business that buys used goods, gold or scrap ("Gold buyer", "We buy gold", "Jewelry buyer",
+"Secondhand store", "Consignment shop", "Antique store", "Used cell phone store", "Phone buyback store", "Scrap yard",
+"Junkyard", "Salvage yard", "Auto dismantler", "Metal recycling company", "Copper buyer", "Catalytic converter buyer",
+"Junk car buyer") in Houston, Los Angeles, Miami, New York, Chicago and Phoenix (300 lines): none got a step for its
+licence or registration, 174 started no account, and the 42 scrap dealers that started went on the SS-4 as Retail. Now
+all 300 start an account with the secondhand or scrap metal step, and scrap dealers go on the SS-4 as Wholesale-other.
+The same trades in other languages (Compro oro, Goldankauf, Brocante, 古物商, 金買取, 二手店, 黃金回收店, Chatarrería,
+Deshuesadero, Schrotthandel, 고물상, 廢品回收站): 0 of 35 got the step and 29 started no account; now 35 of 35. Abroad
+(London, Toronto, Sydney, Tokyo, Paris, Berlin): 0 of 36, now 36. 62 look-alikes in six cities plan as before (372
+lines: "Thrift store", "Coin shop", "Bullion dealer", "Pawn shop", "Junk removal company", "Marine salvage company",
+"Wrecker service", "Scrapbook store", "Junkyard Dog BBQ"), except "Scrap metal recycling software", which now starts an
+account as a shop, as "Pawn shop software" and "Trucking software" already do. The 7,080 probe lines read exactly as
+before. Not fixed: a firm that makes software for a licensed trade ("Pharmacy software", "Towing software") starts an
+account as a retail store and goes on the SS-4 as Retail; a thrift, vintage clothing, used book or used furniture store
+gets no secondhand step, since the places read exempt charities, clothing or books.
+
+### 2026-12-11: fencing, paving, garage door and handyman businesses
+
+Run for 130 common small businesses through the plan in Houston and Los Angeles, then for the 32 ways of naming a
+building trade that read as a shop ("Fencing", "Fencing company", "Fence builder", "Paving company", "Asphalt company",
+"Garage door repair", "Handyman", "Handyman service", "Foundation repair", "Stonemason", "Bricklayer", "Chimney repair",
+"Floor refinishing", "Roof repair", "Pool builder", "Shed builder", "ADU builder", "Land clearing") in Houston, New
+York, Chicago, Los Angeles, Miami and Seattle (192 lines): none got the contractor's licence step, 42 started no
+account, and all 32 went on the SS-4 as Retail. Now all 192 start an account with the contractor's step and go on the
+SS-4 as Construction. 44 look-alikes plan as before ("Fencing club", "Fencing lessons", "Garage sale", "Handyman app",
+"Handyman marketplace", "Pool hall", "Pool table repair", "Chimney sweep", "Brick oven pizza", "Mason jar company",
+"Shed kits", "Concrete repair products", 176 lines). The 7,080 probe lines read exactly as before; the edge finder found
+0 errors, 17 of 17 files pack, and test:lessons holds 657 properties, 0 failed, in UTC, New York and Shanghai. Not
+fixed: "Glass company", "Tile company", "Countertop company", "Cabinet company", "Deck company" and "Patio company"
+still plan as shops, since each also names a store or a maker; and of the same 130 businesses, a secondhand or precious
+metals dealer, a gold buyer, a scrap metal recycler, a cannabis dispensary, a tanning salon, a summer camp, a kennel, a
+cosmetology school, a medical transportation company and an optometrist get no step for their trade either.
+
+### 2026-12-11: trucking companies, freight brokers, taxis and limousines
+
+Run for 34 ways of naming a trucking firm, a freight broker or a taxi, limousine, shuttle or charter bus company
+("Trucking company", "Hotshot trucking", "Freight broker", "Smith Trucking", "Lone Star Freight", "Taxi company", "Limo
+service", "Black car service", "Airport shuttle service", "Smith Limo LLC") in Houston, New York, Chicago, Los Angeles,
+Miami and Seattle (204 lines): none got a step for the carrier's registration or the vehicle-for-hire licence, all 34
+went on the SS-4 as Retail, and "Freight carrier" and "Motor carrier" started no account (12 lines). Now all 204 start
+an account with the trade's licence step (the state agency and FMCSA for a carrier, the state or the city for a vehicle
+for hire, with FMCSA's USDOT number and operating authority, New York City's TLC and California's Public Utilities
+Commission in its plain text) and go on the SS-4 as Transportation & warehousing. 17 names in Chinese, Spanish,
+Portuguese, French and German (貨運公司, 出租車公司, 豪華轎車服務, "Transportes García", "Fletes López", "Taxi Dupont",
+"Taxiunternehmen Schmidt") went from no trade to theirs, and abroad a trucking firm, a freight broker, a taxi and a
+limousine service in Toronto, London, Paris and Sydney each get a row for the country's road transport or taxi authority
+(16 lines, none before). 54 look-alikes plan as before ("Food truck", "Tow truck company", "Truck stop", "Truck driving
+school", "Trucking software", "Water taxi", "Taxi app", "Taxi Museum", "Limousine dealer", "Uber Eats driver",
+"Transportes públicos", "Transportes escolares García", "Fletes y mudanzas García", and "Dog taxi", a pet care
+business). Of the 7,080 probe lines only the 40 "Trucking company" lines changed, each by its kind and the new step;
+every other suite ran as on main. test:lessons holds 655 properties, 0 failed, in UTC, New York and Shanghai.
+Not fixed: a rideshare driver gets no vehicle-for-hire step (New York City's TLC licenses each driver; who licenses one
+elsewhere wasn't read); "Box truck business" stays a shop (NOT_TRADE reads "box"); a carrier still gets California's
+seller's permit and Texas's sales tax permit, as a mover and a tow company do (whether those states tax carrying goods
+or people wasn't read); FMCSA's USDOT number is named in the state row and its plain text, not as a federal step of its
+own with its fee.
+
+### 2026-12-10: service firms that name their clients
+
+Run for firms that serve a kind of business and name it before their service: 24 kinds of client (restaurants, bars,
+breweries, wineries, liquor stores, groceries, food trucks, pharmacies, daycares, salons, gyms, hotels, clinics, funeral
+homes, nursing homes, pawn shops and more) before 36 services (media, trade bodies, brokers, funds, expediters, pest
+control, grease traps, linen, signs, uniforms, loyalty programs, consulting, accounting, staffing, law, marketing,
+cleaning, software, apps) in Chicago (864 lines), each compared with "Small business <service>" for its steps and its
+kind. 432 took 974 of their clients' steps (food, alcohol, TTB, DEA and seven licensed trades), 138 more took their
+clients' kind on the SS-4 and 18 started no account. Now servedOut knows those services, a kind counts only where its
+words reach the service's own, pest control for a shop is pest control, and the first screen reads the clients as a
+business. Measured: 0, 2 (both apps, which sell what they name) and 0; 11 trades whose words run into the service (home,
+termite, mold, elevator and septic inspection, bail bonds, real estate, firearms) and laundromats keep theirs, and none
+of the 7,080 probe lines moved. Then the clients after the service: 17 kinds of client after the 36 services, joined by
+"for", "serving", "helping", "that serves" or "who serves" (3,060 lines): 1,943 took 3,916 of their clients' steps, 258
+their kind and 197 started no account; now 0 of them differ, and 14 of 32 longer lines that name their clients read
+better ("Pest control service for restaurants and food trucks" took a restaurant's food steps). Not fixed: "Coffee
+podcast" and "Podcast" alone start no account; "Delivery service for restaurants", "Equipment for restaurants" and
+"Brewery serving restaurants" are read as restaurants; a pet business named "for dogs" takes its human twin's trade
+("Daycare for dogs" a child care licence, "Hotel for dogs" lodging, "Nursing home for dogs" a care home's).
+
+### 2026-12-10: businesses that care for animals
+
+Run for 53 services that a business for people offers too (daycare, hotel, boarding, kennel, nursing home, hospice, home
+care, massage, spa, salon, gym, school, training, dentist, clinic, hospital, physical therapy, rehab, acupuncture,
+chiropractor, sitter, walker, taxi, ambulance, funeral home, cemetery, crematory, photographer, camp, shelter, insurance
+and more) for dogs, cats, pets, puppies and horses, named both ways ("Daycare for dogs", "Dog daycare"), in Chicago (530
+lines), read for the account, the trades, the kind and the steps. 176 took a licence for the care of people (a hotel's,
+a funeral director's, a care home's, a clinic's, a massage therapist's, home health's, a child care centre's), 37 more
+went on the SS-4 as a business for people, and 203 started no account. Now one reader says whether a business serves
+animals; such a business takes none of the people's licences, its medical care is a vet's (541940), its cemetery or
+crematory a pet cemetery (812220) and the rest pet care (812910), and its account starts. Measured: 0, 0 and 10 (all pet
+insurance, as "Insurance" alone starts none); 19 businesses for people that name animals (a pet friendly hotel, a hotel
+for dog lovers, a cat cafe, a horse riding school, a daycare for kids and dogs) keep their trade and kind, 77 such lines
+read as before, and none of the 7,080 probe lines moved. This fixes the service firms run's open item on pet businesses.
+Not fixed: "Dog therapist" stays a shop (a therapist for dogs, or a therapy dog's handler: the line doesn't say), and
+"Dog bakery" and "Bakery for dogs" are read as a shop and a bakery, so the second takes a bakery's food steps.
+
+### 2026-12-10: Mortgage brokers and lenders, sales tax
+
+Run for 20 ways of naming a mortgage broker or lender ("Mortgage broker", "Mortgage loan originator", "Smith Mortgage",
+"Garcia Home Loans", "Smith Lending", "Préstamos García", 房贷经纪) in Houston, Austin, New York, Buffalo, Los Angeles, San
+Diego, Columbus, Phoenix, Minneapolis and Milwaukee (200 lines): every one got California's seller's permit or the
+state's sales tax permit, though a lender sells no goods and none of those states taxes a loan (Texas Pub. 96-259; New
+York's "Sales of services are generally exempt"). Now none does, and each keeps its lender's licence step. Hartford, Des
+Moines and Miami keep their permits, as a financial advisor does there (Connecticut's and Iowa's lists weren't read for
+loans). 18 look-alikes in eight cities (144 lines: "Mortgage software company", "Mortgage broker and insurance agency",
+"Pawn shop", "Bakery to pay the mortgage") plan as before. Of the 680 English firm names, "Smith Mortgage" and "Lone
+Star Mortgage" lost the two permits in Houston and Sacramento and took the sign permit "Mortgage broker" gets in
+Houston; the 7,080 probe lines, the Italian, German, French, Portuguese and Spanish twins, their look-alikes and the
+1,504 English look-alikes didn't change. test:lessons holds 651 properties, 0 failed, 107,840 cases, in UTC, New York
+and Shanghai.
+Not fixed: payday, title and other loan shops still get the permits; a travel agency does too, since one that sells
+hotel rooms may have to register in New York (not checked); "Mortgage and title insurance" reads as a shop with no
+trade; "Loan officer" gets no lender's licence step; a taxi, limousine, chauffeur or rideshare business gets no
+vehicle-for-hire licence step, and a trucking company no USDOT number.
+
+### 2026-12-10: Italian and German firm names, trade first
+
+Run for 54 Italian firm names with "Rossi" or "Bianchi e Figli" after them in Brooklyn, Providence and Milano (324
+lines) and 57 German ones with "Müller" or "Schmidt & Söhne" after them in Milwaukee, Berlin and München (342 lines),
+each against its English twin ("Idraulica Rossi" and "Plumber", "Studio Legale Rossi" and "Law firm", "Elektro Müller"
+and "Electrician", "Steuerberatung Müller" and "Tax preparation service"), comparing the account, the kind, the licensed
+trades and the full sorted list of the plan's steps. 207 Italian and 240 German lines differed, 189 and 240 of them with
+no account; now 12 Italian differ, all "Enoteca" or "Fabbro", and 18 German, all "Installateur", "Kosmetik" or
+"Reinigung", words left out because each names two trades or a wine bar as often. The rows go in the same table as the
+French and Portuguese ones (src/forms/twins.ts). Two draft rows were wrong in a way only the run showed:
+"renovierungen?" reads "Renovierunge" or "Renovierungen" but not "Renovierung", and "industriali?" missed "Industriale"
+in "Ottica Industriale Rossi". German capitalizes every noun, so "Elektro Großhandel Müller", "Bau Maschinen Müller" and
+"Optik Komponenten GmbH" looked like names; 41 look-alikes in Houston and Montréal (82 lines) now read as before, but
+"Taxi Museum", which the French row made a taxi company, now starts no account. The French, Portuguese and Spanish
+twins, their 49 look-alikes, the 1,504 English look-alikes, the 7,080 probe lines and the 680 English firm names didn't
+move. Not fixed: the five left-out words; Dutch, Polish and other languages that name a firm for its trade first.
+
+### 2026-12-10: French and Portuguese firm names, trade first
+
+Run for 68 French firm names with "Dupont" or "Tremblay et Fils" after them in New Orleans, Montréal and Paris (408
+lines) and 63 Portuguese ones with "Silva" or "Oliveira e Filhos" after them in Newark, Orlando and Framingham (378
+lines), each against its English twin ("Électricité Dupont" and "Electrician", "Assurances Dupont" and "Insurance
+agency", "Contabilidade Silva" and "Accounting firm", "Guincho Silva" and "Towing company"), comparing the account, the
+kind, the licensed trades and the full sorted list of the plan's steps. 270 French and 234 Portuguese lines differed,
+264 and 231 of them with no account; now 12 French differ, all "Crédit" or "Garage", and 24 Portuguese, all "Pintura",
+"Pinturas", "Buffet" or "Bebidas", words left out because they name a bank, a bar or gym in English, paint, a sideboard
+or drinks as often. 49 look-alikes in Houston and Montréal (98 lines: "Sécurité informatique", "Garage Door Pros",
+"Crédit Agricole", "Pressing Matters", "Renovation Hardware", "Segurança do Trabalho") read as before. Of 1,504 English
+names that start with "Construction", "Renovation", "Pressing", "Taxi", "Voyages" or "Couverture" (in Houston and
+Montréal), a first draft turned "Construction Barbershop", "Construction Moving" and "Renovation Motorsports" into
+contractors and "Garage Bar" into a repair shop; now none that read as a business of its own changes, and 182 lines that
+read as a bare shop now plan as the twin ("Construction Group", "Renovation Partners", "Voyages Partners"). A second
+look kept "Construction Cleaners" and "Renovation Lighting" as written: a cleaner and a lamp shop are no contractors.
+None of the 7,080 probe lines, the 680 lines of English firm names or the 432 Spanish ones moved. Not fixed: the five
+left-out words; Italian and German firm names.
+
+### 2026-12-10: Spanish firm names, trade first
+
+Run for 72 Spanish firm names with "García" or "López Hermanos" after them in Houston, Los Angeles and Chicago (432
+lines), each against its English twin ("Seguros García" and "Insurance agency", "Abogados García" and "Law firm", "Uñas
+García" and "Nail salon", "Grúas García" and "Towing company", "Ferretería García" and "Hardware store"), comparing the
+account, the kind, the licensed trades and the full sorted list of the plan's steps. 264 of the 432 differed from their
+twin and 41 of the 72 names started no account; now 6 differ, all "Tortillería", which plans a food handler step that
+"Tortilla shop" doesn't (the twin's gap, not fixed here). The bare words (216 lines) went from 132 to 24 wrong:
+"Abogados", "Contadores", "Contabilidad", "Jardinería", "Limpieza", "Transportes" and "Fletes" alone start no account,
+as "Lawyers", "Accounting" and "Cleaning" alone don't. Of 44 lines whose words name another thing ("Unas tortillas",
+"Préstamos de libros", "Grúas industriales", "Estética canina", "Cirugía estética", "Productos de limpieza", "Mecánica
+de precisión", "Impuestos sobre ventas", "Marketing para abogados"), all read as before except "Viajes Seguros", now a
+travel agency, and "Contadores de agua García" (water meters), whose kind reads as accounting since servedOut cuts it to
+"Contadores"; it starts no account, and the sales tax readers already read it so. None of the 7,080 probe lines or the
+680 lines of English firm names moved. Not fixed: "Unas" typed without its tilde; "Vinos García"; Portuguese and French
+firm names.
+
+### 2026-12-10: more firms named for their trade, checked step by step
+
+Run for 39 trade words after 3 names in Houston, Sacramento and Chicago (351 lines), each against its twin ("Smith
+Nails" and "Nail salon", "Smith Drug" and "Pharmacy", "Smith Law" and "Law firm", "Smith Insurance" and "Insurance
+agency"), comparing the account, the kind, the licensed trades and the full sorted list of the plan's steps, and for 170
+words after 2 names in 2 places (680 lines). 342 of the 351 differed from their twin; now none does. The 9 that matched
+before were "Garcia & Sons Insurance" and "Garcia & Sons Staffing" in the three places and the three Realty lines in
+Chicago; PR 245's run said every "Smith Insurance" planned as its twin, but it compared the trade list, not the steps,
+and the plan had dropped the insurance agency licence. In the wide run 148 of 680 started no account; now 40 do (Ammo,
+Cellars, Flowers, Homes, Meats, Music, Seafood, Spirits, Tea and Vision, which name a shop as often as something else),
+and every line that moved (132) is one of 33 words, each with its own steps. 32 lines whose words name another thing
+("Rusty Nails", "Chocolate Liquor", "Coffee Brewing", "Power Transmission", "War on Drugs", "Time Travel", "Student
+Loans", "Martial Law", "Learn Welding") read no firm's kind or trade, and of the 7,080 probe lines only "Kavanagh
+Insurance" moved: it now has its insurance agency licence in all 40 places. Not fixed: a trucking firm's USDOT step;
+whether an ammunition store needs a federal firearms licence; "Fencing company".
+
+### 2026-12-10: specialty contractors, and firms named for a licensed trade
+
+Run for 25 "<trade> contractor" lines and 17 installer, company and painter lines in Sacramento against "General
+contractor", for 28 trade words after 3 names in Houston, Sacramento and Chicago (252 lines) against their twins ("Gun
+shop", "Pawn shop", "Moving company", "Painting contractor"), and for 112 broad words after 5 names in 3 places (1,680
+lines). All 42 contractor lines took a shop's kind with no contractor's licence step (the fire sprinkler, elevator and
+swimming pool contractors, tried first, had theirs); now all 42 plan as a general contractor does. 234 of the 252 named
+firms differed from their twin; now none does. In the wide run 750 of 1,680 started no account; now 585 do, and every
+line that moved is one of 13 words (Guns, Pawn, Moving, Alarm, Septic, Motors, Motorsports, Fence, Pools, Asphalt, Tile,
+Painting, Garage Doors), each with its licence step. 27 lines whose words name a job, a store, a maker, art, a game or a
+toy read as before, and none of the 7,080 probe lines moved. Not fixed: "Fencing company" (a fence builder or a fencing
+club); a name before Glass, Carpet, Doors, Granite or Countertops; "Smith Nails", "Smith Liquors", "Smith Brewing",
+"Smith Lawn Care", "Smith Auto"; trucking's USDOT step.
+
+### 2026-12-10: firms named for their trade after a name of their own
+
+Run for 46 trade and service words after 7 names ("Smith Electric", "Lone Star Dental", "Garcia & Sons Insurance", "Bay
+Area Staffing", "Golden Gate Yoga", "ABC Law Group") in Houston, Sacramento, Chicago and Brooklyn (1,288 lines), each
+against its plain twin ("Electrician", "Dental office") for the account, the kind, the licence and the sales tax permit,
+and for 97 words after 5 names in 3 places (1,455 lines). 1,092 of the 1,288 started no account and 112 took a shop's
+kind with no licence step; now 1,288 plan as their twin, 26 lines whose words are the client's own work or name another
+thing ("Restaurant construction", "Social security", "Smith Electric Supply", "Upcoming events") read as before, and of
+the 7,080 probe lines only "Kavanagh Insurance" moved (it now starts, in all 40 places). In the wider run 690 of 1,455
+started none; now 225 do. The same trade words after 26 businesses a firm serves ("Restaurant electrical", "Hotel
+security", "Bar staffing", "Hair salon cleaning", "Restaurant insurance"; 338 lines in Sacramento): 164 differed from
+their twin, now 10 do: "Nursing home insurance", read as home insurance, and the same 9 consulting lines, which keep a
+shop's steps by design. Not fixed: a name before Auto, Motors, Pools, Fence, Tire, Transmission, Music, Media,
+Solutions, Technologies, Trading, Supply, Wholesale, Learning or Windows; a trucking firm gets a sales tax permit and no
+USDOT step, as "Trucking company" does; "Restaurant construction" is a restaurant on the SS-4, as before.
+
+### 2026-12-10: food words inside other words and place names
+
+Run for 81 businesses that serve no food, named for their town or district (Sacramento, Kitchener, Hell's Kitchen,
+Oyster Bay, Diamond Bar, Bar Harbor, Tavernier, Augsburg, Salzburg, Freiburg, Pittsburgh) or holding a food word inside
+another word ("Ferramenta", "Faturamento", "Sushil", "Pizzazz", "McAfee", "Bürger", "Sandwich panel"), and 52 food
+places as controls, in 17 places from Sacramento to Rome, São Paulo and Hamburg, with a scan of all 269,283 words in
+the repo's own text. 68 of the 81 read as restaurants; now 2 do (Sandwich, MA), all 52 controls read as before, 13 of
+698 scanned words no longer read as food and none newly does, and none of the 7,080 probe lines moved. Not fixed: towns
+named for a food (Sandwich, Tea, Coffeeville); "X Kitchens" fitters; and many of the 81 start no account at all, as a
+name before a trade word ("Sacramento Electric", "Smith Dental", "X Hardware", "X Events") or a bare German or Italian
+trade noun ("Spedition", "Malerbetrieb", "Umzüge", "Ferramenta") reads as no business, with or without the food word.
+
+### 2026-12-10: trades named before their clients in other languages
+
+Run for trades, movers, security firms, installers and suppliers in Spanish, French, Italian, Portuguese and German (121
+trades at 13 places, from Madrid and Mexico City to Montréal, São Paulo and Vienna) before "para", "pour", "per" or
+"für" and 12 kinds of client (1,452 lines), each compared with the trade alone for the account, the kind and the steps.
+Of the 816 whose trade starts an account alone, 610 differed: 296 took a food or drink place's kind and steps, 260 a
+shop's kind with their client's licence, and 54 started none; of the 508 whose trade starts none alone, 415 took a
+client's step. Now servedOut reads the trade first there (tradeFirst) and the service kind cuts with it. Measured: 852
+of 852 get the trade's own steps and kind, the 600 whose trade starts none alone start with no client's step, and none
+of the 7,080 probe lines moved. Not fixed: clients after "de" ("Plomero de restaurantes"); two trades joined
+("Fontanero y electricista para restaurantes", "Plumber and electrician for restaurants"); a locksmith, roofer, heating
+firm, installer or supplier named alone in these languages ("Cerrajero", "Dachdecker", "Chauffagiste") starts none;
+a food supplier ("Fornitore alimentare", "Proveedor de alimentos") reads as a shop; and a business for animals in these
+languages ("Guardería para perros", "Hotel para perros", "Farmacia para mascotas") still takes the licence for people.
+
+### 2026-12-10: trades named after their clients
+
+Run for 67 trades and services after 16 kinds of client ("Restaurant plumber", "Bar POS installer", "Pharmacy
+electrical contractor", "Brewery locksmith") in Chicago (1,072 lines), each compared with the trade alone for the
+account, the kind and the steps. Of the 800 whose trade starts an account alone, 351 differed: 335 took their client's
+kind and 322 their clients' licensed steps; a "Liquor store plumber" and a "Nursing home security company" read as no
+trade. Now servedOut reads a trade or a supplier after one of those clients at the start of a line, and a trade's own
+"not" reads the trade's words there. Measured: 784 of the 800 get the trade's own steps and kind (449 did), and none of
+the 7,080 probe lines moved. Not fixed: a delivery service named after its clients ("Pharmacy delivery service",
+"Restaurant delivery service") stays the business it names, since it may deliver its own goods (16 lines); a broker,
+distributor, inspector, printer, technician or remodeling named after its clients still takes the client's kind where
+the trade alone starts none (83 lines), since each can be a job title or the client's own work; and a line that joins
+two clients ("Restaurant and bar plumber") keeps both.
+
+### 2026-12-10: professions named with their field
+
+Run for 63 professions said alone and after seven words that say which (private, mobile, independent, certified,
+professional, freelance, local) in Chicago (504 lines), then on the seven whose kind the plan already knows, said with
+their field, at four places (68 lines), each compared with the firm they name. "Math tutor", "Spanish translator",
+"Medical interpreter", "Tax accountant" and "Immigration lawyer" started no account (60 of 68), while "Tutoring",
+"Translation services", "Accounting firm" and "Law firm" did. Now they count after the word that says which, as a
+photographer does, and "Find a", "Hire a" and "Recommend a" read as a search. Measured: 68 of 68 start with their firm's
+steps and kind, no job title starts one, and none of the 7,080 probe lines moved. Not fixed: a profession the plan reads
+as a shop still starts none with its field, except after "Freelance": an instructor, teacher, nanny, caregiver, stylist,
+organizer, developer, writer, editor, illustrator, animator, programmer, inspector, counselor, doula, midwife,
+nutritionist, dietitian, officiant, musician, magician, bartender, baker, detailer, welder, carpenter, courier, driver,
+architect, engineer or agent. Each needs its own kind first, or it would get a shop's steps.
+
+### 2026-12-10: trades, makers and suppliers that name their clients
+
+Run for 45 trades, makers and suppliers before 15 kinds of client, joined by "for", "serving", "that serves" or "who
+helps", in Chicago (2,700 lines), each compared with the trade alone for the account, the kind and the steps. Of the
+1,920 whose trade starts an account alone, 664 took their clients' steps (a restaurant's food licence, a bar's liquor
+licence, a pharmacy's DEA registration) and 538 started none; of 364 that started one though the trade alone doesn't,
+172 took their clients' steps; and a brewery, winery or distillery serving restaurants or bars was a restaurant or a bar
+on the SS-4. Now servedOut reads a trade, a maker or a supplier before "for" and the words like it, the first screen
+reads the firm's own words, and a maker's kind comes from its own words. Measured: 0 of the 1,920 differ from the trade
+alone, 0 of the 364 take their clients' steps, and none of the 7,080 probe lines moved. This fixes the service firms
+run's open items on "Delivery service for restaurants", "Equipment for restaurants" and "Brewery serving restaurants".
+Not fixed: 13 trades start no account alone or with clients that aren't a business ("Photographer", "Lawyer",
+"Accountant", "Architect", "Painter", "Tutor", "Courier"); "Food delivery for restaurants" keeps its food steps; and a
+brewery or a cidery gets Chicago's food licence, plan review and sanitation, while a winery or a distillery gets none.
+
+### 2026-12-10: food stores in more languages
+
+Run for 61 words for a grocery, a butcher, a fishmonger, a greengrocer, a corner store or a liquor store in the
+languages of the same 17 countries, each in a city of its own country and in Chicago (122 lines), read for the account,
+the kind, the steps the English name gets in Chicago and alcohol, with 11 lookalike businesses as controls. All 122
+started no account, none of the 61 in Chicago got a food step, and 5 of 9 alcohol answers were wrong. Now the six store
+lists start with those countries' words, held to their endings where a stem names something else too (гастроном-,
+alimentar-, Hentes). Measured: 0, 0 and 0; the controls are unchanged, and only the 160 lines with these words moved in
+the 7,080-line probe. This fixes the food words run's open item on grocery and butcher words. Not fixed: a line in Latin
+letters that isn't English keeps its own words on line 10.
+
+### 2026-12-10: food words in more languages
+
+Run for 64 words for a bakery, a café, a restaurant, an ice cream shop or a bar in the languages of 17 countries
+Placetta reads but doesn't speak (Polish, Czech, Slovak, Hungarian, Romanian, Greek, Hebrew, Ukrainian, Serbian,
+Croatian, Slovenian, Bulgarian, the Baltics, Persian, Urdu), each in a city of its own country and in Chicago (128
+lines), read for the account, the kind, Chicago's food steps and alcohol, with 9 lookalike businesses as controls. 116
+of 128 started no account or were read as the wrong kind, 57 of 64 in Chicago got no food step, and 7 of 12 alcohol
+answers were wrong. Now the five other-language food lists start with those countries' words, and the alcohol test
+reads them with accents off. Measured: 0, 0 and 0; the controls are unchanged. This fixes the printable-letters run's
+open item on Polish, Romanian and Czech food words. Not fixed: grocery and butcher words (Sklep spożywczy, Potraviny,
+Řeznictví, Măcelărie) start no account; a line in Latin letters that isn't English keeps its own words on line 10.
+
+### 2026-12-10: letters a US form can't print
+
+Run for 14 lines for a restaurant, a café or a bakery in Vietnamese, Turkish, Hungarian and Polish words in 10 US cities
+(140 lines), read for the account and every US form's values against what an agency's PDF prints; line 10 for 8 lines,
+the SS-4's lines 1 and 7a for 5 name pairs, and 9 sample lines for the check before approval. 130 of 140 put a letter
+the PDF can't print on a US form (the SS-4's line 10, and Houston's, Illinois's, New York's, Washington's and Boston's
+activity lines), which the fill leaves out and the read-back then refuses; 3 of 5 name pairs went on as typed; 5 of 9
+sample lines were misjudged. Now a value on a US form is written the way US records write it when the form can't print
+one of its letters (src/forms/printable.ts), and the check before approval names the letter. Measured: 0 of 140, 0 of 8,
+0 of 5, 0 of 9. This fixes the other-scripts run's open item on Latin letters outside Latin-1. Not fixed: Polish,
+Romanian and Czech food words (Pierogarnia, Cukiernia, Brutărie, Cofetărie, Hospůdka) start no account; a line in Latin
+letters that isn't English (Nha hang Viet, Panadería) keeps its own words on line 10, not the kind's English.
+
+### 2026-12-10: words in other scripts on US forms
+
+Run for 26 words for a restaurant, a café, a bakery, a bar or a caterer in Korean, Japanese kana, Russian, Arabic, Thai,
+Hindi, Bengali, Tamil and Amharic, in 10 US cities (260 lines), read for the account, every US form's values and the
+SS-4's line 10; 16 sample lines for the check before approval, 6 addresses, 8 plan review responses, and 5 lines in
+Latin letters as controls. All 260 put the word as typed on a US form (line 10, and the activity lines of Houston, New
+York, Illinois and Washington), 9 of 16 sample lines were taken, 3 of 6 addresses read and 4 of 8 responses not
+flagged.
+Now any letter that isn't Latin is kept off a US form (OTHER_SCRIPT, src/validate.ts), and a line in another script
+names its kind in English. Measured: 0 of 260, 0 of 16, 0 of 6, 0 of 8; the 5 controls as before; abroad only Dubai's
+activity for "مطعم" changed, to "Restaurant". This fixes the caterers run's open item on 케이터링. Not fixed: a business
+named in Greek or Hebrew (Ταβέρνα, מאפייה) starts no account; Latin letters outside Latin-1 (ł, ő, ă) are taken by the
+check before approval but may not print on an agency's PDF, which the read-back catches only after filling.
+
+### 2026-12-10: caterers
+
+Run for caterers: 25 ways of saying it (English, Spanish, Portuguese, French, German, Korean, Japanese) in 10 cities
+and 6 in Chinese, 298 lines, read for the account, the city's food steps, the SS-4's kind and the caterer boxes on
+Florida's licence and Austin's plan review; 11 non-caterers (catering supplies, vans, software, staffing, a consultant,
+a banquet hall, a Caterpillar dealer); 8 controls. All 298 were wrong: 100 started no account ("Caterer in Austin, TX",
+"Banquetes", 케이터링, 仕出し), 68 got no food step ("Wedding caterer", every Chinese one), and the other 130 were a
+full-service restaurant (722511) on the SS-4; 3 non-caterers got a restaurant's food steps. Now a caterer is read in
+eight languages, is a caterer (722320) on the forms and fills Florida's and Austin's Caterer boxes. Measured: 0 of 298
+wrong, 0 of 11 non-caterers fed, 7 of 8 controls as before ("Catering trailer" is a caterer now, same plan). This fixes
+the meal prep run's open item on a caterer's SS-4 kind. Not fixed: a catering trailer gets a kitchen's steps, not a
+truck's; a plain "Banquet hall" is not read as a caterer ("Banquet hall with catering" is); "Contract food service
+company" and "Food service contractor" (722310) are a retail store on the SS-4; 케이터링 and other words in a script
+that is not Latin or Chinese go onto the SS-4's line 10 as written.
+### 2026-12-10: a long line's reading time, inside the suite
+
+Not a flow run: the markets pull request's CI failed `test:lessons` on a 2,000-character line read in 117 ms (the limit
+is 100). The five lines of that property were timed inside a full `test:lessons` run, three runs on each branch: 40 to
+57 ms on the meal prep and markets branches alike (4 to 15 ms alone). The cause is V8's regexp interpreter on two-byte
+text late in the process, and three tries of each kind's pattern; now 20 to 25 ms on first read and 7 to 9 after.
+What every line is read as is unchanged: the verbs, zh, en and pv probes, every property and the jurisdiction sweep.
+
+### 2026-12-10: markets, mezcal bars and brewing gear
+
+Run for 512 lines in 10 cities, read for the account, the city's food steps, the alcohol test and the SS-4's kind: 222
+markets (mercado, mercadito, mercadinho; 14 markets named for a country or a people in Chinese), 50 meat and fish
+markets, 60 mezcalerías, tequilerías and pulquerías, and 180 businesses that sell a brewery's, winery's or distillery's
+equipment, packaging or labels, run tours of them or run a pub crawl; and 47 controls. 402 were wrong: 212 markets and
+50 meat or fish markets started no account or got no food step, the 60 bars started no account, 70 gear or tour
+businesses got a food licence and 40 an alcohol permit. Now a mercado is a grocery (a mercado de carnes a butcher, de
+mariscos a fishmonger), a country's market in Chinese a grocery, the three bars drinking places, and brewing gear,
+tours and crawls neither food nor alcohol. Measured: 0 of 512 wrong, the 47 controls' plans as before. This fixes two
+of the makers of alcohol run's open items ("Brewery equipment supplier", "Mezcalería"). Not fixed: "Brewery District
+apartments" still gets a food licence, as the place's name holds a food word; "Wine tours in Napa, CA" starts no
+account (no business word); 夜市摊位 starts no account; a food pantry gets no food step.
+
+### 2026-12-10: meal prep and meal delivery
+
+Run for businesses that cook meals ahead to sell or deliver: 30 ways of saying it (meal prep, prepared and healthy
+meals, Meals on Wheels, meal kits; Spanish, Portuguese, French, German, Italian, Japanese and Korean) in 10 cities and 6
+in Chinese (348 lines), read for the account, the city's food steps and the SS-4's kind; and 13 lines that only name
+meals (containers, an app, a coach, a driver, bone meal, cornmeal). All 348 were wrong: 196 started no account, 110 of
+the rest got no food step, and every one that started was a retail store on the SS-4. Now the food test reads a meal
+business in nine languages, and its kind is a meal preparation service (food service, no NAICS code) or a meal kit
+service (retail). Measured: 0 of 348 wrong, 0 of 13 controls read as a meal service, before or after. Not fixed: a
+personal chef, who may cook in the client's kitchen, is still a shop with no food step; "Meal prep truck" gets a
+kitchen's steps, not a truck's; a caterer's SS-4 kind is a full-service restaurant (722511), not a caterer (722320).
+
+### 2026-12-10: makers of alcohol
+
+Run for businesses that make alcohol: 23 words for a brewery, a winery, a cidery, a meadery or a distillery (English,
+Spanish, German, Italian) and 18 in Chinese, in 10 cities (392 lines), read for the account, TTB's step, the state's
+step, the seller's licences and the SS-4's kind; 15 non-makers (kombucha, root beer, lavender oil, brewery equipment, a
+winery consultant, 酱油酿造厂); and 6 sellers as controls. All 392 were wrong: 60 started no account, none got TTB's approval
+to make what it makes, 143 got a bar's, restaurant's or store's licence or the dealer registration, 322 were a store or
+a bar on the SS-4; 3 non-makers got an alcohol step. Now a maker gets TTB's Brewer's Notice, bonded winery or distilled
+spirits plant (quoted from TTB's pages, read with WebFetch: the shell can't reach ttb.gov), the state's maker's licence
+row and a Manufacturing kind with its NAICS code. Measured: 0 of 392 wrong, 0 of 15 non-makers pour, controls as before.
+Not fixed: the three TTB approvals have no filing route yet (team only in docs/FILING_COVERAGE.md); a brewery's first
+screen chip is Restaurant, so a brewery with no taproom still gets the city's food steps, and "Brewery equipment
+supplier" or "Brewery District apartments" a food licence; "Mezcalería" (a mezcal bar) starts no account.
+
+### 2026-12-10: Chinese dishes, a second batch
+
+Run for 115 more Chinese food words (dishes, cuisines, sweets, bakeries: 小笼包, 肉夹馍, 牛肉面, 日料, 自助餐, 宵夜, 酸菜鱼, 蛋挞, 鸡蛋仔) in
+New York and Los Angeles, alone and as a shop, read for the account, the food steps and the SS-4's kind; the same shops
+in Traditional in three cities; 19 tool shops and other controls (豆浆机, 烤鱼炉, 牛排刀, 外卖配送公司, 小面积服装店, 家私店); and the
+nightclub, fish market and wet market lines. Of 230 lines, 136 started no account, 25 got no food permit and 30 went on
+the SS-4 as Retail; a 宵夜店 got a liquor licence, a 酸菜鱼店 was a fish market and a 菜市场 got no food licence. Now the plan,
+the chip and the SS-4 read one list of Chinese dishes, sweets and bakeries in both scripts. Measured: 2 of the 230 start
+no account (清真, left as it is), none lacks food steps or is Retail, and the controls are as before. Not fixed: a 点茶教室 (a
+tea ceremony class) is read as a tea shop.
+
+### 2026-12-10: the sample's mapping answer, with the place written first
+
+Run for the sample's answer to a request to map licenses, written in Chinese with the place right before the business:
+25 requests (a country and a business, a country and a cuisine, a city-state, a city, a town the registry doesn't know,
+Traditional, and no place at all), read for the place, the business and the answer's words; and the first screen's read
+of the same lines after 在. 20 were answered wrong: 日本拉面店 was a 面店 in a town named 拉, 泰国餐厅 a 厅 in a town named 餐, and a
+request with no place said "San Jose, CA的". Now only a place the registry knows is read first, a country before what it
+serves is the cuisine, and the business's own city is named in Chinese. Measured: all 25 answer as they should. Not
+fixed: 印度咖喱店 is mapped in India.
+
+### 2026-12-10: Chinese words for food places
+
+Run for the Chinese words for what a food place serves: 55 food places (酒家, 茶楼, 大排档, 车仔面, 便当, 鸡排, 豆花, 烧味) in
+New York, Los Angeles and San Francisco in both scripts, each read for its account, its food steps and its kind on the
+SS-4; 46 controls (a 便当盒 wholesaler, a 烤肉架 shop, a 包子机 seller, 餐具, 茶叶店, 喫茶店, 便当机场店, 烤肉夹馍) and the
+English twins; and the Chinese, English and provinces probes. 42 lines started no account, 33 got no food permit and 66
+went on the SS-4 as Retail. Now the chip, the plan's food test and the SS-4's kind read these words in both scripts, and
+a food's tools and boxes are no food place. Measured: 3 lines start no account (夜市摊位), none lacks the food steps and
+none is Retail; the 16 tool shops have no food steps (12 had them before). Not fixed: a 餐盒 shop, a 月饼礼盒 shop.
+
+### 2026-12-10: places abroad written in Traditional Chinese
+
+Run for places abroad written in Traditional Chinese: every Chinese name of a place abroad the registry holds (625
+cities, towns and countries) in a Simplified line and its Traditional twin; 127 of Taiwan's and Hong Kong's names beside
+the mainland's; 138 lines naming 46 places in 3 ways to say it; controls with everyday words (冰糖雪梨, 桃园餐厅, 長壽麵館, 時裝店);
+and the Chinese, English, provinces and Traditional US city probes. 299 Traditional twins started no account and 24 more
+read otherwise; 雪梨, 杜拜 and 蒙特婁 started none in either script, 在肯亞開設奶茶店 was in a city named 肯亞. Now a place is read in
+Traditional through a fold of its own (`simpPlace`, src/zhFold.ts) and with Taiwan's names (`TW_NAMES`,
+src/plan/line.ts), only where a place is read. Measured: 624 of 625 twins start the same account, 125 of 127 of Taiwan's
+names read as the mainland's do, and no Simplified line changed. Not fixed: 在桃園開奶茶店, towns abroad by their Chinese names
+(北温哥华), and 圣地亚哥（智利）.
+
+### 2026-12-10: US cities written in Traditional Chinese
+
+Run for sign-up lines in Traditional Chinese: 42 ways to write 32 US cities (with Taiwan's names) in 4 ways to say it;
+1,680 Traditional twins of Simplified lines (35 ways to name a city, 12 businesses, 4 ways to say it), each whole plan
+compared; 15 lines with a state or country before the city; 183 lines naming 61 places in both scripts, most of them
+abroad, among them a city's name two countries share (奥克兰, 圣地亚哥) with and without a country before it; and the Chinese,
+English and provinces probes. 140 of the 168 city lines and 1,392 of the 1,680 twins started no account; 新西兰奥克兰 was
+Oakland and 智利圣地亚哥 San Diego. Now the city list and the region words read both scripts on the line as typed
+(`eitherScript`, src/zhFold.ts), with Taiwan's names for Houston, San Diego and five states, and a country written right
+before a shared city's name makes it that country's city (src/plan/line.ts). Measured: all 168 start, all 1,680 twins
+start the same account with the same plan as the Simplified line, and no Simplified line changed. Not fixed: cities
+abroad written in Traditional (臺北, 多倫多, 倫敦), and a country before a US city that has no city of that name (日本洛杉矶拉面店).
+
+### 2026-12-10: a second run of services the state licenses
+
+Run for the services the entry below left without a row: 33 ways to name a tax preparer, a bail bond agency, an
+auctioneer, a real estate appraiser, a land surveyor, an optician, a hearing aid dispenser, a notary, a water well
+driller, a septic service, an elevator contractor and a fire protection contractor, each in Austin, Los Angeles and
+Brooklyn and read for its kind on the SS-4; 76 licensed services, these and the first run's, in each of 7 places
+(Austin, Los Angeles, Brooklyn, Miami, Chicago, Toronto, London) with each whole plan compared; 12 of them at Toronto,
+London and Sydney; 19 lines in Chinese, Simplified and Traditional; 47 lines that name what a trade sells, uses or
+serves, or another appraisal, survey or auction, that must read as no trade; 9 yard, pool and tree lines; and the 5,544,
+26,784 and 918 lines of the Chinese, English and provinces probes. 15 of the 33 started no account, none got its trade's
+row, and 30 went on the SS-4 as Retail, as did pool, tree and yard work. Now 12 trades join the table
+(src/forms/tradeData.ts), with no row abroad, each with its kind on the forms (src/plan/prefill.ts); a trade's "not
+this" list reads the whole line (src/forms/trades.ts); and pool, tree and yard work are services on the SS-4. Measured:
+76 of the 76 start an account in every place (64 before); 65 get their trade's row in each US place (37); Toronto and
+London gained no row; 7 go on the SS-4 as Retail (32): opticians, hearing aid stores, a pawn shop, a used car dealer and
+check cashing; no plan lost a step; the controls still read as no trade, and none of the probes' lines moved. Not fixed:
+interior designers, kennels, check cashing on the SS-4, a licence for pool, tree or yard work, firm registration for
+engineering, architecture, accounting and law, and NAICS codes for the new kinds.
+
+### 2026-12-10: a service the state licenses names who licenses it
+
+Run for 60 services a state often licenses (a pest control firm, a locksmith, an alarm installer, a property manager, a
+home inspector, an insurance agency, a mortgage broker, a tow company, an ambulance service, a tax preparer, an
+auctioneer, a land surveyor), each as "{service} in Austin, TX", in Los Angeles and in Brooklyn; 16 of them read for
+their kind on the SS-4; 12 at Toronto, London and Sydney; 9 lines in Chinese; 18 lines that name what a trade buys or
+uses, or another collection, that must read as no trade; and the 5,544, 26,784 and 918 lines of the Chinese, English and
+provinces probes. 14 of the 60 got a row for their trade's licence and 49 started an account; 14 of the 16 went on the
+SS-4 as Retail. Now 13 trades join the table (src/forms/tradeData.ts), each naming who licenses it in the state, with
+its own kind on the forms (src/plan/prefill.ts) and a row abroad only where most countries license it. Measured, in each
+place: 37 of the 60 get their trade's row and 54 start an account; 0 of the 16 go on as Retail; the controls still read
+as no trade, and none of the probes' lines moved. Not fixed: tax preparers (the IRS PTIN), bail bonds, auctioneers,
+appraisers, pool and tree services, interior designers, hearing aids, opticians, kennels, notaries, check cashing,
+septic, well drilling, elevators, fire sprinklers and land surveyors get no row, and "Bail bonds", "Auctioneer", "Real
+estate appraisal", "Optician", "Well drilling" and "Land surveying" start no account; an engineering, architecture,
+accounting or law firm gets no step for the registration the state asks of the firm; the new kinds carry no NAICS code
+until each is read from SBA's table.
+
+### 2026-12-10: a service named by its work starts an account
+
+Run for 144 common small businesses as "{business} in Austin, TX" (a dog walker, a bookkeeper, a pest control firm, a
+web designer, a candle maker, a property manager, a vending route, an Airbnb host), each again at Brooklyn and Los
+Angeles with its plan compared with "{business} business", 15 more services the run did not start from, 37 activities,
+skills, jobs and searches that must start nothing, 8 kinds of trade work compared with the trade, and the 5,544, 26,784
+and 918 lines of the Chinese, English and provinces probes. 75 of the 144 started no account: each was a service said as
+its work, and several are trades Texas licenses (pest control, electrical work, mold remediation, property management,
+locksmithing). "Electrical work" would have had no contractor step that "Electrician" has, and "eBay reselling" was
+named "EBay reselling". Now the words for a service's work count after the word that says which work, and a few alone
+(`MORE_HEAD`, `MORE_ONE`, src/plan/line.ts), trade work is the contractor trade (src/forms/tradeData.ts), and a name
+that begins with a brand in lower case keeps it. Measured: 132 of the 144 start an account, each with the steps of its
+"business" form (396 of 396); the 37 still start none; 24 of 24 trade-work plans match the trade (6 before); of the
+English probe's 26,784 lines, 170 now start an account (Pest control, Beekeeping, IT consulting, Personal chef, Private
+chef, 34 each) and none else moved. Not fixed: the 12 left on purpose (day trading, real estate investing, house
+flipping, a YouTube channel, a podcast, driving for Uber or for delivery, storage units, a go-kart track, a church, a
+food pantry); and once started, pest control, mold remediation, property management, locksmithing and interior design
+get no step for the state licence each needs in Texas.
+
+### 2026-12-10: a company founded in Chinese, or named by its legal form, starts an account
+
+Run for 1,080 Chinese first lines (5 cities, 12 kinds, 6 founding verbs, 3 ways of saying it: 在纽约注册公司, 我想在纽约成立一家奶茶店,
+我在多伦多设立了一家贸易公司), 720 English lines (12 names with 12 legal forms at 5 places: "Acme Consulting LLC in Austin, TX",
+"Trucking Inc. in Miami, FL"), 20 controls (a CPA firm, a trademark, an LLC on its own, a gaming PC), 13 legal names
+whose plans were compared with their kind's at 3 places, and the 5,544, 26,784 and 918 lines of the Chinese, English and
+provinces probes. None of the 1,080 was right: the verb stayed in the name (注册公司, 成立一家奶茶店) or no account started. 120 of
+the 720 started one, where another word was a business word. "Smith Law PLLC" got the sales tax permit a law firm
+doesn't and "Bright Dental PC" no clinic step. Now 成立, 设立, 创建 and 注册 open a business (`ZH_VERB`, src/plan/line.ts; 注册
+before a licence or a mark doesn't), a name ending in its legal form starts an account (`LEGAL_FORM`, `LEGAL_PC`), and a
+firm named for the law before its form is a law firm (`LAW_NAMED`, src/plan/preview.ts), and a dental or medical PC a
+clinic (src/forms/tradeData.ts). Measured: 1,070 of the 1,080 and 640 of the 720 right; 39 of 39 legal names get their
+kind's plan (6 before). Not fixed: 在多伦多注册会计师事务所 reads no business; "Real estate LLC" is planned as any company, since it
+may hold property rather than broker it.
+
+### 2026-12-10: a city abroad named in Chinese is that city when it is given on its own
+
+Run for the 133 cities of the run below, each given on its own, with 市 and after its country (399 places), read by
+the place reader (`worldPlaces`), the plan's places (`placesOf`) and the country reader (`countryOf`), as Odelia's
+license lookup and visa answers read them. 107 read no country, so the plan was the United States' (札幌, 汉堡, 霍巴特,
+惠灵顿, each alone and with 市), and 利马索尔 was Lima, Peru (利马 inside it); after the country (日本札幌) they read.
+Now `worldPlaces` (src/forms/world.ts) reads a whole city first (`cityWhole`), as "Sapporo, Japan". Measured: 385 of
+the 399 read their own country (290 before); the 14 left are the 7 names two places share, which read no country;
+`test:lessons` holds two new properties (168 cases; 95 fail before). Not fixed: 奥克兰 given on its own is Auckland,
+and in a first line Oakland.
+
+### 2026-12-10: a city abroad named in Chinese starts an account there, and a name that holds 开 keeps it
+
+Run for 133 cities abroad written in Chinese, each as 在{city}开奶茶店, then 52 of them in two more forms (我在X开了一家奶茶店,
+X开奶茶店), after their country, with 市 and in Latin letters, 22 lines where a city's name is a word (汉堡店, 神户牛肉,
+惠灵顿牛排, 札幌啤酒, 北京都有), 7 names two places share, 20 lines with 开 in a place or a business's name, and the 5,544, 26,784
+and 918 lines of the Chinese, English and provinces probes. 59 of the 133 started no account (札幌, 京都, 汉堡, 墨西哥城,
+惠灵顿, 霍巴特, 黄金海岸, 贝洛奥里藏特), because a city abroad no list held was no place. 在开罗开奶茶店 read no place and named
+the business 罗奶茶店, 在南非开普敦开奶茶店 named it 普敦奶茶店, 在中国开封开奶茶店 封奶茶店, and 在纽约开开心果专卖店 a 心果专卖店. Now 49
+cities in 22 countries are read when they are the whole place, alone, with 市 or after their own country (`WHOLE_ZH`,
+`cityWhole`, src/geo/allCountries.ts), so a burger shop (汉堡店) in New York is still one; the place reader tries the words
+up to each later 开 (`openSpans`, src/plan/line.ts), and 开罗, 开普敦, 开封, 开曼群岛, 开心果, 开发区, 开放式 and 开锁 keep their
+开 (`ZH_OPEN_WORD`); 墨西哥城 is Mexico City. Measured: 125 of the 133 start an account in their city (73 before), the
+three probes are unchanged (0 lines moved), the opening words still name 8,584 businesses as said and none wrongly, and
+`test:lessons` holds seven new properties (216 cases; 183 fail before). Not fixed: 奥克兰 (Auckland or Oakland) is still
+Oakland, and 珀斯, 圣彼得堡, 敖德萨, 哈利法克斯, 维多利亚, 泗水 and 万隆 ask where, as two places share each name. A Chinese city
+name typed alone into the place box (札幌, 汉堡) still plans as the United States, 在北海道札幌 reads no place, cities in China
+the lists don't hold (洛阳) read no place, and 注册 (在开曼群岛注册公司) isn't read as a word for opening.
+
+### 2026-12-10: the same business said in Chinese and in English gets the same steps
+
+Run for 120 kinds said both ways (在{city}开{kind} and "{Kind} in {city}") at 纽约, 洛杉矶, 休斯顿 and 多伦多, comparing the plan's
+steps, then 24 pairs and 56 single lines around what differed. 17 of the 120 kinds got different steps. A "Seafood
+market", a "Health food store", a "Food co-op" and 9 more food stores were restaurants (New York City's food service
+establishment permit, Los Angeles's plan check) by the "food" read anywhere in the line, where 海鲜店 got New York's
+Article 28 retail food store licence; 食品店 and 食杂店 were restaurants by 食. 冰淇淋店, 雪糕店, 冷饮店, 冰室 and 糖水铺 got no food step,
+nor a "Bun shop"; an "Internet cafe" got a restaurant's, and 咖啡机 was one. A 修车行 got a car dealer's licence, a 宠物美容店 a
+cosmetology establishment licence, a 进出口公司 a shop's building steps and no importer's; a "Renovation contractor", an
+"Acupuncture clinic" and 人力资源公司 no trade; 培训机构 and 人力资源公司 California's seller's permit. Now a store named for the food
+it sells is a food store when only the bare "food" or 食 made it a food place and the rest of its words serve none
+(`FOOD_STORE`, src/forms/registry.ts); ice cream and cold sweets (Chinese) and buns (English) are food places; an
+internet café and a food or drink machine are none (`NOT_FOOD_PLACE`); the contractor, clinic, car dealer and employment
+agency trades read renovation, acupuncture, Chinese medicine, 修车行 and 人力资源公司 (src/forms/tradeData.ts); a salon for pets
+is no salon (`careSalon`, src/forms/sectors.ts); 培训 and 人力资源 are services and 进出口 imports, in Traditional too
+(src/plan/preview.ts, src/plan/prefill.ts). Measured: all 24 pairs get the same steps at all four places (19 of 96
+before); `test:lessons` holds eight new properties (178 cases; 130 fail before). Not fixed: alcohol makers. A "Brewery"
+gets a bar's steps and TTB's dealer registration, 酿酒厂 none, and neither gets TTB's Brewer's Notice or a state
+manufacturer's licence, which the registry doesn't hold (nor a winery's or a distillery's). 卡拉OK and "Karaoke bar", 印刷厂
+and "Printing company" differ as their words do (a bar, a plant), and 烟酒店 sells tobacco where a "Liquor store" doesn't.
+A "Food pantry" or a "Food bank" is still a restaurant; what a charity that hands out food needs is left to ask.
+
+### 2026-12-10: a first line that names a firm, a practice, a service or a 公司 starts an account
+
+Run for 1,212 English first lines (202 kinds of business, said "X in Houston, TX" and "Opening a x in …" at Houston,
+Brooklyn and Los Angeles), 480 Chinese ones (120 kinds, 在{city}开{kind} at 纽约, 洛杉矶, 休斯顿 and 多伦多, against the
+same kinds in English there), 66 lines that name no business or one being looked for, and the 5,544, 26,784 and 918
+lines of the Chinese, English and provinces probes. The sign-up reader started an account only for words it knew as a
+business (shops, restaurants, salons, factories, some trades), so 630 of the 1,212 started none ("Law firm in Houston,
+TX", "Gas station in Brooklyn, NY", "Florist", "Funeral home", "General contractor", "Dental practice"), nor 116 of the
+480 (家政公司, 旅行社, 健身房, 驾校, 补习班, 加油站, 民宿); answering Odelia's question with "Law firm" read nothing either.
+"Looking for a coffee shop in Houston, TX" and 我在找纽约的律师事务所 started accounts named for the search. Now
+`MORE_HEAD`, `MORE_ONE` and `ZH_MORE_BUSINESS` (src/plan/line.ts) read firms, practices, services, centers,
+contractors, dealers, stations and the Chinese 公司, 中心, 机构, 房, 校, 班, 场, 站 as businesses, a trade the registry
+knows counts as one, a head word needs the word before it that says what the business does ("Lot", "I bought a lot",
+"Customer service", "City center", "Police station" start none), and a search (`SEEKING`) starts none. Measured: 1,206
+of the 1,212 start an account named as said (the six left are "Church", left to ask) and all 480 Chinese lines do; of
+the 66, the five that started an account for a search now start none, the nine that name a farm, a 公司, a 购物中心, a
+停车场 or a 健身房 now start one, and none other moved; the Chinese, English and provinces probes did not move.
+`test:lessons` holds six new properties (793 cases; 758 fail before). Not fixed: the
+new kinds get the general plan with the trade's steps where the registry has a trade (funeral, contractor, lodging,
+clinic, car dealer, child care); a gas station, locksmith, towing or pest control business gets no state licence of
+its own yet.
+
+### 2026-12-10: a Chinese first line names the business as said, whatever word it uses for opening it
+
+Run for 8,932 Chinese first lines at 77 places (12 kinds said 9 ways: 新开了一家, 开设了一家, 创办了一家, 开办一家,
+我們在…經營一家, 開咗間, 开一间, 开了个, 开着一家; and 家具店, 家居店, 家电行, 家政公司 after 开 and 我想…开一家), the 5,544 of
+the provinces probe and the 26,784 English ones. The sign-up reader read only 开 or 開 followed by 一家, so "在杭州开了一家药店"
+started an account named 杭州了一家药店 and "我们在纽约经营酒吧" one named 纽约经营酒吧 (1,752 of the 5,544), and of the
+8,932, 1,732 started no account (新开, 创办, 开设, 开办 read no place) and 6,981 named it wrongly; 219 named it right. Now one
+list of the words for opening a business (`ZH_VERB`, src/plan/line.ts) and what may follow it (`ZH_OPEN`) serves the
+place readers (`farIn`, `abroadIn`) and the business reader (`businessOf`); a 家 that begins 家具, 家居, 家电, 家政 or 家常
+stays; 我們 and 準備 lead in as 我们 and 准备 do; 纽约州纽约 leaves no 州. Measured: 8,436 of the 8,932 name the business
+as said, none wrongly; the 496 that start none are 安大略 alone, 加州安大略, 威尔士加的夫 and 家政公司, which started none
+before. Of the 5,544, 1,896 changed: 1,752 with 了一家 or 经营 taken out, 72 with 州 taken out (two of them, 药店 and
+洗衣店，纽约州纽约, now start an account in New York, NY that started none) and 72 unread lines' leftover words; no
+place moved. The English and provinces probes did not move. `test:lessons` holds five new properties (385 cases; 349 fail
+before). The fix's first version read 开设 and 开办 inside 开设计工作室 and 开办公用品店 (a 计工作室, a 公用品店); 设 and 办
+that begin 设计, 设备, 设施 or 办公 now stay with the business. Not fixed: 开心果专卖店 still reads 开 as opening
+(心果专卖店), and 家政公司 is no business the reader knows.
+
+### 2026-12-10: a city written after its province in Chinese starts an account there, in China too, and 昆士兰州 is never Lanzhou
+
+Run for 5,544 Chinese first lines (12 kinds, 6 ways of saying it, 77 places in Canada, Australia, the US, China and
+elsewhere) and every first line of the English probe (26,784). "在安大略省多伦多开奶茶店" started no account though
+"在多伦多开奶茶店" did; a café in 昆士兰州布里斯班 (Brisbane, Queensland) was planned in Lanzhou, China, with China's five
+steps, because 兰州 is inside 昆士兰州; a restaurant in 安大略省渥太华, 卑诗省本拿比 or 魁北克省拉瓦尔 got none of its
+province's steps; and 渥太华, 万锦, 本拿比, 密西沙加, 埃德蒙顿, 布里斯班 and 阿德莱德 alone were planned in the United States,
+with the IRS's SS-4. In China too, "在浙江省杭州开奶茶店" and "在甘肃省兰州开奶茶店" started no account though
+"在杭州开奶茶店" did. Now a province named in Chinese is read out before any city's name inside it (`regionWritten` in
+src/geo/allCountries.ts, `worldPlaces`), adds its code, and stays in the place sign-up keeps ("Toronto, Ontario,
+Canada"; `farPlace`); those seven cities' Chinese names are city names; and in China a province's name before a city
+the lists know is passed over (`CN_PROVINCE`). Measured: 2,040 of the 5,544 Chinese lines start an account that
+started none (4,582 start, from 2,602), all a city after its province or one of these cities, 180 of them 浙江省杭州,
+甘肃兰州 and 甘肃省兰州; 480 read the place better
+(渥太华 is Ottawa, 安大略省 Ontario, a city's Chinese name kept: 加拿大卡尔加里, not 加拿大); 60 ask where that read a city
+named 安大略 in Canada, since 安大略 alone is also Ontario, California's name. A restaurant in 安大略省渥太华 gets six steps
+(Ontario's food handler and WSIB added), in 魁北克省拉瓦尔 seven (Quebec's four), in 卑诗省本拿比 British Columbia's PST and
+WorkSafeBC; the café in 昆士兰州布里斯班 gets Australia's four steps and none of China's. No US place changed, no
+Chinese place that read before, and of the English lines only the Chinese name of "X in Jaipur" (1,564 lines, 印度 to
+印度斋浦尔). Still unread: 962 lines, 780 of them a kind and a place with no 在 or 开 (as before), and 安大略 alone, 加州安大略
+(Ontario, California) and 威尔士加的夫 (Cardiff, Wales) with 在...开. Seven properties in `npm run test:lessons`
+("provinces in Chinese: ...", 102 cases, 85 failing before).
+
+### 2026-12-10: a city written with its province abroad starts an account there, and its plan holds the province's steps
+
+Run for 2,976 first lines "X in Toronto, ON" (744 kinds, four ways each): 2,971 read as no place, where the same lines in
+Paris, France read for all but 782. "Toronto, ON, Canada" read as a city named "ON", "Ottawa, Ontario, Canada" as one
+named "Ontario", and "Restaurant at 12 Main St, Ottawa, ON, Canada" as one named "Canada". A restaurant in Ottawa, ON
+had four steps (Canada's three and the generic food permit), none of Ontario's; one in Laval, QC none of Quebec's; one in
+Burnaby, BC none of British Columbia's; a café in "Newcastle, NSW" had seven US steps, the IRS's SS-4 among them, and one
+in "Perth, WA, Australia" nine of Washington's. Now a province or state written as a part of its own beside the city
+names its country (`farPlace`, src/plan/line.ts) and stays in the place sign-up keeps, the plan takes the province's code
+wherever the place names it (`worldPlaces`, `provinceOf` in src/geo/allCountries.ts), and a code a US state shares is
+the region's only before its own country's name. Measured: of the 2,976 Toronto lines 782 read as no place, as many as
+in Paris and Lima (780 in Houston); a restaurant in Ottawa, ON gets six steps (Ontario's food handler and WSIB added),
+in Laval, QC seven (Quebec's enterprise registration, QST, CNESST and MAPAQ's permit), in Burnaby, BC British Columbia's
+PST and WorkSafeBC; the café in Newcastle, NSW and in Perth, WA, Australia gets Australia's four steps and no US one.
+"Markham, ON" took the City of Toronto's eating establishment licence and building permit, though Markham is a city of
+its own; now Markham, Vaughan, Richmond Hill (which read as nowhere) and six more towns around Toronto get Ontario's
+steps and none of Toronto's, and Etobicoke and East York, Toronto since 1998, get Toronto's.
+"Bakery in Ottawa, IL", "Perth, WA", "Seattle, WA, USA" and 11 more US towns of the same names keep their place, and a
+province's name alone starts nothing. Of the 744 kinds at 12 cities (17,856 plans) none changes, nor any of the 744
+kinds' codes or the 6,241 generated lines; of the 26,784 first lines 2,973 change: 2,972 in Toronto, ON, which now
+start there, and "Bar in Hong Kong, Lima, Peru", now in Lima (it read as "Bar In Hong Kong, Peru"). Tested: the 18
+suites, `test:lessons` (nine new properties, 420 cases, 384 failing before the fix), the prevention cases (22) and the
+jurisdiction sweep. Noted, not fixed: a city's province in Chinese before it (安大略省渥太华) brings no code; "Geelong,
+Victoria" isn't read (Victoria alone is a Canadian city's name too); the other provinces
+and states have no steps of their own in the registry, so their plan is the country's.
+
+### 2026-12-10: a factory is a manufacturer on its forms, and a machine shop, a sawmill or a 服装厂 takes the plant's path
+
+Run for 81 factories and plants (26 named in other languages, 16 in English and Chinese with "factory", "manufacturer"
+or 工厂, 39 named for what they do: a machine shop, a metal fabrication shop, a foundry, a sawmill, a mill, an assembly,
+printing, chemical, concrete, asphalt, glass or bottling plant, a 服装厂, 鞋厂, 纺织厂, 印刷厂 or 五金厂), in Houston and Los
+Angeles: all 81 said Retail on line 16 of the IRS's SS-4, the furniture factories went on as furniture stores (NAICS
+449110), the 39 named for what they do took no plant's path (no AQMD permit, no industrial stormwater permit in Los
+Angeles), and 26 of 55 first lines started no account. Now the forms' kind follows the plan's path (`plantKind`, in
+`kindOf`): a factory that makes no food is Manufacturing on line 16, with NAICS 332710 for a machine shop and 321113 for a
+sawmill and no code for the rest; `PLANT_WORDS` holds the plants named for what they do in English and Chinese, and the
+first line reads any line the plan reads as a manufacturer. Measured: 81 of 81 say Manufacturing, none is coded as a
+store, the 39 take the plant's path, 55 of 55 first lines start an account; the 39 controls (sewing, espresso, slot,
+vending and tattoo machine shops, a machine shop supply, Foundry Church, The Foundry, Sawmill Lofts, The Paper Mill, a
+woolen mill store, Cotton Mill Antiques, a print shop, paving and concrete contractors, a 修理厂, 汽修厂, 维修厂 or 修车厂, a
+厂家直销, a 厂房出租, a 服装店) and five restaurants and bars named for a sawmill or a factory keep their path and kind. Of the
+744 kinds at 12 cities (17,856 plans) none changes; of the 744 kinds' codes one changes ("The foreign manufacturer's
+device listing and US agent", already on the plant's path, is now a manufacturer on its forms); of the 6,241 generated
+lines 154 change, each an "X factory" already on the plant's path whose forms now say Manufacturing; of the 26,784 first
+lines 33 change, all "Packaged snack manufacturer": 30 now start an account at eight places (none did), and three in
+Toronto, ON, a place no first line reads yet, keep their words as the name, as every other kind's do there. Tested: the
+18 suites, `test:lessons` (six new properties and one case in an old one; 158 of their 301 cases fail before the fix),
+the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: an English line that names a meal or a pastime
+and "factory" ("Breakfast factory", "Crab factory", "Comedy factory") takes the plant's path, as it did; a "Furniture
+manufacturer" stays a furniture store on its forms (the plan reads it as a brand that may contract its production); a
+Foundry alone and a paper mill take no plant's path.
+
+### 2026-12-10: a factory in any language takes the plant's path and its first line starts an account, and a factory outlet is a store
+
+Run for 78 names of a factory in the languages Placetta speaks, in Los Angeles, Houston and Atlanta: 76 got none of the
+plant's filings (South Coast AQMD's permit to operate and California's industrial stormwater permit, Texas's multi-sector
+stormwater permit, Georgia's air permit and industrial stormwater permit), and 74 of their first lines ("X in Los
+Angeles, CA") started no account; of 33 controls, a "Factory outlet", a "Nike factory store", "Factory direct
+mattresses", a "Furniture factory outlet" and a 工厂直销店 got the air and stormwater permits, and a 汽车修理工厂 got them
+in place of California's Automotive Repair Dealer registration. Now `FACTORY_WORDS` holds the factory words of every
+language Placetta speaks, read on `careFold`, `FACTORY_STORE` the words for a store that sells a factory's goods, and
+`factorySite` reads a factory word with no store word and no repair shop (`autoShop`); the plan, the plan's path
+(`segmentOf`) and the first line read them. Measured: 78 of 78 take the plant's path and get the plant's filings at all
+three places, and 78 of 78 first lines start an account under the name as written; the 33 controls (stores of a
+factory's goods in ten languages, plant nurseries, a fabric store, a Xưởng sửa xe, a 自動車整備工場, a 汽车修理工厂, an
+Авторемонтный завод, a 자동차 정비공장, a Kilang Café, an Usinage Café) get none, and the four repair shops keep their
+registration. Of the 744 kinds at 12 cities (17,856 plans) none changes, nor do the 744 kinds' codes, the 6,241
+generated lines or the 26,784 first lines. Tested: the 18 suites, `test:lessons` (four new properties; 232 of their 267
+cases fail before the fix), the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: a factory, in English
+too ("Clothing factory", "Garment factory"), is a retail store on its forms (SS-4 line 16 says Retail, no industry code),
+and a "Furniture factory" is a furniture store (449110); "服装厂", "Machine shop" and "Metal fabrication plant" in
+English and Chinese take no plant's path; "Plastics manufacturer in Los Angeles, CA" starts no account; and "Factory Records
+shop" (a record store) takes the plant's path from the English word.
+
+### 2026-12-10: a money transfer or currency exchange shop in any language gets its money licences, and its first line starts an account
+
+Run for 91 names of a business that sends money, changes currency or cashes cheques, in the languages Placetta speaks,
+in Los Angeles, Brooklyn, Houston, Hong Kong and Mexico City: 90 got neither FinCEN's money services business
+registration nor the place's licence (a state money transmitter licence, New York's DFS licence, Hong Kong's money service
+operator licence, another country's regulator), and 87 of their first lines ("X in Los Angeles, CA") started no account,
+nor did any of six in English or Chinese ("Money transfer service", "Remittance center", "Currency exchange", "Check
+cashing", "Bureau de change", "汇款公司"). Now `MONEY_WORDS` holds the money words of every language Placetta speaks, read
+on `careFold` beside the word for money or currency (`moneyShop`), and the first line reads the same words. Measured: 91
+of 91 get FinCEN's registration and the licence row at all five places, and 97 of 97 first lines start an account under
+the name as written; the 94 controls (an oil, tyre or look change, a câmbio automático, a parcel, flower, airport or heat
+transfer, a kantor pos or kantor notaris, an обмен книгами or квартир, a book, phone, stock or corn exchange, a change
+machine, a صراف آلي, a gold shop, Hawala Grill, a fee calculator, a comparison site) get none. Of the 744 kinds at 12
+cities (17,856 plans) none changes, nor do the 744 kinds' codes, the 6,241 generated lines or the 26,784 first lines.
+Tested: the 18 suites, `test:lessons` (four new properties; 273 of their 373 cases fail before the fix), the prevention
+cases (22) and the jurisdiction sweep. Noted, not fixed: a money transfer shop is a retail store on its forms, so it gets
+California's seller's permit and no industry code (money transmission is 522390), though a shop that only sends money
+sells nothing taxable; and a line longer than six words ("Dịch vụ chuyển tiền về Việt Nam in Los Angeles, CA") starts
+no account, as for any business.
+
+### 2026-12-10: an auto repair shop in any language gets its state's repair registration, and a repair school none
+
+Run for 75 names of an auto repair or body shop in the languages Placetta speaks, in Los Angeles, Brooklyn and Miami: 67
+got no repair registration (California's Automotive Repair Dealer registration, New York's VS-1 repair shop registration,
+Florida's FDACS registration), 70 went on the forms as a retail store, 61 of their first lines ("X in Los Angeles, CA")
+started no account, and the 11 body shops had no body work code; of 67 controls, an "Auto repair school", a "Mechanic
+school", an "Auto body supply" and The Body Shop got the registration, and Mechanics Bank was a repair shop on its forms.
+Now `AUTO_WORDS` holds the repair words of every language Placetta speaks, read on `careFold` (`autoShop`, with a school,
+supplier or wholesaler none), the forms' kind reads the same words and codes body work as 811121, and the first line
+reads them. Measured: 75 of 75 get the registration in Los Angeles, Brooklyn and Miami and are a repair shop on the forms,
+the 11 body shops are 811121 and the other 64 get no code (the line doesn't say general or specialized repair), 75 of 75
+first lines start an account under the name as written, and the 67 controls (a taller de cerámica, de costura and de
+bicicletas, a Fahrradwerkstatt and a Holzwerkstatt, a garage sale, door or bar, a parking garage and a Tiefgarage, a
+bicycle, phone, sewing or washing machine repair in five languages, schools, suppliers and wholesalers, parts stores,
+dealers, car washes, car rental, The Body Shop and Mechanics Bank) get no registration and are no repair shop. Of the
+744 kinds at 12 cities (17,856 plans) none changes, nor do the 744 kinds' codes or the 6,241 generated lines; of the 26,784
+first lines, 33 change, all "Curry Auto Repair": 30 of its 36 lines at nine places now start an account (none did), and
+none goes from read to unread (the six that don't are Toronto's four and a street address in Jaipur or Tokyo, which no
+business line starts, an "Auto repair shop" or a "Nail salon" included). Tested: the 18 suites, `test:lessons` (five new properties and two new cases; 216 of their 369 cases fail
+before the fix), the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: an "Auto repair school" is a
+retail store on its forms, not a school (611519), as a barber school is; and a repair shop in Texas, where Placetta lists no
+state repair registration, gets only the kind.
+
+### 2026-12-10: a barber, salon, massage or tattoo business in any language gets its licence, and a shoe salon none
+
+Run for 42 names of a barber shop, 34 of a nail salon, 55 of a hair or beauty salon, 24 of a massage parlour and 21 of a
+tattoo studio, in the languages Placetta speaks, in Houston: 40 barber shops, 31 nail salons and 53 hair and beauty salons
+got no barbering or cosmetology establishment licence or went on the forms as a retail store with no code (a Barbería had
+the code, not the licence); 22 massage and 19 tattoo names got no massage or tattoo licence; 132 of their 176 first lines
+("X in Houston, TX") started no account; and of 44 controls, a shoe, bridal, furniture, dog, event, billiard and hookah
+"salon", a salon de jeux and de l'auto and "Nail salon equipment" got the establishment licence, and a "Barber school" and
+an "Academia de barbería" were barber shops on their forms. Now `BARBER_WORDS`, `NAIL_WORDS` and `BEAUTY_WORDS` hold the
+barber, nail and beauty words of every language Placetta speaks, read on `careFold`; a bare "salon" counts only when no
+other word says what it is (`BARE_SALON`); a school, course, supplier or chair for one is none (`NOT_CARE`); the forms'
+kinds read the same words; the massage and tattoo words of every language are in the trades' `ABROAD`, with their schools
+and courses in `NOT_TRADE_ABROAD`; the first line reads them all; and a "bar à ongles" is a nail bar, not a drinking
+place. Measured: 42 of 42 barber shops get the establishment licence as a barber shop (812111), 34 of 34 nail salons as a
+nail salon (812113), 55 of 55 hair and beauty salons as a beauty salon (812112), 24 of 24 massage parlours and 21 of 21
+tattoo studios their licence and no cosmetology licence, 176 of 176 first lines start an account under the name as
+written, and the 44 controls (schools and courses in eight languages, suppliers, a chair importer, nine salons that aren't
+one, Berber rugs and a Berber grill, massage chairs and a massage course, a tattoo removal clinic, Tacos El Tato and a
+Duka la tatu) get no establishment, massage or tattoo licence and none of those kinds. Of the 744 kinds at 12 cities
+(17,856 plans), 60 change, all a blow dry, brow or lash bar now with its state's establishment licence in Texas,
+California and New York (Chicago and Phoenix have none listed); of the 744 kinds' codes, 6 change (three salons in
+Hollywood and Santa Monica and the three bars are now a beauty salon, 812112); of the 6,241 generated lines, 13 change (brow, lash, hair and nail bars, lounges, studios and centers now a
+salon or nail salon; a "Barber school" no longer a barber shop); of the 26,784 first lines, 6 change and none goes from
+read to unread ("理发店, Tokyo" and "美甲店, Tokyo" now name the business, with the city, as "奶茶店, Tokyo" already did).
+Tested: the 18 suites, `test:lessons` (seven new properties; 308 of their 396 cases fail before the fix), the prevention
+cases (22) and the jurisdiction sweep. Noted, not fixed: a "Barber school" or "Beauty school" is a retail store on its
+forms, not a school (611511); and a name in Chinese before an English city abroad ("理发店, Tokyo") keeps the city in the
+name, as every Chinese name does there.
+
+### 2026-12-10: a tobacco shop, hookah lounge or vape shop in any language gets its Texas permit
+
+Run for 39 names of a tobacco or cigar shop, 28 of a hookah lounge, bar or café and 15 of a vape shop, in the languages
+Placetta speaks beyond the nine its tobacco words already held, in Houston: none got Texas's tobacco or vapor retailer
+permit, and none was a tobacco shop on the forms (each a retail store with no code); 65 of their 91 first lines ("X in
+Houston, TX", with nine names from the languages already held) started no account; a Zigarrenfabrik got the retailer
+permit and a tekel bayi only the liquor step. Of 40 first lines naming a business in Chinese or Japanese in English ("X in
+Houston, TX", "Opening a X in Houston, TX", "We're opening a X in Houston, TX", "Hi! We're starting a X at 12 Elm St,
+Houston, TX"), none started an account under the name as written ("奶茶店 in", "Opening a 面包店", "餐厅"). Now
+`TOBACCO_ABROAD`, `E_CIG_ABROAD` and `VAPES_ABROAD` hold the tobacco, hookah and e-cigarette words of Russian, Ukrainian,
+Turkish, Arabic, Persian, the Indian languages, Vietnamese, Thai, Malay and Indonesian, Polish, Dutch, the Nordic
+languages, Finnish, Greek, Swahili and Amharic, `NOT_RETAIL_ABROAD` their factory and wholesale words, `smokes` keeps a
+Cyrillic letter's mark, the first line reads them (`SMOKE_WORDS`), a hookah lounge named abroad keeps its own kind
+(`SERVED_HERE`), and the first line takes the English place and opener off a name in Chinese or Japanese. Measured: 39 of
+39 tobacco shops get the tobacco retailer permit as a tobacco shop (459991); 28 of 28 hookah lounges the tobacco retailer
+permit, keeping their kind; 15 of 15 vape shops the vapor retailer permit as 459991; 91 of 91 first lines start an account
+under the name as written; 40 of 40 Chinese and Japanese names in English lines; a tekel bayi and a 烟酒店 are liquor
+stores (445320) with the tobacco retailer permit; and the 20 controls (a sigara böreği, a τσιγαριστό, La Cigarra, a
+chichería and a chicha morada stand, a tiệm thuốc bắc and a nhà thuốc, tobacco factories and wholesalers in six
+languages, a shishamo sushi bar, two clay studios, a чайная and a кафе) get no tobacco or vapor permit. Of the 744 kinds
+at 12 cities (17,856 plans), the 744 kinds' codes and the 6,241 generated lines, none change; of the 26,784 first lines,
+1,080 change and none goes from read to unread: 852 lines naming a business in Chinese now start an account under the
+name as written (not "串串店 in", "Opening a 串串店" or the chip's word "餐厅"), 192 read parts drop " in Toronto ON" or
+" at 12 Elm St", and 36 "Hookah lounge" lines now carry the Retail chip, as a smoke shop's do. Tested: the 18 suites, `test:lessons` (seven new properties; 189 of
+their 235 cases fail before the fix), the prevention cases (22) and the jurisdiction sweep. Noted, not fixed: "Trafika"
+(Czech) and a bare "Шиша" stay unread; a "Hookah bar", "Cigar bar" or "Кальян-бар" is read as a bar that pours, with
+Texas's TABC permit, as it was in English; and "Hi! We're starting a Bakery at 12 Elm St, Jaipur" still names the
+business "Bakery at 12 Elm St Jaipur" when no place is read.
+
+### 2026-12-10: a tea house and a dairy store in any language get their food permit
+
+Run for 29 names of a tea house, tea room or tea stall and 42 of a dairy store, in English and the other languages
+Placetta speaks, in Houston: one tea house ("Warung teh", read as a warung) and one dairy store ("Dairy market", read as a
+market) got the food dealer's permit; none was a tea house or a specialty food store on the forms; and 55 of their 71
+first lines ("X in Houston, TX") started no account. A "Dairy bar" got Texas's TABC permit. 16 Russian names (a
+шашлычная, пышечная, вареничная, хинкальная, пирожковая, кулинария, трактир, корчма, харчевня, рюмочная, пивнушка, чайный
+магазин, конфетная лавка, пивной магазин and магазин разливного пива) were shops with no step, as the food place test read
+й as и. Now the test keeps a Cyrillic letter's mark (`foldMarks`), `WORLD_TEAS` holds the other names for a tea house,
+`DAIRY_STORES` (NAICS 445298) the dairy stores, and dairy is a dish a bar can be named for. Measured: 29 of 29 tea houses
+get the food dealer's permit and Texas's food manager as a tea shop (722515); 42 of 42 dairy stores the food dealer's permit
+as a specialty food store (445298); 71 of 71 first lines start an account (16 before); 16 of 16 Russian names read as their
+kind; a "Dairy bar" is a dessert place that pours nothing; and the 25 controls (cửa hàng sửa xe, a motorbike repair shop; a
+dairy farm, dairy consultant, dairy equipment or milk paint store; a tattoo or beauty salon; a theater; a cooking school; a
+kettle or tea ware shop) are no food place, where a beer mug ("Пивная кружка") poured before. Of the 744 kinds at 12 cities
+(17,856 plans), the 26,784 first lines, the 744 kinds' codes and the 6,241 generated lines, none change. Tested: the 18
+suites, `test:lessons` (six new properties; 144 of their 187 cases fail before the fix), the prevention cases (22) and the
+jurisdiction sweep. Noted, not fixed: "Sütçü", "Mandıra", "Laticínios", "Molkerei", "Сыроварня" and a bare "Dairy" name a
+dairy plant or farm as often as a store, so they stay unread; a "Кальянная" (a hookah lounge) reads as no business; the
+trade and tobacco readers (src/forms/trades.ts, src/forms/sectors.ts) still take the marks off Cyrillic letters, though no
+word in their lists has a й today.
+
+### 2026-12-10: a liquor store in any language sells alcohol, with its own code on the forms
+
+Run for 82 ways to name a store that sells beer, wine or spirits to take home (NAICS 445320's title, package stores,
+bottle shops, off-licences, whiskey and sake shops, and the word in Spanish, Portuguese, French, Italian, German, Dutch,
+the Nordic languages, Finnish, Turkish, Russian, Vietnamese, Malay, Indonesian, Arabic, Hindi, Bengali, Thai, Japanese,
+Chinese and Korean) in Houston and Los Angeles: 13 sold alcohol on the plan and 69 got no alcohol step at all; none went
+on the forms as a liquor store, each as a retail store with no code; and 104 of their 164 first lines ("X in Houston,
+TX", "X, Houston, TX") started no account. A 居酒屋 and a 이자카야 poured nothing where "Izakaya" did. The alcohol test read
+the drink's name in English, the kind list had no liquor store, the first line took "store" and "shop" in English and
+Chinese only, and the Chinese fold lacked 專. Now one list (`LIQUOR_STORES`) names liquor stores for the alcohol test, the
+kind list (NAICS 445320, "Beer, Wine, and Liquor Retailers", read after the food stores so a grocery or a convenience
+store that sells beer keeps its kind) and the first line. Measured: 82 of 82 sell alcohol with the state's alcohol row
+and TTB's dealer registration in Houston and California's ABC license in Los Angeles, with no food step and NAICS 445320
+on the forms (13 sold alcohol before, none had the code); 164 of 164 first lines start an account (60 before); the 32
+controls (a wine rack, wine glass, baby bottle or packaging store, a liquor license consultant, a wine tour, a
+non-alcoholic wine shop, 酒店, 酒精消毒液, a kombucha shop, a root beer stand) sell no alcohol, as before. Of the 744 kinds
+at 12 cities (17,856 plans), no plan changes and 3 ("Liquor store", "liquor store", "wine shop") gain NAICS 445320 on the
+forms; of the 6,241 generated lines, 10 change (beer, liquor, sake, whiskey and wine shops and stores gain the code, and
+"Whiskey shop" and "Whiskey store" now sell alcohol); of 26,784 first lines, none change. Tested: the 18 suites,
+`test:lessons` (four new properties; 141 of their 206 cases fail before the fix), the prevention cases (22) and the
+jurisdiction sweep (483 places, 5,313 plans). Noted, not fixed: New Jersey's ABC row for a liquor store names a
+consumption license; a Texas liquor store gets "we'll confirm" for its permit, as the library holds no off-premise
+permit; "Drink coaster shop" and "Drink shop" get Houston's food dealer's permit; a Чайная, a Молочный магазин and other
+dairy stores (Lechería, Crémerie, Latteria, Molkerei, 乳品店) read as no food place.
+
+### 2026-12-10: wine bars, pubs and a nightclub in any language are planned as drinking places
+
+Run for 88 ways to name a drinking place (plurals, pubs, nightclubs, NAICS 722410's own title, and the word in Spanish,
+Portuguese, French, Italian, German, Dutch, the Nordic languages, Finnish, Turkish, Malay, Indonesian, Vietnamese,
+Russian, Arabic, Hindi, Bengali, Thai, Japanese, Chinese and Korean) in Houston: only "Bar de copas" got Texas's TABC
+permit and Houston's food dealer's permit. The other 87 went on the forms as a shop, 62 with no alcohol step at all and 23
+with "we'll confirm"; and "Nightclub in Houston, TX" (in any of 9 cities and 4 ways of writing the first line) started no
+account. The plural the readers did take sold alcohol for gold, silver, steel, pull-up, lemon, monkey, roll and tow bars.
+The 12-09 bar fix had been written from English "X bar" names in the singular; the food place test read only "bar", the
+alcohol test and kind list "bars" too, and none read "nightclub", "pub" in the plural or any other language's word. Now one
+list (`DRINKING_PLACES`) names them for every reader, and goods sold as "bars" are read out. Measured: 88 of 88 get the
+TABC permit and the food dealer's permit (1 before); the 55 controls (granola, gold and pull-up bars, juice, salad and
+nail bars, a golf club, a nightclub promoter, 网吧, バーベキュー, 펍지 대회, पब्लिक स्कूल) pour nothing, where 8 poured before. Of
+the 744 kinds at 12 cities (17,856 plans), 96 change: "Nightclub" now gets the state's alcohol permit, the TTB dealer
+registration and the food permits as "Bar" does, and the three "Snack and nonalcoholic beverage bars" lines are a food
+place that pours nothing, as "Juice bar" is. Of 26,784 first lines, the 36 "Nightclub" lines change, each now starting an
+account; of 6,241 lines (a food, drink or good with bar, shop, store and 24 other place words, and the lines in the
+repo that name a bar), only those 3 snack-bar lines change. Tested: the 18 suites, `test:lessons`
+(two new properties; 95 of their 143 cases fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
+places, 5,313 plans). Noted, not fixed: "Bars and restaurants consulting" still gets the general alcohol row (it did
+before); "포차" is planned as a restaurant that pours alcohol, not as a bar.
+
+### 2026-12-10: a grocery, a butcher or a convenience store gets the food permit its city or county issues
+
+Run for a restaurant and a grocery store at the 82 US places the plans cover: in 16, the restaurant got a named food
+permit and the grocery only the generic row ("We'll confirm with the Houston or Harris County health department") or
+none. Of the 744 kinds of business at 12 cities (17,856 plans), 20 kinds of food store (a grocery, a 超市, a butcher, a
+cheese, candy, chocolate, spice or popcorn shop, a convenience store, a hot sauce brand among them) got the generic row in
+Houston, San Antonio, Fort Worth, Dallas, Austin, Los Angeles, Arcadia, Irvine, San Diego and Phoenix, and no plan review
+where they built out. Dallas's food permit application left its "Type of Food Establishment" box empty for every kind.
+Each of those permits and plan reviews (Houston's Food Dealer's Permit and plan review, San Antonio's, Fort Worth's,
+Dallas's and Austin's food permits, Austin's pre-opening inspection and plan review, and Los Angeles, Orange, San Diego
+and Maricopa counties' health permits and plan checks) was entered for restaurants only; each agency's own page says a
+food store needs it too (quoted in docs/LESSONS.md). Now each goes to a store that sells food. Measured: 400 of the
+17,856 plans change, all of them those 20 kinds at those 10 cities, each swapping the generic row for the named permit,
+and the named plan review where it builds out; nothing else changes. The grocery gap is 5 of 82 places, down from 16:
+Atlanta and Portland are right (Georgia's and Oregon's agriculture departments license food stores, and the plan has
+that row), and Minneapolis, South Dakota and Vermont still give a grocery the generic row (Minneapolis licenses a
+grocery under its own license, which the library doesn't hold). Dallas's box says Grocery for a grocery and Restaurant
+for a restaurant, Austin's Supermarket and Convenience Store. The guides: the retail store guide in 13 cities said "The
+same filings apply to grocery stores", which left out the health permit; now each of those 13 (Los Angeles, Houston,
+Dallas, Austin, San Antonio, San Diego, Irvine, Fort Worth, Arcadia, Alhambra, Torrance, Glendale, San Gabriel) has its
+own grocery store guide, in English and Chinese. Tested: the 18 suites, `test:lessons` (three new
+properties; 104 of their 155 cases fail before the fix, the 50 controls hold before and after), the prevention cases
+(22) and the jurisdiction sweep (483 places, 5,313 plans). Noted, not fixed: Dallas's plan review is still for
+restaurants only (its page reviews "food service establishments", and the row asks for a menu); "Popcorn machine
+rental" and "Next on the market step" read as food places and now get the named permit where they had the generic one;
+plural "bars" ("Wine bars", "Sports bars") read as retail.
+
+### 2026-12-10: a 喫茶店 is a coffee shop, a tea leaf store a food store, and a tea towel shop no food place
+
+Run for 56 lines named for tea or coffee, in 11 languages, at eight US cities. A 喫茶店 and a 茶餐厅 went on the forms
+as a milk tea shop, and a tea room, a teahouse or a çay bahçesi as a retail store with no NAICS code (0 of 13 had
+their kind; the Turkish two had no food permit). Of 31 stores that sell tea leaves or coffee beans, 21 were planned as
+a café, with Houston's restaurant steps, and 10 got no food permit (168 of 248 plans had one). Tea towels, tea lights,
+tea tree oil soap, a tea set store, a coffee mug printer, a coffee grinder store, a tea ceremony class, 茶道教室, 咖啡杯定制
+and three café racer motorcycle shops had a food permit in 96 of 96 plans. Now the form's tea row reads 喫茶 as coffee and 茶餐
+as a meal, a tea or coffee goods store is a specialty food store (`TEA_COFFEE_STORES`, 445298) read as a store unless
+it also pours, and goods and classes named for tea or coffee are not food places. Measured: 13 of 13 places have their
+kind and 104 of 104 plans a food permit; 31 of 31 stores are specialty food stores, planned in Houston as a cheese shop
+is, with 248 of 248 plans holding a food permit; the 12 goods lines have none in 96 plans. 22 controls (a tea shop, a
+café named Cafe Racer, "Coffee bean store and café", "Coffee Cup Cafe" among them) stay food places. The 744 kinds of
+business at six US cities (4,464 plans) plan as before but two: a tea room now has its tea kind, and a tea kettle store
+loses the food permit it had. The 26,784 first lines read as before. Tested: the 18 suites, `test:lessons` (three new
+properties; 58 of their 78 lines fail before the fix), the prevention cases (22) and the jurisdiction sweep (483
+places, 5,313 plans). Noted, not fixed: a grocery or a cheese shop in Houston gets the generic food permit row
+("We'll confirm with the Houston or Harris County health department") where a restaurant gets Houston's Food Dealer's
+Permit; "Kombucha tea brewer" reads as a restaurant with no kind; 茶庄园 (a tea estate) and 茶行业协会 (a tea trade
+association) read as tea shops.
+
+### 2026-12-10: a store that sells food, named in any language Placetta speaks, gets the food permit and its own kind
+
+Run for 91 stores that sell food to take home (butchers, fishmongers, produce stands, candy and chocolate shops, cheese
+and spice shops, corner stores, groceries, tortillerías), named in 25 of the languages Placetta speaks, at eight US
+cities: 232 of 728 plans had a food permit, 6 of the 91 went on the forms with a food kind and a NAICS code, and 6
+showed a food chip. Now one list per kind of food store (src/forms/registry.ts) feeds the permit, the kind and the
+chip. Measured: 728 of 728 plans have a food permit, and 91 of 91 have their kind (445240 meat, 445250 fish, 445230
+produce, 445292 candy, 445298 other specialty food, 445131 convenience, 445110 grocery, 311830 tortillas) and the
+Grocery chip. A butcher block maker, a meat smoker store, a cheese grater store, a chocolate Labrador breeder and a
+Spice Girls tribute band lose the food permit they had; a stock market newsletter is no longer a supermarket on the
+forms. The 744 kinds of business at six US cities (4,464 plans) plan exactly as before; seven of them (butcher,
+candy, cheese, chocolate, spice and convenience stores) now go on the forms with their kind and code and show the
+Grocery chip instead of Retail. Tested: the 18 suites, `test:lessons` (two new properties; 88 of the 91 stores fail
+before the fix; the grocery stall control now asks for a convenience store), the prevention cases (22) and the
+jurisdiction sweep (483 places, 5,313 plans).
+
+### 2026-12-10: a consultant, software maker or equipment seller for food places gets no food steps in any language
+
+Run for 46 businesses that only work for food places (consulting, software, marketing, equipment, cleaning,
+accounting, interior design), named in 11 of the languages Placetta speaks, at Houston: 16 got a restaurant's health
+permit, plan review and food handler steps ("Consulente per ristoranti", "Equipos para panadería", "Restaurantsoftware",
+"Konsultan restoran", "Tư vấn nhà hàng", 飲食店コンサルティング, 식당 컨설팅 and nine more). Now the words that say a business
+isn't a food place are read in those languages too (`WORLD_NOT_FOOD`, src/forms/registry.ts), and the first screen's
+Grocery chip reads "market" as a whole word, so a marketing agency or a market research firm no longer shows it
+(src/plan/line.ts). Measured: 0 of the 46 read as food; nine food places whose words look like those (a restaurant
+named Tú Vân, a yogurt shop, a team's bar, a robot café) stay food, and a sữa chua shop, which wasn't, now is; the 128
+food words of the entry below still read as food. The 744 kinds of business at six US cities (4,464 plans) and at nine
+places four ways (26,784 lines) are identical except "Marketing agency", which loses the Grocery chip. Tested: the 18
+suites, `test:lessons` (four new properties; three fail before the fix), the prevention cases (22) and the jurisdiction
+sweep (483 places, 5,313 plans).
+
+### 2026-12-10: a first line in another language starts an account where it says
+
+Run for 48 first lines written in 16 of the languages Placetta speaks, and 52 more beside them: 16 of the 48 read,
+because a place was read only after the English "in" or "at" or by a box city's name ("Panadería en Houston, TX" read,
+"Panadería en Pasadena, TX" didn't), and countries only by their English and Chinese names ("Madrid, España" was no
+place). Now the word for "in" in those languages marks the place and ends the business, a city before its country or
+after a comma reads with no such word, and a country reads in those languages or its own (src/plan/line.ts,
+`countryInOtherWords` in src/geo/allCountries.ts). Measured: 47 of the 48 read and 45 of 46 places are right ("Kafe
+İstanbul'da", with the place as a Turkish suffix, still doesn't). 744 kinds of business at nine places, four ways each
+(26,784 lines), read exactly as before except "X, Jaipur" and "X, Tokyo", which now read as "X in Jaipur" does.
+Tested: the 18 suites, `test:lessons` (two new properties, 38 lines that all fail before and 15 controls), the
+prevention cases (22) and the jurisdiction sweep (483 places, 5,313 plans).
+
+### 2026-12-10: a food place named in any language Placetta speaks gets the food steps, its kind and its chip
+
+Run for 128 food places named in 25 of the languages Placetta speaks (restaurants, cafés, tea houses, bakeries, sweet
+shops, bars), at Houston, Newark and Jakarta: 17 read as food, 2 went on the forms with a food kind, 4 showed the
+first screen's food chip, and 57 of 384 plans had a food step. A padaria, a nhà hàng, a restoran, a ravintola, a
+ресторан, a مطعم, a パン屋 and an English "bake shop" got no health permit or food handler step. Now one list per kind
+of food place (src/forms/registry.ts) feeds the plan, the form's kind and the chip, which read the line with accents
+off too. Measured: 128 of 128 read as food, with a food kind, a chip and a food step in 384 of 384 plans; bakeries go
+on the forms as 311811, cafés, tea houses and sweet shops as 722515, eateries as 722511, bars as 722410 and sell
+alcohol. 30 lines that only share a word (a warung pulsa, a кафедра, a barbershop, a firing range) are unchanged, and
+the 744 kinds of business at six US cities (4,464 plans) are identical. Tested: the 18 suites, `test:lessons` (392
+properties, two new; 83 of the 84 words fail before the fix), the prevention cases (22) and the jurisdiction sweep
+(483 places, 5,313 plans). Noted, not fixed: a carnicería and a tortillería still go on the forms as a retail store,
+喫茶店 as a tea house, and "Consulente per ristoranti" and "Equipos para panadería" read as food (fixed in the entry
+above; this line first named "Consultoría para restaurantes", which was never run and doesn't).
+
+### 2026-12-10: a capital abroad named alone is planned in its country: "Reykjavik", "Ulaanbaatar" and "Bamako" aren't the US
+
+Run for the capitals and big cities of every country the reader knows by name, without the country: 117 of the 215
+countries had no city the reader knew, so "Restaurant in Reykjavik", "Ulaanbaatar", "Phnom Penh", "Bamako", "Jaipur",
+"Nuuk" and the rest were planned as US businesses (an IRS EIN, no state, no sign-up abroad), and "Port of Spain" in
+Spain. 130 capitals and big cities in 85 more countries, by 230 names in English and Chinese, now read in their
+country (`ABROAD_CITIES`, src/geo/allCountries.ts). Measured: 223 of the 230 names' restaurant plans carried an IRS
+EIN before and none after; each is planned exactly as it is with its country named. The 744 kinds of business at six
+US cities (4,464 plans, Houston to Jersey City) are identical. Names a US town also goes by still wait ("Havana",
+"Kingston", "Monrovia", "Freetown"), and a new test names, for each of the 215 countries, a city it reads alone or the
+capital that waits and why (26 countries). Tested: the 18 suites, `test:lessons` (390 properties, two new or widened),
+the prevention cases (22) and the jurisdiction sweep (483 places, 5,313 plans, every property holds).
+
+### 2026-12-10: in 17 states a truck or a market stall asks the state agency that permits food places
+
+In 17 states the plan's own food permit for a restaurant is a state agency's (AR, DE, HI, IA, KS, LA, ME, MS, MT, NH,
+OK, RI, SC, SD, VT, WY, and Alaska outside Anchorage), and since Dec 5 a restaurant's plan review there asks that agency
+rather than "the Dover health department". A truck's or a food stall's row didn't: it still asked "the Wichita health
+department", "the Columbia health department", "the Jackson health department", offices that may not exist (South
+Carolina's own permit text says "SCDA now permits restaurants, grocery stores and food trucks across the state"). Both
+rows now ask the state agency, still as a step Odelia confirms. Anchorage keeps the Anchorage Health Department, because
+DEC's permit says "In Anchorage, the Anchorage Health Department's food safety program applies instead."
+
+Found on the way and fixed: New Hampshire's meals and rentals tax license, which only restaurants file, was read as the
+food permit, so every New Hampshire food place's plan review said to confirm with the Department of Revenue
+Administration (572 plans in two cities), and a truck or a stall lost the meals tax license. A license named for a tax
+is no longer read as a food permit. 744 lines in 22 cities: 849 plans change, all in those states, and in Atlanta one
+farmers market stall whose food permit is the Georgia Department of Agriculture's.
+
+### 2026-12-10: a Florida food truck, cart or market stall is licensed by the state, not a county
+
+Florida's DBPR, Division of Hotels and Restaurants, licenses food trucks and carts ("There are three categories of
+mobile food vehicles licensed by the division": hot dog carts, mobile food dispensing vehicles and temporary commercial
+kitchens), and section 509.102 of the Florida Statutes bars a city or county from requiring its own license or permit
+for one. It also licenses each food vendor at a temporary event: "Temporary event licenses are food service licenses
+issued by the division to the participants for the duration of the event." A truck, cart or food stall in Miami,
+Orlando, Tampa, Jacksonville and Gainesville was told to confirm with the city's or county's health department, which
+licenses neither. A truck's or cart's plan now has "Mobile food vehicle license (Florida DBPR)" (plan review with it for
+a vehicle new to the division, remodeled or closed over 18 months) and a food stall's "Temporary food service event
+license (Florida DBPR)" ($91 for 1 to 3 days, $105 for 4 to 30, $456 for a year), each claimed from DBPR's page.
+myfloridalicense.com refuses this session's shell, so both sentences were confirmed on WebFetch's copies (2026-12-08
+and 2026-12-09) and recorded as such in scripts/eval/proof-read.py. 744 lines in seven cities: 80 plans change, all
+trucks, carts and food stalls in the five Florida cities.
+
+Found on the way: in 17 more states a restaurant's food license is a state agency's, but a truck's row still said to
+confirm with "the <city> health department" (fixed the same day, above).
+
+### 2026-12-10: a Texas food truck gets the state's license, not its city's health permit
+
+Since July 1, 2026, Texas licenses every food truck and cart itself (HB 2844). DSHS's mobile food vendor page:
+"Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", and
+"Previously, MFVs had to get licenses from local health departments for each local jurisdiction they operated in." A
+truck or cart in every Texas city read (Austin, Houston, Dallas, San Antonio, Fort Worth, El Paso, Lubbock, Plano) was
+still sent to its city's or county's health department, with nothing claimed. Its plan now has "Mobile food vendor
+license (Texas DSHS)", claimed from that page, with the fees by type ($309; $618 plus a $400 inspection; $876 plus a
+$500 inspection) and the city's fire, location and zoning rules named as still applying. The page refuses this
+session's shell, so the sentence was confirmed on WebFetch's copy of 2026-12-08 and recorded as such in
+scripts/eval/proof-read.py. A truck in another state is unchanged. The same page says "A food vending vehicle is not a
+stand or a booth", which is why a market stall keeps the event's temporary food row.
+
+### 2026-12-10: a stall at a farmers market or a fair is planned as a stall, not a restaurant
+
+"Tea stall at the farmers market" was planned as a tea shop: Los Angeles's plan check, building permit and health
+permit, Austin's certificate of occupancy, building permit, plan review, pre-opening inspection, food enterprise permit
+and sign permit, and the same in 13 more US cities. Only a truck or a cart counted as having no premises. A stall, stand
+or booth at a market, fair, festival, swap meet or night market in the US (`eventStall`, src/plan/preview.ts) now has
+no building, occupancy, sign or fixed food step, and a food one gets a temporary food facility row that names the health
+office: California's Health and Safety Code 113930 calls it a "temporary food facility" that "operates at a fixed
+location for the duration of an approved community event or at a swap meet", and Austin's page says "The event
+organizer—not individual booth operators—is responsible for obtaining a TFE Permit for each food booth." A food court
+stall, a coffee shop at the market, a bare "tea stand" and a home baker selling at the market (home food rules) are
+unchanged. Austin's pre-opening inspection, its fixed food establishment program's ("restaurants, convenience stores,
+manufacturers"), also left the plans of a truck, a cart and a home baker. Not done: a market stall abroad (a London or
+Toronto stall still gets the premises' steps; a Hong Kong market stall is a fixed stall in a public market; see Open
+work).
+
+### 2026-12-10: Denver's tax step says every business registers for the OPT, not only an employer
+
+den-tax said to register for the Occupational Privilege Tax "With staff working in Denver". Denver's Tax Guide Topic 61:
+a business owes "a minimum of $4.00 per month" for any month with activity in Denver, with or without employees, and
+for each owner and partner. The step's text now says so in English and Chinese; which plans hold it is unchanged.
+
+### 2026-12-10: a service firm with no staff in eight states, and every service firm in Maryland, sheds a registration it doesn't need
+
+Alabama, Colorado, Florida, Illinois, Massachusetts, Maryland, Mississippi and South Carolina open the sales tax and the
+withholding (or reemployment) account with one registration, so it stayed for every firm. A law firm, a consultant, an accountant, a realtor, a translator or a tutor
+that hires no one now gets none (each state's own page says an untaxed service needs no sales tax license), and with
+staff keeps it. Maryland's trader's license, which is for "selling goods" (Bus. Reg. § 17-101(h)), no longer goes to a
+firm that sells only a service. 744 lines with no staff in 16 cities: 11 change in each of Birmingham, Denver, Tampa,
+Miami, Chicago, Boston, Jackson and Charleston and 14 in each of Baltimore, Rockville and Annapolis, and only the
+registration or the trader's license leaves; with staff, only the trader's license leaves, in the three Maryland
+cities. Atlanta, Houston, Salt Lake City, Louisville, Charlotte, Philadelphia and Little Rock are unchanged.
+
+### 2026-12-10: in Connecticut and Iowa the service decides whether a firm gets the sales tax permit
+
+Connecticut taxes management consulting and "Lobbying or consulting services" by name, Iowa "Investment counseling"
+(Iowa Code 423.2(6)), and neither taxes legal, real estate, translation or tutoring work. A law firm, a realtor, a
+translator or a tutor no longer gets Connecticut's permit; any of the services but a financial advisor no longer gets
+Iowa's. 744 lines in Hartford, New Haven, Stamford, Des Moines and Cedar Rapids: 7 lines change in each Connecticut
+city and 11 in each Iowa city, and only the state's sales tax permit leaves (the withholding steps stay); a consultant
+or an accountant in Connecticut and a financial advisor in Iowa keep it; Boston and Chicago are unchanged.
+
+### 2026-12-10: a law firm, a consultant or a tutor in Idaho or Wyoming gets no sales tax registration
+
+Idaho (IDAPA 35.01.02.011: the tax "does not apply to the sale of services except as stated in statute or rule") and
+Wyoming (the Department of Revenue's Sales Tax 101 lists accountants, attorneys, consultants and teachers among the
+"Professional services" it doesn't tax) join the states where those firms get no sales tax step. 744 lines in Boise,
+Idaho Falls, Cheyenne and Casper: 11 service lines change in each, and only Idaho's seller's permit or Wyoming's sales
+and use tax license leaves (Idaho's employer registration and Wyoming's Workforce Services registration stay);
+Oklahoma City and Phoenix are unchanged. Oklahoma stays: its rules have lawyers and accountants collect sales tax on
+photocopying and fax.
+
+### 2026-12-10: a law firm, a consultant or a tutor in Arizona or Vermont gets no sales tax registration
+
+Arizona ("Arizona generally does not tax professional services", azdor.gov) and Vermont (its tax applies to "retail
+sales of tangible personal property" and the charges 32 V.S.A. § 9771 names) join the states where a firm that sells
+only legal, consulting, accounting, real estate, financial planning, translation, tutoring or tax return work gets no
+sales tax step. 744 lines in Phoenix, Tucson, Mesa, Burlington and Montpelier: 11 service lines change in each, and
+only the state's sales tax step leaves (Arizona's employer registration and Vermont's withholding account stay);
+Chicago, Houston and Denver are unchanged. Not yet: Idaho and Oklahoma, whose pages don't settle it, and Denver's own
+sales tax license, which also carries the city's occupational privilege tax for a firm with staff.
+
+### 2026-12-09: a law firm, a consultant or a tutor in 13 more states gets no sales tax registration
+
+Indiana, Kansas, Maine, Michigan, Minnesota, Missouri, Nebraska, Nevada, North Dakota, Ohio, Rhode Island, Tennessee
+and Wisconsin issue their sales tax registration only to those who sell goods or a service they tax, and tax none of
+legal, consulting, accounting, real estate, financial planning, translation, tutoring or tax return work (each state's
+own page, read Dec 9, quoted at UNTAXED_STATES). A firm that sells only those services no longer gets the step there:
+744 lines in 20 cities, 11 service lines change in each of the 14 cities of those states, and only that step leaves;
+Chicago, Houston, Brooklyn, Los Angeles, Boston and Atlanta are unchanged. Not yet: the states whose one registration
+also opens the withholding account (Illinois, Arizona, South Carolina, Florida, Georgia, Massachusetts and more) still
+list it under its sales tax name, Connecticut and Iowa tax some of these services, and Oklahoma's and Wyoming's pages
+didn't settle it.
+
+### 2026-12-09: a law firm, a consultant or a tutor in Texas or New York gets no sales tax permit
+
+Every service firm's plan in Texas and New York carried the state's sales tax permit (AP-201, DTF-17), which neither
+state issues for a service it doesn't tax (Texas Pub. 96-259 and 94-127; New York TB-ST-175, read 2026-12-09). Measured
+on 28 service lines in Houston, Dallas, Brooklyn, Manhattan, Buffalo, Los Angeles and Chicago: a law firm, tax
+preparer, consultant, realtor, financial adviser, translator and tutor (13 lines, English and Chinese) now have no
+sales tax step in Texas or New York; an accounting office has none in New York and keeps Texas's; IT consulting,
+bookkeeping, payroll, staffing, insurance, interior design, janitorial, a bookstore and restaurant consulting keep
+both. Illinois's REG-1 is unchanged. A law firm, accountant or tax preparer named for its clients ("Gun shop
+accounting", "Restaurant law firm") no longer keeps California's seller's permit (20 of 20 accounting lines and 12 of 20
+law firm lines had it). 744 lines in five cities and 6,180 in three plan as before except 11 and 16 of them (law,
+consulting, real estate and tutoring lines) that lose the permit, and 4 that name goods ("Tutoring supply") and gain
+California's. Not yet: consulting for a shop or a restaurant keeps the permit wherever its clients' goods might be sold,
+as it does in California; other states' registrations were not checked.
+### 2026-12-09: a business in Rhode Island or South Carolina gets the sales tax step once
+
+Every plan in Rhode Island and South Carolina listed the state's sales tax registration twice: the library's (Rhode
+Island's retail sales permit, South Carolina's retail license and withholding account) and a "We'll confirm" row for
+the same Department beside it, in 2,976 of 2,976 test plans (744 lines in Providence, Warwick, Charleston and
+Columbia). Now each is listed once, and the jurisdiction sweep catches a state's registration listed twice when the
+same agency files both rows (22 failures on the tree before, none after). Every other state's plans are unchanged.
+Not yet: Puerto Rico and the other territories list no sales tax step at all.
+
+### 2026-12-09: a law firm's EIN application says legal services, not retail, and a marketing agency is no supermarket
+
+The forms Odelia fills (the IRS's SS-4 and the states' registrations) put every service firm down as a shop. Measured on
+84 service lines (law firms, accountants, consultants, salons, gyms, cleaners, tutors, insurance agents, in English and
+Chinese) in Houston, Brooklyn, Los Angeles, Chicago and Miami: the SS-4 said Retail on line 16 for 415 of 420 plans and
+"Retail goods" on line 17, New York's DOL-100 "Retail trade", and a 律师事务所's DTF-17 and REG-1 "Retail store". "Marketing
+agency" was read as a grocery: NAICS 445110 on Texas's, New York's, Illinois's two and Florida's forms (15 fields) and
+"Groceries" as what it sells (27 fields). Now each of 30 service kinds says its service: line 16 Other with its own
+words (Legal services, Accounting services, Nail salon) or Finance & insurance, line 17 what it sells, and the 2022 NAICS
+code of its industry with its title where the line says which (96 fields, 6 before and all of them 445110): 541110 for a
+law firm, 541211 for a CPA but none for "Accounting firm", 812113 for a nail salon, 713940 for a gym. 0 of 420 say
+Retail, 0 fields carry 445110 or "Groceries". The 16 goods lines beside them (a store, a brand, a supply house) fill
+every field as before, a store, importer, factory or app named for a service keeps its kind, and 6,180 and 744 ordinary
+lines plan as before (145 and 70 of them now say their service on the forms, none other changed). Not yet: Texas's
+AP-201 "principal type of business" and California's DE 1 industry choice aren't filled for a service, and a personal
+trainer has no NAICS code (a gym does).
+
+### 2026-12-09: a pharmacy consultant, a bar's accountant or a 药房咨询公司 no longer gets its clients' licences
+
+A firm named for whom it serves was planned as its clients' business: "Pharmacy consulting" got the pharmacy licence and
+DEA's registration, "Gun shop accounting" ATF's firearms licence, "Bar accounting" a liquor licence and a health permit,
+"Nail salon consulting" a salon's licence. Measured on eff77eb64: of 26 trades and sectors before 18 service words in
+four US cities, 1,422 of 1,872 lines took the trade's licence; of 14 food and drink businesses before 17 in Houston,
+141 of 238 took food or liquor steps; in seven cities (Houston, Los Angeles, Brooklyn, Chicago, Miami, Toronto,
+London) 2,317 of 5,985 plans matched the plan of the service alone. Now 0, 0 and 5,985 (California's seller's permit
+aside, which a service that may sell goods keeps). The same reading in Chinese (药房咨询公司, 餐厅会计事务所), German
+(Apothekenberatung, "Beratung für Apotheken"), Spanish, French, Italian and Portuguese ("Consultoría para restaurantes").
+A line that joins two businesses keeps both ("Pharmacy and consulting"). The trades measure holds (1,056 of 1,056, ATF
+and DEA 64 of 64, 928 not-a-trade lines none). 6,180 ordinary lines in three cities and 744 more in five plan as before,
+except "Bar consulting" and six "<drink> app" lines, which no longer take a liquor licence. Not yet: on the EIN and state
+forms a service firm still goes on as Retail (83 of 84), and "Marketing agency" as a grocery (NAICS 445110).
+
+### 2026-12-09: the seven bug-hunt patches from 10:40 to 17:40 ship together, and 洛杉矶县阿罕布拉 is Alhambra again
+
+- **Shipped (Sir's word, 17:55 UTC):** 繁 後 after a count, a day or an amount (10:40); one license, one document said in
+  the singular (12:37); no premises facts for a truck, a cart or a home kitchen, and a county named alone takes no city's
+  steps (13:40); a line's first sentence and a fee in its own currency (14:40); tasting rooms, taprooms, a massage saloon
+  and "For Goodness Sake" (15:40); "Shreveport LA" and "LA County" (16:40); food plants and food places in other
+  languages (17:40). The 11:40 patch was covered by PR 151 and isn't in.
+- **Where they met today's main:** the 15:40 patch's drink words joined the bar lists main built since (SOFT_BAR,
+  DISH_BAR, SERVICE_BAR) and kept the speakeasy; the 13:40 patch's Chinese county reading took "Hollywood, LA"'s reader
+  first; the 12:37 patch's Licenses card was gone (cf211f508), so that line is dropped and its check reads every count
+  line that is left.
+- **Fixed with them:** a Chinese address with the town after its county (洛杉矶县阿罕布拉) lost the town to c62ff5021's
+  business-name reader; a913a8ab1's check of "LA County" now expects the county; the 17:40 lesson's row has its heading.
+- **Checks:** test:lessons 337 held, 0 failed (4 new); the 17 other suites pass.
+- **Size:** together with PRs 162, 163 and 165 they put agent-run at 4.63 MB in CI's functions job, over its 4.6 MB
+  line (main: 4.57 MB). The trades table and the sector forms (tobacco, vapes, money services, salons) were written
+  beside the code that reads them, so the build carried them as code. They moved to `src/forms/tradeData.ts` and
+  `src/forms/sectorForms.ts`, which import only ../bi and are on the build's MUST_PACK list; packed, they are 11.6 KB and
+  19.7 KB of gzipped JSON.
+
+### 2026-12-09: a daycare's EIN application says health care, a funeral home's says funeral services
+
+The same 19 licensed trades, read on the forms Odelia fills from the signup: every one went on as a retail store
+selling "Retail goods" with no NAICS code. In 8 US cities, all 528 plans checked Retail on line 16 of the IRS's SS-4
+and wrote "Retail goods" on line 17, so a daycare, a hotel, a mover and a funeral home applied for an EIN as shops,
+and New York's DOL-100 said "Retail trade" for each of the 66 New York plans. The SS-4's line 16 listed only 7 of the
+IRS's 12 boxes, so no right answer could be written for most of them. Now line 16 checks the box the IRS's
+instructions give each trade (read 2026-12-09: daycare is health care and social assistance, a special trade
+contractor construction, lodging accommodation and food services, a brokerage real estate, a mover transportation),
+and Other with the activity written beside it where the list names none (a funeral home, a vet, a staffing agency, a
+security company); line 17 says what it provides. 528 of 528 (112 had the right box before, and none the right line
+17). A NAICS code goes on Texas's, New York's, Illinois's (two forms) and Florida's registrations where the line says
+which industry it is, each with its 2022 title from SBA's 2022 list and 13 CFR 121.201: 210 lines filled, none
+before. "Car dealership", "General contractor" and "Medical clinic" get none, since each could be more than one.
+New York's DOL-100 now answers only where one of its four choices fits (18 of 66); the rest are left for the owner.
+
+### 2026-12-09: a pharmacy, a gun shop, a daycare or a funeral home gets the licence for its trade
+
+A sweep asked what Odelia plans for 19 licensed trades (a pharmacy, a gun shop, a pawn shop, a car dealer, a daycare, a
+massage spa, a tattoo studio, a contractor, a real estate brokerage, a funeral home, a mover, a security company, a
+home care agency, a care home, a vet, a clinic, a hotel, a travel agency and a staffing agency), 58 lines in English
+and Chinese, in 8 US cities and 8 abroad. None of the 1,056 plans had the trade's licence: a pharmacy in Houston had
+no pharmacy licence, a gun shop no federal firearms licence, a daycare in Brooklyn no child care licence, and Hong
+Kong's and Macau's licences for these trades were in the library but marked as references. Now 1,056 of 1,056.
+ATF's federal firearms licence and DEA's pharmacy registration are claimed from each agency's own page (read again
+on 2026-12-09) in 64 of 64 US plans; Hong Kong and Macau plan their own 21 licences; every US state gets a row naming
+the agency that licenses the trade, and every other country one naming its regulator, each claiming nothing. 928
+lines that only sound like a trade (pharmacy software, a dog daycare, a massage chair store, a glue gun store, a hotel
+bar, a plumbing supply store, 烟酒店) get none, as before. Across 6,854 business lines in 5 cities, 155 changed, each
+only by gaining its trade's licence. Not covered: each state's own named licence and form, a firearms maker's
+licence, cannabis, property management and each practitioner's own professional licence.
+
+### 2026-12-09: a smoke shop or a vape shop gets the state's tobacco or vapor retailer licence
+
+A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a hookah lounge, a vape
+shop, an e-cigarette store, a 烟草店, 雪茄吧 or 电子烟店) and 23 businesses that only sound like one (a BBQ smokehouse,
+a smoke-free bar, a vapor barrier installer, a cigar factory, a vape distributor) in 18 cities. On main 414 of 846
+plans were right, all of them the 414 that needed no licence: none of the 432 sellers got one. Now 846 of 846. Ten
+licences in six states, each read from the state's own page on 2026-12-09 (Texas's two Comptroller permits,
+California's CDTFA licence, New York's retail dealer and vapor dealer registrations, Illinois's retailer licence,
+Florida's two permits, Washington's two endorsements), and every other state a row that says who to ask; New York
+City's tobacco dealer licence, in the registry since November as a reference, now shows on a New York City tobacco
+plan, and says that the city caps it by community district (since February 24, 2018, from DCWP's page). On the forms a smoke shop or a vape shop is NAICS 459991, and New York's sales tax registration answers yes to
+selling tobacco. Across 6,854 business lines in 5 cities, 60 changed (each a cigar, hookah, vape or smoke business),
+only by gaining a tobacco or vapor licence; abroad nothing changed. Not covered: New York City's e-cigarette retail
+dealer licence, county and city tobacco permits (San Francisco, Los Angeles, Chicago), and a convenience store or gas
+station that sells cigarettes.
 
 ### 2026-12-09: a cookie factory or a food distributor gets the state's food license, not a restaurant's health permit
 

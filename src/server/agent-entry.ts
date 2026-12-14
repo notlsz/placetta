@@ -2,7 +2,7 @@
 export { channelHint, runRounds, startState, type Channel, type ChildResult, type RunState, type Send } from "../serverRun";
 export { normalizeState, stripState, type Reply, type Step } from "../core";
 export type { Role, Services } from "../live";
-export { proposalsToday } from "../licenses/propose";
+export { asEarlierRead, proposalsToday } from "../licenses/propose";
 export { agencyKey, DISTILL_SYSTEM, distillPrompt, filingEvidence, lessonKeys, rank, lessonsBrief, parseDistill, runEvidence, worthLearning, type Lesson } from "../learning";
 export { fixLessons, lessonVerdicts } from "../selfLearn";
 // Memory that acts (src/recall.ts): the details a person mentioned once, read after each run and kept in their memory
@@ -33,5 +33,10 @@ export { GRADER_SAMPLE_RATE } from "../economics";
 // Law watch (src/lawWatch.ts): the weekly check's finding as a candidate for the team's queue, never straight to owners
 export { fromWatch } from "../lawWatch";
 export { instantLane } from "../instantLane";
+export { templateLane } from "../sellerTemplates";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
+// What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
+export { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
+// Every stored file laid over the saved state, as the app shows Documents (src/storedDocs.ts)
+export { storedDocs, STORED_COLS, withStored, type StoredRow } from "../storedDocs";

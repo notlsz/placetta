@@ -1048,6 +1048,31 @@ try {
     check("strangers, auto-replies and a redelivered message get nothing; a bad webhook password is refused", forged.status === 401 && !notes.some((m: { To: string }) => m.To === "someone@else.example")
       && (await sql`select count(*)::int n from public.odelia_messages where channel = 'email' and user_id is null and body <> ''`)[0].n === 0, forged);
 
+    // an agency asks for the lease: the owner put it in Documents long ago, where only the documents table has it. Odelia
+    // drafts the reply with the file on it, and the owner isn't told to act on anything but the card.
+    const tAsk = (await sql`select now() as t`)[0].t;
+    const leasePath = `${ws}/${crypto.randomUUID()}/lease.pdf`;
+    await fetch(`${GATEWAY}/storage/v1/object/documents/${leasePath}`, { method: "POST", headers: { Authorization: `Bearer ${SERVICE_KEY}`, "content-type": "application/pdf" }, body: "%PDF-1.4 lease" });
+    const [leaseRow] = await sql`insert into public.documents (workspace_id, name, path, size, mime, source) values (${ws}, 'Lease 88 Grand Ave.pdf', ${leasePath}, 14, 'application/pdf', 'customer') returning id`;
+    const [asked] = await sql`insert into public.filings (workspace_id, app_id, title, agency, payload, status, requirements_checked, channel, agent_state, confirmation_number, portal_url, submitted_at)
+      values (${ws}, 'app-sign', ${sql.json({ en: "Sign permit", zh: "招牌许可" })}, ${sql.json({ en: "City planning", zh: "市规划局" })}, ${sql.json({ official: "e2e-none" })}, 'submitted', true, 'email', 'done', 'SP-778812', 'https://goldenox.example/permits', now() - interval '20 days') returning id`;
+    scripts.push({ name: "agency-asks-lease", match: (p) => /asked about the/.test(p) && /Lease 88 Grand Ave\.pdf/.test(p), turns: [
+      { tool: "draft_message", input: { to: "clerk@goldenox.example", subject: "Re: SP-778812", message: "Hello, the lease you asked for is attached.", title: "Send City planning the lease", attach: ["Lease 88 Grand Ave.pdf"] } },
+      { text: "The lease is on the reply to City planning. Approve it and it goes." },
+    ] });
+    await pmPost(await mail("agency1", "clerk@goldenox.example", "SP-778812: request for information", "Hello,\n\nPlease provide a copy of the lease.\n\nThank you"));
+    await settle();
+    const [st] = await sql`select state from public.workspaces where id = ${ws}`;
+    const reply = (st.state.approvals as { kind: string; files?: string[]; data?: { id: string; value: string }[] }[]).find((a) => a.kind === "send" && a.data?.some((d) => d.value === "clerk@goldenox.example"));
+    check("an agency's ask is answered with a paper only the documents table lists: the reply waits with the file on it", reply?.files?.length === 1 && reply.files[0] === `doc-${leaseRow.id}`, reply ?? (st.state.approvals as unknown[]).length);
+    check("the stored files are read, never copied into the saved state", !(st.state.docs as { path?: string }[]).some((d) => d.path === leasePath));
+    const asks = await sql`select dedupe, title from public.updates where workspace_id = ${ws} and (dedupe like ${"filing:" + asked.id + ":needs_info:%"} or dedupe like ${"carry-ask:" + asked.id + "%"})`;
+    check("the owner isn't asked for it, nor told to act: the stage says the agency asked and Odelia has it", asks.length === 1 && /asked for more/.test(asks[0].title.en) && (await sql`select status from public.filings where id = ${asked.id}`)[0].status === "needs_info", asks);
+    // the card was told to the owner once, which counts towards the day's three texts: put back for the scenarios after
+    await sql`delete from public.odelia_outbox where user_id = ${owner.id} and created_at >= ${tAsk}`;
+    await sql`update public.workspaces set state = jsonb_set(state, '{approvals}', coalesce((select jsonb_agg(a) from jsonb_array_elements(state->'approvals') a where a->'files' is null), '[]'::jsonb)) where id = ${ws}`;
+    await sql`delete from public.filings where id = ${asked.id}`;
+
     // the free way in: Resend's signed webhook, the mail read from its API, the reply sent through Resend
     for (const k of ["POSTMARK_INBOUND_AUTH", "POSTMARK_SERVER_TOKEN"]) Deno.env.delete(k);
     const RS_SECRET = "whsec_" + btoa("e2e-resend-webhook-secret-012345");
@@ -1377,6 +1402,19 @@ try {
     const quiet = () => rpc("phone_prefs", { p_quiet_start: hhmm(now - 60), p_quiet_end: hhmm(now + 60) }, owner.jwt);
     check("phone_prefs sets quiet hours away from now", (await daytime()).status === 200);
 
+    // an owner who takes no texts is emailed about the card, and the Update keeps which card that was, so the next
+    // morning doesn't tell it as new (src/notice.ts toldOf)
+    check("texts off for now", (await rpc("phone_prefs", { p_texts: false }, owner.jwt)).status === 200);
+    mark = recorded.length;
+    const r0 = await call("agent-run", { action: "start", workspace_id: ws, prompt: "Get the food service permit ready today." }, { jwt: owner.jwt });
+    await sql`update public.agent_runs set seen_at = now() - interval '10 minutes' where id = ${r0.data?.id}`;
+    await settle();
+    const [u0] = await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r0.data?.id}`;
+    check("the run's email tells the owner of the card, and its Update records which", emails(mark).some((m) => m.body.to.includes(owner.email)) && JSON.stringify(u0?.body?.keys) === '["a:ap-app-dohmh"]', { u0, mails: emails(mark).map((m) => m.body.to) });
+    // the minute's model calls are let go, as below: this run isn't the one the limit is about
+    await sql`delete from public.ai_events where workspace_id = ${ws} and kind = 'call' and at > now() - interval '2 minutes'`;
+    check("texts back on", (await rpc("phone_prefs", { p_texts: true }, owner.jwt)).status === 200);
+
     // a run nobody watched ends with an approval: an Update, an email, and a text in the outbox
     mark = recorded.length;
     const r = await call("agent-run", { action: "start", workspace_id: ws, prompt: "Get the food service permit ready to file." }, { jwt: owner.jwt });
@@ -1384,6 +1422,7 @@ try {
     await settle();
     const [upd] = await sql`select title from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`;
     check("an unwatched run becomes an Update", !!upd, upd);
+    check("a card told by text isn't recorded as told: a queued text can still be dropped", !(await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`)[0]?.body?.keys);
     const mails = emails(mark);
     // one channel per update (_shared/deliver.ts): the owner takes texts, so the approval goes by text and not also by email
     check("and no email to the owner, who hears by text instead (never both)", !mails.some((m) => m.body.to.includes(owner.email)), mails.map((m) => m.body));
@@ -1404,9 +1443,11 @@ try {
     check("each renewal job names the permit plainly, with its date and how urgent it is",
       renewals.some((x) => /^Scheduled job[\s\S]*Start the renewal: Sign permit, expiring \d{4}-\d{2}-\d{2}, in \d+ days\. This is urgent: do it today\./.test(x.prompt) && x.title?.en === "Urgent renewal started: Sign permit")
       && renewals.some((x) => /Start the renewal: Food Service Establishment Permit, expiring \d{4}-\d{2}-\d{2}\. Find/.test(x.prompt) && /^Renewal started: /.test(x.title?.en)) && renewals.every((x) => !/Ask Placetta|Renew the/.test(x.prompt)), renewals.map((x) => [x.title?.en, String(x.prompt).slice(0, 160)]));
-    const [urgentUpd] = await sql`select title, body, kind from public.updates where workspace_id = ${ws} and dedupe like 'renewal-job:app:app-sign:%'`;
-    check("the urgent renewal leaves the owner an Update, in English and Chinese", urgentUpd?.kind === "renewal" && /^Urgent: Sign permit expires in \d+ days$/.test(urgentUpd.title.en) && /紧急/.test(urgentUpd.title.zh) && /approval/.test(urgentUpd.body.en) && /批准/.test(urgentUpd.body.zh), urgentUpd);
-    check("the normal one leaves no extra Update", (await sql`select count(*)::int n from public.updates where workspace_id = ${ws} and dedupe like 'renewal-job:%'`)[0].n === 1);
+    // Nothing is said when a job starts (until 2026-12-10: "Approve it soon"); each tells the owner what it came to when it ends
+    check("no job says anything when it starts", (await sql`select count(*)::int n from public.updates where workspace_id = ${ws} and dedupe like 'renewal-job:%'`)[0].n === 0);
+    const ended = await sql`select u.title, u.body, r.day::text as day from public.updates u join public.agent_runs a on u.dedupe = 'run:' || a.id join public.routine_runs r on r.run_id = a.id where u.workspace_id = ${ws} and r.routine_id = 'renewal:app:app-sign'`;
+    check("the urgent one ends with one Update: the permit, its date and how long is left, in English and Chinese", ended.length === 1 && /^Sign permit: expires [A-Z][a-z]{2} \d{1,2}$/.test(ended[0].title.en) && /到期$/.test(ended[0].title.zh)
+      && ended[0].body.en.startsWith(`It expires ${ended[0].day}, in `) && /还有 \d+ 天/.test(ended[0].body.zh) && !/waits for you|Approve by/.test(ended[0].title.en + ended[0].body.en), ended);
     const due = await sql`select dedupe from public.odelia_outbox where user_id = ${owner.id} and dedupe like 'update:%'`;
     check("only what matters reaches the phone (the CO due in 5 days)", due.length === 1 && due[0].dedupe.includes("deadline:dl-co"), due);
     const texts = sms(mark, OWNER_PHONE);
@@ -1463,6 +1504,24 @@ try {
     await settle();
     const [ol] = await sql`select body from public.odelia_messages where provider_id = ${"call:" + ccid}`;
     check("the call is logged, no text instead (it was answered)", /Odelia called, \d+ min/.test(ol?.body ?? "") && sms(mark).length === 0, ol);
+
+    // a renewal whose run fails is started again by the next morning's run; the third failure is said to the owner, once
+    const late = "Sidewalk shed permit";
+    scripts.unshift({ name: "renewal-fails", match: (p) => p.includes(late), turns: [{ error: 400 }] });
+    await saveState((s) => ({ ...s, stores: s.stores.map((x) => (x.id === "st-main" ? { ...x, permits: [...(x.permits ?? []), { name: same(late), expires: day(25) }] } : x)) }));
+    const tryAgain = async () => {
+      await sql`delete from public.ai_events where workspace_id = ${ws} and kind = 'call' and at > now() - interval '2 minutes'`;
+      await call("monitor", {}, { headers: MK });
+      await settle();
+      const runs = await sql`select status, error, reply from public.agent_runs where workspace_id = ${ws} and kind = 'watch' and title->>'en' = ${`Urgent renewal started: ${late} at Flushing, Main St`}`;
+      const [claims] = await sql`select count(*)::int n from public.routine_runs where workspace_id = ${ws} and routine_id = ${`renewal:store:st-main:${late.toLowerCase()}`}`;
+      const said = await sql`select title, body from public.updates where workspace_id = ${ws} and dedupe like 'renewal-stuck:%'`;
+      return { failed: runs.filter((r) => r.status === "failed").length, runs: runs.length, last: runs.map((r) => [r.status, r.error, JSON.stringify(r.reply)?.slice(0, 200)]), claims: claims.n, said };
+    };
+    const t1 = await tryAgain(), t2 = await tryAgain(), t3 = await tryAgain(), t4 = await tryAgain();
+    check("a renewal job that fails gives its claim back, and the next morning starts it again", t1.failed === 1 && t1.claims === 0 && t1.said.length === 0 && t2.failed === 2 && t2.claims === 0 && t2.said.length === 0, { t1, t2 });
+    check("after the third the owner hears it once, in both languages, and it isn't started a fourth time", t3.failed === 3 && t3.claims === 1 && t3.said.length === 1 && t3.said[0].title.en === `Not renewed yet: ${late} at Flushing, Main St` && /^尚未续办/.test(t3.said[0].title.zh) && t4.runs === 3 && t4.said.length === 1, { t3, t4 });
+    await saveState((s) => ({ ...s, stores: s.stores.map((x) => ({ ...x, permits: (x.permits ?? []).filter((p) => p.name?.en !== late) })) }));
   });
 
   /* ---------------- e. billing ---------------- */

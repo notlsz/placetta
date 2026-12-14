@@ -1,3 +1,4 @@
+import { asPrinted } from "./printable";
 import { addressProblems } from "./addressCheck";
 import type { Field } from "../model";
 import { formById } from "./registry";
@@ -44,7 +45,8 @@ function ss4(v: Record<string, string>, put: Put) {
   }
   const a = norm(v.l16 ?? "");
   const ACT: [RegExp, number][] = [[/health/, 0], [/agent|broker/, 1], [/construction/, 2], [/rental|leasing/, 3], [/transport|warehous/, 4], [/accommodation|food/, 5], [/wholesale/, 6], [/retail/, 7], [/real estate/, 8], [/manufactur/, 9], [/finance|insurance/, 10]];
-  const hit = ACT.find(([r]) => r.test(a));
+  // "Other: ..." is Other, whatever words its activity holds ("Other: Food safety consulting" isn't food service)
+  const hit = /^other\b/.test(a) ? undefined : ACT.find(([r]) => r.test(a));
   if (hit) put.check(P + `c1_6[${hit[1]}]`); else if (a) { put.check(P + "c1_6[11]"); put.text(P + "f1_37[0]", v.l16.replace(/^other\s*[:(-]?\s*/i, "")); }
   if (v.l18) { if (yes(v.l18)) put.check(P + "c1_7[0]"); else if (no(v.l18)) put.check(P + "c1_7[1]"); }
 }
@@ -172,7 +174,8 @@ function runFill(formId: string, values: Record<string, string>, s: Sink): void 
   const form = formById(formId);
   if (form?.fill) {
     // the PDF's boxes take Latin-1: curly quotes and dashes become straight ones, anything else it can't print is left out
-    const latin = (v: string) => v.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+    // (and what a keyboard types that it prints another way first: full-width digits, …, odd spaces: src/forms/printable.ts)
+    const latin = (v: string) => asPrinted(v).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
     FILL[form.fill](values, { text: (n, v) => { s.text(n, latin(v)); }, check: n => { s.check(n); } });
     return;
   }

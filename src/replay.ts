@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import type { OrbState } from "thinking-orbs";
 import { B, same, type Bi } from "./bi";
 import type { Diff, Step } from "./core";
@@ -83,6 +84,7 @@ const WORDS: Record<string, Bi> = {
   check_progress: B("Checked progress", "查看进度"),
   draft_document: B("Drafted a document", "起草文件"),
   fill_document: B("Filled in a document", "填写了文件"),
+  get_official_form: B("Got the agency's own form", "获取了机构的官方表格"),
   draft_sheet: B("Drafted a spreadsheet", "制作了表格"),
   find_documents: B("Looked through Documents", "查找文件"),
   read_records: B("Read records from a file", "读取文件中的记录"),
@@ -91,6 +93,7 @@ const WORDS: Record<string, Bi> = {
   inspection_guide: B("Read the inspection checklist", "查阅检查清单"),
   appeal_options: B("Read the appeal process", "查阅上诉流程"),
   visa_options: B("Read the work visa routes", "查阅工作签证途径"),
+  seller_template: B("Filled in the template", "填写模板"),
   license_rules: B("Read the licence rules", "查阅执照规定"),
   appeal_case: B("Worked on an appeal", "处理上诉"),
   inspection_booking: B("Worked on an inspection booking", "处理检查预约"),
@@ -128,10 +131,10 @@ export function toolWords(name: string): Bi {
 }
 const STATE: Record<string, OrbState> = {
   find_official_forms: "searching", plan_markets: "searching", network_lessons: "searching", memory_search: "searching", search_past_chats: "searching", city_records: "searching",
-  check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
+  check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", seller_template: "composing", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
-  review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
+  review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", get_official_form: "searching", find_documents: "searching", draft_sheet: "composing", read_records: "searching",
   read_calendar: "searching", plan_stores: "searching", check_stores: "searching", store_checks: "searching", where_we_stand: "searching", answer_questionnaire: "composing", value_report: "composing", share_status_link: "composing", share_with_headquarters: "composing",
 };
 
@@ -155,8 +158,8 @@ export function inputLine(name: string, input: Record<string, unknown>, w: Works
   const n = (k: string) => (Array.isArray(input[k]) ? (input[k] as unknown[]).length : 0);
   if (n("fields")) add(B(`${n("fields")} line${n("fields") === 1 ? "" : "s"}`, `${n("fields")} 行`));
   if (n("documents")) add(B(`${n("documents")} document${n("documents") === 1 ? "" : "s"}`, `${n("documents")} 份文件`));
-  if (name === "set_plan" && n("steps")) add(B(`${n("steps")} steps`, `${n("steps")} 步`));
-  if (n("store_ids")) add(B(`${n("store_ids")} stores`, `${n("store_ids")} 家门店`));
+  if (name === "set_plan" && n("steps")) add(B(nOf(n("steps"), "step"), `${n("steps")} 步`));
+  if (n("store_ids")) add(B(nOf(n("store_ids"), "store"), `${n("store_ids")} 家门店`));
   if (str("status")) add(same(safe(str("status"), 20)));
   if (!en.length) return undefined;
   return B(clip(en.join(", "), 140), clip(zh.join("，"), 140));

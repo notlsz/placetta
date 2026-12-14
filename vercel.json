@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "ignoreCommand": "bash scripts/vercel-ignore.sh",
   "git": {
     "deploymentEnabled": {
       "*": false,
@@ -12,6 +13,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/i18n-api",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/i18n"
+    },
     {
       "source": "/mcp",
       "has": [
@@ -126,6 +131,62 @@
   ],
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "placetta.com"
+        }
+      ],
+      "destination": "https://www.placetta.com/$1",
+      "permanent": true
+    },
+    {
+      "source": "/terms",
+      "destination": "/terms.html",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy.html",
+      "permanent": true
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html",
+      "permanent": true
+    },
+    {
+      "source": "/ai",
+      "destination": "/ai.html",
+      "permanent": true
+    },
+    {
+      "source": "/dpa",
+      "destination": "/dpa.html",
+      "permanent": true
+    },
+    {
+      "source": "/authorization",
+      "destination": "/authorization.html",
+      "permanent": true
+    },
+    {
+      "source": "/editorial",
+      "destination": "/editorial.html",
+      "permanent": true
+    },
+    {
+      "source": "/partners",
+      "destination": "/partners.html",
+      "permanent": true
+    },
+    {
+      "source": "/stats",
+      "destination": "/stats.html",
+      "permanent": true
+    },
+    {
       "source": "/next.html",
       "destination": "/",
       "permanent": false
@@ -196,6 +257,156 @@
       "source": "/guides/zh/forms/sf-reg.html",
       "destination": "/guides/zh/forms/sf-business-registration.html",
       "permanent": true
+    },
+    {
+      "source": "/guides/forms/at-usp.html",
+      "destination": "/guides/forms/at-gewerbe.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/at-usp.html",
+      "destination": "/guides/zh/forms/at-gewerbe.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/be-kbo.html",
+      "destination": "/guides/forms/be-bce.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/be-kbo.html",
+      "destination": "/guides/zh/forms/be-bce.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/ch-easygov.html",
+      "destination": "/guides/forms/ch-hr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/ch-easygov.html",
+      "destination": "/guides/zh/forms/ch-hr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/de-elster.html",
+      "destination": "/guides/forms/de-steuer.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/de-elster.html",
+      "destination": "/guides/zh/forms/de-steuer.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/de-handelsregister.html",
+      "destination": "/guides/forms/de-gmbh.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/de-handelsregister.html",
+      "destination": "/guides/zh/forms/de-gmbh.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/es-circe.html",
+      "destination": "/guides/forms/es-sl.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/es-circe.html",
+      "destination": "/guides/zh/forms/es-sl.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/es-mad-licencia.html",
+      "destination": "/guides/forms/es-mad-dr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/es-mad-licencia.html",
+      "destination": "/guides/zh/forms/es-mad-dr.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/fr-food.html",
+      "destination": "/guides/forms/fr-ddpp.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/fr-food.html",
+      "destination": "/guides/zh/forms/fr-ddpp.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/fr-tax.html",
+      "destination": "/guides/forms/fr-tva.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/fr-tax.html",
+      "destination": "/guides/zh/forms/fr-tva.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/hk-llb-liquor-licence.html",
+      "destination": "/guides/forms/hk-llb-liquor.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/hk-llb-liquor-licence.html",
+      "destination": "/guides/zh/forms/hk-llb-liquor.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/it-comunica.html",
+      "destination": "/guides/forms/it-registro.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/it-comunica.html",
+      "destination": "/guides/zh/forms/it-registro.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/it-scia-mil.html",
+      "destination": "/guides/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/it-scia-mil.html",
+      "destination": "/guides/zh/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/it-scia-rom.html",
+      "destination": "/guides/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/it-scia-rom.html",
+      "destination": "/guides/zh/forms/it-scia.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/nl-ams-horeca.html",
+      "destination": "/guides/forms/nl-exploitatie.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/nl-ams-horeca.html",
+      "destination": "/guides/zh/forms/nl-exploitatie.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/forms/nl-tax.html",
+      "destination": "/guides/forms/nl-btw.html",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/forms/nl-tax.html",
+      "destination": "/guides/zh/forms/nl-btw.html",
+      "permanent": true
     }
   ],
   "headers": [
@@ -247,6 +458,48 @@
       ]
     },
     {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": "placetta.com"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        }
+      ]
+    },
+    {
+      "source": "/logos/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/img/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/media/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
       "source": "/app/assets/(.*)",
       "headers": [
         {
@@ -283,11 +536,83 @@
       ]
     },
     {
-      "source": "/fonts/(.*)",
+      "source": "/fonts/files/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/hero/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/pdf/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/fonts.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/fonts-zh-web.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/fonts-zh.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=600, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/guides/wordmark.svg",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/guides/guides.css",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    },
+    {
+      "source": "/guides/guides.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }

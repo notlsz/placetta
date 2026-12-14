@@ -2,6 +2,7 @@ import { layout } from "./boxes";
 import { CODE_ROOM, placedLines, type Filled, type Wrote } from "./fill";
 import { MAPS } from "./maps";
 import { formById } from "./registry";
+import { UNPRINTABLE } from "./printable";
 
 /* The read-back: after a form is filled, the saved PDF is opened again and every line is checked against what was
    asked. A fillable form's boxes are read with pdf-lib (the text in each box, each tick, each choice); a flat form's
@@ -22,8 +23,6 @@ export type ReadBack = { ok: boolean; checked: number; issues: ReadIssue[] };
 
 const SSN = /\b\d{3}-\d{2}-\d{4}\b|\b9\d{2}[- ]?[5-9]\d[- ]?\d{4}\b/;
 const DASHED_SSN = /\b\d{3}-\d{2}-\d{4}\b/;
-/** Characters an agency's PDF can print: Latin-1, plus the curly quotes and dashes the fill turns into straight ones. */
-const UNPRINTABLE = /[^\t\n\r\x20-\x7E\xA0-\xFF‘’“”–—]/;
 
 /** The strings drawn on each page (pdf-lib writes them as <hex> Tj, other writers as (text) Tj). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -1,5 +1,6 @@
 import { fmtDay } from "./time";
 import { B, type Bi } from "./bi";
+import { renewalInHand } from "./renewal";
 import type { Application, CheckItem, MemoryBook, Workspace } from "./model";
 import { agencyEmail } from "./security/registry";
 import { personContact, staffDue } from "./staffClock";
@@ -216,6 +217,7 @@ export function morning(w: Workspace, today: string, o: { contacts: Contact[]; c
     if (d.kind !== "renewal") continue;
     const days = dayNum(d.date) - t0;
     if (days > PREP_FROM || days < PREP_TO) continue;
+    if (renewalInHand(w.apps, d.app, d.date)) continue;   // filed or approved already: nothing to get ahead of
     const app = d.app ? w.apps.find(x => x.id === d.app) : undefined;
     const name = app?.name ?? d.title;
     moves.push({ kind: "renewal", key: `prep:${d.id}:${d.date}`, deadline: d.id, ...(app ? { app: app.id } : {}), name, date: d.date, days, title: B(`Getting ahead of the ${lowerFirst(name.en)} renewal (${fmtDay(d.date, "en", true)}, ${days} days)`, `提前准备${name.zh}续期（${fmtDay(d.date, "zh", true)}，还有 ${days} 天）`) });

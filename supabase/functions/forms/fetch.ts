@@ -5,8 +5,10 @@ export const MAX = 15 * 1024 * 1024;
 export const MAX_HOPS = 5;
 
 /** Agencies whose own site isn't under .gov: SF Planning and Treasurer, Dallas City Hall, OC Health Care Agency and Tax
-    Collector, Houston Health and Permitting Center, LAFD, and the City of Austin's document library (austin.widen.net). */
-const AGENCY_HOSTS = /(^|\.)(sfplanning\.org|sfgov\.org|sftreasurer\.org|dallascityhall\.com|ochealthinfo\.com|octaxcol\.com|houstonhealth\.org|houstonpermittingcenter\.org|lafd\.org|austin\.widen\.net)$/i;
+    Collector, Houston Health and Permitting Center, LAFD, the City of Austin's document library (austin.widen.net), and
+    (Dec 10, for get_official_form) Alameda County (acgov.org), Arlington County (arlingtonva.us) and the City of San
+    Gabriel (sangabrielcity.com), whose forms the registry links. */
+const AGENCY_HOSTS = /(^|\.)(acgov\.org|arlingtonva\.us|sangabrielcity\.com|sfplanning\.org|sfgov\.org|sftreasurer\.org|dallascityhall\.com|ochealthinfo\.com|octaxcol\.com|houstonhealth\.org|houstonpermittingcenter\.org|lafd\.org|austin\.widen\.net)$/i;
 /** State agencies still on the old state.XX.us addresses (Texas Secretary of State: sos.state.tx.us). */
 const STATE_US = /(^|\.)state\.[a-z]{2}\.us$/i;
 

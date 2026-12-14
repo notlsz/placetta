@@ -10,6 +10,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { PROOF } from "../../src/forms/proof";
 import { FORMS } from "../../src/forms/registry";
 import { applySafeFee, browserSeen, sweepFinding, type Finding, type Proofed } from "../../src/qa/sweep";
+import { freshAddress, sweepInLanguages } from "../../src/qa/language";
 import { checkFixture } from "../../src/qa/mutate";
 import { GUARDRAIL } from "../../src/economics";
 import { speedSources } from "../../src/forms/speed";
@@ -24,9 +25,9 @@ const today = new Date().toISOString().slice(0, 10);
 const findings: Finding[] = [];
 const all = !arg("--sweep") && !arg("--mutate");
 
-async function page(url: string): Promise<{ status: number; text: string }> {
+async function page(url: string, lang?: string): Promise<{ status: number; text: string }> {
   try {
-    const r = await fetch(url, { headers: { "user-agent": "Placetta quality sweep (support@placetta.com)" }, redirect: "follow", signal: AbortSignal.timeout(20000) });
+    const r = await fetch(url, { headers: { "user-agent": "Placetta quality sweep (support@placetta.com)", ...(lang ? { "accept-language": lang } : {}) }, redirect: "follow", signal: AbortSignal.timeout(20000) });
     const type = r.headers.get("content-type") ?? "";
     if (/pdf/i.test(type)) return { status: r.status, text: "%PDF" };
     // In the page's own character set: the header's, the page's own declaration, UTF-8 when it is valid UTF-8, and
@@ -73,10 +74,13 @@ if (all || arg("--sweep")) {
   const quoted = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.entity?.feeSource?.quote].some(q => q && new RegExp(`\\$\\s?${String(f.fee).replace(".", "\\.")}(?![\\d])`).test(q.replace(/,/g, "")));
   const fees: Proofed[] = FORMS.filter(f => f.fee != null && f.fee > 0 && /^https:\/\//.test(f.info) && (f.currency ?? "USD") === "USD" && !quoted(f)).map(f => ({ id: f.id, url: f.info, quote: "", checked: today, fee: f.fee, noted: !!f.feeNote || !!f.entity?.feeSource })).slice(0, limit);
   const cache = new Map<string, Promise<{ status: number; text: string }>>();
-  const get = (u: string) => { if (!cache.has(u)) cache.set(u, page(u)); return cache.get(u)!; };
+  const get = (u: string, lang = "", fresh = false) => { const k = `${lang}\n${fresh}\n${u}`; if (!cache.has(k)) cache.set(k, page(fresh ? freshAddress(u) : u, lang || undefined)); return cache.get(k)!; };
   await pool([...proofs, ...fees], 6, async p => {
     const pg = await get(p.url);
-    const f = sweepFinding(pg.text === "%PDF" ? { ...p, quote: "" } : p, pg.text === "%PDF" ? { status: pg.status, text: "pdf" } : pg, today, GUARDRAIL.sweepStaleDays);
+    // a sentence the first read doesn't find is asked for in the page's own language, then in English, past the site's
+    // cache when it has to be, before it is reported as changed (src/qa/language.ts): each reading fetched once per page
+    const f = pg.text === "%PDF" ? sweepFinding({ ...p, quote: "" }, { status: pg.status, text: "pdf" }, today, GUARDRAIL.sweepStaleDays)
+      : await sweepInLanguages(p, pg, (lang, fresh) => get(p.url, lang, fresh), today, GUARDRAIL.sweepStaleDays);
     if (f) findings.push(f);
   });
   console.log(`sweep: ${proofs.length} proofs and ${fees.length} fees read, ${findings.length} findings`);

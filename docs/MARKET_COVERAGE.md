@@ -17,21 +17,21 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | 5. San Diego | 13 | 12 | 3 | 8 | 1 |
 | 6. Philadelphia | 10 | 10 | 2 | 7 | 0 |
 | 7. San Francisco | 14 | 14 | 5 | 10 | 0 |
-| 8. Chicago | 9 | 9 | 3 | 5 | 0 |
+| 8. Chicago | 10 | 10 | 3 | 6 | 0 |
 | 9. San Mateo | 13 | 11 | 4 | 9 | 2 |
 | 10. Cupertino | 12 | 12 | 3 | 10 | 0 |
 | 11. Irvine | 12 | 12 | 5 | 9 | 0 |
 | 12. Houston | 13 | 13 | 6 | 9 | 0 |
 | 13. Glendale | 13 | 11 | 5 | 7 | 2 |
 | 14. San Gabriel | 13 | 11 | 5 | 8 | 2 |
-| 15. Rockville | 9 | 9 | 3 | 4 | 0 |
+| 15. Rockville | 9 | 9 | 3 | 7 | 0 |
 | San José | 15 | 15 | 3 | 12 | 0 |
 | Paradise (unincorporated Clark County: the Las Vegas Strip) | 13 | 11 | 4 | 7 | 2 |
 | Spring Valley (unincorporated Clark County) | 13 | 11 | 4 | 7 | 2 |
-| Rowland Heights (unincorporated Los Angeles County) | 13 | 12 | 5 | 8 | 1 |
+| Rowland Heights (unincorporated Los Angeles County) | 13 | 12 | 5 | 9 | 1 |
 | Tysons (Fairfax County) | 11 | 10 | 2 | 8 | 1 |
 | Tampa | 10 | 9 | 4 | 8 | 1 |
-| Phoenix | 9 | 9 | 3 | 5 | 0 |
+| Phoenix | 10 | 10 | 3 | 6 | 0 |
 | Sacramento | 12 | 11 | 5 | 8 | 1 |
 | Columbus | 10 | 9 | 1 | 6 | 1 |
 | California | 8 | 8 | 3 | 7 | 0 |
@@ -39,7 +39,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | Massachusetts | 7 | 7 | 1 | 6 | 0 |
 | Texas | 8 | 8 | 3 | 7 | 0 |
 | Washington | 4 | 4 | 2 | 4 | 0 |
-| Illinois | 5 | 5 | 3 | 3 | 0 |
+| Illinois | 6 | 6 | 3 | 4 | 0 |
 | Pennsylvania | 4 | 4 | 1 | 3 | 0 |
 | New Jersey | 4 | 4 | 2 | 3 | 0 |
 | Maryland | 4 | 4 | 2 | 3 | 0 |
@@ -48,7 +48,7 @@ Each market is read at a sample storefront address for a new milk tea shop with 
 | Arizona | 5 | 5 | 2 | 3 | 0 |
 | Hawaii | 6 | 6 | 1 | 4 | 0 |
 | Florida | 7 | 7 | 4 | 6 | 0 |
-| Utah | 4 | 4 | 0 | 4 | 0 |
+| Utah | 5 | 5 | 0 | 5 | 0 |
 
 ## 1. New York City: Queens
 
@@ -227,6 +227,7 @@ Read at 2172 S Archer Ave, Chicago, IL 60616. Jurisdictions: US, IL, CHI.
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Illinois business registration (sales tax) | `il-tax` Form REG-1 (MyTax Illinois) · [PDF](https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
 | Chicago food service sanitation certificate | `chi-sanitation` City of Chicago Food Service Sanitation Certificate | no | Owner packet: "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course", or apply for reciprocity with a valid ANSI-accredited food protection manager certificate: the person being certified does it. | The owner (or the person certified) does it: "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course", or apply for reciprocity with a valid ANSI-accredited food protection manager certificate: the person being certified does it. |
+| Food handler training for staff | `il-food-handler` ANSI-accredited food handler training (each food employee) | no | Owner packet: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." | The owner (or the person certified) does it: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." |
 | Building permit for the interior alteration | `chi-building` Building permit (Express Permit Program or standard plan review) | no | Placetta team: "Only an Illinois-licensed architect or engineer or City-licensed expediter can apply for a plan-based building permit"; the Express Permit Program is for nonstructural work up to 2,000 square feet (500 in an assembly space such as a restaurant dining room). | Online only (chicago.gov): Placetta prepares the answers summary for the agency's site. |
 | Unemployment insurance employer registration | `il-ides` Report to Determine Liability (REG-UI-1) or MyTax Illinois · [PDF](https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/REG-UI-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
 | Food establishment plan review | `chi-plan-review` Food establishment plan review (with the building permit) | no | Placetta team: Reviewed as part of the building permit by a city sanitarian; Public Health isn't on E-Plan. | Filed in person; Reviewed as part of the building permit by a city sanitarian; Public Health isn't on E-Plan. |
@@ -360,11 +361,11 @@ Read at 1066 Rockville Pike, Rockville, MD 20852. Jurisdictions: US, MD, ROC, MO
 | LLC formation (Articles of Organization) | `md-llc` Articles of Organization (Revised August 2024) · [PDF](https://dat.maryland.gov/sdat%20forms/artorgan.pdf) · portal egov.maryland.gov | yes | portal (egov.maryland.gov) (an agency fee keeps email, fax and mail with the team) |  |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Maryland sales and use tax, withholding and unemployment insurance registration | `md-cra` Form CRA, Combined Registration Application · [PDF](https://www.marylandtaxes.gov/forms/current_forms/cra.pdf) · portal interactive.marylandtaxes.gov | yes | portal (interactive.marylandtaxes.gov), fax, mail |  |
-| Certified food service manager | `moco-cfsm` Certified Food Service Manager (Montgomery County Code 15-8) | no | Placetta team: not researched | Online only (www.montgomerycountymd.gov): Placetta prepares the answers summary for the agency's site. |
+| Certified food service manager | `moco-cfsm` Certified Food Service Manager (Montgomery County Code 15-8) | no | Owner packet: "Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant": it's the manager's own photo card. | The owner (or the person certified) does it: "Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant": it's the manager's own photo card. |
 | Food service plan review | `moco-plan-review` HHS food service plan review (submitted with the building permit) | no | Placetta team: Health and Human Services reviews the plans before any building permit issues; they go in with the building permit to the permitting office for the address (the county's Department of Permitting Services, or the City of Rockville's or Gaithersburg's), filed by the design professional. | Online only (montgomerycountymd.gov): Placetta prepares the answers summary for the agency's site. |
 | Workers' compensation insurance | `md-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
-| Commercial occupancy permit | `rock-occupancy` Commercial Occupancy Permit Application | no | Placetta team: not researched | Online only (www.rockvillemd.gov): Placetta prepares the answers summary for the agency's site. |
-| Building permit for the build-out | `rock-building` Building and trade permits (MGO Connect) | no | Placetta team: not researched | Online only (www.rockvillemd.gov): Placetta prepares the answers summary for the agency's site. |
+| Commercial occupancy permit | `rock-occupancy` Commercial Occupancy Permit Application · portal mgoconnect.org | no | portal (mgoconnect.org) | Online only (mgoconnect.org): Placetta prepares the answers summary for the agency's site. |
+| Building permit for the build-out | `rock-building` Building and trade permits (MGO Connect) · portal mgoconnect.org | no | portal (mgoconnect.org) | Online only (mgoconnect.org): Placetta prepares the answers summary for the agency's site. |
 | Montgomery County food service facility license | `moco-food-license` Food Service Facility License Application (April 2026) · [PDF](https://assets.montgomerycountymd.gov/files/2026-04/Food%20Service%20Facility%20License%20App_April2026.pdf) · portal www.civicgov4.com | yes | portal (www.civicgov4.com), fax, mail |  |
 
 ## San José
@@ -445,7 +446,7 @@ Read at 18414 Colima Rd, Rowland Heights, CA 91748. Jurisdictions: US, CA, LAC, 
 | Los Angeles County business license (unincorporated areas) | `lac-business-license` County of Los Angeles Business License (EnerGov) · portal losangelescountyca-energovweb.tylerhost.net | no | portal (losangelescountyca-energovweb.tylerhost.net) | Online only (losangelescountyca-energovweb.tylerhost.net): Placetta prepares the answers summary for the agency's site. |
 | Registration Form for Commercial Employers | `ca-edd-de1` DE 1 · [PDF](https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1.pdf) · portal eddservices.edd.ca.gov | yes | portal (eddservices.edd.ca.gov), fax, mail |  |
 | Workers' compensation insurance | `ca-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
-| Building permit for the build-out (unincorporated Los Angeles County) | `lacpw-building` Building permit (EPIC-LA) | no | Placetta team: not researched | Online only (epicla.lacounty.gov): Placetta prepares the answers summary for the agency's site. |
+| Building permit for the build-out (unincorporated Los Angeles County) | `lacpw-building` Building permit (EPIC-LA) · portal epicla.lacounty.gov | no | portal (epicla.lacounty.gov) | Online only (epicla.lacounty.gov): Placetta prepares the answers summary for the agency's site. |
 | Certificate of occupancy (or final sign-off) once the work passes inspection: We'll confirm with Los Angeles County building department | none | no | Placetta team: no official form to route yet | The planner lists "Certificate of occupancy (or final sign-off) once the work passes inspection: We'll confirm with Los Angeles County building department" with no official form in the registry for this place yet. |
 | Public health permit (food facility) | `lac-health-permit` Public Health Permit/License Application · [PDF](http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf) | yes | Placetta team: The plan checker hands over the application at the final inspection and takes it back there. |  |
 
@@ -494,6 +495,7 @@ Read at 668 N 44th St, Phoenix, AZ 85008. Jurisdictions: US, AZ, PHX, MARI. Mari
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Transaction privilege tax (TPT) license | `az-tpt` Arizona Joint Tax Application (JT-1/UC-001) · [PDF](https://www.azdor.gov/sites/default/files/2023-03/FORMS_TPT_10196_f.pdf) · portal www.aztaxes.gov | yes | portal (www.aztaxes.gov) |  |
 | Certified food protection manager | `mc-cfpm` Certified Food Protection Manager (Maricopa County Environmental Health Code, Chapter VII) | no | Placetta team: not researched | Online only (www.maricopa.gov): Placetta prepares the answers summary for the agency's site. |
+| Food handler cards for staff | `mc-food-handler` Food handler training (Maricopa County Environmental Health Code, Chapter VII, each food employee) | no | Owner packet: Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity." | The owner (or the person certified) does it: Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity." |
 | Food establishment plan review | `mc-plan-review` Plan Review Application (food establishment) · portal maricopacountyaz-energovweb.tylerhost.net | no | portal (maricopacountyaz-energovweb.tylerhost.net) | Online only (maricopacountyaz-energovweb.tylerhost.net): Placetta prepares the answers summary for the agency's site. |
 | Employer registration for withholding and unemployment insurance (JT-1) | `az-jt1` Arizona Joint Tax Application (Form JT-1), on AZTaxes.gov | no | Placetta team: not researched | Online only (www.aztaxes.gov): Placetta prepares the answers summary for the agency's site. |
 | Workers' compensation insurance | `az-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
@@ -613,6 +615,7 @@ Read at 2172 S Archer Ave, Chicago, IL 60616. Jurisdictions: US, IL.
 | LLC formation | `il-sos` Articles of Organization (Form LLC-5.5) · [PDF](https://www.ilsos.gov/publications/pdf_publications/llc55.pdf) | yes | Placetta team: ilsos.gov refuses automated reads, so the online filing's address couldn't be confirmed on the Secretary's own page. |  |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Illinois business registration (sales tax) | `il-tax` Form REG-1 (MyTax Illinois) · [PDF](https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/reg/documents/reg-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
+| Food handler training for staff | `il-food-handler` ANSI-accredited food handler training (each food employee) | no | Owner packet: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." | The owner (or the person certified) does it: Each food handler takes ANSI-accredited training themselves, and "The state does not issue food handler certifications." |
 | Unemployment insurance employer registration | `il-ides` Report to Determine Liability (REG-UI-1) or MyTax Illinois · [PDF](https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/REG-UI-1.pdf) · portal mytax.illinois.gov | yes | portal (mytax.illinois.gov) |  |
 | Workers' compensation insurance | `il-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |
 
@@ -723,4 +726,5 @@ Read at 3390 S State St, Salt Lake City, UT 84115. Jurisdictions: US, UT.
 | LLC formation (Certificate of Organization) | `ut-llc` Certificate of Organization (online) · portal businessregistration.utah.gov | no | portal (businessregistration.utah.gov) (an agency fee keeps email, fax and mail with the team) | Online only (businessregistration.utah.gov): Placetta prepares the answers summary for the agency's site. |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Utah sales tax license and withholding account | `ut-tax` Utah State Business and Tax Registration (online, formerly TC-69) · portal tap.tax.utah.gov | no | portal (tap.tax.utah.gov) | Online only (tap.tax.utah.gov): Placetta prepares the answers summary for the agency's site. |
+| Food handler permits for staff | `ut-food-handler` Utah food handler permit (Utah Code 26B-7-413, each food handler) | no | Owner packet: Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services". | The owner (or the person certified) does it: Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services". |
 | New employer registration (unemployment insurance) | `ut-ui` Employer Registration (online) · portal jobs.utah.gov | no | portal (jobs.utah.gov) | Online only (jobs.utah.gov): Placetta prepares the answers summary for the agency's site. |

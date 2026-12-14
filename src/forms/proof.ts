@@ -88,7 +88,9 @@ export const PROOF: Record<string, Proof> = {
   // neighboring city's PDF cited as the source of a San José store's county permit (the 2026-10-23 sample review)
   "scc-health-permit": { quote: "After you have successfully completed one of these steps, you can file for an operating permit.", checked: "2026-10-23", read: SCC_DEH_FIXED, link: SCC_DEH_FIXED },
   "sf-business-registration": p("https://sftreasurer.org/registration", "In general, businesses must register if any of the below statements are true: Maintain a fixed place of business within San Francisco ."),
-  "sf-formula-retail": p("https://sfplanning.org/permit/chain-stores-businesses", "By a voter initiative in 2007 (Proposition G), formula retail use was made subject to a Conditional Use Authorization in any NC district"),
+  // read 2026-12-13 (curl): Planning's page asks it of "any applicant" for a use that "may be considered" formula retail,
+  // and its form packet says it "must accompany any Building Permit Application" for that use, chain or not
+  "sf-formula-retail": { quote: "The Formula Retail Establishment Affidavit & Checklist must be submitted by any applicant seeking a permit for any of the uses", checked: "2026-12-13", read: "https://sfplanning.org/permit/chain-stores-businesses" },
   "sf-dph-plan-check": p("https://sf.gov/guide-building-and-remodeling-food-facility", "Submit your plans The process for getting a building permit includes review by the Department of Public Health."),
   "sf-dbi-building": p("https://www.sf.gov/learn-about-our-building-permit-review-processes", "Building permit projects must be sent to the required permitting agencies."),
   "sf-dph-health-permit": at("https://www.sf.gov/guide-opening-restaurant", "Apply for your Health Permit to Operate Apply within 6-8 weeks of your planned open date."),
@@ -126,7 +128,9 @@ export const PROOF: Record<string, Proof> = {
   /* Washington, Nevada, Illinois, Massachusetts */
   "wa-sos": at("https://sos.wa.gov/node/13051", "Certificate of Formation for a Limited Liability Company governed by RCW 25.15 is used to create a new business entity"),
   "wa-bls": p("https://dor.wa.gov/open-business/business-licensing-and-renewals-faqs", "You need a license if you meet one or more of the following criteria: Your business requires city and state endorsements."),
-  "wa-food-worker": p("https://doh.wa.gov/node/5754", "All food workers are required, per Chapter 246-217 WAC , to have a valid food worker card to work in Washington."),
+  // WAC 246-217-015(1) on the Legislature's own page, read with curl on 2026-12-11 (src/staffClock.ts reads its day count);
+  // DOH's food worker page (doh.wa.gov/node/5754), the proof before, has answered the shell 403 since 2026-12-11
+  "wa-food-worker": { quote: "All food service workers must obtain a food worker card within fourteen calendar days from the beginning of employment at a food service establishment", checked: "2026-12-11", read: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015", link: "https://app.leg.wa.gov/WAC/default.aspx?cite=246-217-015" },
   "sea-business-license": p("https://www.seattle.gov/licenses", "Anyone doing business in Seattle must have a Seattle business license tax certificate, also known as a business license or general business license."),
   "kc-plan-review": at(KC_FOOD, "Food business owners must submit plans for review before construction, remodeling, or changing ownership takes place."),
   "sea-food": p(KC_FOOD, "A successful plan review approval and pre-operational inspection are required prior to starting operations."),
@@ -142,6 +146,16 @@ export const PROOF: Record<string, Proof> = {
   "lv-food": at(SNHD_PACKET, "A Certificate of Occupancy or Temporary Certificate of Occupancy must be obtained prior to the final permitting inspection"),
   "il-tax": p("https://tax.illinois.gov/businesses/registration.html", "Register with us, using one of the above methods, before you make any purchases, sales, or hire an employee."),
   "il-ides": p("https://ides.illinois.gov/employer-resources/tax-employer-information.html", "You can access the form online through MyTax Illinois and then Register a new business (Form REG-1) ."),
+  // IDPH's own food handler page, read with curl on 2026-12-11 (src/staffClock.ts reads its day count)
+  "il-food-handler": { quote: "Generally, employees should receive training within 30 days of hire and may be required to renew their training every three years.", checked: "2026-12-11", read: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html", link: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html" },
+  // Maricopa County's Environmental Health Code, Chapter VII (Rev 08/19/2026), read with curl on 2026-12-12 (src/staffClock.ts reads its day count)
+  "mc-food-handler": { quote: "Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.", checked: "2026-12-12", read: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF", link: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF" },
+  // OHA's own food handler page, read with curl on 2026-12-12 (src/staffClock.ts reads its day count)
+  // Utah Code 26B-7-413(2)(a), on the Legislature's own page, read with curl on 2026-12-12 (src/staffClock.ts reads its day count)
+  "ut-food-handler": { quote: "completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services", checked: "2026-12-12", read: "https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html", link: "https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html" },
+  // The 2026 Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B), read with curl on 2026-12-12 (src/staffClock.ts reads its day count)
+  "abq-food-handler": { quote: "Valid Food Handler Card within thirty (30) days of employment in a Food", checked: "2026-12-12", read: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf", link: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf" },
+  "or-food-handler": { quote: "Food service workers are required to get a food handler card within 30 days of beginning work.", checked: "2026-12-12", read: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", link: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx" },
   "chi-sanitation": p("https://chicago.gov/city/en/depts/cdph/provdrs/food_safety/svcs/enroll_in_a_foodsanitationcertificationcourse.html", "To obtain a CDPH Foodservice Sanitation Manager Certificate you must attend and pass an approved course."),
   "chi-plan-review": at("https://www.chicago.gov/content/dam/city/depts/bacp/general/Retail%20Food%20Guide.pdf", "The Plan Review is coordinated between the Department of Public Heath and the Department of Buildings"),
   "chi-license": p("https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/restaurantscafesgrocerystoresandmarkets.html", "A City of Chicago Retail Food Establishment license is required any time food is prepared, served, stored, sold, or distributed"),

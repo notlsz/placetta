@@ -414,6 +414,35 @@ Deno.serve(async (req) => {
       if (q.paid) return json(200, { ok: true, paid: true });
       // outcome pricing: already approved with a saved card; it's charged on the agency's decision
       if (q.authorized) return json(200, { ok: true, paid: false, authorized: true, cents: q.cents });
+      // AWS Marketplace (supabase/functions/aws-marketplace): the plan is bought through AWS, so AWS bills the license
+      // too, as usage on the buyer's AWS license, at the same price and on the same outcome. No card is asked for.
+      const { data: awsArn } = await admin.rpc("aws_mp_license_of", { p_ws: ws });
+      if (typeof awsArn === "string" && awsArn && (chargedOnApproval(q.tier) || q.tier === "renewal")) {
+        const auditA = (en: string, zh: string) => admin.from("audit_log").insert({ workspace_id: ws, actor: "you", actor_id: user.id, action: { en, zh }, object: { en: facts.name, zh: facts.name }, detail: q.line });
+        if (chargedOnApproval(q.tier)) {
+          const { data: od, error: ode } = await admin.rpc("license_outcome_open", { p_ws: ws, p_ref: ref, p_tier: q.tier, p_cents: q.cents, p_user: user.id });
+          if (ode) throw new Error(`license_outcome_open: ${ode.code}`);
+          const oc = od as { ok: boolean; id?: string; paid?: boolean; authorized?: boolean; code?: string };
+          if (!oc.ok) return fail(409, oc.code ?? "refused", "Nothing was charged.", "未收取任何费用。");
+          if (oc.paid) return json(200, { ok: true, paid: true });
+          if (!oc.authorized) {
+            const { data: done, error: ae } = await admin.rpc("aws_mp_authorize", { p_id: oc.id });
+            if (ae || done !== true) throw new Error(`aws_mp_authorize: ${ae?.code ?? "refused"}`);
+            await auditA("Approved a filing, billed through AWS Marketplace on the agency's decision", "批准了申报，将在机构决定后通过 AWS Marketplace 计费");
+          }
+          return json(200, { ok: true, paid: false, authorized: true, cents: q.cents, via: "aws" });
+        }
+        const { data: opened, error: oe } = await admin.rpc("license_charge_open", { p_ws: ws, p_ref: ref, p_tier: q.tier, p_cents: q.cents, p_user: user.id });
+        if (oe) throw new Error(`license_charge_open: ${oe.code}`);
+        const o = opened as { ok: boolean; id?: string; paid?: boolean; code?: string };
+        if (!o.ok) return fail(409, o.code ?? "refused", "Nothing was charged.", "未收取任何费用。");
+        if (!o.paid) {
+          const { data: done, error: ue } = await admin.rpc("aws_mp_upfront", { p_id: o.id });
+          if (ue || done !== true) throw new Error(`aws_mp_upfront: ${ue?.code ?? "refused"}`);
+          await auditA("Approved a renewal, billed through AWS Marketplace", "批准了续期，通过 AWS Marketplace 计费");
+        }
+        return json(200, { ok: true, paid: true, via: "aws" });
+      }
       if (!q.priceOk) {
         await teamQuote(ws, `Quote the ${q.tier} filing ${facts.name}`, { ref, tier: q.tier, by: user.id }, `quote:${ws}:license:${ref}`);
         return fail(409, "quoted", "The team sends you a quote for this filing. Nothing was charged.", "团队会就这份申报向您报价。未收取任何费用。");

@@ -12,7 +12,9 @@ export const ORIGIN = (process.env.SITE_ORIGIN || "https://www.placetta.com").re
 export const HOST = new URL(ORIGIN).host;
 
 export const SAME_AS = [
-  // "https://www.linkedin.com/company/…", "https://www.crunchbase.com/organization/…", "https://www.wikidata.org/wiki/Q…"
+  "https://www.producthunt.com/products/placetta",
+  "https://www.g2.com/products/placetta/reviews",
+  // "https://www.crunchbase.com/organization/…", "https://www.wikidata.org/wiki/Q…"
 ];
 
 /* Search engine ownership tags. PLACEHOLDERS: paste the code each console gives (the content="" value only, from Google

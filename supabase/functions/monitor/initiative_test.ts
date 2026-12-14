@@ -1,5 +1,6 @@
 // deno test monitor/initiative_test.ts: the morning's moves with a stand-in database and mailbox.
 import { deepStrictEqual as assertEquals, match as assertMatch, ok as assert } from "node:assert";
+import { toldOf } from "../_shared/opening.js";
 import { holdKey, initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 
 const lease = { id: "lease", label: { en: "Signed lease", zh: "租约" }, state: "missing" };
@@ -61,6 +62,18 @@ Deno.test("what waits on the owner is told once, then on days 3, 10 and 24: neve
   // both approved: nothing to say
   const r3 = await initiative("ws1", "Qinghuan Tea House", { ...st, approvals: [] }, "2026-12-04", x, { canStart: false });
   assertEquals(r3.update, null);
+});
+
+Deno.test("the morning says only what the owner hasn't heard: a card her run's email told them isn't told again", async () => {
+  const ask = (id: string, en: string) => ({ id, kind: "send", title: { en, zh: en }, does: [], action: { en: "Approve & send", zh: "批准并发送" }, data: [{ id: "to", label: { en: "To", zh: "收件人" }, value: "permits@cityofirvine.org" }, { id: "msg", label: { en: "Message", zh: "消息" }, value: "What are the fees?" }] });
+  const st = { apps: [], controls: { autonomy: "usual" }, deadlines: [], approvals: [ask("ap-irvine", "Ask City of Irvine for permit fees"), ask("ap-oc", "Ask OC Environmental Health for fees")] };
+  const rows = [{ created_at: "2026-11-12T22:00:00Z", body: { en: "Ready", zh: "好", keys: ["a:ap-irvine"] } }];
+  const t = io();
+  const x: InitIO = { ...t.x, noticed: async (_ws, _key, _titles, keys) => toldOf(rows, keys ?? [], "2026-11-13") };
+  assertEquals((await initiative("ws1", "Tea", { ...st, approvals: [st.approvals[0]] }, "2026-11-13", x, { canStart: false })).update, null);
+  const both = await initiative("ws1", "Tea", st, "2026-11-13", x, { canStart: false });
+  assertEquals(both.update!.title.en, "1 new thing needs you");
+  assertEquals((both.update!.body as { keys?: string[] }).keys, ["a:ap-oc"]);
 });
 
 Deno.test("one already claimed isn't held twice; with no mail set up nothing is held", async () => {

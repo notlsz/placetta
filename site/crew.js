@@ -21,8 +21,8 @@
   if (!row) return;
 
   /* The holidays, by the visitor's own date, from December 1 to January 6: Odelia wears her maroon Christmas hat, a
-     store's Odelia a green one, and a reindeer and a gingerbread man join the row in place of the lychee, the latte and
-     the mangosteen, so the row keeps its size. ?xmas=1 or ?xmas=0 shows either, any day. The app dresses Odelia on the
+     store's Odelia a green one, and a reindeer, a gingerbread man and a nutcracker join the row in place of the lychee, the latte,
+     the mangosteen and the peach bun, so the row keeps its size. ?xmas=1 or ?xmas=0 shows either, any day. The app dresses Odelia on the
      same days (src/season.ts). */
   const ask = new URLSearchParams(location.search).get("xmas"), now = new Date();
   const xmas = ask === "1" || (ask !== "0" && (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)));
@@ -31,9 +31,9 @@
   /* Its name for screen readers, in the page's language (the page switches language in place). */
   const NAMES = {
     en: ["Odelia among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a lychee, a latte, a red panda, a panda, a mangosteen, a peach bun, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon",
-      "Odelia in a maroon Christmas hat among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a red panda, a store's Odelia in a green Christmas hat, a reindeer with a red nose, a gingerbread man, a panda, a peach bun, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon"],
+      "Odelia in a maroon Christmas hat among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a red panda, a store's Odelia in a green Christmas hat, a reindeer with a red nose, a gingerbread man, a nutcracker, a panda, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon"],
     zh: ["Odelia 和每家店的小机器人：包子、小笼包、奶茶、短尾矮袋鼠、可颂、荔枝、拿铁、小熊猫、熊猫、山竹、寿桃包、高地牛、小水桶包、龙眼、蛋挞、一碗抹茶和月亮",
-      "戴着酒红色圣诞帽的 Odelia 和每家店的小机器人：包子、小笼包、奶茶、短尾矮袋鼠、可颂、小熊猫、戴着墨绿色圣诞帽的门店 Odelia、红鼻子驯鹿、姜饼人、熊猫、寿桃包、高地牛、小水桶包、龙眼、蛋挞、一碗抹茶和月亮"],
+      "戴着酒红色圣诞帽的 Odelia 和每家店的小机器人：包子、小笼包、奶茶、短尾矮袋鼠、可颂、小熊猫、戴着墨绿色圣诞帽的门店 Odelia、红鼻子驯鹿、姜饼人、胡桃夹子、熊猫、高地牛、小水桶包、龙眼、蛋挞、一碗抹茶和月亮"],
   };
   const name = () => {
     const v = NAMES[/^zh/i.test(document.documentElement.lang) ? "zh" : "en"][xmas ? 1 : 0];

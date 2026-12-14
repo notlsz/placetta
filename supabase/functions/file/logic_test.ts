@@ -1,7 +1,7 @@
 // deno test supabase/functions/file/logic_test.ts
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { DEST, destinationProblems, staleDestinations, TO_VERIFY, type Dest } from "./destinations.ts";
-import {
+import { reviewDue, TWO_KEY_CLEAN,
   afterHold, asAgent, entityName, nameOnPaper, whiteGlove, WHITE_GLOVE, whiteGloveDue, whiteGloveLine, askedToResubmit, canFaxSigned, canFaxSignedFor, check, emailFor, envFrom, faxFailures, faxFile, faxTo, feeBlocks, type Filing, hasLoginFor, holdMinutes,
   fallback, handBackDue, handoffPacket, holds, isForeign, killSwitchOn, selfFileScope, workerOn, workerState, mailOutcome, mailTo, OWNER_REF, ownerPacket, pick, PORTAL_FAILED, refusalOf, REVIEW_HOURS, rerouteDue,
   sentByYou, signedCopy, teachRefusal, teamApproved, waysToSend, whyYours, YOURS_REF, checkCents, checkPayee, lobCheckBody, captchaPlan, pastRejectionProblems, riskRows, secretOn,
@@ -493,6 +493,11 @@ Deno.test("the sweep: reroute a failed site, check first when it may have gone, 
   assertEquals(h([{ kind: "retry" }]), "yours");
   // the Placetta team took it over by hand: theirs
   assertEquals(h([{ kind: "take_over" }]), null);
+  // a specialist's white glove and the team's send as the business's agent are theirs too, never the owner's packet
+  // (they were "yours" from 2026-12-04: the next sweep handed every white glove filing back to the owner)
+  assertEquals(h([{ kind: "white_glove" }]), null);
+  assertEquals(h([{ kind: "as_agent" }]), null);
+  assertEquals(h([{ kind: "handoff", ref: [...PORTAL_FAILED][0] }, { kind: "white_glove" }]), null);
   // Placetta's check keeps its channel and waits REVIEW_HOURS
   const fresh = new Date(now - 3600e3).toISOString(), late = new Date(now - REVIEW_HOURS * 3600e3).toISOString();
   assertEquals(h([{ kind: "review_wait", at: fresh }], { channel: "email" }), null);
@@ -723,4 +728,33 @@ Deno.test("an SSN is an SSN wherever it's written as one; a bare 9-digit file nu
   assert(secretOn("Owner's SSN", "123456789"));
   assert(!secretOn("Line 7c: Home state registration or file number", "802123456"));
   assert(!secretOn("Cover: UBI number, if you already have one", "604123456"));
+});
+
+// Bug hunt, 2026-12-10: the filing check had drifted from the app's guard (src/guard.ts secretNumber)
+Deno.test("a bare SSN on a box named or printed the agency's way, or a passport, license or ID number, never leaves", () => {
+  for (const l of ["Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Individual Taxpayer Identification No.", "Número de Seguro Social", "社會安全號碼"]) assert(secretOn(l, "512345678"), l);
+  for (const [l, v] of [["Passport number", "C03005988"], ["Driver's License No.", "D1234567"], ["身份证号码", "110101199003071234"], ["護照號碼", "300012345"]]) assert(secretOn(l, v), l);
+  for (const [l, v] of [["Business license number", "BL-2024-55512"], ["Driver's license expiration date", "2027-05-01"], ["Driver's license state", "CA"], ["Association Number", "123456789"]]) assert(!secretOn(l, v), l);
+  const f = filing({ fields: [{ id: "OwnerSSN1", label: { en: "Owner", zh: "业主" }, value: "512345678" }, { id: "x", label: { en: "Owner", zh: "社會安全號碼" }, value: "" }] });
+  const out = check(f, undefined, { docPaths: new Set() });
+  assert(out.some((p) => p.kind === "secret"), "a box named OwnerSSN1");
+  assert(!out.some((p) => p.kind === "missing" && p.en.startsWith("Owner is empty")), "an empty SSN box is left for the signer");
+});
+
+// The founder, Dec 10: cut the overhead per license "without breaking anything". A form's filings wait for Placetta's
+// check for its first FILER_TWO_KEY self-filings, or until the team's last three checks of it passed as they were.
+Deno.test("Placetta's check ends after three clean checks in a row, and a take-over keeps the form in it", () => {
+  const ok = { agent_log: [{ en: "", zh: "", kind: "two_key_ok" }] }, took = { agent_log: [{ en: "", zh: "", kind: "two_key_ok" }, { en: "", zh: "", kind: "take_over" }] };
+  const other = { agent_log: [{ en: "", zh: "", kind: "submit" }] };
+  assertEquals(TWO_KEY_CLEAN, 3);
+  assertEquals(reviewDue(0, 10, []), true, "a new form waits");
+  assertEquals(reviewDue(2, 10, [ok, ok]), true, "two clean checks aren't enough");
+  assertEquals(reviewDue(3, 10, [ok, other, ok, ok]), false, "three clean checks graduate it; filings that weren't checked don't count either way");
+  assertEquals(reviewDue(3, 10, [ok, ok, took]), true, "a take-over among the last three keeps it in the check");
+  assertEquals(reviewDue(4, 10, [ok, ok, ok, took]), false, "three clean checks after a take-over graduate it");
+  assertEquals(reviewDue(10, 10, [took]), false, "the cap still ends it");
+  assertEquals(reviewDue(0, 0, []), false, "a cap of 0 means no check");
+  assertEquals(reviewDue(3, 10, [{ ...ok, status: "accepted" }, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), true, "an approved filing the agency rejected isn't a clean check");
+  assertEquals(reviewDue(3, 10, [{ ...ok, status: "needs_info" }, ok, ok]), true, "nor one the agency asked more about");
+  assertEquals(reviewDue(4, 10, [{ ...ok, status: "accepted" }, ok, { ...ok, status: "submitted" }, { ...ok, status: "rejected" }]), false, "three kept checks after a returned one graduate it");
 });

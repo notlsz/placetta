@@ -65,7 +65,7 @@ const R = {
   legal: { why: B("The name doesn't match the state registration letter for letter", "名称与州登记记录不完全一致"), check: "legal_name" } as Rejection,
   premises: { why: B("A P.O. box where the agency needs the premises", "在需要经营场所的地方填了邮政信箱"), check: "premises" } as Rejection,
   ein: { why: B("An EIN that isn't one (wrong format or a prefix the IRS doesn't assign)", "EIN 无效（格式错误或 IRS 不分配的前缀）"), check: "ein" } as Rejection,
-  latin: { why: B("Chinese characters on a US form, which don't print", "美国表格上出现中文字符，无法打印"), check: "latin" } as Rejection,
+  latin: { why: B("Letters a US form can't print (Chinese characters, another script, or a mark such as ở or ł)", "美国表格无法打印的字符（中文、其他文字，或 ở、ł 等带符号的字母）"), check: "latin" } as Rejection,
   attach: { why: B("A document the agency lists is missing", "缺少机构要求的文件"), check: "attachments" } as Rejection,
   expired: { why: B("An attached document has expired", "附件已过期"), check: "expired" } as Rejection,
   fee: { why: B("The fee doesn't match the agency's schedule", "费用与机构标准不符"), check: "fee" } as Rejection,

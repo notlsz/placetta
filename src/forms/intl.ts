@@ -8,7 +8,7 @@
 // a Canadian one), as it does for Delaware and Germany ("DE"). Provinces are "CA-ON" and "CA-BC", cities "CA-TOR" and
 // "CA-VAN" (src/forms/world.ts).
 import type { OfficialForm, Segment } from "./registry";
-import { E } from "./europe";
+import { E } from "./euEntry";
 
 const PREMISES: Segment[] = ["restaurant", "retail", "warehouse"];
 const CRA_BN = "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/business-registration/business-number-program-account/how-register.html";

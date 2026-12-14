@@ -11,7 +11,7 @@
 
 import { SAMPLE } from "../src/model";
 import type { Application, Workspace } from "../src/model";
-import { buildReport, reportCsv, reportName, say } from "../src/report";
+import { buildReport, reportCsv, reportLede, reportName, reportParts, say } from "../src/report";
 import { addDays, laneOf, runway } from "../src/runway";
 import { runCompliance } from "./compliance-test";
 import { addBusinessDays, businessDaysBetween, designerPrompt, explainPrompt, newRound, notEnglish, parseComments, progress, responseLetter, sheetOf, waitingOn, whoFor } from "../src/corrections";
@@ -97,6 +97,48 @@ section("License report");
   eq(sj.scope.en, "San Jose, North First St", "the scope is the store");
   const fl = buildReport(ws, TODAY, { store: "flushing" });
   ok(fl.renewals.some(x => x.store === "flushing"), "Flushing's renewals are in Flushing's report");
+  // the founder's workspace, 2026-12-09: two stores, a business named by its first sign-up line, and applications no
+  // store lists. Each store showed 18 and all locations 19; the title was the sign-up line, not the location
+  {
+    const base = clone(ws.apps[0]);
+    const app = (id: string, level: Application["level"], agency: string, status: Application["status"] = "todo"): Application =>
+      ({ ...clone(base), id, level, status, agency: { en: agency, zh: agency }, name: { en: `Permit ${id}`, zh: `许可 ${id}` } });
+    const founder: Workspace = {
+      ...clone(ws), business: { en: "Hot pot restaurant in Irvine", zh: "尔湾火锅店" },
+      entities: [{ id: "e1", name: "Instructional Intelligence PBC", kind: "corp", registrations: [] }] as Workspace["entities"],
+      stores: [
+        { ...clone(ws.stores![0]), id: "sf", name: { en: "Instructional Intelligence PBC, San Francisco", zh: "旧金山店" }, address: "San Francisco, CA", apps: ["sf1"], permits: [] },
+        { ...clone(ws.stores![0]), id: "nb", name: { en: "Newport Beach", zh: "纽波特比奇店" }, address: "Newport Beach, CA", apps: ["nb1", "nb2"], permits: [{ name: { en: "Sign permit", zh: "招牌许可" }, expires: "2027-06-01" }] },
+      ],
+      apps: [
+        app("sf1", "city", "City and County of San Francisco"), app("nb1", "city", "City of Newport Beach", "approved"), app("nb2", "county", "Orange County Health Care Agency"),
+        app("ein", "federal", "IRS"), app("seller", "state", "California Department of Tax and Fee Administration"),
+        app("sfhealth", "county", "San Francisco Department of Public Health"), app("irv", "city", "City of Irvine"), app("irv2", "city", "City of Irvine Planning"),
+      ],
+    };
+    const everyone = buildReport(founder, TODAY), sf = buildReport(founder, TODAY, { store: "sf" }), nb = buildReport(founder, TODAY, { store: "nb" });
+    eq(everyone.counts.total, 9, "all locations: every application and every permit on file, once");
+    eq(sf.counts.total + nb.counts.total + everyone.parts.find(x => x.key === "company")!.total + everyone.parts.find(x => x.key === "unplaced")!.total, everyone.counts.total,
+      "each location's count, the company-wide one and the unplaced one add up to all locations");
+    eq(sf.counts.total, 2, "San Francisco: the one it lists and the county permit its city names, not the Irvine permits");
+    eq(nb.counts.total, 3, "Newport Beach: its two and its permit on file");
+    ok(!sf.rows.some(x => x.id === "irv" || x.id === "irv2") && !nb.rows.some(x => x.id === "irv"), "a city permit no store's city matches is in no store's report");
+    eq(everyone.sections.find(x => x.key === "unplaced")?.rows.map(x => x.id).sort(), ["irv", "irv2"], "it's listed under Not tied to a location, for every location");
+    ok(sf.rows.some(x => x.id === "ein" && x.shared) && !sf.sections[0].rows.some(x => x.id === "ein"), "company-wide filings are on a location's report, in their own section and outside its count");
+    eq(sf.sections.at(-1)!.key, "company", "the company-wide section comes last");
+    eq(sf.title.en, "Instructional Intelligence PBC, San Francisco", "a location's report is titled with the location");
+    eq(everyone.title.en, "Instructional Intelligence PBC", "every location's report is titled with the company's legal name, not the sign-up line");
+    eq(nb.company?.en, "Instructional Intelligence PBC", "a location's report names its company above the title");
+    ok(sf.company === undefined || sf.company.en !== sf.title.en, "the company isn't repeated when it's the title");
+    eq(reportParts(everyone).map(x => `${x.name.en}: ${x.count.en}`), ["Instructional Intelligence PBC, San Francisco: 0 of 2 approved", "Newport Beach: 2 of 3 approved", "Company-wide: 0 of 2 approved", "Not tied to a location: 0 of 2 approved"], "every location's report takes its total apart, line by line");
+    eq(reportParts(sf).length, 0, "a location's report has no parts list");
+    ok(reportLede(sf).some(x => /^Plus 2 company-wide filings shared by every location, 0 approved\.$/.test(x.en)), "a location's lede counts the company-wide filings apart");
+    eq(buildReport({ ...founder, entities: [] }, TODAY).title.en, "Hot pot restaurant in Irvine", "with no legal entity, the workspace's name");
+    const one = buildReport({ ...founder, stores: [founder.stores![1]] }, TODAY, { store: "nb" });
+    eq(one.counts.total, founder.apps.length + 1, "one store: everything is that store's");
+    eq(one.view, "one", "and it's read as the whole business");
+  }
+
   // the spreadsheet
   const csv = reportCsv(all, "en"), zh = reportCsv(all, "zh"), both = reportCsv(all, "both");
   ok(csv.startsWith("﻿"), "a byte-order mark so Excel reads Chinese");

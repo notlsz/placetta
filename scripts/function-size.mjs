@@ -15,6 +15,9 @@ for (const fn of readdirSync("supabase/functions").filter((d) => !d.startsWith("
   const size = info.modules.filter((m) => m.specifier?.startsWith("file://")).reduce((s, m) => s + statSync(fileURLToPath(m.specifier)).size, 0);
   const over = size > LIMIT;
   if (over) bad++;
-  console.log(`${over ? "XX" : "ok"}  ${fn.padEnd(16)} ${(size / 1024 / 1024).toFixed(2)} MB${over ? `  (over ${(LIMIT / 1024 / 1024).toFixed(1)} MB; Supabase refuses ${(HARD / 1e6).toFixed(0)} MB)` : ""}`);
+  // room left is said while there is little of it (2026-12-12: agent-run stood 4 KB under its line for nobody knows how
+  // long, "4.60 MB" and "ok", until a 10 KB module went over)
+  const room = Math.round((LIMIT - size) / 1024);
+  console.log(`${over ? "XX" : "ok"}  ${fn.padEnd(16)} ${(size / 1024 / 1024).toFixed(2)} MB${over ? `  (over ${(LIMIT / 1024 / 1024).toFixed(1)} MB; Supabase refuses ${(HARD / 1e6).toFixed(0)} MB)` : room < 60 ? `  (${room} KB under its ${(LIMIT / 1024 / 1024).toFixed(1)} MB line: the next module may not fit)` : ""}`);
 }
 if (bad) { console.error(`${bad} function(s) too large to deploy safely`); process.exit(1); }

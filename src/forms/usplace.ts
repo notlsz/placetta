@@ -253,13 +253,44 @@ const laCounty = () => LA_COUNTY ??= new Set(Object.entries(CITY).filter(([k, r]
 export const losAngelesNames = (): string[] => [...laCounty(), ...LA_HOODS].filter(n => !LOUISIANA_TOO.has(n));
 const LA_END = /,\s*(?:la|l\.\s?a\.?)(\s+\d{5}(?:-\d{4})?)?([\s?!.]*)$/i;
 const LA_ALONE = /^((?:.*?\b(?:in|at|near)\s+)?)(?:la|l\.\s?a\.?|dtla|downtown (?:la|l\.\s?a\.?|los angeles))([\s?!.]*)$/i;
+/** "LA" after a name with no comma ("Santa Monica LA", "New Orleans LA"), with its ZIP or not: in capitals, as a code is
+ *  written ("Ooh La La" is a name). */
+const LA_SPACE = /^(.*?[A-Za-z\u00c0-\u024f.'])\s+(?:LA|L\.\s?A\.?)(\s+\d{5}(?:-\d{4})?)?([\s?!.]*)$/;
+/** The parts of Los Angeles people name with "LA" in them: East LA is its own county town, West and South LA are the
+ *  city's, and LA County is the county. */
+const LA_PARTS: [RegExp, string][] = [
+  [/\beast (?:la|l\.\s?a\.?)(?=[\s?!.]*$)/i, "East Los Angeles, CA"],
+  [/\bwest (?:la|l\.\s?a\.?)(?=[\s?!.]*$)/i, "West Los Angeles, Los Angeles, CA"],
+  [/\bsouth (?:la|l\.\s?a\.?)(?=[\s?!.]*$)/i, "South Los Angeles, Los Angeles, CA"],
+  [/\b(east|west|south) (?:la|l\.\s?a\.?)(?=\s*,\s*(?:ca|calif\.?|california)\b)/i, "$1 Los Angeles"],
+  [/\b(?:la|l\.\s?a\.?) county\b(?!\s*,)/i, "Los Angeles County, CA"],
+  [/\b(?:la|l\.\s?a\.?) county\b/i, "Los Angeles County"],
+];
+/** "LA" or "L.A." written as the city before California ("LA, CA", "L.A., California"). */
+const LA_THEN_CA = /(^|,\s*|\b(?:in|at|near)\s+)(?:la|l\.\s?a\.?)(?=\s*,\s*(?:ca|calif\.?|california)\b)/i;
+/** The name before "LA": its last words that are a Los Angeles name ("Bakery in Santa Monica" is Santa Monica). */
+function laNameIn(before: string): string | undefined {
+  const words = (/\b(?:in|at|near)\s+(.+)$/i.exec(before)?.[1] ?? before).trim().toLowerCase().replace(/\s+/g, " ").split(" ");
+  for (let k = Math.min(4, words.length); k >= 1; k--) {
+    const n = words.slice(-k).join(" ");
+    if (n === "los angeles" || laCounty().has(n) || LA_HOODS.has(n)) return n;
+  }
+  return undefined;
+}
 /** Los Angeles where people write it as "LA", Louisiana's postal code: "Hollywood, LA" and "Santa Monica, LA" are in
  *  California ("Hollywood, Los Angeles, CA", "Santa Monica, CA"), and so are "Los Angeles, LA", "Bakery in LA", "L.A."
  *  and "DTLA"; a town Louisiana has too ("Arcadia, LA", "Venice, LA") and every other town stays in Louisiana, unless
  *  its ZIP is California's ("Venice, LA 90291"). Until 2026-12-09 every reader planned "Hollywood, LA" in Louisiana.
+ *  Written without the comma, a Los Angeles name before "LA" is Los Angeles too ("Santa Monica LA", "Echo Park LA"), and
+ *  any other name is no city unless a ZIP says where ("New Orleans LA 70112" is Louisiana): until the 2026-12-09
+ *  16:40 bug hunt "Shreveport LA" and "Bakery in New Orleans LA" took the City of Los Angeles's steps, "Santa Monica LA"
+ *  the City of Los Angeles's instead of Santa Monica's, and "East LA", "South LA", "LA County" and "L.A., California"
+ *  read as no city at all.
  *  The registry, the plan, sign-up and the agent read places through here, so each reads it the same way. */
 export function losAngelesSaid(text: string): string {
   if (!text || !/\bl\.?\s?a\b|dtla/i.test(text)) return text;
+  for (const [re, to] of LA_PARTS) if (re.test(text)) return text.replace(re, to);
+  if (LA_THEN_CA.test(text)) return text.replace(LA_THEN_CA, "$1Los Angeles");
   const end = LA_END.exec(text);
   if (end) {
     const before = text.slice(0, end.index), zip = end[1] ?? "", z3 = zip ? Number(zip.trim().slice(0, 3)) : 0;
@@ -275,7 +306,20 @@ export function losAngelesSaid(text: string): string {
   }
   // in a line the city's name alone, which every reader knows ("Bakery in Los Angeles"); on its own, the city and state
   const alone = LA_ALONE.exec(text);
-  return alone ? `${alone[1]}Los Angeles${alone[1] ? "" : ", CA"}${alone[2]}` : text;
+  if (alone) return `${alone[1]}Los Angeles${alone[1] ? "" : ", CA"}${alone[2]}`;
+  // no comma before "LA": a Los Angeles name or a ZIP of California's makes it California, another ZIP its own state
+  const sp = LA_SPACE.exec(text);
+  if (sp && !sp[1].includes(",")) {
+    const before = sp[1], zip = sp[2] ?? "", z3 = zip ? Number(zip.trim().slice(0, 3)) : 0, tail = `${zip}${sp[3]}`;
+    const name = laNameIn(before);
+    const ca = zip ? z3 >= 900 && z3 <= 961 : !!name && !LOUISIANA_TOO.has(name);
+    if (ca && name && !laCounty().has(name) && name !== "los angeles") return `${before}, Los Angeles, CA${tail}`;
+    if (ca) return `${before}, CA${tail}`;
+    // any other name is read by its ZIP alone: Louisiana's makes it Louisiana; without one it is no city at all, since a
+    // neighbourhood the list lacks ("Fashion District LA") and a Louisiana town ("Shreveport LA") are written alike
+    if (zip) return `${before}, LA${tail}`;
+  }
+  return text;
 }
 
 /** The county row for a city the caller already knows ("San Jose", "CA"). */
@@ -292,7 +336,12 @@ export type UsPlace = { city?: string; state?: string; county?: County; unincorp
 export function usPlace(where: string): UsPlace {
   // "Hollywood, LA" is Los Angeles, not Louisiana (losAngelesSaid above)
   let t = losAngelesSaid(where.trim());
-  for (const [zh, en] of Object.entries(ZH_CITY)) if (t.includes(zh)) { t = en; break; }
+  // a county named in Chinese ("洛杉矶县") is that county, not the city inside its name (until 2026-12-09 it read as the City of Los Angeles)
+  // (only a name one county has, and only with no town named beside it: "洛杉矶县阿罕布拉" is still Alhambra)
+  const zhCounty = Object.values(COUNTIES).find(c => t.includes(c.zh) && Object.values(COUNTIES).filter(o => o.zh === c.zh).length === 1
+    && !Object.keys(ZH_CITY).some(zh => t.replace(c.zh, "").includes(zh)));
+  if (zhCounty) t = `${zhCounty.en}, ${zhCounty.state}`;
+  else for (const [zh, en] of Object.entries(ZH_CITY)) if (t.includes(zh)) { t = en; break; }
   const locality = usLocality(t);
   const parts = locality.split(",").map(s => s.trim()).filter(Boolean);
   let state: string | undefined, city: string | undefined;
@@ -319,8 +368,10 @@ export function usPlace(where: string): UsPlace {
   const row = city && state ? CITY[`${city.toLowerCase().replace(/\s+/g, " ")}|${state}`] : undefined;
   // an address that names the county instead of a town ("..., Santa Clara County, CA") is in the county's unincorporated
   // area: the county's steps apply, and no city's
+  // ("Unincorporated Los Angeles County, CA" and "LA County, CA" too: until 2026-12-09 both read as no county at all)
   if (!row && city && state && /\bcounty$/i.test(city)) {
-    const county = Object.values(COUNTIES).find(c => c.state === state && c.en.toLowerCase() === city!.toLowerCase());
+    const named = city.toLowerCase().replace(/\s+/g, " ").replace(/^unincorporated /, "").replace(/^la county$/, "los angeles county");
+    const county = Object.values(COUNTIES).find(c => c.state === state && c.en.toLowerCase() === named);
     if (county) return { city: undefined, state, county, unincorporated: true, locality };
   }
   return { city, state, county: row ? COUNTIES[row.county] : undefined, unincorporated: !!row?.uninc, ownHealth: row?.ownHealth, locality, ...(zip ? { zip } : {}) };

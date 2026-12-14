@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { inspectionsFor } from "./inspections/forStore";
 import { OutcomeIcon } from "./OutcomeIcon";
 import { Standing } from "./Standing";
@@ -295,7 +296,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {
           const today = inDays(0), est = permitsOnOpening({ name: s.name.en, address: s.address }, ws.business.en || ws.goal.en, today);
           updateStore(s.id, x => ({ ...x, stage: "open", opened: today, permits: [...(x.permits ?? []), ...est.filter(e => !(x.permits ?? []).some(p => p.name.en === e.name.en))] }),
-            { action: B("Opened", "开业"), object: s.name, detail: B(`${est.length} renewals now tracked`, `已跟踪 ${est.length} 项续期`) });
+            { action: B("Opened", "开业"), object: s.name, detail: B(`${nOf(est.length, "renewal")} now tracked`, `已跟踪 ${est.length} 项续期`) });
         }}>{lang === "zh" ? "标记为已开业" : "Mark opened"}</Pill>}
       </header>
       {(() => { const { p, line } = withPath(s, ws, ev); const basis = p ? basisLine(p) : null; return line && p && p.verdict !== "not_mapped" ? (

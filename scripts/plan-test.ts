@@ -55,7 +55,7 @@ eq(titles("1 Main St, Alhambra, CA 91801").some(id => id.startsWith("lac-")), tr
 // registry doesn't publish left out and reported, never guessed; Placetta's own price from the Stripe catalog.
 import { previewPlan } from "../src/plan/preview";
 import { costToOpen } from "../src/cost";
-import { formById } from "../src/forms/registry";
+import { formById, placesOf } from "../src/forms/registry";
 import { normalizeState } from "../src/core";
 import { CATALOG } from "../supabase/functions/_shared/stripe_catalog.ts";
 import { licenseTierOf, SIMPLE } from "../src/pricing";
@@ -154,7 +154,39 @@ import { officialSource } from "./eval/official";
   eq(line("life-employer"), "State employer registration (free), within 15 days of paying over $100 in wages.", "SF: EDD within 15 days of $100 in wages");
   eq(line("life-workers-comp"), "Workers' compensation insurance, required with even one employee.", "SF: workers' comp with one employee");
   eq(line("life-bhgs-retail"), "California retail furniture dealer's license (Bureau of Household Goods and Services), if you sell upholstered furniture. Fee not confirmed.", "SF: the BHGS retail license, fee not confirmed");
-  eq(line("life-formula-retail").includes("only if you have 11 or more other locations worldwide"), true, "SF: formula retail only with 11 or more other locations");
+  // Planning asks the affidavit of "any applicant seeking a permit for any of the uses that may be considered formula
+  // retail" (read 2026-12-13), chain or not, and decides from it whether the business is a chain: a step in true words,
+  // never an "only if you have 11 or more other locations" line (docs/LESSONS.md, 2026-12-13)
+  for (const [what, o] of [["Upholstered furniture manufacturer", { manufactures: true }], ["Dumpling restaurant", {}], ["Clothing boutique", {}], ["Coffee shop", { entity: "existing" as const, buildout: false }]] as const) {
+    const p = previewPlan(what, "San Francisco, CA", "2027-04-01", { today: T, ...o });
+    const step = p.apps.find(a => (a.official ?? a.id) === "sf-formula-retail");
+    eq(!!step && /chain or not/.test(JSON.stringify(step)) && !/Only for chains/.test(JSON.stringify(step)), true, `SF ${what}: the formula retail affidavit is a step for a shop, chain or not`);
+    eq(p.also.filter(a => /formula/i.test(a.id + a.line.en) || /11 or more other locations/.test(a.line.en)).map(a => a.id), [], `SF ${what}: no condition line says only chains file it`);
+  }
+  eq(previewPlan("Law office", "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail"), false, "SF: a law office files no formula retail affidavit");
+  // a business whose own words say it has live entertainment (docs/AUTONOMY.md items 8 and 10, 2026-12-13): the city's
+  // entertainment permit is a step, claimed from the page read that day, and the "if you plan" line isn't said beside it
+  {
+    const T13 = "2026-12-13";
+    const step = (what: string, where: string, id: string) => previewPlan(what, where, "2027-04-01", { today: T13 }).apps.find(a => (a.official ?? a.id) === id);
+    const facts = (what: string, where: string) => ((previewPlan(what, where, "2027-04-01", { today: T13 }) as unknown as { facts?: { id: string }[] }).facts ?? []).map(f => f.id);
+    for (const what of ["Jazz bar", "Restaurant with live music on weekends", "Karaoke restaurant", "Coffee shop with open mic nights", "卡拉OK餐厅"]) {
+      const s = step(what, "Los Angeles, CA", "la-police-ces");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? "")], [true, false], `LA ${what}: the Police Commission's café entertainment permit is a step, claimed`);
+      eq(facts(what, "Los Angeles, CA").includes("la-police-entertainment"), false, `LA ${what}: no "if you plan entertainment" line beside the step`);
+    }
+    for (const what of ["Restaurant with live music", "Restaurant with a DJ on Fridays", "驻唱餐厅", "Wine bar with live jazz"]) {
+      const s = step(what, "San Francisco, CA", "sf-llp");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? "")], [true, false], `SF ${what}: the Limited Live Performance permit is a step, claimed`);
+      eq(facts(what, "San Francisco, CA").includes("sf-live-performance"), false, `SF ${what}: no "if you plan live music" line beside the step`);
+    }
+    for (const [what, where] of [["Restaurant", "Los Angeles, CA"], ["Restaurant, no live music", "Los Angeles, CA"], ["Food truck with live music", "Los Angeles, CA"], ["Restaurant", "San Francisco, CA"], ["DJ equipment store", "Los Angeles, CA"], ["Live music booking agency", "San Francisco, CA"]] as const) {
+      const p = previewPlan(what, where, "2027-04-01", { today: T13 });
+      eq(p.apps.some(a => ["la-police-ces", "sf-llp"].includes(a.official ?? a.id)), false, `${what} in ${where}: no entertainment permit step`);
+    }
+    eq(facts("Restaurant", "Los Angeles, CA").includes("la-police-entertainment"), true, "LA restaurant whose words say nothing: the line keeps its \"if you plan\"");
+    eq(previewPlan("Jazz bar", "Los Angeles, CA", "2027-04-01", { today: T13 }).conflicts, [], "LA jazz bar: the police permit is not read as the permit to open");
+  }
   eq(["life-law-label", "life-tb117", "life-tsca-label"].every(id => sf.also.find(a => a.id === id)?.group === "labels"), true, "SF: the law label, TB 117-2013 and TSCA labels are labels");
   eq(sf.also.find(a => a.id === "life-prop65-furniture")?.group, "decides", "SF: Prop 65 is OEHHA's to decide");
   const txt = alsoText(sf.also, sf.have, "en");
@@ -286,7 +318,9 @@ import { officialSource } from "./eval/official";
   eq(assembly("60-seat restaurant", SF, { today: "2027-06-01" }).p.apps.find(x => x.official === "sf-fire-assembly")?.abstain !== undefined, true, "past 90 days unread, the step abstains (fail closed)");
   for (const [where, a] of Object.entries(ASSEMBLY_AT)) eq(new RegExp(`\\b${a.people} (people )?or more\\b`).test(LIBRARY.find(f => f.id === a.form)?.proof?.quote ?? ""), true, `${where}: the count ${a.people} is the one its form's own quote states`);
   for (const [said, n] of [["60-seat diner", 60], ["seats 60", 60], ["seating for up to 120 people", 120], ["50-60 seats", 50], ["capacity of 1,200", 1200], ["可容纳60人的餐厅", 60], ["80個座位", 80], ["seating 40 inside, 60 seats outside", 40],
-    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
+    ["patio seating for 60", undefined], ["外摆60座", undefined], ["Pizza shop, 1500 sq ft", undefined], ["seats $60 each", undefined], ["Restaurant", undefined],
+    ["120席", 120], ["80석", 80], ["90 asientos", 90], ["80 couverts", 80], ["80 Sitzplätze", 80], ["80 coperti", 80], ["a 100-cover bistro", 100], ["Seats: 80", 80], ["max occupancy 120", 120], ["a 200-person venue", 200],
+    ["80 asientos en la terraza", undefined], ["seating for 4 tables", undefined], ["100 lugares de estacionamiento", undefined]] as const) eq(seatsSaid(said), n, `seats said: "${said}"`);
   const seatFact = (v: string) => [{ label: { en: "Seats" }, value: { en: v } }];
   eq([seatsFact(seatFact("80"), 1), seatsFact(seatFact("80"), 2), seatsFact(seatFact("30 inside, 50 outside"), 1), seatsFact([], 1)], [80, undefined, undefined, undefined], "the Seats fact counts for a business with one location, and only as a plain number");
   eq(readStart("Can you help me open a restaurant that seats 80 people with a full bar in San Francisco, CA")?.what, "80-seat restaurant serving alcohol", "a long first line keeps its seats");
@@ -307,6 +341,23 @@ import { officialSource } from "./eval/official";
   eq(previewPlan("Retail store", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "a shop isn't told about a restaurant's entertainment or valet");
   const laLate = previewPlan("Restaurant", "Los Angeles, CA", "2027-04-01", { today: "2027-06-01" });
   eq([laLate.facts.some(f => f.id.startsWith("la-police")), laLate.withheld.includes("la-police-valet")], [false, true], "past 90 days unread, the Police Commission lines are withheld (fail closed)");
+  // a business with no premises of its own (a truck, a cart, a home kitchen) is told nothing about a building, its plan
+  // review or a room customers come into (bug hunt, Dec 9): a coffee cart in Los Angeles was told about café
+  // entertainment, a home bakery about customer restrooms, a coffee truck in New York about a grease interceptor
+  for (const [what, at] of [["Coffee cart", "Los Angeles, CA"], ["Boba tea cart", "San Francisco, CA"], ["Coffee truck", "New York, NY"], ["Home bakery", "Los Angeles, CA"], ["Cottage bakery", "San Francisco, CA"], ["Home bakery", "New York, NY"]] as const) {
+    const ids = previewPlan(what, at, "2027-04-01", { today: "2026-12-09" }).facts.map(f => f.id);
+    eq(ids.filter(id => /^(la-police|nyc-grease|sf-grease|ca-takeout-restrooms)/.test(id)), [], `${what} in ${at}: no premises fact (grease, restrooms, entertainment, valet)`);
+  }
+  eq(previewPlan("Home bakery", "Los Angeles, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id === "ca-wholesale-bakery"), true, "a home bakery still hears about selling wholesale");
+  eq(previewPlan("Bakery", "San Francisco, CA", "2027-04-01", { today: "2026-12-09" }).facts.map(f => f.id).filter(id => /sf-grease|ca-takeout/.test(id)).length, 2, "a bakery with a shop still gets grease and restrooms");
+  // an address that names a county is in its unincorporated area: no city's steps, though the county bears a city's name
+  // (bug hunt, Dec 9): "Los Angeles County, CA" took the City of Los Angeles's business tax and Police Commission permits
+  for (const [at, county, city] of [["Los Angeles County, CA", "LAC", "LA"], ["Unincorporated Los Angeles County, CA", "LAC", "LA"], ["LA County, CA", "LAC", "LA"], ["洛杉矶县", "LAC", "LA"], ["Sacramento County, CA", "SACC", "SAC"], ["San Diego County, CA", "SDC", "SDG"], ["Dallas County, TX", "DALLASC", "DAL"], ["Miami-Dade County, FL", "MDC", "MIA"]] as const) {
+    const ps = placesOf(at);
+    eq([ps.includes(county), ps.includes(city)], [true, false], `${at}: the county's steps, not the city's`);
+  }
+  eq(previewPlan("Restaurant", "Los Angeles County, CA", "2027-04-01", { today: "2026-12-09" }).facts.some(f => f.id.startsWith("la-police")), false, "unincorporated LA County isn't told about the City's Police Commission");
+  for (const [at, city] of [["Los Angeles, CA", "LA"], ["Sacramento, CA", "SAC"], ["Dallas, TX", "DAL"], ["Miami, FL", "MIA"], ["洛杉矶", "LA"], ["洛杉矶县阿罕布拉", "ALH"]] as const) eq(placesOf(at).includes(city), true, `${at} is still the city`);
   // the kinds' facts are plain data in src/forms/kindFacts.ts (so the server packs them); its copies of seven links
   // still equal their originals
   eq(Object.entries(KF_LINKS).filter(([k, v]) => ({ ...FURN, ...SECT } as Record<string, unknown>)[k] !== v).map(([k]) => k), [], "kindFacts.ts's links equal furniture.ts's and sectors.ts's");
@@ -320,13 +371,19 @@ import { officialSource } from "./eval/official";
   eq(plant("Charlotte, NC", "Furniture brand").apps.some(a => a.official === "nc-ncg18" || a.official === "nc-air-permit"), false, "a furniture brand gets no plant permits");
   eq(previewPlan("Factory", "Charlotte, NC", "2027-04-01", { today: "2026-12-09" }).apps.some(a => a.official === "nc-ncg18"), false, "NCG180000 is the furniture plants' permit, not every factory's");
   // the plant's permits in the furniture states beyond California, Texas and North Carolina, and OSHA's two (Dec 9)
-  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]]] as const) {
+  // and Virginia, Pennsylvania, Ohio and Michigan (Dec 9, later): before them a plant there had no such row at all
+  for (const [where, ids] of [["Tupelo, MS", ["ms-air-permit", "ms-isw"]], ["Jasper, IN", ["in-air-permit", "in-isw"]], ["Dalton, GA", ["ga-air-permit", "ga-igp"]], ["Morristown, TN", ["tn-air-permit", "tn-tmsp"]],
+    ["Martinsville, VA", ["va-air-permit", "va-isw"]], ["Lancaster, PA", ["pa-plan-approval", "pa-pag03"]], ["Archbold, OH", ["oh-ptio", "oh-isw"]], ["Grand Rapids, MI", ["mi-pti", "mi-isw"]]] as const) {
     const f = previewPlan("Furniture factory", where, "2027-04-01", { today: "2026-12-09", imports: true, manufactures: true, employees: true });
     eq(ids.map(id => f.apps.some(a => a.official === id)), [true, true], `a furniture factory in ${where}: the state's air and stormwater permits`);
     eq(["osha-injury-records", "osha-wood-dust"].map(id => (f.also ?? []).some(a => a.id === id)), [true, true], `a furniture factory in ${where}: OSHA's injury records and wood dust rules`);
   }
   const shop = previewPlan("Furniture store", "Atlanta, GA", "2027-04-01", { today: "2026-12-09", employees: true });
   eq([shop.apps.some(a => a.official === "ga-air-permit"), (shop.also ?? []).some(a => a.id.startsWith("osha-"))], [false, false], "a furniture store gets no plant permits and no plant's OSHA items");
+  for (const where of ["Richmond, VA", "Philadelphia, PA", "Columbus, OH", "Detroit, MI"]) {
+    const st = previewPlan("Furniture store", where, "2027-04-01", { today: "2026-12-09", employees: true });
+    eq(st.apps.filter(a => /^(va-air-permit|va-isw|pa-plan-approval|pa-pag03|oh-ptio|oh-isw|mi-pti|mi-isw)$/.test(a.official ?? "")).map(a => a.official), [], `a furniture store in ${where} gets no plant permits`);
+  }
 }
 // The factory pass's land rules (2026-12-08) are about who owns the company, never where the furniture is made: a US
 // company selling sofas made in China is not barred from Florida land, and CFIUS reviews a foreign buyer of any furniture
@@ -344,4 +401,40 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
   const wh = previewPlan("Furniture warehouse for China-made sofas", "Houston, TX", "2027-04-01", { today: "2026-12-08", foreignOwned: true });
   const whFacts = kindFactsAt(kindsOf("Furniture warehouse for China-made sofas"), ["US", "TX"], { foreignOwned: true }).filter(k => k.site).map(k => k.id);
   eq([whFacts, wh.facts.some(f => !["us-cfius-land", "tx-land-sb17"].includes(f.id) && f.kinds.includes("furniture"))], [["us-cfius-land", "tx-land-sb17"], false], "a foreign-owned furniture warehouse gets the land rules and no labelling facts");
+}
+// Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): the floor plan's Seats fact, or a store's own
+// seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
+import { firstWorkspace } from "../src/plan/start";
+import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
+{
+  const T = "2026-12-14";
+  const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
+  const seat = (w: ReturnType<typeof start>, v: string, source = "From floor-plan.pdf") => ({ ...w, facts: [...w.facts, { id: "f-seats", group: "operations" as const, label: B("Seats", "座位"), value: B(v, v), source: B(source, "来自 floor-plan.pdf") }] });
+  const sf = start("Restaurant", "San Francisco", "CA");
+  eq([sf.apps.some(a => a.official === "sf-fire-assembly"), sf.firstPlan?.also?.some(l => l.id === "life-assembly")], [false, true], "San Francisco, no seats known: the permit is a condition line, not a step");
+  eq(seatsSteps(sf, T).added, [], "nothing is added before the seats are known");
+  const r = seatsSteps(seat(sf, "80"), T), row = r.ws.apps.find(a => a.official === "sf-fire-assembly");
+  eq([r.added.map(a => [a.form, a.seats, a.at]), !!row, row?.abstain, r.ws.stores![0].apps!.includes(row?.id ?? "?"), r.ws.firstPlan?.also?.some(l => l.id === "life-assembly")],
+    [[["sf-fire-assembly", 80, 50]], true, undefined, true, false], "80 seats from the floor plan: the Fire Department's permit is a step of the store's plan, claimed, and the 'if' line is gone");
+  eq(/^Added because the Seats on file \(from floor-plan\.pdf\) says 80, and San Francisco Fire Department asks for this at 50 or more: "Place of Assembly permit If 50 people/.test(row?.next?.en ?? ""), true, "the step says why: the seats, where they came from, the city's count and its own words");
+  eq(seatsSteps(r.ws, T).added, [], "run again, nothing more is added");
+  eq(seatsSteps(seat(sf, "30"), T).added, [], "30 seats is under San Francisco's 50: the condition stays");
+  eq(seatsSteps(seat(sf, "30 inside, 50 outside"), T).added, [], "a count that isn't a plain number isn't read");
+  eq(seatsSteps({ ...seat(sf, "80"), declined: [{ official: "sf-fire-assembly", name: B("x", "x"), at: "2026-12-13" }] }, T).added, [], "the owner said it isn't needed: never added back");
+  eq(seatsSteps(seat(sf, "80"), "2027-06-01").added, [], "past 90 days unread, no step (fail closed): the condition line stays");
+  const nyc = start("Restaurant", "New York", "NY");
+  eq([seatsSteps(seat(nyc, "80"), T).added.map(a => a.form), seatsSteps(seat(nyc, "60"), T).added], [["nyc-paco"], []], "New York City: 80 seats brings its certificate, 60 doesn't");
+  eq(seatsSteps(seat(start("Restaurant", "Oakland", "CA"), "120"), T).added, [], "a city whose page Placetta hasn't read gets no step");
+  eq(seatsSteps(seat(start("Taco truck", "San Francisco", "CA"), "80"), T).added, [], "a truck is never a place of assembly");
+  eq(seatsSteps(seat(start("Restaurant", "San Francisco", "CA", 0), "80"), T).added, [], "a store already open isn't given an opening permit");
+  eq(seatsSteps(seat(start("Clothing boutique", "San Francisco", "CA"), "80"), T).added, [], "a shop isn't given a dining room's permit");
+  // two stores: the Seats fact doesn't say whose seats they are; a store's own seats do
+  const two = { ...sf, locations: [...sf.locations, { id: "ny", name: B("New York", "纽约"), county: B("New York", "纽约"), state: "active" as const }],
+    stores: [...sf.stores!, { ...sf.stores![0], id: "ny", name: B("New York, 9 Pell St", "纽约"), address: "9 Pell St, New York, NY", apps: [] }] };
+  eq(seatsSteps(seat(two, "80"), T).added, [], "with two stores the Seats fact counts for neither");
+  const own = seatsSteps({ ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, seats: 90 } : s)) }, T);
+  eq([own.added.map(a => [a.store, a.form]), own.ws.stores!.find(s => s.id === "ny")!.apps!.includes(own.added[0]?.app ?? "?"), own.ws.stores!.find(s => s.id !== "ny")!.apps!.some(id => /assembly|paco/.test(id))],
+    [[["ny", "nyc-paco"]], true, false], "the New York store's own 90 seats: its certificate goes on its plan, not the other store's");
+  const ap = seatsApplied(seat(sf, "80"), T);
+  eq([ap.ws.audit[0]?.action.en, ap.ws.audit[0]?.object.en, /says 80/.test(ap.ws.audit[0]?.detail?.en ?? "")], ["Added to the plan", "Fire Department place of assembly permit", true], "the audit trail says what was added and why");
 }

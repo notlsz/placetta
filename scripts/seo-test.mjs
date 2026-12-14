@@ -8,8 +8,10 @@
    openings and tables on the guides, and the landing page's copy, FAQ and definition readable without JavaScript.
    It also runs `node scripts/seo/build.mjs --check`, so a page that wasn't rebuilt fails here. */
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { ORG_ID, ORIGIN } from "./seo/config.mjs";
+import { hantData, hantScript, toHant } from "./hant.mjs";
 
 let fails = 0, passes = 0;
 const results = [];
@@ -195,10 +197,37 @@ group("landing page readable without JavaScript", () => {
   check("FAQ is in the HTML", (faq.match(/class="fq/g) ?? []).length >= 5);
   check("description meta says what Placetta is", /^Placetta (gets|is)/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
-  check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.jpg"'));
+  check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.webp"'));
   check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
   // the page's script is its own file since land9 (site/landing.js), shared by /, /zh and /more.html
-  check("the page links its script and stylesheet with a version", /src="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
+  check("the page links its script and stylesheet with a version", /href="\/landing\.js\?v=[0-9a-f]{10}"/.test(h) && /href="\/landing\.css\?v=[0-9a-f]{10}"/.test(h));
+  // the landing's two big scripts run after the first screen is drawn (site/late.js; docs/LESSONS.md, 2026-12-11): each
+  // page names them on a low-priority preload, in order, and no page runs one as a plain deferred script again
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html", "site/more.html"]) {
+    const p = read(f), late = [...p.matchAll(/<link rel="preload" as="script" href="\/([a-z.]+)\.js\?v=[0-9a-f]{10}" fetchpriority="low" data-late>/g)].map(m => m[1]);
+    check(`${f} runs its landing and crew scripts after the first paint, in that order`, late.length === 2 && /^landing(\.hant)?$/.test(late[0]) && /^crew(\.hant)?$/.test(late[1]) && p.includes('<script defer src="/late.js"></script>') && !/<script[^>]*src="\/(landing|crew)[.a-z]*\.js/.test(p), late.join(", "));
+  }
+  // nothing is drawn from a half-read page (docs/LESSONS.md, 2026-12-11): each landing page names the part that ends
+  // its first screen, in the head, before the stylesheet: #does on the home pages, #showEnd on /more.html (where #does
+  // is four fifths of the way down)
+  { const bad = [];
+    for (const [f, want] of [["site/index.html", "does"], ["site/zh.html", "does"], ["site/zh-hant.html", "does"], ["site/more.html", "showEnd"]]) { const p = read(f), id = /<link rel="expect" href="#([\w-]+)" blocking="render">/.exec(p)?.[1], at = p.indexOf('<link rel="expect"');
+      if (id !== want || !p.includes(` id="${id}"`) || at > p.indexOf('<link rel="stylesheet"') || at > p.indexOf("<main") || p.indexOf(` id="${id}"`) > p.length / 2) bad.push(`${f} waits for #${id}`); }
+    check("each landing page draws nothing until the part after its first screen is read, and that part is in its first half", bad.length === 0, bad.join(", ")); }
+  // on a phone the serif is asked for after the first paint (docs/LESSONS.md, 2026-12-12): the home pages hold it back
+  // with the stand-ins the stylesheet already names, the loader releases it, a page without scripts isn't held, and
+  // /more.html, which preloads the serif at every width, doesn't carry the hold
+  { const css = read("site/landing.css"), full = /--serif:("Newsreader",[^;}]+)[;}]/.exec(css)?.[1] ?? "", bad = [];
+    for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) { const p = read(f), held = /<style id="serifLate">@media \(max-width:767px\)\{html:not\(\.fl\)\{--serif:([^}]+)\}\}<\/style>\n<noscript><style>@media \(max-width:767px\)\{html:not\(\.fl\)\{--serif:([^}]+)\}\}<\/style><\/noscript>/.exec(p);
+      if (!held || `"Newsreader",${held[1]}` !== full || held[2] !== full || p.indexOf('id="serifLate"') < p.indexOf('href="/landing.css')) bad.push(f);
+      if (/rel="preload" as="font"[^>]*newsreader[^>]*>/.test(p) && !/rel="preload" as="font"[^>]*newsreader[^>]*media="\(min-width:768px\)"/.test(p)) bad.push(`${f} preloads the serif on a phone and holds it back too`); }
+    if (read("site/more.html").includes("serifLate")) bad.push("site/more.html carries the hold");
+    if (!/classList\.add\("fl"\)/.test(read("site/late.js"))) bad.push("site/late.js never releases it");
+    check("on a phone the home pages ask for the serif after the first paint, in the stylesheet's own stand-ins until then, and /more.html is not held", bad.length === 0, bad.join(", ")); }
+  { const js = read("site/landing.js"), late = read("site/late.js");
+    check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
+    check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
+    check("an early plan request is held by the loader, and the landing script looks at the box already entered wherever it listens for focus", /addEventListener\("submit", hold, true\)/.test(late) && /requestSubmit/.test(late) && (js.match(/addEventListener\("focus(in)?"/g) || []).length === (js.match(/if \(entered\(/g) || []).length, `${(js.match(/addEventListener\("focus(in)?"/g) || []).length} focus listeners, ${(js.match(/if \(entered\(/g) || []).length} looks at the box already entered`); }
   check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${(h.match(/<title>([^<]*)</) ?? [])[1]}";`));
   check("the home page stays light (under 400 KB)", h.length < 400_000, h.length);
   const more = pages.get("site/more.html") ?? read("site/more.html");
@@ -317,7 +346,7 @@ group("the lead sheet takes ordinary email addresses", () => {
 // site's own (site/fonts, npm run fonts), and nothing the site or the app ships may point at those hosts again.
 group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/", () => {
   const GOOGLE = /fonts\.(googleapis|gstatic)\.com/;
-  const walk = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : /\.(woff2|png|jpe?g|gif|webp|ico|pdf|mp4|webm|zip)$/i.test(p) ? [] : [p]; });
+  const walk = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walk(p) : /\.(woff2|png|jpe?g|gif|webp|avif|ico|pdf|mp4|webm|zip)$/i.test(p) ? [] : [p]; });
   const files = [...walk("site"), "index.html", ...walk("src")];
   const bad = files.filter(f => GOOGLE.test(read(f)));
   check(`${files.length} files, none references a Google Fonts host`, files.length > 1000 && !bad.length, bad.slice(0, 10).join(", "));
@@ -325,14 +354,167 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check("vercel.json CSP: font-src and style-src allow no Google host", csp.length >= 2 && csp.every(v => !GOOGLE.test(v) && /font-src 'self'/.test(v)), csp.join(" | "));
   try { execFileSync("node", ["scripts/fonts.mjs", "--check"], { stdio: "pipe" }); check("site/fonts is what npm run fonts writes", true); }
   catch (e) { check("site/fonts is what npm run fonts writes", false, String(e.stderr || e.message)); }
-  const css = read("site/fonts/fonts.css");
+  // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
+  const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css") + read("site/fonts/fonts-zh-web.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
   check("every font in fonts.css exists", urls.length > 0 && urls.every(u => existsSync(`site/fonts/${u}`)), urls.filter(u => !existsSync(`site/fonts/${u}`)).slice(0, 5));
-  check("every face swaps and has a unicode-range", (css.match(/@font-face/g) ?? []).length === (css.match(/font-display: swap/g) ?? []).length && (css.match(/@font-face/g) ?? []).length === (css.match(/unicode-range:/g) ?? []).length);
+  // (the five faces that are the device's own Chinese fonts have no file and no range: they draw whatever the family is asked for)
+  const blocks = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
+  check("every face swaps, and every face with a file has a unicode-range", blocks.length > 500 && blocks.every(b => /font-display: swap/.test(b)) && blocks.filter(b => /url\(/.test(b)).every(b => /unicode-range:/.test(b)) && blocks.filter(b => !/unicode-range:/.test(b)).length === 5);
   for (const fam of ["Inter", "Noto Sans SC", "Newsreader", "Noto Serif SC", "IBM Plex Mono"]) check(`fonts.css has ${fam}, and its license is in /fonts/LICENSES/`, css.includes(`font-family: '${fam}'`) && existsSync(`site/fonts/LICENSES/${fam.toLowerCase().replace(/ /g, "-")}.txt`));
   const html = files.filter(f => f.endsWith(".html") && /font-family:[^;"]*(Inter|Noto|Newsreader|Plex)/.test(read(f)));
   const unlinked = [...html, "index.html"].filter(f => !read(f).includes('href="/fonts/fonts.css"'));
   check(`${html.length} pages that use the fonts link /fonts/fonts.css`, !unlinked.length, unlinked.slice(0, 10).join(", "));
+  // an English page blocks on the Latin faces only; a page that opens in Chinese links the Chinese sheet too
+  check("fonts.css holds no Chinese face (they're in fonts-zh.css), so an English page's blocking sheet stays small", !/Noto (Sans|Serif) SC/.test(latin.replace(/font-family:\s*'Newsreader[^']*'/g, "")) && latin.length < 40_000, latin.length);
+  const zhOpen = files.filter(f => f.endsWith(".html") && /<html[^>]*\slang="zh/.test(read(f)) && read(f).includes('href="/fonts/fonts.css"'));
+  const zhMissing = zhOpen.filter(f => !read(f).includes('href="/fonts/fonts-zh.css"'));
+  check(`${zhOpen.length} pages that open in Chinese link /fonts/fonts-zh.css`, zhOpen.length > 0 && !zhMissing.length, zhMissing.slice(0, 10).join(", "));
+  // 2026-12-10: every stack that names Inter lists Inter's stand-ins right after it (scripts/fonts.mjs INTER_FALLBACKS), so
+  // a machine with no Inter of its own draws the first frame at Inter's widths and nothing moves when Inter arrives
+  const sheets = files.filter(f => /^site\//.test(f) && !/^site\/(guides|app|fonts)\//.test(f) && /\.(html|css)$/.test(f));
+  const bare = sheets.filter(f => /(?:"Inter"|--sans:\s*Inter),(?!\s*"Inter Roboto","Inter Arial","Inter DejaVu",)/.test(read(f)));
+  const stacked = sheets.filter(f => read(f).includes('"Inter Roboto","Inter Arial","Inter DejaVu",'));
+  check(`${stacked.length} pages and stylesheets list Inter's stand-ins right after Inter, and none names Inter without them`, stacked.length >= 30 && !bare.length, bare.slice(0, 10).join(", "));
+  check("fonts.css has each of Inter's stand-ins at four weights, sized and with its ascent and descent", ["Inter Roboto", "Inter Arial", "Inter DejaVu"].every(n => (latin.match(new RegExp(`font-family: '${n}';[^}]*local\\([^}]*size-adjust:[^}]*ascent-override:[^}]*descent-override:`, "g")) ?? []).length === 4));
+  // 2026-12-10: Chinese fonts come from the device first, and the Chinese landing preloads one 4 KB font, not ten slices
+  // (docs/LESSONS.md, "/zh waited for 2 MB of fonts")
+  {
+    // fonts-zh.css: what a Chinese page needs before it draws (the device's fonts, one face per weight, the serif's
+    // stand-in, the headline font). fonts-zh-web.css: the downloadable slices, added by hant.js when the device has none.
+    const zhCss = read("site/fonts/fonts-zh.css"), webCss = read("site/fonts/fonts-zh-web.css"), own = [...zhCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]);
+    const slices = [...webCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(m => m[1]), faces = [...slices, ...own];
+    check("the sheet a Chinese page waits for is under 8 KB: five faces of the device's own fonts, no file but the headline's", zhCss.length < 8000 && own.length === 7 && own.filter(b => /url\(/.test(b)).length === 1 && ["Noto Sans SC';[^}]*font-weight: 400", "Noto Sans SC';[^}]*font-weight: 500", "Noto Sans SC';[^}]*font-weight: 600", "Noto Serif SC';[^}]*font-weight: 400", "Noto Serif SC';[^}]*font-weight: 500"].every(x => own.filter(b => new RegExp(`font-family: '${x};\\s*src: local\\(`).test(b) && !/unicode-range|url\(/.test(b)).length === 1), `${zhCss.length} bytes, ${own.length} faces`);
+    const hj = read("site/hant.js");
+    check("hant.js adds the downloadable slices only when a device face finds no font, and before the small sheet", hj.includes("document.fonts.load(f, \"\\u7684\")") && hj.includes("ref.parentNode.insertBefore(l, ref)") && /\.then\(function \(got\) \{[\s\S]{0,160}webFonts\(\);?\s*\}, webFonts\)/.test(hj) && !/<link[^>]*fonts-zh-web\.css/.test(read("site/zh.html") + read("site/zh-hant.html")));
+    check("the app, which waits for nothing on its first screen, links the slices before the device faces", /fonts-zh-web\.css" \/>\s*<link rel="stylesheet" href="\/fonts\/fonts-zh\.css"/.test(read("index.html")));
+    check(`each of the ${slices.length} Chinese faces names the device's own font before its file`, slices.length > 400 && slices.every(b => /src:\s*local\('[^']+'\)[^;]*,\s*url\(files\//.test(b)), slices.find(b => !/src:\s*local\(/.test(b))?.slice(0, 120));
+    const sans = slices.filter(b => b.includes("'Noto Sans SC'")), w = n => sans.filter(b => new RegExp(`font-weight:\\s*${n}\\b`).test(b));
+    check("the Chinese sans takes PingFang SC on Apple devices and Microsoft YaHei on Windows, at each weight they have", w(400).every(b => b.includes("local('PingFangSC-Regular')") && b.includes("local('Microsoft YaHei')")) && w(500).every(b => b.includes("local('PingFangSC-Medium')")) && w(600).every(b => b.includes("local('PingFangSC-Semibold')") && b.includes("local('Microsoft YaHei Bold')")));
+    check("the Chinese serif takes only its own design from the device (Noto or Source Han), never Songti or SimSun", faces.filter(b => b.includes("'Noto Serif SC'")).every(b => !/local\('(?!Noto Serif|NotoSerif|Source Han Serif|SourceHanSerif)/.test(b)));
+    check("each Chinese face carries its family's own ascent and descent, so a device font sets the same line", faces.every(b => b.includes("'Noto Sans SC'") ? /ascent-override:\s*116%;\s*descent-override:\s*28\.8%;\s*line-gap-override:\s*0%/.test(b) : /ascent-override:\s*115\.1%;\s*descent-override:\s*28\.6%;\s*line-gap-override:\s*0%/.test(b)));
+    check("a Traditional page keeps one form per character when the device's font draws it (locl off on every element, over the font shorthand)", /^:lang\(zh-Hant\) \{ font-feature-settings: "locl" 0 !important; \}$/m.test(zhCss));
+    const standIn = faces.find(b => b.includes("'Noto Serif SC Songti'")) ?? "";
+    check("the Chinese serif's stand-in is a device font under Noto Serif's metrics, and holds a space (the face a line is set by is the first that does)", /local\('Songti SC'\)/.test(standIn) && /local\('WenQuanYi Zen Hei'\)/.test(standIn) && /unicode-range:\s*U\+20,\s*U\+2E80-9FFF/.test(standIn) && !/url\(/.test(standIn));
+    const stacks = [...read("site/landing.css").matchAll(/"Noto Serif SC",([^;}]*)/g)].map(m => m[1]);
+    check("every stack in landing.css that names Noto Serif SC names its stand-in next", stacks.length >= 3 && stacks.every(x => x.startsWith('"Noto Serif SC Songti",')), stacks.filter(x => !x.startsWith('"Noto Serif SC Songti",')).join(" | "));
+    const hero = JSON.parse(read("site/fonts/hero/hero.json")), last = own[own.length - 1];
+    check("the headline font holds a space, so the headline's line is set by it and not by a slice fetched for its space", hero.chars.startsWith(" ") && /unicode-range:\s*U\+20,/.test(last));
+    check("the headline font is the Chinese sheet's last face (the last matching face draws a character), with no device name", last.includes(`url(${hero.file})`) && !/local\(/.test(last) && existsSync(`site/fonts/${hero.file}`) && statSync(`site/fonts/${hero.file}`).size < 12_000);
+    // /fonts/files/ and /fonts/hero/ are cached for a year, so a file there never changes under its name; the two
+    // sheets were cached for a year too, and a reader who had one kept yesterday's faces (found 2026-12-10)
+    const cache = Object.fromEntries(JSON.parse(read("vercel.json")).headers.filter(h => h.source.startsWith("/fonts/")).map(h => [h.source, h.headers.find(x => x.key === "Cache-Control")?.value ?? ""]));
+    check("the font sheets are not cached for a year (their faces change); the font files are", !cache["/fonts/(.*)"] && ["/fonts/fonts.css", "/fonts/fonts-zh.css", "/fonts/fonts-zh-web.css"].every(u => cache[u] && !/immutable|max-age=\d{5,}/.test(cache[u])) && ["/fonts/files/(.*)", "/fonts/hero/(.*)"].every(u => /immutable/.test(cache[u] ?? "")), JSON.stringify(cache));
+    check("the headline font is named by its content, so a new headline is a new file", new RegExp(`^hero/noto-serif-sc-hero-400\\.${createHash("sha256").update(readFileSync(`site/fonts/${hero.file}`)).digest("hex").slice(0, 10)}\\.woff2$`).test(hero.file) && readdirSync("site/fonts/hero").filter(f => f.endsWith(".woff2")).length === 1, hero.file);
+    const inRange = new Set((/unicode-range:\s*([^;]+)/.exec(last)?.[1] ?? "").split(",").map(r => parseInt(r.trim().slice(2), 16)));
+    for (const f of ["site/zh.html", "site/zh-hant.html"]) {
+      const h = read(f), h1 = (/<h1\b[^>]*>([\s\S]*?)<\/h1>/.exec(h)?.[1] ?? "").replace(/<[^>]+>/g, "");
+      const lacks = [...new Set([...h1].filter(c => c.codePointAt(0) >= 0x2e80 && !inRange.has(c.codePointAt(0))))];
+      check(`${f}: the headline font holds every character of the headline (else: npm run fonts:hero)`, h1.length > 4 && !lacks.length, lacks.join(""));
+      const pre = [...h.matchAll(/<link rel="preload" as="font"[^>]*href="([^"]+)"/g)].map(m => m[1]);
+      check(`${f} preloads the headline font and no other`, pre.length === 1 && pre[0] === `/fonts/${hero.file}`, pre.join(", "));
+    }
+  }
+  // 2026-12-10: text a reader with weak sight can read, and names that say what a control shows (docs/LESSONS.md,
+  // "faint text and wrong names")
+  {
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), over = (fg, a, bg) => fg.map((v, i) => Math.round(v * a + bg[i] * (1 - a)));
+    const lum = c => { const v = c.map(x => x / 255).map(x => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+    const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+    const gm = /--muted:(#[0-9A-Fa-f]{6});/.exec(read("scripts/guides.css"))?.[1] ?? "#ffffff";
+    check("the guides' muted text reads at least 4.5:1 on the paper, on white and on the tab strip", ["#F5F5F4", "#FFFFFF", "#ECEBE8", "#EDEFF3"].every(bg => ratio(hex(gm), hex(bg)) >= 4.5), gm);
+    const ink3 = +(/--ink3:rgba\(5,10,20,(\.\d+)\)/.exec(read("site/help/index.html"))?.[1] ?? 0);
+    check("the Help Center's faint text reads at least 4.5:1 on its page and its cards", [[251, 251, 250], [255, 255, 255]].every(bg => ratio(over([5, 10, 20], ink3, bg), bg) >= 4.5), ink3);
+    const news = readdirSync("site/news").map(d => `site/news/${d}/index.html`).filter(f => existsSync(f));
+    check(`the ${news.length} news pages' muted text reads at least 4.5:1 on their page`, news.length >= 7 && news.every(f => ratio(hex(/--muted:(#[0-9A-Fa-f]{6});/.exec(read(f))?.[1] ?? "#ffffff"), hex("#F4F5F7")) >= 4.5));
+    // 2026-12-11: making Intuit's page from TikTok's, one replace of the title also renamed the TikTok card under "More
+    // from Placetta" (docs/LESSONS.md): each card there carries the title of the page it opens, in its own language
+    {
+      const blocks = f => Object.fromEntries([...read(f).matchAll(/<article data-block="(en|zh)"[^>]*>([\s\S]*?)<\/article>/g)].map(m => [m[1], m[2]]));
+      const h1 = (f, l) => /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(blocks(f)[l] ?? "")?.[1].trim();
+      const bad = [];
+      let cards = 0;
+      for (const f of news) for (const [l, b] of Object.entries(blocks(f))) {
+        for (const li of (/<section class="more">([\s\S]*?)<\/section>/.exec(b)?.[1] ?? "").split("<li>").slice(1)) {
+          const slug = /href="\/news\/([^/"]+)\/"/.exec(li)?.[1], h3 = /<h3[^>]*>([\s\S]*?)<\/h3>/.exec(li)?.[1].trim(), t = `site/news/${slug}/index.html`;
+          cards++;
+          if (!slug || !existsSync(t) || h1(t, l) !== h3) bad.push(`${f} ${l} → ${slug}: "${h3}" is not "${slug && existsSync(t) ? h1(t, l) : "a page"}"`);
+        }
+      }
+      check(`each of the ${cards} cards under "More from Placetta" carries the title of the news page it opens, in the same language`, cards >= 30 && bad.length === 0, bad.join(" | "));
+      // the same day: "31,000+" ran 10px past its column at 375 on every partner page, and a two-word figure met the next
+      const facts = news.filter(f => read(f).includes(".facts b{"));
+      check(`the facts under the ${facts.length} partner announcements shrink on a phone and stack under 360px, so a figure keeps to its column`, facts.length >= 7 && facts.every(f => read(f).includes("@media (max-width:479px){.facts b{font-size:min(32px,7.2vw)}}") && read(f).includes("@media (max-width:359px){.facts{grid-template-columns:minmax(0,1fr);gap:20px}}")), facts.filter(f => !read(f).includes("@media (max-width:479px){.facts b{")).join(" "));
+    }
+    const lj = read("site/locale.js"), fb = /\.pl-locale-r\{color:var\(--muted,(#[0-9A-Fa-f]{6})\)\}/.exec(lj)?.[1] ?? "#ffffff";
+    check("the language button's region reads at least 4.5:1 on its pill where a page sets no muted colour", ratio(hex(fb), hex("#EDEFF3")) >= 4.5, fb);
+    check("the language button's name starts with what it shows", lj.includes('"Language: ") + p[0] + (p[1] ? " " + p[1] : "")') && lj.includes('<span class="pl-locale-n"></span> <span class="pl-locale-r"></span>'));
+    const css = read("site/landing.css"), js = read("site/landing.js"), more = read("site/more.html");
+    check("More: a step not yet reached is quieter by colour, never by fading the row", !/\.ptsteps li\{[^}]*opacity/.test(css) && /\.ptsteps b\{[^}]*color:var\(--muted\)/.test(css) && /\.ptsteps li\.on b\{color:var\(--ink\)\}/.test(css));
+    check("More: the table's header, the dashboard's small print, a region's count and the dark section's label read 4.5:1", /\.th\{[^}]*color:rgba\(15,27,51,\.68\)\}/.test(css) && /#cn \.dth small\{font-size:11px;color:#737373\}/.test(css) && /\.agb small\{font-size:13px;color:var\(--muted\);/.test(css) && /\.vis-k\{[^}]*color:#8C8982;/.test(more) && ratio(hex("#8C8982"), hex("#0F0E0D")) >= 4.5 && ratio(hex("#737373"), hex("#FFFFFF")) >= 4.5);
+    const dl = /<dl class="c96bd">([\s\S]*?)<\/dl>/.exec(more)?.[1] ?? "", kids = [...dl.matchAll(/<div[^>]*>([\s\S]*?)<\/div>/g)].map(m => m[1].replace(/<(dt|dd)\b[^>]*>[\s\S]*?<\/\1>/g, "").trim());
+    check("More: each row of the cost list holds only terms and their values (<dt>, <dd>)", kids.length >= 4 && kids.every(k => k === ""), kids.filter(Boolean).join(" | ").slice(0, 200));
+    check("More: the agencies are tabs side by side and a group of disclosures when the card sits inside the list", js.includes('tabsEl.setAttribute("role", wide ? "tablist" : "group")') && js.includes('b.setAttribute("aria-expanded", String(on))') && css.includes('.agb:is([aria-selected="true"],[aria-expanded="true"]){color:var(--ink)}'));
+    const T = k => [...js.matchAll(new RegExp(`"${k.replace(".", "\\.")}":"([^"]*)"`, "g"))].map(m => m[1]);
+    check("More: the demo's play button is named by what it shows, in both languages", T("watch.len").length === 2 && T("watch.len").every((v, i) => T("watch.play")[i]?.startsWith(v)), T("watch.play").join(" | "));
+    const help = read("site/help/index.html");
+    check("Help: the menu button's name starts with the section it shows", /function menuName\(\)\{ const sec = \$\("mbarSec"\)\.textContent\.trim\(\); \$\("menuBtn"\)\.setAttribute\("aria-label", \(sec \? sec \+ ", " : ""\) \+ u\("menu"\)\); \}/.test(help) && (help.match(/menuName\(\);/g) || []).length >= 3);
+  }
+  // 2026-12-10: the guides index held still on a phone and moved 78px on a desktop (docs/LESSONS.md, "tabs that arrive
+  // with the script")
+  {
+    const gcss = read("scripts/guides.css"), hub = read("site/guides/index.html");
+    check("the guides index arrives with its tabs shown and its first region open; a <noscript> rule shows every region with scripts off", !/body:not\(\.tabbed\) \.tabs\{display:none\}/.test(gcss) && gcss.includes("body:not(.tabbed) .panel~.panel{display:none}") && hub.includes("<noscript><style>.tabs{display:none!important}.panel~.panel{display:block!important}</style></noscript>") && read("site/guides/guides.css") === gcss);
+    check("the guides' stacks name Inter's stand-ins right after Inter, and their figures are one width per digit in columns of one width", !/"Inter",(?!"Inter Roboto","Inter Arial","Inter DejaVu",)/.test(gcss) && (gcss.match(/"Inter","Inter Roboto","Inter Arial","Inter DejaVu",/g) || []).length >= 2 && /\.stats dd\{[^}]*font-variant-numeric:tabular-nums\}/.test(gcss) && /\.stats div\{[^}]*min-width:92px\}/.test(gcss));
+    const logos = [...hub.matchAll(/<img src="\/guides\/sponsors\/[^"]+"[^>]*>/g)].map(m => m[0]);
+    check("every sponsor logo says its width and its height", logos.length >= 3 && logos.every(t => /\swidth="\d+"/.test(t) && /\sheight="20"/.test(t)), logos.filter(t => !/\swidth="\d+"/.test(t)).join(" "));
+  }
+  {
+    const more = read("site/more.html"), poster = /<video[^>]*id="wvV"[^>]*poster="([^"]+)"/.exec(more)?.[1] ?? "";
+    check("More: the demo's poster is a WebP under 40 KB (it was a 129 KB PNG), and the first story's picture is asked for before the second's", /\.webp$/.test(poster) && existsSync("site/" + poster) && statSync("site/" + poster).size < 40_000 && /<img src="\/img\/stories\/wind\.webp"[^>]*fetchpriority="high"/.test(more) && /<img src="\/img\/stories\/open-night\.webp"[^>]*fetchpriority="low"/.test(more), poster);
+  }
+  {
+    const more = read("site/more.html"), poster = /<video[^>]*id="wvV"[^>]*poster="([^"]+)"/.exec(more)?.[1] ?? "";
+    check("More: the demo's poster is a WebP under 40 KB (it was a 129 KB PNG), and the first story's picture is asked for before the second's", /\.webp$/.test(poster) && existsSync("site/" + poster) && statSync("site/" + poster).size < 40_000 && /<img src="\/img\/stories\/wind\.webp"[^>]*fetchpriority="high"/.test(more) && /<img src="\/img\/stories\/open-night\.webp"[^>]*fetchpriority="low"/.test(more), poster);
+  }
+  // 2026-12-10: the Customers page asked for ten 190 KB photos and a 488 KB logo before its first screen
+  // (docs/LESSONS.md, "ten photos ahead of the first screen")
+  {
+    const c = read("site/customers.html"), slides = [...c.matchAll(/(?:ph|sky):"(\/media\/customers-[a-z]+\.jpg)"/g)].map(m => m[1]);
+    check("each of the Customers hero's ten photos has its AVIF, a third of the JPEG or less on the whole", slides.length === 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
+    check("only the panel on screen asks for its photos while the page loads; the rest wait for the load event", c.includes("(picsIn || n === k ? 'style=\"' + bgCSS(src) : 'data-bg=\"' + src + '\" style=\"')") && /window\.addEventListener\("load", function\(\)\{ setTimeout\(latePics, 0\); \}\)/.test(c) && c.includes("SLIDES.map(panelHTML)"));
+    const first = /var SLIDES = \[\s*\{[^\n]*?ph:"([^"]+)\.jpg"[^\n]*?sky:"([^"]+)\.jpg"/.exec(c);
+    check("the Customers page preloads the first panel's two photos, as AVIF", !!first && [first[1], first[2]].every(u => c.includes(`<link rel="preload" as="image" href="${u}.avif" type="image/avif" fetchpriority="high">`)));
+    // a page whose title is set in the serif by legal.css preloads the serif: its stand-in is as wide on average, not
+    // word for word, and "How Placetta's AI works" took two lines in it and one in Newsreader at 412px (0.036, Dec 11)
+    { const serif = readdirSync("site").filter(f => f.endsWith(".html") && /href="\/?legal\.css"/.test(read("site/" + f)));
+      const bare = serif.filter(f => !read("site/" + f).includes('<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-normal.woff2" crossorigin>'));
+      check(`the ${serif.length} pages that set their title in the serif preload it`, serif.length >= 9 && !bare.length, bare.join(", ")); }
+    const walkAll = d => readdirSync(d).flatMap(f => { const p = `${d}/${f}`; return statSync(p).isDirectory() ? walkAll(p) : [p]; });
+    const heavy = walkAll("site/logos").filter(f => statSync(f).size > 150_000);
+    check("no logo file is over 150 KB (one was 488 KB: a whole photo in an SVG, drawn 44px tall)", !heavy.length, heavy.join(", "));
+  }
+  // 2026-12-10: a page published in Traditional reads Traditional scripts and data, and converts nothing itself
+  // (docs/LESSONS.md, "佛羅里達 became 佛羅裡達")
+  {
+    const hant = read("site/zh-hant.html");
+    for (const n of ["landing", "crew"]) {
+      check(`/zh-hant loads ${n}.hant.js, the landing's ${n}.js with its Chinese in Traditional`, new RegExp(`<link rel="preload" as="script" href="/${n}\\.hant\\.js\\?v=[0-9a-f]{10}" fetchpriority="low" data-late>`).test(hant) && !new RegExp(`(src|href)="/${n}\\.js`).test(hant) && read(`site/${n}.hant.js`) === hantScript(read(`site/${n}.js`)));
+    }
+    const js = read("site/landing.js"), hjs = read("site/landing.hant.js");
+    check("landing.hant.js says in Traditional what landing.js says (a line it changes holds Chinese)", js.split("\n").length === hjs.split("\n").length && js.split("\n").every((l, i) => l === hjs.split("\n")[i] || /[\u4e00-\u9fff]/.test(l)));
+    check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + MN_JSON)') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
+    const alias = /const ALIAS = \{([\s\S]*?)\};/.exec(js)?.[1] ?? "", keys = [...alias.matchAll(/"([^"]*[\u4e00-\u9fff][^"]*)":/g)].map(m => m[1]);
+    check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
+    const plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json") && !f.endsWith(".hant.json"));
+    const off = plans.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) !== hantData(read(`site/guides/plan/${f}`)));
+    check(`each of the ${plans.length} plan files has its Traditional twin (.hant.json), linking the Traditional guides`, plans.length > 100 && !off.length && read("site/guides/plan/los-angeles.hant.json").includes("/guides/zh-hant/") && !read("site/guides/plan/los-angeles.hant.json").includes('"/guides/zh/'), off.slice(0, 5).join(", "));
+    const g = read("site/guides/zh-hant/miami/restaurant.html");
+    check("a Traditional guide loads guides.hant.js, the guides' script in Traditional", g.includes('src="/guides/guides.hant.js"') && !g.includes('src="/guides/guides.js"') && read("site/guides/guides.hant.js") === hantScript(read("site/guides/guides.js")));
+    const hj = read("site/hant.js");
+    check("hant.js converts only a Simplified page whose reader chose 繁, never a page published in Traditional", /if \(read\(\) && isZh\(\)\) \{ langAttr\(\); if \(!PINNED\) load\(\)\.then\(start, warn\); \}/.test(hj));
+    check("converting twice is what broke it: 佛罗里达州 once is 佛羅里達州, twice is not", toHant("佛罗里达州") === "佛羅里達州" && toHant(toHant("佛罗里达州")) !== "佛羅里達州" && toHant("邻里") === "鄰里");
+  }
 });
 
 // The page's own plan (2026-12-03): the hero box answers on the page from site/guides/plan/. The landing pages carry
@@ -372,6 +554,20 @@ group("the landing keeps its video hero, brand marquee and partners section", ()
     check(`${f}: partners section`, h.includes('id="partners"'));
     check(`${f}: the sample plan comes right after the hero`, h.indexOf('id="spCard"') > 0 && h.indexOf('id="spCard"') < h.indexOf('id="crew"'));
   }
+});
+
+// The crew's screen-reader names match the bots in its row, all year and at Christmas, in English and Chinese
+// (docs/LESSONS.md, 2026-12-10, "a merge took the nutcracker"): a bot a merge drops fails here instead of vanishing.
+group("The crew row", () => {
+  const h = read("site/index.html"), js = read("site/crew.js");
+  const start = h.indexOf('<ul class="cr-row"'), row = h.slice(start, h.indexOf("</ul>", start));
+  const lis = [...row.matchAll(/<li class="([^"]*)"/g)].map((m) => m[1].split(/\s+/));
+  const shown = [lis.filter((c) => !c.includes("cr-x")).length, lis.filter((c) => !c.includes("cr-nx")).length];
+  const en = /en:\s*\["([^"]+)",\s*"([^"]+)"\]/.exec(js), zh = /zh:\s*\["([^"]+)",\s*"([^"]+)"\]/.exec(js);
+  const count = (s, colon, sep) => s.split(colon)[1].split(sep).length + 1; // the bots named, and Odelia
+  const names = en && zh ? [0, 1].map((k) => [count(en[k + 1], ": ", /, | and /), count(zh[k + 1], "：", /、|和/)]) : null;
+  check(`its screen-reader names count ${shown[0]} bots all year and ${shown[1]} at Christmas, in English and Chinese, as the row shows`,
+    !!names && [0, 1].every((k) => names[k][0] === shown[k] && names[k][1] === shown[k]), JSON.stringify({ shown, names }));
 });
 
 // Harvey's page, Abridge's hero and proof (2026-12-03, land13). The founder's rules for it: the video stays in the
@@ -447,7 +643,8 @@ group("the hero's box is the brightest thing on the first screen, with ready pla
   for (const f of ["site/index.html", "site/zh.html"]) {
     const h = read(f), hero = h.slice(h.indexOf('<section class="hero'), h.indexOf("</section>", h.indexOf('<section class="hero')));
     check(`${f}: the ready-plan row sits in the hero, after the box`, hero.indexOf('id="hxR"') > hero.indexOf('class="starter"') && hero.indexOf('class="starter"') > 0);
-    check(`${f}: the row starts hidden until its plans load`, /<p class="hx" id="hx" hidden>/.test(hero));
+    // out of sight until its plans load, but holding its place, so nothing below it moves (LESSONS 2026-12-09, layout shift)
+    check(`${f}: the row is out of sight until its plans load, and holds its place meanwhile`, /<p class="hx hx-wait" id="hx">/.test(hero) && /\.hx\.hx-wait\{visibility:hidden;min-height:/.test(css));
   }
   check("the chips are filled from the ready plans and open on the page", js.includes('getElementById("hxR")') && js.includes('"hero_ready"'));
   check("the hero's box is white with a dark button", /\.hero\.l10 \.starter\{background:#fff!important/.test(css) && /\.hero\.l10 \.starter button\{background:var\(--ink\)!important;color:#fff!important/.test(css));
@@ -497,6 +694,21 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   const keys = [...new Set([...cust.slice(cust.indexOf("<footer"), cust.indexOf("</footer>")).matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)].map(m => m[1]))];
   check("/customers' footer has a Chinese string for every word it shows", keys.length > 10 && keys.every(k => Array.isArray(F[k]) && F[k][1] && F[k][1] !== F[k][0] || k === "brand" && F[k]), keys.filter(k => !F[k] || F[k][1] === F[k][0]).join(", "));
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
+});
+
+// One template for every customer story (the founder, 2026-12-09: "use same layout/style for all case studies pages.
+// like anthropic"): each page under site/customers/ has the cover, the facts row, the two parts and the related row,
+// and the related row holds four stories, so it never leaves one tile alone (a sixth story left five, Dec 9). A story
+// about a company tied to Placetta says so under its lead, and its card on /customers says so too (LESSONS, 2026-12-09).
+group("every customer story is on one template, with a full related row", () => {
+  const dirs = readdirSync("site/customers").filter(d => existsSync(`site/customers/${d}/index.html`));
+  check("six or more customer stories", dirs.length >= 6, dirs.join(", "));
+  for (const d of dirs) {
+    const h = read(`site/customers/${d}/index.html`), n = re => (h.match(re) || []).length;
+    check(`${d}: cover, facts, the challenge and the plan, in that order`, ["class=\"st-cv\"", "class=\"st-fact\"", "aria-labelledby=\"nH\"", "aria-labelledby=\"pH\"", "class=\"st-rel "].map(x => h.indexOf(x)).every((x, k, a) => x > 0 && (!k || x > a[k - 1])));
+    check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
+  }
+  const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
 });
 
 for (const r of results) console.log("  " + r);

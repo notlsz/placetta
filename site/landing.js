@@ -1,3 +1,12 @@
+/* This script runs after the page's first screen is drawn (site/late.js), which can be after the page has been parsed
+   and even after it has finished loading. A listener for an event that already happened would never run, so the two
+   below run their work at once when it has: after the last late script, when the loader is still running them. */
+const afterLate = fn => window.placettaLate === "loading" ? addEventListener("placetta:late", fn, { once: true }) : setTimeout(fn, 0);
+const whenParsed = fn => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : afterLate(fn);
+const whenLoaded = fn => document.readyState === "complete" ? afterLate(fn) : addEventListener("load", fn, { once: true });
+// This script can start after the visitor has already entered a box (site/late.js): a listener for "focus" added now
+// would never hear it. entered(el) says whether el, or any box when el is left out, is where the typing goes now.
+const entered = el => { const a = document.activeElement; return !!a && (el ? a === el : !!(a.matches && a.matches("input,textarea"))); };
 /* land9 (Oct 29): sections that left the home page for /more.html. An old link to one of them (/#agencies) lands there */
 (() => { const h = location.hash.slice(1), MOVED = ["studies", "csFold", "numbers", "calcFold", "plans", "prMore", "tiers", "franchise", "trust", "security", "cost", "industries", "together", "agencies", "cn", "experts"];
   if (MOVED.includes(h) && !document.getElementById(h)) location.replace("/more.html#" + h); })();
@@ -38,6 +47,7 @@ const PROOF = {
   stanford: true,       // Stefan's quote, "9 filings" and "approved in 4 months". Evidence: his signed release and the approval records
   wakimasu: true,       // Wakimasu named as a case study with its logo. Evidence: Wakimasu's written permission and the engagement on file
   blank: true,          // Blank Robotics named among the customers with its US and EU launch plan (data/more.json, each requirement from an official page). The founder said on 2026-12-04 that SoftBank, Apollo and Amazon agreed to be named as investors with the unicorn valuation (Sequoia left off), and that Jonathan is its CEO. No quote or result is claimed
+  blankspace: true,     // Blankspace named as a case study with its California plan (data/more.json, each requirement from an official page). Added at the founder's ask on 2026-12-09 ("add one"); the line naming it as his company was taken off the plan, its story and its card at his ask the same evening. No quote or result is claimed
   partners: true,       // Partners section: Anthropic, NVIDIA and Google, and the IPO note. Evidence: the partnership agreements, and each company's OK to show its logo
   monthsSooner: true    // "Open months sooner" and "Brands open sooner". Evidence: before and after timelines from real openings, enough to show it is typical
 };
@@ -51,7 +61,7 @@ en:{
  "nav.how":"How it works", "nav.faq":"FAQ","nav.login":"Log in","nav.app":"Open app",
  "q.goT":"Your {m} plan","q.free":"Your plan is free. Nothing is filed without your approval.","q.goP":"Open it and Odelia fills in each one for your address: the agency, the fee, the order and how long it takes.","q.go":"Open my plan","q.goN":"Saved for {c}. Free, and nothing is filed without your approval.",
  "cta.plan":"Get my plan",
- "watch.h":"Watch Odelia file a permit.","watch.sub":"The real app, on a sample tea shop: you ask, you approve, she files. 49 seconds.","watch.play":"Play the demo","watch.len":"Watch, 0:49","watch.aria":"Odelia demo: a San Jose sign permit, asked for, approved and filed","cmp.link":"Compare with an attorney and a permit expediter","edge.h":"Every week a permit waits, you pay rent on an empty store.","edge.p":"Agencies move at their own pace. Odelia works every step at yours, for less than the people you'd hire.","edge.1n":"Minutes","edge.1k":"to your full license plan","edge.1v":"A consultant takes weeks.","edge.2n":"$149","edge.2k":"a license, charged when approved","edge.2v":"An expediter charges $2,000 to $7,500 an opening, usually in one city.","edge.3n":"24/7","edge.3k":"Odelia watches every application","edge.3v":"When a counter needs a person, our team steps in.","vis.k":"Why we exist","vis.ill":"Illustrative scenes. The permits are the real ones each project needs.","show.by":"Cleared with Placetta:","show.1q":"We're switching on 300 wind turbines in Wyoming.","show.1d":"FAA tower clearances, state siting permit and grid interconnection.","show.2q":"Opening our first US tea house in Flushing.","show.2d":"Business license, seller's permit, health permit and sign permit.","show.3q":"Upgrading 120 miles of transmission lines.","show.3d":"Utility commission certificate, federal right-of-way and environmental review.","show.4q":"Putting our family name on a storefront in Houston.","show.4d":"Assumed name filing, sign permit and certificate of occupancy.","show.5q":"Flight-testing our autonomous drones in Arizona.","show.5d":"FAA waivers, test range approvals and export control classification.","show.6q":"Our farm wants to sell to stores in three states.","show.6d":"Food facility registration, organic certification and state seller's permits.","show.7q":"Powering on a 300 MW data center in Virginia.","show.7d":"Utility agreement, generator air permit and building approvals.","show.8q":"Our restaurant closed. How do we reopen?","show.8d":"Health reinspection, fire clearance and a renewed liquor license.","show.9q":"Our first trucks come off the line in Georgia this spring.","show.9d":"Air permit, stormwater permit and occupancy for 2 million square feet.","show.10q":"Hiring our first 40 people in Texas.","show.10d":"Employer registration, workers' comp and new-hire reporting, before day one.","show.11q":"Reopening a lithium mine in Nevada.","show.11d":"Federal plan of operations, water rights and a state reclamation bond.","show.12q":"Our new plant needs to run by spring.","show.12d":"Zoning, air permit and fire marshal sign-off, on schedule.","show.13q":"Switching on 400 MW of solar in Arizona.","show.13d":"Interconnection agreement, state siting permit and county use permit.","vis.h":"We bring the world's businesses to America.","vis.p":"Every license Odelia clears is a store that opens sooner, capital that lands instead of stalling, and jobs that start in an American town.","vis.n1":"$232B","vis.s1":"foreign investment into the US in 2025","vis.n2":"$13.8B","vis.s2":"of it built or grew a business","vis.n3":"20,700","vis.s3":"new jobs planned at those businesses","vis.src":"Source: U.S. Bureau of Economic Analysis, 2025.",
+ "watch.h":"Watch Odelia file a permit.","watch.sub":"The real app, on a sample tea shop: you ask, you approve, she files. 49 seconds.","watch.play":"Watch, 0:49. Play the demo","watch.len":"Watch, 0:49","watch.aria":"Odelia demo: a San Jose sign permit, asked for, approved and filed","cmp.link":"Compare with an attorney and a permit expediter","edge.h":"Every week a permit waits, you pay rent on an empty store.","edge.p":"Agencies move at their own pace. Odelia works every step at yours, for less than the people you'd hire.","edge.1n":"Minutes","edge.1k":"to your full license plan","edge.1v":"A consultant takes weeks.","edge.2n":"$149","edge.2k":"a license, charged when approved","edge.2v":"An expediter charges $2,000 to $7,500 an opening, usually in one city.","edge.3n":"24/7","edge.3k":"Odelia watches every application","edge.3v":"When a counter needs a person, our team steps in.","vis.k":"Why we exist","vis.ill":"Illustrative scenes. The permits are the real ones each project needs.","show.by":"Cleared with Placetta:","show.1q":"We're switching on 300 wind turbines in Wyoming.","show.1d":"FAA tower clearances, state siting permit and grid interconnection.","show.2q":"Opening our first US tea house in Flushing.","show.2d":"Business license, seller's permit, health permit and sign permit.","show.3q":"Upgrading 120 miles of transmission lines.","show.3d":"Utility commission certificate, federal right-of-way and environmental review.","show.4q":"Putting our family name on a storefront in Houston.","show.4d":"Assumed name filing, sign permit and certificate of occupancy.","show.5q":"Flight-testing our autonomous drones in Arizona.","show.5d":"FAA waivers, test range approvals and export control classification.","show.6q":"Our farm wants to sell to stores in three states.","show.6d":"Food facility registration, organic certification and state seller's permits.","show.7q":"Powering on a 300 MW data center in Virginia.","show.7d":"Utility agreement, generator air permit and building approvals.","show.8q":"Our restaurant closed. How do we reopen?","show.8d":"Health reinspection, fire clearance and a renewed liquor license.","show.9q":"Our first trucks come off the line in Georgia this spring.","show.9d":"Air permit, stormwater permit and occupancy for 2 million square feet.","show.10q":"Hiring our first 40 people in Texas.","show.10d":"Employer registration, workers' comp and new-hire reporting, before day one.","show.11q":"Reopening a lithium mine in Nevada.","show.11d":"Federal plan of operations, water rights and a state reclamation bond.","show.12q":"Our new plant needs to run by spring.","show.12d":"Zoning, air permit and fire marshal sign-off, on schedule.","show.13q":"Switching on 400 MW of solar in Arizona.","show.13d":"Interconnection agreement, state siting permit and county use permit.","vis.h":"We bring the world's businesses to America.","vis.p":"Every license Odelia clears is a store that opens sooner, capital that lands instead of stalling, and jobs that start in an American town.","vis.n1":"$232B","vis.s1":"foreign investment into the US in 2025","vis.n2":"$13.8B","vis.s2":"of it built or grew a business","vis.n3":"20,700","vis.s3":"new jobs planned at those businesses","vis.src":"Source: U.S. Bureau of Economic Analysis, 2025.",
  "tm.cta":"Put Odelia to work on your stores","tm.m5":"The business tax certificate renews in 30 days. The renewal is drafted.","tm.m4":"The county asked for a revised floor plan. I let the construction manager know.","tm.m3":"Filed with Santa Clara County. The receipt is saved to your drive.","tm.m2":"The health permit packet for San José is ready. Approve it and I'll hand it to our team to file.","tm.m1":"Your week ahead: 3 filings due across 2 stores. Each one is ready for review.","tm.d5":"Fri","tm.d4":"Thu","tm.d3":"Wed","tm.d2":"Tue","tm.d1":"Mon","tm.wks":"Sample week","tm.wk":"A week with Odelia","tm.v8":"Files anything you have not approved","tm.k8":"Never","tm.v7":"Approvals, signatures, agency fees and ID checks","tm.k7":"Asks you for","tm.v6":"Every license each store needs, in order, filed on time and renewed before it lapses","tm.k6":"Owns","tm.v5":"Gmail, Outlook, Slack, Google Calendar, Google Drive","tm.k5":"Works in","tm.v4":"English and Chinese","tm.k4":"Languages","tm.v3":"Always on, every time zone","tm.k3":"Hours","tm.v2":"You","tm.k2":"Reports to","tm.v1":"Permits and licenses manager","tm.k1":"Role","tm.jdt":"Odelia","tm.jd":"Role card","tm.now":"Working now: San José health permit packet","tm.r4":"Odelia","tm.r4s":"Permits and licenses","tm.r3s":"Build-out and inspections","tm.r3":"Construction manager","tm.r2s":"Sites and leases","tm.r2":"Real estate lead","tm.r1s":"Head of US expansion","tm.a1":"Y","tm.a2":"R","tm.a3":"C","tm.r1":"You","tm.sample":"Sample team","tm.team":"US expansion team","tm.sub":"Add Odelia, Placetta's AI agent, to your expansion team like any other hire. She owns permits and licenses for every store, works in the tools your team already uses, and comes to you only for what needs a person.","tm.c1h":"She joins your team","tm.c1p":"Add Odelia like any other hire. She has a seat on your expansion team and a status you can see.","tm.on":"Online","tm.t1":"Odelia joined your team","tm.t1s":"US expansion, permits and licenses","tm.c2h":"She knows her job","tm.c2p":"One role, owned end to end: every license, filed on time and renewed before it lapses.","tm.v3s":"Always on","tm.gcal":"Google Calendar","tm.gdrive":"Google Drive","tm.t2":"Never files without your approval","tm.t2s":"You sign, pay agency fees and pass ID checks","tm.c3h":"She reports in","tm.c3p":"Updates arrive where your team already talks: Slack, email and your calendar.","tm.you":"Approved. Go ahead.","tm.t3":"Renewal drafted","tm.t3s":"Business tax certificate, 30 days before it lapses","tm.h":"Your newest teammate.","hero.badge":"Licenses and permits in 92 cities worldwide",
  "brands.l":"Built for",
  "hero.sample":"See a sample plan","hero.try":"Put Odelia to work","hero.demo":"Book a demo","how.try":"Try it on your store","aria.proof":"At a glance","pf.s3":"US states covered, plus 170+ countries", "foot.disc2":"Placetta is a private company, not a government agency. Product screens and example plans use sample data. Customer results describe their own openings; your timeline depends on your city, your build-out and each agency.", "price.m.note":"Illustrative calculation, not a quote or a promise. Your rent, timeline and agency fees will differ.", "xp.note":"Our advisors previously worked at these organizations. The organizations are not affiliated with Placetta and do not endorse it.", "bk.note":"Advisors advise personally. Their former and current employers are not affiliated with Placetta and do not endorse it.", "pf.appr":"filings sent without your approval", "pf.fm":"<a href=\"/guides/\">official forms</a>, each matched word for word to the agency\u2019s own page. Last re-read {d}", "pf.lang":"languages for every plan and dashboard: English and Chinese", "pf.ag":"government agencies we handle, across {r} regions","ag.h":"Watch Odelia work.","ag.p":"She reads your documents, checks each agency's own site, fills the forms and drafts the letters. Every value shows the words it came from, and nothing is filed until you approve.","aria.ag":"Sample agent run","ag.tag":"Sample run","ag.l1":"Read your lease and LLC filing","ag.l2":"Checked Santa Clara County and City of San José requirements","ag.l2s":"Sources: sccgov.org, sanjoseca.gov","ag.l3":"Found 8 requirements, in order, with estimated fees","ag.l4":"Filled the health permit plan check from your lease","ag.l4q":"Tenant: Qinghuan Tea House LLC","ag.l5":"Drafted the landlord consent letter","ag.l5s":"landlord-consent.docx, saved to Documents","ag.l6":"Waiting for your approval before anything is filed",
@@ -111,6 +121,7 @@ en:{
  "sec.k":"Security","sec.d":"Details","sec.a":"Open the Trust Center",
  "sec.n":"Our database and hosting providers each hold a SOC 2 Type 2 report and ISO 27001 certification.",
  "ft.k":"Product","ft.h":"Every license, handled in one place.",
+ "ft.sub":"Licenses, permits, trademarks, EIN and ITIN: Odelia fills each on the agency's own form. For a patent, she lays out every step and fee, and the inventor files it in their own name.",
  "ft.1h":"Today's one thing","ft.1p":"Open the dashboard and see what needs you now, with the day it is due.",
  "ft.2h":"The agency's own form, filled","ft.2p":"Odelia opens the agency's form with your records already on it, and asks only for what is missing.",
  "ft.3h":"Every license and renewal","ft.3p":"One list for every store, with who has it and what happens next.",
@@ -122,7 +133,7 @@ en:{
  "cm.2p":"Nothing is filed, paid or sent until you say yes, and every action is on a record your team can export.",
  "cm.2l":"How approvals work",
  "cm.3h":"Our mistake, our cost.",
- "cm.3p":"If a license is turned down because of a mistake on our side, you pay nothing for it.",
+ "cm.3p":"If a filing is turned down because of a mistake on our side, you pay nothing for it, and we pay back the agency's fee it cost you, in money, not credit.",
  "cm.3l":"See pricing",
  "cm.4h":"Security, stated plainly.",
  "cm.4p":"Two-step sign-in, encryption in transit and at rest, and audit logs.",
@@ -132,12 +143,12 @@ en:{
  "how.h":"Mapped by Odelia. Filed by Odelia.",
  "lm.plan":"Plan", "lm.wallet":"Renewal calendar",
  "st.label":"Where are you opening?", "st.ph":"Where are you opening? e.g. Los Angeles", "st.btn":"Get my plan",
- "q.step":"Step {n} of 3", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
+ "q.step":"Step {n} of {t}", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
  "resume":"Finish your {m} plan",
  "mbar.r":"Finish your plan, step {n} of 4", "mbar.b":"Get my plan", "mbar.rb":"Continue",
  "map.h":"Where we work", "map.sub":"From São Paulo to Nairobi to Kuala Lumpur, one team files the paperwork. Pick a market to see what opening there takes.", "map.us":"United States", "map.world":"Worldwide", "map.s1":"US states covered", "map.s2":"countries covered", "map.desc":"Map of markets where Placetta handles compliance", "map.pick":"Choose a market", "map.prompt":"Pick a state or country to start a plan there.", "map.go":"Get your free plan for {m}", "map.t1":"Deepest coverage", "map.t2":"Full coverage", "map.t3":"Growing coverage", "map.t4":"Covered",
  "faq.h":"Questions", "faq.talk":"Talk to a person on our team, in English or Chinese.",
- "foot.pricing":"Pricing", "foot.guides":"License guides", "foot.privacy":"Privacy policy", "foot.terms":"Terms & conditions", "foot.wechat":"WeChat", "foot.made":"Designed in USA", "foot.official":"An official website of Placetta",
+ "foot.pricing":"Pricing", "foot.guides":"License guides", "foot.privacy":"Privacy policy", "foot.terms":"Terms & conditions", "foot.wechat":"WeChat", "foot.made":"Designed in USA", "foot.cp":"Placetta © 2016–2026", "foot.official":"An official website of Placetta",
  "done.btn":"Back to the page",
  "nav.cases":"Examples",
  "st.phs":"City or state",
@@ -158,7 +169,7 @@ zh:{
  "nav.how":"运作方式", "nav.faq":"常见问题","nav.login":"登录","nav.app":"进入应用",
  "q.goT":"您的{m}开店计划","q.free":"计划免费。未经您批准，不会提交任何申请。","q.goP":"打开后，Odelia 会按您的地址逐项补全：主管机构、费用、顺序和所需时间。","q.go":"打开我的计划","q.goN":"已保存到 {c}。免费，未经您批准不会提交任何申请。",
  "cta.plan":"获取我的计划",
- "watch.h":"看 Odelia 办一份许可。","watch.sub":"真实的应用，演示用的示例茶饮店：您提问、您批准，她来提交。49 秒。","watch.play":"播放演示","watch.len":"观看，0:49","watch.aria":"Odelia 演示：一份圣何塞招牌许可，从提问、批准到提交","cmp.link":"对比律师和许可代办","edge.h":"许可每拖一周，您就为一间空店多付一周房租。","edge.p":"政府机构有自己的节奏。Odelia 按您的节奏推进每一步，费用比您请的人更低。","edge.1n":"几分钟","edge.1k":"拿到完整的执照清单","edge.1v":"顾问要几周。","edge.2n":"$149","edge.2k":"每张执照，获批时才收费","edge.2v":"许可代办每次开店收 $2,000 至 $7,500，通常只做一个城市。","edge.3n":"24/7","edge.3k":"Odelia 全天跟进每一份申请","edge.3v":"需要有人去窗口办理时，我们的团队出面。","vis.k":"我们为何存在","vis.ill":"示意场景。许可都是每个项目真正需要的那些。","show.by":"Placetta 办妥：","show.1q":"我们要在怀俄明启用 300 台风力发电机。","show.1d":"FAA 高塔许可、州选址许可和电网并网。","show.2q":"在法拉盛开我们在美国的第一家茶馆。","show.2d":"营业执照、销售许可、卫生许可和招牌许可。","show.3q":"升级 120 英里输电线路。","show.3d":"公用事业委员会许可、联邦路权和环境审查。","show.4q":"把我们家的名字挂上休斯顿的店面。","show.4d":"商号登记、招牌许可和占用证书。","show.5q":"在亚利桑那试飞我们的自主无人机。","show.5d":"FAA 豁免、试飞场审批和出口管制分类。","show.6q":"我们的农场想把产品卖进三个州的商店。","show.6d":"食品设施注册、有机认证和各州销售许可。","show.7q":"在弗吉尼亚启用一座 300 兆瓦的数据中心。","show.7d":"电力协议、发电机空气许可和建筑审批。","show.8q":"我们的餐厅关门了，怎么重新开业？","show.8d":"卫生复检、消防许可和续期的酒类执照。","show.9q":"今年春天，我们在佐治亚的第一批卡车下线。","show.9d":"空气许可、雨水许可和 200 万平方英尺的占用证书。","show.10q":"在德州招聘我们的前 40 名员工。","show.10d":"雇主登记、工伤保险和新员工申报，第一天之前办好。","show.11q":"在内华达重启一座锂矿。","show.11d":"联邦作业计划、水权和州复垦保证金。","show.12q":"我们的新工厂必须在春天前投产。","show.12d":"分区、空气许可和消防验收，按期完成。","show.13q":"在亚利桑那接通 400 兆瓦太阳能。","show.13d":"并网协议、州选址许可和县用地许可。","vis.h":"我们把世界的企业带到美国。","vis.p":"Odelia 办下的每一张执照，都意味着一家门店更早开业、一笔资本真正落地而不是卡在手续里、一座美国小城多了几份工作。","vis.n1":"2,322 亿美元","vis.s1":"2025 年外国投资者投入美国","vis.n2":"138 亿美元","vis.s2":"用于新建或扩建企业","vis.n3":"20,700","vis.s3":"这些企业计划新增的岗位","vis.src":"来源：美国经济分析局，2025 年。",
+ "watch.h":"看 Odelia 办一份许可。","watch.sub":"真实的应用，演示用的示例茶饮店：您提问、您批准，她来提交。49 秒。","watch.play":"观看，0:49。播放演示","watch.len":"观看，0:49","watch.aria":"Odelia 演示：一份圣何塞招牌许可，从提问、批准到提交","cmp.link":"对比律师和许可代办","edge.h":"许可每拖一周，您就为一间空店多付一周房租。","edge.p":"政府机构有自己的节奏。Odelia 按您的节奏推进每一步，费用比您请的人更低。","edge.1n":"几分钟","edge.1k":"拿到完整的执照清单","edge.1v":"顾问要几周。","edge.2n":"$149","edge.2k":"每张执照，获批时才收费","edge.2v":"许可代办每次开店收 $2,000 至 $7,500，通常只做一个城市。","edge.3n":"24/7","edge.3k":"Odelia 全天跟进每一份申请","edge.3v":"需要有人去窗口办理时，我们的团队出面。","vis.k":"我们为何存在","vis.ill":"示意场景。许可都是每个项目真正需要的那些。","show.by":"Placetta 办妥：","show.1q":"我们要在怀俄明启用 300 台风力发电机。","show.1d":"FAA 高塔许可、州选址许可和电网并网。","show.2q":"在法拉盛开我们在美国的第一家茶馆。","show.2d":"营业执照、销售许可、卫生许可和招牌许可。","show.3q":"升级 120 英里输电线路。","show.3d":"公用事业委员会许可、联邦路权和环境审查。","show.4q":"把我们家的名字挂上休斯顿的店面。","show.4d":"商号登记、招牌许可和占用证书。","show.5q":"在亚利桑那试飞我们的自主无人机。","show.5d":"FAA 豁免、试飞场审批和出口管制分类。","show.6q":"我们的农场想把产品卖进三个州的商店。","show.6d":"食品设施注册、有机认证和各州销售许可。","show.7q":"在弗吉尼亚启用一座 300 兆瓦的数据中心。","show.7d":"电力协议、发电机空气许可和建筑审批。","show.8q":"我们的餐厅关门了，怎么重新开业？","show.8d":"卫生复检、消防许可和续期的酒类执照。","show.9q":"今年春天，我们在佐治亚的第一批卡车下线。","show.9d":"空气许可、雨水许可和 200 万平方英尺的占用证书。","show.10q":"在德州招聘我们的前 40 名员工。","show.10d":"雇主登记、工伤保险和新员工申报，第一天之前办好。","show.11q":"在内华达重启一座锂矿。","show.11d":"联邦作业计划、水权和州复垦保证金。","show.12q":"我们的新工厂必须在春天前投产。","show.12d":"分区、空气许可和消防验收，按期完成。","show.13q":"在亚利桑那接通 400 兆瓦太阳能。","show.13d":"并网协议、州选址许可和县用地许可。","vis.h":"我们把世界的企业带到美国。","vis.p":"Odelia 办下的每一张执照，都意味着一家门店更早开业、一笔资本真正落地而不是卡在手续里、一座美国小城多了几份工作。","vis.n1":"2,322 亿美元","vis.s1":"2025 年外国投资者投入美国","vis.n2":"138 亿美元","vis.s2":"用于新建或扩建企业","vis.n3":"20,700","vis.s3":"这些企业计划新增的岗位","vis.src":"来源：美国经济分析局，2025 年。",
  "tm.cta":"让 Odelia 为您的门店工作","tm.m5":"营业税证书 30 天后到期，续期申请已起草。","tm.m4":"县政府要求提供修改后的平面图，我已通知工程经理。","tm.m3":"已向圣克拉拉县提交，回执已保存到您的云端硬盘。","tm.m2":"圣何塞卫生许可申请材料已准备好。您确认后，我会交给团队提交。","tm.m1":"本周安排：2 家门店共有 3 项申请到期，均已准备好供您审阅。","tm.d5":"周五","tm.d4":"周四","tm.d3":"周三","tm.d2":"周二","tm.d1":"周一","tm.wks":"示例一周","tm.wk":"与 Odelia 共事的一周","tm.v8":"提交任何未经您确认的申请","tm.k8":"绝不","tm.v7":"确认、签名、政府费用和身份核验","tm.k7":"需要您提供","tm.v6":"每家门店所需的每一项证照，按顺序按时提交，到期前完成续期","tm.k6":"负责","tm.v5":"Gmail、Outlook、Slack、Google 日历、Google 云端硬盘","tm.k5":"工作工具","tm.v4":"中文和英文","tm.k4":"语言","tm.v3":"全天候，覆盖所有时区","tm.k3":"工作时间","tm.v2":"您","tm.k2":"汇报对象","tm.v1":"许可与证照经理","tm.k1":"岗位","tm.jdt":"Odelia","tm.jd":"岗位卡","tm.now":"正在处理：圣何塞卫生许可申请材料","tm.r4":"Odelia","tm.r4s":"许可与证照","tm.r3s":"装修与验收","tm.r3":"工程经理","tm.r2s":"选址与租约","tm.r2":"选址负责人","tm.r1s":"美国拓展负责人","tm.a1":"您","tm.a2":"址","tm.a3":"工","tm.r1":"您","tm.sample":"示例团队","tm.team":"美国拓展团队","tm.sub":"像招聘新同事一样，把快哉的 AI 智能代理 Odelia 加入您的拓展团队。她负责每家门店的许可与证照，在团队现有的工具里工作，只有需要真人处理的事才会找您。","tm.c1h":"她加入您的团队","tm.c1p":"像招聘新同事一样加入 Odelia。她在您的拓展团队中有自己的位置，工作状态一目了然。","tm.on":"在线","tm.t1":"Odelia 已加入您的团队","tm.t1s":"美国拓展，许可与证照","tm.c2h":"她清楚自己的职责","tm.c2p":"一个岗位，从头负责到底：每一项证照按时提交，到期前完成续期。","tm.v3s":"全天候","tm.gcal":"Google 日历","tm.gdrive":"Google 云端硬盘","tm.t2":"未经您确认，绝不提交","tm.t2s":"签名、政府费用和身份核验由您完成","tm.c3h":"她主动向您汇报","tm.c3p":"进展直接发到团队已在用的地方：Slack、邮件和日历。","tm.you":"确认，提交吧。","tm.t3":"续期申请已起草","tm.t3s":"营业税证书，到期前 30 天","tm.h":"您团队的新成员。","hero.badge":"执照与许可，覆盖全球 92 座城市",
  "brands.l":"适用于",
  "hero.sample":"查看示例计划","hero.try":"让 Odelia 开始工作","hero.demo":"预约演示","how.try":"用您的门店试一试","aria.proof":"概览","pf.s3":"个美国州全覆盖，另有 170 多个国家和地区", "foot.disc2":"快哉是一家私营公司，不是政府机构。产品界面与示例计划使用示例数据。客户成果描述的是其各自门店的开业经历；您的时间线取决于所在城市、装修工程和各机构的审批。", "price.m.note":"示意计算，并非报价或承诺。您的房租、时间和政府规费会有所不同。", "xp.note":"我们的顾问曾任职于上述机构。这些机构与快哉无关联，也不为快哉背书。", "bk.note":"顾问均以个人身份提供建议。其曾任职或现任职的公司与快哉无关联，也不为快哉背书。", "pf.appr":"份未经您批准而提交的申请", "pf.fm":"张<a href=\"/guides/\">官方表格</a>，每张都逐字核对过政府机构官网原文。最近一次重读：{d}", "pf.lang":"种语言：每份计划和看板都有中文和英文", "pf.ag":"个政府机构由我们办理，覆盖 {r} 个地区","ag.h":"看 Odelia 如何工作。","ag.p":"她读取您的文件，查询各政府机构的官方网站，填写表格并起草信函。每一项数据都标明出处原文，未经您确认不会提交任何申请。","aria.ag":"智能代理运行示例","ag.tag":"运行示例","ag.l1":"已读取您的租约和 LLC 注册文件","ag.l2":"已核对圣克拉拉县和圣何塞市的要求","ag.l2s":"来源：sccgov.org、sanjoseca.gov","ag.l3":"找到 8 项要求，已排序并附预估费用","ag.l4":"已根据租约填写卫生许可图纸审查申请","ag.l4q":"租户：Qinghuan Tea House LLC","ag.l5":"已起草房东同意函","ag.l5s":"landlord-consent.docx，已保存到文件","ag.l6":"等待您的确认，确认前不会提交任何申请",
@@ -218,6 +229,7 @@ zh:{
   "sec.k":"安全","sec.d":"详情","sec.a":"打开信任中心",
   "sec.n":"我们的数据库和托管服务商均持有 SOC 2 Type 2 报告和 ISO 27001 认证。",
   "ft.k":"产品","ft.h":"每一张执照，一处办妥。",
+  "ft.sub":"执照、许可证、商标、EIN 和 ITIN：Odelia 用各机构自己的表格逐项填好。专利则由她列出每一步和每项费用，由发明人以本人名义提交。",
   "ft.1h":"今天要办的一件事","ft.1p":"打开首页，就能看到现在需要您处理的事，以及它的截止日期。",
   "ft.2h":"机构的原表，已经填好","ft.2p":"Odelia 打开机构的官方表格，填入您已有的资料，只问还缺的内容。",
   "ft.3h":"每一张执照和续期","ft.3p":"所有门店一张清单：谁在办，下一步是什么。",
@@ -229,7 +241,7 @@ zh:{
  "cm.2p":"在您同意之前，不申报、不付款、不发送；每一步都有记录，您的团队可以导出。",
  "cm.2l":"了解审批流程",
  "cm.3h":"我们的错，我们承担。",
- "cm.3p":"因我方失误导致执照被驳回的，这一项您无需付费。",
+ "cm.3p":"因我方失误导致申请被驳回的，这一项您无需付费，因此损失的机构规费也由我们赔付，不折算为抵用额。",
  "cm.3l":"查看价格",
  "cm.4h":"安全，如实说明。",
  "cm.4p":"两步验证登录、传输与存储加密、审计日志。",
@@ -239,12 +251,12 @@ zh:{
  "how.h":"由 Odelia 梳理，由 Odelia 申报。",
  "lm.plan":"开店计划", "lm.wallet":"续期日历",
  "st.label":"您要在哪里开店？", "st.ph":"您要在哪里开店？例如：洛杉矶", "st.btn":"获取计划",
- "q.step":"第 {n} 步，共 3 步", "q.0t":"您要在哪里开店？", "q.0s":"城市和州，或国家。共 3 个简单问题，不到一分钟。", "q.0ph":"例如：加州洛杉矶", "q.1t":"您要开什么店？", "q.1a":"行业", "q.1b":"总部所在地", "q.1ph":"哪个国家？", "q.2t":"什么时候开？开几家？", "q.2a":"目标开业时间", "q.2b":"未来 12 个月门店数", "q.3t":"计划发到哪里？", "q.prev":"您的{m}开店计划将包括", "q.prevn":"最终清单取决于具体地址和装修情况。", "q.email":"邮箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信号", "q.plang":"计划语言", "q.opt":"补充公司信息（选填）", "q.company":"公司名称", "q.site":"网站", "q.next":"继续", "q.send":"把计划发给我", "q.errEmail":"请输入有效邮箱，例如 name@company.com。", "q.errWechat":"请输入微信号（至少 5 个字符）。", "q.leaveT":"还没拿到计划，确定要离开吗？", "q.leaveP":"您的回答已保存在本设备上。距离拿到计划只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"继续填写", "q.leave":"离开", "q.n3":"如有需要，我们可以和您一起逐项讲解，不附带任何义务。", "q.sample":"等待期间，先看看示例计划",
+ "q.step":"第 {n} 步，共 {t} 步", "q.0t":"您要在哪里开店？", "q.0s":"城市和州，或国家。共 3 个简单问题，不到一分钟。", "q.0ph":"例如：加州洛杉矶", "q.1t":"您要开什么店？", "q.1a":"行业", "q.1b":"总部所在地", "q.1ph":"哪个国家？", "q.2t":"什么时候开？开几家？", "q.2a":"目标开业时间", "q.2b":"未来 12 个月门店数", "q.3t":"计划发到哪里？", "q.prev":"您的{m}开店计划将包括", "q.prevn":"最终清单取决于具体地址和装修情况。", "q.email":"邮箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信号", "q.plang":"计划语言", "q.opt":"补充公司信息（选填）", "q.company":"公司名称", "q.site":"网站", "q.next":"继续", "q.send":"把计划发给我", "q.errEmail":"请输入有效邮箱，例如 name@company.com。", "q.errWechat":"请输入微信号（至少 5 个字符）。", "q.leaveT":"还没拿到计划，确定要离开吗？", "q.leaveP":"您的回答已保存在本设备上。距离拿到计划只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"继续填写", "q.leave":"离开", "q.n3":"如有需要，我们可以和您一起逐项讲解，不附带任何义务。", "q.sample":"等待期间，先看看示例计划",
  "resume":"完成您的{m}开店计划",
  "mbar.r":"完成您的计划（第 {n}/4 步）", "mbar.b":"获取计划", "mbar.rb":"继续",
  "map.h":"业务覆盖", "map.sub":"从圣保罗到内罗毕，再到吉隆坡，同一支团队为您办妥所有手续。选择一个市场，看看在当地开业需要哪些手续。", "map.us":"美国", "map.world":"全球", "map.s1":"个美国州", "map.s2":"个国家和地区", "map.desc":"快哉提供合规服务的市场地图", "map.pick":"选择市场", "map.prompt":"点击任意州或国家，开始规划在当地开店。", "map.go":"获取{m}免费开店计划", "map.t1":"覆盖最深", "map.t2":"全面覆盖", "map.t3":"覆盖扩展中", "map.t4":"已覆盖",
  "faq.h":"常见问题", "faq.talk":"直接与我们团队的人沟通，中英文均可。",
- "foot.pricing":"价格", "foot.guides":"执照指南", "foot.privacy":"隐私政策", "foot.terms":"服务条款", "foot.made":"美国设计", "foot.official":"快哉官方网站", "foot.wechat":"微信",
+ "foot.pricing":"价格", "foot.guides":"执照指南", "foot.privacy":"隐私政策", "foot.terms":"服务条款", "foot.made":"美国设计", "foot.cp":"快哉 © 2016–2026", "foot.official":"快哉官方网站", "foot.wechat":"微信",
  "done.btn":"返回页面",
  "nav.cases":"示例方案",
  "st.phs":"城市或州",
@@ -361,7 +373,7 @@ const VARIANT = (/^\/furniture\/?$/.test(location.pathname) || /[?&]for=furnitur
 if (VARIANT === "furniture") {
   document.documentElement.classList.add("ind-furniture");
   document.title = "Placetta for furniture brands";
-  addEventListener("load", () => { const b = document.querySelector('.inb[data-k="10"]'); if (b) b.click(); scrollTo(0, 0); });
+  whenLoaded(() => { const b = document.querySelector('.inb[data-k="10"]'); if (b) b.click(); scrollTo(0, 0); });
   const fuT = () => {
   Object.assign(T["en"], {"hero.h1":"Your showroom is built.<br><em>Your licenses aren't.</em>", "hero.sub":"Every month without them is rent on an empty showroom. Odelia handles the furniture licenses, safety rules and import filings for every showroom, warehouse and new market, in English or Chinese.", "brands.l":"Built for brands like", "st.ph":"Where are you opening? e.g. a showroom in Los Angeles",
     "fu.h":"What a furniture brand files to sell in a new market.", "fu.sub":"From the first container to the hundredth showroom, every filing comes from the agency's own rules. Odelia maps them for your markets, files with your approval and renews them before they lapse.", "fu.c1":"Importing into the US", "fu.c1a":"Lacey Act declaration", "fu.c1as":"A plant and plant product declaration (PPQ Form 505) for wood products, filed by the importer.", "fu.c1b":"Formaldehyde rules for composite wood", "fu.c1bs":"TSCA import certification, and a TSCA Title VI compliance label on finished goods with the fabricator's name and production date.", "fu.c1c":"Tip-over standard", "fu.c1cs":"Dressers, chests and armoires must pass three stability tests, ship with an anti-tip device and carry a certificate of compliance (16 CFR part 1261).", "fu.c2":"Selling in each state", "fu.c2a":"California furniture license", "fu.c2as":"A state license before you operate as a retailer, importer, wholesaler or manufacturer of upholstered furniture.", "fu.c2b":"Sales tax and business registration", "fu.c2bs":"Registration in each state where you open, sell or store inventory, with returns and renewals on a calendar.", "fu.c3":"Showrooms and warehouses", "fu.c3a":"Every showroom", "fu.c3as":"Business license, certificate of occupancy and sign permits, in the order the city issues them.", "fu.c3b":"Every warehouse", "fu.c3bs":"Fire and storage permits, and the inspections that keep them current.", "fu.c4":"Expanding overseas", "fu.c4a":"EU Deforestation Regulation", "fu.c4as":"Due diligence for wood products placed on the EU market, applying to large companies from 30 December 2026.", "fu.c4b":"EU General Product Safety Regulation", "fu.c4bs":"Products from outside the EU need a responsible economic operator in the EU.", "fu.c5":"Customs and tariffs", "fu.c5a":"Importer of record and bond", "fu.c5as":"A single-entry or continuous customs bond, and from January 5, 2027 a foreign importer of record must be CTPAT validated or use a CTPAT validated broker.", "fu.c5b":"Section 301 and 232 tariffs", "fu.c5bs":"Most Chinese-origin furniture pays an added Section 301 duty. Upholstered wooden furniture, kitchen cabinets and vanities pay Section 232 tariffs, set to rise on January 1, 2027.", "fu.c5c":"Antidumping order on bedroom furniture", "fu.c5cs":"Wooden beds, nightstands, dressers and armoires from China fall under order A-570-890, with a cash deposit at entry.", "fu.c5d":"Forced labor proof", "fu.c5ds":"Goods made in Xinjiang or by entities on the UFLPA list are presumed barred, so every input needs a traceable supply chain.", "fu.c6":"California product rules", "fu.c6a":"CARB formaldehyde", "fu.c6as":"Composite wood meets California's formaldehyde limits through a third-party certifier, with a label on finished goods.", "fu.c6b":"Proposition 65", "fu.c6bs":"Warnings for listed chemicals on products sold in California. From January 1, 2028 the short-form warning names a chemical.", "fu.c6c":"TB 117-2013", "fu.c6cs":"Upholstered furniture meets the smolder standard and carries a label saying whether it contains added flame retardants.", "fu.c7":"Building a US plant", "fu.c7a":"Air permits for finishing lines", "fu.c7as":"A state permit before spray booths and finishing lines go in, and EPA's wood furniture rule (40 CFR 63 subpart JJ) for major sources.", "fu.c7b":"Stormwater and worker safety", "fu.c7bs":"Industrial stormwater coverage, and OSHA's wood dust and combustible dust rules.", "fu.c7c":"Zoning, building and fire", "fu.c7cs":"Zoning approval, building permits, fire inspections and the certificate of occupancy, in the order the county issues them.", "fu.c8":"Buying US land", "fu.c8a":"CFIUS review", "fu.c8as":"A foreign buyer's purchase or lease of land near a listed military installation can come under federal review.", "fu.c8b":"State land laws", "fu.c8bs":"Florida bars companies based in China from owning most real property, and Texas restricts buyers tied to designated countries. Other states limit farmland and sites near military bases.", "fu.note":"Agencies change their rules. Odelia re-reads each official source before she files. Tariff rates depend on each product's HTS code and origin."});
@@ -369,7 +381,7 @@ if (VARIANT === "furniture") {
     "fu.h":"家具品牌进入新市场需要申报什么。", "fu.sub":"从第一个货柜到第一百个展厅，每项申报都依据主管机构自己的规定。Odelia 为您的市场逐项梳理，经您批准后提交，并在到期前续办。", "fu.c1":"进口到美国", "fu.c1a":"《雷斯法案》申报", "fu.c1as":"木制品须由进口商提交植物及植物产品申报（PPQ 505 表）。", "fu.c1b":"复合木材甲醛规定", "fu.c1bs":"TSCA 进口证明；含复合木材的成品须贴 TSCA Title VI 合规标签，注明制造商名称和生产年月。", "fu.c1c":"防倾倒标准", "fu.c1cs":"斗柜、五斗柜和衣柜须通过三项稳定性测试，随附防倾倒装置，并出具合规证书（16 CFR 第 1261 部分）。", "fu.c2":"在各州销售", "fu.c2a":"加州家具执照", "fu.c2as":"在加州以软体家具零售商、进口商、批发商或制造商身份经营前，须取得州执照。", "fu.c2b":"销售税与营业登记", "fu.c2bs":"在开店、销售或存放库存的每个州完成登记，报税和续期按日历进行。", "fu.c3":"展厅与仓库", "fu.c3a":"每个展厅", "fu.c3as":"营业执照、使用许可证和招牌许可，按城市的审批顺序办理。", "fu.c3b":"每个仓库", "fu.c3bs":"消防和仓储许可，以及保持有效所需的检查。", "fu.c4":"拓展海外", "fu.c4a":"欧盟《零毁林法规》", "fu.c4as":"在欧盟市场投放木制品须开展尽职调查，大型企业自 2026 年 12 月 30 日起适用。", "fu.c4b":"欧盟《通用产品安全法规》", "fu.c4bs":"欧盟以外的产品须在欧盟境内指定负责的经济经营者。", "fu.c5":"清关与关税", "fu.c5a":"进口商与海关保证金", "fu.c5as":"单次或连续海关保证金；自 2027 年 1 月 5 日起，境外进口商须通过 CTPAT 验证，或委托通过 CTPAT 验证的报关行。", "fu.c5b":"301 与 232 关税", "fu.c5bs":"多数中国原产家具须加征 301 关税。木制软体家具、橱柜和浴室柜须缴纳 232 关税，并定于 2027 年 1 月 1 日上调。", "fu.c5c":"卧室家具反倾销令", "fu.c5cs":"中国产木制床、床头柜、斗柜和衣柜受 A-570-890 号反倾销令约束，入境时须缴纳现金保证金。", "fu.c5d":"强迫劳动举证", "fu.c5ds":"在新疆生产或由 UFLPA 清单实体生产的货物被推定禁止入境，因此每种原料都须有可追溯的供应链。", "fu.c6":"加州产品规定", "fu.c6a":"CARB 甲醛规定", "fu.c6as":"复合木材须经第三方认证机构认证符合加州甲醛限值，成品须贴标签。", "fu.c6b":"65 号提案", "fu.c6bs":"在加州销售的产品须就所列化学物质作出警示。自 2028 年 1 月 1 日起，简短警示须写明化学物质名称。", "fu.c6c":"TB 117-2013", "fu.c6cs":"软体家具须符合阴燃标准，并贴标签注明是否添加阻燃剂。", "fu.c7":"在美国建厂", "fu.c7a":"涂装线空气许可", "fu.c7as":"安装喷漆房和涂装线前须取得州许可；主要排放源还须符合 EPA 木制家具规定（40 CFR 63 JJ 子部分）。", "fu.c7b":"雨水排放与职业安全", "fu.c7bs":"工业雨水排放许可，以及 OSHA 的木粉尘和可燃粉尘规定。", "fu.c7c":"分区、建筑与消防", "fu.c7cs":"分区审批、建筑许可、消防检查和使用许可证，按县里的审批顺序办理。", "fu.c8":"在美国购地", "fu.c8a":"CFIUS 审查", "fu.c8as":"外国买方在所列军事设施附近购买或租赁土地，可能须接受联邦审查。", "fu.c8b":"各州土地法", "fu.c8bs":"佛罗里达州禁止总部在中国的公司拥有大部分不动产，德州限制与指定国家相关的买方。其他州限制农地及军事基地附近的场地。", "fu.note":"主管机构会修改规定。Odelia 每次提交前都会重新核对官方来源。关税税率取决于每种产品的 HTS 编码和原产地。"});
   };
   fuT();
-  addEventListener("DOMContentLoaded", () => { fuT(); if (typeof applyAll === "function") applyAll(); if (typeof renderStrip === "function") renderStrip(); });
+  whenParsed(() => { fuT(); if (typeof applyAll === "function") applyAll(); if (typeof renderStrip === "function") renderStrip(); });
 }
 
 const CLAIMS = {
@@ -435,8 +447,9 @@ const FAQ = [
  [["What's in the free plan preview?", "免费的计划预览包含什么？"],["Every license, permit and registration your store needs, from federal to city, in the order they run, with timelines and estimated agency fees. It's ready in minutes and costs nothing.", "您的门店所需的每一项执照、许可和登记，从联邦到市级，按办理顺序排列，附时间表和预估规费。几分钟即可生成，不收任何费用。"]],
  [["What happens after my store opens?","门店开业之后呢？"],["We keep it compliant. Renewal dates, inspections and rule changes are tracked for every location, and the policy monitor tells you what each change means for your stores and what to do next.","我们持续为您保持合规。每家门店的续期日期、检查和规则变化都会被跟踪，政策监测会告诉您每项变化对门店意味着什么、下一步该做什么。"]],
  [["Who files the applications?","申请由谁提交？"],["Odelia, Placetta's AI agent, prepares each application from your documents. You review and approve it, then Odelia files it and follows up until the agency decides. When an agency needs a person, in person or on the phone, our team steps in.","快哉的智能代理 Odelia 根据您的资料准备每一份申请。您审阅并确认后，由 Odelia 提交，并持续跟进直至机构作出决定。如机构需要专人到场或电话沟通，由我们的团队接手。"]],
+ [["Do you do trademarks, patents, EIN and ITIN?","商标、专利、EIN 和 ITIN 也能办吗？"],["Yes. Odelia fills the IRS's own forms for an EIN and an ITIN, and your US trademark application, which you file in your own USPTO account; an owner based outside the US needs a US attorney for a trademark, and we introduce one you engage directly. For a patent, she lays out every step, fee and deadline, and the inventor writes it and files it in their own name.","可以。Odelia 用 IRS 的官方表格为您填好 EIN 和 ITIN 申请，也填好美国商标申请，由您用自己的 USPTO 账户提交；住所在美国境外的所有人申请商标须委托美国律师，我们可以介绍，由您直接聘请。专利则由她列出每一步、每项费用和期限，由发明人自己撰写，并以本人名义提交。"]],
  [["What if a filing is rejected?","申请被退回怎么办？"],["Odelia reads the agency's reason, corrects the application with you and resubmits it, and our team steps in when the agency needs a person. Nothing is filed without your approval.","Odelia 会读取机构给出的原因，与您一起修正后重新提交；如机构需要专人处理，由我们的团队接手。未经您批准，不会提交任何申请。"]],
- [["Can I get a refund?", "可以退款吗？"],["Fees are non-refundable, except where the law requires a refund or under a guarantee bought before October 2026, as our <a href=\"terms.html\" data-legal=\"terms.html\">terms</a> say. You can turn auto-renew off at any time in Settings, Billing; the plan ends with your current billing period and you keep the service until then. Questions about a charge: email <a href=\"mailto:support@placetta.com\">support@placetta.com</a>.", "除法律要求退款，或 2026 年 10 月前购买的保障所涵盖的情形外，费用不予退还，详见我们的<a href=\"terms.html\" data-legal=\"terms.html\">服务条款</a>。您可以随时在“设置 → 账单”中关闭自动续费，方案在当前计费周期结束时终止，在此之前服务照常。对某笔费用有疑问，请发邮件至 <a href=\"mailto:support@placetta.com\">support@placetta.com</a>。"]],
+ [["Can I get a refund?", "可以退款吗？"],["Yes, when the mistake is ours. If an agency turns a filing down because of a mistake on our side, you pay nothing for it: we refund what you paid us for it and pay back any agency fee it cost you, in money, not credit. Other fees aren't refunded, except where the law requires it or under a guarantee bought before October 2026, as our <a href=\"terms.html\" data-legal=\"terms.html\">terms</a> say. You can turn auto-renew off at any time in Settings, Billing; the plan ends with your current billing period and you keep the service until then. Questions about a charge: email <a href=\"mailto:support@placetta.com\">support@placetta.com</a>.", "可以，只要是我们的失误。如因我们的失误导致机构退回申请，这一项您无需付费：您为此支付给我们的费用全额退还，因此损失的机构规费也由我们赔付，均实际支付给您，不折算为抵用额。其他费用不予退还，但法律要求退款、或 2026 年 10 月前购买的保障所涵盖的情形除外，详见我们的<a href=\"terms.html\" data-legal=\"terms.html\">服务条款</a>。您可以随时在“设置 → 账单”中关闭自动续费，方案在当前计费周期结束时终止，在此之前服务照常。对某笔费用有疑问，请发邮件至 <a href=\"mailto:support@placetta.com\">support@placetta.com</a>。"]],
  [["Is this legal advice?","这是法律意见吗？"],["No. Placetta is software and a managed service. Where a step requires a licensed attorney, we introduce an independent attorney you engage directly. Placetta takes no referral fee.","不是。快哉是软件和托管服务。如某一步骤需要持牌律师，我们会为您介绍独立执业的律师，由您直接聘请。快哉不收取介绍费。"]],
  [["Which markets do you cover?","覆盖哪些市场？"],["All 50 US states and 170+ countries. Tell us your target city and we'll map every license, permit and registration it requires.","美国全部 50 个州，以及全球 170 多个国家和地区。告诉我们您的目标城市，我们会列出当地所需的全部执照、许可和登记。"]],
  [["How fast can you open my location?", "多快能让我的门店开业？"],["It depends on the jurisdiction and your build-out. Your free plan preview includes a projected timeline before you commit. Timelines are estimates, not a promise.", "取决于所在辖区和装修工程。您的免费计划预览会在您决定前给出预计时间表。时间均为预估，并非承诺。"]],
@@ -464,12 +477,17 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
 function applyStatic(){
   if (PG_MORE) document.title = t("more.title");
   else document.title = lang === "zh" ? "快哉：品牌出海开店，执照、许可和登记一次办好" : "Placetta: licenses, permits and registrations to open in a new market";
-  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = t(el.dataset.i18n); });
+  // Only what differs is written (2026-12-10). The page arrives with its own language's words already in it, so
+  // writing all of them again was a few hundred DOM changes for nothing on every load, and on /zh-hant, whose <html>
+  // says zh-Hant, setting zh-CN and having hant.js set it back restyled the whole page twice.
+  const root = document.documentElement, zhTag = root.getAttribute("data-zh-script") === "hant" ? "zh-Hant" : "zh-CN";
+  const tag = lang === "zh" ? (/^zh/i.test(root.lang) ? root.lang : zhTag) : "en";
+  if (root.lang !== tag) root.lang = tag;
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (el.innerHTML !== v) el.innerHTML = v; });
   applyPh();
-  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { const v = t(el.dataset.i18nAria); if (el.getAttribute("aria-label") !== v) el.setAttribute("aria-label", v); });
   document.querySelectorAll(".lgt [data-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
-  document.getElementById("lCur").textContent = lang === "zh" ? "中文" : "EN";
+  const lCur = document.getElementById("lCur"); if (lCur) lCur.textContent = lang === "zh" ? "中文" : "EN";
   document.querySelectorAll("a[data-legal]").forEach(a => { a.href = a.dataset.legal + "?lang=" + lang; });
 }
 const phS = matchMedia("(max-width:639px)");
@@ -500,7 +518,10 @@ function applyBook(){ const u = BOOK_URL[lang] || BOOK_URL.en || BOOK_MAIL[lang]
   document.querySelectorAll("a[data-book]").forEach(a => { a.href = u; if (web) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); } }); }
 function applyAll(){ if (typeof mnRender === "function") { mnRender(); mnReady(); } applyStatic(); applyBook(); if (typeof renderBk === "function") renderBk(); if (typeof renderOld === "function") renderOld(); renderApp(); renderCost(); renderPrice(); renderProof(); renderFaq(); renderTs(); if (typeof renderCl === "function") renderCl(); if (typeof renderMon === "function") renderMon(); if (typeof renderBel === "function") renderBel(false); if (typeof renderStrip === "function") renderStrip(); if (typeof renderFlows === "function") renderFlows(); if (typeof renderInv === "function") renderInv(); }
 function setLang(l){ if (l === lang) return; if (ONZH && l === "en") { try { localStorage.setItem("placetta-lang", "en"); } catch(e){} location.href = "/" + location.search + location.hash; return; } lang = l; try { localStorage.setItem("placetta-lang", l); } catch(e){} track("language_switch", {to: l}); applyAll(); if (typeof renderMap === "function") renderMap(); if (!document.getElementById("modal").hidden) renderStep(); if (typeof updateResume === "function") updateResume(); }
-document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); document.getElementById("lMenu").hidden = true; document.getElementById("lBtn").setAttribute("aria-expanded","false"); }));
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => { setLang(b.dataset.lang); const m = document.getElementById("lMenu"), lb = document.getElementById("lBtn"); if (m) m.hidden = true; if (lb) lb.setAttribute("aria-expanded","false"); }));
+// the footer's language picker (site/locale.js): English or Chinese switch the page's own words; the 33 others are
+// translated over the English, so the page goes to English under them
+document.addEventListener("placetta:lang", e => { const ui = e.detail && e.detail.ui; if (ui === "en" || ui === "zh") setLang(ui); });
 document.getElementById("lBtn")?.addEventListener("click", e => { const m = document.getElementById("lMenu"); m.hidden = !m.hidden; e.currentTarget.setAttribute("aria-expanded", String(!m.hidden)); });
 
 /* ============ video-style sample plan ============ */
@@ -642,7 +663,11 @@ const CASE_ANON = [
  {flag: "blank", tab: ["Home robots", "家用机器人"], n: ["A home robot company", "一家家用机器人公司"], lab: ["Home robot company", "家用机器人公司"],
   t: ["What a home robot company needs to launch in the US and the EU.", "一家家用机器人公司进入美国和欧盟，需要满足的每一项要求。"],
   p: ["Example: a company building home robots each customer designs. The plan lists every approval, filing and rule between a preorder and a robot in a home, in order, and what each one takes. Preorders may open before FCC authorization, so they start first; no robot ships until it is authorized.", "示例：一家打造由每位客户亲自设计的家用机器人的公司。方案列出从预订到机器人进入家庭之间的每一项审批、备案和合规要求，按顺序排列，并说明每一项需要什么。在取得 FCC 授权之前即可开放预订，所以预订最先开始；取得授权之前，任何机器人都不发货。"],
-  win: ["Example launch plan", "示例上市计划"], rep: [["Blank Robotics", "the company", "该公司"], ["Blank", "the company", "该公司"]]}
+  win: ["Example launch plan", "示例上市计划"], rep: [["Blank Robotics", "the company", "该公司"], ["Blank", "the company", "该公司"]]},
+ {flag: "blankspace", tab: ["Custom furniture", "定制家具"], n: ["A custom furniture company", "一家定制家具公司"], lab: ["Custom furniture company", "定制家具公司"],
+  t: ["What a custom furniture company needs to sell in California.", "一家定制家具公司在加州销售，需要满足的每一项要求。"],
+  p: ["Example: a company that makes sofas, sectionals, armchairs, beds and dining pieces to order, each in the size, covering and finish its client chooses. The plan lists every license, filing and rule between a custom order and a California home, in order, and what each one takes. California licenses the businesses behind upholstered furniture before they operate, so the license comes first; no upholstered piece is offered for sale until its labels are on.", "示例：一家按订单定制沙发、组合沙发、扶手椅、床和餐桌椅的公司，尺寸、面料或皮革、饰面均由客户选定。方案列出从定制订单到加州家庭之间的每一项执照、备案和合规要求，按顺序排列，并说明每一项需要什么。加州要求软体家具相关企业在营业前取得执照，所以执照最先办理；标签贴好之前，任何软体家具都不得对外销售。"],
+  win: ["Example California plan", "示例加州计划"], rep: [["Blankspace", "the company", "该公司"]]}
 ];
 function anonCase(c, a){
   const rx = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -835,7 +860,7 @@ const OPENINGS = [["3m","Within 3 months","3 个月内"],["6m","3 to 6 months","
 const LOCS = ["1",["2–5","2 to 5","2 至 5"],["6–20","6 to 20","6 至 20"],"20+"];   // values stay as the lead form sends them
 const CHK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4D73A3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const blankQ = () => ({market:"", industry:"", hq:"", hqOther:"", opening:"", locations:"", contact:"", email:"", wechat:"", company:"", website:"", plang:""});
-let Q = blankQ(), qStep = 0, submitted = false, source = "unknown", lastFocus = null, leaveShown = false, errShown = false;
+let Q = blankQ(), qStep = 0, presetWhere = false, submitted = false, source = "unknown", lastFocus = null, leaveShown = false, errShown = false;
 const modal = document.getElementById("modal");
 const audienceOf = s => s === "cn" ? "chinese_brands" : "general";
 const marketLabel = () => { const m = MARKETS.find(x => x[0] === Q.market); return m ? m[L()] : Q.market; };
@@ -856,11 +881,13 @@ function contactOk(){
 }
 function chips(key, arr){ return `<div class="qchips" role="group">${arr.map(a => { const v = Array.isArray(a) ? a[0] : a; const lab = Array.isArray(a) ? (a.length === 2 ? a[L()] : a[1 + L()]) : a; return `<button type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${Q[key] === v}">${lab}</button>`; }).join("")}</div>`; }
 
-// what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it
+// what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it. Worded
+// for any country: until 2026-12-04 a Hong Kong plan "covered" state registration and a certificate of occupancy
+// (Placetta QA). scripts/prevention-test.ts checks every item reads true outside the US.
 function planItems(){
-  const items = [["State registration and tax accounts","州注册与税务账户"],["City business license","市营业执照"]];
+  const items = [["Business and tax registration","企业与税务登记"],["Local business license","当地营业执照"]];
   if (Q.industry === "fb") items.push(["Health permit","卫生许可"],["Liquor license, if you serve alcohol","酒类执照（如供应酒精饮料）"]);
-  items.push(["Fire and building permits","消防与建筑许可"],["Sign permit","招牌许可"],["Zoning and certificate of occupancy","区划与使用许可证"]);
+  items.push(["Fire and building permits","消防与建筑许可"],["Sign permit","招牌许可"],["Zoning and occupancy approval","区划与使用审批"]);
   if (Q.hq && Q.hq !== "us") items.push(["Foreign-ownership checks on your lease","外资租赁限制核查"]);
   items.push(["Timeline, order and government fees","时间表、顺序和政府规费"]);
   return items;
@@ -922,12 +949,19 @@ function qHTML(){
       <div class="qfoot"><a class="btn b-soft" href="/sample-plan" data-sec="sample" data-close>${t("q.sample")}</a><button type="button" class="btn b-ink" data-close>${t("done.btn")}</button></div></div>`;
 }
 
+/** The step a person sees, counted over the screens they will actually see: 3 (where, what, where to send), or 2 when
+ *  a market button already answered "where". Until 2026-12-04 a market button opened the form at "Step 2 of 3", so
+ *  step 1 looked skipped (Placetta QA). scripts/prevention-test.ts runs this function. */
+function stepNumber(step, presetWhere){
+  const n = step >= 3 ? 3 : step + 1;
+  return presetWhere && step >= 1 ? { n: n - 1, of: 2 } : { n, of: 3 };
+}
 function renderStep(){
   const done = qStep > 3;
   document.getElementById("qBody").innerHTML = qHTML();
-  const shown = qStep >= 3 ? 3 : qStep + 1;   // 3 steps: where, what, where to send
-  document.getElementById("qBar").style.width = (done ? 100 : ((shown - 1) / 3) * 100 + 6) + "%";
-  document.getElementById("qStep").textContent = done ? "" : t("q.step").replace("{n}", shown);
+  const { n: shown, of } = stepNumber(qStep, presetWhere);
+  document.getElementById("qBar").style.width = (done ? 100 : ((shown - 1) / of) * 100 + 6) + "%";
+  document.getElementById("qStep").textContent = done ? "" : t("q.step").replace("{n}", shown).replace("{t}", of);
   document.getElementById("qBack").disabled = qStep === 0 || done;
   const f = document.querySelector('#qBody input:not([type=hidden])');
   if (qStep === 0 || (qStep === 3)) setTimeout(() => { const el = qStep === 0 ? document.getElementById("q-market") : document.getElementById("q-contact"); if (el && innerWidth >= 640) el.focus(); }, 60);
@@ -936,6 +970,7 @@ function refreshNext(){ const b = document.querySelector("#qBody [data-next]"); 
 function go(n){
   if (n === 2) n = n > qStep ? 3 : 1;   // "When, and how many?" moved into the optional details (founder, 2026-11-01)
   if (n > qStep) track("form_step_complete", {step: qStep + 1, source});
+  if (n === 0) presetWhere = false;
   qStep = n; errShown = false; save(); renderStep();
   track("form_step_view", {step: Math.min(qStep + 1, 5), source});
 }
@@ -1031,13 +1066,14 @@ const marketLabelEn = () => { const m = MARKETS.find(x => x[0] === Q.market); re
 let beamP = null;
 function beamLoad(){ return beamP || (beamP = new Promise(r => { const sc = document.createElement("script"); sc.src = "/beam.js"; sc.async = true; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); })); }
 function beam(on){ if (!on && !beamP) return; beamLoad().then(() => window.placettaBeam && window.placettaBeam(on && !modal.hidden)); }
-addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
+whenLoaded(() => setTimeout(() => (window.requestIdleCallback || setTimeout)(beamLoad), 2500));
 function openForm(src, preset){
   source = src; lastFocus = document.activeElement; leaveShown = false;
   if (submitted && qStep > 3){ Q = blankQ(); qStep = 0; submitted = false; try { localStorage.removeItem("placetta-sent"); } catch(e){} }
   if (qStep <= 3) submitted = false;
   const resumed = qStep > 0 && !preset;
-  if (preset){ Q.market = preset; if (qStep < 1) qStep = 1; save(); }
+  presetWhere = false;
+  if (preset){ Q.market = preset; if (qStep < 1){ qStep = 1; presetWhere = true; } save(); }
   document.getElementById("qLeave").hidden = true;
   modal.hidden = false; document.body.style.overflow = "hidden";
   renderStep(); updateMbar();
@@ -1119,6 +1155,9 @@ addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:tru
 const BRANDS = ["Chatime","Tous les Jours","bb.q Chicken","Paris Baguette","Molly Tea","Chagee","Tiger Sugar","Gong Cha","Happy Lamb Hot Pot","Gyu-Kaku","Luckin Coffee","Mixue","Jollibee","Tim Hortons","Pollo Campero","Bafang Yunji","Naisnow","Zhu Guang Yu Hot Pot","LINLEE","Tastien","Juewei","Kuafu Fried Skewers","Zhengxin Chicken","Auntea Jenny","Guming","Wallace","Cotti Coffee","Zhangliang Malatang","Yang Guofu Malatang","Yang's Braised Chicken Rice","Tantanxiang","Yi Dian Dian","Five Guys","Chili's","Wingstop","McDonald's","Wendy's","Popeyes","Chick-fil-A","Burger King","Jersey Mike's","Pieology","Applebee's","7 Brew Coffee","Subway","Domino's","KFC","Dunkin'","Starbucks","Costa Coffee","Dutch Bros Coffee","Yogurtland","Pizza Hut","Miniso","Hertz","Planet Fitness","The UPS Store","Ligne Roset","Natuzzi","Roche Bobois","BoConcept","Oppein Home","Gautier","Calligaris","Schmidt","KUKA Home","Quanu","QM Qumei","Crunch Fitness","Gold's Gym","Meiyijia","Yonny","7-Eleven","Lawson","FamilyMart"];
 // Logo files supplied by the user; brands without a file show their name until one is added.
 const LOGOS = {"Hertz": "logos/hertz.png", "Planet Fitness": {src: "logos/planet-fitness.png", big: true}, "The UPS Store": "logos/ups-store.png", "Ligne Roset": {src: "logos/ligne-roset.png", tall: true}, "Natuzzi": {src: "logos/natuzzi.png", mid: true}, "BoConcept": "logos/boconcept.png", "Oppein Home": "logos/oppein.png", "Gautier": "logos/gautier.png", "Calligaris": "logos/calligaris.png", "Schmidt": "logos/schmidt.png", "KUKA Home": {src: "logos/kuka.png", tall: true}, "Quanu": {src: "logos/quanu.png", mq: true}, "QM Qumei": {src: "logos/qumei.png", tall: true}, "Roche Bobois": {src: "logos/roche-bobois.png", big: true}, "Crunch Fitness": {src: "logos/crunch-fitness.png", big: true}, "Gold's Gym": {src: "logos/golds-gym.png", big: true, label: ["Gold's Gym","Gold's Gym"]}, "Starbucks": {src: "logos/starbucks.png", tall: true}, "Chick-fil-A": {src: "logos/chick-fil-a.png", tall: true}, "Costa Coffee": {src: "logos/costa-coffee.png", tall: true}, "Luckin Coffee": "logos/luckin-coffee.png", "Chagee": "logos/chagee.png", "Mixue": "logos/mixue.png", "Auntea Jenny": "logos/auntea-jenny.png", "Guming": "logos/guming.png", "Chili's": "logos/chilis.png", "Wallace": {src: "logos/wallace.png", tall: true}, "Happy Lamb Hot Pot": {src: "logos/happy-lamb.png", tall: true, label: ["Happy Lamb","快乐小羊"]}, "Gyu-Kaku": {src: "logos/gyu-kaku.png", tall: true}, "KFC": {src: "logos/kfc.png", tall: true}, "McDonald's": "logos/mcdonalds.png", "Domino's": "logos/dominos.png", "Paris Baguette": {src: "logos/paris-baguette.png", thin: true}, "Tim Hortons": "logos/tim-hortons.png", "7-Eleven": {src: "logos/7-eleven.png", tall: true}, "Tastien": "logos/tastien.png", "Tous les Jours": {src: "logos/tous-les-jours.png", mid: true}, "bb.q Chicken": "logos/bbq-chicken.png", "Bafang Yunji": {src: "logos/bafang.png", tall: true}, "Zhengxin Chicken": {src: "logos/zhengxin.png", tall: true}, "Juewei": "logos/juewei.png", "Naisnow": {src: "logos/naisnow.png", tall: true}, "Pizza Hut": {src: "logos/pizza-hut.png", tall: true}, "Five Guys": "logos/five-guys.png", "Yi Dian Dian": "logos/yi-dian-dian.png", "Wingstop": "logos/wingstop.png", "Wendy's": {src: "logos/wendys.png", tall: true}, "Popeyes": {src: "logos/popeyes.png", tall: true}, "Burger King": {src: "logos/burger-king.png", tall: true}, "Jersey Mike's": "logos/jersey-mikes.png", "Pieology": {src: "logos/pieology.png", tall: true}, "Applebee's": {src: "logos/applebees.png", tall: true}, "7 Brew Coffee": {src: "logos/7-brew.png", tall: true}, "Subway": {src: "logos/subway.png", mid: true}, "Yogurtland": "logos/yogurtland.png", "Dunkin'": {src: "logos/dunkin.png", mid: true}, "Dutch Bros Coffee": "logos/dutch-bros.png", "Tiger Sugar": {src: "logos/tiger-sugar.png", tall: true}, "Chatime": "logos/chatime.png", "Miniso": {src: "logos/miniso.png", tall: true}, "Gong Cha": {src: "logos/gong-cha.png", tall: true}, "Jollibee": {src: "logos/jollibee.png", tall: true}, "Pollo Campero": "logos/pollo-campero.png", "Molly Tea": "logos/molly-tea.png", "Zhangliang Malatang": "logos/zhangliang.png", "Yang's Braised Chicken Rice": "logos/yang-mingyu.png", "Meiyijia": "logos/meiyijia.png", "Lawson": {src: "logos/lawson.png", mid: true}, "FamilyMart": {src: "logos/familymart.png", mid: true}, "Cotti Coffee": {src: "logos/cotti.png", mid: true}, "Yang Guofu Malatang": "logos/yang-guofu.png", "Kuafu Fried Skewers": "logos/kuafu.png", "LINLEE": "logos/linlee.png", "Zhu Guang Yu Hot Pot": "logos/zhu-guangyu.png", "Yonny": "logos/yonny.png", "Tantanxiang": {src: "logos/tantanxiang.png", tall: true}};
+/* Each logo file's own width and height (scripts/site-links-test.mjs checks them against the files): written on its
+   <img>, the browser knows its shape before it loads, so the strip doesn't shuffle as they arrive (LESSONS 2026-12-10). */
+const LOGO_DIMS = {"logos/7-brew.png":[120,120],"logos/7-eleven.png":[90,120],"logos/applebees.png":[290,120],"logos/auntea-jenny.png":[403,88],"logos/bafang.png":[443,100],"logos/bbq-chicken.png":[608,88],"logos/boconcept.png":[720,148],"logos/burger-king.png":[109,120],"logos/calligaris.png":[600,118],"logos/chagee.png":[312,88],"logos/chatime.png":[436,88],"logos/chick-fil-a.png":[267,120],"logos/chilis.png":[164,88],"logos/costa-coffee.png":[315,120],"logos/cotti.png":[732,88],"logos/crunch-fitness.png":[382,240],"logos/dominos.png":[439,88],"logos/dunkin.png":[485,88],"logos/dutch-bros.png":[275,88],"logos/familymart.png":[605,88],"logos/five-guys.png":[393,88],"logos/gautier.png":[600,102],"logos/golds-gym.png":[220,360],"logos/gong-cha.png":[90,120],"logos/guming.png":[266,88],"logos/gyu-kaku.png":[123,120],"logos/happy-lamb.png":[177,100],"logos/hertz.png":[640,225],"logos/jersey-mikes.png":[653,120],"logos/jollibee.png":[122,120],"logos/juewei.png":[253,88],"logos/kfc.png":[130,120],"logos/kuafu.png":[371,88],"logos/kuka.png":[495,200],"logos/lawson.png":[578,88],"logos/ligne-roset.png":[600,158],"logos/linlee.png":[224,88],"logos/luckin-coffee.png":[330,88],"logos/mcdonalds.png":[137,120],"logos/meiyijia.png":[227,88],"logos/miniso.png":[97,120],"logos/mixue.png":[264,88],"logos/molly-tea.png":[392,88],"logos/naisnow.png":[120,120],"logos/natuzzi.png":[720,125],"logos/oppein.png":[600,138],"logos/paris-baguette.png":[563,40],"logos/pieology.png":[393,120],"logos/pizza-hut.png":[118,120],"logos/planet-fitness.png":[252,300],"logos/pollo-campero.png":[234,88],"logos/popeyes.png":[108,120],"logos/quanu.png":[326,52],"logos/qumei.png":[189,173],"logos/roche-bobois.png":[400,294],"logos/schmidt.png":[600,129],"logos/starbucks.png":[120,120],"logos/subway.png":[440,88],"logos/tantanxiang.png":[110,120],"logos/tastien.png":[442,88],"logos/tiger-sugar.png":[80,120],"logos/tim-hortons.png":[462,88],"logos/tous-les-jours.png":[431,60],"logos/ups-store.png":[720,104],"logos/wallace.png":[116,120],"logos/wendys.png":[340,120],"logos/wingstop.png":[254,88],"logos/yang-guofu.png":[286,88],"logos/yang-mingyu.png":[354,88],"logos/yi-dian-dian.png":[166,88],"logos/yogurtland.png":[313,88],"logos/yonny.png":[265,88],"logos/zhangliang.png":[468,88],"logos/zhengxin.png":[121,120],"logos/zhu-guangyu.png":[374,88]};
 /* backers: operators who invested in Placetta, shown with their company's mark; a missing file falls back to the name */
 const BK = [["openai","OpenAI","OpenAI","png"],["anthropic","Anthropic","Anthropic"],["spacex","SpaceX","SpaceX"],["tesla","Tesla","特斯拉"],["amazon","Amazon","亚马逊"],["deepmind","Google DeepMind","Google DeepMind"],["deepseek","DeepSeek","深度求索"],["janestreet","Jane Street","Jane Street"],["apollo","Apollo","阿波罗"],["renaissance","RenTec","文艺复兴科技"],["cursor","Cursor","Cursor"],["nvidia","NVIDIA","英伟达"],["google","Google","谷歌"],["cognition","Cognition","Cognition","png"],["sierra","Sierra","Sierra","png"],["etched","Etched","Etched","png"],["ssi","Safe Superintelligence","安全超级智能"],["baseten","Baseten","Baseten","png"],["appliedintuition","Applied Intuition","Applied Intuition","png"],["nscale","Nscale","Nscale","png"],["isomorphic","Isomorphic Labs","Isomorphic Labs","png"],["prometheus","Prometheus","Prometheus","png"],["figure","Figure","Figure","png"],["kkr","KKR","KKR"],["tencent","Tencent","腾讯"],["bytedance","ByteDance","字节跳动"],["alibaba","Alibaba","阿里巴巴"],["huawei","Huawei","华为"],["goldmansachs","Goldman Sachs","高盛"],["merrilllynch","Merrill Lynch","美林"],["deutschebank","Deutsche Bank","德意志银行"],["blackstone","Blackstone","黑石"],["binance","Binance","币安"],["coinbase","Coinbase","Coinbase"]];
 const BK_WORD = new Set(["goldmansachs","coinbase"]);
@@ -1143,14 +1182,15 @@ function renderStrip(){
   if (!PROOF.customerNames) { const list = STRIP_INDUSTRIES[lang === "zh" ? 1 : 0], el = document.getElementById("mqt");
     el.innerHTML = list.map(x => `<span>${esc(x)}</span>`).join("") + list.map(x => `<span aria-hidden="true">${esc(x)}</span>`).join("");
     el.style.animationDuration = Math.round(list.length * 3) + "s"; return; }
+  const dimAttr = src => (LOGO_DIMS[src] ? ` width="${LOGO_DIMS[src][0]}" height="${LOGO_DIMS[src][1]}"` : "");
   const item = (b, hide) => {
     const L = LOGOS[b], h = hide ? ' aria-hidden="true"' : "";
     if (!L) return `<span${h}>${esc(b)}</span>`;
     const src = typeof L === "string" ? L : L.src, label = typeof L === "object" && L.label, tall = typeof L === "object" && L.tall, thin = typeof L === "object" && L.thin, mid = typeof L === "object" && L.mid, big = typeof L === "object" && L.big;
     // a mascot-only file gets the brand name beside it so the strip stays readable
     return label
-      ? `<span class="lg lgl${tall ? " tall" : ""}${big ? " big" : ""}"${h}><img src="${src}" alt="" decoding="async"><em>${esc(Array.isArray(L.label) ? L.label[lang === "zh" ? 1 : 0] : typeof L.label === "string" ? L.label : b)}</em></span>`
-      : `<span class="lg${tall ? " tall" : ""}${thin ? " thin" : ""}${mid ? " mid" : ""}${big ? " big" : ""}${typeof L === "object" && L.mq ? " mq" : ""}"${h}><img src="${src}" alt="${hide ? "" : esc(b)}" decoding="async"></span>`;
+      ? `<span class="lg lgl${tall ? " tall" : ""}${big ? " big" : ""}"${h}><img src="${src}" alt="" decoding="async"${dimAttr(src)}><em>${esc(Array.isArray(L.label) ? L.label[lang === "zh" ? 1 : 0] : typeof L.label === "string" ? L.label : b)}</em></span>`
+      : `<span class="lg${tall ? " tall" : ""}${thin ? " thin" : ""}${mid ? " mid" : ""}${big ? " big" : ""}${typeof L === "object" && L.mq ? " mq" : ""}"${h}><img src="${src}" alt="${hide ? "" : esc(b)}" decoding="async"${dimAttr(src)}></span>`;
   };
   // phones get a shorter loop of logo brands: iOS Safari drops very wide animated layers, which made the strip vanish
   const list = innerWidth < 768 ? BRANDS.filter(b => LOGOS[b]).slice(0, 18) : BRANDS;
@@ -2384,7 +2424,15 @@ const agWide = matchMedia("(min-width:1024px)");
 function placeAg(){ if (!document.getElementById("agTabs")) return; const mapEl = document.getElementById("agMap"), mapHome = agWide.matches ? document.getElementById("agRight") : document.querySelector(".agleft"); if (mapEl && mapEl.parentNode !== mapHome) { mapHome.prepend(mapEl); }   /* land96: the heading sits in the fold's summary, so the map leads its own column */
   const card = document.getElementById("agCard"), home = document.getElementById("agRight"), btn = document.getElementById("agTab" + agSel), key = document.getElementById("agKey");
   const keyHome = agWide.matches ? document.querySelector(".agleft") : card; if (key.parentNode !== keyHome) keyHome.appendChild(key);
-  if (agWide.matches || !btn) { if (card.parentNode !== home) home.appendChild(card); } else if (btn.nextElementSibling !== card) btn.after(card); }
+  if (agWide.matches || !btn) { if (card.parentNode !== home) home.appendChild(card); } else if (btn.nextElementSibling !== card) btn.after(card);
+  // On a narrow screen the open region's card sits under its button, inside the list. A tab list may hold only tabs
+  // (Lighthouse, 2026-12-10: "children which are not allowed: [role=tabpanel], ul"), so there the buttons are a group
+  // of disclosures, each saying whether its card is open, and the card is a region; side by side they are tabs.
+  const tabsEl = document.getElementById("agTabs"), winEl = document.getElementById("agWin"), wide = agWide.matches;
+  tabsEl.setAttribute("role", wide ? "tablist" : "group"); if (winEl) winEl.setAttribute("role", wide ? "tabpanel" : "region");
+  tabsEl.querySelectorAll(".agb").forEach(b => { const on = +b.id.slice(5) === agSel;
+    if (wide) { b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(on)); b.removeAttribute("aria-expanded"); b.tabIndex = on ? 0 : -1; }
+    else { b.removeAttribute("role"); b.removeAttribute("aria-selected"); b.setAttribute("aria-expanded", String(on)); b.tabIndex = 0; } }); }
 function renderAg(swap){
   if (!document.getElementById("agTabs")) return;   // the agencies are on /more.html
   const i = L(), g = AGG[agSel], tabs = document.getElementById("agTabs"), win = document.getElementById("agWin");
@@ -2469,18 +2517,26 @@ const MN_KINDS = ["restaurant", "milk-tea-shop", "coffee-shop", "retail-store", 
 const MN_CITIES = ["los-angeles", "new-york-city", "san-francisco", "houston", "seattle", "chicago"];
 const MN_IND = {food: "fb", retail: "retail", beauty: "health", health: "health"};   // the steps' own industry values, so a request reads the same either way
 let mnIdx = null, mnIdxP = null, M = null;
+// On a page published in Traditional (/zh-hant) this script's own Chinese is Traditional (scripts/hant.mjs hantScript:
+// site/landing.hant.js), and so are the plan files it reads (.hant.json). What a reader types is read in Traditional
+// too, so a Simplified 纽约 still finds 紐約: the dictionary is fetched when the reader first steps into a text box.
+const HANT_PAGE = document.documentElement.getAttribute("data-zh-script") === "hant";
+const typedZh = s => (HANT_PAGE && window.PlacettaHant && window.PlacettaHant.to ? window.PlacettaHant.to(String(s || "")) : s);
+const MN_JSON = HANT_PAGE ? ".hant.json" : ".json";
+if (HANT_PAGE) { const need = e => { if (!(e.target && e.target.matches && e.target.matches("input,textarea"))) return; document.removeEventListener("focusin", need);
+  const H = window.PlacettaHant; if (H && H.load) H.load().catch(() => {}); }; document.addEventListener("focusin", need); if (entered()) need({ target: document.activeElement }); }
 const mnFold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
 const mnRx = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const mnCjk = s => /[^\x00-\x7f]/.test(s);
-function mnIndex(){ return mnIdxP || (mnIdxP = fetch("/guides/plan/index.json").then(r => r.ok ? r.json() : null).then(j => (mnIdx = j && j.cities && j.kinds ? j : null)).catch(() => null)); }
+function mnIndex(){ return mnIdxP || (mnIdxP = fetch("/guides/plan/index" + MN_JSON).then(r => r.ok ? r.json() : null).then(j => (mnIdx = j && j.cities && j.kinds ? j : null)).catch(() => null)); }
 function mnCity(text){
-  const f = mnFold(text); let best = null, len = 0;
+  const f = mnFold(typedZh(text)); let best = null, len = 0;
   for (const c of mnIdx.cities) for (const raw of [c[1], c[2]].concat(c[3])) { const n = mnFold(raw);
     if (n.length > len && (mnCjk(n) ? f.includes(n) : new RegExp("(^|[^a-z0-9])" + mnRx(n) + "($|[^a-z0-9])").test(f))) { best = c; len = n.length; } }
   return best;
 }
 function mnKind(text){
-  const f = mnFold(text); let best = null, len = 0;
+  const f = mnFold(typedZh(text)); let best = null, len = 0;
   const tryIt = (slug, raw) => { const w = mnFold(raw); if (w.length > len && (mnCjk(w) ? f.includes(w) : new RegExp("(^|[^a-z0-9])" + mnRx(w)).test(f))) { best = slug; len = w.length; } };
   for (const k of mnIdx.kinds) { tryIt(k[0], k[1]); tryIt(k[0], k[2]); (MN_SYN[k[0]] || []).forEach(w => tryIt(k[0], w)); }
   return best;
@@ -2495,7 +2551,7 @@ async function mnOpen(text, src, preset){
   const c = preset ? idx.cities.find(x => x[0] === preset[0]) : mnCity(text), k = preset ? preset[1] : mnKind(text);
   if (!c && !k) return false;
   let data = null;
-  if (c) { data = await fetch("/guides/plan/" + c[0] + ".json").then(r => r.ok ? r.json() : null).catch(() => null); if (!data || !data.g) return false; }
+  if (c) { data = await fetch("/guides/plan/" + c[0] + MN_JSON).then(r => r.ok ? r.json() : null).catch(() => null); if (!data || !data.g) return false; }
   M = {text: String(text || "").slice(0, 200), src, city: c || null, data, kind: c && k && data.g[k] ? k : null, want: k || null, sent: false, err: false, val: "",
     contact: (lang === "zh") ? "wechat" : "email"};
   mnShow(); return true;
@@ -2579,7 +2635,7 @@ function mnReady(){
   const g = document.getElementById("rdG"), sec = document.getElementById("ready"); if (!g || !sec) return;
   if (!mnIdx) { if (!mnIdxP) mnIndex().then(j => { if (j) mnReady(); }); return; }
   const i = L(), items = (mnIdx.ready || []).slice(0, 6);
-  if (items.length < 3) { sec.hidden = true; return; }
+  if (items.length < 3) { sec.hidden = true; const hx = document.getElementById("hx"); if (hx) { hx.classList.remove("hx-wait"); hx.hidden = true; } return; }
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
   sec.hidden = false;
@@ -2588,7 +2644,7 @@ function mnReady(){
   if (hx && hr) {
     hr.innerHTML = items.slice(0, 3).map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
       return `<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}">${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</a>`; }).join("");
-    hr.setAttribute("aria-label", t("hx.aria")); hx.hidden = !hr.children.length;
+    hr.setAttribute("aria-label", t("hx.aria")); hx.classList.remove("hx-wait"); hx.hidden = !hr.children.length;
   }
 }
 document.getElementById("hxR")?.addEventListener("click", e => {
@@ -2604,11 +2660,11 @@ document.getElementById("rdG")?.addEventListener("click", e => {
 if (document.getElementById("mnApp")) {
   // the list of cities and kinds loads when the page is idle, and at the latest when the box is touched
   (window.requestIdleCallback || (f => setTimeout(f, 1200)))(() => mnIndex().then(() => mnReady()));
-  ["st-hero", "st-final"].forEach(id => document.getElementById(id)?.addEventListener("focus", () => mnIndex(), {once: true}));
+  ["st-hero", "st-final"].forEach(id => { const el = document.getElementById(id); if (!el) return; el.addEventListener("focus", () => mnIndex(), {once: true}); if (entered(el)) mnIndex(); });
 }
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
-Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
-Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。", "pt97.th": "携手 TikTok。", "pt97.tp": "品牌在 TikTok 卖出第一件商品之前所需的公司、执照和 FDA 申报，Odelia 都会准备好。", "pt97.bh": "携手英国石油。", "pt97.bp": "英国石油为世界各地的家庭、企业和城市供应能源。", "pt97.sh": "携手西门子。", "pt97.sp": "西门子的技术驱动着世界各地的工厂、电网、列车和医院。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
+Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.ih": "Partnered with Intuit.", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress", "pt97.ip": "Intuit's QuickBooks keeps the books for millions of small businesses around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
+Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、为不容出错的工作而生的 AI。", "pt97.np": "英伟达的算力支撑着当今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 与云服务，支撑着数十亿人使用的产品。", "pt97.th": "携手 TikTok。", "pt97.tp": "品牌在 TikTok 卖出第一件商品之前所需的公司、执照和 FDA 申报，Odelia 都会准备好。", "pt97.bh": "携手英国石油。", "pt97.bp": "英国石油为世界各地的家庭、企业和城市供应能源。", "pt97.sh": "携手西门子。", "pt97.sp": "西门子的技术驱动着世界各地的工厂、电网、列车和医院。", "pt97.ih": "携手 Intuit。", "fc.l": "安全与合规", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR 一级", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "欧盟《人工智能法》", "fc.st": "进行中", "pt97.ip": "Intuit 旗下的 QuickBooks，为全球数以百万计的小企业记账。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 项全部获批。预计 2027 年 3 月开业。此后的每一次续期，都由我来跟进。"});
 // Dec 7: the footer's question box (claude.com's "How can I help you today?", for permits; its answer is at the end)
@@ -2679,10 +2735,14 @@ const CITY_PRICES = {"New York City":{"n":7,"c":1,"usd":2042},"Los Angeles":{"n"
     "chicago il": "Chicago", "芝加哥": "Chicago", "seattle wa": "Seattle", "西雅图": "Seattle", "华盛顿州西雅图": "Seattle", "boston ma": "Boston", "波士顿": "Boston", "miami fl": "Miami", "迈阿密": "Miami",
     "dallas tx": "Dallas", "达拉斯": "Dallas", "austin tx": "Austin", "奥斯汀": "Austin", "dc": "Washington, DC", "washington dc": "Washington, DC", "washington d c": "Washington, DC", "华盛顿特区": "Washington, DC",
     "atlanta ga": "Atlanta", "亚特兰大": "Atlanta", "philadelphia pa": "Philadelphia", "费城": "Philadelphia", "irvine ca": "Irvine", "尔湾": "Irvine", "phoenix az": "Phoenix", "凤凰城": "Phoenix",
-    "jersey city nj": "Jersey City", "泽西市": "Jersey City", "cupertino ca": "Cupertino", "库比蒂诺": "Cupertino", "milpitas ca": "Milpitas", "米尔皮塔斯": "Milpitas", "daly city ca": "Daly City", "戴利城": "Daly City"};
+    "jersey city nj": "Jersey City", "泽西市": "Jersey City", "cupertino ca": "Cupertino", "库比蒂诺": "Cupertino", "milpitas ca": "Milpitas", "米尔皮塔斯": "Milpitas", "daly city ca": "Daly City", "戴利城": "Daly City",
+    // the same names in Traditional characters, where they differ (a reader of /zh-hant types 紐約)
+    "紐約": "New York City", "紐約市": "New York City", "洛杉磯": "Los Angeles", "加州洛杉磯": "Los Angeles", "舊金山": "San Francisco", "聖何塞": "San Jose", "加州聖何塞": "San Jose", "休斯頓": "Houston", "得州休斯頓": "Houston",
+    "西雅圖": "Seattle", "華盛頓州西雅圖": "Seattle", "波士頓": "Boston", "邁阿密": "Miami", "達拉斯": "Dallas", "奧斯汀": "Austin", "華盛頓特區": "Washington, DC", "亞特蘭大": "Atlanta", "費城": "Philadelphia",
+    "爾灣": "Irvine", "鳳凰城": "Phoenix", "澤西市": "Jersey City", "庫比蒂諾": "Cupertino", "米爾皮塔斯": "Milpitas"};
   const BYKEY = {}; Object.keys(CITY_PRICES).forEach(c => { BYKEY[fold(c)] = c; });
   function cityOf(typed){
-    const f = fold(typed); if (!f) return null;
+    const f = fold(typedZh(typed)); if (!f) return null;
     const hit = BYKEY[f] || ALIAS[f] || BYKEY[f.replace(/ (ca|tx|ny|wa|il|ma|fl|ga|pa|az|nj|dc)$/, "")] || ALIAS[f.replace(/ (ca|tx|ny|wa|il|ma|fl|ga|pa|az|nj|dc)$/, "")];
     return hit && CITY_PRICES[hit] ? hit : null;
   }
@@ -2981,7 +3041,7 @@ track("page_view", {});
   const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，]/g, " ").replace(/\s+/g, " ").trim();
   const keysOf = c => [c[0], c[1], ...c[5]].map(fold);
   function score(q, c){
-    const f = fold(q); if (!f) return 1;
+    const f = fold(typedZh(q)); if (!f) return 1;
     const ks = keysOf(c), st = [fold(c[2]), c[3], ABBR[c[2]] || ""];
     if (fold(c[0]).startsWith(f) || c[1].startsWith(f)) return 5;
     if (ks.some(k => k.startsWith(f))) return 4;
@@ -2996,7 +3056,7 @@ track("page_view", {});
   const zh = () => (document.documentElement.lang || "").startsWith("zh");
   const nameOf = c => zh() ? c[1] : c[0];
   const subOf = c => zh() ? c[3] : c[2];
-  const bold = (label, q) => { const f = q.trim(); if (!f) return esc(label); const i = label.toLowerCase().indexOf(f.toLowerCase());
+  const bold = (label, q) => { const f = typedZh(q).trim(); if (!f) return esc(label); const i = label.toLowerCase().indexOf(f.toLowerCase());
     return i < 0 ? esc(label) : esc(label.slice(0, i)) + "<b>" + esc(label.slice(i, i + f.length)) + "</b>" + esc(label.slice(i + f.length)); };
 
   // The hero line under the box ("A restaurant in San Jose needs 11 licenses") lived with the price comparison, which
@@ -3047,7 +3107,7 @@ track("page_view", {});
     function pick(i){ const c = rows[i]; if (!c) return; inp.value = nameOf(c); picked = true; close();
       inp.dispatchEvent(new Event("input", {bubbles: true}));
       if (typeof track === "function") track("city_suggestion_pick", {source: form.dataset.src, city: c[0], typed: !!inp.value}); inp.focus(); }
-    inp.addEventListener("focus", () => { if (!picked) render(); });
+    inp.addEventListener("focus", () => { if (!picked) render(); }); if (entered(inp) && !inp.value) render();
     inp.addEventListener("click", () => { if (box.hidden) render(); });
     inp.addEventListener("input", e => { if (e.isTrusted) { picked = false; render(); } });
     inp.addEventListener("keydown", e => {
@@ -3092,10 +3152,10 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
 // to it once loaded, its fold opened first. Dropping it sent every such link to the top of /more.html (docs/LESSONS.md,
 // 2026-12-07: every "Read the case study" on /customers opened the top of /more.html).
 (function(){ let h = ""; try { h = decodeURIComponent(location.hash.slice(1)); } catch(e){}
-  if (h && !SEC_PATH[h] && document.getElementById(h)) { addEventListener("load", () => setTimeout(() => goSec(h, false), 60), {once: true}); return; }
+  if (h && !SEC_PATH[h] && document.getElementById(h)) { whenLoaded(() => setTimeout(() => goSec(h, false), 60)); return; }
   const sec = SEC_PATH[h] ? h : PATH_SEC[location.pathname.replace(/\/+$/, "") || "/"] || null;
   if (location.hash) history.replaceState(null, "", (sec ? SEC_PATH[sec] : location.pathname) + location.search);
-  if (sec && sec !== "top") addEventListener("load", () => setTimeout(() => goSec(sec, false), 60), {once: true}); })();
+  if (sec && sec !== "top") whenLoaded(() => setTimeout(() => goSec(sec, false), 60)); })();
 
 /* experts: one line per category, "Show all" opens them; phones: each case study's plan folds behind "See the plan" */
 (function(){

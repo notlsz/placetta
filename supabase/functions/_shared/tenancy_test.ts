@@ -25,6 +25,8 @@ const PROOF: Record<string, RegExp[]> = {
   "sso": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt, "admin"\)/],
   "team": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/],
   "tts": [/auth\.getUser\(/, /accessFor\(/],
+  // Odelia in Chrome (extension/): the session, then the person's role in the workspace, before the model is asked
+  "browser-step": [/auth\.getUser\(/, /accessRpc\(admin, ws, auth\.user\.id, jwt\)/, /if \(!WORKS\.has\(/],
   // every action: the session, then access_for on the workspace; a recording only from the workspace's own folder
   "voice": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /startsWith\(`\$\{a\.ws\}\/`\)/],
   "forms": [/requireUser\(req\)/, /monitor_key_ok/],
@@ -42,6 +44,12 @@ const PROOF: Record<string, RegExp[]> = {
   "partner-api": [/partner_api_auth/],
   "scim": [/scim_auth/],
   "stripe-webhook": [/handle\(req, \{/],
+  // AWS Marketplace: the owner's session for linking (the database checks they own the workspace), a shared key on the
+  // relayed license events, the monitor key on the sweep; the buyer's fulfillment token is resolved by AWS itself
+  "aws-marketplace": [/auth\.getUser\(jwt\)/, /sameKey\(req\.headers\.get\("x-placetta-aws-key"\)/, /monitor_key_ok/, /x-amzn-marketplace-token/],
+  // public on purpose, with nothing of anyone's in it: Placetta's own screen text, by keys from its catalog only (a key
+  // that isn't in it is dropped), a few calls a minute from one address
+  "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
 };
 // a function whose request handler lives in a module beside its index.ts: what that module must do
 const HANDLER: Record<string, [string, RegExp[]]> = {

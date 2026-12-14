@@ -27,7 +27,7 @@ import { licenseTierOf, SIMPLE, PLAN_STORE_YEAR_USD, TYPICAL_OPENING } from "../
 import { renewalCycle } from "../../src/renewal";
 import { tokenCount } from "../../src/odeliaMemory/retrieve";
 import { costOf } from "../../supabase/functions/_shared/ai_cost";
-import { DEST } from "../../supabase/functions/file/destinations";
+import { DEST, TEAM_ONLY } from "../../supabase/functions/file/destinations";
 import { pick, type Env, type Filing, type Route } from "../../supabase/functions/file/logic";
 import { ASSUME, VENDOR, fixedMonthUsd, stripeFee, teamUsd, GUARDRAIL, MAX_COST_PER_STORE_MONTH_USD, SOFT_COST_PER_STORE_MONTH_USD, runningCostPerStoreMonth, storeAiBudget } from "../../src/economics";
 import { requestText, MIN_CACHE_TOKENS } from "../eval/speed";
@@ -274,7 +274,10 @@ async function filingKinds(): Promise<KindRow[]> {
 /* ------------------------------------------------------------------ routes and renewals, from the registry */
 
 const ALL_ON: Env = { agencies: [], channels: ["email", "fax", "mail", "portal", "team"], portalWorker: true, dryRun: false, twoKey: 10, dailyCap: 10, fax: true, mail: true, holdMinutes: 10 };
-type RouteMix = { n: number; byRoute: Record<Route, number>; byTier: Record<string, number>; renewing: number; renewalsPerYear: number; renewalByRoute: Record<Route, number> };
+type RouteMix = { n: number; byRoute: Record<Route, number>; byTier: Record<string, number>; renewing: number; renewalsPerYear: number; renewalByRoute: Record<Route, number>; pro: number };
+/** TEAM_ONLY reasons that put a filing with a licensed professional, at the agency's counter, or with someone else
+ *  (an insurer, a surety, a customs broker), or say nothing is filed at all: not work Placetta's team does. */
+const PRO_ONLY = /licensed|architect|engineer|\bPE\b|\bRA\b|design professional|contractor|expediter|sign hanger|in-person|in person|at the final inspection|not a filing|nothing is filed|insurer reports|surety|customs broker|not a government|not an application|no government application/i;
 function fixtures(): { what: string; where: string }[] {
   const out: { what: string; where: string }[] = [];
   for (const dir of ["scripts/eval/gold", "scripts/eval/heldout"]) {
@@ -288,7 +291,7 @@ function fixtures(): { what: string; where: string }[] {
 function routeMix(): RouteMix & { stores: number } {
   const routes: Route[] = ["portal", "email", "fax", "mail", "owner", "team"];
   const zero = () => Object.fromEntries(routes.map(r => [r, 0])) as Record<Route, number>;
-  const m = { n: 0, byRoute: zero(), byTier: {} as Record<string, number>, renewing: 0, renewalsPerYear: 0, renewalByRoute: zero(), stores: 0 };
+  const m = { n: 0, byRoute: zero(), byTier: {} as Record<string, number>, renewing: 0, renewalsPerYear: 0, renewalByRoute: zero(), stores: 0, pro: 0 };
   for (const fx of fixtures()) {
     const p = previewPlan(fx.what, fx.where, "2027-03-01", { today: TODAY });
     m.stores++;
@@ -297,8 +300,16 @@ function routeMix(): RouteMix & { stores: number } {
       m.byTier[tier] = (m.byTier[tier] ?? 0) + 1;
       if (tier === "free") continue;
       const off = a.official ? formById(a.official) : undefined;
-      const f = { payload: { official: a.official }, fee_estimate: off?.fee ?? null, agent_log: [] } as unknown as Filing;
-      const route = pick(f, a.official ? DEST[a.official] : undefined, ALL_ON, { hasLogin: true, mailConnected: true });
+      const d = a.official ? DEST[a.official] : undefined;
+      // a form the agency wants signed in ink goes out once the owner has signed Placetta's packet (signed_copy): that's
+      // the owner's signature, not the team's work, and Placetta then faxes or emails it itself. Counted before 2026-12-10
+      // as if it were never signed, which sent 92 of the 566 licenses to "team" (docs/LESSONS.md, 2026-12-10)
+      const f = { payload: { official: a.official }, fee_estimate: off?.fee ?? null, agent_log: d?.signature === "wet" ? [{ kind: "signed_copy", ref: "signed.pdf" }] : [] } as unknown as Filing;
+      let route = pick(f, d, ALL_ON, { hasLogin: true, mailConnected: true });
+      // a form only a licensed architect, engineer or contractor may file, one the agency takes only in person, one an
+      // insurer, surety or broker files, or one where nothing is filed: no one at Placetta files it, so it's handed over
+      // with its packet like an owner packet, not filed by the team (TEAM_ONLY's own reasons, file/destinations.ts)
+      if (route === "team" && !d && PRO_ONLY.test(TEAM_ONLY[a.official ?? ""]?.why ?? "")) { route = "owner"; m.pro++; }
       m.n++; m.byRoute[route]++;
       // a license that renews at all: at the cycle its agency publishes when Placetta can read it (src/renewal.ts), else
       // once a year (most do; "by the tax return due date" and the like aren't read into a date, by design)

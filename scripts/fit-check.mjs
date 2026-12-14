@@ -53,10 +53,13 @@
      dock      the chatbar not centered in the content area (the scrolling column, scrollbar excluded), or the
                line above it not centered on it
      overlap   in-flow siblings that overlap, an absolutely placed control over a sibling's text, or the chatbar
-               covering the end of the page when it's scrolled to the bottom
+               covering the end of the page when it's scrolled to the bottom. A drawing that cards are meant to open
+               over (the world map's frame) is marked data-surface: its picture isn't a line of text to keep clear
      dropdown  a select or listbox trigger whose box doesn't match the shared field (.sel: height 34/38/46, radius
                12px, the 1px ring, font size for its height, room on the right for the chevron, no native arrow),
                or an open menu whose surface, items or position don't match the shared menu (.menu)
+     lone      a row of like items (the same tag and classes) that wraps and leaves its last one alone on its line,
+               under nine tenths of the row's width, while every line above holds two or more
    Pages with dropdowns are also checked in dark mode (-dark). */
 
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -190,6 +193,9 @@ function check(SIDEWAYS_OK) {
     const bs = css(box);
     if (bs.textOverflow === "ellipsis" && bs.overflowX !== "visible") continue;
     if (/^(auto|scroll)$/.test(bs.overflowX)) continue;
+    // image replacement: text pushed out of its own clipped box on purpose (text-indent:-9999px), a mask or an image
+    // drawing the words instead (the website footer's big wordmark, Dec 9). Nothing a reader sees runs out.
+    if (parseFloat(bs.textIndent) <= -999 && bs.overflowX !== "visible") continue;
     const br = box.getBoundingClientRect();
     if (br.width < 1) continue;
     const range = document.createRange(); range.selectNodeContents(n);
@@ -543,6 +549,7 @@ function align(INDENT_OK) {
       if (css(a).pointerEvents === "none") continue;
       const ar = R(a); if (!onScreen(ar)) continue;
       for (const t of flow) {
+        if (t.matches("[data-surface]")) continue;
         let boxes;
         if (t.matches("input, textarea")) { const b = inner(t); boxes = [b]; }
         else boxes = lines(t).concat(...[...t.querySelectorAll("*")].filter(x => shown(x) && inFlow(x) && !/flex|grid|block/.test(css(x).display.replace("inline-", "x"))).map(lines));
@@ -619,6 +626,27 @@ function align(INDENT_OK) {
     if (s.borderTopLeftRadius !== "10px") bad.push(`radius ${s.borderTopLeftRadius}`);
     if (s.backgroundColor !== MIST) bad.push(`highlight ${s.backgroundColor}`);
     if (bad.length) mark(i, "dropdown", bad.join(", "));
+  }
+  /* lone: a row of like items (the same tag and classes: tiles, tabs, pills) that wraps and leaves its last one alone on
+     its line, under nine tenths of the row's width, while every line above holds two or more. Three times on 2026-12-09
+     (the sixth story's related tile, /more.html's seventh tab, Home's seventh start at 768), each caught by eye
+     (docs/LESSONS.md): a last item that takes its whole row is a rule, not an orphan, so it passes. */
+  for (const el of all) {
+    if (!shown(el)) continue;
+    const s = css(el);
+    if (!((/flex/.test(s.display) && s.flexDirection.startsWith("row") && s.flexWrap === "wrap") || /grid/.test(s.display))) continue;
+    const items = kids(el).filter(inFlow);
+    if (items.length < 3 || new Set(items.map(k => `${k.tagName}.${[...k.classList].sort().join(".")}`)).size !== 1) continue;
+    const rows = [];
+    for (const k of items) { const r = R(k); let row = rows.find(x => Math.abs(x.top - r.top) <= 4); if (!row) rows.push(row = { top: r.top, n: [] }); row.n.push(r); }
+    if (rows.length < 2) continue;
+    rows.sort((a, b) => a.top - b.top);
+    const last = rows[rows.length - 1];
+    const width = inner(el).right - inner(el).left, ls = css(items[items.length - 1]);
+    // a grid item placed across every column (grid-column: 1 / -1) takes its row by rule, even centered and narrow
+    const spans = /grid/.test(s.display) && (ls.gridColumnEnd === "-1" || (/^span (\d+)$/.exec(ls.gridColumnEnd)?.[1] ?? 0) >= s.gridTemplateColumns.split(" ").length);
+    if (last.n.length !== 1 || rows.slice(0, -1).some(x => x.n.length < 2) || last.n[0].width >= width * .9 || spans) continue;
+    mark(items[items.length - 1], "lone", `the last of ${items.length} sits alone on its line`);
   }
   return out;
 }
@@ -745,6 +773,15 @@ const STATES = [
     return (await p.locator(".vl-wrap .menu").count()) > 0;
   } },
   { name: "ws-menu", go: async p => { await open(p, ""); const w = p.locator("button.wsname:not(:disabled)"); if (!(await w.count())) return false; return viaMenu(p, "button.wsname"); } },
+  /* Home's starts and the sheet each opens (src/StartSheet.tsx; the founder, 2026-12-09: licenses, permits, trademarks,
+     patents, EIN and ITIN): the patent's three fees on one line, the ITIN's two choices, the trademark's and the visa's */
+  ...[["patent", /^Patent$/], ["itin", /^ITIN$/], ["tm", /^Trademark$/], ["visa", /^Get a visa$/]].map(([k, re]) => ({ name: "start-" + k, go: async p => {
+    await open(p, "");
+    const b = p.locator(".hm-start-g button").filter({ hasText: re });
+    if (!(await b.count())) return false;
+    await b.first().scrollIntoViewIfNeeded(); await b.first().click(); await settle(p);
+    return (await p.locator(".st-body").count()) > 0;
+  } })),
   { name: "settings-billing-budgets", go: async p => {
     await open(p, "settings/billing");
     await clickText(p, "Let Odelia suggest from the opening plan"); await clickText(p, "Add a budget");
@@ -805,8 +842,13 @@ const STATES = [
   } },
   { name: "playbooks-open", go: async p => { await open(p, "odelia/playbooks"); return click(p, ".pb-tog"); } },
   { name: "work-open", go: async p => { await open(p, "odelia/work"); for (const t of await p.locator(".job-more").all()) await t.click().catch(() => {}); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
-  { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store"); } },
-  { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
+  { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
+  { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
+  // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
+  // glides the map to it and opens its card (the waits are the glide's .9s)
+  { name: "stores-map-world", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-places button"))) return false; await p.waitForTimeout(1000); return true; } },
+  { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
+  { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
@@ -827,10 +869,17 @@ const STATES = [
   { name: "stores-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="check"]'); } },
   { name: "stores-check-list", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Flushing, NY"); return clickText(p, "Check my stores"); } },
   { name: "stores-check-gaps", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); if (!(await click(p, '.stl-own[data-open="check"]'))) return false; await p.locator(".sc-f input").first().fill("Irvine, CA"); if (!(await clickText(p, "Check my stores"))) return false; return clickText(p, "Show my gaps"); } },
+  // the license report (Dec 9): every location, then one location picked in its bar
+  { name: "license-report", go: async p => { await open(p, "permits"); if (!(await click(p, 'button:has-text("License report")'))) return false; await p.waitForSelector(".lr-root .lr-row"); return true; } },
+  { name: "license-report-store", go: async p => {
+    await open(p, "permits"); if (!(await click(p, 'button:has-text("License report")'))) return false;
+    await p.waitForSelector(".lr-root .lr-row"); if (!(await click(p, ".lr-loc .sel"))) return false;
+    await p.locator(".pk-pop li[role=option], .pk-sheet li[role=option]").nth(1).click(); await p.waitForTimeout(300); return true;
+  } },
   // Licenses is one list (Dec 9, round 2): a row of each group opens its drawer
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-open"); } },
-  { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-agency .lg-open, .lg-waiting .lg-open"); } },
-  { name: "app-drawer-done", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-done .lg-open"); } },
+  { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-agency, .lg-r-waiting"); } },
+  { name: "app-drawer-done", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-done"); } },
   ...[0, 1, 2].map(step => ({ name: "tour" + (step ? "-step" + (step + 1) : ""), go: async p => {
     await p.evaluate(() => { try { for (const k of Object.keys(localStorage)) if (/tour/i.test(k)) localStorage.removeItem(k); } catch { /* blocked */ } });
     await p.goto(URL_); await p.waitForTimeout(1200);

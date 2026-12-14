@@ -38,7 +38,7 @@ sweep and the tests all call the same code, so they all see the same findings.
   what the line check, the missing-items list and the filled-form gate don't already show.
 - **Autopilot:** the same holds are a `check` Need, so a held filing never goes out alone (`src/autopilot.ts`).
 - **The server, every 30 minutes:** `tick()` calls `monitor {action:"sentinel"}` (migration
-  `20261209150000_sentinel`). It runs `review` on every workspace and writes `public.sentinel_findings`, one row per
+  `20261214070000_sentinel`). It runs `review` on every workspace and writes `public.sentinel_findings`, one row per
   finding:
   - a finding seen again moves `last_seen`;
   - a fixed one gets `resolved_at`;

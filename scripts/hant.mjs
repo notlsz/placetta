@@ -9,14 +9,19 @@
      build, with the sitemap site/sitemaps/guides-zh-hant.xml.
 
    Each Traditional page names itself canonical, keeps the Simplified, English and Traditional hreflang set its Simplified
-   twin carries, links to Traditional pages, and carries data-zh-script="hant" so hant.js keeps whatever the page draws
-   later in Traditional; its 简体 switch goes back to the Simplified address. */
+   twin carries, links to Traditional pages, and carries data-zh-script="hant": site/hant.js converts nothing on it
+   (a second conversion turned 佛羅里達州 into 佛羅裡達州; docs/LESSONS.md, 2026-12-10), so the scripts and data files it
+   reads are written in Traditional too (hantScript, hantData); its 简体 switch goes back to the Simplified address. */
 import vm from "node:vm";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 let CONV = null;
+/** OpenCC reads 天后 (the goddess) and 元后 (an empress) as words, so the search pages said "提交申請 22 天后即可開業" and
+ *  "超過 100 美元后" in Simplified 后 (Dec 9, bug hunt). The same rule as site/hant.js after() and src/hantText.ts hantAfter. */
+export const hantAfter = s => s.replace(/([0-9\uFF10-\uFF19一二三四五六七八九十百千万萬两兩几幾数數半多今明昨前每那这這当當整聊些个個第期拜]\s*)天后(?![宫宮站庙廟诞誕娘古])/g, "$1天後")
+  .replace(/([0-9\uFF10-\uFF19十百千万萬美港欧歐加澳日新台韩韓坡币幣]\s*)元后/g, "$1元後");
 /** The cn → tw converter from the site's own copy of OpenCC (site/vendor/opencc-cn2t.js). */
 export function toHant(s) {
   if (!CONV) {
@@ -26,8 +31,18 @@ export function toHant(s) {
     const OpenCC = sandbox.OpenCC ?? sandbox.module.exports;
     CONV = OpenCC.Converter({ from: "cn", to: "tw" });
   }
-  return CONV(s);
+  return hantAfter(CONV(s));
 }
+
+/** A page's own script in Traditional characters (site/landing.js → site/landing.hant.js, for /zh-hant). The Traditional
+ *  page arrived in Traditional, then its script wrote its Simplified words over it and site/hant.js converted them
+ *  back with a 1 MB dictionary: every reader saw Simplified first and waited for both (docs/LESSONS.md, 2026-12-10).
+ *  With the words already Traditional in the script, nothing is converted while the page loads. The tables it matches
+ *  typed names against become Traditional too, and the script reads what is typed in Traditional (its typedZh). */
+export const hantScript = js => toHant(js);
+/** A data file the Traditional page reads (the landing's plan files, site/guides/plan/*.hant.json): its Chinese in
+ *  Traditional, its links to the Traditional guides. */
+export const hantData = json => toHant(json).replace(/\/guides\/zh(?=[\/"])/g, "/guides/zh-hant");
 
 /** The Traditional address of a Simplified one: /zh → /zh-hant, /guides/zh/… → /guides/zh-hant/…; anything else unchanged. */
 export const hantPath = p => p === "/zh" ? "/zh-hant" : p.replace(/^\/guides\/zh(?=\/|$)/, "/guides/zh-hant");
@@ -51,6 +66,8 @@ export function hantPage(html, { zhPath, origin }) {
   h = h.replace(new RegExp(`(<link rel="canonical" href="|<meta property="og:url" content="|"@id":"|"url":"|"item":"|href=")(${esc(origin)})?${esc(zhPath)}(?=[#"])`, "g"), `$1$2${hPath}`);
   // every other address of a Chinese guide (links, JSON-LD, the citation snippet), absolute or from the root
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
+  // a guide's own script, in Traditional (buildGuides writes it)
+  h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');
   h = h.replace(/<html lang="zh-CN"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${zhPath}"`)
     .replace(/<meta property="og:locale" content="zh_CN">/, '<meta property="og:locale" content="zh_TW">')
     .replace(/"inLanguage":"zh-CN"/g, '"inLanguage":"zh-Hant"');
@@ -72,6 +89,7 @@ export async function buildGuides() {
     writeFileSync(out, hantPage(readFileSync(f, "utf8"), { zhPath: zhPath.replace(/\/index\.html$/, "/"), origin: ORIGIN }));
     n++;
   }
+  writeFileSync("site/guides/guides.hant.js", hantScript(readFileSync("site/guides/guides.js", "utf8")));
   // the sitemap: every Simplified guide the sitemaps list, at its Traditional address, with the same date
   const rows = [];
   for (const m of readdirSync("site/sitemaps").filter(f => /^guides-(?!zh-hant).+\.xml$/.test(f)).sort())
@@ -83,3 +101,33 @@ export async function buildGuides() {
 
 // run directly (not when bundled into the guides build, which imports the helpers above)
 if (/[\\/]hant\.mjs$/.test(process.argv[1] ?? "") && import.meta.url === pathToFileURL(process.argv[1]).href) await buildGuides();
+
+/* The 简 / 繁 switch written into the page, the same markup site/hant.js would make a moment after the page drew: the
+   header no longer widens by a button once it's on screen (a layout shift of about 0.0001 on every page; docs/LESSONS.md,
+   2026-12-10). hant.js finds the pair already there (partner()) and only wires it. Idempotent: a switch already marked
+   data-hant-done is left as it is. */
+const ZH_BUTTON = /<button((?:(?!data-script|data-hant-done)[^>])*?)\sdata-lang="zh"((?:(?!data-script|data-hant-done)[^>])*)>(中文|简体中文|簡體中文)<\/button>/g;
+export function hantSwitches(html) {
+  return html.replace(ZH_BUTTON, (m, a1, a2, label, at) => {
+    const attrs = `${a1} data-lang="zh"${a2}`;
+    const back = html.slice(Math.max(0, at - 600), at);
+    const opens = [...back.matchAll(/<(div|span|ul|nav|li)\b[^>]*>/g)];
+    const box = opens.length ? opens[opens.length - 1][0] : "";
+    const long = label.length > 2 || /role="(menuitem|option)"/.test(attrs) || /mslang|role="(menu|listbox)"/.test(box);
+    const b = `<button${attrs} data-hant-done="1" data-no-hant="" lang="zh-Hans">${long ? "简体中文" : "简"}</button>`;
+    const tAttrs = attrs.replace(/\sid="[^"]*"/, "").replace(/aria-pressed="true"/, 'aria-pressed="false"');
+    const t = `<button${tAttrs} data-hant-done="1" data-no-hant="" data-script="hant" lang="zh-Hant">${long ? "繁體中文" : "繁"}</button>`;
+    // in a list item: a list item of its own after it
+    const li = /<li\b[^>]*>\s*$/.exec(back);
+    if (li && /^\s*<\/li>/.test(html.slice(at + m.length))) return `${b}</li>${li[0].trim()}${t}`;
+    // after a "/" between EN and 中文: the same "/" again, then 繁; with no "/" before it (or one already after it), 繁 alone
+    const after = html.slice(at + m.length);
+    const sepAfter = /^<span\b[^>]*>[^<]*\/[^<]*<\/span>/.test(after);
+    const sepBefore = /(<span\b[^>]*>[^<]*\/[^<]*<\/span>)$/.exec(back);
+    return sepAfter || !sepBefore ? b + t : b + sepBefore[1] + t;
+  });
+}
+/** The page as it was before hantSwitches, for the hash that dates a page: writing the switch isn't a change of content. */
+export function hantUnswitch(html) {
+  return html.replace(/<button([^>]*?) data-hant-done="1" data-no-hant="" lang="zh-Hans">(?:简|简体中文)<\/button>(?:<\/li><li\b[^>]*>|<span\b[^>]*>[^<]*\/[^<]*<\/span>)?<button[^>]*data-script="hant"[^>]*>(?:繁|繁體中文)<\/button>/g, (m, a) => `<button${a}>中文</button>`);
+}

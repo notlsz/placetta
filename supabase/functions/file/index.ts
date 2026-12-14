@@ -39,7 +39,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { asAgent, nameOnPaper, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, rerouteToGlove, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -192,7 +192,7 @@ async function toTeamAsAgent(f: Filing) {
 /** White glove (logic.ts whiteGlove): no route Odelia may use on her own, so a Placetta specialist files it by hand. It
     goes on the team's queue (a "handoff" task, the detail marked white_glove) and the owner is told who has it; nothing
     comes back to them unless the agency needs their signature or its fee. */
-async function toWhiteGlove(f: Filing) {
+async function toWhiteGlove(f: Filing, expect: Record<string, unknown> = {}) {
   const t = f.title.en || f.payload.official || "a filing";
   // when a specialist starts (whiteGloveDue: within the business hour, or 10am the next business morning); the queue
   // counts down to it, and the monitor reminds the team 30 minutes before and tells everyone at the time
@@ -200,7 +200,7 @@ async function toWhiteGlove(f: Filing) {
   await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt });
   const line = whiteGloveLine(dueAt);
   return view(await step(f, log(line.en, line.zh, "white_glove"),
-    { channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
+    { ...expect, channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
 }
 
 async function needsYou(f: Filing, en: string, zh: string, handoff_url: string | null = null, kind = "needs_you") {
@@ -370,6 +370,16 @@ async function selfFiledCount(official: string): Promise<number> {
   return count ?? 0;
 }
 
+/** Whether this form's filings still wait for Placetta's check: logic.ts reviewDue, over its self-filings and its
+    latest checked filings. */
+async function reviewDueFor(official: string, cap: number): Promise<boolean> {
+  const n = await selfFiledCount(official);
+  if (n >= cap) return false;
+  const { data, error } = await admin.from("filings").select("agent_log").eq("payload->>official", official).order("updated_at", { ascending: false }).limit(40);
+  if (error) throw new Error(`recent filings failed: ${error.code ?? ""}`);
+  return reviewDue(n, cap, (data ?? []) as Pick<Filing, "agent_log">[]);
+}
+
 async function signedUrl(path: string): Promise<string> {
   const { data, error } = await admin.storage.from("documents").createSignedUrl(path, 3600);
   if (error || !data?.signedUrl) throw new Error("Couldn't make a link to the form.");
@@ -436,7 +446,7 @@ async function holdForTeam(f: Filing, d: Dest): Promise<ReturnType<typeof view> 
   if (e.dryRun) {
     return await toYou(f, bi("Placetta's sending is paused for testing, so nothing was sent.", "快哉的自动发送正处于测试暂停中，未实际发送。"));
   }
-  if (!teamApproved(f) && (await selfFiledCount(f.payload.official!)) < e.twoKey) {
+  if (!teamApproved(f) && (await reviewDueFor(f.payload.official!, e.twoKey))) {
     const g = await step(f, log("Placetta checks the first filings of each form before Odelia sends them on her own, and this one is in that check. Nothing for you to do: it goes once checked, usually within a business day. If it takes longer than a day, Odelia gives it to you to send.",
       "Odelia 自动提交每种表格的前几份时，快哉会先核对，这一份正在核对中。您无需操作：核对后即发送，通常在一个工作日内。若超过一天，Odelia 会把材料交给您自行提交。", "review_wait"), { agent_state: "handoff" });
     await teamTask(g, "review", `Two-key review before Placetta sends ${f.payload.official} (${f.channel}). Approve or take it over.`, { source: d.source });
@@ -705,7 +715,7 @@ async function start(f: Filing, req: Request, by: string, resubmit = false) {
   const d = destFor(f.payload.official, f.payload);
   const scope = selfFileScope(f, e, d);
   if (!synth && asAgent(f) && (!scope || !d || d.owner || d.signature === "wet")) return await toTeamAsAgent(f);
-  if (!synth && whiteGlove(f, d)) return await toWhiteGlove(f);
+  if (!synth && (whiteGlove(f, d) || gloveUntilOn(d, e, !!scope))) return await toWhiteGlove(f);
   if (!synth && !scope) return await toYou(f, bi("Placetta doesn't send this form to the agency by itself yet.", "快哉暂时不会自动向机构提交这份表格。"));
   const ePick = synth ? { ...e, channels: ["email", "fax", "mail", "portal"] as typeof e.channels, portalWorker: true, fax: true, mail: true } : e;
   // Where it would go decides what is checked: the filled form and its signature only travel by email, fax and mail.
@@ -1238,6 +1248,12 @@ async function reroute(f: Filing) {
   const problems = route === "team" ? [] : check(f, d, { docPaths: await docPaths(f) }, route);
   // why the agency's site isn't used: it failed, or the worker didn't wake in time (logic.ts rerouteLead)
   const { lead, sends } = rerouteLead(f);
+  // a form a specialist filed until its portal was read (Dest.gloveUntilOn): with the site failed and no other way Odelia
+  // sends on, the specialist files it again, never the owner (logic.ts rerouteToGlove)
+  if (rerouteToGlove(d, route, problems.length)) {
+    await closeHandoffTasks(f);
+    return await toWhiteGlove(f, was);
+  }
   if (route === "team" || problems.length) {
     const why = route === "team" ? whyYours(f, d ? { ...d, portal: undefined } : d, e, await facts(f, d)) : { en: `It can't go another way yet: ${problems.map((p) => p.en).join(". ")}.`, zh: `暂时无法改用其他方式：${problems.map((p) => p.zh).join("；")}。` };
     await closeHandoffTasks(f);

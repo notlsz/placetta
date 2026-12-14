@@ -3,7 +3,9 @@ import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { actOnNews, type CarryFiling, type CarryIO, type ChaseIO, type NewsIn, type Outbox, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "./carry_run.ts";
 
 const b = (en: string, zh = en) => ({ en, zh });
-function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean } = {}) {
+type Row = Awaited<ReturnType<CarryIO["docs"]>>[number];
+const row = (id: string, name: string, x: Partial<Row> = {}): Row => ({ id, app_id: null, name, path: `w1/${id}/${name}`, source: "customer", created_at: "2026-10-01T00:00:00Z", ...x });
+function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean; docs?: Row[] } = {}) {
   const log: string[] = [];
   const out: Outbox[] = [];
   let state: Record<string, unknown> = { deadlines: [], bookings: [] };
@@ -13,6 +15,8 @@ function fake(o: { agent?: boolean; refuse?: boolean; start?: boolean } = {}) {
     update: async (u) => { if (seen.has("u:" + u.dedupe)) return false; seen.add("u:" + u.dedupe); log.push(`update ${u.title.en} | ${u.body?.en ?? ""}`); return true; },
     teamTask: async (_f, _ws, title) => { log.push(`team ${title}`); },
     setStatus: async (f, s) => { log.push(`status ${f.id} ${s}`); return true; },
+    docs: async () => o.docs ?? [],
+    quietStage: async (f, s, day, title) => { log.push(`quiet ${f.id} ${s} ${day} ${title.en}`); },
     setLicense: async (f, l) => { log.push(`license ${f.id} ${l.path} ${l.number} ${l.expires}`); },
     saveState: async (_ws, fn) => { const n = fn(state); if (n) state = n; },
     start: async (_ws, prompt, title) => { log.push(`run ${title.en}: ${prompt}`); return o.start === false ? null : "run-1"; },
@@ -191,4 +195,56 @@ Deno.test("the outbox goes once its window is over, with its files; a missing fi
   assertEquals(r, { sent: 1, failed: 1 });
   assertEquals(sent, ["a@x.gov m1 1"]);
   assertEquals(done, ["o1 true prov-1", "o2 false null attachment unreadable: Gone.pdf"]);
+});
+
+Deno.test("a paper in Documents answers the agency though the saved state never listed it", async () => {
+  // what an owner adds on the Documents page, and a licence swept from their inbox, are rows in the documents table only
+  const t = fake({ docs: [row("r1", "Certificate of Insurance.pdf"), row("r2", "CP 575.pdf", { source: "agency", kind: "ein" })] });
+  const r = await actOnNews(news({ kind: "rfi", asks: ["Certificate of insurance", "EIN letter from the IRS"], replyTo: "clerk@sccgov.org", replyToAgency: true }), t.io);
+  assertEquals(r.route, "send_as_agent");
+  assertEquals(t.out[0].attachments.map((a) => a.path), ["w1/r1/Certificate of Insurance.pdf", "w1/r2/CP 575.pdf"]);
+  assert(!t.log.some((l) => l.startsWith("update One question")));
+});
+
+Deno.test("an ask Odelia answers never tells the owner to act: the stage is quiet before the filing moves", async () => {
+  const t = fake();
+  await actOnNews(news({ kind: "rfi", asks: ["A copy of the lease"], replyTo: "clerk@sccgov.org", replyToAgency: true }), t.io);
+  const quiet = t.log.findIndex((l) => l.startsWith("quiet f1 needs_info 2026-10-28")), moved = t.log.indexOf("status f1 needs_info");
+  assert(quiet >= 0 && moved > quiet, t.log.join("\n"));
+  // what only the owner can give is still announced to them
+  const u = fake();
+  const r = await actOnNews(news({ kind: "rfi", asks: ["Notarized affidavit of ownership"], replyTo: "clerk@sccgov.org", replyToAgency: true }), u.io);
+  assertEquals([r.route, r.status], ["ask_owner", "needs_info"]);
+  assert(!u.log.some((l) => l.startsWith("quiet")));
+});
+
+Deno.test("a file a person should look at first is drafted for the owner's tap, never sent on its own", async () => {
+  for (const ask of ["A fully executed lease", "A lease signed by both parties", "The lease showing the suite number"]) {
+    const t = fake();
+    const r = await actOnNews(news({ kind: "rfi", asks: [ask], replyTo: "clerk@sccgov.org", replyToAgency: true, subject: "HP-123456" }), t.io);
+    assertEquals([ask, r.route, t.out.length], [ask, "draft_for_owner", 0]);
+    const run = t.log.find((l) => l.startsWith("run "))!;
+    assert(/attach set to "Lease 2026.pdf"/.test(run) && /review_documents/.test(run) && /subject "Re: HP-123456"/.test(run), run);
+  }
+});
+
+Deno.test("a letter code can't fully place is read by Odelia before the owner is asked; only if no run starts is the owner asked", async () => {
+  const words = "Please send a copy of the lease and the exhaust balancing report.";
+  const n = news({ kind: "rfi", asks: ["a copy of the lease", "the exhaust balancing report"], words, replyTo: "clerk@sccgov.org", replyToAgency: true });
+  const t = fake();
+  assertEquals((await actOnNews(n, t.io)).route, "read");
+  const run = t.log.find((l) => l.startsWith("run "))!;
+  assert(/balancing report/.test(run) && /find_documents/.test(run) && /Never file, pay or send/.test(run) && run.length < 4000);
+  assert(!t.log.some((l) => l.startsWith("update One question")) && t.out.length === 0);
+  const u = fake({ start: false });
+  assertEquals((await actOnNews(n, u.io)).route, "ask_owner");
+  assert(u.log.some((l) => l.startsWith("update One question") && /balancing report/.test(l)));
+  // the letter names a paper the asks left out: not sent half answered
+  const v = fake();
+  assertEquals((await actOnNews({ ...n, asks: ["a copy of the lease"], words: "Please send a copy of the lease. Our file shows no menu." }, v.io)).route, "read");
+  assertEquals(v.out.length, 0);
+  // words held back for instructions aimed at an AI never reach a run
+  const h = fake();
+  const held = await actOnNews({ ...n, asks: [], held: true }, h.io);
+  assert(held.route === "ask_owner" && !h.log.some((l) => l.startsWith("run ")));
 });

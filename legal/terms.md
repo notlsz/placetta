@@ -1,8 +1,8 @@
 # Terms of Service
 
-Last updated: 2026-12-06
+Last updated: 2026-12-09
 
-Effective date: 2026-12-06. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
+Effective date: 2026-12-09. If you accepted an earlier version, this version applies to you from the day you accept it in the app, or from 30 days after we notify you of it by email or in the app if you keep using the service after then, whichever comes first. Until then, the previous version applies.
 
 These terms are an agreement between you and Placetta Inc. ("Placetta", "we", "us"). They cover your use of placetta.com, the Placetta app, and texts and calls with Odelia, Placetta's AI agent (together, the "service"). "You" means the business you represent and the people who use the service for it.
 
@@ -151,7 +151,7 @@ When an agency denies an application, revokes a license or issues a fine, Placet
 
 ## Government fees
 
-Government, agency and notary fees are at cost. You pay them directly to each agency, using the payment link we send you. Placetta never marks them up and never keeps any part of them. Fees that professionals bill you directly are also separate from Placetta's fees.
+Government, agency and notary fees are at cost. You pay them directly to each agency, using the payment link we send you. Placetta never marks them up and never keeps any part of them. When a rejection because of Placetta's fault costs you one, Placetta pays it back, as "Charged on the agency's decision" explains. Fees that professionals bill you directly are also separate from Placetta's fees.
 
 ## Plans and billing
 
@@ -178,13 +178,13 @@ New licenses and complex licenses are charged on the agency's decision, not when
 
 **Not Placetta's fault** means any of these: the zoning where the store is does not allow it; the business is not eligible under the law; information you or your business gave was wrong or incomplete; or you withdrew the application.
 
-**Placetta's fault** means a mistake Placetta made in the filing: a wrong value, the wrong form, or a missing document Placetta should have asked you for. If an agency rejects a filing because of Placetta's fault, you pay nothing for it, and we refund anything you paid Placetta for that filing.
+**Placetta's fault** means a mistake Placetta made in the filing: a wrong value, the wrong form, or a missing document Placetta should have asked you for. If an agency rejects a filing because of Placetta's fault, you pay nothing for it: we refund anything you paid Placetta for that filing, and if the agency keeps its fee for that filing, or charges it again when the corrected filing goes back in, we pay you that amount back. We pay both in money, never as a credit.
 
-The app shows you the reason our team recorded, with a note, and you can dispute it with one tap. Our team reviews every dispute. If we agree it was Placetta's fault, we refund the fee.
+The app shows you the reason our team recorded, with a note, and you can dispute it with one tap. Our team reviews every dispute. If we agree it was Placetta's fault, we refund the fee and pay back the agency's fee as above.
 
 If your bank asks you to confirm a charge, we send the owners Stripe's payment link. If a charge fails, Stripe tries again and we tell the owners, as for any failed payment.
 
-Government and agency fees are separate. They are paid to the agency, Placetta never refunds them, and any refund of them follows the agency's rules.
+Government and agency fees are separate. They are paid to the agency, and the agency's rules decide whether it refunds them. Placetta pays one back itself only when a rejection because of Placetta's fault cost you that fee, as above.
 
 These rules apply to new licenses and complex licenses an owner approves from the effective date of these terms. A fee paid before then keeps the terms it was paid under, except that a rejection because of Placetta's fault is refunded as above.
 
@@ -203,10 +203,10 @@ If a payment fails, we tell the owners. Until it is paid, the plan's Odelia allo
 ## Refunds
 
 - Store plan fees are paid in advance, for the year or the month. Cancelling stops the next renewal; it does not refund the current term, except as "Changes to these terms" says or where the law requires a refund.
-- A renewal fee pays for that one filing. Once Placetta has submitted it, the fee is earned, whatever the agency decides.
-- A new license or complex license fee is charged and refunded as "Charged on the agency's decision" explains: if the agency rejects the filing because of Placetta's fault, you pay nothing for it and anything paid is refunded; if it rejects it for a reason that is not Placetta's fault, the fee is charged and is not refunded.
+- A renewal fee pays for that one filing. Once Placetta has submitted it, the fee is earned, whatever the agency decides, unless the agency rejects it because of Placetta's fault: then the renewal fee is refunded and the agency's fee is paid back as "Charged on the agency's decision" explains.
+- A new license or complex license fee is charged and refunded as "Charged on the agency's decision" explains: if the agency rejects the filing because of Placetta's fault, you pay nothing for it, anything paid is refunded and an agency fee the mistake cost you is paid back; if it rejects it for a reason that is not Placetta's fault, the fee is charged and is not refunded.
 - If Placetta declines to submit a filing you paid for, or cannot submit it, and you don't want us to try again, we refund that filing's fee. Ask at support@placetta.com.
-- Government fees are paid to the agency, and any refund of them follows the agency's rules.
+- Government fees are paid to the agency, and the agency's rules decide whether it refunds them. When a rejection because of Placetta's fault costs you one, Placetta pays it back, as above.
 
 ## Plans from before
 
@@ -309,7 +309,7 @@ This section does not limit a commitment these terms make expressly, such as tha
 - **NEITHER SIDE IS LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY OR PUNITIVE DAMAGES, OR FOR LOST PROFITS, REVENUE, RENT, DATA OR GOODWILL, EVEN IF IT WAS TOLD THEY WERE POSSIBLE.**
 - **PLACETTA IS NOT LIABLE FOR THE DECISIONS, ACTIONS OR DELAYS OF ANY AGENCY, FOR AN APPLICATION THAT IS REJECTED OR DELAYED, OR FOR A LICENSE OR PERMIT THAT LAPSES, OR FOR THE FINES, PENALTIES, LATE FEES, CLOSURES OR DELAYED OPENINGS THAT RESULT. WHERE THE LAW DOES NOT ALLOW THIS, THOSE LOSSES ARE SUBJECT TO THE LIMIT ABOVE.**
 
-**THESE LIMITS APPLY TO CLAIMS IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR ANY OTHER LEGAL THEORY, AND EVEN IF A LIMITED REMEDY FAILS OF ITS ESSENTIAL PURPOSE.** They do not apply to your obligation to pay fees, to your indemnity obligations, or to your breach of "Placetta's service" or "Fair use of Odelia". They also do not limit liability that the law does not allow to be limited or excluded, such as liability for fraud, gross negligence, willful misconduct, or willful injury to a person or property.
+**THESE LIMITS APPLY TO CLAIMS IN CONTRACT, TORT (INCLUDING NEGLIGENCE), STRICT LIABILITY OR ANY OTHER LEGAL THEORY, AND EVEN IF A LIMITED REMEDY FAILS OF ITS ESSENTIAL PURPOSE.** They do not apply to your obligation to pay fees, to your indemnity obligations, or to your breach of "Placetta's service" or "Fair use of Odelia", and they do not reduce what "Charged on the agency's decision" promises when an agency rejects a filing because of Placetta's fault. They also do not limit liability that the law does not allow to be limited or excluded, such as liability for fraud, gross negligence, willful misconduct, or willful injury to a person or property.
 
 Placetta's fees reflect these limits. They are an essential part of the bargain between you and Placetta.
 
@@ -413,9 +413,9 @@ Website: placetta.com
 
 # 服务条款
 
-最后更新：2026-12-06
+最后更新：2026-12-09
 
-生效日期：2026-12-06。如您已接受过上一版本，本版本自您在应用中接受之日起对您适用；如您在我们通过邮件或应用内通知您满 30 天后继续使用本服务，则自该日起适用，以两者中较早者为准。在此之前，继续适用上一版本。
+生效日期：2026-12-09。如您已接受过上一版本，本版本自您在应用中接受之日起对您适用；如您在我们通过邮件或应用内通知您满 30 天后继续使用本服务，则自该日起适用，以两者中较早者为准。在此之前，继续适用上一版本。
 
 本条款是您与 Placetta Inc.（中文名称“快哉”，下称“快哉”或“我们”）之间的协议，适用于您对 placetta.com、快哉应用，以及与快哉 AI 智能体 Odelia 之间的短信和通话（合称“本服务”）的使用。“您”指您所代表的企业及代表该企业使用本服务的人员。
 
@@ -564,7 +564,7 @@ Odelia 是软件，不是真人。
 
 ## 政府规费
 
-政府、机构和公证费用均按实际金额收取。您通过我们发送的付款链接，直接支付给各机构。快哉绝不加价，也绝不从中留取任何部分。专业人士直接向您收取的费用，也与快哉的服务费分开。
+政府、机构和公证费用均按实际金额收取。您通过我们发送的付款链接，直接支付给各机构。快哉绝不加价，也绝不从中留取任何部分。如因快哉失误被拒绝而令您损失某项规费，由快哉按“按机构决定收费”所述赔付。专业人士直接向您收取的费用，也与快哉的服务费分开。
 
 ## 套餐与计费
 
@@ -591,13 +591,13 @@ Odelia 是软件，不是真人。
 
 **非快哉失误** 指以下任一情况：门店所在地的分区规定不允许；该企业依法不符合资格；您或您的企业提供的信息有误或不完整；或您撤回了申请。
 
-**快哉失误** 指快哉在申报中出现的错误：数值有误、表格选错，或遗漏了快哉本应请您提供的文件。如机构因快哉失误拒绝申报，您无需为此付费，您已为该申报向快哉支付的费用也将全额退还。
+**快哉失误** 指快哉在申报中出现的错误：数值有误、表格选错，或遗漏了快哉本应请您提供的文件。如机构因快哉失误拒绝申报，您无需为此付费：您已为该申报向快哉支付的费用将全额退还；如机构不退还该申报的规费，或在更正后重新提交时再次收费，这笔金额也由快哉赔付给您。两者均实际支付给您，绝不折算为抵用额。
 
-应用会向您显示我们团队记录的原因及说明，您可以一键提出异议。我们的团队会审核每一项异议；如我们认定属于快哉失误，将退还该费用。
+应用会向您显示我们团队记录的原因及说明，您可以一键提出异议。我们的团队会审核每一项异议；如我们认定属于快哉失误，将退还该费用，并按上文赔付机构规费。
 
 如您的银行要求您确认某笔扣款，我们会把 Stripe 的付款链接发送给所有者。如扣款失败，Stripe 会再次尝试，我们也会像处理任何付款失败一样通知所有者。
 
-政府和机构规费另行支付：直接付给机构，快哉从不退还，是否退还按机构的规定办理。
+政府和机构规费另行支付：直接付给机构，机构是否退还按机构的规定办理。只有在因快哉失误被拒绝、令您损失这笔规费时，快哉才会按上文自行赔付。
 
 上述规则适用于所有者自本条款生效之日起批准的新执照和复杂执照。在此之前已支付的费用，仍按支付时的条款处理；但因快哉失误被拒绝的，按上文退还。
 
@@ -616,10 +616,10 @@ Odelia 是软件，不是真人。
 ## 退款
 
 - 门店方案费用按年或按月预付。取消会停止下一次续费，但不退还当期费用，除非“条款变更”另有规定或法律要求退款。
-- 每项续期费用对应该项申报。快哉提交该申报后，无论机构作出何种决定，该费用均不退还。
-- 新执照或复杂执照的费用按“按机构决定收费”所述收取和退还：如机构因快哉失误拒绝该申报，您无需付费，已付费用全额退还；如机构因非快哉失误的原因拒绝，则收取该费用且不予退还。
+- 每项续期费用对应该项申报。快哉提交该申报后，无论机构作出何种决定，该费用均不退还；但机构因快哉失误拒绝的，续期费用全额退还，机构规费按“按机构决定收费”所述赔付。
+- 新执照或复杂执照的费用按“按机构决定收费”所述收取和退还：如机构因快哉失误拒绝该申报，您无需付费，已付费用全额退还，因此损失的机构规费也由快哉赔付；如机构因非快哉失误的原因拒绝，则收取该费用且不予退还。
 - 如快哉拒绝提交或无法提交您已付费的申报，且您不希望我们再次尝试，我们将退还该项申报的费用。请发邮件至 support@placetta.com 申请。
-- 政府规费支付给机构，是否退还按机构的规定办理。
+- 政府规费支付给机构，机构是否退还按机构的规定办理。如因快哉失误被拒绝而令您损失规费，由快哉按上文赔付。
 
 ## 原有套餐
 
@@ -722,7 +722,7 @@ Odelia 是快哉的 AI 助理，专门为您的企业处理合规工作：执照
 - **对于间接、附带、特殊、后果性、惩戒性或惩罚性损失，以及利润、收入、租金、数据或商誉损失，即使一方已被告知可能发生，任何一方均不承担责任。**
 - **对于任何机构的决定、行为或延误，申请被驳回或延误，执照或许可失效，以及由此产生的罚款、罚金、滞纳金、停业或延迟开业，快哉不承担责任。法律不允许上述排除的，这些损失适用上述赔偿上限。**
 
-**无论基于合同、侵权（包括过失）、严格责任还是其他法律理论，即使某项有限救济未能实现其根本目的，上述限制均适用。**上述限制不适用于您的付款义务、您的赔偿义务，以及您违反“快哉的服务”或“Odelia 的合理使用”的行为。法律不允许限制或排除的责任（例如欺诈、重大过失、故意不当行为，或故意伤害他人人身或财产的责任），也不受上述限制。
+**无论基于合同、侵权（包括过失）、严格责任还是其他法律理论，即使某项有限救济未能实现其根本目的，上述限制均适用。**上述限制不适用于您的付款义务、您的赔偿义务，以及您违反“快哉的服务”或“Odelia 的合理使用”的行为；机构因快哉失误拒绝申报时，“按机构决定收费”所承诺的退款和赔付也不受上述限制。法律不允许限制或排除的责任（例如欺诈、重大过失、故意不当行为，或故意伤害他人人身或财产的责任），也不受上述限制。
 
 快哉的收费已考虑上述限制。这些限制是您与快哉之间交易的重要基础。
 

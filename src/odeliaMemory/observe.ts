@@ -1,4 +1,5 @@
 import { B } from "../bi";
+import { sentenceOf } from "../phrase";
 import { blocked } from "./privacy";
 import { observation } from "./update";
 import { norm, TOPIC_INFO, TOPICS, type Critical, type Observation, type Scope, type Source, type SourceKind, type Topic, type Trust } from "./types";
@@ -118,7 +119,7 @@ export function parseObservations(raw: unknown, materials: Material[], o: Observ
 /** "Remember this", "forget that": memory commands in chat, in English and Chinese. */
 export type ChatCommand = { op: "remember" | "forget"; text: string };
 /** What to remember is the first sentence; whatever follows is the rest of their request. */
-const firstSentence = (s: string) => s.trim().split(/(?<=[.!?。！？])\s*/)[0].trim().replace(/[.。!！]+$/, "");
+const firstSentence = (s: string) => sentenceOf(s).replace(/[.。!！]+$/, "").trim();
 export function chatCommand(said: string): ChatCommand | null {
   const s = String(said ?? "").trim();
   let m = /^(?:please\s+)?(?:odelia,?\s+)?remember(?:\s+(?:this|that))?\s*[:,-]?\s*(?:that\s+)?([\s\S]*)$/i.exec(s);

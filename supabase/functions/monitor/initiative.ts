@@ -33,7 +33,7 @@ export type InitIO = {
   claimPrep(ws: string, key: string, date: string): Promise<boolean>;
   /** What this workspace was already told about exactly these things: the day of the first notice (null: never) and
    *  the last reminder written. key is "needs:<the things' key>". */
-  noticed?(ws: string, key: string, titles?: string[]): Promise<{ first: string | null; reminded: number }>;
+  noticed?(ws: string, key: string, titles?: string[], keys?: string[]): Promise<{ first: string | null; reminded: number; news?: string[]; mixed?: boolean }>;
 };
 export type InitResult = { update: Update | null; sent: number; later: Move[]; holds: Update[] };
 
@@ -87,9 +87,9 @@ export async function initiative(ws: string, name: string, state: unknown, today
   }
   // One notice about what waits on the owner, keyed by the things and not the day (src/notice.ts): told once, then
   // reminded on days 3, 10 and 24. It was two notices every morning, each keyed by the date.
-  let told: { first: string | null; reminded: number } = { first: null, reminded: 0 }, tap = 0;
+  let told: { first: string | null; reminded: number; news?: string[]; mixed?: boolean } = { first: null, reminded: 0 }, tap = 0;
   if (m.needs.length) {
-    try { told = (await io.noticed?.(ws, `needs:${noticeKey(m.needs.map((x) => x.key))}`, m.needs.map((x) => x.title.en))) ?? told; } catch { /* told stays empty: the notice's own key still keeps it to one */ }
+    try { told = (await io.noticed?.(ws, `needs:${noticeKey(m.needs.map((x) => x.key))}`, m.needs.map((x) => x.title.en), m.needs.map((x) => x.key))) ?? told; } catch { /* told stays empty: the notice's own key still keeps it to one */ }
     try { const ids = new Set(oneTap(w, today, { account: true, filings: o.monthly !== false }).ids); tap = m.needs.filter((x) => ids.has(x.key.replace(/^a:/, ""))).length; } catch { tap = 0; }
   }
   const u = standingNotice(m.needs, started, today, { ...told, oneTap: tap });
@@ -137,7 +137,7 @@ export function movePrompt(mv: Chase | RenewalPrep | Unblocked): { prompt: strin
   if (mv.kind === "renewal") {
     return {
       title: mv.title,
-      prompt: `The ${lower(mv.name.en)} renews on ${mv.date} (${mv.days} days from now). Get ahead of it without filing or paying anything: track it as a job with set_plan${mv.app ? ` for application ${mv.app}` : ""}; re-read the agency's current renewal requirements with find_official_forms and cite them; prepare the renewal application with prepare_application when there is a form, filled from the workspace; and ask whoever holds a document it needs with draft_message. Don't put it up for filing yet: the renewal job puts it up for approval 60 days before it expires. If a requirement or fee isn't on a current official page, don't guess: ask_specialist.`,
+      prompt: `The ${lower(mv.name.en)} renews on ${mv.date} (${mv.days} days from now). Get ahead of it without filing or paying anything: track it as a job with set_plan${mv.app ? ` for application ${mv.app}` : ""}; re-read the agency's current renewal requirements with find_official_forms and cite them; prepare the renewal application with prepare_application when there is a form${mv.app ? ` (renewal true and renews_application_id ${mv.app}: last time's answers come over)` : ""}, filled from the workspace; and ask whoever holds a document it needs with draft_message. Don't put it up for filing yet: the renewal job puts it up for approval 60 days before it expires. If a requirement or fee isn't on a current official page, don't guess: ask_specialist.`,
     };
   }
   const who = `${mv.to.name}${mv.to.role ? ` (${mv.to.role})` : ""}${mv.to.email ? `, ${mv.to.email}` : ""}`;

@@ -78,6 +78,11 @@ export const TOP_CITIES: OfficialForm[] = [
     how: B("Every business that conducts business in Nevada holds the Secretary of State's business license (or a certificate of exemption), on top of any city or county license.", "在内华达州经营的每家企业都须持有州务卿签发的营业执照（或豁免证明），另加所需的市或县执照。"),
     url: "https://www.nvsilverflume.gov/", info: NV_SBL, fee: null,
     proof: P("A person shall not conduct business in the State unless and until the person obtains a state business license", NV_SBL),
+    // NRS 76.130(1), read on the Legislature's own page on 2026-12-09 (the reader's clock, New York): (a) an entity that files an annual list renews when
+    // it files the list, (b) anyone else by the last day of the anniversary month. No one day follows from the approval
+    // alone, so Odelia asks for the date printed on the license.
+    renews: B("Every year, by the last day of the month in which the license was issued; a company that files an annual list with the Secretary of State renews when it files the list.", "每年续期，在执照签发周年所在月份的最后一天前；须向州务卿提交年度名单的公司在提交名单时一并续期。"),
+    renewsProof: { quote: "on the last day of the month in which the anniversary date of issuance of the state business license occurs in each year", read: "https://www.leg.state.nv.us/nrs/nrs-076.html", checked: "2026-12-09" },
     plain: B("Nevada's own business license, required before any city or county one.", "内华达州自己的营业执照，先于市或县执照。") }),
   f({ id: "mc-cfpm", form: "Certified Food Protection Manager (Maricopa County Environmental Health Code, Chapter VII)", title: B("Certified food protection manager", "注册食品保护经理"),
     agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "MARI", segments: [R, T], needs: { food: true }, method: "online", order: 40,

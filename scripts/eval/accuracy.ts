@@ -45,6 +45,7 @@ import { failClosedChecks } from "./failclosed";
 import { entityChecks } from "./entity";
 
 import type { Gold } from "./strict";
+import { exitWhenWritten } from "../exit-when-written.mjs";
 type Row = { id: string; name: string; agency: string; level: Level; source?: string; fee: number | null; abstain: boolean; quote?: string };
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -360,4 +361,4 @@ for (const c of answers) console.log(`${c.pass ? "ok  " : "FAIL"} ${c.name}${c.p
 for (const c of answers) if (!c.pass) fails.push(`answer: ${c.name}`);
 console.log(fails.length ? `\nBelow target: ${fails.join("; ")}`
   : `\nAll targets met (${GENERAL ? "recall reported; " : "recall 100%, "}every required item covered, precision, agency, level and order 100%, every row sourced, every published fee, every row fail closed, every answer check).`);
-process.exit(fails.length ? 1 : 0);
+exitWhenWritten(fails.length ? 1 : 0);

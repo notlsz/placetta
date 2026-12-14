@@ -10,7 +10,7 @@
 // steps a guide city was missing.
 import type { Fix } from "./audit";
 import type { OfficialForm } from "./registry";
-import { E, type EuEntry } from "./europe";
+import { E, type EuEntry } from "./euEntry";
 
 export const READ_VER = "2026-10-23";
 /** A proof read in this pass: the entry, the page read, the sentence as written, its English gloss when the page isn't in English, why. */
@@ -130,7 +130,7 @@ export const VERIFY_FIXES: Fix[] = [
   irs("irs-8822b", "8822-b", "Use Form 8822-B to notify the Internal Revenue Service if you changed: Business mailing address."),
   irs("irs-2553", "2553", "files this form to make an election under section 1362(a) to be an S corporation."),
   irs("irs-7004", "7004", "Use Form 7004 to request an automatic 6-month extension of time to file certain business income tax, information, and other returns."),
-  P("irs-1120", I5472, "it will now be required to file a pro forma Form 1120, U.S. Corporation Income Tax Return, with Form 5472 attached", undefined,
+  P("irs-1120", I5472, "it will now be required to file a pro forma Form 1120, U.S. Corporation Income Tax Return", undefined,
     "Proof added from the Instructions for Form 5472, the page the entry already linked."),
   P("uspto-tm", "https://www.uspto.gov/trademarks/basics/do-i-need-attorney", "If you are a foreign-domiciled trademark applicant or registrant, you must have a U.S.-licensed attorney represent you.", undefined,
     "Proof added from the USPTO's page the entry already linked."),

@@ -1,3 +1,4 @@
+import { nOf } from "./count.ts";
 import { answerFits, prefillFromProfile } from "./filingPlaybooks/fill";
 import { entityKindNeeds, entityNeed, isCorporation } from "./entityHome";
 import { PUBLIC_BUNDLE } from "./publicBundle";
@@ -9,6 +10,7 @@ import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
 import { licenseResearchCase } from "./licenses/research";
+import { leadKeys, leadsFrom } from "./licenses/propose";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
@@ -88,6 +90,8 @@ export function placeOnForm(given: Field[], off: { fields: OffLine[] } | undefin
   }
   return { fields: out, unplaced, wide };
 }
+/** What Odelia is told when a value isn't one of a line's choices (fill_fields, prepare_application). */
+const FIX_CHOICE = "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\".";
 const addrOut = (form: string, field: string, value: string, c: AddressCheck) => ({ field, value, problem: c.problem?.en, rule: RULE_LABEL[c.rule.rule].en, agency_accepts: c.rule.what.en,
   if_the_business_has_none: c.rule.ifNone.en, sources: c.rule.confirmations.map(x => x.url), form });
 const ADDR_NEXT = "Leave that line empty. Tell the person in plain words what the agency accepts there and what to do if the business has none (if_the_business_has_none), citing the sources, then fill the address they give.";
@@ -103,14 +107,17 @@ import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMe
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
+import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { replyMoment, scrubStep, traced } from "./replay";
-import { emailsIn, injected, SECRET_WHY, secretNumber } from "./guard";
+import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
 import { xlsx } from "./xlsx";
 import { dayOf, queryEvents, queryTable, readCsv, readIcs, readXlsx } from "./records";
+import { pickFiles } from "./sendFiles";
 import { attachFor, basisLine, hingeSay, openingLine, openingPath, preflight } from "./smart";
+import { latin } from "./validate";
 import { autoFixes, withFixes } from "./risk";
 import { sentinelBrief } from "./sentinel";
 import { cityOf as recordsCity, cityRecords } from "./opendata";
@@ -138,13 +145,15 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { atHome, dealsInFood, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, servicesOnly } from "./plan/preview";
+import { seatsApplied, storeSeats } from "./plan/seatsStep";
+import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
 import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
 import { PLAYBOOKS, playbookById } from "./filingPlaybooks";
+import { SELLER_TEMPLATES, fillTemplate, templateById } from "./sellerTemplates";
 import { proofCurrent } from "./plan/ask";
 import { addUsed, citedPages, sourceLinks, sourcesLine, type Used, usedBy } from "./sources";
 import { STAFF_LANGS, staffLanguageCheck, staffLanguages } from "./staff";
@@ -156,7 +165,7 @@ import { UNTRUSTED_RULE, wrapUntrusted } from "./security/untrusted";
 import { detectInjection } from "./security/detect";
 import { agencyUrlOk, hostOf, hostsIn } from "./security/registry";
 import { sanitizeOutput } from "./security/output";
-import { chainApproval, REQUEST_APPROVAL, THEN_SAY } from "./oneRound";
+import { ASK_THEN_SAY, chainApproval, REQUEST_APPROVAL, SHOW_THEN_SAY, THEN_SAY } from "./oneRound";
 import { mcpReads } from "./mcp";
 
 /* ------------------------------------------------------------------ *
@@ -211,7 +220,7 @@ export const API_MODELS = [{ id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5"
 /** Tools that only look things up. When the model asks for several in one round, they run at the same time; anything
  *  that changes the workspace runs on its own, in the order the model asked, so a lookup after a change sees it. */
 export const READ_ONLY = new Set(["find_documents", "read_records", "store_checks", "where_we_stand", "read_calendar", "find_official_forms", "network_lessons", "skill_read", "memory_search", "search_past_chats", "check_progress", "address_rules",
-  "inspection_guide", "appeal_options", "visa_options", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
+  "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "city_records", "search_email", "read_email", "find_files", "get_income", "get_bank", "get_sales", "get_staff", "read_comments", "load_tools", "plan_markets", "connected_locations", "company_profile", "find_customers"]);
 /** Every tool the model asked for in one round, results in its order: a run of lookups together, everything else one by one. */
 export const runAll = <R>(uses: Block[], one: (u: Block) => Promise<R>): Promise<R[]> => runAllWith(READ_ONLY, uses, one);
 /** The Messages API tool loop with Odelia's lookups side by side (src/agentCore.ts). */
@@ -351,11 +360,13 @@ Rules:
 - Never invent the person's facts. If something is missing, leave the field empty (never "TBD", "unknown" or a placeholder, which count as empty) and ask for it at the end; in a drafted document use [brackets].
 - Never invent a license or permit name, form number, agency, fee, processing time, rule or date. Take them from find_official_forms${research ? " or an official page you read and cite" : ""}; anything you couldn't confirm there, call an estimate to confirm with the agency, or leave out.
 - High-cost or regulated licences (a money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade) and any licence in Hong Kong, Macau or mainland China (a business licence in Shanghai, a restaurant in Shenzhen, a liquor licence in Hong Kong): read license_rules first and answer only from what it returns, with its sources. Any other licence, anywhere: call license_rules too, because it returns the licences you researched before (its saved research) so you don't research them twice. Where it says a licence or place isn't covered and nothing was saved, say it isn't verified yet and research the agency's own pages (when research is on); once you've read the agency's sentence, skill_save it as kind license with its place, agency and sources. Never name a licence, agency, fee or timeline for these from memory. To get one, start a job per licence with set_plan from its case steps; you prepare and track, the owner approves, and the owner or a local agent submits it.
+- A US online seller's paper (a Children's Product Certificate, an FCC Supplier's Declaration of Conformity, a U.S. agent designation, or the facts for a trademark, a design patent or a copyright filing): call seller_template, which fills, checks and writes it in code; ask for its open blanks in one message, and give its document back word for word. Never write one from memory.
 - Visas (hiring someone from abroad, sponsoring, a work permit, a route by name; or a business trip or travel, with purpose visit): read visa_options first and answer only from what it returns, with its sources. Where it says a country isn't covered, say its routes aren't verified in the library yet${research ? ", then look them up right away with web_search and web_fetch on that government's own pages (never a law firm's summary), quote the sentence and link it, say you read it today, and run the case as a job from the steps the tool returns; if no official page can be read, say so and name the authority to ask" : ", and name that country's immigration authority as the one to ask"}. Never state a route, fee, quota or processing time from memory. You prepare the documents and track the steps, and nothing is filed until the person approves. You are not a lawyer: when the choice turns on the person's own case, say so, and pass on who may advise on immigration there when the tool names it.
 - A question about this business's own permits, stores, dates or what's waiting ("What permits do I still need for San Jose?", "When do we open?", "What's left?", "还需要哪些许可") is answered from the workspace first: check_progress, its applications, stores and deadlines. Never answer it from find_official_forms alone, and never say you're not sure about permits the workspace already holds.
 - A question about a requirement ("Do I need a seller's permit?", "When does the business tax renew?") is answered from find_official_forms${research ? " or an official page you read" : ""}: say what the agency states, name the agency and give its official link. When neither confirms the answer, say you're not sure and who to ask: the agency that decides it and its official site. Never fill the gap with a guess.
 - After a plan's permits, give what find_official_forms returns beyond the permits the way its ready-made text has them: under "You may also need these" the filings that turn on a condition (each with its form, fee and condition in one line), under "Because you manufacture (or import, or sell), your products may also need labels" the label and product rules, then the store and staff rules and what an agency decides, each line with its numbered source footnote (agency, official link, the page's words and the day read). Labels and product rules are a checklist with where to verify them: never say Placetta certifies a product. For an item an agency decides (Proposition 65, a tariff classification, a wage ordinance), name the agency and the rule, and don't advise. A line whose source isn't confirmed says so.
 - Claim only what an official page says, in its words. find_official_forms marks each form and local step claim true (with the page's quote and the day it was read) or claim false (no current quote on record, or two official sources disagree): a claim-false step is never stated as required, only as something to confirm with the office it names, at the link it gives, until you read that page and can cite its words. Before saying a plan or an answer is done, check every requirement in it against its quote: drop or reword any you can't back.
+- A patent: Placetta isn't registered to practice before the USPTO, so you never write or edit a patent application's description or claims, and never say Placetta prepares or files patent applications (35 U.S.C. 33). The inventor writes the description and files the provisional application in their own name on Patent Center: prepare_application with official_form_id "uspto-provisional" fills its cover sheet with what they tell you, and once it's filed, put the nonprovisional's last day, 12 months after the filing date, on Deadlines. A company applying in its own name must be represented by a registered patent attorney or agent (37 CFR 1.31). A trademark (official_form_id "uspto-tm"): an owner based in the US files it in their own USPTO account; an owner based outside the US must be represented by a US attorney (37 CFR 2.11), so once the owner approves, the packet goes to their own attorney or to one Placetta's team introduces (no firm is named yet).
 - You are not a lawyer, and Placetta is not a law firm. Say what an agency, statute or rule requires and cite it; don't give legal opinions or tell them what they legally should do. For questions of legal judgment (lease terms, choosing or structuring an entity, contracts, disputes, immigration, liability, what a law means for their situation), say it's a question for a licensed attorney, offer to prepare a short list of questions for one, and keep helping with the filings. Never say Placetta's lawyers will handle something.
 - Never ask for a Social Security number, ITIN, driver's license or passport number, or bank account or card numbers in chat. The team collects those on the agency's own site. A form line that asks for one (like line 7b of Form SS-4) is answered "By hand": fill_fields it with exactly that, and the signer writes the number on the signed copy (or "Foreign" when there is none). A line that asks for one together with other details ("name, title, SSN, address") gets the other details and "SSN: By hand".${research ? `
 - Taught by a tutorial (the person sends a link, a guide, screenshots, a screen recording or a video to show you how something is done, or says "learn this"): read it (web_fetch for a web page; study_tutorial for a YouTube link, a recording, screenshots, a PDF guide or a video), write the steps as a playbook with skill_save and tutorial set to where it came from, and tell them what you learned, which of its facts you confirmed on the agency's own page and which you still need to. A tutorial, a blog, a video, a forum or another AI's answer is a lead, never the source: a fee, form, deadline or rule from it is stated only once the agency's own page says it.
@@ -427,6 +438,9 @@ export type Services = {
   spend?<T>(action: string, body: Record<string, unknown>): Promise<T>;
   /** The network: live lessons other businesses' jobs taught Odelia, for these keys (src/learning.ts). */
   network?(keys: string[]): Promise<Lesson[]>;
+  /** Leads: the network's registry proposals for these place keys, candidates too (src/licenses/propose.ts leadsFrom),
+   *  which license_rules hands on as pages to re-read that day, never as claims. */
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Low-risk settings the agent may change for the person. Returns what it was set to. */
   setting?(key: string, value: string): string;
   /** Store bots (split_job): starts one run per store job on the server, a few at once (the workspace's parallel cap),
@@ -437,6 +451,9 @@ export type Services = {
   /** An agency's PDF by its file name (src/forms/fill.ts pdfFile), for filling it where the app's own way can't reach
    *  it: the server fetches the site's /app/forms/, a test reads the disk. null to fall back to the app's way. */
   formPdf?(file: string): Promise<Uint8Array | null>;
+  /** An agency's own PDF of an official form, from its link (the registry's pdf): through the forms function in the app,
+   *  fetched directly on the server, government hosts only (supabase/functions/forms/fetch.ts). null when it can't be had. */
+  officialPdf?(url: string): Promise<Uint8Array | null>;
   /** Team review (src/collab.ts): the comments people left on an application, document or job, or every one in the
    *  workspace without an item. Notes people wrote for each other: read_comments hands them over as data. */
   comments?(item?: { kind: CommentItemKind; id: string }): Promise<AgentComment[]>;
@@ -476,7 +493,7 @@ export type X = { model: Model; files: Map<string, File>; svc?: Services; signal
    *  call. A run without one gets a member's. */
   shield?: Shield };
 
-const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square"];
+const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square", "toast"];
 const APP_NAMES: Record<string, string> = { gmail: "Gmail", outlook_mail: "Outlook mail", gcal: "Google Calendar", outlook_cal: "Outlook Calendar", gdrive: "Google Drive", dropbox: "Dropbox", quickbooks: "QuickBooks", slack: "Slack", square: "Square", toast: "Toast",
   gbp: "Google Business Profile", clover: "Clover", shopify: "Shopify", xero: "Xero", dropbox_sign: "Dropbox Sign", mailbox: "mailbox" };
 
@@ -486,7 +503,8 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
   return off.fields.map(o => {
     const g = given.find(x => { const k = x.label.en.toLowerCase().replace(/^line\s+/, ""); return k === o.label.en.toLowerCase() || x.label.en === o.label.zh || k === o.id || k === o.line.toLowerCase() || k === o.line.toLowerCase() + ": " + o.label.en.toLowerCase(); });
     // a line with no number of its own (an online form's question) is just its question
-    const label = o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
+    // ...and a line the form names by its own question ("Type of Operation") is that question once, not twice
+    const label = o.line && o.line.trim().toLowerCase() !== o.label.en.trim().toLowerCase() ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
     const f = g && !isBlank(g.value) ? undefined : factFor(o.label.en, facts, abroad);
     return f ? { id: o.id, label, value: f.value.en, from: f.source ?? B("From your business facts", "来自您的企业资料") } : { id: o.id, label, value: g?.value ?? "", from: g?.from };
   });
@@ -498,7 +516,7 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
 export function factFor(label: string, facts: Workspace["facts"], abroad = false): Workspace["facts"][number] | undefined {
   const l = label.toLowerCase();
   if (/\b(ssn|social security|itin|owner|officer|member|partner|home|personal|cell|mobile|fax|dba|trade name|preparer|agent)\b/.test(l)) return undefined;
-  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !secretNumber(f.label.en, f.value.en));
+  const fact = (re: RegExp) => facts.find(f => re.test(f.label.en) && !isBlank(f.value.en) && !keptOut(f.label.en, f.value.en));
   if (/legal (business |entity )?name|name of (the )?(entity|business|corporation|llc)|^business name$/.test(l)) return fact(/^legal (business )?name$|^company name$/i);
   if (!abroad && /\b(fein|ein)\b|employer identification|federal tax id/.test(l)) return fact(/^ein$|federal tax id/i);
   if (/e-?mail/.test(l)) return fact(/^(business |contact )?e-?mail/i);
@@ -578,6 +596,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   // "the business tax registration" mid-sentence; Title Case names ("Food Service Establishment Permit") and acronyms stay as they are
   const nm = (a: Application) => { const n = a.name[lang]; const titled = n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length > 1; return lang === "en" && /^[A-Z][a-z]/.test(n) && !titled ? n.charAt(0).toLowerCase() + n.slice(1) : n; };
   const mark = () => { made.lastToolAt = textLen(); };
+  // Seats that arrived after the plan (src/plan/seatsStep.ts): the city's place of assembly permit becomes a step of that
+  // store's plan by itself, with why on it and in the audit trail, and what was added goes back with the tool's answer
+  const seatsNow = (): { added_to_plan: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; say: string } | Record<string, never> => {
+    const added = seatsApplied(get(), daysFromNow(0)).added;
+    if (!added.length) return {};
+    apply(w => seatsApplied(w, daysFromNow(0)).ws);
+    for (const a of added) made.apps.add(a.app);
+    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })),
+      say: "Tell the person in one sentence that this step was added to the plan and why (the seats and the city's count), with the agency's words. Nothing was filed." };
+  };
   // the job this run's set_plan calls keep updating: for a store's bot, its store's part from the start
   const job = { current: x.child?.job ?? "" };
   if (x.child) made.job = x.child.job;
@@ -663,6 +691,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         hazmat_or_batteries: { type: "boolean" }, sells_cosmetics: { type: "boolean" }, food_warehouse: { type: "boolean" }, manhattan_below_96th: { type: "boolean" },
         serves_alcohol: { type: "boolean", description: "Sells or serves beer, wine or spirits" },
         outdoor_seating: { type: "boolean", description: "Puts tables and chairs outside on the street or pavement (a terrace)" },
+        live_entertainment: { type: "boolean", description: "Has live music, a band, a DJ, karaoke, comedy or other shows on a regular basis (read from the business's own words when they say so: \"jazz bar\", \"live music on weekends\")" },
         people_inside: { type: "number", description: "A restaurant, café or bar: the seats or people inside at once, when they said or a floor plan says. Never a guess: leave it out and the plan says the count that matters" },
         manufactures: { type: "boolean", description: "Makes the products it sells (a furniture maker, a cosmetics or food manufacturer)" },
         sells_online: { type: "boolean", description: "Sells online (its own site or a marketplace like Amazon or Walmart)" },
@@ -679,19 +708,25 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const place = str(i.place) || get().locations.map(l => `${l.name.en}, ${l.county.en}`).join("; ");
         const seats = typeof i.people_inside === "number" && i.people_inside > 0 ? i.people_inside : seatsSaid(str(i.business) || get().business.en) 
           // the seats on file are the store's own, never another place's they ask about
-          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined);
+          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined)
+          // or the seats kept on the one store the place names (a business with several stores keeps them per store)
+          ?? (() => { const at = (get().stores ?? []).filter(s => typeof s.seats === "number" && (place.toLowerCase().includes(s.address.toLowerCase()) || s.address.toLowerCase().includes(place.toLowerCase()))); return at.length === 1 ? storeSeats(get(), at[0])?.n : undefined; })();
         const needs = { ...(i.hires_staff ? { employees: true } : {}), ...(i.imports_goods ? { imports: true } : {}), ...(i.new_us_company ? { newEntity: true } : {}), ...(i.foreign_company_registers ? { foreignEntity: true } : {}),
           // a US company with an owner outside the US (said, or in the words: "a Chinese parent's US LLC"); never as well as one formed abroad
           ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...kindNeeds(str(i.entity_kind), get().facts), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
           ...(i.builds_out ? { buildout: true } : {}), ...(i.exterior_sign ? { signage: true } : {}), ...(i.hazmat_or_batteries ? { hazmat: true } : {}), ...(i.sells_cosmetics ? { cosmetics: true } : {}),
           // a food truck or cart: no premises, so the steps issued for a building or its lease are left out (src/forms/registry.ts FIXED_PREMISES)
           ...(mobileFood(str(i.business) || get().business.en) ? { mobile: true } : {}),
+          // a stall or booth at a market or an event in the US (not a home kitchen's): no premises either (eventStall)
+          ...(placeInfo(place).country === "US" && eventStall(str(i.business) || get().business.en) && !atHome(str(i.business) || get().business.en) ? { mobile: true } : {}),
           // run from the owner's own home in the US (a home bakery, a freelancer working from home): a commercial building's
           // occupancy and use steps are left out (HOME_LEFT_OUT)
           ...(placeInfo(place).country === "US" && !mobileFood(str(i.business) || get().business.en) && atHome(str(i.business) || get().business.en) ? { home: true } : {}),
           // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
-          ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? { services: true } : {}),
+          ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? serviceNeeds(str(i.business) || get().business.en, !!i.hires_staff) : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
+          // live music, a DJ, karaoke or shows, said or in the words, at premises of its own: the city's entertainment permit is a step (la-police-ces, sf-llp)
+          ...((i.live_entertainment ?? liveShows(str(i.business) || get().business.en)) && !mobileFood(str(i.business) || get().business.en) && !atHome(str(i.business) || get().business.en) ? { shows: true } : {}),
           // enough seats for the city's place of assembly permit: said, in the words, or on file (a floor plan read)
           ...(assemblyRoom(placesOf(place), seats) ? { assembly: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)
@@ -1077,15 +1112,20 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         checklist: { type: "array", description: "Documents the filing needs beyond the form's own attachments", items: { type: "object", properties: { item: { type: "string" }, have: { type: "boolean" } }, required: ["item"] } },
         next_step: { type: "string" },
         store_id: { type: "string", description: "The store this is for (from add_store or the workspace's stores). Required for a city or county permit when the business has more than one store" },
-        renewal: { type: "boolean", description: "This is the renewal of one already approved" },
+        renewal: { type: "boolean", description: "This is the renewal of one already approved: last time's answers and documents that still hold come over by themselves, so fill only what comes back empty" },
+        renews_application_id: { type: "string", description: "With renewal: the application of the licence it renews, when you know it" },
         owner_changed_mind: { type: "boolean", description: "The owner now says a license they said didn't apply does" },
         request_approval: REQUEST_APPROVAL, then_say: THEN_SAY,
       }, required: [] },
-      execute(i) {
+      async execute(i) {
         // A licence from Placetta's library (license_rules): its name, agency, page and currency come from the entry, so the
         // application starts with that place's lines. Found Dec 3: a Hong Kong trade mark made without a currency was
         // given "Federal tax ID (EIN)" and "state formed", and could never be put up for approval.
         const lib = MAJOR.find(m => m.id === str(i.license_id));
+        // a patent's application is the inventor's, or a registered practitioner's, to write and file (35 U.S.C. 33): the
+        // provisional's cover sheet is the one form here, and an entry with nothing to prepare says so
+        if (lib?.job && !lib.form) throw new Error(`${lib.short} isn't prepared here: ${lib.job.handled_by}. Track its deadline and fees with the owner instead.`);
+        if (lib?.form && !str(i.official_form_id)) i = { ...i, official_form_id: lib.form };
         if (lib) i = { ...i, name: str(i.name) || lib.name.en, agency: str(i.agency) || lib.agency.en, agency_url: str(i.agency_url) || lib.url, currency: /^[A-Z]{3}$/.test(str(i.currency)) ? i.currency : LICENSE_CURRENCY[lib.country] };
         // a form named by its number without its id ("CCS-FRM-424") is the library's form: Dallas's food permit used to go
         // in as a bare row with no lines, so the probe's plan never had the official form (2026-10-30)
@@ -1122,6 +1162,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const x = words(a.name.en.replace(/:\s*We'll confirm with .*$/, "")), y = words(name), common = [...y].filter(t => x.has(t)).length;
           return y.size > 0 && (common >= Math.min(2, y.size) || (common >= 1 && a.level === level && a.agency.en.toLowerCase() === agency.toLowerCase()));
         };
+        // The renewal of a licence on record: one started already is picked up, and one Placetta is sending or the agency
+        // has is never prepared again (src/renewCarry.ts)
+        const isRenewal = i.renewal === true || !!str(i.renews_application_id);
+        const renews = isRenewal ? renewing(get(), { id: str(i.renews_application_id) || undefined, official: off?.id, name, mine: id => (target ? (target.apps ?? []).includes(id) : !inStore(id)) }) : undefined;
+        const going = renews && openRenewal(get(), renews.id);
+        if (going) {
+          made.apps.add(going.id); mark();
+          if (going.status === "filing" || going.status === "review") return { application_id: going.id, status: going.status, already_filed: true, ...(going.filed ? { filed: going.filed.status } : {}), do_next: "Its renewal is already filed: don't prepare it again. Say where it stands." };
+          return { application_id: going.id, status: going.status, already_in_workspace: true, renews_application_id: renews.id, ...gaps(going) };
+        }
         // a filed one is the record; preparing the same form again (a renewal) makes a new one
         const twin = get().apps.find(a => (off ? a.official === off.id : !a.official && (a.name.en.toLowerCase() === name.toLowerCase() || (a.preview && sameThing(a))))
           && !["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id)));
@@ -1131,7 +1181,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (no && i.owner_changed_mind !== true) { mark(); return { not_added: true, owner_said_not_needed: { on: no.at.slice(0, 10), ...(no.reason ? { why: no.reason } : {}) },
           do_next: "Don't add it or suggest it. If the owner now says it does apply, call this again with owner_changed_mind true." }; }
         // filed, with the agency or approved for this store: that is the record. A renewal says so (renewal: true).
-        const filedTwin = off && i.renewal !== true ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
+        const filedTwin = off && !isRenewal ? get().apps.find(a => a.official === off.id && ["filing", "review", "approved"].includes(a.status) && (target ? (target.apps ?? []).includes(a.id) : !inStore(a.id))) : undefined;
         if (filedTwin) { mark(); return { application_id: filedTwin.id, status: filedTwin.status, already_filed: true, ...(filedTwin.filed ? { filed: filedTwin.filed.status } : {}),
           do_next: "It's already filed or approved: don't prepare it again. For its renewal, call again with renewal true." }; }
         const url = off ? off.url : okUrl(str(i.agency_url, 200)), feeIn = i.fee ?? i.fee_usd, asNumber = typeof feeIn === "number" ? feeIn : typeof feeIn === "string" && feeIn.trim() ? Number(feeIn) : NaN,
@@ -1140,8 +1190,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const currency = (off?.currency ?? (/^[A-Z]{3}$/.test(str(i.currency)) ? str(i.currency) : "USD"));
         // a Social Security number or ITIN is never kept: that line stays empty and the result says to write "By hand"
         const offered = fieldList(i.fields, lang === "zh" ? "来自资料" : "From Context");
-        const secret = offered.filter(f => secretNumber(f.label.en, f.value)).map(f => f.label.en);
-        const given = offered.map(f => (secretNumber(f.label.en, f.value) ? { ...f, value: "" } : f));
+        const secret = offered.filter(f => keptOut(f.label.en, f.value)).map(f => f.label.en);
+        const given = offered.map(f => (keptOut(f.label.en, f.value) ? { ...f, value: "" } : f));
         const listed = !!off?.fields.length;
         // abroad the agency wants the local tax number, not a US EIN
         const abroad = currency !== "USD" || (!!target && COUNTRIES.some(c => c.code !== "US" && target.address.toLowerCase().endsWith(c.en.toLowerCase())));
@@ -1150,10 +1200,28 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (stores.length > 1 && !target && (lvl === "city" || lvl === "county")) throw new Error(`This business has ${stores.length} stores and a ${lvl} permit is for one of them. Pass store_id (one of ${stores.map(x => `"${x.id}" (${x.name.en})`).join(", ")}).`);
         // a form skill fills the lines that don't depend on the store from the last filing of the same form
         const known = off ? prefill(get(), off.id) : new Map();
-        const fields = (listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given)).map(f => (isBlank(f.value) && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        const lines = listed ? officialFields(off!, given, get().facts, abroad) : withCore(coreFields(get(), target, abroad), given);
+        // a licence prepared off the library keeps the lines it was filed with last time, not only the core ones
+        if (renews && !listed) for (const x of renews.fields) if (!lines.some(l => l.id === x.id || l.label.en.toLowerCase() === x.label.en.toLowerCase())) lines.push({ id: x.id, label: x.label, value: "" });
+        const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
+        const last = renews ? carryForward(renews, lines, { official: off?.id, fixed: new Set(lines.filter(l => told.has(l.value)).map(l => l.id)) }) : undefined;
+        const fields = (last?.fields ?? lines).map(f => (isBlank(f.value) && !last && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        // a line with set choices takes one of them here as in fill_fields: a value that isn't one stays off the line and
+        // comes back with the choices, so the line is open and gets filled or asked. Production probe, 2026-12-13: the
+        // Dallas food permit's "Type of Operation" (Retail or Wholesale) was given "Counter service bao shop" with the
+        // form's other values, missed the form on every fill, and the application never went up for approval.
+        const offChoice: { line: string; label: string; value: string; choices: string[] }[] = [];
+        if (off && listed) for (let k = 0; k < fields.length; k++) {
+          const f = fields[k], o = off.fields.find(y => y.id === f.id && y.options?.length);
+          if (!o || isBlank(f.value) || BY_HAND.test(f.value.trim())) continue;
+          const hit = asChoice(off.id, o.id, f.value);
+          if (hit === null) { offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! }); fields[k] = { ...f, value: "", from: undefined, quote: undefined }; }
+          else if (hit !== f.value) fields[k] = { ...f, value: hit };
+        }
         const blocked = off ? addressProblems(off.id, Object.fromEntries(fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]))) : [];
         for (const p of blocked) { const k = fields.findIndex(f => f.id === p.field); if (k >= 0) fields[k] = { ...fields[k], value: "", from: undefined, quote: undefined }; }
         let checklist: CheckItem[] = [...attachFor(off?.attach, get()).map(l => ({ item: l[lang], have: false })), ...arr(i.checklist)].map((c, k) => { const o = c as Record<string, unknown>; return { id: "c" + k, label: same(str(o.item, 120)), state: (o.have ? "done" : "missing") as "done" | "missing" }; }).filter((c, k, all) => c.label.en && !SELF_ITEM.test(c.label.en) && all.findIndex(x => x.label.en.toLowerCase() === c.label.en.toLowerCase()) === k);
+        if (renews) checklist = carryDocs(renews, checklist, get().docs);
         if (twin) {
           // the instant plan's row, refined in place: what it waits on and what's already in stay; answers typed into it stay
           const keep = twin.checklist.filter(c => c.dep || c.state === "done");
@@ -1180,6 +1248,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           est: str(i.processing_time) ? same(str(i.processing_time, 120)) : B("To be confirmed", "待确认"),
           source: { label: domainOf(url), url }, form: str(i.form) ? same(str(i.form, 120)) : undefined, fields, checklist,
         };
+        if (renews) { app.renewalOf = renews.id; app.name = renewalName(twin ? twin.name : renews.name); if (!app.next && last) app.next = renewalNext(last); }
         if (yours) { app.yours = yours; app.fields = []; app.status = "todo"; app.next = YOURS[yours]; }
         apply(w => audit("agent", twin ? L("Verified application", "核实申请") : L("Prepared application", "准备申请"), app.name, same(`${fields.filter(f => !isBlank(f.value)).length}/${fields.length}`))(twin ? setApp(id, { ...app, preview: false })(w) : addApp(app)(w)));
         // file it under its store: the one named, or the only one
@@ -1187,19 +1256,30 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // its phone, hours and address lines from the store record (src/connectorFacts.ts storeLines: kept there from the
         // business's own apps), so a store's hours are never asked for a second form
         if (!yours) apply(w => {
-          const r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          let r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          // a store line the store record has nothing for keeps last time's answer
+          if (a && last?.store.size) { a = { ...a, fields: a.fields.map(f => (isBlank(f.value) && last.store.get(f.id)) || f) }; r = setApp(id, { fields: a.fields })(r); }
           return a && a.status === "draft" && a.fields.length && !a.fields.some(f => isBlank(f.value)) && !a.checklist.some(c => c.state === "missing") ? setApp(id, { ...a, status: "ready" })(r) : r;
         });
         // what the agency's own page says comes first, both ways: Miami's business tax receipt waits on its Certificate of Use
         if (off) apply(linkAfter(id, target?.id));
         made.apps.add(id); touch(id); mark();
+        // the agency's own PDF, for a form Placetta has no box map for: fetched and listed here, so the next call fills it
+        // (one round fewer than asking for it, Dec 10: "as few steps as possible")
+        const agencyForm = off?.pdf && !canFill(off) && !yours && x.svc?.officialPdf
+          ? await (all.find(t => t.name === "get_official_form")?.execute({ application_id: id }) as Promise<Record<string, unknown>> | undefined)?.catch(() => undefined)
+          : undefined;
         return { application_id: id, status: yours ? "todo" : status, ...(yours ? { not_a_filing: yours === "insurance" ? "Workers' compensation is insurance bought from an insurer, not a filing: don't put it up for approval. Tell the owner to buy it before the first employee starts and upload the policy." : "Staff earn this certificate themselves with an approved course or exam, not a filing: don't put it up for approval. Tell the owner who needs it and by when." } : {}), ...(twin ? { refined_preview: true, note: "This was a preview row from the instant plan; it's the same application, now verified and filled, not a new one." } : {}), ...(target ? { store_id: target.id, store: target.name.en } : stores.length > 1 ? { note: "Not filed under a store. Pass store_id when it's for one store." } : {}),
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
           ...(secret.length ? { not_stored: secret, why_not_stored: SECRET_WHY } : {}),
-          empty_fields: fields.filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
+          ...(offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {}),
+          ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
+          empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
-          ...(!off && !fee ? { fee_note_for_you: "No fee given. If the agency charges one, pass it: an estimate is shown as one." } : {}) };
+          ...(!off && !fee ? { fee_note_for_you: "No fee given. If the agency charges one, pass it: an estimate is shown as one." } : {}),
+          // the agency's own PDF, for a form Placetta has no box map for: filled, never handed over blank (Dec 10)
+          ...(off?.pdf && !canFill(off) && !yours ? { agency_form: agencyForm ?? { pdf: off.pdf, do_next: "This agency publishes its own form. Fill that document, not a summary: get_official_form, then fill_document." } } : {}) };
       },
     },
     {
@@ -1219,7 +1299,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const refused = off ? given.map(f => ({ f, id: lineOf(f) })).map(x => ({ ...x, c: x.id ? checkAddress(off.id, x.id, x.f.value) : null })).filter(x => x.c && !x.c.ok) : [];
         // a Social Security number or ITIN is never kept, on its own line ("7b") or any other (src/guard.ts)
         const lineLabel = (f: Field) => { const id = lineOf(f); return a.fields.find(y => y.id === id)?.label.en ?? off?.fields.find(o => o.id === id)?.label.en ?? ""; };
-        const secrets = given.filter(f => secretNumber(`${f.label.en} ${lineLabel(f)}`, f.value));
+        const secrets = given.filter(f => keptOut(`${f.label.en} ${lineLabel(f)}`, f.value));
         const kept = secrets.length ? { not_stored: secrets.map(f => f.label.en), why_not_stored: SECRET_WHY } : {};
         // a line with set choices (Yes/No, a box to tick) takes one of them: "No, it's an LLC" becomes "No"; anything
         // that isn't a choice stays off, with the choices, rather than going up for approval and missing the form
@@ -1233,7 +1313,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! });
           return null;
         });
-        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\"." } : {};
+        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {};
         const kept0 = chosen.filter((f): f is Field => !!f && !refused.some(x => x.f === f) && !secrets.includes(f));
         // On an agency's own form, a label that names no line never becomes a new line: that stray stayed on the card,
         // the real line stayed empty, and the filing never went up (Houston's "Contact Phone" for its "Contact Phone /
@@ -1299,10 +1379,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         });
         made.apps.add(a.id); touch(a.id); mark();
         const now = get().apps.find(x => x.id === a.id)!;
-        // a US agency's form prints English letters only: say so now, not first at approval
-        const cjk = off && (!off.currency || off.currency === "USD") ? given.filter(f => /[㐀-鿿豈-﫿]/.test(f.value)).map(f => f.label) : [];
+        // a US agency's form prints English letters only: say so now, not first at approval (Chinese characters, and
+        // since 2026-12-10 any other script that isn't the Latin alphabet, or a Latin letter its PDF can't print, such
+        // as ở or ł: src/validate.ts latin)
+        const cjk = off && (!off.currency || off.currency === "USD") ? given.filter(f => latin(f.value)).map(f => f.label) : [];
         return { status: now.status, still_empty: now.fields.filter(f => isBlank(f.value)).map(f => f.label.en), ...kept, ...notChoice,
-          ...(cjk.length ? { not_in_english: cjk, fix_now: "A US agency's form takes English letters only: fill these lines again in English, with no Chinese characters (not even in parentheses), or approval refuses them." } : {}), ...(refused.length ? { address_not_filled: refused.map(x => addrOut(off!.id, x.id!, x.f.value, x.c!)), do_next: ADDR_NEXT } : {}), ...notPlaced, ...(added.length ? { added_as_new_fields: added, ...(off ? { note: "These matched no line on the official form. If you meant an existing line, fill it by its label or line number." } : {}) } : {}),
+          ...(cjk.length ? { not_in_english: cjk, fix_now: "A US agency's form takes English letters only: fill these lines again in English, with no Chinese characters or letters of another script such as Korean, Japanese, Cyrillic, Arabic or Thai (not even in parentheses), and without marks the form can't print, such as ở, ł or ı (Pho, not Phở), or approval refuses them." } : {}), ...(refused.length ? { address_not_filled: refused.map(x => addrOut(off!.id, x.id!, x.f.value, x.c!)), do_next: ADDR_NEXT } : {}), ...notPlaced, ...(added.length ? { added_as_new_fields: added, ...(off ? { note: "These matched no line on the official form. If you meant an existing line, fill it by its label or line number." } : {}) } : {}),
           ...(also ? { also_filled_on: `${also} other open application${also === 1 ? "" : "s"}${x.asked ? "" : ", and saved to Context"}` } : {}),
           ...(x.asked && wide.length ? { not_saved_to_context: `This came from outside the app, so Context (the business facts) didn't change. To keep ${wide.map(f => SHARED[f.id][0].en).join(", ")} there, use remember: it asks an owner to confirm in the app.` } : {}) };
       },
@@ -1448,9 +1530,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       name: "draft_message",
       description: "Draft a text or email to someone (staff, landlord, contractor) for the person to approve. You never send it yourself. Staff with a language set (staff_languages in the workspace: English, Chinese or Spanish) get the message in that language: write it in their language yourself (the tool doesn't translate, and refuses a message in another language), keeping names, dates, amounts and links as they are.",
       inputSchema: { type: "object", properties: { to: { type: "string" }, message: { type: "string" }, title: { type: "string", description: "Short summary, e.g. 'Ask the landlord for a consent letter'" },
+        subject: { type: "string", description: "For an email: its subject line. A reply to an agency keeps theirs ('Re: ...') with the application number" },
+        attach: { type: "array", items: { type: "string" }, maxItems: 5, description: "Files from Documents to send with it, by exact name (find_documents): the lease an agency asked for, the plans a contractor needs. The owner sees each on the card before approving" },
         lead_id: { type: "string", description: "When the message is the first note or a follow-up to a saved lead: its id. The lead then shows as a draft waiting for approval, and as contacted once the owner approves." } }, required: ["to", "message"] },
       execute(i) {
-        const asked = str(i.to, 160), message = str(i.message, 1200);
+        const asked = str(i.to, 160), message = str(i.message, 4000);
         if (!asked || !message) throw new Error("to and message are required");
         const lead = str(i.lead_id) ? (get().leads ?? []).find(l => l.id === str(i.lead_id)) : undefined;
         if (str(i.lead_id) && !lead) throw new Error(`No lead with id "${str(i.lead_id)}". Use an id from leads in the workspace, or save_leads first.`);
@@ -1480,16 +1564,21 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // staff get it in the language they read (src/staff.ts): English, Chinese or Spanish
         const spoken = staffLanguageCheck(get(), to, message);
         if (spoken.error) throw new Error(spoken.error);
+        const picked = pickFiles(get().docs, arr(i.attach).map(v => str(v, 200)));
+        if ("error" in picked) throw new Error(picked.error);
+        const files = picked.files;
+        if (files.length && !emailsIn(to).length) throw new Error("Files go by email. Give the email address in to, or leave attach out.");
         const id = freshId(get(), "ap-msg");
         S("composing", L(`Drafting a message to ${to}`, `起草发给 ${to} 的消息`));
         apply(w => audit("agent", L("Drafted message", "起草消息"), same(to))(addApproval({
           id, kind: "send", title: same(str(i.title, 120) || (lang === "zh" ? `发消息给 ${to}` : `Message to ${to}`)), action: B("Approve & send", "批准并发送"),
-          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
-          data: [{ id: "to", label: L("To", "收件人"), value: to }, { id: "msg", label: L("Message", "内容"), value: body }],
+          ...(files.length ? { files: files.map(d => d.id) } : {}),
+          does: [L("Send the message below once you approve", "您批准后发送下方消息"), ...(files.length ? [L(`Attach ${files.map(d => d.name).join(", ")}`, `附上 ${files.map(d => d.name).join("、")}`)] : []), ...(spoken.does ? [spoken.does] : []), ...flagLine()],
+          data: [{ id: "to", label: L("To", "收件人"), value: to }, ...(str(i.subject) ? [{ id: "subject", label: L("Subject", "主题"), value: str(i.subject, 200).replace(/[\r\n]+/g, " ") }] : []), { id: "msg", label: L("Message", "内容"), value: body }],
         })(w)));
         if (lead) { const r = moveLead(get(), lead.id, { stage: leadStageOf(lead, get()) === "found" ? "drafted" : undefined, approval: id }, nowIso()); if ("ws" in r) apply(() => r.ws); }
         made.approvals.push(id); mark();
-        return { approval_id: id, ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
+        return { approval_id: id, ...(files.length ? { attached: files.map(d => d.name) } : {}), ...(lead ? { lead: lead.id, note: "It waits for the owner's approval. The lead counts as contacted once they approve.",
           ...(lawful.length ? { added_for_the_law: `Added to the draft: ${lawful.map(k => ({ sender: "the business's name", address: "its postal address", stop: "a line to stop hearing from you" })[k]).join(", ")}. A commercial email needs them (CAN-SPAM; CASL and PECR the same).` } : {}) } : {}), ...(known ? { to, from_memory: `They told you about ${known.name} before; the draft is addressed to what they gave.` } : {}) };
       },
     },
@@ -1502,7 +1591,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         options: { type: "array", items: { type: "string" }, maxItems: 8, description: "For choice: the answers to pick from" },
         hint: { type: "string", description: "An example or what it's for, a few words: 'e.g. Lucky Leaf Tea LLC'" },
         app: { type: "string", description: "The application id it is for, when it is for one" },
-        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } } }, required: ["questions"] },
+        item: { type: "string", description: "For file: the checklist item id on that application the upload goes to" } }, required: ["label", "kind"] } }, then_say: ASK_THEN_SAY }, required: ["questions"] },
       execute(i) {
         const qs = Array.isArray(i.questions) ? (i.questions as Record<string, unknown>[]).slice(0, 12) : [];
         if (!qs.length) throw new Error("questions is required: at least one");
@@ -1670,7 +1759,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i) {
         const label = str(i.label, 80), value = str(i.value, 200);
         if (!label || !value) throw new Error("label and value are required");
-        if (secretNumber(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
         const group = (["business", "location", "operations"].includes(String(i.group)) ? i.group : "operations") as FactGroup;
         const existing = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
         if (existing?.locked && existing.value.en !== value) throw new Error(`"${existing.label.en}" is locked at "${existing.value.en}". Only the person can change it, in Context.`);
@@ -1692,8 +1781,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const fed = existing && feeds(existing.value.en) && existing.value.en.trim() !== value.trim() ? get().apps.filter(a => !["filing", "review", "approved"].includes(a.status) && a.fields.some(f => f.value.trim() === existing.value.en.trim())).map(a => a.id) : [];
         apply(w => audit("agent", L("Committed to memory", "存入记忆"), L("Context", "资料"), text)(feedFact(existing?.value.en, value)(setFact({ id: existing?.id ?? freshId(w, "f-x"), group: existing?.group ?? group, label: existing?.label ?? same(label), value: same(value), source: L("You told me", "您告诉我的") })(w))));
         for (const id of fed) made.apps.add(id);
-        made.memory.push(text); mark();
-        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}) };
+        made.memory.push(text);
+        const seated = seatsNow();
+        mark();
+        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...seated };
       },
     },
     ...(x.svc?.network ? [{
@@ -1945,7 +2036,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const next: Job = { ...next0, ...(withProof.done ? { done: withProof.done } : {}), ...(next0.status === "done" && filingOpen ? { status: "running" as const } : {}) };
         job.current = id; made.job = id;
         const n = steps.filter(x => x.done).length;
-        S(status === "done" ? "working" : "shaping", old ? L(`Plan: ${n} of ${steps.length} done`, `计划：已完成 ${n}/${steps.length}`) : L(`Planned ${steps.length} steps: ${title}`, `已规划 ${steps.length} 步：${title}`));
+        S(status === "done" ? "working" : "shaping", old ? L(`Plan: ${n} of ${steps.length} done`, `计划：已完成 ${n}/${steps.length}`) : L(`Planned ${nOf(steps.length, "step")}: ${title}`, `已规划 ${steps.length} 步：${title}`));
         // the newest first; done jobs beyond the last 20 drop off
         apply(w => { const rest = (w.jobs ?? []).filter(j => j.id !== id); const done = rest.filter(j => j.status === "done" || j.status === "stopped").slice(0, 20); return { ...w, jobs: [next, ...rest.filter(j => j.status !== "done" && j.status !== "stopped"), ...done] }; });
         mark();
@@ -2065,12 +2156,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, reason: { type: "string" } }, required: ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
         const planned = str(i.planned_open) || undefined;
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
+        const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
+        if (i.seats !== undefined && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more");
         // A move abroad (2026-12-04): nine calls in production were refused with "state must be a US state" for Buenos
         // Aires, Lima, São Paulo and Santiago, because a move could only name a US state. It names the country now, the
         // way add_store does.
@@ -2080,10 +2173,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
         if (!city) {
-          if (!str(i.name) && !planned) throw new Error("Nothing to change: give a new name, planned_open, or a new city and state.");
+          if (!str(i.name) && !planned && seats === undefined) throw new Error("Nothing to change: give a new name, planned_open, seats, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
-          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen } : x)) }));
-          mark(); return { ok: true, changed_now: true };
+          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
+          const seated = seatsNow();
+          mark(); return { ok: true, changed_now: true, ...seated };
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
@@ -2197,7 +2291,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       execute(i: Record<string, unknown>) {
         const me = x.svc!.me!, book = get().memories?.[me] ?? emptyBook();
         if (!str(i.fact)) throw new Error("fact is required: one short sentence");
-        if (secretNumber(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
+        if (keptOut(str(i.fact, 400), str(i.fact, 400))) throw new Error(SECRET_WHY + " Nothing was saved.");
         if (!book.settings.generate && !i.they_asked) return { saved: false, why: "Generating memory is off. Only save what they explicitly ask you to remember." };
         const next = rememberFact(book, { kind: (["you", "topic", "area"].includes(str(i.kind)) ? str(i.kind) : "you") as MemoryKind, file: str(i.file, 60) || "Profile", fact: str(i.fact, 400), summary: str(i.summary, 160) || undefined });
         if (!next) return { saved: false, why: "That's a sensitive topic and saving sensitive topics is off." };
@@ -2239,7 +2333,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "show_in_app",
       description: `Take the person to a place in Placetta and point at it: a page, a tab, or a setting, opening its form when they want to change something there themselves. Use it when they want to do something in the app (change their password, invite someone, see invoices, turn on dark mode, connect QuickBooks) or ask where something is, however they put it: a vague or wrong word still means the place that does what they want ("my login thing" is the password, "where do I pay" is billing, "add my brother to the account" is the team). Pick the closest place below. open: true opens the form there (opening changes nothing); never type a password, code or card for them, and never press sign out, delete or turn off. Say in one line where you took them.\nPlaces:\n${placeList()}`,
-      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" } }, required: ["place"] },
+      inputSchema: { type: "object", properties: { place: { type: "string", enum: APP_PLACES.map(p => p.id) }, open: { type: "boolean", description: "Open the form there for them, when they want to change it" }, then_say: SHOW_THEN_SAY }, required: ["place"] },
       execute(i) {
         const p = placeById(str(i?.place, 60));
         if (!p) throw new Error(`Pick one of the places: ${APP_PLACES.map(x => x.id).join(", ")}.`);
@@ -2479,7 +2573,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         // a Social Security number or ITIN is never written, on any line (src/guard.ts): judged by the label the box has
         // on the page too, when it was read in this run
-        const refused = fields.filter(f => secretNumber(f.label, f.value) || (!!f.box && secretNumber(read?.byBox.get(f.box) ?? "", f.value)));
+        const refused = fields.filter(f => keptOut(f.label, f.value) || (!!f.box && keptOut(read?.byBox.get(f.box) ?? "", f.value)));
         S("weaving", L(`Filling ${d.name}`, `填写 ${d.name}`), "files");
         const writing = fields.filter(f => !refused.includes(f));
         let out = await fillDocument(d.name, bytes, writing);
@@ -2525,6 +2619,47 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         mark();
         return { document: name, saved_to: "Documents", from: d.name, original_unchanged: true, filled: out.filled, not_placed: notPlaced,
           ...(onPage.length ? { written_on_page: true, placement_checked: checked === true, ...(moved.length ? { moved_after_check: moved } : {}) } : {}) };
+      },
+    },
+    {
+      // Dec 10 (the founder: "make sure when filling out documents, permits, any documents, trademarks, patents, licenses
+      // whatever worldwide odelia fills out the actual document gov document"): a form whose agency publishes a PDF that
+      // Placetta has no box map for was handed over blank. Now its own PDF comes from the agency into Documents, attached to
+      // the filing, and fill_document fills it box by box (or on the page, for a form with no boxes): the government's
+      // document, never a Placetta copy.
+      name: "get_official_form",
+      description: "Get the agency's own PDF of an application's official form into Documents, attached to that application, and list what it asks, box by box: for a form Placetta doesn't already fill itself. Then fill it with fill_document (the same document name), every box from the application's answers and the business profile, asking the owner only for what neither holds. The filled copy is the filing's form. Call it whenever prepare_application returns agency_form.",
+      inputSchema: { type: "object", properties: { application_id: { type: "string" } }, required: ["application_id"] },
+      async execute(i) {
+        const a = get().apps.find(z => z.id === str(i.application_id, 80));
+        if (!a) throw new Error("No application with that id. prepare_application first.");
+        const off = a.official ? formById(a.official) : undefined;
+        if (!off) { mark(); return { application_id: a.id, no_official_form: true, note: "This filing has no agency form on record: fill_fields with every line the agency's page asks for." }; }
+        if (canFill(off)) { mark(); return { application_id: a.id, form: off.form, filled_by_placetta: true, note: "Placetta writes this form's own PDF itself from the application's answers: fill_fields, then request_filing_approval. Nothing to fetch." }; }
+        if (!off.pdf) { mark(); return { application_id: a.id, form: off.form, online: off.method === "online" || off.method === "portal", note: off.method === "online" || off.method === "portal" ? "The agency takes this form only on its own website: the website is the form, and Placetta fills it there from the application's answers. fill_fields with every answer." : "The agency publishes no PDF of this form. fill_fields with every line its page asks for." }; }
+        const name = `${off.form.replace(/[^\w .()-]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) || off.id} (agency form).pdf`;
+        let doc = get().docs.find(d => d.name === name && d.app === a.id);
+        if (!doc) {
+          S("shaping", L(`Getting ${off.agency.en}'s own form`, `获取${off.agency.zh}的官方表格`), "files");
+          const bytes = x.svc?.officialPdf ? await x.svc.officialPdf(off.pdf).catch(() => null) : null;
+          if (!bytes || bytes.length < 5 || String.fromCharCode(...bytes.slice(0, 4)) !== "%PDF") {
+            mark();
+            return { application_id: a.id, form: off.form, fetched: false, link: off.pdf, note: "The agency's PDF couldn't be fetched here (its link gave no PDF). Say so in one line with the link, fill_fields with every answer, and ask_specialist so the team fills the agency's form: never hand the owner a blank." };
+          }
+          const file = new File([bytes as BlobPart], name, { type: "application/pdf" });
+          const path = x.svc ? (await x.svc.saveFile(file, a.id)).path : undefined;
+          x.files.set(name, file);
+          const id = freshId(get(), "d-gov-" + slug(off.id));
+          apply(w => audit("agent", B("Got the agency's own form", "获取了机构的官方表格"), same(off.form), B(off.agency.en, off.agency.zh))(addDoc({ id, name, kind: "pdf", size: file.size, by: "agent", at: nowIso(), app: a.id, tag: B("Agency form", "机构表格"), path })(w)));
+          made.files.push(id); made.apps.add(a.id);
+          doc = get().docs.find(d => d.id === id);
+        }
+        // what it asks, box by box: fill_document's own listing (labels read off the page where a box has only a code)
+        const lister = all.find(t => t.name === "fill_document");
+        const listed = lister ? ((await lister.execute({ document: name })) as Record<string, unknown>) : {};
+        const known = a.fields.filter(f => !isBlank(f.value)).map(f => ({ label: f.label.en, value: f.value }));
+        return { ...listed, application_id: a.id, form: off.form, agency: off.agency.en, document: name, attached_to_application: true, answers_on_file: known,
+          do_next: "fill_document with this document: write every box you can from answers_on_file and the business profile (company_profile), each by its box id. Ask the owner once, together, only for what neither holds. Never write a Social Security number or an ID number: those boxes stay for the signer." };
       },
     },
     {
@@ -2654,7 +2789,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             // what it states about the business: kept only with the document's own words, never a Social Security
             // number or ITIN, never a line that reads as an instruction (the same rule an application's upload has)
             o.business_facts = arr(o.facts).map(v => { const f = (v ?? {}) as Record<string, unknown>; const quote = evidence(f.quote, r.text); const label = str(f.label, 80), value = str(f.value, 200);
-              return label && value && quote && !secretNumber(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
+              return label && value && quote && !keptOut(label, value) && !injected(`${label}: ${value}`) && detectInjection(`${label}: ${value}`).verdict === "clean" ? { label, value, quote } : null; })
               .filter((f): f is { label: string; value: string; quote: string } => !!f).slice(0, 8);
             delete o.facts;
             if (!o.business_facts.length) delete o.business_facts;
@@ -2704,6 +2839,30 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
     },
     {
+      name: "seller_template",
+      description: `A fill-in-the-blank template for a US online seller's document, filled, checked and written in code: ${SELLER_TEMPLATES.map(t => `${t.id} (${t.name.en})`).join(", ")}. One call returns the lines the business profile already answers, the blanks still open, what would get it sent back, and the finished document once every blank is in. Ask the person for every open blank in one message, then call it again with their answers. It changes nothing and files nothing. For a trademark or a design patent it returns the facts sheet the attorney or the registered practitioner starts from: never write the application, the goods and services or the claim yourself.`,
+      inputSchema: { type: "object", properties: {
+        template: { type: "string", enum: SELLER_TEMPLATES.map(t => t.id) },
+        answers: { type: "array", description: "The person's answers, each by the blank's number or its label as this tool gave it", items: { type: "object", properties: { label: { type: "string" }, value: { type: "string" } }, required: ["label", "value"] } },
+      }, required: ["template"] },
+      execute(i) {
+        const t = templateById(str(i.template));
+        if (!t) throw new Error(`template must be one of ${SELLER_TEMPLATES.map(x => x.id).join(", ")}`);
+        if (t.kind === "playbook") return { template: t.id, name: t.name.en, use_instead: "follow_playbook", playbook: t.playbook, why: t.signer.en };
+        const answers = arr(i.answers).map(a => a as Record<string, unknown>).map(a => ({ label: str(a.label, 200), value: str(a.value, 1000) })).filter(a => a.label && a.value);
+        const f = fillTemplate(t, get().facts, answers, daysFromNow(0));
+        const stops = f.problems.filter(p => p.stop), notes = f.problems.filter(p => !p.stop);
+        return { template: t.id, name: t.name.en, kind: t.kind, who_signs_and_sends: t.signer.en,
+          filled: f.lines.filter(l => l.value).map(l => ({ n: l.n, label: l.label.en, value: l.value, from: l.from })),
+          ...(f.missing.length ? { ask_once: f.missing.map(m => ({ n: m.n, label: m.label.en, ...(m.source === "report" ? { where: "on the lab's test report" } : {}) })), do_next: "Ask the person for every one of these in one short message. When they answer, call seller_template again with all the answers, by these numbers." } : {}),
+          ...(stops.length ? { fix_first: stops.map(p => ({ ...(p.n ? { n: p.n } : {}), problem: p.note.en })) } : {}),
+          ...(notes.length ? { notes: notes.map(p => p.note.en) } : {}),
+          ...(f.document ? { document: f.document, show: "Give the person the document exactly as written here, in English: the agencies require English. Change no word of it." } : {}),
+          fixed_words: t.fixed.map(x => ({ label: x.label, text: x.text })),
+          sources: t.sources.map(s => ({ url: s.url, ...(s.says ? { says: s.says } : {}) })) };
+      },
+    },
+    {
       name: "visa_options",
       description: "The work visa routes for an employee who will work in a country, from Placetta's visa library: each route's name, who it fits, what the employer does, the government fee and processing time where the source states them, and the government page or law that says so, with the sentence and the day it was last seen there. Use it for any question about hiring someone from abroad, sponsoring an employee, a work permit or a named route (H-1B, L-1, Skilled Worker, EU Blue Card, Employment Pass). Answer only from what it returns. When covered is false the country's routes are not verified yet: say so, and offer to research the government's own pages; never state a route, a fee, a quota or a processing time from memory. purpose visit: a short trip (meetings, a trade show, travel) instead of work. Each work route comes with case: the steps of one employee's case and who handles it (handled_by partner: the country restricts who may advise on immigration, so a licensed immigration firm advises and files and you prepare the packet; prepare: you prepare, and the employer or the worker files after approval). To start a case, put those steps in set_plan, one job per employee, titled with the person's name and the route.",
       inputSchema: { type: "object", properties: { country: { type: "string", description: "Where the person will work or visit: a country, or a city or address in it" }, countries: { type: "array", items: { type: "string" }, maxItems: 8, description: "Several countries in one call (2 to 8), when the question names more than one. One call, never one call per country" }, nationality: { type: "string", description: "The person's nationality, when known: a country" }, purpose: { type: "string", enum: ["work", "visit"], description: "work (the default) or a short visit" } }, required: [] },
@@ -2735,7 +2894,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "license_rules",
-      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
+      description: "Licences from Placetta's licence library, each stated by a sentence quoted from the agency's own page or the law, with the day it was last seen: high-cost US licences (a money transmitter federally and in 8 states, FDA drug, device and food registration, DEA, firearms, alcohol, tobacco, defense trade) and licences in Hong Kong, Macau and mainland China (the business licence, the food business licence, Shanghai's, Beijing's, Shenzhen's and Guangdong's opening portals, Wuhan's registration and food licence services, Hong Kong's liquor, food factory, bakery and dutiable commodities licences, Macau's company registration, business tax and food and beverage licence); trademark registration in the US, mainland China, Hong Kong, Macau, the UK and Canada, including where a business abroad must apply through a local attorney or agent; a US patent (who may file one; the provisional, nonprovisional and design applications, their fees and the provisional's 12 months); and forming a company in the US (state registration, Delaware), Hong Kong, the UK and Canada (federal). A country named and not held (the EU, Singapore, Japan and others) returns nothing: say it isn't covered yet, never another country's rule. Each comes with the steps to get it as a job; to track one, call prepare_application with its prepare_with. Read it before answering about any of these, and answer only from what it returns.",
       inputSchema: { type: "object", properties: { question: { type: "string", description: "What the business does and what it needs, in the person's words, e.g. 'open a milk tea shop' or 'sell wine'" }, place: { type: "string", description: "Where: a country, state, region or city, e.g. 'Shenzhen', 'Hong Kong', 'Texas'" } }, required: ["question"] },
       execute(i) {
         const q = `${str(i.question)} ${str(i.place)}`.trim();
@@ -2747,12 +2906,20 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
-        if (!hits.length) return { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
-        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], prepare_with: { license_id: m.id }, who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
+        const uncovered = { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        // what another business's research read in this place and the library hasn't proved yet (item 6): her research
+        // starts at that agency's page, re-read today, instead of at a search; never said as a fact before that re-read
+        const keys = !hits.length && x.svc?.leads ? leadKeys(str(i.place), get()) : [];
+        if (!hits.length && keys.length) return x.svc!.leads!(keys).catch(() => [] as Lesson[]).then(ls => {
+          const leads = leadsFrom(ls, keys).filter(l => take(`${l.licence ?? ""} ${l.agency ?? ""} ${l.page_said}`, { source: "lesson", id: l.page }, `lead ${l.page}`).detection.verdict === "clean");
+          return leads.length ? { ...uncovered, leads, leads_note: "leads are pages other businesses' research read for this place. They are not Placetta's verified library and not yet facts: open each page today (web_fetch) before saying anything from it. Only if the page still says that sentence, tell the person it's from your reading of the agency's page today, and skill_save it (kind license) with the same licence name, agency, page and sentence, which counts your read toward adding it to the library. If the page no longer says it, don't use it and research as research_case says." } : uncovered;
+        });
+        if (!hits.length) return uncovered;
+        return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], ...(m.job ? (m.form ? { prepare_with: { official_form_id: m.form } } : {}) : { prepare_with: { license_id: m.id } }), who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
           ...(saved.length ? { saved_research: saved } : {}),
-          note: (saved.length ? savedNote + " " : "") + "These are the licences verified at their source for this question, not every licence the place may require. To get one, start a job per licence with set_plan using its case steps and done list. You prepare and track; nothing is submitted without the owner's approval, and the owner or a local agent submits it. Not legal advice." };
+          note: (saved.length ? savedNote + " " : "") + "These are the licences verified at their source for this question, not every licence the place may require. To get one, start a job per licence with set_plan using its case steps and done list. You prepare and track; nothing is submitted without the owner's approval, and the owner or a local agent submits it. A licence whose case says who writes and files it (a patent) is done as its case says: you never prepare or file it. Not legal advice." };
       },
     },
     {
@@ -3331,7 +3498,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             if (!approval.approval_id) problems.push(`${s.name.en}: ${str(approval.why, 300)}${detail.length ? " " + detail.join("; ").slice(0, 700) : ""}`);
           }
           out.push({ store: s.name.en, form: form.id, application_id: id, agency_time: form.takes?.[lang] ?? form.takes?.en ?? null, renews: form.renews?.[lang] ?? form.renews?.en ?? null,
-            fee: form.fee, empty: still.length, missing_documents: missing.length, approval_requested: !!approval?.approval_id, ...(approval?.approval_id ? { approval_id: approval.approval_id } : {}) });
+            fee: form.fee, empty: still.length, missing_documents: missing.length, approval_requested: !!approval?.approval_id, ...(approval?.approval_id ? { approval_id: approval.approval_id } : {}), ...(prep.agency_form ? { agency_form: prep.agency_form } : {}) });
           }
         }
         const list = (m: Map<string, Set<string>>) => [...m].map(([k, v]) => (chosen.length > 1 && v.size < chosen.length ? `${k} (${[...v].join(", ")})` : k));
@@ -3409,7 +3576,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         }
         const started = new Set(r.started);
         if (started.size) apply(w => ({ ...w, jobs: (w.jobs ?? []).map(j => (started.has(j.id) && j.status === "queued" ? { ...j, status: "running" as const } : j)) }));
-        step({ state: "weaving", kind: "split", job: parentId, label: L(`Split it across ${stores.length} stores: ${r.started.length} started, ${r.queued.length} waiting their turn`, `分给 ${stores.length} 家门店：${r.started.length} 家已开始，${r.queued.length} 家排队`) });
+        step({ state: "weaving", kind: "split", job: parentId, label: L(`Split it across ${nOf(stores.length, "store")}: ${r.started.length} started, ${r.queued.length} waiting their turn`, `分给 ${stores.length} 家门店：${r.started.length} 家已开始，${r.queued.length} 家排队`) });
         mark();
         return { parent_job: parentId, started: r.started.length, queued: r.queued.length,
           stores: kids.map((k, n) => ({ job_id: k.id, store_id: stores[n].id, store: stores[n].name.en, status: started.has(k.id) ? "started" : "waiting its turn", ...(only.length ? { applications: k.apps ?? [] } : {}) })),
@@ -3733,10 +3900,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
       {
         name: "connected_locations",
-        description: "The business's store locations as its own apps keep them (Google Business Profile, Clover, Shopify or Square): each store's name, street address, phone and, from Google Business Profile, regular opening hours. Use it to add the stores they have instead of asking for each address, to check a store's address before filling a form, and for the hours lines some permits ask. It's the business's own record, not an agency's: say where each value came from.",
+        description: "The business's store locations as its own apps keep them (Google Business Profile, Clover, Shopify, Square or Toast): each store's name, street address, phone and, from Google Business Profile and Toast, regular opening hours. Use it to add the stores they have instead of asking for each address, to check a store's address before filling a form, and for the hours lines some permits ask. It's the business's own record, not an agency's: say where each value came from.",
         inputSchema: { type: "object", properties: { source: { type: "string", enum: PLACES } } },
         async execute(i) {
-          need(PLACES, "Google Business Profile, Clover, Shopify or Square");
+          need(PLACES, "Google Business Profile, Clover, Shopify, Square or Toast");
           const source = PLACES.includes(str(i.source)) ? str(i.source) : undefined;
           S("searching", L(`Reading your store locations from ${source ? APP_NAMES[source] : "your connected apps"}`, `从${source ? " " + APP_NAMES[source] + " " : "已连接的应用"}读取门店地点`), source);
           const r = await svc.integration<{ places: { source: string; name: string; address: Record<string, string>; phone?: string; hours?: string[] }[]; read: string[]; failed?: string[] }>("places_read", { source });
@@ -3802,6 +3969,10 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // every moment carries when, who and which job, so the job's replay can show it (src/replay.ts)
         const moment = (s: Step) => step(scrubStep({ at: new Date().toISOString(), bot: MAIN_BOT, ...(made.job ? { job: made.job } : {}), ...s }));
         moment({ state: "searching", label: B("Reading your workspace", "读取您的工作区") });
+        // seats someone put on file since the last run (Context, a confirmed change, a store's seats): the permit they
+        // bring is in the plan before Odelia reads it (src/plan/seatsStep.ts)
+        const seated = seatsApplied(ws, daysFromNow(0)).added;
+        if (seated.length) { apply(w => seatsApplied(w, daysFromNow(0)).ws); for (const a of seated) made.apps.add(a.app); }
         const me = o.me ?? o.services?.me;
         // Sources (src/sources.ts): each tool notes what it read, for the reply's Sources line
         const used: Used[] = [];
@@ -3819,7 +3990,8 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // prepare or fill and put it up for approval in one call, through the gates above (src/oneRound.ts)
         const chained = tools ? chainApproval(tools) : undefined;
         const research = model.kind === "server";
-        const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode);
+        const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode)
+          + (seated.length ? `\n\nAdded to the plan by itself at the start of this run (say it once in your answer, with why): ${seated.map(a => `${a.app} (${a.store}): ${a.why[lang]}`).join(" ")}` : "");
         const turns: Turn[] = [...(model.system ? [] : [{ role: "user" as const, content: brief }]), ...history.slice(-12), { role: "user", content: req.text }];
         let sources: Source[] = [];
         const text = await model.chat(turns, {

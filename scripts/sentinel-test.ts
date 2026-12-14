@@ -155,7 +155,7 @@ const kinds = (w: Workspace, id: string) => reviewApp(w, id, TODAY).map(x => x.k
 /* ---------------- the 30-minute schedule keeps everything tick() did ---------------- */
 {
   const body = (f: string) => { const t = readFileSync(f, "utf8"); const i = t.indexOf("create or replace function public.tick()"); return t.slice(i, t.indexOf("end $$;", i)); };
-  const before = body("supabase/migrations/20261204120000_inbox_documents.sql"), after = body("supabase/migrations/20261209150000_sentinel.sql");
+  const before = body("supabase/migrations/20261204120000_inbox_documents.sql"), after = body("supabase/migrations/20261214070000_sentinel.sql");
   const lost = before.split("\n").map(l => l.trim()).filter(Boolean).filter(l => !after.includes(l));
   ok(!lost.length, "the new tick() keeps every line of the one before", lost);
   ok(/m % 30 = 0[\s\S]*'monitor'[\s\S]*"action":"sentinel"/.test(after), "and calls the monitor's Sentinel sweep every 30 minutes");

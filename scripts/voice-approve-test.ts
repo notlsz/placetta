@@ -77,8 +77,8 @@ export function voiceApproveTests(ok: Ok, eq: Eq) {
   console.log("\n# Approving by voice: the button's own path");
   const app = readFileSync("src/App.tsx", "utf8");
   const body = app.slice(app.indexOf("voiceRef.current = (v: Said"), app.indexOf("/* ---- Owner controls"));
-  ok(/await approve\(id\)/.test(body) && !/fileOne|run\(\{ approve/.test(body), "a voice approval goes through approve(), the button's checks and undo window, never around them");
+  ok(/batch\.now = Promise\.resolve\(approve\(id\)\)/.test(body) && !/fileOne|run\(\{ approve/.test(body), "a voice approval goes through approve(), the button's checks and undo window, never around them");
   ok(/if \(voice\) \{ const v = saidApprove\(q\)/.test(app), "only something said aloud is taken as an approval (typed text goes to Odelia)");
   const comp = readFileSync("src/Composer.tsx", "utf8");
-  ok(/dictated\.current && saidApprove\(q\)/.test(comp), "dictated into the box and sent, it's still spoken");
+  ok(/dictated\.current && \(saidApprove\(q\) \|\| saidUndo\(q\)\)/.test(comp), "dictated into the box and sent, it's still spoken");
 }

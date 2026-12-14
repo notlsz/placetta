@@ -231,8 +231,9 @@ export type WxDeps = {
   claim: (openid: string, code: string) => Promise<string | undefined>;
   /** the member this follower's WeChat is linked to here, and whether they're still a member (wechat_sender) */
   sender: (openid: string) => Promise<{ user_id: string; member: boolean } | null>;
-  /** hand the job to Odelia as that member, in the background (the answer comes later, by customer service message) */
-  start: (uid: string, openid: string, text: string, lang: "en" | "zh") => void;
+  /** hand the job to Odelia as that member, in the background (the answer comes later, by customer service message);
+   *  photo: a picture they sent, by WeChat's media id (read with wxMediaBytes and saved to Documents) */
+  start: (uid: string, openid: string, text: string, lang: "en" | "zh", photo?: WxPhoto) => void;
   /** what someone who isn't a teammate any more is told, in both languages */
   notTeammate: string;
   /** Placetta's own public account only: a follower who isn't linked here gets text to start (text_start.ts), and this
@@ -242,6 +243,11 @@ export type WxDeps = {
   welcome?: string;
 };
 export type WxAnswer = { status: number; type: string; body: string };
+/** A picture someone sent the account: WeChat's id for it in temporary media (image messages carry PicUrl and MediaId,
+ *  https://developers.weixin.qq.com/doc/service/guide/product/message/Receiving_standard_messages.html). */
+export type WxPhoto = { media: string };
+/** The photo in an image message, when its media id looks like one. */
+export const wxPhoto = (msg: Record<string, string>): WxPhoto | null => (msg.MsgType === "image" && /^[\w-]{1,128}$/.test(msg.MediaId ?? "") ? { media: msg.MediaId } : null);
 
 /**
  * A message pushed to the account's server address, start to answer. WeChat waits 5 seconds, so everything quick is
@@ -260,22 +266,29 @@ export async function wxHandle(bot: Pick<WechatBot, "app_id" | "token" | "aes_ke
   if (!(await deps.firstTime(id))) return plain("success");
   if (m.MsgType === "event") return m.Event === "subscribe" ? await say(deps.welcome ?? WX_SAY.welcome) : plain("success");
   const text = wxWords(m);
-  if (!text) return await say(WX_SAY.textOnly);
+  // a photo of a letter, a permit or a receipt (2026-12-09, the founder's pitch: "accepts WeChat photos"): saved to
+  // Documents and read, like a photo sent by text or in Slack; anything else that isn't words gets the note
+  const photo = text ? null : wxPhoto(m);
+  if (!text && !photo) return await say(WX_SAY.textOnly);
   // a code from Settings links this WeChat to the member who asked for it
-  const code = wxLinkCode(text);
+  const code = text ? wxLinkCode(text) : null;
   if (code) {
     const r = await deps.claim(openid, code);
     return await say(r === "ok" ? WX_SAY.linked : r === "locked" ? WX_SAY.locked : WX_SAY.wrongCode);
   }
   const who = await deps.sender(openid);
   if (!who && deps.stranger) {
+    // a stranger starts with words; a photo from someone not on the team is never fetched
+    if (!text) return await say(WX_SAY.textOnly);
     // Placetta's public account: the plan for "奶茶店，纽约法拉盛" right here, within WeChat's 5 seconds
     const reply = await deps.stranger(openid, text).catch(() => null);
     return reply ? await say(reply) : plain("success");
   }
   if (!who) return await say(WX_SAY.unknown);
   if (!who.member) return await say(deps.notTeammate);
-  const lang = /[一-鿿]/.test(text) ? "zh" : "en";
+  // a photo alone has no words to tell the language by: Chinese, as the account's owners write
+  const lang = !text || /[一-鿿]/.test(text) ? "zh" : "en";
+  if (photo) { deps.start(who.user_id, openid, "", lang, photo); return await say(WX_SAY.photoAck); }
   deps.start(who.user_id, openid, text, lang);
   return await say(WX_SAY.ack[lang]);
 }
@@ -289,7 +302,9 @@ export const WX_SAY = {
   linked: "Linked. Message me here anytime about your licenses, permits and deadlines, and I'll work as you. Anything to file, pay or send still waits for your approval in Placetta.\n已关联。随时在这里问我执照、许可和截止日期的事，我会以您的身份办理。任何提交、付款或发送仍需您在快哉中批准。",
   wrongCode: "That code didn't match. Get a new one in Placetta (Settings, Integrations) and send it here within 30 minutes.\n验证码不对。请在快哉中获取新的验证码（设置 → 集成），并在 30 分钟内发到这里。",
   locked: "Too many tries. Wait an hour, then get a new code in Placetta.\n尝试次数过多。请一小时后在快哉中获取新的验证码。",
-  textOnly: "I can read text here. Send your question as a text message.\n我在这里只能读文字，请用文字发送您的问题。",
+  textOnly: "I can read text, voice messages and photos here. Send your question as a message, or a photo of the letter or permit.\n我在这里可以读文字、语音和照片。请发文字消息，或拍下信件、许可证发给我。",
+  /** a teammate's photo, saved and being read */
+  photoAck: "Got your photo. I'm reading it and will answer here.\n收到照片，正在读取，完成后在这里回复您。",
   /** following Placetta's own public account: one line gets the plan */
   startWelcome: "Thanks for following Placetta. I'm Odelia. Tell me what you're opening and where, like \"Milk tea shop in Flushing, NY\", and I'll send back every permit you need, in order, with fees.\n感谢关注快哉。我是 Odelia。告诉我您要开什么店、开在哪里，例如“奶茶店，纽约法拉盛”，我会把需要的全部许可按顺序连同费用发给您。",
   ack: { en: "On it. I'll answer here when it's done.", zh: "收到，正在处理，完成后在这里回复您。" },
@@ -348,6 +363,29 @@ export async function wxAccessToken(bot: WechatBot, o: { f?: Fetch; now?: number
 
 /** Forget this instance's token for an account (after WeChat said it's no longer valid). */
 export const wxForget = (appId: string) => tokens.delete(appId);
+
+/**
+ * A photo someone sent, read from WeChat's temporary media with the account's token (GET /cgi-bin/media/get,
+ * https://developers.weixin.qq.com/doc/service/en/api/material/temporary/api_getmedia): its bytes, or null when WeChat
+ * answers with JSON instead (an error such as 40007 invalid media_id, or 40001 and 42001 for a token it no longer takes,
+ * which is forgotten), when the answer isn't an image, or when it's over max (Documents' limit).
+ */
+export async function wxMediaBytes(bot: WechatBot, media: string, o: { f?: Fetch; save?: (bot: WechatBot) => Promise<void>; max: number }): Promise<Uint8Array | null> {
+  if (!/^[\w-]{1,128}$/.test(media)) return null;
+  const f = o.f ?? fetch;
+  const t = await wxAccessToken(bot, { f, save: o.save });
+  if (!("token" in t)) return null;
+  const res = await f(`${wxApiBase()}/cgi-bin/media/get?access_token=${encodeURIComponent(t.token)}&media_id=${encodeURIComponent(media)}`, { signal: AbortSignal.timeout(20000) }).catch(() => null);
+  if (!res?.ok) return null;
+  if (!/^image\//i.test(res.headers.get("content-type") ?? "")) {
+    const j = await res.json().catch(() => ({})) as { errcode?: number };
+    if (j.errcode === 40001 || j.errcode === 42001) wxForget(bot.app_id);
+    return null;
+  }
+  if (Number(res.headers.get("content-length") ?? 0) > o.max) return null;
+  const bytes = new Uint8Array(await res.arrayBuffer().catch(() => new ArrayBuffer(0)));
+  return bytes.length && bytes.length <= o.max ? bytes : null;
+}
 
 /** WeChat counts text in bytes; a customer service text stays under this. */
 export const WX_TEXT_BYTES = 2000;
