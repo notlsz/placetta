@@ -65,6 +65,8 @@ export declare const REF_RE: RegExp;
 /** The staff-credential lists the weekly team read may fill by itself (src/staffRoster.ts): empty under Ask me first or
  *  Plan first, without a staff list, or where Never rules cover them all. */
 export declare function teamLists(w: Record<string, unknown>): string[];
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
 /** Sentinel (src/sentinel.ts): every application, filled form, filing and permit checked again. */
 export type SentinelFinding = { id: string; item: { kind: "app" | "store"; id: string }; stage: "before" | "filled" | "pending" | "done" | "store"; severity: "error" | "warn"; kind: string; title: Bi; note: Bi; field?: string; fix?: Bi; holds: boolean };
 export declare function review(w: Ws, today: string): SentinelFinding[];

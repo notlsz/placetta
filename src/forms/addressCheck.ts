@@ -2,7 +2,7 @@ import { B, type Bi } from "../bi.ts";
 import { ADDRESS_RULES } from "./address-rules/index.ts";
 import type { AddressRule, FieldRule } from "./addressRules.ts";
 import { formById } from "./registry.ts";
-import { COUNTRIES } from "./world.ts";
+import { COUNTRIES, worldPlaces } from "./world.ts";
 
 /* Checks an address against what the agency accepts on that line of its form (src/forms/address-rules, each rule
    confirmed by three official sources). Placetta fills a form with the company's own address in the country it is
@@ -26,6 +26,10 @@ export function formState(formId: string): string | undefined {
 export function placeOfAddress(v: string): { country: "US" | "abroad" | "unknown"; state?: string; poBox: boolean } {
   const s = v.trim(), low = s.toLowerCase();
   const poBox = /\bp\.?\s*o\.?\s*box\b|\bpost office box\b|邮政信箱/i.test(s);
+  // an address abroad whose country's code is also a US state's ("…, Toronto, ON, CA", "…, Fes, MA") is abroad: the one
+  // place reader decides that (src/forms/world.ts, worldPlaces), not the code at the end alone
+  const where = worldPlaces(s).country;
+  if (where && where.code !== "US") return { country: "abroad", poBox };
   const zip = s.match(/,\s*([A-Z]{2})\.?\s+\d{5}(-\d{4})?\b/) ?? s.match(/\b([A-Z]{2})\s+\d{5}(-\d{4})?\s*(,?\s*(usa|us|united states))?\s*$/i);
   let state = zip && STATES.includes(zip[1].toUpperCase()) ? zip[1].toUpperCase() : undefined;
   if (!state) for (const [n, c] of Object.entries(STATE_NAMES)) if (new RegExp(`\\b${n}\\b`).test(low) && /\d{5}/.test(s)) { state = c; break; }

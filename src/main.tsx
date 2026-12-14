@@ -18,6 +18,17 @@ import { CloudRoot } from "./cloud/Root";
 import { applyTheme, readTheme } from "./hooks";
 import { TrustPage } from "./TrustPage";
 import { tokenFromPath } from "./trust";
+import { preloadGazetteer } from "./geo/gazetteer";
+
+// the open places database (src/geo/gazetteer.ts, 356 KB gzipped): fetched once in the background, so a place typed
+// later is read with every city and province in the world; until it arrives the lists typed by hand read it, as before
+void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v1.json`).then(ok => {
+  // and the index a slip of the finger is read against (src/geo/typos.ts), built while the page is idle, so a mistyped
+  // city is read at once when it comes
+  if (!ok) return;
+  const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+  idle(() => void import("./geo/typos").then(m => m.warmSlips()));
+});
 import { ProofPage } from "./Proof";
 import { proofTokenFromPath } from "./proofFacts";
 import { loadHant } from "./hant";
