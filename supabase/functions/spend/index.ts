@@ -79,7 +79,11 @@ async function cardOnFile(ws: string): Promise<{ customer: string; pm: string } 
 }
 const dbReason = (m: string) => (/\b(autopilot_\w+|cards_off):\s*([^\n]{1,200})/.exec(m)?.[2] ?? "Placetta's check refused it.").replace(/^./, (c) => c.toUpperCase());
 
-const holderOf = async (ws: string) => env("STRIPE_ISSUING_CARDHOLDER") ?? (await admin.from("spend_policies").select("card_holder").eq("workspace_id", ws).maybeSingle()).data?.card_holder as string | undefined;
+// Every fee card belongs to Placetta's own cardholder: Placetta pays the agency and charges the owner's saved card
+// (held by Stripe; we keep only its id). Cards for our own use keep Issuing out of PCI DSS scope, per Stripe; a card
+// made out to a client's own cardholder would make Placetta a service provider (docs/pci/SAQ-A.md). So a
+// workspace's card_holder is never used.
+const holderOf = async (_ws: string) => env("STRIPE_ISSUING_CARDHOLDER");
 
 /** Top-up, then the card: the business's card on file is charged the card's limit (Placetta never fronts the fee), then
  *  a single-use card is made for that limit on Placetta's Issuing balance. On a decline nothing is paid; if the card

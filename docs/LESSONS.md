@@ -12893,3 +12893,36 @@ says it once.
 - Anything a run does before Odelia reads the workspace goes in both runs: runRounds (server, every account) and
   liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
 - Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.
+
+## 2026-12-14: an approval's counted date almost overwrote a date read off a certificate
+
+**What was wrong.** While making an approved renewal move the store's own permit date (src/finish.ts carryPermitDates,
+docs/AUTONOMY.md item 11), the first version moved any permit whose date was earlier than the next renewal on
+Deadlines. A store's permit typed from its certificate (2026-12-30) was then moved by the first application's approval
+(2026-01-10, "Every year.") to 2027-01-10: a date counted from a published cycle replaced the one printed on the
+licence. Caught before it shipped, by test:agent ("a renewal still with the agency moves nothing").
+
+**The fix.** An estimate (a permit "Mark opened" wrote, "(estimated)") gives way to any approval's date; a date on file
+gives way only to the renewal of that expiry, approved inside the 180 days before it (the same window renewalInHand
+counts as this round), and only ever later.
+
+**Rules.**
+- A computed date never replaces a date a person or a document put on file. Only newer evidence about the same round
+  does: the renewal of that expiry, or the licence itself.
+- Its test has a record whose date disagrees with the computed one and isn't an estimate, and checks it stays.
+
+## 2026-12-14: a 1 KB change put agent-run 6 bytes over its line, and only CI said so
+
+**What was wrong.** The permit dates change (src/finish.ts carryPermitDates) passed every suite the run list names, was
+pushed, and CI's functions job failed: agent-run measured 4.60 MB, 6 bytes over scripts/function-size.mjs's 4.6 MB line,
+so the server functions weren't deployed from that commit. agent-run had been standing a few bytes under it, and no
+suite a run is told to run before a push measures it.
+
+**The fix.** src/forms/markets-us.ts shared one EMPLOYER array between two forms, which kept the whole 28 KB table as
+code in the server copy (build-agent's packer refuses an object used twice). EMPLOYER is now a fresh copy per form, the
+table packs like the others (and is on MUST_PACK, so it stays packed), and agent-run stands 12 KB under its line.
+
+**Rules.**
+- Any change under src/ that agent-run bundles runs `npm run build:agent && node scripts/function-size.mjs` before the
+  push, beside the suites.
+- Room is made by packing a table or dropping a copy, never by trimming what Odelia says.

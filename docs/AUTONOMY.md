@@ -104,9 +104,8 @@ item in a row on one axis, one focus per screen).
 10. (Done 2026-12-13 21:00 UTC with item 8: San Francisco's Limited Live Performance permit (sf-llp) is a step for a
     restaurant whose words say live music, a DJ or karaoke, with the City's exemptions and its Place of Entertainment
     alternative in the step's words, read that day.)
-11. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
-    (Store.permits) keeps last year's expiry until someone changes it. Put the new expiry there from the approval and the
-    agency's published cycle, or from the licence itself when it's uploaded, so the store check reads it as current.
+11. (Done 2026-12-14 05:00 UTC: an approval moves the store's own permit record (Store.permits) to the next date it put on
+    Deadlines, src/finish.ts carryPermitDates. Remainder, now item 38: the expiry printed on an uploaded licence.)
 12. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
     refuses automated reads from the shell (403); on Dec 9 a stored copy of its ordinance (LAMC 64.30, cover dated
     2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
@@ -208,9 +207,43 @@ item in a row on one axis, one focus per screen).
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
     on file brings it the same way.
 
+38. The expiry printed on an uploaded licence: when the owner uploads the new certificate, read its "expires" or "valid
+    through" line (the document reader, src/storedDocs.ts and the extraction that fills facts) and put that date on the
+    store's permit and its renewal Deadline, citing the document, so a licence with no published cycle ("on the date
+    printed on the licence") needs no typed answer. Only a later date, and only for the permit the document names.
+39. A seasonal or temporary permit's end: permits that end on a fixed day and don't renew (a temporary food event permit,
+    a seasonal outdoor dining permit) sit on Stores like any other, and the morning's reminders tell the owner to renew
+    them. Mark them as ending (from the form's renews words, NEVER_RENEWS or "for the event's dates") so the store says
+    "ends" and no renewal job starts. Check first which paths put one on Stores (Mark opened keeps only forms that renew
+    every 3 months or more, src/plan.ts permitsOnOpening; Odelia's update_store and the owner's own entry may not).
+
 
 ## Log
 
+- 2026-12-14 05:00 UTC (Dec 14 night, Eastern), autonomy builder: an approved renewal now moves the store's own permit
+  date (item 11; items 1 to 5 still wait on access, a key or a page that opens). Until now the agency's approval put
+  next year's renewal on Deadlines but the store's permit record (Store.permits) kept last year's expiry, so Stores, the
+  standing line, the 30-day lapsing check and the morning's reminders went on saying a permit renewed last week was
+  about to lapse, and the owner had to notice and correct the date by hand. Now carryPermitDates (src/finish.ts), in
+  the same settle pass the app, agent-run and the monitor run (finishWork), gives that permit the next date the approval
+  put on Deadlines (counted from the approval day and the agency's published cycle, or the expiry the owner gave from
+  the licence), drops "(estimated)" from one Mark opened wrote, and writes from what to what and why in the audit
+  trail. Which permit: the store that holds the application or the licence it renews (else the business's only store),
+  the permit whose library form is the application's (Store.permits now keeps it, src/plan.ts permitsOnOpening), else
+  the one permit whose name is the licence's (sameName, now shared in src/permitName.ts). Fail closed: two candidates
+  or none, a renewal not yet approved, no next date, a projected date, an earlier date, and a date on file that isn't
+  an estimate unless the approval is the renewal of that expiry (inside the 180 days before it). No agency fact is
+  stated: dates come only from what scheduleRenewals already counts from each form's proved cycle. Building it, the
+  first version let a first approval's counted date overwrite a date read off a certificate; test:agent caught it
+  (lesson added with its row). Before and after: owner steps after a renewal is approved (notice the stale date,
+  correct it), 2, now 0. Tests: 17 new in test:agent, 8 failing without the change; tsc, test:lint, agent (3869), bot,
+  extreme, lessons (711), edges, crash, touch, plan and deno (898) green. No screen's layout changed (the same rows,
+  with the right date), so fit-check wasn't run. Score 9.5 against EliseAI's and Harvey's records that follow the
+  event that changed them: the date moves on the approval itself, cited in the audit trail, and never over a date a
+  person or a document set. The first push failed CI's functions job: agent-run stood 6 bytes over its 4.6 MB line, so
+  that commit's server code wasn't deployed; fixed in the next commit by packing src/forms/markets-us.ts (a shared
+  array kept it as code), now 12 KB under, with a lesson and its row. Next found: items 38 (the expiry on an uploaded
+  licence) and 39 (permits that end, not renew).
 - 2026-12-14 01:00 UTC (Dec 13 evening, Eastern), autonomy builder: seats that arrive after the plan now bring the
   permit they decide (item 9). A San Francisco or New York City restaurant whose plan was made before anyone counted the
   seats kept "Place of Assembly permit, if 50 or more people will gather..." as a line, so when a floor plan said 80

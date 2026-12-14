@@ -23,7 +23,8 @@ const FORMATION = (agentEn: string, agentZh: string): FormField[] => [
   F("organizer", "Organizer", "Organizer or authorized person signing: 'name, title'", "签署的发起人或授权人：“姓名、职务”"),
   F("email", "Contact", "Email for the state's notices", "接收州政府通知的电子邮箱"),
 ];
-const EMPLOYER: FormField[] = [
+// a fresh copy for each form that asks it, so the table is plain data the server copy packs (scripts/build-agent.mjs)
+const EMPLOYER = (): FormField[] => [
   F("legal_name", "Employer", "Legal name of the business", "企业法定名称"),
   F("fein", "Employer", "Federal EIN", "联邦雇主识别号（EIN）"),
   F("address", "Employer", "Business location address", "营业地址"),
@@ -95,7 +96,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "hi-ui", form: "Unemployment insurance employer registration (online)", title: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"),
     agency: B("Hawaii Department of Labor and Industrial Relations, Unemployment Insurance Division", "夏威夷州劳工与工业关系部失业保险处"), level: "state", where: "HI", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("\"Employers may register their company\" online with the Unemployment Insurance Division; future hire dates aren't accepted, so register once wages start.", "雇主可在失业保险处网站在线登记公司；不接受未来的雇用日期，因此在开始支付工资后登记。"),
-    url: "https://huiclaims3.hawaii.gov/", info: "https://labor.hawaii.gov/ui/employer-registration/", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
+    url: "https://huiclaims3.hawaii.gov/", info: "https://labor.hawaii.gov/ui/employer-registration/", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER(),
   },
 
   /* ------------------------------------------------ Utah ------------------------------------------------ */
@@ -123,7 +124,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "ut-ui", form: "Employer Registration (online)", title: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"),
     agency: B("Utah Department of Workforce Services, Unemployment Insurance", "犹他州劳动力服务部失业保险处"), level: "state", where: "UT", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("\"Create a new UI account for my business\" on Workforce Services' employer registration, after setting up a user account.", "先建立用户账户，再在劳动力服务部雇主登记中选择“Create a new UI account for my business”。"),
-    url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
+    url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER(),
   },
   {
     // Utah Code 26B-7-413(2) and (5) (effective 5/3/2023), on the Legislature's own page, read with curl on 2026-12-12.
