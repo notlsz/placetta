@@ -164,7 +164,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "smc-health-permit", form: "Health permit application (MyEHS)", title: B("Health permit to operate a food facility", "食品设施营业卫生许可证"),
     agency: B("San Mateo County Environmental Health Services", "圣马特奥县环境卫生服务处"), level: "county", where: "SMC", segments: [R, T], needs: { food: true }, method: "portal", order: 76,
     how: B("Create a MyEHS account (staff confirm it), then apply for the permit there, uploading the documents it asks for as PDFs.", "注册 MyEHS 账户（由工作人员确认），然后在门户申请许可证，并以 PDF 上传所需文件。"),
-    url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://www.smchealth.org/my-ehs-online-portal", fee: null, checked: "page", fields: [],
+    url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://smchealth.org/division/divisions/environmental-health-services/permits-business-services/food-program/", fee: null, checked: "page", fields: [],
   },
   {
     id: "cup-license", form: "Business License application (HdL)", title: B("City of Cupertino business license", "库比蒂诺市营业执照"),

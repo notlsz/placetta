@@ -12817,6 +12817,50 @@ The condition line (life-formula-retail) is gone.
 - A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
   state.
 
+## 2026-12-13: Odelia in Chrome asked first only for English buttons, and typed into secret boxes in other languages
+
+**What happened (bug hunt, before any owner met it).** The Chrome extension's rules (supabase/functions/browser-step
+policy.ts, pushed 2026-12-12) hold a click that files, pays, sends or agrees for the owner's Approve, and keep Odelia
+out of boxes that take a password, a code, a card or an ID number. Both were read from English words only. On a page
+in Chinese, Spanish, French, German, Japanese, Korean, Vietnamese or Russian, a "付款", "支付", "提交", "Pagar",
+"Enviar", "Payer", "Absenden", "購入", "결제", "Thanh toán" or "Оплатить" button went straight through with no
+approval, and Odelia was let type into "密码", "Contraseña", "验证码", "認証コード", "身份证号码", "Número de Seguro
+Social", "SS#", "Soc. Sec. No." or "OwnerSSN1".
+
+**Why.** The same mistake as the filing card's and the portal worker's secret labels (2026-12-10): a guard written as
+a third copy of a word list, in English, next to a page whose language the owner chooses.
+
+**The fix.** policy.ts reads its commit words in Spanish, French, German, Portuguese, Italian, Vietnamese and Russian
+and in Chinese, Japanese and Korean scripts, the codes and passwords in those languages, and takes the card, account
+and ID numbers from the filing card's own test (src/fieldMask.ts `secretLabel`), so the lists can't drift. A label that
+only names the owner or the business's own number ("Account holder name", "Name on card", "EIN", "Tax ID") stays
+Odelia's to type.
+
+**Rules.**
+- A guard that stops an agent before it pays, files or types a secret reads the page in every language an owner's page
+  comes in, and takes its words from the one shared list where one exists.
+- Being stricter in a guard is cheap (the owner taps Approve); being looser files or pays without a yes.
+
+## 2026-12-13: two businesses' different sentences in Japanese or Chinese were one network lesson
+
+**What was wrong.** `lesson_add` found "the same lesson" by md5 of its text with everything but a to z and 0 to 9
+removed. A registry proposal carries the agency page's own sentence, so for a Shinjuku, Osaka or Taipei page the
+sentence counted for nothing: a second business's different sentence from the same place was taken as the first
+lesson, counted as a second business confirming it, and that sentence went live on two businesses though only one had
+read it. The second sentence never entered the network. Two Chinese lessons for one place did the same. The 2026-12-13
+push that sends a second read as the earlier proposal (asEarlierRead) compared sentences in every script; the database
+under it did not.
+
+**The fix.** `lesson_fp` drops only ASCII punctuation and spaces (migration 20261213200000). A lesson whose text is all
+ASCII keeps the fingerprint it had, so nothing stored changes, and a lesson stored before under the old fingerprint is
+still found by its own text.
+
+**Rules.**
+- A test of "the same text" drops what doesn't change the meaning (spacing, punctuation, case), never letters of a
+  script it doesn't list.
+- Two checks of one identity (the app's sentenceOf and the database's fingerprint) are held to agree on text in other
+  scripts.
+
 ## 2026-12-13: a jazz bar's police permit was read as its permit to open, and the health permit abstained
 
 **What was wrong.** While making Los Angeles's café entertainment permit a step for a business whose words say live
@@ -12833,3 +12877,19 @@ abstained on both as a conflict. Caught before it shipped, by looking at the pla
   the plan lists, is a sign that the new step was read as a role it doesn't have.
 - The permit to open is the food permit. A permit only restaurants take for something else (entertainment, valet,
   alcohol, a sign) is named in roleOf's list of what isn't one.
+
+## 2026-12-14: a step taken at the start of a run was wired into the browser's run only
+
+**What was wrong.** While making seats that arrive after the plan add the place of assembly permit (src/plan/seatsStep.ts,
+docs/AUTONOMY.md item 9), the "at the start of every run" check went into liveAgent (src/live.ts), the run in the
+browser. Every account run goes through runRounds (src/serverRun.ts), so a Seats fact the owner typed in Context would
+have brought the permit only to a run nobody makes in production. Caught before it shipped, by test:agent, whose runs
+go through runRounds.
+
+**The fix.** The check runs in runRounds' first round too, and what it added is in Odelia's brief (st.seated) so she
+says it once.
+
+**Rules.**
+- Anything a run does before Odelia reads the workspace goes in both runs: runRounds (server, every account) and
+  liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
+- Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.
