@@ -583,21 +583,25 @@ infoPage({
 <p><a href="/app/partner">申请成为合作伙伴</a>，或发邮件至 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
 <p><a href="/about.html">关于快哉</a>、<a href="/trust">信任与安全</a>、<a href="/privacy.html">隐私政策</a>。</p>`,
 });
-/* Placetta for government (the founder, 2026-12-14: "copy strengths of each ... geared towards offering services for
-   governments ... add a quote from leaders ... make this section like anthropic ... copy map in openai page, copy the
-   rest of claude.com/solutions/government"). Built on Claude's government page, read in the browser that day: a warm
-   near-black page, serif headlines, statements under small flags, three plain rows of what changes, a tabbed showcase on
-   a sage panel, a status table, resources, FAQ and a closing line; with OpenAI's offer band and its map of the United
-   States, and a hero picture that moves as Sierra's does. Our own words, pictures and facts only: no customers, logos or
-   audits Placetta doesn't have. The leaders' lines are their public statements about their own programs, each under 15
-   words, copied from the official page it links to (read 2026-12-14) and labelled as no endorsement of Placetta: nobody
-   has endorsed it, and the page must never read as if someone had. Half the pilot's price depends on the result
-   (Sierra's outcome pricing, never free), under San Francisco's limit for buying general services directly ("valued at
-   $20,000 or less", sf.gov, Chapter 21 contracting basics). The form adds a row to public.plan_requests (source
-   "government"); site/government.js sends it. Styles: site/government.css. Map: site/img/gov/us.svg (U.S. Census
-   boundaries through us-atlas 3.0.1). Flags: site/img/flags (flag-icons 7.2.3, MIT, unchanged). */
+/* Placetta for government (the founder, 2026-12-14: "make it look like devin.ai and openai.com ... copy anthropic and
+   devin exactly for each component ... more visuals, less containers ... stop with the bentos ... for restaurant add a
+   3d model of a restaurant"). A light page, as Devin's, OpenAI's and Anthropic's home pages are, built from their
+   components as read in the browser that day: Anthropic's hero (a serif headline, the words left and the picture
+   right) and its testimonials (a small flag, a rule at the left); Devin's two-tone headings, its bots (a 3D icon on a
+   pale square, the words beside it), its numbered rows that alternate picture and words, and its closing line on the
+   page with no box; OpenAI's map. The pictures are ours, rendered in 3D (three.js scenes in scripts/art/gov) to
+   site/img/gov: a noodle restaurant with its permits arriving approved, the applicant's four documents with the one
+   gap flagged, and the four service icons. The question and answer sit on a photograph the customers page already
+   uses. Our own words and facts only: no customers, logos or audits Placetta doesn't have, and the pictures say
+   they're illustrations. The leaders' lines are their public statements about their own programs, each under 15
+   words, copied from the official page it links to (read 2026-12-14) and labelled as no endorsement of Placetta:
+   nobody has endorsed it, and the page must never read as if someone had. Half the pilot's price depends on the
+   result (Sierra's outcome pricing, never free), under San Francisco's limit for buying general services directly
+   ("valued at $20,000 or less", sf.gov, Chapter 21 contracting basics). The form adds a row to public.plan_requests
+   (source "government"); site/government.js sends it. Styles: site/government.css. Map: site/img/gov/us.svg (U.S.
+   Census boundaries through us-atlas 3.0.1). Flags: site/img/flags (flag-icons 7.2.3, MIT, unchanged). */
 const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const GV_MISS = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3.5v5.5M8 12v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const GV_GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // flag, official page, the words as that page gives them, the speaker
 const GOV_Q = [
   ["gb", "https://www.gov.uk/government/news/prime-minister-sets-out-blueprint-to-turbocharge-ai", "Artificial Intelligence will drive incredible change in our country.", "Sir Keir Starmer"],
@@ -615,10 +619,8 @@ const GOV = {
     h1: "Help every business open sooner with AI built for government",
     lead: "Placetta gives permit offices an AI agent, Odelia, that checks applications before they're filed, answers applicants in their own language, and shows your team what to fix.",
     cta: "Start a pilot", cta2: "See services",
-    demo: { title: "Restaurant, 42 seats", kind: "Health permit plan review", cap: "Illustration", doc: "Plan review application", chip: "3 of 4 complete",
-      rows: [["Floor plan", "Complete", 1], ["Menu", "Complete", 1], ["Equipment list", "Missing model numbers", 0], ["Plan review fee", "Complete", 1]],
-      say: [["Add the make and model of each unit to your equipment list. Your checklist asks for it on line 12.", "en"], ["请在设备清单中写明每台设备的品牌和型号。您的清单第 12 行要求提供。", "zh-CN"]] },
-    q: { h: "Governments are putting AI to work", p: "Public statements from leaders of allied governments, each linked to its official source. They describe their own programs and are not endorsements of Placetta.", src: "Source",
+    art: "Illustration: a noodle restaurant, its permits arriving approved",
+    q: { h: "Governments are putting AI to work.", h2: "In their own words, from their official pages.", p: "Each statement is about the speaker's own program, linked to its source. None is an endorsement of Placetta.", src: "Source",
       rows: [["United Kingdom", "Prime Minister, January 2025", "Setting out the UK's AI plan, which he said could speed up planning applications."],
         ["Canada", "Prime Minister, September 2026", "Launching Digital Transformation Canada, to deliver faster, more reliable government services."],
         ["Japan", "Prime Minister, policy speech to the 222nd session of the Diet", "On using AI to protect essential services."],
@@ -627,26 +629,30 @@ const GOV = {
         ["Israel", "Then Minister of Innovation, Science and Technology, December 2023", "On Israel's policy for responsible AI."],
         ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's strategy for AI in government services."],
         ["Philippines", "President, at the launch of the eLGU system", "On the Philippines' online system for local government services."]] },
-    rows: [["Add capacity to your counter", "Permit teams have more applications than hours. Odelia checks each file against your checklists, answers applicants' questions and tells them exactly what to fix, so reviewers spend their time on decisions.", "See services", "services"],
-      ["Retire the back-and-forth", "Every returned file costs a reviewer a second look and an owner another wait. Placetta catches the missing document or the wrong form before it's filed, and reports what applicants miss most so you can fix the page behind it.", "How the pilot works", "how"],
-      ["Safe to deploy, simple to buy", "Reviewers decide every application, and nothing is filed without a person. The pilot is priced under San Francisco's $20,000 limit for buying directly, and we answer your security questionnaire in writing.", "Security status", "security"]],
-    svc: { h: "Services for government", p: "Start with one. Add the rest when it works.",
-      tabs: [["Application pre-check", "Complete before it reaches the counter", "Applicants check their own files against your published checklists and fix the gaps before they submit."],
-        ["Applicant help", "Answers in the applicant's language", "Odelia explains each gap in English or Chinese and cites the line of your page it comes from. When your rules don't settle it, she sends the applicant to your counter."],
-        ["Weekly report", "Know what to fix", "Every Monday your team sees what applicants missed and why, by permit type, so you can fix the page or form behind it."],
-        ["Page review", "One answer across your pages", "During setup we read every checklist, form and fee page you publish for the permit type, and flag where they disagree."]],
-      up: "Applicant uploads", files: ["Floor plan.pdf", "Menu.pdf", "Equipment list.xlsx", "Fee receipt.pdf"],
-      asks: "Applicant asks", ask: "我的设备清单还缺什么？", gloss: "What is my equipment list missing?", ans: "Odelia answers", src: "Source: your plan review checklist, line 12",
-      mon: "Every Monday", monLines: ["Permit type: restaurants", "Sent to: your permit team"], bars: "Most missed this week", barRows: ["Equipment model numbers", "Seating plan", "Fee paid to the wrong office"],
-      read: "Pages we read", pages: ["Plan review checklist", "Fee schedule", "Application form"], dis: "Two pages disagree", disRows: [["Checklist", "Pay the fee at the counter"], ["Application form", "Pay the fee online"]], disNote: "Flagged for your team to settle" },
+    svc: { h: "Services for government.", h2: "Start with one. Add the rest when it works.", how: "How it works",
+      items: [["precheck", "Application pre-check", "Applicants check their own files against your published checklists and fix the gaps before they submit."],
+        ["help", "Applicant help", "Odelia answers applicants in English or Chinese and cites the page each answer comes from."],
+        ["report", "Weekly report", "Every Monday your team sees what applicants missed and why, by permit type, so you can fix the page or form behind it."],
+        ["review", "Page review", "During setup we read every checklist, form and fee page you publish for the permit type, and flag where they disagree."]] },
+    how: { h: "From application to approval,", h2: "Odelia does the checking.", cap: "Illustration",
+      steps: [["Checked before it's filed", "Applicants check their files against your published checklists. Odelia finds what's missing, like the make and model of each unit on an equipment list, before a reviewer opens the file.", "How the pilot works", "steps"],
+        ["Answers in the applicant's language", "Odelia explains each gap in English or Chinese and cites the page it comes from. When your rules don't settle it, she sends the applicant to your counter.", "Read the FAQ", "faq"],
+        ["A report every Monday", "Your team sees what applicants missed that week, and where two of your own pages disagree, so you can fix the page behind it.", "Security status", "security"]],
+      docs: "Illustration: the applicant's floor plan, menu, equipment list and fee receipt. Three are complete; the equipment list is flagged.",
+      say: "Your equipment list needs the make and model of each unit. The plan review checklist asks for both.",
+      ask: "我的设备清单还缺什么？", gloss: "What is my equipment list missing?",
+      ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]],
+      src: "Source: your plan review checklist",
+      rep: "Monday report", repSub: "Restaurants, this week", most: "Most missed", bars: ["Equipment make and model", "Seating plan", "Fee paid to the wrong office"],
+      dis: "Two pages disagree", disRows: [["Checklist", "Pay the fee at the counter"], ["Application form", "Pay the fee online"]] },
     offer: { h: "A pilot priced on results",
       p: "Placetta is offering cities and counties a 90-day pilot for one permit type at $9,500, under San Francisco's $20,000 limit for buying general services directly. Half is due only if returns fall below your baseline.",
       b2: "Read the FAQ", stats: [["$4,750", "at kickoff"], ["$4,750", "at day 90, only if returns fall"]], map: "Map of the United States" },
-    s2: { h: "A pilot built for government", p: "Live in two weeks, and measured against your own records.", phases: ["Set up", "Pre-check", "Results"],
-      cards: [["Set up in two weeks", "We load your published checklists, forms and fees for one permit type.", ["A link for your permit page", "A sign for your counter"], ["Start a pilot", "pilot"]],
-        ["90 days of pre-checks", "Applicants check their files before they submit. Your team spends about an hour a week with us.", ["Reviewers keep every decision", "Nothing is filed or sent without a person"], ["Security status", "security"]],
-        ["Results you can verify", "At day 90 we compare returns with your baseline, from your own records. You decide what comes next.", ["A report every Monday", "Half the fee depends on the result"], ["Read the FAQ", "faq"]]] },
-    sec: { h: "Security status", btn: "Trust and security", cols: ["Control", "Status"], on: "In place", off: "Not yet",
+    s2: { h: "A pilot built for government.", h2: "Live in two weeks, measured against your own records.",
+      steps: [["Weeks 1 and 2", "Set up in two weeks", "We load your published checklists, forms and fees for one permit type.", ["A link for your permit page", "A sign for your counter"]],
+        ["The next 90 days", "Pre-checks", "Applicants check their files before they submit. Your team spends about an hour a week with us.", ["Reviewers keep every decision", "Nothing is filed or sent without a person"]],
+        ["Day 90", "Results you can verify", "We compare returns with your baseline, from your own records. You decide what comes next.", ["A report every Monday", "Half the fee depends on the result"]]] },
+    sec: { h: "Security status.", h2: "What's in place, and what isn't yet.", btn: "Trust and security", cols: ["Control", "Status"], on: "In place", off: "Not yet",
       rows: [["Audit trail of every action, exportable", 1], ["Portal logins in an encrypted vault", 1], ["Single sign-on (SAML) and SCIM", 1],
         ["Human approval before anything is filed or sent", 1], ["No AI training on your data", 1], ["SOC 2 Type I audit", 0], ["GovRAMP (formerly StateRAMP)", 0]],
       note: "Send your security questionnaire and we'll answer it in writing before you sign." },
@@ -659,7 +665,7 @@ const GOV = {
         ["What if she gets something wrong?", "Tell us and we fix it for every applicant after. Your team can email ours directly for the whole pilot."]]],
       ["3. Pricing and procurement", [["How do we buy it?", "Directly, in most cities. The pilot is $9,500 at most, under San Francisco's $20,000 limit for general services bought after three quotes. We'll send a written quote and complete your vendor forms."],
         ["What do you need from us?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."]]]] },
-    res: { h: "Government resources", cards: [["report", "How Placetta's AI works", "Guide", "/ai.html"], ["licenses", "Trust and security", "Security", "/trust"], ["home", "About Placetta", "Company", "/about.html"]] },
+    res: { h: "Government resources", rows: [["How Placetta's AI works", "Guide", "/ai.html"], ["Trust and security", "Security", "/trust"], ["About Placetta", "Company", "/about.html"]] },
     form: { h: "Get started with Placetta for government", p: "Tell us about your office. We'll reply with a quote and a start date.",
       alt: `Or email <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>.` },
     f: { first: "First name", last: "Last name", title: "Title", agency: "Agency or department", email: "Work email", phone: "Phone", place: "City and state", note: "Anything else", opt: "optional" },
@@ -669,17 +675,15 @@ const GOV = {
     consent: "We'll only use this to reply about a pilot. We never sell it.",
     submit: "Submit",
     msg: { sending: "Sending…", ok: "Thank you. We'll be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above." },
-    end: { h: "Bring Placetta to your government", p: "Start with one permit type and 90 days. Pay the second half only if it works." },
+    end: { h: "Start with one permit type.", h2: "Bring Placetta to your government.", mail: "Email us" },
   },
   zh: {
     eye: "快哉政务版",
     h1: "用为政府打造的 AI，<br>让每家企业更早开业",
     lead: "快哉为许可部门提供 AI 代理 Odelia：在申请提交前逐项检查，用申请人的语言解答，并告诉您的团队该改进什么。",
     cta: "开始试点", cta2: "查看服务",
-    demo: { title: "餐厅，42 个座位", kind: "卫生许可图纸审查", cap: "示意图", doc: "图纸审查申请", chip: "4 项中已完成 3 项",
-      rows: [["平面图", "完整", 1], ["菜单", "完整", 1], ["设备清单", "缺少型号", 0], ["图纸审查费", "完整", 1]],
-      say: [["请在设备清单中写明每台设备的品牌和型号。您的清单第 12 行要求提供。", "zh-CN"], ["Add the make and model of each unit to your equipment list. Your checklist asks for it on line 12.", "en"]] },
-    q: { h: "各国政府正在让 AI 投入工作", p: "以下是盟友国家政府领导人的公开讲话，均链接到官方来源。讲话谈的是他们各自的计划，并非对快哉的背书。", src: "来源",
+    art: "示意图：一家面馆，各项许可陆续获批",
+    q: { h: "各国政府正在让 AI 投入工作。", h2: "他们自己的话，出自官方网页。", p: "每段讲话谈的都是讲话人自己的计划，并链接到出处，均不是对快哉的背书。", src: "来源",
       rows: [["英国", "首相，2025 年 1 月", "发布英国 AI 计划时表示，AI 可以加快规划申请。"],
         ["加拿大", "总理，2026 年 9 月", "宣布成立 Digital Transformation Canada，提供更快、更可靠的政府服务。"],
         ["日本", "首相，第 222 届国会施政演说", "谈用 AI 守护基本公共服务。"],
@@ -688,26 +692,30 @@ const GOV = {
         ["以色列", "时任创新、科学与技术部长，2023 年 12 月", "谈以色列负责任的 AI 政策。"],
         ["韩国", "行政安全部长，2026 年 8 月", "谈韩国的政府服务 AI 战略。"],
         ["菲律宾", "总统，eLGU 系统启动仪式", "谈菲律宾的地方政府在线服务系统。"]] },
-    rows: [["为窗口增加人手", "许可团队的申请总比时间多。Odelia 对照您的清单检查每一份材料、解答申请人的问题，并准确告诉他们该补什么，让审查员把时间用在决定上。", "查看服务", "services"],
-      ["告别来回退件", "每一次退件，审查员都要再看一遍，店主也要多等一轮。快哉在提交前发现缺失的文件或用错的表格，并报告申请人最常缺什么，便于您修改背后的网页。", "试点如何进行", "how"],
-      ["部署安全，采购简单", "每一份申请都由审查员决定，未经人工批准不会提交任何内容。试点价格低于旧金山 20,000 美元的直接采购上限，我们会书面答复您的安全问卷。", "安全状况", "security"]],
-    svc: { h: "面向政府的服务", p: "从一项开始，见效后再增加。",
-      tabs: [["申请预审", "到窗口之前就已完整", "申请人对照您公布的清单自查材料，在提交前补齐缺漏。"],
-        ["申请人解答", "用申请人的语言解答", "Odelia 用英文或中文说明每一处缺漏，并引用出处所在的那一行。如果您的规定无法确定，她会请申请人到窗口咨询。"],
-        ["每周报告", "知道该改什么", "每周一，您的团队都能看到申请人缺了什么、为什么，按许可类型列出，便于修改背后的网页或表格。"],
-        ["网页审阅", "所有网页，一个答案", "设置期间，我们阅读您为该许可类型公布的每一份清单、表格和收费网页，并标出相互矛盾的地方。"]],
-      up: "申请人上传", files: ["平面图.pdf", "菜单.pdf", "设备清单.xlsx", "缴费收据.pdf"],
-      asks: "申请人提问", ask: "我的设备清单还缺什么？", gloss: "", ans: "Odelia 回答", src: "出处：您的图纸审查清单，第 12 行",
-      mon: "每周一", monLines: ["许可类型：餐厅", "发送给：您的许可团队"], bars: "本周最常缺", barRows: ["设备型号", "座位平面图", "费用交错部门"],
-      read: "我们阅读的网页", pages: ["图纸审查清单", "收费标准", "申请表"], dis: "两处说法不一致", disRows: [["清单", "在窗口缴费"], ["申请表", "在线缴费"]], disNote: "已标出，由您的团队确定" },
+    svc: { h: "面向政府的服务。", h2: "从一项开始，见效后再增加。", how: "如何运作",
+      items: [["precheck", "申请预审", "申请人对照您公布的清单自查材料，在提交前补齐缺漏。"],
+        ["help", "申请人解答", "Odelia 用英文或中文解答申请人，并注明每个回答出自哪个网页。"],
+        ["report", "每周报告", "每周一，您的团队都能看到申请人缺了什么、为什么，按许可类型列出，便于修改背后的网页或表格。"],
+        ["review", "网页审阅", "设置期间，我们阅读您为该许可类型公布的每一份清单、表格和收费网页，并标出相互矛盾的地方。"]] },
+    how: { h: "从申请到批准，", h2: "检查交给 Odelia。", cap: "示意图",
+      steps: [["提交之前就已检查", "申请人对照您公布的清单检查材料。在审查员打开文件之前，Odelia 就会找出缺漏，比如设备清单上每台设备的品牌和型号。", "试点如何进行", "steps"],
+        ["用申请人的语言解答", "Odelia 用英文或中文说明每一处缺漏，并注明出自哪个网页。如果您的规定无法确定，她会请申请人到窗口咨询。", "查看常见问题", "faq"],
+        ["每周一一份报告", "您的团队能看到申请人本周缺了什么，以及您自己的哪两个网页说法不一致，便于修改背后的网页。", "安全状况", "security"]],
+      docs: "示意图：申请人的平面图、菜单、设备清单和缴费收据。三份完整，设备清单被标出。",
+      say: "设备清单需要写明每台设备的品牌和型号，图纸审查清单要求两项都提供。",
+      ask: "我的设备清单还缺什么？", gloss: "",
+      ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]],
+      src: "出处：您的图纸审查清单",
+      rep: "周一报告", repSub: "餐厅，本周", most: "最常缺", bars: ["设备品牌和型号", "座位平面图", "费用交错部门"],
+      dis: "两处说法不一致", disRows: [["清单", "在窗口缴费"], ["申请表", "在线缴费"]] },
     offer: { h: "按结果定价的试点",
       p: "快哉为市县提供一种许可类型的 90 天试点，价格 9,500 美元，低于旧金山直接采购一般服务的 20,000 美元上限。一半费用只有在退件率低于您的基线时才需支付。",
       b2: "查看常见问题", stats: [["4,750 美元", "启动时支付"], ["4,750 美元", "第 90 天，仅在退件减少时支付"]], map: "美国地图" },
-    s2: { h: "为政府设计的试点", p: "两周上线，以您自己的记录衡量结果。", phases: ["设置", "预审", "结果"],
-      cards: [["两周完成设置", "我们导入您一种许可的公开清单、表格和收费标准。", ["可放在许可网页上的链接", "放在柜台的告示"], ["开始试点", "pilot"]],
-        ["90 天预审", "申请人在提交前先检查材料。您的团队每周与我们配合约一小时。", ["所有决定都由审查员做出", "未经人工批准，不提交、不发送"], ["安全状况", "security"]],
-        ["可以核实的结果", "第 90 天，我们根据您自己的记录，把退件情况与基线对比。下一步由您决定。", ["每周一一份报告", "一半费用取决于结果"], ["查看常见问题", "faq"]]] },
-    sec: { h: "安全状况", btn: "信任与安全", cols: ["措施", "状态"], on: "已具备", off: "尚未完成",
+    s2: { h: "为政府设计的试点。", h2: "两周上线，以您自己的记录衡量结果。",
+      steps: [["第 1 至 2 周", "两周完成设置", "我们导入您一种许可的公开清单、表格和收费标准。", ["可放在许可网页上的链接", "放在柜台的告示"]],
+        ["接下来 90 天", "预审", "申请人在提交前先检查材料。您的团队每周与我们配合约一小时。", ["所有决定都由审查员做出", "未经人工批准，不提交、不发送"]],
+        ["第 90 天", "可以核实的结果", "我们根据您自己的记录，把退件情况与基线对比。下一步由您决定。", ["每周一一份报告", "一半费用取决于结果"]]] },
+    sec: { h: "安全状况。", h2: "哪些已经具备，哪些尚未完成。", btn: "信任与安全", cols: ["措施", "状态"], on: "已具备", off: "尚未完成",
       rows: [["每一项操作的审计记录，可导出", 1], ["门户登录信息保存在加密保险库", 1], ["单点登录（SAML）和 SCIM", 1],
         ["提交或发送前须经人工批准", 1], ["不用您的数据训练 AI", 1], ["SOC 2 Type I 审计", 0], ["GovRAMP（原 StateRAMP）", 0]],
       note: "把安全问卷发给我们，我们会在签约前书面答复。" },
@@ -720,7 +728,7 @@ const GOV = {
         ["如果她出错怎么办？", "告诉我们，我们会为之后的每一位申请人改正。整个试点期间，您的团队可以直接发邮件给我们的团队。"]]],
       ["3. 价格与采购", [["怎么采购？", "大多数城市可以直接采购。试点最多 9,500 美元，低于旧金山询价三家后直接采购一般服务的 20,000 美元上限。我们会提供书面报价，并填写您的供应商表格。"],
         ["需要我们做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"]]]] },
-    res: { h: "政府资源", cards: [["report", "快哉的 AI 如何工作", "指南", "/ai.html"], ["licenses", "信任与安全", "安全", "/trust"], ["home", "关于快哉", "公司", "/about.html"]] },
+    res: { h: "政府资源", rows: [["快哉的 AI 如何工作", "指南", "/ai.html"], ["信任与安全", "安全", "/trust"], ["关于快哉", "公司", "/about.html"]] },
     form: { h: "开始使用快哉政务版", p: "介绍一下您的办公室，我们会回复报价和开始日期。",
       alt: `或发邮件至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>。` },
     f: { first: "名", last: "姓", title: "职务", agency: "机构或部门", email: "工作邮箱", phone: "电话", place: "城市和州", note: "其他说明", opt: "选填" },
@@ -730,94 +738,82 @@ const GOV = {
     consent: "我们只用这些信息回复试点事宜，绝不出售。",
     submit: "提交",
     msg: { sending: "正在发送…", ok: "谢谢，我们会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。" },
-    end: { h: "把快哉带到您的政府", p: "从一种许可类型、90 天开始。只有见效，才付后一半。" },
+    end: { h: "从一种许可类型开始。", h2: "把快哉带到您的政府。", mail: "发邮件给我们" },
   },
 };
 const govBody = l => {
-  const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n"), s = g.svc;
+  const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n"), s = g.svc, h = g.how;
   const field = (n, type, auto, req, full) => `<label${full ? ' class="gv-full"' : ""}><span>${g.f[n]}${req ? "" : ` <small>(${g.f.opt})</small>`}</span><input name="${n}" type="${type}" autocomplete="${auto}"${req ? " required" : ""}></label>`;
   const opts = (name, type, a, pick, cols) => `<div class="gv-opts ${cols}">${a.map(([v, t]) => `<label><input type="${type}" name="${name}" value="${v}"${v === pick ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
-  const check = cls => `<div class="gv-demo${cls}">
-<div class="gv-demo-h"><b>${g.demo.title}</b><span>${g.demo.kind}</span></div>
-<div class="gv-demo-rows">
-${each(g.demo.rows, ([a, t, ok]) => `<p><span>${a}</span><em class="${ok ? "ok" : "miss"}">${ok ? GV_OK : GV_MISS}${t}</em></p>`)}
-</div>
-<p class="gv-chip">${g.demo.chip}</p>
-</div>`;
-  const dark = (t, lines) => `<div class="gv-dk"><b>${t}</b>${lines.map(x => `<p>${x}</p>`).join("")}</div>`;
-  // the four services, each shown as what goes in (dark) and what comes out (light)
-  const stage = [
-    dark(s.up, s.files) + check(""),
-    `<div class="gv-dk"><b>${s.asks}</b><p lang="zh-CN">${s.ask}</p>${s.gloss ? `<p class="gl">${s.gloss}</p>` : ""}</div><div class="gv-lt"><b>${s.ans}</b>${g.demo.say.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}<p class="gv-src">${s.src}</p></div>`,
-    dark(s.mon, s.monLines) + `<div class="gv-lt gv-bars"><b>${s.bars}</b>${s.barRows.map((r, i) => `<p><span>${r}</span><i class="w${i + 1}"></i></p>`).join("")}</div>`,
-    dark(s.read, s.pages) + `<div class="gv-lt gv-dis"><b>${s.dis}</b>${s.disRows.map(([a, b]) => `<p><span>${a}</span><em>${b}</em></p>`).join("")}<p class="gv-src">${s.disNote}</p></div>`,
+  const who = `<b class="gv-who"><i class="gv-orb" aria-hidden="true"></i>Odelia</b>`;
+  // the three pictures beside the numbered rows: the documents, the question and answer, the Monday report
+  const pics = [
+    `<figure class="gv-vis" data-cap="${h.cap}"><img src="/img/gov/precheck.webp" srcset="/img/gov/precheck-600.webp 600w, /img/gov/precheck.webp 1200w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${h.docs}" width="1200" height="960" loading="lazy" decoding="async"><p class="gv-say">${who}<span>${h.say}</span></p></figure>`,
+    `<figure class="gv-vis gv-photo" data-cap="${h.cap}"><picture><source type="image/avif" srcset="/media/customers-sky.avif"><img src="/media/customers-sky.jpg" alt="" width="2000" height="833" loading="lazy" decoding="async"></picture><div class="gv-chat"><p class="gv-me" lang="zh-CN">${h.ask}${h.gloss ? `<small lang="en">${h.gloss}</small>` : ""}</p><div class="gv-od">${who}${h.ans.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}<p class="gv-src">${h.src}</p></div></div></figure>`,
+    `<figure class="gv-vis gv-oat" data-cap="${h.cap}"><div class="gv-rp"><p class="gv-sh"><img src="/img/gov/svc-report.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><b>${h.rep}</b><span>${h.repSub}</span></p><p class="gv-k">${h.most}</p>${h.bars.map((r, i) => `<p class="gv-bar"><span>${r}</span><i class="w${i + 1}"></i></p>`).join("")}<p class="gv-k">${h.dis}</p>${h.disRows.map(([a, b]) => `<p class="gv-dr"><span>${a}</span><em>${b}</em></p>`).join("")}</div></figure>`,
   ];
   return `<section class="gv-hero"><div class="gv-w gv-hero-in">
 <div class="gv-hero-tx">
 <p class="gv-eye">${g.eye}</p>
 <h1>${g.h1}</h1>
 <p class="gv-lead">${g.lead}</p>
-<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-dark" href="#${id("services")}">${g.cta2}</a></div>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("services")}">${g.cta2}</a></div>
 </div>
-<figure class="gv-pic">
-<div class="gv-scene">
-<div class="gv-doc" aria-hidden="true"><b>${g.demo.doc}</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i></div>
-${check(" gv-live")}
-<div class="gv-bub"><b>Odelia</b>${each(g.demo.say, ([t, lg]) => `<p lang="${lg}">${t}</p>`)}</div>
-</div>
-<figcaption>${g.demo.cap}</figcaption>
-</figure>
+<figure class="gv-art"><img src="/img/gov/restaurant.webp" srcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" sizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" alt="${g.art}" width="1120" height="1078" fetchpriority="high" decoding="async"></figure>
 </div></section>
 <section class="gv-sec"><div class="gv-w">
-<div class="gv-head"><h2>${g.q.h}</h2><p>${g.q.p}</p></div>
+<div class="gv-head"><h2>${g.q.h} <span class="m">${g.q.h2}</span></h2><p class="gv-sub">${g.q.p}</p></div>
 <div class="gv-quotes">
 ${each(GOV_Q, ([flag, url, words, who], i) => `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="en" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`)}
 </div>
 </div></section>
-<section class="gv-sec"><div class="gv-w gv-rows">
-${each(g.rows, ([h, p, b, to]) => `<div class="gv-row"><h2>${h}</h2><div><p>${p}</p><a class="gv-btn gv-dark gv-sm" href="#${id(to)}">${b}</a></div></div>`)}
-</div></section>
 <section class="gv-sec" id="${id("services")}"><div class="gv-w">
-<div class="gv-head"><h2>${s.h}</h2><p>${s.p}</p></div>
-<div class="gv-tabs">
-${each(s.tabs, ([t], i) => `<input type="radio" name="svc-${l}" id="${id("svc" + (i + 1))}"${i ? "" : " checked"}>`)}
-<div class="gv-tablist">${s.tabs.map(([t], i) => `<label for="${id("svc" + (i + 1))}">${t}</label>`).join("")}</div>
-<div class="gv-panels">
-${each(s.tabs, ([, h, p], i) => `<div class="gv-panel"><div class="gv-stage">${stage[i]}</div><div class="gv-cap"><h3>${h}</h3><p>${p}</p></div></div>`)}
-</div>
+<div class="gv-head"><h2>${s.h} <span class="m">${s.h2}</span></h2><div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("how")}">${s.how}</a></div></div>
+<div class="gv-bots">
+${each(s.items, ([k, t, p]) => `<div class="gv-bot"><span class="gv-tile"><img src="/img/gov/svc-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><div><h3>${t}</h3><p>${p}</p></div></div>`)}
 </div>
 </div></section>
-<section class="gv-offer"><div class="gv-w gv-offer-in">
+<section class="gv-sec" id="${id("how")}"><div class="gv-w">
+<div class="gv-head"><h2><span class="m">${h.h}</span> ${h.h2}</h2></div>
+<ol class="gv-steps">
+${each(h.steps, ([t, p, lt, to], i) => `<li class="gv-step"><div class="gv-step-tx"><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>${pics[i]}</li>`)}
+</ol>
+</div></section>
+<section class="gv-sec"><div class="gv-w gv-offer-in">
 <div class="gv-map"><img src="/img/gov/us.svg" alt="${g.offer.map}" width="975" height="610" loading="lazy" decoding="async"></div>
 <div class="gv-offer-tx">
 <h2>${g.offer.h}</h2>
 <p>${g.offer.p}</p>
 <div class="gv-stats">${g.offer.stats.map(([a, t]) => `<p><b>${a}</b><span>${t}</span></p>`).join("")}</div>
-<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-dark" href="#${id("faq")}">${g.offer.b2}</a></div>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("faq")}">${g.offer.b2}</a></div>
 </div>
 </div></section>
-<section class="gv-sec" id="${id("how")}"><div class="gv-w">
-<div class="gv-head"><h2>${g.s2.h}</h2><p>${g.s2.p}</p></div>
-<div class="gv-three">
-${each(g.s2.cards, ([h, p, lines, [lt, to]], i) => `<div class="gv-out"><div class="gv-ph" aria-hidden="true">${g.s2.phases.map((x, j) => `<span${j === i ? ' class="on"' : ""}><i></i>${x}</span>`).join("")}</div><h3>${h}</h3><p>${p}</p><div class="gv-lines">${lines.map(x => `<p>${x}</p>`).join("")}</div><a class="gv-link" href="#${id(to)}">${lt}</a></div>`)}
-</div>
+<section class="gv-sec" id="${id("steps")}"><div class="gv-w">
+<div class="gv-head"><h2>${g.s2.h} <span class="m">${g.s2.h2}</span></h2></div>
+<ol class="gv-three">
+${each(g.s2.steps, ([when, t, p, lines]) => `<li class="gv-st"><p class="gv-when">${when}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`)}
+</ol>
 </div></section>
-<section class="gv-sec" id="${id("security")}"><div class="gv-w">
-<div class="gv-head"><h2>${g.sec.h}</h2><a class="gv-btn gv-dark" href="/trust">${g.sec.btn}</a></div>
+<section class="gv-sec" id="${id("security")}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${g.sec.h} <span class="m">${g.sec.h2}</span></h2><a class="gv-btn gv-ghost" href="/trust">${g.sec.btn}</a></div>
+<div>
 <div class="gv-tblw"><table class="gv-tbl"><thead><tr><th scope="col">${g.sec.cols[0]}</th><th scope="col">${g.sec.cols[1]}</th></tr></thead><tbody>
 ${each(g.sec.rows, ([c, on]) => `<tr><td>${c}</td><td class="${on ? "on" : "off"}">${on ? `${GV_OK}${g.sec.on}` : g.sec.off}</td></tr>`)}
 </tbody></table></div>
 <p class="gv-note">${g.sec.note}</p>
-</div></section>
-<section class="gv-sec"><div class="gv-w">
-<div class="gv-head"><h2>${g.res.h}</h2></div>
-<div class="gv-three">
-${each(g.res.cards, ([img, t, tag, href], i) => `<a class="gv-res" href="${href}"><span class="gv-res-pic c${i + 1}"><img src="/img/feat/${img}-${l === "zh" ? "zh" : "en"}.webp" alt="" width="1200" height="750" loading="lazy" decoding="async"></span><b>${t}</b><small>${tag}</small></a>`)}
 </div>
 </div></section>
-<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-faqw">
-<div class="gv-head"><h2>${g.faq.h}</h2></div>
+<section class="gv-sec"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${g.res.h}</h2></div>
+<ul class="gv-list">
+${each(g.res.rows, ([t, tag, href]) => `<li><a href="${href}"><b>${t}</b><small>${tag}</small>${GV_GO}</a></li>`)}
+</ul>
+</div></section>
+<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${g.faq.h}</h2></div>
+<div>
 ${each(g.faq.groups, ([gh, qs]) => `<div class="gv-faq-g"><h3>${gh}</h3>${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`)}
+</div>
 </div></section>
 <section class="gv-sec" id="${id("pilot")}"><div class="gv-w gv-formw">
 <div class="gv-form-tx"><h2>${g.form.h}</h2><p>${g.form.p}</p><p class="gv-note">${g.form.alt}</p></div>
@@ -839,15 +835,16 @@ ${field("place", "text", "address-level2", 1, 1)}
 <div class="gv-send"><button class="gv-btn" type="submit">${g.submit}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
 </form>
 </div></section>
-<section class="gv-sec gv-last"><div class="gv-w">
-<div class="gv-end"><h2>${g.end.h}</h2><p>${g.end.p}</p><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a></div>
+<section class="gv-end"><div class="gv-w">
+<h2><span class="m">${g.end.h}</span> ${g.end.h2}</h2>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="mailto:support@placetta.com?subject=Government%20pilot">${g.end.mail}</a></div>
 </div></section>`;
 };
 infoPage({
   file: "site/government.html", path: "/government.html", title: "AI services for permit offices", titleZh: "面向许可部门的 AI 服务", type: "WebPage",
   desc: "Placetta for government: AI services for permit offices. Applications checked before they're filed, answers in the applicant's language, a weekly report, and a 90-day pilot priced on results.",
   en: govBody("en"), zh: govBody("zh"), wide: true,
-  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<script src="/government.js" defer></script>\n`,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="preload" as="image" href="/img/gov/restaurant.webp" imagesrcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" imagesizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/government.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: GOV.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
