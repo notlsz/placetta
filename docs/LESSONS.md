@@ -12910,3 +12910,7 @@ and `npm run seo` writes the page, the sitemaps and dates.json. 錢 reads as 钱
   `npm run seo`, and `npm run test:seo` passes before it is committed.
 - A place's words stay in Simplified, and every character in them has its Traditional pair in T2S_PAIRS
   (src/appPlaces.ts); test:agent fails on the first one missing.
+- A page's headings run h1, h2, h3 without skipping (the government page's band of three went h1 to h3 and failed
+  test:seo); a short label that opens no section is a paragraph, not a heading.
+- A form option row never ends with one alone: options are tiles in fixed columns (the government form's types in a
+  list, volumes 2 or 4 across, languages 2 or 3 across), which `scripts/fit-check.mjs --align` checks as "lone".

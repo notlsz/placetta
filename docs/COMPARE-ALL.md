@@ -936,6 +936,7 @@ The founder: "steal and make it 9.5". What was taken, where, and the honest scor
 | Steal | From | Where | Score | What 9.5 still needs |
 |---|---|---|---:|---|
 | Half the price on the outcome, never free: $4,750 to start, $4,750 at day 90 only if returns fall below the city's own baseline | Sierra | site/government.html | 8.5 | A first signed city as proof; a booking link instead of email |
+| The page itself, rebuilt on OpenAI's, Claude's and Sierra's government pages: hero with one action and a product illustration, what changes, how it works, the price, security status item by item (OpenAI's compliance table, honest), questions, a request form that saves to plan_requests (OpenAI's form), a closing band | OpenAI, Claude, Sierra | site/government.html, government.css, government.js | 9 | Their proof: a named city, a quote, a case study (founder) |
 | Security facts that are true today (audit trail, vault, SSO, SCIM, approvals), no badges we don't hold | Sierra's trust wall | site/government.html | 8 | SOC 2 Type I, then GovRAMP (founder) |
 | The report reaches the city every Monday; nobody logs in | Duet | site/government.html | 9 | |
 | One price for every reviewer and applicant | Dots | site/government.html | 9 | |

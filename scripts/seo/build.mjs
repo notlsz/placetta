@@ -423,11 +423,13 @@ const lastProof = lastFormRead(proofLog);
 const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
-function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [] }) {
+/* wide: a page with its own layout and its own h1 (site/government.html), full width, styled by headExtra's stylesheet */
+function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "" }) {
+  const cls = wide ? "gv" : "trust", h1 = t => wide ? "" : `<h1>${esc(t)}</h1>\n`;
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
-    + `<main class="lw">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="trust">\n<h1>${esc(title)}</h1>\n${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="trust" hidden>\n<h1>${esc(titleZh)}</h1>\n${zhBody}\n</article>\n` + shellFoot;
+    + `<main class="${wide ? "gvm" : "lw"}">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="${cls}">\n${h1(title)}${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="${cls}" hidden>\n${h1(titleZh)}${zhBody}\n</article>\n` + shellFoot;
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
+  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
@@ -581,49 +583,233 @@ infoPage({
 <p><a href="/app/partner">申请成为合作伙伴</a>，或发邮件至 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
 <p><a href="/about.html">关于快哉</a>、<a href="/trust">信任与安全</a>、<a href="/privacy.html">隐私政策</a>。</p>`,
 });
-/* For governments (the founder, 2026-12-14: "add to our website asap our new service tailored to governments ... offer
-   it as a paid pilot ... never free"). The beachhead is a city permit center or small business office reforming small
-   business permits, starting with restaurants; San Francisco's limit for buying goods and general services directly
-   ("valued at $20,000 or less", sf.gov, Chapter 21 contracting basics, read 2026-12-14) sets the pilot's price under it. */
+/* Placetta for Government (the founder, 2026-12-14: "make government page 9.5 like anthropic and openai"). Laid out as
+   OpenAI's, Claude's and Sierra's government pages are: a hero with one action, what changes, how it works, the price,
+   security status item by item, questions, and a request form. Only what is true: no customers, logos or audits
+   Placetta doesn't have. Half the pilot's price depends on the result (Sierra's outcome pricing, never free), and San
+   Francisco's limit for buying general services directly ("valued at $20,000 or less", sf.gov, Chapter 21 contracting
+   basics, read 2026-12-14) keeps it under. The form adds a row to public.plan_requests (source "government"), as the
+   landing page's form does; site/government.js sends it. Styles: site/government.css. */
+const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const GV_MISS = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3.5v5.5M8 12v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+const GOV = {
+  en: {
+    eye: "Placetta for Government",
+    h1: "Permit applications that arrive complete.",
+    lead: "Odelia, Placetta's AI agent, checks every small business application against your city's own checklists before it reaches a reviewer, in English and Chinese. Reviewers get complete files. Owners open sooner.",
+    cta: "Start a pilot", cta2: "How the pilot works",
+    fine: "A paid 90-day pilot. Half the price depends on the result.",
+    demo: { title: "Restaurant, 42 seats", kind: "Health permit plan review", cap: "Illustration",
+      rows: [["Floor plan", "Complete", 1], ["Menu", "Complete", 1], ["Equipment list", "Missing model numbers", 0], ["Plan review fee", "Complete", 1]],
+      say: [["Add the make and model of each unit to your equipment list. Your checklist asks for it on line 12.", "en"], ["请在设备清单中写明每台设备的品牌和型号。您的清单第 12 行要求提供。", "zh-CN"]] },
+    promises: [["Quotes your checklists", "Every point cites the line of your page or form it comes from."],
+      ["Neutral by design", "The city pays. Owners pay nothing, and Odelia never sells to them."],
+      ["In the owner's language", "English and Chinese, in Traditional or Simplified characters."]],
+    changesH: "What changes for your permit center",
+    changes: [["Fewer returns", "Odelia catches what sends files back: a missing document, the wrong form, a plan another department needed first, a fee paid to the wrong office."],
+      ["Answers in the owner's language", "She explains each gap in English or Chinese and quotes the line of your page it comes from. Where your rules don't settle it, she sends the owner to your counter instead of guessing."],
+      ["Your reviewers decide", "Odelia never approves or rejects anything, and never contacts a reviewer for an applicant. Every decision stays with your staff."],
+      ["A report every Monday", "What was missing and why, by permit type, in your inbox, so you can fix the page or form that causes it. Nobody has to log in."]],
+    howH: "How the pilot works",
+    steps: [["Weeks 1 and 2", "Set up", "We read your published checklists, forms, codes and fees for one permit type. You get a link for your permit page and a sign for your counter."],
+      ["Days 1 to 90", "Pre-check", "Owners run the pre-check before they submit. Your team spends about an hour a week with us."],
+      ["Every Monday", "Report", "What owners were missing, the reasons, and what changed since the week before."],
+      ["Day 90", "Results", "We compare returns for pre-checked applications with your baseline, from your own records. You decide what comes next."]],
+    priceH: "Half the price depends on the result.",
+    priceP: "You pay for fewer returns, not for software. The first half covers setup and the 90 days. The second half is due only if the result is there.",
+    amt: "$9,500", amtSub: "for 90 days and one permit type",
+    pr: [["$4,750", "when the pilot starts"], ["$4,750", "at day 90, only if pre-checked applications come back for corrections less often than your baseline, by your own records. If not, you owe nothing more."]],
+    priceFine: "One price covers every reviewer and every applicant for the permit type. It stays under the $20,000 a San Francisco department may spend on general services after asking for three quotes.",
+    trustH: "Trusted on both sides of the counter",
+    trust: [["The city pays", "Owners pay nothing for the pre-check, and during the pilot Odelia never asks one to buy anything."],
+      ["Counts, not documents", "Your team sees counts and reasons. Owners' documents stay theirs unless they choose to share them."],
+      ["No training on your data", "Placetta doesn't sell data or train AI models on it."],
+      ["A person approves", "Odelia never files or sends anything without a person's approval."]],
+    secH: "Security, stated plainly",
+    secP: `What's in place today, and what isn't yet. Send us your security questionnaire and we'll answer it in writing before you sign. More on our <a href="/trust">Trust and security</a> page.`,
+    secCols: ["Control", "Status"], on: "In place", off: "Not yet",
+    sec: [["Audit trail of every action, exportable", 1], ["Portal logins in an encrypted vault", 1], ["Single sign-on (SAML) and SCIM for staff accounts", 1],
+      ["Nothing filed or sent without a person's approval", 1], ["No training of AI models on your data", 1], ["SOC 2 Type I audit", 0], ["GovRAMP (formerly StateRAMP) authorization", 0]],
+    whoH: "Who it's for",
+    who: ["Permit centers", "Small business offices", "Planning departments", "Building departments", "Health departments", "Permit reform offices"],
+    faqH: "Questions",
+    faq: [["How do we buy it?", "Most departments can buy it directly. San Francisco departments may spend up to $20,000 on general services after asking for three quotes, and the pilot is $9,500 at most. We'll send a written quote and fill in your vendor forms."],
+      ["Which permit types?", "One to start: restaurants and food businesses, where returns cost owners the most. You can add more after the pilot."],
+      ["Which languages?", "English and Chinese, in Traditional or Simplified characters."],
+      ["What does Odelia read?", "Your published checklists, forms, codes and fee schedules, and what an owner shares with her. Every point she raises quotes its source."],
+      ["What if she gets something wrong?", "Tell us and we correct it for every owner after. Your team has a direct email to ours for the whole pilot."],
+      ["Does it replace reviewers?", "No. Reviewers decide every application. Odelia helps owners submit complete ones."],
+      ["What do you need from our team?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."]],
+    formH: "Start a pilot",
+    formP: "Tell us about your office. We'll reply by email with a written quote and a start date.",
+    formAlt: `Or write to <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>.`,
+    f: { first: "First name", last: "Last name", title: "Title", agency: "Agency or department", email: "Work email", phone: "Phone", place: "City and state", note: "Anything else", opt: "optional" },
+    permitL: "Permit type to start", permits: [["restaurants", "Restaurants and food businesses"], ["retail", "Retail"], ["other", "Another type"]],
+    volL: "Applications a month for that type", vols: [["under-50", "Under 50"], ["50-200", "50 to 200"], ["200-500", "200 to 500"], ["over-500", "Over 500"]],
+    langL: "Languages your applicants need", langs: [["en", "English"], ["zh", "Chinese"], ["es", "Spanish"], ["fil", "Filipino"], ["vi", "Vietnamese"], ["other", "Other"]],
+    consent: "We use this only to reply about a pilot, and we don't sell it.",
+    submit: "Request a pilot",
+    msg: { sending: "Sending…", ok: "Thank you. We'll reply by email.", err: "That didn't send. Please write to support@placetta.com.", bad: "Please fill in the fields above." },
+    endH: "Every application, right the first time.",
+  },
+  zh: {
+    eye: "快哉政府服务",
+    h1: "许可申请，一次交齐。",
+    lead: "快哉的 AI 代理 Odelia 在申请送到审查员之前，对照您城市自己的清单逐项检查每一份小企业申请，支持英文和中文。审查员拿到完整的材料，店主也能更早开业。",
+    cta: "开始试点", cta2: "了解试点流程",
+    fine: "付费的 90 天试点，一半费用取决于结果。",
+    demo: { title: "餐厅，42 个座位", kind: "卫生许可图纸审查", cap: "示意图",
+      rows: [["平面图", "完整", 1], ["菜单", "完整", 1], ["设备清单", "缺少型号", 0], ["图纸审查费", "完整", 1]],
+      say: [["请在设备清单中写明每台设备的品牌和型号。您的清单第 12 行要求提供。", "zh-CN"], ["Add the make and model of each unit to your equipment list. Your checklist asks for it on line 12.", "en"]] },
+    promises: [["引用您的清单", "她提出的每一点，都注明出自您网页或表格的哪一行。"],
+      ["立场中立", "费用由城市支付。店主不付任何费用，Odelia 也从不向他们推销。"],
+      ["用店主的语言", "英文和中文，繁体或简体。"]],
+    changesH: "您的许可中心会有什么变化",
+    changes: [["更少退件", "Odelia 会发现导致退件的问题：缺一份文件、用错表格、需要其他部门先审的图纸、交错部门的费用。"],
+      ["用店主的语言解答", "她用英文或中文说明每一处缺漏，并引用您网页上的原文。如果您的规定无法确定，她会请店主到您的窗口咨询，而不是猜测。"],
+      ["决定权在审查员", "Odelia 从不批准或驳回任何申请，也从不代申请人联系审查员。所有决定都由您的工作人员做出。"],
+      ["每周一一份报告", "按许可类型列出缺了什么、为什么，直接发到您的邮箱，便于修改导致问题的网页或表格。团队无需登录任何系统。"]],
+    howH: "试点怎么做",
+    steps: [["第 1 至 2 周", "设置", "我们阅读您为一种许可公布的清单、表格、法规和收费标准。您会拿到可放在许可网页上的链接和柜台告示。"],
+      ["第 1 至 90 天", "预审", "店主在提交前先做预审。您的团队每周与我们配合约一小时。"],
+      ["每周一", "报告", "店主缺了什么、原因是什么，以及与前一周相比的变化。"],
+      ["第 90 天", "结果", "根据您自己的记录，把预审过的申请的退件情况与基线对比。下一步由您决定。"]],
+    priceH: "一半费用取决于结果。",
+    priceP: "您为更少的退件付费，而不是为软件付费。前一半涵盖设置和 90 天的服务；后一半只有在结果达成时才需支付。",
+    amt: "9,500 美元", amtSub: "90 天，一种许可类型",
+    pr: [["4,750 美元", "试点开始时支付"], ["4,750 美元", "第 90 天支付，前提是预审过的申请被退回修改的比例低于您的基线（以您自己的记录为准）。否则您无需再付任何费用。"]],
+    priceFine: "一个价格涵盖该许可类型的所有审查员和所有申请人。低于旧金山部门在询价三家后可直接采购一般服务的 20,000 美元上限。",
+    trustH: "柜台两边都能信任",
+    trust: [["城市付费", "店主使用预审不付任何费用；试点期间，Odelia 从不向店主推销任何东西。"],
+      ["看到数量，不看文件", "您的团队看到的是数量和原因。店主的文件归店主所有，除非他们选择分享。"],
+      ["不用您的数据训练", "快哉不出售数据，也不用数据训练 AI 模型。"],
+      ["由人批准", "未经人工批准，Odelia 不会提交或发送任何内容。"]],
+    secH: "安全情况，如实说明",
+    secP: `目前已经具备什么、还没有什么，都写在这里。把您的安全问卷发给我们，我们会在您签约前书面答复。更多内容见<a href="/trust">信任与安全</a>页面。`,
+    secCols: ["措施", "状态"], on: "已具备", off: "尚未完成",
+    sec: [["每一项操作的审计记录，可导出", 1], ["门户登录信息保存在加密保险库", 1], ["员工账户支持单点登录（SAML）和 SCIM", 1],
+      ["未经人工批准，不提交、不发送", 1], ["不用您的数据训练 AI 模型", 1], ["SOC 2 Type I 审计", 0], ["GovRAMP（原 StateRAMP）认证", 0]],
+    whoH: "适合谁",
+    who: ["许可中心", "小企业办公室", "规划部门", "建筑部门", "卫生部门", "许可改革办公室"],
+    faqH: "常见问题",
+    faq: [["怎么采购？", "大多数部门可以直接采购。旧金山的部门在询价三家后，可直接采购不超过 20,000 美元的一般服务，而试点最多 9,500 美元。我们会提供书面报价，并填写您的供应商表格。"],
+      ["支持哪些许可类型？", "先从一种开始：餐厅和食品企业，退件对店主代价最大。试点结束后可以增加更多类型。"],
+      ["支持哪些语言？", "英文和中文，繁体或简体。"],
+      ["Odelia 读取哪些内容？", "您公布的清单、表格、法规和收费标准，以及店主与她分享的材料。她提出的每一点都注明出处。"],
+      ["如果她出错怎么办？", "告诉我们，我们会为之后的每一位店主改正。整个试点期间，您的团队可以直接发邮件给我们的团队。"],
+      ["会取代审查员吗？", "不会。每一份申请都由审查员决定。Odelia 只帮助店主提交完整的申请。"],
+      ["需要我们的团队做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"]],
+    formH: "开始试点",
+    formP: "介绍一下您的办公室，我们会通过邮件回复书面报价和开始日期。",
+    formAlt: `或写信至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>。`,
+    f: { first: "名", last: "姓", title: "职务", agency: "机构或部门", email: "工作邮箱", phone: "电话", place: "城市和州", note: "其他说明", opt: "选填" },
+    permitL: "先从哪种许可开始", permits: [["restaurants", "餐厅和食品企业"], ["retail", "零售"], ["other", "其他类型"]],
+    volL: "该类型每月申请数量", vols: [["under-50", "少于 50"], ["50-200", "50 至 200"], ["200-500", "200 至 500"], ["over-500", "超过 500"]],
+    langL: "申请人需要的语言", langs: [["en", "英文"], ["zh", "中文"], ["es", "西班牙文"], ["fil", "菲律宾文"], ["vi", "越南文"], ["other", "其他"]],
+    consent: "我们只用这些信息回复试点事宜，绝不出售。",
+    submit: "申请试点",
+    msg: { sending: "正在发送…", ok: "谢谢，我们会通过邮件回复。", err: "没有发送成功，请写信至 support@placetta.com。", bad: "请填写上面的必填项。" },
+    endH: "每一份申请，一次就对。",
+  },
+};
+const govBody = l => {
+  const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n");
+  const field = (n, type, auto, req, full) => `<label${full ? ' class="gv-full"' : ""}><span>${g.f[n]}${req ? "" : ` <small>(${g.f.opt})</small>`}</span><input name="${n}" type="${type}" autocomplete="${auto}"${req ? " required" : ""}></label>`;
+  const opts = (name, type, a, pick, cols) => `<div class="gv-opts ${cols}">${a.map(([v, t]) => `<label><input type="${type}" name="${name}" value="${v}"${v === pick ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
+  return `<section class="gv-hero"><div class="gv-w gv-hero-in">
+<div class="gv-hero-tx">
+<p class="gv-eye">${g.eye}</p>
+<h1>${g.h1}</h1>
+<p class="gv-lead">${g.lead}</p>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("how")}">${g.cta2}</a></div>
+<p class="gv-fine">${g.fine}</p>
+</div>
+<figure class="gv-demo">
+<div class="gv-demo-h"><b>${g.demo.title}</b><span>${g.demo.kind}</span></div>
+<div class="gv-demo-rows">
+${each(g.demo.rows, ([a, s, ok]) => `<p><span>${a}</span><em class="${ok ? "ok" : "miss"}">${ok ? GV_OK : GV_MISS}${s}</em></p>`)}
+</div>
+<blockquote class="gv-demo-say">${each(g.demo.say, ([t, lg]) => `<p lang="${lg}">${t}</p>`)}</blockquote>
+<figcaption>${g.demo.cap}</figcaption>
+</figure>
+</div></section>
+<section class="gv-band"><div class="gv-w gv-three">
+${each(g.promises, ([h, p]) => `<div><p class="gv-k">${h}</p><p>${p}</p></div>`)}
+</div></section>
+<section class="gv-sec"><div class="gv-w">
+<h2>${g.changesH}</h2>
+<div class="gv-cards">
+${each(g.changes, ([h, p]) => `<div class="gv-card"><h3>${h}</h3><p>${p}</p></div>`)}
+</div>
+</div></section>
+<section class="gv-sec gv-alt" id="${id("how")}"><div class="gv-w">
+<h2>${g.howH}</h2>
+<ol class="gv-steps">
+${each(g.steps, ([w, h, p], i) => `<li><span class="gv-n">${i + 1}</span><p class="gv-when">${w}</p><h3>${h}</h3><p>${p}</p></li>`)}
+</ol>
+</div></section>
+<section class="gv-sec" id="${id("price")}"><div class="gv-w gv-split">
+<div><h2>${g.priceH}</h2><p>${g.priceP}</p></div>
+<div class="gv-price">
+<p class="gv-amt">${g.amt}</p><p class="gv-amt-sub">${g.amtSub}</p>
+${each(g.pr, ([a, t]) => `<div class="gv-pr"><b>${a}</b><span>${t}</span></div>`)}
+<p class="gv-fine">${g.priceFine}</p>
+<a class="gv-btn" href="#${id("pilot")}">${g.cta}</a>
+</div>
+</div></section>
+<section class="gv-sec gv-alt"><div class="gv-w">
+<h2>${g.trustH}</h2>
+<div class="gv-grid2">
+${each(g.trust, ([h, p]) => `<div><h3>${h}</h3><p>${p}</p></div>`)}
+</div>
+</div></section>
+<section class="gv-sec" id="${id("security")}"><div class="gv-w gv-split">
+<div><h2>${g.secH}</h2><p>${g.secP}</p></div>
+<div class="gv-tblw"><table class="gv-tbl"><thead><tr><th scope="col">${g.secCols[0]}</th><th scope="col">${g.secCols[1]}</th></tr></thead><tbody>
+${each(g.sec, ([c, on]) => `<tr><td>${c}</td><td><span class="gv-st ${on ? "on" : "off"}">${on ? g.on : g.off}</span></td></tr>`)}
+</tbody></table></div>
+</div></section>
+<section class="gv-sec gv-tight"><div class="gv-w">
+<h2>${g.whoH}</h2>
+<p class="gv-chips">${g.who.map(w => `<span>${w}</span>`).join("")}</p>
+</div></section>
+<section class="gv-sec gv-tight" id="${id("faq")}"><div class="gv-w">
+<h2>${g.faqH}</h2>
+<div class="gv-faq">
+${each(g.faq, ([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`)}
+</div>
+</div></section>
+<section class="gv-sec gv-alt gv-formsec" id="${id("pilot")}"><div class="gv-w gv-split">
+<div><h2>${g.formH}</h2><p>${g.formP}</p><p class="gv-fine">${g.formAlt}</p></div>
+<form class="gv-form" data-gov-form novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}">
+<div class="gv-fields">
+${field("first", "text", "given-name", 1)}
+${field("last", "text", "family-name", 1)}
+${field("title", "text", "organization-title", 1)}
+${field("agency", "text", "organization", 1)}
+${field("email", "email", "email", 1)}
+${field("phone", "tel", "tel", 0)}
+${field("place", "text", "address-level2", 1, 1)}
+</div>
+<fieldset><legend>${g.permitL}</legend>${opts("permit", "radio", g.permits, "restaurants", "c1")}</fieldset>
+<fieldset><legend>${g.volL}</legend>${opts("volume", "radio", g.vols, null, "c4")}</fieldset>
+<fieldset><legend>${g.langL}</legend>${opts("langs", "checkbox", g.langs, null, "c3")}</fieldset>
+<label class="gv-full"><span>${g.f.note} <small>(${g.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
+<p class="gv-fine">${g.consent}</p>
+<div class="gv-send"><button class="gv-btn" type="submit">${g.submit}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
+</form>
+</div></section>
+<section class="gv-end"><div class="gv-w">
+<h2>${g.endH}</h2>
+<a class="gv-btn gv-light" href="#${id("pilot")}">${g.cta}</a>
+</div></section>`;
+};
 infoPage({
-  file: "site/government.html", path: "/government.html", title: "Permit applications that arrive complete", titleZh: "申请一次交齐", type: "WebPage",
-  desc: "For city permit centers and small business offices: Odelia, Placetta's AI agent, pre-checks small business permit applications against your city's own checklists, in English and Chinese, before they reach a reviewer. A paid 90-day pilot; half the price depends on the result.",
-  en: `<p><strong>A pre-check for your permit center, in English and Chinese.</strong></p>
-<p>A returned application costs everyone. The reviewer reads it twice. The owner pays rent on a dark storefront. The city waits for the jobs and the tax. Most returns come from things a careful check would have caught first: a missing document, the wrong form, a plan the health department needed before the building permit, a fee paid to the wrong office.</p>
-<h2>What Odelia does</h2>
-<p>Before an applicant submits, Odelia, Placetta's AI agent, checks the application against your city's own published checklists, forms and codes, and tells the applicant what's missing or wrong, in English or Chinese. Every point she raises quotes the line of your city's page or form it comes from. When your rules don't settle a question, she says so and sends the applicant to your counter instead of guessing.</p>
-<h2>What your reviewers get</h2>
-<p>Applications that arrive complete, and a weekly report of what applicants got wrong before they submitted, by permit type, so your team can fix the page or form that causes it. The report comes to your inbox every Monday; nobody on your team has to log in to anything. One price covers every reviewer and every applicant for the permit type.</p>
-<h2>The pilot</h2>
-<p>90 days, one permit type to start (restaurants and food businesses, where returns cost owners the most), for $9,500 in all, and half of it depends on the result. $4,750 when the pilot starts. $4,750 at day 90, only if pilot applications were returned for corrections less often than your baseline for the same permit type, by your own records; if they weren't, you owe nothing more. Either way it stays under the limit many departments can buy within directly: in San Francisco, $20,000 for goods and general services. Placetta sets it up in two weeks from your published checklists, with a link for your permit page and a sign for your counter; your team spends about an hour a week on it.</p>
-<h2>What we measure</h2>
-<p>The share of applications returned for corrections, for pilot applicants against your baseline for the same permit type. Days from first submission to approval. Applicants served, by language. The results are yours, and published only with your consent.</p>
-<h2>Neutral by design</h2>
-<p>The city pays for the pilot; applicants pay nothing for the pre-check. Odelia never contacts a reviewer for an applicant during the pilot and never asks an applicant to buy anything. Your team sees counts and reasons, not applicants' documents, unless an applicant chooses to share them. Placetta doesn't sell data or use it to train AI models.</p>
-<h2>Security</h2>
-<p>Placetta hasn't completed a SOC 2 audit or a GovRAMP (formerly StateRAMP) authorization yet. In place today: an audit trail of every action, which you can export; portal logins in an encrypted vault; single sign-on and SCIM for staff accounts; and nothing filed or sent without a person's approval. Send us your security questionnaire and we'll answer it in writing before you sign. How we protect data today is on our <a href="/trust">Trust and security</a> page.</p>
-<h2>Who it's for</h2>
-<p>City permit centers, small business offices, building, planning and health departments, and the offices leading permit reform.</p>
-<p>To start a pilot, write to <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a> with "Government pilot" in the subject.</p>
-<p><a href="/about.html">About Placetta</a>, <a href="/privacy.html">Privacy Policy</a>.</p>`,
-  zh: `<p><strong>为您的许可中心做提交前预审，支持英文和中文。</strong></p>
-<p>被退回的申请让每一方都付出代价：审查员要看两遍，店主为空置的店面付房租，城市迟迟等不到就业和税收。大多数退件，本可以在提交前仔细检查一遍就避免：缺一份文件、用错表格、卫生部门要求先审的图纸、费用交错了部门。</p>
-<h2>Odelia 做什么</h2>
-<p>在申请人提交之前，快哉的 AI 代理 Odelia 会对照您城市公布的清单、表格和法规检查申请，用英文或中文告诉申请人缺了什么、哪里有误。她提出的每一点都引用您城市网页或表格上的原文。如果您的规定无法确定某个问题，她会如实说明，并请申请人到您的窗口咨询，而不是猜测。</p>
-<h2>您的审查员得到什么</h2>
-<p>一次交齐的申请，以及每周一份报告：按许可类型列出申请人在提交前出错的地方，便于您的团队修改导致问题的网页或表格。报告每周一发到您的邮箱，团队成员无需登录任何系统。一个价格涵盖该许可类型的所有审查员和所有申请人。</p>
-<h2>试点</h2>
-<p>为期 90 天，先从一种许可开始（餐厅和食品企业，退件对店主代价最大），总价 9,500 美元，其中一半取决于结果：试点开始时支付 4,750 美元；第 90 天时，只有在试点申请被退回修改的比例低于同一许可类型的基线（以您自己的记录为准）时，才再支付 4,750 美元，否则您无需再付任何费用。无论哪种情况，都低于许多部门可直接采购的额度：以旧金山为例，货物和一般服务为 20,000 美元。快哉根据您公布的清单在两周内完成设置，并提供可放在您许可网页上的链接和柜台告示；您的团队每周投入约一小时。</p>
-<h2>我们衡量什么</h2>
-<p>试点申请人被退回修改的比例，与同一许可类型的基线对比；从首次提交到批准的天数；按语言统计的服务人数。结果归您所有，只有经您同意才会公开。</p>
-<h2>立场中立</h2>
-<p>试点费用由城市支付，申请人使用预审不付任何费用。试点期间，Odelia 从不代申请人联系审查员，也从不向申请人推销任何服务。您的团队看到的是数量和原因，而不是申请人的文件，除非申请人选择分享。快哉不出售数据，也不用数据训练 AI 模型。</p>
-<h2>安全</h2>
-<p>快哉尚未完成 SOC 2 审计或 GovRAMP（原 StateRAMP）认证。目前已具备：每一项操作的审计记录，可导出；加密保险库保存门户登录信息；员工账户支持单点登录和 SCIM；未经人工批准，不会提交或发送任何内容。请把您的安全问卷发给我们，我们会在您签约前以书面形式答复。我们目前如何保护数据，请见<a href="/trust">信任与安全</a>页面。</p>
-<h2>适合谁</h2>
-<p>城市许可中心、小企业办公室，建筑、规划和卫生部门，以及主导许可改革的办公室。</p>
-<p>如需开始试点，请写信至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>，主题注明“Government pilot”。</p>
-<p><a href="/about.html">关于快哉</a>、<a href="/privacy.html">隐私政策</a>。</p>`,
+  file: "site/government.html", path: "/government.html", title: "Permit pre-check for cities", titleZh: "城市许可预审", type: "WebPage",
+  desc: "For city permit centers and small business offices: Odelia, Placetta's AI agent, pre-checks small business permit applications against your city's own checklists, in English and Chinese. A paid 90-day pilot; half the price depends on the result.",
+  en: govBody("en"), zh: govBody("zh"), wide: true,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<script src="/government.js" defer></script>\n`,
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: GOV.en.faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
