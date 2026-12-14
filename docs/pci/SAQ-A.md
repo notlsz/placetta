@@ -38,7 +38,7 @@ transmits it. That is true for Placetta only while `AGENCY_CARD_PAY` is not "on"
 ## Part 3: requirements
 
 - 2.2.2 Vendor default accounts: none in use; hosting, Supabase, Stripe and GitHub accounts use named logins.
-- 3.1.1, 3.2.1 Card data retention: none stored; policy in docs/soc2 (data retention).
+- 3.1.1, 3.2.1 Card data retention: none stored; nothing to retain (docs/soc2/policies).
 - 6.3.1, 6.3.3 Vulnerabilities and patches: dependency alerts on GitHub; critical patches within 30 days.
 - 6.4.3, 11.6.1 Payment page scripts: not applicable to a full redirect; eligibility statement above.
 - 8.2.1, 8.2.2, 8.2.5, 8.3.1, 8.3.5 to 8.3.9 Access: unique accounts, no shared logins, access removed on leaving,
@@ -48,7 +48,7 @@ transmits it. That is true for Placetta only while `AGENCY_CARD_PAY` is not "on"
   for this setup. If it is, that is the one item that may cost money.
 - 12.8.1 to 12.8.5 Service providers: Stripe listed, its yearly attestation checked, written agreement (Stripe
   Services Agreement) on file.
-- 12.10.1 Incident response: docs/soc2 incident response plan; a suspected card data breach goes to Stripe at once.
+- 12.10.1 Incident response: docs/soc2/policies/incident-response.md; a suspected card data breach goes to Stripe at once.
 
 ## Part 3b: attestation
 
