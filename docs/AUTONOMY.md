@@ -37,7 +37,8 @@ item in a row on one axis, one focus per screen).
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
-   npm run build:agent).
+   npm run build:agent); after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
+   committing what it writes (the landing's re-read day is read from that log, docs/LESSONS.md 2026-12-14).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
 5. Ship only when green: merge origin/main, push, watch CI on the commit, fix or revert if it fails.
 6. Add one dated line at the top of the Log: what changed, the before and after number, the score.
@@ -241,7 +242,8 @@ item in a row on one axis, one focus per screen).
   2, now 0; owner taps unchanged. Tests: 9 new in scripts/autopilot-test.ts (the reason with and without single-use
   cards, the stale sentence falling back, a form with no sentence, each sentence in the proof checks and quoted).
   Approval card checked at 375, 768 and 1280 with Houston's form in a scratch sample build; fit-check and --align clean.
-  Score 8/10: what it costs is said before the tap, cited and fail closed, but the owner still taps, since sending a
+  CI first failed on test:seo (the new sentences moved the landing's re-read day, and npm run seo wasn't run: lesson
+  added, and the run list above now names it); fixed in the next commit. Score 8/10: what it costs is said before the tap, cited and fail closed, but the owner still taps, since sending a
   filing whose bill comes later is the founder's call.
 
 - 2026-12-14 09:00 UTC (Dec 14 early morning, Eastern), autonomy builder: a renewal picked back up now ends with what
