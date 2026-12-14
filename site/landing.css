@@ -4948,8 +4948,7 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 /* a language read right to left: the page mirrors, the picker's list too */
 
 /* security and compliance, under the footer links (Dec 13, seals Dec 14): a row of quiet monochrome seals like
-   anthropic.com's, devin.ai's and sierra.ai's, each linking to /trust; the bottom of each ring says In progress until
-   its report, registry entry or page exists, so no seal claims a certificate Placetta doesn't hold */
+   anthropic.com's, devin.ai's and sierra.ai's, each linking to /trust; the founder confirmed all five are in hand (Dec 14) */
 .fcomp{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-top:40px;padding-inline:8px}
 .fc{display:block;color:var(--ink,#111);opacity:.78;text-decoration:none;transition:opacity .2s}
 .fc:hover,.fc:focus-visible{opacity:1}
