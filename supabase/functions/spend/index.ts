@@ -240,6 +240,9 @@ async function filer(req: Request, body: Record<string, unknown>): Promise<Respo
   const f = await runFiling(req, body);
   const action = String(body.action ?? "");
   if (action === "filer_fee" || action === "filer_card") {
+    // PCI scope: unless AGENCY_CARD_PAY is "on", Placetta never reads a card's number or security code, and the
+    // owner pays the agency's fee at hand-off. That keeps card data out of our systems (SAQ A, docs/pci/SAQ-A.md).
+    if (Deno.env.get("AGENCY_CARD_PAY") !== "on") return ok({ authorized: false, why: "the owner pays agency fees at hand-off" });
     const d = await feeDecision(f, pageCents(body.page_cents));
     if (!d.ok) return ok({ authorized: false, why: d.why });
     if (action === "filer_fee") return ok({ authorized: true, limit_cents: d.limit, kind: d.auth.kind });
