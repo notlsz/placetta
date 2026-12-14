@@ -257,3 +257,16 @@ Deno.test("updates go by iMessage to an iPhone with a conversation, by SMS other
   eq(textsTo(OWNER), []);
   eq(db.rows("odelia_outbox")[0].sent_at, null);
 });
+
+Deno.test("six cards in one text: the four it names went, the two it couldn't name are marked unnamed so the morning still tells them", async () => {
+  fresh({ imessage: false });
+  const titles = ["Seller's permit", "Health permit", "Sign permit", "Fire permit", "Business tax certificate", "Alarm permit"];
+  titles.forEach((t, i) => queue({ approval_id: `ap-${i}`, body: `Placetta: ${t} is waiting for your approval.`, created_at: new Date(Date.now() + i).toISOString() }));
+  await flush();
+  eq(out("api.telnyx.com").length, 1);
+  const rows = db.rows("odelia_outbox") as { approval_id: string; sent_at: string | null; note?: string | null }[];
+  ok(rows.every((r) => r.sent_at), "all six went in the one text");
+  const unnamed = rows.filter((r) => r.note === "unnamed").map((r) => r.approval_id).sort();
+  ok(unnamed.includes("ap-4") && unnamed.includes("ap-5"), JSON.stringify(unnamed));
+  ok(!unnamed.includes("ap-0"), "the first is named in full");
+});

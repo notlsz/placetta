@@ -13014,3 +13014,37 @@ to the proof log; the run's own checklist (docs/AUTONOMY.md "How a run goes") di
 **Rules.**
 - A rule that a recurring task must follow goes in that task's own checklist, not only here.
 - After any change to `scripts/eval/proof-log.json`: `npm run seo`, then `npm run seo -- --check`, before the push.
+
+## 2026-12-14: a const named twice in agent-run, caught only by deno check
+
+**What was wrong.** Making a texted card count as told (docs/AUTONOMY.md item 15), the autonomy builder named the new
+record `byText` in agent-run's finish, where `const byText` already held the owners texted a few lines up. test:agent,
+the deno tests and function-size all passed, since none of them type-checks agent-run's index.ts (the tests import its
+parts, the bundler strips types). `deno check` caught it before the push; CI's functions job runs the same check, so it
+would have reached CI as a red commit, not production.
+
+**The fix.** The new name is `texted`, and the run list in docs/AUTONOMY.md now names `deno check` on every function
+whose index.ts changed.
+
+**Rules.**
+- After changing a function's index.ts: `deno check supabase/functions/<name>/index.ts` before the push, beside the suites.
+- Before naming a new const in a long function, search the function for the name.
+
+## 2026-12-14: a neighbourhood before its city was "corrected" into a town in another country
+
+**What was wrong.** The slip reader (src/geo/typos.ts, placeTypos in src/forms/world.ts) reads a part that names nothing
+as written as the nearest name in the places database. A neighbourhood the database doesn't hold names nothing, so it was
+read again as whatever town was nearest anywhere in the world: "Tribeca, NY" as Trinec (Czechia), "Nolita, NY" as Nokia
+(Finland), "Gangnam, Seoul" as Gannan (China), "Gastown, Vancouver, BC" as Gaston and "Leslieville, Toronto, ON" as
+Lewisville. The guess holds if the owner never answers, so the store's place was saved wrong. The town-in-the-state test
+was only a tie-breaker, and only when the last part was a US state or a country by name.
+
+**The fix.** A part before the last is read again only as a name inside what the parts after it say the place is: the
+US state or country written last, a US state or "USA" further on, else what the rest reads as ("Seoul" is South Korea,
+"Vancouver, BC" is Canada). A nearest name outside it leaves the part as written.
+
+**Rules.**
+- A guess made with nothing to check it against is kept to where the rest of the input says it is: what follows a part
+  decides what that part can be corrected to.
+- An address's earlier parts are often names no list holds (neighbourhoods, buildings, malls); "names nothing we know" is
+  not "a typo".

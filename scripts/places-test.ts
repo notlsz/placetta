@@ -95,6 +95,10 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
     ["Alhambra, CA", "Alhambra, CA"], ["China Garden, Los Angeles", "China Garden, Los Angeles"], ["Room 1203, Tower B, 88 Harbour Road", "Room 1203, Tower B, 88 Harbour Road"],
     ["Bakery in Columbus GA", "Bakery in Columbus GA"], ["Hanoi Pho in Westminster", "Hanoi Pho in Westminster"], ["Frankfurt", "Frankfurt"], ["North Vancouver", "North Vancouver"], ["iraklion", "iraklion"], ["Beverly Grove, LA", "Beverly Grove, LA"], ["Fairfax L.A.", "Fairfax L.A."], ["Mission District, SF, CA", "Mission District, SF, CA"],
     ["38 Main St, Flushing, NY 11354", "38 Main St, Flushing, NY 11354"], ["上海市", "上海市"],
+    // a neighbourhood the database doesn't hold, before the city, state or country it is in, is read again only as a name
+    // there (2026-12-14: Tribeca as Trinec in Czechia, Gangnam as Gannan in China)
+    ["Tribeca, NY", "Tribeca, NY"], ["Nolita, NY", "Nolita, NY"], ["Gangnam, Seoul", "Gangnam, Seoul"], ["Gastown, Vancouver, BC", "Gastown, Vancouver, BC"],
+    ["Leslieville, Toronto, ON", "Leslieville, Toronto, ON"], ["Tribeca, New York, USA", "Tribeca, New York, USA"], ["Brooklin, New York, USA", "Brooklyn, New York, USA"],
   ];
   for (const [typed, want] of SLIPS) { const got = placeTypos(typed).text; if (got !== want) bad.push(`readers(${typed}): read as "${got}", want "${want}"`); }
   const READ: [string, string, string?][] = [["Toronot, ON", "CA", "Toronto"], ["Seattel, WA", "US", "Seattle"], ["Shenzen, China", "CN", "Shenzhen"], ["Malta, MT", "MT"]];

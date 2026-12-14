@@ -37,7 +37,7 @@ item in a row on one axis, one focus per screen).
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
-   npm run build:agent); after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
+   npm run build:agent), and deno check on every supabase/functions/<name>/index.ts the change touched; after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
    committing what it writes (the landing's re-read day is read from that log, docs/LESSONS.md 2026-12-14).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
 5. Ship only when green: merge origin/main, push, watch CI on the commit, fix or revert if it fails.
@@ -123,15 +123,25 @@ item in a row on one axis, one focus per screen).
     at the Local County Health Departments."). Still the founder's: whether Autopilot may send a filing whose bill comes
     later. When he says yes, give hou-food-dealer's destination payment "invoice" (the same sentence), which also counts
     "pay the agency's bill when it comes" among the owner's touches, where today Houston's payment counts none.)
-15. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
-    text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
-    (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
+15. (Done 2026-12-14 17:00 UTC: a run's card that went by text counts as told, from the day the last texted owner's
+    text went and named it (src/notice.ts textedRows, agent-run's byText on the run's Update, odelia-sms marking what a
+    combined text couldn't name). Remainder, now item 41.)
 16. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
     Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
-    page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
-17. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
-    accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
-    hosts with the most forms first, and add its row with the page's sentence (business or individual).
+    page, so the owner's adopted signature goes on without a tap. Not San José's sign permit, as first written (2026-12-14
+    21:00 run): on SJPermits.org "only licensed contractors or property owners can be the applicant", so the sign
+    contractor signs and applies (agentAuthority.ts sends "contractor") and the owner's signature never goes on it. Boston's
+    common victualler form (bos-cv) is a Google Form behind a Google sign-in, which a run may not pass. Start instead
+    from the business licences the owner signs in the most plans (Chicago's, Atlanta's, Denver's, Cupertino's), whose
+    signature block is on a page a run can open; the Secretary of State formations mostly affirm by statute.
+17. "Not read yet" accounts: 289 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+    accounts.ts; 303 before 2026-12-14 21:00), so Odelia asks the team before making the business's account. Read each
+    portal's own sign-up page, the hosts with the most forms first, and add its row with the page's sentence (business or
+    individual) to ACCOUNT_READS. Done: Washington's CCFS (7), New Jersey's Business Formation (7, no account). Tried and
+    not settled that day: California's bizfile (no page found that says how its account is made), Virginia's CIS (its
+    guide says only "Log on"), Pennsylvania's BFS ("your BFS account", nothing on how it's made), Texas's SOSPortal,
+    Colorado (its filing page shows no sign-in, but no sentence says none is needed), Florida's e-filing (an optional
+    prepaid account; no sentence that none is needed), and the Tyler hosts of North Dakota, Idaho and Montana.
 18. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
     Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
     then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
@@ -224,9 +234,55 @@ item in a row on one axis, one focus per screen).
     three titles, so a "Picked back up: ..." run that fails isn't one of the three tries before the owner hears "Not
     renewed yet", and its failure doesn't give the renewal's claim back (agent-run renewalFailed deletes by its own run
     id). Count the pick-up's titles too, and let go of the renewal's claim when its job no longer carries it.
-
+41. The run's words by text, with its cards: an owner who said not to email them but wants texts (agent-run textInstead)
+    gets the run's words, not its cards, so a run they heard of by text still counts nothing as told and the morning
+    names the cards again. Name the waiting cards in that text (as queueApprovalTexts does, with the approval code) and
+    count them as byText does.
+42. A text read, not only sent: Linq (iMessage) and WhatsApp report delivery and read receipts. Read each provider's own
+    status webhook docs that day; a card whose text came back undelivered is not told (today only a failed send puts it
+    back), and the morning names it.
+43. Nebraska's online filing moved: on 2026-12-14 its eDelivery page (www.nebraska.gov/apps-sos-edocs, the six ne-*-form
+    rows in supabase/functions/file/dest/formation.ts) said "ONLINE FILING SUBMISSIONS ARE NOW UNAVAILABLE" while the
+    Secretary of State moves to a new system "available on December 7, 2026". Read the new system's page, move the six
+    rows to it, and read whether it files without an account (the old one let non-subscribers file).
+44. Autopilot asks for a login Odelia could make: autopilotCheck (src/autopilot.ts) says "Save your <site> login once"
+    for every portal that isn't open, even where accounts.ts says the business's account is Odelia's to make under the
+    agent authority (canMakeAccount, file/logic.ts), as on Washington's CCFS now. Drop that need when the business signed
+    Placetta as its agent and the host's row is "business", so the screen and the dispatcher agree.
 
 ## Log
+
+- 2026-12-14 21:00 UTC (Dec 14 afternoon, Eastern), autonomy builder: item 16's first form was the wrong start (San
+  José's sign permit is the contractor's to sign and file on SJPermits.org; Boston's form sits behind a Google sign-in),
+  so the item was rewritten and item 17 taken. Washington's Corporations and Charities Filing System now has a business
+  account row ("Entity : A general login that can be accessed by multiple users with the same email address", the
+  Secretary of State's own CCFS help, read that day), so Odelia makes the account for its 7 formation filings instead of
+  asking the team; New Jersey's Business Formation service files without one (its welcome page: an account is for a
+  business that "frequently uses" it), so its 7 filings need no account and Autopilot no longer asks the owner to save a
+  login for them. Both sentences are in proof-log and proofChecks (`account:` rows, re-read nightly). Forms whose account
+  nobody had read: 303 to 289 of 378; owner login asks under Autopilot: 7 fewer (New Jersey). Found on the way: Nebraska's
+  eDelivery page says its online filing is unavailable while it moves systems (item 43), and Autopilot asks for a login
+  on a host whose account Odelia may make (item 44). Score 8.5: two hosts settled of the many tried, since most pages
+  don't say how their account is made; the rest are listed under item 17.
+
+- 2026-12-14 17:00 UTC (Dec 14 midday, Eastern), autonomy builder: a card the owner heard of by text now counts as
+  told (item 15; items 1 to 5 and 12 still wait on access, a key or a page that opens). An owner who takes texts got
+  "Placetta: Sign permit is waiting for your approval." the moment a run ended, and the next morning's email named the
+  same card again as if new ("1 thing needs you"), because a queued text can be dropped by the three-a-day limit and
+  nothing read whether it went. Now the run's Update keeps which cards it texted and to how many owners (byText, only
+  when every other owner was emailed, src/renewalNews.ts announcedByText); odelia-sms marks a card that went inside a
+  combined text without being named in full ("unnamed": past the first four, or cut to fit, _shared/odelia.ts
+  unnamedIn); and the morning reads the outbox rows that went (sent, not dropped, not unnamed) and counts a card told on
+  the day the last texted owner's text went (src/notice.ts textedRows), so reminders run from that day (day 3, 10, 24).
+  Fail closed: still queued, dropped, put back after a failed send, unnamed, one of two owners only, another card's text
+  or a run whose words alone went by text all count nothing. Compared: Poke and Lindy treat a message that was delivered
+  as the notice and follow up on the schedule from there, never re-announce it. Before, after: times the owner is told of
+  one texted card before acting, 2 (the text, then the morning email), now 1. Tests: 13 new in test:notice, 1 in
+  _shared/odelia_test.ts, 1 in odelia-sms/index_test.ts (six cards, the two unnamed marked), and an e2e check that the
+  run's Update records byText. No screen touched, no agency fact. Score 9/10: the morning's database read is checked by
+  the e2e scenario only, which this run couldn't start locally, and an owner who hears only the run's words by text is
+  item 41. deno check caught a const named twice in agent-run that every suite passed (lesson added; the run list now
+  names deno check).
 
 - 2026-12-14 13:00 UTC (Dec 14 morning, Eastern), autonomy builder: a filing the agency bills afterwards now says so,
   in the agency's words (item 14; items 1 to 5 and 12 still wait on access, a key or a page that opens). Houston's food

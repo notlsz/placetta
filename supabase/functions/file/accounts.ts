@@ -40,6 +40,7 @@ export const PORTAL_ACCOUNTS: Record<string, AccountRow> = {
   "mblsportal.sos.state.mn.us": { kind: "business", basis: "page", why: "\"Step 1: Create an online account with us and login\"" },
   "mgoconnect.org": { kind: "business", basis: "page", why: "Rockville: \"New users can create an account ... clicking New Account\"" },
   "epicla.lacounty.gov": { kind: "business", basis: "page", why: "\"Go to EPIC-LA and log in or create a new account\"" },
+  "ccfs.sos.wa.gov": { kind: "business", basis: "page", why: "\"Entity : A general login that can be accessed by multiple users with the same email address. The business name will appear internally as the filer\"; \"User Accounts are not tied to a specific business\"" },
   "connect.irs.gov": { kind: "individual", basis: "page", why: "\"Sign in or create an account\" goes through IRS Secure Access (sa.www4.irs.gov), which verifies a person's identity with ID.me" },
   // ---- the platform's public sign-up (the team confirms on the first run)
   "aca-prod.accela.com": { kind: "business", basis: "platform", why: "Accela Citizen Access: \"Register for an Account\" by email; Torrance's page: \"Step 1. Create an online account\"" },
@@ -58,6 +59,25 @@ export const PORTAL_ACCOUNTS: Record<string, AccountRow> = {
   "myhealthdepartment.com": { kind: "business", basis: "platform", why: "My Health Department: \"Log in to your account\"; sign-up by email" },
   "sanfranciscoca.portal.opengov.com": { kind: "business", basis: "platform", why: "OpenGov: sign-up by email" },
   "quincyma.viewpointcloud.com": { kind: "business", basis: "platform", why: "OpenGov (ViewPoint Cloud): sign-up by email" },
+};
+
+/** The agency's own sentence behind a row read on or after 2026-12-14 (docs/AUTONOMY.md item 17), and behind a portal
+ *  marked as filing without an account (destinations.ts noLogin): each is re-read with the other proofs
+ *  (scripts/eval/proof-dump.ts, `account:` rows, logged in scripts/eval/proof-log.json), so the nightly re-read says
+ *  the day a page stops saying it. Keyed by host, or by the destination's id where one host serves both kinds. */
+export type AccountRead = { quote: string; read: string; checked: string; forms: "host" | string[] };
+export const ACCOUNT_READS: Record<string, AccountRead> = {
+  // the Corporations and Charities Filing System's own help: "To file online you will need to create an account", and an
+  // Entity account is the business's, by email (User ID, password, a contact's name, phone and email)
+  "ccfs.sos.wa.gov": { quote: "Entity : A general login that can be accessed by multiple users with the same email address.", read: "https://www.sos.wa.gov/corporations-charities-filing-system-tools-resources", checked: "2026-12-14", forms: "host" },
+};
+/** New Jersey's Business Formation service: its welcome page walks the filing section by section, and an account is for
+ *  a business that files often or shares a payment account. The same host's tax registration (nj-reg) is a different
+ *  service and isn't covered. */
+export const NJ_FORMATION_OPEN: AccountRead = {
+  quote: "If your business frequently uses the Business Formation online service or needs to provide staff access to use a shared payment account to submit filings, you may want to consider creating an account",
+  read: "https://www.njportal.com/DOR/BusinessFormation/Home/Welcome", checked: "2026-12-14",
+  forms: ["nj-formation", "nj-corp-form", "nj-foreign-registration", "nj-corp-qualify", "nj-np-form", "nj-lp-form", "nj-llp-form"],
 };
 
 /** Sites that are a person's own identity, never a business's account. */

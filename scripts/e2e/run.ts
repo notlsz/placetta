@@ -1422,7 +1422,9 @@ try {
     await settle();
     const [upd] = await sql`select title from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`;
     check("an unwatched run becomes an Update", !!upd, upd);
-    check("a card told by text isn't recorded as told: a queued text can still be dropped", !(await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`)[0]?.body?.keys);
+    const [ut] = await sql`select body from public.updates where workspace_id = ${ws} and dedupe = ${"run:" + r.data?.id}`;
+    check("a card told by text isn't recorded as told: a queued text can still be dropped", !ut?.body?.keys);
+    check("its Update records the card texted and to how many owners, told once the text goes (src/notice.ts textedRows)", JSON.stringify(ut?.body?.byText) === '{"keys":["a:ap-app-dohmh"],"n":1}', ut?.body);
     const mails = emails(mark);
     // one channel per update (_shared/deliver.ts): the owner takes texts, so the approval goes by text and not also by email
     check("and no email to the owner, who hears by text instead (never both)", !mails.some((m) => m.body.to.includes(owner.email)), mails.map((m) => m.body));

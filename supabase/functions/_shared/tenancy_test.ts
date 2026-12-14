@@ -49,6 +49,8 @@ const PROOF: Record<string, RegExp[]> = {
   "aws-marketplace": [/auth\.getUser\(jwt\)/, /sameKey\(req\.headers\.get\("x-placetta-aws-key"\)/, /monitor_key_ok/, /x-amzn-marketplace-token/],
   // public on purpose, with nothing of anyone's in it: Placetta's own screen text, by keys from its catalog only (a key
   // that isn't in it is dropped), a few calls a minute from one address
+  // anyone on placetta.com, by design: only its own origin, a known signal and a capped session; reads nothing back
+  "intent": [/placetta\\.com\$\/\.test\(origin\)/, /parseBody\(body\)/, />= 30\) return ok\(429\)/],
   "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
 };
 // a function whose request handler lives in a module beside its index.ts: what that module must do

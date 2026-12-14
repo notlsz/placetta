@@ -31,7 +31,7 @@ import { HOOK_KINDS, hookData, hookDigest, hookPlan, postHook, type HookKind, ty
 import { dbJobs, pollBatches } from "../_shared/batch.ts";
 import { deadlineRules } from "../_shared/business_rules.ts";
 // @deno-types="../_shared/opening.d.ts"
-import { appealFor, daysLeft, preloadGazetteer, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, review, sweepPlan, noticeKey, reminderNo, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
+import { appealFor, daysLeft, preloadGazetteer, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, review, sweepPlan, noticeKey, reminderNo, textedRows, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
@@ -774,7 +774,12 @@ Deno.serve(async (req) => {
     const first = rows.find((r) => r.dedupe === key)?.created_at ?? null, written = Math.max(0, ...rows.map((r) => Number(/:r(\d+)$/.exec(r.dedupe)?.[1] ?? 0)));
     // what each notice named: the mornings', and a run's that ended with a card waiting (agent-run finish)
     const { data: named } = keys.length ? await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.needs:%,dedupe.like.run:%").order("created_at", { ascending: false }).limit(300) : { data: [] };
-    const told = toldOf((named ?? []) as { body?: unknown; created_at: string }[], keys, today, { first, reminded: written });
+    // and a run's cards that went by text instead: told once every texted owner's text named them (src/notice.ts textedRows)
+    const runs = (named ?? []) as { body?: unknown; created_at: string }[], ids = keys.filter((k) => k.startsWith("a:")).map((k) => k.slice(2));
+    const { data: went } = ids.length && runs.some((r) => (r.body as { byText?: unknown } | null)?.byText)
+      ? await admin.from("odelia_outbox").select("approval_id, user_id, sent_at, note").eq("workspace_id", ws).in("approval_id", ids).not("sent_at", "is", null).is("dropped_at", null).limit(200)
+      : { data: [] };
+    const told = toldOf([...runs, ...textedRows(runs, (went ?? []) as { approval_id: string; user_id: string; sent_at: string; note: string | null }[])], keys, today, { first, reminded: written });
     if (told.first || told.news || !titles.length) return told;
     // the changeover: the old notices went every morning, keyed by the day. A workspace they already told about exactly
     // these things is not told again as new; its reminders carry on from the day it first heard.

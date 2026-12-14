@@ -472,7 +472,23 @@ const t = k => (T[lang][k] ?? T.en[k] ?? k);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 window.dataLayer = window.dataLayer || [];
-function track(event, data){ window.dataLayer.push(Object.assign({event, lang, ts: Date.now()}, data || {})); }
+let onTrack = null;
+function track(event, data){ window.dataLayer.push(Object.assign({event, lang, ts: Date.now()}, data || {})); if (onTrack) try { onTrack(event); } catch(e){} }
+
+// Website intent (Dec 14): when someone reads pricing, runs a calculator or starts a plan, the page tells Placetta,
+// so the founder can follow up inside a day (supabase/functions/intent). Nothing is sent for visitors with Global
+// Privacy Control or Do Not Track on. An email goes only when the visitor gave it in a plan request or is signed in.
+(function(){
+  try { if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return; } catch(e){ return; }
+  var URL_ = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/intent", sent = {}, sid;
+  try { sid = localStorage.getItem("placetta-vid"); if (!sid) { sid = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9-]/gi, "").slice(0, 36); localStorage.setItem("placetta-vid", sid); } } catch(e){ return; }
+  function who(){ try { var s = JSON.parse(localStorage.getItem("sb-esquxzcfsylffuijvzec-auth-token") || "null"); if (s && s.user && s.user.email) return s.user.email; var h = JSON.parse(localStorage.getItem("placetta-handoff") || "null"); return h && h.email || null; } catch(e){ return null; } }
+  function send(sig){ if (sent[sig]) return; sent[sig] = 1; try { fetch(URL_, {method: "POST", keepalive: true, headers: {"content-type": "application/json"}, body: JSON.stringify({s: sid, sig: sig, path: location.pathname, ref: document.referrer ? new URL(document.referrer).host : "", email: who()})}).catch(function(){}); } catch(e){} }
+  var FWD = {price_plan_click:1, value_calc:1, rent_calculator:1, sample_plan_click:1, form_open:1, starter_submit:1, plan_request_submitted:1};
+  onTrack = function(ev){ if (FWD[ev]) send(ev); };
+  var p = document.getElementById("pricing"), tm;
+  if (p && "IntersectionObserver" in window) new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) tm = setTimeout(function(){ send("pricing_view"); }, 3000); else clearTimeout(tm); }); }, {threshold: .35}).observe(p);
+})();
 
 function applyStatic(){
   if (PG_MORE) document.title = t("more.title");

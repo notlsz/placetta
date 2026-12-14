@@ -2,7 +2,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import {
   appLink, b64bytes, clientState, inboundFlood, inQuietHours, keyword, LIMITS, localDay, localMinutes, noticeText, normalizePhone, pickWorkspace, plainText,
-  prettyPhone, randomCode, readClientState, sendSms, signCallToken, splitSms, spokenDigits, strangerMayGetReply, switchTarget, textLimit, underDailyLimit,
+  prettyPhone, randomCode, readClientState, sendSms, signCallToken, splitSms, spokenDigits, strangerMayGetReply, switchTarget, textLimit, underDailyLimit, unnamedIn,
   urgency, verifyCallToken, verifyTelnyx, workspaceBrief,
 } from "./odelia.ts";
 
@@ -298,4 +298,16 @@ Deno.test("plain-language opt-outs count as STOP (FCC any reasonable means)", as
   const { keyword } = await import("./odelia.ts");
   for (const t of ["Stop texting me", "please stop calling me", "Don't text me anymore", "remove me", "不要再发短信了", "STOP"]) if (keyword(t) !== "stop") throw new Error(`not an opt-out: ${t}`);
   for (const t of ["stop the renewal", "Don't file the permit yet", "What should I stop doing?"]) if (keyword(t) !== null) throw new Error(`wrongly an opt-out: ${t}`);
+});
+
+Deno.test("a combined text names only what it says in full: the fifth thing and anything cut to fit went unnamed", () => {
+  const bodies = Array.from({ length: 6 }, (_, i) => `Card number ${i + 1} for the county health permit is waiting for your approval.`);
+  const body = `Placetta: ${bodies.length} things need you. ${bodies.slice(0, 4).join("; ")}`;
+  const segs = splitSms(body, { max: 1, tail: "Reply YES 4821 to approve. https://app.placetta.test/app/" });
+  const missing = unnamedIn(segs, bodies);
+  assert(missing.includes(4) && missing.includes(5), JSON.stringify(missing));
+  assert(!missing.includes(0), "the first one is named in full");
+  assertEquals(unnamedIn(["Placetta: Seller's permit is waiting for your approval. https://x"], ["Seller's permit is waiting for your approval."]), []);
+  assertEquals(unnamedIn(["快哉：有 2 件事需要您处理。卫生许可，等待您批准。；营业执照，等待您批准。"], ["卫生许可，等待您批准。", "营业执照，等待您批准。"]), []);
+  assertEquals(unnamedIn(["Placetta: Seller's perm… https://x"], ["Seller's permit is waiting for your approval."]), [0]);
 });
