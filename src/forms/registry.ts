@@ -591,6 +591,12 @@ export const FORMS: OfficialForm[] = [
     // https://www.abc.ca.gov/licensing/apply-for-a-new-license/license-application-requirements/
     takes: B("ABC's FAQ puts the investigation at about 55 to 65 days, and the license can't issue in under 30; its application requirements page says most investigations take 45 to 50 days and an original license averages about 90 days. San Francisco's guide plans 3 to 6 months for the whole process.", "酒类管理局常见问题称调查约需 55 至 65 天，且不少于 30 天不得发证；其申请要求页面称多数调查需 45 至 50 天，新执照平均约 90 天。旧金山指南建议整个流程预留 3 至 6 个月。"), takesDays: 65,    takesSource: "https://www.abc.ca.gov/licensing/frequently-asked-questions (2026-10-18)", checked: "page", fields: [],
     proof: { quote: "Most investigations take approximately 55-65 days, and by law the license cannot be issued for a minimum of 30 days.", checked: "2026-10-18", read: "https://www.abc.ca.gov/licensing/frequently-asked-questions" },
+    // ABC's license fees page gives the fee as yearly (read 2026-12-13): the first year's fee keeps the license active
+    // "for approximately one year from the date of issuance", and the renewal notice comes "prior to the license
+    // expiration date"; no page gives a day, so no date is read from this line and Odelia asks for the one printed
+    // on the license
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "Annual fees are charged each year and must be paid to keep a license active for the following year.", read: "https://www.abc.ca.gov/licensing/license-fees/", checked: "2026-12-13" },
     plain: B("The state license to sell or serve alcohol. It takes months, so it's filed early.", "州政府发放的酒类销售或供应执照。办理需要数月，要尽早申请。"),
   },
   {
