@@ -4953,10 +4953,11 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 .fc{display:block;color:var(--ink,#111);opacity:.78;text-decoration:none;transition:opacity .2s}
 .fc:hover,.fc:focus-visible{opacity:1}
 .fc svg{display:block;width:76px;height:76px;overflow:visible}
+@media (max-width:767px){.fc svg{width:64px;height:64px}}
 .fc-o{fill:none;stroke:currentColor;stroke-width:1.4}
 .fc-i{fill:none;stroke:currentColor;stroke-width:.8}
 .fc-r{fill:currentColor;font-size:6.1px;font-weight:600;letter-spacing:1.3px;text-anchor:middle;text-transform:uppercase}
 .fc-b{fill:currentColor;font-weight:700;letter-spacing:.3px;text-anchor:middle}
 .fc-s{fill:currentColor;font-size:6.2px;font-weight:600;letter-spacing:1.1px;text-anchor:middle}
-@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(3,76px);justify-content:start;gap:18px 24px}}
+@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(4,64px);justify-content:start;gap:18px 24px}}
 @media (min-width:768px){.fcomp{padding-inline:0;gap:20px 32px}}
