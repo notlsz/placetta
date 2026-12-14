@@ -259,6 +259,11 @@ export const CITIES: City[] = [
   // Mall) and Sioux Falls (South Dakota's first Raising Cane's, Nov 17, 2026; Early Bird's 10th location)
   c("US-PIT", "US", "Pittsburgh", "匹兹堡", ["pittsburgh", "匹兹堡"], false, "PA"),
   c("US-FSD", "US", "Sioux Falls", "苏福尔斯", ["sioux falls", "苏福尔斯"], false, "SD"),
+  // added in the growth run of 2026-12-14 with the national and state steps until local ones are sourced: Omaha (The
+  // Peach Cobbler Factory's first Nebraska shop near 90th and Center, Dec 2026) and Oklahoma City (Bojangles' first
+  // Oklahoma restaurants at North Penn and West Memorial; Papadeaux's first Oklahoma location)
+  c("US-OMA", "US", "Omaha", "奥马哈", ["omaha", "奥马哈"], false, "NE"),
+  c("US-OKC", "US", "Oklahoma City", "俄克拉何马城", ["oklahoma city", "俄克拉何马城", "俄克拉荷马城"], false, "OK"),
   // added 2026-10-18 (the target markets of src/forms/markets.ts among them) with their own sourced steps in beachhead.ts; false where the library has only some of the city's
   // steps, so the plan names whom Odelia confirms the rest with. Names shared with another US city match only with
   // their state; a full address is also read by its city (src/forms/usplace.ts).
