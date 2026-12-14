@@ -13014,3 +13014,18 @@ to the proof log; the run's own checklist (docs/AUTONOMY.md "How a run goes") di
 **Rules.**
 - A rule that a recurring task must follow goes in that task's own checklist, not only here.
 - After any change to `scripts/eval/proof-log.json`: `npm run seo`, then `npm run seo -- --check`, before the push.
+
+## 2026-12-14: a const named twice in agent-run, caught only by deno check
+
+**What was wrong.** Making a texted card count as told (docs/AUTONOMY.md item 15), the autonomy builder named the new
+record `byText` in agent-run's finish, where `const byText` already held the owners texted a few lines up. test:agent,
+the deno tests and function-size all passed, since none of them type-checks agent-run's index.ts (the tests import its
+parts, the bundler strips types). `deno check` caught it before the push; CI's functions job runs the same check, so it
+would have reached CI as a red commit, not production.
+
+**The fix.** The new name is `texted`, and the run list in docs/AUTONOMY.md now names `deno check` on every function
+whose index.ts changed.
+
+**Rules.**
+- After changing a function's index.ts: `deno check supabase/functions/<name>/index.ts` before the push, beside the suites.
+- Before naming a new const in a long function, search the function for the name.

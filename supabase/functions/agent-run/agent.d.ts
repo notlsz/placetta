@@ -230,6 +230,8 @@ export declare function preloadGazetteer(url?: string, ms?: number): Promise<boo
 export declare function renewalNews(w: Workspace, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: "waiting" | "filed" | "preparing" | "none"; title: Bi; body: Bi };
 export declare function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null;
 export declare function renewalTries(title: Bi, expires: string): { titles: string[]; since: string };
+export declare const TEXT_CARDS: number;
+export declare function announcedByText(up: string[], sent: { emails: number; mailed: boolean; texters: number; texts: number }): { keys: string[]; n: number } | null;
 export declare function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[];
 export declare function stillWaiting(w: Workspace | undefined, ids: string[] | undefined): string[];
 export declare function jobCarries(jobs: unknown, run: string): boolean;

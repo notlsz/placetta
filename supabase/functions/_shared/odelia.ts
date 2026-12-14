@@ -220,6 +220,14 @@ export function splitSms(text: string, o: { max?: number; tail?: string; more?: 
   return kept.map((s) => s.trim()).filter(Boolean);
 }
 
+/** Which of the things combined into one text the text that went doesn't name in full (cut by the "and more" limit or by
+ *  splitSms keeping what fits): their indexes. `bodies` are each thing's words as they went into the text, without the
+ *  "Placetta: " or "快哉：" they start with. A thing it doesn't name wasn't told by it (src/notice.ts textedRows). */
+export function unnamedIn(segments: string[], bodies: string[]): number[] {
+  const said = plainText(segments.join(" ")).replace(/\s+/g, " ");
+  return bodies.map((b, i) => (said.includes(plainText(b).replace(/\s+/g, " ").trim()) ? -1 : i)).filter((i) => i >= 0);
+}
+
 /* ------------------------------ quiet hours and limits ------------------------------ */
 
 export const LIMITS = { textsPerDay: 3, callsPerDay: 1, inboundPerHour: 30, strangerDays: 90, maxQueuedHours: 48, newChatsPerLine: 25 };

@@ -28,7 +28,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
 import {
   appLink, appOrigin, BLOCKED_BY_STOP, inboundFlood, inQuietHours, KEYWORD_REPLY, keyword, type Lang, localMinutes, LIMITS, normalizePhone, odeliaNumber,
-  pickWorkspace, prettyPhone, randomCode, SAY, smsCountries, smsCountryAllowed, smsReady, splitSms, strangerMayGetReply, switchTarget, underDailyLimit,
+  pickWorkspace, prettyPhone, randomCode, SAY, smsCountries, smsCountryAllowed, smsReady, splitSms, strangerMayGetReply, switchTarget, underDailyLimit, unnamedIn,
   verifyTelnyx, voiceReady,
 } from "../_shared/odelia.ts";
 import { currentWorkspace, criticalLines, DOC_MAX, DOC_TYPES, forgetCriticalLines, storeDocs, type Link, linkByNumber, linkOf, logMessage, sendText, textingReady, textUser } from "../_shared/odelia_db.ts";
@@ -511,8 +511,15 @@ export async function flush(now = new Date()) {
     // a card waiting for them can be approved by replying with its code; the code and the link always fit
     const ask = await askLine(uid, rest, lang).catch(() => "");
     const end = [ask, tail].filter(Boolean).join(" ");
-    const r = await textUser(admin, env, { link, workspace_id: rest[0].workspace_id, segments: splitSms(body, { max: 1, lang, tail: end || undefined }), kind: rest.some((i) => i.urgent) ? "urgent" : "update" });
-    if (r.ok) texts++;
+    const segments = splitSms(body, { max: 1, lang, tail: end || undefined });
+    const r = await textUser(admin, env, { link, workspace_id: rest[0].workspace_id, segments, kind: rest.some((i) => i.urgent) ? "urgent" : "update" });
+    if (r.ok) {
+      texts++;
+      // what went but wasn't named (past the first four, or cut to fit): sent, yet it told them nothing of it, so the
+      // morning still names it (src/notice.ts textedRows)
+      const unnamed = unnamedIn(segments, rest.map((i) => i.body.replace(/^Placetta: |^快哉：/, ""))).map((x) => rest[x].id);
+      await mark(unnamed, { note: "unnamed" });
+    }
     else if (r.code === "opted_out" || r.code === BLOCKED_BY_STOP) await mark(rest.map((i) => i.id), { sent_at: null, dropped_at: now.toISOString(), note: "opted_out" });
     else await mark(rest.map((i) => i.id), { sent_at: null });   // try again at the next sweep
   }

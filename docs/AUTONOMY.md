@@ -37,7 +37,7 @@ item in a row on one axis, one focus per screen).
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
-   npm run build:agent); after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
+   npm run build:agent), and deno check on every supabase/functions/<name>/index.ts the change touched; after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
    committing what it writes (the landing's re-read day is read from that log, docs/LESSONS.md 2026-12-14).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
 5. Ship only when green: merge origin/main, push, watch CI on the commit, fix or revert if it fails.
@@ -123,9 +123,9 @@ item in a row on one axis, one focus per screen).
     at the Local County Health Departments."). Still the founder's: whether Autopilot may send a filing whose bill comes
     later. When he says yes, give hou-food-dealer's destination payment "invoice" (the same sentence), which also counts
     "pay the agency's bill when it comes" among the owner's touches, where today Houston's payment counts none.)
-15. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
-    text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
-    (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
+15. (Done 2026-12-14 17:00 UTC: a run's card that went by text counts as told, from the day the last texted owner's
+    text went and named it (src/notice.ts textedRows, agent-run's byText on the run's Update, odelia-sms marking what a
+    combined text couldn't name). Remainder, now item 41.)
 16. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
     Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
     page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
@@ -224,9 +224,34 @@ item in a row on one axis, one focus per screen).
     three titles, so a "Picked back up: ..." run that fails isn't one of the three tries before the owner hears "Not
     renewed yet", and its failure doesn't give the renewal's claim back (agent-run renewalFailed deletes by its own run
     id). Count the pick-up's titles too, and let go of the renewal's claim when its job no longer carries it.
-
+41. The run's words by text, with its cards: an owner who said not to email them but wants texts (agent-run textInstead)
+    gets the run's words, not its cards, so a run they heard of by text still counts nothing as told and the morning
+    names the cards again. Name the waiting cards in that text (as queueApprovalTexts does, with the approval code) and
+    count them as byText does.
+42. A text read, not only sent: Linq (iMessage) and WhatsApp report delivery and read receipts. Read each provider's own
+    status webhook docs that day; a card whose text came back undelivered is not told (today only a failed send puts it
+    back), and the morning names it.
 
 ## Log
+
+- 2026-12-14 17:00 UTC (Dec 14 midday, Eastern), autonomy builder: a card the owner heard of by text now counts as
+  told (item 15; items 1 to 5 and 12 still wait on access, a key or a page that opens). An owner who takes texts got
+  "Placetta: Sign permit is waiting for your approval." the moment a run ended, and the next morning's email named the
+  same card again as if new ("1 thing needs you"), because a queued text can be dropped by the three-a-day limit and
+  nothing read whether it went. Now the run's Update keeps which cards it texted and to how many owners (byText, only
+  when every other owner was emailed, src/renewalNews.ts announcedByText); odelia-sms marks a card that went inside a
+  combined text without being named in full ("unnamed": past the first four, or cut to fit, _shared/odelia.ts
+  unnamedIn); and the morning reads the outbox rows that went (sent, not dropped, not unnamed) and counts a card told on
+  the day the last texted owner's text went (src/notice.ts textedRows), so reminders run from that day (day 3, 10, 24).
+  Fail closed: still queued, dropped, put back after a failed send, unnamed, one of two owners only, another card's text
+  or a run whose words alone went by text all count nothing. Compared: Poke and Lindy treat a message that was delivered
+  as the notice and follow up on the schedule from there, never re-announce it. Before, after: times the owner is told of
+  one texted card before acting, 2 (the text, then the morning email), now 1. Tests: 13 new in test:notice, 1 in
+  _shared/odelia_test.ts, 1 in odelia-sms/index_test.ts (six cards, the two unnamed marked), and an e2e check that the
+  run's Update records byText. No screen touched, no agency fact. Score 9/10: the morning's database read is checked by
+  the e2e scenario only, which this run couldn't start locally, and an owner who hears only the run's words by text is
+  item 41. deno check caught a const named twice in agent-run that every suite passed (lesson added; the run list now
+  names deno check).
 
 - 2026-12-14 13:00 UTC (Dec 14 morning, Eastern), autonomy builder: a filing the agency bills afterwards now says so,
   in the agency's words (item 14; items 1 to 5 and 12 still wait on access, a key or a page that opens). Houston's food
