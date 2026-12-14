@@ -12893,3 +12893,20 @@ says it once.
 - Anything a run does before Odelia reads the workspace goes in both runs: runRounds (server, every account) and
   liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
 - Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.
+
+## 2026-12-14: an approval's counted date almost overwrote a date read off a certificate
+
+**What was wrong.** While making an approved renewal move the store's own permit date (src/finish.ts carryPermitDates,
+docs/AUTONOMY.md item 11), the first version moved any permit whose date was earlier than the next renewal on
+Deadlines. A store's permit typed from its certificate (2026-12-30) was then moved by the first application's approval
+(2026-01-10, "Every year.") to 2027-01-10: a date counted from a published cycle replaced the one printed on the
+licence. Caught before it shipped, by test:agent ("a renewal still with the agency moves nothing").
+
+**The fix.** An estimate (a permit "Mark opened" wrote, "(estimated)") gives way to any approval's date; a date on file
+gives way only to the renewal of that expiry, approved inside the 180 days before it (the same window renewalInHand
+counts as this round), and only ever later.
+
+**Rules.**
+- A computed date never replaces a date a person or a document put on file. Only newer evidence about the same round
+  does: the renewal of that expiry, or the licence itself.
+- Its test has a record whose date disagrees with the computed one and isn't an estimate, and checks it stays.

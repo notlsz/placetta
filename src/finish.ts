@@ -2,7 +2,8 @@ import { fmtDay } from "./time";
 import { B, type Bi } from "./bi";
 import { audit } from "./core";
 import { continuePrompt, jobApps, nextAction, proofMet, reconcile, STOPPED_HERE, type DoneFiling, type DoneReport, type Filed, type Job } from "./jobs";
-import type { Application, Deadline, Workspace } from "./model";
+import type { Application, Deadline, Store, Workspace } from "./model";
+import { sameName } from "./permitName";
 import { appealFor, appealSay, deadlineFor, TIERS } from "./appeals";
 import { datesFor } from "./appeals/flow";
 
@@ -16,6 +17,9 @@ import { datesFor } from "./appeals/flow";
  *   scheduleRenewals once the agency approves, the next renewal goes on
  *                    Deadlines (from the approval day and the agency's
  *                    published cycle), so the monitor starts it in time
+ *   carryPermitDates the store's own permit record takes the date that
+ *                    approval put on Deadlines, so a permit renewed last
+ *                    week no longer reads as expiring on Stores
  *   finishWork       the proof loop (src/jobs.ts reconcile) plus the two
  *                    above, and a report on each job the moment it's done:
  *                    what was filed, where, and the proof
@@ -134,6 +138,59 @@ export function scheduleRenewals<W extends Workspace>(w: W, today: string): W {
   return n;
 }
 
+/** How long before an expiry a renewal's approval counts as that expiry's (src/renewal.ts renewalInHand: 180 days). */
+const THIS_ROUND = 180 * 864e5;
+/** A licence's own name, without the ": renewal" a renewal round added. */
+const licenceName = (n: Bi) => n.en.replace(/(: renewal)+$/i, "").trim();
+const estimated = (n: Bi): Bi => B(n.en.replace(/\s*\(estimated\)\s*$/i, ""), n.zh.replace(/\s*[（(]估算[）)]\s*$/, ""));
+
+/** The store's own permit record (Store.permits) after the agency approves: it takes the next date the approval put on
+ *  Deadlines (scheduleRenewals counts it from the approval day and the agency's published cycle; a date the owner gave
+ *  from the licence itself is the same Deadline), so Stores, the standing line, the morning's renewal reminders and
+ *  the store check stop reading last year's expiry once the renewal is in. Until 2026-12-14 the record kept it, and the
+ *  owner had to notice a renewed permit showing as expiring and correct it.
+ *  Which permit: the store that holds the application (or the licence it renews), or the business's only store; the
+ *  permit whose library form is the application's, else the one permit whose name is the licence's. Two that could be
+ *  it, or none, and nothing moves. Whose date: an estimate (Mark opened) gives way to any approval's; a date on file
+ *  only to the renewal of that expiry, so a first approval's counted date never overwrites one read off a certificate.
+ *  A date only moves later, never earlier, and a projected one (the instant plan's) doesn't count. Pure; the same
+ *  workspace when nothing changed. */
+export function carryPermitDates<W extends Workspace>(w: W): W {
+  const stores = w.stores ?? [];
+  if (!stores.some(s => s.permits?.length)) return w;
+  let n: W = w;
+  for (const a of w.apps) {
+    const decided = a.filed?.status === "accepted" ? a.filed.decided : undefined;
+    if (!decided) continue;
+    const next = w.deadlines.filter(d => d.kind === "renewal" && d.app === a.id && d.date > decided && !d.id.startsWith(PROJECTED_RENEWAL)).map(d => d.date).sort()[0];
+    if (!next) continue;
+    const before = a.renewalOf ? w.apps.find(x => x.id === a.renewalOf) : undefined;
+    const ids = new Set([a.id, a.renewalOf].filter((x): x is string => !!x));
+    const holding = (n.stores ?? []).filter(s => (s.apps ?? []).some(x => ids.has(x)));
+    const where = holding.length ? holding : (n.stores ?? []).length === 1 ? (n.stores ?? []) : [];
+    const official = a.official ?? before?.official, names = [licenceName(a.name), before && licenceName(before.name)].filter((x): x is string => !!x);
+    for (const st of where) {
+      const ps = st.permits ?? [];
+      const byForm = official ? ps.map((p, i) => (p.official === official ? i : -1)).filter(i => i >= 0) : [];
+      const byName = ps.map((p, i) => (!p.official || p.official === official) && names.some(x => sameName(estimated(p.name).en, x)) ? i : -1).filter(i => i >= 0);
+      const hit = byForm.length ? byForm : byName;
+      if (hit.length !== 1) continue;
+      const p = ps[hit[0]];
+      // whose date it is to replace: an estimate gives way to any approval's date; a date someone put on file gives way
+      // only to the renewal of that expiry (approved inside the 180 days before it, as renewalInHand counts this
+      // round), never to the first approval's counted date, nor to a renewal from a round before
+      const estimate = /\(estimated\)\s*$/i.test(p.name.en);
+      if (!(p.expires < next) || !(estimate || (a.renewalOf && Date.parse(decided) >= Date.parse(p.expires) - THIS_ROUND))) continue;
+      const moved = { ...p, name: estimated(p.name), expires: next };
+      const stores2: Store[] = (n.stores ?? []).map(s => (s.id === st.id ? { ...s, permits: ps.map((x, i) => (i === hit[0] ? moved : x)) } : s));
+      const withDate: W = { ...n, stores: stores2 };
+      n = { ...withDate, audit: audit("agent", B("Moved a permit's expiry on Stores", "已更新门店许可的到期日"), B(`${st.name.en}: ${moved.name.en}`, `${st.name.zh}：${moved.name.zh}`),
+        B(`${p.expires} to ${next}: ${a.agency.en} approved ${a.renewalOf ? "the renewal" : "it"} on ${decided}, and that's the next date on Deadlines`, `${p.expires} 改为 ${next}：${a.agency.zh}已于 ${decided} 批准${a.renewalOf ? "续期" : ""}，这是截止日期上的下一个日期`))(withDate).audit };
+    }
+  }
+  return n;
+}
+
 /* ------------------------------------------------------------------ appeals */
 
 /** A denied application's way forward, for the permit drawer's "Denied? Appeal" panel: the playbook for it here, the
@@ -245,7 +302,7 @@ export function reportLines(w: Workspace, job: Job, lang: "en" | "zh", today: st
  *  arrives after a reviewer passed the rest). Returns the same workspace when nothing changed. */
 export function finishWork<W extends Workspace>(w: W, now = new Date().toISOString()): W {
   const today = now.slice(0, 10);
-  const n = reconcile(scheduleAppeals(scheduleRenewals(w, today), today), now);
+  const n = reconcile(scheduleAppeals(carryPermitDates(scheduleRenewals(w, today)), today), now);
   const jobs = n.jobs ?? [];
   if (!jobs.some(j => j.status === "done" && !j.report && j.updated >= since(now))) return n;
   let changed = false;
