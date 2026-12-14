@@ -302,6 +302,9 @@ function Home({ banks, goals, linked, onGoals, onData, data, closeData, askIt }:
           {upcoming.length ? <ul className="fin-dates">{upcoming.map(({ d, app }) => { const x = day(d.date); return (
             <li key={d.id}><em>{x.m}<b>{x.n}</b></em><span>{b(d.title)}</span>{app && feeOf(app.fees) > 0 && d.kind === "renewal" ? <b>{money(feeOf(app.fees))}</b> : null}</li>); })}</ul>
             : <p className="quiet">{zh ? "未来 90 天没有到期事项。" : "Nothing comes due in the next 90 days."}</p>}
+          {/* it reaches you first, as Duet does: the monitor emails each renewal at 90, 60, 30, 14, 7 and 1 days
+             (supabase/functions/monitor RENEWAL_ALERTS; daily job placetta-monitor, read 2026-12-14) */}
+          {cloud && <p className="quiet">{zh ? "每项续期到期前，Odelia 会从 90 天前开始发邮件提醒您。" : "Odelia emails you before each renewal, starting 90 days out."}</p>}
         </section>
         <section className="fin-card">
           <small>{zh ? "已连接" : "Linked"}</small>

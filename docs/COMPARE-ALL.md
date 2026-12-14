@@ -928,3 +928,18 @@ holds); each event is outside text through the same shield as an email, and one 
 is set aside and logged. Records go from 8.5 to 9: exports and the calendar are read and added up by code; payroll
 and vendor payments still come from an export or the books and point-of-sale tools, and no real account has a
 calendar connected yet to read it live.
+
+### Steals from Sierra, Duet, Dots, Grok Bot, Muse, Instinct and Google (Dec 14)
+
+The founder: "steal and make it 9.5". What was taken, where, and the honest score against the one it came from.
+
+| Steal | From | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| Half the price on the outcome, never free: $4,750 to start, $4,750 at day 90 only if returns fall below the city's own baseline | Sierra | site/government.html | 8.5 | A first signed city as proof; a booking link instead of email |
+| Security facts that are true today (audit trail, vault, SSO, SCIM, approvals), no badges we don't hold | Sierra's trust wall | site/government.html | 8 | SOC 2 Type I, then GovRAMP (founder) |
+| The report reaches the city every Monday; nobody logs in | Duet | site/government.html | 9 | |
+| One price for every reviewer and applicant | Dots | site/government.html | 9 | |
+| "Heads up: at this pace you'll run out in 5 days", with the pack button under it | Claude's usage page | Settings, Plan and billing | 9.5 | |
+| Odelia emails before each renewal, from 90 days out | Duet | Finances, government dues card | 9 | Tax dates in the same emails |
+| Help improve Odelia, opt-in, no model training | Muse | Settings, Data controls | 9 | |
+| Link and Shop Pay | Muse | Settings, Wallet | 6.5 | Stripe's and Shopify's payments for agents (founder applies) |

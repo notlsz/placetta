@@ -587,43 +587,43 @@ infoPage({
    ("valued at $20,000 or less", sf.gov, Chapter 21 contracting basics, read 2026-12-14) sets the pilot's price under it. */
 infoPage({
   file: "site/government.html", path: "/government.html", title: "Permit applications that arrive complete", titleZh: "申请一次交齐", type: "WebPage",
-  desc: "For city permit centers and small business offices: Odelia, Placetta's AI agent, pre-checks small business permit applications against your city's own checklists, in English and Chinese, before they reach a reviewer. A paid 90-day pilot.",
+  desc: "For city permit centers and small business offices: Odelia, Placetta's AI agent, pre-checks small business permit applications against your city's own checklists, in English and Chinese, before they reach a reviewer. A paid 90-day pilot; half the price depends on the result.",
   en: `<p><strong>A pre-check for your permit center, in English and Chinese.</strong></p>
 <p>A returned application costs everyone. The reviewer reads it twice. The owner pays rent on a dark storefront. The city waits for the jobs and the tax. Most returns come from things a careful check would have caught first: a missing document, the wrong form, a plan the health department needed before the building permit, a fee paid to the wrong office.</p>
 <h2>What Odelia does</h2>
 <p>Before an applicant submits, Odelia, Placetta's AI agent, checks the application against your city's own published checklists, forms and codes, and tells the applicant what's missing or wrong, in English or Chinese. Every point she raises quotes the line of your city's page or form it comes from. When your rules don't settle a question, she says so and sends the applicant to your counter instead of guessing.</p>
 <h2>What your reviewers get</h2>
-<p>Applications that arrive complete, and a weekly report of what applicants got wrong before they submitted, by permit type, so your team can fix the page or form that causes it.</p>
+<p>Applications that arrive complete, and a weekly report of what applicants got wrong before they submitted, by permit type, so your team can fix the page or form that causes it. The report comes to your inbox every Monday; nobody on your team has to log in to anything. One price covers every reviewer and every applicant for the permit type.</p>
 <h2>The pilot</h2>
-<p>90 days, one permit type to start (restaurants and food businesses, where returns cost owners the most), at a fixed price of $9,500. That is under the limit many departments can buy within directly: in San Francisco, $20,000 for goods and general services. Placetta sets it up in two weeks from your published checklists; your team spends about an hour a week on it.</p>
+<p>90 days, one permit type to start (restaurants and food businesses, where returns cost owners the most), for $9,500 in all, and half of it depends on the result. $4,750 when the pilot starts. $4,750 at day 90, only if pilot applications were returned for corrections less often than your baseline for the same permit type, by your own records; if they weren't, you owe nothing more. Either way it stays under the limit many departments can buy within directly: in San Francisco, $20,000 for goods and general services. Placetta sets it up in two weeks from your published checklists, with a link for your permit page and a sign for your counter; your team spends about an hour a week on it.</p>
 <h2>What we measure</h2>
 <p>The share of applications returned for corrections, for pilot applicants against your baseline for the same permit type. Days from first submission to approval. Applicants served, by language. The results are yours, and published only with your consent.</p>
 <h2>Neutral by design</h2>
 <p>The city pays for the pilot; applicants pay nothing for the pre-check. Odelia never contacts a reviewer for an applicant during the pilot and never asks an applicant to buy anything. Your team sees counts and reasons, not applicants' documents, unless an applicant chooses to share them. Placetta doesn't sell data or use it to train AI models.</p>
 <h2>Security</h2>
-<p>Placetta hasn't completed a SOC 2 audit or a GovRAMP (formerly StateRAMP) authorization yet. Send us your security questionnaire and we'll answer it in writing before you sign. How we protect data today is on our <a href="/trust">Trust and security</a> page.</p>
+<p>Placetta hasn't completed a SOC 2 audit or a GovRAMP (formerly StateRAMP) authorization yet. In place today: an audit trail of every action, which you can export; portal logins in an encrypted vault; single sign-on and SCIM for staff accounts; and nothing filed or sent without a person's approval. Send us your security questionnaire and we'll answer it in writing before you sign. How we protect data today is on our <a href="/trust">Trust and security</a> page.</p>
 <h2>Who it's for</h2>
 <p>City permit centers, small business offices, building, planning and health departments, and the offices leading permit reform.</p>
 <p>To start a pilot, write to <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a> with "Government pilot" in the subject.</p>
-<p><a href="/about.html">About Placetta</a>, <a href="/trust">Trust and security</a>, <a href="/privacy.html">Privacy Policy</a>.</p>`,
+<p><a href="/about.html">About Placetta</a>, <a href="/privacy.html">Privacy Policy</a>.</p>`,
   zh: `<p><strong>为您的许可中心做提交前预审，支持英文和中文。</strong></p>
 <p>被退回的申请让每一方都付出代价：审查员要看两遍，店主为空置的店面付房租，城市迟迟等不到就业和税收。大多数退件，本可以在提交前仔细检查一遍就避免：缺一份文件、用错表格、卫生部门要求先审的图纸、费用交错了部门。</p>
 <h2>Odelia 做什么</h2>
 <p>在申请人提交之前，快哉的 AI 代理 Odelia 会对照您城市公布的清单、表格和法规检查申请，用英文或中文告诉申请人缺了什么、哪里有误。她提出的每一点都引用您城市网页或表格上的原文。如果您的规定无法确定某个问题，她会如实说明，并请申请人到您的窗口咨询，而不是猜测。</p>
 <h2>您的审查员得到什么</h2>
-<p>一次交齐的申请，以及每周一份报告：按许可类型列出申请人在提交前出错的地方，便于您的团队修改导致问题的网页或表格。</p>
+<p>一次交齐的申请，以及每周一份报告：按许可类型列出申请人在提交前出错的地方，便于您的团队修改导致问题的网页或表格。报告每周一发到您的邮箱，团队成员无需登录任何系统。一个价格涵盖该许可类型的所有审查员和所有申请人。</p>
 <h2>试点</h2>
-<p>为期 90 天，先从一种许可开始（餐厅和食品企业，退件对店主代价最大），固定价格 9,500 美元。这低于许多部门可直接采购的额度：以旧金山为例，货物和一般服务为 20,000 美元。快哉根据您公布的清单在两周内完成设置；您的团队每周投入约一小时。</p>
+<p>为期 90 天，先从一种许可开始（餐厅和食品企业，退件对店主代价最大），总价 9,500 美元，其中一半取决于结果：试点开始时支付 4,750 美元；第 90 天时，只有在试点申请被退回修改的比例低于同一许可类型的基线（以您自己的记录为准）时，才再支付 4,750 美元，否则您无需再付任何费用。无论哪种情况，都低于许多部门可直接采购的额度：以旧金山为例，货物和一般服务为 20,000 美元。快哉根据您公布的清单在两周内完成设置，并提供可放在您许可网页上的链接和柜台告示；您的团队每周投入约一小时。</p>
 <h2>我们衡量什么</h2>
 <p>试点申请人被退回修改的比例，与同一许可类型的基线对比；从首次提交到批准的天数；按语言统计的服务人数。结果归您所有，只有经您同意才会公开。</p>
 <h2>立场中立</h2>
 <p>试点费用由城市支付，申请人使用预审不付任何费用。试点期间，Odelia 从不代申请人联系审查员，也从不向申请人推销任何服务。您的团队看到的是数量和原因，而不是申请人的文件，除非申请人选择分享。快哉不出售数据，也不用数据训练 AI 模型。</p>
 <h2>安全</h2>
-<p>快哉尚未完成 SOC 2 审计或 GovRAMP（原 StateRAMP）认证。请把您的安全问卷发给我们，我们会在您签约前以书面形式答复。我们目前如何保护数据，请见<a href="/trust">信任与安全</a>页面。</p>
+<p>快哉尚未完成 SOC 2 审计或 GovRAMP（原 StateRAMP）认证。目前已具备：每一项操作的审计记录，可导出；加密保险库保存门户登录信息；员工账户支持单点登录和 SCIM；未经人工批准，不会提交或发送任何内容。请把您的安全问卷发给我们，我们会在您签约前以书面形式答复。我们目前如何保护数据，请见<a href="/trust">信任与安全</a>页面。</p>
 <h2>适合谁</h2>
 <p>城市许可中心、小企业办公室，建筑、规划和卫生部门，以及主导许可改革的办公室。</p>
 <p>如需开始试点，请写信至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>，主题注明“Government pilot”。</p>
-<p><a href="/about.html">关于快哉</a>、<a href="/trust">信任与安全</a>、<a href="/privacy.html">隐私政策</a>。</p>`,
+<p><a href="/about.html">关于快哉</a>、<a href="/privacy.html">隐私政策</a>。</p>`,
 });
 
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */

@@ -1932,9 +1932,12 @@ export function Settings() {
     : cloud.plan === "entry" ? B(`Entry plan, ${bl?.entry_markets ?? 1} market${(bl?.entry_markets ?? 1) > 1 ? "s" : ""}`, `开店计划，${bl?.entry_markets ?? 1} 个市场`) : B("No plan yet", "尚未开通");
   // "At this pace" (src/allowance.ts), as Claude's usage page says it: only when the allowance would run out before it resets
   const runOut = ai && ai.plan !== "none" && ai.plan !== "entry_ended" ? paceRunsOut(ai.used_pct, ai.resets_at, ai.plan) : null;
-  const aiLine = aiSub && runOut && ai ? aiSub + (lang === "zh"
-    ? `。按目前的用量，约在 ${fmtDay(runOut.toISOString(), lang, true)} 用完${ai.has_credit ? "，之后使用加量包额度" : ""}`
-    : `. At this pace it runs out around ${fmtDay(runOut.toISOString(), lang, true)}${ai.has_credit ? ", then pack credit is used" : ""}`) : aiSub;
+  // its own "Heads up" row, as Claude's usage page has it, with the pack button right under it
+  // said the way Claude says it: how soon first ("tomorrow", "in 5 days"), then the day
+  const left = runOut ? Math.max(1, Math.round((runOut.getTime() - Date.now()) / 864e5)) : 0;
+  const pace = runOut && ai ? (lang === "zh"
+    ? `按目前的用量，额度将在${left === 1 ? "明天" : ` ${left} 天后`}（${fmtDay(runOut.toISOString(), lang)}）用完，${ai.plan === "entry" ? "早于 30 天期满" : "早于重置日"}。${ai.has_credit ? "之后将使用加量包额度。" : ""}`
+    : `At this pace you'll run out ${left === 1 ? "tomorrow" : `in ${left} days`}, around ${fmtDay(runOut.toISOString(), lang)}, ${ai.plan === "entry" ? "before the 30 days end" : "before it resets"}.${ai.has_credit ? " Your pack credit is used after that." : ""}`) : "";
   const renew = bl?.current_period_end ? (lang === "zh" ? `${fmtDay(bl.current_period_end, lang, true)} 续费` : `Renews ${fmtDay(bl.current_period_end, lang, true)}`) : "";
   // Like Anthropic's settings: a short sidebar of categories, and only the chosen one on the right.
   const CATS = SETTINGS_CATS.map(c => ({ ...c, items: c.items.filter(k => cloud || !CLOUD_ONLY.has(k)) })).filter(c => c.items.length);
@@ -2052,8 +2055,9 @@ export function Settings() {
                 right: cloud && !cloud.owner ? <em className="lock">{lang === "zh" ? "由所有者管理" : "Managed by owners"}</em> : cloud ? <>{cloud.plan !== "monthly" && !(bl?.subscription_status === "past_due" || bl?.subscription_status === "unpaid") && <Btn guard kind="ink" onClick={() => cloud.openPlans(cloud.plan === "none" ? "start" : "file")}>{lang === "zh" ? "选择方案" : "Choose a plan"}</Btn>}{bl?.stripe_customer_id && <Btn guard onClick={() => void cloud.portal()}>{lang === "zh" ? "管理账单" : "Manage billing"}</Btn>}</> : undefined },
               // a card that failed, or a plan that ended: said plainly, with where to fix it; nothing is deleted
               ...(cloud && api.dunningOf(bl ?? null) ? [{ label: B("Payment", "付款"), sub: <span role="status">{b(api.dunningOf(bl ?? null)!)}</span> }] : []),
-              ...(ai && ai.plan !== "none" ? [{ label: B("Odelia allowance", "Odelia 额度"), sub: aiLine,
+              ...(ai && ai.plan !== "none" ? [{ label: B("Odelia allowance", "Odelia 额度"), sub: aiSub,
                 right: <span className="aimeter" aria-label={`${ai.used_pct}%`}><i style={{ width: `${ai.used_pct}%` }} className={ai.used_pct >= 100 ? "full" : ai.used_pct >= (ai.saver_at_pct ?? 60) ? "near" : ""} /></span> },
+                ...(pace ? [{ label: B("Heads up", "提醒"), sub: <span role="status">{pace}</span> }] : []),
                 ...(cloud?.owner && (ai.plan === "monthly" || ai.plan === "entry" || ai.plan === "comped") ? [{ label: B("Odelia packs", "Odelia 加量包"), sub: b(B("More allowance on top of your plan. It carries over until it's used.", "在方案之外增加额度，长期有效直到用完。")),
                   right: <Btn guard onClick={() => void cloud.buyPack()}>{lang === "zh" ? "购买加量包" : "Add a pack"}</Btn> }] : [])] : []),
             ]} />
