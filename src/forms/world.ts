@@ -1,7 +1,7 @@
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
 import type { FormField, Method, Needs, OfficialForm, Segment } from "./registry";
-import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesSaid, usLocality } from "./usplace";
+import { KNOWN_TOWNS, STATE_NAME_END, US_STATE_CODES, US_STATE_NAMES, ZH_STATE, losAngelesNames, losAngelesSaid, usLocality } from "./usplace";
 import { EUROPE_FORMS } from "./euEntry";
 import { MEXICO_FORMS } from "./mexico";
 
@@ -13,6 +13,7 @@ import { MEXICO_FORMS } from "./mexico";
 import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, cityWhole, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
 import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
 import { CITY_SITES } from "./citySites";
+import { nearestName, shown } from "../geo/typos";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
 /** guide: the library holds the city's own local steps, so a plan there counts as covered. page: the city has guide
     pages built from the filings verified for it (national, state and any local ones the library holds) without that
@@ -959,7 +960,91 @@ const PROVINCE_CODES: Record<string, string[]> = {
   DE: ["BB", "BE", "BW", "BY", "HB", "HE", "HH", "MV", "NI", "NW", "RP", "SH", "SL", "SN", "ST", "TH"],
   IN: ["AP", "AS", "BR", "CG", "DL", "GJ", "HP", "HR", "JH", "JK", "KA", "KL", "MH", "OR", "PB", "RJ", "TG", "TS", "UK", "UP", "WB"],
 };
+/** Every name a part of a place is checked against for a slip of the finger beyond the database's own: countries, US
+ *  states and the US towns the lists typed by hand know (src/geo/typos.ts). */
+let TYPO_NAMES: string[] | undefined;
+let LISTED: Set<string> | undefined;
+/** The cities and towns abroad, and the Los Angeles names, the lists here know by name and alias ("frankfurt", "north vancouver"): a name the
+ *  database files under a longer one (Frankfurt am Main) is still a name as written, never a slip for a US town. */
+const listedAbroad = () => LISTED ??= new Set([...CITIES.flatMap(c => [c.en, ...c.aliases]), ...TOWNS_ABROAD.flatMap(t => [t.en, ...t.names]), ...Object.values(ABROAD_CITIES).flatMap(o => Object.keys(o)), ...losAngelesNames()].filter(n => /^[\x00-\x7f]+$/.test(n)).map(n => unaccent(n.toLowerCase()).trim()));
+const typoNames = () => TYPO_NAMES ??= [...allCountries().map(c => c.en), ...Object.keys(US_STATE_NAMES), ...usListed(), ...listedAbroad()];
+const STREET_WORD = /\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|way|ln|lane|pl|place|ct|court|pkwy|hwy|suite|ste|unit|floor|fl|apt|room|tower|building|bldg|po|box)\b|[#\d]/i;
+/** Whether a part of a place already names something as written: a place or division in the database, a country, a US
+ *  state by name or code, or a town the lists know. */
+const namesSomething = (p: string) => {
+  const l = unaccent(p.toLowerCase()).trim();
+  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || !!cityAlias(l);
+};
+const TYPOS = new Map<string, Typos>();
+export type Typos = { text: string; fixes: { from: string; to: string; close?: string }[] };
+/** A place with each part that names nothing as written read as the name it was most likely meant to be, the way a
+ *  phone's keyboard reads a key next to the one meant: "Toronot, ON" → "Toronto, ON", "Flushng, NY" → "Flushing, NY",
+ *  "Mumbia, India" → "Mumbai, India", "San Jose, Califronia" → "San Jose, California". Only the last three parts between
+ *  commas, only a part (or the words after "in", "at" or "near" in it) of at most three words, and never a street, a
+ *  number or a part in other letters. A town that agrees with the state or country written after it is the likelier one.
+ *  Until 2026-12-14 one wrong letter lost the city, and the plan asked "Which city?" again. */
+export function placeTypos(place: string): Typos {
+  const hit = TYPOS.get(place);
+  if (hit) return hit;
+  const parts = place.split(/([,，])/), fixes: Typos["fixes"] = [];
+  const idx = parts.map((_, i) => i).filter(i => i % 2 === 0);
+  const last = parts[idx[idx.length - 1]]?.trim() ?? "", lastL = unaccent(last.toLowerCase()).replace(/\s+\d.*$/, "");
+  const state = /^[a-z]{2}$/.test(lastL) && US_STATE_CODES.has(lastL.toUpperCase()) ? lastL.toUpperCase() : US_STATE_NAMES[lastL];
+  const country = !state && idx.length > 1 ? countryNamed(last)?.code : undefined;
+  const fits = (key: string) => placesNamed(key).some(x => state ? x.country === "US" && x.region === state : !!country && x.country === country);
+  for (const i of idx.slice(-3)) {
+    const part = parts[i];
+    if (!part.trim() || STREET_WORD.test(part) || /[^\x00-\x7f]/.test(unaccent(part))) continue;
+    const m = /^(.*\b(?:in|at|near)\s+)(.+)$/i.exec(part), lead = m ? m[1] : part.match(/^\s*/)![0], word = (m ? m[2] : part).trim();
+    // a town and its state's code with no comma between ("Columbus GA") is read whole elsewhere (townThenCode)
+    if (word.split(/\s+/).length > 3 || /\s([a-z]\.?){2}$/i.test(word) || namesSomething(word)) continue;
+    const near = nearestName(word, typoNames(), i === idx[idx.length - 1] ? undefined : fits);
+    if (!near) continue;
+    const to = shown(near.key);
+    fixes.push({ from: word, to, ...(near.close ? { close: shown(near.close) } : {}) });
+    parts[i] = `${lead}${to}${part.slice(part.lastIndexOf(word) + word.length)}`;
+  }
+  const out = { text: fixes.length ? parts.join("") : place, fixes };
+  if (TYPOS.size > 500) TYPOS.clear();
+  TYPOS.set(place, out);
+  return out;
+}
+
+/** "Malta, MT", "Panama, PA", "Colombia, CO": a country named whole and then its own two-letter code, with no ZIP, is
+ *  that country, even where the code is also a US state's (Malta, Montana, is a town of 2,000). The visa reader already
+ *  read it so (src/visas/index.ts, ownCodeCountry); until 2026-12-14 the plan put it in the state. */
+function ownCodeCountry(w: string): Country | undefined {
+  const parts = w.split(",").map(x => x.trim()).filter(Boolean);
+  if (parts.length !== 2 || /\d/.test(parts[1]) || !/^[a-z]{2}\.?$/i.test(parts[1])) return undefined;
+  const code = parts[1].replace(/\.$/, "").toUpperCase(), k = isCountryName(parts[0]) ? countryNamed(parts[0]) : undefined;
+  if (!k || !(k.code === code || (k.code === "MAC" && code === "MO"))) return undefined;
+  return COUNTRIES.find(x => x.code === k.code) ?? countryByCode(k.code);
+}
+
+/** What a place was read as, said back for a yes or a change, and whether the reading can stand without one:
+ *  - sure: nothing was guessed (no slip read again, no second reading as likely);
+ *  - text: the place as it is read (with any slip read again), to keep;
+ *  - label: the reading in words, where the text alone would mislead ("Malta" for "Malta, MT");
+ *  - alt: the next likeliest reading, one tap away ("Malta, MT": Malta, the country, or Malta, Montana).
+ *  Nothing is asked of the person unless sure is false, and the guess holds if they never answer. */
+export function placeGuess(place: string): { text: string; sure: boolean; label?: string; alt?: { text: string; label: string }; fixed?: string } {
+  const t = placeTypos(place), where = t.text;
+  const own = ownCodeCountry(unaccent(where.trim()));
+  if (own) {
+    const town = where.split(",")[0].trim(), st = Object.entries(US_STATE_NAMES).find(([, c]) => c === where.split(",")[1].trim().replace(/\.$/, "").toUpperCase())?.[0];
+    return { text: where, sure: false, label: own.en, ...(st ? { alt: { text: `${town}, ${shown(st)}`, label: `${town}, ${shown(st)}` } } : {}) };
+  }
+  if (!t.fixes.length) return { text: where, sure: true };
+  const f = t.fixes[t.fixes.length - 1];
+  return { text: where, sure: false, fixed: f.from, ...(f.close ? { alt: { text: where.replace(f.to, f.close), label: f.close } } : {}) };
+}
+
 export function worldPlaces(place: string): Place {
+  place = placeTypos(place).text;
+  {
+    const own = ownCodeCountry(unaccent(place.trim()));
+    if (own) return worldPlaces(place.split(",")[0]);
+  }
   // a place's name inside a business's name isn't where it is ("China Garden, Los Angeles": businessNamesOut above), and
   // "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
   const where = businessNamesOut(unaccent(commaBeforeCode(losAngelesSaid(place))));

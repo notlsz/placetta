@@ -3,7 +3,7 @@
    of 2026-12-09 is a row here, and so are the US places that share a name or a code with a place abroad, so a fix for
    one side can't break the other.
    npm run test:places            (PLACETTA_NO_PLACES_DB=1 to see what the lists alone read) */
-import { worldPlaces } from "../src/forms/world";
+import { placeGuess, placeTypos, worldPlaces } from "../src/forms/world";
 import { codeAbroad, gazetteerLoaded, placesNamed } from "../src/geo/gazetteer";
 import { stateOf } from "../src/plan/preview";
 import { countryOf } from "../src/visas/index";
@@ -77,7 +77,7 @@ const OTHERS: [string, string | undefined, string | undefined, string][] = [
   ["Shreveport LA", "LA", "US", "US"], ["San Jose, CA", "CA", "US", "US"], ["Holland, MI 49423", "MI", "US", "US"], ["Lebanon, PA 17042", "PA", "US", "US"],
   ["Mexico, MO", "MO", "US", "US"], ["Jamaica, New York 11432", "NY", "US", "US"], ["서울", undefined, "KR", "abroad"],
   ["1660 India St, San Diego, CA 92101", "CA", "US", "US"], ["Hong Kong Supermarket, 6400 Bellaire Blvd, Houston, TX 77036", "TX", "US", "US"],
-  ["Singapore Ave, Cleveland, OH", "OH", "US", "US"], ["Macau Street, Los Angeles, CA", "CA", "US", "US"], ["Macau, MO", undefined, "MAC", "abroad"], ["Panama, PA", undefined, "PA", "abroad"],
+  ["Singapore Ave, Cleveland, OH", "OH", "US", "US"], ["Macau Street, Los Angeles, CA", "CA", "US", "US"], ["Macau, MO", undefined, "MAC", "abroad"], ["Panama, PA", undefined, "PA", "abroad"], ["Malta, MT", undefined, "MT", "abroad"],
 ];
 for (const [t, st, cc, addr] of OTHERS) {
   const a = stateOf(t), b = countryOf(t), c = placeOfAddress(t).country;
@@ -86,6 +86,29 @@ for (const [t, st, cc, addr] of OTHERS) {
 if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
   if (!gazetteerLoaded()) bad.push("the places database didn't load (public/data/places-v1.json)");
   else if (!placesNamed("Ulsan").some(x => x.country === "KR")) bad.push("the places database has no Ulsan");
+  // 2026-12-14: a slip of the finger is read as the place meant, as a phone's keyboard reads a key beside the one meant
+  // (src/geo/typos.ts); a part that names something, a street, a number or a town before its state's code is left alone
+  const SLIPS: [string, string][] = [
+    ["Toronot, ON", "Toronto, ON"], ["Torronto, Canada", "Toronto, Canada"], ["San Fransisco, CA", "San Francisco, CA"], ["Flushng, NY", "Flushing, NY"],
+    ["Brooklin, NY", "Brooklyn, NY"], ["Berlin, Germnay", "Berlin, Germany"], ["Mumbia, India", "Mumbai, India"], ["San Jose, Califronia", "San Jose, California"],
+    ["Milk tea shop in Torontp", "Milk tea shop in Toronto"], ["Seattel, WA", "Seattle, WA"], ["Hosuton, TX", "Houston, TX"], ["Shenzen, China", "Shenzhen, China"],
+    ["Alhambra, CA", "Alhambra, CA"], ["China Garden, Los Angeles", "China Garden, Los Angeles"], ["Room 1203, Tower B, 88 Harbour Road", "Room 1203, Tower B, 88 Harbour Road"],
+    ["Bakery in Columbus GA", "Bakery in Columbus GA"], ["Hanoi Pho in Westminster", "Hanoi Pho in Westminster"], ["Frankfurt", "Frankfurt"], ["North Vancouver", "North Vancouver"], ["iraklion", "iraklion"], ["Beverly Grove, LA", "Beverly Grove, LA"], ["Fairfax L.A.", "Fairfax L.A."], ["Mission District, SF, CA", "Mission District, SF, CA"],
+    ["38 Main St, Flushing, NY 11354", "38 Main St, Flushing, NY 11354"], ["上海市", "上海市"],
+  ];
+  for (const [typed, want] of SLIPS) { const got = placeTypos(typed).text; if (got !== want) bad.push(`readers(${typed}): read as "${got}", want "${want}"`); }
+  const READ: [string, string, string?][] = [["Toronot, ON", "CA", "Toronto"], ["Seattel, WA", "US", "Seattle"], ["Shenzen, China", "CN", "Shenzhen"], ["Malta, MT", "MT"]];
+  for (const [typed, cc, city] of READ) { const p = worldPlaces(typed); if ((p.country?.code ?? "US") !== cc || (city && p.city?.en !== city)) bad.push(`readers(${typed}): ${say(p)}, want ${cc} ${city ?? ""}`); }
+  // what is asked back: nothing when nothing was guessed; one tap for the next likeliest reading when there is one
+  const g = placeGuess("Malta, MT"), h = placeGuess("Alhambra, CA"), k = placeGuess("Flushng, NY");
+  if (g.sure || g.label !== "Malta" || g.alt?.label !== "Malta, Montana") bad.push(`readers(guess Malta, MT): ${JSON.stringify(g)}`);
+  if (!h.sure) bad.push(`readers(guess Alhambra, CA): asked, ${JSON.stringify(h)}`);
+  if (k.sure || k.text !== "Flushing, NY") bad.push(`readers(guess Flushng, NY): ${JSON.stringify(k)}`);
+  // near instant: a mistyped place is read in a few milliseconds at most, once the index is built
+  const typed = SLIPS.slice(0, 12).map(x => x[0]), t0 = performance.now();
+  for (let r = 0; r < 20; r++) for (const t of typed) placeTypos(`${t}${" ".repeat(r + 1)}`);
+  const each = (performance.now() - t0) / (20 * typed.length);
+  if (each > 5) bad.push(`readers(slip speed): ${each.toFixed(2)} ms a place, want under 5`);
 }
 console.log(`test:places: ${ROWS.length - bad.filter(b => !b.startsWith("codeAbroad") && !b.startsWith("readers(") && !b.startsWith("the places")).length} of ${ROWS.length} places read right${gazetteerLoaded() ? "" : " (lists alone)"}`);
 if (bad.length) { for (const b of bad) console.log("  " + b); process.exit(1); }

@@ -12951,3 +12951,24 @@ table packs like the others (and is on MUST_PACK, so it stays packed), and agent
 - Any change under src/ that agent-run bundles runs `npm run build:agent && node scripts/function-size.mjs` before the
   push, beside the suites.
 - Room is made by packing a table or dropping a copy, never by trimming what Odelia says.
+
+## 2026-12-14: one wrong letter in a place lost the city, and a country's own code read as a US state
+
+**What was wrong.** A place was read only as written. "Toronot, ON", "Flushng, NY", "Seattel, WA" or "Mumbia, India"
+matched no place, so the plan lost its city and the line asked "Which city?" again; the founder: "like how when typing on
+iphone typing nearby keys also taps the key the iphone predicts you meant to tap". And "Malta, MT" was Malta to the visa
+reader and Montana to the plan: two readers, two answers, and nothing asked the person.
+
+**The fix.** src/geo/typos.ts reads a part that names nothing as the nearest name in the open places database, countries,
+US states and the hand lists, weighing a key beside the one meant as half a slip (QWERTY), on the device and in under a
+millisecond (no model, no network; the index is built once while the page is idle). worldPlaces reads every place through
+it (placeTypos), so the plan, the visa reader, the address check and Odelia's server agree. A country named whole before
+its own code ("Malta, MT", "Panama, PA") is that country in every reader. When a reading was a guess, the onboarding line
+asks once with one tap each: Yes, the next likeliest place ("Malta, Montana"), or another place; unanswered, the guess
+holds (placeGuess).
+
+**Rules.**
+- A place that names nothing is read again for a slip before it is asked about; a street, a number, a part in other
+  letters, a town before its state's code, or a part that already names something is never changed.
+- Every reader of a place goes through worldPlaces, so a reading never differs between the plan and the visa reader.
+- A guess is said back with one tap to keep it or take the next likeliest; it never waits on the answer.

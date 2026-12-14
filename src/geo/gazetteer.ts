@@ -107,6 +107,9 @@ export function preloadGazetteer(url = "/app/data/places-v1.json", ms = 8000): P
 
 /** The places a name is, most people first ("Kingston": Jamaica's, Ontario's, New York's ...). */
 export const placesNamed = (name: string): GazPlace[] => { nodeLoad(); return DB?.places.get(placeKey(name)) ?? []; };
+/** Every name the database holds, places and divisions, as compared (placeKey): what a slip of the finger is read against
+ *  (src/geo/typos.ts). Empty until it has loaded. */
+export const nameKeys = (): string[] => { nodeLoad(); return DB ? [...DB.places.keys(), ...DB.regions.keys()] : []; };
 /** The first-level divisions a name or code is ("Ontario", "Maharashtra", 安大略省), in any country. */
 export const regionsNamed = (name: string): GazRegion[] => { nodeLoad(); return DB?.regions.get(placeKey(name)) ?? []; };
 /** The states a US county's name is in ("Los Angeles County": CA). A name without "County" isn't a county here. */
