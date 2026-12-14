@@ -7392,6 +7392,20 @@ reading of a place is true until another fix changes that reading on purpose.
 - Patch pages that ship together are run together, every suite, on the main they land on, and a check that a shipped
   fix proves wrong is corrected in the same change, with the lesson that proved it named beside it.
 
+## 2026-12-09: Sentinel's first draft pulled every agency PDF into the monitor's bundle
+
+**What happened.** While building Sentinel (docs/SENTINEL.md), `src/sentinel.ts` imported `./forms/versions` for a
+filled form's fingerprint. Autopilot imports Sentinel, and the monitor's bundle (`_shared/opening.js`) reaches
+Autopilot, so `npm run build:agent` stopped on `irs-fss4.pdf?inline`: the monitor bundle has no loader for the forms'
+PDFs. Nothing shipped; the build caught it.
+
+**Why.** `versions.ts` fills forms, so it imports `fill.ts` and with it every PDF. A check that only compares answers
+needed two small functions from it.
+
+**Rules.**
+- Code the server's sweeps bundle reads answers from `src/forms/answers.ts` (what goes on a form, and its
+  fingerprint), never from `fill.ts` or `versions.ts`.
+- Run `npm run build:agent` after a new import in anything Autopilot, `smart.ts` or the monitor's entry reach.
 ## 2026-12-09: memory recall split Spanish words at their accents and never matched Traditional Chinese
 
 **What happened.** Two new benchmark businesses (`scripts/memory-world-bench.ts`: a Hong Kong furniture factory in
