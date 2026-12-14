@@ -4946,3 +4946,15 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
   .flocale{margin-left:0}
 }
 /* a language read right to left: the page mirrors, the picker's list too */
+
+/* security and compliance, under the footer links (Dec 13): one quiet row like devin.ai's and openai.com's, each a
+   line icon centered with its name and status; every one says "In progress" until its report or page exists */
+.fcomp{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:40px;padding-inline:8px}
+.fc{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none}
+.fc svg{width:28px;height:28px;flex:none;color:var(--ink,#111)}
+.fc span{display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.fc b{font-size:13px;font-weight:500;color:var(--ink,#111)}
+.fc i{font-style:normal;font-size:12px}
+.fc:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}}
+@media (min-width:768px){.fcomp{padding-inline:0;gap:16px 40px}}
