@@ -8,6 +8,9 @@ import { codeAbroad, gazetteerLoaded, placesNamed } from "../src/geo/gazetteer";
 import { stateOf } from "../src/plan/preview";
 import { countryOf } from "../src/visas/index";
 import { placeOfAddress } from "../src/forms/addressCheck";
+import { readStart, readPart } from "../src/plan/line";
+import { placesOf } from "../src/forms/registry";
+import { hoodSaid } from "../src/geo/hoods";
 
 /** [place, country (ISO 3166-1, "US" for the United States), what else must hold] */
 type Want = { state?: string; city?: string; notCity?: string; noState?: boolean };
@@ -108,6 +111,40 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
   if (g.sure || g.label !== "Malta" || g.alt?.label !== "Malta, Montana") bad.push(`readers(guess Malta, MT): ${JSON.stringify(g)}`);
   if (!h.sure) bad.push(`readers(guess Alhambra, CA): asked, ${JSON.stringify(h)}`);
   if (k.sure || k.text !== "Flushing, NY") bad.push(`readers(guess Flushng, NY): ${JSON.stringify(k)}`);
+  // 2026-12-14: a neighbourhood, a borough, a city or a country, read right to left (src/geo/hoods.ts, hoodSaid): what
+  // the parts after a name say comes first, a name alone is read as its city only where nothing else goes by it, and a
+  // slip of the finger is read again only when the line as typed names no place. [line, where it starts, a code the
+  // plan holds or "" for none, a code it must not hold]
+  const WHERE: [string, string, string, string?][] = [
+    ["Bakery in Tribeca", "New York, NY", "NYC"], ["Bakery in Tribeca, NY", "New York, NY", "NYC"], ["Bakery in Nolita", "New York, NY", "NYC"],
+    ["Bakery in Nolita, NY 10012", "New York, NY", "NYC"], ["Bakery in Bushwick", "New York, NY", "NYC"], ["Bakery in Harlem", "New York, NY", "NYC"],
+    ["Bakery in Gangnam", "Seoul, South Korea", "", "US"], ["Bakery in Gangnam, Seoul", "Seoul, South Korea", "", "US"], ["Bakery in Hongdae", "Seoul, South Korea", "", "US"],
+    ["Bakery in Gastown", "Vancouver, BC, Canada", "CA-VAN"], ["Bakery in Gastown, Vancouver, BC", "Vancouver, BC, Canada", "CA-VAN"],
+    ["Bakery in Leslieville", "Toronto, ON, Canada", "CA-TOR"], ["Bakery in Leslieville, ON", "Toronto, ON, Canada", "CA-TOR"],
+    ["Bakery in Shoreditch", "London, United Kingdom", "GB-LON"], ["Bakery in Chinatown, ON", "Toronto, ON, Canada", "CA-TOR"], ["Bakery in Chinatown, IL", "Chicago, IL", "CHI"],
+    ["Bakery in Brookyln", "Brooklyn, NY", "NYC"], ["Tea shop in Kowlon", "Hong Kong, Hong Kong SAR", "HK-HKG"],
+    ["Bakery in Brooklyn", "Brooklyn, NY", "NYC"], ["Bakery in Queens", "Queens, NY", "NYC"],
+    ["Bakery in Paris TX", "Paris, TX", "TX", "FR"], ["Bakery in Paris, TX", "Paris, TX", "TX", "FR"], ["Bakery in Paris, France", "Paris, France", "FR-PAR", "TX"],
+    ["Bakery in Columbus GA", "Columbus, GA", "GA", "OH"],
+    // what stays as written: a name a town elsewhere goes by, a name several cities' neighbourhoods go by, a neighbourhood
+    // with another city's state, and a city a US town shares a name with waits for its country (src/plan/line.ts, BARE_NAMES)
+    ["Bakery in Williamsburg, VA", "Williamsburg, VA", "VA", "NYC"], ["Bakery in Chelsea, MA", "Chelsea, MA", "MA", "NYC"], ["Bakery in Kensington, MD", "Kensington, MD", "MD", "GB-LON"],
+    ["Bakery in Chinatown, San Francisco, CA", "San Francisco, CA", "SF"], ["Bakery in Soho", "", ""], ["Bakery in Chelsea", "", ""], ["Bakery in Paris", "", "FR-PAR", "TX"],
+  ];
+  for (const [line, where, has, not] of WHERE) {
+    const s = readStart(line), codes = placesOf(line.replace(/^.*?\bin\s+/, ""));
+    if ((s?.where ?? "") !== where) bad.push(`readers(${line}): starts in "${s?.where ?? ""}", want "${where}"`);
+    if (has && !codes.includes(has)) bad.push(`readers(${line}): plans ${codes.join(",")}, want ${has}`);
+    if (not && codes.includes(not)) bad.push(`readers(${line}): plans ${codes.join(",")}, not ${not}`);
+  }
+  for (const [part, where] of [["Tribeca", "New York, NY"], ["Gangnam", "Seoul, South Korea"], ["Brookyln", "Brooklyn, NY"], ["Paris TX", "Paris, TX"]]) if (readPart(part).where !== where) bad.push(`readers(answer ${part}): ${readPart(part).where}, want ${where}`);
+  for (const [said, want] of [["Tribeca", "Tribeca, New York, NY"], ["Gangnam", "Gangnam, Seoul, South Korea"], ["Leslieville, ON", "Leslieville, Toronto, ON"], ["Tribeca, NY 10013", "Tribeca, New York, NY 10013"], ["Le Marais, Paris", "Le Marais, Paris"], ["Astoria", "Astoria"], ["Yorkville", "Yorkville"]]) if (hoodSaid(said) !== want) bad.push(`readers(hood ${said}): "${hoodSaid(said)}", want "${want}"`);
+  for (const [typed, want] of [["Tribeka, NY", "Tribeca, NY"], ["Tribeca", "Tribeca"], ["Gangnam", "Gangnam"], ["Kowlon", "Kowloon"], ["Brookyln", "Brooklyn"]]) if (placeTypos(typed).text !== want) bad.push(`readers(${typed}): read as "${placeTypos(typed).text}", want "${want}"`);
+  // and fast: a place read whole, slips and neighbourhoods included, in well under a millisecond on average
+  const lines = WHERE.map(x => x[0].replace(/^.*?\bin\s+/, "")), w0 = performance.now();
+  for (let r = 0; r < 20; r++) for (const l of lines) worldPlaces(placeTypos(`${l}${" ".repeat(r + 1)}`).text);
+  const whole = (performance.now() - w0) / (20 * lines.length);
+  if (whole > 3) bad.push(`readers(place speed): ${whole.toFixed(2)} ms a place, want under 3`);
   // near instant: a mistyped place is read in a few milliseconds at most, once the index is built
   const typed = SLIPS.slice(0, 12).map(x => x[0]), t0 = performance.now();
   for (let r = 0; r < 20; r++) for (const t of typed) placeTypos(`${t}${" ".repeat(r + 1)}`);

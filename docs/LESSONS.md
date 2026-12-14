@@ -13048,3 +13048,16 @@ US state or country written last, a US state or "USA" further on, else what the 
   decides what that part can be corrected to.
 - An address's earlier parts are often names no list holds (neighbourhoods, buildings, malls); "names nothing we know" is
   not "a typo".
+
+## 2026-12-14: a neighbourhood or borough alone, or before its state, read as no city
+
+What broke: "Bakery in Tribeca", "Bakery in Gangnam" and "Bakery in Leslieville, ON" started no account, or one in the
+state alone with none of the city's steps; "Tribeca" and "Gangnam" typed alone were read as slips for Trinec and Gannan;
+"Bakery in Columbus GA" started in Columbus, Ohio, and "Bakery in Paris TX" and "Bakery in Brookyln" as no place.
+Why: the open places database holds towns, not the parts of a city, so a neighbourhood was either a slip or nothing; the
+first-text reader read a town and its code only with a comma, and read slips of the finger nowhere.
+Rule: a place is read right to left. What the parts after a name say (country, state or province, city) decides what it
+is; a neighbourhood is read as one only inside them, and alone only where nothing else goes by its name
+(src/geo/hoods.ts, hoodSaid, in the shared first step losAngelesSaid, so every reader reads it the same way). A town and
+its state's code in capitals is read with the comma. A line that names no place as typed is read again with its slips
+read as the names meant. A city a US town shares a name with still waits for its country ("Paris", "London").
