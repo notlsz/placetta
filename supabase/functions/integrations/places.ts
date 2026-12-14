@@ -8,16 +8,24 @@
 //                            (https://docs.clover.com/dev/reference/merchants)
 //   Shopify                  the store's locations through the GraphQL Admin API, the token in X-Shopify-Access-Token
 //                            (https://shopify.dev/docs/api/admin-graphql; REST's /locations.json is legacy since 2024-10)
-//   Square                   ListLocations, already used for sales (pos.ts)
+//   Square                   ListLocations, already used for sales (pos.ts), with each location's business_hours:
+//                            periods of day_of_week (DayOfWeek: SUN, MON, TUE, WED, THU, FRI, SAT), start_local_time
+//                            and end_local_time ("partial-time RFC 3339 format", "8:30:00", "21:00:00"), read
+//                            2026-12-13 on developer.squareup.com (objects/BusinessHoursPeriod, docs/locations-api)
+//   Toast                    each connected restaurant's RestaurantInfo: GET /restaurants/v1/restaurants/{guid}, its
+//                            location (address1, address2, city, stateCode or administrativeArea, zipCode, country,
+//                            phone) and schedules (weekSchedule names a day schedule for each day, null when closed;
+//                            each DaySchedule's openTime and closeTime, "06:00:00.000"), read 2026-12-13 on
+//                            doc.toasttab.com/openapi/restaurants/operation/restaurantsRestaurantGuidGet/
 //   Xero                     the organisation's legal name, addresses, phone and tax and registration numbers:
 //                            GET https://api.xero.com/api.xro/2.0/Organisation with xero-tenant-id
 // Field names not shown on a page this pass could read are marked "to confirm" in SETUP.md
 // (Integrations); a field that's missing is left out, never guessed. Free of the database and of Deno.env, so it's
 // tested with recorded answers (places_test.ts).
-import { type Call, PosError } from "./pos.ts";
+import { type Call, PosError, type ToastCtx, toastGet, type ToastPlace } from "./pos.ts";
 
 export type Place = {
-  source: "Google Business Profile" | "Clover" | "Shopify" | "Square";
+  source: "Google Business Profile" | "Clover" | "Shopify" | "Square" | "Toast";
   id: string;
   name: string;
   address: { line1: string; line2?: string; city: string; state: string; zip: string; country: string };
@@ -139,14 +147,82 @@ export async function shopifyPlaces(call: Call, shop: string, version: string, m
 
 /* ------------------------------------------------------------------ Square */
 
-type SqLoc = { id?: string; name?: string; status?: string; phone_number?: string; address?: { address_line_1?: string; address_line_2?: string; locality?: string; administrative_district_level_1?: string; postal_code?: string; country?: string } };
+type SqPeriod = { day_of_week?: string; start_local_time?: string; end_local_time?: string };
+type SqLoc = { id?: string; name?: string; status?: string; phone_number?: string; business_hours?: { periods?: SqPeriod[] }; address?: { address_line_1?: string; address_line_2?: string; locality?: string; administrative_district_level_1?: string; postal_code?: string; country?: string } };
+const SQ_DAYS: Record<string, string> = { MON: "MONDAY", TUE: "TUESDAY", WED: "WEDNESDAY", THU: "THURSDAY", FRI: "FRIDAY", SAT: "SATURDAY", SUN: "SUNDAY" };
+/** "8:30:00" or "21:00:00" as "08:30" and "21:00"; anything else isn't a time. */
+const sqTime = (t: unknown) => { const m = /^(\d{1,2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(s(t)); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1].padStart(2, "0")}:${m[2]}` : ""; };
+/** A Square location's business_hours, one line a period as Google Business Profile gives them ("MONDAY 11:00-22:00"),
+ *  Monday first. A period with a day that isn't one of Square's seven, or a time that isn't one, has no line; a day with
+ *  no period has none either (closed, or not set: never guessed). */
+export function squareHours(bh: SqLoc["business_hours"]): string[] {
+  const order = Object.keys(SQ_DAYS);
+  return (Array.isArray(bh?.periods) ? bh!.periods! : [])
+    .map((p) => ({ day: Object.prototype.hasOwnProperty.call(SQ_DAYS, s(p?.day_of_week)) ? s(p.day_of_week) : "", open: sqTime(p?.start_local_time), close: sqTime(p?.end_local_time) }))
+    .filter((p) => p.day && p.open && p.close)
+    .sort((a, b) => order.indexOf(a.day) - order.indexOf(b.day) || a.open.localeCompare(b.open))
+    .map((p) => `${SQ_DAYS[p.day]} ${p.open}-${p.close}`)
+    .filter((h, i, all) => all.indexOf(h) === i);
+}
 
 export async function squarePlaces(call: Call, base: string, version: string): Promise<Place[]> {
   const j = await getJson<{ locations?: SqLoc[] }>(call, `${base}/v2/locations`, "Square", { headers: { "Square-Version": version } });
   return (j.locations ?? []).filter((l) => l.status !== "INACTIVE" && s(l.address?.locality)).slice(0, MAX).map((l) => ({
     source: "Square" as const, id: s(l.id), name: s(l.name),
     address: { line1: s(l.address?.address_line_1), ...(s(l.address?.address_line_2) ? { line2: s(l.address?.address_line_2) } : {}), city: s(l.address?.locality), state: s(l.address?.administrative_district_level_1), zip: s(l.address?.postal_code), country: s(l.address?.country) },
-    ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}) }));
+    ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}),
+    ...(() => { const hours = squareHours(l.business_hours); return hours.length ? { hours } : {}; })() }));
+}
+
+/* ------------------------------------------------------------------ Toast */
+
+type ToastDay = { scheduleName?: string; openTime?: string; closeTime?: string };
+export type ToastInfo = {
+  guid?: string;
+  general?: { name?: string; locationName?: string };
+  location?: { address1?: string; address2?: string; city?: string; stateCode?: string; administrativeArea?: string; zipCode?: string; country?: string; phone?: string };
+  schedules?: { daySchedules?: Record<string, ToastDay>; weekSchedule?: Partial<Record<string, string | null>> };
+};
+const WEEK = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+/** "06:00:00.000" as "06:00"; anything else isn't a time. */
+const toastTime = (t: unknown) => { const m = /^(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?$/.exec(s(t)); return m && +m[1] < 24 && +m[2] < 60 ? `${m[1]}:${m[2]}` : ""; };
+
+/** One restaurant's RestaurantInfo as a place: its address and phone, and its hours one line a day as Google Business
+ *  Profile gives them ("MONDAY 11:00-22:00"), from the day schedule each day names. A day Toast leaves null is closed
+ *  and has no line; a day whose schedule has no readable open and close time has none either (never guessed). */
+export function toastInfoPlace(saved: ToastPlace, j: ToastInfo): Place | null {
+  const a = j.location;
+  if (!a || !s(a.city)) return null;
+  const days = j.schedules?.daySchedules ?? {}, week = j.schedules?.weekSchedule ?? {};
+  const hours = WEEK.flatMap((d) => {
+    const key = week[d];
+    const day = typeof key === "string" && Object.prototype.hasOwnProperty.call(days, key) ? days[key] : null;
+    const open = toastTime(day?.openTime), close = toastTime(day?.closeTime);
+    return open && close ? [`${d.toUpperCase()} ${open}-${close}`] : [];
+  });
+  const name = [s(j.general?.name) || s(saved.name), s(j.general?.locationName) || s(saved.location ?? "")].filter((v, i, all) => v && all.indexOf(v) === i).join(" ");
+  return {
+    source: "Toast", id: s(j.guid) || saved.guid, name,
+    address: { line1: s(a.address1), ...(s(a.address2) ? { line2: s(a.address2) } : {}), city: s(a.city), state: s(a.stateCode) || s(a.administrativeArea), zip: s(a.zipCode), country: s(a.country) },
+    ...(s(a.phone) ? { phone: s(a.phone) } : {}),
+    ...(hours.length ? { hours } : {}),
+  };
+}
+
+/** The connected Toast restaurants' places, one call each (Toast's partner token, pos.ts toastGet). A location Toast
+ *  hasn't opened or no longer knows is left out; when none could be read, Toast's own answer is the error. */
+export async function toastLocations(ctx: ToastCtx, saved: ToastPlace[]): Promise<Place[]> {
+  const out: Place[] = [];
+  let first: unknown = null;
+  for (const p of saved.slice(0, 25)) {
+    try {
+      const j = await toastGet<ToastInfo>(ctx, `/restaurants/v1/restaurants/${encodeURIComponent(p.guid)}`, p.guid);
+      const place = toastInfoPlace(p, j);
+      if (place) out.push(place);
+    } catch (e) { first ??= e; }
+  }
+  if (!out.length && first) throw first;
+  return out;
 }
 
 /* ------------------------------------------------------------------ Xero */

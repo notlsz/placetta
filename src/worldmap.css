@@ -24,7 +24,7 @@
 .wm-layers .l-embargo i { background: #C9939C; }
 .wm-layers .l-conflict i { background: none; box-shadow: inset 0 0 0 1.5px #C4623A; }
 
-.wm-body { display: grid; }
+.wm-body { display: grid; position: relative; }
 .wm-frame { grid-area: 1 / 1; position: relative; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .wm-frame svg { display: block; width: 100%; height: auto; }
 .wm-world { transform-origin: 0 0; transition: transform .9s cubic-bezier(.22, .7, .2, 1); }
@@ -63,9 +63,29 @@
 .wm-m.m-conflict { z-index: 1; }
 .wm-m.m-conflict i { width: 12px; height: 12px; background: var(--mist); border: 1.5px solid #C4623A; }
 .wm-m.m-conflict.on i { box-shadow: 0 0 0 2px var(--mist), 0 0 0 3.5px var(--ink); }
+/* a war that touches the business is the same mark, filled; one the tracker calls worsening breathes one slow ring */
+.wm-m.m-conflict.mine i { width: 16px; height: 16px; background: #C4623A; border-color: #C4623A; box-shadow: 0 0 0 2.5px var(--mist); }
+.wm-m.m-conflict.mine.on i { box-shadow: 0 0 0 2.5px var(--mist), 0 0 0 4.5px var(--ink); }
+.wm-m.m-conflict { animation: wm-in .45s cubic-bezier(.22, .7, .2, 1) backwards; }
+.wm-m.m-conflict.worse::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 99px; box-shadow: 0 0 0 1.5px #C4623A; pointer-events: none; animation: wm-breathe 2.8s cubic-bezier(.2, .6, .3, 1) infinite; }
+@keyframes wm-in { from { opacity: 0; transform: scale(.4); } }
+@keyframes wm-breathe { 0% { transform: scale(1); opacity: .55; } 70%, 100% { transform: scale(3.2); opacity: 0; } }
+/* the 600 km the rule calls near, drawn round the war that is open */
+.wm-near { fill: #C4623A; fill-opacity: .05; stroke: #C4623A; stroke-opacity: .55; stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; pointer-events: none; transform-box: fill-box; transform-origin: center; animation: wm-near-in .7s cubic-bezier(.22, .7, .2, 1) .35s backwards; }
+@keyframes wm-near-in { from { opacity: 0; transform: scale(.2); } }
+.wm-c.emb { animation: wm-fade .5s ease-out; }
+@keyframes wm-fade { from { opacity: .2; } }
 
-.wm-card { grid-area: 1 / 1; z-index: 5; justify-self: end; align-self: start; position: relative; box-sizing: border-box; width: min(304px, calc(100% - 32px)); margin: 16px; padding: 16px 18px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .06), 0 12px 32px -8px rgba(var(--e), .16); color: var(--ink); }
-.wm-card.left { justify-self: start; }
+/* the card floats over the map, out of the page's flow (a long list scrolls inside it and the map keeps its size);
+   on a phone it is a block under the map (below) */
+.wm-card { z-index: 5; position: absolute; top: 0; right: 0; max-height: calc(100% - 32px); overflow-y: auto; box-sizing: border-box; width: min(304px, calc(100% - 32px)); margin: 16px; padding: 16px 18px 18px; border-radius: 16px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .06), 0 12px 32px -8px rgba(var(--e), .16); color: var(--ink); }
+.wm-card.left { right: auto; left: 0; }
+.wm-card { animation: wm-rise .22s cubic-bezier(.22, .7, .2, 1); }
+@keyframes wm-rise { from { opacity: 0; transform: translateY(6px); } }
+/* why this is on the map at all: the one sentence about the owner's own business */
+.wm-card .wm-why { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(var(--e), .045); color: var(--ink); }
+.wm-card .wm-st { font-weight: 600; color: var(--ink); }
+.wm-card .wm-st.worse { color: #A9512E; }
 .wm-card h3 { margin: 2px 30px 0 0; font-family: var(--display); font-size: 17px; font-weight: 600; line-height: 23px; letter-spacing: -.01em; }
 .wm-card p { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--ink2); }
 .wm-card .wm-k { margin: 0 30px 0 0; font-size: 12.5px; line-height: 18px; color: var(--ink3); }
@@ -74,6 +94,7 @@
 .wm-card .wm-ref { font-size: 13px; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .wm-card .wm-src { margin-top: 10px; font-size: 12.5px; line-height: 18px; color: var(--ink3); }
 .wm-card a { display: inline-flex; align-items: center; gap: 4px; }
+.wm-card .wm-read { display: block; margin-top: 2px; }
 .wm-card a:hover { text-decoration: underline; }
 .wm-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 99px; background: none; color: var(--ink3); cursor: pointer; }
 .wm-x:hover { color: var(--ink); background: rgba(var(--e), .05); }
@@ -89,6 +110,16 @@
 .wm-go.wide { width: 100%; margin-top: 14px; height: 40px; }
 .wm-go svg { width: 13px; height: 13px; }
 
+/* under the map: what of the world touches this business, each a button that takes the map there */
+.wm-watch { display: flex; align-items: center; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; margin: 12px 2px 0; font-size: 13px; line-height: 20px; color: var(--ink2); }
+.wm-watch p { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; margin: 0; }
+.wm-watch button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 0; border-radius: 99px; background: none; box-shadow: inset 0 0 0 1px rgba(var(--e), .1); font: inherit; font-size: 13px; line-height: 1; color: var(--ink); cursor: pointer; transition: background .15s; }
+.wm-watch button:hover { background: rgba(var(--e), .05); }
+.wm-watch button i { flex: none; width: 8px; height: 8px; border-radius: 99px; }
+.wm-watch .w-war i { background: #C4623A; }
+.wm-watch .w-emb i { background: #C9939C; }
+.wm-watch .w-all { box-shadow: none; padding: 0 2px; color: var(--ink3); text-decoration: underline; text-underline-offset: 3px; }
+.wm-watch .w-all:hover { background: none; color: var(--ink); }
 .wm-foot { margin: 12px 2px 0; font-size: 12px; line-height: 18px; color: var(--ink3); }
 .wm-foot a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 
@@ -102,12 +133,12 @@
   .wm-layers { flex-wrap: nowrap; gap: 2px; margin-left: -5px; }
   .wm-layers button { padding: 0 5px; font-size: 12px; gap: 4px; white-space: nowrap; }
   .wm-frame { border-radius: 16px; }
-  .wm-card { grid-area: 2 / 1; justify-self: stretch; width: auto; margin: 10px 0 0; scroll-margin-bottom: 170px; }
-  .wm-card.left { justify-self: stretch; }
+  .wm-card, .wm-card.left { position: relative; inset: auto; max-height: none; overflow: visible; grid-area: 2 / 1; justify-self: stretch; width: auto; margin: 10px 0 0; scroll-margin-bottom: 170px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .wm-world, .wm-m, .wm-m i { transition: none; }
-  .wm-route.live { animation: none; }
+  .wm-route.live, .wm-m.m-conflict, .wm-m.m-conflict.worse::after, .wm-near, .wm-c.emb, .wm-card { animation: none; }
+  .wm-m.m-conflict.worse::after { display: none; }
 }
 /* under the store list (Dec 4): the map is the page's second part, so it opens a little away from the list's last line */
 .store-rows ~ .st-next + .wm, .store-rows ~ .wm-wait { margin-top: 36px; }

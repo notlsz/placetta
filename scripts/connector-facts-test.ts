@@ -111,4 +111,16 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   ok(on.ws.audit[0].action.en === "Filled 2 from Square" && /San Jose: hours/.test(on.ws.audit[0].detail?.en ?? ""), "one line in the timeline says what was filled", on.ws.audit[0]);
   const grown = { ...on.ws, stores: [...on.ws.stores!, store("ir", "Irvine", "2 Spectrum Center Dr, Irvine, CA 92618", [])] } as Workspace;
   eq(placesDue(grown, ["square"]), ["square"], "a store added later is read for too");
+
+  // Toast keeps a restaurant's address, phone and hours too (integrations places_read, places.ts toastInfoPlace): a
+  // Toast restaurant's phone and hours fill the moment Toast connects, as Square's do
+  eq(placesDue(w, ["toast"]), ["toast"], "Toast connected and never read: read it");
+  const toast = { source: "Toast", name: "Moonleaf Flushing", address: { line1: "41-28 Main St", city: "Flushing", state: "NY", zip: "11355", country: "US" }, phone: "7185550100", hours: ["TUESDAY 11:00-22:00", "FRIDAY 10:00-02:00"] };
+  const tn = placesOnto(w, [toast], ["toast"], "2026-12-13T01:00:00Z");
+  const tfl = tn.ws.stores!.find(s => s.id === "fl")!;
+  eq([tfl.phone, tfl.hours], ["7185550100", "TUESDAY 11:00-22:00; FRIDAY 10:00-02:00"], "an empty store record takes Toast's phone and hours");
+  const th = tn.ws.apps.find(a => a.id === "health")!.fields;
+  eq([th.find(x => x.id === "p")!.value, th.find(x => x.id === "h")!.value, th.find(x => x.id === "h")!.from?.en], ["7185550100", "TUESDAY 11:00-22:00; FRIDAY 10:00-02:00", "From Toast"], "the health permit's phone and hours lines fill, saying they came from Toast");
+  eq(placesDue(tn.ws, ["toast"]), [], "and Toast isn't read again for that store");
+  ok(tn.ws.audit[0].action.en === "Filled 5 from Toast", "one line in the timeline", tn.ws.audit[0]);
 }

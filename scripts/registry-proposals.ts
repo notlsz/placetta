@@ -6,7 +6,7 @@
 //   esbuild scripts/registry-proposals.ts --bundle --platform=node --format=esm --outfile=.rp.mjs && node .rp.mjs
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseProposal, type Proposal } from "../src/licenses/propose";
+import { parseProposal, sentenceOf, type Proposal } from "../src/licenses/propose";
 
 export type Row = { key: string; text_en: string; source_url: string | null; businesses: number; created_at: string };
 
@@ -33,7 +33,7 @@ export function report(rows: Row[], known: Set<string>): { open: (Proposal & { b
   for (const r of rows) {
     const p = parseProposal(r);
     if (!p || known.has(norm(p.url))) continue;
-    if (open.some(o => o.key === p.key && o.quote === p.quote)) continue;
+    if (open.some(o => o.key === p.key && sentenceOf(o.quote) === sentenceOf(p.quote))) continue;
     open.push({ ...p, businesses: r.businesses, first: String(r.created_at ?? "").slice(0, 10) });
   }
   open.sort((a, b) => a.key.localeCompare(b.key) || b.businesses - a.businesses);

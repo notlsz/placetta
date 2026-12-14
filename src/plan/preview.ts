@@ -43,6 +43,7 @@ export type PreviewOptions = {
   imports?: boolean;        // imports the goods it sells (default: read from what it is, "importer", "进口")
   alcohol?: boolean;        // sells beer, wine or spirits (default: read from what it is)
   terrace?: boolean;        // puts tables outside (default: read from what it is)
+  shows?: boolean;          // has live music, a DJ, karaoke or shows on a regular basis (default: read from what it is)
   seats?: number;           // people inside at once (default: read from what it is, "60-seat", "60座")
   // the intake's answers (src/plan/intake.ts), each one only when asked; otherwise read from what it is
   manufactures?: boolean;   // makes what it sells
@@ -501,6 +502,16 @@ export const imports = (what: string) => /\bimport(s|er|ers|ing)?\b|进口|进�
 /** What it is says it puts tables outside: "café with a terrace", "outdoor seating", "露台". */
 export const terrace = (what: string) => /\bterrace\b|\bterrasse\b|outdoor (seating|tables)|sidewalk (cafe|café|seating|tables)|pavement (cafe|café|tables)|patio|露台|外摆/i.test(what);
 
+/** What it is says it has live entertainment on a regular basis: "jazz bar", "restaurant with live music", "karaoke",
+ *  "a DJ on weekends", "comedy club", "驻唱", "卡拉OK". Its own words only ("Live music booking agency for restaurants" is
+ *  an agency), and never when they say it has none ("no live music"). The city's entertainment permit is then a step of
+ *  the plan (la-police-ces, sf-llp), not an "if you plan" line (docs/AUTONOMY.md items 8 and 10). */
+const SHOWS = /\blive[- ](?:music|bands?|jazz|blues|entertainment|performances?|performers?|shows?|djs?|comedy|acts?|singers?|musicians?)\b|\b(?:jazz|blues|piano|karaoke|comedy|cabaret) (?:bar|club|lounge|night)s?\b|\bkaraoke\b|\bdjs?\b|\bstand-?up comedy\b|\bcomedy (?:shows?|nights?)\b|\bopen[- ]mic\b|\bcabaret\b|\bburlesque\b|\bdrag (?:shows?|brunch|nights?)\b|\bdinner theat(?:er|re)\b|\bmusic venue\b|m[uú]sica en vivo|现场(?:音乐|演出|乐队|表演|演奏)|驻唱|乐队演出|卡拉\s*ok|\bktv\b|爵士(?:酒)?吧|脱口秀/i;
+// a business that serves performers or sells to them has no stage of its own: "DJ equipment store", "Live music booking agency"
+const SHOWS_TRADE = /\b(?:booking|talent|equipment|gear|rentals?|hire|suppl(?:y|ies)|lessons?|school|academy|agency|instruments?|records?|vinyl)\b|租赁|培训|经纪|器材/i;
+const NO_SHOWS = /\b(?:no|without|never any)\s+(?:live[- ])?(?:music|bands?|djs?|karaoke|entertainment|shows?|performances?)\b|(?:不|无|没有)(?:设|提供)?(?:现场|驻唱|演出|卡拉)/i;
+export const liveShows = (what: string) => { const w = simp(ownWords(what)); return SHOWS.test(w) && !NO_SHOWS.test(w) && !SHOWS_TRADE.test(w); };
+
 type Role = "entity" | "ein" | "tax" | "employer" | "plan" | "food" | "license" | "building" | "publication" | "other";
 /** What a form does in an opening, so the rows can be chained in order. */
 function roleOf(f: OfficialForm | null, a: Application): Role {
@@ -520,7 +531,7 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   // a general business license a county or city issues to restaurants among others (unincorporated Los Angeles County's)
   if (/business (tax|license|licence|registration|certificate)/.test(k) && !/food/.test(k) && (a.level === "city" || a.level === "county")) return "license";
   const foodForm = f ? !!f.needs?.food || f.id === "chi-license" || (f.level !== "federal" && f.segments.includes("restaurant") && !f.segments.includes("seller") && !f.segments.includes("warehouse")) : /food/.test(a.id);
-  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness|\btax\b/.test(k)) return "food";
+  if (foodForm && /permit|licen|approval|dealer|food business registration/.test(k) && !/manager|handler|protection certificate|pre-opening|\bplan\b|\bsign|occupancy|publication|building|fire|hazard|insurance|assembly|formula|premises|victualler|wine|liquor|alcohol|beer|community board|cleanliness|\btax\b|entertainment|live performance/.test(k)) return "food";
   if (/business (tax|license|licence|registration|certificate)|certificate of use|commercial activity|occupational tax|municipal (trade )?licen[cs]e|trade licen[cs]e/.test(k) && (a.level === "city" || a.level === "county")) return "license";   // a county licenses businesses in its unincorporated towns; Riyadh's Balady and Doha's municipality license the premises
   return "other";
 }
@@ -545,7 +556,7 @@ function abstain(a: Application, ask: Bi, feeNote: Bi = NO_QUOTE): Application {
   return { ...a, name, abstain: true, fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote, est: CONFIRMS, source };
 }
 
-function fromForm(f: OfficialForm, today: string): Application {
+export function fromForm(f: OfficialForm, today: string): Application {
   const fields: Field[] = f.fields.map(o => ({
     id: o.id,
     label: o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label,
@@ -670,7 +681,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(!(mobile || stall || fromHome) && (o.shows ?? liveShows(what)) ? { shows: true } : {}), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F

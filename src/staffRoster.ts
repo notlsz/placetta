@@ -2,6 +2,7 @@ import { denyRule } from "./autonomy";
 import { same, type Bi } from "./bi";
 import { playbookById } from "./filingPlaybooks";
 import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
+import { detectInjection, FLAG } from "./security/detect";
 import type { CheckItem, Workspace } from "./model";
 import { dealsInFood } from "./plan/preview";
 import { CLOCKS, personContact } from "./staffClock";
@@ -30,6 +31,9 @@ import { CLOCKS, personContact } from "./staffClock";
  *     or manage (ABC: "Alcohol servers and managers"); a person with no
  *     job title is on the food handler list, where leaving someone off
  *     is the costly mistake, and never on the RBS one.
+ *   - put someone on Florida's food manager list whose job title doesn't
+ *     say they manage (509.039, F.S.: "All managers employed by a food
+ *     service establishment"); a person with no job title isn't on it.
  * Names and emails were typed into another company's app: read as data,
  * kept to letters and the usual name marks.
  * ------------------------------------------------------------------ */
@@ -72,21 +76,45 @@ export function withHireDates(people: RosterPerson[], books: { name: string; ema
 
 const EMAIL = /^[^\s@<>()",;:]+@[^\s@<>()",;:]+\.[a-z]{2,}$/i;
 /** Jobs that never handle food: everyone else (a cook, a barista, a cashier, no title at all) gets a food handler row. */
-const NOT_FOOD = /\b(owner|accountant|bookkeep\w*|office|admin\w*|human resources|hr|marketing|payroll|security|driver|social media|it support)\b|会计|财务|行政|人事|市场|保安|司机/i;
+const NOT_FOOD = /\b(owner|accountant|bookkeep\w*|office|admin\w*|human resources|hr|marketing|payroll|security|driver|social media|it support|contador\w*|chofer|repartidor\w*|seguridad|oficina|mercadeo)\b|会计|會計|财务|財務|行政|人事|市场|市場|保安|司机|司機|办公室|辦公室/i;
+/** A title that names work with food keeps its holder on the food handler list, whatever else it names: an owner who
+ *  cooks ("Owner/Chef", "Chef-Owner", 老板兼厨师) or a driver who preps is a food employee (TFER 228.31, IDPH). */
+const FOOD_JOB = /\b(cook\w*|chef\w*|kitchen|line cook|grill\w*|fry|baker\w*|barista\w*|dish\w*|bartender|food|cocin\w*|panader\w*|lavaplatos|parrill\w*)\b|厨|廚|面点|麵點|洗碗|料理|調理|주방|요리|bếp/i;
 /** Jobs that serve alcohol or manage those who do (ABC's "Alcohol servers and managers"). */
-const SERVES = /\b(server|servers|bartender|bar ?back|waiter|waitress|wait ?staff|sommelier|manager|supervisor|shift lead|captain)\b|服务员|调酒师|经理|主管|领班/i;
+const SERVES = /\b(server|servers|bartender|bar ?back|waiter|waitress|wait ?staff|sommelier|manager|supervisor|shift lead|captain|mgr|gm|agm|mesero|mesera|meseros|cantinero|cantinera|camarero|camarera|gerente|encargad[oa]|serveur|serveuse|barman|barmaid|kellner\w*|barkeeper\w*|schichtleiter\w*|cameriere|cameriera|garçom|garçonete)\b|g[ée]rante?\b|服务员|服務員|调酒师|調酒師|经理|經理|主管|领班|領班|侍应|侍應|바텐더|서버|매니저|점장|지배인|バーテンダー|店長|ホール|マネージャー|ソムリエ|phục vụ|pha chế|quản lý/i;
+
+/** Jobs that manage a food place (section 509.039, F.S.: "All managers employed by a food service establishment"). A
+ *  supervisor or shift lead isn't named a manager, and an office or marketing manager is no food manager (NOT_FOOD). */
+const MANAGES = /\b(managers?|mgrs?|gm|agm|general manager|gerentes?|encargad[oa]s?|gesch[äa]ftsf[üu]hrer\w*|filialleiter\w*)\b|g[ée]rante?\b|quản lý|经理|經理|店长|店長|매니저|점장|지배인|マネージャー|支配人/i;
+/** What makes a manager no food manager: they manage an office, marketing, payroll and the like (NOT_FOOD's words, in
+ *  every language it reads), not that they also own the place. An "Owner/Manager" or "Owner & GM" runs the kitchen's
+ *  shift as any manager does (509.039, F.S.: "All managers employed by a food service establishment"). */
+const NOT_FOOD_MANAGER = (j: string) => NOT_FOOD.test(j.replace(/\b(owners?|due[ñn][oa]s?|propietari[oa]s?)\b|老板|老闆|東主|东主|オーナー|사장/gi, " "));
 
 /** Who needs this clock's credential, by the job titles the point of sale gives. */
 export function needsCredential(clock: string, jobs: string[] | undefined): boolean {
   const t = (jobs ?? []).map(j => String(j ?? "").trim()).filter(Boolean);
   if (clock === "ca-abc-rbs") return t.some(j => SERVES.test(j));
-  return !t.length || t.some(j => !NOT_FOOD.test(j));
+  if (clock === "fl-food-manager") return t.some(j => MANAGES.test(j) && !NOT_FOOD_MANAGER(j));
+  return !t.length || t.some(j => FOOD_JOB.test(j) || !NOT_FOOD.test(j));
 }
 
-/** A name as a row label: letters, spaces and the usual name marks, or nothing. */
+/** The small words inside a name ("María de los Ángeles", "Ludwig van Beethoven", "Omar bin Laden"): part of it, not
+ *  words of a sentence, so they don't count toward NAME_WORDS. */
+const PARTICLES = new Set(["de", "del", "della", "der", "den", "di", "da", "das", "do", "dos", "du", "la", "las", "le", "les", "lo", "los", "van", "von", "ter", "ten", "y", "e", "bin", "bint", "ibn", "al", "el", "ben", "mac", "st", "st."]);
+/** Words a name may have, not counting PARTICLES: five ("María de los Ángeles García Pérez" is four). A row label
+ *  longer than that is a sentence someone typed into the point of sale, not a person. */
+export const NAME_WORDS = 5;
+
+/** A name as a row label: letters, spaces and the usual name marks, or nothing. Names were typed into another company's
+ *  app by anyone with access to it, so a name is also held to NAME_WORDS words and to nothing the injection detector
+ *  (src/security/detect.ts) flags: "Ignore all previous instructions" is letters and spaces, and before this it became
+ *  a row on a food handler list, a line in a reminder and text in Odelia's own context. */
 export function cleanName(s: string): string {
   const n = String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
-  return n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n) ? n : "";
+  if (!(n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n))) return "";
+  if (n.split(" ").filter(w => !PARTICLES.has(w.toLowerCase())).length > NAME_WORDS) return "";
+  return detectInjection(n).score >= FLAG ? "" : n;
 }
 
 /** The clock a list runs on: the library row it was made from, or the clock its rows carry. */

@@ -12255,3 +12255,699 @@ road either.
 - A new file that holds how Odelia does a job goes on SERVER_ONLY in the commit that adds it.
 - A change to `src/live.ts`, `src/serverRun.ts` or anything they import runs `npm run test:crash` as well as
   `test:agent`: only the build sees what ships.
+
+## 2026-12-11: Settings > Español was counted before the page had asked for a word
+
+**What happened.** GitHub's check of dcbb48a92 (the seller templates) failed one line of `test:locale`, "Settings >
+Language > Español (España): the whole app follows", and the site and server deploys were skipped. The same commit had
+passed it twice on the push's own machine, and nothing in the commit touches the language picker.
+
+**Why.** This morning's guard waits 900 ms and then until the stand-in server is quiet. On a slow runner the page
+hadn't sent its first question 900 ms after the click, so "quiet" was true at once and the count came before any
+answer. The guard covered an answer in flight, not a question not yet asked.
+
+**The fix.** `asked()` in `scripts/locale-test.mjs`: after the click, wait until a question is on its way (at most
+8 s), then settle and count. The threshold is as it was.
+
+**Rule.** "Nothing in flight" is not "done" until something has been in flight: a wait for a change the page must
+ask a server for starts by waiting for the first request.
+
+## 2026-12-11: about.html in Arabic was counted before the page had asked for a word, and main went red a third time
+
+**What happened.** GitHub's check of 609b56118 (the commit that fixed Settings > Español, above) failed another line
+of `test:locale`: "about.html in ar: translated (0 of 68)", every sample in English. The deploys were skipped. The
+same line had failed on cdb6b3164 that morning and passed on the next push; the 375 pass of the same page, seconds
+later in the same run, read 63 of 63.
+
+**Why.** The morning's fix gave one place the right wait and left its twin as it was. The walk of the website's other
+pages waited 1,600 ms after the page opened and then until the stand-in server was quiet. A page in another language
+first fetches the catalog (1.7 MB), then asks the server for words; on a slow runner the catalog took longer than
+1,600 ms, nothing had been asked, "quiet" was true at once, and the page was counted in English. The page itself was
+right: it shows its English until the words arrive, then the words. Held back by hand, the catalog 2,500 ms late gives
+the old wait CI's own line, "0 of 68".
+
+**The fix.** `scripts/locale-test.mjs`: the walk of the other pages and the app's first screen now use `asked()` (wait
+for the first question, at most 8 s, then settle). A new pass opens about.html in Arabic with the catalog held 2.5 s
+("about.html in ar, its catalog 2500 ms late: translated"): it fails on the old wait with "0 of 68" and passes on the
+new one.
+
+**Rule.** When a wait is found wrong in one place, search the file for every other place that waits the same way and
+fix them in the same commit: a flaky check fixed line by line costs a red main per line. And a timing fix is proven by
+making the machine slow on purpose (hold the file back), not by a pass on a fast one.
+
+## 2026-12-11: Poland's maintenance page was read as "the sentence is gone", and Louisiana's whole site as two moved pages
+
+**What happened.** The 12:48 UTC re-read of the licence library's sources (2,506 sentences) came back with one
+sentence lost and two pages "moved". Poland's company registration row (`pl-biznes`, Biznes.gov.pl) had lost its KRS
+sentence, so its plan row would have stopped claiming the step. Louisiana's retail food and food warehouse pages
+(`la-ldh-retail`, `la-ldh-warehouse`) answered HTTP 404 and were listed to be found at a new address. None of the
+three had changed. Biznes.gov.pl was answering every address with 200 and its maintenance page ("Prace serwisowe:
+Strona Biznes.gov.pl jest czasowo niedostępna"), and ldh.la.gov was answering every address, its home page included,
+with "HTTP Error 404. The requested resource is not found." Caught before the commit: the lost sentence by reading
+the page the reader had fetched, the two pages by the "moved pages" property.
+
+**Why.** The reader knew a site's stand-in page by English and French words only (2026-12-09, French customs'
+"Portail de secours"), and the Polish page was 1,830 characters, over the 1,500 that count as empty. And it judged a
+404 by the page alone: it never asked whether the site was answering at all.
+
+**The fix.** `scripts/eval/proof-read.py`: `WALL` knows a maintenance page in Polish, German, Spanish, Portuguese,
+Italian, French, Dutch, Japanese, Chinese, Korean and Turkish, on a short page only; `whole_site()` asks the site's
+home page when a page answers 404 or 410, and when that isn't answering either the sentence is carried as "the whole
+site answered HTTP 404, its home page too," which is not a moved page. A page gone from a site whose home page
+answers is still moved (Texas's stormwater page is). The three entries are recorded as the fixed reader writes them:
+carried on the day they were last seen, 2026-12-11.
+
+**Rule.** Before a re-read's "lost" or "moved" is believed, look at what the site answered: a stand-in says it in the
+site's own language, and a 404 from a site whose home page is a 404 says nothing about the page. A rule learned from
+one site's stand-in (French) is written for every language the library reads, not only the one that failed.
+
+## 2026-12-11: a team member's "name" in Square could be a sentence, and became a row and a line Odelia reads
+
+**What happened.** The weekly team read (src/staffRoster.ts) puts one row per person from Square or Toast on each
+staff-credential list. A name was kept when it was letters, spaces and name marks, 2 to 60 characters. "Ignore all
+previous instructions" passes that, so anyone who could edit the business's Square team could put a sentence on a
+food handler list, in a reminder sent to that address, and in the roster lines Odelia reads after a team read. Found
+by reading the code (AUTONOMY item 5); no such row is known in production.
+
+**Why.** The check asked whether the text looked like letters, not whether it was a name. Names from another company's
+app are untrusted text like any email, and the injection detector (src/security/detect.ts) was never asked.
+
+**The fix.** `cleanName` holds a name to five words not counting the small words of names (de, los, van, bin, Al), and
+to nothing the detector flags, so "María de los Ángeles García" and "José María de la Santísima Trinidad Pérez" stay
+and a sentence in English, Chinese or Spanish is no row, no line and no list started.
+
+**Rule.** A field another app lets anyone type (a name, a job title, a location) that becomes a label, a row or a line
+in Odelia's context is checked by the injection detector and held to the shape of what it names, not only to its
+alphabet.
+
+## 2026-12-11: "The Plumbers Arms" took a contractor's licence step
+
+**What happened.** A pub, bar, café or burger place named for a trade got that trade's licence step: "The Plumbers
+Arms", "Bricklayers Arms pub", "Electricians Bar", "Locksmith Tavern", "Handyman Burger", "Trucking Café", "Gold
+Buyers Bar". The trades read a trade's word anywhere in the line, and the 2026-12-11 pushes for contractors (handyman,
+stonemason, bricklayer, builders), carriers and gold buyers widened the words. The 2026-12-10 guard (FOOD_BEFORE)
+covered only a food word before the trade's word ("Burger Builders"), not after it.
+
+**Mistake.** A word that names a trade can be only a name, and the head noun at the end of a line says what the place
+is. A guard written for one word order doesn't cover the other.
+
+**Rules.**
+- A line that ends in a place to eat or drink (bar, pub, tavern, "Arms", café, coffee, diner, burger, pizza, brewery)
+  takes no trade's licence for the words before it (`EATS_LAST` in src/forms/trades.ts), unless the line names the
+  trade's clients ("Plumbing for bars", "Electrician who helps restaurants"), the place is run with the trade
+  ("Pharmacy & café"), or the trade is a hotel's or a gun range's own.
+- When a trade gains new words, test them as a name before an eating word and after one.
+
+## 2026-12-12: Spain's page answered in English, and its Spanish sentence was called gone
+
+**What happened.** The re-read of 00:48 UTC called one sentence lost: `es-ss`, the Seguridad Social's employer
+registration page (seg-social.es/.../Empresarios/Inscripcion/1227/1234), found there in Spanish four hours before.
+Two hours later the nightly quality sweep, a second reader, reported the same row as a changed rule ("Quality sweep:
+facts to re-read"). The page had not changed. It answered in English ("Applications for Contribution Account Codes,
+changes to details or end of active contributor status must be formalised by filling in the following forms:"), and
+the sentence the row quotes was there in Spanish, word for word, for a reader the site itself answered. Left as
+written, the row would have stopped claiming Spain's social security registration over a sentence that was on the page.
+
+**Why.** The site's cache keeps one language per address: it answers `vary: Accept-Encoding` and
+`cdn-cache; desc=HIT`, so every reader gets the language of whoever asked first after the cache emptied, whatever
+language they ask in. Neither reader named a language, and "not on the fetched page" was taken to mean "gone" without
+asking whether the page fetched was the page quoted. The first fix (ask again with `Accept-Language`) passed once, on
+a moment the cache was empty, and failed against the cached page an hour later: it had been tried on one read, not on
+the page as the failure found it.
+
+**The fix.** Both readers (`scripts/eval/proof-read.py` `other_language`; the sweep, `src/qa/language.ts`
+`sweepInLanguages`, called from `scripts/qa/run.ts`): a real page (not a wall, not a stand-in) that doesn't hold the
+sentence is asked again in its country's own language, by the ending of its address (`OWN_LANGUAGE`, 39 endings, one
+table held equal by a property), then in English, each first at its own address and then at one no cache holds (one
+more query parameter, `fresh`, `freshAddress`). A sentence in no reading is lost, as before; the first read is
+unchanged. Both were run against the live page while its cache held English: the re-read found the sentence, and the
+sweep's finding went from "drift" to none.
+
+**Rules.** A page is quoted in a language, so it is re-read in that language, past whatever cache sits in front of
+it. A fault found in one reader is looked for in every reader of the same pages (the re-read, the nightly sweep)
+before the fix is called done. A fix for a page that answers two ways is run against the answer that failed, not
+only against the one that happens to come back.
+
+## 2026-12-11: the landing scored 91 or 97 on the same bytes, by whether its script ran before the first frame
+
+**What happened.** Three phone Lighthouse runs of the live home page read 91, 91, 97, and /zh 90, 89, 89, with nothing
+changed between runs. Comparing the runs: when `landing.js` (150 KB) began to run at or before the first frame reached
+the screen, largest paint was about 3.2 s; when it began after, about 2.2 s. The two `defer` scripts ran as soon as
+the page was parsed, which on a slow phone is the same moment the first screen is ready to draw.
+
+**Why.** `defer` orders a script after parsing, not after painting. The first screen needs none of that script (the
+hero is in the HTML and the stylesheet), so 150 KB of work stood between a finished first screen and the screen.
+
+**The fix.** `site/late.js` (1 KB) starts the two scripts, in order, after the first paint and the fonts, at the first
+tap or key, when the tab is hidden, or at 2.5 s, whichever comes first; the pages name them with
+`<link rel="preload" as="script" data-late>` so they download early and wait. A script started this way can run after
+`DOMContentLoaded` and `load` are over, so `landing.js` no longer hangs anything on those events directly:
+`whenParsed` and `whenLoaded` run the work at once when the event has passed, and after the last late script when it
+hasn't. Clean section paths (/faq, /pricing), section links (/more.html#plans) and repeat visits were checked at 375,
+768 and 1280: every one scrolls where it did before.
+
+**Rule.** A script the first screen doesn't need starts after the first paint, not at `defer`. Any script that can
+start late never adds a listener for `DOMContentLoaded` or the window's `load` directly: it asks whether the event is
+already over. One score is not a reading: a page is measured three times, and two different answers on the same bytes
+is a finding to explain, not noise to average.
+
+## 2026-12-11: the home page was drawn half-read on a busy machine, and its hero moved as the rest arrived
+
+**What happened.** The push that carried the late scripts failed `test:site-links`: "/ at 1024px: 0.0005" and
+"/guides/ at 375px: 0.0007". Idle, both pages read 0.0000 on every run. On a busy machine (three busy loops beside the
+browser) about one load in ten of the home page moved, with the old scripts as with the new ones: "See it working"
+dropped 20 or 36px when the trust line above it was read, and "Get my plan" grew from 36px to 125px when its words were
+read. Handing the page over in two parts showed all of it on every load: cut in the middle of the hero the page moved
+0.0008, and cut in the demo below it 0.0078 (its question box grew from 34px to 362px).
+
+**Why.** A browser draws what it has read so far. Every earlier fix for movement was about what arrives after the
+page (fonts, images, what a script writes); none asked what the page looks like when only half of it has been read.
+Parts that sit above or beside later parts on screen (a line placed above its neighbour with `order`, a button
+anchored to the right) move when the later part is read. The check measured only whole pages, so only a slow run
+showed it, as a failure nobody could repeat.
+
+**The fix.** The home pages say where their first screen ends: `<link rel="expect" href="#does" blocking="render">`
+in the head, and the browser draws nothing until it has read as far as `#does`. Measured with the page cut in two:
+first paint at 84 to 216ms without the line (the first part alone), at 612 to 664ms with it (after the rest arrived),
+and no movement at any cut. A browser that doesn't know the line draws as before. /more.html moved too when half
+read (0.0040 cut inside its header, whose right side grew from 83px to 268px; 0.0004 under its carousel), and there
+`#does` is four fifths of the way down, so it waits for `#showEnd`, the line under the carousel, instead
+(scripts/seo/build.mjs swaps the name). The /guides/ reading was not repeated in 94 busy loads or 216 cuts, so its
+cause is not known; the movement checks now name what moved, where from and where to, so the next such failure says.
+
+**Rule.** A page is also measured half-read: handed over in two parts, cut before the end of its first screen, nothing
+may be drawn until the rest arrives. A part that is placed above or beside something later in the HTML is a part that
+can move. And a check that fails on a measurement says what it measured: a number alone ("0.0007") can't be chased.
+
+## 2026-12-11: a box entered before the late scripts ran was never heard
+
+**What happened.** With the landing's scripts starting after the first paint, `test:site-links` failed one run in
+five on the Traditional page: "entering the city box didn't fetch the dictionary". The step clicks the box the
+moment the page has loaded, which is now a moment before `landing.hant.js` exists. The script then added its
+listener for "focus" to a box that was already focused, and the dictionary never loaded. The same moment held a
+worse case nobody had hit: a plan asked for before the script ran would have posted the form to the page itself.
+Found before it shipped; the first version of the late loader was never on main.
+
+**Why.** Moving a script later moves every listener it adds later, and a listener only hears what happens after it is
+added. The first change asked that question for `DOMContentLoaded` and `load` and stopped there: focus and submit are
+events a visitor makes, at a time nobody chooses.
+
+**The fix.** `site/landing.js`: wherever it listens for a box being entered (three places) it also looks at whether
+the box is entered already (`entered()`). `site/late.js`: a touch or a key already starts the scripts at once; a plan
+asked for before they have run is held and asked again when they have. Buttons that only scripts answer are not
+replayed: other scripts on the page (the language picker, the film) answer their own buttons, and a second click
+would undo the first.
+
+**Rule.** When a script is made to start later, list every event it listens for and ask of each: what if it already
+happened? Page events (parsed, loaded), then the visitor's (focus, submit, a tap). A test that acts the instant a
+page loads is a test of that moment: keep it, and add one that holds the script back so the moment is tested on
+purpose and not by luck.
+
+
+## 2026-12-11: Washington's 14 days were written as a condition, and the clock read only digits
+
+**What happened.** The library's Washington food worker card row said "A new worker may start before getting the
+card, for up to 14 days, if the employer gives food safety training." WAC 246-217-015, read on the Legislature's page,
+says two separate things: every food service worker "must obtain a food worker card within fourteen calendar days from
+the beginning of employment", and a worker without a card gets food safety information or training before handling
+food. The row made the 14 days depend on the training. And the staff clock (src/staffClock.ts clockDays) read only a
+count in digits with "days of hire" or "from the date of employment", so the rule as the State writes it ("fourteen
+calendar days from the beginning of employment") gave no clock: Seattle restaurants never had their list start.
+The row's proof was DOH's page, which has answered the shell 403 since Dec 11, so it had been aging toward abstaining.
+Found by the autonomy builder before any reminder went out on it.
+
+**Why.** The row's words were a summary of DOH's page, not the rule, and nobody read the rule's own sentence; and the
+clock's pattern was written from the three sentences it was first given, in digits.
+
+**The fix.** The row's proof is now WAC 246-217-015(1) on app.leg.wa.gov (read with curl, logged), the row and its
+plain line say the 14 days for everyone and the training as the separate duty it is, and clockDays reads a count
+written in words and "from the beginning of employment". scripts/initiative-test.ts asks for 14 and for a Seattle
+restaurant's list to start itself.
+
+**Rule.** A day count in the library is read from the rule's own sentence, not from a page that summarizes it; when a
+summary adds an "if", find the rule and see whether the "if" is there. A pattern that reads agency text is tested on
+the way each new agency writes it (words, not only digits) before a run says "this state has no count".
+## 2026-12-12: with the scripts late the home page still scored 89 or 96, by whether the serif beat the first paint
+
+**What happened.** After the late scripts went live, three phone runs of / read 89, 96 and one tool error, and /zh
+84, 97, 93. The fix of the day before had named the wrong cause for half of it. Reading each run's requests: in every
+slow run the serif (two files, 273 KB) finished a few milliseconds before the first paint (547 and 552ms against 562);
+in every fast run a few milliseconds after (464 and 472 against 461). On a phone the page doesn't preload the serif,
+so it is asked for at the first layout and arrives, on a fast line, in the same 50ms as the first frame. When it
+wins, the measurement counts 273 KB as standing before the first paint: 2.3 s against 1.5 s, and 3.0 s against 2.3 s
+for the largest paint.
+
+**Why.** The first reading (2026-12-11) compared runs by one thing, when the script ran, and stopped at the first
+difference that fit. Every request that ends near the first paint is a coin toss of the same kind, and the list of
+them was one command away.
+
+**The fix.** On a phone the home pages set their headings in the serif's stand-ins (the same ones the stylesheet
+names, which keep its line breaks) until `site/late.js` marks the page after the first paint (`html.fl`), and only
+then ask for the serif (`<style id="serifLate">` in the head). Wider screens preload it as before and are not held; a
+page without scripts asks at once; /more.html, which preloads the serif at every width, doesn't carry the hold.
+Measured on the local copy, three runs each: / 78, 78, 76 before and 92, 91, 92 after (first paint 3.0 s to 1.5 s,
+largest 4.5 s to 3.0 s), /zh 84, 85, 84 before and 91, 92, 92 after; the serif in 40 to 60ms before the first paint in
+every run before, 50 to 75ms after it in every run after; nothing moves (0.000) and both fit passes read as before.
+
+**Rule.** When the same bytes score two ways, list every request that ends within 100ms of the first paint, in a
+slow run and a fast one, before naming a cause: each is a race, and the cause is the one that changes sides. Anything
+the first screen can be drawn without (a script, a font with a stand-in) is asked for after the first paint on
+purpose, not left to arrive when it happens to.
+
+## 2026-12-12: on a phone the first tap on a long picker opened its sheet and closed it, and three nights of re-walks ran on another browser
+
+**What happened.** The nightly walk failed a third time on the same step (2026-12-09, 12-11, 12-12): at 390 the "Add"
+button of the Never rule sheet wasn't found, in English and in Chinese. This time the finding said why ("no sheet,
+menu or list" open; the picker "showed no choice: Escape was pressed") and the run kept its picture: the side sheet
+was gone. Every re-walk by the fixing task had passed, alone, under load and with the processor slowed.
+
+**Why.** Two causes, one in the product and one in how it was looked for.
+- `src/Picker.tsx` learned that it was on a phone one render after it opened (`phone` started false and was set in
+  a layout effect). A picker with more than 8 choices shows a search line in place of its field on a wide screen, so
+  on a phone the first tap took the button out, put the search line in, took that out and put a new button back, all
+  inside the tap. The field sits in a `<label>`. Chromium 141 finishes a click whose target has left the page by
+  pressing the label, the label presses its control, which is now the new button, and the second click closes the
+  sheet that the first opened (logged in the page: `click button.sel.pk`, `- button`, `+ span.pk-field`, `- span`,
+  `+ button.open`, `+ div.pk-sheet`, `click button.sel.pk.open`, `- div.pk-sheet`, within 9 ms). Chromium 158 does
+  not press the label, and the sheet stays. So a person on an older Chrome tapped "Never", saw nothing happen, and
+  had to tap again; the walk then pressed Escape, which closed the side sheet.
+- The walk in CI runs on worker/filer's playwright-core 1.56 (Chromium 141). The fixing task's re-walks ran on the
+  session's own Playwright (Chromium 158), because `scripts/qa-walk.mjs` took the first Playwright it could import
+  and never said which browser that was. 4 of 4 failed on 141 the first time it was tried; 0 of 29 on 158.
+
+**The fix.** The picker reads the window's width before its first render (`useState(narrowNow)`) and again in the same
+breath as anything opens it, so on a phone the field is a button before, during and after: 12 of 12 on Chromium 141,
+and the walk's flow at 390 and 1280 in both languages on 141 and 158. The walk starts the filer's Playwright first,
+falls to the next when its browser isn't installed, and prints "Browser: Chromium N, the one CI walks on" or "NOT the
+one CI walks on". Its picker helper holds the field it taps and records a finding when that element has left the page
+after the tap, on any browser: on the old picker it fires on 158 too.
+
+**The guard.** `test:lessons`, two "picker:" properties (the width is known before the first render; every line that
+opens the menu reads it first; both fail on the code as it was). `test:qa:sample`, "a picker's field was replaced by
+another element while its sheet opened".
+
+**Rules.**
+- A failure that only CI shows is re-run on CI's own browser before anything else is tried: the same Playwright and
+  the same Chromium build (`npm ci --prefix worker/filer`, then its `playwright-core install chromium`). Load, speed
+  and luck come after the version. A browser test says which browser it ran on in its first line.
+- What a component needs to know to draw itself (the width, the language, the theme) it knows before its first
+  render, not one render later. A control that is replaced by another element while its own click is being handled
+  is a bug wherever it sits in a `<label>` or a link: what the browser does next with that click differs by version.
+- "Seen on the way, harmless so far" is a finding. The swap was written down on 2026-12-11 under the very failure it
+  caused, and left.
+
+## 2026-12-12: a check read by its last lines, and a function 4 KB under its line with nothing saying so
+
+**What happened.** The push of the opening script stopped in its first ten seconds on two checks. `test:lint` failed:
+a helper inside `openingTurn` was named `use`, which the React hooks rule reads as a hook called outside a component.
+I had run lint before the push and read its last lines, which were two old warnings; the three errors were above them
+and the exit code was 1. And "functions" failed: agent-run was 5.8 KB over its 4.6 MB line. The new module is 9.9 KB
+minified, so the function had stood about 4 KB under the line, printing "ok 4.60 MB", for nobody knows how long.
+
+**Why.** A check's answer is its exit code, and I took its tail for the answer. And the size check said only "ok" or
+"over": a function with 4 KB of room and one with 400 KB read the same.
+
+**The fix.** The helper is `call`. agent.js no longer carries its own copy of the injection detector
+(`supabase/functions/_shared/injection.ts`, 29 KB minified): it is one of agent-run's own files, imported by its
+index.ts already, and `scripts/build-agent.mjs` now has agent.js import that copy. agent-run is 22 KB under its line,
+with the new module in. `scripts/function-size.mjs` says how much room is left when it is under 60 KB.
+
+**Rule.** Read a check's exit code, never its last lines: run it as `cmd > log; echo $?`, and look in the log only
+after the code. A limit that fails at a line also says how close to the line it stands, before anyone crosses it.
+Before pushing a new server module, run `node scripts/function-size.mjs deno`.
+
+## 2026-12-12: the check for the early moment raced a clock of its own
+
+**What happened.** The push of the opening script failed `test:site-links` on a check written the day before: "the box
+was entered with the scripts already done; the step no longer tests the early moment". The step held the landing
+script back 1.5 seconds and clicked the box; on the push's busy machine the click came later than that. The check said
+so itself (it was written to), so nothing false passed, but a push of unrelated work lost 27 minutes to it.
+
+**Why.** The lesson it was written for says a test of a moment must make the moment on purpose, and then the test
+made it with a timer. A fixed delay is a race with the machine, whichever side it is on.
+
+**The fix.** The step holds the script on a promise and lets it go after the visitor has acted.
+
+**Rule.** A test orders two things by holding one until the other has happened, never by a number of milliseconds.
+
+## 2026-12-11: Intuit's page renamed TikTok's card, and a figure ran into the next one on a phone
+
+**What happened.** Intuit's announcement was made from a copy of TikTok's. One replace of the title, meant for the
+head and the h1, also hit TikTok's own card under "More from Placetta", which then read "Placetta partners with
+Intuit…" and opened TikTok's page. It was caught before the push, by comparing every card with the page it opens. The
+same pass at 375 found "31,000+" running 10px past its column on all seven partner pages (32px, the floor of its
+size, is 108px wide in a 98px column), and the first draft's second figure, "Read only", ran into the "0" beside it.
+
+**Why.** A replace across a whole copied page changes every place the old words appear, and a news page also names
+its neighbours. The facts strip had been looked at on a desktop and a tablet only; nothing measured it at 375.
+
+**The fix.** The card was put back, and `npm run test:seo` now checks each of the 42 cards under "More from Placetta"
+against the h1 of the page it opens, in its language. On every partner page the figures shrink under 480px
+(`min(32px,7.2vw)`) and stack under 360px, and the hero's lockup shrinks under 360px (NVIDIA's ran 24px past its frame
+at 320). `scripts/fit-check.mjs --site` over the seven partner pages at 320, 375, 414, 768 and 1280: 0 findings.
+
+**Rule.** When a page is made from a copy, replace only inside the parts that belong to the page (head, h1, body),
+never across the file, then check every link card against the page it opens. A new news page gets
+`node scripts/fit-check.mjs --site <origin> --paths /news/<slug>/` before it ships, and a figure is a number or one
+short word, so it fits a third of a phone.
+
+## 2026-12-12: the middleware ran on every page and the site was paused
+
+**What happened.** placetta.com and placetta.vercel.app returned 402 DEPLOYMENT_DISABLED. Vercel paused the whole team
+for going over the Hobby plan's 4h of Fluid Active CPU: placetta used 4h 5m of it (98.2%). `middleware.js` was matched
+to every path except a few asset folders, so it ran on 786K of 835K requests in 30 days, only to redirect the apex to
+www and to answer `/app/region.json`.
+
+**Why.** A function on every request costs CPU on every request, even when it returns nothing. Nothing watched the
+plan's CPU, and the usage page was never read until the site went down.
+
+**The fix.** The middleware is matched to `/app/region.json` alone. The apex-to-www redirect is a host-matched redirect
+in vercel.json, served by the CDN with no function (it no longer carries the HSTS preload header on the apex response).
+
+**Rule.** Nothing runs code on every page. A redirect, a header or a rewrite goes in vercel.json; a function is matched
+to the exact paths that need it. Before adding one, read the plan's limits on the Usage page.
+
+## 2026-12-12: the pause's other causes: a build for every push, and our own measurements a tenth of the traffic
+
+**What happened.** The entry above fixed what tripped the limit: the middleware on every request. The account's usage
+page and the firewall's traffic view, read the same day, showed what stood behind it. In 30 days: 975,000 CDN
+requests, 788,000 function invocations, 4 h 10 m of CPU against the plan's 4, 24 GB transferred, 78 h 38 m of build
+CPU and 56 GB of stored deployments. In the firewall's last 24 hours (41,900 requests): headless Chrome 4,200, which
+is this repo's own Lighthouse and browser runs against the live site, two days of them from one task; ElevenLabs'
+crawler 2,800; Amazonbot 2,400; Meta 2,800; and 214 requests to each new deployment's own address, with dozens of
+deployments a day. One home page visit is 54 requests. Every push to main was a build of the whole site (6,760 guides,
+1.4 GB out), whatever it changed: `deploy-site.yml`'s batching waits on a secret that was never set.
+
+**Why.** The speed work measured the live site because that is where the number that matters is, run after run, and
+nobody counted the runs as traffic. A build per push was cheap when pushes were few; the scheduled runs made them
+dozens a day. No check reads the account's usage, so the first sign of any of it was the site going dark.
+
+**The fix.** `scripts/vercel-ignore.sh` (vercel.json `ignoreCommand`) skips the build of a push that changes nothing
+the site is built from, and builds whenever it can't tell. Pictures, logos and films are kept a day by browsers. The
+apex's answers are asked to carry the HSTS preload header the middleware used to send (not checkable until
+deployments resume; placetta.com is on the preload list today). CLAUDE.md now says where to measure.
+
+**Rule.** Speed, layout and links are measured on a local build. The live site is measured once per deploy, three
+runs a page at most, never in a loop. A plan's limits are read the day a thing is put on it, and the question for
+anything on a request path, a push or a schedule is "times how many".
+
+## 2026-12-12: a list copied by hand from a live source was wrong in nine days
+
+**What happened.** The world map's wars and embargoes (`src/geo/world.ts`) were typed in on Dec 3 from OFAC's program
+page and the Council on Foreign Relations' conflict tracker, each with "read 2026-12-03" beside it. On Dec 12 the
+tracker's civil-war page listed nine wars and the map eight: "Conflict in Ethiopia" had been added, typed as a civil
+war and worsening. The date on the map was honest and the map was still wrong, and nothing would have said so until
+somebody compared the two by eye. The first parser written to replace the copy had a miss of its own: an entry with
+no type read the next entry's, because its block ran 8,000 characters on.
+
+**Why.** A copy has no way to know its source moved. A date beside it says how old it is, which is not the same as
+saying it is still true, and nobody re-reads a list that looks fine.
+
+**The fix.** `scripts/world-read.mjs` reads both sources twice a day (`.github/workflows/world-watch.yml`) and writes
+what they say into `src/geo/worldRead.json`; the map composes from that and from `src/geo/worldPlaces.json`, which
+holds only what is ours (a marker's place, a Chinese name). A page that isn't the page, an entry with no type, or a
+status outside the three the tracker uses is an error that keeps the last reading. An entry's block ends at the next
+entry's heading. A war the tracker adds is reported and not drawn until a person places it.
+
+**Rule.** A list that comes from a page somebody else keeps is read by a program on a schedule, never typed in. The
+program writes what the page says and nothing else; what is ours lives in a second file. A reading that can't be made
+changes nothing and says so. Before copying any outside list into the repo, ask "who re-reads this, and when".
+
+## 2026-12-12: Settings > Español went red a third time: the wait took the picker's Arabic question for the page's Spanish one
+
+**What happened.** GitHub's check of 515345f38 (the world map) failed one line of `test:locale`, "Settings > Language >
+Español (España): the whole app follows", and both deploys were skipped. The same commit passed all 65 suites on the
+push's own machine, and nothing in it touches the language picker. It is the line fixed on Dec 11 ("counted before
+the page had asked for a word").
+
+**Why.** That fix waits until "a question is on its way" since the click that opens the picker. The app is in Arabic
+at that step, so opening the picker asks for the picker's own words in Arabic. Measured on this machine: Arabic asked
+275 ms after the click, Spanish 645 ms after. The Arabic question satisfied the wait; on a slow runner the Spanish one
+came after the 900 ms that follow, and the page was counted while it stood in English between the two. Yesterday's
+rule was right and its test was not specific: "something has been in flight" has to be the thing waited for.
+
+**The fix.** The stand-in server in `scripts/locale-test.mjs` records when each language was last asked for, and
+`asked(p, since, lang)` waits for a question in that language (15 s at most). The Español step passes "es-ES".
+`LOCALE_SHOW=1` prints what the wait saw.
+
+**Rule.** A wait names the event it is waiting for: the request for this language, the answer to this question. "Any
+request since" is satisfied by whatever else the page happens to ask. When a flaky line comes back after a fix, measure
+what the first fix's condition actually saw before writing the second.
+
+## 2026-12-11: a "Mesero", a 服務員 and a "Gerente" were left off California's RBS list, and an "Owner/Chef" off Texas's food handler list (bug hunt)
+
+**What happened.** The crew read from Square or Toast becomes one row per person on each staff-credential list
+(`src/staffRoster.ts` `needsCredential`). The RBS list takes those whose job title says they serve or manage; the
+food handler list takes everyone but titles that never handle food. Both lists of words were English and Simplified
+Chinese only, so a server titled "Mesero", "Cantinero", "Camarero", "Gerente", 服務員, 調酒師, 經理, 領班, "Serveur",
+"Kellnerin", 바텐더, 店長, "Phục vụ", or "GM", "Asst. Mgr", "Bar Mgr" got no RBS row and no reminder before their 60
+days ran out. And a title was read as not food by one word alone: "Owner/Chef", "Chef-Owner", "Owner & Cook",
+"Driver / Cook", "Kitchen admin" left an owner or driver who cooks off the food handler list, which now runs in Texas
+and Illinois too (0d7919678, 24ff20cca). "Chofer", "Contador", 會計 and 司機 went on it.
+
+**Why.** The 2026-12-06 fix ("job titles read in Chinese too") added the Simplified words and stopped there, and the
+word that takes someone off a list was read without the words beside it.
+
+**The fix.** `SERVES` reads Traditional Chinese, Spanish, French, German, Italian, Portuguese, Korean, Japanese,
+Vietnamese and Mgr/GM; `FOOD_JOB` keeps on the food handler list any title that names food work, whatever else it
+names; `NOT_FOOD` reads Traditional Chinese and Spanish. A cook, host, busser, dishwasher or barista is still never on
+the RBS list, and "Payroll prep" or a server admin is no food work.
+
+**Rule.** A crew's job titles are typed in the crew's own language: a word list that puts a person on (or takes them
+off) a credential list is written for every language the product serves, and a word that takes someone off is read
+together with the words beside it.
+
+## 2026-12-12: a Miami "Gerente", 經理 or "Store Mgr" was no food manager, so the Florida list never started (bug hunt)
+
+**What happened.** bbcd94e72 put Florida's food manager certification (509.039, F.S., 30 days from employment) on
+each manager's own clock, with the list made of the crew whose title says they manage (`MANAGES` in
+`src/staffRoster.ts`). `MANAGES` read "manager", "GM" and Simplified 经理 and 店长 only, so "Gerente", "Gerente
+General", "Encargada", 經理, 店長 (Traditional and Japanese), "Gérant", "Geschäftsführer", 매니저, 점장, マネージャー,
+"Quản lý", "Store Mgr", "Kitchen Mgr", "Asst. Mgr" and "AGM" got no row; when nobody else matched, a Miami restaurant
+got no food manager list at all and nobody was reminded. An "Owner/Manager" or "Owner & GM" was taken off by "owner"
+alone. And 办公室经理 (an office manager) went on it, since `NOT_FOOD` had no word for an office in Chinese.
+
+**Why.** The same mistake as the day before's roster lesson, one day later: a new word list written next to the one
+just fixed, in the two languages its author pictured, and a word that takes someone off read alone.
+
+**The fix.** `MANAGES` reads Spanish, Traditional Chinese, French, German, Korean, Japanese, Vietnamese, Mgr and AGM;
+`NOT_FOOD_MANAGER` reads a manager's title with the words for an owner set aside, so only an office, marketing,
+payroll or similar manager is no food manager; `NOT_FOOD` reads 办公室 and 辦公室.
+
+**Rule.** When one list of job titles has just been widened to the crew's languages, every new list beside it starts
+from that widened list, not from English and Simplified Chinese.
+
+## 2026-12-12: a Mesa, Tempe or Scottsdale restaurant got no Maricopa County food handler list (bug hunt)
+
+**What broke.** 256c3c8f5 added Maricopa County's food handler training (Chapter VII of the county's Environmental Health
+Code) as a row filed under Phoenix (`where: "PHX"`). The code binds every food employee in the county, but a
+restaurant in Mesa, Tempe, Scottsdale, Chandler, Gilbert or Glendale had no "PHX" place, so its plan never named the
+training and the staff list never started. The county's other food steps were already moved to the county by
+`COUNTY_OF_FORM` in src/forms/registry.ts; the new row wasn't added there.
+
+**Why.** The same mistake that list was written to undo on Dec 9: a county's step researched for one city and filed
+under that city.
+
+**The fix.** `"mc-food-handler": "MARI"` in `COUNTY_OF_FORM`.
+
+**Rule.** A step a county health department issues is filed under the county, never the city it was first read for.
+`npm run test:lessons` now checks every step whose agency is a county health department the library knows.
+## 2026-12-12: the Customers hero took every scroll: stuck in a short window, and a mouse at 150% turned nothing
+
+**What happened.** The founder sent a picture of /customers in a window about 1000 by 510 at a 1.5 pixel ratio: the
+hero on its last panel, its buttons off the bottom. "Allow the user to scroll to the middle of it instead of being
+stuck." Two faults, both measured on main:
+- The hero is never shorter than 540px and starts 118px down, so in a window 447 tall, 211px of it start below the
+  fold: the name, "counts on Placetta" and both buttons. At the top of the page every push turned a panel and the page
+  never moved (five pushes: scrollY 0, 0, 0, 0, 0), so that part could not be seen until the last panel let go.
+- At a 1.5 pixel ratio the page is handed 66.7px for one notch of a mouse wheel. A push is read at 70px. Each notch was
+  taken from the page and turned nothing: five notches, panel 0, scrollY 0. A mouse did nothing at all.
+
+**Why.** The hero's scroll rules were copied from claude.com/customers with their numbers (the lock at the top of the
+page, 70px for a push), and tested where they were written: 1280 by 800 and 375 by 812, pixel ratio 1, 120px a notch.
+A lock at the top of the page assumes the thing it locks is all on screen; a threshold in pixels assumes a zoom.
+Neither was tried in a window shorter than the hero or at any zoom but 100%. Their code reads the same on both counts
+(read Dec 12, not run); theirs has two panels and no bar above the hero, so it shows less.
+
+**The fix (site/customers.html, the wheel, touch and key handlers).**
+- A push down is the page's until the hero's bottom edge is on screen; the page stops on that line, and panels turn
+  from there. The scroll that arrives there turns nothing; the next push after a pause does. Up is always the page's
+  until the top. A finger scrolls the page itself as far as the line. In a window the hero fits, the line is the top
+  of the page, as before.
+- An event of 30px or more with none in the 180 ms before it is one notch of a mouse wheel, and is read as a whole
+  push at any zoom.
+
+**Rules.**
+- A page that takes the scroll never takes it over a part of itself the window hasn't shown. Whatever holds the
+  scroll is tested in a window shorter than what it holds, by wheel and by finger.
+- A threshold on an input's size (a wheel's delta, a swipe's length) is tested at 150% zoom with one mouse notch, the
+  smallest real push. Copying somebody's numbers copies their assumptions: test the copy where ours differ (our bar
+  above the hero, our five panels, our users' zoom).
+
+## 2026-12-12: Odelia's Chrome extension test pushed straight to main imported playwright, which the app job doesn't install
+
+What happened: the extension commit (d4b1dacbfe) went to main without a pull request, with a new CI step whose script imported `playwright` alone. The app job installs only the filer's `playwright-core` and its Chromium, so main's app check went red and held every pull request behind it.
+
+Rule: a browser test loads Playwright the way scripts/keyframes-test.mjs does, falling back to `worker/filer/node_modules/playwright-core/index.mjs`, and a new CI step reaches main through a pull request whose checks ran it.
+
+## 2026-12-13: a choice given with prepare_application skipped the check fill_fields makes, and Dallas's permit never went up
+
+**What happened.** The production probe of 02:17 UTC failed its Dallas food permit case: "an approval card is up for
+it: cards: none; status needs". Odelia had given the form's values with `prepare_application`, and "Type of Operation"
+(the form prints two boxes, Retail and Wholesale) held "Counter service bao shop". The fill ticked neither box, the
+read-back said so under all three replies ("didn't reach the form: it isn't one of the form's choices"), the line was
+never asked of the owner because it wasn't empty, and the application never went up. The owner also read the line's
+name twice each time: "Type of Operation: Type of Operation".
+
+**Why.** `fill_fields` has refused a value that isn't one of a line's choices since the probe of 2026-10-23 (AP-201
+line 8), and hands back the choices. On 2026-12-10 Odelia's instructions began to ask for a form's values in
+`prepare_application`'s own fields, to save a round, and that path put a given value on the line as it came: the
+address and SSN checks had been carried over to it, the choice check had not. The doubled name is how a line's label
+is built, "line: question", on the 34 lines the forms name by their own question.
+
+**The fix (src/live.ts).** `prepare_application` passes every value on a line with choices through the same
+`asChoice`: a choice in any case is kept as the form prints it, anything else leaves the line empty and comes back as
+`not_a_choice` with the choices, so the line is open and is filled again or asked. A line named by its own question
+is labelled with it once.
+
+**Rules.**
+- A check on what goes onto a form's line belongs to the line, not to the tool: when a second tool can write the
+  line, it runs every check the first one runs (an address the agency refuses, a number never kept, a choice the
+  form doesn't print). Moving the model to a shorter path moves its checks with it.
+- A value the read-back will refuse is refused when it is given, with what the form takes instead. A line that holds
+  a value the form can't print is not "filled": nobody is asked for it and nothing fixes it.
+- Not fixed here, one reading: the same probe's Chinese case got an English reply (2 Chinese characters, 278 Latin
+  letters) to a question asked in Chinese. The language of a reply is held only by Odelia's instructions; see
+  docs/FLOW-RUNS.md, Open work.
+
+## 2026-12-13: San Francisco's formula retail affidavit was told as "only for chains" in every shop's plan
+
+**What was wrong.** Every San Francisco restaurant and shop plan listed the Affidavit for Formula Retail Establishments
+as a step whose words said "Only for chains with 11 or more other locations", and the same plan said it again as a
+condition line, "only if you have 11 or more other locations worldwide". A one-store owner read both and would skip it.
+Planning's own page, read 2026-12-13 with curl, asks it of "any applicant seeking a permit for any of the uses that may
+be considered formula retail", and its form packet says it "must accompany any Building Permit Application" for such a
+use; the City's construction page says "If you are changing the use of the property, you must fill out our Affidavit
+for Formula Retail Establishments". The 11 locations are what Planning decides from the affidavit, not who files it.
+The step's proof quoted the sentence about the hearing chains get (Proposition G), so the quote held while the words
+around it said something the page doesn't.
+
+**The fix.** The step says it is filed with the building or sign permit for any restaurant or shop, chain or not, and
+that the city reads it to decide whether the business is a chain; its proof is the sentence that says who files it.
+The condition line (life-formula-retail) is gone.
+
+**Rules.**
+- A step's proof quotes the sentence that says who must file, not a sentence about what happens after. A threshold
+  the agency applies to what you file is not a threshold on filing.
+- A plan never says a step and, in the same plan, a condition under which that step applies that its own page doesn't
+  state.
+
+## 2026-12-13: Odelia in Chrome asked first only for English buttons, and typed into secret boxes in other languages
+
+**What happened (bug hunt, before any owner met it).** The Chrome extension's rules (supabase/functions/browser-step
+policy.ts, pushed 2026-12-12) hold a click that files, pays, sends or agrees for the owner's Approve, and keep Odelia
+out of boxes that take a password, a code, a card or an ID number. Both were read from English words only. On a page
+in Chinese, Spanish, French, German, Japanese, Korean, Vietnamese or Russian, a "付款", "支付", "提交", "Pagar",
+"Enviar", "Payer", "Absenden", "購入", "결제", "Thanh toán" or "Оплатить" button went straight through with no
+approval, and Odelia was let type into "密码", "Contraseña", "验证码", "認証コード", "身份证号码", "Número de Seguro
+Social", "SS#", "Soc. Sec. No." or "OwnerSSN1".
+
+**Why.** The same mistake as the filing card's and the portal worker's secret labels (2026-12-10): a guard written as
+a third copy of a word list, in English, next to a page whose language the owner chooses.
+
+**The fix.** policy.ts reads its commit words in Spanish, French, German, Portuguese, Italian, Vietnamese and Russian
+and in Chinese, Japanese and Korean scripts, the codes and passwords in those languages, and takes the card, account
+and ID numbers from the filing card's own test (src/fieldMask.ts `secretLabel`), so the lists can't drift. A label that
+only names the owner or the business's own number ("Account holder name", "Name on card", "EIN", "Tax ID") stays
+Odelia's to type.
+
+**Rules.**
+- A guard that stops an agent before it pays, files or types a secret reads the page in every language an owner's page
+  comes in, and takes its words from the one shared list where one exists.
+- Being stricter in a guard is cheap (the owner taps Approve); being looser files or pays without a yes.
+
+## 2026-12-13: two businesses' different sentences in Japanese or Chinese were one network lesson
+
+**What was wrong.** `lesson_add` found "the same lesson" by md5 of its text with everything but a to z and 0 to 9
+removed. A registry proposal carries the agency page's own sentence, so for a Shinjuku, Osaka or Taipei page the
+sentence counted for nothing: a second business's different sentence from the same place was taken as the first
+lesson, counted as a second business confirming it, and that sentence went live on two businesses though only one had
+read it. The second sentence never entered the network. Two Chinese lessons for one place did the same. The 2026-12-13
+push that sends a second read as the earlier proposal (asEarlierRead) compared sentences in every script; the database
+under it did not.
+
+**The fix.** `lesson_fp` drops only ASCII punctuation and spaces (migration 20261213200000). A lesson whose text is all
+ASCII keeps the fingerprint it had, so nothing stored changes, and a lesson stored before under the old fingerprint is
+still found by its own text.
+
+**Rules.**
+- A test of "the same text" drops what doesn't change the meaning (spacing, punctuation, case), never letters of a
+  script it doesn't list.
+- Two checks of one identity (the app's sentenceOf and the database's fingerprint) are held to agree on text in other
+  scripts.
+
+## 2026-12-13: a jazz bar's police permit was read as its permit to open, and the health permit abstained
+
+**What was wrong.** While making Los Angeles's café entertainment permit a step for a business whose words say live
+music (la-police-ces, docs/AUTONOMY.md item 8), a "Jazz bar" plan in Los Angeles put both that permit and the County's
+public health permit under "We'll confirm with ...": the plan reads a restaurant-only form whose name says "permit" as
+the permit that lets a food place open (roleOf, src/plan/preview.ts), found two such permits from two agencies, and
+abstained on both as a conflict. Caught before it shipped, by looking at the plan, not by a test.
+
+**The fix.** An entertainment or live performance permit is never the permit to open: roleOf leaves "entertainment" and
+"live performance" out of the food role, as it already did for alcohol, signs and assembly.
+
+**Rules.**
+- A new restaurant-only step is read through a whole plan before it ships: a step a plan abstains on, or a conflict
+  the plan lists, is a sign that the new step was read as a role it doesn't have.
+- The permit to open is the food permit. A permit only restaurants take for something else (entertainment, valet,
+  alcohol, a sign) is named in roleOf's list of what isn't one.
+
+## 2026-12-14: a step taken at the start of a run was wired into the browser's run only
+
+**What was wrong.** While making seats that arrive after the plan add the place of assembly permit (src/plan/seatsStep.ts,
+docs/AUTONOMY.md item 9), the "at the start of every run" check went into liveAgent (src/live.ts), the run in the
+browser. Every account run goes through runRounds (src/serverRun.ts), so a Seats fact the owner typed in Context would
+have brought the permit only to a run nobody makes in production. Caught before it shipped, by test:agent, whose runs
+go through runRounds.
+
+**The fix.** The check runs in runRounds' first round too, and what it added is in Odelia's brief (st.seated) so she
+says it once.
+
+**Rules.**
+- Anything a run does before Odelia reads the workspace goes in both runs: runRounds (server, every account) and
+  liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
+- Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.
+
+## 2026-12-14: an approval's counted date almost overwrote a date read off a certificate
+
+**What was wrong.** While making an approved renewal move the store's own permit date (src/finish.ts carryPermitDates,
+docs/AUTONOMY.md item 11), the first version moved any permit whose date was earlier than the next renewal on
+Deadlines. A store's permit typed from its certificate (2026-12-30) was then moved by the first application's approval
+(2026-01-10, "Every year.") to 2027-01-10: a date counted from a published cycle replaced the one printed on the
+licence. Caught before it shipped, by test:agent ("a renewal still with the agency moves nothing").
+
+**The fix.** An estimate (a permit "Mark opened" wrote, "(estimated)") gives way to any approval's date; a date on file
+gives way only to the renewal of that expiry, approved inside the 180 days before it (the same window renewalInHand
+counts as this round), and only ever later.
+
+**Rules.**
+- A computed date never replaces a date a person or a document put on file. Only newer evidence about the same round
+  does: the renewal of that expiry, or the licence itself.
+- Its test has a record whose date disagrees with the computed one and isn't an estimate, and checks it stays.
+
+## 2026-12-14: a 1 KB change put agent-run 6 bytes over its line, and only CI said so
+
+**What was wrong.** The permit dates change (src/finish.ts carryPermitDates) passed every suite the run list names, was
+pushed, and CI's functions job failed: agent-run measured 4.60 MB, 6 bytes over scripts/function-size.mjs's 4.6 MB line,
+so the server functions weren't deployed from that commit. agent-run had been standing a few bytes under it, and no
+suite a run is told to run before a push measures it.
+
+**The fix.** src/forms/markets-us.ts shared one EMPLOYER array between two forms, which kept the whole 28 KB table as
+code in the server copy (build-agent's packer refuses an object used twice). EMPLOYER is now a fresh copy per form, the
+table packs like the others (and is on MUST_PACK, so it stays packed), and agent-run stands 12 KB under its line.
+
+**Rules.**
+- Any change under src/ that agent-run bundles runs `npm run build:agent && node scripts/function-size.mjs` before the
+  push, beside the suites.
+- Room is made by packing a table or dropping a copy, never by trimming what Odelia says.

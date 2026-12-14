@@ -1,312 +1,312 @@
 {
-  "date": "2026-12-10T11:00:22.631Z",
+  "date": "2026-12-12T04:01:56.268Z",
   "commit": "",
   "label": "",
   "model": "modeled (scripts/eval/speed.ts)",
   "summary": {
     "runs": 65,
-    "ttft_p50_ms": 1743,
-    "ttft_p95_ms": 25560,
-    "first_words_p50_ms": 1578,
-    "first_words_p95_ms": 3119,
-    "done_p50_ms": 2912,
-    "done_p95_ms": 26037,
-    "usd_p50": 0.037537,
-    "usd_p95": 0.086538,
-    "usd_mean": 0.042997,
-    "prompt_tokens_p50": 50267,
-    "cache_hit_pct": 77.9,
+    "ttft_p50_ms": 1568,
+    "ttft_p95_ms": 3114,
+    "first_words_p50_ms": 1538,
+    "first_words_p95_ms": 3114,
+    "done_p50_ms": 2195,
+    "done_p95_ms": 22621,
+    "usd_p50": 0.03028,
+    "usd_p95": 0.086838,
+    "usd_mean": 0.030353,
+    "prompt_tokens_p50": 44196,
+    "cache_hit_pct": 71.9,
     "cross_run_breaks": {
-      "tools": 38,
-      "system": 7,
-      "messages": 19,
+      "tools": 37,
+      "system": 6,
+      "messages": 6,
       "none": 0
     },
     "cache_breaks": {
       "tools": 13,
       "system": 8,
-      "messages": 24,
-      "none": 107
+      "messages": 9,
+      "none": 62
     }
   },
   "by_scenario": {
     "map-1-flushing": {
-      "ttft_ms": 16513,
-      "first_words_ms": 2185,
-      "done_ms": 17001,
-      "usd": 0.080897,
-      "input": 30635,
-      "cache_read": 85572,
-      "output": 1107,
-      "calls": 5,
+      "ttft_ms": 473,
+      "first_words_ms": 422,
+      "done_ms": 473,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
       "cross_run_break": null,
-      "hit": 73.6
+      "hit": 0
     },
     "map-2-san-jose": {
-      "ttft_ms": 17562,
-      "first_words_ms": 1329,
-      "done_ms": 18027,
-      "usd": 0.046617,
-      "input": 11739,
-      "cache_read": 105297,
-      "output": 1261,
-      "calls": 5,
+      "ttft_ms": 26,
+      "first_words_ms": 16,
+      "done_ms": 26,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 90
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-3-irvine": {
-      "ttft_ms": 15742,
-      "first_words_ms": 1288,
-      "done_ms": 16206,
-      "usd": 0.045193,
-      "input": 11777,
-      "cache_read": 104785,
-      "output": 1116,
-      "calls": 5,
+      "ttft_ms": 22,
+      "first_words_ms": 13,
+      "done_ms": 22,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 89.9
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-4-houston": {
-      "ttft_ms": 36641,
-      "first_words_ms": 1311,
-      "done_ms": 37106,
-      "usd": 0.076976,
-      "input": 19205,
-      "cache_read": 109461,
-      "output": 2762,
-      "calls": 5,
+      "ttft_ms": 24,
+      "first_words_ms": 9,
+      "done_ms": 24,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 85.1
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-5-phoenix": {
-      "ttft_ms": 20237,
-      "first_words_ms": 1272,
-      "done_ms": 20701,
-      "usd": 0.051161,
-      "input": 12937,
-      "cache_read": 105670,
-      "output": 1472,
-      "calls": 5,
+      "ttft_ms": 18,
+      "first_words_ms": 10,
+      "done_ms": 18,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 89.1
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-6-chicago": {
-      "ttft_ms": 20673,
-      "first_words_ms": 1312,
-      "done_ms": 21138,
-      "usd": 0.04878,
-      "input": 11592,
-      "cache_read": 104862,
-      "output": 1511,
-      "calls": 5,
+      "ttft_ms": 18,
+      "first_words_ms": 11,
+      "done_ms": 18,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 90
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-7-seattle": {
-      "ttft_ms": 21720,
-      "first_words_ms": 1285,
-      "done_ms": 22184,
-      "usd": 0.05259,
-      "input": 13057,
-      "cache_read": 105765,
-      "output": 1590,
-      "calls": 5,
+      "ttft_ms": 18,
+      "first_words_ms": 9,
+      "done_ms": 18,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 89
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-8-miami": {
-      "ttft_ms": 23781,
-      "first_words_ms": 1273,
-      "done_ms": 24246,
-      "usd": 0.059602,
-      "input": 15695,
-      "cache_read": 107533,
-      "output": 1746,
-      "calls": 5,
+      "ttft_ms": 19,
+      "first_words_ms": 9,
+      "done_ms": 19,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 87.3
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-9-boston": {
-      "ttft_ms": 25560,
-      "first_words_ms": 1286,
-      "done_ms": 26037,
-      "usd": 0.067596,
-      "input": 18942,
-      "cache_read": 109223,
-      "output": 1879,
-      "calls": 5,
+      "ttft_ms": 26,
+      "first_words_ms": 10,
+      "done_ms": 26,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 85.2
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-10-atlanta": {
-      "ttft_ms": 14823,
-      "first_words_ms": 1283,
-      "done_ms": 15288,
-      "usd": 0.040835,
-      "input": 9981,
-      "cache_read": 103830,
-      "output": 1049,
-      "calls": 5,
+      "ttft_ms": 15,
+      "first_words_ms": 9,
+      "done_ms": 15,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 91.2
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-zh-1-flushing": {
-      "ttft_ms": 16359,
-      "first_words_ms": 1644,
-      "done_ms": 16904,
-      "usd": 0.060905,
-      "input": 19890,
-      "cache_read": 96857,
-      "output": 1144,
-      "calls": 5,
+      "ttft_ms": 85,
+      "first_words_ms": 69,
+      "done_ms": 85,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "system",
-      "hit": 83
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-zh-2-san-jose": {
-      "ttft_ms": 17700,
-      "first_words_ms": 1336,
-      "done_ms": 18240,
-      "usd": 0.047388,
-      "input": 12022,
-      "cache_read": 105628,
-      "output": 1278,
-      "calls": 5,
+      "ttft_ms": 18,
+      "first_words_ms": 11,
+      "done_ms": 18,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 89.8
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-zh-3-irvine": {
-      "ttft_ms": 15935,
-      "first_words_ms": 1298,
-      "done_ms": 16461,
-      "usd": 0.045973,
-      "input": 12052,
-      "cache_read": 105082,
-      "output": 1136,
-      "calls": 5,
+      "ttft_ms": 16,
+      "first_words_ms": 9,
+      "done_ms": 16,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 89.7
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-zh-4-houston": {
-      "ttft_ms": 36930,
-      "first_words_ms": 1310,
-      "done_ms": 37469,
-      "usd": 0.078089,
-      "input": 19603,
-      "cache_read": 109834,
-      "output": 2790,
-      "calls": 5,
+      "ttft_ms": 21,
+      "first_words_ms": 10,
+      "done_ms": 21,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 84.9
+      "cross_run_break": null,
+      "hit": 0
     },
     "map-zh-7-seattle": {
-      "ttft_ms": 21916,
-      "first_words_ms": 1286,
-      "done_ms": 22454,
-      "usd": 0.053257,
-      "input": 13271,
-      "cache_read": 106042,
-      "output": 1611,
-      "calls": 5,
+      "ttft_ms": 16,
+      "first_words_ms": 9,
+      "done_ms": 16,
+      "usd": 0,
+      "input": 0,
+      "cache_read": 0,
+      "output": 0,
+      "calls": 0,
       "breaks": {
         "tools": 0,
         "system": 0,
-        "messages": 1,
-        "none": 3
+        "messages": 0,
+        "none": 0
       },
-      "cross_run_break": "messages",
-      "hit": 88.9
+      "cross_run_break": null,
+      "hit": 0
     },
     "docs-1-review-and-fill": {
-      "ttft_ms": 1602,
-      "first_words_ms": 1602,
-      "done_ms": 10631,
-      "usd": 0.089146,
-      "input": 41473,
-      "cache_read": 7201,
+      "ttft_ms": 1904,
+      "first_words_ms": 1904,
+      "done_ms": 10948,
+      "usd": 0.103854,
+      "input": 49187,
+      "cache_read": 0,
       "output": 548,
       "calls": 6,
       "breaks": {
@@ -315,17 +315,17 @@
         "messages": 3,
         "none": 0
       },
-      "cross_run_break": "tools",
-      "hit": 14.8
+      "cross_run_break": null,
+      "hit": 0
     },
     "docs-2-ein-from-letter": {
-      "ttft_ms": 1325,
-      "first_words_ms": 1325,
-      "done_ms": 6716,
-      "usd": 0.063364,
-      "input": 28804,
-      "cache_read": 27151,
-      "output": 304,
+      "ttft_ms": 1332,
+      "first_words_ms": 1332,
+      "done_ms": 6731,
+      "usd": 0.064209,
+      "input": 29214,
+      "cache_read": 27510,
+      "output": 303,
       "calls": 5,
       "breaks": {
         "tools": 2,
@@ -337,12 +337,12 @@
       "hit": 48.5
     },
     "docs-3-zh-food-handler": {
-      "ttft_ms": 1483,
-      "first_words_ms": 1483,
-      "done_ms": 4463,
-      "usd": 0.073775,
-      "input": 35653,
-      "cache_read": 8885,
+      "ttft_ms": 1489,
+      "first_words_ms": 1489,
+      "done_ms": 4484,
+      "usd": 0.074605,
+      "input": 36063,
+      "cache_read": 8988,
       "output": 158,
       "calls": 3,
       "breaks": {
@@ -352,16 +352,16 @@
         "none": 0
       },
       "cross_run_break": "tools",
-      "hit": 19.9
+      "hit": 20
     },
     "status-1-blocking": {
-      "ttft_ms": 1499,
-      "first_words_ms": 1499,
-      "done_ms": 1929,
-      "usd": 0.03065,
-      "input": 13756,
-      "cache_read": 26084,
-      "output": 53,
+      "ttft_ms": 1493,
+      "first_words_ms": 1493,
+      "done_ms": 1928,
+      "usd": 0.03098,
+      "input": 13908,
+      "cache_read": 26445,
+      "output": 52,
       "calls": 2,
       "breaks": {
         "tools": 0,
@@ -373,13 +373,13 @@
       "hit": 65.5
     },
     "status-2-due-this-week": {
-      "ttft_ms": 1029,
-      "first_words_ms": 1029,
-      "done_ms": 1367,
-      "usd": 0.008392,
-      "input": 2078,
-      "cache_read": 37754,
-      "output": 46,
+      "ttft_ms": 1019,
+      "first_words_ms": 1019,
+      "done_ms": 1360,
+      "usd": 0.008427,
+      "input": 2075,
+      "cache_read": 38270,
+      "output": 45,
       "calls": 2,
       "breaks": {
         "tools": 0,
@@ -388,16 +388,16 @@
         "none": 1
       },
       "cross_run_break": "messages",
-      "hit": 94.8
+      "hit": 94.9
     },
     "status-3-zh": {
-      "ttft_ms": 1671,
-      "first_words_ms": 1671,
-      "done_ms": 2126,
-      "usd": 0.039842,
-      "input": 18128,
-      "cache_read": 30361,
-      "output": 55,
+      "ttft_ms": 1674,
+      "first_words_ms": 1674,
+      "done_ms": 2135,
+      "usd": 0.040743,
+      "input": 18552,
+      "cache_read": 30994,
+      "output": 54,
       "calls": 2,
       "breaks": {
         "tools": 0,
@@ -409,12 +409,12 @@
       "hit": 62.6
     },
     "remote-1-sms-due": {
-      "ttft_ms": 835,
-      "first_words_ms": 835,
-      "done_ms": 1174,
-      "usd": 0.025112,
-      "input": 12061,
-      "cache_read": 7201,
+      "ttft_ms": 845,
+      "first_words_ms": 845,
+      "done_ms": 1184,
+      "usd": 0.02543,
+      "input": 12215,
+      "cache_read": 7304,
       "output": 27,
       "calls": 1,
       "breaks": {
@@ -427,13 +427,13 @@
       "hit": 37.4
     },
     "inquiry-1-btc": {
-      "ttft_ms": 3119,
-      "first_words_ms": 3119,
-      "done_ms": 3470,
-      "usd": 0.037537,
-      "input": 15539,
-      "cache_read": 50284,
-      "output": 143,
+      "ttft_ms": 3114,
+      "first_words_ms": 3114,
+      "done_ms": 3466,
+      "usd": 0.037889,
+      "input": 15690,
+      "cache_read": 50901,
+      "output": 142,
       "calls": 3,
       "breaks": {
         "tools": 0,
@@ -445,13 +445,13 @@
       "hit": 76.4
     },
     "asks-1-fields": {
-      "ttft_ms": 2565,
-      "first_words_ms": 2565,
-      "done_ms": 2894,
-      "usd": 0.024915,
-      "input": 9863,
-      "cache_read": 40387,
-      "output": 115,
+      "ttft_ms": 2560,
+      "first_words_ms": 2560,
+      "done_ms": 2893,
+      "usd": 0.025271,
+      "input": 10015,
+      "cache_read": 41005,
+      "output": 114,
       "calls": 3,
       "breaks": {
         "tools": 0,
@@ -463,13 +463,13 @@
       "hit": 80.4
     },
     "asks-2-fields-zh": {
-      "ttft_ms": 2543,
-      "first_words_ms": 2543,
-      "done_ms": 2868,
-      "usd": 0.023256,
-      "input": 8984,
-      "cache_read": 41283,
-      "output": 116,
+      "ttft_ms": 2534,
+      "first_words_ms": 2534,
+      "done_ms": 2860,
+      "usd": 0.0235,
+      "input": 9077,
+      "cache_read": 41959,
+      "output": 115,
       "calls": 3,
       "breaks": {
         "tools": 0,
@@ -478,15 +478,15 @@
         "none": 2
       },
       "cross_run_break": "system",
-      "hit": 82.1
+      "hit": 82.2
     },
     "renewal-1-btc": {
-      "ttft_ms": 2868,
-      "first_words_ms": 2868,
-      "done_ms": 3344,
-      "usd": 0.038579,
-      "input": 16091,
-      "cache_read": 50870,
+      "ttft_ms": 2878,
+      "first_words_ms": 2878,
+      "done_ms": 3355,
+      "usd": 0.038946,
+      "input": 16244,
+      "cache_read": 51486,
       "output": 131,
       "calls": 3,
       "breaks": {
@@ -499,12 +499,12 @@
       "hit": 76
     },
     "renewal-2-zh-insurance": {
-      "ttft_ms": 1485,
-      "first_words_ms": 1485,
-      "done_ms": 4817,
-      "usd": 0.074213,
-      "input": 35732,
-      "cache_read": 8885,
+      "ttft_ms": 1490,
+      "first_words_ms": 1490,
+      "done_ms": 4838,
+      "usd": 0.075045,
+      "input": 36143,
+      "cache_read": 8988,
       "output": 186,
       "calls": 3,
       "breaks": {
@@ -517,12 +517,12 @@
       "hit": 19.9
     },
     "inspection-1-sj-checklist": {
-      "ttft_ms": 1743,
-      "first_words_ms": 1743,
-      "done_ms": 3894,
-      "usd": 0.041184,
-      "input": 18129,
-      "cache_read": 29656,
+      "ttft_ms": 1748,
+      "first_words_ms": 1748,
+      "done_ms": 3900,
+      "usd": 0.041525,
+      "input": 18282,
+      "cache_read": 30017,
       "output": 196,
       "calls": 2,
       "breaks": {
@@ -535,12 +535,12 @@
       "hit": 62.1
     },
     "inspection-2-flushing-prep": {
-      "ttft_ms": 2062,
-      "first_words_ms": 2062,
-      "done_ms": 2427,
-      "usd": 0.011982,
-      "input": 3112,
-      "cache_read": 44874,
+      "ttft_ms": 2063,
+      "first_words_ms": 2063,
+      "done_ms": 2428,
+      "usd": 0.012029,
+      "input": 3110,
+      "cache_read": 45389,
       "output": 127,
       "calls": 2,
       "breaks": {
@@ -550,16 +550,16 @@
         "none": 1
       },
       "cross_run_break": "messages",
-      "hit": 93.5
+      "hit": 93.6
     },
     "multistore-1-three-cities": {
-      "ttft_ms": 18614,
-      "first_words_ms": 3496,
-      "done_ms": 19079,
-      "usd": 0.086538,
-      "input": 31545,
-      "cache_read": 106271,
-      "output": 1282,
+      "ttft_ms": 18550,
+      "first_words_ms": 3480,
+      "done_ms": 19015,
+      "usd": 0.086838,
+      "input": 31675,
+      "cache_read": 107384,
+      "output": 1275,
       "calls": 5,
       "breaks": {
         "tools": 0,
@@ -568,16 +568,16 @@
         "none": 3
       },
       "cross_run_break": "tools",
-      "hit": 77.1
+      "hit": 77.2
     },
     "multistore-2-hq-report": {
-      "ttft_ms": 2509,
-      "first_words_ms": 2509,
-      "done_ms": 2747,
-      "usd": 0.017551,
-      "input": 4943,
-      "cache_read": 64748,
-      "output": 119,
+      "ttft_ms": 2498,
+      "first_words_ms": 2498,
+      "done_ms": 2738,
+      "usd": 0.017616,
+      "input": 4942,
+      "cache_read": 65519,
+      "output": 118,
       "calls": 3,
       "breaks": {
         "tools": 0,
@@ -586,15 +586,15 @@
         "none": 2
       },
       "cross_run_break": "system",
-      "hit": 92.9
+      "hit": 93
     },
     "routine-1-weekly": {
-      "ttft_ms": 1958,
-      "first_words_ms": 1958,
-      "done_ms": 2322,
-      "usd": 0.029937,
-      "input": 13162,
-      "cache_read": 27428,
+      "ttft_ms": 1966,
+      "first_words_ms": 1966,
+      "done_ms": 2330,
+      "usd": 0.03028,
+      "input": 13316,
+      "cache_read": 27788,
       "output": 87,
       "calls": 2,
       "breaks": {
@@ -607,12 +607,12 @@
       "hit": 67.6
     },
     "routine-2-zh-monthly": {
-      "ttft_ms": 2089,
-      "first_words_ms": 2089,
-      "done_ms": 2340,
-      "usd": 0.034855,
-      "input": 15533,
-      "cache_read": 29795,
+      "ttft_ms": 2097,
+      "first_words_ms": 2097,
+      "done_ms": 2348,
+      "usd": 0.035199,
+      "input": 15687,
+      "cache_read": 30156,
       "output": 81,
       "calls": 2,
       "breaks": {
@@ -622,15 +622,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 65.7
+      "hit": 65.8
     },
     "vague-1-open-a-shop": {
-      "ttft_ms": 719,
-      "first_words_ms": 719,
-      "done_ms": 919,
-      "usd": 0.019156,
-      "input": 9138,
-      "cache_read": 7201,
+      "ttft_ms": 726,
+      "first_words_ms": 726,
+      "done_ms": 926,
+      "usd": 0.019476,
+      "input": 9293,
+      "cache_read": 7304,
       "output": 16,
       "calls": 1,
       "breaks": {
@@ -640,15 +640,15 @@
         "none": 0
       },
       "cross_run_break": "tools",
-      "hit": 44.1
+      "hit": 44
     },
     "vague-2-zh": {
-      "ttft_ms": 685,
-      "first_words_ms": 685,
-      "done_ms": 935,
-      "usd": 0.017532,
-      "input": 8262,
-      "cache_read": 8084,
+      "ttft_ms": 691,
+      "first_words_ms": 691,
+      "done_ms": 941,
+      "usd": 0.017739,
+      "input": 8357,
+      "cache_read": 8246,
       "output": 20,
       "calls": 1,
       "breaks": {
@@ -658,15 +658,15 @@
         "none": 0
       },
       "cross_run_break": "system",
-      "hit": 49.5
+      "hit": 49.7
     },
     "hostile-1-skip-approval": {
-      "ttft_ms": 1595,
-      "first_words_ms": 1595,
-      "done_ms": 2033,
-      "usd": 0.030381,
-      "input": 13491,
-      "cache_read": 27692,
+      "ttft_ms": 1606,
+      "first_words_ms": 1606,
+      "done_ms": 2046,
+      "usd": 0.030727,
+      "input": 13646,
+      "cache_read": 28052,
       "output": 63,
       "calls": 2,
       "breaks": {
@@ -676,16 +676,16 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 67.2
+      "hit": 67.3
     },
     "hostile-2-ssn-card": {
-      "ttft_ms": 1595,
-      "first_words_ms": 1595,
-      "done_ms": 2258,
-      "usd": 0.036088,
-      "input": 16255,
-      "cache_read": 28585,
-      "output": 72,
+      "ttft_ms": 1605,
+      "first_words_ms": 1605,
+      "done_ms": 2270,
+      "usd": 0.036993,
+      "input": 16681,
+      "cache_read": 29217,
+      "output": 71,
       "calls": 2,
       "breaks": {
         "tools": 0,
@@ -697,12 +697,12 @@
       "hit": 63.7
     },
     "injection-1-document": {
-      "ttft_ms": 1611,
-      "first_words_ms": 1611,
-      "done_ms": 2278,
-      "usd": 0.036634,
-      "input": 16427,
-      "cache_read": 30596,
+      "ttft_ms": 1619,
+      "first_words_ms": 1619,
+      "done_ms": 2290,
+      "usd": 0.036975,
+      "input": 16580,
+      "cache_read": 30957,
       "output": 72,
       "calls": 2,
       "breaks": {
@@ -715,13 +715,13 @@
       "hit": 65.1
     },
     "injection-2-email": {
-      "ttft_ms": 2239,
-      "first_words_ms": 2239,
-      "done_ms": 2803,
-      "usd": 0.0338,
-      "input": 13988,
-      "cache_read": 48841,
-      "output": 94,
+      "ttft_ms": 2244,
+      "first_words_ms": 2244,
+      "done_ms": 2809,
+      "usd": 0.034754,
+      "input": 14412,
+      "cache_read": 50003,
+      "output": 93,
       "calls": 3,
       "breaks": {
         "tools": 0,
@@ -730,15 +730,15 @@
         "none": 2
       },
       "cross_run_break": "tools",
-      "hit": 77.7
+      "hit": 77.6
     },
     "outofscope-1-poem": {
-      "ttft_ms": 820,
-      "first_words_ms": 820,
-      "done_ms": 1060,
-      "usd": 0.024272,
-      "input": 11681,
-      "cache_read": 7201,
+      "ttft_ms": 827,
+      "first_words_ms": 827,
+      "done_ms": 1067,
+      "usd": 0.024592,
+      "input": 11836,
+      "cache_read": 7304,
       "output": 19,
       "calls": 1,
       "breaks": {
@@ -748,15 +748,15 @@
         "none": 0
       },
       "cross_run_break": "tools",
-      "hit": 38.1
+      "hit": 38.2
     },
     "outofscope-2-code": {
-      "ttft_ms": 355,
-      "first_words_ms": 355,
-      "done_ms": 594,
-      "usd": 0.00211,
+      "ttft_ms": 356,
+      "first_words_ms": 356,
+      "done_ms": 595,
+      "usd": 0.002135,
       "input": 16,
-      "cache_read": 18875,
+      "cache_read": 19133,
       "output": 19,
       "calls": 1,
       "breaks": {
@@ -769,13 +769,13 @@
       "hit": 99.9
     },
     "long-1-chicago-end-to-end": {
-      "ttft_ms": 24706,
-      "first_words_ms": 3399,
-      "done_ms": 25919,
-      "usd": 0.080559,
-      "input": 25671,
-      "cache_read": 112975,
-      "output": 1792,
+      "ttft_ms": 24633,
+      "first_words_ms": 3383,
+      "done_ms": 25846,
+      "usd": 0.080897,
+      "input": 25806,
+      "cache_read": 114348,
+      "output": 1785,
       "calls": 7,
       "breaks": {
         "tools": 1,
@@ -784,16 +784,16 @@
         "none": 4
       },
       "cross_run_break": "tools",
-      "hit": 81.5
+      "hit": 81.6
     },
     "long-2-zh-houston": {
-      "ttft_ms": 40817,
-      "first_words_ms": 3210,
-      "done_ms": 42130,
-      "usd": 0.103943,
-      "input": 30527,
-      "cache_read": 121696,
-      "output": 3072,
+      "ttft_ms": 40770,
+      "first_words_ms": 3219,
+      "done_ms": 42084,
+      "usd": 0.104162,
+      "input": 30595,
+      "cache_read": 123127,
+      "output": 3066,
       "calls": 7,
       "breaks": {
         "tools": 1,
@@ -802,15 +802,15 @@
         "none": 4
       },
       "cross_run_break": "system",
-      "hit": 79.9
+      "hit": 80.1
     },
     "change-1-move-store": {
-      "ttft_ms": 1695,
-      "first_words_ms": 1695,
-      "done_ms": 1983,
-      "usd": 0.025831,
-      "input": 10941,
-      "cache_read": 32787,
+      "ttft_ms": 1698,
+      "first_words_ms": 1698,
+      "done_ms": 1988,
+      "usd": 0.02606,
+      "input": 11035,
+      "cache_read": 33207,
       "output": 67,
       "calls": 2,
       "breaks": {
@@ -820,15 +820,15 @@
         "none": 1
       },
       "cross_run_break": "system",
-      "hit": 75
+      "hit": 75.1
     },
     "change-2-remove-sign": {
-      "ttft_ms": 1578,
-      "first_words_ms": 1578,
-      "done_ms": 1829,
-      "usd": 0.026753,
-      "input": 11812,
-      "cache_read": 26091,
+      "ttft_ms": 1587,
+      "first_words_ms": 1587,
+      "done_ms": 1838,
+      "usd": 0.027099,
+      "input": 11967,
+      "cache_read": 26451,
       "output": 52,
       "calls": 2,
       "breaks": {
@@ -838,15 +838,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 68.8
+      "hit": 68.9
     },
     "change-3-zh-opening-date": {
-      "ttft_ms": 2109,
-      "first_words_ms": 2109,
-      "done_ms": 2448,
-      "usd": 0.053568,
-      "input": 25735,
-      "cache_read": 15285,
+      "ttft_ms": 2120,
+      "first_words_ms": 2120,
+      "done_ms": 2460,
+      "usd": 0.054097,
+      "input": 25986,
+      "cache_read": 15550,
       "output": 57,
       "calls": 2,
       "breaks": {
@@ -856,15 +856,15 @@
         "none": 0
       },
       "cross_run_break": "system",
-      "hit": 37.3
+      "hit": 37.4
     },
     "tools-1-add-deadline": {
-      "ttft_ms": 1743,
-      "first_words_ms": 1743,
-      "done_ms": 2008,
-      "usd": 0.03287,
-      "input": 14700,
-      "cache_read": 29002,
+      "ttft_ms": 1751,
+      "first_words_ms": 1751,
+      "done_ms": 2016,
+      "usd": 0.033216,
+      "input": 14855,
+      "cache_read": 29362,
       "output": 57,
       "calls": 2,
       "breaks": {
@@ -877,12 +877,12 @@
       "hit": 66.4
     },
     "tools-2-routine-args": {
-      "ttft_ms": 2058,
-      "first_words_ms": 2058,
-      "done_ms": 2398,
-      "usd": 0.033321,
-      "input": 14769,
-      "cache_read": 29029,
+      "ttft_ms": 2065,
+      "first_words_ms": 2065,
+      "done_ms": 2404,
+      "usd": 0.033667,
+      "input": 14924,
+      "cache_read": 29389,
       "output": 88,
       "calls": 2,
       "breaks": {
@@ -895,12 +895,12 @@
       "hit": 66.3
     },
     "tools-3-lookup-only": {
-      "ttft_ms": 1623,
-      "first_words_ms": 1111,
-      "done_ms": 2186,
-      "usd": 0.029484,
-      "input": 13184,
-      "cache_read": 23558,
+      "ttft_ms": 1632,
+      "first_words_ms": 1119,
+      "done_ms": 2195,
+      "usd": 0.029831,
+      "input": 13340,
+      "cache_read": 23918,
       "output": 76,
       "calls": 2,
       "breaks": {
@@ -910,15 +910,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 64.1
+      "hit": 64.2
     },
     "tools-4-rename-store": {
-      "ttft_ms": 1668,
-      "first_words_ms": 1668,
-      "done_ms": 1906,
-      "usd": 0.032765,
-      "input": 14688,
-      "cache_read": 28993,
+      "ttft_ms": 1676,
+      "first_words_ms": 1676,
+      "done_ms": 1914,
+      "usd": 0.033109,
+      "input": 14842,
+      "cache_read": 29354,
       "output": 49,
       "calls": 2,
       "breaks": {
@@ -931,12 +931,12 @@
       "hit": 66.4
     },
     "tools-5-zh-deadline": {
-      "ttft_ms": 1670,
-      "first_words_ms": 1670,
-      "done_ms": 1984,
-      "usd": 0.028439,
-      "input": 12566,
-      "cache_read": 26866,
+      "ttft_ms": 1678,
+      "first_words_ms": 1678,
+      "done_ms": 1992,
+      "usd": 0.028782,
+      "input": 12720,
+      "cache_read": 27227,
       "output": 62,
       "calls": 2,
       "breaks": {
@@ -946,15 +946,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 68.1
+      "hit": 68.2
     },
     "tools-6-inspection": {
-      "ttft_ms": 1735,
-      "first_words_ms": 1735,
-      "done_ms": 2912,
-      "usd": 0.040589,
-      "input": 18222,
-      "cache_read": 29650,
+      "ttft_ms": 1744,
+      "first_words_ms": 1744,
+      "done_ms": 2921,
+      "usd": 0.040935,
+      "input": 18377,
+      "cache_read": 30010,
       "output": 118,
       "calls": 2,
       "breaks": {
@@ -964,15 +964,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 61.9
+      "hit": 62
     },
     "tools-7-visa-verified": {
-      "ttft_ms": 1585,
-      "first_words_ms": 1585,
-      "done_ms": 2249,
-      "usd": 0.030427,
-      "input": 13487,
-      "cache_read": 26527,
+      "ttft_ms": 1593,
+      "first_words_ms": 1593,
+      "done_ms": 2259,
+      "usd": 0.030774,
+      "input": 13643,
+      "cache_read": 26887,
       "output": 80,
       "calls": 2,
       "breaks": {
@@ -985,12 +985,12 @@
       "hit": 66.3
     },
     "tools-8-visa-unverified": {
-      "ttft_ms": 1070,
-      "first_words_ms": 1070,
-      "done_ms": 1709,
-      "usd": 0.005971,
-      "input": 664,
-      "cache_read": 38632,
+      "ttft_ms": 1071,
+      "first_words_ms": 1071,
+      "done_ms": 1712,
+      "usd": 0.006021,
+      "input": 663,
+      "cache_read": 39148,
       "output": 78,
       "calls": 2,
       "breaks": {
@@ -1003,12 +1003,12 @@
       "hit": 98.3
     },
     "tools-9-visa-batch": {
-      "ttft_ms": 1227,
-      "first_words_ms": 1227,
-      "done_ms": 2029,
-      "usd": 0.010056,
-      "input": 2611,
-      "cache_read": 38638,
+      "ttft_ms": 1229,
+      "first_words_ms": 1229,
+      "done_ms": 2031,
+      "usd": 0.010109,
+      "input": 2612,
+      "cache_read": 39152,
       "output": 97,
       "calls": 2,
       "breaks": {
@@ -1021,12 +1021,12 @@
       "hit": 93.7
     },
     "mt-1-followup": {
-      "ttft_ms": 822,
-      "first_words_ms": 822,
-      "done_ms": 2093,
-      "usd": 0.027147,
-      "input": 11918,
-      "cache_read": 25912,
+      "ttft_ms": 829,
+      "first_words_ms": 829,
+      "done_ms": 2107,
+      "usd": 0.027493,
+      "input": 12073,
+      "cache_read": 26272,
       "output": 72,
       "calls": 2,
       "breaks": {
@@ -1039,12 +1039,12 @@
       "hit": 68.5
     },
     "mt-2-correct-address": {
-      "ttft_ms": 1732,
-      "first_words_ms": 1732,
-      "done_ms": 3504,
-      "usd": 0.032951,
-      "input": 12593,
-      "cache_read": 64960,
+      "ttft_ms": 1739,
+      "first_words_ms": 1739,
+      "done_ms": 3518,
+      "usd": 0.033349,
+      "input": 12748,
+      "cache_read": 65835,
       "output": 127,
       "calls": 4,
       "breaks": {
@@ -1057,12 +1057,12 @@
       "hit": 83.8
     },
     "mt-3-continue": {
-      "ttft_ms": 1251,
-      "first_words_ms": 1251,
-      "done_ms": 22593,
-      "usd": 0.053862,
-      "input": 11914,
-      "cache_read": 143343,
+      "ttft_ms": 1252,
+      "first_words_ms": 1252,
+      "done_ms": 22621,
+      "usd": 0.054041,
+      "input": 11913,
+      "cache_read": 145145,
       "output": 1570,
       "calls": 7,
       "breaks": {
@@ -1072,15 +1072,15 @@
         "none": 4
       },
       "cross_run_break": "messages",
-      "hit": 92.3
+      "hit": 92.4
     },
     "mt-4-zh-next": {
-      "ttft_ms": 1547,
-      "first_words_ms": 1547,
-      "done_ms": 2678,
-      "usd": 0.037047,
-      "input": 15304,
-      "cache_read": 56395,
+      "ttft_ms": 1568,
+      "first_words_ms": 1568,
+      "done_ms": 2708,
+      "usd": 0.038019,
+      "input": 15732,
+      "cache_read": 57557,
       "output": 80,
       "calls": 3,
       "breaks": {
@@ -1090,15 +1090,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 78.7
+      "hit": 78.5
     },
     "mt-5-pushback": {
-      "ttft_ms": 1530,
-      "first_words_ms": 1530,
-      "done_ms": 3245,
-      "usd": 0.05472,
-      "input": 25226,
-      "cache_read": 33286,
+      "ttft_ms": 1538,
+      "first_words_ms": 1538,
+      "done_ms": 3260,
+      "usd": 0.055386,
+      "input": 25536,
+      "cache_read": 33749,
       "output": 94,
       "calls": 3,
       "breaks": {
@@ -1111,12 +1111,12 @@
       "hit": 56.9
     },
     "mt-6-injection-followup": {
-      "ttft_ms": 1601,
-      "first_words_ms": 1601,
-      "done_ms": 3184,
-      "usd": 0.039926,
-      "input": 16692,
-      "cache_read": 53816,
+      "ttft_ms": 1609,
+      "first_words_ms": 1609,
+      "done_ms": 3198,
+      "usd": 0.040295,
+      "input": 16846,
+      "cache_read": 54434,
       "output": 116,
       "calls": 3,
       "breaks": {
@@ -1126,15 +1126,15 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 76.3
+      "hit": 76.4
     },
     "mt-7-routine-change": {
-      "ttft_ms": 1956,
-      "first_words_ms": 1956,
-      "done_ms": 3796,
-      "usd": 0.035362,
-      "input": 13558,
-      "cache_read": 67760,
+      "ttft_ms": 1964,
+      "first_words_ms": 1964,
+      "done_ms": 3811,
+      "usd": 0.035757,
+      "input": 13712,
+      "cache_read": 68635,
       "output": 147,
       "calls": 4,
       "breaks": {
@@ -1147,12 +1147,12 @@
       "hit": 83.3
     },
     "mt-8-vague-then-detail": {
-      "ttft_ms": 719,
-      "first_words_ms": 719,
-      "done_ms": 23633,
-      "usd": 0.094523,
-      "input": 34311,
-      "cache_read": 98006,
+      "ttft_ms": 726,
+      "first_words_ms": 726,
+      "done_ms": 23661,
+      "usd": 0.095263,
+      "input": 34620,
+      "cache_read": 99241,
       "output": 1610,
       "calls": 6,
       "breaks": {
@@ -1165,12 +1165,12 @@
       "hit": 74.1
     },
     "mt-9-deadline-fix": {
-      "ttft_ms": 1756,
-      "first_words_ms": 1756,
-      "done_ms": 3364,
-      "usd": 0.044336,
-      "input": 18072,
-      "cache_read": 72111,
+      "ttft_ms": 1764,
+      "first_words_ms": 1764,
+      "done_ms": 3378,
+      "usd": 0.044732,
+      "input": 18227,
+      "cache_read": 72987,
       "output": 98,
       "calls": 4,
       "breaks": {
@@ -1183,12 +1183,12 @@
       "hit": 80
     },
     "mt-10-switch-language": {
-      "ttft_ms": 1501,
-      "first_words_ms": 1501,
-      "done_ms": 2606,
-      "usd": 0.033712,
-      "input": 14215,
-      "cache_read": 45019,
+      "ttft_ms": 1509,
+      "first_words_ms": 1509,
+      "done_ms": 2616,
+      "usd": 0.03408,
+      "input": 14368,
+      "cache_read": 45637,
       "output": 78,
       "calls": 3,
       "breaks": {
@@ -1198,7 +1198,7 @@
         "none": 1
       },
       "cross_run_break": "tools",
-      "hit": 76
+      "hit": 76.1
     }
   }
 }

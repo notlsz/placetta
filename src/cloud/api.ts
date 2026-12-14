@@ -1113,6 +1113,13 @@ export const licensePay = (ws: string, ref: string, shown: { tier: string; cents
 export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, renewal_consent: true, return_url: appHome() });
 export const syncLocations = (ws: string) => fn<{ synced: boolean }>("billing", { action: "sync_locations", workspace_id: ws, return_url: appHome() });
 /** Back from Stripe Checkout: the billing function applies what Stripe says now, so the plan shows at once. */
+/** AWS Marketplace (supabase/functions/aws-marketplace): links the AWS license behind the one-time code AWS's
+ *  fulfillment URL handed the browser to this workspace (owners only). Answers what happened, never throws. */
+export async function awsLink(ws: string, code: string): Promise<{ ok: boolean; code?: string; stores?: number }> {
+  const { data, error } = await supabase().functions.invoke("aws-marketplace/link", { body: { workspace_id: ws, code } });
+  if (!error) return data as { ok: boolean; stores?: number };
+  try { const j = await (error as { context?: Response }).context?.json(); return { ok: false, code: String(j?.code ?? "failed") }; } catch { return { ok: false, code: "failed" }; }
+}
 export const confirmCheckout = (ws: string, sessionId: string) => fn<{ applied: boolean }>("billing", { action: "confirm", workspace_id: ws, session_id: sessionId, return_url: appHome() });
 /** Staff only, with two-step: the Stripe setup checked (and the webhook made or repaired) now. */
 export type BillingHealth = {

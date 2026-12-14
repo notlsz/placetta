@@ -81,6 +81,17 @@ const fold = (w: string) => simp(w.toLowerCase()).normalize("NFD").replace(/[\u0
 const EATS = /(?<!\b(?:para|de|del|de los|de las|for|to|a|y equipo de|equipo para)\s)\b(?:restaurant(?:e|es)?s?|cafes?|cafeterias?|coffee|taquerias?|tacos|mariscos|antojitos|pupuserias?|panaderias?|pastelerias?|paleterias?|neverias?|heladerias?|birrierias?|pizzerias?|pizzas?|burgers?|hamburguesas|grill|bar|bares|cantinas?|bistros?|food trucks?|bakery|bakeries|loncherias?|fondas?|comedor|tortas|tamales|raspados|jugos|juguerias?|cevicherias?|churros|sushi|bbq|barbacoa|carnitas|diner|deli|eatery|cocina(?! (?:y banos?|integral(?:es)?))|kitchen(?! (?:&|and|y) bath| cabinets?| remodel))\b/;
 
 /** The licensed trades a business line names, in any of the languages above (ABROAD) and in Traditional Chinese. */
+/** A place to eat or drink named last on a line, after a trade's word that is only its name ("The Plumbers Arms",
+ *  "Bricklayers Arms pub", "Handyman Burger", "Trucking Café", "Gold Buyers Bar", "Locksmith Tavern"): until 2026-12-11
+ *  each got the trade's licence step. Not after for or to ("Plumbing for bars"), nor a café run with the trade ("Pharmacy &
+ *  café" keeps its pharmacy), and a hotel's or
+ *  a gun range's own trade stays (a hotel's bar, a range's café): EATS_LAST_KEEPS. */
+const EATS_LAST = /(?<!\b(?:for|to|serving|servicing|in|at|of|para|pour|fur|für|per)\s(?:\S+\s)?)(?<!(?:&|\+|\/|\band|\bwith|\bplus)\s)\b(?:restaurants?|caf[eé]s?|coffee(?: (?:shop|house|bar|co\.?|company|roasters?))?|tea ?house|diner|bistro|cantina|eatery|deli|burgers?|pizza|pizzeria|bbq|smokehouse|bar(?: (?:&|and) grill(?:e)?)?|pub|tavern|saloon|taproom|brew ?pub|brewery|brewing(?: co\.?| company)?|wine bar|beer garden|\w+s'? arms(?: pub| inn)?)(?:,?\s+(?:llc|l\.l\.c\.?|inc\.?|co\.?|ltd\.?))?\.?$/i;
+const EATS_LAST_KEEPS = new Set<TradeKey>(["lodging", "firearms"]);
+/** Whether a line names a place to eat or drink last, after at least one other word. */
+const eatsLast = (raw: string): boolean => /\S\s+\S/.test(raw) && EATS_LAST.test(raw.trim())
+  && !/\b(?:for|to|who|that|which|help\w*|serves|serving|servicing|served|cater\w*|suppl\w*|work\w*|specializ\w*|para|pour|für|per)\b/i.test(raw);
+
 export function tradesOf(what: string): TradeKey[] {
   const raw = (what || "").trim();
   if (!raw) return [];
@@ -117,7 +128,9 @@ export function tradesOf(what: string): TradeKey[] {
   // a vet's clinic is the vet's (獸醫診所, 兽医诊所), as "veterinary clinic" is (the clinic row's own not), and a
   // brokerage that manages property too holds the broker's licence that managing it asks for, and a firm that manages
   // vacation rentals for their owners is a property manager, not a hotel ("Vacation rental management")
-  const own = keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
+  const vetOwn = keys.includes("vet") ? keys.filter(k => k !== "clinic") : keys;
+  // a pub, café or grill named for a trade takes none of its licences ("The Plumbers Arms", "Handyman Burger")
+  const own = eatsLast(raw) ? vetOwn.filter(k => EATS_LAST_KEEPS.has(k)) : vetOwn;
   return own.includes("realEstate") ? own.filter(k => k !== "propertyManager")
     : own.includes("propertyManager") ? own.filter(k => k !== "lodging") : own;
 }

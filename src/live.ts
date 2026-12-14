@@ -10,6 +10,7 @@ import { appealApplication, appealLetter, attorneyHandoff, checkAnswer, datesFor
   type AppealCase, type Ctx, type Outcome, type Question } from "./appeals/flow";
 import { priceFacts } from "./pricing";
 import { licenseResearchCase } from "./licenses/research";
+import { leadKeys, leadsFrom } from "./licenses/propose";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
@@ -89,6 +90,8 @@ export function placeOnForm(given: Field[], off: { fields: OffLine[] } | undefin
   }
   return { fields: out, unplaced, wide };
 }
+/** What Odelia is told when a value isn't one of a line's choices (fill_fields, prepare_application). */
+const FIX_CHOICE = "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\".";
 const addrOut = (form: string, field: string, value: string, c: AddressCheck) => ({ field, value, problem: c.problem?.en, rule: RULE_LABEL[c.rule.rule].en, agency_accepts: c.rule.what.en,
   if_the_business_has_none: c.rule.ifNone.en, sources: c.rule.confirmations.map(x => x.url), form });
 const ADDR_NEXT = "Leave that line empty. Tell the person in plain words what the agency accepts there and what to do if the business has none (if_the_business_has_none), citing the sources, then fill the address they give.";
@@ -141,7 +144,8 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { atHome, dealsInFood, eventStall, libraryAnswer, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
+import { seatsApplied, storeSeats } from "./plan/seatsStep";
+import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
@@ -430,6 +434,9 @@ export type Services = {
   spend?<T>(action: string, body: Record<string, unknown>): Promise<T>;
   /** The network: live lessons other businesses' jobs taught Odelia, for these keys (src/learning.ts). */
   network?(keys: string[]): Promise<Lesson[]>;
+  /** Leads: the network's registry proposals for these place keys, candidates too (src/licenses/propose.ts leadsFrom),
+   *  which license_rules hands on as pages to re-read that day, never as claims. */
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Low-risk settings the agent may change for the person. Returns what it was set to. */
   setting?(key: string, value: string): string;
   /** Store bots (split_job): starts one run per store job on the server, a few at once (the workspace's parallel cap),
@@ -482,7 +489,7 @@ export type X = { model: Model; files: Map<string, File>; svc?: Services; signal
    *  call. A run without one gets a member's. */
   shield?: Shield };
 
-const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square"];
+const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square", "toast"];
 const APP_NAMES: Record<string, string> = { gmail: "Gmail", outlook_mail: "Outlook mail", gcal: "Google Calendar", outlook_cal: "Outlook Calendar", gdrive: "Google Drive", dropbox: "Dropbox", quickbooks: "QuickBooks", slack: "Slack", square: "Square", toast: "Toast",
   gbp: "Google Business Profile", clover: "Clover", shopify: "Shopify", xero: "Xero", dropbox_sign: "Dropbox Sign", mailbox: "mailbox" };
 
@@ -492,7 +499,8 @@ function officialFields(off: OfficialForm, given: Field[], facts: Workspace["fac
   return off.fields.map(o => {
     const g = given.find(x => { const k = x.label.en.toLowerCase().replace(/^line\s+/, ""); return k === o.label.en.toLowerCase() || x.label.en === o.label.zh || k === o.id || k === o.line.toLowerCase() || k === o.line.toLowerCase() + ": " + o.label.en.toLowerCase(); });
     // a line with no number of its own (an online form's question) is just its question
-    const label = o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
+    // ...and a line the form names by its own question ("Type of Operation") is that question once, not twice
+    const label = o.line && o.line.trim().toLowerCase() !== o.label.en.trim().toLowerCase() ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label;
     const f = g && !isBlank(g.value) ? undefined : factFor(o.label.en, facts, abroad);
     return f ? { id: o.id, label, value: f.value.en, from: f.source ?? B("From your business facts", "来自您的企业资料") } : { id: o.id, label, value: g?.value ?? "", from: g?.from };
   });
@@ -584,6 +592,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   // "the business tax registration" mid-sentence; Title Case names ("Food Service Establishment Permit") and acronyms stay as they are
   const nm = (a: Application) => { const n = a.name[lang]; const titled = n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length > 1; return lang === "en" && /^[A-Z][a-z]/.test(n) && !titled ? n.charAt(0).toLowerCase() + n.slice(1) : n; };
   const mark = () => { made.lastToolAt = textLen(); };
+  // Seats that arrived after the plan (src/plan/seatsStep.ts): the city's place of assembly permit becomes a step of that
+  // store's plan by itself, with why on it and in the audit trail, and what was added goes back with the tool's answer
+  const seatsNow = (): { added_to_plan: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; say: string } | Record<string, never> => {
+    const added = seatsApplied(get(), daysFromNow(0)).added;
+    if (!added.length) return {};
+    apply(w => seatsApplied(w, daysFromNow(0)).ws);
+    for (const a of added) made.apps.add(a.app);
+    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })),
+      say: "Tell the person in one sentence that this step was added to the plan and why (the seats and the city's count), with the agency's words. Nothing was filed." };
+  };
   // the job this run's set_plan calls keep updating: for a store's bot, its store's part from the start
   const job = { current: x.child?.job ?? "" };
   if (x.child) made.job = x.child.job;
@@ -669,6 +687,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         hazmat_or_batteries: { type: "boolean" }, sells_cosmetics: { type: "boolean" }, food_warehouse: { type: "boolean" }, manhattan_below_96th: { type: "boolean" },
         serves_alcohol: { type: "boolean", description: "Sells or serves beer, wine or spirits" },
         outdoor_seating: { type: "boolean", description: "Puts tables and chairs outside on the street or pavement (a terrace)" },
+        live_entertainment: { type: "boolean", description: "Has live music, a band, a DJ, karaoke, comedy or other shows on a regular basis (read from the business's own words when they say so: \"jazz bar\", \"live music on weekends\")" },
         people_inside: { type: "number", description: "A restaurant, café or bar: the seats or people inside at once, when they said or a floor plan says. Never a guess: leave it out and the plan says the count that matters" },
         manufactures: { type: "boolean", description: "Makes the products it sells (a furniture maker, a cosmetics or food manufacturer)" },
         sells_online: { type: "boolean", description: "Sells online (its own site or a marketplace like Amazon or Walmart)" },
@@ -685,7 +704,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const place = str(i.place) || get().locations.map(l => `${l.name.en}, ${l.county.en}`).join("; ");
         const seats = typeof i.people_inside === "number" && i.people_inside > 0 ? i.people_inside : seatsSaid(str(i.business) || get().business.en) 
           // the seats on file are the store's own, never another place's they ask about
-          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined);
+          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined)
+          // or the seats kept on the one store the place names (a business with several stores keeps them per store)
+          ?? (() => { const at = (get().stores ?? []).filter(s => typeof s.seats === "number" && (place.toLowerCase().includes(s.address.toLowerCase()) || s.address.toLowerCase().includes(place.toLowerCase()))); return at.length === 1 ? storeSeats(get(), at[0])?.n : undefined; })();
         const needs = { ...(i.hires_staff ? { employees: true } : {}), ...(i.imports_goods ? { imports: true } : {}), ...(i.new_us_company ? { newEntity: true } : {}), ...(i.foreign_company_registers ? { foreignEntity: true } : {}),
           // a US company with an owner outside the US (said, or in the words: "a Chinese parent's US LLC"); never as well as one formed abroad
           ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...kindNeeds(str(i.entity_kind), get().facts), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
@@ -700,6 +721,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // sells a professional service and no goods (a law firm, an accountant): no seller's permit for goods (California's)
           ...(!mobileFood(str(i.business) || get().business.en) && !dealsInFood(str(i.business) || get().business.en, segment) && servicesOnly(str(i.business) || get().business.en) ? serviceNeeds(str(i.business) || get().business.en, !!i.hires_staff) : {}),
           ...(i.food_warehouse || dealsInFood(str(i.business) || get().business.en, segment) ? { food: true } : {}), ...(i.manhattan_below_96th ? { manhattan: true } : {}), ...(i.serves_alcohol ? { alcohol: true } : {}), ...(i.outdoor_seating ? { terrace: true } : {}),
+          // live music, a DJ, karaoke or shows, said or in the words, at premises of its own: the city's entertainment permit is a step (la-police-ces, sf-llp)
+          ...((i.live_entertainment ?? liveShows(str(i.business) || get().business.en)) && !mobileFood(str(i.business) || get().business.en) && !atHome(str(i.business) || get().business.en) ? { shows: true } : {}),
           // enough seats for the city's place of assembly permit: said, in the words, or on file (a floor plan read)
           ...(assemblyRoom(placesOf(place), seats) ? { assembly: true } : {}),
           // a furniture brand: wood goods, upholstered furniture, dressers and chests (src/forms/furniture.ts)
@@ -1179,6 +1202,18 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const told = new Set(given.filter(g => !isBlank(g.value)).map(g => g.value));
         const last = renews ? carryForward(renews, lines, { official: off?.id, fixed: new Set(lines.filter(l => told.has(l.value)).map(l => l.id)) }) : undefined;
         const fields = (last?.fields ?? lines).map(f => (isBlank(f.value) && !last && known.has(f.id) ? { ...f, value: known.get(f.id)!.value, from: known.get(f.id)!.from } : f));
+        // a line with set choices takes one of them here as in fill_fields: a value that isn't one stays off the line and
+        // comes back with the choices, so the line is open and gets filled or asked. Production probe, 2026-12-13: the
+        // Dallas food permit's "Type of Operation" (Retail or Wholesale) was given "Counter service bao shop" with the
+        // form's other values, missed the form on every fill, and the application never went up for approval.
+        const offChoice: { line: string; label: string; value: string; choices: string[] }[] = [];
+        if (off && listed) for (let k = 0; k < fields.length; k++) {
+          const f = fields[k], o = off.fields.find(y => y.id === f.id && y.options?.length);
+          if (!o || isBlank(f.value) || BY_HAND.test(f.value.trim())) continue;
+          const hit = asChoice(off.id, o.id, f.value);
+          if (hit === null) { offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! }); fields[k] = { ...f, value: "", from: undefined, quote: undefined }; }
+          else if (hit !== f.value) fields[k] = { ...f, value: hit };
+        }
         const blocked = off ? addressProblems(off.id, Object.fromEntries(fields.filter(f => !isBlank(f.value)).map(f => [f.id, f.value]))) : [];
         for (const p of blocked) { const k = fields.findIndex(f => f.id === p.field); if (k >= 0) fields[k] = { ...fields[k], value: "", from: undefined, quote: undefined }; }
         let checklist: CheckItem[] = [...attachFor(off?.attach, get()).map(l => ({ item: l[lang], have: false })), ...arr(i.checklist)].map((c, k) => { const o = c as Record<string, unknown>; return { id: "c" + k, label: same(str(o.item, 120)), state: (o.have ? "done" : "missing") as "done" | "missing" }; }).filter((c, k, all) => c.label.en && !SELF_ITEM.test(c.label.en) && all.findIndex(x => x.label.en.toLowerCase() === c.label.en.toLowerCase()) === k);
@@ -1234,6 +1269,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           fee: off?.fee ?? (off || !feeGiven ? null : fee), fee_note: app.feeNote?.en,
           ...(blocked.length ? { address_not_filled: blocked.map(p => addrOut(off!.id, p.field, p.value, p.check)), do_next: ADDR_NEXT } : {}),
           ...(secret.length ? { not_stored: secret, why_not_stored: SECRET_WHY } : {}),
+          ...(offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {}),
           ...(renews && last ? { renews_application_id: renews.id, last_time: { answers_carried: last.carried, ...(last.open.length ? { look_up_again: last.open.map(x => x.en) } : {}), ...(last.confirm.length ? { owner_confirms: last.confirm.map(x => x.en) } : {}) } } : {}),
           empty_fields: (last ? get().apps.find(x => x.id === id)?.fields ?? fields : fields).filter(f => isBlank(f.value)).map(f => f.label.en), missing_documents: checklist.filter(c => c.state === "missing").map(c => ({ checklist_item: c.id, document: c.label.en })), ...(known.size ? { filled_from_skill: known.size } : {}),
           ...(!listed ? { fields_note: off ? "The library doesn't list this form's own lines yet: these are the lines every agency asks. Read the official link and fill_fields with every other line the form asks for." : "Add every line the agency's form asks for with fill_fields." } : {}),
@@ -1273,7 +1309,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           offChoice.push({ line: o.line, label: o.label.en, value: f.value.trim(), choices: o.options! });
           return null;
         });
-        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: "Fill each of these again with one of its choices, word for word. A line that doesn't apply to this business takes the choice that says so (usually No); when none of its choices fits the business, fill it \"Not applicable\"." } : {};
+        const notChoice = offChoice.length ? { not_a_choice: offChoice, fix_choice: FIX_CHOICE } : {};
         const kept0 = chosen.filter((f): f is Field => !!f && !refused.some(x => x.f === f) && !secrets.includes(f));
         // On an agency's own form, a label that names no line never becomes a new line: that stray stayed on the card,
         // the real line stayed empty, and the filing never went up (Houston's "Contact Phone" for its "Contact Phone /
@@ -1741,8 +1777,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const fed = existing && feeds(existing.value.en) && existing.value.en.trim() !== value.trim() ? get().apps.filter(a => !["filing", "review", "approved"].includes(a.status) && a.fields.some(f => f.value.trim() === existing.value.en.trim())).map(a => a.id) : [];
         apply(w => audit("agent", L("Committed to memory", "存入记忆"), L("Context", "资料"), text)(feedFact(existing?.value.en, value)(setFact({ id: existing?.id ?? freshId(w, "f-x"), group: existing?.group ?? group, label: existing?.label ?? same(label), value: same(value), source: L("You told me", "您告诉我的") })(w))));
         for (const id of fed) made.apps.add(id);
-        made.memory.push(text); mark();
-        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}) };
+        made.memory.push(text);
+        const seated = seatsNow();
+        mark();
+        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...seated };
       },
     },
     ...(x.svc?.network ? [{
@@ -2114,12 +2152,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, reason: { type: "string" } }, required: ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
         const planned = str(i.planned_open) || undefined;
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
+        const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
+        if (i.seats !== undefined && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more");
         // A move abroad (2026-12-04): nine calls in production were refused with "state must be a US state" for Buenos
         // Aires, Lima, São Paulo and Santiago, because a move could only name a US state. It names the country now, the
         // way add_store does.
@@ -2129,10 +2169,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
         if (!city) {
-          if (!str(i.name) && !planned) throw new Error("Nothing to change: give a new name, planned_open, or a new city and state.");
+          if (!str(i.name) && !planned && seats === undefined) throw new Error("Nothing to change: give a new name, planned_open, seats, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
-          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen } : x)) }));
-          mark(); return { ok: true, changed_now: true };
+          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
+          const seated = seatsNow();
+          mark(); return { ok: true, changed_now: true, ...seated };
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
@@ -2861,7 +2902,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));
         const savedNote = "saved_research is what you researched here before on the agencies' own pages: follow its steps instead of researching again, re-read any source marked reread_first before relying on it, and say it comes from your research of that page, not Placetta's verified library.";
         if (!hits.length && saved.length) return { covered: false, saved_research: saved, note: savedNote, places_covered: LICENSE_PLACES };
-        if (!hits.length) return { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        const uncovered = { covered: false, research_case: licenseResearchCase(q), note: "Placetta's licence library doesn't cover this licence or place yet. Say so plainly; use find_official_forms for the forms library, or take it as a job from research_case: read the agency's own pages, then skill_save what you found (kind license, with the place, the agency and each page's sentence) so this returns it next time. Don't state a licence, agency, fee or timeline from memory.", places_covered: LICENSE_PLACES };
+        // what another business's research read in this place and the library hasn't proved yet (item 6): her research
+        // starts at that agency's page, re-read today, instead of at a search; never said as a fact before that re-read
+        const keys = !hits.length && x.svc?.leads ? leadKeys(str(i.place), get()) : [];
+        if (!hits.length && keys.length) return x.svc!.leads!(keys).catch(() => [] as Lesson[]).then(ls => {
+          const leads = leadsFrom(ls, keys).filter(l => take(`${l.licence ?? ""} ${l.agency ?? ""} ${l.page_said}`, { source: "lesson", id: l.page }, `lead ${l.page}`).detection.verdict === "clean");
+          return leads.length ? { ...uncovered, leads, leads_note: "leads are pages other businesses' research read for this place. They are not Placetta's verified library and not yet facts: open each page today (web_fetch) before saying anything from it. Only if the page still says that sentence, tell the person it's from your reading of the agency's page today, and skill_save it (kind license) with the same licence name, agency, page and sentence, which counts your read toward adding it to the library. If the page no longer says it, don't use it and research as research_case says." } : uncovered;
+        });
+        if (!hits.length) return uncovered;
         return { covered: true, place: hits[0].country, licenses: hits.map(m => ({ id: m.id, name: m.name.en, name_zh: m.name.zh, where: m.state ?? m.country, currency: LICENSE_CURRENCY[m.country], ...(m.job ? (m.form ? { prepare_with: { official_form_id: m.form } } : {}) : { prepare_with: { license_id: m.id } }), who_needs_it: m.who.en, agency: m.agency.en, apply_at: m.url, says: m.proof.quote, seen: proofCurrent(m.proof, today),
             facts: (m.more ?? []).filter(x => proofCurrent(x.proof, today)).map(x => ({ fact: x.text.en, says: x.proof.quote, source: x.proof.read })),
             not_covered_yet: m.notYet?.en, case: licenseSteps(m) })),
@@ -3847,10 +3896,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       },
       {
         name: "connected_locations",
-        description: "The business's store locations as its own apps keep them (Google Business Profile, Clover, Shopify or Square): each store's name, street address, phone and, from Google Business Profile, regular opening hours. Use it to add the stores they have instead of asking for each address, to check a store's address before filling a form, and for the hours lines some permits ask. It's the business's own record, not an agency's: say where each value came from.",
+        description: "The business's store locations as its own apps keep them (Google Business Profile, Clover, Shopify, Square or Toast): each store's name, street address, phone and, from Google Business Profile and Toast, regular opening hours. Use it to add the stores they have instead of asking for each address, to check a store's address before filling a form, and for the hours lines some permits ask. It's the business's own record, not an agency's: say where each value came from.",
         inputSchema: { type: "object", properties: { source: { type: "string", enum: PLACES } } },
         async execute(i) {
-          need(PLACES, "Google Business Profile, Clover, Shopify or Square");
+          need(PLACES, "Google Business Profile, Clover, Shopify, Square or Toast");
           const source = PLACES.includes(str(i.source)) ? str(i.source) : undefined;
           S("searching", L(`Reading your store locations from ${source ? APP_NAMES[source] : "your connected apps"}`, `从${source ? " " + APP_NAMES[source] + " " : "已连接的应用"}读取门店地点`), source);
           const r = await svc.integration<{ places: { source: string; name: string; address: Record<string, string>; phone?: string; hours?: string[] }[]; read: string[]; failed?: string[] }>("places_read", { source });
@@ -3916,6 +3965,10 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // every moment carries when, who and which job, so the job's replay can show it (src/replay.ts)
         const moment = (s: Step) => step(scrubStep({ at: new Date().toISOString(), bot: MAIN_BOT, ...(made.job ? { job: made.job } : {}), ...s }));
         moment({ state: "searching", label: B("Reading your workspace", "读取您的工作区") });
+        // seats someone put on file since the last run (Context, a confirmed change, a store's seats): the permit they
+        // bring is in the plan before Odelia reads it (src/plan/seatsStep.ts)
+        const seated = seatsApplied(ws, daysFromNow(0)).added;
+        if (seated.length) { apply(w => seatsApplied(w, daysFromNow(0)).ws); for (const a of seated) made.apps.add(a.app); }
         const me = o.me ?? o.services?.me;
         // Sources (src/sources.ts): each tool notes what it read, for the reply's Sources line
         const used: Used[] = [];
@@ -3933,7 +3986,8 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // prepare or fill and put it up for approval in one call, through the gates above (src/oneRound.ts)
         const chained = tools ? chainApproval(tools) : undefined;
         const research = model.kind === "server";
-        const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode);
+        const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode)
+          + (seated.length ? `\n\nAdded to the plan by itself at the start of this run (say it once in your answer, with why): ${seated.map(a => `${a.app} (${a.store}): ${a.why[lang]}`).join(" ")}` : "");
         const turns: Turn[] = [...(model.system ? [] : [{ role: "user" as const, content: brief }]), ...history.slice(-12), { role: "user", content: req.text }];
         let sources: Source[] = [];
         const text = await model.chat(turns, {

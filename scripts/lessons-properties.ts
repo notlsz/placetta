@@ -21,6 +21,7 @@ import { atHome, dealsInFood, eventStall, imports, mobileFood, previewPlan, sell
 import { servedOut, tradeFirst } from "../src/forms/served";
 import { tradesOf } from "../src/forms/trades";
 import { firmTwin } from "../src/forms/twins";
+import { needsCredential } from "../src/staffRoster";
 import ROUTES from "../src/forms/filingRoutes.json";
 import PROOF_CHECKS from "../src/forms/proofChecks.json";
 import { KIND_FACTS, kindFactsAt } from "../src/forms/kinds";
@@ -28,7 +29,7 @@ import { DEST } from "../supabase/functions/file/destinations";
 import { gloveUntilOn, handBackDue, rerouteToGlove, TEAM_HAS } from "../supabase/functions/file/logic";
 import FILING_ROUTES from "../src/forms/filingRoutes.json";
 import { STANDING, STANDING_NONE, STANDING_UNREAD } from "../src/forms/foreignStanding";
-import { KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
+import { COUNTIES, KNOWN_TOWNS, LOUISIANA_TOO, US_STATE_CODES, US_STATE_NAMES, countyFor, losAngelesNames } from "../src/forms/usplace";
 import { FORMATION_SIBLINGS, FORMATION_DEST } from "../supabase/functions/file/dest/formation";
 import { checkPays, checkPayee, CHECK_PAYEE_MAX, envFrom, mailTo, pick as route, secretOn } from "../supabase/functions/file/logic";
 import { envelopeName, LOB_NAME, lobAddress } from "../supabase/functions/file/paper";
@@ -84,6 +85,7 @@ import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
 import { runInNewContext } from "node:vm";
@@ -433,6 +435,54 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ([name, ok, out]) => (!!out && ok(out)) || `${name}: ${out ? out.length + " entries" : "no output " + py.stderr.slice(0, 200)}`);
 }
 
+// 2026-12-12: Spain's Seguridad Social answered its employer registration page in English, where it had answered in
+// Spanish that afternoon, and the Spanish sentence the row quotes was called gone by the re-read, then reported as a
+// changed rule by the nightly sweep. Its cache keeps one language per address, whoever asks. A real page without the
+// sentence is asked again in its country's own language, then in English, each at its own address and then at one no
+// cache holds; a sentence in no reading is still gone, and a page whose address names no one language is asked in
+// English only. `pages`: what the site answers by language ("es"), and past its cache ("es+") when that differs.
+{
+  const es = "Inscripción del empresario. Las comunicaciones de solicitud de Código de Cuenta de Cotización deberán formalizarse mediante los siguientes modelos:";
+  const en = "Employer Registration. Applications for Contribution Account Codes must be formalised by filling in the following forms:";
+  const ES = "es-ES,es;q=0.9", EN = "en-US,en;q=0.9", DE = "de-DE,de;q=0.9";
+  const cases: [string, string, string, Record<string, string>, boolean, [string, boolean][]][] = [
+    ["Spain's page as it was that night: the cache holds English, the site answers Spanish", "https://www.seg-social.es/wps/portal/wss/internet/Empresarios/Inscripcion/1227/1234", "deberán formalizarse mediante los siguientes modelos:", { es: en, "es+": es, en }, true, [[ES, false], [ES, true]]],
+    ["a site that answers by language at its own address", "https://www.seg-social.es/x", "deberán formalizarse mediante los siguientes modelos:", { es, en }, true, [[ES, false]]],
+    ["Spain's page, English sentence, Spanish by default", "https://www.seg-social.es/x", "must be formalised by filling in the following forms:", { es, en }, true, [[ES, false], [ES, true], [EN, false]]],
+    ["a sentence in no reading is gone", "https://www.seg-social.es/x", "Este párrafo ya no está.", { es, en }, false, [[ES, false], [ES, true], [EN, false], [EN, true]]],
+    ["a .gov page is asked in English only", "https://www.irs.gov/x", "deberán formalizarse", { es, en }, false, [[EN, false], [EN, true]]],
+    ["Germany's page, German sentence", "https://www.berlin.de/x", "Das Gewerbe ist anzuzeigen.", { de: "Hinweis. Das Gewerbe ist anzuzeigen.", en: "Notice. The trade must be notified." }, true, [[DE, false]]],
+    ["a reading that couldn't be fetched finds nothing", "https://www.seg-social.es/x", "deberán formalizarse", {}, false, [[ES, false], [ES, true], [EN, false], [EN, true]]],
+  ];
+  const answer = (pages: Record<string, string>, lang: string, fresh: boolean) => (fresh ? pages[lang.slice(0, 2) + "+"] : undefined) ?? pages[lang.slice(0, 2)];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor url,quote,pages in json.load(sys.stdin):\n    asked=[]\n    def fetch(lang,new):\n        asked.append([lang,new]); t=(pages.get(lang[:2]+'+') if new else None) or pages.get(lang[:2]); return (t,'200') if t else (None,'000')\n    out.append([m.other_language(fetch,url,quote) is not None,asked])\nprint(json.dumps([out,m.fresh('https://a.gov/p'),m.fresh('https://a.gov/p?x=1#top'),m.OWN_LANGUAGE,m.ENGLISH]))"],
+    { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const said = py.status === 0 ? JSON.parse(py.stdout) as [[boolean, [string, boolean][]][], string, string, Record<string, string>, string] : null;
+  forEvery("re-read: a page that answers in another language is asked in its country's own, then in English, past the site's cache, before its sentence is called gone", cases.map((c, i) => [c[0], c[4], c[5], said?.[0][i]] as const),
+    ([name, found, asked, out]) => (!!out && out[0] === found && JSON.stringify(out[1]) === JSON.stringify(asked)) || `${name}: ${out ? JSON.stringify(out) : "no output " + py.stderr.slice(0, 200)}`);
+  // the nightly sweep is a second reader with the same blind spot: it reported the same row as a changed rule two hours
+  // later (issue "Quality sweep: facts to re-read", 2026-12-12). It asks the same way, from the same table.
+  const pad = "<p>" + "The department reviews each application in the order received and answers by mail. ".repeat(20) + "</p>";
+  const swept = await Promise.all(cases.map(async c => { const asked: [string, boolean][] = [];
+    const f = await sweepInLanguages({ id: "x", url: c[1], quote: c[2], checked: "2026-12-01" }, { status: 200, text: pad + "<p>Otra cosa.</p>" },
+      async (lang, fresh) => { asked.push([lang, fresh]); const t = answer(c[3], lang, fresh); return t ? { status: 200, text: pad + `<p>${t}</p>` } : { status: 0, text: "" }; }, "2026-12-01");
+    return [f === null, asked] as const; }));
+  forEvery("sweep: a page that answers in another language is asked in its country's own, then in English, past the site's cache, before its sentence is reported changed", cases.map((c, i) => [c[0], c[4], c[5], swept[i]] as const),
+    ([name, found, asked, out]) => (out[0] === found && JSON.stringify(out[1]) === JSON.stringify(asked)) || `${name}: ${JSON.stringify(out)}`);
+  const once = await Promise.all(([["Sentence here.", "<p>Sentence here.</p>"], ["", "<p>The fee is $70.</p>"]] as const).map(async ([quote, text]) => { let n = 0;
+    await sweepInLanguages({ id: "x", url: "https://www.seg-social.es/x", quote, checked: "2026-12-01", ...(quote ? {} : { fee: 85 }) }, { status: 200, text: pad + text }, async () => { n++; return { status: 200, text: "" }; }, "2026-12-01");
+    return [quote || "fee", n] as const; }));
+  forEvery("sweep: a sentence the first read finds is asked for once, and a fee check never asks again", once, ([what, n]) => n === 0 || `${what}: ${n} more reads`);
+  forEvery("re-read and sweep: both readers ask from one table of languages, and a fresh address is the same page with one more parameter", [said], t =>
+    (!!t && JSON.stringify([t[3], t[4]]) === JSON.stringify([OWN_LANGUAGE, ENGLISH]) && /^https:\/\/a\.gov\/p\?_=\d+$/.test(t[1]) && /^https:\/\/a\.gov\/p\?x=1&_=\d+#top$/.test(t[2])
+      && freshAddress("https://a.gov/p", 7) === "https://a.gov/p?_=7" && freshAddress("https://a.gov/p?x=1#top", 7) === "https://a.gov/p?x=1&_=7#top") || (t ? `${t[1]} ${t[2]}` : "no output " + py.stderr.slice(0, 200)));
+  // and the request itself carries the language: the header is on curl's line only when a language is asked for
+  const src = readFileSync("scripts/eval/proof-read.py", "utf8"), run = readFileSync("scripts/qa/run.ts", "utf8");
+  forEvery("re-read and sweep: the language asked for goes on the request, and a first read names none", [src], t =>
+    (/\*\(\["-H", "Accept-Language: " \+ lang\] if lang else \[\]\)/.test(t) && /def text_of\(url, ua=UA, lang=None\)/.test(t) && /other_language\(in_language, url, p\["quote"\]\)/.test(t)
+      && /\.\.\.\(lang \? \{ "accept-language": lang \} : \{\}\)/.test(run) && /sweepInLanguages\(p, pg, \(lang, fresh\) => get\(p\.url, lang, fresh\)/.test(run)) || "a reader no longer sends Accept-Language, or no longer asks");
+}
+
 // 2026-12-09 (evening): the autonomy builder read its two new proofs (San Francisco's grease page) and the script, run
 // for real, wrote a log 363 entries shorter: it kept the old log keyed by page and sentence, so every pair of proofs
 // quoting one sentence from one page (a form and a kind's note, a form and its fee) came back as one. Run end to end on
@@ -473,12 +523,41 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     ["an English sentence still needs its own words", "norm", JSON.stringify(["The permit is valid for two years.", "The permit is valid for three years."]), false],
     ["a site's stand-in page while it is down is not a reading", "walled", JSON.stringify("Portail de secours | Portail de secours de la Direction Générale des Douanes et Droits Indirects " + filler), true],
     ["a real page of that length is a reading", "walled", JSON.stringify("Le numéro EORI " + filler), false],
+    // 2026-12-11: Poland's Biznes.gov.pl answered 200 with its maintenance page, in Polish, and its KRS sentence was
+    // called gone: a site's stand-in says so in the site's own language
+    ["Poland's maintenance page is not a reading", "walled", JSON.stringify("Prace serwisowe | Biznes.gov.pl Prace serwisowe Strona Biznes.gov.pl jest czasowo niedostępna. Przepraszamy za niedogodności i prosimy o cierpliwość. " + "Portal Biznes.gov.pl powstał w ramach projektu Konto przedsiębiorcy, usługi online dla firm w jednym miejscu. ".repeat(15)), true],
+    ["a real Polish page of that length is a reading", "walled", JSON.stringify("Musisz uzyskać wpis do rejestru przedsiębiorców w Krajowym Rejestrze Sądowym (KRS). " + "Rejestracja spółki odbywa się przez portal S24 lub system PRS. ".repeat(28)), false],
+    ["a German, a Spanish and a Japanese stand-in are not readings", "walled", JSON.stringify("Wartungsarbeiten: Diese Seite ist vorübergehend nicht erreichbar. " + "Wir bitten um Ihr Verständnis und sind in Kürze wieder für Sie da. ".repeat(25)), true],
+    ["nor a Spanish one", "walled", JSON.stringify("Sitio en mantenimiento. " + "Disculpe las molestias, volveremos en breve con todos los servicios. ".repeat(25)), true],
+    ["nor a Japanese one", "walled", JSON.stringify("ただいまメンテナンス中です。" + "ご不便をおかけして申し訳ございません。しばらくしてからもう一度アクセスしてください。".repeat(40)), true],
   ];
   const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nprint(json.dumps([(m.norm(a[0]) in m.norm(a[1])) if f=='norm' else bool(m.walled(a)) for f,a in d]))"],
     { input: JSON.stringify(cases.map(c => [c[1], JSON.parse(c[2])])), encoding: "utf8" });
   const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
   forEvery("re-read: a Chinese sentence a tag splits is found, and a site's stand-in page while it is down keeps the last reading", cases.map((c, i) => [c[0], c[3], got[i]] as const),
     ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+}
+
+// 2026-12-11 (the fixing task's re-read): Louisiana's health department answered "HTTP Error 404" at every address, its
+// home page included, and two of its pages were listed as moved, to be found at a new address that didn't exist. A page
+// that answers 404 is moved only while its site's home page still answers (scripts/eval/proof-read.py whole_site).
+{
+  const cases: [string, string, string, Record<string, string>, boolean][] = [
+    ["a page and its home page both 404: the site is down, nothing moved", "https://ldh.example.gov/page/619", "404", { "https://ldh.example.gov/": "404" }, true],
+    ["a home page that refuses (403) or errors (503) is the same", "https://a.example.gov/x.pdf", "410", { "https://a.example.gov/": "503" }, true],
+    ["a page gone from a site whose home page answers has moved", "https://www.tceq.example.gov/permitting/stormwater/industrial", "404", { "https://www.tceq.example.gov/": "200" }, false],
+    ["a timeout or a wall on the page is not asked of the home page", "https://b.example.gov/x", "000", { "https://b.example.gov/": "404" }, false],
+    ["a home page is not checked against itself", "https://c.example.gov/", "404", { "https://c.example.gov/": "404" }, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nd=json.load(sys.stdin)\nout=[]\nfor url,status,roots in d:\n    m.SITES.clear(); out.append([bool(m.whole_site(url,status,lambda u,ua:(None,roots.get(u,'000')))), m.unread_note.__name__])\nprint(json.dumps(out))"],
+    { input: JSON.stringify(cases.map(c => [c[1], c[2], c[3]])), encoding: "utf8" });
+  const got: [boolean, string][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answers not found is moved only while its site's home page still answers", cases.map((c, i) => [c[0], c[4], got[i]?.[0]] as const),
+    ([name, want, out]) => out === want || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 200) : out}`);
+  // and the committed log says so: no page is listed as moved whose note names its whole site
+  const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; note?: string }[];
+  forEvery("re-read: a whole site answering not found is carried on its last-seen day, in those words", log.filter(e => /^the whole site answered/.test(e.note ?? "")),
+    e => /^the whole site answered HTTP 4\d\d, its home page too, on \d{4}-\d\d-\d\d; last seen \d{4}-\d\d-\d\d$/.test(e.note ?? "") || `${e.id}: ${e.note}`);
 }
 
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
@@ -5662,6 +5741,78 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     const run = spawnSync("bash", ["-c", `set -o pipefail; node --input-type=module -e '${prog}' | (sleep 0.2; wc -c)`], { encoding: "utf8" });
     return (run.status === code && Number(run.stdout.trim()) === 400008) || `exit ${run.status}, ${run.stdout.trim()} of 400008 bytes arrived`;
   });
+}
+
+// 2026-12-11 "The Plumbers Arms": a pub, bar, café or burger place named for a trade got that trade's licence step
+// ("Bricklayers Arms pub", "Handyman Burger", "Trucking Café", "Gold Buyers Bar", "Locksmith Tavern"); a trade's firm
+// that serves bars, a bar's own security firm and a pharmacy with a café keep their trade.
+{
+  const PLACES = ["Houston, TX", "Los Angeles, CA", "New York, NY", "Chicago, IL"];
+  const EATERIES = ["The Plumbers Arms", "The Plumbers Arms pub", "Bricklayers Arms pub", "Bricklayers Tavern", "The Stonemason Pub", "Stonemason Brewing",
+    "Electricians Bar", "Roofers Pub", "Roofing Bar", "Locksmith Tavern", "The Locksmith Pub", "Handyman Burger", "Handyman's Pub", "Handyman Coffee",
+    "The Handyman Bar", "Trucking Café", "Trucking Pizza", "Freight Lines Cafe", "Gold Buyers Bar", "Gold Buyer coffee", "Patio Builders Bar",
+    "Fence Builders Café", "Shed Builders Coffee", "Garage Builders Pizza"];
+  forEvery("a pub, bar, café or burger place named for a trade takes none of its licence steps (The Plumbers Arms, Handyman Burger, Trucking Café)",
+    EATERIES.flatMap(w => PLACES.map(at => [w, at] as const)), ([w, at]) => {
+      const got = previewPlan(w, at, undefined, { today: "2026-12-11" }).apps.map(a => a.id).filter(i => i.startsWith("pv-g-trade-"));
+      return (!tradesOf(w).length && !got.length) || `${w} in ${at}: trades ${tradesOf(w).join("+")} steps ${got.join(",")}`;
+    });
+  forEvery("a trade's firm that names a bar or café as its client or beside its own trade keeps its trade (Plumbing for bars, Bar security, Pharmacy & café)",
+    [["Plumbing for bars", "contractor"], ["Electrician for restaurants", "contractor"], ["Restaurant plumber", "contractor"], ["Bar plumbing", "contractor"],
+      ["Coffee shop electrician", "contractor"], ["Bar security", "security"], ["Pub security company", "security"], ["Restaurant insurance", "insurance"],
+      ["Pharmacy & café", "pharmacy"], ["Smith Trucking", "motorCarrier"], ["Taxi company", "forHire"], ["Antique store", "secondhand"], ["Handyman", "contractor"]] as const,
+    ([w, k]) => tradesOf(w).includes(k) || `${w}: trades ${tradesOf(w).join("+") || "none"}`);
+}
+
+/* 2026-12-12: on a phone the first tap on a picker with a search line swapped its field for the search line and back
+   inside the tap (the width was learned one render after the menu opened). Chromium 141 then pressed the label around
+   the removed field, the new field took a second click, and the sheet closed as it opened. The width is known before
+   the first render and read again by everything that opens the menu. The walk checks it in a browser
+   (scripts/qa-walk.mjs pickFirst); this holds the three places in the source. */
+{
+  const src = readFileSync("src/Picker.tsx", "utf8");
+  const opens = src.split("\n").filter(l => /setOpen\((?:true|o => !o)\)/.test(l)).map(l => l.trim().slice(0, 160));
+  forEvery("picker: the phone's width is known before the first render (useState(narrowNow)), so the field a tap lands on is never swapped for the search line and back inside the tap",
+    [src], x => /const \[phone, setPhone\] = useState\(narrowNow\)/.test(x) && /const narrowNow = \(\) => typeof window !== "undefined" && window\.innerWidth <= 640/.test(x) || "src/Picker.tsx no longer starts `phone` from the window's width");
+  forEvery("picker: everything that opens the menu (a tap, a key) reads the width in the same breath as it opens",
+    opens.length >= 2 ? opens : ["the picker's opening lines weren't found in src/Picker.tsx"], line => /setPhone\(narrowNow\(\)\);\s*setOpen\(/.test(line) || `"${line}" opens the menu without reading the width first`);
+}
+
+/* 2026-12-11 (bug hunt): a server's job title read in English and Simplified Chinese only, and an owner who cooks read
+   by "owner" alone. Square and Toast keep job titles in the crew's own words; the RBS list and the Texas and Illinois
+   food handler lists are made from them. */
+{
+  forEvery("roster: a server, bartender or manager titled in Traditional Chinese, Spanish, French, German, Korean, Japanese, Vietnamese or as Mgr/GM is on California's RBS list",
+    ["服務員", "調酒師", "經理", "領班", "Mesero", "Mesera", "Cantinero", "Camarero", "Gerente", "Encargada", "Serveur", "Gérant", "Kellnerin", "Barkeeper", "바텐더", "매니저", "バーテンダー", "店長", "Phục vụ", "Quản lý", "Garçom", "GM", "Asst. Mgr", "Bar Mgr"],
+    j => needsCredential("ca-abc-rbs", [j]) || `${j}: left off the RBS list`);
+  forEvery("roster: a cook, a host, a busser, a dishwasher or a barista is never put on the RBS list",
+    ["Cook", "Host", "Busser", "Dishwasher", "Barista", "Cocinero", "厨师", "廚師"], j => !needsCredential("ca-abc-rbs", [j]) || `${j}: on the RBS list`);
+  forEvery("roster: an owner, driver or office worker whose title also names food work is on the Texas and Illinois food handler lists",
+    ["Owner/Chef", "Chef-Owner", "Owner & Cook", "Owner, Line Cook", "老板兼厨师", "Driver / Cook", "Kitchen admin", "Dueño y cocinero"],
+    j => (needsCredential("tx-food-handler", [j]) && needsCredential("il-food-handler", [j])) || `${j}: left off the food handler list`);
+  forEvery("roster: an accountant, driver, security or office worker titled in Traditional Chinese or Spanish is not on a food handler list (and Payroll prep, server admin are no food work)",
+    ["會計", "司機", "Contador", "Chofer", "Repartidor", "Seguridad", "Oficina", "辦公室", "Payroll prep", "IT support / server admin", "Owner", "Bookkeeper"],
+    j => !needsCredential("tx-food-handler", [j]) || `${j}: on the food handler list`);
+}
+
+/* 2026-12-12 (bug hunt): Florida's food manager list (bbcd94e72) read a manager's title in English and Simplified
+   Chinese only, and took an owner who manages off it by "owner" alone. Miami's crews title themselves in Spanish. */
+{
+  forEvery("roster: a manager titled in Spanish, Traditional Chinese, French, German, Korean, Japanese, Vietnamese, as Mgr/AGM or as owner and manager is on Florida's food manager list",
+    ["Gerente", "Gerente General", "Gerente de cocina", "Encargado", "Encargada", "經理", "店長", "Gérant", "Geschäftsführer", "매니저", "점장", "マネージャー", "Quản lý", "Store Mgr", "Kitchen Mgr", "Asst. Mgr", "AGM", "Owner/Manager", "Owner & GM", "Dueño y gerente", "老闆兼經理", "Manager", "Kitchen Manager", "GM", "店长", "经理"],
+    j => needsCredential("fl-food-manager", [j]) || `${j}: left off Florida's food manager list`);
+  forEvery("roster: an office, marketing, payroll or social media manager, a supervisor, a server, a cook or an owner who doesn't say they manage is never on Florida's food manager list",
+    ["Office Manager", "Marketing Manager", "Payroll Manager", "Social Media Manager", "Gerente de oficina", "Gerente de mercadeo", "辦公室經理", "办公室经理", "Shift Lead", "Supervisor", "Server", "Mesero", "Cook", "Owner", "Dueño"],
+    j => !needsCredential("fl-food-manager", [j]) || `${j}: on Florida's food manager list`);
+}
+
+/* 2026-12-12 (bug hunt): Maricopa County's food handler row (256c3c8f5) was filed under Phoenix, not the county, so a
+   restaurant in Mesa, Tempe or Scottsdale, bound by the same county code, never got it. A step a county health
+   department issues is filed under that county, so every city in it gets the step. */
+{
+  forEvery("county steps: a step whose agency is a county health department the library knows is filed under that county, so every city in it gets the step",
+    FORMS.filter(f => Object.values(COUNTIES).some(c => c.health && f.agency.en.includes(c.health.en))),
+    f => { const c = Object.values(COUNTIES).find(x => x.health && f.agency.en.includes(x.health.en))!; return f.where === c.code || f.where === c.state || `${f.id}: filed under ${f.where}, not ${c.code} (${c.en})`; });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

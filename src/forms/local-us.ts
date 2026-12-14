@@ -101,7 +101,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "sf-formula-retail", form: "Affidavit for Formula Retail Establishments", title: B("Formula retail (chain store) affidavit", "连锁零售经营声明书"),
     agency: B("San Francisco Planning Department", "旧金山规划局"), level: "city", where: "SF", segments: [R, T], unless: ["office"], method: "portal", order: 54,
-    how: B("A chain with 11 or more other locations worldwide files this with the building permit. Many neighborhood districts then require a Conditional Use hearing, and a few ban chains.", "全球另有 11 家及以上门店的连锁品牌须随建筑许可提交此声明。许多社区商业区还需召开有条件使用听证会，少数街区禁止连锁店。"),
+    how: B("Filed with the building or sign permit for a restaurant, shop or other retail use, chain or not. Planning reads it to decide whether the business is formula retail (11 or more other locations worldwide and two standardized features); a chain then needs a Conditional Use hearing in many neighborhood districts, and a few ban chains.", "餐厅、商店或其他零售用途随建筑或招牌许可提交，无论是否连锁。规划局据此判断是否属于连锁零售（全球另有 11 家及以上门店并具备两项统一特征）；连锁店在许多社区商业区需召开有条件使用听证会，少数街区禁止连锁店。"),
     pdf: "https://sfplanning.org/sites/default/files/forms/Formula_Retail_Affidavit.pdf", url: "https://sfplanning.org/resource/formula-retail-establishments", info: "https://sfplanning.org/permit/chain-stores-businesses",
     fee: null, checked: "page", fields: [],
   },
@@ -368,6 +368,11 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://pay.sandiego.gov/BTaxApp", info: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow",
     fee: null, feeNote: B("Set by the city; a per-employee Minimum Wage Enforcement Fee applies.", "由市政府核定，另按员工人数收取最低工资执法费。"),
     takes: B("Allow up to two weeks to receive the certificate.", "收到证书最长约两周。"), takesSource: SRC12("https://www.sandiego.gov/treasurer/taxesfees/btax/btaxhow"),
+    // the Treasurer's rates page says the certificate's fee is yearly (read 2026-12-11); the application's instructions
+    // speak of "the certificate expiration date" and no page gives the day, so no date is read from this line and
+    // Odelia asks for the one printed on the certificate
+    renews: B("Every year, by the date printed on the certificate.", "每年续期，日期以证书所印为准。"),
+    renewsProof: { quote: "The annual fee for the Business Tax Certificate is based on the number of employees:", read: "https://www.sandiego.gov/treasurer/taxesfees/btax/btaxfees", checked: "2026-12-11" },
     checked: "page", fields: [],
   },
   {
@@ -546,6 +551,26 @@ export const LOCAL_US: OfficialForm[] = [
     url: "https://maricopacountyaz-energovweb.tylerhost.net/apps/selfservice#/home", info: "https://www.maricopa.gov/4996/New-Application-Guidance",
     fee: null, feeNote: B("$373 to $411 a year depending on the class.", "按类别每年 373 至 411 美元。"),
     renews: B("Every year from the issue date.", "自签发之日起每年续期。"), checked: "page", fields: [],
+  },
+  {
+    // The county's Environmental Health Code, Chapter VII, Regulations 2 and 4 (Rev 08/19/2026), read with curl on 2026-12-12
+    id: "mc-food-handler", form: "Food handler training (Maricopa County Environmental Health Code, Chapter VII, each food employee)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Maricopa County Environmental Services", "马里科帕县环境服务局"), level: "county", where: "PHX", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food employee (anyone who handles, prepares, serves or sells unpackaged food, or the utensils and equipment for it) is trained in food safety within 30 days of starting food work, and the place keeps each one's proof on file. A food handler card from the county's course, an accredited (ANSI) course or another Arizona county counts; the county's and an accredited course's certificate is good for 3 years.", "每位食品从业人员（处理、制作、供应或出售未包装食品，或接触相关器具设备的人）须在开始从事食品工作后 30 天内完成食品安全培训，店内须为每人存档培训证明。县政府课程、经认证（ANSI）的课程或亚利桑那州其他县颁发的食品处理员卡均可；县政府和认证课程的证书有效期 3 年。"),
+    url: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF", info: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+    fee: null, feeNote: B("The code sets no price for it; the course sets its own.", "法规未规定费用，由培训课程自行定价。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
+  },
+
+  /* ------------------------------------------------ Albuquerque ------------------------------------------------ */
+  {
+    // The 2026 Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B) (effective November 13, 2026, per
+    // the City's ordinance page), read with curl on 2026-12-12. The City's own ordinance, so Albuquerque's limits only:
+    // Los Ranchos de Albuquerque, Tijeras and the county's unincorporated places aren't "US-ALBUQU".
+    id: "abq-food-handler", form: "Food handler card (Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B), each food employee)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("City of Albuquerque Environmental Health Department", "阿尔伯克基市环境卫生局"), level: "city", where: "US-ALBUQU", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every employee who handles open food passes a test from an approved food handler training program and holds a valid food handler card within 30 days of starting work, unless they are a Certified Food Protection Manager or don't prepare or handle time and temperature controlled food (they are trained by the business instead). Each person keeps the card on them at work, or the business keeps a copy on file.", "每位接触未包装食品的员工须在开始工作后 30 天内通过经批准的食品处理员培训课程考试，并持有有效的食品处理员卡；持有食品安全管理员认证（CFPM）的人，或不制作、不接触需控温控时食品的人除外（由店内自行培训）。每人上班时随身携带该卡，或由店内存档复印件。"),
+    url: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf", info: "https://www.cabq.gov/environmentalhealth/food-safety/food-safety-ordinance",
+    fee: null, feeNote: B("The rules set no price for it; the course sets its own.", "规则未规定费用，由培训课程自行定价。"), checked: "page", fields: [],
   },
 
   /* ------------------------------------------- Massachusetts and Boston ------------------------------------------- */
@@ -823,7 +848,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "wa-food-worker", form: "Washington State Food Worker Card", title: B("Food worker cards for staff", "员工食品从业人员卡"),
     agency: B("Washington State Department of Health, with local health departments", "华盛顿州卫生局（会同地方卫生部门）"), level: "state", where: "WA", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
-    how: B("Everyone who works with unpackaged food, food equipment or utensils takes the state training and exam, online only at foodworkercard.wa.gov or through a local health department. A new worker may start before getting the card, for up to 14 days, if the employer gives food safety training.", "凡接触未包装食品、食品设备或餐具的人员都须完成州培训和考试，在线考试仅限 foodworkercard.wa.gov，或通过地方卫生部门办理。若雇主提供食品安全培训，新员工可在取得卡前工作最多 14 天。"),
+    how: B("Everyone who works with unpackaged food, food equipment or utensils takes the state training and exam, online only at foodworkercard.wa.gov or through a local health department. Each new worker gets the card within 14 calendar days of starting; until they have it, the employer gives them food safety information or training before they handle food and keeps a record of it.", "凡接触未包装食品、食品设备或餐具的人员都须完成州培训和考试，在线考试仅限 foodworkercard.wa.gov，或通过地方卫生部门办理。每位新员工须在入职后 14 个日历日内取得此卡；取得前，雇主须在其接触食品前提供食品安全资料或培训，并留存记录。"),
     url: "https://www.foodworkercard.wa.gov", info: "https://doh.wa.gov/node/5754",
     fee: 10, feeNote: B("$10 a card.", "每张 10 美元。"), renews: B("The first card is valid 2 years; renewals 3 years, or 5 with extra food safety training.", "首张卡有效期 2 年；续期卡 3 年，完成额外食品安全培训可获 5 年。"), checked: "page", fields: [],
   },
@@ -962,6 +987,14 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("A new business registers with IDES within 30 days of starting, online through MyTax Illinois or on the paper REG-UI-1 form.", "新企业须在开业后 30 天内向就业保障局登记，可通过 MyTax Illinois 在线办理或填写纸质 REG-UI-1 表。"),
     url: "https://mytax.illinois.gov/", pdf: "https://ides.illinois.gov/content/dam/soi/en/web/ides/ides_forms_and_publications/REG-UI-1.pdf", info: "https://ides.illinois.gov/employer-resources/tax-employer-information.html",
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
+  },
+  {
+    // IDPH's food handler page and its FAQ (the Food Handling Regulation Enforcement Act, 410 ILCS 625), read 2026-12-11
+    id: "il-food-handler", form: "ANSI-accredited food handler training (each food employee)", title: B("Food handler training for staff", "员工食品从业人员培训"),
+    agency: B("Illinois Department of Public Health", "伊利诺伊州公共卫生局"), level: "state", where: "IL", segments: [R, T], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food handler (anyone working with unpackaged food, food equipment or food-contact surfaces) takes ANSI-accredited food handler training, generally within 30 days of hire. Certified food protection managers and unpaid volunteers are exempt. The state issues no card: keep each person's training record for the health inspector.", "凡接触未包装食品、食品设备或食品接触面的员工，一般须在入职 30 天内完成 ANSI 认证的食品从业人员培训。持有食品保护经理证书者和无偿志愿者可免。州政府不发证：请保存每人的培训记录，供卫生检查员查阅。"),
+    url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training.html", info: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
+    fee: null, feeNote: B("Set by each accredited course; the employer isn't required to pay for it.", "由各认证课程定价；雇主无须承担费用。"), renews: B("ANSI certificates are good for 3 years.", "ANSI 证书有效期 3 年。"), checked: "page", fields: [],
   },
   {
     id: "chi-sanitation", form: "City of Chicago Food Service Sanitation Certificate", title: B("Chicago food service sanitation certificate", "芝加哥食品服务卫生证书"),
@@ -1461,6 +1494,14 @@ export const LOCAL_US: OfficialForm[] = [
     fee: null, feeNote: NO_FEE,
     takes: B("The state gives 30 business days online (60 on paper), and up to 14 business days through the Oregon Business Registry.", "州政府称在线约 30 个工作日（纸质 60 个工作日），通过俄勒冈企业登记系统最长 14 个工作日。"), takesDays: 42,
     takesSource: SRC17("https://www.oregon.gov/dor/programs/businesses/Pages/Withholding-and-Payroll-tax.aspx"), checked: "page", fields: [],
+  },
+  {
+    // OHA's own food handler page (the Food Handler Program Rules, OAR 333-175), read with curl on 2026-12-12
+    id: "or-food-handler", form: "Oregon Food Handler Card (OAR 333-175, each food service worker)", title: B("Food handler cards for staff", "员工食品处理员卡"),
+    agency: B("Oregon Health Authority, through the county environmental health offices", "俄勒冈州卫生局（经各县环境卫生办公室）"), level: "state", where: "OR", segments: [R], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food service worker gets an Oregon food handler card within 30 days of beginning work, from the county's environmental health office or an approved online provider. The card is good for 3 years and anywhere in Oregon; a valid food manager training certificate counts instead, and a card from another state doesn't.", "每位餐饮服务员工须在开始工作后 30 天内，通过所在县的环境卫生办公室或经批准的在线机构取得俄勒冈州食品处理员卡。卡有效期 3 年，全州通用；持有有效的食品经理培训证书者可替代，外州的卡不予承认。"),
+    url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx", info: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+    fee: 10, feeNote: B("$10 for the card; a duplicate from the county office is $5.", "办卡 10 美元；向县办公室补办 5 美元。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
   },
   {
     id: "pdx-tax", form: "Business Tax Registration (Portland Revenue Online)", title: B("Portland business tax registration", "波特兰营业税登记"),

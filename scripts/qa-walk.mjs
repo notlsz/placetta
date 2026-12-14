@@ -73,10 +73,16 @@ if (flag("serve-sample") && !SAMPLE) {
 }
 if (!SAMPLE && !PREVIEW && !SITE) { console.error("Give at least one of --sample, --preview, --site, or --serve-sample (see the top of this file)."); process.exit(2); }
 
-// Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs), then a global copy
-const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
-  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
-  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+// Playwright: $PLAYWRIGHT, then the filer's playwright-core (what CI installs, so a walk anywhere is CI's walk), then
+// the project's, then a global copy. The first whose browser starts is the one: for three nights the Never rule step
+// failed in CI on Chromium 141 and passed every re-walk elsewhere on 158 (docs/LESSONS.md, 2026-12-12).
+const FILER_PW = join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs");
+let chromium, browser, pwFrom = "";
+for (const from of [process.env.PLAYWRIGHT, FILER_PW, "playwright", "/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"].filter(Boolean)) {
+  try { ({ chromium } = await import(from)); browser = await chromium.launch(); pwFrom = from; break; } catch { /* not installed, or its browser isn't: the next one */ }
+}
+if (!browser) { console.error("qa-walk: no Playwright with a browser that starts (npm ci --prefix worker/filer, then its `playwright-core install chromium`)"); process.exit(2); }
+console.log(`Browser: Chromium ${browser.version()}${pwFrom === FILER_PW ? ", the one CI walks on" : ", NOT the one CI walks on (worker/filer's playwright-core and its Chromium aren't installed): a step may pass here and fail there"}`);
 
 mkdirSync(OUT, { recursive: true });
 const FILES = join(OUT, "files");
@@ -181,6 +187,8 @@ let checkpoints = 0;
 const tag = c => `${c.build}/${c.lang}/${c.width}`;
 
 /* -------------------------------- one flow in one browser -------------------------------- */
+/** The walker of each page, so a helper that is handed only the page can still record a finding. */
+const walkerOf = new WeakMap();
 function makeWalker(page, combo, flowName) {
   const base = combo.base;
   const origin = new URL(base).origin;
@@ -273,11 +281,11 @@ function makeWalker(page, combo, flowName) {
     /** The phone menu, opened if the sidebar is tucked away. */
     async menu() { if (!phone) return true; const m = page.locator(".mbar .icbtn").first(); if (!(await m.count())) return false; await m.click(); await page.waitForTimeout(350); return true; },
   };
+  walkerOf.set(page, w);
   return w;
 }
 
 /* -------------------------------- browsers -------------------------------- */
-const browser = await chromium.launch();
 const LIVE = /supabase\.co|placetta\.com\/(functions|rest|auth)/;
 
 /** A fresh browser for one flow: the language set, the tour seen (unless the flow is the tour), every page address
@@ -1227,7 +1235,12 @@ async function pickFirst(p, scope, o = {}) {
   const why = (what, e) => pickTrouble.set(p, `${what}: ${String(e?.message ?? e).split("\n")[0]}`);
   const btns = await scope.locator("[aria-haspopup=listbox]").filter({ visible: true }).all();
   for (const b of o.all ? btns : btns.slice(0, 1)) {
+    // on a phone the field is a button before, while and after its sheet is open. Swapped for another element during
+    // the tap (as the search line was, for one render), the tap's label presses the new field and the sheet closes at
+    // once on Chromium 141 and stays open on 158: so the swap itself is the finding, on any browser (2026-12-12)
+    const field = (p.viewportSize()?.width ?? 1280) <= 640 ? await b.elementHandle().catch(() => null) : null;
     await b.click().catch(e => why("it didn't open", e));
+    if (field && !(await field.evaluate(e => e.isConnected).catch(() => true))) await walkerOf.get(p)?.record("step", "a picker's field was replaced by another element while its sheet opened: where a tap on a removed field still presses its label, the sheet opens and closes at once");
     const opt = p.locator("[role=listbox] [role=option]:not([aria-disabled=true])").filter({ visible: true }).first();
     if (await opt.count()) await opt.click().catch(e => why("its first choice didn't take the click", e));
     else { why("it showed no choice", "Escape was pressed"); await p.keyboard.press("Escape").catch(() => {}); }

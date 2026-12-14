@@ -29,8 +29,8 @@ A "furniture factory" or "furniture plant" gets the plant's filings; a "furnitur
 without a plant word does not, because a brand often contracts its production (fixed Dec 9: until then a furniture
 factory got none of the plant filings).
 
-A furniture case study is live (Dec 9): Blankspace, the founder's own custom furniture company in the San Francisco Bay
-Area, at /customers/blankspace/, with its California plan (the BHGS licence, the seller's permit, the law label, the
+A furniture case study is live (Dec 9): Blankspace, a custom furniture company in the San Francisco Bay
+Area (not the founder's company), at /customers/blankspace/, with its California plan (the BHGS licence, the seller's permit, the law label, the
 flame retardant statement, Proposition 65, the federal flammability label, the TSCA Title VI label and the FTC's ship
 dates), each from an official page. The page, its card and /more.html say whose company it is. A furniture customer's
 own story replaces or joins it when there is one.
@@ -66,4 +66,5 @@ bodies, and customs brokers who handle furniture entries. None is a partner yet.
   injury records and wood dust rules in a plant's plan.
 - 2026-12-09, round 3: air and stormwater permits for plants in Virginia, Pennsylvania, Ohio and Michigan, each quoted
   from the state's own page (`va-air-permit`, `va-isw`, `pa-plan-approval`, `pa-pag03`, `oh-ptio`, `oh-isw`, `mi-pti`,
-  `mi-isw`); the Blankspace case study, the founder's own company, disclosed as such.
+  `mi-isw`); the Blankspace case study. 2026-12-12: the founder says Blankspace is not his company; the customers card no longer
+  calls it his own, and nothing on the site may say it is.

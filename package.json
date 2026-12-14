@@ -60,6 +60,8 @@
     "test:crash": "node scripts/crash-smoke.mjs",
     "test:site-links": "node scripts/site-links-test.mjs",
     "test:count-on": "node scripts/count-on-test.mjs",
+    "test:extension": "node scripts/extension-test.mjs",
+    "extension:pack": "node scripts/extension-pack.mjs",
     "test:keyframes": "node scripts/keyframes-test.mjs",
     "test:lint": "oxlint src",
     "test:finances": "vite build --ssr scripts/finances-test.ts --outDir .finances-test --emptyOutDir --logLevel error && node .finances-test/finances-test.js; s=$?; rm -rf .finances-test; exit $s",
@@ -120,7 +122,8 @@
     "test:invite": "node scripts/invite-link-check.mjs",
     "test:functions": "deno test -A supabase/functions",
     "test:jurisdictions": "esbuild scripts/jurisdiction-sweep.ts --bundle --platform=node --format=esm --outfile=.jurisdiction-sweep.mjs '--external:*.pdf?inline' --log-level=error && node .jurisdiction-sweep.mjs && node .jurisdiction-sweep.mjs --removed; s=$?; rm -f .jurisdiction-sweep.mjs; exit $s",
-    "test:edges": "esbuild scripts/edge-finder.ts --bundle --platform=node --format=esm --outfile=.edge-finder.mjs '--external:*.pdf?inline' --packages=external --jsx=automatic --log-level=error && node .edge-finder.mjs; s=$?; rm -f .edge-finder.mjs; exit $s"
+    "test:edges": "esbuild scripts/edge-finder.ts --bundle --platform=node --format=esm --outfile=.edge-finder.mjs '--external:*.pdf?inline' --packages=external --jsx=automatic --log-level=error && node .edge-finder.mjs; s=$?; rm -f .edge-finder.mjs; exit $s",
+    "build:cloudflare": "npm run build && node scripts/cloudflare-pages.mjs"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

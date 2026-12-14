@@ -23,7 +23,8 @@ const FORMATION = (agentEn: string, agentZh: string): FormField[] => [
   F("organizer", "Organizer", "Organizer or authorized person signing: 'name, title'", "签署的发起人或授权人：“姓名、职务”"),
   F("email", "Contact", "Email for the state's notices", "接收州政府通知的电子邮箱"),
 ];
-const EMPLOYER: FormField[] = [
+// a fresh copy for each form that asks it, so the table is plain data the server copy packs (scripts/build-agent.mjs)
+const EMPLOYER = (): FormField[] => [
   F("legal_name", "Employer", "Legal name of the business", "企业法定名称"),
   F("fein", "Employer", "Federal EIN", "联邦雇主识别号（EIN）"),
   F("address", "Employer", "Business location address", "营业地址"),
@@ -95,7 +96,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "hi-ui", form: "Unemployment insurance employer registration (online)", title: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"),
     agency: B("Hawaii Department of Labor and Industrial Relations, Unemployment Insurance Division", "夏威夷州劳工与工业关系部失业保险处"), level: "state", where: "HI", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("\"Employers may register their company\" online with the Unemployment Insurance Division; future hire dates aren't accepted, so register once wages start.", "雇主可在失业保险处网站在线登记公司；不接受未来的雇用日期，因此在开始支付工资后登记。"),
-    url: "https://huiclaims3.hawaii.gov/", info: "https://labor.hawaii.gov/ui/employer-registration/", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
+    url: "https://huiclaims3.hawaii.gov/", info: "https://labor.hawaii.gov/ui/employer-registration/", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER(),
   },
 
   /* ------------------------------------------------ Utah ------------------------------------------------ */
@@ -123,7 +124,16 @@ export const MARKETS_US: OfficialForm[] = [
     id: "ut-ui", form: "Employer Registration (online)", title: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"),
     agency: B("Utah Department of Workforce Services, Unemployment Insurance", "犹他州劳动力服务部失业保险处"), level: "state", where: "UT", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("\"Create a new UI account for my business\" on Workforce Services' employer registration, after setting up a user account.", "先建立用户账户，再在劳动力服务部雇主登记中选择“Create a new UI account for my business”。"),
-    url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
+    url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER(),
+  },
+  {
+    // Utah Code 26B-7-413(2) and (5) (effective 5/3/2023), on the Legislature's own page, read with curl on 2026-12-12.
+    // Restaurants only: the section binds food service establishments; Utah's grocery stores answer to Agriculture and Food.
+    id: "ut-food-handler", form: "Utah food handler permit (Utah Code 26B-7-413, each food handler)", title: B("Food handler permits for staff", "员工食品处理员许可证"),
+    agency: B("Utah Department of Health and Human Services, through the local health departments", "犹他州卫生与公众服务部（经各地方卫生局）"), level: "state", where: "UT", segments: [R], needs: { food: true, employees: true }, method: "online", order: 42,
+    how: B("Every food handler (anyone working with unpackaged food, food equipment or utensils, or food-contact surfaces) finishes an approved food handler training program within 14 days of starting food work, then gets a food handler permit from the local health department within 30 days. The permit is good for 3 years and anywhere in Utah.", "每位食品处理员（接触未包装食品、食品设备器具或食品接触面的人）须在开始食品工作后 14 天内完成经批准的食品处理员培训课程，并在 30 天内向地方卫生局领取食品处理员许可证。许可证有效期 3 年，全州通用。"),
+    url: "https://le.utah.gov/xcode/Title26B/Chapter7/26B-7-S413.html", info: "https://le.utah.gov/xcode/Title26B/Chapter7/26B-7-S413.html",
+    fee: null, feeNote: B("The local health department sets the permit fee, up to a cap the state sets by rule; the course sets its own.", "许可证费用由地方卫生局在州规定的上限内确定；培训课程自行定价。"), renews: B("Every 3 years.", "每 3 年。"), checked: "page", fields: [],
   },
 
   /* ------------------------------------------------ Virginia ------------------------------------------------ */
@@ -155,7 +165,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "smc-health-permit", form: "Health permit application (MyEHS)", title: B("Health permit to operate a food facility", "食品设施营业卫生许可证"),
     agency: B("San Mateo County Environmental Health Services", "圣马特奥县环境卫生服务处"), level: "county", where: "SMC", segments: [R, T], needs: { food: true }, method: "portal", order: 76,
     how: B("Create a MyEHS account (staff confirm it), then apply for the permit there, uploading the documents it asks for as PDFs.", "注册 MyEHS 账户（由工作人员确认），然后在门户申请许可证，并以 PDF 上传所需文件。"),
-    url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://www.smchealth.org/my-ehs-online-portal", fee: null, checked: "page", fields: [],
+    url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://smchealth.org/division/divisions/environmental-health-services/permits-business-services/food-program/", fee: null, checked: "page", fields: [],
   },
   {
     id: "cup-license", form: "Business License application (HdL)", title: B("City of Cupertino business license", "库比蒂诺市营业执照"),
@@ -163,6 +173,11 @@ export const MARKETS_US: OfficialForm[] = [
     how: B("Business license services moved to HdL on September 22, 2025: apply at cupertino.hdlgov.com.", "营业执照业务自 2025 年 9 月 22 日起转由 HdL 办理：在 cupertino.hdlgov.com 申请。"),
     url: "https://cupertino.hdlgov.com/", info: "https://cupertino.gov/i-want-to/apply-for/business-license-application",
     fee: 185, feeNote: B("$185 a year ($181 plus the $4 state fee); commercial-zone businesses also pay a square-footage tax.", "每年 185 美元（181 美元加州政府费用 4 美元）；商业区企业另按面积纳税。"), checked: "page",
+    // the city's licence page gives the base fee as yearly, for the calendar year (read 2026-12-12, with WebFetch and
+    // then by the re-read: the site answers some requests with 403); it speaks of "the license expiration date" and names no day, so no date is read
+    // from this line and Odelia asks for the one printed on the license
+    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
+    renewsProof: { quote: "subject to an annual base business license fee of $185.00 for the calendar year.", read: "https://cupertino.gov/i-want-to/apply-for/business-license-application", checked: "2026-12-12" },
     fields: [
       F("legal_name", "Business", "Business legal name and DBA", "企业法定名称及 DBA"), F("location", "Business", "Business address in Cupertino", "库比蒂诺营业地址"),
       F("activity", "Business", "Business activity", "业务活动"), F("start", "Business", "Start date in Cupertino", "在库比蒂诺开始经营的日期"),

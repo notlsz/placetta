@@ -10,7 +10,7 @@ import { minifySite } from "./minify-site.mjs";
 let fails = 0;
 const check = (name, ok, detail = "") => { if (ok) console.log(`ok   ${name}`); else { fails++; console.log(`FAIL ${name}${detail ? ": " + String(detail).slice(0, 300) : ""}`); } };
 const dir = mkdtempSync(join(tmpdir(), "minify-test-"));
-const SCRIPTS = ["landing.js", "landing.hant.js", "crew.js", "count-on.js", "hant.js", "locale.js", "nav.js", "legal.js", "stats.js", "ref.js"];
+const SCRIPTS = ["landing.js", "landing.hant.js", "crew.js", "count-on.js", "hant.js", "locale.js", "nav.js", "legal.js", "stats.js", "ref.js", "late.js"];
 const SHEETS = ["landing.css", "nav.css", "legal.css", "fonts/fonts.css", "fonts/fonts-zh.css", "fonts/fonts-zh-web.css"];
 const PAGES = ["customers.html", "index.html", "zh-hant.html", "help/index.html"];
 for (const f of [...SCRIPTS, ...SHEETS, ...PAGES]) { mkdirSync(join(dir, f, ".."), { recursive: true }); cpSync(join("site", f), join(dir, f)); }

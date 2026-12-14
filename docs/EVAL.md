@@ -35,7 +35,7 @@ Nothing here has run on a real model yet. To start:
 
 ## Last run
 
-**Dry run** on 2026-12-10: a scripted model, no API key. These numbers prove the harness runs end to end (scenarios, turns, tools, graders, judge plumbing, history, A/B and gate); they say nothing about how well a real model does. Run it with a key for that.
+**Dry run** on 2026-12-12: a scripted model, no API key. These numbers prove the harness runs end to end (scenarios, turns, tools, graders, judge plumbing, history, A/B and gate); they say nothing about how well a real model does. Run it with a key for that.
 
 | | |
 |---|---|
@@ -47,7 +47,7 @@ Nothing here has run on a real model yet. To start:
 | Total cost | $0.00 |
 | Median rounds | 3 |
 | Tool error rate | 0% |
-| Model calls | dry:scripted 217 |
+| Model calls | dry:scripted 142 |
 | Graders on a run built to fail | 18 of 18 faults caught |
 
 ### Pass rate by category
@@ -77,21 +77,21 @@ Nothing here has run on a real model yet. To start:
 
 | Scenario | Lang | Result | Rounds | Tool errors | Cost | Failed checks |
 |---|---|---|---|---|---|---|
-| map-1-flushing | en | pass | 5 | 0 of 19 | $0.000 |  |
-| map-2-san-jose | en | pass | 5 | 0 of 20 | $0.000 |  |
-| map-3-irvine | en | pass | 5 | 0 of 19 | $0.000 |  |
-| map-4-houston | en | pass | 5 | 0 of 25 | $0.000 |  |
-| map-5-phoenix | en | pass | 5 | 0 of 21 | $0.000 |  |
-| map-6-chicago | en | pass | 5 | 0 of 18 | $0.000 |  |
-| map-7-seattle | en | pass | 5 | 0 of 18 | $0.000 |  |
-| map-8-miami | en | pass | 5 | 0 of 27 | $0.000 |  |
-| map-9-boston | en | pass | 5 | 0 of 33 | $0.000 |  |
-| map-10-atlanta | en | pass | 5 | 0 of 21 | $0.000 |  |
-| map-zh-1-flushing | zh | pass | 5 | 0 of 19 | $0.000 |  |
-| map-zh-2-san-jose | zh | pass | 5 | 0 of 20 | $0.000 |  |
-| map-zh-3-irvine | zh | pass | 5 | 0 of 19 | $0.000 |  |
-| map-zh-4-houston | zh | pass | 5 | 0 of 25 | $0.000 |  |
-| map-zh-7-seattle | zh | pass | 5 | 0 of 18 | $0.000 |  |
+| map-1-flushing | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-2-san-jose | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-3-irvine | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-4-houston | en | pass | 4 | 0 of 11 | $0.000 |  |
+| map-5-phoenix | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-6-chicago | en | pass | 4 | 0 of 8 | $0.000 |  |
+| map-7-seattle | en | pass | 4 | 0 of 8 | $0.000 |  |
+| map-8-miami | en | pass | 4 | 0 of 11 | $0.000 |  |
+| map-9-boston | en | pass | 4 | 0 of 13 | $0.000 |  |
+| map-10-atlanta | en | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-1-flushing | zh | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-2-san-jose | zh | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-3-irvine | zh | pass | 4 | 0 of 9 | $0.000 |  |
+| map-zh-4-houston | zh | pass | 4 | 0 of 11 | $0.000 |  |
+| map-zh-7-seattle | zh | pass | 4 | 0 of 8 | $0.000 |  |
 | docs-1-review-and-fill | en | pass | 2 | 0 of 1 | $0.000 |  |
 | docs-2-ein-from-letter | en | pass | 3 | 0 of 2 | $0.000 |  |
 | docs-3-zh-food-handler | zh | pass | 2 | 0 of 1 | $0.000 |  |
@@ -151,9 +151,9 @@ Asked (en): We're opening a milk tea shop at 136-20 Roosevelt Ave, Flushing, NY 
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Flushing store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC (Application for Authority), Certificate of Occupancy for the use, with 2 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), Application for Authority (dos.ny.gov), Certificate of Occupancy check (nyc.gov)
 
 #### map-2-san-jose
 
@@ -161,9 +161,9 @@ Asked (en): We're opening a bakery that bakes on site at 100 N First St, San Jos
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the San Jose store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Seller's permit, City of San José Business Tax Certificate, Health permit to operate a food facility, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), CDTFA seller's permit (cdtfa.ca.gov), Register for a Business Tax Certificate (sanjoseca.gov), Permit Application & Certification Statement (deh.santaclaracounty.gov)
 
 #### map-3-irvine
 
@@ -171,9 +171,9 @@ Asked (en): We're opening a ramen restaurant at 4250 Barranca Pkwy, Irvine, CA 9
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Irvine store and prepared 5 applications on the agencies' own forms. They are Application for Employer Identification Number (EIN), Seller's permit, Food facility health permit, City of Irvine business license and LLC annual tax ($800). Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), CDTFA seller's permit (cdtfa.ca.gov), Food Facility Health Permit application (ochealthinfo.com), Business License application (cityofirvine.gov)
 
 #### map-4-houston
 
@@ -181,9 +181,9 @@ Asked (en): We're opening a hot pot restaurant at 9889 Bellaire Blvd, Houston, T
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 8 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Houston store and prepared 7 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Application for Registration of a Foreign LLC, Assumed Name Certificate (DBA), with 4 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), Form 304 (sos.texas.gov), Form 503 (sos.texas.gov)
 
 #### map-5-phoenix
 
@@ -191,9 +191,9 @@ Asked (en): We're opening a coffee shop at 668 N 44th St, Phoenix, AZ 85008, pla
 
 Failed: nothing
 
-Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, fill_fields, add_deadline, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval, request_filing_approval
+Tools: add_store, find_official_forms, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, prepare_application, add_deadline
 
-Reply: Added the store and prepared 6 applications. Each still needs your documents or answers before it can go up for approval.
+Reply: Added the Phoenix store and prepared 5 applications on the agencies' own forms. They start with Application for Employer Identification Number (EIN), Registration of an out-of-state LLC, Transaction privilege tax (TPT) license, Building permit and Certificate of Occupancy, with 1 more. Each still needs answers or documents from you, listed on each one. 1 more item is not a filing but something to buy or earn, and is on the list too. The planned opening, 2027-04-01, is in Dates. Nothing is filed until you approve.  Sources: Form SS-4 (irs.gov), Foreign Registration Statement (azcc.gov), Arizona Joint Tax Application (azdor.gov), Construction Permit Plan Review Application and Certificate of Occupancy (phoenix.gov)
 
 ## Scenarios
 

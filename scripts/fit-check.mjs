@@ -53,7 +53,8 @@
      dock      the chatbar not centered in the content area (the scrolling column, scrollbar excluded), or the
                line above it not centered on it
      overlap   in-flow siblings that overlap, an absolutely placed control over a sibling's text, or the chatbar
-               covering the end of the page when it's scrolled to the bottom
+               covering the end of the page when it's scrolled to the bottom. A drawing that cards are meant to open
+               over (the world map's frame) is marked data-surface: its picture isn't a line of text to keep clear
      dropdown  a select or listbox trigger whose box doesn't match the shared field (.sel: height 34/38/46, radius
                12px, the 1px ring, font size for its height, room on the right for the chevron, no native arrow),
                or an open menu whose surface, items or position don't match the shared menu (.menu)
@@ -548,6 +549,7 @@ function align(INDENT_OK) {
       if (css(a).pointerEvents === "none") continue;
       const ar = R(a); if (!onScreen(ar)) continue;
       for (const t of flow) {
+        if (t.matches("[data-surface]")) continue;
         let boxes;
         if (t.matches("input, textarea")) { const b = inner(t); boxes = [b]; }
         else boxes = lines(t).concat(...[...t.querySelectorAll("*")].filter(x => shown(x) && inFlow(x) && !/flex|grid|block/.test(css(x).display.replace("inline-", "x"))).map(lines));
@@ -842,6 +844,11 @@ const STATES = [
   { name: "work-open", go: async p => { await open(p, "odelia/work"); for (const t of await p.locator(".job-more").all()) await t.click().catch(() => {}); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
+  // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
+  // glides the map to it and opens its card (the waits are the glide's .9s)
+  { name: "stores-map-world", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-places button"))) return false; await p.waitForTimeout(1000); return true; } },
+  { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
+  { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },

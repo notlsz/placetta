@@ -222,6 +222,9 @@ export type Store = {
   phone?: string;
   hours?: string;
   stage: "open" | "opening";
+  /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
+   *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */
+  seats?: number;
   liquor?: boolean;              // holds (or is getting) a liquor license: what the Alcohol module counts (src/modules.ts)
   plannedOpen?: string;          // the date the brand planned to open
   opened?: string;               // the date it opened
@@ -234,7 +237,9 @@ export type Store = {
   mock?: { date: string; checks: MockCheck[] };
   value: { closures: number; fines: number; caught: number };   // fines paid; problems caught before an inspector did
   apps?: string[];               // applications that belong to this store
-  permits?: { name: Bi; expires: string }[];   // permits on file for an open store
+  /** permits on file for an open store; `official`, the library's form it was counted from, when Placetta wrote it
+   *  (src/plan.ts permitsOnOpening), so an approval finds it by id (src/finish.ts carryPermitDates) */
+  permits?: { name: Bi; expires: string; official?: string }[];
   ready?: Record<string, boolean>;               // the city's inspection checklists: "<inspection id>:<item id>" ticked when it's in place
   notices?: AgencyNotice[];                      // notices an agency sent this store, each with its document (src/value.ts)
   /** Opened as a copy of another store (src/replicate.ts): the source, the company's applications it relies on by
