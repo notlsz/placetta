@@ -123,8 +123,9 @@ async function auth(sql: Sql, req: Request, path: string): Promise<Response> {
   }
   if (path === "/invite" && req.method === "POST") {
     const b = await req.json();
-    const [u] = await sql`select id from auth.users where lower(email) = lower(${b.email ?? ""}) and deleted_at is null`;
-    if (u) return authErr(422, "email_exists", "A user with this email address has already been registered");
+    const [u] = await sql`select id, email_confirmed_at from auth.users where lower(email) = lower(${b.email ?? ""}) and deleted_at is null`;
+    if (u?.email_confirmed_at) return authErr(422, "email_exists", "A user with this email address has already been registered");
+    if (u) { authMail.push({ kind: "invite", email: b.email, redirectTo: new URL(req.url).searchParams.get("redirect_to") ?? undefined }); return Response.json(await userJson(sql, u.id)); }
     const id = crypto.randomUUID();
     await sql`insert into auth.users (id, aud, role, email, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values (${id}, 'authenticated', 'authenticated', ${b.email}, now(), now(), ${sql.json({ provider: "email" })}, ${sql.json(b.data ?? {})})`;
     authMail.push({ kind: "invite", email: b.email, redirectTo: new URL(req.url).searchParams.get("redirect_to") ?? undefined });
@@ -136,14 +137,15 @@ async function auth(sql: Sql, req: Request, path: string): Promise<Response> {
     const g = await req.json();
     const type = g.type === "magiclink" ? "magiclink" : g.type === "invite" ? "invite" : null;
     if (!type || !g.email) return authErr(400, "validation_failed", "generate_link needs a type and an email");
-    let [u] = await sql`select id from auth.users where lower(email) = lower(${g.email}) and deleted_at is null`;
-    if (type === "invite") {
-      if (u) return authErr(422, "email_exists", "A user with this email address has already been registered");
+    let [u] = await sql`select id, email_confirmed_at from auth.users where lower(email) = lower(${g.email}) and deleted_at is null`;
+    // GoTrue refuses an invite only to a confirmed account: one invited before and never signed in is invited again
+    if (type === "invite" && u?.email_confirmed_at) return authErr(422, "email_exists", "A user with this email address has already been registered");
+    if (type === "invite" && !u) {
       const id = crypto.randomUUID();
       await sql`insert into auth.users (id, aud, role, email, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values (${id}, 'authenticated', 'authenticated', ${g.email}, now(), now(), ${sql.json({ provider: "email" })}, ${sql.json(g.data ?? {})})`;
       // GoTrue gives an invited account its email identity when it creates it; accept_invites needs one (email_proven)
       await sql`insert into auth.identities (user_id, provider) values (${id}, 'email')`;
-      u = { id };
+      u = { id, email_confirmed_at: null };
     } else if (!u) return authErr(404, "user_not_found", "User with this email not found");
     const hash = [...crypto.getRandomValues(new Uint8Array(28))].map((x) => x.toString(16).padStart(2, "0")).join("");
     const redirectTo = g.redirect_to ?? new URL(req.url).searchParams.get("redirect_to") ?? undefined;

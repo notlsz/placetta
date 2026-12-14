@@ -9,8 +9,9 @@
      build, with the sitemap site/sitemaps/guides-zh-hant.xml.
 
    Each Traditional page names itself canonical, keeps the Simplified, English and Traditional hreflang set its Simplified
-   twin carries, links to Traditional pages, and carries data-zh-script="hant" so hant.js keeps whatever the page draws
-   later in Traditional; its 简体 switch goes back to the Simplified address. */
+   twin carries, links to Traditional pages, and carries data-zh-script="hant": site/hant.js converts nothing on it
+   (a second conversion turned 佛羅里達州 into 佛羅裡達州; docs/LESSONS.md, 2026-12-10), so the scripts and data files it
+   reads are written in Traditional too (hantScript, hantData); its 简体 switch goes back to the Simplified address. */
 import vm from "node:vm";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -32,6 +33,16 @@ export function toHant(s) {
   }
   return hantAfter(CONV(s));
 }
+
+/** A page's own script in Traditional characters (site/landing.js → site/landing.hant.js, for /zh-hant). The Traditional
+ *  page arrived in Traditional, then its script wrote its Simplified words over it and site/hant.js converted them
+ *  back with a 1 MB dictionary: every reader saw Simplified first and waited for both (docs/LESSONS.md, 2026-12-10).
+ *  With the words already Traditional in the script, nothing is converted while the page loads. The tables it matches
+ *  typed names against become Traditional too, and the script reads what is typed in Traditional (its typedZh). */
+export const hantScript = js => toHant(js);
+/** A data file the Traditional page reads (the landing's plan files, site/guides/plan/*.hant.json): its Chinese in
+ *  Traditional, its links to the Traditional guides. */
+export const hantData = json => toHant(json).replace(/\/guides\/zh(?=[\/"])/g, "/guides/zh-hant");
 
 /** The Traditional address of a Simplified one: /zh → /zh-hant, /guides/zh/… → /guides/zh-hant/…; anything else unchanged. */
 export const hantPath = p => p === "/zh" ? "/zh-hant" : p.replace(/^\/guides\/zh(?=\/|$)/, "/guides/zh-hant");
@@ -55,6 +66,8 @@ export function hantPage(html, { zhPath, origin }) {
   h = h.replace(new RegExp(`(<link rel="canonical" href="|<meta property="og:url" content="|"@id":"|"url":"|"item":"|href=")(${esc(origin)})?${esc(zhPath)}(?=[#"])`, "g"), `$1$2${hPath}`);
   // every other address of a Chinese guide (links, JSON-LD, the citation snippet), absolute or from the root
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
+  // a guide's own script, in Traditional (buildGuides writes it)
+  h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');
   h = h.replace(/<html lang="zh-CN"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${zhPath}"`)
     .replace(/<meta property="og:locale" content="zh_CN">/, '<meta property="og:locale" content="zh_TW">')
     .replace(/"inLanguage":"zh-CN"/g, '"inLanguage":"zh-Hant"');
@@ -76,6 +89,7 @@ export async function buildGuides() {
     writeFileSync(out, hantPage(readFileSync(f, "utf8"), { zhPath: zhPath.replace(/\/index\.html$/, "/"), origin: ORIGIN }));
     n++;
   }
+  writeFileSync("site/guides/guides.hant.js", hantScript(readFileSync("site/guides/guides.js", "utf8")));
   // the sitemap: every Simplified guide the sitemaps list, at its Traditional address, with the same date
   const rows = [];
   for (const m of readdirSync("site/sitemaps").filter(f => /^guides-(?!zh-hant).+\.xml$/.test(f)).sort())

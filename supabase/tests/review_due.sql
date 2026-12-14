@@ -39,6 +39,18 @@ begin
     (w, 'z3', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-took"}', 'submitted', true, 'portal', ok_log, t0 + interval '3 days');
   res := res || jsonb_build_object('a take-over among the last three keeps the form in the check', public.filer_review_due('rev-took', 10));
 
+  -- three approved checks, but the agency returned one of them: the check wasn't clean, so the form stays in it
+  insert into public.filings (workspace_id, app_id, title, agency, payload, status, requirements_checked, channel, agent_log, updated_at) values
+    (w, 'r1', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-returned"}', 'rejected', true, 'portal', ok_log, t0 + interval '1 day'),
+    (w, 'r2', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-returned"}', 'submitted', true, 'portal', ok_log, t0 + interval '2 days'),
+    (w, 'r3', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-returned"}', 'accepted', true, 'portal', ok_log, t0 + interval '3 days');
+  res := res || jsonb_build_object('an approved filing the agency rejected keeps the form in the check', public.filer_review_due('rev-returned', 10));
+  insert into public.filings (workspace_id, app_id, title, agency, payload, status, requirements_checked, channel, agent_log, updated_at) values
+    (w, 'n1', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-asked"}', 'accepted', true, 'portal', ok_log, t0 + interval '1 day'),
+    (w, 'n2', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-asked"}', 'needs_info', true, 'portal', ok_log, t0 + interval '2 days'),
+    (w, 'n3', '{"en":"X","zh":"X"}', '{"en":"A","zh":"A"}', '{"official":"rev-asked"}', 'submitted', true, 'portal', ok_log, t0 + interval '3 days');
+  res := res || jsonb_build_object('an approved filing the agency asked more about keeps the form in the check', public.filer_review_due('rev-asked', 10));
+
   -- the cap still ends it, and a cap of 0 means no check
   res := res || jsonb_build_object('the cap ends it', not public.filer_review_due('rev-took', 3),
     'a cap of 0 means no check', not public.filer_review_due('rev-new', 0));

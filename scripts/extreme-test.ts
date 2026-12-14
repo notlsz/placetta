@@ -839,6 +839,7 @@ async function toolMatrix() {
         ["address_rules", { official_form_id: "tx-205" }], bad("address_rules", { official_form_id: "ghost" }),
         ["inspection_guide", { store_id: "st1" }], bad("inspection_guide", { store_id: "ghost" }),
         ["visa_options", { country: "London", nationality: "China" }], bad("visa_options", { country: "" }),
+        ["seller_template", { template: "toy_cpc", answers: [{ label: "1", value: "Plush bear, model PB-01" }] }], bad("seller_template", { template: "no_such_template" }),
         ["license_rules", { question: "open a milk tea shop", place: "Shenzhen" }], bad("license_rules", { question: "" }),
         ["replicate_store", { store_id: "st1", places: ["Dallas"] }], bad("replicate_store", { store_id: "ghost", places: ["Dallas"] }),
         // the store tools, done by Odelia (src/storeAgent.ts)

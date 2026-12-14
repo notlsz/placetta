@@ -43,15 +43,22 @@ jobs:
           fail=0
           for t in test:sectors test:agent test:lessons test:home test:abroad test:leads test:registry test:accuracy test:qa:sample; do
             echo "== npm run $t" | tee -a walk.log
-            npm run -s "$t" 2>&1 | tail -60 | tee -a walk.log || fail=1
+            # the stage that stopped is named: on 2026-12-11 the issue listed nine stage headings and no failing line
+            npm run -s "$t" 2>&1 | tail -60 | tee -a walk.log || { fail=1; echo "STAGE failed: npm run $t" | tee -a walk.log; }
           done
           exit $fail
       - name: Open or update the issue
         if: failure()
         run: |
-          { echo "The nightly walk stopped on $(date -u +%F), commit ${GITHUB_SHA::9}. The lines that failed:"; echo; echo '```'; grep -E "^(FAIL|==)|failed|stage failures" walk.log | cut -c1-600 | head -60; echo '```'; echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > body.md
+          { echo "The nightly walk stopped on $(date -u +%F), commit ${GITHUB_SHA::9}. The lines that failed:"; echo; echo '```'; grep -E "^(FAIL|==)|^ *FIND |failed|stage failures|findings? over" walk.log | cut -c1-600 | head -60; echo '```'; echo; echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"; } > body.md
           n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
           if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
+      # the findings with their screenshots, and the sign-ups' screens: the cause of a step that fails one night in
+      # five is on the picture, and nothing else of the run is kept
+      - name: Keep what the walk saw
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: walk, path: "walk.log\nqa-out\nabroad-out", retention-days: 14, if-no-files-found: ignore }
       - name: Close the issue on a pass
         if: success()
         run: |

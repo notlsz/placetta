@@ -49,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -76,9 +76,10 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane } from "./agent.js";
+import { instantLane, templateLane } from "./agent.js";
 import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
+import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 import { storageName } from "../../../src/storageKey.ts";
@@ -295,6 +296,12 @@ async function senderOf(run: Run): Promise<string | undefined> {
 }
 
 /** What a run and "settle" read of the filings: status, proof (confirmation, receipt, the decision) and how it went. */
+/** The files this workspace has stored, newest first; none when they can't be read (the run goes on with the state's). */
+async function storedOf(ws: string): Promise<StoredRow[]> {
+  const { data, error } = await admin.from("documents").select(STORED_COLS).eq("workspace_id", ws).order("created_at", { ascending: false }).limit(500);
+  if (error) { console.error("stored docs", ws, error.code); return []; }
+  return (data ?? []) as unknown as StoredRow[];
+}
 const FILING_COLS = "app_id, status, confirmation_number, receipt_path, submitted_at, decided_at, updated_at, note, payment_url, customer_paid_at, agent_state, channel, agent_log";
 
 /** settle: the filings' record onto the workspace, every job against its proof, renewals for what the agencies approved,
@@ -414,6 +421,8 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       return { path };
     },
     network: (keys: string[]) => lessonsFor(keys),
+    // registry proposals one business read and the library hasn't proved yet: license_rules hands them on as leads
+    leads: (keys: string[]) => lessonsFor(keys, ["live", "candidate"]),
     // ask_specialist (src/escalate.ts): a review in the team's queue, marked as Odelia's, with the job that waits on it.
     // The database keeps it to one open per application and 3 a day per workspace (migration 20261102090000).
     async specialist(o) {
@@ -534,6 +543,13 @@ async function lessonsFor(keys: string[], status: string[] = ["live"]): Promise<
   const { data } = await admin.from("odelia_lessons").select(LESSON_COLS).in("key", keys.slice(0, 80)).in("status", status).order("updated_at", { ascending: false }).limit(80);
   return ((data ?? []) as LessonRow[]).map(toLesson);
 }
+/** The registry proposals already in the network for these places, live or still a candidate, most-read first. */
+async function proposalsAt(keys: string[]): Promise<Lesson[]> {
+  const { data, error } = await admin.from("odelia_lessons").select(LESSON_COLS).in("key", keys.slice(0, 20)).in("status", ["live", "candidate"])
+    .like("text_en", "Registry proposal: %").order("businesses", { ascending: false }).limit(200);
+  if (error) console.error("proposals at", error.code);
+  return ((data ?? []) as LessonRow[]).map(toLesson);
+}
 const sharesLearning = (w: Workspace) => (w as { shareLearning?: boolean }).shareLearning !== false;
 
 /** Ask the distiller about one piece of evidence and record its answer as votes and new lessons. */
@@ -601,7 +617,10 @@ export async function learnFromRun(run: Run, w: Workspace, st: RunState, reply: 
     if (!sharesLearning(w)) return;
     // a licence researched today (skill_save, kind license): each sentence from the agency's own page goes to the
     // network as a registry proposal, for the watch run to re-read, prove and add (src/licenses/propose.ts)
-    for (const n of proposalsToday(w)) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
+    // network: a sentence another business already proposed from the same page goes as that proposal, so it counts as a
+    // second business on it, whatever each called the licence (asEarlierRead)
+    const props = proposalsToday(w), earlier = props.length ? await proposalsAt([...new Set(props.map((n) => n.key))]) : [];
+    for (const n of props.map((p) => asEarlierRead(p, earlier))) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
     const ev = runEvidence(w, { started: String(st.started ?? run.heartbeat_at), reply: reply.text.map((t) => t.en).join("\n"), sources: (st.sources ?? []) as { url: string; title?: string }[], asked: String(st.request ?? run.prompt) });
     if (!worthLearning(ev)) return;
     await distill(run.workspace_id, w, ev, lessonKeys(w), { uid: run.created_by, spent: 0 });
@@ -804,6 +823,7 @@ export async function work(runId: string, token: string | null, ticket: string |
   const who0P = actorOf(admin as never, run);
   const svcP = servicesFor(ws, run, token);
   const memP = memoryFor(run);
+  const docsP = storedOf(ws);
   for (const p of [who0P, svcP, memP] as Promise<unknown>[]) p.catch(() => undefined);   // met below; never unhandled if the run ends first
   const fresh = !run.state?.rounds && !(Array.isArray(run.steps) && run.steps.length);
   let firstP: Promise<unknown> = Promise.resolve();
@@ -817,7 +837,10 @@ export async function work(runId: string, token: string | null, ticket: string |
   const { data: row } = await rowP;
   await firstP;   // it lands before any later write of the steps, which always carries it
   if (!row) { await lease.write({ status: "failed", error: "The workspace is gone." }, { running: true }); await afterRun(run); return; }
-  let cur: Workspace = normalizeState(row.name, row.state ?? {});
+  // Documents as the person sees it: every stored file, not only those the saved state lists (src/storedDocs.ts). Laid
+  // over what this run reads; only its own changes are saved, so nothing is copied into the state.
+  let stored = await docsP;
+  let cur: Workspace = withStored(normalizeState(row.name, row.state ?? {}), stored);
   const pending: Patch[] = [];
   const steps: Step[] = Array.isArray(run.steps) ? [...run.steps] : [];
   let draft: string | null = null, flushT: ReturnType<typeof setTimeout> | undefined, flushing: PromiseLike<unknown> = Promise.resolve();
@@ -866,7 +889,7 @@ export async function work(runId: string, token: string | null, ticket: string |
     // The audit trail only for changes that were saved.
     const audit = w.audit.filter((a) => a.actor === "agent" || a.actor === "you").map((a) => ({ workspace_id: ws, client_id: a.id, actor: a.actor, actor_id: run.created_by, action: a.action, object: a.object, detail: a.detail ?? null }));
     if (audit.length) await admin.from("audit_log").upsert(audit, { onConflict: "workspace_id,client_id", ignoreDuplicates: true });
-    cur = { ...w, audit: cur.audit };   // and this job now sees what the others did
+    cur = withStored({ ...w, audit: cur.audit }, stored);   // and this job now sees what the others did
   }).catch((e) => { saveError = e as Error; console.error("commit", runId, String(e).slice(0, 160)); }));
   /** Saves what's pending, and stops the run if it couldn't be saved. */
   const save = async () => { await commit(); if (saveError) throw saveError; };
@@ -874,7 +897,8 @@ export async function work(runId: string, token: string | null, ticket: string |
   const sync = async () => {
     await save();
     const { data: fresh } = await admin.from("workspaces").select("name, state").eq("id", ws).maybeSingle();
-    if (fresh) cur = { ...normalizeState(fresh.name ?? row.name, fresh.state ?? {}), audit: cur.audit };
+    stored = await storedOf(ws);
+    if (fresh) cur = withStored({ ...normalizeState(fresh.name ?? row.name, fresh.state ?? {}), audit: cur.audit }, stored);
   };
 
   // Stop when the person says so, or when another instance has the run; renew the lease through long model calls.
@@ -935,7 +959,8 @@ export async function work(runId: string, token: string | null, ticket: string |
     const location = cur.meta?.city ? { city: cur.meta.city, region: cur.meta.region } : undefined;
     // memory: read alongside the work on a fresh run (a resumed one reads it when it ends), so it adds no wait
     // (not for a lookup the instant lane answers, src/instantLane.ts: that run makes no model call at all)
-    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && !!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur });
+    // (nor for a seller's template, src/sellerTemplates.ts: filled and written in code, the same way)
+    const lookup = !state.rounds && !run.parent_run && run.kind === "task" && (!!instantLane(run.prompt ?? "", { home: homeOf(cur), ws: cur }) || !!templateLane(run.prompt ?? "", (cur as { facts?: unknown[] }).facts ?? []));
     if (lookup) state.recalled = true;
     const recalling = !state.rounds && !state.recalled ? recallFor(run, cur, who) : null;
     const memory = await memP;

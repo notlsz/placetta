@@ -29,6 +29,7 @@ import { backoffMinutes, heal, type KeyLock, portalDown, receiptCheck, receiptLi
 import type { HumanCheck, Store, Taught } from "./store.ts";
 import { harden, linkAllowed, safeConfirm, wipe, withTimeout, type Blocked } from "./sandbox.ts";
 import { scoreText } from "../../../supabase/functions/_shared/injection.ts";
+import { secretLabel } from "../../../src/fieldMask.ts";
 import { checkValue, confirmationIn, customerData, draftProblems, factKey, factsOf, fileFor, fillFacts, generalize, type Labeler, type RawEvent, record } from "./teach.ts";
 import { startRecorder } from "./recorder.ts";
 import { blockedPage } from "./env.ts";
@@ -211,10 +212,11 @@ const CONTROL_MSG = { en: "You have control of Odelia's browser. Do what you nee
 
 const log = (en: string, zh: string, kind = "info", ref?: string) => ({ en, zh, kind, ...(ref ? { ref } : {}) });
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const SECRET = /\b(ssn|social security|itin|e?in|fein|tax ?id|tin|account|routing|card|password)\b/i;
-/** What the customer's live view shows for a value: numbers that identify a person or an account keep only their last four. */
+/** What the customer's live view shows for a value: numbers that identify a person or an account keep only their last four.
+ *  The same test as the filing card's (src/fieldMask.ts): this copy had "e?in", which read the word "in", and knew no
+ *  passport, driver's license or ID number and no label in another language (bug hunt, 2026-12-10). */
 export const shown = (label: string, value: string) => {
-  if (!SECRET.test(label)) return value.slice(0, 200);
+  if (!secretLabel(label)) return value.slice(0, 200);
   const d = value.replace(/\D/g, "");
   return d.length >= 4 ? "•••" + d.slice(-4) : "••••";
 };

@@ -33,7 +33,7 @@ export function kindsOf(what: string): StoreKind[] {
   if (/\b(tea|boba)\b|奶茶|茶饮|茶铺|茶店/.test(w)) out.push("tea");
   if (/\b(coffee|caf[eé]s?|espresso)\b|咖啡/.test(w)) out.push("coffee");
   if (/\b(bak(e|ery|eries|ing|ed)|bakehouse|pastr(y|ies)|patisserie)\b|面包|烘焙|糕点|西点|蛋糕/.test(w)) out.push("bakery");
-  if (!out.length && /restaurant|hot ?pot|noodle|dumpling|ramen|\bpho\b|malatang|bistro|diner|eatery|grill|bbq|barbecue|kitchen|sushi|dim sum|餐|饭店|火锅|麻辣烫|面馆|饺子/.test(w)) out.push("restaurant");
+  if (!out.length && /restaurant|hot ?pot|noodle|dumpling|\bramen|\bpho\b|malatang|bistro|\bdiner|eatery|grill|bbq|barbecue|kitchen(?!er|ware)|\bsushi(?!l)|dim sum|餐|饭店|火锅|麻辣烫|面馆|饺子/.test(w)) out.push("restaurant");
   return out;
 }
 
@@ -49,5 +49,5 @@ export function kindFactsAt(kinds: StoreKind[], places: string[], have: Needs = 
   // abroad, a state, county or city fact is a US one (California's "CA" is also Canada's code, Massachusetts's "MA"
   // Morocco's): only national facts, or ones marked abroad, hold outside the US
   return KIND_FACTS.filter(k => (Array.isArray(k.where) ? k.where : [k.where]).some(w => places.includes(w)) && (!k.abroad || abroad) && (!abroad || k.abroad || k.level === "federal") && !(k.except ?? []).some(w => places.includes(w))
-    && (k.needs ?? []).every(n => have[n]) && !(premisesFact(k) && (have.mobile || have.home)) && (!k.ownedAbroad || !!have.foreignOwned || !!have.foreignEntity) && k.kinds.some(x => kinds.includes(x)));
+    && (k.needs ?? []).every(n => have[n]) && !(k.unless ?? []).some(n => have[n]) && !(premisesFact(k) && (have.mobile || have.home)) && (!k.ownedAbroad || !!have.foreignOwned || !!have.foreignEntity) && k.kinds.some(x => kinds.includes(x)));
 }

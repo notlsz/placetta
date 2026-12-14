@@ -47,6 +47,7 @@ import { FORMS, placesOf, placeInfo } from "../src/forms/registry";
 import { allCountries } from "../src/geo/allCountries";
 import { US_STATE } from "../src/geo/places";
 import { money } from "../src/time";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k: string) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
@@ -219,4 +220,4 @@ for (const [prop, xs] of by) {
 }
 if (jsonOut) writeFileSync(jsonOut, JSON.stringify({ at: new Date().toISOString(), places: todo.length, plans, failures }, null, 1));
 console.log(`\n${todo.length} places, ${KINDS.length} kinds, ${plans} plans in ${((Date.now() - t0) / 1000).toFixed(1)}s: ${failures.length ? `${failures.length} failures` : "every property holds"}`);
-process.exit(failures.length ? 1 : 0);
+exitWhenWritten(failures.length ? 1 : 0);

@@ -42,6 +42,7 @@ export const OWNER_KIND: Record<string, OwnerKind> = {
   "tx-food-manager": "exam", "tx-food-handler": "exam", "fl-food-manager": "exam", "chi-sanitation": "exam", "ga-food-manager": "exam",
   "mn-cfpm": "exam", "oh-pic": "exam", "ca-food-manager": "exam", "nyc-fpc": "exam", "ma-food-manager": "exam", "ma-allergen": "exam",
   "va-food-manager": "exam", "wa-food-worker": "exam", "snhd-food-handler": "exam", "ca-food-handler": "exam", "snhd-cfsm": "exam",
+  "il-food-handler": "exam", "or-food-handler": "exam", "mc-food-handler": "exam", "ut-food-handler": "exam", "abq-food-handler": "exam",
   "phl-food-safety": "id", "dc-food-manager": "id", "moco-cfsm": "id",
   "bos-cert": "notary",
   "ca-abc-217": "office", "ca-abc-258": "office", "ca-abc-247": "office", "ca-abc-243": "office", "ca-abc-256": "office", "ca-abc-244": "office",
@@ -476,6 +477,14 @@ export const DEST: Record<string, Dest> = {
     },
     signature: "none", payment: "in_person",
     checked: "2026-10-18", source: "https://www.dshs.texas.gov/retail-food-establishments/licensing-food-handler-training-programs",
+  },
+  "il-food-handler": {
+    owner: {
+      why: "Each food handler takes ANSI-accredited training themselves, and \"The state does not issue food handler certifications.\"",
+      url: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-11", source: "https://dph.illinois.gov/topics-services/food-safety/food-handler-training/food-handler-faq.html",
   },
   "ca-edd-de1": {
     // Existing portal, plus the paper DE 1: "Mail your completed form to: Employment Development Department, Account
@@ -1164,6 +1173,22 @@ export const DEST: Record<string, Dest> = {
     checked: "2026-10-18", source: "https://www.columbus.gov/files/sharedassets/city/v/10/public-health/planreview-application.pdf",
     also: ["https://www.columbus.gov/Services/Food-Protection-Program"],
   },
+  "mc-food-handler": {
+    owner: {
+      why: "Each food employee takes the course themselves, the county's or an accredited one: the person in charge ensures they're trained under the \"Maricopa County Environmental Health Code, within 30 days of performing any Food Employee activity.\"",
+      url: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-12", source: "https://www.maricopa.gov/DocumentCenter/View/5475/Chapter-7---Food-Employees-Certified-Food-Protection-Managers-PDF",
+  },
+  "or-food-handler": {
+    owner: {
+      why: "Each food service worker gets the card themselves, from the county or an approved provider: \"Food service workers are required to get a food handler card within 30 days of beginning work.\"",
+      url: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-12", source: "https://www.oregon.gov/oha/ph/healthyenvironments/foodsafety/pages/cert.aspx",
+  },
   "or-payroll": {
     // "Register online for a BIN using Revenue Online" (revenueonline.dor.oregon.gov); the paper form: "Mail your completed
     // form to: Oregon Employment Department, 875 Union Street NE - Room 107, Salem OR 97311-0030. Fax to: 503-947-1528".
@@ -1456,6 +1481,22 @@ export const DEST: Record<string, Dest> = {
     portal: "huiclaims3.hawaii.gov", portalUrl: "https://huiclaims3.hawaii.gov/",
     signature: "typed", payment: "none", onBehalf: "unstated",
     checked: "2026-10-18", source: "https://labor.hawaii.gov/ui/employer-registration/",
+  },
+  "abq-food-handler": {
+    owner: {
+      why: "Each food employee passes an approved food handler course's test themselves: the City's rules say they \"possess a Valid Food Handler Card within thirty (30) days of employment in a Food Establishment\".",
+      url: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-12", source: "https://www.cabq.gov/environmentalhealth/documents/rules-of-the-fso-amendments_final_10-23-2026_unmarked.pdf",
+  },
+  "ut-food-handler": {
+    owner: {
+      why: "Each food handler takes an approved course themselves, then gets the permit from the local health department: Utah Code 26B-7-413 says a food handler \"completes an approved food handler training program within 14 days after the day on which the person begins employment that includes food handler services\".",
+      url: "https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html",
+    },
+    signature: "none", payment: "in_person",
+    checked: "2026-12-12", source: "https://le.utah.gov/xcode/Title26B/Chapter7/C26B-7-S413_2023050320230503.html",
   },
   "ut-llc": {
     // "Go to https://businessregistration.utah.gov/, log in with a UtahID, select Formations, choose Domestic".

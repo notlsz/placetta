@@ -11,6 +11,7 @@ const cov = JSON.parse(readFileSync("site/guides/data.json", "utf8")).coverage;
 const mark = readFileSync("site/favicon.svg", "utf8");
 const card = (title, sub) => `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/fonts/fonts-zh-web.css">
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <style>html,body{margin:0}body{width:1200px;height:630px;background:#0F1B33;color:#fff;font-family:Inter,"Noto Sans SC",sans-serif;position:relative}
 .b{position:absolute;left:84px;top:76px;display:flex;align-items:center;gap:12px;font:500 30px/1 Inter,sans-serif;letter-spacing:-.5px}.b svg{width:30px;height:30px}

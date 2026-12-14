@@ -20,6 +20,7 @@ import { INTL_FORMS } from "../src/forms/intl";
 import { MEXICO_GAPS } from "../src/forms/mexico";
 import { FINISH_FORMS } from "../src/forms/finish";
 import { BROWSER_READ, READ_VER, VERIFY_BLOCKED, VERIFY_FIXES, VERIFY_FORMS } from "../src/forms/verify";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 let failed = 0;
 const fail = (m: string) => { failed++; console.error("FAIL", m); };
@@ -118,4 +119,4 @@ const casa = formsFor({ segment: "retail", where: "Casablanca, Morocco", needs: 
 eq(casa.some(f => !f.currency || f.currency === "USD"), false, "no Massachusetts form in a Casablanca plan");
 
 console.log(`registry: ${FORMS.length} entries (${verified} with a proof and its read date, ${unverified} unverified), ${KIND_FACTS.length} kind facts${failed ? `, ${failed} failures` : ", all checks pass"}`);
-if (failed) process.exit(1);
+exitWhenWritten(failed ? 1 : 0);

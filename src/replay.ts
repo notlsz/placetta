@@ -93,6 +93,7 @@ const WORDS: Record<string, Bi> = {
   inspection_guide: B("Read the inspection checklist", "查阅检查清单"),
   appeal_options: B("Read the appeal process", "查阅上诉流程"),
   visa_options: B("Read the work visa routes", "查阅工作签证途径"),
+  seller_template: B("Filled in the template", "填写模板"),
   license_rules: B("Read the licence rules", "查阅执照规定"),
   appeal_case: B("Worked on an appeal", "处理上诉"),
   inspection_booking: B("Worked on an inspection booking", "处理检查预约"),
@@ -130,7 +131,7 @@ export function toolWords(name: string): Bi {
 }
 const STATE: Record<string, OrbState> = {
   find_official_forms: "searching", plan_markets: "searching", network_lessons: "searching", memory_search: "searching", search_past_chats: "searching", city_records: "searching",
-  check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
+  check_progress: "searching", search_email: "searching", read_email: "searching", find_files: "searching", address_rules: "searching", inspection_guide: "searching", appeal_options: "searching", visa_options: "searching", seller_template: "composing", license_rules: "searching", read_comments: "searching", connected_locations: "searching", company_profile: "searching", find_customers: "searching", save_leads: "composing", update_lead: "composing",
   ask_owner: "composing", draft_message: "composing", draft_document: "composing", send_email: "composing", request_filing_approval: "composing",
   set_plan: "weaving", split_job: "weaving", hand_off: "shaping", skill_save: "weaving", skill_read: "weaving",
   review_documents: "shaping", fill_fields: "shaping", prepare_application: "shaping", fill_document: "shaping", get_official_form: "searching", find_documents: "searching", draft_sheet: "composing", read_records: "searching",

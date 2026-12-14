@@ -35,6 +35,9 @@ WEBFETCH_SEEN = {
     "https://www.inpi.fr/realiser-demarches/propriete-intellectuelle/deposant-et-cout-dune-marque": "2026-12-04",
     # Los Angeles County's yearly health permit renewal (registry.ts, lac-health-permit renewsProof): the host gives curl no connection
     "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm": "2026-12-05",
+    # Cupertino's yearly business licence fee (markets-us.ts, cup-license renewsProof): the city's site answers some of
+    # curl's requests with 403; read with WebFetch, and by curl the same day
+    "https://cupertino.gov/i-want-to/apply-for/business-license-application": "2026-12-12",
     "https://permits.lacounty.gov/?p=315": "2026-10-21",
     "https://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm": "2026-10-21",
     "https://atlantaga.gov/government/departments/finance/office-of-revenue/frequently-asked-questions": "2026-10-21",
@@ -190,10 +193,10 @@ def decode(data):
         return data.decode("utf-8", errors="replace")
 
 
-def text_of(url, ua=UA):
+def text_of(url, ua=UA, lang=None):
     with tempfile.NamedTemporaryFile(delete=False) as t:
         path = t.name
-    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, "-o", path, "-w", "%{http_code}", url], capture_output=True, text=True)
+    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code}", url], capture_output=True, text=True)
     data = open(path, "rb").read(); os.unlink(path)
     if not r.stdout.startswith("200"):
         return None, r.stdout
@@ -216,7 +219,13 @@ def text_of(url, ua=UA):
 WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id|"
                   # a site answering 200 with its stand-in while it is down: French customs' "Portail de secours" stood where
                   # the EORI page is on 2026-12-09 and was read as "the sentence is gone"
-                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance", re.I)
+                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance|"
+                  # the same stand-in in the site's own language: Poland's Biznes.gov.pl answered 200 with "Prace serwisowe:
+                  # Strona Biznes.gov.pl jest czasowo niedostępna" on 2026-12-11 and its KRS sentence was called gone
+                  r"prace serwisowe|czasowo niedost\u0119pn|przerwa techniczna|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|"
+                  r"temporairement indisponible|(?:en|em|in) (?:mantenimiento|manuten\u00e7\u00e3o|manutenzione)|temporalmente (?:no disponible|fuera de servicio)|"
+                  r"temporariamente indispon\u00edvel|temporaneamente non disponibile|tijdelijk niet beschikbaar|"
+                  r"\u30e1\u30f3\u30c6\u30ca\u30f3\u30b9\u4e2d|\u7cfb\u7edf\u7ef4\u62a4|\u7cfb\u7d71\u7dad\u8b77|\u7f51\u7ad9\u7ef4\u62a4|\uc810\uac80 ?\uc911|bak\u0131m \u00e7al\u0131\u015fmas\u0131", re.I)
 
 
 # a site's own "not found" page, answered with 200: "404 Error", "Page not found", "The page you're looking for may have
@@ -250,6 +259,29 @@ def walled(text):
     return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or (len(t) < 3000 and bool(GATE.search(t))) or not_found(text)
 
 
+SITES = {}
+
+
+def whole_site(url, status, fetch=None):
+    """True when a page answered 404 or 410 and its site's home page did too: the site is down or refusing this reader,
+    which says nothing about where the page is. Louisiana's health department answered "HTTP Error 404. The requested
+    resource is not found." at every address, its home page included, on 2026-12-11, and two of its pages were listed
+    as moved. A page gone from a site whose home page still answers is a moved page, as before."""
+    m = re.match(r"(https?://[^/]+)(/.*)?$", url)
+    if not (status or "").startswith(("404", "410")) or not m or (m.group(2) or "/") == "/":
+        return False
+    root = m.group(1) + "/"
+    if root not in SITES:
+        SITES[root] = not any(((fetch or text_of)(root, ua)[1] or "").startswith("200") for ua in (UA, "curl/8.5.0"))
+    return SITES[root]
+
+
+def unread_note(url, status, text, today, seen):
+    """Why a page wasn't read today, for a sentence carried on the day it was last seen."""
+    why = (f"the whole site answered HTTP {status[:3]}, its home page too," if whole_site(url, status) else "HTTP " + status) if text is None else NOT_FOUND_NOTE if not_found(text) else "a bot wall or an empty page"
+    return f"{why} on {today}; last seen {seen}"
+
+
 def read_again(fetch, quote, tries=4, wait=5):
     """More reads of a page that answered with its site's own not-found page, for a sentence found there before.
     `fetch(ua)` returns (text, status). Thailand's Revenue Department answered its VAT page's address with the real
@@ -262,6 +294,53 @@ def read_again(fetch, quote, tries=4, wait=5):
         text, status = fetch("curl/8.5.0" if k % 2 == 0 else UA)
         if text is not None and norm(quote) in norm(text):
             return text, status
+    return None
+
+
+# The language a country's own sites are written in, by the ending of the address. A site that keeps one address for
+# several languages picks one for a reader who names none, and may pick differently from one day to the next: Spain's
+# Seguridad Social answered its employer registration page in Spanish on the afternoon of 2026-12-11 and in English
+# that night ("Applications for Contribution Account Codes ... must be formalised by filling in the following forms:"),
+# and the Spanish sentence, still there for anyone who asks in Spanish, was called gone. What chose was the site's
+# cache, not the site: it answers "vary: Accept-Encoding" and "cdn-cache; desc=HIT", so every reader of one address
+# gets the language of whoever asked first after the cache emptied, whatever language they ask in. An address the cache
+# has never seen (one more query parameter) reaches the site itself, which answers in the language asked for.
+OWN_LANGUAGE = {
+    "es": "es-ES,es;q=0.9", "mx": "es-MX,es;q=0.9", "ar": "es-AR,es;q=0.9", "cl": "es-CL,es;q=0.9", "co": "es-CO,es;q=0.9", "pe": "es-PE,es;q=0.9",
+    "de": "de-DE,de;q=0.9", "at": "de-AT,de;q=0.9", "ch": "de-CH,de;q=0.9,fr-CH;q=0.8,it-CH;q=0.7", "fr": "fr-FR,fr;q=0.9", "it": "it-IT,it;q=0.9",
+    "pt": "pt-PT,pt;q=0.9", "br": "pt-BR,pt;q=0.9", "nl": "nl-NL,nl;q=0.9", "be": "nl-BE,nl;q=0.9,fr-BE;q=0.8", "se": "sv-SE,sv;q=0.9", "dk": "da-DK,da;q=0.9",
+    "no": "nb-NO,nb;q=0.9,no;q=0.8", "fi": "fi-FI,fi;q=0.9", "pl": "pl-PL,pl;q=0.9", "cz": "cs-CZ,cs;q=0.9", "hu": "hu-HU,hu;q=0.9", "ro": "ro-RO,ro;q=0.9",
+    "gr": "el-GR,el;q=0.9", "tr": "tr-TR,tr;q=0.9", "ru": "ru-RU,ru;q=0.9", "ua": "uk-UA,uk;q=0.9", "il": "he-IL,he;q=0.9", "sa": "ar-SA,ar;q=0.9",
+    "ae": "ar-AE,ar;q=0.9", "jp": "ja-JP,ja;q=0.9", "kr": "ko-KR,ko;q=0.9", "cn": "zh-CN,zh;q=0.9", "tw": "zh-TW,zh;q=0.9", "hk": "zh-HK,zh;q=0.9",
+    "mo": "zh-MO,zh;q=0.9,pt;q=0.8", "th": "th-TH,th;q=0.9", "vn": "vi-VN,vi;q=0.9", "id": "id-ID,id;q=0.9",
+}
+ENGLISH = "en-US,en;q=0.9"
+
+
+def own_language(url):
+    """The language to ask a page in, from its address's country ending; None where the ending names no one language."""
+    m = re.match(r"https?://([^/:?#]+)", url)
+    return OWN_LANGUAGE.get(m.group(1).rsplit(".", 1)[-1].lower()) if m else None
+
+
+def fresh(url):
+    """The same page at an address no cache holds yet: one more query parameter, before any fragment."""
+    page, mark, frag = url.partition("#")
+    return f"{page}{'&' if '?' in page else '?'}_={int(time.time() * 1000)}{mark}{frag}"
+
+
+def other_language(fetch, url, quote):
+    """A real page that doesn't hold the sentence is asked again in its country's own language, then in English, each
+    first at its own address and then at one no cache holds, before the sentence is called gone. `fetch(lang, new)`
+    returns (text, status); `new` asks at a fresh address. Returns the first (text, status) that holds the sentence, or
+    None: a sentence in no reading is gone, as before."""
+    for lang in [own_language(url), ENGLISH]:
+        if not lang:
+            continue
+        for new in (False, True):
+            text, status = fetch(lang, new)
+            if text is not None and norm(quote) in norm(text):
+                return text, status
     return None
 
 
@@ -325,7 +404,7 @@ def main():
     except (OSError, ValueError):
         before_all = []
     before = {(e["read"], e["quote"]): e for e in before_all}
-    cache, log, bad, retried, patient = {}, [], [], set(), set()
+    cache, log, bad, retried, patient, spoken = {}, [], [], set(), set(), {}
     for p in proofs:
         url = p["read"]
         if url not in cache:
@@ -349,6 +428,17 @@ def main():
             got = read_again(lambda ua: text_of(url, ua), p["quote"])
             if got:
                 cache[url] = got; text, status = got
+        # a real page without the sentence may be the same page in another language (OWN_LANGUAGE): asked in its own,
+        # then in English, past the site's cache when it has to be, each reading fetched once however many sentences
+        # the page carries
+        if text is not None and not walled(text) and norm(p["quote"]) not in norm(text):
+            def in_language(lang, new):
+                if (url, lang, new) not in spoken:
+                    spoken[(url, lang, new)] = text_of(fresh(url) if new else url, UA, lang)
+                return spoken[(url, lang, new)]
+            got = other_language(in_language, url, p["quote"])
+            if got:
+                text, status = got
         entry = {"id": p["id"], "read": url, "quote": p["quote"], "checked": today}
         # a page recorded for what it doesn't ask (esign.ts SILENT): the day it starts asking, the record no longer holds
         added = states(text, p.get("lacks"))
@@ -363,7 +453,7 @@ def main():
             # a page listed as read by WebFetch or in a browser that curl has since read itself: the later day curl saw
             # the sentence stands (until 2026-12-05 a day curl couldn't read it set the row back to the listed day,
             # weeks older, and the claim aged from there)
-            entry.update(checked=was["checked"], method="curl", found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {was['checked']}")
+            entry.update(checked=was["checked"], method="curl", found=True, note=unread_note(url, status, text, today, was["checked"]))
         elif url in BROWSER_SEEN:
             on = BROWSER_SEEN[url]
             entry.update(checked=on, method="browser", found=True, note=listed_note(status, text, today, on, "read in a browser"))
@@ -375,7 +465,7 @@ def main():
             # the page couldn't be read today (a bot wall, a timeout): that is not evidence the sentence is gone, so the
             # day it was last seen stands, and the claim ages out MAX_PROOF_AGE days after it unless a read finds it again
             prev = before[(url, p["quote"])]
-            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=f"{'HTTP ' + status if text is None else NOT_FOUND_NOTE if not_found(text) else 'a bot wall or an empty page'} on {today}; last seen {prev['checked']}")
+            entry.update(checked=prev["checked"], method=prev["method"], found=True, note=unread_note(url, status, text, today, prev["checked"]))
         else:
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])

@@ -216,9 +216,9 @@
     "agency": { "en": "WorkForce West Virginia", "zh": "西弗吉尼亚州劳动力署（WorkForce West Virginia）" },
     "level": "state", "where": "WV", "segments": ["restaurant", "retail", "seller", "warehouse"], "method": "pdf_mail", "order": 60,
     "how": { "en": "Required of any business with employees and of every corporation or LLC. Filed with the One Stop registration, or on the Employers Initial Statement emailed to uctaxunit@wv.gov (the preferred way).", "zh": "凡有员工的企业以及所有公司或 LLC 都须登记。可随 One Stop 登记一并提交，或填写雇主初始声明表通过电子邮件发送至 uctaxunit@wv.gov（首选方式）。" },
-    "url": "https://workforcewv.org/wp-content/uploads/2024/04/EMPLOYERS-INITIAL-STATEMENT.docx", "info": "https://business4.wv.gov/startmybusiness/Pages/Register-Your-Business.aspx",
+    "url": "https://workforcewv.org/wp-content/uploads/2024/04/EMPLOYERS-INITIAL-STATEMENT.docx", "info": "https://sos.wv.gov/business-4-west-virginia/register-business",
     "fee": 0, "checked": "page", "fields": [],
     "plain": { "en": "Registers the business with West Virginia's unemployment program; a corporation or LLC registers even before it hires.", "zh": "在西弗吉尼亚州失业保险项目登记；公司或 LLC 即使尚未雇人也须登记。" },
-    "proof": { "quote": "you are required by law to register with WorkForce West Virginia", "checked": "2026-10-28", "read": "https://business4.wv.gov/startmybusiness/Pages/Register-Your-Business.aspx" }
+    "proof": { "quote": "you are required by law to register with WorkForce West Virginia", "checked": "2026-12-11", "read": "https://sos.wv.gov/business-4-west-virginia/register-business" }
   }
 ]

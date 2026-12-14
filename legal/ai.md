@@ -1,8 +1,8 @@
 # How Placetta's AI works
 
-Last updated: 2026-12-09
+Last updated: 2026-12-14
 
-Effective date: 2026-12-09.
+Effective date: 2026-12-14.
 
 Placetta uses an AI agent, Odelia, to handle the paperwork of getting licenses, permits and registrations. This page explains what she does and where her limits are.
 
@@ -51,6 +51,13 @@ Placetta checks her work too: every application is checked line by line before y
 - Zero data retention is not in place today. We are asking each AI provider to confirm it in writing, and Placetta can limit AI processing to providers that have.
 - Memory is off until an owner or admin turns it on. Odelia then suggests short notes about your business, an owner or admin approves each one, and each shows where it came from and when, so you can see why she remembered it.
 
+## EU AI Act
+
+- As Article 50 of the EU AI Act requires, Placetta tells you that you are dealing with an AI. Our website, app and terms describe Odelia as an AI agent, and every call opens with her saying so.
+- A person approves every filing, payment and message she sends for your business. She can't do any of them on her own.
+- Odelia is not used for what the AI Act calls high-risk uses, such as hiring, credit scoring, education, law enforcement or access to public benefits.
+- The companies whose models she runs on keep their own duties under the Act as model providers.
+
 ## Every action is recorded
 
 The audit trail records every action by Odelia, by you, by our team and by agencies.
@@ -63,9 +70,9 @@ Email: support@placetta.com
 
 # 快哉的 AI 如何工作
 
-最后更新：2026-12-09
+最后更新：2026-12-14
 
-生效日期：2026-12-09。
+生效日期：2026-12-14。
 
 快哉使用 AI 智能体 Odelia，处理办理执照、许可和登记过程中的文书工作。本页说明她能做什么，以及她的局限在哪里。
 
@@ -113,6 +120,13 @@ AI 生成的内容可能有误。批准前，请审核每一份申请和每一�
 - 我们不会用您的内容训练 AI 模型；我们选择的提供方，其针对我们账户的条款不允许用我们发送的内容进行训练。
 - 目前尚未实现零数据保留。我们正在请每家 AI 提供方以书面形式确认；快哉可以将 AI 处理限定于已作出确认的提供方。
 - 记忆功能默认关闭，须由所有者或管理员开启。开启后，Odelia 会提出关于您企业的简短记录，由所有者或管理员逐条批准；每条记录都注明来源和日期，让您了解她为什么记住它。
+
+## 欧盟《人工智能法》
+
+- 按照欧盟《人工智能法》第 50 条的要求，快哉会告诉您，您正在与 AI 打交道。我们的网站、应用和条款都说明 Odelia 是 AI 智能体，每通电话开头她也会这样说明。
+- 她为您的企业提交的每一份申报、每一笔付款和每一条消息，都须经人工批准。她不能自行完成其中任何一项。
+- Odelia 不用于该法所称的高风险用途，例如招聘、信用评分、教育、执法或获取公共福利。
+- 为她提供模型的公司，作为模型提供方，自行承担该法规定的义务。
 
 ## 每项操作都有记录
 

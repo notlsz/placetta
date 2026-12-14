@@ -15,17 +15,20 @@ import { B, type Bi } from "../bi";
 import { filingBlockers, isBlank } from "../core";
 import { countyOf, stateCode } from "../counties";
 import { addressProblems } from "../forms/addressCheck";
-import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm } from "../forms/registry";
+import { BAKES, CANDY_STORES, CATERING, CONVENIENCE_STORES, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAL_KITS, MEAL_PREP, MEAT_STORES, PRODUCE_STORES, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, foodTrade, formById, ownWords, segmentOf, type FormField, type OfficialForm, NO_ALCOHOL_WORDS } from "../forms/registry";
 import { BY_HAND } from "../guard";
 import type { Application, Approval, Field, Store, Workspace } from "../model";
 import { preflight } from "../smart";
 import { OTHER_SCRIPT } from "../validate";
-import { printable } from "../forms/printable";
+import { asPrinted, printable } from "../forms/printable";
+import { SERVES, servedOut } from "../forms/served";
+import { ANIMAL_CARE, ANIMAL_MEDICINE, ANIMAL_REST, servesAnimals } from "../forms/animals";
 import { FURNITURE } from "../forms/furniture";
 import { unaccent } from "../forms/world";
 import { simp } from "../zhFold";
-import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, alcoholMaker, careFold, sectorNeeds, smokes } from "../forms/sectors";
-import { tradesOf, type TradeKey } from "../forms/trades";
+import { AUTO_WORDS, BARBER_WORDS, BARE_SALON, BEAUTY_WORDS, NAIL_WORDS, NOT_CARE, UNAS, alcoholMaker, careFold, sectorNeeds, smokes } from "../forms/sectors";
+import { LAW_FIRM_NAMED, firmNamed, tradesOf, type TradeKey } from "../forms/trades";
+import { firmTwin } from "../forms/twins";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
 import { daysFromNow, money } from "../time";
@@ -116,7 +119,7 @@ const KINDS: [RegExp, Kind][] = [
   // a store that sells beer, wine or spirits to take home (LIQUOR_STORES): NAICS 445320. After the food stores, so a
   // grocery or a convenience store that also sells beer stays one; until 2026-12-10 a liquor store went on the forms as a
   // retail store with no code. A non-alcoholic or alcohol-free one sells none, as sellsAlcohol reads it (src/plan/preview.ts)
-  [new RegExp(`^(?![\\s\\S]*(?:\\b(?:no|without|non-?)\\s*(?:alcohol|beer|wine|liquor)|alcohol-free))[\\s\\S]*(?:${LIQUOR_STORES})`, "i"), { key: "liquor", activity: "Liquor store", sells: "Beer, wine and spirits", naics: ["445320", "Beer, Wine, and Liquor Retailers"], irs: "Retail", food: false, prepares: false }],
+  [new RegExp(`^(?![\\s\\S]*(?:${NO_ALCOHOL_WORDS}))[\\s\\S]*(?:${LIQUOR_STORES})`, "i"), { key: "liquor", activity: "Liquor store", sells: "Beer, wine and spirits", naics: ["445320", "Beer, Wine, and Liquor Retailers"], irs: "Retail", food: false, prepares: false }],
   [new RegExp(MARKET_WORDS, "i"), { key: "grocery", activity: "Grocery store", sells: "Groceries", naics: ["445110", "Supermarkets and Other Grocery Retailers (except Convenience Retailers)"], irs: "Retail", food: true, store: true, prepares: false }],
   [/warehouse|3pl|fulfil|仓库|物流/i, { key: "warehouse", activity: "Warehouse", sells: "Warehousing and storage", naics: ["493110", "General Warehousing and Storage"], irs: "Transportation & warehousing", food: false, prepares: false }],
   [/import|e-?commerce|online|amazon|进口|进出口|电商|跨境/i, { key: "seller", activity: "Online seller", sells: "Consumer goods", irs: "Retail", food: false, prepares: false }],
@@ -253,6 +256,29 @@ const TRADE_KIND: Record<TradeKey, TradeKind | ((w: string) => TradeKind)> = {
   elevator: { activity: "Elevator contractor", sells: "Elevator installation and repair", irs: "Construction" },
   fireProtection: w => /sprinkler|suppression|消防工程/i.test(w) ? { activity: "Fire sprinkler contractor", sells: "Fire sprinkler installation", irs: "Construction" }
     : { activity: "Fire protection services", sells: "Fire extinguisher and fire protection services", irs: "Other: Fire protection services" },
+  // (2026-12-11) a trucking firm, a freight broker and a taxi, limousine or shuttle service move goods or people for
+  // pay: line 16's Transportation & warehousing, as a tow is (until then each went on as a retail store). No NAICS
+  // code yet, until each is read from SBA's table.
+  motorCarrier: w => /\bbroker(?:s|age|ages)?\b|经纪/i.test(w)
+    ? { activity: "Freight brokerage", sells: "Freight transportation arrangement", irs: "Transportation & warehousing" }
+    : { activity: "Trucking", sells: "Freight trucking", irs: "Transportation & warehousing" },
+  forHire: w => /\blimo|chauffeur|black car|party bus|charter|limusina|豪华轿车|豪華轎車|包车|包車|ハイヤー/i.test(w)
+    ? { activity: "Limousine and charter service", sells: "Chartered passenger transportation", irs: "Transportation & warehousing" }
+    : /shuttle|接送/i.test(w) ? { activity: "Shuttle service", sells: "Passenger shuttle", irs: "Transportation & warehousing" }
+    : { activity: "Taxi service", sells: "Taxi rides", irs: "Transportation & warehousing" },
+  // (2026-12-11) a secondhand dealer resells goods (Retail); a scrap metal dealer or salvage yard sells what it buys
+  // to mills and other buyers, line 16's Wholesale-other (until then each went on as a retail store selling "Retail
+  // goods")
+  secondhand: w => /\b(?:gold|silver|jewel|diamond|precious)|黄金|金银|首饰/i.test(w)
+    ? { activity: "Gold and jewelry buyer", sells: "Used gold and jewelry", irs: "Retail" }
+    : /\b(?:electronics|phones?|smart ?phones?|iphones?|laptops?|computers?|tablets?|buy ?backs?)\b|手机|电子/i.test(w)
+    ? { activity: "Used electronics dealer", sells: "Used electronics", irs: "Retail" }
+    : /\bantique|古董|古玩/i.test(w) ? { activity: "Antique dealer", sells: "Antiques", irs: "Retail" }
+    : /\bconsign|寄卖|寄售/i.test(w) ? { activity: "Consignment shop", sells: "Consigned used goods", irs: "Retail" }
+    : { activity: "Secondhand dealer", sells: "Used merchandise", irs: "Retail" },
+  scrapMetal: w => /\b(?:auto|car|vehicle|truck|junk cars?)\b|拆车|报废/i.test(w) && !/\bscrap metal|metals? recycl/i.test(w)
+    ? { activity: "Auto salvage", sells: "Used auto parts and scrap vehicles", irs: "Wholesale-other" }
+    : { activity: "Scrap metal recycling", sells: "Scrap metal", irs: "Wholesale-other" },
 };
 // a firm that sells a service (until 2026-12-09 each went on as a retail store selling "Retail goods": a law firm's and an
 // insurance agency's SS-4 said Retail on line 16, 83 of 84 such lines):
@@ -272,12 +298,18 @@ const AUTO_KIND_WORDS = new RegExp(`${AUTO_WORDS.source}|\\b(?:auto|car) detaili
 /** Body, paint and collision work, on careFold's line: a body shop, a carrosserie, a Karosseriewerkstatt, a 板金塗装. */
 const AUTO_BODY = /\b(?:auto|car|truck|vehicle)(?:motive)? body\b|\bbody (?:shop|work|repair)s?\b|\bcollision\b|\bpaint (?:and|&) body\b|hojalateria|chapa y pintura|carroceria|enderezado|funilaria|lanternagem|carrosser|carrozzer|karosserie|schadeherstel|bil(?:plat|skade)|peltikorjaamo|automaalaamo|blachar|кузовн|kaporta|φανοποιει|سمكر|صافکاری|板金|钣金|판금/;
 const SALON_KIND: ServiceKind = { key: "salon", activity: "Beauty salon", sells: "Hair and beauty services", irs: "Other: Beauty salon", naics: [[/./, "812112", "Beauty Salons"]] };
+/** A service's words, or a firm named for that service after a name of its own or the business it serves ("Smith Yoga",
+ *  "Lone Star Dance", "Golden Gate Events", "Restaurant cleaning"): until 2026-12-10 each went on the SS-4 as a shop,
+ *  while "Yoga studio" was a fitness studio. */
+const orNamed = (re: RegExp, words: string) => new RegExp(`${re.source}|${firmNamed(words)}`, re.flags);
 const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\binsurance (?:agenc\w*|agents?|brokers?|brokerage|services)\b|保险(?:代理|经纪)/i, { key: "insurance", activity: "Insurance agency", sells: "Insurance sales", irs: "Finance & insurance", naics: [[/./, "524210", "Insurance Agencies and Brokerages"]] }],
   [/\bfinancial (?:advis[eo]rs?|advisory|planners?|planning)\b|\bwealth (?:management|advis\w*)\b|\binvestment (?:advis\w*|management)\b|理财顾问/i, { key: "finance", activity: "Financial planning", sells: "Financial planning and investment advice", irs: "Finance & insurance", naics: [[/./, "523940", "Portfolio Management and Investment Advice"]] }],
-  [/\blaw (?:firm|office|practice|group)s?\b|\blawyers?\b|\battorneys?\b|\blegal (?:services|counsel)\b|律师|律所|法律服务/i, { key: "legal", activity: "Law firm", sells: "Legal services", irs: "Other: Legal services", naics: [[/\blaw (?:firm|office|practice|group)|\blawyer|\battorney|律师|律所/i, "541110", "Offices of Lawyers"]] }],
-  [/\baccount(?:ing|ants?|ancy)\b|\bcpas?\b|\bbookkeep\w*|\btax (?:prep\w*|preparers?|returns?|services|advis[eo]rs?)\b|\bpayroll (?:services?|company|firm)\b|会计|审计|代账|记账|财税/i, { key: "accounting", activity: "Accounting firm", sells: "Accounting services", irs: "Other: Accounting services", naics: [
-    [/\bcpas?\b|certified public accountant|注册会计师/i, "541211", "Offices of Certified Public Accountants"], [/\btax (?:prep|returns?)/i, "541213", "Tax Preparation Services"],
+  // ("Smith Law", "Garcia Family Law": until 2026-12-10 a shop on the SS-4, with Texas's and California's sales tax permit)
+  // and in Spanish, abogados first, a bufete or a despacho de abogados (until 2026-12-10 "Abogados García" was a shop)
+  [orNamed(/\blaw (?:firm|office|practice|group)s?\b|\blawyers?\b|\battorneys?\b|\blegal (?:services|counsel)\b|律师|律所|法律服务|^\s*abogad[oa]s?\b|\bbufetes?\b|\bdespachos? (?:de abogados|jur[ií]dicos?)\b/i, LAW_FIRM_NAMED), { key: "legal", activity: "Law firm", sells: "Legal services", irs: "Other: Legal services", naics: [[new RegExp(`\\blaw (?:firm|office|practice|group)|\\blawyer|\\battorney|律师|律所|${firmNamed(LAW_FIRM_NAMED)}`, "i"), "541110", "Offices of Lawyers"]] }],
+  [/\baccount(?:ing|ants?|ancy)\b|\bcpas?\b|\bbookkeep\w*|\btax (?:prep\w*|preparers?|returns?|services|advis[eo]rs?)\b|\bpayroll (?:services?|company|firm)\b|^\s*contador(?:es|as)\b(?! de (?:agua|luz|gas|electricidad))|^\s*contabilidad\b|\bservicios? de contabilidad\b|\bdespachos? contables?\b|\bservicios? de impuestos\b|\bpreparaci[oó]n de impuestos\b|会计|审计|代账|记账|财税/i, { key: "accounting", activity: "Accounting firm", sells: "Accounting services", irs: "Other: Accounting services", naics: [
+    [/\bcpas?\b|certified public accountant|注册会计师/i, "541211", "Offices of Certified Public Accountants"], [/\btax (?:prep|returns?)|\bimpuestos\b/i, "541213", "Tax Preparation Services"],
     [/\bpayroll/i, "541214", "Payroll Services"], [/\bbookkeep|代账|记账/i, "541219", "Other Accounting Services"]] }],
   [/\btranslat\w*|\binterpret(?:ers?|ing|ation)\b|翻译/i, { key: "translation", activity: "Translation agency", sells: "Translation and interpretation", irs: "Other: Translation services", naics: [[/./, "541930", "Translation and Interpretation Services"]] }],
   [/\b(?:custom )?software (?:development|engineering|company|studio|agency|firm|consult\w*)\b|\bapps? (?:development|developers?|studio)\b|\bweb(?:site)? (?:design|development|developers?)(?: (?:studios?|agency|agencies|firms?|company|services))?\b|\bweb (?:agency|studio)\b|\b(?:it|tech|technology|computer) (?:services|support|solutions|consult\w*)\b|\bmanaged it\b|软件开发|网站(?:设计|建设|开发)/i, { key: "software", activity: "Software and IT services", sells: "Software development and IT services", irs: "Other: Software and IT services", naics: [
@@ -291,17 +323,18 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [/\b(?:video|film) production\b|\bvideograph\w*|影视制作|视频制作/i, { key: "video", activity: "Video production", sells: "Video production", irs: "Other: Video production", naics: [[/\b(?:video|film) production|影视制作|视频制作/i, "512110", "Motion Picture and Video Production"]] }],
   [/\bphotograph\w*|\b(?:photo|portrait) studios?\b|摄影/i, { key: "photo", activity: "Photography", sells: "Photography", irs: "Other: Photography", naics: [
     [/\b(?:wedding|portrait|family|newborn|baby|senior|headshot|pet) photograph|\bportrait studio/i, "541921", "Photography Studios, Portrait"], [/\b(?:commercial|product|food|real estate|architectural) photograph/i, "541922", "Commercial Photography"]] }],
-  [/(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry)\s)\bcleaning (?:services?|company|companies|business)\b|\b(?:house|home|office|commercial|residential|carpet|upholstery|window|maid) cleaning\b|\bjanitorial\b|\bmaid services?\b|保洁|清洁服务|家政/i, { key: "cleaning", activity: "Cleaning service", sells: "Cleaning services", irs: "Other: Cleaning services", naics: [
+  [orNamed(/(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry)\s)\bcleaning (?:services?|company|companies|business)\b|\b(?:house|home|office|commercial|residential|carpet|upholstery|window|maid) cleaning\b|\bjanitorial\b|\bmaid services?\b|^\s*(?:servicios? de |empresa de )?limpieza\b(?! (?:dental|facial|de cutis|de dientes|de autos|de carros))|\blimpieza de (?:casas|oficinas|hogares|alfombras|ventanas|edificios)\b|保洁|清洁服务|家政/i, String.raw`(?<!\b(?:dental|teeth|tooth|ear|facial|skin|colon|dry|car|auto|vehicle|boat|pool|gun|jewelry|shoe)\s)cleaning`), { key: "cleaning", activity: "Cleaning service", sells: "Cleaning services", irs: "Other: Cleaning services", naics: [
     [/\b(?:carpet|upholstery) cleaning/i, "561740", "Carpet and Upholstery Cleaning Services"], [/\b(?:house|home|office|commercial|residential|window|maid) cleaning|\bjanitorial|\bmaid services?|保洁/i, "561720", "Janitorial Services"]] }],
-  [/\blaundromats?\b|\bcoin(?:-operated)? laundr\w*|\bself-service laundr\w*|自助洗衣店?/i, { key: "laundromat", activity: "Laundromat", sells: "Self-service laundry", irs: "Other: Laundromat", naics: [[/./, "812310", "Coin-Operated Laundries and Drycleaners"]] }],
-  [/\bdry ?clean\w*|\blaundry (?:service|pickup|delivery)s?\b|干洗|洗衣店/i, { key: "drycleaning", activity: "Dry cleaner", sells: "Dry cleaning and laundry", irs: "Other: Dry cleaning and laundry", naics: [[/./, "812320", "Drycleaning and Laundry Services (except Coin-Operated)"]] }],
+  [/\blaundromats?\b|\bcoin(?:-operated)? laundr\w*|\bself-service laundr\w*|\blavander[ií]as?\b(?! y tintorer)|自助洗衣店?/i, { key: "laundromat", activity: "Laundromat", sells: "Self-service laundry", irs: "Other: Laundromat", naics: [[/./, "812310", "Coin-Operated Laundries and Drycleaners"]] }],
+  [/\bdry ?clean\w*|\blaundry (?:service|pickup|delivery)s?\b|\btintorer[ií]as?\b|干洗|洗衣店/i, { key: "drycleaning", activity: "Dry cleaner", sells: "Dry cleaning and laundry", irs: "Other: Dry cleaning and laundry", naics: [[/./, "812320", "Drycleaning and Laundry Services (except Coin-Operated)"]] }],
   [NAIL_WORDS, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]], care: true }],
+  [UNAS, { key: "nails", activity: "Nail salon", sells: "Nail care", irs: "Other: Nail salon", naics: [[/./, "812113", "Nail Salons"]], care: "raw" }],
   [BARBER_WORDS, { key: "barber", activity: "Barber shop", sells: "Haircuts", irs: "Other: Barber shop", naics: [[/./, "812111", "Barber Shops"]], care: true }],
   [/\bday spas?\b/i, { key: "spa", activity: "Day spa", sells: "Spa and personal care services", irs: "Other: Day spa" }],
   [BEAUTY_WORDS, { ...SALON_KIND, care: true }], [BARE_SALON, { ...SALON_KIND, care: "raw" }],
   [/\bpet (?:grooming|groomers?|sitting|sitters?|boarding|care|daycare|hotel)\b|\bdog (?:grooming|groomers?|walk\w*|sitting|sitters?|boarding|daycare|training|trainers?)\b|\bgroomers?\b|\b(?:dog|pet|cat|boarding) kennels?\b|宠物美容|宠物寄养|狗舍/i, { key: "petcare", activity: "Pet care", sells: "Pet care", irs: "Other: Pet care", naics: [[/./, "812910", "Pet Care (except Veterinary) Services"]] }],
-  [/\bgyms?\b|\bfitness (?:center|centre|studio|club|gym|classes|training)s?\b|\bhealth clubs?\b|\bpersonal trainers?\b|\b(?:yoga|pilates|spin|cycling|barre|boxing|crossfit) (?:studio|gym|box)s?\b|健身/i, { key: "fitness", activity: "Fitness center", sells: "Fitness classes and training", irs: "Other: Fitness and training", naics: [[/\bgyms?\b|\bfitness (?:center|centre|club|gym)|\bhealth club|健身房/i, "713940", "Fitness and Recreational Sports Centers"]] }],
-  [/\btutor\w*|\b(?:test|exam) prep\w*|\blanguage (?:school|lessons|classes)\b|\bdriving school\b|\bmusic (?:lessons|school|studio)\b|\bmartial arts\b|\bdance (?:school|studio|classes)\b|\bcoding (?:school|bootcamp)\b|补习|家教|辅导|培训/i, { key: "education", activity: "Tutoring and lessons", sells: "Instruction and tutoring", irs: "Other: Educational services" }],
+  [orNamed(/\bgyms?\b|\bfitness (?:center|centre|studio|club|gym|classes|training)s?\b|\bhealth clubs?\b|\bpersonal trainers?\b|\b(?:yoga|pilates|spin|cycling|barre|boxing|crossfit) (?:studio|gym|box)s?\b|健身/i, String.raw`(?<!\b(?:free|chair) )(?:yoga|pilates|barre|crossfit)`), { key: "fitness", activity: "Fitness center", sells: "Fitness classes and training", irs: "Other: Fitness and training", naics: [[/\bgyms?\b|\bfitness (?:center|centre|club|gym)|\bhealth club|健身房/i, "713940", "Fitness and Recreational Sports Centers"]] }],
+  [orNamed(/\btutor\w*|\b(?:test|exam) prep\w*|\blanguage (?:school|lessons|classes)\b|\bdriving school\b|\bmusic (?:lessons|school|studio)\b|\bmartial arts\b|\bdance (?:school|studio|classes)\b|\bcoding (?:school|bootcamp)\b|补习|家教|辅导|培训/i, String.raw`(?<!\b(?:school|prom|first|slow|wedding) )dance(?: academy)?|karate|taekwondo`), { key: "education", activity: "Tutoring and lessons", sells: "Instruction and tutoring", irs: "Other: Educational services" }],
   [/\b(?:computer|laptop|phone|iphone|cell ?phone|electronics?|tv) repair\b|手机维修|电脑维修/i, { key: "electronicsRepair", activity: "Electronics repair", sells: "Electronics repair", irs: "Other: Electronics repair", naics: [[/./, "811210", "Electronic and Precision Equipment Repair and Maintenance"]] }],
   [/\bappliance repair\b|家电维修/i, { key: "applianceRepair", activity: "Appliance repair", sells: "Appliance repair", irs: "Other: Appliance repair", naics: [[/./, "811412", "Appliance Repair and Maintenance"]] }],
   [/\bshoe repair\b|\bcobblers?\b|修鞋/i, { key: "shoeRepair", activity: "Shoe repair", sells: "Shoe and leather repair", irs: "Other: Shoe repair", naics: [[/./, "811430", "Footwear and Leather Goods Repair"]] }],
@@ -311,11 +344,11 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
   [AUTO_KIND_WORDS, { key: "autoRepair", activity: "Auto repair", sells: "Automotive repair", irs: "Other: Automotive repair", care: true, naics: [
     [AUTO_BODY, "811121", "Automotive Body, Paint, and Interior Repair and Maintenance"]] }],
   // (Dec 10) yard, pool and tree work: until then a retail store on the SS-4
-  [/\blandscap\w*|\blawn (?:care|mowing|services?)\b|园林绿化|草坪(?:护理|养护)/i, { key: "landscaping", activity: "Landscaping", sells: "Landscaping services", irs: "Other: Landscaping services" }],
+  [/\blandscap\w*|\blawn (?:care|mowing|services?)\b|(?<!\b(?:tienda|art[ií]culos|productos|herramientas|venta|libros?|revistas?|cursos?|escuela) de )\bjardiner[ií]a\b|\bpaisajis(?:mo|tas?)\b|园林绿化|草坪(?:护理|养护)/i, { key: "landscaping", activity: "Landscaping", sells: "Landscaping services", irs: "Other: Landscaping services" }],
   [/\b(?:swimming )?pool (?:services?|cleaning|maintenance|care|repair)\b|泳池(?:清洁|维护)/i, { key: "pool", activity: "Pool service", sells: "Pool cleaning and maintenance", irs: "Other: Pool services" }],
   [/\btree (?:services?|removal|trimming|care|surgeons?|cutting)\b|\barborists?\b|树木修剪/i, { key: "tree", activity: "Tree service", sells: "Tree trimming and removal", irs: "Other: Tree services" }],
   [/\bcar ?wash(?:es)?\b|洗车/i, { key: "carWash", activity: "Car wash", sells: "Car washing", irs: "Other: Car wash" }],
-  [/\bevent (?:planning|planners?|management)\b|\b(?:wedding|party) planners?\b|\bdj (?:services|company)\b|婚庆|活动策划/i, { key: "events", activity: "Event planning", sells: "Event planning", irs: "Other: Event planning" }],
+  [orNamed(/\bevent (?:planning|planners?|management)\b|\b(?:wedding|party) planners?\b|\bdj (?:services|company)\b|婚庆|活动策划/i, String.raw`(?<!\b(?:upcoming|local|free|fun|weekend|current|future|past|recent|nearby) )events`), { key: "events", activity: "Event planning", sells: "Event planning", irs: "Other: Event planning" }],
   [/\bmarket(?:ing)? research\b|市场调研|市场调查/i, { key: "research", activity: "Market research", sells: "Market research", irs: "Other: Market research" }],
   [/\b(?:graphic|interior) design\w*|\bdesign (?:studio|agency|firm)s?\b|平面设计|室内设计/i, { key: "design", activity: "Design studio", sells: "Design services", irs: "Other: Design services" }],
 ];
@@ -325,6 +358,8 @@ const SERVICE_KINDS: [RegExp, ServiceKind][] = [
 const NAMES_GOODS = /\b\w*stores?\b|\bboutiques?\b|\bsuppl(?:y|ies)\b|\bproducts?\b|\bbrands?\b|\bretail\w*|\bwholesal\w*|\be-?commerce\b|\bmerchandise\b|\bdistribut(?:ors?|ion)\b|\b(?:im|ex)port(?:ers?|ing)?\b|\bfactor(?:y|ies)\b|\bmanufactur\w*|\bmakers?\b|商店|零售|批发|超市|工厂|进口|出口/i;
 // and an app or a software product named for a service is software, not the service ("Barber app", "Gym booking app")
 const NAMES_SOFTWARE = /\b(?:apps?|software|platforms?|saas)\b|软件|应用程序/i;
+/** An app or a marketplace, which sells the goods it names to those who use it ("Furniture app", "Grocery app"). */
+const SELLS_IN_APP = /\b(?:apps?|platforms?|marketplaces?)\b|应用程序/i;
 const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.flags + "g"), k] as const);
 /** The kind for a business that sells a service, when what it is (ownWords) names no goods: the service named last, as
  *  a line names its own business last ("Law firm marketing" is marketing, "Nail salon consulting" consulting), before
@@ -332,8 +367,20 @@ const SERVICE_ALL = SERVICE_KINDS.map(([re, k]) => [new RegExp(re.source, re.fla
 function serviceKind(what: string): Kind | null {
   if (NAMES_GOODS.test(ownWords(what))) return null;
   const reads = (s: string) => { const f = careFold(s), care = !NOT_CARE.test(f); return (x: ServiceKind) => !x.care ? s : !care ? null : x.care === "raw" ? s : f; };
-  const cut = what.replace(/\s+(?:for|serving|helping)\s[\s\S]*$/i, ""), inCut = reads(cut);
-  const w = SERVICE_KINDS.some(([re, x]) => { const s = inCut(x); return s !== null && re.test(s); }) ? cut : what, inW = reads(w);
+  const cut0 = what.replace(new RegExp(String.raw`\s+${SERVES}\s[\s\S]*$`, "i"), ""), head = servedOut(what).trim();
+  // (in the languages that name the clients after their own word for "for", servedOut cuts them: until 2026-12-10 an
+  // "Installateur pour salons de coiffure" and a "Consultoría para peluquerías" were hair salons)
+  const cut = cut0 === what && head !== what.trim() && what.trim().toLowerCase().startsWith(`${head.toLowerCase()} `) ? head : cut0,
+    inCut = reads(cut);
+  // (and the clients after "for" are never the service, where the words before it name one: "Podcast for gyms" sells no
+  // fitness classes, servedOut)
+  const forOut = cut !== what && cut.trim().toLowerCase().endsWith(servedOut(what).trim().toLowerCase());
+  const w = forOut || SERVICE_KINDS.some(([re, x]) => { const s = inCut(x); return s !== null && re.test(s); }) ? cut : what, inW = reads(w);
+  // where the line names its clients before its service (servedOut), the service named last must reach into the
+  // service's own words: a "Gym podcast" or a "Hair salon newsletter" sells no fitness classes or hair care (until
+  // 2026-12-10 each went on the SS-4 as its clients' trade), while "Pool cleaning", "IT consulting" and "Web design
+  // studio" are each the service their words name; an app or software named for a service is read whole, to be software
+  const served = servedOut(w), own = served !== w && !NAMES_SOFTWARE.test(served) && w.toLowerCase().endsWith(served.toLowerCase()) ? reads(served) : null;
   let k: ServiceKind | undefined, end = -1;
   for (const [re, x] of SERVICE_ALL) {
     const s = inW(x);
@@ -341,11 +388,26 @@ function serviceKind(what: string): Kind | null {
     re.lastIndex = 0;
     let e = -1;
     for (let m = re.exec(s); m; m = re.exec(s)) { e = m.index + m[0].length; if (!m[0]) re.lastIndex++; }
+    if (own && e <= s.length - (own(x) ?? "").length) continue;
     if (e > end) { end = e; k = x; }
   }
   if (!k || k.key !== "software" && NAMES_SOFTWARE.test(ownWords(what))) return null;
   const t = k.care && k.care !== "raw" ? careFold(w) : w, n = k.naics?.find(([re]) => re.test(t));
   return { key: k.key, activity: k.activity, sells: k.sells, irs: k.irs, ...(n ? { naics: [n[1], n[2]] as [string, string] } : {}), food: false, prepares: false };
+}
+/** The kinds of a business that cares for people, which an animal's business is not ("Salon for dogs", "Hotel for
+ *  cats"), and the plain shop or seller a line falls back to. */
+const FOR_PEOPLE = new Set(["retail", "seller", "salon", "barber", "spa", "nails", "fitness", "education", "childCare", "careHome", "homeCare", "lodging",
+  "massage", "clinic", "funeral", "ambulance"]);
+/** A resting place for animals: a pet cemetery or crematory (NAICS counts pet cemeteries and crematories with people's,
+ *  and keeps them out of pet care). */
+const PET_REST: Kind = { key: "petcare", activity: "Pet cemetery and crematory", sells: "Pet burial and cremation", irs: "Other: Pet burial and cremation",
+  naics: ["812220", "Cemeteries and Crematories"], food: false, prepares: false };
+/** The kind of a business that cares for animals: a vet's where the trades read one, a resting place, or pet care. */
+function animalKind(what: string): Kind | null {
+  if (ANIMAL_MEDICINE.test(what) && tradesOf(what).includes("vet")) return tradeKind(what) ?? serviceKind("Pet care");
+  if (ANIMAL_REST.test(what)) return PET_REST;
+  return ANIMAL_CARE.test(what) ? serviceKind("Pet care") : null;
 }
 /** The kind for a line that reads as one licensed trade, and no other. */
 function tradeKind(what: string): Kind | null {
@@ -363,6 +425,9 @@ const SERVED_HERE = /\b(?:lounges?|bars?|clubs?|caf[eé]s?|bistros?|parlou?rs?)\
  *  main went red). What a person wrote past this many characters is not what kind of business it is. */
 const KIND_READS = 2000;
 export function kindOf(line: string): Kind {
+  // a firm named for its trade first, in French or Portuguese, is its English twin's kind ("Comptabilité Dupont")
+  const twin = firmTwin(line);
+  if (twin) return kindOf(twin);
   const what = line.length > KIND_READS ? line.slice(0, KIND_READS) : line;
   // a food kind only for a place the plan reads as food: "restaurant consulting" and "grill cleaning service" aren't
   // restaurants on a form (until Dec 9 each was, with the restaurants' NAICS code); a grocery is food and a shop both
@@ -382,15 +447,30 @@ export function kindOf(line: string): Kind {
   // Simplified form), and only for a kind the line can be: late in a long process V8 reads Chinese text with its slower
   // regexp interpreter, and three tries of every kind took a 2,000-character line to 117 ms in CI (LESSONS 2026-12-10
   // "a long Chinese line took 117 ms to read late in the test run")
-  const svc = serviceKind(what), on = (t: string) => { const forms = [...new Set([t, unaccent(t), simp(t)])];
+  // nor where the line names a service its words don't list a kind for ("Liquor store podcast", "Grocery staffing
+  // agency", "Liquor store software", "Grocery sign maker"): until 2026-12-10 each took its clients' kind, a liquor
+  // store or a grocery, on the SS-4 and the state's activity line. A kind whose words run into the service's is the
+  // firm's own ("Coin laundry"), and an app sells the goods it names before it, as a shop does ("Grocery app"; an "App
+  // for grocery stores" sells none)
+  const firm = ownWords(what), last = what.toLowerCase().endsWith(firm.toLowerCase());
+  const served = firm !== what && !(last && SELLS_IN_APP.test(firm)), from = !served ? -1 : last ? what.length - firm.length : Infinity;
+  const reaches = (re: RegExp, f: string) => { const g = new RegExp(re.source, re.flags.replace("g", "") + "g");
+    for (let m = g.exec(f); m; m = g.exec(f)) { if (m.index + m[0].length > from) return true; if (!m[0]) g.lastIndex++; } return false; };
+  const svc = serviceKind(what), on = (t: string, past = false) => { const forms = [...new Set([t, unaccent(t), simp(t)])];
     return KINDS.find(([re, x]) => (food || !x.food || x.store) && !(product && MEAL_KEYS.has(x.key))
-      && forms.some(f => re.test(f)))?.[1]; };
-  const listed = on(ownWords(what)) ?? (svc ? undefined : on(what));
+      && forms.some(f => past ? reaches(re, f) : re.test(f)))?.[1]; };
+  const listed = on(firm) ?? (svc ? undefined : on(what, served));
   // a factory takes the place of the store its goods would sell in ("Furniture factory" makes furniture, it sells none to
   // the people who use it), on the plan's own path
   const plant = !food && segmentOf(what) === "warehouse" && sectorNeeds(what).manufactures;
-  const k0 = makerKind(what) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
+  // (a maker that serves a bar or a restaurant pours nothing itself: until 2026-12-10 "Brewery serving restaurants"
+  // went on the SS-4 as a restaurant, and "Distillery serving bars" as a bar)
+  const k00 = makerKind(firm) ?? (trade === "plant" ? FOOD_PLANT_KIND : trade === "wholesale" ? FOOD_WHOLESALE_KIND : smokeShop ? TOBACCO_KIND
     : plant ? plantKind(what, listed) : (!listed || listed.key === "seller") && (tradeKind(what) || svc) || listed || RETAIL);
+  // an animal's daycare, hotel, spa, salon, gym or school is pet care, and its hospital, dentist or chiropractor a
+  // vet's, as "Dog daycare" and "Animal hospital" are (src/forms/animals.ts): until 2026-12-10 "Daycare for dogs" went
+  // on the SS-4 as a child care centre, "Salon for dogs" as a beauty salon and "Gym for dogs" as a fitness centre
+  const k0 = !k00.food && FOR_PEOPLE.has(k00.key) && servesAnimals(what) ? animalKind(what) ?? k00 : k00;
   const k = sm.tobacco ? { ...k0, tobacco: true } : k0;
   // their own words when they wrote in English ("Hot pot and skewers restaurant"); the kind's words otherwise, for
   // Chinese and for any other script that isn't the Latin alphabet (until 2026-12-10 "케이터링", "Кафе" or "مطعم" went
@@ -409,7 +489,9 @@ export function kindOf(line: string): Kind {
 export function parseAddress(text: string | undefined, where: string): Addr | null {
   const [wCity = "", wState = ""] = where.split(",").map(s => s.trim());
   const base: Addr = { city: wCity, state: stateCode(wState) || wState.toUpperCase() };
-  const t = (text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
+  // as the form prints it: a Chinese keyboard's "１３６－２０ Roosevelt Ave，Flushing，NY １１３５４" is read as typed in
+  // half-width (until the bug hunt of 2026-12-10 it read as no street and no ZIP: src/forms/printable.ts asPrinted)
+  const t = asPrinted(text ?? "").trim().replace(/\s+/g, " ").replace(/,\s*(usa|us|united states)$/i, "");
   if (!t || OTHER_SCRIPT.test(t)) return null;
   const parts = t.split(",").map(s => s.trim()).filter(Boolean);
   let zip: string | undefined, state: string | undefined, city: string | undefined;

@@ -5,7 +5,7 @@
    comes back as "[<code>] <the English>", placeholders kept, the way the real function answers with a translation. So
    what's checked is everything but the model: the picker, what gets translated and what doesn't, the language carried
    from the website into the app, Arabic right to left, Chinese and 繁 taking over, and English put back exactly. */
-import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdtempSync, mkdirSync, symlinkSync, readdirSync, existsSync, statSync, rmSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { spawn, spawnSync } from "node:child_process";
@@ -38,6 +38,12 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
   "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
+// a site script's { en: "…", zh: "…" } line and its en: ["…", "…"] list (the landing's re-read note, the holiday crew's
+// name for screen readers, site/crew.js) and its L() ? "中文" : "English" choice: read as the app's are, or the 32 languages show them in English (2026-12-10)
+for (const t of ["Dallas raised its sign permit fee from $281 to $296. We corrected it the same day.",
+  "Read at the source {0}", "Re-read {0}:",
+  "Odelia in a maroon Christmas hat among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a red panda, a store's Odelia in a green Christmas hat, a reindeer with a red nose, a gingerbread man, a nutcracker, a panda, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon"])
+  ok(texts.has(t), `the catalog has a site script's en: line "${t.slice(0, 60)}…"`);
 ok(JSON.stringify(templatesOf('${n} answer${n === 1 ? "" : "s"} needed from you', "`")) === JSON.stringify(["{0} answer needed from you", "{0} answers needed from you"]), "a plural becomes one template per form");
 ok(JSON.stringify(templatesOf("Renews ${day(x, \"en\")}", "`")) === JSON.stringify(["Renews {0}"]), "a value becomes a numbered slot");
 ok(stringsIn('const a = zh ? "保存" : "Save"; B("Close", "关闭");', false).sort().join("|") === "Close|Save", "the English of a pair and of a zh ? : choice");
@@ -47,6 +53,40 @@ const keys = new Set(cat.s.map(x => x[0]));
 ok(keys.size === cat.s.length, "every template has its own key");
 
 /* ------------------------------ the browser ------------------------------ */
+// docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
+// regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The two
+// bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
+// runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
+{
+  const BUILT = new Set(["beam.js", "stores-check.js"]);
+  const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
+  ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
+  // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
+  // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
+  // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts" };
+  const pages = readdirSync(join(ROOT, "site")).filter(f => /\.(html|js)$/.test(f) && !BUILT.has(f)).map(f => readFileSync(join(ROOT, "site", f), "utf8")).join("\n");
+  const graph = start => {
+    const seen = new Set(), todo = [join(ROOT, start)];
+    while (todo.length) {
+      const f = todo.pop();
+      if (seen.has(f)) continue;
+      seen.add(f);
+      for (const m of readFileSync(f, "utf8").matchAll(/(?:from\s*|import\s*\(?\s*)["'](\.[^"'?]+)["']/g)) {
+        const base = join(f, "..", m[1]);
+        const hit = ["", ".ts", ".tsx", ".js", ".mjs", "/index.ts", "/index.tsx"].map(x => base + x).find(x => existsSync(x) && statSync(x).isFile() && /\.[mc]?[jt]sx?$/.test(x));
+        if (hit) todo.push(hit);
+      }
+    }
+    return [...seen];
+  };
+  for (const [name, src] of Object.entries(SRC)) {
+    if (!new RegExp(`["'/]${name.replace(".", "\\.")}["']`).test(pages)) continue;
+    const lb = graph(src).filter(f => /\(\?<[=!]/.test(readFileSync(f, "utf8"))).map(f => f.slice(ROOT.length + 1));
+    ok(!lb.length, `${name}, which a page loads, is built from code with no regex lookbehind`, lb);
+  }
+}
 if (process.argv.includes("--no-browser")) { console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
   .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
@@ -70,23 +110,30 @@ for (let i = 0; i < 50; i++) { try { if ((await fetch(BASE + "/index.html")).ok)
 const SRC = new Map(cat.s);
 const exe = process.env.CHROMIUM_PATH || (!process.env.CI && existsSync("/usr/bin/google-chrome") ? "/usr/bin/google-chrome" : "");
 const browser = await chromium.launch(exe ? { executablePath: exe } : {});
-async function page(width = 1280, height = 900) {
+async function page(width = 1280, height = 900, late = 0) {
   const ctx = await browser.newContext({ viewport: { width, height } });
   const p = await ctx.newPage();
+  // a slow machine, made on purpose: the catalog arrives `late` ms after it's asked for, so the page's first question
+  // to the server leaves later than any fixed wait (LESSONS.md, 2026-12-11, "about.html in Arabic was counted")
+  if (late) await p.route("**/i18n/catalog.json", async route => { await new Promise(r => setTimeout(r, late)); await route.continue(); });
   p.errors = [];
   p.on("pageerror", e => p.errors.push(String(e)));
   p.asked = 0;
+  // the translations asked for and not yet answered, and when the last one was answered (quiet, below)
+  p.pending = 0; p.lastAt = Date.now();
+  // when each language was last asked for (asked(), below, waits for the one a step switched to)
+  p.askedAt = {};
   // the server, answering as the real one does: kept translations on GET, new ones on POST, catalog keys only
   await p.route("**/i18n-api**", async route => {
     const req = route.request();
     if (req.method() === "GET") return route.fulfill({ json: { lang: new URL(req.url()).searchParams.get("lang"), t: {} } });
     const body = JSON.parse(req.postData() || "{}");
-    p.asked += body.keys.length;
+    p.asked += body.keys.length; p.pending++; p.askedAt[body.lang] = Date.now();
     // Arabic as Arabic letters of the same length (a layout check needs the real script and a real length); the others
     // marked "[code] English"
     const A = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي", arabic = src => src.replace(/\{\d+\}|[A-Za-z]/g, c => c.length > 1 ? c : A[(c.toLowerCase().charCodeAt(0) - 97) % A.length]);
     const t = Object.fromEntries(body.keys.filter(k => SRC.has(k)).map(k => [k, body.lang === "ar" ? arabic(SRC.get(k)) : `[${body.lang}] ${SRC.get(k)}`]));
-    return route.fulfill({ json: { lang: body.lang, t } });
+    await route.fulfill({ json: { lang: body.lang, t } }).finally(() => { p.pending--; p.lastAt = Date.now(); });
   });
   return p;
 }
@@ -105,12 +152,34 @@ const visible = p => p.evaluate(() => {
   }
   return out;
 });
-const settle = p => p.waitForTimeout(900);
+/** Until the page has stopped asking for translations: none in flight and none answered for 700 ms (site/locale.js asks
+ *  for the next 240 words 250 ms after an answer), at most 15 s. A translated heading isn't a translated page: the
+ *  heading comes in the first answer and the rest of the page in the next (LESSONS.md, 2026-12-11). */
+const quiet = async p => { const end = Date.now() + 15000; while (Date.now() < end && (p.pending || Date.now() - p.lastAt < 700)) await p.waitForTimeout(100); };
+const settle = p => p.waitForTimeout(900).then(() => quiet(p));
+/** After a change of language that must ask the server: wait for the first question to be on its way (at most 8 s),
+ *  then settle. settle alone reads "quiet" when the page hasn't asked yet, which a slow machine does 900 ms after the
+ *  click: GitHub's runner counted Settings > Español before its first answer (dcbb48a92, 2026-12-11). */
+/* With `lang`, the question must be for that language: opening the language picker in Arabic asks for the picker's
+   own words in Arabic, and that answer, landing after `since`, read as "the page has asked" before the page had asked
+   for a word of Spanish (Dec 12, the third red main from this line). */
+const asked = async (p, since, lang) => {
+  const end = since + (lang ? 15000 : 8000);
+  while (Date.now() < end && (lang ? (p.askedAt[lang] ?? 0) < since : !p.pending && p.lastAt < since)) await p.waitForTimeout(100);
+  if (process.env.LOCALE_SHOW && lang) console.log("     asked:", JSON.stringify({ waited: Date.now() - since, askedAt: Object.fromEntries(Object.entries(p.askedAt).map(([k, v]) => [k, v - since])), answeredAfterClick: p.lastAt - since }));
+  await settle(p);
+};
 /** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
  *  than a third of the smaller one (one inside the other doesn't count). */
 const overlaps = p => p.evaluate(() => {
+  // text scrolled up behind the pinned header is hidden by it, not drawn over it (2026-12-13: a taller footer left the
+  // final heading under the Arabic header's links when the step scrolls to the footer's box)
+  let hd = document.querySelector("header");
+  while (hd && hd !== document.body && !/fixed|sticky/.test(getComputedStyle(hd).position)) hd = hd.parentElement;
+  const hb = hd && hd !== document.body ? hd.getBoundingClientRect().bottom : 0;
   const els = [...document.querySelectorAll("body *")].filter(e => {
     if (e.closest(".pl-locale,script,style,svg,[aria-hidden=true]")) return false;
+    if (hb && !hd.contains(e) && e.getBoundingClientRect().top < hb) return false;
     if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim().length > 1)) return false;
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && cs.visibility !== "hidden" && +cs.opacity > 0.05;
@@ -146,6 +215,7 @@ const overlaps = p => p.evaluate(() => {
   ok(await p.evaluate(() => document.documentElement.lang) === "es-419", "Enter picks the first: <html lang> is es-419");
   await p.waitForFunction(() => ((document.querySelector("h1") || {}).innerText || "").startsWith("[es-419]"), null, { timeout: 10000 }).catch(() => {});
   ok((await p.locator("h1").first().innerText()).startsWith("[es-419]"), "the hero is translated", await p.locator("h1").first().innerText());
+  await quiet(p);
   const v = await visible(p);
   ok(v.marked > 40 && v.marked / (v.marked + v.english) > 0.85, `the page's visible text is translated (${v.marked} of ${v.marked + v.english} pieces)`, v);
   ok(p.asked > 0 && p.asked <= 2000, `it asked the server only for catalog templates (${p.asked})`);
@@ -215,15 +285,18 @@ const overlaps = p => p.evaluate(() => {
 // 3. every page: the website's other pages and a guide load the translator and show the picker at their foot
 for (const path of ["about.html", "help/index.html", "customers.html", "privacy.html", "guides/irvine/index.html"]) {
   if (!existsSync(join(dir, path)) && !existsSync(join(ROOT, "site", path))) { console.log(`skip ${path} (not built here)`); continue; }
-  for (const [code, w] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375]]) {
-    const p = await page(w, 900);
+  // the last pass is the first page again with its catalog held 2.5 s: a wait that counts time, not the page's first
+  // question, reads it as "0 of 68" there, as GitHub's runner did twice (cdb6b3164, 609b56118)
+  for (const [code, w, late] of [["ja-JP", 1280], ["ar", 1280], ["ar", 375], ...(path === "about.html" ? [["ar", 1280, 2500]] : [])]) {
+    const p = await page(w, 900, late);
     await p.goto(BASE + "/index.html"); await p.evaluate(c => { localStorage.setItem("placetta-speak", c); localStorage.setItem("placetta-lang", "en"); }, code);
-    await p.goto(BASE + "/" + path); await p.waitForTimeout(1600);
+    const t0 = Date.now();
+    await p.goto(BASE + "/" + path); await asked(p, t0);
     const v = await visible(p), ov = await overlaps(p);
     const st = await p.evaluate(() => ({ picker: !!document.querySelector(".pl-locale-btn"), lang: document.documentElement.lang, dir: document.documentElement.dir, sideways: document.documentElement.scrollWidth > innerWidth + 1 }));
     ok(st.picker, `${path}: the language picker is on the page`);
     ok(st.lang === code && st.dir === (code === "ar" ? "rtl" : "ltr") && !st.sideways, `${path} in ${code} at ${w}: the page's language and direction, nothing sideways`, st);
-    ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}: translated (${v.marked} of ${v.marked + v.english})`, v);
+    ok(v.marked > 3 && v.marked / (v.marked + v.english) > 0.6, `${path} in ${code}${late ? `, its catalog ${late} ms late` : ""}: translated (${v.marked} of ${v.marked + v.english})`, v);
     if (code === "ar") ok(ov.n <= 2, `${path} in Arabic at ${w}: no text drawn over other text (${ov.n})`, ov);
     // arrows point the way the line reads: an arrow icon is turned, a text arrow in translated words is turned
     if (code === "ar") {
@@ -240,7 +313,8 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   const p = await page();
   await p.goto(BASE + "/index.html"); await p.waitForSelector(".pl-locale-btn");
   await p.evaluate(() => window.PlacettaLocale.set("de-DE"));
-  await p.goto(BASE + "/app/"); await p.waitForSelector("#root > *"); await settle(p);
+  const t1 = Date.now();
+  await p.goto(BASE + "/app/"); await p.waitForSelector("#root > *"); await asked(p, t1);
   ok(await p.evaluate(() => document.documentElement.lang) === "de-DE", "the website's choice carries into the app");
   let v = await visible(p);
   ok(v.marked > 15 && v.marked / (v.marked + v.english) > 0.8, `the app's first screen is translated (${v.marked} of ${v.marked + v.english})`, v);
@@ -262,7 +336,8 @@ for (const path of ["about.html", "help/index.html", "customers.html", "privacy.
   const change = p.locator("#set-language button.sg-link").first();
   ok(await change.count() > 0, "Settings has its Language row");
   if (await change.count()) {
-    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await settle(p);
+    const t0 = Date.now();
+    await change.click(); await p.locator(".langpick input").fill("españa"); await p.locator(".langpick [role=option]").first().click(); await asked(p, t0, "es-ES");
     ok(await p.evaluate(() => document.documentElement.lang) === "es-ES" && (await visible(p)).marked > 10, "Settings > Language > Español (España): the whole app follows");
     // 中文 from Settings
     await p.locator("#set-language button.sg-link").first().click(); await p.locator(".langpick input").fill("简体"); await p.locator(".langpick [role=option]").first().click(); await settle(p);

@@ -1,10 +1,10 @@
 /* Placetta guides. Quiet and exact: one sans family at regular weight with tight tracking, warm neutrals, space
    instead of boxes and rules, the brand navy only where you act. The filing order is the one line on the page. */
 :root{
-  --paper:#F5F5F4; --white:#FFFFFF; --ink:#1A1816; --ink2:#57534E; --muted:#8F8A84; --rule:#E7E5E2; --rule2:#D6D3CF;
+  --paper:#F5F5F4; --white:#FFFFFF; --ink:#1A1816; --ink2:#57534E; --muted:#6B6660; --rule:#E7E5E2; --rule2:#D6D3CF; /* muted reads 5.2:1 on the paper and 4.8:1 on the tab strip (2026-12-10; was #8F8A84, 3.1:1 and 2.9:1) */
   --blue:#2E5A8E; --tint:#EEF0F3; --navy:#0F0E0D; /* the landing's ink, as on every page's Get my plan (2026-12-09) */
-  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Noto Sans SC",system-ui,sans-serif;
-  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Noto Sans SC",system-ui,sans-serif;
+  --serif:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Inter Roboto","Inter Arial","Inter DejaVu","Noto Sans SC",system-ui,sans-serif;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Inter Roboto","Inter Arial","Inter DejaVu","Noto Sans SC",system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -147,9 +147,11 @@ html[lang^="zh"] .cta h2{letter-spacing:0;line-height:1.3}
 .find input:focus{box-shadow:0 0 0 2px var(--ink),0 12px 32px rgba(26,24,22,.06)}
 .count{min-height:20px;margin:10px 2px 0;font-size:13.5px;color:var(--muted)}
 .stats{display:flex;flex-wrap:wrap;gap:12px 48px;margin:22px 0 0}
-.stats div{display:flex;flex-direction:column-reverse}
+.stats div{display:flex;flex-direction:column-reverse;min-width:92px} /* as wide as its widest figure or label in either font, so the next one doesn't move when Inter arrives */
 .stats dt{font-size:13.5px;color:var(--muted)}
-.stats dd{margin:0;font:400 36px/1.1 var(--serif);letter-spacing:-.03em}
+/* figures at one width each (2026-12-10): Inter's own "1" is narrow and its stand-in's is not, so "3171" was 15px
+   wider until Inter arrived and every figure after it moved (0.012 on a desktop without Inter installed) */
+.stats dd{margin:0;font:400 36px/1.1 var(--serif);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .block{padding-top:64px}
 .sec{font:400 clamp(30px,3.4vw,44px)/1.1 var(--serif);letter-spacing:-.035em;margin:0 0 28px}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
@@ -162,7 +164,11 @@ html[lang^="zh"] .cta h2{letter-spacing:0;line-height:1.3}
 .tabs{padding:4px;border-radius:24px;background:#ECEBE8;display:inline-flex;gap:4px;max-width:100%}
 .tabs button[aria-selected="true"] span{color:var(--muted)}
 @media (max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}.tabs button{padding:0 10px}.tabs button:last-child:nth-child(odd){grid-column:1/-1}}
-body:not(.tabbed) .tabs{display:none}
+/* The page arrives as it will stand: the tabs shown and the first region open (2026-12-10). The tabs were hidden
+   until the script ran, and on a desktop, where they sit on the first screen, their arrival pushed the city list
+   down 78px (layout shift 0.0077 on the live index). With scripts off, a <noscript> rule in the page hides the tabs
+   and shows every region. */
+body:not(.tabbed) .panel~.panel{display:none}
 .tabbed .panel.off{display:none}
 .searching .panel.off{display:block}
 .panel+.panel{margin-top:18px}

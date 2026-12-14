@@ -50,6 +50,7 @@ export type KindFact = {
   abroad?: boolean;            // only outside the US (the EU's "DE" is also Delaware's code)
   except?: string[];           // not at these places (a state whose own filing is in the plan instead)
   needs?: (keyof Needs)[];     // only when the business does all of these (imports)
+  unless?: (keyof Needs)[];    // not when the business does any of these (its words already make the permit a step of the plan)
   site?: true;                 // about buying or leasing the site itself, so it holds for a warehouse too
   ownedAbroad?: boolean;       // only for a company formed abroad or owned from abroad (a factory importing in its own name, a foreign buyer of land): never for a US brand because its goods are made in China
   about?: "food" | "plan" | "building" | "license";   // the plan row it bears on (src/plan/preview.ts roles)
@@ -478,7 +479,7 @@ export const KIND_FACTS: KindFact[] = [
     proof: P9(SF_COMMERCIAL, "Changing your business to a Limited Restaurant or Restaurant is considered a change of use."),
   },
   {
-    id: "sf-live-performance", kinds: ["restaurant", "tea", "coffee"], where: "SF", about: "license", level: "city",
+    id: "sf-live-performance", kinds: ["restaurant", "tea", "coffee"], where: "SF", unless: ["shows"], about: "license", level: "city",
     title: B("Regular live entertainment takes a Limited Live Performance permit", "定期现场演出须取得小型现场表演许可"),
     text: B("If you plan live music, a DJ, karaoke or other entertainment on a regular basis, San Francisco's Entertainment Commission issues a Limited Live Performance permit. Recorded music needs none, nor does an unamplified solo performer indoors before 10 p.m.",
       "如计划定期提供现场音乐、DJ、卡拉 OK 或其他娱乐，旧金山娱乐委员会负责签发小型现场表演许可（Limited Live Performance）。播放录制音乐无需许可；晚上 10 点前在室内不使用扩音设备的单人表演也无需许可。"),
@@ -491,7 +492,7 @@ export const KIND_FACTS: KindFact[] = [
   // Police Commissioners' permits, read through curl and again word for word by proof-read.py on 2026-12-09. Each names
   // its condition (entertainment or shows; valet parking) and never claims the shop has it.
   {
-    id: "la-police-entertainment", kinds: ["restaurant", "tea", "coffee", "bakery"], where: "LA", about: "license", venue: true, level: "city",
+    id: "la-police-entertainment", kinds: ["restaurant", "tea", "coffee", "bakery"], where: "LA", unless: ["shows"], about: "license", venue: true, level: "city",
     title: B("Entertainment or shows take a Police Commission permit", "提供娱乐或表演须取得警察委员会许可"),
     text: B("If you plan entertainment or shows, the City of Los Angeles's Board of Police Commissioners issues a café entertainment permit. Its Permit Processing Section sends the application packet, an investigator inspects, and the Police Permit Review Panel decides.",
       "如计划提供娱乐或表演，洛杉矶市警察委员会负责签发咖啡馆娱乐许可（café entertainment）。其许可处理科寄发申请材料，调查员上门检查，由警察许可审查小组作出决定。"),

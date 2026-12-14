@@ -15,11 +15,18 @@
         the flick after the last one scrolls the page;
      3. the closing band: its heading fits on one line, it meets the footer with no gap, its words wait out of view
         and are all drawn at their own weight with no filter 1.6s after it comes into view;
-     4. with reduced motion: nothing hidden, nothing moved, no filter, and the wheel scrolls the page as usual.
+     4. with reduced motion: nothing hidden, nothing moved, no filter, and the wheel scrolls the page as usual;
+     5. nobody is stuck in the hero (Dec 12): in a window shorter than it, the wheel scrolls the page until its bottom
+        edge is on screen, stops there, turns the panels from there and then lets the page go, and the wheel up is the
+        page's; a finger on a phone on its side does the same; and at a 1.5 pixel ratio (150% zoom), where a mouse
+        wheel's notch is 67px, one notch still turns one panel.
    Exits 1 on any failure. Playwright as scripts/site-links-test.mjs finds it. */
 import { createServer } from "node:http";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
 const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = resolve(ROOT, opt("dir", "site")), BUILT = SITE !== join(ROOT, "site");
@@ -34,7 +41,7 @@ const check = (cond, what, detail) => cond ? ok(what) : fail(what, detail);
 
 /* site/, served as vercel.json routes it (a file first, then the rewrites) */
 const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".avif": "image/avif", ".woff2": "font/woff2", ".ico": "image/x-icon" };
 const fileAt = p => { const f = join(SITE, p); if (!f.startsWith(SITE)) return null; if (existsSync(f) && statSync(f).isFile()) return f; const i = join(f, "index.html"); return existsSync(i) ? i : null; };
 const patternOf = src => new RegExp("^" + src.replace(/\//g, "\\/").replace(/:([a-zA-Z]+)(\([^)]*\))?([+*])?/g, (m, n, rx, q) => rx ? rx : q === "+" ? "(.+)" : q === "*" ? "(.*)" : "([^/]+)") + "\\/?$");
 function route(path) {
@@ -167,7 +174,104 @@ try {
   await ctx.close();
 } catch (e) { fail("reduced motion: the page could be read", e.message.split("\n")[0]); }
 
+/* 5. Nobody is stuck in the hero (docs/LESSONS.md, 2026-12-12, "the hero took every scroll"). */
+const where = p => p.evaluate(() => { const b = document.getElementById("band"), r = b.getBoundingClientRect(); return { y: Math.round(scrollY), k: b.coh.k, below: Math.round(r.bottom - innerHeight), n: b.querySelectorAll(".panel").length }; });
+try {
+  // a window shorter than the hero: 447 tall, the hero 540 from 118 down, so 211px of it start below the fold
+  const { p, ctx, errs } = await open(1002, 447, "en");
+  await p.waitForTimeout(3700); await p.mouse.move(500, 220);
+  const s0 = await where(p);
+  check(s0.y === 0 && s0.below > 100, "short window: the hero's lower part starts below the fold", JSON.stringify(s0));
+  await p.mouse.wheel(0, 100); await p.waitForTimeout(700);
+  const s1 = await where(p);
+  check(s1.y > 50 && s1.k === 0, "short window: the wheel scrolls the page to show it, and turns no panel", JSON.stringify(s1));
+  for (let i = 0; i < 3; i++) { await p.mouse.wheel(0, 100); await p.waitForTimeout(250); }
+  await p.waitForTimeout(900);
+  const s2 = await where(p);
+  check(Math.abs(s2.below) <= 2 && s2.k === 0, "short window: the page stops where the hero's bottom edge meets the window's, still on the first panel", JSON.stringify(s2));
+  let s = s2;
+  for (let i = 1; i < s2.n; i++) { await p.mouse.wheel(0, 100); await p.waitForTimeout(1500); s = await where(p); if (s.k !== i || s.y !== s2.y) break; if (i < s2.n - 1) await p.waitForTimeout(2600); }
+  check(s.k === s2.n - 1 && s.y === s2.y, "short window: from there each push turns one panel and the page stays put", JSON.stringify(s));
+  await p.waitForTimeout(4200);
+  await p.mouse.wheel(0, 100); await p.waitForTimeout(700);
+  const s3 = await where(p);
+  check(s3.y > s2.y, "short window: after the last panel the page scrolls on", JSON.stringify(s3));
+  await p.mouse.wheel(0, -100); await p.waitForTimeout(400); await p.mouse.wheel(0, -100); await p.waitForTimeout(700);
+  const s4 = await where(p);
+  check(s4.y < s2.y && s4.k === s2.n - 1, "short window: the wheel up is the page's, above the line too", JSON.stringify(s4));
+  check(!errs.length, "short window: no error in the console", errs.join(" | "));
+  await ctx.close();
+} catch (e) { fail("short window: the page could be read", e.message.split("\n")[0]); }
+try {
+  // a mouse at 150%: the page sees 67px for a notch, under the 70px a push is read at
+  const { p, ctx } = await open(1280, 800, "en", { deviceScaleFactor: 1.5 });
+  await p.waitForTimeout(3700); await p.mouse.move(640, 400);
+  // the delta the page is handed: the test is only a test if it is under 70
+  await p.evaluate(() => { window.__dy = null; addEventListener("wheel", e => { window.__dy = e.deltaY; }, { once: true, capture: true }); });
+  await p.mouse.wheel(0, 100); await p.waitForTimeout(1500);
+  const a = await where(p);
+  const dy = await p.evaluate(() => window.__dy);
+  check(dy > 30 && dy < 70, "150% zoom: the page is handed less than 70px for a notch", String(dy));
+  check(a.k === 1 && a.y === 0, "150% zoom: one notch of a mouse wheel turns one panel", JSON.stringify(a));
+  await ctx.close();
+} catch (e) { fail("150% zoom: the page could be read", e.message.split("\n")[0]); }
+try {
+  // a phone on its side, by touch: the finger scrolls the page as far as the line, and the next swipe turns a panel
+  const ctx = await browser.newContext({ viewport: { width: 812, height: 375 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
+  await p.waitForFunction(() => document.getElementById("band")?.getAttribute("data-ready") === "1", null, { timeout: 10000 }).catch(() => {});
+  await p.waitForTimeout(3700);
+  const cdp = await ctx.newCDPSession(p);
+  const swipe = async dy => {
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 400, y: 300 }] });
+    for (let i = 1; i <= 8; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 400, y: 300 - dy * i / 8 }] }); await p.waitForTimeout(16); }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await p.waitForTimeout(1500);
+    return where(p);
+  };
+  const t1 = await swipe(200);
+  check(t1.y > 100 && t1.k === 0 && t1.below >= -2, "phone on its side: a swipe scrolls the page into the hero, no further than its bottom edge", JSON.stringify(t1));
+  let t = t1;
+  for (let i = 0; i < 3 && t.below > 2; i++) t = await swipe(200);
+  check(Math.abs(t.below) <= 2 && t.k === 0, "phone on its side: the page stops where the hero's bottom edge meets the window's", JSON.stringify(t));
+  const t2 = await swipe(200);
+  check(t2.k === 1 && t2.y === t.y, "phone on its side: the next swipe turns a panel", JSON.stringify(t2));
+  await ctx.close();
+} catch (e) { fail("phone on its side: the page could be read", e.message.split("\n")[0]); }
+
+/* 4. Chinese on a device with no Chinese font, its fonts a little late (docs/LESSONS.md, 2026-12-11, "the seam sat 2px
+      above the name"): the slices' sheet comes after site/hant.js has asked the device, and a face that arrived 30 to
+      200 ms later moved the name's baseline to 350.2 over a seam measured at 348. CI's runner has no Chinese font and
+      landed in that window on every run; a session's machine has Noto CJK and never asked for a slice. So this hides
+      every font the machine has for Chinese (fontconfig, Linux) and holds each font file back by a set time. */
+try {
+  let env = null;
+  if (process.platform === "linux") {
+    const fams = [...new Set(spawnSync("fc-list", [":lang=zh", "family"], { encoding: "utf8" }).stdout.split(/[\n,]/).map(x => x.trim()).filter(Boolean))];
+    const dir = mkdtempSync(join(tmpdir(), "count-on-fonts-"));
+    writeFileSync(join(dir, "fonts.conf"), `<?xml version="1.0"?>\n<!DOCTYPE fontconfig SYSTEM "fonts.dtd">\n<fontconfig>\n<include ignore_missing="yes">${process.env.FONTCONFIG_FILE || "/etc/fonts/fonts.conf"}</include>\n<cachedir>${join(dir, "cache")}</cachedir>\n<selectfont><rejectfont>\n${fams.map(x => `<pattern><patelt name="family"><string>${x.replace(/[<&]/g, "")}</string></patelt></pattern>`).join("\n")}\n</rejectfont></selectfont>\n</fontconfig>\n`);
+    env = { ...process.env, FONTCONFIG_FILE: join(dir, "fonts.conf") };
+  }
+  const bare = await chromium.launch(env ? { env } : {});
+  for (const late of [0, 60, 120, 200]) {
+    const ctx = await bare.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: 1 });
+    const p = await ctx.newPage();
+    await p.addInitScript(() => { try { localStorage.setItem("placetta-lang", "zh"); } catch (e) { /* none */ } });
+    let slices = 0;
+    await p.route(/\/fonts\/(?:fonts-zh-web\.css|files\/|hero\/)/, async r => { if (/fonts-zh-web\.css/.test(r.request().url())) slices++; await new Promise(go => setTimeout(go, late)); await r.continue().catch(() => {}); });
+    await p.goto(BASE + "/customers", { waitUntil: "networkidle" });
+    await p.waitForFunction(() => document.getElementById("band")?.getAttribute("data-ready") === "1", null, { timeout: 10000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const fin = await at(p, null);
+    check(Math.abs(fin.baseline - fin.seam) <= 1, `375 zh, no Chinese font on the device, fonts ${late} ms late: the seam is on the name's baseline`, `${fin.baseline} vs ${fin.seam}`);
+    if (late === 0 && env) check(slices > 0, "375 zh, no Chinese font on the device: the page asks for the slices' sheet (the fonts really are hidden)", `${slices} requests`);
+    await ctx.close();
+  }
+  await bare.close();
+} catch (e) { fail("no Chinese font on the device: the page could be read", e.message.split("\n")[0]); }
+
 await browser.close();
 server.close();
 console.log(fails ? `\ntest:count-on: ${fails} failed` : "\ntest:count-on: all passed");
-process.exit(fails ? 1 : 0);
+exitWhenWritten(fails ? 1 : 0);

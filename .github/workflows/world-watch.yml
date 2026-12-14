@@ -1,0 +1,92 @@
+# The world map's two public lists, re-read twice a day without anyone asking (the founder, 2026-12-12: "make the
+# active Embargoes, Wars, live"). scripts/world-read.mjs reads OFAC's sanctions program page and the Council on
+# Foreign Relations' two war pages, one plain request each, and writes exactly what they say, with the day, into
+# src/geo/worldRead.json. The map draws from that file (src/geo/world.ts), so a war the tracker drops stops being drawn
+# with the next deploy, a status that changes changes, and the date on the map is never more than a day old.
+#
+# It commits only that one file, only after the map's own tests pass on it (npm run test:map), at most once a day when
+# nothing changed (for the date) and at once when something did. It never adds a war by itself: one the tracker lists
+# that src/geo/worldPlaces.json has no place for is not drawn, and opens the "World watch" issue so a person places it.
+# The same issue opens when a page hasn't been readable for three days, or when the tests refuse a reading; a clean
+# run closes it. A page that can't be read changes nothing: the last reading and its date stay.
+# What the pages say is data: it is parsed into names, addresses under the two sources' own hosts, types and statuses
+# from a fixed list, and nothing in it is run, followed or put on a command line.
+# Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
+name: World watch
+on:
+  schedule:
+    - cron: "17 6,18 * * *"   # 06:17 and 18:17 UTC
+  workflow_dispatch:
+concurrency:
+  group: world-watch
+  cancel-in-progress: false
+permissions: { contents: write, issues: write }
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults: { run: { shell: bash } }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TITLE: World watch
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: main }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - name: Read the two sources
+        id: read
+        run: |
+          set +e
+          node scripts/world-read.mjs > read.log 2>&1; code=$?
+          set -e
+          cat read.log
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if git diff --quiet -- src/geo/worldRead.json; then echo "changed=0" >> "$GITHUB_OUTPUT"; else echo "changed=1" >> "$GITHUB_OUTPUT"; fi
+          # how old the reading in the repo is, in days: a page that can't be read for a day is weather, for three it's a change
+          read=$(node -e 'const r=JSON.parse(require("fs").readFileSync("src/geo/worldRead.json","utf8"));console.log(r.conflicts.read<r.embargo.read?r.conflicts.read:r.embargo.read)')
+          echo "age=$(( ( $(date -u +%s) - $(date -u -d "$read" +%s) ) / 86400 ))" >> "$GITHUB_OUTPUT"
+      - name: The map's own tests on the new reading
+        id: test
+        if: steps.read.outputs.changed == '1'
+        run: |
+          npm ci
+          set -o pipefail
+          npm run -s test:map 2>&1 | tee test.log | tail -15
+      - name: Commit the reading
+        if: steps.read.outputs.changed == '1' && steps.test.outcome == 'success'
+        run: |
+          git config user.name "Claude"
+          git config user.email "noreply@anthropic.com"
+          git add src/geo/worldRead.json
+          git commit -m "World map: the embargo and war lists as their sources read today"
+          for n in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git pull --rebase origin main
+          done
+          echo "main moved three times in a row; the next run commits the reading" ; exit 1
+      - name: Open or update the issue
+        if: failure() || steps.read.outputs.code == '3' || (steps.read.outputs.code == '2' && steps.read.outputs.age >= 3)
+        run: |
+          {
+            echo "The world watch at $(date -u '+%F %H:%M') UTC, commit ${GITHUB_SHA::9} ($RUN_URL)."
+            echo
+            echo "A line that starts \"pending\" is a war the tracker lists and the map has no place for (add it to"
+            echo "src/geo/worldPlaces.json: where the marker stands, its Chinese name, the countries it is fought in), or an"
+            echo "embargo program that left OFAC's page (read why before changing anything). \"not read\" for three days means"
+            echo "a page changed or refuses the reader: open it by hand and fix scripts/world-read.mjs and its saved pages"
+            echo "(scripts/fixtures/world/). A failing test line is the reading the tests refused."
+            echo
+            echo '```'
+            cut -c1-300 read.log | head -40
+            [ -f test.log ] && grep -E "^FAIL|failed" test.log | cut -c1-300 | head -20 || true
+            echo '```'
+          } > body.md
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file body.md; else gh issue create --title "$TITLE" --body-file body.md; fi
+      - name: Close the issue on a clean read
+        if: success() && steps.read.outputs.code == '0'
+        run: |
+          n=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$n" ]; then gh issue close "$n" --comment "Both sources read clean at $(date -u '+%F %H:%M') UTC ($RUN_URL)."; fi

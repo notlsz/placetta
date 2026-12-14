@@ -32,6 +32,14 @@ export const RESET_MARK = "[password-reset link hidden]";
 
 /* ---------------------------------------------------------------- what a sign-in email says it is */
 
+/** The code words in the other languages Placetta speaks: Vietnamese, Thai, Arabic, Persian, Hebrew, Hindi, Ukrainian and
+ *  Russian, Turkish, Indonesian and Malay, Dutch, Greek, the Nordic languages, and Japanese and Chinese words the first
+ *  lists missed. Until 2026-12-10 "Mã xác minh của bạn là 482913", "รหัสยืนยันของคุณคือ 482913", "رمز التحقق الخاص بك هو
+ *  482913", "Doğrulama kodunuz: 482913", "Kode verifikasi Anda adalah 482913", "Uw verificatiecode is 482913" and
+ *  "認証番号：482913" reached Odelia whole. A confirmation word (bevestigingscode, bekräftelsekod) is left out: like
+ *  English "confirmation", it names a filing's receipt as often as a code. */
+const CODE_WORD_ABROAD = String.raw`m[ãa]\s+(?:x[áa]c\s+(?:minh|th[ựu]c|nh[ậa]n)|b[ảa]o\s+m[ậa]t|đăng\s+nh[ậa]p|truy\s+c[ậa]p)|รหัส\s?(?:ยืนยัน|OTP|ผ่านครั้งเดียว|ความปลอดภัย|เข้าสู่ระบบ)|(?:رمز|كود)\s+(?:ال)?(?:تحقق|تأكيد|تاكيد|أمان|امان|تفعيل|دخول)|کد\s+(?:تأیید|تایید|امنیتی|ورود|یک\s?بار\s?مصرف)|رمز\s+یک\s?بار\s?مصرف|קוד\s+(?:ה)?(?:אימות|אבטחה|כניסה)|(?:सत्यापन|ओटीपी|सुरक्षा|लॉगिन)\s+कोड|код\s+(?:підтвердження|перевірки|безпеки|доступу)|одноразов\S*\s+(?:пароль|код)|(?:doğrulama|dogrulama|güvenlik|guvenlik|giriş|giris)\s+kod(?:u|unuz|un)?|tek\s+kullan[ıi]ml[ıi]k\s+(?:şifre|sifre|kod)|kode\s+(?:verifikasi|keamanan|akses|masuk)|kod\s+(?:pengesahan|keselamatan)|verificatiecode|beveiligingscode|inlogcode|eenmalige\s+code|κωδικ[όο]ς?\s+(?:επαλ[ήη]θευσ[ήη]ς|ασφαλε[ίι]ας|πρ[όο]σβασης|σ[ύυ]νδεσης)|verifieringskod|säkerhetskod|engångskod|verifiseringskode|sikkerhetskode|engangskode|verifikationskode|認証番号|ワンタイムコード|確認用コード|验证代码|驗證代碼|认证码|認證碼|一次性代码|一次性代碼`;
+
 /** Words that make a message's purpose a code, a reset, a magic link or confirming an address. Checked on the subject
  *  and on the first part of the body. Each is narrow on purpose: "Sign in to see your offers" is marketing, "Your
  *  sign-in code" is not. */
@@ -78,6 +86,9 @@ const AUTH_WORDS: RegExp[] = [
   /\bcodice\s+di\s+(verifica|sicurezza|accesso)\b/i,
   /\breimposta(re)?\s+la\s+password\b/i,
   /\blink\s+di\s+accesso\b/i,
+  // Russian and Polish (their code words were read in the body only), and the other languages Placetta speaks
+  /код\s+(?:подтверждения|проверки|безопасности|доступа)|\bkod\s+(?:weryfikacyjny|bezpiecze[nń]stwa|jednorazowy)/i,
+  new RegExp(CODE_WORD_ABROAD, "i"),
 ];
 
 /** Does the message say it is for signing in, resetting or verifying? The subject alone can say so. The body has to
@@ -103,11 +114,11 @@ const GREETING = /^(?:(?:hi|hello|hey|dear|greetings|good (?:morning|afternoon|e
 /* ---------------------------------------------------------------- codes */
 
 // a code word, in each language, then what sits between it and the code: "is", a colon, "为", "は" and the like
-const CODE_WORD = String.raw`(?:verification|security|authentication|access|log[- ]?in|sign[- ]?in|one[- ]time|2fa|two[- ]factor|otp|backup|recovery)\s+(?:code|passcode|pin)|passcode|\botp\b|one[- ]time\s+(?:password|passcode|code|pin)|c[oó]digo\s+de\s+(?:verificaci[oó]n|seguridad|acceso|verifica[cç][aã]o|seguran[cç]a)|code\s+de\s+(?:v[ée]rification|s[ée]curit[ée]|connexion)|best[äa]tigungscode|sicherheitscode|verifizierungscode|einmalcode|验证码|驗證碼|校验码|校驗碼|动态码|動態碼|动态密码|動態密碼|安全码|安全碼|登录码|登入碼|認証コード|確認コード|ワンタイムパスワード|セキュリティコード|인증\s?(?:코드|번호)|확인\s?코드|보안\s?코드|codice\s+di\s+(?:verifica|sicurezza|accesso)|kod\s+(?:weryfikacyjny|bezpiecze[nń]stwa|dost[eę]pu|jednorazowy)|код\s+(?:подтверждения|проверки|безопасности|доступа)`;
+const CODE_WORD = String.raw`(?:verification|security|authentication|access|log[- ]?in|sign[- ]?in|one[- ]time|2fa|two[- ]factor|otp|backup|recovery)\s+(?:code|passcode|pin)|passcode|\botp\b|one[- ]time\s+(?:password|passcode|code|pin)|c[oó]digo\s+de\s+(?:verificaci[oó]n|seguridad|acceso|verifica[cç][aã]o|seguran[cç]a)|code\s+de\s+(?:v[ée]rification|s[ée]curit[ée]|connexion)|best[äa]tigungscode|sicherheitscode|verifizierungscode|einmalcode|验证码|驗證碼|校验码|校驗碼|动态码|動態碼|动态密码|動態密碼|安全码|安全碼|登录码|登入碼|認証コード|確認コード|ワンタイムパスワード|セキュリティコード|인증\s?(?:코드|번호)|확인\s?코드|보안\s?코드|codice\s+di\s+(?:verifica|sicurezza|accesso)|kod\s+(?:weryfikacyjny|bezpiecze[nń]stwa|dost[eę]pu|jednorazowy)|код\s+(?:подтверждения|проверки|безопасности|доступа)|\byour\s+(?:code|passcode)\b|\b(?:tu|su|seu)\s+c[oó]digo|\bvotre\s+code\b|\bihr\s+code\b|\bil\s+tuo\s+codice\b|\btw[oó]j\s+kod\b|ваш\s+код(?![а-яё])|${CODE_WORD_ABROAD}`;
 // "is" in each language the code words are in: "est" (French), "es" (Spanish), "ist" or "lautet" (German), "è"
 // (Italian), "é" (Portuguese), "to" (Polish), "son" (Spanish plural), "sind" (German plural), "sont" (French plural),
 // "는", "은" or "가" (Korean); the longer word first, so "ist" isn't read as "is" and a stray "t"
-const BETWEEN = String.raw`[^\S\n]*(?:(?:ist|is|was|est|es|lautet|lauten|sind|sont|son|to|è|é|:|：|=|-|为|為|是|は|이|는|은|가)[^\S\n]*){0,2}(?:["'“”「『\[(*_<{\x60]{0,3})`;
+const BETWEEN = String.raw`[^\S\n]*(?:(?:ist|is|was|est|es|lautet|lauten|sind|sont|son|to|è|é|của\s+bạn|của\s+quý\s+khách|là|ของคุณ|ของท่าน|คือ|الخاص(?:ة)?\s+بك(?:م)?|هو|هي|adalah|ialah|anda|kamu|σας|είναι|שלך|הוא|היא|شما|است|är|er|:|：|=|-|为|為|是|は|이|는|은|가)[^\S\n]*){0,2}(?:["'“”「『\[(*_<{\x60]{0,3})`;
 // the code itself: 4 to 10 digits, however they are spaced out ("482 913", "4829-13", "4 8 2 9 1 3", "482.913",
 // "482·913": one separator at most between two digits), or 5 to 10 letters and digits with at least one digit, or
 // Google's "G-482913", or the digits said as words ("four eight two nine one three", "四八二九一三")

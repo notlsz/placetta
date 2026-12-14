@@ -35,6 +35,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -72,10 +73,16 @@ if (flag("serve-sample") && !SAMPLE) {
 }
 if (!SAMPLE && !PREVIEW && !SITE) { console.error("Give at least one of --sample, --preview, --site, or --serve-sample (see the top of this file)."); process.exit(2); }
 
-// Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs), then a global copy
-const { chromium } = await import(process.env.PLAYWRIGHT || "playwright")
-  .catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")))
-  .catch(() => import("/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"));
+// Playwright: $PLAYWRIGHT, then the filer's playwright-core (what CI installs, so a walk anywhere is CI's walk), then
+// the project's, then a global copy. The first whose browser starts is the one: for three nights the Never rule step
+// failed in CI on Chromium 141 and passed every re-walk elsewhere on 158 (docs/LESSONS.md, 2026-12-12).
+const FILER_PW = join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs");
+let chromium, browser, pwFrom = "";
+for (const from of [process.env.PLAYWRIGHT, FILER_PW, "playwright", "/home/claude/.npm-global/lib/node_modules/playwright/index.mjs"].filter(Boolean)) {
+  try { ({ chromium } = await import(from)); browser = await chromium.launch(); pwFrom = from; break; } catch { /* not installed, or its browser isn't: the next one */ }
+}
+if (!browser) { console.error("qa-walk: no Playwright with a browser that starts (npm ci --prefix worker/filer, then its `playwright-core install chromium`)"); process.exit(2); }
+console.log(`Browser: Chromium ${browser.version()}${pwFrom === FILER_PW ? ", the one CI walks on" : ", NOT the one CI walks on (worker/filer's playwright-core and its Chromium aren't installed): a step may pass here and fail there"}`);
 
 mkdirSync(OUT, { recursive: true });
 const FILES = join(OUT, "files");
@@ -180,6 +187,8 @@ let checkpoints = 0;
 const tag = c => `${c.build}/${c.lang}/${c.width}`;
 
 /* -------------------------------- one flow in one browser -------------------------------- */
+/** The walker of each page, so a helper that is handed only the page can still record a finding. */
+const walkerOf = new WeakMap();
 function makeWalker(page, combo, flowName) {
   const base = combo.base;
   const origin = new URL(base).origin;
@@ -238,7 +247,9 @@ function makeWalker(page, combo, flowName) {
     async tap(target, { optional = false, within, wait = 350, what } = {}) {
       const l = w.find(target, within);
       if (!(await l.count())) {
-        if (!optional) await w.record("step", `couldn't find ${what ?? String(target)}`);
+        // say what was on the screen instead, and what the picker before it did: twice the nightly walk said only
+        // "couldn't find Add (Never rule)" at 390 and left nothing to find the cause with (docs/LESSONS.md, 2026-12-11)
+        if (!optional) await w.record("step", `couldn't find ${what ?? String(target)}${await openLayers(page)}${pickTrouble.get(page) ? `; the picker before it: ${pickTrouble.get(page)}` : ""}`);
         return false;
       }
       await l.scrollIntoViewIfNeeded().catch(() => {});
@@ -270,11 +281,11 @@ function makeWalker(page, combo, flowName) {
     /** The phone menu, opened if the sidebar is tucked away. */
     async menu() { if (!phone) return true; const m = page.locator(".mbar .icbtn").first(); if (!(await m.count())) return false; await m.click(); await page.waitForTimeout(350); return true; },
   };
+  walkerOf.set(page, w);
   return w;
 }
 
 /* -------------------------------- browsers -------------------------------- */
-const browser = await chromium.launch();
 const LIVE = /supabase\.co|placetta\.com\/(functions|rest|auth)/;
 
 /** A fresh browser for one flow: the language set, the tour seen (unless the flow is the tour), every page address
@@ -1211,12 +1222,28 @@ flow("odelia-playbooks-updates", ["sample", "preview"], async w => {
 
 /* A dropdown is Placetta's own picker since Dec 3 (src/Picker.tsx): a button that opens a listbox, with the native
    <select> kept hidden for the form. Choose the first option through what a person sees; a visible native one directly. */
+/** What a picker did when it didn't take a choice, by page: read by the next step that can't be found. */
+const pickTrouble = new WeakMap();
+/** The sheets, menus and lists on the screen, for a finding: "; open: Add a Never rule, What". */
+async function openLayers(page) {
+  const open = await page.evaluate(() => [...document.querySelectorAll("[role=dialog], [role=listbox], [role=menu]")].filter(e => e.getClientRects().length)
+    .map(e => e.getAttribute("aria-label") || String(e.className).split(" ")[0] || e.tagName.toLowerCase())).catch(() => []);
+  return `; open: ${open.length ? open.join(", ") : "no sheet, menu or list"}`;
+}
 async function pickFirst(p, scope, o = {}) {
+  pickTrouble.delete(p);
+  const why = (what, e) => pickTrouble.set(p, `${what}: ${String(e?.message ?? e).split("\n")[0]}`);
   const btns = await scope.locator("[aria-haspopup=listbox]").filter({ visible: true }).all();
   for (const b of o.all ? btns : btns.slice(0, 1)) {
-    await b.click().catch(() => {});
+    // on a phone the field is a button before, while and after its sheet is open. Swapped for another element during
+    // the tap (as the search line was, for one render), the tap's label presses the new field and the sheet closes at
+    // once on Chromium 141 and stays open on 158: so the swap itself is the finding, on any browser (2026-12-12)
+    const field = (p.viewportSize()?.width ?? 1280) <= 640 ? await b.elementHandle().catch(() => null) : null;
+    await b.click().catch(e => why("it didn't open", e));
+    if (field && !(await field.evaluate(e => e.isConnected).catch(() => true))) await walkerOf.get(p)?.record("step", "a picker's field was replaced by another element while its sheet opened: where a tap on a removed field still presses its label, the sheet opens and closes at once");
     const opt = p.locator("[role=listbox] [role=option]:not([aria-disabled=true])").filter({ visible: true }).first();
-    if (await opt.count()) await opt.click().catch(() => {}); else await p.keyboard.press("Escape").catch(() => {});
+    if (await opt.count()) await opt.click().catch(e => why("its first choice didn't take the click", e));
+    else { why("it showed no choice", "Escape was pressed"); await p.keyboard.press("Escape").catch(() => {}); }
   }
   if (btns.length) return;
   for (const s of await scope.locator("select").filter({ visible: true }).all()) {
@@ -1736,4 +1763,4 @@ const byKind = {};
 for (const f of findings) byKind[f.kind] = (byKind[f.kind] ?? 0) + 1;
 writeFileSync(join(OUT, "findings.json"), JSON.stringify({ sample: SAMPLE, preview: PREVIEW, site: SITE, widths: WIDTHS, langs: LANGS, checkpoints, flows: Object.fromEntries(walked), byKind, findings }, null, 2));
 console.log(`\n${findings.length} finding${findings.length === 1 ? "" : "s"} over ${walked.size} flows and ${checkpoints} checked screens${findings.length ? ": " + Object.entries(byKind).map(([k, v]) => `${v} ${k}`).join(", ") : ""}. Findings: ${join(OUT, "findings.json")}`);
-process.exit(findings.length ? 1 : 0);
+exitWhenWritten(findings.length ? 1 : 0);

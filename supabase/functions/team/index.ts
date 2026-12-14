@@ -51,7 +51,7 @@ const esc = (x: string) => x.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
  * the session in the address's #fragment, which a PKCE client ignores: that left invited people signed out, or still in
  * whoever was signed in on that browser, with the link already spent (Nov 2026).
  */
-async function ownInvite(email: string, redirectTo: string | undefined, from: InviteFrom): Promise<"invite" | "sign_in_link" | null> {
+async function ownInvite(email: string, redirectTo: string | undefined, from: InviteFrom, wsId: string): Promise<"invite" | "sign_in_link" | null> {
   if (!systemMailReady(menv)) return null;
   const home = redirectTo ?? `${appOrigins()[0] ?? "https://www.placetta.com"}/app/`;
   // new to Placetta: an invite (creates the account); has one: a sign-in link. Either way signing in accepts the invite.
@@ -69,6 +69,9 @@ async function ownInvite(email: string, redirectTo: string | undefined, from: In
   const u = new URL(home);
   u.searchParams.set("token_hash", hash);
   u.searchParams.set("type", kind);
+  // the workspace they're invited to: the app opens it after sign-in (src/cloud/Root.tsx). Without it, someone who
+  // already had a workspace of their own landed in that one, with only a line saying they'd joined another (Dec 2026).
+  u.searchParams.set("ws", wsId);
   const link = u.toString();
   const ws = from.workspace || "a Placetta workspace";
   const by = from.by || "A teammate";
@@ -91,8 +94,8 @@ async function ownInvite(email: string, redirectTo: string | undefined, from: In
   return kind === "invite" ? "invite" : "sign_in_link";
 }
 
-async function sendInvite(email: string, redirectTo: string | undefined, from: InviteFrom): Promise<"invite" | "sign_in_link" | "not_sent"> {
-  const own = await ownInvite(email, redirectTo, from);
+async function sendInvite(email: string, redirectTo: string | undefined, from: InviteFrom, ws: string): Promise<"invite" | "sign_in_link" | "not_sent"> {
+  const own = await ownInvite(email, redirectTo, from, ws);
   if (own) return own;
   const { error } = await admin.auth.admin.inviteUserByEmail(email, redirectTo ? { redirectTo } : undefined);
   if (!error) return "invite";
@@ -302,7 +305,7 @@ serve(async (req) => {
     // As the signed-in owner or admin, so the database's own checks and audit entry apply.
     const { data: id, error } = await userClient(jwt).rpc("invite_member", { ws, p_email: email, p_role: role });
     if (error) throw new HttpError("bad_request", (error.message ?? "Couldn't invite them.").replace(/^.*?:\s/, ""));
-    const sent = await sendInvite(email, redirectTo, await inviteFrom(ws, user));
+    const sent = await sendInvite(email, redirectTo, await inviteFrom(ws, user), ws);
     return ok({ id, sent });
   }
 
@@ -325,7 +328,7 @@ serve(async (req) => {
     // without this an invite resent on day 13 let them in and joined them to nothing a day later (Dec 2026).
     const { error: touchError } = await admin.from("workspace_invites").update({ created_at: new Date().toISOString(), expires_at: new Date(Date.now() + 14 * 86_400_000).toISOString() }).eq("id", id);
     if (touchError) throw new Error(`invite update failed: ${touchError.code ?? ""}`);
-    return ok({ id, sent: await sendInvite(inv.email as string, redirectTo, await inviteFrom(ws, user)) });
+    return ok({ id, sent: await sendInvite(inv.email as string, redirectTo, await inviteFrom(ws, user), ws) });
   }
 
   throw new HttpError("bad_request", "Unknown action. Use invite, resend, remove, ask or notify.");

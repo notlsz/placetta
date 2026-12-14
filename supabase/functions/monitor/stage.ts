@@ -40,6 +40,9 @@ const BY: Record<string, Bi> = {
   portal: { en: "on the agency's site", zh: "在机构网站上" }, team: { en: "through Placetta's filing team", zh: "由快哉申报团队" },
 };
 
+/** The key of a stage's Update: one per filing, stage and day. Whoever saves it first is who the owner hears from. */
+export const stageKey = (filing: string, status: string, day: string) => `filing:${filing}:${status}:${day}`;
+
 /** What a filing's current stage says, as Updates: its status, and a step that needs the person. */
 export function stageUpdates(f: StageFiling): StageUpdate[] {
   const out: StageUpdate[] = [], t = bi(f.title), d = String(f.updated_at ?? "").slice(0, 10);
@@ -52,7 +55,7 @@ export function stageUpdates(f: StageFiling): StageUpdate[] {
     needs_info: [{ en: `Action needed: ${t.en}`, zh: `需要您处理：${t.zh}` }, f.payment_url ? { en: "The agency fee is ready to pay.", zh: "机构费用可以支付了。" } : f.note ? { en: f.note, zh: f.note } : undefined],
   };
   const s = said[f.status];
-  if (s) out.push({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: `filing:${f.id}:${f.status}:${d}`, title: s[0], ...(s[1] ? { body: s[1] } : {}) });
+  if (s) out.push({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: stageKey(f.id, f.status, d), title: s[0], ...(s[1] ? { body: s[1] } : {}) });
   if (f.agent_state === "needs_you") {
     out.push({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: `needs_you:${f.id}:${d}`,
       title: { en: `Placetta needs you for a step: ${t.en}`, zh: `需要您完成一步：${t.zh}` },

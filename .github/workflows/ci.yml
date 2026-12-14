@@ -128,6 +128,7 @@ jobs:
       # permissions, budgets, payments and the tool registries over their whole finite domain (scripts/invariants.ts)
       - run: npm run test:invariants
       - run: npm run test:risk
+      - run: npm run test:sentinel
       - run: npm run test:flow
       - run: npm run test:channels
       # every filing destination cites its agency page and passes the host rules, every one names a registry form, and
@@ -145,6 +146,10 @@ jobs:
       # the Markdown copy of every page and the Atom and RSS feeds made after the build (scripts/agent-ready.mjs)
       - name: Agent-readable copies and feeds
         run: node --test scripts/agent-ready.test.mjs
+      # the build ships the website's stylesheets and scripts without their comments and spacing (scripts/minify-site.mjs):
+      # every rule and every global name kept, the words a page shows untouched, a file that won't parse left as written
+      - name: What the minify step keeps
+        run: npm run test:minify
       - name: Production build
         run: npx vite build
       # what anyone can read with F12: none of Odelia's instructions, tool definitions or playbooks, no model id, no
@@ -169,6 +174,11 @@ jobs:
       # the 35 languages: the website's picker (bottom right of the footer) and Settings > Language, each switching the
       # whole screen and back; the 32 beyond English and Chinese translated from the catalog of the screens' English,
       # with the server answered by the test (scripts/locale-test.mjs)
+      # how a line is put together from the catalog's pieces, in Node: a period after "U.S." ends no sentence, each way of
+      # cutting a line is tried, an article is left out only before another slot ("Grade A" keeps its A), no lookbehind
+      # (scripts/locale-parts-test.mjs; docs/LESSONS.md, 2026-12-10)
+      - name: A line is put together from the catalog's own pieces
+        run: npm run test:locale-parts
       - name: Every language switches the whole screen and back
         run: npm run test:locale
       # every link to a part of a page lands on it, and every customer story opens from its card and reads whole in
@@ -181,6 +191,10 @@ jobs:
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)
       - name: The Customers page moves as Anthropic's
         run: npm run test:count-on
+      # Odelia in Chrome (extension/): it loads, reads a page without a password's or card's value, types, chooses,
+      # clicks, refuses a secret box and sees a CAPTCHA; its server rules are in browser-step/policy_test.ts
+      - name: Odelia's Chrome extension in a real browser
+        run: npm run test:extension
       # Teach Odelia's "Show her once": a screen share, and a browser's own WebM, become a picture of each step in one
       # PDF a page each (src/keyframes.ts); a cursor moving is never a step (scripts/keyframes-test.mjs, the same Chromium)
       - name: Steps from a screen recording in a real browser
@@ -286,6 +300,12 @@ jobs:
             PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           fi
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/tenancy/run.ts
+      # Settings, Team end to end (scripts/e2e/team.ts): invite, the email and its link, signing in as the invited
+      # person, what each role may do, role changes and removal in the audit trail, and the edges
+      - name: Team test
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

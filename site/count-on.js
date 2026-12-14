@@ -83,6 +83,20 @@
     return new Promise(function (r) { l.addEventListener("load", r, { once: true }); l.addEventListener("error", r, { once: true }); setTimeout(r, 3000); });
   }
 
+  /* the downloadable slices' sheet (/fonts/fonts-zh-web.css), which site/hant.js adds when the device's own faces find
+     no font: resolved once it has loaded, or after 2s when it never comes (hant.js is deferred and asks the device first) */
+  function zhWeb() {
+    return new Promise(function (r) {
+      var n = 0;
+      (function look() {
+        var l = document.querySelector('link[href^="/fonts/fonts-zh-web.css"]');
+        if (l) { if (l.sheet) return r(); l.addEventListener("load", r, { once: true }); l.addEventListener("error", r, { once: true }); return; }
+        if (++n > 40) return r();
+        setTimeout(look, 50);
+      })();
+    });
+  }
+
   /* ------------------------------------------------------------------ a timeline: values per element, at any time */
   var TF = { y: 1, scale: 1, scaleY: 1, rotate: 1 };
   var cache = new WeakMap();
@@ -534,7 +548,12 @@
         });
         ro.observe(band);
       }
+      // a face that arrives after this moves the name's baseline and nothing changes size, so the seam stayed where
+      // the stand-in had put it: 348 under a baseline at 350.2, on a phone with no Chinese font whose slices came 30
+      // to 200 ms after the small sheet (Dec 11). Every face that finishes loading measures again
+      if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", late);
     }
+    function late() { if (dead) return; cancelAnimationFrame(roT); roT = requestAnimationFrame(relayout); }
     /* first paint waits for the serif (the baseline and the sizes depend on it) and the first photo, 4s at most */
     var ready = [];
     if (document.fonts) {
@@ -542,8 +561,15 @@
       // the Chinese faces are in their own sheet (/fonts/fonts-zh.css, added by site/hant.js when the page turns
       // Chinese): until it has loaded, the name's face isn't declared, its load() finds nothing, and the seam was measured
       // on a stand-in 4px off the name's baseline (Dec 10). In Chinese, the sheet first, then the face, then the rest
+      // and the face is asked for with the name's own characters: asked for with none, load() fetched the slice that
+      // holds a space and resolved, and the slice that holds the name came after the seam was measured (Dec 11). Where
+      // the device has no Chinese font, site/hant.js adds the slices' sheet after asking the device: that sheet first
       ready.push(zhSheet().then(function () {
-        return Promise.all([document.fonts.ready, nm ? document.fonts.load("300 1em " + getComputedStyle(nm).fontFamily).catch(function () {}) : null]);
+        var text = nm ? nm.textContent || "" : "";
+        var face = function () { return nm ? document.fonts.load("300 1em " + getComputedStyle(nm).fontFamily, text || " ").catch(function () { return []; }) : Promise.resolve([]); };
+        return face().then(function (got) {
+          if (nm && /[\u3400-\u9fff]/.test(text) && !(got && got.length)) return zhWeb().then(face);
+        }).then(function () { return document.fonts.ready; });
       }));
     }
     if (live && !opt.settled) {
@@ -564,6 +590,7 @@
       destroy: function () {
         dead = true; cancelAnimationFrame(raf); cancelAnimationFrame(roT);
         if (ro) ro.disconnect();
+        if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", late);
         if (fine) { band.removeEventListener("pointermove", onMove); band.removeEventListener("pointerleave", onLeave); }
         if (ink) ink.destroy();
         wipe.remove();

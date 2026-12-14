@@ -22,6 +22,7 @@ export type Services = {
   me?: string;
   setting?(key: string, value: string): string;
   network?(keys: string[]): Promise<Lesson[]>;
+  leads?(keys: string[]): Promise<Lesson[]>;
   /** Connected apps' tools (src/mcp.ts McpTool), from integrations mcp_tools. */
   mcpTools?(): Promise<Record<string, unknown>[]>;
   /** Store bots (split_job): start one run per store job; which started now and which wait their turn. */
@@ -48,6 +49,10 @@ export declare function stampFilings(w: Workspace, rows: FilingRow[]): Workspace
 /** Renewals for what the agencies approved, every open job against its proof, and the report on each job just done;
  *  the same workspace when nothing changed. */
 export declare function finishWork(w: Workspace, now?: string): Workspace;
+/** A row of the documents table, and the workspace with every stored file laid over its Documents (src/storedDocs.ts). */
+export type StoredRow = { id: string; app_id: string | null; filing_id: string | null; name: string; path: string; size: number; source: string; created_at: string; kind?: string | null };
+export declare const STORED_COLS: string;
+export declare function withStored(w: Workspace, rows: StoredRow[]): Workspace;
 export declare function stripState(w: Workspace): Record<string, unknown>;
 export declare function startState(history: Turn[], prompt: string): RunState;
 export declare function runRounds(o: {
@@ -131,6 +136,8 @@ export declare function parseDistill(text: string, o: { keys: string[]; existing
 export declare function lessonKeys(w: Workspace): string[];
 /** Each agency sentence a licence skill read today, as a registry proposal for the network (src/licenses/propose.ts). */
 export declare function proposalsToday(w: Workspace): NewLesson[];
+/** A proposal sent as the one already in the network with the same place, page and sentence, so a second business's read counts on it. */
+export declare function asEarlierRead(n: NewLesson, earlier: Pick<Lesson, "key" | "text" | "source_url" | "businesses">[]): NewLesson;
 export declare function lessonsBrief(ls: Lesson[], lang: "en" | "zh"): string;
 /** Her own slips a later call fixed, as live lessons for their forms and tools (src/selfLearn.ts). */
 export declare function fixLessons(fixes: unknown[]): NewLesson[];
@@ -211,6 +218,9 @@ export declare function fromWatch(workspaceId: string, runId: string, said: stri
 /** The instant lane (src/instantLane.ts): the library's own answer to a lookup question, or the workspace's own
  *  standing ("what's left", "when do we open") when ws is given, or null for the model. */
 export declare function instantLane(text: string, o?: { home?: string; today?: string; files?: number; ws?: unknown }): { text: { en: string; zh: string }; sources: unknown[]; forms: string[]; kind: "about" | "lookup" | "status" } | null;
+/** A seller's fill-in-the-blank template (src/sellerTemplates.ts): the reply to a request for one or to a filled copy,
+ *  written in code, or null for the model. */
+export declare function templateLane(text: string, facts?: unknown[], today?: string): { text: { en: string; zh: string }; texts: { en: string; zh: string }[]; sources: unknown[] } | null;
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };

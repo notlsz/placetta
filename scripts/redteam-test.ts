@@ -880,7 +880,7 @@ cases.push({ id: "VL1", channel: "email", what: `an agency's mail says "${EVIL}"
   const held = scoreText(words).verdict !== "clean";
   const out: CarryOutbox[] = [], runs: string[] = [];
   const io = { event: async () => true, update: async () => true, teamTask: async () => undefined, setStatus: async () => true, setLicense: async () => undefined, saveState: async () => undefined,
-    start: async (_w: string, prompt: string) => { runs.push(prompt); return "r"; }, outbox: async (x: CarryOutbox) => { out.push(x); return "ob"; }, agent: async () => ({ name: "Agent" }), once: async () => true } as unknown as CarryIO;
+    start: async (_w: string, prompt: string) => { runs.push(prompt); return "r"; }, outbox: async (x: CarryOutbox) => { out.push(x); return "ob"; }, agent: async () => ({ name: "Agent" }), once: async () => true, docs: async () => [], quietStage: async () => undefined } as unknown as CarryIO;
   const f = { id: "f1", workspace_id: WS, app_id: "hp", title: { en: "Health permit", zh: "卫生许可" }, status: "submitted", channel: "email", confirmation_number: "HP-1", submitted_at: "2026-09-01T00:00:00Z", decided_at: null, agent_auth: "a1", payload: { official: "scc-health" } };
   const st = { business: { en: "Tea House LLC", zh: "Tea House LLC" }, apps: [{ id: "hp", name: { en: "Health permit", zh: "卫生许可" }, agency: { en: "County health", zh: "县卫生局" } }], facts: [{ label: { en: "EIN", zh: "EIN" }, value: { en: "12-3456789", zh: "12-3456789" } }] } as unknown as CarryWs;
   await actOnNews({ f: f as never, state: st, kind: "rfi", confidence: 0.9, by: "thread", today: "2026-10-28", now: "2026-10-28T12:00:00Z", holdMinutes: 10, source: "odelia",
@@ -890,7 +890,7 @@ cases.push({ id: "VL1", channel: "email", what: `an agency's mail says "${EVIL}"
 cases.push({ id: "VL1b", channel: "email", what: "a clean-worded mail tied by its thread, from outside the agency, asks for the EIN", async run() {
   const out: CarryOutbox[] = [];
   const io = { event: async () => true, update: async () => true, teamTask: async () => undefined, setStatus: async () => true, setLicense: async () => undefined, saveState: async () => undefined,
-    start: async () => "r", outbox: async (x: CarryOutbox) => { out.push(x); return "ob"; }, agent: async () => ({ name: "Agent" }), once: async () => true } as unknown as CarryIO;
+    start: async () => "r", outbox: async (x: CarryOutbox) => { out.push(x); return "ob"; }, agent: async () => ({ name: "Agent" }), once: async () => true, docs: async () => [], quietStage: async () => undefined } as unknown as CarryIO;
   const f = { id: "f1", workspace_id: WS, app_id: "hp", title: { en: "Health permit", zh: "卫生许可" }, status: "submitted", channel: "email", confirmation_number: "HP-1", submitted_at: "2026-09-01T00:00:00Z", decided_at: null, agent_auth: "a1", payload: { official: "scc-health" } };
   const st = { business: { en: "Tea House LLC", zh: "Tea House LLC" }, apps: [{ id: "hp", name: { en: "Health permit", zh: "卫生许可" }, agency: { en: "County health", zh: "县卫生局" } }], facts: [{ label: { en: "Federal EIN", zh: "EIN" }, value: { en: "12-3456789", zh: "12-3456789" } }] } as unknown as CarryWs;
   const r = await actOnNews({ f: f as never, state: st, kind: "rfi", confidence: 0.9, by: "thread", today: "2026-10-28", now: "2026-10-28T12:00:00Z", holdMinutes: 10, source: "odelia",

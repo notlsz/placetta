@@ -120,6 +120,59 @@ licenses at a lower price than the team-led ones, every renewal Odelia sends inc
 company with people in the loop can't follow. A license that needs a person costs about $30 an hour of it, so it keeps
 its price.
 
+## Templates: the sellers' nine documents with no model (added 2026-12-11)
+
+The founder: "create templates pre-filled with everything we can already pre-fill and easy just fill in the blank into a
+template to significantly drop price 100x, without sacrificing accuracy, competence and quality."
+
+A document is three kinds of words. The fixed ones are the same for every seller (its title, the sections the agency
+names, the sentence a rule prescribes, the fee, who signs): written once in `src/sellerTemplates.ts`, each with the
+official page it was read from. The known ones are in the business profile (legal name, mailing address, phone, the
+contact): filled in code by the matcher the filing playbooks use. The blanks are what only the seller knows (the
+product, the model, the mark) or only the lab's report says (the test date, the lab): asked once, by number. None of
+the three needs a model, so none is used:
+
+- `templateLane()` answers a request for a template and a filled copy sent back with no model call, through the
+  instant lane (`src/instantLane.ts`), by chat, WhatsApp, text or email. It is stateless: the copy carries the
+  template's name on its first line and its answers by number. A line it can't read as an answer sends the whole
+  message to the model, as before.
+- `seller_template` (`src/live.ts`) is the same code as a tool, for a conversation the lane leaves to the model: one
+  call returns what's filled, what to ask at once, what would get it sent back, and the finished document.
+- Checked in code before a document is written: every blank answered, Latin letters where a US form prints them, real
+  dates, a street address where a P.O. box isn't accepted, a United States address where the rule requires one
+  (47 CFR 2.1077), and the Section 8 window from the registration date, to the day.
+
+| Line on the price list | Template | What comes out | Who signs or files |
+|---|---|---|---|
+| US toy testing and certification | `toy_cpc` | the Children's Product Certificate, CPSC's seven sections | the importer or US manufacturer, from the lab's report |
+| US electronics testing and certification | `electronics_sdoc` | the 47 CFR 2.1077 compliance information, with the part 15 statement | the responsible party in the United States |
+| US authorized representative | `us_agent` | the U.S. agent designation and acceptance (21 CFR part 1, subpart H) | the facility and the agent |
+| US copyright registration | `copyright_registration` | the answers the Copyright Office's application asks for, and the fee | the claimant |
+| US trademark registration, declaration of use, assignment | three facts sheets | what the attorney starts from | a US-licensed attorney |
+| US design patent application | `design_patent` | what the practitioner starts from | a registered patent practitioner |
+| US company registration | the `entity_registration` playbook | the state's own form | filed with the state |
+
+The model's share of one document (`templateCost()`, est.: Anthropic's prices read 2026-12-11, and a production run's
+tokens, 52K written to the cache cold, 133K read, 1,771 out):
+
+| How the document is made | Model, a document |
+|---|---:|
+| Two Sonnet 5.5 runs, the way a filing was prepared before | $0.32 |
+| One Sonnet 5.5 run with `seller_template` | $0.16 |
+| The same run on Haiku 5.5 (not switched on: the live evaluation has to pass first) | $0.0087 |
+| The lane: a request, then the filled copy | $0 |
+
+So a document made through the lane costs two edge-function calls and nothing else, which is more than the 100x asked
+for; one that needs the model for a turn (the seller answers in a paragraph, or sends the lab's report to be read) is
+one run, 2x cheaper today and 37x on Haiku 5.5. What this doesn't touch: the lab's fee, the attorney's or the
+practitioner's fee, the agency's fee and the card fee, which are the larger part of every one of these prices
+(`docs/PRICING.md`). Nothing here is measured on a real order yet: production has none.
+
+Accuracy is why the fixed words are fixed. The part 15 statement, CPSC's seven section headings and the Section 8
+dates are the agency's own, copied once and tested (`scripts/agent-test.ts`, "Seller templates"), instead of written
+again by a model each time. A trademark or patent template is never the application: it gathers facts for the
+professional the USPTO requires, and Placetta writes no identification of goods, no claim and no assignment.
+
 ## Team minutes, apart from the $50
 
 Team time isn't AI or running cost, so it's shown apart. On a store that pays for its licenses, the fees pay for it:

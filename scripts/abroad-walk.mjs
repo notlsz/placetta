@@ -27,6 +27,7 @@ import { mkdtempSync, mkdirSync, existsSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { exitWhenWritten } from "./exit-when-written.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -209,4 +210,4 @@ for (const d of done.sort((a, b) => a.order - b.order)) { n++; rows.push(d.row);
 await browser.close();
 console.log(rows.join("\n"));
 console.log(`\ntest:abroad: ${n - fails} of ${n} sign-ups reached Home and Licenses with the place's own plan${fails ? `; ${fails} failed` : ""}. Screenshots: ${OUT}`);
-process.exit(fails ? 1 : 0);
+exitWhenWritten(fails ? 1 : 0);

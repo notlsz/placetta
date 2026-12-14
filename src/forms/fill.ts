@@ -1,3 +1,4 @@
+import { asPrinted } from "./printable";
 import { addressProblems } from "./addressCheck";
 import type { Field } from "../model";
 import { formById } from "./registry";
@@ -86,8 +87,8 @@ export const CODE_ROOM: Record<string, Record<string, number>> = { cbp5106: { c2
 export { BY_HAND };
 /** The values by form field id: the application's fields carry the form's field ids. */
 // a value shown masked ("••-•••4471") is never written: the form would get the dots' leftovers, not the number
-const MASKED = /[•●*]{2,}/;
-export const valuesOf = (fields: Field[]) => Object.fromEntries(fields.filter(f => f.value && !BY_HAND.test(f.value.trim()) && !MASKED.test(f.value)).map(f => [f.id, f.value]));
+export { valuesOf } from "./answers";
+import { valuesOf } from "./answers";
 
 /** Placetta writes the answers into this form's own PDF (the agency's file, never a Placetta copy). */
 export const fillable = (formId: string) => !!formById(formId)?.fill || !!MAPS[formId];
@@ -173,7 +174,8 @@ function runFill(formId: string, values: Record<string, string>, s: Sink): void 
   const form = formById(formId);
   if (form?.fill) {
     // the PDF's boxes take Latin-1: curly quotes and dashes become straight ones, anything else it can't print is left out
-    const latin = (v: string) => v.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
+    // (and what a keyboard types that it prints another way first: full-width digits, …, odd spaces: src/forms/printable.ts)
+    const latin = (v: string) => asPrinted(v).replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, "-").replace(/[^\x20-\x7E\xA0-\xFF]/g, "");
     FILL[form.fill](values, { text: (n, v) => { s.text(n, latin(v)); }, check: n => { s.check(n); } });
     return;
   }

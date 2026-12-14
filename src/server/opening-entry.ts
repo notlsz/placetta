@@ -15,3 +15,5 @@ export { appealFor, deadlineFor, daysLeft, NOT_A_LAW_FIRM, TIERS } from "../appe
 export { chaseMail, contactsOf, MAX_ASKS, morning, morningUpdate, newToken, weekday, REF_RE } from "../initiative";
 // New hires with nobody asking (src/staffRoster.ts): which workspaces' staff lists the weekly team read may fill
 export { teamLists } from "../staffRoster";
+// Sentinel (src/sentinel.ts): every application, filled form, filing and permit checked again, for the 30-minute sweep
+export { review, sweepPlan } from "../sentinel";

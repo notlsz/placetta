@@ -62,6 +62,12 @@ export function whiteGlove(f: Filing, d: Dest | undefined): boolean {
 export const gloveUntilOn = (d: Pick<Dest, "gloveUntilOn"> | undefined, env: Pick<Env, "portalWorker" | "channels">, inScope: boolean): boolean =>
   !!d?.gloveUntilOn && !(inScope && env.portalWorker && env.channels.includes("portal"));
 
+/** The agency's site failed on a form whose portal was read only lately (Dest.gloveUntilOn), and no other way Odelia sends
+ *  on fits (fallback gave "team", "owner" can't be: these routes have no owner step, or the other way's checks failed):
+ *  a specialist files it, as before the route was found. Without this, reroute gave the owner the packet. */
+export const rerouteToGlove = (d: Pick<Dest, "gloveUntilOn" | "owner"> | undefined, route: string, problems: number): boolean =>
+  !!d?.gloveUntilOn && !d.owner && (route === "team" || problems > 0);
+
 /** The name the filing forms or registers: the business's legal name line (coreFields' "core-legal-name"), else the
  *  form's own line for the entity's name ("Name of the limited liability company"), never an agent's or a person's. */
 const ENTITY_NAME = /^(?:[^:]{1,40}: )?(?:legal (?:business )?name|(?:entity|company|corporation|llc|limited liability company|(?:limited )?partnership|nonprofit(?: corporation)?)(?:'s)? name|name of (?:the )?(?:entity|company|corporation|limited liability company|(?:limited )?partnership|nonprofit corporation))\b/i;
@@ -272,9 +278,31 @@ export const SECRET_NUMBER = /\b\d{3}-?\d{2}-?\d{4}\b|\b9\d{2}-?[78]\d-?\d{4}\b/
  *  the app's src/guard.ts secretNumber. */
 export function secretOn(label: string, v: string): boolean {
   if (/\b\d{3}-\d{2}-\d{4}\b|\b\d{3} \d{2} \d{4}\b/.test(v)) return true;
-  return SECRET_LABEL.test(label) && SECRET_NUMBER.test(v);
+  if (ssnLine(label) && SECRET_NUMBER.test(v)) return true;
+  return ID_LINE.test(label) && ID_VALUE.test(v.replace(DATE_SHAPE, " "));
 }
-const SECRET_LABEL = /\b(ssn|itin|social security|passport)\b|社会安全号|护照号/i;
+/* Found 2026-12-10 (bug hunt): this is the last check before a filing leaves for the agency, and it had drifted from the
+   app's: it read a line as asking for an SSN only as "SSN", "ITIN", "Social Security" or "passport" between word breaks,
+   in English and Simplified Chinese (not even the app's "taxpayer identification number" or 社安号). So a bare SSN on
+   "Soc. Sec. No.", "SS#", "S.S.N.", "OwnerSSN1", "Individual Taxpayer Identification No.", "Número de Seguro Social",
+   "N° de sécurité sociale" or 社會安全號碼 went out, and a passport, driver's license or ID number went out unless it
+   happened to have an SSN's shape. The line is now read as src/guard.ts reads it (inside a box's name, abbreviated, and
+   in Spanish, French and Traditional Chinese), from the field's English and Chinese labels and its box id, and a
+   passport, driver's license or national ID line refuses any number of that kind. */
+const SSN_LINE_ANY_CASE = /\b(ssn|social security|itin)\b/i;
+const SSN_LINE = /(^|[^A-Z])(SSN|ITIN)([^A-Z]|$)|(^|[^A-Za-z])ssn([^a-z]|$)|\bS\.?\s?S\.?\s?(N\b\.?|#|No\b\.?|Number)/;
+const SSN_WORDS = /soc(ial)?[\s._-]*sec(?!t|o|r|ond)|taxpayer[\s._-]*identification[\s._-]*(number|no\b|#)|seguro[\s._-]*social|s[ée]curit[ée][\s._-]*sociale|identificaci[óo]n[\s._-]*personal[\s._-]*del[\s._-]*contribuyente|社会安全号|社安号|社會安全號|社安號|社會保障號|社会保障号/i;
+const ssnLine = (label: string) => SSN_LINE_ANY_CASE.test(label) || SSN_LINE.test(label) || SSN_WORDS.test(label);
+/** A line that asks for a passport, driver's license or national ID number (not a business, liquor or contractor's
+ *  license): in English, Spanish, French, German and Chinese, and as a box's name ("DLNumber", "PassportNo"). */
+const ID_LINE = /passport|pasaporte|passeport|reisepass|driver'?s?[\s._-]*licen[cs]e|driving[\s._-]*licen[cs]e|licencia[\s._-]*de[\s._-]*(conducir|manejo)|permis[\s._-]*de[\s._-]*conduire|f[üu]hrerschein|(^|[^A-Za-z])DL[\s._#-]*(No\b|Num|#|$)|national[\s._-]*id(entity)?[\s._-]*(card|number|no\b|#)|state[\s._-]*id[\s._-]*(card|number|no\b|#)|(government|photo)[\s._-]*id[\s._-]*(number|no\b|#)|c[ée]dula|身份[证證]|[护護]照|[驾駕][驶駛]?[执執]?照/i;
+/** A number of that kind: five or more letters and digits in a run, at least one of them a digit ("D1234567",
+ *  "C03005988", "110101199003071234"). "By hand", "Foreign", "N/A", a state ("CA"), a class ("C") and a year hold none. */
+const ID_VALUE = /(?<![A-Z0-9])(?=[A-Z0-9-]*\d)[A-Z0-9][A-Z0-9-]{4,}/i;
+/** A date on such a line (when the document expires or was issued) is not its number. */
+const DATE_SHAPE = /\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b|\b\d{1,2}[-/]\d{4}\b/g;
+/** A field's English and Chinese labels and its box id, read together as the line it is. */
+const lineOf = (x: { id?: string; label: { en: string; zh?: string } }) => [x.label.en, x.label.zh ?? "", x.id ?? ""].join(" \n ");
 
 /** The owner applies from outside the US: SS-4 line 7b says "Foreign", or the business has no US address. */
 export function isForeign(p: Payload): boolean {
@@ -345,9 +373,10 @@ export function check(f: Filing, d: Dest | undefined, ctx: { docPaths: Set<strin
   const p = f.payload;
   for (const x of p.fields ?? []) {
     const v = (x.value ?? "").trim();
-    if (secretOn(x.label.en, v)) {
-      out.push({ kind: "secret", en: `${x.label.en} has an SSN or ITIN. Placetta never sends one; that line is filled on the agency's own site or by hand.`, zh: `${x.label.zh}含有 SSN 或 ITIN。快哉从不发送这类号码，请在机构网站上或手写填写。` });
-    } else if (!v && !SECRET_LABEL.test(x.label.en)) {
+    const line = lineOf(x);
+    if (secretOn(line, v)) {
+      out.push({ kind: "secret", en: `${x.label.en} has an SSN, ITIN or ID number. Placetta never sends one; that line is filled on the agency's own site or by hand.`, zh: `${x.label.zh}含有 SSN、ITIN 或证件号码。快哉从不发送这类号码，请在机构网站上或手写填写。` });
+    } else if (!v && !ssnLine(line) && !ID_LINE.test(line)) {
       out.push({ kind: "missing", en: `${x.label.en} is empty`, zh: `${x.label.zh}未填写` });
     }
   }
@@ -610,6 +639,11 @@ export function rerouteLead(f: Pick<Filing, "agent_log">): { lead: Bi; sends(sai
   return { lead: { en: `${c.en}.`, zh: `${c.zh}。` }, sends: (said) => ({ en: `${c.en}, so Placetta sends it ${said.en} instead.`, zh: `${c.zh}，快哉改为${said.zh}提交。` }) };
 }
 
+/** The last step of a filing the Placetta team files by hand: the team took it over, a specialist has it (white glove,
+    index.ts toWhiteGlove) or the team sends it as the business's agent (toTeamAsAgent). The sweep leaves these alone: it
+    read the white glove and agent steps as any other hand-back and gave the owner the packet (docs/LESSONS.md, 2026-12-10). */
+export const TEAM_HAS = new Set(["take_over", "white_glove", "as_agent"]);
+
 /** Hand-backs after which something may already have reached the agency: the business checks before anything else. */
 export const MAYBE_SENT = new Set(["maybe_submitted"]);
 
@@ -621,13 +655,13 @@ export const REVIEW_HOURS = 24;
     during Placetta's check, which keeps the channel it would send on): reroute (the agency's site failed: try another way), check (something may have reached the
     agency: the business checks first), review_late (Placetta's check took longer than REVIEW_HOURS), yours (any other
     hand-back: the business gets the packet), or null (leave it: Placetta's check is still within its window, or the
-    Placetta team took it over by hand). */
+    Placetta team has it by hand: taken over, a specialist's white glove, or sent as the business's agent). */
 export type HandBack = "reroute" | "check" | "review_late" | "yours";
 export function handBackDue(f: Pick<Filing, "channel" | "agent_state" | "submit_clicked_at" | "status" | "agent_log">, nowMs: number): HandBack | null {
   if (f.agent_state !== "handoff") return null;
   if (["canceled", "submitted", "accepted", "rejected"].includes(f.status)) return null;
   const last = f.agent_log[f.agent_log.length - 1];
-  if (!last || last.kind === "take_over") return null;
+  if (!last || TEAM_HAS.has(last.kind)) return null;
   // Placetta's check keeps the channel it would send on (email, fax, mail, or the agency's site)
   if (last.kind === "review_wait" || last.kind === "review_page") {
     if (f.submit_clicked_at) return null;
@@ -936,16 +970,20 @@ function wrap(s: string, width = 90): string[] {
 export const teamApproved = (f: Filing) => f.agent_log.some((e) => e.kind === "two_key_ok");
 
 /** A form leaves Placetta's check (the two-key period) after its first FILER_TWO_KEY self-filings, or sooner: once the
-    team's last TWO_KEY_CLEAN checks of it passed as they were (two_key_ok, no take_over). The founder, Dec 10: "cut ... as
+    team's last TWO_KEY_CLEAN checks of it passed as they were (two_key_ok, no take_over, and the agency didn't return it). The founder, Dec 10: "cut ... as
     ruthlessly as elon musk ... without breaking anything": three clean checks in a row say the form is filled and sent
     right; the machine's own check (the agency's review page against what the owner approved, the read-back of a filled
     PDF) runs on every filing either way, and a take-over among the last three keeps the form in Placetta's check.
     recent: this form's filings, newest first. The SQL twin is public.filer_review_due (the filing worker's copy). */
 export const TWO_KEY_CLEAN = 3;
-export function reviewDue(selfFiled: number, cap: number, recent: Pick<Filing, "agent_log">[]): boolean {
+type Checked = Pick<Filing, "agent_log"> & { status?: string };
+/** A check the agency then refused (returned it, or asked for more) missed something, so it isn't clean
+    (20261210130000_two_key_clean_means_kept.sql; docs/LESSONS.md, "a clean check is one the agency kept"). */
+const AGENCY_REFUSED = new Set(["rejected", "needs_info"]);
+export function reviewDue(selfFiled: number, cap: number, recent: Checked[]): boolean {
   if (selfFiled >= cap) return false;
   const last = recent.filter((f) => f.agent_log.some((e) => e.kind === "two_key_ok" || e.kind === "take_over")).slice(0, TWO_KEY_CLEAN);
-  const clean = (f: Pick<Filing, "agent_log">) => f.agent_log.some((e) => e.kind === "two_key_ok") && !f.agent_log.some((e) => e.kind === "take_over");
+  const clean = (f: Checked) => f.agent_log.some((e) => e.kind === "two_key_ok") && !f.agent_log.some((e) => e.kind === "take_over") && !AGENCY_REFUSED.has(f.status ?? "");
   return !(last.length === TWO_KEY_CLEAN && last.every(clean));
 }
 
