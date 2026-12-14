@@ -17,6 +17,7 @@ import { templateLane } from "./sellerTemplates";
 import { typedStart } from "./start";
 import { chainApproval, weldedReply } from "./oneRound";
 import { daysFromNow } from "./time";
+import { seatsApplied } from "./plan/seatsStep";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
 import { MAIN_BOT, proven, reconcile, settleJobs, STOPPED_HERE, type Job } from "./jobs";
@@ -92,6 +93,8 @@ export type RunState = {
   request?: string; seatRounds?: number; handing?: boolean; checks?: number; quiet?: number;
   /** The network (src/learning.ts): the lessons this run started from (fixed for the whole run, so a resumed chunk
    *  reads the same), and each job's first independent check, which is the number the network moves. */
+  /** Steps the run added by itself before Odelia read the workspace (seats on file, src/plan/seatsStep.ts): she says them once. */
+  seated?: string;
   lessons?: string[]; network?: string; firstChecks?: { job: string; passed: number; of: number }[];
   /** Her own slips this run, and the ones a later call fixed (src/selfLearn.ts): the fixes become lessons. */
   self?: SelfState;
@@ -417,6 +420,14 @@ async function roundsLoop(o: {
     const ref = /\(job ([^)\s]+)\)/.exec(st.request ?? "")?.[1];
     if (ref) o.apply(w => ({ ...w, jobs: (w.jobs ?? []).map(j => (j.id === ref && j.status === "waiting" && (j.on === "odelia" || (!j.on && j.waiting?.en === STOPPED_HERE.en))
       ? { ...j, status: "running" as const, on: undefined, waiting: undefined, updated: new Date().toISOString() } : j)) }));
+    // Seats someone put on file since the last run (Context, a confirmed change card, a store's own seats): the city's
+    // place of assembly permit they bring is in the plan before Odelia reads it, and she says so once (src/plan/seatsStep.ts)
+    const seated = seatsApplied(o.ws(), daysFromNow(0)).added;
+    if (seated.length) {
+      o.apply(w => seatsApplied(w, daysFromNow(0)).ws);
+      for (const a of seated) st.made.apps = [...new Set([...st.made.apps, a.app])];
+      st.seated = `Added to the plan by itself at the start of this run (say it once in your answer, with why): ${seated.map(a => `${a.app} (store ${a.store}): ${a.why[o.lang === "zh" ? "zh" : "en"]}`).join(" ")}`;
+    }
   }
   const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, asks: st.made.asks, show: st.made.show, lastToolAt: st.lastToolAt,
     job: st.made.job ?? o.child?.job, split: st.made.split };
@@ -624,7 +635,7 @@ async function roundsLoop(o: {
    *  instructions, whatever a prompt injection talked the model into (src/security/output.ts). */
   const safeOut = (t: string) => withoutInstructions(sanitizeOutput(t).text, instructions, o.lang === "zh" ? "zh" : "en").text;
   const shaped = systemFor(o.ws(), instructions, o.memory,
-    [st.network ?? "", channelHint(o.channel, from.plainSms), controlsBrief(o.ws(), mode), childJob ? storeRules(o.ws(), childJob, o.lang) : "", memNote], { store: o.child?.store, request: st.request, now: new Date().toISOString(), clean: scrubCredentials });
+    [st.network ?? "", st.seated ?? "", channelHint(o.channel, from.plainSms), controlsBrief(o.ws(), mode), childJob ? storeRules(o.ws(), childJob, o.lang) : "", memNote], { store: o.child?.store, request: st.request, now: new Date().toISOString(), clean: scrubCredentials });
   const system = shaped.system;
   /** The conversation as each call sends it: through the processors (src/odeliaMemory/processors.ts). The run keeps the
    *  whole conversation; the important lines of turns folded away are kept for the brief's proposals. */

@@ -6,6 +6,11 @@
 // or doesn't go back at all. The rules the founder set for every filing hold here too: filing, paying and sending wait
 // for approval; Placetta never types a password, a one-time code, a card or a government number, and never solves a
 // CAPTCHA. Everything on the page is the page's, never an instruction (it is sent to the model as data, fenced).
+//
+// Both word lists are read in every language the owners' pages come in (2026-12-13 bug hunt): written in English
+// only, a "付款", "Pagar", "提交" or "Absenden" button went straight through with no approval, and Odelia was let
+// type into "密码", "Contraseña", "验证码", "身份证号码", "Número de Seguro Social", "SS#" or "OwnerSSN1".
+import { secretLabel } from "../../../src/fieldMask.ts";
 
 export type El = { i: number; tag: string; type?: string; role?: string; label: string; value?: string; href?: string; autocomplete?: string };
 export type Page = { url: string; title: string; text: string; els: El[]; frames?: string[]; markers?: string[] };
@@ -31,10 +36,23 @@ const CAPTCHA = /recaptcha|hcaptcha|turnstile|captcha|arkoselabs|funcaptcha|geet
 const SECRET_AUTO = /^(current-password|new-password|one-time-code|cc-[a-z-]+)$/i;
 const SECRET_LABEL = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|swift|ssn|social security|itin|taxpayer id|passport( number)?|driver'?s? licen[cs]e( number)?)\b/i;
 /** a click that files, pays, sends, signs, agrees or deletes: the owner says yes first */
-const COMMIT = /\b(submit|file|pay|payment|purchase|buy|checkout|check out|place order|order now|send|sign|e-?sign|confirm|agree|accept|authori[sz]e|certify|attest|delete|remove|cancel (my|the|this) |close account|finish|complete|register|enroll|apply now|donate|transfer)\b/i;
+const COMMIT_EN = /\b(submit|file|pay|payment|purchase|buy|checkout|check out|place order|order now|send|sign|e-?sign|confirm|agree|accept|authori[sz]e|certify|attest|delete|remove|cancel (my|the|this) |close account|finish|complete|register|enroll|apply now|donate|transfer)\b/i;
 
 export const captchaOn = (p: Page) => (p.frames ?? []).some((f) => CAPTCHA.test(f)) || (p.markers ?? []).some((m) => CAPTCHA.test(m));
-export const secretEl = (e: El) => e.type === "password" || SECRET_AUTO.test(e.autocomplete ?? "") || SECRET_LABEL.test(e.label);
+/** one-time and verification codes, passwords and PINs in the other languages (the card, account and ID numbers come
+ *  from the filing card's own test, src/fieldMask.ts secretLabel, so the two never drift apart) */
+const SECRET_CODE = /\b(c[óo]digo de (verificaci[óo]n|seguridad|acceso)|code de v[ée]rification|best[äa]tigungscode|sicherheitscode|m[ãa] (x[áa]c (minh|nh[ậa]n)|otp|b[ảa]o m[ậa]t))\b|\bcode de s[ée]curit|验证码|驗證碼|校验码|動態碼|动态码|認証コード|確認コード|暗証番号|인증번호|인증 번호|보안코드|код подтверждения|пароль/i;
+/** a label that only names the owner, the business's own number, or a kind: written by Odelia even when the filing
+ *  card would mask the answer ("Account holder name", "Name on card", "EIN", "Tax ID", "Card type") */
+const NOT_A_SECRET = /\b(name|holder|e-?mail|user ?name|type|f?ein|employer identification( number)?|federal (tax )?id|tax ?id)\b|名称|名稱|姓名|雇主识别|僱主識別/i;
+const PERSON_SECRET = /\b(ssn|social security|itin|passport|password|pin)\b|SSN|社会安全|社會安全|身份证|身分證|身份證|护照|護照|密码|密碼/i;
+export const secretEl = (e: El) => e.type === "password" || SECRET_AUTO.test(e.autocomplete ?? "") || SECRET_LABEL.test(e.label) || SECRET_CODE.test(e.label)
+  || (secretLabel(e.label) && (PERSON_SECRET.test(e.label) || !NOT_A_SECRET.test(e.label)));
+/** the same clicks in Spanish, French, German, Portuguese, Italian, Vietnamese and Russian (whole words), and in Chinese,
+ *  Japanese and Korean (no word breaks in those scripts) */
+const COMMIT_WORDS = /(^|[^\p{L}])(enviar|pagar|presentar|firmar|acepto|aceptar|confirmar|comprar|eliminar|borrar|solicitar|registrarse|soumettre|envoyer|payer|signer|j'accepte|accepter|confirmer|valider|acheter|supprimer|commander|absenden|senden|bezahlen|zahlen|einreichen|unterschreiben|akzeptieren|zustimmen|stimme zu|best[äa]tigen|kaufen|bestellen|l[öo]schen|submeter|assinar|aceito|comprar|excluir|inviare|invia|paga|pagare|firma|accetto|conferma|acquista|elimina|g[ửu]i|thanh to[áa]n|n[ộo]p|k[ýy]|đ[ồo]ng [ýy]|x[áa]c nh[ậa]n|mua|x[óo]a|đăng k[ýy]|отправить|оплатить|подписать|подтвердить|согласен|принять|купить|удалить|подать)(?![\p{L}])/iu;
+const COMMIT_SCRIPT = /提交|递交|遞交|送出|付款|支付|缴费|繳費|发送|發送|签署|簽署|签名|簽名|同意|确认|確認|购买|購買|下单|下單|删除|刪除|申请|申請|注册|註冊|送信|提出|支払|申し込|申込|確定|購入|注文|削除|署名|登録|제출|결제|지불|전송|보내기|서명|동의|구매|주문|삭제|신청|가입/;
+const COMMIT = { test: (l: string) => COMMIT_EN.test(l) || COMMIT_WORDS.test(l) || COMMIT_SCRIPT.test(l) };
 export const commitEl = (e: El) => (e.type === "submit" && !/\b(search|find|filter|next|continue|go|look ?up)\b/i.test(e.label)) || COMMIT.test(e.label);
 export const safeUrl = (u: string) => { try { const x = new URL(u); return x.protocol === "https:" || x.protocol === "http:"; } catch { return false; } };
 

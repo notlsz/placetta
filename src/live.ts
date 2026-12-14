@@ -144,6 +144,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
+import { seatsApplied, storeSeats } from "./plan/seatsStep";
 import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
@@ -591,6 +592,16 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   // "the business tax registration" mid-sentence; Title Case names ("Food Service Establishment Permit") and acronyms stay as they are
   const nm = (a: Application) => { const n = a.name[lang]; const titled = n.split(/\s+/).filter(w => /^[A-Z]/.test(w)).length > 1; return lang === "en" && /^[A-Z][a-z]/.test(n) && !titled ? n.charAt(0).toLowerCase() + n.slice(1) : n; };
   const mark = () => { made.lastToolAt = textLen(); };
+  // Seats that arrived after the plan (src/plan/seatsStep.ts): the city's place of assembly permit becomes a step of that
+  // store's plan by itself, with why on it and in the audit trail, and what was added goes back with the tool's answer
+  const seatsNow = (): { added_to_plan: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; say: string } | Record<string, never> => {
+    const added = seatsApplied(get(), daysFromNow(0)).added;
+    if (!added.length) return {};
+    apply(w => seatsApplied(w, daysFromNow(0)).ws);
+    for (const a of added) made.apps.add(a.app);
+    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })),
+      say: "Tell the person in one sentence that this step was added to the plan and why (the seats and the city's count), with the agency's words. Nothing was filed." };
+  };
   // the job this run's set_plan calls keep updating: for a store's bot, its store's part from the start
   const job = { current: x.child?.job ?? "" };
   if (x.child) made.job = x.child.job;
@@ -693,7 +704,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const place = str(i.place) || get().locations.map(l => `${l.name.en}, ${l.county.en}`).join("; ");
         const seats = typeof i.people_inside === "number" && i.people_inside > 0 ? i.people_inside : seatsSaid(str(i.business) || get().business.en) 
           // the seats on file are the store's own, never another place's they ask about
-          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined);
+          ?? (get().locations.every(l => place.toLowerCase().includes(l.name.en.toLowerCase())) ? seatsFact(get().facts, get().locations.length) : undefined)
+          // or the seats kept on the one store the place names (a business with several stores keeps them per store)
+          ?? (() => { const at = (get().stores ?? []).filter(s => typeof s.seats === "number" && (place.toLowerCase().includes(s.address.toLowerCase()) || s.address.toLowerCase().includes(place.toLowerCase()))); return at.length === 1 ? storeSeats(get(), at[0])?.n : undefined; })();
         const needs = { ...(i.hires_staff ? { employees: true } : {}), ...(i.imports_goods ? { imports: true } : {}), ...(i.new_us_company ? { newEntity: true } : {}), ...(i.foreign_company_registers ? { foreignEntity: true } : {}),
           // a US company with an owner outside the US (said, or in the words: "a Chinese parent's US LLC"); never as well as one formed abroad
           ...(!i.foreign_company_registers && (i.foreign_owned ?? ownedAbroadFact(get().facts) ?? ownedAbroad(str(i.business) || get().business.en)) ? { foreignOwned: true } : {}), ...(i.is_corporation || (i.is_corporation === undefined && isCorporation(get().facts)) ? { corp: true } : {}), ...kindNeeds(str(i.entity_kind), get().facts), ...(i.formed_in_another_us_state || placeState(place) && entityNeed(get().facts, placeState(place)) === "register" ? { outOfState: true } : {}),
@@ -1764,8 +1777,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const fed = existing && feeds(existing.value.en) && existing.value.en.trim() !== value.trim() ? get().apps.filter(a => !["filing", "review", "approved"].includes(a.status) && a.fields.some(f => f.value.trim() === existing.value.en.trim())).map(a => a.id) : [];
         apply(w => audit("agent", L("Committed to memory", "存入记忆"), L("Context", "资料"), text)(feedFact(existing?.value.en, value)(setFact({ id: existing?.id ?? freshId(w, "f-x"), group: existing?.group ?? group, label: existing?.label ?? same(label), value: same(value), source: L("You told me", "您告诉我的") })(w))));
         for (const id of fed) made.apps.add(id);
-        made.memory.push(text); mark();
-        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}) };
+        made.memory.push(text);
+        const seated = seatsNow();
+        mark();
+        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...seated };
       },
     },
     ...(x.svc?.network ? [{
@@ -2137,12 +2152,14 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, reason: { type: "string" } }, required: ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
         const planned = str(i.planned_open) || undefined;
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
+        const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
+        if (i.seats !== undefined && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more");
         // A move abroad (2026-12-04): nine calls in production were refused with "state must be a US state" for Buenos
         // Aires, Lima, São Paulo and Santiago, because a move could only name a US state. It names the country now, the
         // way add_store does.
@@ -2152,10 +2169,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
         if (!city) {
-          if (!str(i.name) && !planned) throw new Error("Nothing to change: give a new name, planned_open, or a new city and state.");
+          if (!str(i.name) && !planned && seats === undefined) throw new Error("Nothing to change: give a new name, planned_open, seats, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
-          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen } : x)) }));
-          mark(); return { ok: true, changed_now: true };
+          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
+          const seated = seatsNow();
+          mark(); return { ok: true, changed_now: true, ...seated };
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
@@ -3947,6 +3965,10 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // every moment carries when, who and which job, so the job's replay can show it (src/replay.ts)
         const moment = (s: Step) => step(scrubStep({ at: new Date().toISOString(), bot: MAIN_BOT, ...(made.job ? { job: made.job } : {}), ...s }));
         moment({ state: "searching", label: B("Reading your workspace", "读取您的工作区") });
+        // seats someone put on file since the last run (Context, a confirmed change, a store's seats): the permit they
+        // bring is in the plan before Odelia reads it (src/plan/seatsStep.ts)
+        const seated = seatsApplied(ws, daysFromNow(0)).added;
+        if (seated.length) { apply(w => seatsApplied(w, daysFromNow(0)).ws); for (const a of seated) made.apps.add(a.app); }
         const me = o.me ?? o.services?.me;
         // Sources (src/sources.ts): each tool notes what it read, for the reply's Sources line
         const used: Used[] = [];
@@ -3964,7 +3986,8 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // prepare or fill and put it up for approval in one call, through the gates above (src/oneRound.ts)
         const chained = tools ? chainApproval(tools) : undefined;
         const research = model.kind === "server";
-        const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode);
+        const brief = rules(ws, lang, !!o.account, research, o.services?.connected() ?? [], !!tools, { me, names: tools?.map(t => t.name) }) + controlsBrief(ws, mode)
+          + (seated.length ? `\n\nAdded to the plan by itself at the start of this run (say it once in your answer, with why): ${seated.map(a => `${a.app} (${a.store}): ${a.why[lang]}`).join(" ")}` : "");
         const turns: Turn[] = [...(model.system ? [] : [{ role: "user" as const, content: brief }]), ...history.slice(-12), { role: "user", content: req.text }];
         let sources: Source[] = [];
         const text = await model.chat(turns, {

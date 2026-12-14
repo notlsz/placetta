@@ -5,7 +5,7 @@ do $test$
 declare
   a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid();
   w1 uuid := gen_random_uuid(); w2 uuid := gen_random_uuid(); w3 uuid := gen_random_uuid();
-  l1 uuid; l2 uuid; l3 uuid; f uuid; v jsonb; res jsonb := '{}'::jsonb; ok boolean; i int;
+  l1 uuid; l2 uuid; l3 uuid; f uuid; t1 uuid; t2 uuid; t3 uuid; t4 uuid; v jsonb; res jsonb := '{}'::jsonb; ok boolean; i int;
   inst uuid := '00000000-0000-0000-0000-000000000000';
 begin
   insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values
@@ -49,6 +49,27 @@ begin
   update public.filings set note = 'Again.' where id = f;
   alter table public.filings enable trigger filings_guard;
   res := res || jsonb_build_object('a returned filing is queued for the distiller once', (select count(*) = 1 from public.learning_queue where filing_id = f and status = 'rejected'));
+
+  -- a lesson in another script is its own lesson (20261213200000_lesson_fp_every_script.sql): the fingerprint kept only
+  -- a to z and 0 to 9, so two businesses' different sentences from one Japanese or Chinese agency page were one lesson,
+  -- the second business counted as confirming a sentence it never read, and that sentence went live unread
+  t1 := public.lesson_add(w1, 'place', 'place:shinjuku', 'Registry proposal: 飲食店営業許可, issued by 新宿区保健所. The agency''s page says: "飲食店を営業するには保健所の許可が必要です。"', 'x', 'https://www.city.shinjuku.lg.jp/kenkou/eisei01.html', true);
+  t2 := public.lesson_add(w2, 'place', 'place:shinjuku', 'Registry proposal: 飲食店営業許可, issued by 新宿区保健所. The agency''s page says: "営業許可の有効期間は五年です。"', 'x', 'https://www.city.shinjuku.lg.jp/kenkou/eisei01.html', true);
+  res := res || jsonb_build_object('two sentences in Japanese are two lessons', t1 <> t2
+    and (select status = 'candidate' and businesses = 1 from public.odelia_lessons where id = t1)
+    and (select status = 'candidate' and businesses = 1 and text_en like '%五年%' from public.odelia_lessons where id = t2));
+  t3 := public.lesson_add(w1, 'place', 'place:taipei', '在台北市开设餐厅之前，营业登记需先向市政府申请统一编号。', 'x', null, false);
+  t4 := public.lesson_add(w2, 'place', 'place:taipei', '在台北市开设餐厅之前，外国人需先向移民署申请办理居留证。', 'x', null, false);
+  res := res || jsonb_build_object('two lessons in Chinese are two lessons', t3 <> t4);
+  perform public.lesson_add(w2, 'place', 'place:shinjuku', 'Registry proposal: 飲食店営業許可, issued by 新宿区保健所.  The agency''s page says: "飲食店を営業するには保健所の許可が必要です。"', 'x', null, true);
+  res := res || jsonb_build_object('the same sentence in Japanese from a second business is that lesson', (select status = 'live' and businesses = 2 from public.odelia_lessons where id = t1));
+  insert into public.odelia_lessons (kind, key, text_en, text_zh, official, fingerprint)
+    values ('place', 'place:osaka', '大阪市で飲食店を開く場合、営業許可は各区の保健福祉センターで申請します。', 'x', false, md5(regexp_replace(lower('大阪市で飲食店を開く場合、営業許可は各区の保健福祉センターで申請します。'), '[^a-z0-9]+', '', 'g'))) returning id into t3;
+  t4 := public.lesson_add(w1, 'place', 'place:osaka', '大阪市で飲食店を開く場合、営業許可は各区の保健福祉センターで申請します。', 'x', null, false);
+  res := res || jsonb_build_object('a lesson stored before the change is found by its own text', t4 = t3 and (select businesses = 1 from public.odelia_lessons where id = t3));
+  t4 := public.lesson_add(w2, 'place', 'place:osaka', '大阪市で飲食店を開く場合、店舗ごとに食品衛生責任者を一人置く必要があります。', 'x', null, false);
+  res := res || jsonb_build_object('another sentence is not the lesson stored before the change', t4 <> t3);
+  res := res || jsonb_build_object('a lesson in English keeps its fingerprint', (select fingerprint = md5(regexp_replace(lower(text_en), '[^a-z0-9]+', '', 'g')) from public.odelia_lessons where id = l1));
 
   -- what a member sees
   execute 'set local role authenticated';
