@@ -56,6 +56,9 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
   for three quotes (sf.gov, "Chapter 21 contracting basics"; professional services have no threshold but need OCA's
   final approval). Page: /government (scripts/seo/build.mjs). Not yet published or sent: the founder approves both.
   Learned: StateRAMP is now GovRAMP (renamed 2025); SOC 2 is the first thing a city's security review asks for.
+  The page quotes eight allied governments' leaders on AI in public services (their own programs, official sources,
+  labelled as no endorsement of Placetta). Open before it goes live: the founder decides whether to keep them, since
+  naming a public figure in marketing without permission can breach advertising rules in some countries.
   Open: whether sales contacts with city officers need lobbyist registration (SF Ethics Commission), checked before
   the second contact.
 - 2026-12-07: lead contacts for the four best pre-opening leads, each read on the source named. Shin Jidai's broker,
