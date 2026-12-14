@@ -37,6 +37,6 @@ export { templateLane } from "../sellerTemplates";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
-export { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
+export { announced, earlierRuns, jobCarries, renewalClaim, renewalNews, resumedJob, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES, type Claim } from "../renewalNews";
 // Every stored file laid over the saved state, as the app shows Documents (src/storedDocs.ts)
 export { storedDocs, STORED_COLS, withStored, type StoredRow } from "../storedDocs";

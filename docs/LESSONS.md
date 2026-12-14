@@ -7392,6 +7392,20 @@ reading of a place is true until another fix changes that reading on purpose.
 - Patch pages that ship together are run together, every suite, on the main they land on, and a check that a shipped
   fix proves wrong is corrected in the same change, with the lesson that proved it named beside it.
 
+## 2026-12-09: Sentinel's first draft pulled every agency PDF into the monitor's bundle
+
+**What happened.** While building Sentinel (docs/SENTINEL.md), `src/sentinel.ts` imported `./forms/versions` for a
+filled form's fingerprint. Autopilot imports Sentinel, and the monitor's bundle (`_shared/opening.js`) reaches
+Autopilot, so `npm run build:agent` stopped on `irs-fss4.pdf?inline`: the monitor bundle has no loader for the forms'
+PDFs. Nothing shipped; the build caught it.
+
+**Why.** `versions.ts` fills forms, so it imports `fill.ts` and with it every PDF. A check that only compares answers
+needed two small functions from it.
+
+**Rules.**
+- Code the server's sweeps bundle reads answers from `src/forms/answers.ts` (what goes on a form, and its
+  fingerprint), never from `fill.ts` or `versions.ts`.
+- Run `npm run build:agent` after a new import in anything Autopilot, `smart.ts` or the monitor's entry reach.
 ## 2026-12-09: memory recall split Spanish words at their accents and never matched Traditional Chinese
 
 **What happened.** Two new benchmark businesses (`scripts/memory-world-bench.ts`: a Hong Kong furniture factory in
@@ -12926,3 +12940,17 @@ table packs like the others (and is on MUST_PACK, so it stays packed), and agent
 - Any change under src/ that agent-run bundles runs `npm run build:agent && node scripts/function-size.mjs` before the
   push, beside the suites.
 - Room is made by packing a table or dropping a copy, never by trimming what Odelia says.
+
+## 2026-12-14: a permit's name was read in a to z only (bug hunt)
+
+**What happened.** dbff2eacc moved the store check's name comparison into src/permitName.ts and used it for the dates a
+renewal moves on Stores. It took a word to be a run of a to z. A permit named in Chinese, Japanese or Korean
+("食品经营许可证", "飲食店営業許可", "일반음식점 영업신고증") had no words, so the store check said it wasn't on file and an
+approved renewal never moved its date. An accented word broke in two ("Opera|ção"), so "Licença Ambiental de Operação"
+and "Licença Ambiental de Instalação" read as one permit and one could take the other's date.
+
+**The fix.** Words are letters and digits of any script, after NFKC; a run of Han, kana or Hangul is compared by its
+pairs of characters, with the words every permit carries (许可证, 牌照, 許可, 허가 and the Latin ones) taken out.
+
+**Rule.** The same as 2026-12-13's: any test of "the same text" keeps letters of every script. Look for `[^a-z0-9]`
+before shipping a comparison.

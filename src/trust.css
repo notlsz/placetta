@@ -119,3 +119,10 @@
 .ts-body .watch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; }
 .ts-body .watch-list a { overflow-wrap: anywhere; }
 .ts-body .watch-list small { color: var(--ink3); margin-left: 6px; }
+
+/* Sentinel on an application (src/SentinelPanel.tsx) */
+.sn-ok { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 13px; color: var(--ink2); }
+.sn-ok svg { width: 16px; height: 16px; color: var(--blue-ink); flex: none; }
+.sn-app { margin: 12px 0 0; display: grid; gap: 8px; }
+.sn-app h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.sn-app .ck-tx small { overflow-wrap: anywhere; }

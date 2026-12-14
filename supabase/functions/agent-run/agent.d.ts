@@ -231,4 +231,9 @@ export declare function renewalTries(title: Bi, expires: string): { titles: stri
 export declare function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[];
 export declare function stillWaiting(w: Workspace | undefined, ids: string[] | undefined): string[];
 export declare function jobCarries(jobs: unknown, run: string): boolean;
+/** The renewal a run works: its own claim, or the claim of the renewal whose job it picked back up (src/renewalNews.ts). */
+export type Claim = { routine_id?: string | null; day?: string | null; run_id?: string | null };
+export declare function renewalClaim(run: string, claims: Claim[], jobs: unknown): { key: string; expires: string } | null;
+export declare function resumedJob(claims: Claim[], run: string): string | null;
+export declare function earlierRuns(jobs: unknown, job: string | null, run: string): string[];
 export declare const RENEWAL_TRIES: number;

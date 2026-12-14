@@ -1208,6 +1208,25 @@ async function renewalCarries() {
     [["Renewal started: Sign permit", "Urgent renewal started: Sign permit", "Lapsed permit, renewal started: Sign permit"], "2026-10-23T00:00:00.000Z", "Renewal started: Sign permit at Main St", "2026-12-30T00:00:00.000Z", true],
     "a renewal's tries are its own: every wording of its job, since this expiry's window opened, never last year's");
   eq([jobCarries([{ status: "running", runs: ["r1"] }], "r1"), jobCarries([{ status: "done", runs: ["r1"] }], "r1"), jobCarries(undefined, "r1")], [true, false, false], "and never beside a job that picks itself up");
+  // Dec 14: a renewal's job picked back up (src/finish.ts resumable) ended as "Picked back up: ..." with her words alone,
+  // never by when or why it waited for the owner: the run that carries it on now finds the renewal's claim
+  const { renewalClaim } = await import("../src/renewalNews.ts");
+  const { resumable } = await import("../src/finish.ts");
+  const rClaim = { routine_id: "renewal:app:sign", day: "2026-12-22", run_id: "r1" }, pick = { routine_id: "resume:job-sign", day: "2026-12-11", run_id: "r2" };
+  const jobsR = [{ id: "job-sign", status: "waiting", runs: ["r1", "r2"] }, { id: "job-other", status: "waiting", runs: ["r9"] }];
+  eq([renewalClaim("r1", [rClaim], jobsR), renewalClaim("r2", [pick, rClaim], jobsR)], [{ key: "renewal:app:sign", expires: "2026-12-22" }, { key: "renewal:app:sign", expires: "2026-12-22" }],
+    "the renewal's own run and the run that picked its job back up both end with the renewal's news");
+  eq([renewalClaim("r2", [pick], jobsR), renewalClaim("r3", [{ ...pick, run_id: "r3", routine_id: "resume:job-other" }, rClaim], jobsR), renewalClaim("r2", [{ ...pick, routine_id: "routine:weekly" }, rClaim], jobsR),
+    renewalClaim("r2", [pick, rClaim, { routine_id: "renewal:app:other", day: "2027-01-05", run_id: "r1" }], jobsR), renewalClaim("r2", [pick, rClaim], undefined), renewalClaim("r2", [pick, { ...rClaim, day: "soon" }], jobsR)],
+    [null, null, null, null, null, null], "fail closed: no renewal behind the job, another job's, not a pick-up, two renewals, no jobs, no expiry");
+  const pickedTitle = B("Picked back up: Urgent renewal started: Sign permit", "继续处理：已开始紧急续办：招牌许可");
+  const back = renewalNews({ apps: rnw("ready"), approvals: [{ id: "a1", kind: "file", app: "sign-r", autopilotWhy: [cap] }] }, "renewal:app:sign", "2026-12-22", "2026-12-10", { title: pickedTitle, said });
+  eq([back.stage, back.title.en, back.title.zh, back.body.en.includes(`Why it waits for you: ${cap.en}`)], ["waiting", "Approve by Dec 22: Sign permit, renewal", "请在12月22日前批准：招牌许可续期", true],
+    "picked back up, it still says by when and why it waits for the owner, with the permit's own name");
+  // the title resumable gives the pick-up is the one renewalNews reads the permit from
+  const wsR = { jobs: [{ id: "job-sign", title: B("Urgent renewal started: Sign permit", "已开始紧急续办：招牌许可"), status: "waiting", on: "odelia", steps: [{ title: B("Fill in the renewal", "填写续期申请"), done: false }], started: "2026-12-10T08:00:00Z", updated: "2026-12-10T08:00:00Z", runs: ["r1"] }], apps: [], approvals: [] } as unknown as Parameters<typeof resumable>[0];
+  const up = resumable(wsR, Date.parse("2026-12-11T08:00:00Z"));
+  ok(up.length === 1 && renewalNews({ apps: rnw("filing"), approvals: [] }, "renewal:app:sign", "2026-12-22", "2026-12-10", { title: up[0].title, said }).title.en === "Filed for you: Sign permit, renewal", "the pick-up's own title reads as the renewal", up);
   // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
   const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");
   eq([R({ status: "review" }), R({ status: "filing" }), R({ status: "approved", filed: { status: "accepted", decided: "2026-12-20" } }), R({ status: "approved", filed: { status: "accepted", decided: "2026-01-20" } }), R({ status: "review", filed: { status: "rejected" } }), R({ status: "draft" }), renewalInHand([{ id: "r", status: "review" }], "x", "2027-01-31")],

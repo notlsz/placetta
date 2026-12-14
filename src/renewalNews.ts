@@ -49,8 +49,35 @@ export const permitApp = (key: string): string | null => /^renewal:app:(.+)$/.ex
 const dayNum = (iso: string) => Math.floor(Date.parse(iso.slice(0, 10) + "T00:00:00Z") / 864e5);
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayEn = (iso: string) => `${MON[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}`, dayZh = (iso: string) => `${+iso.slice(5, 7)}月${+iso.slice(8, 10)}日`;
-/** The permit in the job's title: "Urgent renewal started: Sign permit" is "Sign permit". */
-const whatOf = (t: Bi): Bi => B(t.en.replace(/^(urgent renewal started|lapsed permit, renewal started|renewal started):\s*/i, ""), t.zh.replace(/^(已开始紧急续办|许可已过期，已开始续办|已开始续办)：/, ""));
+/** The permit in the job's title: "Urgent renewal started: Sign permit" is "Sign permit", and so is the title of the run
+ *  that picked that job back up ("Picked back up: Urgent renewal started: Sign permit", src/finish.ts resumable). */
+const whatOf = (t: Bi): Bi => B(t.en.replace(/^picked back up:\s*/i, "").replace(/^(urgent renewal started|lapsed permit, renewal started|renewal started):\s*/i, ""),
+  t.zh.replace(/^继续处理：/, "").replace(/^(已开始紧急续办|许可已过期，已开始续办|已开始续办)：/, ""));
+
+/** A claim in routine_runs: the monitor's "renewal:<permit>" (day = the expiry) or its "resume:<job>" (day = the day it
+ *  picked the job back up), with the run it started. */
+export type Claim = { routine_id?: string | null; day?: string | null; run_id?: string | null };
+/** The job a pick-up claim is for: "resume:job-3" is job-3. */
+export const resumedJob = (claims: Claim[], run: string): string | null => {
+  const c = claims.find(x => x?.run_id === run && /^resume:./.test(String(x.routine_id ?? "")));
+  return c ? String(c.routine_id).slice("resume:".length) : null;
+};
+/** The runs that worked a job before this one: where its renewal claim, if it has one, points. */
+export const earlierRuns = (jobs: unknown, job: string | null, run: string): string[] => !job || !Array.isArray(jobs) ? []
+  : ((jobs as { id?: string; runs?: unknown }[]).find(j => j?.id === job)?.runs as unknown[] | undefined ?? []).filter((r): r is string => typeof r === "string" && r !== run);
+/** The renewal a run works, as its claim's key and expiry: the run's own claim, or, for a run that picked a renewal's job
+ *  back up, the claim of the run that started that job. Until 2026-12-14 a picked-up renewal ended as "Picked back up:
+ *  ..." with Odelia's words alone, and never said whether it waited for the owner, by when or why. Null when it isn't a
+ *  renewal's run, and when two renewals' claims point at the job (never a guess). */
+export function renewalClaim(run: string, claims: Claim[], jobs: unknown): { key: string; expires: string } | null {
+  const isRenewal = (c: Claim) => /^renewal:./.test(String(c?.routine_id ?? "")) && /^\d{4}-\d{2}-\d{2}/.test(String(c?.day ?? ""));
+  const of = (c: Claim) => ({ key: String(c.routine_id), expires: String(c.day).slice(0, 10) });
+  const own = claims.find(c => c?.run_id === run && isRenewal(c));
+  if (own) return of(own);
+  const before = new Set(earlierRuns(jobs, resumedJob(claims, run), run));
+  const found = claims.filter(c => isRenewal(c) && !!c.run_id && before.has(c.run_id));
+  return new Set(found.map(c => c.routine_id)).size === 1 ? of(found.sort((a, b) => String(b.day).localeCompare(String(a.day)))[0]) : null;
+}
 
 /** The Update a renewal job ends with. `title`: the job's; `said`: what Odelia said; `cards`: what the run put up. */
 export function renewalNews(w: { apps?: unknown; approvals?: unknown }, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: RenewalStage["stage"]; title: Bi; body: Bi } {

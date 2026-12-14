@@ -77,7 +77,7 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane, templateLane } from "./agent.js";
-import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
+import { announced, earlierRuns, jobCarries, renewalClaim, renewalNews, renewalStuck, renewalTries, resumedJob, stillWaiting, type Claim } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
@@ -1314,11 +1314,19 @@ async function textInstead(run: Run, ids: string[], title: { en: string; zh: str
   if (rows.length) await admin.from("odelia_outbox").upsert(rows, { onConflict: "user_id,dedupe", ignoreDuplicates: true });
 }
 
-/** The renewal this run was started for by the monitor (its claim in routine_runs carries the run), or null. */
-async function renewalOf(run: Run): Promise<{ key: string; expires: string } | null> {
+/** The renewal this run was started for by the monitor (its claim in routine_runs carries the run), or the renewal whose
+ *  job this run picked back up (the monitor's "resume:<job>" claim carries it, and the job's earlier runs lead to the
+ *  renewal's claim, src/renewalNews.ts renewalClaim), or null. */
+async function renewalOf(run: Run, w?: Workspace): Promise<{ key: string; expires: string } | null> {
   if (run.kind !== "watch" || !run.title) return null;
-  const { data } = await admin.from("routine_runs").select("routine_id, day").eq("workspace_id", run.workspace_id).eq("run_id", run.id).like("routine_id", "renewal:%").limit(1);
-  return data?.[0] ? { key: String(data[0].routine_id), expires: String(data[0].day).slice(0, 10) } : null;
+  const { data: mine } = await admin.from("routine_runs").select("routine_id, day, run_id").eq("workspace_id", run.workspace_id).eq("run_id", run.id).limit(5);
+  const claims = (mine ?? []) as Claim[];
+  const before = earlierRuns((w as { jobs?: unknown } | undefined)?.jobs, resumedJob(claims, run.id), run.id);
+  if (before.length && !claims.some((c) => String(c.routine_id).startsWith("renewal:"))) {
+    const { data } = await admin.from("routine_runs").select("routine_id, day, run_id").eq("workspace_id", run.workspace_id).in("run_id", before).like("routine_id", "renewal:%").limit(10);
+    claims.push(...((data ?? []) as Claim[]));
+  }
+  return renewalClaim(run.id, claims, (w as { jobs?: unknown } | undefined)?.jobs);
 }
 /** How each owner who isn't skipped hears about finished work: by email, or by text when they asked for that. */
 async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: string }[], skip = new Set<string>()): Promise<{ emails: string[]; texts: string[] }> {
@@ -1334,7 +1342,7 @@ async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: s
 /** A renewal's run that failed: its claim is given back, so the monitor starts it again tomorrow, unless its job is
  *  already hers to pick up. After three failures the owner hears it (src/renewalNews.ts renewalStuck). */
 async function renewalFailed(run: Run, w: Workspace) {
-  const rn = await renewalOf(run);
+  const rn = await renewalOf(run, w);
   if (!rn || jobCarries((w as { jobs?: unknown }).jobs, run.id)) return;
   // this renewal's tries only: its three wordings, since this expiry's window opened (src/renewalNews.ts renewalTries)
   const tries = renewalTries(run.title!, rn.expires);
@@ -1405,7 +1413,7 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // A renewal she started on her own ends with what it came to: waiting for the owner, by when and why, filed, or not
   // ready (src/renewalNews.ts). Nothing was said when it started.
   const zh = reply.text.map((t) => t.zh).join(" ").trim();
-  const rn = await renewalOf(run);
+  const rn = await renewalOf(run, w);
   const news = rn && w && run.title ? renewalNews(w, rn.key, rn.expires, workspaceToday(w.stores, new Date()), { title: run.title, said: { en: said, zh }, cards: up }) : null;
   const title = news ? news.title : run.title ? run.title
     : run.kind === "watch" ? { en: "Weekly check: something changed", zh: "每周检查：有变化" }
