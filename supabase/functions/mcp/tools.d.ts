@@ -32,3 +32,5 @@ export declare function resourceScope(uri: string): Scope | null;
 export declare function readResource(uri: string, ctx: McpCtx): { uri: string; mimeType: "application/json"; text: string };
 export declare const PROMPTS: McpPrompt[];
 export declare function getPrompt(name: string, args: Record<string, unknown>, ctx: McpCtx): { description: string; messages: unknown[] };
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;

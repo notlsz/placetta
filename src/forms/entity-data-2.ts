@@ -3,7 +3,6 @@
 // there by scripts/eval/proof-read.py's matcher; a page that refused automated reads leaves its row UNVERIFIED with the
 // reason, stating nothing.
 import type { CustomTier, Report, StateData, Tier } from "./entities";
-import { LATER_STATES } from "./entity-data-3";
 
 /* ------------------------------------------------------------------ Alabama */
 const AL_LLC = "https://www.sos.alabama.gov/business-entities/llcs";
@@ -126,7 +125,7 @@ export const MORE_STATES: StateData[] = [
     x: [{ label: ["Expedited", "加急"], turn: ["fulfilled within 3 business days", "3 个工作日内办结"], hours: 72, fee: 150,
       q: [CO_FEES, "Expedited Service, business organization document filing (fulfilled within 3 business days) - additional fee n/a $150.00"], note: ["Paper filings only (online it's n/a)", "仅限纸质提交（在线不适用）"] }],
     agent: ["https://www.sos.state.co.us/pubs/business/FAQs/foreigns.html", "An entity appointed to serve as a registered agent must have a usual place of business in Colorado,"],
-    report: { llc: CO_REPORT, corp: CO_REPORT },
+    report: { llc: CO_REPORT, corp: { ...CO_REPORT } },
     rows: {
       "llc-form": { id: "co-sos", fee: 50, proof: [CO_FEES, "Limited liability company Online fee Paper fee Articles of Organization $50.00"] },
       "corp-form": { form: "Articles of Incorporation (profit corporation)", fee: 50, proof: [CO_FEES, "Profit corporations Online fee Paper fee Articles of Incorporation $50.00"] },
@@ -258,5 +257,3 @@ export const MORE_STATES: StateData[] = [
   },
 ];
 
-// Kentucky onward (src/forms/entity-data-3.ts)
-MORE_STATES.push(...LATER_STATES);

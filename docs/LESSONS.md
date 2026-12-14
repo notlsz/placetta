@@ -8048,6 +8048,31 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
 
+## 2026-12-10: a week of place bugs came from lists typed by hand, so places now read through an open database
+
+**What happened.** On 2026-12-09 alone the bug hunt found places read in the wrong country five times: "Toronto, ON,
+CA" in California, "Berlin, BE, DE" in Delaware, "Mumbai, IN" in Indiana; "South San Francisco" as San Francisco;
+"Holland, MI 49423", "Lebanon, PA 17042" and "Jamaica, New York 11432" as those countries; 서울 as no country, so the
+US; "Hanoi Pho in Westminster" in London. Each was fixed for the shape it was found in, and the next shape broke.
+
+**Why.** Every reader worked from lists typed by hand (the cities, the big cities abroad, the towns, the provinces)
+and patterns tried in order, where the first match wins. A name on no list counted as the US. A name was matched inside
+other text (a business's name, a street, a bigger town's name). The code at the end was read with only the part right
+before it. And four readers (worldPlaces, the plan's stateOf, the visa routes' countryOf, a form's address check) each
+read the place their own way, so a fix in one left the others wrong.
+
+**Rules.**
+- What places exist, and where, comes from data, not from a list typed by hand: the open places database
+  (docs/PLACES.md: GeoNames, CC BY 4.0, and ISO 3166-2; 38,316 places, 3,940 provinces and states, 3,143 US counties).
+  A hand list stays only to settle what the data can't (a nickname, a Chinese name, a district).
+- A code that is both a country's and a US state's is weighed with every part before it, for both readings, and the US
+  wins a tie (codeAbroad).
+- A place the readers can't place stays unknown; it is never the US by default. A big city abroad named alone (900,000
+  people or more, that no US place goes by) is its country.
+- Every reader of a place goes through worldPlaces first. A reader that can't (billing's count of states,
+  src/modules.ts placeOf, which the server imports raw) is named in docs/PLACES.md until it can.
+- Every place bug is a row in `npm run test:places`, with the US places that share its name or code, so a fix for one
+  side can't break the other.
 ## 2026-12-10: a law firm in Arizona or Vermont was told to get a sales tax license
 
 **What happened.** The Dec 9 fix ("a law firm in Michigan or Ohio was told to get a sales tax license") still left a
@@ -12941,6 +12966,26 @@ table packs like the others (and is on MUST_PACK, so it stays packed), and agent
   push, beside the suites.
 - Room is made by packing a table or dropping a copy, never by trimming what Odelia says.
 
+## 2026-12-14: one wrong letter in a place lost the city, and a country's own code read as a US state
+
+**What was wrong.** A place was read only as written. "Toronot, ON", "Flushng, NY", "Seattel, WA" or "Mumbia, India"
+matched no place, so the plan lost its city and the line asked "Which city?" again; the founder: "like how when typing on
+iphone typing nearby keys also taps the key the iphone predicts you meant to tap". And "Malta, MT" was Malta to the visa
+reader and Montana to the plan: two readers, two answers, and nothing asked the person.
+
+**The fix.** src/geo/typos.ts reads a part that names nothing as the nearest name in the open places database, countries,
+US states and the hand lists, weighing a key beside the one meant as half a slip (QWERTY), on the device and in under a
+millisecond (no model, no network; the index is built once while the page is idle). worldPlaces reads every place through
+it (placeTypos), so the plan, the visa reader, the address check and Odelia's server agree. A country named whole before
+its own code ("Malta, MT", "Panama, PA") is that country in every reader. When a reading was a guess, the onboarding line
+asks once with one tap each: Yes, the next likeliest place ("Malta, Montana"), or another place; unanswered, the guess
+holds (placeGuess).
+
+**Rules.**
+- A place that names nothing is read again for a slip before it is asked about; a street, a number, a part in other
+  letters, a town before its state's code, or a part that already names something is never changed.
+- Every reader of a place goes through worldPlaces, so a reading never differs between the plan and the visa reader.
+- A guess is said back with one tap to keep it or take the next likeliest; it never waits on the answer.
 ## 2026-12-14: a permit's name was read in a to z only (bug hunt)
 
 **What happened.** dbff2eacc moved the store check's name comparison into src/permitName.ts and used it for the dates a
