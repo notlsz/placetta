@@ -4963,3 +4963,8 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 @media (min-width:768px){.fcomp{padding-inline:0;gap:20px 32px}}
 
 .pt97l span.pt97za{font-size:24px;letter-spacing:-.01em;white-space:nowrap}
+
+/* six partners behind "See more" (Dec 14, Fernando Mendoza joined): three across in two even rows from 1024px */
+@media (min-width:1024px){.pt97more{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
+@media (min-width:1200px){.pt97more .pt97c{padding:36px 30px 30px}.pt97more .pt97c h3{font-size:30px!important}}
+@media (min-width:1024px){.pt97more .pt97c h3{align-self:start}}
