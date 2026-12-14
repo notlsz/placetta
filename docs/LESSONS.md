@@ -12877,3 +12877,19 @@ abstained on both as a conflict. Caught before it shipped, by looking at the pla
   the plan lists, is a sign that the new step was read as a role it doesn't have.
 - The permit to open is the food permit. A permit only restaurants take for something else (entertainment, valet,
   alcohol, a sign) is named in roleOf's list of what isn't one.
+
+## 2026-12-14: a step taken at the start of a run was wired into the browser's run only
+
+**What was wrong.** While making seats that arrive after the plan add the place of assembly permit (src/plan/seatsStep.ts,
+docs/AUTONOMY.md item 9), the "at the start of every run" check went into liveAgent (src/live.ts), the run in the
+browser. Every account run goes through runRounds (src/serverRun.ts), so a Seats fact the owner typed in Context would
+have brought the permit only to a run nobody makes in production. Caught before it shipped, by test:agent, whose runs
+go through runRounds.
+
+**The fix.** The check runs in runRounds' first round too, and what it added is in Odelia's brief (st.seated) so she
+says it once.
+
+**Rules.**
+- Anything a run does before Odelia reads the workspace goes in both runs: runRounds (server, every account) and
+  liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
+- Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.

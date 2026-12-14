@@ -402,3 +402,39 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
   const whFacts = kindFactsAt(kindsOf("Furniture warehouse for China-made sofas"), ["US", "TX"], { foreignOwned: true }).filter(k => k.site).map(k => k.id);
   eq([whFacts, wh.facts.some(f => !["us-cfius-land", "tx-land-sb17"].includes(f.id) && f.kinds.includes("furniture"))], [["us-cfius-land", "tx-land-sb17"], false], "a foreign-owned furniture warehouse gets the land rules and no labelling facts");
 }
+// Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): the floor plan's Seats fact, or a store's own
+// seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
+import { firstWorkspace } from "../src/plan/start";
+import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
+{
+  const T = "2026-12-14";
+  const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
+  const seat = (w: ReturnType<typeof start>, v: string, source = "From floor-plan.pdf") => ({ ...w, facts: [...w.facts, { id: "f-seats", group: "operations" as const, label: B("Seats", "座位"), value: B(v, v), source: B(source, "来自 floor-plan.pdf") }] });
+  const sf = start("Restaurant", "San Francisco", "CA");
+  eq([sf.apps.some(a => a.official === "sf-fire-assembly"), sf.firstPlan?.also?.some(l => l.id === "life-assembly")], [false, true], "San Francisco, no seats known: the permit is a condition line, not a step");
+  eq(seatsSteps(sf, T).added, [], "nothing is added before the seats are known");
+  const r = seatsSteps(seat(sf, "80"), T), row = r.ws.apps.find(a => a.official === "sf-fire-assembly");
+  eq([r.added.map(a => [a.form, a.seats, a.at]), !!row, row?.abstain, r.ws.stores![0].apps!.includes(row?.id ?? "?"), r.ws.firstPlan?.also?.some(l => l.id === "life-assembly")],
+    [[["sf-fire-assembly", 80, 50]], true, undefined, true, false], "80 seats from the floor plan: the Fire Department's permit is a step of the store's plan, claimed, and the 'if' line is gone");
+  eq(/^Added because the Seats on file \(from floor-plan\.pdf\) says 80, and San Francisco Fire Department asks for this at 50 or more: "Place of Assembly permit If 50 people/.test(row?.next?.en ?? ""), true, "the step says why: the seats, where they came from, the city's count and its own words");
+  eq(seatsSteps(r.ws, T).added, [], "run again, nothing more is added");
+  eq(seatsSteps(seat(sf, "30"), T).added, [], "30 seats is under San Francisco's 50: the condition stays");
+  eq(seatsSteps(seat(sf, "30 inside, 50 outside"), T).added, [], "a count that isn't a plain number isn't read");
+  eq(seatsSteps({ ...seat(sf, "80"), declined: [{ official: "sf-fire-assembly", name: B("x", "x"), at: "2026-12-13" }] }, T).added, [], "the owner said it isn't needed: never added back");
+  eq(seatsSteps(seat(sf, "80"), "2027-06-01").added, [], "past 90 days unread, no step (fail closed): the condition line stays");
+  const nyc = start("Restaurant", "New York", "NY");
+  eq([seatsSteps(seat(nyc, "80"), T).added.map(a => a.form), seatsSteps(seat(nyc, "60"), T).added], [["nyc-paco"], []], "New York City: 80 seats brings its certificate, 60 doesn't");
+  eq(seatsSteps(seat(start("Restaurant", "Oakland", "CA"), "120"), T).added, [], "a city whose page Placetta hasn't read gets no step");
+  eq(seatsSteps(seat(start("Taco truck", "San Francisco", "CA"), "80"), T).added, [], "a truck is never a place of assembly");
+  eq(seatsSteps(seat(start("Restaurant", "San Francisco", "CA", 0), "80"), T).added, [], "a store already open isn't given an opening permit");
+  eq(seatsSteps(seat(start("Clothing boutique", "San Francisco", "CA"), "80"), T).added, [], "a shop isn't given a dining room's permit");
+  // two stores: the Seats fact doesn't say whose seats they are; a store's own seats do
+  const two = { ...sf, locations: [...sf.locations, { id: "ny", name: B("New York", "纽约"), county: B("New York", "纽约"), state: "active" as const }],
+    stores: [...sf.stores!, { ...sf.stores![0], id: "ny", name: B("New York, 9 Pell St", "纽约"), address: "9 Pell St, New York, NY", apps: [] }] };
+  eq(seatsSteps(seat(two, "80"), T).added, [], "with two stores the Seats fact counts for neither");
+  const own = seatsSteps({ ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, seats: 90 } : s)) }, T);
+  eq([own.added.map(a => [a.store, a.form]), own.ws.stores!.find(s => s.id === "ny")!.apps!.includes(own.added[0]?.app ?? "?"), own.ws.stores!.find(s => s.id !== "ny")!.apps!.some(id => /assembly|paco/.test(id))],
+    [[["ny", "nyc-paco"]], true, false], "the New York store's own 90 seats: its certificate goes on its plan, not the other store's");
+  const ap = seatsApplied(seat(sf, "80"), T);
+  eq([ap.ws.audit[0]?.action.en, ap.ws.audit[0]?.object.en, /says 80/.test(ap.ws.audit[0]?.detail?.en ?? "")], ["Added to the plan", "Fire Department place of assembly permit", true], "the audit trail says what was added and why");
+}
