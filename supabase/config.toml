@@ -6,6 +6,9 @@ project_id = "esquxzcfsylffuijvzec"
 [functions.stripe-webhook]
 verify_jwt = false
 
+[functions.intent]
+verify_jwt = false
+
 [functions.oauth-callback]
 verify_jwt = false
 
