@@ -5,16 +5,18 @@ wizard pre-fills SAQ A for Stripe Checkout accounts. Nothing here has been submi
 
 ## Why SAQ A applies
 
-SAQ A fits a merchant that hands all card data to a PCI DSS compliant third party and never stores, processes or
-transmits it. That is true for Placetta only while `AGENCY_CARD_PAY` is not "on":
+SAQ A fits a merchant whose card acceptance is fully outsourced to a PCI DSS compliant processor. Placetta:
 
-- Subscriptions: `supabase/functions/billing` creates a Stripe Checkout session and redirects to Stripe's page. No
-  Placetta page loads Stripe.js or a card form.
-- Agency fees: with `AGENCY_CARD_PAY` off, `spend` answers the filer's `filer_fee` and `filer_card` with "the owner
-  pays agency fees at hand-off". No Issuing card is made and no card number or security code is read. The filer
-  stops at the agency's payment page and hands it to the owner, who pays the agency directly.
-- If `AGENCY_CARD_PAY` is turned on, Placetta reads full card numbers (Stripe Issuing `expand[]=number&cvc`) and
-  SAQ D for service providers applies instead. Turn it on only after that assessment.
+- Takes payment only through Stripe Checkout (`supabase/functions/billing`). No Placetta page loads Stripe.js or a
+  card form, and Placetta keeps only Stripe's ids for a saved card. Stripe's PCI guide lists Checkout under SAQ A.
+- Pays agency fees the way consumer agents do: the owner approves the fee with one tap (or a standing grant), then
+  `spend` charges the owner's saved card through Stripe and makes a one-time virtual card for that fee alone, which
+  the filer types on the agency's payment page. Every such card belongs to Placetta's own Issuing cardholder
+  (`STRIPE_ISSUING_CARDHOLDER`). Stripe's Issuing page: "If you're generating virtual cards for your own use, you're
+  not required to attain PCI-DSS compliance for Issuing activity."
+- Must never issue cards to a client's own cardholder: that would make Placetta a service provider that must be PCI
+  DSS compliant (same Stripe page). `spend` therefore ignores any workspace card_holder.
+- Never sends raw card numbers to Stripe's payment API, which would need SAQ D.
 
 ## Part 2: business and payment channels
 
@@ -23,12 +25,14 @@ transmits it. That is true for Placetta only while `AGENCY_CARD_PAY` is not "on"
 - Payment page: fully hosted by Stripe Checkout (Stripe is a PCI DSS Level 1 service provider).
 - Card data stored electronically: none. Paper card data: none.
 - Third parties that touch card data: Stripe only.
+- Card for agency fees: Placetta's own Stripe Issuing virtual cards, one per approved fee, closed after use.
 
 ## Part 2g: eligibility (all yes)
 
 - Accepts only card-not-present transactions: yes.
 - All processing of card data is outsourced to a PCI DSS compliant third party: yes (Stripe).
-- Does not electronically store, process or transmit card data on its systems or premises: yes (with the flag off).
+- Does not electronically store, process or transmit its customers' card data: yes. The one-time fee cards are
+  Placetta's own cards, not customer card data.
 - Has confirmed the third party is PCI DSS compliant: yes (Stripe's attestation, stripe.com/docs/security).
 - Retains only paper reports or receipts with card data, not received electronically: none kept.
 - All elements of the payment page come from Stripe; the redirecting page is protected from script attacks: yes.
