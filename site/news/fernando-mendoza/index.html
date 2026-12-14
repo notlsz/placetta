@@ -143,10 +143,13 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5.4vw,60px);lin
 .fig img{display:block;width:100%;height:auto;border-radius:4px;background:#e6e9ee}
 .fig figcaption{margin-top:10px;font-size:13px;line-height:1.45;color:var(--muted)}
 .fig.wide{width:min(904px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}
-.fig.tall{max-width:440px}
+.fig.tall{max-width:360px}
 .hero.ph.pt{max-width:688px}
 .hero.ph.pt .fr{aspect-ratio:4/5}
 .byline{margin-top:28px;font-size:14px;color:var(--muted)}
+
+/* photos can't be dragged out, long-pressed or right-clicked open (Dec 14) */
+img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
 </style>
 <style>
 /* announcements (Dec 2): one layout for every partner post */
@@ -335,6 +338,8 @@ html[lang^="zh"] .more h3{font-family:var(--zhserif,var(--serif));font-weight:50
   set(l);
   document.addEventListener("click", function(e){ var b = e.target.closest(".lang [data-lang]"); if (!b) return; try { localStorage.setItem(KEY, b.dataset.lang); } catch(e){} set(b.dataset.lang); });
 })();
+</script>
+<script>;document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("img,picture,video,.za26p,.th"))e.preventDefault()});document.addEventListener("dragstart",function(e){if(e.target.closest&&e.target.closest("img"))e.preventDefault()});
 </script>
 </body>
 </html>
