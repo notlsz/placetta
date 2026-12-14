@@ -601,7 +601,7 @@ infoPage({
 <h2>Neutral by design</h2>
 <p>The city pays for the pilot; applicants pay nothing for the pre-check. Odelia never contacts a reviewer for an applicant during the pilot and never asks an applicant to buy anything. Your team sees counts and reasons, not applicants' documents, unless an applicant chooses to share them. Placetta doesn't sell data or use it to train AI models.</p>
 <h2>Security</h2>
-<p>Placetta hasn't completed a SOC 2 or StateRAMP audit yet. Send us your security questionnaire and we'll answer it in writing before you sign. How we protect data today is on our <a href="/trust">Trust and security</a> page.</p>
+<p>Placetta hasn't completed a SOC 2 audit or a GovRAMP (formerly StateRAMP) authorization yet. Send us your security questionnaire and we'll answer it in writing before you sign. How we protect data today is on our <a href="/trust">Trust and security</a> page.</p>
 <h2>Who it's for</h2>
 <p>City permit centers, small business offices, building, planning and health departments, and the offices leading permit reform.</p>
 <p>To start a pilot, write to <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a> with "Government pilot" in the subject.</p>
@@ -619,7 +619,7 @@ infoPage({
 <h2>立场中立</h2>
 <p>试点费用由城市支付，申请人使用预审不付任何费用。试点期间，Odelia 从不代申请人联系审查员，也从不向申请人推销任何服务。您的团队看到的是数量和原因，而不是申请人的文件，除非申请人选择分享。快哉不出售数据，也不用数据训练 AI 模型。</p>
 <h2>安全</h2>
-<p>快哉尚未完成 SOC 2 或 StateRAMP 审计。请把您的安全问卷发给我们，我们会在您签约前以书面形式答复。我们目前如何保护数据，请见<a href="/trust">信任与安全</a>页面。</p>
+<p>快哉尚未完成 SOC 2 审计或 GovRAMP（原 StateRAMP）认证。请把您的安全问卷发给我们，我们会在您签约前以书面形式答复。我们目前如何保护数据，请见<a href="/trust">信任与安全</a>页面。</p>
 <h2>适合谁</h2>
 <p>城市许可中心、小企业办公室，建筑、规划和卫生部门，以及主导许可改革的办公室。</p>
 <p>如需开始试点，请写信至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>，主题注明“Government pilot”。</p>

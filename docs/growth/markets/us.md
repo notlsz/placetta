@@ -49,6 +49,14 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-14: first government beachhead, San Francisco. A paid 90-day pilot for the Office of Small Business or
+  Planning (PermitSF): Odelia pre-checks small restaurant permit applications against the city's own checklists, in
+  English and Chinese, for a fixed $9,500, under the $20,000 a department may spend on general services after asking
+  for three quotes (sf.gov, "Chapter 21 contracting basics"; professional services have no threshold but need OCA's
+  final approval). Page: /government (scripts/seo/build.mjs). Not yet published or sent: the founder approves both.
+  Learned: StateRAMP is now GovRAMP (renamed 2025); SOC 2 is the first thing a city's security review asks for.
+  Open: whether sales contacts with city officers need lobbyist registration (SF Ethics Commission), checked before
+  the second contact.
 - 2026-12-07: lead contacts for the four best pre-opening leads, each read on the source named. Shin Jidai's broker,
   Milly Cheung (Lee & Associates NYC): mcheung@lee-associates.com, 315-303-8888, from her firm's sale brochure for
   365-367 W 46th St. Mega MGC Coffee: cs@mgcglobal.co.kr, the only email on mega-mgccoffee.com (partnership is by web

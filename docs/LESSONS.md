@@ -12893,3 +12893,20 @@ says it once.
 - Anything a run does before Odelia reads the workspace goes in both runs: runRounds (server, every account) and
   liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
 - Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.
+
+## 2026-12-14: a new page written into the sitemap by hand, and a place's Chinese word with no Traditional pair
+
+**What was wrong.** Two mistakes of mine while adding the government page (site/government.html) and the Wallet section
+of Settings, both caught by tests before anything shipped. The page's line went into site/sitemaps/pages.xml by hand,
+so `npm run test:seo` failed ("seo --check: 1 file(s) out of date"): the sitemaps are written by scripts/seo/build.mjs,
+which dropped the line on its next run. And the Wallet place (src/appPlaces.ts) matched on 钱包 while T2S_PAIRS had no
+錢, so an owner in Taiwan or Hong Kong asking for 錢包 reached nothing (`npm run test:agent`).
+
+**The fix.** The page is an infoPage entry in scripts/seo/build.mjs and in PAGES, its redirect a line in vercel.json,
+and `npm run seo` writes the page, the sitemaps and dates.json. 錢 reads as 钱 in plainZh.
+
+**Rules.**
+- A website page starts as an entry in scripts/seo/build.mjs, never as a file or a sitemap line written by hand; then
+  `npm run seo`, and `npm run test:seo` passes before it is committed.
+- A place's words stay in Simplified, and every character in them has its Traditional pair in T2S_PAIRS
+  (src/appPlaces.ts); test:agent fails on the first one missing.

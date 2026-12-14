@@ -8,7 +8,7 @@ export const SETTINGS_CATS: { id: string; label: Bi; items: string[] }[] = [
   { id: "team", label: B("Team", "团队"), items: ["team", "hq", "partner"] },
   { id: "odelia", label: B("Odelia", "Odelia"), items: ["agent", "autonomy", "brules", "phone", "approvals", "memory", "agentmemory", "skills"] },
   { id: "connections", label: B("Connections", "连接"), items: ["integrations", "assistants", "logins"] },
-  { id: "billing", label: B("Billing", "账单"), items: ["billing", "contract", "modules", "filingcap", "spending", "bank"] },
+  { id: "billing", label: B("Billing", "账单"), items: ["billing", "contract", "modules", "filingcap", "spending", "wallet", "bank"] },
   { id: "security", label: B("Security", "安全"), items: ["security", "sso", "scim", "pin"] },
   { id: "privacy", label: B("Privacy and data", "隐私与数据"), items: ["recording", "data"] },
   { id: "activity", label: B("Activity", "活动记录"), items: ["activity"] },

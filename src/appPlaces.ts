@@ -73,6 +73,7 @@ export const PLACES: Place[] = [
   { id: "settings.phone", view: "settings", sub: "phone", account: true, about: "Odelia's phone number: text or call her", words: /\b(phone|text (her|odelia)|sms|call odelia|whatsapp)\b|电话|短信/i, say: { en: "text odelia from my phone", zh: "短信", yue: "用簡訊搵Odelia" } },
   { id: "settings.approvals", view: "settings", sub: "approvals", about: "Approvals: what always waits for the person", words: /\bapprov\w*\b|批准|审批/i, say: { en: "what waits for my approval", zh: "审批设置", yue: "批准喺邊度設定" } },
   { id: "settings.spending", view: "settings", sub: "spending", about: "Spending limits for what Odelia may buy", words: /\b(spending|limits?|budget for odelia|purchases?)\b|支出限额|消费/i, say: { en: "spending limits", zh: "支出限额", yue: "消費上限喺邊" } },
+  { id: "settings.wallet", view: "settings", sub: "wallet", about: "Wallet: Link and Shop Pay, to pay for purchases the owner approved", words: /\b(wallet|shop ?pay|stripe link)\b|钱包/i, say: { en: "my wallet", zh: "钱包", yue: "錢包喺邊" } },
   { id: "settings.bank", view: "settings", sub: "bank", about: "The bank account government fees are paid from", words: /\b(fee account|pay fees from|bank for fees)\b|缴费账户/i, say: { en: "which account do we pay fees from", zh: "缴费账户", yue: "繳費賬戶喺邊" } },
   { id: "settings.memory", view: "settings", sub: "memory", about: "Memory: what Odelia remembers about the person, and past chats", words: /\b(memory|remember\w*|forget|past chats?)\b|记忆|记住|忘记/i, say: { en: "what do you remember about me", zh: "记忆", yue: "你記住咗咩" } },
   { id: "settings.business-memory", view: "settings", sub: "agentmemory", about: "What Odelia keeps about the business", words: /\b(business memory|what (she|odelia) knows)\b|企业记忆/i, say: { en: "what odelia knows about the business", zh: "企业记忆", yue: "企業記憶" } },
@@ -102,7 +103,7 @@ export const placeList = () => PLACES.map(p => `${p.id}: ${p.about}`).join("\n")
    above are written in: 點樣改密碼 is 怎么改密码, 喺邊度睇牌照 is 在哪看牌照, 帳單 is 账单. Only for finding the place; what
    was said is kept as said. T2S holds the Traditional forms (OpenCC cn → tw and cn → hk, the dictionary /hant.js uses)
    of every character these words and patterns use, plus 帳 and the characters Cantonese wording needs. */
-const T2S_PAIRS = "並并備备傳传兩两刪删則则動动務务員员啓启啟启單单團团執执報报實实審审對对導导幫帮復复憶忆應应戶户換换據据數数書书會会條条業业構构標标機机歷历沒没淺浅準准為为發发碼码稅税簡简粵粤級级總总繳缴續续聯联號号裏里裡里規规觀观訂订計计記记設设許许話话語语請请證证讀读變变財财費费資资賬账載载連连進进鋪铺錄录門门閉闭開开間间閱阅閲阅關关隊队隱隐雙双電电頁页預预題题額额顏颜飛飞駕驾駛驶驗验體体麼么點点"
+const T2S_PAIRS = "並并備备傳传兩两刪删則则動动務务員员啓启啟启單单團团執执報报實实審审對对導导幫帮復复憶忆應应戶户換换據据數数書书會会條条業业構构標标機机歷历沒没淺浅準准為为發发碼码稅税簡简粵粤級级總总繳缴續续聯联號号裏里裡里規规觀观訂订計计記记設设許许話话語语請请證证讀读變变財财費费資资賬账載载連连進进鋪铺錄录錢钱門门閉闭開开間间閱阅閲阅關关隊队隱隐雙双電电頁页預预題题額额顏颜飛飞駕驾駛驶驗验體体麼么點点"
   + "帳账帐账檔档訊讯處处邊边樣样該该轉转個个這这嗎吗麼么"
   + "潛潜線线議议夥伙劃划薦荐鏈链傭佣塊块與与給给義义編编寫写";
 const T2S = new Map<string, string>();
