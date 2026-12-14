@@ -12986,3 +12986,16 @@ holds (placeGuess).
   letters, a town before its state's code, or a part that already names something is never changed.
 - Every reader of a place goes through worldPlaces, so a reading never differs between the plan and the visa reader.
 - A guess is said back with one tap to keep it or take the next likeliest; it never waits on the answer.
+## 2026-12-14: a permit's name was read in a to z only (bug hunt)
+
+**What happened.** dbff2eacc moved the store check's name comparison into src/permitName.ts and used it for the dates a
+renewal moves on Stores. It took a word to be a run of a to z. A permit named in Chinese, Japanese or Korean
+("食品经营许可证", "飲食店営業許可", "일반음식점 영업신고증") had no words, so the store check said it wasn't on file and an
+approved renewal never moved its date. An accented word broke in two ("Opera|ção"), so "Licença Ambiental de Operação"
+and "Licença Ambiental de Instalação" read as one permit and one could take the other's date.
+
+**The fix.** Words are letters and digits of any script, after NFKC; a run of Han, kana or Hangul is compared by its
+pairs of characters, with the words every permit carries (许可证, 牌照, 許可, 허가 and the Latin ones) taken out.
+
+**Rule.** The same as 2026-12-13's: any test of "the same text" keeps letters of every script. Look for `[^a-z0-9]`
+before shipping a comparison.
