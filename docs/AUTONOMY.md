@@ -240,8 +240,10 @@ item in a row on one axis, one focus per screen).
   extreme, lessons (711), edges, crash, touch, plan and deno (898) green. No screen's layout changed (the same rows,
   with the right date), so fit-check wasn't run. Score 9.5 against EliseAI's and Harvey's records that follow the
   event that changed them: the date moves on the approval itself, cited in the audit trail, and never over a date a
-  person or a document set. Next found: items 38 (the expiry on an uploaded licence) and 39 (permits that end, not
-  renew).
+  person or a document set. The first push failed CI's functions job: agent-run stood 6 bytes over its 4.6 MB line, so
+  that commit's server code wasn't deployed; fixed in the next commit by packing src/forms/markets-us.ts (a shared
+  array kept it as code), now 12 KB under, with a lesson and its row. Next found: items 38 (the expiry on an uploaded
+  licence) and 39 (permits that end, not renew).
 - 2026-12-14 01:00 UTC (Dec 13 evening, Eastern), autonomy builder: seats that arrive after the plan now bring the
   permit they decide (item 9). A San Francisco or New York City restaurant whose plan was made before anyone counted the
   seats kept "Place of Assembly permit, if 50 or more people will gather..." as a line, so when a floor plan said 80

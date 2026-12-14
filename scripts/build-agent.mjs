@@ -194,7 +194,7 @@ console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") ||
 // same trades read in eight more languages put it at 4.60 MB again (E, which made its 94 KB of entries forms, was
 // exported from it and kept it code: it is in euEntry.ts now).
 const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data-3.ts", "src/forms/europe.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/kindFacts.ts", "src/forms/lifecycle.ts",
-  "src/forms/local-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/sectorForms.ts", "src/forms/tradeData.ts", "src/forms/visaPortals.ts",
+  "src/forms/local-us.ts", "src/forms/markets-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/sectorForms.ts", "src/forms/tradeData.ts", "src/forms/visaPortals.ts",
   "src/licenses/major.ts", "src/visas/world.ts"];
 const asCode = MUST_PACK.filter(f => !tsPacked.has(f));
 if (asCode.length) {

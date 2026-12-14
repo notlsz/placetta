@@ -12910,3 +12910,19 @@ counts as this round), and only ever later.
 - A computed date never replaces a date a person or a document put on file. Only newer evidence about the same round
   does: the renewal of that expiry, or the licence itself.
 - Its test has a record whose date disagrees with the computed one and isn't an estimate, and checks it stays.
+
+## 2026-12-14: a 1 KB change put agent-run 6 bytes over its line, and only CI said so
+
+**What was wrong.** The permit dates change (src/finish.ts carryPermitDates) passed every suite the run list names, was
+pushed, and CI's functions job failed: agent-run measured 4.60 MB, 6 bytes over scripts/function-size.mjs's 4.6 MB line,
+so the server functions weren't deployed from that commit. agent-run had been standing a few bytes under it, and no
+suite a run is told to run before a push measures it.
+
+**The fix.** src/forms/markets-us.ts shared one EMPLOYER array between two forms, which kept the whole 28 KB table as
+code in the server copy (build-agent's packer refuses an object used twice). EMPLOYER is now a fresh copy per form, the
+table packs like the others (and is on MUST_PACK, so it stays packed), and agent-run stands 12 KB under its line.
+
+**Rules.**
+- Any change under src/ that agent-run bundles runs `npm run build:agent && node scripts/function-size.mjs` before the
+  push, beside the suites.
+- Room is made by packing a table or dropping a copy, never by trimming what Odelia says.
