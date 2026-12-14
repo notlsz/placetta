@@ -162,6 +162,11 @@
       "permanent": true
     },
     {
+      "source": "/dpa",
+      "destination": "/dpa.html",
+      "permanent": true
+    },
+    {
       "source": "/authorization",
       "destination": "/authorization.html",
       "permanent": true
