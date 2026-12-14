@@ -249,6 +249,25 @@ for (const w of WIDTHS) for (const lang of ["en", "zh"]) {
   ok(`${w}px ${lang}: ${stories.length} stories read whole`);
 }
 
+/* ------------------------------------------------------------ 4b. the government page is spaced the same in Chinese
+   legal.css indents every Chinese list item 50px for its own documents (html[lang^="zh"] li); on /government.html that
+   pushed whole rows right in Chinese only, and every check run in English passed (LESSONS, 2026-12-14). Its English and
+   Chinese articles are written from one template, so each block keeps the same padding, indent and list margins. */
+for (const w of WIDTHS) {
+  const at = {};
+  for (const lang of ["en", "zh"]) {
+    const p = await page(w, lang);
+    await p.goto(BASE + "/government.html", { waitUntil: "networkidle" });
+    at[lang] = await p.evaluate(() => [...document.querySelectorAll("article:not([hidden]) :is(section, div, figure, form, fieldset, label, ul, ol, li, p, h2, h3)")]
+      .map(e => { const s = getComputedStyle(e), t = e.tagName.toLowerCase(); return [`${t}${e.className ? "." + String(e.className).split(" ")[0] : ""}`, s.paddingLeft, s.paddingRight, s.textIndent, /^(li|ul|ol|p)$/.test(t) ? s.marginLeft : "-"].join(" "); }));
+    await p.context().close();
+  }
+  const off = at.en.length !== at.zh.length ? [`${at.en.length} blocks in English, ${at.zh.length} in Chinese`]
+    : at.en.flatMap((x, i) => x === at.zh[i] ? [] : [`${x} in English, ${at.zh[i].split(" ").slice(1).join(" ")} in Chinese`]);
+  if (off.length) fail(`${w}px /government.html`, `Chinese is spaced differently from English: ${off.slice(0, 3).join("; ")}`);
+  else ok(`${w}px: /government.html is spaced the same in Chinese as in English (${at.en.length} blocks)`);
+}
+
 /* ------------------------------------------------------------ 5. a question asked in any footer lands on Odelia's answer
    The footer's box (claude.com's "How can I help you today?", for permits, Dec 7) is a plain form to the home page,
    which answers it as it answers the hero's box: the plan window opens with the city and the business named, and the

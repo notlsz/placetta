@@ -11,6 +11,8 @@ html[lang^="zh"] .gv{--serif:"PingFang SC","Noto Sans SC",-apple-system,BlinkMac
 .gv :where(p,h1,h2,h3,figure,blockquote,ul,ol){margin:0}
 .gv :where(ul,ol){padding:0;list-style:none;display:block}
 .gv :where(li){padding:0;color:inherit}
+/* ...and in Chinese it indents every list item 50px (html[lang^="zh"] li), which pushed whole rows of this page right */
+html[lang^="zh"] .gv li{padding-left:0}
 .gv :where(p){color:inherit}
 .gv :where(a){color:inherit}
 .gv p{text-wrap:pretty}
@@ -59,6 +61,9 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-hero h1{margin-top:20px}
 .gv-lead{margin-top:24px;max-width:31em;font-size:18px;line-height:29px;color:var(--fg2)}
 .gv-hero .gv-ctas{margin-top:36px}
+.gv-proof{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px 24px}
+.gv-proof li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--fg2)}
+.gv-proof svg{flex:none;color:var(--ok)}
 .gv-art{max-width:100%;margin:0 auto;width:min(100%,560px)}
 @media (min-width:1024px){.gv-art{width:100%;margin-right:-16px}}
 .gv-art img{display:block;width:100%;height:auto}
@@ -90,6 +95,14 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-bot h3{font-size:17px;line-height:24px}
 .gv-bot p{margin-top:6px;max-width:26em;font-size:15px;line-height:23px;color:var(--fg2)}
 
+/* the teams that sign off: each icon on the page itself, the words under it */
+.gv-roles{display:grid;gap:56px 32px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.gv-roles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.gv-role>img{display:block;width:96px;height:96px;margin:0 0 12px -10px}
+.gv-role h3{margin-top:8px}
+.gv-role>p:not(.gv-when){margin-top:10px;max-width:24em;font-size:15px;line-height:24px;color:var(--fg2)}
+.gv-role .gv-link{margin-top:20px}
+
 /* how it works: Devin's numbered rows, the picture and the words taking turns */
 .gv-steps{display:grid;gap:72px}
 @media (min-width:1024px){.gv-steps{gap:112px}}
@@ -104,13 +117,17 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-vis{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:5/4;background:var(--sky);isolation:isolate}
 .gv-vis>img,.gv-vis>picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .gv-vis::after{content:attr(data-cap);position:absolute;right:14px;bottom:10px;font-size:11px;font-weight:500;line-height:16px;color:#1F1E1D}
-.gv-oat{background:var(--oat)}
+.gv-sage{background:#629987}
 .gv-orb{display:inline-block;flex:none;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFFFFF 0 3%,#EAF1F9 12%,#B9CFE8 30%,#7399C6 52%,#4D73A3 76%,#2A4A74 100%);box-shadow:0 0 5px rgba(115,153,198,.6)}
 .gv-who{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:18px;color:var(--fg)}
+.gv-who img{display:block;flex:none;width:22px;height:22px;margin:-2px 0}
 /* 1: the documents, and what Odelia says about the one that's short */
 .gv-say{position:absolute;left:5%;bottom:7%;max-width:min(80%,380px);padding:12px 14px 13px;border-radius:14px;background:#FFFFFF;box-shadow:0 12px 32px rgba(20,32,48,.22);font-size:14px;line-height:20px;color:var(--fg)}
 .gv-say span{display:block;margin-top:6px}
 @media (max-width:479px){.gv-say{left:4%;right:4%;max-width:none;bottom:4%;padding:10px 12px;font-size:13px;line-height:18px}}
+/* the report's note sits in the open sky at the top right, clear of City Hall; on a phone the row says it instead */
+.gv-say.gv-tr{left:auto;right:4%;bottom:auto;top:6%;max-width:min(46%,280px)}
+@media (max-width:479px){.gv-say.gv-tr{display:none}}
 /* 2: the applicant's question and Odelia's answer, over the sky */
 .gv-chat{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:7% 7% 9%}
 .gv-me{align-self:flex-end;max-width:78%;padding:11px 15px;border-radius:18px 18px 4px 18px;background:var(--fg);color:#FFFFFF;font-size:15px;line-height:22px}
@@ -120,22 +137,6 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-od p+p{margin-top:6px;color:var(--fg2)}
 .gv-od .gv-src{margin-top:10px;font-size:12px;line-height:16px;color:var(--fg3)}
 @media (max-width:479px){.gv-vis.gv-photo{aspect-ratio:auto}.gv-chat{position:relative;padding:28px 16px 36px}.gv-me,.gv-od{font-size:14px;line-height:20px}}
-/* 3: the Monday report, set straight on the oat: no sheet, the bars are the picture */
-.gv-rp{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8% 9% 10%;font-size:15px;line-height:22px;color:var(--fg)}
-.gv-sh{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px;align-items:center}
-.gv-sh img{grid-row:span 2;display:block;width:48px;height:48px}
-.gv-sh b{font-size:20px;font-weight:600;line-height:26px;letter-spacing:-.01em}
-.gv-sh span{font-size:14px;line-height:20px;color:var(--fg2)}
-.gv-k{margin-top:28px;font-size:12px;font-weight:600;line-height:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
-html[lang^="zh"] .gv-k{letter-spacing:0}
-.gv-bar{margin-top:12px;display:grid;gap:8px}
-.gv-bar i{display:block;height:14px;border-radius:7px;background:var(--clay)}
-.gv-bar i.w1{width:100%}.gv-bar i.w2{width:58%;opacity:.78}.gv-bar i.w3{width:34%;opacity:.58}
-.gv-dr{margin-top:10px;display:flex;justify-content:space-between;gap:12px}
-.gv-dr span{color:var(--fg2)}
-.gv-dr em{font-style:normal;font-weight:600;color:#8A4F12;text-align:right}
-@media (max-width:479px){.gv-vis.gv-oat{aspect-ratio:auto}.gv-rp{position:relative;padding:28px 20px 40px}}
-
 /* the offer: OpenAI's map, the price in plain figures */
 .gv-offer-in{display:grid;gap:48px;grid-template-columns:minmax(0,1fr);align-items:center}
 @media (min-width:1024px){.gv-offer-in{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:80px}}
@@ -154,9 +155,9 @@ html[lang^="zh"] .gv-k{letter-spacing:0}
 .gv-when{font-size:13px;font-weight:500;line-height:18px;color:var(--fg3)}
 .gv-st h3{margin-top:14px}
 .gv-st>p:not(.gv-when){margin-top:10px;font-size:15px;line-height:24px;color:var(--fg2)}
-.gv-st ul{margin-top:18px;display:grid;gap:10px}
-.gv-st li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:22px;color:var(--fg)}
-.gv-st li svg{flex:none;margin-top:4px;color:var(--ok)}
+.gv-st ul,.gv-role ul{margin-top:18px;display:grid;gap:10px}
+.gv-st li,.gv-role li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:22px;color:var(--fg)}
+.gv-st li svg,.gv-role li svg{flex:none;margin-top:4px;color:var(--ok)}
 
 /* security, resources and questions: the heading left, the content right */
 .gv-split{display:grid;gap:32px;grid-template-columns:minmax(0,1fr)}
@@ -172,13 +173,6 @@ html[lang^="zh"] .gv-k{letter-spacing:0}
 .gv-tbl td.off{color:var(--fg3)}
 .gv-note{margin-top:20px;font-size:14px;line-height:22px;color:var(--fg2)}
 .gv-note a{color:var(--fg)}
-/* resources: Devin's list, a title, its kind and an arrow */
-.gv-list{display:grid;gap:4px}
-.gv-list a{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:16px;min-height:60px;padding:0 12px;margin:0 -12px;border-radius:10px;text-decoration:none;transition:background-color .2s}
-.gv-list a:hover{background:#F2F1ED}
-.gv-list b{font-size:18px;font-weight:500;line-height:26px;color:var(--fg)}
-.gv-list small{font-size:14px;color:var(--fg3)}
-.gv-list svg{color:var(--fg3)}
 /* FAQ */
 .gv-faq-g+.gv-faq-g{margin-top:40px}
 .gv .gv-faq-g h3{font-size:14px;font-weight:500;line-height:20px;color:var(--fg3);margin-bottom:8px}

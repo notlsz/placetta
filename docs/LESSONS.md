@@ -12942,3 +12942,20 @@ headings keep the lighter gray, which large type may use; test:site-links reads 
   its pictures are seen.
 - A page with a stylesheet of its own adds its gray text tokens to test:site-links' contrast check in the same commit;
   gray under 4.5:1 is for type of 24px and up only.
+
+## 2026-12-14: the government page's Chinese rows sat 50px right, and every check ran in English
+
+**What was wrong.** In Chinese, the numbered rows of how it works, the pilot's three steps, the teams and every check
+line on /government.html started 50px right of their headings. legal.css indents each Chinese list item for its own
+documents (`html[lang^="zh"] li{padding-left:50px}`), and that rule outranks the page's reset (`.gv :where(li)`). I had
+looked at the Chinese screenshots and passed them; fit-check, its alignment pass and the link test all ran in English
+only, so nothing could see it.
+
+**The fix.** `html[lang^="zh"] .gv li{padding-left:0}` in site/government.css, and `npm run test:site-links` now
+compares every block's padding, indent and list margins on /government.html in English and in Chinese at 1280 and 375
+(they are written from one template, so they must match). It fails on the page as it was.
+
+**Rules.**
+- A page that sets its own spacing over legal.css resets the Chinese rules too (`html[lang^="zh"] ...`), not only the
+  English ones; legal.css has Chinese-only rules for li, h1 and more.
+- A bilingual page is checked in both languages: a layout check that runs in English only says nothing about Chinese.

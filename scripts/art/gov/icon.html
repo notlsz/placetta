@@ -17,8 +17,8 @@ document.body.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = +(q.get("env") || 0.4);
 const cam = new THREE.PerspectiveCamera(16, 1, 1, 100); cam.position.set(0, 0, +(q.get("cz") || 14.2)); cam.lookAt(0, 0, 0);
-const PLATE = { precheck: 0x5E9C84, help: 0x6A9BCC, report: 0xD97757, review: 0xD9A441 }[k];
-const GLOW = { precheck: "#D9F2E6", help: "#DCEBFA", report: "#FBE1D6", review: "#FBEBC4" }[k];
+const PLATE = { precheck: 0x5E9C84, help: 0x6A9BCC, report: 0xD97757, review: 0xD9A441, permit: 0x6A9BCC, secure: 0x5E9C84, buy: 0xD97757 }[k];
+const GLOW = { precheck: "#D9F2E6", help: "#DCEBFA", report: "#FBE1D6", review: "#FBEBC4", permit: "#DCEBFA", secure: "#D9F2E6", buy: "#FBE1D6" }[k];
 const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
   s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
   s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
@@ -44,6 +44,9 @@ const L = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p
 if (k === "precheck") { R(142, 104, 228, 304, 28); L(196, 180, 316, 180); L(196, 236, 286, 236); L(204, 316, 244, 356, 324, 276); }
 else if (k === "help") { c.beginPath(); c.roundRect(116, 128, 280, 196, 42); c.stroke(); L(176, 324, 160, 392, 240, 324); L(182, 200, 330, 200); L(182, 256, 286, 256); }
 else if (k === "report") { L(122, 396, 390, 396); L(172, 396, 172, 300); L(256, 396, 256, 222); L(340, 396, 340, 140); }
+else if (k === "permit") { L(128, 206, 256, 122, 384, 206, 128, 206); L(140, 236, 372, 236); for (const x of [172, 230, 282, 340]) L(x, 262, x, 352); L(120, 386, 392, 386); }
+else if (k === "secure") { c.beginPath(); c.moveTo(256, 104); c.lineTo(372, 146); c.lineTo(372, 246); c.quadraticCurveTo(372, 342, 256, 404); c.quadraticCurveTo(140, 342, 140, 246); c.lineTo(140, 146); c.closePath(); c.stroke(); L(200, 258, 240, 298, 316, 214); }
+else if (k === "buy") { R(132, 100, 210, 280, 26); L(176, 166, 296, 166); L(176, 218, 270, 218); L(178, 316, 206, 290, 228, 318, 250, 292, 272, 316); L(318, 404, 400, 322); L(400, 322, 414, 336); }
 else { R(118, 104, 200, 268, 24); L(162, 168, 272, 168); L(162, 220, 248, 220); c.beginPath(); c.arc(300, 300, 64, 0, Math.PI * 2); c.stroke(); L(346, 346, 400, 400); }
 const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
 const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
