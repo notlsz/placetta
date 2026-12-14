@@ -3946,6 +3946,37 @@ monthly();
 await progress();
 await remote();
 await stores();
+
+// Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): a floor plan's Seats, remembered, puts San
+// Francisco's place of assembly permit in the plan by itself and says why; a second store's own seats count for it alone.
+async function seatsArrive() {
+  console.log("\n# Seats arrive after the plan: remember and update_store add the place of assembly permit");
+  const sfStore = { id: "sf", name: same("San Francisco, Valencia St"), address: "500 Valencia St, San Francisco, CA", stage: "opening" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] as string[] };
+  const one = workspace({ business: same("Valencia Noodle House"), meta: { what: "Noodle restaurant" }, locations: [{ id: "sf", name: same("San Francisco"), county: same("San Francisco"), state: "active" }], stores: [sfStore], apps: [] });
+  const r = await agent({ ws: one, prompt: "The floor plan says 80 seats.", script: [
+    () => ask(["remember", { label: "Seats", value: "80", group: "operations" }]),
+    () => say("Saved 80 seats, and added the Fire Department's place of assembly permit to the plan."),
+  ] });
+  const rem = callNamed(r, "remember")[0], row = r.w.apps.find(a => a.official === "sf-fire-assembly");
+  ok(rem.ok && (rem.parsed?.added_to_plan as { official_form_id: string }[] | undefined)?.[0]?.official_form_id === "sf-fire-assembly" && /80/.test(String((rem.parsed?.added_to_plan as { why: string }[])[0].why)), "remember Seats 80: the tool says the permit was added and why", rem.parsed);
+  ok(!!row && r.w.stores![0].apps!.includes(row!.id) && /says 80/.test(row!.next?.en ?? ""), "the permit is a step of the store's plan with why on it", row?.next);
+  const few = await agent({ ws: one, prompt: "It seats 30.", script: [() => ask(["remember", { label: "Seats", value: "30" }]), () => say("Saved.")] });
+  ok(!few.w.apps.some(a => a.official === "sf-fire-assembly") && !callNamed(few, "remember")[0].parsed?.added_to_plan, "30 seats adds nothing");
+  const two = workspace({ business: same("Valencia Noodle House"), meta: { what: "Noodle restaurant" },
+    locations: [{ id: "sf", name: same("San Francisco"), county: same("San Francisco"), state: "active" }, { id: "ny", name: same("New York"), county: same("New York"), state: "active" }],
+    stores: [sfStore, { ...sfStore, id: "ny", name: same("New York, Pell St"), address: "9 Pell St, New York, NY" }], apps: [] });
+  const t = await agent({ ws: two, prompt: "The Pell St dining room seats 90.", script: [
+    () => ask(["update_store", { store_id: "ny", seats: 90 }], ["update_store", { store_id: "sf", seats: -3 }]),
+    () => say("Saved, and the New York store's plan now has its Place of Assembly certificate."),
+  ] });
+  const ny = t.w.stores!.find(s => s.id === "ny")!, paco = t.w.apps.find(a => a.official === "nyc-paco");
+  ok(ny.seats === 90 && !!paco && ny.apps!.includes(paco!.id) && !t.w.stores!.find(s => s.id === "sf")!.apps!.length, "update_store seats on one of two stores: its own permit, on its own plan", { seats: ny.seats, apps: ny.apps });
+  ok(!callNamed(t, "update_store")[1].ok, "seats that aren't a count are refused");
+  // seats put on file outside a run (Context, a confirmed change card): the next run adds the permit before Odelia reads
+  const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
+  ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");
+}
+await seatsArrive();
 await spending();
 await addresses();
 appealRules();

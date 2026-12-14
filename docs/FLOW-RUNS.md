@@ -168,7 +168,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Done: Cupertino's business license (2026-12-13: yearly, on the city's
+  build-out, not a licence that renews: off this list. Next, a sentence already in the library: San Mateo County's
+  plan review FAQ (20251104_plan_review_faqs.pdf, `smc-health-permit`'s proof) says "another invoice will be sent to
+  you for the annual health permit fee."; read it again and give `smc-health-permit` its rule. Done: California's
+  alcoholic beverage license (2026-12-14: yearly, on ABC's license fees page, "Annual fees are charged each year and
+  must be paid to keep a license active for the following year."; the page speaks of "the license expiration date"
+  and gives no day, so Odelia asks for the one printed on the license; the other states' alcohol licences are still
+  to be read); Cupertino's business license (2026-12-13: yearly, on the city's
   licence page, "subject to an annual base business license fee of $185.00 for the calendar year."; the page speaks
   of "the license expiration date" and gives no day, so Odelia asks for the one printed on the license); the City of San Diego's Business Tax Certificate (2026-12-12:
   yearly, on the Treasurer's rates page, "The annual fee for the Business Tax Certificate"; no page gives a day, so
@@ -182,6 +188,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
+- A form's `info` page is never read again (2026-12-14): the re-read follows each proof's address, not the page a
+  form links to as its information. San Mateo County's health permit linked to smchealth.org/my-ehs-online-portal,
+  which has answered 404 since October (fixed: it links to the county's food program page, where its sentence is
+  read). Asked once each on 2026-12-14, nine more of the 300 `info` addresses in src/forms answered 404 to curl, and
+  each is to be opened and either found at its new address or confirmed as a wall, one or two a run:
+  chicago.gov/city/en/sites/chicago-business-licensing/home/business-licensing.html,
+  dos.fl.gov/sunbiz/manage-business/efile/fictitious-name-registration/, Sacramento County's "How to Obtain a Health
+  Permit" PDF and its PlanReview.aspx (emd.saccounty.gov), Fulton County's Restaurant-Inspection page,
+  recberlin.mfaic.gov.kh/en-us/cambodias-e-visa, Los Angeles's Restaurant_Bar Checklist PDF (business.lacity.gov),
+  southernnevadahealthdistrict.org/?p=299647, fda.gov/food/online-registration-food-facilities and
+  fmc.gov/resources-services/licensing-registration/. 49 more answered 403 and 7 gave no connection (walls, not
+  read). When the list is clean, have the re-read ask every `info` and `url` address and name the ones gone.
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -308,6 +326,26 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-14, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open; CI was green on main at the
+  start (bfd2060cd). The sweep and its coverage check held before and after the change (484 places, 11 kinds, 5,324
+  plans, baseline met). 3 of 13 schedules late: the heartbeat 2 h, the watch 10.1 h, the log export 10.1 h; the
+  watch's two checks ran here. The re-read: 2,516 sources, 2,381 found with curl this run, 44 by WebFetch and 12 in
+  a browser on their listed days, 79 not read this run and carried on their last-seen day (German, Swiss, Italian,
+  Spanish, Portuguese, Mexican, Belgian and Alaskan sites, the Schengen, Cambodian and Burkinabe visa pages among
+  them), one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Thailand's VAT page
+  answered once with the Revenue Department's not-found page and with its sentence on the next request: read again
+  and found. Every suite passed on main and again with the change: sectors, agent (3,845), lessons (711
+  properties), home, smart, edges, invariants, jurisdictions, registry (1,472 entries), accuracy, bot, crash, 898
+  deno tests, the type check, the build, the leak check and test:seo (266). Widened by one renewal rule:
+  California's alcoholic beverage license, yearly, with ABC's sentence ("Annual fees are charged each year and must
+  be paid to keep a license active for the following year.", found by the re-read's curl). No page gives the day,
+  so Odelia asks for the one printed on the license. Fixed on the way: San Mateo County's health permit linked to
+  a page that has answered 404 since October; it links to the county's food program page now. Nine more `info`
+  pages answered 404 when asked once (see Open work). The guides, their dates and the sitemaps were rebuilt.
+  One commit from another session (seats that add the place of assembly permit, dd7c14a7d) landed during the run
+  and was merged; every suite passed again on the merged tree (agent 3,851).
+  "Production probe failing" (#263) is still open from the 02:17 UTC probe on December 13; its Dallas fix shipped
+  that day and the next daily probe closes it or names what is left.
 - 2026-12-13, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open ("Nightly flow walk failing"
   closed itself after the 23:23 UTC walk passed); CI was green on main at the start (558989645). The sweep and its
   coverage check held before and after the merge (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 13

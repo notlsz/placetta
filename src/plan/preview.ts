@@ -550,7 +550,7 @@ function abstain(a: Application, ask: Bi, feeNote: Bi = NO_QUOTE): Application {
   return { ...a, name, abstain: true, fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }], feeNote, est: CONFIRMS, source };
 }
 
-function fromForm(f: OfficialForm, today: string): Application {
+export function fromForm(f: OfficialForm, today: string): Application {
   const fields: Field[] = f.fields.map(o => ({
     id: o.id,
     label: o.line ? B(`${/^\d/.test(o.line) ? "Line " : ""}${o.line}: ${o.label.en}`, `${/^\d/.test(o.line) ? "第 " + o.line + " 行" : o.line}：${o.label.zh}`) : o.label,

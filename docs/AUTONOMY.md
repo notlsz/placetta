@@ -99,10 +99,8 @@ item in a row on one axis, one focus per screen).
 8. (Done 2026-12-13 21:00 UTC for the business's own words: "jazz bar", "live music", "karaoke", "a DJ", "open mic", 驻唱
     make Los Angeles's Police Commission café entertainment permit a step (la-police-ces), with no "if you plan" line
     beside it. Remainder, now item 34: the same from a connected app's attributes, and valet.)
-9. Seats from what's already on file: the floor plan Odelia reads and a "Seats" fact count when she maps a business
-    (src/live.ts find_official_forms), but a plan made before the seats were known keeps its condition. When the Seats
-    fact arrives, add the place of assembly permit to that store's plan by itself, with an Update saying why, and keep
-    seats per store so a business with several locations counts too (src/plan/seats.ts seatsFact).
+9. (Done 2026-12-14 01:00 UTC: seats that arrive after the plan, by the Seats fact or a store's own seats, put the city's
+    place of assembly permit in that store's plan by itself, with why on the step, src/plan/seatsStep.ts.)
 10. (Done 2026-12-13 21:00 UTC with item 8: San Francisco's Limited Live Performance permit (sf-llp) is a step for a
     restaurant whose words say live music, a DJ or karaoke, with the City's exemptions and its Place of Entertainment
     alternative in the step's words, read that day.)
@@ -201,9 +199,39 @@ item in a row on one axis, one focus per screen).
 35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
     of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
     whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
+36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
+    Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
+    or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
+    patch, and check it at 375, 768 and 1280 with fit-check and --align.
+37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
+    with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
+    assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
+    on file brings it the same way.
+
 
 ## Log
 
+- 2026-12-14 01:00 UTC (Dec 13 evening, Eastern), autonomy builder: seats that arrive after the plan now bring the
+  permit they decide (item 9). A San Francisco or New York City restaurant whose plan was made before anyone counted the
+  seats kept "Place of Assembly permit, if 50 or more people will gather..." as a line, so when a floor plan said 80
+  seats the owner had to notice the line, see it now applied and ask Odelia to add it. Now seatsSteps (src/plan/
+  seatsStep.ts) adds the city's permit (sf-fire-assembly, nyc-paco) to that store's plan by itself when the Seats fact
+  (one store) or the store's own seats (Store.seats, new; update_store takes seats) reach the count, puts why on the
+  step ("Added because the Seats on file (from floor-plan.pdf) says 80, and San Francisco Fire Department asks for this
+  at 50 or more:" and the Department's own sentence) and in the audit trail, and drops the "if" line. It runs when
+  remember or update_store saves the count (the tool's answer carries what was added and why, so Odelia says it) and at
+  the start of every run, on the server (runRounds, with a line in her brief to say it once) and in the browser
+  (liveAgent), so seats typed into Context count too. Fail closed: no current quote from the agency's page, no step;
+  never for a store whose owner said it isn't needed, a store already open, a truck, a stall, a home kitchen or a shop.
+  No new agency fact: both counts and quotes were read 2026-12-09 and are the forms' existing proofs (within 90 days).
+  Building it, the start-of-run check first went only into the browser's run; test:agent (which runs through
+  runRounds) caught it: lesson added with its row. Before and after: owner steps when the seats come after the plan
+  (notice the condition, decide it now applies, ask for the permit), 3, now 0. Tests: 17 new in test:plan, 6 in
+  test:agent (all failing without the change); tsc, test:lint, agent (3851), bot, extreme, lessons (711), edges, crash,
+  touch, plan and deno (898) green. No screen changed (a plan row like any other), so fit-check wasn't run. Score 9.5
+  against EliseAI's and Harvey's acting on what a document already says: the step follows from the count on file, cited
+  twice (where the count came from, the city's words), and nothing is claimed without a current quote. Items 1 to 5
+  still wait. Next found: items 36 (the seats line in the store drawer) and 37 (other cities' counts).
 - 2026-12-13 21:00 UTC (Dec 13 afternoon, Eastern), autonomy builder: live entertainment the business already said is
   now a step, not an "if" (items 8 and 10). A "jazz bar", "restaurant with live music", "karaoke restaurant", "coffee
   shop with open mic nights" or 驻唱餐厅 in Los Angeles or San Francisco was told "If you plan entertainment or shows..."
