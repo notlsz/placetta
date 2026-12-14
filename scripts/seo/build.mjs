@@ -595,18 +595,16 @@ infoPage({
    Styles: site/government.css. */
 const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const GV_MISS = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 3.5v5.5M8 12v.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`;
-const GV_ICON = {
-  doc: `<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 14.5l2 2 3.5-4"/>`,
-  lang: `<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.6 3.5 5.4 3.5 8.5s-1.1 5.9-3.5 8.5c-2.4-2.6-3.5-5.4-3.5-8.5s1.1-5.9 3.5-8.5z"/>`,
-  chart: `<path d="M4 20h16"/><path d="M7 16v-4"/><path d="M12 16V7"/><path d="M17 16v-6"/>`,
-};
-const gvIcon = k => `<svg class="gv-ic" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${GV_ICON[k]}</svg>`;
 const GOV = {
   en: {
     eye: "Placetta for government",
     h1: "AI that gets permits right the first time",
     lead: "Use Placetta to help every applicant submit a complete permit application, cut returns, and give your reviewers back their time.",
     cta: "Start a pilot",
+    vis: { doc: "Plan review application", chip: "3 of 4 complete", day1: "Day 1", day90: "Day 90", kick: "Kickoff", only: "Only if returns fall",
+      chat: [["Your equipment list needs model numbers.", "en"], ["设备清单需要写明型号。", "zh-CN"]],
+      bars: { t: "Most missed this week", rows: ["Equipment model numbers", "Seating plan", "Fee paid to the wrong office"] },
+      phases: ["Set up", "Pre-check", "Results"] },
     demo: { title: "Restaurant, 42 seats", kind: "Health permit plan review", cap: "Illustration",
       rows: [["Floor plan", "Complete", 1], ["Menu", "Complete", 1], ["Equipment list", "Missing model numbers", 0], ["Plan review fee", "Complete", 1]],
       say: [["Add the make and model of each unit to your equipment list. Your checklist asks for it on line 12.", "en"], ["请在设备清单中写明每台设备的品牌和型号。您的清单第 12 行要求提供。", "zh-CN"]] },
@@ -651,6 +649,10 @@ const GOV = {
     h1: "让许可申请<br>一次就对的 AI",
     lead: "用快哉帮助每一位申请人提交完整的许可申请，减少退件，把时间还给审查员。",
     cta: "开始试点",
+    vis: { doc: "图纸审查申请", chip: "4 项中已完成 3 项", day1: "第 1 天", day90: "第 90 天", kick: "启动", only: "仅在退件减少时",
+      chat: [["设备清单需要写明型号。", "zh-CN"], ["Your equipment list needs model numbers.", "en"]],
+      bars: { t: "本周最常缺", rows: ["设备型号", "座位平面图", "费用交错部门"] },
+      phases: ["设置", "预审", "结果"] },
     demo: { title: "餐厅，42 个座位", kind: "卫生许可图纸审查", cap: "示意图",
       rows: [["平面图", "完整", 1], ["菜单", "完整", 1], ["设备清单", "缺少型号", 0], ["图纸审查费", "完整", 1]],
       say: [["请在设备清单中写明每台设备的品牌和型号。您的清单第 12 行要求提供。", "zh-CN"], ["Add the make and model of each unit to your equipment list. Your checklist asks for it on line 12.", "en"]] },
@@ -694,6 +696,9 @@ const GOV = {
 const govBody = l => {
   const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n");
   const field = (n, type, auto, req, full) => `<label${full ? ' class="gv-full"' : ""}><span>${g.f[n]}${req ? "" : ` <small>(${g.f.opt})</small>`}</span><input name="${n}" type="${type}" autocomplete="${auto}"${req ? " required" : ""}></label>`;
+  const mini = k => k === "doc" ? `<div class="gv-mini gv-mini-list" aria-hidden="true">${g.demo.rows.slice(0, 3).map(([a, , ok]) => `<p><span>${a}</span><em class="${ok ? "ok" : "miss"}">${ok ? GV_OK : GV_MISS}</em></p>`).join("")}</div>`
+    : k === "lang" ? `<div class="gv-mini gv-mini-chat" aria-hidden="true">${g.vis.chat.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}</div>`
+    : `<div class="gv-mini gv-mini-bars" aria-hidden="true"><b>${g.vis.bars.t}</b>${g.vis.bars.rows.map((r, i) => `<p><span>${r}</span><i class="w${i + 1}"></i></p>`).join("")}</div>`;
   const opts = (name, type, a, pick, cols) => `<div class="gv-opts ${cols}">${a.map(([v, t]) => `<label><input type="${type}" name="${name}" value="${v}"${v === pick ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
   return `<section class="gv-hero"><div class="gv-w gv-hero-in">
 <div class="gv-hero-tx">
@@ -703,20 +708,28 @@ const govBody = l => {
 <a class="gv-btn" href="#${id("pilot")}">${g.cta}</a>
 </div>
 <figure class="gv-pic">
+<div class="gv-scene">
+<div class="gv-doc" aria-hidden="true"><b>${g.vis.doc}</b><i></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i></div>
 <div class="gv-demo">
 <div class="gv-demo-h"><b>${g.demo.title}</b><span>${g.demo.kind}</span></div>
 <div class="gv-demo-rows">
 ${each(g.demo.rows, ([a, s, ok]) => `<p><span>${a}</span><em class="${ok ? "ok" : "miss"}">${ok ? GV_OK : GV_MISS}${s}</em></p>`)}
 </div>
-<blockquote class="gv-demo-say">${each(g.demo.say, ([t, lg]) => `<p lang="${lg}">${t}</p>`)}</blockquote>
+<p class="gv-chip">${g.vis.chip}</p>
+</div>
+<div class="gv-bub"><b>Odelia</b>${each(g.demo.say, ([t, lg]) => `<p lang="${lg}">${t}</p>`)}</div>
 </div>
 <figcaption>${g.demo.cap}</figcaption>
 </figure>
 </div></section>
 <section class="gv-offer"><div class="gv-w gv-offer-in">
-<div class="gv-price">
-${each(g.offer.rows, ([a, t]) => `<p><b>${a}</b><span>${t}</span></p>`)}
-<p class="gv-price-t">${g.offer.total}</p>
+<div class="gv-pay">
+<div class="gv-pay-line" aria-hidden="true"><span>${g.vis.day1}</span><i></i><span>${g.vis.day90}</span></div>
+<div class="gv-pay-cards">
+<p><b>${g.offer.rows[0][0]}</b><span>${g.vis.kick}</span></p>
+<p class="due"><b>${g.offer.rows[1][0]}</b><span>${g.vis.only}</span></p>
+</div>
+<p class="gv-pay-t">${g.offer.total}</p>
 </div>
 <div class="gv-offer-tx">
 <h2>${g.offer.h}</h2>
@@ -727,13 +740,13 @@ ${each(g.offer.rows, ([a, t]) => `<p><b>${a}</b><span>${t}</span></p>`)}
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${g.s1.h}</h2><p>${g.s1.p}</p></div>
 <div class="gv-three">
-${each(g.s1.cards, ([k, h, p]) => `<div class="gv-card">${gvIcon(k)}<h3>${h}</h3><p>${p}</p></div>`)}
+${each(g.s1.cards, ([k, h, p]) => `<div class="gv-card">${mini(k)}<h3>${h}</h3><p>${p}</p></div>`)}
 </div>
 </div></section>
 <section class="gv-sec" id="${id("how")}"><div class="gv-w">
 <div class="gv-head"><h2>${g.s2.h}</h2><p>${g.s2.p}</p></div>
 <div class="gv-three">
-${each(g.s2.cards, ([h, p, lines, [lt, to]]) => `<div class="gv-out"><h3>${h}</h3><p>${p}</p><div class="gv-lines">${lines.map(x => `<p>${x}</p>`).join("")}</div><a class="gv-link" href="#${id(to)}">${lt}</a></div>`)}
+${each(g.s2.cards, ([h, p, lines, [lt, to]], i) => `<div class="gv-out"><div class="gv-ph" aria-hidden="true">${g.vis.phases.map((x, j) => `<span${j === i ? ' class="on"' : ""}><i></i>${x}</span>`).join("")}</div><h3>${h}</h3><p>${p}</p><div class="gv-lines">${lines.map(x => `<p>${x}</p>`).join("")}</div><a class="gv-link" href="#${id(to)}">${lt}</a></div>`)}
 </div>
 </div></section>
 <section class="gv-sec" id="${id("security")}"><div class="gv-w">
