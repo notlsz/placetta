@@ -111,9 +111,8 @@ item in a row on one axis, one focus per screen).
     2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
     page names records inspectors ask for but no equipment or permit requirement.
 
-13. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
-    whose ending says "Picked back up" and not whether the renewal waits for the owner, by when and why. Give that run
-    the renewal's claim (routine_runs run_id), so agent-run's renewalOf finds it and src/renewalNews.ts words it.
+13. (Done 2026-12-14 09:00 UTC: a run that picks a renewal's job back up finds the renewal's claim through the job's
+    earlier runs, src/renewalNews.ts renewalClaim, and ends with by when and why it waits, or that it's filed.)
 14. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
     filings beyond inspections that were read and state nothing (SILENT, src/forms/esign.ts), and both still wait for the
     owner because the fee isn't known until the agency invoices it. Sending the application pays nothing. Whether
@@ -217,9 +216,30 @@ item in a row on one axis, one focus per screen).
     "ends" and no renewal job starts. Check first which paths put one on Stores (Mark opened keeps only forms that renew
     every 3 months or more, src/plan.ts permitsOnOpening; Odelia's update_store and the owner's own entry may not).
 
+40. A picked-up renewal that fails counts as a try: renewalTries (src/renewalNews.ts) counts failed runs by the renewal's
+    three titles, so a "Picked back up: ..." run that fails isn't one of the three tries before the owner hears "Not
+    renewed yet", and its failure doesn't give the renewal's claim back (agent-run renewalFailed deletes by its own run
+    id). Count the pick-up's titles too, and let go of the renewal's claim when its job no longer carries it.
+
 
 ## Log
 
+- 2026-12-14 09:00 UTC (Dec 14 early morning, Eastern), autonomy builder: a renewal picked back up now ends with what
+  it came to (item 13; items 1 to 5 still wait on access, a key or a page that opens, and 12 on a page that opens). When
+  a renewal's run stopped partway, the monitor picked its job back up (src/finish.ts resumable) under the title "Picked
+  back up: Urgent renewal started: Sign permit", but agent-run's renewalOf looked only for a renewal claim carrying that
+  run, so the run ended as a plain Update with Odelia's words alone: no "Approve by Dec 22", no "Why it waits for you",
+  no "Filed for you", and the owner had to open the app to learn whether the permit waited on them. Now renewalClaim
+  (src/renewalNews.ts) finds the renewal through the monitor's "resume:<job>" claim and the job's earlier runs, and the
+  permit's name is read through the "Picked back up: " / "继续处理：" prefix, so the pick-up ends with the same three
+  outcomes as the renewal's own run. Fail closed: no renewal behind the job, another job's claim, two renewals' claims,
+  no jobs or no expiry each give the plain Update as before. No agency fact is stated. Before and after: owner steps to
+  learn where a picked-up renewal stands (open the app, find the card, read why it waits), 3, now 0 (the Update and its
+  email say it). Tests: 5 new in test:agent (3873), 2 failing without the title change and all without renewalClaim;
+  tsc, test:lint, bot, extreme, lessons, edges, crash, touch, plan and deno green; agent-run is 2 KB under its 4.6 MB
+  line (node scripts/function-size.mjs deno), so the next module there needs room made first. No screen changed, so
+  fit-check wasn't run. Score 9.5 against Devin's and Lindy's resumed tasks, which report on the original task and not
+  as a new one: the pick-up speaks as the renewal it carries on, and says nothing it can't tie to one claim.
 - 2026-12-14 05:00 UTC (Dec 14 night, Eastern), autonomy builder: an approved renewal now moves the store's own permit
   date (item 11; items 1 to 5 still wait on access, a key or a page that opens). Until now the agency's approval put
   next year's renewal on Deadlines but the store's permit record (Store.permits) kept last year's expiry, so Stores, the
