@@ -4947,14 +4947,17 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 }
 /* a language read right to left: the page mirrors, the picker's list too */
 
-/* security and compliance, under the footer links (Dec 13): one quiet row like devin.ai's and openai.com's, each a
-   line icon centered with its name and status; every one says "In progress" until its report or page exists */
-.fcomp{display:flex;flex-wrap:wrap;gap:16px 32px;margin-top:40px;padding-inline:8px}
-.fc{display:flex;align-items:center;gap:10px;color:var(--muted);text-decoration:none}
-.fc svg{width:28px;height:28px;flex:none;color:var(--ink,#111)}
-.fc span{display:flex;flex-direction:column;gap:2px;line-height:1.2}
-.fc b{font-size:13px;font-weight:500;color:var(--ink,#111)}
-.fc i{font-style:normal;font-size:12px}
-.fc:hover b{text-decoration:underline;text-underline-offset:3px}
-@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}}
-@media (min-width:768px){.fcomp{padding-inline:0;gap:16px 40px}}
+/* security and compliance, under the footer links (Dec 13, seals Dec 14): a row of quiet monochrome seals like
+   anthropic.com's, devin.ai's and sierra.ai's, each linking to /trust; the bottom of each ring says In progress until
+   its report, registry entry or page exists, so no seal claims a certificate Placetta doesn't hold */
+.fcomp{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-top:40px;padding-inline:8px}
+.fc{display:block;color:var(--ink,#111);opacity:.78;text-decoration:none;transition:opacity .2s}
+.fc:hover,.fc:focus-visible{opacity:1}
+.fc svg{display:block;width:76px;height:76px;overflow:visible}
+.fc-o{fill:none;stroke:currentColor;stroke-width:1.4}
+.fc-i{fill:none;stroke:currentColor;stroke-width:.8}
+.fc-r{fill:currentColor;font-size:6.1px;font-weight:600;letter-spacing:1.3px;text-anchor:middle;text-transform:uppercase}
+.fc-b{fill:currentColor;font-weight:700;letter-spacing:.3px;text-anchor:middle}
+.fc-s{fill:currentColor;font-size:6.2px;font-weight:600;letter-spacing:1.1px;text-anchor:middle}
+@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(3,76px);justify-content:start;gap:18px 24px}}
+@media (min-width:768px){.fcomp{padding-inline:0;gap:20px 32px}}
