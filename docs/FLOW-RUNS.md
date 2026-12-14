@@ -58,6 +58,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The production probe of 2026-12-14 (02:10 UTC, 2 of 4, issue #263), not fixed yet. One: "store-tools", asked "Check
+  every store we run against what its city requires, and tell me only what needs me.", came back with a renewal
+  application nobody asked for (`rn-st-fl-nyc-fse`). Only `planFixes` makes that id, and in a live run only when
+  the model sends `plan: true` to check_stores (src/live.ts); the prompt and the tool's description both say "only
+  when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
+  11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
+  the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
+  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two: "wa-bls", the
+  follow-up run after the customer's answers was still going after 9 minutes (the probe removes its rows, so the
+  run's trace was gone when this run looked). To do: run the probe's wa-bls case against the preview build and read
+  where a run can wait that long (the same day dor.wa.gov answered the re-read with 403), and give the step that
+  waited a limit.
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
@@ -344,8 +356,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   pages answered 404 when asked once (see Open work). The guides, their dates and the sitemaps were rebuilt.
   One commit from another session (seats that add the place of assembly permit, dd7c14a7d) landed during the run
   and was merged; every suite passed again on the merged tree (agent 3,851).
-  "Production probe failing" (#263) is still open from the 02:17 UTC probe on December 13; its Dallas fix shipped
-  that day and the next daily probe closes it or names what is left.
+  CI passed on the push (cfe5f22) and the site and the server deployed. "Production probe failing" (#263) stays
+  open: the 02:10 UTC probe on December 14 (on dd7c14a7d, before this push) passed Dallas and failed two other
+  checks, neither fixed this run (see Open work, first item).
 - 2026-12-13, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open ("Nightly flow walk failing"
   closed itself after the 23:23 UTC walk passed); CI was green on main at the start (558989645). The sweep and its
   coverage check held before and after the merge (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 13

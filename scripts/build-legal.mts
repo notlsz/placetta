@@ -1,7 +1,7 @@
 // Publishes the legal text in src/legal.ts everywhere else it appears, so there is one source:
 //   legal/<id>.md                         Markdown copies (English, then Chinese)
 //   site/terms.html, privacy.html,        the website's pages, in the shell of site/terms.html
-//   authorization.html, ai.html
+//   authorization.html, ai.html, dpa.html
 //   site/trust.html                       only its shell (head, header, footer); its text is written by hand
 // It also checks that the English and Chinese headings and **bold** spans line up, that every ** is closed, that no em or
 // en dash slipped in, and that the version people accept in the app (public.current_terms_version() in the newest
@@ -19,6 +19,7 @@ const PAGE: Record<LegalDoc["id"], { file: string; desc: Record<Lang, string> }>
   privacy: { file: "privacy.html", desc: { en: "How Placetta collects, uses and protects your information.", zh: "快哉如何收集、使用和保护您的信息。" } },
   authorization: { file: "authorization.html", desc: { en: "The limited authority you give Placetta to file for your business.", zh: "您授予快哉为您的企业代为申报的有限权限。" } },
   ai: { file: "ai.html", desc: { en: "What Placetta's AI agent does, and where its limits are.", zh: "快哉的 AI 智能体能做什么，以及它的局限。" } },
+  dpa: { file: "dpa.html", desc: { en: "How Placetta processes personal data for its customers under GDPR.", zh: "快哉如何依据 GDPR 为客户处理个人数据。" } },
 };
 
 const problems: string[] = [];
