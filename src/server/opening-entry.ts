@@ -18,3 +18,5 @@ export { teamLists } from "../staffRoster";
 // The open places database (src/geo/gazetteer.ts): fetched from the site once per isolate, so the server reads places as
 // the app and the tests do. Without it the readers fall back on the lists typed by hand.
 export { preloadGazetteer } from "../geo/gazetteer";
+// Sentinel (src/sentinel.ts): every application, filled form, filing and permit checked again, for the 30-minute sweep
+export { review, sweepPlan } from "../sentinel";

@@ -67,3 +67,11 @@ export declare const REF_RE: RegExp;
 export declare function teamLists(w: Record<string, unknown>): string[];
 /** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
 export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
+/** Sentinel (src/sentinel.ts): every application, filled form, filing and permit checked again. */
+export type SentinelFinding = { id: string; item: { kind: "app" | "store"; id: string }; stage: "before" | "filled" | "pending" | "done" | "store"; severity: "error" | "warn"; kind: string; title: Bi; note: Bi; field?: string; fix?: Bi; holds: boolean };
+export declare function review(w: Ws, today: string): SentinelFinding[];
+export declare function sweepPlan(wsId: string, found: SentinelFinding[], open: { finding_id: string }[], at: string): {
+  rows: { workspace_id: string; finding_id: string; item_kind: "app" | "store"; item_id: string; stage: string; severity: "error" | "warn"; kind: string; title: Bi; note: Bi; fix: Bi | null; holds: boolean; last_seen: string }[];
+  cleared: string[];
+  notify: { workspace_id: string; kind: "agent"; title: Bi; body: Bi; app_id: string | null; dedupe: string }[];
+};
