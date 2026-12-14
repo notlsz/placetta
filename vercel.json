@@ -177,6 +177,11 @@
       "permanent": true
     },
     {
+      "source": "/government",
+      "destination": "/government.html",
+      "permanent": true
+    },
+    {
       "source": "/stats",
       "destination": "/stats.html",
       "permanent": true
