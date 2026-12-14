@@ -222,6 +222,9 @@ export type Store = {
   phone?: string;
   hours?: string;
   stage: "open" | "opening";
+  /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
+   *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */
+  seats?: number;
   liquor?: boolean;              // holds (or is getting) a liquor license: what the Alcohol module counts (src/modules.ts)
   plannedOpen?: string;          // the date the brand planned to open
   opened?: string;               // the date it opened
