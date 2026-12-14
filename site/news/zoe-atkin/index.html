@@ -216,7 +216,9 @@ html[lang^="zh"] .more h3{font-family:var(--zhserif,var(--serif));font-weight:50
 @media (prefers-reduced-motion:no-preference){.more .th>img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}.more a:hover .th>img{transform:scale(1.03)}}
 </style>
 <style>
-.hero.ph .fr{aspect-ratio:16/10;background:#dfe7f2}.hero.ph .fr::after{display:none}
+.hero.ph{max-width:904px}
+.hero.ph .fr{aspect-ratio:3/2;background:#dfe7f2;border-radius:6px}
+.hero.ph figcaption{max-width:none;margin-inline:0}.hero.ph .fr::after{display:none}
 .hero figcaption,.pair figcaption{max-width:720px;margin:12px auto 0;font-size:13px;line-height:1.45;color:var(--muted)}
 .pair{margin:40px 0}.pair .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pair .two img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 22%;border-radius:16px;background:#dfe7f2}
