@@ -172,8 +172,14 @@ const asked = async (p, since, lang) => {
 /** Pieces of text drawn over each other: visible elements with their own words whose boxes cover each other by more
  *  than a third of the smaller one (one inside the other doesn't count). */
 const overlaps = p => p.evaluate(() => {
+  // text scrolled up behind the pinned header is hidden by it, not drawn over it (2026-12-13: a taller footer left the
+  // final heading under the Arabic header's links when the step scrolls to the footer's box)
+  let hd = document.querySelector("header");
+  while (hd && hd !== document.body && !/fixed|sticky/.test(getComputedStyle(hd).position)) hd = hd.parentElement;
+  const hb = hd && hd !== document.body ? hd.getBoundingClientRect().bottom : 0;
   const els = [...document.querySelectorAll("body *")].filter(e => {
     if (e.closest(".pl-locale,script,style,svg,[aria-hidden=true]")) return false;
+    if (hb && !hd.contains(e) && e.getBoundingClientRect().top < hb) return false;
     if (![...e.childNodes].some(n => n.nodeType === 3 && n.data.trim().length > 1)) return false;
     const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
     return r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < innerHeight && cs.visibility !== "hidden" && +cs.opacity > 0.05;
