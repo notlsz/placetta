@@ -128,10 +128,20 @@ item in a row on one axis, one focus per screen).
     combined text couldn't name). Remainder, now item 41.)
 16. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
     Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
-    page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
-17. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
-    accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
-    hosts with the most forms first, and add its row with the page's sentence (business or individual).
+    page, so the owner's adopted signature goes on without a tap. Not San José's sign permit, as first written (2026-12-14
+    21:00 run): on SJPermits.org "only licensed contractors or property owners can be the applicant", so the sign
+    contractor signs and applies (agentAuthority.ts sends "contractor") and the owner's signature never goes on it. Boston's
+    common victualler form (bos-cv) is a Google Form behind a Google sign-in, which a run may not pass. Start instead
+    from the business licences the owner signs in the most plans (Chicago's, Atlanta's, Denver's, Cupertino's), whose
+    signature block is on a page a run can open; the Secretary of State formations mostly affirm by statute.
+17. "Not read yet" accounts: 289 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+    accounts.ts; 303 before 2026-12-14 21:00), so Odelia asks the team before making the business's account. Read each
+    portal's own sign-up page, the hosts with the most forms first, and add its row with the page's sentence (business or
+    individual) to ACCOUNT_READS. Done: Washington's CCFS (7), New Jersey's Business Formation (7, no account). Tried and
+    not settled that day: California's bizfile (no page found that says how its account is made), Virginia's CIS (its
+    guide says only "Log on"), Pennsylvania's BFS ("your BFS account", nothing on how it's made), Texas's SOSPortal,
+    Colorado (its filing page shows no sign-in, but no sentence says none is needed), Florida's e-filing (an optional
+    prepaid account; no sentence that none is needed), and the Tyler hosts of North Dakota, Idaho and Montana.
 18. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
     Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
     then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
@@ -231,8 +241,29 @@ item in a row on one axis, one focus per screen).
 42. A text read, not only sent: Linq (iMessage) and WhatsApp report delivery and read receipts. Read each provider's own
     status webhook docs that day; a card whose text came back undelivered is not told (today only a failed send puts it
     back), and the morning names it.
+43. Nebraska's online filing moved: on 2026-12-14 its eDelivery page (www.nebraska.gov/apps-sos-edocs, the six ne-*-form
+    rows in supabase/functions/file/dest/formation.ts) said "ONLINE FILING SUBMISSIONS ARE NOW UNAVAILABLE" while the
+    Secretary of State moves to a new system "available on December 7, 2026". Read the new system's page, move the six
+    rows to it, and read whether it files without an account (the old one let non-subscribers file).
+44. Autopilot asks for a login Odelia could make: autopilotCheck (src/autopilot.ts) says "Save your <site> login once"
+    for every portal that isn't open, even where accounts.ts says the business's account is Odelia's to make under the
+    agent authority (canMakeAccount, file/logic.ts), as on Washington's CCFS now. Drop that need when the business signed
+    Placetta as its agent and the host's row is "business", so the screen and the dispatcher agree.
 
 ## Log
+
+- 2026-12-14 21:00 UTC (Dec 14 afternoon, Eastern), autonomy builder: item 16's first form was the wrong start (San
+  José's sign permit is the contractor's to sign and file on SJPermits.org; Boston's form sits behind a Google sign-in),
+  so the item was rewritten and item 17 taken. Washington's Corporations and Charities Filing System now has a business
+  account row ("Entity : A general login that can be accessed by multiple users with the same email address", the
+  Secretary of State's own CCFS help, read that day), so Odelia makes the account for its 7 formation filings instead of
+  asking the team; New Jersey's Business Formation service files without one (its welcome page: an account is for a
+  business that "frequently uses" it), so its 7 filings need no account and Autopilot no longer asks the owner to save a
+  login for them. Both sentences are in proof-log and proofChecks (`account:` rows, re-read nightly). Forms whose account
+  nobody had read: 303 to 289 of 378; owner login asks under Autopilot: 7 fewer (New Jersey). Found on the way: Nebraska's
+  eDelivery page says its online filing is unavailable while it moves systems (item 43), and Autopilot asks for a login
+  on a host whose account Odelia may make (item 44). Score 8.5: two hosts settled of the many tried, since most pages
+  don't say how their account is made; the rest are listed under item 17.
 
 - 2026-12-14 17:00 UTC (Dec 14 midday, Eastern), autonomy builder: a card the owner heard of by text now counts as
   told (item 15; items 1 to 5 and 12 still wait on access, a key or a page that opens). An owner who takes texts got

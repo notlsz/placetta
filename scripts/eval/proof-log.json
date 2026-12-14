@@ -25043,5 +25043,25 @@
   "found": true,
   "sha256": "223a85235f9b5590",
   "context": "copied so that the permit application payment can be processed (if applicable). fees (if applicable) are assessed at the local county health departments. please contact the county for payment requirements. next: applications page las"
+ },
+ {
+  "id": "account:ccfs.sos.wa.gov",
+  "read": "https://www.sos.wa.gov/corporations-charities-filing-system-tools-resources",
+  "quote": "Entity : A general login that can be accessed by multiple users with the same email address.",
+  "checked": "2026-12-14",
+  "method": "curl",
+  "found": true,
+  "sha256": "6391e5fbf30a6616",
+  "context": " holder's name will appear internally as the filer for any submitted documents. entity: a general login that can be accessed by multiple users with the same email address. the business name will appear internally as the filer for any submitted documen"
+ },
+ {
+  "id": "account:nj-formation-open",
+  "read": "https://www.njportal.com/DOR/BusinessFormation/Home/Welcome",
+  "quote": "If your business frequently uses the Business Formation online service or needs to provide staff access to use a shared payment account to submit filings, you may want to consider creating an account",
+  "checked": "2026-12-14",
+  "method": "curl",
+  "found": true,
+  "sha256": "865618ccaf72f939",
+  "context": "urces get annual report filing reminders get corpwatch alerts business accounts if your business frequently uses the business formation online service or needs to provide staff access to use a shared payment account to submit filings, you may want to consider creating an account for the business formation service. in order to create an account you will need"
  }
 ]
