@@ -12999,3 +12999,18 @@ pairs of characters, with the words every permit carries (许可证, 牌照, 許
 
 **Rule.** The same as 2026-12-13's: any test of "the same text" keeps letters of every script. Look for `[^a-z0-9]`
 before shipping a comparison.
+
+## 2026-12-14: a proof read in a run moved the landing's re-read day again, and CI went red
+
+**What was wrong.** The autonomy builder's 13:00 UTC run read two agencies' sentences (src/forms/billLater.ts), wrote
+them to scripts/eval/proof-log.json with that day, and pushed without `npm run seo`. The landing, its Chinese pages,
+the editorial page and pages.xml take their "re-read on the agencies' pages" day from that log, so CI's test:seo failed
+"seo --check": five generated files out of date. The 2026-12-02 entry already says to run `npm run seo` after any change
+to the proof log; the run's own checklist (docs/AUTONOMY.md "How a run goes") didn't list it, and the run followed that.
+
+**The fix.** `npm run seo` and its committed output; and the autonomy builder's run list now names `npm run seo` and
+`npm run seo -- --check` after any change to the proof log, so the rule is where the run reads its steps.
+
+**Rules.**
+- A rule that a recurring task must follow goes in that task's own checklist, not only here.
+- After any change to `scripts/eval/proof-log.json`: `npm run seo`, then `npm run seo -- --check`, before the push.

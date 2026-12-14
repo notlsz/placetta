@@ -5,6 +5,7 @@ import { canFill, onlineOnly, ONLINE_ONLY } from "./forms/canFill";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
+import { billLaterNote } from "./forms/billLater";
 import { adoptedPng } from "./adoptedSignature";
 import { routeOf } from "./approvalRoute";
 import { whoFiles, WHO_SAYS } from "./firstRun.ts";
@@ -642,6 +643,7 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
               <div className="tot"><dt>{t("total")}</dt><dd>{feeText(app, t)}</dd></div>
             </dl>
             {fee > 0 && <p className="note">{cloud ? t("paidDirect") : t("paidAfter")}</p>}
+            {!fee && (() => { const later = billLaterNote(app.official, daysFromNow(0)); return later && <p className="note">{b(later)}</p>; })()}
           </section>
         )}
       </div>

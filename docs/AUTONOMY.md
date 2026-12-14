@@ -37,7 +37,8 @@ item in a row on one axis, one focus per screen).
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
-   npm run build:agent).
+   npm run build:agent); after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
+   committing what it writes (the landing's re-read day is read from that log, docs/LESSONS.md 2026-12-14).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
 5. Ship only when green: merge origin/main, push, watch CI on the commit, fix or revert if it fails.
 6. Add one dated line at the top of the Log: what changed, the before and after number, the score.
@@ -113,12 +114,15 @@ item in a row on one axis, one focus per screen).
 
 13. (Done 2026-12-14 09:00 UTC: a run that picks a renewal's job back up finds the renewal's claim through the job's
     earlier runs, src/renewalNews.ts renewalClaim, and ends with by when and why it waits, or that it's filed.)
-14. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
-    filings beyond inspections that were read and state nothing (SILENT, src/forms/esign.ts), and both still wait for the
-    owner because the fee isn't known until the agency invoices it. Sending the application pays nothing. Whether
-    Autopilot may send one whose bill comes later, with the bill still the owner's, widens what its limits allow, so it
-    is the founder's to decide: don't change it in a run. What a run can do: say on that card that sending costs nothing
-    and the bill comes after, with the agency's sentence.
+14. (Done 2026-12-14 13:00 UTC for what a run may do: a filing the agency bills afterwards says so on its card, in the
+    agency's words read that day, src/forms/billLater.ts: "Nothing is paid when it's sent", on the approval card's fee,
+    on the application's fee note in place of "The filing team confirms it before you pay", and as Autopilot's reason in
+    place of "The agency's fee isn't known yet"; fail closed once the sentence is 90 days unseen. Houston's food dealer
+    permit quotes its own application ("you will receive an email with your invoice, total amount due, and instructions
+    on how to make payment."), Alabama's manufactured food permit its permitting page ("Fees (if applicable) are assessed
+    at the Local County Health Departments."). Still the founder's: whether Autopilot may send a filing whose bill comes
+    later. When he says yes, give hou-food-dealer's destination payment "invoice" (the same sentence), which also counts
+    "pay the agency's bill when it comes" among the owner's touches, where today Houston's payment counts none.)
 15. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
     text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
     (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
@@ -223,6 +227,24 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-14 13:00 UTC (Dec 14 morning, Eastern), autonomy builder: a filing the agency bills afterwards now says so,
+  in the agency's words (item 14; items 1 to 5 and 12 still wait on access, a key or a page that opens). Houston's food
+  dealer permit and Alabama's manufactured food permit state nothing and pay nothing when sent, but their cards read
+  "Set by the agency" with no word on when, the application's note said the filing team confirms the fee before the
+  owner pays, and Autopilot's reason was "The agency's fee isn't known yet". Now src/forms/billLater.ts holds each
+  agency's sentence, read on 2026-12-14 (Houston's own application PDF: "you will receive an email with your invoice,
+  total amount due, and instructions on how to make payment."; Alabama's permitting page: "Fees (if applicable) are
+  assessed at the Local County Health Departments."), with billed-later rows in proof-dump, proof-log and proofChecks,
+  and the card, the fee note and Autopilot's reason say "Nothing is paid when it's sent", quoting it, only while the
+  sentence was seen within 90 days. Autopilot's outcome is unchanged (still the owner's tap, by the item's own limit).
+  Before, after: cards that say what sending costs, 0 of 2, now 2 of 2; the team's fee confirmation promised on them,
+  2, now 0; owner taps unchanged. Tests: 9 new in scripts/autopilot-test.ts (the reason with and without single-use
+  cards, the stale sentence falling back, a form with no sentence, each sentence in the proof checks and quoted).
+  Approval card checked at 375, 768 and 1280 with Houston's form in a scratch sample build; fit-check and --align clean.
+  CI first failed on test:seo (the new sentences moved the landing's re-read day, and npm run seo wasn't run: lesson
+  added, and the run list above now names it); fixed in the next commit. Score 8/10: what it costs is said before the tap, cited and fail closed, but the owner still taps, since sending a
+  filing whose bill comes later is the founder's call.
 
 - 2026-12-14 09:00 UTC (Dec 14 early morning, Eastern), autonomy builder: a renewal picked back up now ends with what
   it came to (item 13; items 1 to 5 still wait on access, a key or a page that opens, and 12 on a page that opens). When

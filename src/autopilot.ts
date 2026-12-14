@@ -4,6 +4,7 @@ import { audit, isBlank } from "./core";
 import { formById } from "./forms/registry";
 import { routeOf } from "./approvalRoute";
 import { ownerOnly, paymentOf, signPath, signRule, siteOf, SIGN_WHY, tapWhy, type SignPath } from "./forms/esign";
+import { billLaterWhy } from "./forms/billLater";
 import { detectInjection } from "./security/detect";
 import { takesRenewal } from "./renewCarry";
 import { preflight } from "./smart";
@@ -187,7 +188,7 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
     else if (fee === null && o.issuing && !!paymentOf(form) && !["none", "in_person"].includes(paymentOf(form)!)) {
       if ((o.month ?? monthUsed(w, o.now)) + g.capFiling > g.capMonth) needs.push({ kind: "cap", why: B(`Its fee isn't known yet, and your ${money(g.capFiling)} per-filing cap would take this month past your ${money(g.capMonth)} monthly cap.`, `费用尚未确定，按单项上限 ${money(g.capFiling)} 计将超过每月上限 ${money(g.capMonth)}。`) });
       else passed.push("fee cap (held by the card)");
-    } else if (fee === null) needs.push({ kind: "cap", why: B("The agency's fee isn't known yet, so it can't be held to your cap.", "机构费用尚未确定，无法对照您的上限。") });
+    } else if (fee === null) needs.push({ kind: "cap", why: billLaterWhy(form, o.now.slice(0, 10)) ?? B("The agency's fee isn't known yet, so it can't be held to your cap.", "机构费用尚未确定，无法对照您的上限。") });
     else if (fee > g.capFiling) needs.push({ kind: "cap", why: B(`The fee (${money(fee)}) is over your ${money(g.capFiling)} per-filing cap.`, `费用（${money(fee)}）超过您的单项上限 ${money(g.capFiling)}。`) });
     else if ((o.month ?? monthUsed(w, o.now)) + fee > g.capMonth) needs.push({ kind: "cap", why: B(`It would take this month's Autopilot fees past your ${money(g.capMonth)} monthly cap.`, `会使本月自动驾驶费用超过您的每月上限 ${money(g.capMonth)}。`) });
     else passed.push("fee cap");

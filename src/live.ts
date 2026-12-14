@@ -106,6 +106,7 @@ import type { Application, Approval, Change, CheckItem, Doc, Field, FactGroup, I
 import { emptyBook, memoryBrief, remember as rememberFact, searchChats, searchMemory } from "./memory";
 import { contactFor } from "./recall";
 import { daysFromNow, money, nowIso } from "./time";
+import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
@@ -1236,7 +1237,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         S("shaping", L(`${twin ? "Verifying" : "Preparing"} the ${/^[A-Z][a-z]/.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name}`, `${twin ? "核实" : "准备"}${name}`), domainOf(url) || undefined);
         const app: Application = off ? {
           id, name: off.title, agency: off.agency, level, status, next: str(i.next_step) ? same(str(i.next_step, 200)) : undefined, official: off.id, ...(currency !== "USD" ? { currency } : {}),
-          fees: [{ label: L("Government fee", "政府规费"), amount: fee, ...(off.fee == null ? { tbd: true } : {}) }], feeNote: off.feeNote ?? (off.fee == null ? L("Set by the agency's fee schedule. The filing team confirms it before you pay.", "按机构收费标准计算，团队会在您付款前确认。") : L("The agency's published fee. The filing team confirms it before you pay.", "机构公布的费用，团队会在您付款前确认。")),
+          fees: [{ label: L("Government fee", "政府规费"), amount: fee, ...(off.fee == null ? { tbd: true } : {}) }], feeNote: off.feeNote ?? billLaterNote(off.id, daysFromNow(0)) ?? (off.fee == null ? L("Set by the agency's fee schedule. The filing team confirms it before you pay.", "按机构收费标准计算，团队会在您付款前确认。") : L("The agency's published fee. The filing team confirms it before you pay.", "机构公布的费用，团队会在您付款前确认。")),
           est: off.takes ?? (str(i.processing_time) ? same(str(i.processing_time, 120)) : B("To be confirmed", "待确认")), renews: off.renews,
           source: { label: domainOf(off.info), url: off.info }, form: same(off.form), fields, checklist,
         } : {

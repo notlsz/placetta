@@ -25023,5 +25023,25 @@
   "found": true,
   "sha256": "49f7f48769e82132",
   "context": "nly one application fee (the highest one) will be charged. annual fees overview annual fees are charged each year and must be paid to keep a license active for the following year. the annual fee for the first year of operation of a new license is due at the t"
+ },
+ {
+  "id": "billed-later:hou-food-dealer",
+  "read": "https://www.houstonhealth.org/media/14901/download",
+  "quote": "you will receive an email with your invoice, total amount due, and instructions on how to make payment.",
+  "checked": "2026-12-14",
+  "method": "curl",
+  "found": true,
+  "sha256": "d086d81b00b59c1e",
+  "context": "applications can be submitted via email at food-coo@houstontx.gov. please note, you will receive an email with your invoice, total amount due, and instructions on how to make payment. the fees will be determined based on risk based inspection assessment and the c"
+ },
+ {
+  "id": "billed-later:al-adph-mfp",
+  "read": "https://www.alabamapublichealth.gov/foodsafety/mfp/permitting.html",
+  "quote": "Fees (if applicable) are assessed at the Local County Health Departments.",
+  "checked": "2026-12-14",
+  "method": "curl",
+  "found": true,
+  "sha256": "223a85235f9b5590",
+  "context": "copied so that the permit application payment can be processed (if applicable). fees (if applicable) are assessed at the local county health departments. please contact the county for payment requirements. next: applications page las"
  }
 ]
