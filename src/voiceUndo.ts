@@ -1,5 +1,5 @@
-import { B, type Bi } from "./bi";
-import { simp } from "./zhFold";
+import { B, type Bi } from "./bi.ts";
+import { simp } from "./zhFold.ts";
 
 /* ------------------------------------------------------------------ *
  * Undo by voice. Someone who approved aloud with their hands busy (src/
@@ -110,6 +110,16 @@ export function undoByName(text: string): SaidUndo | null {
   if (!z) return null;
   const name = zhName(z[1]);
   return name && !/^(它|佢|全部|所有|都|两个)/.test(name) ? { all: false, firm: true, name } : null;
+}
+
+/** An undo by text (supabase/functions/odelia-sms, agent-run "text_undo"): "undo", "undo it", "don't send it", "undo
+ *  all", "撤销", or one by its name ("undo the seller's permit", "撤销销售许可证"). Only a firm one: "wait" and "hold on"
+ *  count aloud right after an approval given aloud, and a text has no such moment, so they stay Odelia's. The carriers'
+ *  own words ("STOP", "CANCEL", "别再发了") never get here: odelia-sms answers them as an opt-out first. */
+export function textUndoSaid(text: string): SaidUndo | null {
+  const said = saidUndo(text);
+  if (said) return said.firm ? said : null;
+  return undoByName(text);
 }
 
 // the filler stripped before a name, without "no", "now" or "wait", which can be part of one

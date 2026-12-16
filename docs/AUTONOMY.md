@@ -153,9 +153,9 @@ item in a row on one axis, one focus per screen).
 20. (Done 2026-12-16 09:00 UTC: "stop", "cancel that", "停下", "算了" as the whole message while she works, typed or said
     in a Talk conversation (its new stop_task), press the Stop button's own call at once and she says how far the job got
     and what is still counting down, src/voiceStop.ts. Remainder, now items 48 and 49.)
-21. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
-    odelia-sms for how a reply finds its owner, and let the same words reach the file function's undo within the window,
-    for an owner's own number only.
+21. (Done 2026-12-16 13:00 UTC: "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's
+    permit") texted from an owner's verified number takes a held send back with the Undo button's own step, for an owner
+    of that workspace only (agent-run text_undo, src/textUndo.ts). Remainder, now items 50 and 51.)
 22. A reply with files from an owner with no mailbox connected: the card can't go until they connect one, since only
     their own mailbox carries it (src/App.tsx approve). The agency outbox already sends from Odelia's address under the
     agent authorization; let the owner's tap on that one card send it the same way, held for the undo window, without
@@ -261,7 +261,7 @@ item in a row on one axis, one focus per screen).
     or the playbook's country), and test both together.
 47. Take back by name in the Updates list and by text: the same names typed in the chat ("undo the seller's permit"
     typed, not said) go to the model, which has no tool to undo a held send. Give Odelia's typed path the same match
-    (only while something is held, only an undo, never an approval) and let item 21's text reply use heldByName too.
+    (only while something is held, only an undo, never an approval); the text reply already does (item 21).
 48. Stop the jobs beside the chat's: "stop" stops the chat's own run; a job started while another ran (App.tsx
     alongside, up to three at once) and a split job's stores carry on, as they do for the Stop button. Let "stop all",
     "stop the Irvine job" or "停止尔湾店的工作" reach the Work list's own Stop (stopJob) for them, one by its name as
@@ -269,8 +269,33 @@ item in a row on one axis, one focus per screen).
 49. The microphone while she works: the composer's mic is disabled while a job runs (src/Composer.tsx, disabled={busy}),
     so a "stop" or an "undo" can be typed or said in a Talk conversation, but not dictated. Let the mic open while she
     works for those two only (saidStop, saidUndo, undoByName), and anything else said goes the way a typed message does.
+50. Too late by text: past the undo window, the app's undo said aloud falls back to Stop until the filing reaches the
+    agency (App.tsx takeBack "stop"), but an "undo" texted then only hears "Too late to take back". Give text_undo the
+    file function's stop for an owner (a server path for it, since stop needs their sign-in today), and say which one
+    still reached the agency.
+51. "别发" while a send is held: odelia-sms reads "别发" and "别再发了" as a texting opt-out (OPT_OUT_PHRASE, before
+    anything else), so an owner who texts it to stop a filing is unsubscribed and the filing goes. Read the carriers' own
+    opt-out rules that day (CTIA's messaging principles, Telnyx's and Linq's pages); if a reply to a held send may be
+    read as about the send, answer it as an undo and ask whether they also meant to stop texts, else keep the opt-out
+    and say in the approval text to reply 撤销.
 
 ## Log
+- 2026-12-16 13:00 UTC (Dec 16 morning, Eastern), autonomy builder: undo by text (item 21; items 1 to 5, 12, 16 and 17
+  still wait on the founder, a key or a page that opens). An owner who approved, in the app, from a text's link or with
+  "YES 4821", now replies "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's permit",
+  "撤销销售许可证") from their own verified number while the send waits out its window, and it comes back through the
+  Undo button's own step (the database's undo_held_filing, under the row lock), with the card open again as the app's
+  Undo leaves it (src/core.ts takenBack, now shared with App.tsx). The words are the voice undo's (src/voiceUndo.ts
+  textUndoSaid: firm ones and names only; "wait" stays Odelia's), so the latest one, all, or the one its name fits; two
+  that fit are named and asked about. Only an owner of the filing's workspace takes it back; with nothing held the text
+  goes to Odelia as before; the carriers' STOP and CANCEL are still read first; a stranger reaches nothing (agent-run
+  text_undo, odelia-sms; 48 new checks in scripts/text-undo-test.ts, a routing test in odelia-sms/index_test.ts). The
+  approval-by-text reply now says "Reply UNDO to take it back before it leaves" in place of "undo it in Placetta".
+  Before: open the app, find Updates, tap Undo (1 screen, 1 tap, inside 10 minutes, from a phone that had only the
+  text). After: 0 screens, one reply. Compared with Gmail's Undo Send and Poke's and Lindy's iMessage agents, which take
+  back by a reply in the thread. Score 9: the window's end (Stop by text) and "别发", read as a texting opt-out, are items
+  50 and 51.
+
 - 2026-12-16 09:00 UTC (Dec 16 early morning, Eastern), autonomy builder: "stop" while Odelia works now stops her
   (item 20; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). "Stop", "cancel that",
   "never mind", "停下", "算了" as the whole message while a job runs presses the Stop button's own call at once, and she

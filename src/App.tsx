@@ -9,7 +9,7 @@ import { expediteStep } from "./expedite";
 import { expediteOptions, extraFee } from "./forms/expedite";
 import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
-import { blockersSay, confirmChange, readyToFile } from "./core";
+import { blockersSay, confirmChange, readyToFile, takenBack } from "./core";
 import { openLocations } from "./replicate";
 import { emptyBook } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
@@ -1578,11 +1578,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const f = filingsRef.current.find(x => x.id === id);
       try {
         await (how === "undo" ? api.undoFiling : api.stopFiling)(cloud.wsId, id);
-        if (f) setWs(x => {
-          const back = [...x.closed].reverse().find(a => a.kind === "file" && a.app === f.app_id);
-          const w2 = setApp(f.app_id, { status: "ready", next: how === "undo" ? B("Undone before it was sent. Approve again when you're ready", "已在发送前撤销，准备好后可再次批准") : B("Stopped before it was sent. Approve again when you're ready", "已在发送前停止，准备好后可再次批准") })(x);
-          return back ? { ...w2, approvals: [back, ...w2.approvals.filter(a => a.id !== back.id)], closed: w2.closed.filter(a => a.id !== back.id) } : w2;
-        });
+        if (f) setWs(takenBack(f.app_id, how));
         await refresh();
         if (!quiet) say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
         return "back";

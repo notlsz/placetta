@@ -199,6 +199,11 @@ export type TextApproveIO = {
 export declare const NOT_BY_TEXT: Bi;
 export declare function textApprovable(a: unknown): boolean;
 export declare function textApprove(w: Workspace, apId: string, io: TextApproveIO, o: { by: string; now: string; lang?: "en" | "zh" }): Promise<{ patch: (w: Workspace) => Workspace; say: Bi; filed?: string; waiting?: boolean }>;
+// Undo by text (src/textUndo.ts)
+export type HeldRow = { id: string; workspace_id: string; app_id: string; title: Bi; approved_at?: string | null; send_after?: string | null };
+export type TextUndoIO = { held(): Promise<HeldRow[]>; undo(row: HeldRow): Promise<"back" | "gone" | "owner" | "failed"> };
+export declare function textUndo(text: string, io: TextUndoIO): Promise<Bi | null>;
+export declare function takenBack(appId: string, how: "undo" | "stop"): (w: Workspace) => Workspace;
 
 // Odelia's shield (src/security)
 export type Actor = { id: string | null; role: "owner" | "admin" | "member" | "viewer" | "staff" | "system" };

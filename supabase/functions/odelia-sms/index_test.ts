@@ -193,6 +193,48 @@ Deno.test("approval by text: YES and the code goes to agent-run as that owner; t
   eq(asked.action, undefined);
 });
 
+Deno.test("undo by text: the owner's undo goes to agent-run as them; nothing held goes to Odelia; STOP and CANCEL stay the carriers'", async () => {
+  fresh();
+  let asked: Record<string, unknown> = {};
+  agentRun = (b) => { asked = b; return new Response(JSON.stringify(b.action === "text_undo" ? { applies: true, say: { en: "Taken back: File the sign permit. Nothing was sent.", zh: "已撤回：提交招牌许可。" }, workspace_id: WS } : { id: crypto.randomUUID() }), { status: b.action === "text_undo" ? 200 : 202 }); };
+  await linq(OWNER, "Undo");
+  eq([asked.action, asked.user_id, asked.reply_to, asked.text], ["text_undo", OWNER_ID, OWNER, "Undo"]);
+  eq(textsTo(OWNER), ["Taken back: File the sign permit. Nothing was sent."], "the answer, on the line they wrote to");
+  eq(sent.filter((x) => x.path === "/functions/v1/agent-run").length, 1, "no run started beside it");
+  // by its name, and in Chinese
+  sent = []; asked = {};
+  await linq(OWNER, "撤销招牌许可");
+  eq([asked.action, asked.text], ["text_undo", "撤销招牌许可"]);
+  // nothing held (agent-run says it isn't an undo now): it goes to Odelia as a message
+  sent = []; asked = {};
+  let calls: string[] = [];
+  agentRun = (b) => { calls.push(String(b.action)); asked = b; return new Response(JSON.stringify(b.action === "text_undo" ? { applies: false } : { id: crypto.randomUUID() }), { status: b.action === "text_undo" ? 200 : 202 }); };
+  await linq(OWNER, "undo");
+  eq(calls, ["text_undo", "start_as"], "not an undo now: Odelia answers it");
+  // agent-run unreachable: they hear it couldn't, and no run starts while the send counts down
+  sent = []; calls = [];
+  agentRun = (b) => { calls.push(String(b.action)); return new Response("{}", { status: 500 }); };
+  await linq(OWNER, "don't send it");
+  eq(calls, ["text_undo"]);
+  ok(/Tap Undo in Updates/.test(textsTo(OWNER)[0] ?? ""), textsTo(OWNER).join(" | "));
+  // what isn't an undo never asks agent-run about one
+  sent = []; calls = [];
+  agentRun = (b) => { calls.push(String(b.action)); return new Response(JSON.stringify({ id: crypto.randomUUID() }), { status: 202 }); };
+  await linq(OWNER, "wait");
+  await linq(OWNER, "What's due this month?");
+  eq(calls, ["start_as", "start_as"]);
+  // CANCEL alone is the carriers' opt-out word: they opt out, as the carriers require, and undo nothing
+  calls = [];
+  await linq(OWNER, "CANCEL");
+  ok(db.rows("phone_links")[0].opted_out_at, "CANCEL opts out");
+  eq(calls, [], "and asks agent-run nothing");
+  // a stranger's undo reaches nothing
+  fresh(); calls = [];
+  agentRun = (b) => { calls.push(String(b.action)); return new Response("{}", { status: 200 }); };
+  await linq(STRANGER, "undo");
+  eq(calls, [], "a number nobody linked undoes nothing");
+});
+
 Deno.test("the injection rules score what comes in: aimed at an AI is held back, suspicious only reads and drafts", async () => {
   fresh();
   let asked: Record<string, unknown> = {};

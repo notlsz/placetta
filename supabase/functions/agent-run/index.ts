@@ -44,7 +44,7 @@ import { CHAT_JOBS_PER_HOUR, chatRateLimited, chatToOk, MAX_TOOLS, NOT_CHARGED_E
 import { gate, record, saverLine, saverNoticeDue } from "../_shared/ai_gate.ts";
 import { VIDEO_MODEL, watchVideo } from "../_shared/video.ts";
 import { appLink, appOrigin, normalizePhone, SAY, splitSms } from "../_shared/odelia.ts";
-import { linkOf, logMessage, mayUseAgent, textUser } from "../_shared/odelia_db.ts";
+import { linkOf, logMessage, mayUseAgent, textUser, workspacesOf } from "../_shared/odelia_db.ts";
 import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/mail.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
@@ -55,6 +55,7 @@ import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
 import { approvalCode } from "../_shared/odelia_db.ts";
 import { NOT_BY_TEXT, textApprovable, textApprove, type TextApproveIO } from "./agent.js";
+import { type HeldRow, takenBack, textUndo } from "./agent.js";
 import { selftest, SELFTEST_NAMES } from "./selftest.ts";
 import { type Bot, CHAT_KINDS, type ChatTo, chatReply, isChatKind, type SlackBot } from "../_shared/bots.ts";
 import { answerBlocks, type ItemRef, slackEphemeral, slackPostBlocks } from "../_shared/slack.ts";
@@ -1290,6 +1291,17 @@ async function approveByText(uid: string, number: string, code: string): Promise
   if (!card || !textApprovable(card)) return { say: card ? NOT_BY_TEXT : APPROVE_SAY.none, workspace_id: ws };
   const { data: u } = await admin.auth.admin.getUserById(uid);
   const out = await textApprove(first.w, apId, textApproveIO(ws, uid), { by: String(u?.user?.email ?? "you"), now: new Date().toISOString() });
+  await patchWorkspace(ws, out.patch, read).catch((e) => console.error("text approve save", ws, String(e).slice(0, 120)));
+  return { say: out.say, workspace_id: ws, ...(out.filed ? { filed: out.filed } : {}) };
+}
+
+/** A change made by text, saved onto the newest copy of the workspace (saveOnto: re-read and re-applied on a clash). */
+async function patchWorkspace(ws: string, patch: (w: Workspace) => Workspace, read?: () => Promise<{ w: Workspace; version: string } | null>) {
+  read ??= async () => {
+    const { data: fresh, error: e } = await admin.from("workspaces").select("name, state, updated_at").eq("id", ws).maybeSingle();
+    if (e) throw err("save_failed", "Couldn't read the workspace: " + e.code);
+    return fresh?.updated_at ? { w: normalizeState(String(fresh.name ?? ""), fresh.state ?? {}), version: String(fresh.updated_at) } : null;
+  };
   await saveOnto<Workspace>({
     tries: SAVE_TRIES, read,
     async write(next, version) {
@@ -1297,8 +1309,37 @@ async function approveByText(uid: string, number: string, code: string): Promise
       if (e) throw err("save_failed", "save failed: " + e.code);
       return !!saved?.length;
     },
-  }, out.patch).catch((e) => console.error("text approve save", ws, String(e).slice(0, 120)));
-  return { say: out.say, workspace_id: ws, ...(out.filed ? { filed: out.filed } : {}) };
+  }, patch);
+}
+
+/** "undo", "撤销" or "undo the seller's permit" from an owner's verified number (odelia-sms), while a send waits out its
+ *  undo window: the Undo button's own step (undo_held_filing), on what is held in every workspace they're on; only an
+ *  owner of that workspace takes one back (src/textUndo.ts). applies false: not an undo now, so it goes to Odelia. */
+async function undoByText(uid: string, number: string, text: string): Promise<{ applies: boolean; say?: { en: string; zh: string }; workspace_id?: string }> {
+  const link = await linkOf(admin, uid);
+  if (!link?.verified_at || link.opted_out_at || link.number !== number) return { applies: false };
+  const mine = await workspacesOf(admin, uid);
+  if (!mine.length) return { applies: false };
+  const owner = new Set(mine.filter((m) => m.role === "owner").map((m) => m.id));
+  let touched: string | undefined;
+  const say = await textUndo(text, {
+    async held() {
+      const { data, error } = await admin.from("filings").select("id, workspace_id, app_id, title, approved_at, send_after").in("workspace_id", mine.map((m) => m.id))
+        .eq("agent_state", "held").is("submit_clicked_at", null).order("approved_at", { ascending: false }).limit(20);
+      if (error) throw new Error("held filings: " + error.code);
+      return (data ?? []) as HeldRow[];
+    },
+    async undo(r) {
+      if (!owner.has(r.workspace_id)) return "owner";
+      const { error } = await admin.rpc("undo_held_filing", { p_id: r.id, p_by: `text:${uid}` });
+      if (error) return /too_late/.test(error.message ?? "") ? "gone" : "failed";
+      touched = r.workspace_id;
+      // the card is open again, as the app's Undo leaves it
+      await patchWorkspace(r.workspace_id, takenBack(r.app_id, "undo")).catch((e) => console.error("text undo save", r.workspace_id, String(e).slice(0, 120)));
+      return "back";
+    },
+  });
+  return say ? { applies: true, say, workspace_id: touched ?? link.last_workspace_id ?? mine[0].id } : { applies: false };
 }
 
 /** Owners who asked for texts and said not to email them hear about finished work by text instead (the outbox holds
@@ -1480,6 +1521,15 @@ export async function handle(req: Request): Promise<Response> {
     if (!UUID.test(uid) || !/^\d{4}$/.test(code) || !number) return fail(400, "bad_request", "user_id, reply_to and a 4-digit code are required.");
     try { return json(200, await approveByText(uid, number, code)); }
     catch (e) { console.error("text approve", String((e as Error)?.message ?? e).slice(0, 160)); return fail(500, "upstream_error", "Couldn't approve it."); }
+  }
+
+  // text_undo: an owner texted "undo" or "撤销" from their verified number (odelia-sms), with the monitor key
+  if (action === "text_undo") {
+    if (!(await monitorKeyOk(req))) return fail(401, "unauthorized", "unauthorized");
+    const uid = String(body.user_id ?? ""), text = String(body.text ?? "").slice(0, 200), number = normalizePhone(body.reply_to);
+    if (!UUID.test(uid) || !text.trim() || !number) return fail(400, "bad_request", "user_id, reply_to and text are required.");
+    try { return json(200, await undoByText(uid, number, text)); }
+    catch (e) { console.error("text undo", String((e as Error)?.message ?? e).slice(0, 160)); return fail(500, "upstream_error", "Couldn't undo it."); }
   }
 
   if (action === "continue" || action === "watchdog" || action === "watch" || action === "selftest" || action === "learn" || action === "settle" || action === "team") {
