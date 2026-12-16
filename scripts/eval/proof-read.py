@@ -219,7 +219,10 @@ def text_of(url, ua=UA, lang=None):
 WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id|"
                   # a site answering 200 with its stand-in while it is down: French customs' "Portail de secours" stood where
                   # the EORI page is on 2026-12-09 and was read as "the sentence is gone"
-                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance|"
+                  r"portail de secours|temporarily (?:unavailable|offline|out of service)|(?:under|down for|en cours de) maintenance|"
+                  # an agency that took its systems offline: Mississippi's MDES answered every address with "MDES Services are
+                  # Offline ... will remain unavailable until further notice" from 2026-12-15, held here only by the page's length
+                  r"(?:services?|systems?|website|site|portal) (?:is|are) (?:currently |temporarily )?offline|(?:taken|took|brought) [^.]{0,80}offline|unavailable until further notice|"
                   # the same stand-in in the site's own language: Poland's Biznes.gov.pl answered 200 with "Prace serwisowe:
                   # Strona Biznes.gov.pl jest czasowo niedostępna" on 2026-12-11 and its KRS sentence was called gone
                   r"prace serwisowe|czasowo niedost\u0119pn|przerwa techniczna|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|"

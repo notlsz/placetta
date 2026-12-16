@@ -101,6 +101,18 @@ export function gatePage(html: string): boolean {
   return t.length < 3000 && GATE.test(t);
 }
 
+/** A site answering 200 with its own notice that it is down: a maintenance stand-in in the site's language (French
+ *  customs' "Portail de secours", Poland's "Prace serwisowe"), or an agency that took its systems offline (Mississippi's
+ *  MDES after an attack, from 2026-12-15: "MDES Services are Offline", on every address of its site). The sentence
+ *  wasn't read, which is not the rule changing: read as drift, the Mississippi notice failed the nightly two nights
+ *  running. Short pages only, so a real page that mentions maintenance is still read. The same words as WALL's stand-ins
+ *  in scripts/eval/proof-read.py: the two readers judge the same pages. */
+const DOWN = /portail de secours|temporarily (?:unavailable|offline|out of service)|(?:under|down for|en cours de) maintenance|(?:services?|systems?|website|site|portal) (?:is|are) (?:currently |temporarily )?offline|(?:taken|took|brought) [^.]{0,80}offline|unavailable until further notice|prace serwisowe|czasowo niedost\u0119pn|przerwa techniczna|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|temporairement indisponible|(?:en|em|in) (?:mantenimiento|manuten\u00e7\u00e3o|manutenzione)|temporalmente (?:no disponible|fuera de servicio)|temporariamente indispon\u00edvel|temporaneamente non disponibile|tijdelijk niet beschikbaar|\u30e1\u30f3\u30c6\u30ca\u30f3\u30b9\u4e2d|\u7cfb\u7edf\u7ef4\u62a4|\u7cfb\u7d71\u7dad\u8b77|\u7f51\u7ad9\u7ef4\u62a4|\uc810\uac80 ?\uc911|bak\u0131m \u00e7al\u0131\u015fmas\u0131/i;
+export function downPage(html: string): boolean {
+  const t = pageWords(html);
+  return t.length < 6000 && DOWN.test(t);
+}
+
 /** The proof log's verdict on each sentence (scripts/eval/proof-log.json, npm run proof:read): one it last saw only in a
  *  browser or by WebFetch, because a plain reader gets the page without it, is marked browser and judged by that day
  *  (the earlier of it and the proof's own), so sweepFinding never reads it as changed and flags it before it lapses.
@@ -137,6 +149,12 @@ export function sweepFinding(p: Proofed, page: Page, today: string, staleDays = 
   if (quote && !words.includes(quote) && notFoundPage(page.text))
     return { kind: "unreachable", severity: "medium", source: p.url, subject: p.id, repro: `GET ${p.url} answered with the site's own "not found" page on ${today}; the sentence was last seen ${p.checked}${lapses > 0 ? ` and stops being stated in ${lapses} days` : " and is no longer stated"}.`,
       fix: `Find where the agency moved ${p.url} (its site map, its search, its document library), read the sentence there and point ${p.id}'s proof, links and filing route at the new address. If the agency no longer says it anywhere, let the rule stop being stated.` };
+  // the site says it is down (maintenance, or its systems taken offline): nothing was read today. Quiet while the
+  // sentence is fresh, and a person is sent three weeks before it lapses, since an outage "until further notice" can
+  // outlast the 90 days.
+  if (quote && !words.includes(quote) && downPage(page.text))
+    return { kind: "unreachable", severity: age >= staleDays - 21 ? "medium" : "low", source: p.url, subject: p.id, repro: `GET ${p.url} answered with the site's own notice that it is down on ${today}; the sentence was last seen ${p.checked}${lapses > 0 ? ` and stops being stated in ${lapses} days` : " and is no longer stated"}.`,
+      fix: age >= staleDays - 21 ? `The agency's site has been down since before the sentence aged. Read the rule on another official page (the statute, the agency's parent department) and point ${p.id}'s proof there, or let it stop being stated; and check whether ${p.id} can still be filed while the site is down.` : "Nothing changes: the page is re-read on the next sweep. While the notice stands, the agency's online filing may be down too." };
   // the site sends a link from outside to a notice: anyone who follows Placetta's link meets it too, so a person re-points
   // the proof and the link now (medium), whatever the sentence's age. Read as drift, three Japanese visa rules failed the
   // nightly on 2026-12-06 (docs/LESSONS.md).

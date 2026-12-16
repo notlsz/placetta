@@ -13143,6 +13143,29 @@ the story, claim by claim.
 **Rule.** A fact about a real person, a company or a result goes on a page only with its source named beside the story
 in that page's comment, read the day it is written. No source, no sentence.
 
+## 2026-12-16: an agency took its site offline, and the nightly sweep called its rule changed
+
+**What happened.** Mississippi's MDES took its unemployment system and its whole site offline after an attack; from
+December 15 every address answers 200 with "MDES Services are Offline ... will remain unavailable until further
+notice". The nightly Quality sweep read that page for the employer FAQ, did not find the Form UI-1 sentence, and
+reported the rule as changed, high: the job went red two nights running (issues #270 and #271), over a rule that had
+not changed.
+
+**Why.** The two readers did not hold the same rule. The re-read (scripts/eval/proof-read.py) knows a site's stand-in
+while it is down, in nine languages, and kept the sentence here only because the notice is short; the sweep
+(src/qa/sweep.ts) had not-found pages and start-from-home notices but no rule for a site that says it is down, and
+neither knew "offline". The 2026-12-09 fix (French customs' stand-in) went into one reader only.
+
+**The fix.** `downPage` in src/qa/sweep.ts, with the same words as the re-read's: a short page that says the site is
+under maintenance, temporarily unavailable or offline is a page not read. Low while the sentence is fresh, medium
+three weeks before it lapses, since "until further notice" can outlast the 90 days. The re-read's list gained the
+offline words, so the notice is held by what it says and not by its length.
+
+**Rules.**
+- A rule about what counts as "the page was not read" goes into both readers in the same change, with one property
+  that asks both (`npm run test:lessons`, "a site's own notice that it is down").
+- A site that is down is not a changed rule; it is also not nothing: while the notice stands the agency's online
+  filing may be down too, and the sweep's line says so.
 ## 2026-12-16: a filler word ate half of a name (autonomy builder, caught before shipping)
 
 **What happened.** Taking a held send back by its name ("取消尔湾店的卫生许可申请") read the name as 尔湾店的卫生许可申:

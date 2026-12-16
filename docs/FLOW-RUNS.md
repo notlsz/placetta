@@ -312,6 +312,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the destinations a re-read like the proofs' (each `source` fetched, a redirect to another path or a not-found page
   named), and a quoted line where the comment already carries one.
 
+- Mississippi's unemployment tax account while MDES is offline (2026-12-16): the agency took its site and its tax
+  portal (accessmstax.mdes.ms.gov) down after an attack, "until further notice". The plan still sends a Mississippi
+  employer to that portal and says nothing of the outage; the row's other way in (the local tax field
+  representative) still stands. To do: when the sweep finds a site's own down notice on a row's page, have the plan
+  row say the agency's site is down as of that day (from the sweep's finding, never typed in by hand), and take it
+  off when the page reads again. Check each run whether the notice still stands.
+
 ## Waiting on the founder
 
 - California's processed food registration (2026-12-15): CDPH rebuilt its site and its robots.txt turns every
@@ -355,6 +362,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-16, the fixing task (04:48 UTC): the nightly Quality job was red over a rule that had not changed, and
+  the sweep now reads a site that is down as down; nothing in the walk stopped. No watch or walk issue open; CI was
+  green on main at the start (552b80154), and the sweep and its coverage check held before and after the change
+  (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late: the jurisdiction watch and the log
+  export, 6.9 h each, and the sentinel, 5 h. Quality had failed two nights (#270, #271) on one high finding:
+  Mississippi's unemployment tax FAQ "no longer says" the Form UI-1 sentence. It does not say anything: MDES took its
+  systems offline after an attack and every address of mdes.ms.gov answers 200 with "MDES Services are Offline ...
+  unavailable until further notice" (read again this run). The re-read kept the sentence only because the notice is
+  short; the sweep had no rule for a site that says it is down. Both readers now hold one (`downPage` in
+  src/qa/sweep.ts, the same words in proof-read.py's `WALL`): low while the sentence is fresh, medium three weeks
+  before it lapses; on today's page the sweep answers "unreachable, low" for ms-mdes-ui, so tonight's Quality run
+  has no high finding from it. Lesson and property added (docs/LESSONS.md, 2026-12-16). The re-read (dated
+  2026-12-16): 2,521 sources, 2,385 found with curl this run, 44 by WebFetch and 12 in a browser on their listed
+  days, 82 not read this run and carried on their last-seen day, the same five behind a not-found page (California's
+  two processed food pages, with the founder, and Seychelles's three). None lost, none set back. Not widened: the
+  00:48 run widened today. Every suite passed with the change: sectors, agent, lessons (714 properties), home,
+  smart, edges, invariants, jurisdictions, registry, accuracy, 905 deno tests, the type check, the build, the leak
+  check and test:seo (268); the guides, their dates and the landing's re-read day were rebuilt. Another session
+  pushed twice during the run: its first three commits (Odelia's undo by name, Zoe Atkin's story) were merged and
+  every suite run again on the merged tree; its last (7d5aade3b, the landing and news pages only) was merged and
+  the checks that read the site run again (test:seo, test:agent, the type check, seo --check). "Production probe
+  failing" (#263) stays open, as the line below says.
 - 2026-12-16, the fixing task (00:48 UTC): one source sentence had left its page and is read again; nothing in the
   walk stopped. No watch or walk issue open; CI was green on main at the start (ea27b66bd, the newest run), and the
   hourly watch had passed on ae98ebb67. The sweep and its coverage check held before and after the change (484
