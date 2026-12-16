@@ -13193,3 +13193,17 @@ rows drew as white boxed cards while the others did not; a screenshot showed it.
 - A component's class names carry its own prefix, modifiers included. A bare word on an element is a claim on every
   stylesheet in the app.
 
+## 2026-12-16: a Latin name ran into the Chinese around it in Odelia's suggestions
+
+**What happened.** A suggestion read "我可以提醒Marco D.续期食品保护证书", with no space either side of the name, while
+every other line on the screen set Latin words off ("法拉盛 Main St 店"). It had been so since the suggestions were
+written; it was seen in the final screenshot of the Tasks panel, where the suggestions sit in a row of their own.
+
+**Why.** The sentence was a template with the name dropped into it, and the template was written with a Chinese name
+in mind. Nothing looked at the sentence once a Latin name was in it.
+
+**Rules.**
+- A value dropped into a Chinese sentence is set by what it is: a name in Latin letters takes a space each side
+  (`inZh`, src/ideas.ts); a Chinese name is set close.
+- Read a template with each kind of value it can hold, in the language it is shown in, before calling it done.
+

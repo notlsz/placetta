@@ -181,6 +181,10 @@ export function taskBoardTests(ok: Ok) {
     const sg = render(ws, lang, { view: "suggested" });
     ok(count(sg, /class="tk-row tk-idea/g) === bd.suggested.length && count(sg, /class="tk-row tk-starter/g) === 3, `${lang}: Suggested lists her offers, then three jobs she knows`, [count(sg, /class="tk-row tk-idea/g), count(sg, /class="tk-row tk-starter/g)]);
   }
+  // a Latin name inside a Chinese sentence takes a space each side ("提醒 Marco D. 续期"), as the rest of the app sets
+  // one: the Suggested rows once read "提醒Marco D.续期"
+  const tight = ideas(ws, today).flatMap(i => [i.title.zh, i.why.zh, i.ask.zh]).filter(x => /[\u4e00-\u9fff][A-Za-z]|[A-Za-z.][\u4e00-\u9fff]/.test(x));
+  ok(tight.length === 0, "zh: a suggestion sets a Latin name off with a space each side", tight);
   // nothing needs the owner: the calm card, and no count
   const calm = render(bare({ jobs: [job("go", "running", 1, 3)] }), "en");
   ok(calm.includes("Nothing needs you") && calm.includes("Odelia is on the other 1.") && !/<span>Important<\/span><em>/.test(calm), "with nothing waiting on the owner, Important says so and shows no count", text(calm).slice(0, 300));
