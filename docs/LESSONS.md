@@ -13207,3 +13207,16 @@ in mind. Nothing looked at the sentence once a Latin name was in it.
   (`inZh`, src/ideas.ts); a Chinese name is set close.
 - Read a template with each kind of value it can hold, in the language it is shown in, before calling it done.
 
+## 2026-12-16: the government page's speakers sat at different heights in one row
+
+**What happened.** On placetta.com/government each quote card pushed its speaker to the bottom of the card, so a
+speaker whose title took one line sat lower than one whose title took two. Four cards in a row, three heights. It
+shipped on Dec 14 and was seen in a screenshot two days later.
+
+**Why.** The cards lined up their bottoms, not their lines. The alignment pass (scripts/fit-check.mjs --align) walks
+the app, not the website's pages, so nothing measured it.
+
+**Rules.**
+- Cards side by side share their rows' lines (CSS subgrid): every card's quote, context and speaker start on one line.
+- A website page with cards in a row is screenshotted at 1280 and looked at line by line before it ships.
+

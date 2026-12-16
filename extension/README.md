@@ -1,4 +1,8 @@
-# Odelia in Chrome
+# Spectre: Odelia in Chrome
+
+Spectre is the name of this extension (the founder, 2026-12-16), Placetta's answer to OpenAI's Skydive for one job: Odelia
+works the official form on the agency's own site while the owner watches. Odelia is still the one working: her cursor
+and her line on the page carry her name.
 
 Odelia works on the page the owner has open, in their own Chrome: an agency portal, a form, a renewal. The toolbar
 button opens a side panel; the owner signs in with the code Placetta emails, says the task, and watches each step.
