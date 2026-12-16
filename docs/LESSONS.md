@@ -12933,6 +12933,71 @@ says it once.
   liveAgent (the browser). A tool is shared by both through makeTools; the run's own start is not.
 - Its test drives the run through runRounds (scripts/agent-test.ts agent()), never only a pure function.
 
+## 2026-12-14: a new page written into the sitemap by hand, and a place's Chinese word with no Traditional pair
+
+**What was wrong.** Two mistakes of mine while adding the government page (site/government.html) and the Wallet section
+of Settings, both caught by tests before anything shipped. The page's line went into site/sitemaps/pages.xml by hand,
+so `npm run test:seo` failed ("seo --check: 1 file(s) out of date"): the sitemaps are written by scripts/seo/build.mjs,
+which dropped the line on its next run. And the Wallet place (src/appPlaces.ts) matched on 钱包 while T2S_PAIRS had no
+錢, so an owner in Taiwan or Hong Kong asking for 錢包 reached nothing (`npm run test:agent`).
+
+**The fix.** The page is an infoPage entry in scripts/seo/build.mjs and in PAGES, its redirect a line in vercel.json,
+and `npm run seo` writes the page, the sitemaps and dates.json. 錢 reads as 钱 in plainZh.
+
+**Rules.**
+- A website page starts as an entry in scripts/seo/build.mjs, never as a file or a sitemap line written by hand; then
+  `npm run seo`, and `npm run test:seo` passes before it is committed.
+- A place's words stay in Simplified, and every character in them has its Traditional pair in T2S_PAIRS
+  (src/appPlaces.ts); test:agent fails on the first one missing.
+- A page's headings run h1, h2, h3 without skipping (the government page's band of three went h1 to h3 and failed
+  test:seo); a short label that opens no section is a paragraph, not a heading.
+- A form option row never ends with one alone: options are tiles in fixed columns (the government form's types in a
+  list, volumes 2 or 4 across, languages 2 or 3 across), which `scripts/fit-check.mjs --align` checks as "lone".
+
+## 2026-12-14: the government page boxed its pictures, and a full-page screenshot hid the blank ones
+
+**What was wrong.** Two mistakes of mine on the government page (site/government.html), caught by the founder, not by
+a test. Its pictures were boxes: the application pre-check was a white card of four gray rows inside a colored panel,
+the services, steps, prices, form and close each sat in a card of their own, and he called it what it was ("more
+visuals, less containers ... stop with the bentos"). And I scored an earlier version 8 of 10 while its three resource
+pictures were blank: the full-page screenshots I judged it by were taken before the lazy images loaded, so an empty
+rectangle read as a quiet design. In the rebuild, the page's small gray text was first written at 3.3:1, under the
+4.5:1 the site holds its other pages to, and nothing caught it: `npm run test:site-links` read only the landing's,
+the legal pages' and the customers page's grays.
+
+**The fix.** The page was rebuilt on Devin's, OpenAI's and Anthropic's home pages: a 3D restaurant in the hero on the
+page itself, the four documents rendered in 3D for the pre-check, Devin's 3D bot icons for the services, the product's
+own question and answer on a photograph, the report's bars set straight on their field, and the prices, steps, form
+and close with no box at all (scenes in scripts/art/gov). The screenshots for every review now load and decode each
+lazy image before the page is captured. Small gray text on the page is #6F6D66 (4.96:1); only the large two-tone
+headings keep the lighter gray, which large type may use; test:site-links reads government.css's grays too.
+
+**Rules.**
+- A picture on a marketing page is a picture: a render, a photograph, or the product's own interface set straight on
+  one field. Never a card inside a panel inside a section, never rows of gray pills standing in for a document, never a
+  grid of boxes holding words.
+- Before a full-page screenshot is judged, every lazy image on the page is loaded and decoded (loading set to eager,
+  then decode()); a blank rectangle in a screenshot is a bug to explain, never a design, and a page isn't scored until
+  its pictures are seen.
+- A page with a stylesheet of its own adds its gray text tokens to test:site-links' contrast check in the same commit;
+  gray under 4.5:1 is for type of 24px and up only.
+
+## 2026-12-14: the government page's Chinese rows sat 50px right, and every check ran in English
+
+**What was wrong.** In Chinese, the numbered rows of how it works, the pilot's three steps, the teams and every check
+line on /government.html started 50px right of their headings. legal.css indents each Chinese list item for its own
+documents (`html[lang^="zh"] li{padding-left:50px}`), and that rule outranks the page's reset (`.gv :where(li)`). I had
+looked at the Chinese screenshots and passed them; fit-check, its alignment pass and the link test all ran in English
+only, so nothing could see it.
+
+**The fix.** `html[lang^="zh"] .gv li{padding-left:0}` in site/government.css, and `npm run test:site-links` now
+compares every block's padding, indent and list margins on /government.html in English and in Chinese at 1280 and 375
+(they are written from one template, so they must match). It fails on the page as it was.
+
+**Rules.**
+- A page that sets its own spacing over legal.css resets the Chinese rules too (`html[lang^="zh"] ...`), not only the
+  English ones; legal.css has Chinese-only rules for li, h1 and more.
+- A bilingual page is checked in both languages: a layout check that runs in English only says nothing about Chinese.
 ## 2026-12-14: an approval's counted date almost overwrote a date read off a certificate
 
 **What was wrong.** While making an approved renewal move the store's own permit date (src/finish.ts carryPermitDates,

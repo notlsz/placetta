@@ -424,11 +424,13 @@ const lastProof = lastFormRead(proofLog);
 const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
-function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [] }) {
+/* wide: a page with its own layout and its own h1 (site/government.html), full width, styled by headExtra's stylesheet */
+function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "" }) {
+  const cls = wide ? "gv" : "trust", h1 = t => wide ? "" : `<h1>${esc(t)}</h1>\n`;
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
-    + `<main class="lw">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="trust">\n<h1>${esc(title)}</h1>\n${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="trust" hidden>\n<h1>${esc(titleZh)}</h1>\n${zhBody}\n</article>\n` + shellFoot;
+    + `<main class="${wide ? "gvm" : "lw"}">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="${cls}">\n${h1(title)}${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="${cls}" hidden>\n${h1(titleZh)}${zhBody}\n</article>\n` + shellFoot;
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
+  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
@@ -582,6 +584,291 @@ infoPage({
 <p><a href="/app/partner">申请成为合作伙伴</a>，或发邮件至 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
 <p><a href="/about.html">关于快哉</a>、<a href="/trust">信任与安全</a>、<a href="/privacy.html">隐私政策</a>。</p>`,
 });
+/* Placetta for government (the founder, 2026-12-14: "make it look like devin.ai and openai.com ... copy anthropic and
+   devin exactly for each component ... more visuals, less containers ... stop with the bentos ... for restaurant add a
+   3d model of a restaurant ... for monday report also make it a 3d visual that looks as impressive as the shop ... this
+   entire page should be geared towards government buyers"). A light page, as Devin's, OpenAI's and Anthropic's home pages are, built from their
+   components as read in the browser that day: Anthropic's hero (a serif headline, the words left and the picture
+   right) and its testimonials (a small flag, a rule at the left); Devin's two-tone headings, its bots (a 3D icon on a
+   pale square, the words beside it), its numbered rows that alternate picture and words, and its closing line on the
+   page with no box; OpenAI's map. The pictures are ours, rendered in 3D (three.js scenes in scripts/art/gov) to
+   site/img/gov: a noodle restaurant with its permits arriving approved, the applicant's four documents with the one
+   gap flagged, City Hall with the Monday report rising over it, and the service and team icons. The question and
+   answer sit on a photograph the customers page already uses. Every section speaks to the office that buys: what its
+   reviewers, its counter, its IT and security team and its buyers each get, in that order of who has to say yes.
+   Security lines are the trust page's own facts (US storage, encryption, staff sign-in), and what isn't done yet says
+   so. Our own words and facts only: no customers, logos or audits Placetta doesn't have, and the pictures say
+   they're illustrations. The leaders' lines are their public statements about their own programs, each under 15
+   words, copied from the official page it links to (read 2026-12-14) and labelled as no endorsement of Placetta:
+   nobody has endorsed it, and the page must never read as if someone had. Half the pilot's price depends on the
+   result (Sierra's outcome pricing, never free), under San Francisco's limit for buying general services directly
+   ("valued at $20,000 or less", sf.gov, Chapter 21 contracting basics). The form adds a row to public.plan_requests
+   (source "government"); site/government.js sends it. Styles: site/government.css. Map: site/img/gov/us.svg (U.S.
+   Census boundaries through us-atlas 3.0.1). Flags: site/img/flags (flag-icons 7.2.3, MIT, unchanged). */
+const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const GV_GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// flag, official page, the words as that page gives them, the speaker
+const GOV_Q = [
+  ["gb", "https://www.gov.uk/government/news/prime-minister-sets-out-blueprint-to-turbocharge-ai", "Artificial Intelligence will drive incredible change in our country.", "Sir Keir Starmer"],
+  ["ca", "https://www.pm.gc.ca/en/news/news-releases/2026/09/03/prime-minister-carney-launches-digital-transformation-canada-deliver", "Digital Transformation Canada will ensure the federal government leads by example.", "Mark Carney"],
+  ["jp", "https://japan.kantei.go.jp/105/speech/202610/05shoshinhyomei.html", "We will boldly deploy AX (AI transformation) in society…", "Takaichi Sanae"],
+  ["au", "https://www.nsw.gov.au/ministerial-releases/nsw-takes-lead-on-adoption-of-artificial-intelligence-planning", "…using technology to do more of the heavy lifting in the planning system", "Paul Scully"],
+  ["pl", "https://www.polskieradio.pl/395/7789/Artykul/3747591,poland-to-introduce-fully-online-vehicle-registration-in-2027-minister-says", "Digitalisation is not an end in itself.", "Krzysztof Gawkowski"],
+  ["il", "https://www.gov.il/BlobFolder/policy/ai_2023/en/Press%20Release%20AI%2018.12.23%20docx.pdf", "…we must ensure that humans remain at the center of AI development", "Ofir Akunis"],
+  ["kr", "https://en.president.go.kr/news/korea-net/kPoB7oeu", "The core of an AI-powered democratic government is not simply adopting AI…", "Yun Ho Jung"],
+  ["ph", "https://pco.gov.ph/presidential-speech/speech-by-president-ferdinand-r-marcos-jr-a-the-national-launching-of-the-electric-local-government-unit-elgu-and-ereport-systems/", "…our people can avail of a wide range of local government services", "Ferdinand R. Marcos Jr."],
+];
+const GOV = {
+  en: {
+    eye: "Placetta for government",
+    h1: "Help every business open sooner with AI built for government",
+    lead: "Odelia, Placetta's AI agent, checks each application against your own checklists before it's filed and answers applicants in their language. Your reviewers get complete files, and your counter gets fewer repeat questions.",
+    cta: "Start a pilot", cta2: "See services", proof: ["A 90-day pilot for one permit type", "Live in two weeks, nothing to install", "Half the fee depends on the result"],
+    art: "Illustration: a noodle restaurant, its permits arriving approved",
+    q: { h: "Governments are putting AI to work.", h2: "In their own words, from their official pages.", p: "Each statement is about the speaker's own program, linked to its source. None is an endorsement of Placetta.", src: "Source",
+      rows: [["United Kingdom", "Prime Minister, January 2025", "Setting out the UK's AI plan, which he said could speed up planning applications."],
+        ["Canada", "Prime Minister, September 2026", "Launching Digital Transformation Canada, to deliver faster, more reliable government services."],
+        ["Japan", "Prime Minister, policy speech to the 222nd session of the Diet", "On using AI to protect essential services."],
+        ["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On bringing AI into planning assessments in New South Wales."],
+        ["Poland", "Digitalisation Minister, October 2026", "On online public services, as reported in English by Polish Radio."],
+        ["Israel", "Then Minister of Innovation, Science and Technology, December 2023", "On Israel's policy for responsible AI."],
+        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's strategy for AI in government services."],
+        ["Philippines", "President, at the launch of the eLGU system", "On the Philippines' online system for local government services."]] },
+    svc: { h: "Services for permit offices.", h2: "Start with one. Add the rest when it works.", how: "How it works",
+      items: [["precheck", "Application pre-check", "Applicants check their files against your published checklists before they submit, so your reviewers open complete ones."],
+        ["help", "Applicant help", "Odelia answers applicants day or night, in English or Chinese, and cites your page for every answer, so fewer questions reach your counter."],
+        ["report", "Weekly report", "Every Monday your team sees what applicants missed and why, by permit type, so you can fix the page or form behind it."],
+        ["review", "Page review", "During setup we read every checklist, form and fee page you publish for the permit type, and show you where they disagree."]] },
+    roles: { h: "Built for every team that signs off.", h2: "Each one gets what it needs to say yes.",
+      items: [["permit", "Permit center", "Complete files, fewer repeat questions", "Applicants fix their gaps before they file, and Odelia answers the questions your counter hears every day.", ["Reviewers keep every decision", "A report every Monday"], "How it works", "how"],
+        ["secure", "IT and security", "Nothing to install or integrate", "Odelia works from the pages you already publish. The pilot needs no access to your permitting system.", ["Data stored in the United States", "Single sign-on and an exportable audit trail"], "Security status", "security"],
+        ["buy", "Procurement and legal", "Small, fixed and tied to results", "A 90-day pilot at $9,500, under San Francisco's limit for buying directly. Half the fee is due only if returns fall.", ["A written quote and your vendor forms, done", "Nothing renews on its own"], "Pricing", "offer"]] },
+    how: { h: "From application to approval,", h2: "your team gets its time back.", cap: "Illustration",
+      steps: [["Your reviewers open complete files", "Applicants check their files against your published checklists before they submit. Odelia finds what's missing, like the make and model of each unit on an equipment list.", "How the pilot works", "steps"],
+        ["Your counter hears fewer repeat questions", "Odelia explains each gap in the applicant's language, English or Chinese, and cites your page. When your rules don't settle it, she sends them to your counter.", "Read the FAQ", "faq"],
+        ["You see what to fix, every Monday", "The Monday report shows what applicants missed that week, by permit type, and where two of your own pages disagree, so your team can fix the page behind it.", "Security status", "security"]],
+      docs: "Illustration: the applicant's floor plan, menu, equipment list and fee receipt. Three are complete; the equipment list is flagged.",
+      say: "Your equipment list needs the make and model of each unit. The plan review checklist asks for both.",
+      ask: "我的设备清单还缺什么？", gloss: "What is my equipment list missing?",
+      ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]],
+      src: "Source: your plan review checklist",
+      rep: "Monday report", repSay: "Most missed this week: the make and model of each unit on the equipment list.",
+      repAlt: "Illustration: City Hall, with this week's Monday report rising over it, the three reasons most missed standing out as bars and last week's reports stacked behind." },
+    offer: { h: "A pilot priced on results",
+      p: "A 90-day pilot for one permit type at $9,500, under San Francisco's $20,000 limit for buying general services directly. Half is due only if returns fall below your baseline, measured from your own records.",
+      b2: "Read the FAQ", stats: [["$4,750", "at kickoff"], ["$4,750", "at day 90, only if returns fall"]], map: "Map of the United States" },
+    s2: { h: "A pilot built for government.", h2: "Live in two weeks, measured against your own records.",
+      steps: [["Weeks 1 and 2", "Set up in two weeks", "We load your published checklists, forms and fees for one permit type.", ["A link for your permit page", "A sign for your counter"]],
+        ["The next 90 days", "Pre-checks", "Applicants check their files before they submit. Your team spends about an hour a week with us.", ["Reviewers keep every decision", "Nothing is filed or sent without a person"]],
+        ["Day 90", "Results you can verify", "We compare returns with your baseline, from your own records. You decide what comes next.", ["A report every Monday", "Half the fee depends on the result"]]] },
+    sec: { h: "Security status.", h2: "What's in place, and what isn't yet.", btn: "Trust and security", btn2: "How Placetta's AI works", cols: ["Control", "Status"], on: "In place", off: "Not yet",
+      rows: [["Database and files stored in the United States", 1], ["Encrypted in transit and at rest", 1], ["Staff reach data only with multi-factor sign-in", 1],
+        ["Single sign-on (SAML) and SCIM", 1], ["Audit trail of every action, exportable", 1], ["Human approval before anything is filed or sent", 1],
+        ["No AI training on your data", 1], ["No AI providers based in China", 1], ["SOC 2 Type I audit", 0], ["GovRAMP (formerly StateRAMP)", 0], ["Outside accessibility audit (WCAG 2.1 AA)", 0]],
+      note: "Send your security questionnaire and we'll answer it in writing before you sign." },
+    faq: { h: "FAQ", groups: [
+      ["1. The pilot", [["Which permit types?", "One to start: restaurants and food businesses, where returns cost owners the most. Add more after the pilot."],
+        ["Which languages?", "English and Chinese, in Traditional or Simplified characters."],
+        ["What does Odelia read?", "Your published checklists, forms, codes and fees, plus what applicants share with her. Every point she raises cites its source."],
+        ["Does it connect to our permitting system?", "No. For the pilot, Odelia works from the checklists, forms and fees you publish, so there's nothing for your IT team to install or integrate."],
+        ["Does it replace reviewers?", "No. Reviewers decide every application. Odelia helps applicants submit complete ones."]]],
+      ["2. Security and data", [["Where is data stored?", "In the United States. Our database and files are kept with Supabase in the US, and every company that processes data for us is listed on our trust page."],
+        ["What data do you keep?", "Counts and reasons for your weekly report. Applicants' documents stay theirs unless they choose to share them. We never sell data or use it to train AI models."],
+        ["Is it accessible?", "An outside accessibility audit against WCAG 2.1 AA hasn't been done yet. Ask us for its status before you sign."],
+        ["What if she gets something wrong?", "Tell us and we fix it for every applicant after. Your team can email ours directly for the whole pilot."]]],
+      ["3. Pricing and procurement", [["How do we buy it?", "Directly, in most cities. The pilot is $9,500 at most, under San Francisco's $20,000 limit for general services bought after three quotes. We'll send a written quote and complete your vendor forms."],
+        ["What happens after 90 days?", "The pilot ends. You see the results against your baseline first, then decide whether to continue. Nothing renews on its own."],
+        ["What do you need from us?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."]]]] },
+    form: { h: "Start a pilot in your office", p: "Tell us about your office and the permit type you'd start with. We'll reply with a written quote and a start date.",
+      alt: `Or email <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>.` },
+    f: { first: "First name", last: "Last name", title: "Title", agency: "Agency or department", email: "Work email", phone: "Phone", place: "City and state", note: "Anything else", opt: "optional" },
+    permitL: "Permit type to start", permits: [["restaurants", "Restaurants and food businesses"], ["retail", "Retail"], ["other", "Another type"]],
+    volL: "Applications a month", vols: [["under-50", "Under 50"], ["50-200", "50 to 200"], ["200-500", "200 to 500"], ["over-500", "Over 500"]],
+    langL: "Languages your applicants need", langs: [["en", "English"], ["zh", "Chinese"], ["es", "Spanish"], ["fil", "Filipino"], ["vi", "Vietnamese"], ["other", "Other"]],
+    consent: "We'll only use this to reply about a pilot. We never sell it.",
+    submit: "Submit",
+    msg: { sending: "Sending…", ok: "Thank you. We'll be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above." },
+    end: { h: "Start with one permit type.", h2: "Bring Placetta to your government.", mail: "Email us" },
+  },
+  zh: {
+    eye: "快哉政务版",
+    h1: "用为政府打造的 AI，<br>让每家企业更早开业",
+    lead: "快哉的 AI 代理 Odelia 在申请提交前，对照您自己的清单逐项检查，并用申请人的语言解答。审查员拿到完整的材料，窗口重复的问题也更少。",
+    cta: "开始试点", cta2: "查看服务", proof: ["一种许可类型，90 天试点", "两周上线，无需安装", "一半费用取决于结果"],
+    art: "示意图：一家面馆，各项许可陆续获批",
+    q: { h: "各国政府正在让 AI 投入工作。", h2: "他们自己的话，出自官方网页。", p: "每段讲话谈的都是讲话人自己的计划，并链接到出处，均不是对快哉的背书。", src: "来源",
+      rows: [["英国", "首相，2025 年 1 月", "发布英国 AI 计划时表示，AI 可以加快规划申请。"],
+        ["加拿大", "总理，2026 年 9 月", "宣布成立 Digital Transformation Canada，提供更快、更可靠的政府服务。"],
+        ["日本", "首相，第 222 届国会施政演说", "谈用 AI 守护基本公共服务。"],
+        ["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 引入规划评估。"],
+        ["波兰", "数字化部长，2026 年 10 月", "谈在线公共服务，由波兰电台英文报道。"],
+        ["以色列", "时任创新、科学与技术部长，2023 年 12 月", "谈以色列负责任的 AI 政策。"],
+        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国的政府服务 AI 战略。"],
+        ["菲律宾", "总统，eLGU 系统启动仪式", "谈菲律宾的地方政府在线服务系统。"]] },
+    svc: { h: "面向许可部门的服务。", h2: "从一项开始，见效后再增加。", how: "如何运作",
+      items: [["precheck", "申请预审", "申请人在提交前对照您公布的清单自查材料，审查员打开的就是完整的申请。"],
+        ["help", "申请人解答", "Odelia 全天候用英文或中文解答申请人，每个回答都注明出自您的哪个网页，窗口的问题因此更少。"],
+        ["report", "每周报告", "每周一，您的团队都能看到申请人缺了什么、为什么，按许可类型列出，便于修改背后的网页或表格。"],
+        ["review", "网页审阅", "设置期间，我们阅读您为该许可类型公布的每一份清单、表格和收费网页，并指出相互矛盾的地方。"]] },
+    roles: { h: "为每一个要点头的团队而设计。", h2: "每个团队都能得到所需的依据。",
+      items: [["permit", "许可中心", "材料完整，重复问题更少", "申请人在提交前补齐缺漏，窗口每天听到的问题由 Odelia 解答。", ["所有决定都由审查员做出", "每周一一份报告"], "如何运作", "how"],
+        ["secure", "信息技术与安全", "无需安装，无需对接", "Odelia 只读取您已经公开的网页。试点不需要接入您的许可系统。", ["数据存储在美国", "单点登录和可导出的审计记录"], "安全状况", "security"],
+        ["buy", "采购与法务", "金额小、期限固定、按结果付费", "90 天试点，价格 9,500 美元，低于旧金山的直接采购上限。一半费用只有在退件减少时才需支付。", ["提供书面报价，并填写您的供应商表格", "到期不会自动续约"], "价格", "offer"]] },
+    how: { h: "从申请到批准，", h2: "您的团队省下时间。", cap: "示意图",
+      steps: [["审查员打开的都是完整材料", "申请人在提交前对照您公布的清单检查材料。Odelia 会找出缺漏，比如设备清单上每台设备的品牌和型号。", "试点如何进行", "steps"],
+        ["窗口听到的重复问题更少", "Odelia 用申请人的语言（英文或中文）说明每一处缺漏，并注明出自您的哪个网页。如果您的规定无法确定，她会请申请人到窗口咨询。", "查看常见问题", "faq"],
+        ["每周一，看到该改进什么", "周一报告按许可类型列出申请人本周缺了什么，以及您自己的哪两个网页说法不一致，便于您的团队修改背后的网页。", "安全状况", "security"]],
+      docs: "示意图：申请人的平面图、菜单、设备清单和缴费收据。三份完整，设备清单被标出。",
+      say: "设备清单需要写明每台设备的品牌和型号，图纸审查清单要求两项都提供。",
+      ask: "我的设备清单还缺什么？", gloss: "",
+      ans: [["请写明每台设备的品牌和型号。图纸审查清单要求两项都提供。", "zh-CN"], ["Add the make and model of each unit. The plan review checklist asks for both.", "en"]],
+      src: "出处：您的图纸审查清单",
+      rep: "周一报告", repSay: "本周最常缺：设备清单上每台设备的品牌和型号。",
+      repAlt: "示意图：市政厅上方浮起本周的周一报告，三项最常缺的内容以柱形显示，之前几周的报告叠在后面。" },
+    offer: { h: "按结果定价的试点",
+      p: "一种许可类型的 90 天试点，价格 9,500 美元，低于旧金山直接采购一般服务的 20,000 美元上限。一半费用只有在退件率低于您的基线时才需支付，基线取自您自己的记录。",
+      b2: "查看常见问题", stats: [["4,750 美元", "启动时支付"], ["4,750 美元", "第 90 天，仅在退件减少时支付"]], map: "美国地图" },
+    s2: { h: "为政府设计的试点。", h2: "两周上线，以您自己的记录衡量结果。",
+      steps: [["第 1 至 2 周", "两周完成设置", "我们导入您一种许可的公开清单、表格和收费标准。", ["可放在许可网页上的链接", "放在柜台的告示"]],
+        ["接下来 90 天", "预审", "申请人在提交前先检查材料。您的团队每周与我们配合约一小时。", ["所有决定都由审查员做出", "未经人工批准，不提交、不发送"]],
+        ["第 90 天", "可以核实的结果", "我们根据您自己的记录，把退件情况与基线对比。下一步由您决定。", ["每周一一份报告", "一半费用取决于结果"]]] },
+    sec: { h: "安全状况。", h2: "哪些已经具备，哪些尚未完成。", btn: "信任与安全", btn2: "快哉的 AI 如何工作", cols: ["措施", "状态"], on: "已具备", off: "尚未完成",
+      rows: [["数据库和文件存储在美国", 1], ["传输和存储全程加密", 1], ["员工须经多重身份验证才能访问数据", 1],
+        ["单点登录（SAML）和 SCIM", 1], ["每一项操作的审计记录，可导出", 1], ["提交或发送前须经人工批准", 1],
+        ["不用您的数据训练 AI", 1], ["不使用位于中国的 AI 服务商", 1], ["SOC 2 Type I 审计", 0], ["GovRAMP（原 StateRAMP）", 0], ["外部无障碍审计（WCAG 2.1 AA）", 0]],
+      note: "把安全问卷发给我们，我们会在签约前书面答复。" },
+    faq: { h: "常见问题", groups: [
+      ["1. 试点", [["支持哪些许可类型？", "先从一种开始：餐厅和食品企业，退件对店主代价最大。试点结束后可以增加。"],
+        ["支持哪些语言？", "英文和中文，繁体或简体。"],
+        ["Odelia 读取哪些内容？", "您公布的清单、表格、法规和收费标准，以及申请人与她分享的材料。她提出的每一点都注明出处。"],
+        ["会接入我们的许可系统吗？", "不会。试点期间，Odelia 只使用您公布的清单、表格和收费标准，您的信息技术团队无需安装或对接任何东西。"],
+        ["会取代审查员吗？", "不会。每一份申请都由审查员决定。Odelia 只帮助申请人提交完整的申请。"]]],
+      ["2. 安全与数据", [["数据存储在哪里？", "在美国。我们的数据库和文件存放在 Supabase 的美国服务器上，为我们处理数据的每一家公司都列在我们的信任页面上。"],
+        ["你们保留哪些数据？", "每周报告所需的数量和原因。申请人的文件归申请人所有，除非他们选择分享。我们绝不出售数据，也绝不用它训练 AI 模型。"],
+        ["是否无障碍？", "尚未进行外部 WCAG 2.1 AA 无障碍审计。签约前请向我们询问最新进展。"],
+        ["如果她出错怎么办？", "告诉我们，我们会为之后的每一位申请人改正。整个试点期间，您的团队可以直接发邮件给我们的团队。"]]],
+      ["3. 价格与采购", [["怎么采购？", "大多数城市可以直接采购。试点最多 9,500 美元，低于旧金山询价三家后直接采购一般服务的 20,000 美元上限。我们会提供书面报价，并填写您的供应商表格。"],
+        ["90 天之后呢？", "试点结束。您先看到与基线对比的结果，再决定是否继续。不会自动续约。"],
+        ["需要我们做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"]]]] },
+    form: { h: "在您的办公室开始试点", p: "介绍一下您的办公室，以及想先从哪种许可开始。我们会回复书面报价和开始日期。",
+      alt: `或发邮件至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>。` },
+    f: { first: "名", last: "姓", title: "职务", agency: "机构或部门", email: "工作邮箱", phone: "电话", place: "城市和州", note: "其他说明", opt: "选填" },
+    permitL: "先从哪种许可开始", permits: [["restaurants", "餐厅和食品企业"], ["retail", "零售"], ["other", "其他类型"]],
+    volL: "每月申请数量", vols: [["under-50", "少于 50"], ["50-200", "50 至 200"], ["200-500", "200 至 500"], ["over-500", "超过 500"]],
+    langL: "申请人需要的语言", langs: [["en", "英文"], ["zh", "中文"], ["es", "西班牙文"], ["fil", "菲律宾文"], ["vi", "越南文"], ["other", "其他"]],
+    consent: "我们只用这些信息回复试点事宜，绝不出售。",
+    submit: "提交",
+    msg: { sending: "正在发送…", ok: "谢谢，我们会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。" },
+    end: { h: "从一种许可类型开始。", h2: "把快哉带到您的政府。", mail: "发邮件给我们" },
+  },
+};
+const govBody = l => {
+  const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n"), s = g.svc, h = g.how, r = g.roles;
+  const field = (n, type, auto, req, full) => `<label${full ? ' class="gv-full"' : ""}><span>${g.f[n]}${req ? "" : ` <small>(${g.f.opt})</small>`}</span><input name="${n}" type="${type}" autocomplete="${auto}"${req ? " required" : ""}></label>`;
+  const opts = (name, type, a, pick, cols) => `<div class="gv-opts ${cols}">${a.map(([v, t]) => `<label><input type="${type}" name="${name}" value="${v}"${v === pick ? " checked" : ""}><span>${t}</span></label>`).join("")}</div>`;
+  const who = `<b class="gv-who"><i class="gv-orb" aria-hidden="true"></i>Odelia</b>`;
+  // the three pictures beside the numbered rows: the documents, the question and answer, the Monday report
+  const pics = [
+    `<figure class="gv-vis" data-cap="${h.cap}"><img src="/img/gov/precheck.webp" srcset="/img/gov/precheck-600.webp 600w, /img/gov/precheck.webp 1200w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${h.docs}" width="1200" height="960" loading="lazy" decoding="async"><p class="gv-say">${who}<span>${h.say}</span></p></figure>`,
+    `<figure class="gv-vis gv-photo" data-cap="${h.cap}"><picture><source type="image/avif" srcset="/media/customers-sky.avif"><img src="/media/customers-sky.jpg" alt="" width="2000" height="833" loading="lazy" decoding="async"></picture><div class="gv-chat"><p class="gv-me" lang="zh-CN">${h.ask}${h.gloss ? `<small lang="en">${h.gloss}</small>` : ""}</p><div class="gv-od">${who}${h.ans.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}<p class="gv-src">${h.src}</p></div></div></figure>`,
+    `<figure class="gv-vis gv-sage" data-cap="${h.cap}"><img src="/img/gov/report-${l}.webp" srcset="/img/gov/report-${l}-600.webp 600w, /img/gov/report-${l}.webp 1200w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${h.repAlt}" width="1200" height="960" loading="lazy" decoding="async"><p class="gv-say gv-tr"><b class="gv-who"><img src="/img/gov/svc-report.webp" alt="" width="320" height="320" loading="lazy" decoding="async">${h.rep}</b><span>${h.repSay}</span></p></figure>`,
+  ];
+  return `<section class="gv-hero"><div class="gv-w gv-hero-in">
+<div class="gv-hero-tx">
+<p class="gv-eye">${g.eye}</p>
+<h1>${g.h1}</h1>
+<p class="gv-lead">${g.lead}</p>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("services")}">${g.cta2}</a></div>
+<ul class="gv-proof">${g.proof.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul>
+</div>
+<figure class="gv-art"><img src="/img/gov/restaurant.webp" srcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" sizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" alt="${g.art}" width="1120" height="1078" fetchpriority="high" decoding="async"></figure>
+</div></section>
+<section class="gv-sec"><div class="gv-w">
+<div class="gv-head"><h2>${g.q.h} <span class="m">${g.q.h2}</span></h2><p class="gv-sub">${g.q.p}</p></div>
+<div class="gv-quotes">
+${each(GOV_Q, ([flag, url, words, who], i) => `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="en" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`)}
+</div>
+</div></section>
+<section class="gv-sec" id="${id("services")}"><div class="gv-w">
+<div class="gv-head"><h2>${s.h} <span class="m">${s.h2}</span></h2><div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("how")}">${s.how}</a></div></div>
+<div class="gv-bots">
+${each(s.items, ([k, t, p]) => `<div class="gv-bot"><span class="gv-tile"><img src="/img/gov/svc-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><div><h3>${t}</h3><p>${p}</p></div></div>`)}
+</div>
+</div></section>
+<section class="gv-sec"><div class="gv-w">
+<div class="gv-head"><h2>${r.h} <span class="m">${r.h2}</span></h2></div>
+<div class="gv-roles">
+${each(r.items, ([k, who, t, p, lines, lt, to]) => `<div class="gv-role"><img src="/img/gov/role-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><p class="gv-when">${who}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>`)}
+</div>
+</div></section>
+<section class="gv-sec" id="${id("how")}"><div class="gv-w">
+<div class="gv-head"><h2><span class="m">${h.h}</span> ${h.h2}</h2></div>
+<ol class="gv-steps">
+${each(h.steps, ([t, p, lt, to], i) => `<li class="gv-step"><div class="gv-step-tx"><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>${pics[i]}</li>`)}
+</ol>
+</div></section>
+<section class="gv-sec" id="${id("offer")}"><div class="gv-w gv-offer-in">
+<div class="gv-map"><img src="/img/gov/us.svg" alt="${g.offer.map}" width="975" height="610" loading="lazy" decoding="async"></div>
+<div class="gv-offer-tx">
+<h2>${g.offer.h}</h2>
+<p>${g.offer.p}</p>
+<div class="gv-stats">${g.offer.stats.map(([a, t]) => `<p><b>${a}</b><span>${t}</span></p>`).join("")}</div>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("faq")}">${g.offer.b2}</a></div>
+</div>
+</div></section>
+<section class="gv-sec" id="${id("steps")}"><div class="gv-w">
+<div class="gv-head"><h2>${g.s2.h} <span class="m">${g.s2.h2}</span></h2></div>
+<ol class="gv-three">
+${each(g.s2.steps, ([when, t, p, lines]) => `<li class="gv-st"><p class="gv-when">${when}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`)}
+</ol>
+</div></section>
+<section class="gv-sec" id="${id("security")}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${g.sec.h} <span class="m">${g.sec.h2}</span></h2><div class="gv-ctas"><a class="gv-btn gv-ghost" href="/trust">${g.sec.btn}</a><a class="gv-btn gv-ghost" href="/ai.html">${g.sec.btn2}</a></div></div>
+<div>
+<div class="gv-tblw"><table class="gv-tbl"><thead><tr><th scope="col">${g.sec.cols[0]}</th><th scope="col">${g.sec.cols[1]}</th></tr></thead><tbody>
+${each(g.sec.rows, ([c, on]) => `<tr><td>${c}</td><td class="${on ? "on" : "off"}">${on ? `${GV_OK}${g.sec.on}` : g.sec.off}</td></tr>`)}
+</tbody></table></div>
+<p class="gv-note">${g.sec.note}</p>
+</div>
+</div></section>
+<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${g.faq.h}</h2></div>
+<div>
+${each(g.faq.groups, ([gh, qs]) => `<div class="gv-faq-g"><h3>${gh}</h3>${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`)}
+</div>
+</div></section>
+<section class="gv-sec" id="${id("pilot")}"><div class="gv-w gv-formw">
+<div class="gv-form-tx"><h2>${g.form.h}</h2><p>${g.form.p}</p><p class="gv-note">${g.form.alt}</p></div>
+<form class="gv-form" data-gov-form novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}">
+<div class="gv-fields">
+${field("first", "text", "given-name", 1)}
+${field("last", "text", "family-name", 1)}
+${field("title", "text", "organization-title", 1)}
+${field("agency", "text", "organization", 1)}
+${field("email", "email", "email", 1)}
+${field("phone", "tel", "tel", 0)}
+${field("place", "text", "address-level2", 1, 1)}
+</div>
+<fieldset><legend>${g.permitL}</legend>${opts("permit", "radio", g.permits, "restaurants", "c1")}</fieldset>
+<fieldset><legend>${g.volL}</legend>${opts("volume", "radio", g.vols, null, "c4")}</fieldset>
+<fieldset><legend>${g.langL}</legend>${opts("langs", "checkbox", g.langs, null, "c3")}</fieldset>
+<label class="gv-full"><span>${g.f.note} <small>(${g.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
+<p class="gv-note">${g.consent}</p>
+<div class="gv-send"><button class="gv-btn" type="submit">${g.submit}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
+</form>
+</div></section>
+<section class="gv-end"><div class="gv-w">
+<h2><span class="m">${g.end.h}</span> ${g.end.h2}</h2>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="mailto:support@placetta.com?subject=Government%20pilot">${g.end.mail}</a></div>
+</div></section>`;
+};
+infoPage({
+  file: "site/government.html", path: "/government.html", title: "AI services for permit offices", titleZh: "面向许可部门的 AI 服务", type: "WebPage",
+  desc: "Placetta for government: AI services for permit offices. Complete applications before they're filed, answers in the applicant's language, a Monday report for your team, and a 90-day pilot priced on results.",
+  en: govBody("en"), zh: govBody("zh"), wide: true,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="preload" as="image" href="/img/gov/restaurant.webp" imagesrcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" imagesizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/government.js" defer></script>\n`,
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: GOV.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+});
 
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
 // Every number on this page is measured on real filings and shown only with 20 or more behind it (public_outcomes in
@@ -619,7 +906,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -691,6 +978,9 @@ ${data.cities.map(c => `- [${c.city}, ${c.country}](${c.url})`).join("\n")}
 
 ## Help Center
 ${helpLinks.join("\n")}
+
+## For government
+- [Placetta for government](${ORIGIN}/government.html): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
 
 ## Trust
 - [Trust and security](${ORIGIN}/trust)
