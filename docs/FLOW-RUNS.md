@@ -374,6 +374,28 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-16, the fixing task (20:48 UTC): the nightly Quality job was red again, over a site's one-night service
+  break, and the probe's run that never finishes has its cause; nothing in the walk stopped. No watch or walk issue
+  open; the hourly watch and the nightly walk had passed on eca36f6f3, Quality and the production probe had not. The
+  sweep and its coverage check held before and after the change (484 places, 11 kinds, 5,324 plans, baseline met).
+  2 of 14 schedules late: the heartbeat 6.2 h and the sentinel 9.1 h. Quality (#270): five Polish rows high, "not
+  on the page". Biznes.gov.pl was on a service break (December 16, 18:00, to December 17, 0:25, its own notice) and
+  sent every address to its home page, with a notice in words neither reader held. Both readers now keep where a
+  read ended: a link to a site's page that ends on its home page is a page not read (`sentHome` in src/qa/sweep.ts,
+  `sent_home` in proof-read.py), and the Polish notice is held in its other forms; lesson and property added
+  (docs/LESSONS.md, 2026-12-16 evening). The production probe (#263, stays open): "lv-food" failed twice today the
+  way "wa-bls" did on the 14th, and the function's log says why: the follow-up run's instance was shut down with
+  "CPU Time exceeded" (2 seconds), and so was the one that took it up. The measurements and the three steps of the
+  fix are the first item of Open work; not changed this run, because it moves where production fills a form and
+  could not be measured on the function's host from here. The re-read (dated 2026-12-16): 2,521 sources, 2,382
+  found with curl this run, 44 by WebFetch and 12 in a browser on their listed days, 85 not read this run and
+  carried on their last-seen day (the five Polish rows among them, noted "the link ended on the site's home page"),
+  the same five behind a not-found page. None lost, none set back. Mississippi's notice still stands. Not widened:
+  the 00:48 run widened today. Every suite passed with the change and again on the merged tree (three commits from
+  other sessions: Vite 8.4.4, "stop" in Traditional characters, the question in the "Action needed" email):
+  sectors, agent, lessons, home, smart, edges, invariants, jurisdictions, registry, accuracy, the deno tests, the
+  type check, the build, the leak check, test:seo and test:ci-local; the guides and the site's dates were rebuilt
+  and did not change.
 - 2026-12-16, the fixing task (04:48 UTC): the nightly Quality job was red over a rule that had not changed, and
   the sweep now reads a site that is down as down; nothing in the walk stopped. No watch or walk issue open; CI was
   green on main at the start (552b80154), and the sweep and its coverage check held before and after the change
