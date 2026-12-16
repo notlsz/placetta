@@ -79,6 +79,9 @@ Deno.test("what only the owner can give: one plain question, nothing sent", asyn
   assertEquals(t.out.length, 0);
   const q = t.log.find((l) => l.startsWith("update One question"))!;
   assert(/Signed affidavit/.test(q) && (q.match(/\?/g) ?? []).length === 1);
+  // the question is saved before the filing moves, so the move's "Action needed" text or email can say it
+  const qi = t.log.findIndex((l) => l.startsWith("update One question")), si = t.log.findIndex((l) => l.startsWith("status f1 needs_info"));
+  assert(qi >= 0 && si > qi, "question first, then the move");
   assert(t.log.some((l) => /1 of 2 answers ready/.test(l)));
 });
 

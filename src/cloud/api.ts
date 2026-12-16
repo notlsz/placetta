@@ -949,6 +949,10 @@ export type KitAddress = { name: string; line1: string; line2?: string; city: st
 export const kitFiling = (ws: string, filingId: string, address: KitAddress) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit", address });
 export const kitUndo = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit_undo" });
 /** Stop a filing before anything has left for the agency. Refused once Placetta has pressed submit or sent it. */
+/** An owner's reply with files, from Odelia's address as their agent, held for the undo window (file/reply.ts). */
+export type ReplyQueued = { id: string | null; to: string; minutes: number; files: number; queued: boolean };
+export const replyAsAgent = (ws: string, filingId: string, r: { to: string; subject: string; body: string; paths: string[]; card: string }) =>
+  fn<{ reply: ReplyQueued }>("file", { workspace_id: ws, filing_id: filingId, action: "reply", ...r });
 export const stopFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "stop" });
 export const filingStatus = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "status" });
 /** Is online filing live: the portal worker beating and the portal channel on (supabase/functions/file action worker). */

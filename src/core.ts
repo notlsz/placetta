@@ -5,6 +5,7 @@ import type { Lang } from "./i18n";
 import type { Cite } from "./sources";
 import { nowIso } from "./time";
 import { B, same } from "./bi";
+export { takenBack } from "./takenBack.ts";
 import { countyOf } from "./counties";
 
 /* The agent's contract and the patches it makes to a workspace. No sample data here: this runs in the browser and,

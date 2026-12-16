@@ -114,7 +114,7 @@ export async function textApprove(w: Workspace, apId: string, io: TextApproveIO,
     const name = app.name;
     return {
       patch: w2 => audit("you", B("Approved by text", "通过短信批准"), ap.title)(setApp(app.id, { status: "filing" })(dropApproval(ap.id)(w2))),
-      say: B(`Approved. Filing the ${name.en.toLowerCase()} now. You can undo it in Placetta until it leaves.`, `已批准。正在提交${name.zh}。在发出之前，您可以在快哉中撤销。`),
+      say: B(`Approved. Filing the ${name.en.toLowerCase()} now. Reply UNDO to take it back before it leaves.`, `已批准。正在提交${name.zh}。发出之前回复“撤销”即可撤回。`),
       filed: r.id,
     };
   } catch (e) {

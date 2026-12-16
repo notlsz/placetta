@@ -33,7 +33,8 @@ item in a row on one axis, one focus per screen).
    list runs short, add items found by reading the code for places Odelia asks, waits or hands back (src/live.ts asks,
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.
-3. Build it, with tests that would fail without it. Check: npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
+3. Build it, with tests that would fail without it. Check: npm run test:ci-local before any push (it mirrors CI, the
+   functions' size included; docs/LESSONS.md 2026-12-16, undo by text), npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
@@ -153,17 +154,20 @@ item in a row on one axis, one focus per screen).
 20. (Done 2026-12-16 09:00 UTC: "stop", "cancel that", "停下", "算了" as the whole message while she works, typed or said
     in a Talk conversation (its new stop_task), press the Stop button's own call at once and she says how far the job got
     and what is still counting down, src/voiceStop.ts. Remainder, now items 48 and 49.)
-21. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
-    odelia-sms for how a reply finds its owner, and let the same words reach the file function's undo within the window,
-    for an owner's own number only.
-22. A reply with files from an owner with no mailbox connected: the card can't go until they connect one, since only
-    their own mailbox carries it (src/App.tsx approve). The agency outbox already sends from Odelia's address under the
-    agent authorization; let the owner's tap on that one card send it the same way, held for the undo window, without
-    widening what goes unasked (agency_outbox_add refuses a filing with no authorization, so it needs a migration).
-23. The question in the notice: when an agency asks for what only the owner can give, the text says "Action needed" and
-    the question ("the notarized affidavit") is a second Update, seen only in the app. Say it in the first one
-    (monitor/stage.ts stageAlert reads the filing's note; setting the note also starts monitor's agencyAsks, so pass the
-    question another way).
+21. (Done 2026-12-16 13:00 UTC: "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's
+    permit") texted from an owner's verified number takes a held send back with the Undo button's own step, for an owner
+    of that workspace only (supabase/functions/_shared/text_undo.ts, src/textUndo.ts). Remainder, now items 50 and 51.)
+22. (Done 2026-12-16 17:00 UTC: an owner's tap on a reply card that carries files, with no mailbox connected, sends it
+    from Odelia's address as the business's agent when the filing went in under their agent authorization: the file
+    function's reply action queues it in the agency outbox (agency_outbox_add, no migration: the database's own check of
+    the authorization stands), held for the undo window with Undo on the filing, only back to the agency's own address
+    that wrote about that filing and only with this workspace's Documents (supabase/functions/file/reply.ts,
+    src/agentReply.ts). Remainder, now item 52: the card with no authorization behind it.)
+23. (Done 2026-12-16 21:00 UTC: when the agency asks for what only the owner can give, the "Action needed" text or email
+    says the question itself ("The Health Department asks for "the notarized affidavit". Can you send it to Odelia?"):
+    carry_run's askOwner saves the question before the filing moves, and monitor/stage.ts stageAlert reads it (the
+    filing's carry-ask Update from the quarter hour before its move) as the stage's body when there is no note or fee.
+    Remainder, now items 54 and 55.)
 24. The paper that was missing arrives: an agency's ask that waited on one paper is picked up when the owner uploads it
     or texts it, with nobody saying so: match the new file to the open ask (asks.ts), draft the reply with everything.
 25. A paper not in Documents but in a connected app: before the owner is asked for a floor plan, look in the Google Drive
@@ -261,7 +265,7 @@ item in a row on one axis, one focus per screen).
     or the playbook's country), and test both together.
 47. Take back by name in the Updates list and by text: the same names typed in the chat ("undo the seller's permit"
     typed, not said) go to the model, which has no tool to undo a held send. Give Odelia's typed path the same match
-    (only while something is held, only an undo, never an approval) and let item 21's text reply use heldByName too.
+    (only while something is held, only an undo, never an approval); the text reply already does (item 21).
 48. Stop the jobs beside the chat's: "stop" stops the chat's own run; a job started while another ran (App.tsx
     alongside, up to three at once) and a split job's stores carry on, as they do for the Stop button. Let "stop all",
     "stop the Irvine job" or "停止尔湾店的工作" reach the Work list's own Stop (stopJob) for them, one by its name as
@@ -269,8 +273,85 @@ item in a row on one axis, one focus per screen).
 49. The microphone while she works: the composer's mic is disabled while a job runs (src/Composer.tsx, disabled={busy}),
     so a "stop" or an "undo" can be typed or said in a Talk conversation, but not dictated. Let the mic open while she
     works for those two only (saidStop, saidUndo, undoByName), and anything else said goes the way a typed message does.
+50. Too late by text: past the undo window, the app's undo said aloud falls back to Stop until the filing reaches the
+    agency (App.tsx takeBack "stop"), but an "undo" texted then only hears "Too late to take back". Give the text undo the
+    file function's stop for an owner (a server path for it, since stop needs their sign-in today), and say which one
+    still reached the agency.
+51. "别发" while a send is held: odelia-sms reads "别发" and "别再发了" as a texting opt-out (OPT_OUT_PHRASE, before
+    anything else), so an owner who texts it to stop a filing is unsubscribed and the filing goes. Read the carriers' own
+    opt-out rules that day (CTIA's messaging principles, Telnyx's and Linq's pages); if a reply to a held send may be
+    read as about the send, answer it as an undo and ask whether they also meant to stop texts, else keep the opt-out
+    and say in the approval text to reply 撤销.
+
+52. The reply card when the filing has no agent authorization: the owner with no mailbox still has to connect one before
+    a reply with files can go. Where the business hasn't signed the agent packet, say so on the card before the tap
+    ("Sign the agent authorization once and Odelia sends replies like this herself") with the packet one tap away
+    (src/agentPacket.ts), so the choice is the mailbox or the packet, not a refusal after the tap. Read the card's filing's
+    agent_auth into the Filing type the app loads (src/cloud/api.ts) to know it before the tap.
+53. A reply with files under Autopilot: carry_run sends an answer as the agent without the owner only when every ask is
+    answered from Documents and nothing needs a look (answerRoute's check); a reply Odelia drafted after review_documents
+    confirmed the file still waits for the tap. Let a reply whose files review_documents confirmed go the agent's way
+    under Autopilot's limits, held for the undo window, the owner told after.
+
+54. One Update, not two, in the app: the question now rides on the "Action needed" stage Update, and the "One question
+    about ..." Update (carry_run askOwner, dedupe carry-ask) says the same words beside it. Show the stage Update only, or
+    fold the question Update into it in the app's timeline (src/Updates list), keeping the carry-ask row as the record
+    stageAlert reads.
+55. The question for the other needs_info paths: the voice calls (need_owner, supabase/functions/_shared/voice_calls.ts)
+    and the file function's own moves to needs_info set the status with no note and no question, so their "Action
+    needed" still says only that. Save the question the same way (a carry-ask Update for the filing, before the move) so
+    stageAlert carries it.
 
 ## Log
+- 2026-12-16 21:00 UTC (Dec 16 4pm, Eastern), autonomy builder: the question rides in the "Action needed" message
+  (item 23; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asked for
+  what only the owner can give, the text or email said "Action needed: <filing>" and nothing more; the question ("The
+  Health Department asks for "the notarized affidavit". Can you send it to Odelia?") was a second Update seen only in the
+  app. Now carry_run's askOwner saves the question before it moves the filing, and monitor/stage.ts stageAlert reads it
+  (StageDb.question: the filing's carry-ask Update from the quarter hour before the move) as the body of the text, the
+  email and the team chat post when there is no agency note or fee; a long one is cut at a word within the 300-character
+  text. Before: 2 touches to learn what to send (the message, then opening the app). After: 1 (answer from the message).
+  Tests: stage_test (the question in both languages, note and fee still first, a return untouched, the cut) and
+  carry_run_test (question saved before the move), each failing without the change. Score 9 against Sierra's and
+  Decagon's notices, which carry the ask itself: the app still shows the question twice (item 54) and the voice and file
+  paths' needs_info don't carry one yet (item 55). CI's security job then failed on a Vite advisory published that day
+  (GHSA-p4f5-76q4-ffq7, the dev server), not this change: npm audit fix moved vite to 8.4.4 in the lockfile.
+- 2026-12-16 17:00 UTC (Dec 16 noon, Eastern), autonomy builder: a reply with files goes without the owner's mailbox
+  (item 22; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asks for a
+  paper and Odelia drafts the reply with the file on it, an owner with no mailbox connected used to be told "Connect your
+  email in Settings, then approve it" and the card waited. Now their tap sends it from Odelia's address as the
+  business's agent when the filing went in under their agent authorization: the file function's new reply action
+  queues it in the agency outbox (agency_outbox_add, whose own check of the authorization stands; no migration), held
+  for the undo window with Undo on the filing's timeline, and she says to whom, from whose address and for how long Undo
+  lasts. It goes only back to the agency's own address that wrote about that very filing (its verified mail, not held
+  back, on the agency's domain or a government sender: the bar Odelia's own answers meet) and only with this
+  workspace's Documents; a second tap on the same card is one send; anything refused keeps the card and says why
+  (supabase/functions/file/reply.ts, src/agentReply.ts; 11 server checks in file/reply_test.ts, 3 of them end to end on
+  the stand-in database, and 19 in scripts/agent-reply-test.ts). Before: connect a mailbox (Settings, a sign-in, 3
+  screens) and come back to tap. After: 1 tap. Compared with Lindy's and Poke's agents, which send from their own
+  address when yours isn't connected, and Harvey's and Decagon's held sends. No screen changed (one line of what she
+  says), so no screenshots or fit-check. test:ci-local: 67 of 68, the browser-extension suite needs a Playwright browser
+  this sandbox doesn't have (CI runs it). Score 9: a filing with no agent authorization still waits for a mailbox, and
+  the owner learns which path a card takes only after the tap: items 52 and 53.
+- 2026-12-16 13:00 UTC (Dec 16 morning, Eastern), autonomy builder: undo by text (item 21; items 1 to 5, 12, 16 and 17
+  still wait on the founder, a key or a page that opens). An owner who approved, in the app, from a text's link or with
+  "YES 4821", now replies "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's permit",
+  "撤销销售许可证") from their own verified number while the send waits out its window, and it comes back through the
+  Undo button's own step (the database's undo_held_filing, under the row lock), with the card open again as the app's
+  Undo leaves it (src/core.ts takenBack, now shared with App.tsx). The words are the voice undo's (src/voiceUndo.ts
+  textUndoSaid: firm ones and names only; "wait" stays Odelia's), so the latest one, all, or the one its name fits; two
+  that fit are named and asked about. Only an owner of the filing's workspace takes it back; with nothing held the text
+  goes to Odelia as before; the carriers' STOP and CANCEL are still read first; a stranger reaches nothing
+  (supabase/functions/_shared/text_undo.ts in odelia-sms, src/textUndo.ts, src/takenBack.ts; 48 new checks in
+  scripts/text-undo-test.ts, and odelia-sms/index_test.ts end to end on the stand-in database). First pushed in
+  agent-run, it put that function over its size line and CI's functions job failed (nothing deployed); moved to the
+  texting function and pushed again: lesson and row added, and step 3 now runs test:ci-local. The
+  approval-by-text reply now says "Reply UNDO to take it back before it leaves" in place of "undo it in Placetta".
+  Before: open the app, find Updates, tap Undo (1 screen, 1 tap, inside 10 minutes, from a phone that had only the
+  text). After: 0 screens, one reply. Compared with Gmail's Undo Send and Poke's and Lindy's iMessage agents, which take
+  back by a reply in the thread. Score 9: the window's end (Stop by text) and "别发", read as a texting opt-out, are items
+  50 and 51.
+
 - 2026-12-16 09:00 UTC (Dec 16 early morning, Eastern), autonomy builder: "stop" while Odelia works now stops her
   (item 20; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). "Stop", "cancel that",
   "never mind", "停下", "算了" as the whole message while a job runs presses the Stop button's own call at once, and she

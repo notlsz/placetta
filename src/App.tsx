@@ -9,7 +9,7 @@ import { expediteStep } from "./expedite";
 import { expediteOptions, extraFee } from "./forms/expedite";
 import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
-import { blockersSay, confirmChange, readyToFile } from "./core";
+import { blockersSay, confirmChange, readyToFile, takenBack } from "./core";
 import { openLocations } from "./replicate";
 import { emptyBook } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
@@ -22,6 +22,7 @@ import { saidUndo, undoByName, undoAloud, undoApplies, type HeldSend, type SaidU
 import { saidStop, stoppedSaid } from "./voiceStop";
 import { finishWork, stampFilings } from "./finish";
 import { cardFiles, SENDS_MAIL } from "./sendFiles";
+import { replyBody, replyFiling, replyRefused, replySaid } from "./agentReply";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
@@ -1290,7 +1291,19 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       if (gone) { say(lang === "zh" ? "要发送的文件已不在“文件”中。请让 Odelia 重新起草。尚未发送任何内容。" : "A file it sends is no longer in Documents. Ask Odelia to draft it again. Nothing was sent."); return; }
       // only the owner's own mailbox can carry the files, and a reply that says "attached" must not go without them: said
       // at the tap, before the undo window, and the card stays until one is connected
-      if (files.length && !mail) { say(lang === "zh" ? `这封邮件附有${files.map(d => d.name).join("、")}。请先在“设置”中连接邮箱，然后再批准。尚未发送任何内容。` : `This one carries ${files.map(d => d.name).join(", ")}. Connect your email in Settings, then approve it. Nothing was sent.`); return; }
+      // with no mailbox, a reply to the agency about a filing made as their agent goes from Odelia's address, held for the
+      // undo window on the filing (src/agentReply.ts); anything else waits for the mailbox, and says why
+      if (files.length && !mail) {
+        const inLang = (x: Bi) => lang === "zh" ? x.zh : x.en, names = files.map(d => d.name), fid = cloud ? replyFiling(a, filingsRef.current) : null, req = replyBody(a, files);
+        if (!cloud || !fid || !req) { say(inLang(replyRefused(null, names))); return; }
+        try {
+          const { reply } = await api.replyAsAgent(cloud.wsId, fid, req);
+          setWs(x => audit("you", B("Approved; Odelia sends it as your agent", "已批准，Odelia 以代理人身份发送"), a.title, same(reply.to))(dropApproval(id)(x)));
+          say(inLang(replySaid(reply)));
+          void refresh();
+        } catch (e) { const er = e as api.ApiError; say(inLang(replyRefused(er?.code === "forbidden" ? B(er.message, er.message_zh ?? er.message) : null, names))); }
+        return;
+      }
       if (holdFirst(a, sig)) return;
       const to = a.data?.find(f => f.id === "to")?.value ?? "", body = a.data?.find(f => f.id === "msg")?.value ?? "";
       const subject = a.data?.find(f => f.id === "subject")?.value || a.title.en;
@@ -1578,11 +1591,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const f = filingsRef.current.find(x => x.id === id);
       try {
         await (how === "undo" ? api.undoFiling : api.stopFiling)(cloud.wsId, id);
-        if (f) setWs(x => {
-          const back = [...x.closed].reverse().find(a => a.kind === "file" && a.app === f.app_id);
-          const w2 = setApp(f.app_id, { status: "ready", next: how === "undo" ? B("Undone before it was sent. Approve again when you're ready", "已在发送前撤销，准备好后可再次批准") : B("Stopped before it was sent. Approve again when you're ready", "已在发送前停止，准备好后可再次批准") })(x);
-          return back ? { ...w2, approvals: [back, ...w2.approvals.filter(a => a.id !== back.id)], closed: w2.closed.filter(a => a.id !== back.id) } : w2;
-        });
+        if (f) setWs(takenBack(f.app_id, how));
         await refresh();
         if (!quiet) say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
         return "back";

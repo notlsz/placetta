@@ -15,7 +15,10 @@ export async function voiceStopTests(ok: Ok, eq: Eq) {
   console.log("\n# Stop while she works: what counts");
   for (const s of ["stop", "Stop!", "Stop.", "stop it", "stop that", "Stop now", "stop right now", "Odelia, stop", "Odelia stop", "please stop", "no, stop!", "stop stop", "Stop, stop!", "stop working", "stop what you're doing", "Stop what you’re doing.", "halt", "abort", "cancel", "Cancel that", "cancel it", "cancel the job", "never mind", "Nevermind", "forget it", "that's enough", "停", "停！", "停下", "停下来", "停止", "停一下", "先停", "快停下", "请停止", "請停止", "停住", "打住", "算了", "别做了", "別做了", "不用做了", "唔好做", "取消", "停停停", "Odelia，停下", "停，停！"])
     ok(saidStop(s), `"${s}" stops the job in hand`);
-  for (const s of ["", "wait", "hold on", "undo", "undo that", "don't stop", "don't cancel", "stop?", "can you stop?", "how do I stop a filing", "stop the liquor license", "stop by the county office", "cancel my subscription", "cancel the inspection tomorrow", "never mind the hours, do the permit", "stop the run and file the permit", "approve", "批准", "撤销", "等等", "不要停", "别停", "停车许可证", "取消订阅", "取消明天的检查", "停业登记", "算一下费用", "stop ".repeat(12)])
+  // 2026-12-16 bug hunt: Traditional and Cantonese ones queued behind the job (a fold that missed 來 and 夠, and no 喇 or 唔該)
+  for (const s of ["停下來", "請停下來", "停下來吧", "Odelia，停下來", "唔好做喇", "停低喇", "停手喇", "唔該停低", "唔好搞喇", "唔使做喇", "夠了", "够了", "停一停", "先停一停", "不要再做了", "別再做了", "別再弄喇", "Stop doing it", "stop working on it"])
+    ok(saidStop(s), `"${s}" stops the job in hand`);
+  for (const s of ["", "wait", "hold on", "不要停下來", "別再停", "够不够", "唔使停", "不要再做那个许可证", "夠用嗎", "undo", "undo that", "don't stop", "don't cancel", "stop?", "can you stop?", "how do I stop a filing", "stop the liquor license", "stop by the county office", "cancel my subscription", "cancel the inspection tomorrow", "never mind the hours, do the permit", "stop the run and file the permit", "approve", "批准", "撤销", "等等", "不要停", "别停", "停车许可证", "取消订阅", "取消明天的检查", "停业登记", "算一下费用", "stop ".repeat(12)])
     ok(!saidStop(s), `"${s}" is not a stop of the job`);
   for (const s of ["stop", "cancel", "停下", "算了"]) ok(!saidApprove(s), `"${s}" is never an approval`);
   // a held send's undo comes first in the chat (App.tsx ask): "stop" there only counts right after an approval aloud

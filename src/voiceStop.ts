@@ -21,14 +21,17 @@ import { simp } from "./zhFold";
  * ------------------------------------------------------------------ */
 
 const FILLER = /\b(please|ok(ay)?|hey|oh|no|odelia|now|right now|just|actually|i said|for me|can you|could you|would you|will you)\b/g;
-const WHAT = "( (it|that|this|that job|this job|the job|everything|all of it|working|work|what you re doing|what you are doing|doing that|doing this|right there|there|there please))?";
+const WHAT = "( (it|that|this|that job|this job|the job|everything|all of it|working|work|what you re doing|what you are doing|doing it|doing that|doing this|working on it|working on that|working on this|right there|there|there please))?";
 const STOP_EN = new RegExp(`^((stop|halt|abort|cancel)${WHAT}|never ?mind|forget it|forget about it|that s enough|enough)$`);
-const FILLER_ZH = /请|麻烦|先|快|马上|赶紧|喂|哎|啊|呀|吧|啦|了|嘛|Odelia|奥德莉亚/gi;
-const STOP_ZH = /^(停|停下|停下来|停止|停住|停低|停一下|停手|打住|别做|别弄|别搞|不用做|不要做|唔好做|不用弄|算|取消|取消这个|取消它|停止工作|别干)$/;
+// Cantonese's own fillers too (唔该, 喇, 啰), as src/voiceUndo.ts has them: "唔好做喇", "停低喇" are a Hong Kong
+// owner's "stop" (until 2026-12-16 they queued behind the job, though "唔好做" and "停低" alone stopped it)
+const FILLER_ZH = /请|麻烦|唔该|先|快|马上|赶紧|喂|哎|啊|呀|吧|啦|喇|啰|了|嘛|Odelia|奥德莉亚/gi;
+const STOP_ZH = /^(停|停下|停下来|停止|停住|停低|停一下|停一停|停手|打住|够|算|取消|取消这个|取消它|停止工作|(别|不要|唔好|不用|唔使)(再)?(做|弄|搞|干)(下去)?)$/;
 
-// the Traditional characters these few words use that src/zhFold.ts leaves as typed
-const MORE: Record<string, string> = { 請: "请", 別: "别", 煩: "烦", 馬: "马", 趕: "赶" };
-const fold = (s: string) => simp(s).replace(/[請別煩馬趕]/g, c => MORE[c]);
+// the Traditional characters these few words use that src/zhFold.ts leaves as typed (停下來, 夠了 and 唔該 included:
+// a word list in one script and a fold that misses a character is the 2026-12-07 Traditional guards lesson again)
+const MORE: Record<string, string> = { 請: "请", 別: "别", 煩: "烦", 馬: "马", 趕: "赶", 來: "来", 夠: "够", 該: "该", 囉: "啰", 幹: "干", 奧: "奥", 亞: "亚" };
+const fold = (s: string) => simp(s).replace(/[請別煩馬趕來夠該囉幹奧亞]/g, c => MORE[c]);
 
 function oneStop(raw: string): boolean {
   const low = raw.toLowerCase().replace(/[’']/g, " ");
