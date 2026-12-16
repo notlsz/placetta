@@ -13488,3 +13488,23 @@ Cantonese in Traditional characters). The tests listed the words the writer thou
 **Rule.** A new reader of what an owner says starts from the nearest reader that already exists (its fold, its
 fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
 Cantonese, with the particles people end them with.
+
+## 2026-12-16: she had never read an agency's real page, and the first one she read she got wrong
+
+**What happened.** The founder, shown Spectre on a practice form: "cannot just use a fake thing to work on". Every
+proof so far (the extension's fixtures, the filing worker's "agency copies") was a page written here. Put on a city's
+real licence form (Alhambra, read only, network cut), she named its boxes "AccountName", "Fein" and "DL1" because the
+page names them in a `<span>` beside each box and not a `<label>`; took a driver's licence box and a typed signature
+for boxes she may fill; could not see the form's first question, asked in a dialog with buttons drawn as
+`<span tabindex="0">`; and listed the fifty-six boxes under the dialog's shade as hers to use. Los Angeles's
+registration page, as the registry has it, now says the filing moved to another portal.
+
+**Why.** A page written to test a rule holds only what its writer thought of. The rules were right and the reader was
+never the thing under test.
+
+**Rules.**
+- A feature that works on agencies' pages is shown on an agency's page, or it is not shown. Read-only, one load, the
+  network cut, nothing typed that could be sent (`scripts/extension-real.mjs`).
+- A box is named by what a person reads beside it; what a person can't reach she doesn't touch; a signature is the
+  owner's. Each has its case in `scripts/fixtures/extension/agency-form.html`, cut from the real markup.
+- A registry address is a claim with a date: a page that says "moved" is a registry bug to fix the day it is seen.

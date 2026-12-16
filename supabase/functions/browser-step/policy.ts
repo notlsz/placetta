@@ -30,7 +30,8 @@ import { secretLabel } from "../../../src/fieldMask.ts";
 import { usAddress } from "../../../src/banking.ts";
 
 export type El = { i: number; tag: string; type?: string; role?: string; label: string; value?: string; href?: string; autocomplete?: string };
-export type Page = { url: string; title: string; text: string; els: El[]; frames?: string[]; markers?: string[]; embeds?: string[] };
+/** dialog: a dialog is open over the page, and els holds only what is in it (extension/content.js dialogOpen) */
+export type Page = { url: string; title: string; text: string; els: El[]; frames?: string[]; markers?: string[]; embeds?: string[]; dialog?: boolean };
 export type Action =
   | { kind: "navigate"; url: string; say?: string }
   | { kind: "click"; i: number; say?: string }
@@ -53,7 +54,7 @@ export const MAX_RUN = 24;
 const CAPTCHA = /recaptcha|hcaptcha|turnstile|captcha|arkoselabs|funcaptcha|geetest/i;
 /** the owner types these, never Odelia: passwords, codes, cards, bank and government numbers */
 const SECRET_AUTO = /^(current-password|new-password|one-time-code|cc-[a-z-]+)$/i;
-const SECRET_LABEL = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|swift|ssn|social security|itin|taxpayer id|passport( number)?|driver'?s? licen[cs]e( number)?)\b/i;
+const SECRET_LABEL = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|swift|ssn|social security|itin|taxpayer id|passport( number)?|driver'?s? licen[cs]e( number)?|signature|sign here|penalty of perjury)\b/i;
 /** a click that files, pays, sends, signs, agrees or deletes: the owner says yes first */
 const COMMIT_EN = /\b(submit|file|pay|payment|purchase|buy|checkout|check out|place order|order now|send|sign|e-?sign|confirm|agree|accept|authori[sz]e|certify|attest|delete|remove|cancel (my|the|this) |close account|finish|complete|register|enroll|apply now|donate|transfer)\b/i;
 
@@ -115,7 +116,7 @@ export function arrived(p: Page, allowed: string[] = []): Verdict | null {
   return { stop: { en: `This form has brought you to ${here}. Tap Continue only if that is where you expected it to go.`, zh: `这张表格把您带到了 ${here}。只有这是您预期要去的地方，才点“继续”。` }, reason: "new_site", leave: p.url };
 }
 const STOP_CAPTCHA: Bi = { en: "This page asks for a CAPTCHA. Solve it yourself, then tap Continue.", zh: "此页面需要验证码。请您亲自完成，然后点击“继续”。" };
-const STOP_SECRET: Bi = { en: "This box takes a password, a code, a card or an ID number. Type it yourself, then tap Continue.", zh: "此处需要密码、验证码、银行卡或证件号码。请您亲自填写，然后点击“继续”。" };
+const STOP_SECRET: Bi = { en: "This box takes a password, a code, a card, an ID number or your signature. Type it yourself, then tap Continue.", zh: "此处需要密码、验证码、银行卡、证件号码或您的签名。请您亲自填写，然后点击“继续”。" };
 
 /** the one rule set every answer passes through. allowed: addresses on sites the owner has said yes to in this task */
 export function judge(a: Action, p: Page, allowed: string[] = []): Verdict {
@@ -210,7 +211,9 @@ export function pageForModel(p: Page): string {
   });
   // a large frame holding another document: she can't read inside it, so its address goes along for her to open as a page
   const embeds = (p.embeds ?? []).filter((u) => safeUrl(u) && !offLimits(u) && !CAPTCHA.test(u)).slice(0, 5).map((u) => JSON.stringify(u.slice(0, 300)));
-  return `<page url=${JSON.stringify(p.url)} title=${JSON.stringify(p.title.slice(0, 200))}>\n<elements>\n${els.join("\n")}\n</elements>\n${embeds.length ? `<frames_not_read>\n${embeds.join("\n")}\n</frames_not_read>\n` : ""}<text>\n${p.text.slice(0, MAX_TEXT)}\n</text>\n</page>`;
+  // a dialog over the page: only what is in it was read, so she is told the rest is there and waits behind it
+  const dialog = p.dialog ? "<dialog_open>A dialog is open over this page. Only what is inside it is listed: nothing behind it can be used until it is dealt with.</dialog_open>\n" : "";
+  return `<page url=${JSON.stringify(p.url)} title=${JSON.stringify(p.title.slice(0, 200))}>\n${dialog}<elements>\n${els.join("\n")}\n</elements>\n${embeds.length ? `<frames_not_read>\n${embeds.join("\n")}\n</frames_not_read>\n` : ""}<text>\n${p.text.slice(0, MAX_TEXT)}\n</text>\n</page>`;
 }
 
 // ---- instant fill (2026-12-16): the boxes anyone could fill without thinking, with no model call ----
@@ -394,5 +397,5 @@ export function readPage(x: unknown): Page | null {
     autocomplete: e.autocomplete ? String(e.autocomplete).slice(0, 40) : undefined,
   }] : []);
   const strs = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === "string").slice(0, 40).map((s) => (s as string).slice(0, 300)) : []);
-  return { url: p.url.slice(0, 2000), title: String(p.title ?? "").slice(0, 300), text: String(p.text ?? "").slice(0, MAX_TEXT), els, frames: strs(p.frames), markers: strs(p.markers), embeds: strs(p.embeds).slice(0, 8) };
+  return { url: p.url.slice(0, 2000), title: String(p.title ?? "").slice(0, 300), text: String(p.text ?? "").slice(0, MAX_TEXT), els, frames: strs(p.frames), markers: strs(p.markers), embeds: strs(p.embeds).slice(0, 8), ...(p.dialog === true ? { dialog: true } : {}) };
 }

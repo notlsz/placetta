@@ -25,14 +25,28 @@
    Reach: boxes inside a web component's shadow root are read and used like any other (the portals built on Salesforce
    keep theirs there), never her own; a large frame from another document can't be read from here, so its address goes
    with the page ("embeds") for her to open as a page of its own.
-   The panel says it is still there every few seconds (beat); when it stops, everything drawn here goes. */
+   The panel says it is still there every few seconds (beat); when it stops, everything drawn here goes.
+
+   Real pages (2026-12-16, the first time she read agencies' own pages and not practice forms; the pages are listed in
+   scripts/extension-real.mjs). A box the page ties no name to is named by the words a person reads beside it (a city's
+   licence form names its boxes in a <span> before each one, and she had read them as "AccountName", "Fein", "DL1").
+   A tick box answers its group's question, so the question is part of its name. A tick box the site hides to draw its
+   own is still a tick box, and a control the site drew itself and made focusable (<span tabindex="0">) can be pressed.
+   What a person can't reach she doesn't touch: when a dialog is open over the page only what is in it is read, and a
+   step on something that lies under something else is refused. */
 (() => {
   if (window.__odelia) return;
-  const SECRET = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|ssn|social security|itin|passport|driver'?s? licen[cs]e)\b/i;
+  const SECRET = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|ssn|social security|itin|passport|driver'?s? licen[cs]e|signature|sign here|penalty of perjury)\b/i;
   const CAPTCHA = /recaptcha|hcaptcha|turnstile|captcha|arkoselabs|funcaptcha|geetest/i;
-  const SEL = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[role=option],[contenteditable=""],[contenteditable=true],summary';
+  /* what the page itself declares a control */
+  const DECLARED = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[role=option],[contenteditable=""],[contenteditable=true],summary';
+  /* and what it only makes focusable: a radio button or a toggle the site drew itself (<span class="RadButton"
+     tabindex="0">, on a city's licence form), read as a control when it is one small thing with words on it */
+  const SEL = DECLARED + ',[tabindex]:not([tabindex^="-"])';
+  /* what ends a search for a box's name: words that sit before another box are that box's */
+  const BOXES = 'input:not([type=hidden]),select,textarea,button,a[href],[role=button],[role=link],[contenteditable=""],[contenteditable=true]';
   const BLUE = "#3E6BE0";
-  let map = new Map(), sig = new Map();
+  let map = new Map(), sig = new Map(), faces = new WeakMap();
 
   /* Everything on the page that matches, the web components' insides included (open roots, and closed ones through the
      door Chrome gives an extension's own script). Her own drawing is in a root of its own and is never among them. */
@@ -55,16 +69,83 @@
     return out.slice(0, cap);
   }
   const shown = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0.05; };
+  const T = (x) => (x || "").replace(/\s+/g, " ").trim();
+  const drawn = (n) => { const st = getComputedStyle(n); return st.display !== "none" && st.visibility !== "hidden"; };
+  const nameOf = (w) => w.replace(/\s*[*:：]+\s*$/, "").replace(/^\*\s*/, "").trim();
+  const same = (x) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+  /* The words a person reads as a box's name when the page ties none to it (no <label for>, no aria name): the nearest
+     words before it, in its own line or in the cell before its cell, the way a form built on ASP.NET writes them
+     (<span id="AccountNameLabel">Business Name</span> <span><input id="AccountName"></span>). Words that sit before
+     another box are that box's, a heading names a section, and a passage is no name: each ends the search with nothing.
+     In a table the cell before names the box, or the cell above it in the row before. after: the words that follow,
+     for a tick box. */
+  function near(e, after) {
+    const step = after ? "nextSibling" : "previousSibling";
+    for (let n = e, up = 0; n && n !== document.body && up < 4; n = n.parentElement, up++) {
+      for (let x = n[step]; x; x = x[step]) {
+        if (x.nodeType === 3) { const w = nameOf(T(x.nodeValue)); if (w) return w.length <= 120 ? w : ""; continue; }
+        if (x.nodeType !== 1 || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|BR|HR)$/.test(x.tagName) || x === host || !drawn(x)) continue;
+        if (x.matches(BOXES) || x.querySelector(BOXES)) return "";
+        const w = nameOf(T(x.innerText));
+        if (!w) continue;
+        return /^(H[1-6]|LEGEND|CAPTION)$/.test(x.tagName) || w.length > 120 ? "" : w;
+      }
+      if (/^(TD|TH)$/.test(n.tagName)) {
+        const row = n.parentElement, above = !after && row && row.previousElementSibling, c = above && above.cells ? above.cells[n.cellIndex] : null;
+        const w = c && !c.querySelector(BOXES) ? nameOf(T(c.innerText)) : "";
+        if (w) return w.length <= 120 ? w : "";
+        // a one-row table is a widget's own layout (a drawn list keeps its box in one): its name is beside the table
+        const table = n.closest("table");
+        if (!table || table.rows.length > 1) return "";
+        n = table; continue;
+      }
+      if (n.parentElement && n.parentElement.matches("form,fieldset,table,tbody,ul,ol,section,article,main")) break;
+    }
+    return "";
+  }
+  /* a grid of boxes under one row of headings: the heading of the box's column */
+  function colHead(e) {
+    const cell = e.closest("td"), row = cell && cell.parentElement, table = row && row.closest("table");
+    const head = table && ((table.tHead && table.tHead.rows[0]) || table.rows[0]);
+    const c = head && head !== row ? head.cells[cell.cellIndex] : null;
+    const w = c && !c.querySelector(BOXES) ? nameOf(T(c.innerText)) : "";
+    return w && w.length <= 120 ? w : "";
+  }
+  /* the question a tick box answers: its group's legend, its group's own name, or the words before the first button of
+     its name ("Is this a change of ownership?" before Yes and No) */
+  function groupOf(e) {
+    const fs = e.closest("fieldset"), lg = fs && [...fs.children].find((c) => c.tagName === "LEGEND");
+    let q = lg ? T(lg.innerText) : "";
+    if (!q) { const g = e.closest("[role=radiogroup],[role=group]"); if (g) q = T(g.getAttribute("aria-label") || (g.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean).map((id) => (document.getElementById(id) || {}).innerText || "").join(" ")); }
+    if (!q && e.type === "radio" && e.name) {
+      const root = e.form || e.getRootNode(), first = root.querySelector ? root.querySelector(`input[type=radio][name="${CSS.escape(e.name)}"]`) : null;
+      if (first) q = near(first.closest("label") || first);
+    }
+    q = nameOf(q);
+    return q && q.length <= 160 ? q : "";
+  }
   const labelOf = (e) => {
-    const t = (x) => (x || "").replace(/\s+/g, " ").trim();
-    if (e.labels && e.labels[0]) return t(e.labels[0].innerText);
-    const by = e.getAttribute("aria-labelledby");
-    if (by) { const root = e.getRootNode(); return t(by.split(/\s+/).map((id) => ((root.getElementById ? root.getElementById(id) : document.getElementById(id)) || {}).innerText || "").join(" ")); }
+    const tick = e.tagName === "INPUT" && /^(checkbox|radio)$/i.test(e.type);
+    const field = e.tagName === "SELECT" || e.tagName === "TEXTAREA" || e.isContentEditable || (e.tagName === "INPUT" && !/^(button|submit|reset|image)$/i.test(e.type));
+    let own = e.labels && e.labels[0] ? T(e.labels[0].innerText) : "";
+    const by = own ? "" : e.getAttribute("aria-labelledby");
+    if (by) { const root = e.getRootNode(); own = T(by.split(/\s+/).map((id) => ((root.getElementById ? root.getElementById(id) : document.getElementById(id)) || {}).innerText || "").join(" ")); }
     // a button drawn from its value says what it does there (<input type=submit value="Pay now">): until 2026-12-16 an
     // input's value was never its label, so such a button read as "(no label)" and a "Pay now" one needed no approval.
     // A box's own contents are never its label: the label is what the element is checked against before every step.
     const face = e.tagName === "INPUT" && /^(button|submit|reset)$/i.test(e.type) ? e.value || (/^submit$/i.test(e.type) ? "Submit" : /^reset$/i.test(e.type) ? "Reset" : "") : "";
-    return t(e.getAttribute("aria-label") || face || (e.tagName === "TEXTAREA" ? "" : e.innerText) || e.getAttribute("placeholder") || e.getAttribute("title") || e.getAttribute("alt") || e.name || "");
+    if (!own) own = T(e.getAttribute("aria-label") || face || (field ? "" : e.innerText));
+    // the words beside it, before anything the page only hints with (a placeholder is often a pattern, a name is the
+    // programmer's): a tick box's words follow it, any other box's come before
+    // a name that is one coded word ("RadDatePicker", a widget's default) is the programmer's: the words beside it win
+    const coded = own && field && !tick && /^[A-Za-z0-9_$]+$/.test(own) && /[a-z][A-Z]|[_$]/.test(own);
+    if (coded) own = near(e) || colHead(e) || own;
+    if (!own && field) own = tick ? near(e, true) || near(e) : near(e) || colHead(e);
+    if (!own) own = T(e.getAttribute("placeholder") || e.getAttribute("title") || e.getAttribute("alt") || e.name || "");
+    // a line where the owner types their name to sign: said in its name, so the rule that keeps it theirs can see it
+    if (field && !tick && /signat/i.test((e.name || "") + " " + (e.id || "")) && !/signat/i.test(own)) own = (own ? own + " " : "") + "(signature)";
+    if (tick) { const q = groupOf(e); if (q && !same(own).includes(same(q))) own = own ? q + " " + own : q; }
+    return own;
   };
   const secret = (e, label) => e.type === "password" || /^(current-password|new-password|one-time-code|cc-)/.test(e.autocomplete || "") || SECRET.test(label);
   /* what an element is, as the server is told it: the same words judge() read are the words checked before a step */
@@ -94,13 +175,77 @@
   const shape = () => all(FIELD, 400).filter((e) => shown(e) && !e.disabled).map((e) => sigOf(describe(e))).join("\u0002");
   const changed = () => shape() !== shapeRead;
 
+  /* the element really under a point, through the web components (never into her own drawing) */
+  function under(x, y) {
+    let e = document.elementFromPoint(x, y);
+    for (let d = 0; e && e !== host && d < 6; d++) { const r = rootOf(e), inner = r && r.elementFromPoint ? r.elementFromPoint(x, y) : null; if (!inner || inner === e) break; e = inner; }
+    return e;
+  }
+  /* a holds b, web components included */
+  const holds = (a, b) => { for (let n = b; n; n = n.parentNode || n.host) if (n === a) return true; return false; };
+  /* the part of an element a person sees and presses: itself, or the drawn part that stands for a hidden tick box */
+  const faceOf = (e) => faces.get(e) || e;
+  /* What lies over an element where a person would press it, or null. Its own parts, what it sits in and its own label
+     are not "over" it; an element outside the window has nothing over it that can be told from here. */
+  function over(e) {
+    const f = faceOf(e), r = f.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (r.width < 1 || r.height < 1 || x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return null;
+    const top = under(x, y);
+    if (!top || top === host || holds(f, top) || holds(top, f) || holds(e, top)) return null;
+    const lab = top.closest ? top.closest("label") : null;
+    if (lab && (lab.control === e || (e.labels && [...e.labels].includes(lab)))) return null;
+    return top;
+  }
+  /* A dialog open over the page: a modal <dialog>, or a layer that fills the window and is what three of five points
+     across it land on (a shade), with whatever is drawn over that layer (the dialog's own box). Only what is in the
+     dialog can be reached by a person, so only that is read: on a city's licence form the first thing asked is a choice
+     in a dialog, and the fifty-six boxes of the form lie under its shade. */
+  function dialogOpen() {
+    const modal = [...document.querySelectorAll("dialog[open]")].filter((d) => { try { return d.matches(":modal"); } catch { return false; } }).pop();
+    if (modal) return { layer: modal, over: [] };
+    const hits = [[0.5, 0.5], [0.06, 0.1], [0.94, 0.1], [0.06, 0.9], [0.94, 0.9]].map(([x, y]) => under(innerWidth * x, innerHeight * y)).filter((h) => h && h !== host);
+    const layerOf = (n) => {
+      for (; n && n !== document.body && n !== document.documentElement; n = n.parentElement || (n.getRootNode && n.getRootNode().host)) {
+        if (n.nodeType !== 1) continue;
+        const p = getComputedStyle(n).position, r = n.getBoundingClientRect();
+        if ((p === "fixed" || p === "absolute") && r.width >= innerWidth * 0.9 && r.height >= innerHeight * 0.9) return n;
+      }
+      return null;
+    };
+    const seen = new Map();
+    for (const h of hits) { const l = layerOf(h); if (l) seen.set(l, (seen.get(l) || 0) + 1); }
+    const found = [...seen].find(([, c]) => c >= 3);
+    if (!found) return null;
+    const layer = found[0];
+    // what was hit and is not in the layer is drawn over it: its outermost placed part is the dialog's box
+    const box_ = (h) => { let top = h; for (let n = h; n && n !== document.body; n = n.parentElement) { const p = getComputedStyle(n).position; if (p === "fixed" || p === "absolute") top = n; } return top; };
+    return { layer, over: hits.filter((h) => !holds(layer, h)).map(box_) };
+  }
+  const reach = (dlg, e, f) => holds(dlg.layer, f) || dlg.over.some((o) => holds(o, f)) || (inWindow(f) && !over(e));
+  const inWindow = (f) => { const r = f.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return x >= 0 && y >= 0 && x < innerWidth && y < innerHeight; };
+
   function read() {
-    map = new Map(); sig = new Map();
+    map = new Map(); sig = new Map(); faces = new WeakMap();
     const els = [];
-    let i = 0;
+    let i = 0, behind = 0;
+    const dlg = dialogOpen();
     for (const e of all(SEL, 1200)) {
       if (els.length >= 200) break;
-      if (!shown(e) || e.disabled) continue;
+      if (e.disabled) continue;
+      // a tick box the site hides to draw its own (the real one stays for the keyboard and the form): its label, or the
+      // small drawn part it sits in, stands for it
+      let f = e;
+      if (!shown(e)) {
+        const tick = e.tagName === "INPUT" && /^(checkbox|radio)$/i.test(e.type);
+        const lab = tick && e.labels ? [...e.labels].find(shown) : null, par = e.parentElement;
+        f = lab || (tick && getComputedStyle(e).display !== "none" && par && shown(par) && par.getBoundingClientRect().width <= 420 ? par : null);
+        if (!f) continue;
+      }
+      // focusable and nothing the page declares: a control only when it is one small thing with words on it
+      if (!e.matches(DECLARED) && (e.querySelector(SEL) || !T(e.innerText) || T(e.innerText).length > 120)) continue;
+      if (f !== e) faces.set(e, f);
+      if (dlg && !reach(dlg, e, f)) { behind++; continue; }
       const d = describe(e), label = labelOf(e);
       const x = { i: ++i, ...d };
       if (x.type === "checkbox" || x.type === "radio") x.value = e.checked ? "checked" : "unchecked";
@@ -116,7 +261,7 @@
     // a large frame holding another web document: she can't read inside it from here, so its address goes along for her
     // to open as a page of its own
     const embeds = [...document.querySelectorAll("iframe")].filter((f) => { const r = f.getBoundingClientRect(); return /^https?:/.test(f.src || "") && !CAPTCHA.test(f.src) && shown(f) && r.width >= 240 && r.height >= 120; }).map((f) => f.src).slice(0, 8);
-    return { url: location.href, title: document.title, text, els, frames, markers, embeds, stamp: stamp() };
+    return { url: location.href, title: document.title, text, els, frames, markers, embeds, stamp: stamp(), ...(dlg && behind ? { dialog: true } : {}) };
   }
 
   function setValue(e, v) {
@@ -138,7 +283,10 @@
     const t = target(a);
     if (t.error) return { ok: false, error: t.error };
     const e = t.e;
-    e.scrollIntoView({ block: "center", behavior: "instant" });
+    faceOf(e).scrollIntoView({ block: "center", behavior: "instant" });
+    // the way a person would: something lying over it (a dialog, a banner) is in her way as it would be in theirs. A
+    // click made by a script goes through whatever covers a button, which is how a form's own first question gets skipped.
+    if (over(e)) return { ok: false, error: "Something on the page is covering that." };
     if (a.kind === "click") { e.focus({ preventScroll: true }); e.click(); return { ok: true }; }
     if (a.kind === "type") {
       if (secret(e, labelOf(e))) return { ok: false, error: "The owner types this box." };
@@ -220,7 +368,7 @@
   function frame(e, note) {
     ui(); framed = e || null; framedNote = note || "";
     if (!e) { box.style.opacity = "0"; tag.style.display = "none"; return; }
-    const r = e.getBoundingClientRect();
+    const r = faceOf(e).getBoundingClientRect();
     box.style.left = Math.max(2, r.left - 4) + "px"; box.style.top = Math.max(2, r.top - 4) + "px";
     box.style.width = Math.min(innerWidth - 4, r.width + 8) + "px"; box.style.height = Math.min(innerHeight - 4, r.height + 8) + "px";
     box.style.borderStyle = note ? "dashed" : "solid"; box.style.opacity = "1";
@@ -234,7 +382,7 @@
   /* her cursor goes to the element, taking ms to get there (at once when ms is 0 or the owner asked for less motion) */
   async function point(e, ms) {
     ui();
-    const r = e.getBoundingClientRect();
+    const r = faceOf(e).getBoundingClientRect();
     // her arrow's tip rests on the element's lower edge, toward its right, so its body lies clear of the words
     const x = Math.min(innerWidth - 24, Math.max(4, Math.min(r.right - 8, r.left + 160))), y = Math.min(innerHeight - 24, Math.max(4, r.bottom - 6));
     const go = still() ? 0 : ms;
@@ -302,7 +450,7 @@
       if (st.stop) break;
       const t = target(a);
       if (t.error) { results.push({ ok: false, error: t.error }); break; }
-      t.e.scrollIntoView({ block: "center", behavior: "instant" });
+      faceOf(t.e).scrollIntoView({ block: "center", behavior: "instant" });
       caption(sayStep(a, t.e), "run");
       await point(t.e, glide);
       while (!st.stop && Date.now() < st.hold) await sleep(100);
@@ -355,7 +503,7 @@
       if (t.error) return { ok: false, error: t.error };
       const e = t.e, own = !!o.own, hidden = secret(e, labelOf(e));
       const st = live = { stop: null, hold: 0, guide: true, want: "" };
-      e.scrollIntoView({ block: "center", behavior: "instant" });
+      faceOf(e).scrollIntoView({ block: "center", behavior: "instant" });
       caption(sayGuide(a, e, own || hidden), "guide", null, !own && !hidden);
       await point(e, 0); frame(e, W.yours || "");
       const g = gs = { key, st, e, own, hidden, v0: val(e), c0: !!e.checked, clicked: false, typedAt: 0, wake: () => {} };
@@ -403,7 +551,7 @@
   /* the button she wants to press, framed and named while the side panel asks the owner */
   function hold(i, on, note) {
     const e = on ? map.get(i) : null;
-    if (e && e.isConnected) { e.scrollIntoView({ block: "center", behavior: "instant" }); point(e, 0); frame(e, note || ""); } else frame(null);
+    if (e && e.isConnected) { faceOf(e).scrollIntoView({ block: "center", behavior: "instant" }); point(e, 0); frame(e, note || ""); } else frame(null);
     return { ok: true };
   }
   /* the page has stopped changing: quiet for 150ms, or max ms have passed */

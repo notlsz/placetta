@@ -36,8 +36,8 @@ check(!/service_role|sk-ant-|ANTHROPIC|You are Odelia/i.test(shipped), "no key a
 check(!/[·•—]/.test(shipped.replace(/\/\*[\s\S]*?\*\//g, "")), "no dot separators or em dashes in what the owner reads");
 
 const fx = (f) => readFileSync(join(ROOT, "scripts/fixtures/extension", f));
-const page = fx("form.html"), long1 = fx("long-form.html"), long2 = fx("long-form-2.html"), odd = fx("odd-form.html"), cond = fx("cond-form.html"), shadow = fx("shadow-form.html");
-const server = createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(/[?&]p=2/.test(q.url) ? long2 : q.url.startsWith("/long") ? long1 : q.url.startsWith("/cond") ? cond : q.url.startsWith("/odd") ? odd : q.url.startsWith("/shadow") ? shadow : page); }).listen(0);
+const page = fx("form.html"), long1 = fx("long-form.html"), long2 = fx("long-form-2.html"), odd = fx("odd-form.html"), cond = fx("cond-form.html"), shadow = fx("shadow-form.html"), agency = fx("agency-form.html");
+const server = createServer((q, r) => { r.writeHead(200, { "content-type": "text/html" }); r.end(/[?&]p=2/.test(q.url) ? long2 : q.url.startsWith("/long") ? long1 : q.url.startsWith("/cond") ? cond : q.url.startsWith("/odd") ? odd : q.url.startsWith("/shadow") ? shadow : q.url.startsWith("/agency") ? agency : page); }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
 const ctx = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), "odelia-ext-")), { headless: true, channel: "chromium", args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`] });
 try {
@@ -261,13 +261,52 @@ try {
   const { build } = await import("esbuild");
   const out = join(mkdtempSync(join(tmpdir(), "odelia-policy-")), "policy.mjs");
   await build({ entryPoints: [join(ROOT, "supabase/functions/browser-step/policy.ts")], bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-  const { judge, judgeRun, judgeQuick, quickSteps, withQuick, wantsFilling, arrived, commitEl, readPage, staysOnPage } = await import(pathToFileURL(out).href);
+  const { judge, judgeRun, judgeQuick, quickSteps, withQuick, wantsFilling, arrived, commitEl, secretEl, pageForModel, readPage, staysOnPage } = await import(pathToFileURL(out).href);
   // the hole this closed: <input type=button value="Pay now"> read as "(no label)" and needed no approval
   await p.goto(url + "odd"); await p.bringToFront();
   const oddPg = await run("read"), payB = oddPg.els.find((e) => e.label === "Pay now"), outA = oddPg.els.find((e) => /county's site/.test(e.label));
   const payV = judge({ kind: "click", i: payB.i }, readPage(oddPg)), outV = judge({ kind: "click", i: outA.i }, readPage(oddPg));
   check(commitEl(payB) && payV.approve && /Pay now/.test(payV.why.en), "a button drawn from its value waits for Approve like any other that pays", JSON.stringify(payV));
   check(outV.approve && outV.leave === "https://county.example.test/pay" && /from 127\.0\.0\.1 to example\.test\./.test(outV.why.en), "a link that leaves the site waits for the owner's yes, and says where it leads", JSON.stringify(outV));
+  // ---- the ways agencies' own pages are built (read on real pages 2026-12-16, scripts/extension-real.mjs) ----
+  await p.goto(url + "agency"); await p.bringToFront();
+  let ag = await run("read");
+  const names = (pg) => pg.els.map((e) => e.label.replace(/ options: .*$/, ""));
+  check(ag.dialog === true && names(ag).join("|") === "Out of City Contractors|Home Based License|In City License", "a dialog over the form: only what is in it is read, its drawn buttons included, and the page says a dialog is open", JSON.stringify(names(ag)));
+  check(/<dialog_open>/.test(pageForModel(readPage(ag))) && !/<dialog_open>/.test(pageForModel(readPage(oddPg))), "the model is told a dialog is open, and only then");
+  const pick = await run("act", { kind: "click", i: ag.els.find((e) => e.label === "In City License").i });
+  check(pick.ok && (await p.evaluate(() => document.body.dataset.kind)) === "In City" && !staysOnPage({ kind: "click", i: ag.els[2].i }, readPage(ag)), "a button the site drew itself (a focusable span) is pressed, and the page is read again after it");
+  ag = await run("read");
+  const an = names(ag), agBy = (l) => ag.els.find((e) => e.label === l);
+  check(!ag.dialog && ["Business Name", "Business Address", "City", "State", "Zip", "Business Phone", "E-Mail Address"].every((l) => an.includes(l)) && !an.some((l) => /AccountName|BusinessCity|Fein|DL1|___/.test(l)),
+    "a box the page ties no name to is named by the words beside it, never by the programmer's name or a pattern", JSON.stringify(an));
+  check(an.includes("Federal Tax ID") && an.includes("State Sales Tax Number") && an.includes("Describe the business operation - be specific"), "in a table: the cell before the box names it, or the cell above it", JSON.stringify(an));
+  check(an.filter((l) => l === "Name").length === 2 && an.filter((l) => l === "Title").length === 2 && an.filter((l) => l === "Driver's License #").length === 2, "in a grid: each box takes its column's heading", JSON.stringify(an));
+  check(["Is this a change of ownership for an existing business? Yes", "Is this a change of ownership for an existing business? No", "Is this business a non-profit? Yes", "Is this business a non-profit? No"].every((l) => an.includes(l)), "a Yes or a No carries the question it answers, from a legend or from the words before the first of them", JSON.stringify(an.filter((l) => /Yes|No$/.test(l))));
+  const sameBox = agBy("Mailing address is the same as the business address");
+  const ticked = sameBox ? await run("act", { kind: "click", i: sameBox.i }) : { ok: false };
+  check(sameBox && sameBox.value === "unchecked" && ticked.ok && (await p.evaluate(() => document.getElementById("same").checked)), "a tick box the site hides to draw its own is read and ticked", JSON.stringify([sameBox, ticked]));
+  const agPg = readPage(ag), dl = ag.els.filter((e) => e.label === "Driver's License #");
+  const dlV = judge({ kind: "type", i: dl[0].i, text: "D1234567" }, agPg);
+  check(dl.every((e) => secretEl(e)) && dlV.stop && dlV.reason === "secret", "and so a box for an ID number is known for what it is: read as \"DL1\" she would have typed into it", JSON.stringify(dlV));
+  const agFacts = { business: "Lotus Tea LLC", facts: [{ label: { en: "Legal name" }, value: { en: "Lotus Tea LLC" } }, { label: { en: "EIN" }, value: { en: "88-1234471" } }], stores: [{ name: { en: "San Jose" }, address: "100 N First St, San Jose, CA 95113", phone: "(408) 555-0142" }] };
+  const agQuick = judgeQuick(quickSteps(agPg, agFacts), agPg).map((v) => [ag.els.find((e) => e.i === v.go.i).label, v.go.text]);
+  check(JSON.stringify(agQuick.filter(([l]) => /Business Address|Business Phone|Federal Tax ID/.test(l))) === JSON.stringify([["Business Address", "100 N First St"], ["Business Phone", "(408) 555-0142"], ["Federal Tax ID", "88-1234471"]]) && !agQuick.some(([l]) => /^(Name|Title|Business Name|State Sales Tax Number)$/.test(l)),
+    "with real names on the boxes, the ones that are plainly the business's are filled with no model, and a person's are not", JSON.stringify(agQuick));
+  const sig = ag.els.find((e) => /signature/.test(e.label)), sigV = sig ? judge({ kind: "type", i: sig.i, text: "Mei Lin" }, agPg) : {}, sigA = sig ? await run("act", { kind: "type", i: sig.i, text: "Mei Lin" }) : { ok: true };
+  check(an.includes("Start date") && an.includes("Organization") && sig && sigV.reason === "secret" && !sigA.ok, "a widget's coded name gives way to the words beside it, a box inside a widget's own table is named from outside it, and a line signed by typing a name is the owner's to type", JSON.stringify([an.slice(-8), sigV, sigA]));
+  // something lying over a box is in her way as it would be in a person's
+  await p.evaluate(() => { document.getElementById("notice").hidden = false; });
+  const blocked = await run("act", { kind: "type", i: agBy("Business Name").i, text: "Lotus Tea LLC" });
+  const heldBack = await p.evaluate(() => document.getElementById("AccountName").value);
+  await p.evaluate(() => { document.getElementById("notice").hidden = true; });
+  const freed = await run("act", { kind: "type", i: agBy("Business Name").i, text: "Lotus Tea LLC" });
+  check(!blocked.ok && /covering/.test(blocked.error) && heldBack === "" && freed.ok && (await p.evaluate(() => document.getElementById("AccountName").value)) === "Lotus Tea LLC", "a box with something lying over it is not typed into; once it is clear, it is", JSON.stringify([blocked, heldBack, freed]));
+  await p.evaluate(() => document.getElementById("terms").showModal());
+  const inTerms = await run("read");
+  check(inTerms.dialog === true && names(inTerms).join("|") === "Close", "a page's own modal dialog: only what is in it is read", JSON.stringify(names(inTerms)));
+  await p.evaluate(() => document.getElementById("terms").close());
+
   /* the panel's loop (extension/sidepanel.js), with the model replaced by plan(): how many looks at the page until the
      step that needs the owner's yes */
   const walk = async (runs) => {
