@@ -4998,3 +4998,27 @@ html[lang^="zh"] .za26t h2{font-weight:500;letter-spacing:0;word-break:keep-all}
 
 /* photos can't be dragged out, long-pressed or right-clicked open (Dec 14) */
 img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+
+/* land17 (2026-12-16). The founder: "make us stand out, make customers trust us ... copy anthropic.com and sierra.ai
+   exactly so we are 9". Their structure, not their words or art: the four product screens leave the grid for Sierra's
+   feature rows, one large screen per row beside its title and line, sides alternating; the partners' cards turn from
+   the heaviest thing on the page into a quiet light row like Sierra's logo wall; the ready plans live on as the hero's
+   chips. Nothing the founder asked to keep is hidden: four screens, the commitments, the security section. */
+html.hv body #does .ft-g{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:clamp(56px,8vw,112px)!important;margin-top:clamp(32px,5vw,64px)!important}
+html.hv body #does .ft-c{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"h" "p" "s";align-items:start;gap:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
+html.hv body #does .ft-c h3{grid-area:h;margin:0!important;font-size:clamp(28px,3vw,40px)!important;line-height:1.08!important;letter-spacing:-.02em!important;text-wrap:balance}
+html.hv body #does .ft-c p{grid-area:p;display:block!important;margin:16px 0 28px!important;max-width:38ch!important;font-size:17px!important;line-height:1.55!important;color:var(--ink2)!important;text-wrap:pretty}
+html.hv body #does .ft-s{grid-area:s;margin:0!important;aspect-ratio:16/10!important;padding:clamp(14px,2.4vw,32px) 0 0 clamp(14px,2.4vw,32px);border-radius:24px!important;background:#EFF1F4!important;box-shadow:none!important;overflow:hidden!important}
+html.hv body #does .ft-s img{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover!important;object-position:0 0!important;border-radius:10px 0 0 0;box-shadow:0 24px 48px -28px rgba(15,27,51,.35)}
+@media (min-width:1024px){
+  html.hv body #does .ft-c{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;grid-template-areas:"h s" "p s";column-gap:clamp(48px,6vw,96px)!important;align-items:center}
+  html.hv body #does .ft-c h3{align-self:end}
+  html.hv body #does .ft-c p{align-self:start;margin-bottom:0!important}
+  html.hv body #does .ft-c:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important;grid-template-areas:"s h" "s p"}
+}
+html[lang^="zh"].hv body #does .ft-c p{max-width:24em!important}
+/* the partners: light cards and black logos, a row that vouches without shouting */
+html.hv body #partners .pt97c{--ink:#0F1B33;--ink2:#5B6378;--muted:#6B6F7A;background:#EFF1F4!important;color:var(--ink)!important}
+html.hv body #partners .pt97l img{filter:brightness(0)!important;opacity:.88}
+html.hv body #partners .pt97c h3,html.hv body #partners .pt97a{color:var(--ink)!important}
+@media (max-width:767px){html.hv body #does .ft-s{aspect-ratio:4/3!important}html.hv body #does .ft-s img{width:165%!important;height:auto!important;object-fit:initial!important}}
