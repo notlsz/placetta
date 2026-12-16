@@ -11,6 +11,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { AppCtx } from "../src/ctx";
 import { CollabCtx } from "../src/Comments";
 import { Overview, Permits } from "../src/pages";
+import { ReviewTable } from "../src/ReviewTable";
+import { storesOfWorkspace } from "../src/review";
 import { ROLES } from "../src/roles";
 import { S, fmt, type Lang } from "../src/i18n";
 import { SAMPLE_WS } from "../src/sample";
@@ -115,6 +117,29 @@ function licensesTests(ok: Ok) {
     ok(!h.includes("lf-all") && !h.includes("apps-t"), `${lang}: nothing folded away, no second table`);
     ok(!/[·•—]/.test(h.slice(h.indexOf('class="lg"'), h.indexOf("pm-foot"))), `${lang}: no dot separators or em dashes in the list`);
   }
+  /* By store (2026-12-16): with a few stores the table is turned, permits down the side and a column for each store,
+     so all of it is on the page. Twelve kinds of permit against two stores used to be a strip two rows tall and three
+     screens wide. Headquarters, and a business with more stores than fit across, keep stores as rows. */
+  const stores = storesOfWorkspace(SAMPLE_WS);
+  // the table asks the browser how wide the screen is; here there is no browser, so it is told "wide" for these renders
+  const g = globalThis as { window?: unknown }, noWindow = !("window" in g);
+  if (noWindow) g.window = { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) };
+  for (const lang of ["en", "zh"] as Lang[]) {
+    const h = renderP("review", lang), t = h.slice(h.indexOf('class="rv-t'), h.indexOf("</table>"));
+    const prows = count(t, /class="rv-prow"/g), cols = count(t, /<th scope="col" class="rv-s /g);
+    ok(/class="rv-t rv-turn"/.test(h) && !t.includes("rv-groups") && !t.includes("rv-cols"), `${lang}: By store with ${stores.length} stores is turned: permits are the rows`);
+    ok(cols === stores.length && cols >= 2 && cols <= 4, `${lang}: By store has a column for each store`, cols);
+    ok(prows >= 6 && count(t, /<th scope="row" class="rv-h /g) === prows && count(t, /class="rv-c s-/g) === prows * cols, `${lang}: each permit is one row, with a cell for every store`, [prows, count(t, /class="rv-c s-/g)]);
+    ok(count(t, /class="rv-grow"/g) >= 3 && t.indexOf('class="rv-grow"') < t.indexOf('class="rv-prow"'), `${lang}: the rows are gathered under what kind of permit they are`, count(t, /class="rv-grow"/g));
+    ok(new RegExp(`<span>${lang === "en" ? "Permit" : "许可"}</span>`).test(t) && !/[·•—]/.test(t.replace(/<[^>]*>/g, "")), `${lang}: the first column is named, and nothing in the table is set off with a dot or an em dash`);
+    const noop2 = () => null;
+    const many = [0, 1, 2].flatMap(n => stores.map(st => ({ ...st, key: st.key + "-" + n })));
+    const rowsH = renderToStaticMarkup(createElement(ReviewTable, { lang, stores: many, onOpen: noop2, bulk: noop2, csvName: "x" } as never));
+    ok(many.length > 4 && /class="rv-t"/.test(rowsH) && rowsH.includes("rv-groups") && !rowsH.includes("rv-turn") && count(rowsH, /class="rv-r w-/g) === many.length, `${lang}: with ${many.length} stores it keeps stores as rows`);
+    const hqH = renderToStaticMarkup(createElement(ReviewTable, { lang, stores, hq: true, onOpen: noop2, bulk: noop2, csvName: "x" } as never));
+    ok(/class="rv-t"/.test(hqH) && !hqH.includes("rv-turn"), `${lang}: Headquarters keeps stores as rows however few it has`);
+  }
+  if (noWindow) delete g.window;
   ok(ROLES.length >= 7 && new Set(ROLES.map(r => r.id)).size === ROLES.length, "seven jobs, each its own");
   for (const r of ROLES) for (const lang of ["en", "zh"] as Lang[]) {
     const all = [r.name, r.does, r.back, r.asks, r.prompt].map(x => x[lang]);

@@ -1013,3 +1013,25 @@ of the box it pointed at.
 
 Spectre against Skydive at this one job: 9 on everything that can be checked without a real portal, a deployed server
 or a microphone, and no higher until those three have happened.
+
+
+### The Licenses tables against Anthropic's and OpenAI's (Dec 16)
+
+The founder: "make licenses view/tab the table look 9.5 exceptional like anthropic and openai, right now it looks like
+shit". Their signed-in consoles were not opened for this (they need an account); the comparison is with how their
+tables are remembered: quiet column names, a hairline between rows, no card around the table, rows of one height, one
+accent on a row and no more. What each of ours was measured at first, and what it is now:
+
+| Table | Measured before | Now | Score |
+|---|---|---|---:|
+| All licenses (src/LicenseLedger.tsx) | The name had 199px of 823, so names broke in two; rows ran from 90px to 150px | Every row 78px whatever it holds (checked with a 93-character official name); the name has 30% of the table; the person sits beside the store; outlined buttons of one size, and the first row's is the one dark button | 9 |
+| By store, four stores or fewer (src/ReviewTable.tsx `turned`) | A store was a row and a permit a column: two stores made a card two rows tall and three screens wide, with three and a half of twelve permits in view at 1280 and half the page empty | A permit is a row and a store a column, on the page's own width and scroll: all twelve in view, nothing to scroll sideways to. The colour is in one place on a row (the status that needs someone, in its tone); the row's head says only how far along the permit is. Tick boxes appear when reached for | 9 |
+| By store with more stores, and Headquarters | The same strip, in a card, with a coloured bar down each store's edge | Stores stay rows (there are dozens); no card, no bar, the head in three quiet lines (kind, permit, progress) that end on one line, a permit's name on one line | 8.5 |
+| The phone | A card for each store with a tile for each permit | The same rows stacked under each store, ruled the same way, no card and no tiles | 8.5 |
+
+What keeps these from 9.5: Headquarters still scrolls sideways once there are more permits than fit, which is the
+nature of that table and not solved by drawing; nobody but the sample has filled them, so a business with long Chinese
+names and thirty stores has not been looked at; and the founder has not seen them yet.
+
+Found on the way (docs/LESSONS.md, 2026-12-16, two entries): a table drawn along its short side, and half of a change
+lost to a later stylesheet (every status icon 3px above its word, caught by the alignment pass before commit).

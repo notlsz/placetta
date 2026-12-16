@@ -13390,3 +13390,44 @@ destroyed", on code that was right.
 **Rules.**
 - A test that reads a page in a loop treats "the page is loading" as "nothing to see yet", and a test that failed
   once and passed on a second run is fixed, not rerun.
+
+## 2026-12-16: the founder said the Licenses table looked bad: a two-store business saw three of its twelve permits
+
+**What happened.** The founder, of the Licenses tab: "right now it looks like shit". Measured on the sample a new
+owner sees (two stores, twelve kinds of permit). All licenses: the name had 199px of an 823px table, so names broke
+in two with the store and the person stacked under them, and rows ran from 90px to 150px. By store: a store was a
+row and a permit a column, so two stores made a card two rows tall and three screens wide; three and a half of the
+twelve permits were in view at 1280, and half the page under them was empty.
+
+**Why.** Both tables were drawn for the business they were first sketched for (a franchisor with dozens of stores)
+and with short sample names, and never measured for the business that opens the page first. Every check passed: a
+table that scrolls sideways in its own strip fits its screen, and "fits" was read as "can be seen".
+
+**Rules.**
+- A table's rows are whatever there are more of. With four stores or fewer a permit is a row and a store a column,
+  and the table is the page's own width and scroll; Headquarters and a business with more stores keep a store as a
+  row (`turned`, src/ReviewTable.tsx).
+- A table is measured with the widest real words it can hold (the library's official names) before a column gets a
+  width, and its rows are one height. The column that says what the row is gets the most room.
+- A strip that scrolls sideways is counted, not only allowed: how many of its columns are in view at 1280 for the
+  sample workspace. Under half is a redraw.
+
+## 2026-12-16: half of a change lost to a later stylesheet, and every status icon sat 3px above its word
+
+**What happened.** Redrawing the By store table, the status line was given `align-items: center` and its icon
+`margin-top: 0`, both in the table's own sheet. src/clean.css loads after it and says `align-items: flex-start` on
+the same selector, so the first lost; the second was written with one more class and won. The icon sat at the top of
+a 20px line in every cell. Eight screenshots were looked at and passed; the alignment pass, run last, found it 167
+times on the 30 page states that draw the table. Earlier in the same redraw the rule that takes the card off the table had lost to
+src/fine.css the same way. Nothing had been committed.
+
+**Why.** The app's styles come in passes (the component's sheet, then clean, fine, design, severity), and each pass
+may overrule the one before. A rule written in the component's sheet was read as what the page would do. The two
+declarations only made sense together, and were written at different weights, so one could win without the other.
+And 3px is not seen in a screenshot of a whole page: the pictures were looked at before the page was measured.
+
+**Rules.**
+- Before restyling a component, search its class names in every sheet that loads after its own, and write the change
+  where it wins. Declarations that only work as a pair go in one rule, so they win or lose together.
+- Measure, then look: both passes of `scripts/fit-check.mjs` on the page's states come before the screenshots are
+  read, and a redraw is not looked at as finished until the alignment pass says 0.
