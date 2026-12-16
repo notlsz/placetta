@@ -314,7 +314,8 @@ item in a row on one axis, one focus per screen).
   Tests: stage_test (the question in both languages, note and fee still first, a return untouched, the cut) and
   carry_run_test (question saved before the move), each failing without the change. Score 9 against Sierra's and
   Decagon's notices, which carry the ask itself: the app still shows the question twice (item 54) and the voice and file
-  paths' needs_info don't carry one yet (item 55).
+  paths' needs_info don't carry one yet (item 55). CI's security job then failed on a Vite advisory published that day
+  (GHSA-p4f5-76q4-ffq7, the dev server), not this change: npm audit fix moved vite to 8.4.4 in the lockfile.
 - 2026-12-16 17:00 UTC (Dec 16 noon, Eastern), autonomy builder: a reply with files goes without the owner's mailbox
   (item 22; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asks for a
   paper and Odelia drafts the reply with the file on it, an owner with no mailbox connected used to be told "Connect your
