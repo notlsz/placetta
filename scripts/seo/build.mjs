@@ -406,6 +406,7 @@ const SIMPLE = [
   ["site/privacy.html", "/privacy.html", "Privacy Policy"],
   ["site/terms.html", "/terms.html", "Terms of Service"],
   ["site/authorization.html", "/authorization.html", "Filing Authorization"],
+  ["site/dpa.html", "/dpa.html", "Data Processing Agreement"],
 ];
 for (const [file, path, name] of SIMPLE) {
   let html = read(file);
@@ -905,7 +906,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -977,6 +978,9 @@ ${data.cities.map(c => `- [${c.city}, ${c.country}](${c.url})`).join("\n")}
 
 ## Help Center
 ${helpLinks.join("\n")}
+
+## For government
+- [Placetta for government](${ORIGIN}/government.html): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
 
 ## Trust
 - [Trust and security](${ORIGIN}/trust)

@@ -112,6 +112,7 @@ import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
 import { exitWhenWritten } from "./exit-when-written.mjs";
+import { sameName } from "../src/permitName";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -1183,7 +1184,11 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       {
         // (2026-12-09: the Estate Agents Authority's two rows were here for a day while its whole site answered 404 behind
         // a maintenance notice; the re-read that evening found both at the same address, and they came off.)
-        const KNOWN_MOVED = ["tx-msgp"];
+        // (2026-12-15: Texas's stormwater page came off, read again at its own address. On: California's processed food
+        // pages, whose site was rebuilt (the old addresses answer its "Page Not Found" and its robots.txt now turns every
+        // automated reader away, so the new ones were not looked for by curl), and Seychelles's visitor's permit page,
+        // which hasn't moved: every page under ics.gov.sc's home page answered 404 that day.)
+        const KNOWN_MOVED = ["ca-cdph-pfr", "kind:ca-wholesale-bakery", "visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -5813,6 +5818,18 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("county steps: a step whose agency is a county health department the library knows is filed under that county, so every city in it gets the step",
     FORMS.filter(f => Object.values(COUNTIES).some(c => c.health && f.agency.en.includes(c.health.en))),
     f => { const c = Object.values(COUNTIES).find(x => x.health && f.agency.en.includes(x.health.en))!; return f.where === c.code || f.where === c.state || `${f.id}: filed under ${f.where}, not ${c.code} (${c.en})`; });
+}
+
+/* 2026-12-14 (bug hunt): a permit's name was compared by its runs of a to z (src/permitName.ts, shared since dbff2eacc by
+   the store check and the dates a renewal moves on Stores). A name in Chinese, Japanese or Korean had no words and
+   matched nothing; an accented word broke in two, so two different Brazilian licences read as one. */
+{
+  forEvery("permit names: the same permit named in Chinese, Japanese, Korean, accented Latin or full width is the same permit",
+    [["食品经营许可证", "食品经营许可证: renewal"], ["食物製造廠牌照", "食物製造廠牌照"], ["飲食店営業許可", "飲食店営業許可"], ["일반음식점 영업신고증", "일반음식점 영업신고증"], ["Licença Sanitária", "Licença Sanitária"], ["ＦＯＯＤ Dealer", "food dealer permit"], ["Food dealer permit", "Food dealer license: renewal"]] as [string, string][],
+    ([a, b]) => sameName(a, b) || `${a} / ${b}: not the same permit`);
+  forEvery("permit names: two different permits in any script are never one",
+    [["Licença Ambiental de Operação", "Licença Ambiental de Instalação"], ["食品经营许可证", "食品生产许可证"], ["酒类零售许可证", "酒类批发许可证"], ["Liquor license", "Tobacco license"], ["許可證", "许可证"]] as [string, string][],
+    ([a, b]) => !sameName(a, b) || `${a} / ${b}: read as one permit`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

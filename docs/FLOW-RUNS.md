@@ -58,6 +58,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The production probe of 2026-12-14 (02:10 UTC, 2 of 4, issue #263), not fixed yet. One: "store-tools", asked "Check
+  every store we run against what its city requires, and tell me only what needs me.", came back with a renewal
+  application nobody asked for (`rn-st-fl-nyc-fse`). Only `planFixes` makes that id, and in a live run only when
+  the model sends `plan: true` to check_stores (src/live.ts); the prompt and the tool's description both say "only
+  when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
+  11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
+  the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
+  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two: "wa-bls", the
+  follow-up run after the customer's answers was still going after 9 minutes (the probe removes its rows, so the
+  run's trace was gone when this run looked). To do: run the probe's wa-bls case against the preview build and read
+  where a run can wait that long (the same day dor.wa.gov answered the re-read with 403), and give the step that
+  waited a limit.
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
@@ -168,7 +180,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Done: Cupertino's business license (2026-12-13: yearly, on the city's
+  build-out, not a licence that renews: off this list. Next: Alameda County's and San Francisco's health permits,
+  then Miami's and Henderson's licence pages with WebFetch. Done: San Mateo County's health permit (2026-12-15:
+  yearly; the plan review FAQ is gone, and its sentence stands on the county's plan check page, "another invoice
+  will be sent to you for the annual health permit fee", with no full stop; no page gives a day, so Odelia asks for
+  the one printed on the permit); California's
+  alcoholic beverage license (2026-12-14: yearly, on ABC's license fees page, "Annual fees are charged each year and
+  must be paid to keep a license active for the following year."; the page speaks of "the license expiration date"
+  and gives no day, so Odelia asks for the one printed on the license; the other states' alcohol licences are still
+  to be read); Cupertino's business license (2026-12-13: yearly, on the city's
   licence page, "subject to an annual base business license fee of $185.00 for the calendar year."; the page speaks
   of "the license expiration date" and gives no day, so Odelia asks for the one printed on the license); the City of San Diego's Business Tax Certificate (2026-12-12:
   yearly, on the Treasurer's rates page, "The annual fee for the Business Tax Certificate"; no page gives a day, so
@@ -182,6 +202,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   on the permit). Read on 2026-12-05 and found to state no term, so not to be tried again on these pages: Orange
   County's food facility health permit page (it says only "initial annual health permit"), and San Gabriel's Business
   License Requirements page and its 2023 Guidelines and Fees PDF (a Renewals section, no expiry day).
+- A form's `info` page is never read again (2026-12-14): the re-read follows each proof's address, not the page a
+  form links to as its information. San Mateo County's health permit linked to smchealth.org/my-ehs-online-portal,
+  which has answered 404 since October (fixed: it links to the county's food program page, where its sentence is
+  read). Asked once each on 2026-12-14, nine more of the 300 `info` addresses in src/forms answered 404 to curl, and
+  each is to be opened and either found at its new address or confirmed as a wall, one or two a run:
+  chicago.gov/city/en/sites/chicago-business-licensing/home/business-licensing.html,
+  dos.fl.gov/sunbiz/manage-business/efile/fictitious-name-registration/, Sacramento County's "How to Obtain a Health
+  Permit" PDF and its PlanReview.aspx (emd.saccounty.gov), Fulton County's Restaurant-Inspection page,
+  recberlin.mfaic.gov.kh/en-us/cambodias-e-visa, Los Angeles's Restaurant_Bar Checklist PDF (business.lacity.gov),
+  southernnevadahealthdistrict.org/?p=299647, fda.gov/food/online-registration-food-facilities and
+  fmc.gov/resources-services/licensing-registration/. 49 more answered 403 and 7 gave no connection (walls, not
+  read). When the list is clean, have the re-read ask every `info` and `url` address and name the ones gone.
 - The bakery plan in San Gabriel has 2 licences not verified at their source.
 - San Gabriel's business licence renews by the calendar year: Municipal Code § 110.07(A), "the license shall expire
   on December 31 following the issuance of the license" (read on a code mirror, 2026-12-04, not yet at the source).
@@ -208,8 +240,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
   is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
   A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
-- One page answers "not found" and is named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page that joins it is
-  found at its new address, one or two a run, and taken off the list. Open the site's home page first. Texas's
+- Five rows on two sites answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page
+  that joins it is found at its new address, one or two a run, and taken off the list. Open the site's home page
+  first. California's Department of Public Health rebuilt its site (2026-12-15): the Processed Food Registration page
+  and its FAQ (`ca-cdph-pfr`, `kind:ca-wholesale-bakery`) answer "Page Not Found" at their old addresses (curl got no
+  connection before), the new addresses look like cdph.ca.gov/ceh/dfdcs/..., and the site's robots.txt now reads
+  "Disallow: /" for every reader, so the new pages were not looked for by curl: not read. A search still lists only
+  the old addresses, and WebFetch answers them from a stored copy with no date, which is not a reading. Both rows
+  stand on their WebFetch days (2026-10-18 and 2026-10-21) and stop being claimed 90 days after unless a person
+  hands over the new address (see "Waiting on the founder"). Seychelles's visitor's permit page (`visa-sc-visitor-permit`
+  and its two `visa:` rows, last seen 2026-12-13) hasn't moved: on 2026-12-15 every page under ics.gov.sc answered
+  "ERROR 404 - Not Found!" while the home page still linked them; re-read it at its own address when the site is
+  back. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
   Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
@@ -272,6 +314,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- California's processed food registration (2026-12-15): CDPH rebuilt its site and its robots.txt turns every
+  automated reader away, so no run may look for the page's new address. Open cdph.ca.gov in a browser, find the
+  Processed Food Registration page and its FAQ, and paste into a task their two addresses and the sentence on each
+  that says who needs the registration; a run records them as read by a person. Without it the two rows stop being
+  claimed in mid-January and the plan names who to ask instead.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -308,6 +355,53 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-16, the fixing task (00:48 UTC): one source sentence had left its page and is read again; nothing in the
+  walk stopped. No watch or walk issue open; CI was green on main at the start (ea27b66bd, the newest run), and the
+  hourly watch had passed on ae98ebb67. The sweep and its coverage check held before and after the change (484
+  places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late: the heartbeat, 17 h. "Quality sweep: facts
+  to re-read" (#270) named two rows. Sydney's food business notification: the licence service rewrote the page's
+  description, and the requirement now stands as "All retail food businesses must notify their local council before
+  they begin to trade.", read there by curl and on the row. Mississippi's unemployment tax FAQ: mdes.ms.gov answered
+  every request with "MDES Services are Offline", so the row is carried on 2026-12-13, not lost. The re-read (dated
+  2026-12-15, the day on the reader's clock): 2,521 sources, 2,384 found with curl this run, 42 by WebFetch and 12
+  in a browser on their listed days, 83 not read this run and carried on their last-seen day (German, Swiss,
+  Italian, Spanish, Portuguese, Mexican and Alaskan sites, the Schengen, Canadian, Cambodian and Burkinabe visa
+  pages among them), five of those behind a not-found page: California's two processed food pages (CDPH rebuilt its
+  site and its robots.txt now turns every reader away: not read, and with the founder) and Seychelles's visitor's
+  permit page, three rows (every page under ics.gov.sc answered 404). All five are named in `KNOWN_MOVED` with their
+  open work; Texas's stormwater page was read again at its own address and came off that list. None lost, none set
+  back. Widened by one renewal rule: San Mateo County's health permit, yearly, with the county's sentence ("Once
+  your facility passes the final inspection, another invoice will be sent to you for the annual health permit fee",
+  on its plan check page, found by the re-read's curl; the FAQ that carried it is gone). No page gives the day, so
+  Odelia asks for the one printed on the permit. Every suite passed on main and again with the change and on the
+  merged tree: sectors, agent (3,883), lessons (713 properties), home, smart, edges, invariants, jurisdictions,
+  registry (1,472 entries), accuracy, 905 deno tests, the type check, the build, the leak check and test:seo (268).
+  The guides, their dates and the sitemaps were rebuilt. One commit from another session (Sugar Land's playbook,
+  7cd937a63) landed during the run and was merged. "Production probe failing" (#263) stays open: the December 15
+  probe (07:55 UTC, 3 of 4) passed the store check that failed on the 14th and stopped one step later, when the
+  request for a status link came back as a gateway's HTML error page instead of a run; seen once, not fixed this
+  run (see Open work, first item).
+- 2026-12-14, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open; CI was green on main at the
+  start (bfd2060cd). The sweep and its coverage check held before and after the change (484 places, 11 kinds, 5,324
+  plans, baseline met). 3 of 13 schedules late: the heartbeat 2 h, the watch 10.1 h, the log export 10.1 h; the
+  watch's two checks ran here. The re-read: 2,516 sources, 2,381 found with curl this run, 44 by WebFetch and 12 in
+  a browser on their listed days, 79 not read this run and carried on their last-seen day (German, Swiss, Italian,
+  Spanish, Portuguese, Mexican, Belgian and Alaskan sites, the Schengen, Cambodian and Burkinabe visa pages among
+  them), one behind a not-found page (Texas's stormwater page, still); none lost, none set back. Thailand's VAT page
+  answered once with the Revenue Department's not-found page and with its sentence on the next request: read again
+  and found. Every suite passed on main and again with the change: sectors, agent (3,845), lessons (711
+  properties), home, smart, edges, invariants, jurisdictions, registry (1,472 entries), accuracy, bot, crash, 898
+  deno tests, the type check, the build, the leak check and test:seo (266). Widened by one renewal rule:
+  California's alcoholic beverage license, yearly, with ABC's sentence ("Annual fees are charged each year and must
+  be paid to keep a license active for the following year.", found by the re-read's curl). No page gives the day,
+  so Odelia asks for the one printed on the license. Fixed on the way: San Mateo County's health permit linked to
+  a page that has answered 404 since October; it links to the county's food program page now. Nine more `info`
+  pages answered 404 when asked once (see Open work). The guides, their dates and the sitemaps were rebuilt.
+  One commit from another session (seats that add the place of assembly permit, dd7c14a7d) landed during the run
+  and was merged; every suite passed again on the merged tree (agent 3,851).
+  CI passed on the push (cfe5f22) and the site and the server deployed. "Production probe failing" (#263) stays
+  open: the 02:10 UTC probe on December 14 (on dd7c14a7d, before this push) passed Dallas and failed two other
+  checks, neither fixed this run (see Open work, first item).
 - 2026-12-13, the fixing task (00:48 UTC): nothing stopped. No watch or walk issue open ("Nightly flow walk failing"
   closed itself after the 23:23 UTC walk passed); CI was green on main at the start (558989645). The sweep and its
   coverage check held before and after the merge (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 13

@@ -29,6 +29,7 @@ export declare function oneTap(w: Ws, today: string, o: { account: boolean; fili
 export declare function noticeKey(keys: string[]): string;
 export declare function reminderNo(first: string, today: string): number;
 export declare function standingNotice(needs: { key: string; title: Bi }[], started: { title: Bi }[], today: string, o?: { first?: string | null; reminded?: number; oneTap?: number; news?: string[]; mixed?: boolean }): { dedupe: string; title: Bi; body: Bi & { keys?: string[] } } | null;
+export declare function textedRows(updates: { body?: unknown; created_at: string }[], sent: { approval_id?: string | null; user_id?: string | null; sent_at?: string | null; note?: string | null }[]): { body?: unknown; created_at: string }[];
 export declare function toldOf(rows: { body?: unknown; created_at: string }[], keys: string[], today: string, exact?: { first: string | null; reminded: number }): { first: string | null; reminded: number; news?: string[]; mixed?: boolean };
 export declare function toldBefore(rows: { body?: Bi | null; created_at: string }[], titles: string[]): { first: string; last: string } | null;
 export declare const REMIND_AFTER: number[];
@@ -65,3 +66,13 @@ export declare const REF_RE: RegExp;
 /** The staff-credential lists the weekly team read may fill by itself (src/staffRoster.ts): empty under Ask me first or
  *  Plan first, without a staff list, or where Never rules cover them all. */
 export declare function teamLists(w: Record<string, unknown>): string[];
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
+/** Sentinel (src/sentinel.ts): every application, filled form, filing and permit checked again. */
+export type SentinelFinding = { id: string; item: { kind: "app" | "store"; id: string }; stage: "before" | "filled" | "pending" | "done" | "store"; severity: "error" | "warn"; kind: string; title: Bi; note: Bi; field?: string; fix?: Bi; holds: boolean };
+export declare function review(w: Ws, today: string): SentinelFinding[];
+export declare function sweepPlan(wsId: string, found: SentinelFinding[], open: { finding_id: string }[], at: string): {
+  rows: { workspace_id: string; finding_id: string; item_kind: "app" | "store"; item_id: string; stage: string; severity: "error" | "warn"; kind: string; title: Bi; note: Bi; fix: Bi | null; holds: boolean; last_seen: string }[];
+  cleared: string[];
+  notify: { workspace_id: string; kind: "agent"; title: Bi; body: Bi; app_id: string | null; dedupe: string }[];
+};

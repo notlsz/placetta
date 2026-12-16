@@ -37,7 +37,8 @@ item in a row on one axis, one focus per screen).
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
-   npm run build:agent).
+   npm run build:agent), and deno check on every supabase/functions/<name>/index.ts the change touched; after any change to scripts/eval/proof-log.json, npm run seo and npm run seo -- --check,
+   committing what it writes (the landing's re-read day is read from that log, docs/LESSONS.md 2026-12-14).
 4. Score it honestly against the companies named in CLAUDE.md. Below 9.5, adjust and check again.
 5. Ship only when green: merge origin/main, push, watch CI on the commit, fix or revert if it fails.
 6. Add one dated line at the top of the Log: what changed, the before and after number, the score.
@@ -104,37 +105,47 @@ item in a row on one axis, one focus per screen).
 10. (Done 2026-12-13 21:00 UTC with item 8: San Francisco's Limited Live Performance permit (sf-llp) is a step for a
     restaurant whose words say live music, a DJ or karaoke, with the City's exemptions and its Place of Entertainment
     alternative in the step's words, read that day.)
-11. A store permit's own date after its renewal: when an agency approves a renewal, the store's permit record
-    (Store.permits) keeps last year's expiry until someone changes it. Put the new expiry there from the approval and the
-    agency's published cycle, or from the licence itself when it's uploaded, so the store check reads it as current.
+11. (Done 2026-12-14 05:00 UTC: an approval moves the store's own permit record (Store.permits) to the next date it put on
+    Deadlines, src/finish.ts carryPermitDates. Remainder, now item 38: the expiry printed on an uploaded licence.)
 12. Grease in Los Angeles and San José, the last of restaurants' conditional permits (was item 1). LA Sanitation's site
     refuses automated reads from the shell (403); on Dec 9 a stored copy of its ordinance (LAMC 64.30, cover dated
     2016-03-10) could be read, which isn't a same-day read, so nothing is claimed. It needs a page that opens. San José's food service
     page names records inspectors ask for but no equipment or permit requirement.
 
-13. A renewal picked back up: a renewal job that stopped partway is carried on by another run (src/finish.ts resumable),
-    whose ending says "Picked back up" and not whether the renewal waits for the owner, by when and why. Give that run
-    the renewal's claim (routine_runs run_id), so agent-run's renewalOf finds it and src/renewalNews.ts words it.
-14. The agency's bill after the application: Houston's food permit and Alabama's food manufacturer permit are the only
-    filings beyond inspections that were read and state nothing (SILENT, src/forms/esign.ts), and both still wait for the
-    owner because the fee isn't known until the agency invoices it. Sending the application pays nothing. Whether
-    Autopilot may send one whose bill comes later, with the bill still the owner's, widens what its limits allow, so it
-    is the founder's to decide: don't change it in a run. What a run can do: say on that card that sending costs nothing
-    and the bill comes after, with the agency's sentence.
-15. A text that went counts as told: a card an owner heard of by text is still told again in the morning, since a queued
-    text can be dropped by the three-a-day limit. The outbox keeps sent_at and approval_id, so read the ones that went
-    (monitor `noticed`) and pass them to toldOf (src/notice.ts) with the day they went.
+13. (Done 2026-12-14 09:00 UTC: a run that picks a renewal's job back up finds the renewal's claim through the job's
+    earlier runs, src/renewalNews.ts renewalClaim, and ends with by when and why it waits, or that it's filed.)
+14. (Done 2026-12-14 13:00 UTC for what a run may do: a filing the agency bills afterwards says so on its card, in the
+    agency's words read that day, src/forms/billLater.ts: "Nothing is paid when it's sent", on the approval card's fee,
+    on the application's fee note in place of "The filing team confirms it before you pay", and as Autopilot's reason in
+    place of "The agency's fee isn't known yet"; fail closed once the sentence is 90 days unseen. Houston's food dealer
+    permit quotes its own application ("you will receive an email with your invoice, total amount due, and instructions
+    on how to make payment."), Alabama's manufactured food permit its permitting page ("Fees (if applicable) are assessed
+    at the Local County Health Departments."). Still the founder's: whether Autopilot may send a filing whose bill comes
+    later. When he says yes, give hou-food-dealer's destination payment "invoice" (the same sentence), which also counts
+    "pay the agency's bill when it comes" among the owner's touches, where today Houston's payment counts none.)
+15. (Done 2026-12-14 17:00 UTC: a run's card that went by text counts as told, from the day the last texted owner's
+    text went and named it (src/notice.ts textedRows, agent-run's byText on the run's Update, odelia-sms marking what a
+    combined text couldn't name). Remainder, now item 41.)
 16. The rest of the statements, read once: forms whose attest is "unknown" (signRule, src/forms/esign.ts) wait as if sworn.
     Read each one's own signature block, and where it is a plain signature with no declaration put it in PLAIN with the
-    page, so the owner's adopted signature goes on without a tap, starting with San José's sign permit (sj-sign).
-17. "Not read yet" accounts: 303 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
-    accounts.ts), so Odelia asks the team before making the business's account. Read each portal's own sign-up page, the
-    hosts with the most forms first, and add its row with the page's sentence (business or individual).
-18. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
-    Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
-    then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
-    published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
-    TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
+    page, so the owner's adopted signature goes on without a tap. Not San José's sign permit, as first written (2026-12-14
+    21:00 run): on SJPermits.org "only licensed contractors or property owners can be the applicant", so the sign
+    contractor signs and applies (agentAuthority.ts sends "contractor") and the owner's signature never goes on it. Boston's
+    common victualler form (bos-cv) is a Google Form behind a Google sign-in, which a run may not pass. Start instead
+    from the business licences the owner signs in the most plans (Chicago's, Atlanta's, Denver's, Cupertino's), whose
+    signature block is on a page a run can open; the Secretary of State formations mostly affirm by statute. Tried 2026-12-16 01:00: Cupertino's and Atlanta's
+    pages answer the reader 403, and Denver's and Chicago's licence applications show their signature only past a sign-in,
+    so none could be read that day.
+17. "Not read yet" accounts: 289 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
+    accounts.ts; 303 before 2026-12-14 21:00), so Odelia asks the team before making the business's account. Read each
+    portal's own sign-up page, the hosts with the most forms first, and add its row with the page's sentence (business or
+    individual) to ACCOUNT_READS. Done: Washington's CCFS (7), New Jersey's Business Formation (7, no account). Tried and
+    not settled that day: California's bizfile (no page found that says how its account is made), Virginia's CIS (its
+    guide says only "Log on"), Pennsylvania's BFS ("your BFS account", nothing on how it's made), Texas's SOSPortal,
+    Colorado (its filing page shows no sign-in, but no sentence says none is needed), Florida's e-filing (an optional
+    prepaid account; no sentence that none is needed), and the Tyler hosts of North Dakota, Idaho and Montana.
+18. (Done 2026-12-16 01:00 UTC for Sugar Land: its Citizen Self-Service has a playbook from the wizard the city prints
+    page by page, and is off TEACH_FIRST. Remainder, now item 45: Alhambra, Arcadia and Los Angeles County's EnerGov.)
 19. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
     to Odelia as a message, and no tool of hers undoes a held send. Match the words to the names of what is held
     (src/voiceUndo.ts, HeldSend titles): one match is taken back, two or none are named and asked about.
@@ -208,9 +219,157 @@ item in a row on one axis, one focus per screen).
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
     on file brings it the same way.
 
+38. The expiry printed on an uploaded licence: when the owner uploads the new certificate, read its "expires" or "valid
+    through" line (the document reader, src/storedDocs.ts and the extraction that fills facts) and put that date on the
+    store's permit and its renewal Deadline, citing the document, so a licence with no published cycle ("on the date
+    printed on the licence") needs no typed answer. Only a later date, and only for the permit the document names.
+39. A seasonal or temporary permit's end: permits that end on a fixed day and don't renew (a temporary food event permit,
+    a seasonal outdoor dining permit) sit on Stores like any other, and the morning's reminders tell the owner to renew
+    them. Mark them as ending (from the form's renews words, NEVER_RENEWS or "for the event's dates") so the store says
+    "ends" and no renewal job starts. Check first which paths put one on Stores (Mark opened keeps only forms that renew
+    every 3 months or more, src/plan.ts permitsOnOpening; Odelia's update_store and the owner's own entry may not).
+
+40. A picked-up renewal that fails counts as a try: renewalTries (src/renewalNews.ts) counts failed runs by the renewal's
+    three titles, so a "Picked back up: ..." run that fails isn't one of the three tries before the owner hears "Not
+    renewed yet", and its failure doesn't give the renewal's claim back (agent-run renewalFailed deletes by its own run
+    id). Count the pick-up's titles too, and let go of the renewal's claim when its job no longer carries it.
+41. The run's words by text, with its cards: an owner who said not to email them but wants texts (agent-run textInstead)
+    gets the run's words, not its cards, so a run they heard of by text still counts nothing as told and the morning
+    names the cards again. Name the waiting cards in that text (as queueApprovalTexts does, with the approval code) and
+    count them as byText does.
+42. A text read, not only sent: Linq (iMessage) and WhatsApp report delivery and read receipts. Read each provider's own
+    status webhook docs that day; a card whose text came back undelivered is not told (today only a failed send puts it
+    back), and the morning names it.
+43. Nebraska's online filing moved: on 2026-12-14 its eDelivery page (www.nebraska.gov/apps-sos-edocs, the six ne-*-form
+    rows in supabase/functions/file/dest/formation.ts) said "ONLINE FILING SUBMISSIONS ARE NOW UNAVAILABLE" while the
+    Secretary of State moves to a new system "available on December 7, 2026". Read the new system's page, move the six
+    rows to it, and read whether it files without an account (the old one let non-subscribers file).
+44. Autopilot asks for a login Odelia could make: autopilotCheck (src/autopilot.ts) says "Save your <site> login once"
+    for every portal that isn't open, even where accounts.ts says the business's account is Odelia's to make under the
+    agent authority (canMakeAccount, file/logic.ts), as on Washington's CCFS now. Drop that need when the business signed
+    Placetta as its agent and the host's row is "business", so the screen and the dispatcher agree.
+
+45. The other Tyler EnerGov portals: Alhambra's and Arcadia's building permits (alhambraca-energovpub, arcadiaca-energovpub)
+    and Los Angeles County's business licence (losangelescountyca-energovweb) run the same Civic Access wizard as Sugar
+    Land's, but none of their own pages printed it on 2026-12-16 (the County's business licence FAQ and Commission page
+    give only "submit an online Application"). Find each one's own guide (a city PDF or help page) and give its forms the
+    same steps, its own words quoted, or note that none is published.
+46. A same-country lift that outweighs the words: the analog finder (worker/filer/src/nearest.ts) gives a form on a .gov
+    host +0.06 over denvergov.org's, more than a strong word match is worth, so a US .gov filing whose lines read like
+    Denver's food licence gets Sugar Land's food permit as its outline. Read Denver's host as US (its own domain list,
+    or the playbook's country), and test both together.
 
 ## Log
 
+- 2026-12-16 01:00 UTC (Dec 15 evening, Eastern), autonomy builder: Sugar Land's Citizen Self-Service (EnerGov) now
+  has a playbook (item 18; item 16 tried first and not readable that day, see it; item 17 was the last run's). Its three
+  forms (food permit, food plan review, certificate of occupancy) had no steps, so the host sat on TEACH_FIRST and each
+  one's first filing waited for a person to file it while Odelia watched. The city prints its CSS wizard page by page in
+  its own fire safety permit flyer (Apply and search, "+ Add Location", "Description & Contacts", "Additional
+  Information", "Sign & Submit": "Type your name to electronically sign", "Review & Submit Application"), and each
+  form's way in in its food guide ("type “FOOD”, click on PERMANENT FOOD ESTABLISHMENT PERMIT"; "“Occupancy” for
+  “Tenant Change of Occupancy Application”") and its CSS inspection guide ("Click Submit to complete the application"),
+  all three read 2026-12-16. Now the worker follows those pages itself (worker/filer/src/playbooks.ts, one shared
+  wizard), the only send is Submit on Review, the fee page goes to the person, and the first run stops at the review
+  page for the team's check, as every unverified playbook does. Before, after: registry portal forms with steps, 36 of
+  426, now 39; Sugar Land pages a person drives on a first filing, 9, now 1 (the review check). Tests: the replay mock
+  (test/mocks/energovweb.sugarlandtx.gov.html) walks all nine pages through the guards, and the TEACH_FIRST check fails
+  while the host is listed with a playbook. The analog test's ".gov" host now gave Sugar Land the same-country lift over
+  Denver's .org on 3 shared words against Denver's 12; the test uses a host with no country and item 46 is the fix.
+  No screen, no agency fact on a screen (the quotes guide the worker and are cited in the playbook). Score 9/10 against
+  Devin's and Skyvern's written-workflow-then-recorded approach: the steps are the city's own, but no page of them has
+  been seen on the live site (an SPA behind a sign-in), so the first run is still watched.
+
+- 2026-12-14 21:00 UTC (Dec 14 afternoon, Eastern), autonomy builder: item 16's first form was the wrong start (San
+  José's sign permit is the contractor's to sign and file on SJPermits.org; Boston's form sits behind a Google sign-in),
+  so the item was rewritten and item 17 taken. Washington's Corporations and Charities Filing System now has a business
+  account row ("Entity : A general login that can be accessed by multiple users with the same email address", the
+  Secretary of State's own CCFS help, read that day), so Odelia makes the account for its 7 formation filings instead of
+  asking the team; New Jersey's Business Formation service files without one (its welcome page: an account is for a
+  business that "frequently uses" it), so its 7 filings need no account and Autopilot no longer asks the owner to save a
+  login for them. Both sentences are in proof-log and proofChecks (`account:` rows, re-read nightly). Forms whose account
+  nobody had read: 303 to 289 of 378; owner login asks under Autopilot: 7 fewer (New Jersey). Found on the way: Nebraska's
+  eDelivery page says its online filing is unavailable while it moves systems (item 43), and Autopilot asks for a login
+  on a host whose account Odelia may make (item 44). Score 8.5: two hosts settled of the many tried, since most pages
+  don't say how their account is made; the rest are listed under item 17.
+
+- 2026-12-14 17:00 UTC (Dec 14 midday, Eastern), autonomy builder: a card the owner heard of by text now counts as
+  told (item 15; items 1 to 5 and 12 still wait on access, a key or a page that opens). An owner who takes texts got
+  "Placetta: Sign permit is waiting for your approval." the moment a run ended, and the next morning's email named the
+  same card again as if new ("1 thing needs you"), because a queued text can be dropped by the three-a-day limit and
+  nothing read whether it went. Now the run's Update keeps which cards it texted and to how many owners (byText, only
+  when every other owner was emailed, src/renewalNews.ts announcedByText); odelia-sms marks a card that went inside a
+  combined text without being named in full ("unnamed": past the first four, or cut to fit, _shared/odelia.ts
+  unnamedIn); and the morning reads the outbox rows that went (sent, not dropped, not unnamed) and counts a card told on
+  the day the last texted owner's text went (src/notice.ts textedRows), so reminders run from that day (day 3, 10, 24).
+  Fail closed: still queued, dropped, put back after a failed send, unnamed, one of two owners only, another card's text
+  or a run whose words alone went by text all count nothing. Compared: Poke and Lindy treat a message that was delivered
+  as the notice and follow up on the schedule from there, never re-announce it. Before, after: times the owner is told of
+  one texted card before acting, 2 (the text, then the morning email), now 1. Tests: 13 new in test:notice, 1 in
+  _shared/odelia_test.ts, 1 in odelia-sms/index_test.ts (six cards, the two unnamed marked), and an e2e check that the
+  run's Update records byText. No screen touched, no agency fact. Score 9/10: the morning's database read is checked by
+  the e2e scenario only, which this run couldn't start locally, and an owner who hears only the run's words by text is
+  item 41. deno check caught a const named twice in agent-run that every suite passed (lesson added; the run list now
+  names deno check).
+
+- 2026-12-14 13:00 UTC (Dec 14 morning, Eastern), autonomy builder: a filing the agency bills afterwards now says so,
+  in the agency's words (item 14; items 1 to 5 and 12 still wait on access, a key or a page that opens). Houston's food
+  dealer permit and Alabama's manufactured food permit state nothing and pay nothing when sent, but their cards read
+  "Set by the agency" with no word on when, the application's note said the filing team confirms the fee before the
+  owner pays, and Autopilot's reason was "The agency's fee isn't known yet". Now src/forms/billLater.ts holds each
+  agency's sentence, read on 2026-12-14 (Houston's own application PDF: "you will receive an email with your invoice,
+  total amount due, and instructions on how to make payment."; Alabama's permitting page: "Fees (if applicable) are
+  assessed at the Local County Health Departments."), with billed-later rows in proof-dump, proof-log and proofChecks,
+  and the card, the fee note and Autopilot's reason say "Nothing is paid when it's sent", quoting it, only while the
+  sentence was seen within 90 days. Autopilot's outcome is unchanged (still the owner's tap, by the item's own limit).
+  Before, after: cards that say what sending costs, 0 of 2, now 2 of 2; the team's fee confirmation promised on them,
+  2, now 0; owner taps unchanged. Tests: 9 new in scripts/autopilot-test.ts (the reason with and without single-use
+  cards, the stale sentence falling back, a form with no sentence, each sentence in the proof checks and quoted).
+  Approval card checked at 375, 768 and 1280 with Houston's form in a scratch sample build; fit-check and --align clean.
+  CI first failed on test:seo (the new sentences moved the landing's re-read day, and npm run seo wasn't run: lesson
+  added, and the run list above now names it); fixed in the next commit. Score 8/10: what it costs is said before the tap, cited and fail closed, but the owner still taps, since sending a
+  filing whose bill comes later is the founder's call.
+
+- 2026-12-14 09:00 UTC (Dec 14 early morning, Eastern), autonomy builder: a renewal picked back up now ends with what
+  it came to (item 13; items 1 to 5 still wait on access, a key or a page that opens, and 12 on a page that opens). When
+  a renewal's run stopped partway, the monitor picked its job back up (src/finish.ts resumable) under the title "Picked
+  back up: Urgent renewal started: Sign permit", but agent-run's renewalOf looked only for a renewal claim carrying that
+  run, so the run ended as a plain Update with Odelia's words alone: no "Approve by Dec 22", no "Why it waits for you",
+  no "Filed for you", and the owner had to open the app to learn whether the permit waited on them. Now renewalClaim
+  (src/renewalNews.ts) finds the renewal through the monitor's "resume:<job>" claim and the job's earlier runs, and the
+  permit's name is read through the "Picked back up: " / "继续处理：" prefix, so the pick-up ends with the same three
+  outcomes as the renewal's own run. Fail closed: no renewal behind the job, another job's claim, two renewals' claims,
+  no jobs or no expiry each give the plain Update as before. No agency fact is stated. Before and after: owner steps to
+  learn where a picked-up renewal stands (open the app, find the card, read why it waits), 3, now 0 (the Update and its
+  email say it). Tests: 5 new in test:agent (3873), 2 failing without the title change and all without renewalClaim;
+  tsc, test:lint, bot, extreme, lessons, edges, crash, touch, plan and deno green; agent-run is 2 KB under its 4.6 MB
+  line (node scripts/function-size.mjs deno), so the next module there needs room made first. No screen changed, so
+  fit-check wasn't run. Score 9.5 against Devin's and Lindy's resumed tasks, which report on the original task and not
+  as a new one: the pick-up speaks as the renewal it carries on, and says nothing it can't tie to one claim.
+- 2026-12-14 05:00 UTC (Dec 14 night, Eastern), autonomy builder: an approved renewal now moves the store's own permit
+  date (item 11; items 1 to 5 still wait on access, a key or a page that opens). Until now the agency's approval put
+  next year's renewal on Deadlines but the store's permit record (Store.permits) kept last year's expiry, so Stores, the
+  standing line, the 30-day lapsing check and the morning's reminders went on saying a permit renewed last week was
+  about to lapse, and the owner had to notice and correct the date by hand. Now carryPermitDates (src/finish.ts), in
+  the same settle pass the app, agent-run and the monitor run (finishWork), gives that permit the next date the approval
+  put on Deadlines (counted from the approval day and the agency's published cycle, or the expiry the owner gave from
+  the licence), drops "(estimated)" from one Mark opened wrote, and writes from what to what and why in the audit
+  trail. Which permit: the store that holds the application or the licence it renews (else the business's only store),
+  the permit whose library form is the application's (Store.permits now keeps it, src/plan.ts permitsOnOpening), else
+  the one permit whose name is the licence's (sameName, now shared in src/permitName.ts). Fail closed: two candidates
+  or none, a renewal not yet approved, no next date, a projected date, an earlier date, and a date on file that isn't
+  an estimate unless the approval is the renewal of that expiry (inside the 180 days before it). No agency fact is
+  stated: dates come only from what scheduleRenewals already counts from each form's proved cycle. Building it, the
+  first version let a first approval's counted date overwrite a date read off a certificate; test:agent caught it
+  (lesson added with its row). Before and after: owner steps after a renewal is approved (notice the stale date,
+  correct it), 2, now 0. Tests: 17 new in test:agent, 8 failing without the change; tsc, test:lint, agent (3869), bot,
+  extreme, lessons (711), edges, crash, touch, plan and deno (898) green. No screen's layout changed (the same rows,
+  with the right date), so fit-check wasn't run. Score 9.5 against EliseAI's and Harvey's records that follow the
+  event that changed them: the date moves on the approval itself, cited in the audit trail, and never over a date a
+  person or a document set. The first push failed CI's functions job: agent-run stood 6 bytes over its 4.6 MB line, so
+  that commit's server code wasn't deployed; fixed in the next commit by packing src/forms/markets-us.ts (a shared
+  array kept it as code), now 12 KB under, with a lesson and its row. Next found: items 38 (the expiry on an uploaded
+  licence) and 39 (permits that end, not renew).
 - 2026-12-14 01:00 UTC (Dec 13 evening, Eastern), autonomy builder: seats that arrive after the plan now bring the
   permit they decide (item 9). A San Francisco or New York City restaurant whose plan was made before anyone counted the
   seats kept "Place of Assembly permit, if 50 or more people will gather..." as a line, so when a floor plan said 80

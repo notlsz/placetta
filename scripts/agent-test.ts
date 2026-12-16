@@ -47,10 +47,10 @@ import { lessonKeys, lessonsBrief, parseDistill, rank, runEvidence, score, scrub
 import { inDays } from "../src/time";
 import { B, same } from "../src/bi";
 import { AUDIT_EXPORT_HEADER, auditExportCsv, csvCell, type AuditExportRow } from "../src/files";
-import type { Application, Workspace } from "../src/model";
+import type { Application, Store, Workspace } from "../src/model";
 import { continuePrompt, nextAction, reconcile, settleJobs, STOPPED_HERE, type Job } from "../src/jobs";
 import { MAJOR as MAJOR_ALL } from "../src/licenses";
-import { finishWork, nextRenewal, receiptName, renewalCycle, reportLines, resumable, scheduleRenewals, stampFilings } from "../src/finish";
+import { carryPermitDates, finishWork, nextRenewal, receiptName, renewalCycle, reportLines, resumable, scheduleRenewals, stampFilings } from "../src/finish";
 import { BOOKING, bookingWay } from "../src/inspections/booking";
 import { INSPECTIONS } from "../src/inspections";
 import { DEST } from "../supabase/functions/file/destinations";
@@ -1208,6 +1208,25 @@ async function renewalCarries() {
     [["Renewal started: Sign permit", "Urgent renewal started: Sign permit", "Lapsed permit, renewal started: Sign permit"], "2026-10-23T00:00:00.000Z", "Renewal started: Sign permit at Main St", "2026-12-30T00:00:00.000Z", true],
     "a renewal's tries are its own: every wording of its job, since this expiry's window opened, never last year's");
   eq([jobCarries([{ status: "running", runs: ["r1"] }], "r1"), jobCarries([{ status: "done", runs: ["r1"] }], "r1"), jobCarries(undefined, "r1")], [true, false, false], "and never beside a job that picks itself up");
+  // Dec 14: a renewal's job picked back up (src/finish.ts resumable) ended as "Picked back up: ..." with her words alone,
+  // never by when or why it waited for the owner: the run that carries it on now finds the renewal's claim
+  const { renewalClaim } = await import("../src/renewalNews.ts");
+  const { resumable } = await import("../src/finish.ts");
+  const rClaim = { routine_id: "renewal:app:sign", day: "2026-12-22", run_id: "r1" }, pick = { routine_id: "resume:job-sign", day: "2026-12-11", run_id: "r2" };
+  const jobsR = [{ id: "job-sign", status: "waiting", runs: ["r1", "r2"] }, { id: "job-other", status: "waiting", runs: ["r9"] }];
+  eq([renewalClaim("r1", [rClaim], jobsR), renewalClaim("r2", [pick, rClaim], jobsR)], [{ key: "renewal:app:sign", expires: "2026-12-22" }, { key: "renewal:app:sign", expires: "2026-12-22" }],
+    "the renewal's own run and the run that picked its job back up both end with the renewal's news");
+  eq([renewalClaim("r2", [pick], jobsR), renewalClaim("r3", [{ ...pick, run_id: "r3", routine_id: "resume:job-other" }, rClaim], jobsR), renewalClaim("r2", [{ ...pick, routine_id: "routine:weekly" }, rClaim], jobsR),
+    renewalClaim("r2", [pick, rClaim, { routine_id: "renewal:app:other", day: "2027-01-05", run_id: "r1" }], jobsR), renewalClaim("r2", [pick, rClaim], undefined), renewalClaim("r2", [pick, { ...rClaim, day: "soon" }], jobsR)],
+    [null, null, null, null, null, null], "fail closed: no renewal behind the job, another job's, not a pick-up, two renewals, no jobs, no expiry");
+  const pickedTitle = B("Picked back up: Urgent renewal started: Sign permit", "继续处理：已开始紧急续办：招牌许可");
+  const back = renewalNews({ apps: rnw("ready"), approvals: [{ id: "a1", kind: "file", app: "sign-r", autopilotWhy: [cap] }] }, "renewal:app:sign", "2026-12-22", "2026-12-10", { title: pickedTitle, said });
+  eq([back.stage, back.title.en, back.title.zh, back.body.en.includes(`Why it waits for you: ${cap.en}`)], ["waiting", "Approve by Dec 22: Sign permit, renewal", "请在12月22日前批准：招牌许可续期", true],
+    "picked back up, it still says by when and why it waits for the owner, with the permit's own name");
+  // the title resumable gives the pick-up is the one renewalNews reads the permit from
+  const wsR = { jobs: [{ id: "job-sign", title: B("Urgent renewal started: Sign permit", "已开始紧急续办：招牌许可"), status: "waiting", on: "odelia", steps: [{ title: B("Fill in the renewal", "填写续期申请"), done: false }], started: "2026-12-10T08:00:00Z", updated: "2026-12-10T08:00:00Z", runs: ["r1"] }], apps: [], approvals: [] } as unknown as Parameters<typeof resumable>[0];
+  const up = resumable(wsR, Date.parse("2026-12-11T08:00:00Z"));
+  ok(up.length === 1 && renewalNews({ apps: rnw("filing"), approvals: [] }, "renewal:app:sign", "2026-12-22", "2026-12-10", { title: up[0].title, said }).title.en === "Filed for you: Sign permit, renewal", "the pick-up's own title reads as the renewal", up);
   // in hand: with the agency or approved for this expiry; sent back, or approved a round ago, it isn't
   const R = (o: Record<string, unknown>) => renewalInHand([{ id: "r", renewalOf: "x", ...o }], "x", "2027-01-31");
   eq([R({ status: "review" }), R({ status: "filing" }), R({ status: "approved", filed: { status: "accepted", decided: "2026-12-20" } }), R({ status: "approved", filed: { status: "accepted", decided: "2026-01-20" } }), R({ status: "review", filed: { status: "rejected" } }), R({ status: "draft" }), renewalInHand([{ id: "r", status: "review" }], "x", "2027-01-31")],
@@ -1216,6 +1235,52 @@ async function renewalCarries() {
   const T = "2026-12-20", yr = B("Every year.", "每年。"), acc = (decided: string) => ({ status: "accepted", decided }) as Application["filed"];
   const w1 = scheduleRenewals(workspace({ apps: [app("x", "approved", { renews: yr, filed: acc("2026-01-10") }), app("x-r", "approved", { renews: yr, renewalOf: "x", filed: acc(T) })], deadlines: [{ id: "old", date: "2027-01-10", kind: "renewal", app: "x", title: same("Renew x") }] }), T);
   eq(w1.deadlines.map(d => [d.app, d.date]), [["x-r", "2027-12-20"]], "a renewal the agency approved takes the old date off Deadlines and puts the next one on");
+
+  // Dec 14: the store's own permit record kept last year's expiry after the renewal was approved, so Stores, the
+  // standing line and the morning's reminders said a permit renewed last week was about to lapse (src/finish.ts carryPermitDates)
+  {
+  const shop = (id: string, apps: string[], permits: Store["permits"]): Store => ({ id, name: same(id === "s1" ? "Main St" : "Elm St"), address: "136-20 Roosevelt Ave, Flushing, NY 11354", stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps, permits });
+  const old = (o: Partial<Application> = {}) => app("x", "approved", { name: B("Food dealer permit", "食品经销许可"), renews: yr, filed: acc("2026-01-10"), ...o });
+  const ren = (o: Partial<Application> = {}) => app("x-r", "approved", { name: B("Food dealer permit: renewal", "食品经销许可：续期"), renews: yr, renewalOf: "x", filed: acc(T), ...o });
+  const pw = (stores: Store[], apps: Application[] = [old(), ren()], deadlines: Workspace["deadlines"] = []) => workspace({ stores, apps, deadlines });
+  const settle = (w: Workspace) => carryPermitDates(scheduleRenewals(w, T));
+  const exp = (w: Workspace, store = "s1") => (w.stores ?? []).find(s => s.id === store)!.permits!.map(p => [p.name.en, p.expires]);
+  const r1p = settle(pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])]));
+  eq(exp(r1p), [["Food dealer permit", "2027-12-20"]], "a renewal the agency approved moves the store's permit to the date on Deadlines");
+  ok(/2026-12-30 to 2027-12-20/.test(r1p.audit[0]?.detail?.en ?? "") && /approved the renewal on 2026-12-20/.test(r1p.audit[0]?.detail?.en ?? ""), "and the audit trail says from what to what, and why", r1p.audit[0]);
+  ok(carryPermitDates(r1p) === r1p, "never twice: the same workspace back once the date is in");
+  const fw = finishWork(pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])]), T + "T15:00:00.000Z");
+  eq(exp(fw), [["Food dealer permit", "2027-12-20"]], "the server's settle pass (finishWork) does it too, so the monitor's save carries it");
+  // an estimated permit (Mark opened, src/plan.ts permitsOnOpening) is found by its library form, whatever the names say
+  const est = settle(pw([shop("s1", ["x"], [{ name: B("Trader's License (estimated)", "Trader's License（估算）"), expires: "2026-12-30", official: "md-trader" }])], [old({ official: "md-trader", name: B("Trader's license", "商贩执照") }), ren({ official: "md-trader", name: B("Trader's license: renewal", "商贩执照：续期") })]));
+  eq(est.stores![0].permits, [{ name: B("Trader's License", "Trader's License"), expires: "2027-12-20", official: "md-trader" }], "an estimated permit is found by its form and loses '(estimated)': its date is now the agency's approval's");
+  // a store whose only store is the business's: an application no store lists still finds it
+  eq(exp(settle(pw([shop("s1", [], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])]))), [["Food dealer permit", "2027-12-20"]], "the business's only store, when no store lists the application");
+  // fail closed: two stores and neither holds it, two permits that could be it, the other store's permit, a later date already there
+  const two = pw([shop("s1", [], [{ name: same("Food dealer permit"), expires: "2026-12-30" }]), shop("s2", [], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])]);
+  eq([exp(settle(two)), exp(settle(two), "s2")], [[["Food dealer permit", "2026-12-30"]], [["Food dealer permit", "2026-12-30"]]], "two stores and neither holds the application: neither moves");
+  const held = settle(pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2026-12-30" }]), shop("s2", ["y"], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])]));
+  eq([exp(held), exp(held, "s2")], [[["Food dealer permit", "2027-12-20"]], [["Food dealer permit", "2026-12-30"]]], "only the store that holds it: the other store's permit of the same name stays");
+  const twin = [{ name: same("Food dealer permit"), expires: "2026-12-30" }, { name: same("Retail food dealer permit"), expires: "2026-11-30" }];
+  eq(exp(settle(pw([shop("s1", ["x"], twin)]))), twin.map(p => [p.name.en, p.expires]), "two permits that could be it: neither moves");
+  const later = pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2028-01-01" }])]);
+  eq(exp(settle(later)), [["Food dealer permit", "2028-01-01"]], "a date already later stays: a date only moves later");
+  eq(exp(settle(pw([shop("s1", ["x"], [{ name: same("Sign permit"), expires: "2026-12-30" }])]))), [["Sign permit", "2026-12-30"]], "a permit with another name isn't the renewed one");
+  // not approved yet (filed, under review), or with no next date on Deadlines: nothing moves
+  eq(exp(settle(pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])], [old(), ren({ status: "review", filed: { status: "submitted" } as Application["filed"] })]))), [["Food dealer permit", "2026-12-30"]], "a renewal still with the agency moves nothing");
+  // whose date it is: a first approval's counted date never overwrites a date on file (it may be the certificate's),
+  // but it does replace an estimate; a renewal approved long before the expiry on file is another round's
+  eq(exp(settle(pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2027-01-02" }])], [old({ filed: acc("2026-03-10") })]))), [["Food dealer permit", "2027-01-02"]], "a first approval doesn't overwrite the date on file");
+  eq(exp(settle(pw([shop("s1", ["x"], [{ name: B("Food dealer permit (estimated)", "食品经销许可（估算）"), expires: "2027-01-02" }])], [old({ filed: acc("2026-03-10") })]))), [["Food dealer permit", "2027-03-10"]], "but it replaces an estimate");
+  eq(exp(settle(pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2027-09-30" }])]))), [["Food dealer permit", "2027-09-30"]], "a renewal approved nine months before the expiry on file is another round's: it stays");
+  const noCycle = pw([shop("s1", ["x"], [{ name: same("Food dealer permit"), expires: "2026-12-30" }])], [old({ renews: undefined }), ren({ renews: B("On the date printed on the licence.", "以执照上印的日期为准。") })]);
+  eq(exp(settle(noCycle)), [["Food dealer permit", "2026-12-30"]], "no published cycle and no date given: nothing is made up");
+  // the date the owner read off the new licence, once it's on Deadlines for the renewal, is the one that goes on
+  const given = { ...noCycle, deadlines: [{ id: "dl-given", date: "2028-06-30", kind: "renewal" as const, app: "x-r", title: same("Renew the food dealer permit") }] };
+  eq(exp(carryPermitDates(given)), [["Food dealer permit", "2028-06-30"]], "the expiry the owner gave from the licence moves it the same way");
+  const projected = { ...noCycle, deadlines: [{ id: "pv-rn-x-r", date: "2027-12-31", kind: "renewal" as const, app: "x-r", title: same("Renew the food dealer permit") }] };
+  ok(carryPermitDates(projected) === projected, "a date the instant plan projected doesn't count");
+  }
 }
 
 async function storeTools() {

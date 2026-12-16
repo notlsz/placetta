@@ -134,6 +134,34 @@ export function toldOf(rows: ToldRow[], keys: string[], today: string, exact: { 
   return { first: null, reminded: exact.reminded, ...(known.length ? { news: all.filter(k => !told.has(k)) } : {}) };
 }
 
+/** A text an approval went out in (odelia_outbox): to whom, when it went (null: still queued or put back), and its note
+ *  ("unnamed": it went inside a text too long to name it; dropped rows are never read). */
+export type SentText = { approval_id?: string | null; user_id?: string | null; sent_at?: string | null; note?: string | null };
+
+/** The run Updates whose cards went by text (their body's `byText`: the cards texted and to how many owners, written only
+ *  when every other owner was emailed), turned into what toldOf reads: a card counts as told once a text naming it
+ *  reached every one of those owners, on the day the last of them went. A text still queued, dropped by the day's limit,
+ *  or sent without naming the card tells nobody. */
+export function textedRows(updates: ToldRow[], sent: SentText[]): ToldRow[] {
+  const out: ToldRow[] = [];
+  for (const u of updates) {
+    const by = (u.body as { byText?: { keys?: unknown; n?: unknown } } | null)?.byText;
+    const n = typeof by?.n === "number" && by.n > 0 ? by.n : 0;
+    if (!n || !Array.isArray(by?.keys)) continue;
+    for (const k of by.keys) {
+      if (typeof k !== "string" || !k.startsWith("a:")) continue;
+      const went = new Map<string, string>();
+      for (const s of sent) {
+        if (s.approval_id !== k.slice(2) || !s.user_id || !s.sent_at || s.note) continue;
+        if ((went.get(s.user_id) ?? "") < s.sent_at) went.set(s.user_id, s.sent_at);
+      }
+      if (went.size < n) continue;
+      out.push({ created_at: [...went.values()].sort().pop()!, body: { keys: [k] } });
+    }
+  }
+  return out;
+}
+
 /** The changeover from a notice every morning: a workspace that was already told about exactly these things by the old
  *  daily notices (their words name each thing) is not told again as if for the first time. Returns when the oldest
  *  and the newest such notice went (every old morning counted as a reminder, so reminders carry on from the newest),

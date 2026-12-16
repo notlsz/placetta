@@ -5,6 +5,14 @@
   const URL_ = "https://esquxzcfsylffuijvzec.supabase.co/rest/v1/plan_requests", KEY = "sb_publishable_Ub54H3S-bU8WDuY7toMtzg_S1ieEO_p";
   const uuid = () => crypto.randomUUID ? crypto.randomUUID()
     : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+  // The site's header button opens a business owner's plan; on this page a buyer from a permit office means to start a
+  // pilot, so it goes to the pilot form, in the page's language.
+  const cta = document.querySelector(".snav .cta");
+  if (cta) {
+    cta.removeAttribute("data-n");
+    const set = () => { const zh = (document.documentElement.lang || "").startsWith("zh"); cta.textContent = zh ? "开始试点" : "Start a pilot"; cta.href = "#pilot-" + (zh ? "zh" : "en"); };
+    set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  }
   for (const f of document.querySelectorAll("form[data-gov-form]")) {
     const st = f.querySelector(".gv-status"), btn = f.querySelector("button[type=submit]");
     const say = (k, bad) => { st.textContent = f.dataset[k] || ""; st.classList.toggle("bad", !!bad); };

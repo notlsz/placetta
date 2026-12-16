@@ -3,7 +3,7 @@ import { addApproval, addDoc, audit, readyToFile, setApp, type FilledNote, type 
 import type { Application, Approval, Field, FormVersion, LineChange, ReadProblem, Workspace } from "../model";
 import { nowIso, daysFromNow } from "../time";
 import { addressProblems } from "./addressCheck";
-import { appPdf, fillable, fillForm, linesOf, valuesOf, type Filled, type LoadPdf } from "./fill";
+import { appPdf, fillable, fillForm, linesOf, type Filled, type LoadPdf } from "./fill";
 import { readBack, type ReadBack, type ReadIssue } from "./readback";
 import { formById } from "./registry";
 import { preflight } from "../smart";
@@ -29,20 +29,8 @@ export const KEEP_VERSIONS = 10;
 export const CURRENT: Bi = B("Filled form, current version", "已填写的表格，当前版本");
 export const EARLIER: Bi = B("Filled form, earlier version", "已填写的表格，较早版本");
 
-/** What goes on the form: the answers by line id, as the fill reads them (nothing written by hand, nothing masked). */
-export const answersOf = (a: Pick<Application, "fields">) => valuesOf(a.fields);
-/** A short fingerprint of a set of answers: two copies filled from the same answers share it. */
-export function hashOf(answers: Record<string, string>): string {
-  const s = JSON.stringify(Object.keys(answers).sort().map(k => [k, answers[k].trim()]));
-  let h1 = 0x811c9dc5, h2 = 0x9747b28c;
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
-    h2 = Math.imul(h2 ^ c, 0x5bd1e995) >>> 0; h2 = (h2 ^ (h2 >>> 15)) >>> 0;
-  }
-  return h1.toString(16).padStart(8, "0") + h2.toString(16).padStart(8, "0");
-}
-export const answersHash = (a: Pick<Application, "fields">) => hashOf(answersOf(a));
+export { answersOf, answersHash, hashOf } from "./answers";
+import { answersHash, answersOf, hashOf } from "./answers";
 export const latestVersion = (a: Pick<Application, "versions">) => a.versions?.at(-1);
 /** The official form Placetta fills for this application, if it fills one. */
 export const formOf = (a: Pick<Application, "official">) => (a.official && fillable(a.official) ? a.official : undefined);

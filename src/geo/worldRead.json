@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2026-12-13",
+  "read": "2026-12-15",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -145,7 +145,7 @@
    {
     "name": "Russian Harmful Foreign Activities Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/russian-harmful-foreign-activities-sanctions",
-    "updated": "2026-12-08"
+    "updated": "2026-12-14"
    },
    {
     "name": "Somalia Sanctions",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2026-12-13",
+  "read": "2026-12-15",
   "listed": [
    {
     "name": "Conflict With Iran",

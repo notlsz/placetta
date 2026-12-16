@@ -237,7 +237,9 @@ export type Store = {
   mock?: { date: string; checks: MockCheck[] };
   value: { closures: number; fines: number; caught: number };   // fines paid; problems caught before an inspector did
   apps?: string[];               // applications that belong to this store
-  permits?: { name: Bi; expires: string }[];   // permits on file for an open store
+  /** permits on file for an open store; `official`, the library's form it was counted from, when Placetta wrote it
+   *  (src/plan.ts permitsOnOpening), so an approval finds it by id (src/finish.ts carryPermitDates) */
+  permits?: { name: Bi; expires: string; official?: string }[];
   ready?: Record<string, boolean>;               // the city's inspection checklists: "<inspection id>:<item id>" ticked when it's in place
   notices?: AgencyNotice[];                      // notices an agency sent this store, each with its document (src/value.ts)
   /** Opened as a copy of another store (src/replicate.ts): the source, the company's applications it relies on by

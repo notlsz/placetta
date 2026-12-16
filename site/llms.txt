@@ -343,6 +343,9 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [I didn't get a sign-in email](https://www.placetta.com/help/trouble/no-email/)
 - [I forgot my password](https://www.placetta.com/help/trouble/password/)
 
+## For government
+- [Placetta for government](https://www.placetta.com/government.html): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
+
 ## Trust
 - [Trust and security](https://www.placetta.com/trust)
 - [How Placetta's AI works](https://www.placetta.com/ai.html)

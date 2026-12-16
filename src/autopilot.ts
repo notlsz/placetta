@@ -4,9 +4,11 @@ import { audit, isBlank } from "./core";
 import { formById } from "./forms/registry";
 import { routeOf } from "./approvalRoute";
 import { ownerOnly, paymentOf, signPath, signRule, siteOf, SIGN_WHY, tapWhy, type SignPath } from "./forms/esign";
+import { billLaterWhy } from "./forms/billLater";
 import { detectInjection } from "./security/detect";
 import { takesRenewal } from "./renewCarry";
 import { preflight } from "./smart";
+import { holdsFor } from "./sentinel";
 import { agentCheck, agentOf, agentState, presigned } from "./agentPacket";
 import type { Application, Approval, Workspace } from "./model";
 import { money as fmtMoney } from "./time";
@@ -186,7 +188,7 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
     else if (fee === null && o.issuing && !!paymentOf(form) && !["none", "in_person"].includes(paymentOf(form)!)) {
       if ((o.month ?? monthUsed(w, o.now)) + g.capFiling > g.capMonth) needs.push({ kind: "cap", why: B(`Its fee isn't known yet, and your ${money(g.capFiling)} per-filing cap would take this month past your ${money(g.capMonth)} monthly cap.`, `费用尚未确定，按单项上限 ${money(g.capFiling)} 计将超过每月上限 ${money(g.capMonth)}。`) });
       else passed.push("fee cap (held by the card)");
-    } else if (fee === null) needs.push({ kind: "cap", why: B("The agency's fee isn't known yet, so it can't be held to your cap.", "机构费用尚未确定，无法对照您的上限。") });
+    } else if (fee === null) needs.push({ kind: "cap", why: billLaterWhy(form, o.now.slice(0, 10)) ?? B("The agency's fee isn't known yet, so it can't be held to your cap.", "机构费用尚未确定，无法对照您的上限。") });
     else if (fee > g.capFiling) needs.push({ kind: "cap", why: B(`The fee (${money(fee)}) is over your ${money(g.capFiling)} per-filing cap.`, `费用（${money(fee)}）超过您的单项上限 ${money(g.capFiling)}。`) });
     else if ((o.month ?? monthUsed(w, o.now)) + fee > g.capMonth) needs.push({ kind: "cap", why: B(`It would take this month's Autopilot fees past your ${money(g.capMonth)} monthly cap.`, `会使本月自动驾驶费用超过您的每月上限 ${money(g.capMonth)}。`) });
     else passed.push("fee cap");
@@ -207,6 +209,11 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   const empty = app.fields.filter(f => isBlank(f.value)), missing = app.checklist.filter(c => c.state === "missing");
   if (pf.errors.length || empty.length || missing.length) needs.push({ kind: "check", why: B(`The line check didn't pass${pf.errors[0] ? `: ${pf.errors[0].label.en}, ${pf.errors[0].note.en}` : empty.length ? `: ${empty[0].label.en} is empty` : `: ${missing[0].label.en} is missing`}.`, `逐行核对未通过${pf.errors[0] ? `：${pf.errors[0].label.zh}，${pf.errors[0].note.zh}` : empty.length ? `：${empty[0].label.zh}未填写` : `：缺少${missing[0].label.zh}`}。`) });
   else passed.push("line check");
+  // Sentinel's second look across the business: the same EIN as its other filings, the filled form reading back right
+  // (the line check above already covers each line and what's missing)
+  const held = holdsFor(w, app.id, o.now.slice(0, 10)).filter(x => !x.kind.startsWith("line.") && x.kind !== "ready.missing");
+  if (held.length) needs.push({ kind: "check", why: B(`Sentinel found: ${held[0].note.en}`, `Sentinel 发现：${held[0].note.zh}`) });
+  else passed.push("sentinel");
   if (app.fields.some(f => SECRET.test(f.value))) needs.push({ kind: "check", why: B("A line holds what looks like an SSN or ITIN. Placetta never sends one.", "某一行含有疑似 SSN 或 ITIN 的号码。快哉从不发送这类号码。") });
   else passed.push("no SSN");
   if (app.fields.some(f => BY_HAND.test(f.value))) needs.push({ kind: "wet", why: B("A line is to be written by hand on the signed copy.", "有一行需要在签字件上手写。") });

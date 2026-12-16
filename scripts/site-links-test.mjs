@@ -632,7 +632,7 @@ server.close();
 {
   const cfg = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
   const to = new Map([...(cfg.redirects ?? []), ...(cfg.rewrites ?? [])].map((r) => [r.source, r.destination]));
-  const missing = ["terms", "privacy", "about", "ai", "authorization", "editorial", "partners", "stats"].filter((p) => to.get(`/${p}`) !== `/${p}.html` || !existsSync(join(SITE, `${p}.html`)));
+  const missing = ["terms", "privacy", "about", "ai", "authorization", "dpa", "editorial", "partners", "stats"].filter((p) => to.get(`/${p}`) !== `/${p}.html` || !existsSync(join(SITE, `${p}.html`)));
   if (missing.length) fail("short addresses", missing.map((p) => `/${p} doesn't go to /${p}.html`).join(", "));
   else ok("/terms, /privacy, /about and the other info pages' short addresses go to their pages");
 }

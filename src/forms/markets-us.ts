@@ -23,7 +23,8 @@ const FORMATION = (agentEn: string, agentZh: string): FormField[] => [
   F("organizer", "Organizer", "Organizer or authorized person signing: 'name, title'", "签署的发起人或授权人：“姓名、职务”"),
   F("email", "Contact", "Email for the state's notices", "接收州政府通知的电子邮箱"),
 ];
-const EMPLOYER: FormField[] = [
+// a fresh copy for each form that asks it, so the table is plain data the server copy packs (scripts/build-agent.mjs)
+const EMPLOYER = (): FormField[] => [
   F("legal_name", "Employer", "Legal name of the business", "企业法定名称"),
   F("fein", "Employer", "Federal EIN", "联邦雇主识别号（EIN）"),
   F("address", "Employer", "Business location address", "营业地址"),
@@ -95,7 +96,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "hi-ui", form: "Unemployment insurance employer registration (online)", title: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"),
     agency: B("Hawaii Department of Labor and Industrial Relations, Unemployment Insurance Division", "夏威夷州劳工与工业关系部失业保险处"), level: "state", where: "HI", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("\"Employers may register their company\" online with the Unemployment Insurance Division; future hire dates aren't accepted, so register once wages start.", "雇主可在失业保险处网站在线登记公司；不接受未来的雇用日期，因此在开始支付工资后登记。"),
-    url: "https://huiclaims3.hawaii.gov/", info: "https://labor.hawaii.gov/ui/employer-registration/", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
+    url: "https://huiclaims3.hawaii.gov/", info: "https://labor.hawaii.gov/ui/employer-registration/", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER(),
   },
 
   /* ------------------------------------------------ Utah ------------------------------------------------ */
@@ -123,7 +124,7 @@ export const MARKETS_US: OfficialForm[] = [
     id: "ut-ui", form: "Employer Registration (online)", title: B("New employer registration (unemployment insurance)", "新雇主登记（失业保险）"),
     agency: B("Utah Department of Workforce Services, Unemployment Insurance", "犹他州劳动力服务部失业保险处"), level: "state", where: "UT", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
     how: B("\"Create a new UI account for my business\" on Workforce Services' employer registration, after setting up a user account.", "先建立用户账户，再在劳动力服务部雇主登记中选择“Create a new UI account for my business”。"),
-    url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER,
+    url: "https://jobs.utah.gov/ui/employer/EmployerRegistration/Intro.aspx", info: "https://jobs.utah.gov/ui/employer/public/osbr.aspx", fee: 0, feeNote: NO_FEE, checked: "page", fields: EMPLOYER(),
   },
   {
     // Utah Code 26B-7-413(2) and (5) (effective 5/3/2023), on the Legislature's own page, read with curl on 2026-12-12.
@@ -164,7 +165,12 @@ export const MARKETS_US: OfficialForm[] = [
     id: "smc-health-permit", form: "Health permit application (MyEHS)", title: B("Health permit to operate a food facility", "食品设施营业卫生许可证"),
     agency: B("San Mateo County Environmental Health Services", "圣马特奥县环境卫生服务处"), level: "county", where: "SMC", segments: [R, T], needs: { food: true }, method: "portal", order: 76,
     how: B("Create a MyEHS account (staff confirm it), then apply for the permit there, uploading the documents it asks for as PDFs.", "注册 MyEHS 账户（由工作人员确认），然后在门户申请许可证，并以 PDF 上传所需文件。"),
-    url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://www.smchealth.org/my-ehs-online-portal", fee: null, checked: "page", fields: [],
+    url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://smchealth.org/division/divisions/environmental-health-services/permits-business-services/food-program/", fee: null, checked: "page", fields: [],
+    // the county's plan check page gives the health permit fee as yearly (read 2026-12-15; the sentence stood in the
+    // plan review FAQ the county took down, and stands on this page with no full stop); no page gives a day, so no
+    // date is read from this line and Odelia asks for the one printed on the permit
+    renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
+    renewsProof: { quote: "Once your facility passes the final inspection, another invoice will be sent to you for the annual health permit fee", read: "https://smchealth.org/division/divisions/environmental-health-services/permits-business-services/food-program/food-facility-plan-check-process/", checked: "2026-12-15" },
   },
   {
     id: "cup-license", form: "Business License application (HdL)", title: B("City of Cupertino business license", "库比蒂诺市营业执照"),

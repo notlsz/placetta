@@ -7392,6 +7392,20 @@ reading of a place is true until another fix changes that reading on purpose.
 - Patch pages that ship together are run together, every suite, on the main they land on, and a check that a shipped
   fix proves wrong is corrected in the same change, with the lesson that proved it named beside it.
 
+## 2026-12-09: Sentinel's first draft pulled every agency PDF into the monitor's bundle
+
+**What happened.** While building Sentinel (docs/SENTINEL.md), `src/sentinel.ts` imported `./forms/versions` for a
+filled form's fingerprint. Autopilot imports Sentinel, and the monitor's bundle (`_shared/opening.js`) reaches
+Autopilot, so `npm run build:agent` stopped on `irs-fss4.pdf?inline`: the monitor bundle has no loader for the forms'
+PDFs. Nothing shipped; the build caught it.
+
+**Why.** `versions.ts` fills forms, so it imports `fill.ts` and with it every PDF. A check that only compares answers
+needed two small functions from it.
+
+**Rules.**
+- Code the server's sweeps bundle reads answers from `src/forms/answers.ts` (what goes on a form, and its
+  fingerprint), never from `fill.ts` or `versions.ts`.
+- Run `npm run build:agent` after a new import in anything Autopilot, `smart.ts` or the monitor's entry reach.
 ## 2026-12-09: memory recall split Spanish words at their accents and never matched Traditional Chinese
 
 **What happened.** Two new benchmark businesses (`scripts/memory-world-bench.ts`: a Hong Kong furniture factory in
@@ -8034,6 +8048,31 @@ The sample, Find licenses and the plan all go by this reader, so each got the US
   province code right before it, makes the place that country, not the US state with the same code.
 - Only a real province code counts: "Mission District, SF, CA" is San Francisco, and "Hollywood, LA, CA" stays in the US.
 
+## 2026-12-10: a week of place bugs came from lists typed by hand, so places now read through an open database
+
+**What happened.** On 2026-12-09 alone the bug hunt found places read in the wrong country five times: "Toronto, ON,
+CA" in California, "Berlin, BE, DE" in Delaware, "Mumbai, IN" in Indiana; "South San Francisco" as San Francisco;
+"Holland, MI 49423", "Lebanon, PA 17042" and "Jamaica, New York 11432" as those countries; 서울 as no country, so the
+US; "Hanoi Pho in Westminster" in London. Each was fixed for the shape it was found in, and the next shape broke.
+
+**Why.** Every reader worked from lists typed by hand (the cities, the big cities abroad, the towns, the provinces)
+and patterns tried in order, where the first match wins. A name on no list counted as the US. A name was matched inside
+other text (a business's name, a street, a bigger town's name). The code at the end was read with only the part right
+before it. And four readers (worldPlaces, the plan's stateOf, the visa routes' countryOf, a form's address check) each
+read the place their own way, so a fix in one left the others wrong.
+
+**Rules.**
+- What places exist, and where, comes from data, not from a list typed by hand: the open places database
+  (docs/PLACES.md: GeoNames, CC BY 4.0, and ISO 3166-2; 38,316 places, 3,940 provinces and states, 3,143 US counties).
+  A hand list stays only to settle what the data can't (a nickname, a Chinese name, a district).
+- A code that is both a country's and a US state's is weighed with every part before it, for both readings, and the US
+  wins a tie (codeAbroad).
+- A place the readers can't place stays unknown; it is never the US by default. A big city abroad named alone (900,000
+  people or more, that no US place goes by) is its country.
+- Every reader of a place goes through worldPlaces first. A reader that can't (billing's count of states,
+  src/modules.ts placeOf, which the server imports raw) is named in docs/PLACES.md until it can.
+- Every place bug is a row in `npm run test:places`, with the US places that share its name or code, so a fix for one
+  side can't break the other.
 ## 2026-12-10: a law firm in Arizona or Vermont was told to get a sales tax license
 
 **What happened.** The Dec 9 fix ("a law firm in Michigan or Ohio was told to get a sales tax license") still left a
@@ -12959,3 +12998,131 @@ compares every block's padding, indent and list margins on /government.html in E
 - A page that sets its own spacing over legal.css resets the Chinese rules too (`html[lang^="zh"] ...`), not only the
   English ones; legal.css has Chinese-only rules for li, h1 and more.
 - A bilingual page is checked in both languages: a layout check that runs in English only says nothing about Chinese.
+## 2026-12-14: an approval's counted date almost overwrote a date read off a certificate
+
+**What was wrong.** While making an approved renewal move the store's own permit date (src/finish.ts carryPermitDates,
+docs/AUTONOMY.md item 11), the first version moved any permit whose date was earlier than the next renewal on
+Deadlines. A store's permit typed from its certificate (2026-12-30) was then moved by the first application's approval
+(2026-01-10, "Every year.") to 2027-01-10: a date counted from a published cycle replaced the one printed on the
+licence. Caught before it shipped, by test:agent ("a renewal still with the agency moves nothing").
+
+**The fix.** An estimate (a permit "Mark opened" wrote, "(estimated)") gives way to any approval's date; a date on file
+gives way only to the renewal of that expiry, approved inside the 180 days before it (the same window renewalInHand
+counts as this round), and only ever later.
+
+**Rules.**
+- A computed date never replaces a date a person or a document put on file. Only newer evidence about the same round
+  does: the renewal of that expiry, or the licence itself.
+- Its test has a record whose date disagrees with the computed one and isn't an estimate, and checks it stays.
+
+## 2026-12-14: a 1 KB change put agent-run 6 bytes over its line, and only CI said so
+
+**What was wrong.** The permit dates change (src/finish.ts carryPermitDates) passed every suite the run list names, was
+pushed, and CI's functions job failed: agent-run measured 4.60 MB, 6 bytes over scripts/function-size.mjs's 4.6 MB line,
+so the server functions weren't deployed from that commit. agent-run had been standing a few bytes under it, and no
+suite a run is told to run before a push measures it.
+
+**The fix.** src/forms/markets-us.ts shared one EMPLOYER array between two forms, which kept the whole 28 KB table as
+code in the server copy (build-agent's packer refuses an object used twice). EMPLOYER is now a fresh copy per form, the
+table packs like the others (and is on MUST_PACK, so it stays packed), and agent-run stands 12 KB under its line.
+
+**Rules.**
+- Any change under src/ that agent-run bundles runs `npm run build:agent && node scripts/function-size.mjs` before the
+  push, beside the suites.
+- Room is made by packing a table or dropping a copy, never by trimming what Odelia says.
+
+## 2026-12-14: one wrong letter in a place lost the city, and a country's own code read as a US state
+
+**What was wrong.** A place was read only as written. "Toronot, ON", "Flushng, NY", "Seattel, WA" or "Mumbia, India"
+matched no place, so the plan lost its city and the line asked "Which city?" again; the founder: "like how when typing on
+iphone typing nearby keys also taps the key the iphone predicts you meant to tap". And "Malta, MT" was Malta to the visa
+reader and Montana to the plan: two readers, two answers, and nothing asked the person.
+
+**The fix.** src/geo/typos.ts reads a part that names nothing as the nearest name in the open places database, countries,
+US states and the hand lists, weighing a key beside the one meant as half a slip (QWERTY), on the device and in under a
+millisecond (no model, no network; the index is built once while the page is idle). worldPlaces reads every place through
+it (placeTypos), so the plan, the visa reader, the address check and Odelia's server agree. A country named whole before
+its own code ("Malta, MT", "Panama, PA") is that country in every reader. When a reading was a guess, the onboarding line
+asks once with one tap each: Yes, the next likeliest place ("Malta, Montana"), or another place; unanswered, the guess
+holds (placeGuess).
+
+**Rules.**
+- A place that names nothing is read again for a slip before it is asked about; a street, a number, a part in other
+  letters, a town before its state's code, or a part that already names something is never changed.
+- Every reader of a place goes through worldPlaces, so a reading never differs between the plan and the visa reader.
+- A guess is said back with one tap to keep it or take the next likeliest; it never waits on the answer.
+## 2026-12-14: a permit's name was read in a to z only (bug hunt)
+
+**What happened.** dbff2eacc moved the store check's name comparison into src/permitName.ts and used it for the dates a
+renewal moves on Stores. It took a word to be a run of a to z. A permit named in Chinese, Japanese or Korean
+("食品经营许可证", "飲食店営業許可", "일반음식점 영업신고증") had no words, so the store check said it wasn't on file and an
+approved renewal never moved its date. An accented word broke in two ("Opera|ção"), so "Licença Ambiental de Operação"
+and "Licença Ambiental de Instalação" read as one permit and one could take the other's date.
+
+**The fix.** Words are letters and digits of any script, after NFKC; a run of Han, kana or Hangul is compared by its
+pairs of characters, with the words every permit carries (许可证, 牌照, 許可, 허가 and the Latin ones) taken out.
+
+**Rule.** The same as 2026-12-13's: any test of "the same text" keeps letters of every script. Look for `[^a-z0-9]`
+before shipping a comparison.
+
+## 2026-12-14: a proof read in a run moved the landing's re-read day again, and CI went red
+
+**What was wrong.** The autonomy builder's 13:00 UTC run read two agencies' sentences (src/forms/billLater.ts), wrote
+them to scripts/eval/proof-log.json with that day, and pushed without `npm run seo`. The landing, its Chinese pages,
+the editorial page and pages.xml take their "re-read on the agencies' pages" day from that log, so CI's test:seo failed
+"seo --check": five generated files out of date. The 2026-12-02 entry already says to run `npm run seo` after any change
+to the proof log; the run's own checklist (docs/AUTONOMY.md "How a run goes") didn't list it, and the run followed that.
+
+**The fix.** `npm run seo` and its committed output; and the autonomy builder's run list now names `npm run seo` and
+`npm run seo -- --check` after any change to the proof log, so the rule is where the run reads its steps.
+
+**Rules.**
+- A rule that a recurring task must follow goes in that task's own checklist, not only here.
+- After any change to `scripts/eval/proof-log.json`: `npm run seo`, then `npm run seo -- --check`, before the push.
+
+## 2026-12-14: a const named twice in agent-run, caught only by deno check
+
+**What was wrong.** Making a texted card count as told (docs/AUTONOMY.md item 15), the autonomy builder named the new
+record `byText` in agent-run's finish, where `const byText` already held the owners texted a few lines up. test:agent,
+the deno tests and function-size all passed, since none of them type-checks agent-run's index.ts (the tests import its
+parts, the bundler strips types). `deno check` caught it before the push; CI's functions job runs the same check, so it
+would have reached CI as a red commit, not production.
+
+**The fix.** The new name is `texted`, and the run list in docs/AUTONOMY.md now names `deno check` on every function
+whose index.ts changed.
+
+**Rules.**
+- After changing a function's index.ts: `deno check supabase/functions/<name>/index.ts` before the push, beside the suites.
+- Before naming a new const in a long function, search the function for the name.
+
+## 2026-12-14: a neighbourhood before its city was "corrected" into a town in another country
+
+**What was wrong.** The slip reader (src/geo/typos.ts, placeTypos in src/forms/world.ts) reads a part that names nothing
+as written as the nearest name in the places database. A neighbourhood the database doesn't hold names nothing, so it was
+read again as whatever town was nearest anywhere in the world: "Tribeca, NY" as Trinec (Czechia), "Nolita, NY" as Nokia
+(Finland), "Gangnam, Seoul" as Gannan (China), "Gastown, Vancouver, BC" as Gaston and "Leslieville, Toronto, ON" as
+Lewisville. The guess holds if the owner never answers, so the store's place was saved wrong. The town-in-the-state test
+was only a tie-breaker, and only when the last part was a US state or a country by name.
+
+**The fix.** A part before the last is read again only as a name inside what the parts after it say the place is: the
+US state or country written last, a US state or "USA" further on, else what the rest reads as ("Seoul" is South Korea,
+"Vancouver, BC" is Canada). A nearest name outside it leaves the part as written.
+
+**Rules.**
+- A guess made with nothing to check it against is kept to where the rest of the input says it is: what follows a part
+  decides what that part can be corrected to.
+- An address's earlier parts are often names no list holds (neighbourhoods, buildings, malls); "names nothing we know" is
+  not "a typo".
+
+## 2026-12-14: a neighbourhood or borough alone, or before its state, read as no city
+
+What broke: "Bakery in Tribeca", "Bakery in Gangnam" and "Bakery in Leslieville, ON" started no account, or one in the
+state alone with none of the city's steps; "Tribeca" and "Gangnam" typed alone were read as slips for Trinec and Gannan;
+"Bakery in Columbus GA" started in Columbus, Ohio, and "Bakery in Paris TX" and "Bakery in Brookyln" as no place.
+Why: the open places database holds towns, not the parts of a city, so a neighbourhood was either a slip or nothing; the
+first-text reader read a town and its code only with a comma, and read slips of the finger nowhere.
+Rule: a place is read right to left. What the parts after a name say (country, state or province, city) decides what it
+is; a neighbourhood is read as one only inside them, and alone only where nothing else goes by its name
+(src/geo/hoods.ts, hoodSaid, in the shared first step losAngelesSaid, so every reader reads it the same way). A town and
+its state's code in capitals is read with the comma. A line that names no place as typed is read again with its slips
+read as the names meant. A city a US town shares a name with still waits for its country ("Paris", "London").

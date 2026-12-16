@@ -43,11 +43,11 @@ Of the 378 forms filed on an agency portal, who makes the account when the busin
 
 | Account | Forms |
 |---|---:|
-| None needed: the portal files without one | 13 |
-| Odelia makes it: the agency's page says you make your own | 30 |
+| None needed: the portal files without one | 20 |
+| Odelia makes it: the agency's page says you make your own | 37 |
 | Odelia makes it: the platform's public sign-up (the team confirms on the first run) | 30 |
 | The owner's own identity (ID.me, Login.gov): stays with the owner | 2 |
-| Not read yet: the Placetta team is asked | 303 |
+| Not read yet: the Placetta team is asked | 289 |
 
 ## Forms Placetta can route
 
