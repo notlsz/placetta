@@ -110,3 +110,74 @@ export function readPage(x: unknown): Page | null {
   const strs = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === "string").slice(0, 40).map((s) => (s as string).slice(0, 300)) : []);
   return { url: p.url.slice(0, 2000), title: String(p.title ?? "").slice(0, 300), text: String(p.text ?? "").slice(0, MAX_TEXT), els, frames: strs(p.frames), markers: strs(p.markers) };
 }
+
+// ---------------------------------------------------------------- Saudade (extension/src/plan.ts), 2026-12-16
+// The panel fills a whole page at once. Where neither a kept map nor the rules can tell which approved field a box
+// takes, it asks here once for the whole page ("map"): the model gets the boxes' labels and the approved fields'
+// NAMES, never a value, and answers box to field. The panel turns the field into the value in the owner's own browser,
+// through the filer's gate. "log" puts what Saudade did in the workspace's audit trail: which fields, how many boxes,
+// how long; never a value.
+export type MapBox = { k: string; label: string; name?: string; id?: string; type?: string; tag?: string; hint?: string; options?: string[] };
+export const MAX_BOXES = 300, MAX_FIELDS = 120;
+
+/** the boxes the panel sent, read strictly */
+export function readBoxes(x: unknown): MapBox[] {
+  const s = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : "");
+  return (Array.isArray(x) ? x : []).slice(0, MAX_BOXES).flatMap((b: Record<string, unknown>) => {
+    const k = s(b?.k, 160);
+    if (!k) return [];
+    const options = Array.isArray(b.options) ? b.options.filter((o) => typeof o === "string").slice(0, 60).map((o) => (o as string).slice(0, 80)) : undefined;
+    return [{ k, label: s(b.label, 300), name: s(b.name, 80), id: s(b.id, 80), type: s(b.type, 30), tag: s(b.tag, 20), hint: s(b.hint, 200), ...(options?.length ? { options } : {}) }];
+  });
+}
+/** the approved fields' names the panel sent: names only, read strictly */
+export const readFields = (x: unknown): string[] => [...new Set((Array.isArray(x) ? x : []).filter((f) => typeof f === "string" && f.trim()).map((f) => (f as string).trim().slice(0, 120)))].slice(0, MAX_FIELDS);
+
+const isSecretBox = (b: MapBox) => secretEl({ i: 0, tag: b.tag || "input", type: b.type, label: [b.label, b.name, b.id].filter(Boolean).join(" ") });
+
+/** the page as the model sees it for a map: each box by its key, the field names, fenced as data; no secret box */
+export function mapForModel(url: string, title: string, boxes: MapBox[], fields: string[]): string {
+  const rows = boxes.filter((b) => !isSecretBox(b)).map((b) => `${JSON.stringify(b.k)}: ${JSON.stringify(b.label.slice(0, 160))}${b.name ? ` name=${JSON.stringify(b.name)}` : ""}${b.hint ? ` hint=${JSON.stringify(b.hint.slice(0, 100))}` : ""}${b.type ? ` type=${b.type}` : ""}${b.options?.length ? ` options=${JSON.stringify(b.options.slice(0, 20))}` : ""}`);
+  return `<page url=${JSON.stringify(url.slice(0, 500))} title=${JSON.stringify(title.slice(0, 200))}>\n<boxes>\n${rows.join("\n")}\n</boxes>\n</page>\n<approved_fields>\n${fields.map((f) => JSON.stringify(f)).join("\n")}\n</approved_fields>`;
+}
+
+/** the model's map, read strictly: a key that is a box sent, a field that is approved, never a secret box */
+export function readPairs(input: unknown, boxes: MapBox[], fields: string[]): { k: string; field: string }[] {
+  const x = (input ?? {}) as { pairs?: unknown };
+  const byKey = new Map(boxes.map((b) => [b.k, b])), ok = new Set(fields), seen = new Set<string>();
+  return (Array.isArray(x.pairs) ? x.pairs : []).flatMap((p: Record<string, unknown>) => {
+    const k = typeof p?.k === "string" ? p.k : "", field = typeof p?.field === "string" ? p.field : "";
+    const b = byKey.get(k);
+    if (!b || !ok.has(field) || seen.has(k) || isSecretBox(b)) return [];
+    seen.add(k);
+    return [{ k, field }];
+  });
+}
+
+/** whether the workspace's owner turned Odelia in Chrome off, everywhere or on this site (workspaces.state) */
+export function chromeOff(state: unknown, url: string): Bi | null {
+  const s = (state ?? {}) as { chromeOff?: unknown; chromeSites?: unknown };
+  if (s.chromeOff === true) return { en: "Odelia in Chrome is off for this workspace. An owner can turn it on in Settings.", zh: "此工作区已关闭浏览器中的 Odelia。所有者可以在设置中开启。" };
+  let host = "";
+  try { host = new URL(url).hostname.toLowerCase(); } catch { /* no page */ }
+  const sites = Array.isArray(s.chromeSites) ? s.chromeSites.filter((x) => typeof x === "string").map((x) => (x as string).toLowerCase()) : [];
+  if (host && sites.some((x) => host === x || host.endsWith("." + x))) return { en: `Odelia in Chrome is off on ${host} for this workspace.`, zh: `此工作区已在 ${host} 上关闭浏览器中的 Odelia。` };
+  return null;
+}
+
+export type LogKind = "fill" | "map" | "undo" | "next" | "submit" | "takeover" | "stop";
+/** one line of the audit trail for what Saudade did: the site, the fields' names and counts, never a value */
+export function logRow(kind: LogKind, url: string, fields: string[], boxes: number, ms: number, calls: number): { action: Bi; object: Bi; detail: Record<string, unknown> } {
+  let host = "";
+  try { host = new URL(url).hostname; } catch { /* no page */ }
+  const A: Record<LogKind, Bi> = {
+    fill: { en: `Odelia filled ${boxes} boxes in Chrome`, zh: `Odelia 在浏览器中填写了 ${boxes} 个栏目` },
+    map: { en: "Odelia read a new form in Chrome", zh: "Odelia 在浏览器中读取了一份新表格" },
+    undo: { en: `Odelia's last fill in Chrome was undone (${boxes} boxes)`, zh: `已撤销 Odelia 在浏览器中的上一次填写（${boxes} 个栏目）` },
+    next: { en: "Odelia went to the form's next page in Chrome", zh: "Odelia 在浏览器中进入了表格的下一页" },
+    submit: { en: "You approved submitting a form in Chrome", zh: "您批准了在浏览器中提交表格" },
+    takeover: { en: "You took over from Odelia in Chrome", zh: "您在浏览器中接手了 Odelia 的操作" },
+    stop: { en: "You stopped Odelia in Chrome", zh: "您在浏览器中停止了 Odelia" },
+  };
+  return { action: A[kind], object: { en: host || "a page", zh: host || "网页" }, detail: { host, fields: fields.slice(0, 60).map((f) => f.slice(0, 80)), boxes, ms: Math.round(ms * 10) / 10, model_calls: calls } };
+}

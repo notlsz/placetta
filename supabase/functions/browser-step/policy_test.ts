@@ -1,5 +1,5 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { commitEl, judge, pageForModel, readAction, readPage, secretEl, type Page } from "./policy.ts";
+import { chromeOff, commitEl, judge, logRow, mapForModel, pageForModel, readAction, readBoxes, readFields, readPage, readPairs, secretEl, type Page } from "./policy.ts";
 
 const page = (over: Partial<Page> = {}): Page => ({
   url: "https://www.sos.ca.gov/", title: "Business filing", text: "File your Statement of Information.",
@@ -67,4 +67,37 @@ Deno.test("Odelia never types a password, a code, a card or an ID number in any 
   for (const label of ["Account holder name", "Name on card", "Email address for your account", "EIN", "Federal Employer Identification Number (FEIN)", "Tax ID", "Card type", "Username", "企业名称", "Phone number"]) {
     assert(!secretEl({ i: 9, tag: "input", label }), label);
   }
+});
+
+// Saudade (2026-12-16): the map never carries a value, never maps a secret box, and the owner's off switch holds
+Deno.test("a map is read strictly: boxes sent, fields approved, no secret box, one field a box", () => {
+  const boxes = readBoxes([{ k: "input:text:bizname", label: "Name of business" }, { k: "input:text:ssn", label: "Owner SSN" }, { k: "input:tel:phone", label: "Phone" }, { nope: 1 }]);
+  assertEquals(boxes.map((b) => b.k), ["input:text:bizname", "input:text:ssn", "input:tel:phone"]);
+  const fields = readFields(["Business name", "Business phone", "Business name", 7, ""]);
+  assertEquals(fields, ["Business name", "Business phone"]);
+  const pairs = readPairs({ pairs: [
+    { k: "input:text:bizname", field: "Business name" }, { k: "input:text:bizname", field: "Business phone" },
+    { k: "input:text:ssn", field: "Business name" }, { k: "input:tel:phone", field: "Owner's SSN" }, { k: "made:up", field: "Business phone" },
+    { k: "input:tel:phone", field: "Business phone" },
+  ] }, boxes, fields);
+  assertEquals(pairs, [{ k: "input:text:bizname", field: "Business name" }, { k: "input:tel:phone", field: "Business phone" }]);
+});
+Deno.test("what the model reads for a map: labels and field names, fenced, no secret box", () => {
+  const boxes = readBoxes([{ k: "a", label: "Business name", hint: "as registered" }, { k: "b", label: "Password", type: "password" }, { k: "c", label: "Card number" }]);
+  const t = mapForModel("https://example.gov/form", "Renewal", boxes, ["Business name"]);
+  assert(t.includes('"a": "Business name"') && t.includes("<approved_fields>") && t.includes('"Business name"'));
+  assert(!t.includes('"b"') && !t.includes('"c"'), "no secret box goes to the model");
+});
+Deno.test("the owner's off switch: everywhere, or on one site and its subdomains", () => {
+  assert(chromeOff({ chromeOff: true }, "https://a.gov/")?.en.includes("off for this workspace"));
+  assert(chromeOff({ chromeSites: ["ca.gov"] }, "https://bizfileonline.sos.ca.gov/x")?.en.includes("bizfileonline.sos.ca.gov"));
+  assertEquals(chromeOff({ chromeSites: ["ca.gov"] }, "https://notca.gov.example.com/"), null);
+  assertEquals(chromeOff(null, "https://a.gov/"), null);
+});
+Deno.test("an audit line says what was done and where, never a value", () => {
+  const r = logRow("fill", "https://www.sos.ca.gov/forms?x=1", ["Business name", "Business phone"], 2, 3.14159, 0);
+  assertEquals(r.action.en, "Odelia filled 2 boxes in Chrome");
+  assertEquals(r.object.en, "www.sos.ca.gov");
+  assertEquals(r.detail, { host: "www.sos.ca.gov", fields: ["Business name", "Business phone"], boxes: 2, ms: 3.1, model_calls: 0 });
+  assert(/您批准/.test(logRow("submit", "https://a.gov/", [], 0, 0, 0).action.zh));
 });

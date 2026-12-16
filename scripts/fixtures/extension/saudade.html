@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Business License Application</title>
+<style>body{font:15px system-ui;margin:24px;max-width:720px}label{display:block;margin-top:12px}input,select{display:block;width:100%;padding:6px}</style></head><body>
+<h1>Business License Application</h1>
+<form id="f" onsubmit="event.preventDefault();document.body.dataset.sent='1'">
+<fieldset><legend>The business</legend>
+<label for="bn">Legal business name *</label><input id="bn" name="business_name">
+<label for="dba">Trade name (DBA)</label><input id="dba" name="dba">
+<label for="fein">Federal Employer Identification Number (FEIN)</label><input id="fein" name="fein" placeholder="12-3456789">
+<label for="ph">Business phone number</label><input id="ph" name="phone" type="tel">
+<label for="em">Business email address</label><input id="em" name="email" type="email">
+<label for="st">Street address</label><input id="st" name="street">
+<label for="ci">City</label><input id="ci" name="city">
+<label for="sta">State</label><select id="sta" name="state"><option value="">Select</option><option>California</option><option>New York</option><option>Texas</option></select>
+<label for="zip">ZIP code</label><input id="zip" name="zip">
+</fieldset>
+<fieldset><legend>Do you sell or serve alcohol?</legend>
+<label><input type="radio" name="alcohol" value="Y"> Yes</label><label><input type="radio" name="alcohol" value="N"> No</label>
+</fieldset>
+<fieldset><legend>Owner</legend>
+<label for="on">Owner's full name</label><input id="on" name="owner_name">
+<label for="ssn">Owner's Social Security Number</label><input id="ssn" name="owner_ssn">
+<label for="fav">Favorite color</label><input id="fav" name="fav">
+</fieldset>
+<div id="more"></div>
+<button type="button" id="next" onclick="more()">Continue</button>
+<button type="submit">Submit application</button>
+</form>
+<script>
+function more(){document.body.dataset.next='1';const m=document.getElementById('more');if(m.children.length)return;m.innerHTML='<fieldset><legend>Operations</legend><label for="emp">Number of employees</label><input id="emp" name="employees"><label for="start">Date the business started (MM/DD/YYYY)</label><input id="start" name="start_date"></fieldset>';}
+</script>
+</body></html>

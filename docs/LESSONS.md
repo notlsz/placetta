@@ -13182,3 +13182,41 @@ and "wait" stay).
 
 **Rule.** A filler list stripped from free text strips whole words only: in Chinese, protect every word that contains
 a filler character before stripping, and test each name with the filler character inside it.
+
+## 2026-12-16: a heuristic called "sure" was right 64% of the time on forms never seen (Saudade, caught before shipping)
+
+**What happened.** Saudade fills, with no model, only the boxes its planner is sure of. The first rule for "sure" was a
+box whose words held every word of an approved field's name. On the blind held-out sets (839 boxes from official forms
+in 60+ countries) it filled 136 boxes and 87 were right: a company number went into "Number of persons to be employed by
+Business, Trade or Profession" (both "business" and "number" are in the box), a bare 2027-03-15 into boxes that want
+15/03/2027, a country into "Nationality", a legal name where the form meant the trading name, and readings translated
+into the form's other script.
+
+**Why.** "Names the field" was checked as a bag of words, and "sure" was never measured before it decided what gets
+typed. A test form in English passed; the blind sets are what showed it.
+
+**The fix.** The field's name must appear in the box's label as a phrase, in order (extension/src/plan.ts namesAgree);
+a value is only sure where the box's own words and type pin its kind (safeSure): a date only as the box asks for it, a
+nationality, country, yes or no, or amount only as one of the box's options, no value in a script the owner didn't
+approve, a legal name only where it can't be the trading name, a person's name only where the box names their role.
+Then 41 boxes filled, 38 right; everything else waits for the model's one map of the page, which places 571 of 572
+mapped boxes right.
+
+**Rule.** Nothing that decides what is typed on a government form ships on a heuristic until its precision is measured
+on the blind held-out sets; match a field's name as a phrase, never as a bag of words.
+
+## 2026-12-16: the extension's panel showed what it hid (caught by Saudade's screenshots)
+
+**What happened.** Odelia in Chrome's side panel showed the code box beside the email box before a code was sent, kept
+the sign-in on screen after signing in, and always showed an empty approval card with two blank buttons. The panel's
+stylesheet sets `display: flex` on `section`, `form` and `#card`, and an author's `display` beats the browser's own
+`[hidden] { display: none }`, so every `hidden = true` in sidepanel.js hid nothing.
+
+**Why it got through.** The extension's test checked that the sign-in was visible, never that anything hidden was not,
+and no one looked at the panel at the widths it is used at.
+
+**The fix.** `[hidden] { display: none !important; }` at the top of extension/sidepanel.css; test:extension now checks
+the code box, the work section and the empty card are not visible on load.
+
+**Rule.** A stylesheet that sets `display` on anything toggled with the `hidden` attribute carries
+`[hidden] { display: none !important; }`, and every test of a screen checks one hidden thing is not visible.

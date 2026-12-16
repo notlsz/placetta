@@ -243,6 +243,8 @@ with unpublished fees left open, per-store readiness). Abstaining instead of gue
 | ChatGPT agent | Takeover where "Screenshots aren't captured", which protects passwords | Task caps that count failed runs; resuming can fail |
 | Perplexity Computer | Parallel subtasks into one deliverable | Credit burn with no per-task estimate ($200 of extra credits in two days on one page) |
 | Grok Bot | Teach by watching once, then it repeats the routine (already copied: teach mode) | No published price; one shared machine and logins per account |
+| OpenAI Skydive | Guide or do, on the person's own screen, acting while they talk (copied 2026-12-16 as Saudade, docs/SAUDADE.md) | No workspace switch or admin log of its actions; moving the mouse "can pause Skydive, but some actions may continue" ([Captain Compliance](https://captaincompliance.com/news/openai-skydive-voice-computer-use-agent/), Dec 2026) |
+| Wispr Flow | Speech turned into the person's own clean words, aiming to finish "within 700ms" of the last word ([Wispr](https://wisprflow.ai/post/technical-challenges)) | It types what you say, it doesn't do it; every word is a cloud round trip |
 | Claude apps | A connector directory people trust | No system of record and no filings |
 | Claude Code | Plan, act, check, with permissions | A kit, not a product |
 | Claude for Legal | Plugins by practice area | "No centralized view of all matters, no status tracking" |
@@ -947,3 +949,18 @@ The founder: "steal and make it 9.5". What was taken, where, and the honest scor
 | Odelia emails before each renewal, from 90 days out | Duet | Finances, government dues card | 9 | Tax dates in the same emails |
 | Help improve Odelia, opt-in, no model training | Muse | Settings, Data controls | 9 | |
 | Link and Shop Pay | Muse | Settings, Wallet | 6.5 | Stripe's and Shopify's payments for agents (founder applies) |
+
+### Saudade, and the ten agents' two weaknesses each (Dec 16)
+
+The founder: name our own Skydive "Saudade", make it instant, combine Dots, Duet, Sierra, Grok Bot and Devin, find each
+one's top two weaknesses and win there, and avoid competition. The answer, with sources and the founders' principles
+as moves: [WIN.md](WIN.md). What was built and measured: [SAUDADE.md](SAUDADE.md).
+
+| Steal | From | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| Guide or do: "Show me" draws each value beside its box, "Do it" fills the page | Skydive | extension/content.js guide, burst | 9 | A short film of it on a real portal for the page |
+| Act while the owner talks: a command fires on the words heard so far | Skydive, Wispr Flow | extension/sidepanel.js talk, plan.ts commandOf | 8 | An ear that works in mainland China (Chrome's speech engine is Google's) |
+| A hard takeover: the owner's key or click stops Odelia before her next box; Esc twice stops her | Skydive's weakness | content.js mine, burst | 9.5 | |
+| An off switch for the whole workspace and for one site, and every action in the audit trail with no value | Skydive's and Duet's weaknesses | Settings (Odelia in Chrome), browser-step chromeOff and log | 9 | An admin list of blocked sites in Settings (the server already reads chromeSites) |
+| A known form replayed with no model and no network: a kept map of box to field, never a value | Grok Bot's routines, Stagehand's cached actions | plan.ts recipeOf, sidepanel.js keepRecipe | 8.5 | Share the kept maps across the workspace and with the cloud filer (agent_skills) |
+| A never-seen form read by a model once for the whole page, from labels and field names only | Dots, Duet (one plan, not a call per click) | browser-step "map", sidepanel.js mapRest | 8.5 | Live numbers once deployed: the map's time and accuracy on real portals |

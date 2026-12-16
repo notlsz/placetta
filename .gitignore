@@ -63,3 +63,5 @@ supabase/functions/i18n/catalog.json
 # Cloudflare Pages local state
 .wrangler/
 dist-extension/
+# built by scripts/extension-build.mjs (Saudade's planner and rules)
+extension/rules.js
