@@ -40,7 +40,7 @@ const WORDS = {
 };
 
 export function TalkSheet({ mode, filingId, onClose }: { mode: api.VoiceMode; filingId?: string; onClose(): void }) {
-  const { lang, cloud, ask } = useApp();
+  const { lang, cloud, ask, stopSaid } = useApp();
   const zh = lang === "zh";
   const w = (k: keyof typeof WORDS) => (zh ? WORDS[k].zh : WORDS[k].en);
   const [state, setState] = useState<LiveState>("connecting");
@@ -79,7 +79,7 @@ export function TalkSheet({ mode, filingId, onClose }: { mode: api.VoiceMode; fi
         onState: st => { setState(st); if (st === "ended" || st === "failed") void finish(); },
         onHeard: h => { linesRef.current = [...linesRef.current, h].slice(-400); setLines(linesRef.current); },
         // real work goes into the chat, exactly like a typed request; a rehearsal runs nothing
-        onTool: t => answerTool(t, { mode, call: (name, args) => api.voiceTool(cloud.wsId, s.call_id, name, args), ask: text => ask(text, true) }),
+        onTool: t => answerTool(t, { mode, call: (name, args) => api.voiceTool(cloud.wsId, s.call_id, name, args), ask: text => ask(text, true), stop: () => stopSaid()?.[zh ? "zh" : "en"] ?? null }),
       });
     })();
     return () => { gone = true; void finish(); };

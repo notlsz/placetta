@@ -37,8 +37,11 @@ import { BUILTIN } from "../src/skills";
 import { autopilotTests, grant as autopilotGrant } from "./autopilot-test";
 import { voiceApproveTests } from "./voice-approve-test";
 import { voiceUndoTests } from "./voice-undo-test";
+import { voiceStopTests } from "./voice-stop-test";
 import { registryProposalTests } from "./registry-proposal-test";
 import { textApproveTests } from "./text-approve-test";
+import { textUndoTests } from "./text-undo-test";
+import { agentReplyTests } from "./agent-reply-test";
 import { agentAuthorityTests } from "./agent-authority-test";
 import { vellumTests } from "./vellum-test";
 import { bakery as replicaBakery, replicateTests } from "./replicate-test";
@@ -4583,10 +4586,13 @@ lawWatchTests(ok, eq);
 await autopilotTests(ok, eq);
 voiceApproveTests(ok, eq);
 await voiceUndoTests(ok, eq);
+await voiceStopTests(ok, eq);
 registryProposalTests(ok, eq);
 await agentAuthorityTests(ok, eq);
 vellumTests(ok, eq);
 await textApproveTests(ok, eq);
+await textUndoTests(ok, eq);
+agentReplyTests(ok, eq);
 replicateTests(ok, eq);
 
 {

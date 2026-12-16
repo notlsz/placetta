@@ -4973,7 +4973,6 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 .za26p{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#dfe7f2}
 .za26p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .za26c:hover .za26p img{transform:scale(1.03)}
-.za26tag{position:absolute;right:20px;bottom:20px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12.5px;font-weight:500;line-height:1;color:var(--ink)}
 .za26t{display:flex;flex-direction:column;justify-content:center;padding:32px 24px 36px}
 .za26t .pt97k{margin:0 0 16px}
 .za26t h2{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4.2vw,54px);line-height:1.04;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
@@ -4983,9 +4982,16 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 .za26s svg{width:32px;height:32px;margin-bottom:14px;color:var(--ink)}
 .za26s b{font-family:var(--serif);font-weight:400;font-size:clamp(17px,1.7vw,21px);line-height:1.15;color:var(--ink)}
 .za26s span{margin-top:6px;font-size:13px;line-height:1.35;color:var(--muted)}
-.za26btn{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:13px 20px;border-radius:999px;background:var(--ink);color:#fff!important;font-size:15px;font-weight:500;line-height:1;text-decoration:none}
+.za26btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:14px 22px;border-radius:12px;background:var(--ink);color:#fff!important;font-size:15px;font-weight:500;line-height:1;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(15,27,51,.18),0 10px 24px -10px rgba(15,27,51,.55);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+/* a sheen that crosses the button on hover, the way cluely.com's buttons catch the light */
+.za26btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.26) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.za26btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 4px rgba(15,27,51,.18),0 16px 32px -12px rgba(15,27,51,.6)}
+.za26btn:hover::before{transform:translateX(130%)}
+.za26btn:active{transform:translateY(0) scale(.98)}
+.za26btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .za26btn i{font-style:normal;transition:transform .25s ease}
 .za26btn:hover i{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.za26btn,.za26btn::before,.za26btn i{transition:none}}
 @media (min-width:768px){.za26t{padding:48px 48px 52px}}
 @media (min-width:1024px){.za26c{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-height:560px}.za26p{aspect-ratio:auto;height:100%}.za26t{padding:56px 60px 56px 56px}}
 html[lang^="zh"] .za26t h2{font-weight:500;letter-spacing:0;word-break:keep-all}

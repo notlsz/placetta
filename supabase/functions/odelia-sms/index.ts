@@ -18,7 +18,8 @@
 // On iMessage the typing bubble shows while Odelia works; "On it." goes out only if the run takes more than 8 seconds.
 // Nothing is paid, sent or deleted by text, and the only thing filed is a card an owner approves by replying "YES" and
 // the 4-digit code from the text that asked (_shared/text_approval.ts, agent-run text_approve, the app's gates); else
-// the reply links to the approval in the app. Every text is scored by the injection rules first: one aimed at an AI is
+// the reply links to the approval in the app. "undo" or "撤销" takes a held send back within its window (_shared/
+// text_undo.ts, an owner's own). Every text is scored by the injection rules first: one aimed at an AI is
 // held back, a suspicious one only reads and drafts.
 // Outbox: what the monitor and finished runs want to tell people, held for quiet hours (9pm to 8am theirs by
 // default), at most one call (odelia-voice dials) and three texts a day; pending items go out together in one text.
@@ -42,6 +43,10 @@ import { scoreText } from "../_shared/injection.ts";
 import { APPROVE_SAY, approvalAsk, approvalReply, cardByText } from "../_shared/text_approval.ts";
 import { takesIMessage } from "../_shared/deliver.ts";
 import { approvalCode } from "../_shared/odelia_db.ts";
+import { textUndoSaid } from "../../../src/voiceUndo.ts";
+import { undoByText } from "../_shared/text_undo.ts";
+
+const UNDO_FAILED: Record<Lang, string> = { en: "I couldn't reach your filings to take it back. Tap Undo in Updates in Placetta to stop it.", zh: "暂时无法撤回。请在快哉的“动态”中点“撤销”。" };
 
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 let admin: SupabaseClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false } });
@@ -197,6 +202,21 @@ async function inbound(p: Inbound, logId: number, via: Via = {}) {
   if (yes?.bare === "approve") {
     const { count: open } = await admin.from("text_approvals").select("id", { count: "exact", head: true }).eq("user_id", link.user_id).is("used_at", null).gt("expires_at", now.toISOString());
     if (open) { await textUser(admin, env, { link, workspace_id: ws.id, segments: [APPROVE_SAY.how[lang]], kind: "system" }); return; }
+  }
+
+  // Undo by text: "undo", "don't send it", "撤销", or one by its name ("undo the seller's permit"), while a send waits out
+  // its undo window (_shared/text_undo.ts): the Undo button's own step, for an owner of that workspace only; with nothing
+  // held the text goes to Odelia as usual. If the filings can't be read the owner hears that, never silence while the
+  // send counts down.
+  if (textUndoSaid(text)) {
+    let out: Awaited<ReturnType<typeof undoByText>> | "failed";
+    try { out = await undoByText(admin, link.user_id, text); } catch (e) { console.error("text undo", String((e as Error)?.message ?? e).slice(0, 160)); out = "failed"; }
+    if (out) {
+      await admin.from("odelia_messages").update({ body: lang === "zh" ? "短信撤销" : "Undo by text" }).eq("id", logId);
+      const say = out === "failed" ? UNDO_FAILED[lang] : out.say[lang] || out.say.en;
+      await textUser(admin, env, { link, workspace_id: out === "failed" ? ws.id : out.workspace_id ?? ws.id, segments: splitSms(say, { max: 2, lang }), kind: "system" });
+      return;
+    }
   }
 
   // A code an agency texted the owner for an account Odelia is making for the business (the one tap: forward it here).

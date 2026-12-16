@@ -13431,3 +13431,60 @@ And 3px is not seen in a screenshot of a whole page: the pictures were looked at
   where it wins. Declarations that only work as a pair go in one rule, so they win or lose together.
 - Measure, then look: both passes of `scripts/fit-check.mjs` on the page's states come before the screenshots are
   read, and a redraw is not looked at as finished until the alignment pass says 0.
+## 2026-12-16: every Stop in the browser said "I couldn't reach the agent" (autonomy builder, caught before shipping)
+
+**What happened.** Building "stop" sent while Odelia works, the new browser check sent a request in the sample and
+then "stop": the job stopped, but its turn said "I couldn't reach the agent just now. Try again in a moment." The Stop
+button did the same, in the sample and in a local build, for as long as the run's catch had read the error this way.
+
+**Why.** The catch read `err.code ?? (name === "AbortError" ? "cancelled" : "upstream_error")`. A stop rejects with a
+DOMException named AbortError, and a DOMException carries its own legacy numeric code (20), so `code` was 20, never
+undefined: not "cancelled", not a known code, and the turn fell through to the generic "couldn't reach" line. No test
+pressed Stop in a browser; the account's server runs throw `{ code: "cancelled" }` themselves and were never wrong.
+
+**The fix.** The name is read first (an AbortError is a stop), and a code counts only when it is a string
+(src/App.tsx run's catch).
+
+**Rule.** Read an error by its name before its code, and accept a code only of the type you expect: built-in errors
+(DOMException, Node's) carry codes of their own. Every way of stopping a run is pressed in a real browser
+(`npm run test:crash`, "Stop" sent while she works).
+
+## 2026-12-16: undo by text put agent-run over its line, because the run's own list of checks left out test:ci-local (autonomy builder)
+
+**What happened.** 2a497ccd2 (undo by text) passed every suite the autonomy builder's list names (tsc, lint, agent, bot,
+extreme, lessons, edges, crash, touch, plan and all 906 function tests) and failed CI's functions job:
+`scripts/function-size.mjs` measured agent-run at 4.60 MB, over its 4.6 MB line. It had stood 10 KB under; the undo's
+words (src/voiceUndo.ts, through agent.js) were more than that. The deploy waited for CI, so nothing reached the server;
+main was red for about half an hour.
+
+**Why.** The 2026-12-09 lesson closed this gap in `npm run test:ci-local` (push.sh runs it), but the autonomy builder's
+own steps (docs/AUTONOMY.md, "How a run goes", and its scheduled prompt) list suites by name, and the one that measures
+the functions isn't a suite. A list of checks that names some of CI's jobs is the same gap the 2026-12-09 rule closed.
+
+**The fix.** The undo moved out of agent-run into the texting function, which has 1.8 MB of room
+(supabase/functions/_shared/text_undo.ts; the card's reopening is src/takenBack.ts, which imports only bi.ts), and
+agent-run is back to its size before the change. docs/AUTONOMY.md's step 3 now runs `npm run test:ci-local` (CI's
+functions job, function-size included) before any push, whatever else it lists.
+
+**Rules.**
+- Before a push, run `npm run test:ci-local`, not a list of suites: it is the one place CI's jobs are mirrored.
+- New server code that only one function needs lives with that function (or in `_shared/` imported by it), not in
+  agent.js, which every byte of Odelia's core already fills.
+
+## 2026-12-16: "stop" in Traditional characters or Cantonese queued behind the job it meant to stop (bug hunt)
+
+**What happened.** The "stop while Odelia works" push (b07739931) read 停下来 but not 停下來, 唔好做 but not 唔好做喇,
+停低 but not 停低喇 or 唔該停低, and none of 夠了, 停一停, 不要再做了, 別再做了, "stop doing it". Each went in the queue
+("Odelia starts it when she finishes") while the job ran on.
+
+**Why.** Its word list and fold were written fresh beside src/voiceUndo.ts instead of from it: the undo's fold already
+carried 來, and its fillers already carried 唔該 and 喇, both learned the hard way on 2026-12-07 (Traditional guards,
+Cantonese in Traditional characters). The tests listed the words the writer thought of, in the script they typed.
+
+**The fix.** src/voiceStop.ts folds 來 夠 該 囉 幹 奧 亞, drops Cantonese's 唔該, 喇 and 啰 as fillers, and reads
+"(别|不要|唔好|不用|唔使)(再)?(做|弄|搞|干)" as one shape instead of a list of pairs; 停一停, 够 and "doing it" /
+"working on it" are stops. "不要停下來", "別再停", "够不够" and "唔使停" stay messages.
+
+**Rule.** A new reader of what an owner says starts from the nearest reader that already exists (its fold, its
+fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
+Cantonese, with the particles people end them with.

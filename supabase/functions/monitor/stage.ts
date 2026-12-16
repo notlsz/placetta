@@ -43,8 +43,11 @@ const BY: Record<string, Bi> = {
 /** The key of a stage's Update: one per filing, stage and day. Whoever saves it first is who the owner hears from. */
 export const stageKey = (filing: string, status: string, day: string) => `filing:${filing}:${status}:${day}`;
 
-/** What a filing's current stage says, as Updates: its status, and a step that needs the person. */
-export function stageUpdates(f: StageFiling): StageUpdate[] {
+/** What a filing's current stage says, as Updates: its status, and a step that needs the person. question: what Odelia
+ *  asked the owner for when the agency wants something only they can give (carry_run askOwner saves it as a carry-ask
+ *  Update just before the filing moves), so "Action needed" says what is needed in the text or email itself, not in a
+ *  second Update seen only in the app. The agency's own note, or a fee to pay, still comes first. */
+export function stageUpdates(f: StageFiling, question?: Bi | null): StageUpdate[] {
   const out: StageUpdate[] = [], t = bi(f.title), d = String(f.updated_at ?? "").slice(0, 10);
   const by = f.channel ? BY[f.channel] : undefined;
   const said: Record<string, [Bi, Bi | undefined]> = {
@@ -52,7 +55,7 @@ export function stageUpdates(f: StageFiling): StageUpdate[] {
     submitted: [{ en: `Submitted to the agency: ${t.en}`, zh: `已提交至机构：${t.zh}` }, f.confirmation_number ? { en: `Confirmation ${f.confirmation_number}.`, zh: `确认号 ${f.confirmation_number}。` } : undefined],
     accepted: [{ en: `Approved by the agency: ${t.en}`, zh: `机构已批准：${t.zh}` }, { en: "The approval is in Documents when the agency sends it.", zh: "机构发来批准文件后会放在“文件”中。" }],
     rejected: [{ en: `Returned by the agency: ${t.en}`, zh: `被机构退回：${t.zh}` }, f.note ? { en: f.note, zh: f.note } : { en: "The team will tell you what to fix.", zh: "团队会告诉您需要修改什么。" }],
-    needs_info: [{ en: `Action needed: ${t.en}`, zh: `需要您处理：${t.zh}` }, f.payment_url ? { en: "The agency fee is ready to pay.", zh: "机构费用可以支付了。" } : f.note ? { en: f.note, zh: f.note } : undefined],
+    needs_info: [{ en: `Action needed: ${t.en}`, zh: `需要您处理：${t.zh}` }, f.payment_url ? { en: "The agency fee is ready to pay.", zh: "机构费用可以支付了。" } : f.note ? { en: f.note, zh: f.note } : question?.en ? question : undefined],
   };
   const s = said[f.status];
   if (s) out.push({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: stageKey(f.id, f.status, d), title: s[0], ...(s[1] ? { body: s[1] } : {}) });
@@ -90,10 +93,14 @@ ${link ? `<p style="margin:22px 0 0"><a href="${esc(link)}" style="display:inlin
   return { subject, text, html };
 }
 
-/** The text for one stage, in the phone's language. */
+/** The text for one stage, in the phone's language: at most 300 characters, cut at a word (never mid-word) when a long
+ *  question doesn't fit. */
 export function stageText(u: StageUpdate, business: string, lang: "en" | "zh") {
   const t = u.title[lang] || u.title.en, b = u.body ? (u.body[lang] || u.body.en) : "";
-  return (lang === "zh" ? `快哉：${t}（${business}）。${b}` : `Placetta: ${t} (${business}). ${b}`).trim().slice(0, 300);
+  const s = (lang === "zh" ? `快哉：${t}（${business}）。${b}` : `Placetta: ${t} (${business}). ${b}`).trim();
+  if (s.length <= 300) return s;
+  const cut = s.slice(0, 299), sp = cut.lastIndexOf(" ");
+  return (sp > 200 ? cut.slice(0, sp) : cut).replace(/[\s,;:]+$/, "") + "…";
 }
 
 export type StageDb = {
@@ -103,6 +110,9 @@ export type StageDb = {
   person(uid: string): Promise<Person>;
   /** Saves the Update; true when it's new (false when this stage was already announced). */
   save(u: StageUpdate): Promise<boolean>;
+  /** The question Odelia put to the owner about this filing as it moved to needs_info (its carry-ask Update, saved in the
+   *  minutes before the move), or null. */
+  question?(f: StageFiling): Promise<Bi | null>;
 };
 export type StageOut = {
   mail(to: string, subject: string, text: string, html: string): Promise<boolean>;
@@ -120,7 +130,8 @@ export async function stageAlert(db: StageDb, out: StageOut, o: { app: string; f
   const ws = await db.workspace(f.workspace_id);
   if (!ws) return { ...r, skipped: "no workspace" };
   const fresh: StageUpdate[] = [];
-  for (const u of stageUpdates(f)) if (await db.save(u)) fresh.push(u);
+  const asked = f.status === "needs_info" && !f.payment_url && !(f.note ?? "").trim() && db.question ? await db.question(f).catch(() => null) : null;
+  for (const u of stageUpdates(f, asked)) if (await db.save(u)) fresh.push(u);
   r.updates = fresh.length;
   if (!fresh.length) return { ...r, skipped: f.status === "requested" || f.status === "canceled" ? "not a stage that's announced" : "already announced" };
   // straight to the filing: one tap from the message to the step (App.tsx opens ?open=<application>)

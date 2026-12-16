@@ -147,9 +147,11 @@ export async function actOnNews(n: NewsIn, io: CarryIO): Promise<NewsOut> {
       }
     }
     const q = (x: string) => `"${x.replace(/"/g, "'")}"`;
+    // the question is saved before the filing moves: the move's "Action needed" text or email (monitor/stage.ts) reads it
+    // and says what is needed, so the owner can answer from the message without opening the app
     const askOwner = async (question: Bi) => {
-      await move();
       await io.update({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: `carry-ask:${key}`, title: B(`One question about the ${lower(name.en)}`, `关于${name.zh}的一个问题`), body: question });
+      await move();
       if (answers.length) await io.event({ workspace_id: f.workspace_id, filing_id: f.id, kind: "note", status: null, source: "odelia", confidence: 1, url: null, dedupe: `carry-partial:${key}`,
         title: B(`Odelia has ${answers.length} of ${asks.length} answers ready and asked you for the rest`, `Odelia 已备好 ${answers.length}/${asks.length} 项答复，其余已向您询问`) });
       return out;
