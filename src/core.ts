@@ -5,6 +5,7 @@ import type { Lang } from "./i18n";
 import type { Cite } from "./sources";
 import { nowIso } from "./time";
 import { B, same } from "./bi";
+export { takenBack } from "./takenBack.ts";
 import { countyOf } from "./counties";
 
 /* The agent's contract and the patches it makes to a workspace. No sample data here: this runs in the browser and,
@@ -98,13 +99,6 @@ export const addApp = (a: Application): P => w => ({ ...w, apps: w.apps.some(x =
 export const addDoc = (d: Doc): P => w => ({ ...w, docs: [d, ...w.docs.filter(x => x.id !== d.id)] });
 export const audit = (actor: Audit["actor"], action: Bi, object: Bi, detail?: Bi, who?: Bi): P => w => ({ ...w, audit: [{ id: uid("x"), at: nowIso(), actor, action, object, detail, who }, ...w.audit] });
 export const dropApproval = (id: string): P => w => ({ ...w, approvals: w.approvals.filter(a => a.id !== id), closed: [...w.closed, ...w.approvals.filter(a => a.id === id)] });
-/** A filing stopped or undone before anything left (the Undo or Stop on its row, "undo" said or texted): its card is
- *  open again as it was before the approval, and the application is ready to approve again. */
-export const takenBack = (appId: string, how: "undo" | "stop"): P => x => {
-  const back = [...x.closed].reverse().find(a => a.kind === "file" && a.app === appId);
-  const w2 = setApp(appId, { status: "ready", next: how === "undo" ? B("Undone before it was sent. Approve again when you're ready", "已在发送前撤销，准备好后可再次批准") : B("Stopped before it was sent. Approve again when you're ready", "已在发送前停止，准备好后可再次批准") })(x);
-  return back ? { ...w2, approvals: [back, ...w2.approvals.filter(a => a.id !== back.id)], closed: w2.closed.filter(a => a.id !== back.id) } : w2;
-};
 /** The owner set a card aside: it leaves the open approvals and is kept in closed marked as not sent, so nothing reads
  *  it as approved (a filing as filed, a lead as contacted, a text "yes" as still open). dropApproval alone can't tell
  *  an approved card from a declined one (Dec 4). */

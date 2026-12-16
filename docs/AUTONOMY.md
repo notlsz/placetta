@@ -33,7 +33,8 @@ item in a row on one axis, one focus per screen).
    list runs short, add items found by reading the code for places Odelia asks, waits or hands back (src/live.ts asks,
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.
-3. Build it, with tests that would fail without it. Check: npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
+3. Build it, with tests that would fail without it. Check: npm run test:ci-local before any push (it mirrors CI, the
+   functions' size included; docs/LESSONS.md 2026-12-16, undo by text), npx tsc -b, test:lint, test:agent, test:bot, test:extreme,
    test:lessons, test:edges, test:crash, test:touch, and the suites the change touches (a library row: test:accuracy,
    test:markets after npm run markets:write, node scripts/filing-coverage.mjs and npm run seo:all); screenshots at 375, 768 and
    1280; node scripts/fit-check.mjs and --align for any screen touched; deno test for server code (after
@@ -155,7 +156,7 @@ item in a row on one axis, one focus per screen).
     and what is still counting down, src/voiceStop.ts. Remainder, now items 48 and 49.)
 21. (Done 2026-12-16 13:00 UTC: "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's
     permit") texted from an owner's verified number takes a held send back with the Undo button's own step, for an owner
-    of that workspace only (agent-run text_undo, src/textUndo.ts). Remainder, now items 50 and 51.)
+    of that workspace only (supabase/functions/_shared/text_undo.ts, src/textUndo.ts). Remainder, now items 50 and 51.)
 22. A reply with files from an owner with no mailbox connected: the card can't go until they connect one, since only
     their own mailbox carries it (src/App.tsx approve). The agency outbox already sends from Odelia's address under the
     agent authorization; let the owner's tap on that one card send it the same way, held for the undo window, without
@@ -270,7 +271,7 @@ item in a row on one axis, one focus per screen).
     so a "stop" or an "undo" can be typed or said in a Talk conversation, but not dictated. Let the mic open while she
     works for those two only (saidStop, saidUndo, undoByName), and anything else said goes the way a typed message does.
 50. Too late by text: past the undo window, the app's undo said aloud falls back to Stop until the filing reaches the
-    agency (App.tsx takeBack "stop"), but an "undo" texted then only hears "Too late to take back". Give text_undo the
+    agency (App.tsx takeBack "stop"), but an "undo" texted then only hears "Too late to take back". Give the text undo the
     file function's stop for an owner (a server path for it, since stop needs their sign-in today), and say which one
     still reached the agency.
 51. "别发" while a send is held: odelia-sms reads "别发" and "别再发了" as a texting opt-out (OPT_OUT_PHRASE, before
@@ -288,8 +289,11 @@ item in a row on one axis, one focus per screen).
   Undo leaves it (src/core.ts takenBack, now shared with App.tsx). The words are the voice undo's (src/voiceUndo.ts
   textUndoSaid: firm ones and names only; "wait" stays Odelia's), so the latest one, all, or the one its name fits; two
   that fit are named and asked about. Only an owner of the filing's workspace takes it back; with nothing held the text
-  goes to Odelia as before; the carriers' STOP and CANCEL are still read first; a stranger reaches nothing (agent-run
-  text_undo, odelia-sms; 48 new checks in scripts/text-undo-test.ts, a routing test in odelia-sms/index_test.ts). The
+  goes to Odelia as before; the carriers' STOP and CANCEL are still read first; a stranger reaches nothing
+  (supabase/functions/_shared/text_undo.ts in odelia-sms, src/textUndo.ts, src/takenBack.ts; 48 new checks in
+  scripts/text-undo-test.ts, and odelia-sms/index_test.ts end to end on the stand-in database). First pushed in
+  agent-run, it put that function over its size line and CI's functions job failed (nothing deployed); moved to the
+  texting function and pushed again: lesson and row added, and step 3 now runs test:ci-local. The
   approval-by-text reply now says "Reply UNDO to take it back before it leaves" in place of "undo it in Placetta".
   Before: open the app, find Updates, tap Undo (1 screen, 1 tap, inside 10 minutes, from a phone that had only the
   text). After: 0 screens, one reply. Compared with Gmail's Undo Send and Poke's and Lindy's iMessage agents, which take

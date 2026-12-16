@@ -13200,3 +13200,25 @@ pressed Stop in a browser; the account's server runs throw `{ code: "cancelled" 
 **Rule.** Read an error by its name before its code, and accept a code only of the type you expect: built-in errors
 (DOMException, Node's) carry codes of their own. Every way of stopping a run is pressed in a real browser
 (`npm run test:crash`, "Stop" sent while she works).
+
+## 2026-12-16: undo by text put agent-run over its line, because the run's own list of checks left out test:ci-local (autonomy builder)
+
+**What happened.** 2a497ccd2 (undo by text) passed every suite the autonomy builder's list names (tsc, lint, agent, bot,
+extreme, lessons, edges, crash, touch, plan and all 906 function tests) and failed CI's functions job:
+`scripts/function-size.mjs` measured agent-run at 4.60 MB, over its 4.6 MB line. It had stood 10 KB under; the undo's
+words (src/voiceUndo.ts, through agent.js) were more than that. The deploy waited for CI, so nothing reached the server;
+main was red for about half an hour.
+
+**Why.** The 2026-12-09 lesson closed this gap in `npm run test:ci-local` (push.sh runs it), but the autonomy builder's
+own steps (docs/AUTONOMY.md, "How a run goes", and its scheduled prompt) list suites by name, and the one that measures
+the functions isn't a suite. A list of checks that names some of CI's jobs is the same gap the 2026-12-09 rule closed.
+
+**The fix.** The undo moved out of agent-run into the texting function, which has 1.8 MB of room
+(supabase/functions/_shared/text_undo.ts; the card's reopening is src/takenBack.ts, which imports only bi.ts), and
+agent-run is back to its size before the change. docs/AUTONOMY.md's step 3 now runs `npm run test:ci-local` (CI's
+functions job, function-size included) before any push, whatever else it lists.
+
+**Rules.**
+- Before a push, run `npm run test:ci-local`, not a list of suites: it is the one place CI's jobs are mirrored.
+- New server code that only one function needs lives with that function (or in `_shared/` imported by it), not in
+  agent.js, which every byte of Odelia's core already fills.

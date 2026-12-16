@@ -1,6 +1,6 @@
 // Undo by text (src/textUndo.ts): an owner's "undo", "撤销" or "undo the seller's permit" from their verified number
 // takes a held send back with the Undo button's own step, for an owner only; with nothing held it goes to Odelia. The
-// routing (odelia-sms: the carriers' STOP and CANCEL first, agent-run text_undo, a stranger never) is tested in
+// routing (odelia-sms and _shared/text_undo.ts: the carriers' STOP and CANCEL first, the database's undo, a stranger never) is tested in
 // supabase/functions/odelia-sms/index_test.ts. Run from scripts/agent-test.ts.
 import { forText, textUndo, type HeldRow, type TextUndoIO } from "../src/textUndo";
 import { textUndoSaid } from "../src/voiceUndo";

@@ -14,7 +14,7 @@ import { textUndoSaid, undoAloud, undoApplies, type HeldSend, type Took } from "
  * Only an owner of the filing's workspace takes it back. It can only
  * ever stop a send: nothing here approves, files or changes anything
  * else. With nothing held, the words go to Odelia as a message.
- * Pure apart from what `io` does (agent-run "text_undo").
+ * Pure apart from what `io` does (supabase/functions/_shared/text_undo.ts).
  * ------------------------------------------------------------------ */
 
 /** A filing waiting out its undo window (filings, agent_state "held"). */
