@@ -13126,3 +13126,19 @@ is; a neighbourhood is read as one only inside them, and alone only where nothin
 (src/geo/hoods.ts, hoodSaid, in the shared first step losAngelesSaid, so every reader reads it the same way). A town and
 its state's code in capitals is read with the comma. A line that names no place as typed is read again with its slips
 read as the names meant. A city a US town shares a name with still waits for its country ("Paris", "London").
+
+## 2026-12-15: two facts about real athletes went live without a source
+
+**What happened.** Zoe Atkin's page said her bronze was "Britain's first Olympic medal in the halfpipe", and Fernando
+Mendoza's said he was "the unanimous national player of the year". Neither was in any source; rewriting both stories
+in a newspaper's style meant checking every line, and those two were found then. The sources say instead that her
+bronze matched her sister Izzy's from 2018 and equalled Team GB's best Winter Games haul, and that he won the Walter
+Camp, Maxwell and Davey O'Brien awards.
+
+**Why.** The first drafts were written fast from memory of a search, and nothing tied a sentence to where it came from.
+
+**The fix.** Both stories were rewritten from sources read the same day, and each page keeps them in a comment above
+the story, claim by claim.
+
+**Rule.** A fact about a real person, a company or a result goes on a page only with its source named beside the story
+in that page's comment, read the day it is written. No source, no sentence.
