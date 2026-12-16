@@ -13166,3 +13166,19 @@ offline words, so the notice is held by what it says and not by its length.
   that asks both (`npm run test:lessons`, "a site's own notice that it is down").
 - A site that is down is not a changed rule; it is also not nothing: while the notice stands the agency's online
   filing may be down too, and the sweep's line says so.
+## 2026-12-16: a filler word ate half of a name (autonomy builder, caught before shipping)
+
+**What happened.** Taking a held send back by its name ("取消尔湾店的卫生许可申请") read the name as 尔湾店的卫生许可申:
+the list of polite filler stripped before matching (FILLER_ZH in src/voiceUndo.ts) holds 请 ("please"), and 申请
+("application") ends in it. "撤銷銷售許可證" kept 許 and 證 too, since src/zhFold.ts doesn't fold them and the local
+fold had only the characters of "undo".
+
+**Why.** Filler lists were written for short commands ("撤销", "别发"), where no word of substance follows; a name is
+open text, and a one-character filler matches inside any word that contains it.
+
+**The fix.** 申请 is set aside before the filler goes and put back after; the fold covers the characters a filing's
+name uses (許可證, 執照, 衛生, 灣, 類). The English name drops only filler that can't be part of a name ("no", "now"
+and "wait" stay).
+
+**Rule.** A filler list stripped from free text strips whole words only: in Chinese, protect every word that contains
+a filler character before stripping, and test each name with the filler character inside it.
