@@ -4773,15 +4773,7 @@ html.hv body #does .ft-s{margin-top:auto;aspect-ratio:16/10;border-radius:10px 1
 html.hv body #does .ft-s img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;-webkit-user-drag:none;user-select:none}
 html[lang^="zh"].hv body #does .ft-s .ft-en,html.hv:not([lang^="zh"]) body #does .ft-s .ft-zh{display:none}
 html.hv body #does .ft-note{margin-top:16px;color:var(--muted)}
-@media (max-width:767px){
-  html.hv body #does .ft-g{grid-template-columns:minmax(0,1fr);gap:8px}
-  html.hv body #does .ft-c{padding:24px 22px 0}
-  html.hv body #does .ft-c p{margin-bottom:22px;font-size:15px;line-height:22px}
-  /* a phone shows each screen larger and cropped, so its words can be read */
-  html.hv body #does .ft-s{aspect-ratio:4/3}
-  html.hv body #does .ft-s img{width:140%;max-width:none;height:auto;object-fit:initial}
-  html.hv body #does .ft-c:first-child .ft-s img{margin-left:-28%}
-}
+/* land17 (2026-12-16) replaced the phone rules for the four screens; see its block */
 
 /* ======================= land15 (2026-12-03, relit 2026-12-04): no blank box, on the white ground =======================
    This layer was Grok Bot's one dark ground (the founder, Dec 3: "make landing page look exceptional like grokbot.com
