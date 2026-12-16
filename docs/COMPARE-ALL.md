@@ -975,3 +975,41 @@ Odelia as a whole against them: 8.5. She plans, prepares, checks and waits for a
 its own job, and now she is as easy to follow as Duet and as live as Skydive on a page. What keeps her from 9.5 is not
 a feature: no agency has received a filing from her yet (docs/FRONTIER.md, docs/BEACHHEAD.md).
 
+### Spectre against OpenAI's Skydive, item by item (Dec 16)
+
+The founder pasted Skydive's announcement again: "build something exactly like OpenAI's Skydive for Placetta", with
+the seven things worth taking in his own order, and what not to take (the screen-streaming architecture, the persona,
+multi-agent, connectors, proactivity). Spectre is the Chrome extension (extension/); the job is one: the official form
+on the agency's own site. Scores are against Skydive at that job, and each is capped by the same three facts: the
+server function is not deployed, no real agency portal has been walked, and no microphone has been tried.
+
+| His list | What Spectre does now | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| 1. One plain-language box, voice and text the same | One box at the foot of the panel: typed or spoken, the words land in it to be read before they are sent; two one-tap starts ("Fill in this page for me", "Show me how to fill it in") | extension/sidepanel.js | 8.5 | A real microphone: the recognizer in the tests is a stand-in. Skydive hears continuously; here the owner taps to speak |
+| 2. Guide or do, with the page itself marked | Do it, or Show me: each step framed on the page with "Your turn" and one line that says what to type or press; "Do it for me" hands one step back; a step the owner already did is counted | extension/content.js `guide`, extension/sidepanel.js | 9 | Seen on a real agency page |
+| 3. Watch it happen, and correct it by talking over it | Her cursor, a frame, one line, Stop (Dec 15); a word from the owner mid-run, typed or spoken, stops her where she is and the page is read again with it; a word instead of Approve is not an approval | extension/sidepanel.js `note` | 8.5 | Talking over her without tapping anything |
+| 4. Hard takeover, a stop from anywhere, a pause before anything that can't be undone | The owner's click, key or scroll takes the page (Dec 15); Stop in the panel now ends a run in the page at once; a stop key from anywhere in Chrome; Approve before a step that files, pays, sends or agrees | extension/content.js `nudge`, extension/manifest.json `commands` | 9.5 | |
+| 5. Standing instructions, and memory that can be reset | "Every time": kept in this browser, sent with each look, cleared in one tap. Nothing else is kept between tasks | extension/sidepanel.js | 8.5 | The same instruction following the owner to another computer, if he wants that (today it deliberately doesn't) |
+| 6. A usage meter with one hard pause | How much of the workspace's day is used, on every look; what a task took (steps, looks, seconds); at the cap she says so and stops | supabase/functions/browser-step/index.ts `usage` | 8.5 | The cap as the owner's own setting |
+| 7. Scoped, revocable permissions | One tab for a task; leaving the site waits for a yes, once per site; a site a button or redirect brought the tab to is not worked on until the owner says so; a site whose terms forbid automated tools is never read | supabase/functions/browser-step/policy.ts `within`, `arrived`, `offLimits` | 8 | Chrome's own permission is still "all sites"; asking Chrome site by site needs a prompt only a person can press, so it could not be tested here |
+
+Past Skydive, for this job:
+
+| What | Where | Score | What 9.5 still needs |
+|---|---|---:|---|
+| Instant fill: the boxes that need no thinking are typed with no model call while the model plans the rest; the plan is used only when what it assumed is what was done. With a stand-in model that takes 2.0 s, the first box is in at 0.1 s and eight before the answer; without it, nothing for 2 s | policy.ts `quickSteps`, `judgeQuick`, `withQuick` | 8.5 | The real saving measured against the deployed function (how much shorter the model's answer is with eight boxes done) |
+| Never past what she hasn't read: a box that appears after a choice sends her back for another look before the step that moves on | extension/content.js `changed` | 9 | |
+| What she typed is read back; a list is chosen by its exact words or value; a button drawn from its value is read by it | extension/content.js `act`, `labelOf` | 9 | |
+| A box only the owner may type is framed, named and waited for, and she carries on by herself once it is filled | policy.ts (the stop carries the box), extension/content.js `guide` | 9 | A CAPTCHA noticed as solved (today it waits for Continue) |
+| Reach: boxes inside web components (open and closed); a framed form opened as a page of its own | extension/content.js `all` | 8 | A frame from another site read in place |
+
+Not taken, as he said: streaming the screen, a persona, more than one agent, connectors, acting unasked. Not built:
+anything outside Chrome's tabs.
+
+Found on the way and fixed (docs/LESSONS.md, 2026-12-16, five entries): a button drawn from its value needed no
+approval; a list was chosen by the first option holding the letters asked for; a run pressed on past a box it had
+never read, and Stop let the run finish; any address was a place she could go; her note on the page covered the label
+of the box it pointed at.
+
+Spectre against Skydive at this one job: 9 on everything that can be checked without a real portal, a deployed server
+or a microphone, and no higher until those three have happened.

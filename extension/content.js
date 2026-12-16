@@ -10,7 +10,22 @@
    foot of the page, with Stop). The owner's own input wins at once: a click, a key, a scroll or a touch on the page
    ends the run and hands the page back; a moving mouse makes her wait until it rests; Esc twice stops the task.
    Everything drawn here is drawn through the CSS object model, in a closed shadow root: no HTML is parsed, the page's
-   own styles can't reach it, and read() never sees it. */
+   own styles can't reach it, and read() never sees it.
+
+   Spectre (2026-12-16, the rest of Skydive that fits one job):
+   guide() is Show me: the same step, done by the owner. The box or button is framed with "Your turn" and the line says
+   what to type or press; she waits until they have done it (or does it herself when they tap "Do it for me"), and here
+   the owner's clicks and keys are the point, never a takeover. It is also how a box only the owner may type is handed
+   over: framed, named, and carried on from once they have filled it.
+   Accuracy: what she typed is read back from the box (a site that reformats or refuses it is told to the model, never
+   assumed); a list is chosen by its exact words or its exact value, never by a fragment ("CA" is inside "American
+   Samoa"); changed() says when the page has grown or lost a part since it was read, so a run never presses on past a
+   box it hasn't seen; and a button drawn from its value (<input type=button value="Pay now">) is read by that value,
+   which is what the approval rule reads.
+   Reach: boxes inside a web component's shadow root are read and used like any other (the portals built on Salesforce
+   keep theirs there), never her own; a large frame from another document can't be read from here, so its address goes
+   with the page ("embeds") for her to open as a page of its own.
+   The panel says it is still there every few seconds (beat); when it stops, everything drawn here goes. */
 (() => {
   if (window.__odelia) return;
   const SECRET = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|ssn|social security|itin|passport|driver'?s? licen[cs]e)\b/i;
@@ -19,13 +34,37 @@
   const BLUE = "#3E6BE0";
   let map = new Map(), sig = new Map();
 
+  /* Everything on the page that matches, the web components' insides included (open roots, and closed ones through the
+     door Chrome gives an extension's own script). Her own drawing is in a root of its own and is never among them. */
+  const rootOf = (h) => { try { return h.shadowRoot || (h.tagName.includes("-") && chrome.dom && chrome.dom.openOrClosedShadowRoot ? chrome.dom.openOrClosedShadowRoot(h) : null); } catch { return null; } };
+  function all(sel, cap) {
+    const out = [];
+    const walk = (root, depth) => {
+      for (const e of root.querySelectorAll(sel)) { if (out.length >= cap) return; out.push(e); }
+      if (depth >= 6) return;
+      for (const h of root.querySelectorAll("*")) { if (out.length >= cap) return; if (h === host || h === ring) continue; const r = rootOf(h); if (r) walk(r, depth + 1); }
+    };
+    walk(document, 0);
+    return out;
+  }
+  /* the words inside the web components, which the page's own text leaves out */
+  function shadowText(cap) {
+    let out = "";
+    const walk = (root, depth) => { for (const h of root.querySelectorAll("*")) { if (out.length >= cap) return; if (h === host || h === ring) continue; const r = rootOf(h); if (!r) continue; for (const c of r.children) if (c.tagName !== "STYLE" && c.tagName !== "SCRIPT") out += (c.innerText || "") + "\n"; if (depth < 6) walk(r, depth + 1); } };
+    walk(document, 0);
+    return out.slice(0, cap);
+  }
   const shown = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e); return r.width > 1 && r.height > 1 && s.visibility !== "hidden" && s.display !== "none" && +s.opacity > 0.05; };
   const labelOf = (e) => {
     const t = (x) => (x || "").replace(/\s+/g, " ").trim();
     if (e.labels && e.labels[0]) return t(e.labels[0].innerText);
     const by = e.getAttribute("aria-labelledby");
-    if (by) return t(by.split(/\s+/).map((id) => (document.getElementById(id) || {}).innerText || "").join(" "));
-    return t(e.getAttribute("aria-label") || e.innerText || e.value && e.type !== "password" && e.tagName !== "INPUT" && e.value || e.getAttribute("placeholder") || e.getAttribute("title") || e.getAttribute("alt") || e.name || "");
+    if (by) { const root = e.getRootNode(); return t(by.split(/\s+/).map((id) => ((root.getElementById ? root.getElementById(id) : document.getElementById(id)) || {}).innerText || "").join(" ")); }
+    // a button drawn from its value says what it does there (<input type=submit value="Pay now">): until 2026-12-16 an
+    // input's value was never its label, so such a button read as "(no label)" and a "Pay now" one needed no approval.
+    // A box's own contents are never its label: the label is what the element is checked against before every step.
+    const face = e.tagName === "INPUT" && /^(button|submit|reset)$/i.test(e.type) ? e.value || (/^submit$/i.test(e.type) ? "Submit" : /^reset$/i.test(e.type) ? "Reset" : "") : "";
+    return t(e.getAttribute("aria-label") || face || (e.tagName === "TEXTAREA" ? "" : e.innerText) || e.getAttribute("placeholder") || e.getAttribute("title") || e.getAttribute("alt") || e.name || "");
   };
   const secret = (e, label) => e.type === "password" || /^(current-password|new-password|one-time-code|cc-)/.test(e.autocomplete || "") || SECRET.test(label);
   /* what an element is, as the server is told it: the same words judge() read are the words checked before a step */
@@ -45,12 +84,21 @@
      a touch, or for another address, is thrown away */
   let touches = 0;
   const stamp = () => touches + " " + location.href;
+  /* What takes an answer on the page (boxes, lists, ticks; not buttons or links), as one string. When it differs from the
+     one taken at the last read, the page has grown or lost a question since (a box that appears once "LLC" is chosen, a
+     county list that fills once the state is), and what was planned was planned without it. Buttons are left out on
+     purpose: a site that shows a small "clear" button beside every box it fills would send her back for another look
+     after every run. */
+  const FIELD = 'input:not([type=hidden]):not([type=button]):not([type=submit]):not([type=reset]):not([type=image]),select,textarea,[contenteditable=""],[contenteditable=true],[role=checkbox],[role=radio],[role=combobox],[role=textbox]';
+  let shapeRead = "";
+  const shape = () => all(FIELD, 400).filter((e) => shown(e) && !e.disabled).map((e) => sigOf(describe(e))).join("\u0002");
+  const changed = () => shape() !== shapeRead;
 
   function read() {
     map = new Map(); sig = new Map();
     const els = [];
     let i = 0;
-    for (const e of document.querySelectorAll(SEL)) {
+    for (const e of all(SEL, 1200)) {
       if (els.length >= 200) break;
       if (!shown(e) || e.disabled) continue;
       const d = describe(e), label = labelOf(e);
@@ -61,10 +109,14 @@
       map.set(x.i, e); sig.set(x.i, sigOf(d));
       els.push(x);
     }
+    shapeRead = shape();
     const frames = [...document.querySelectorAll("iframe")].map((f) => f.src || f.title || "").filter(Boolean);
     const markers = [...document.querySelectorAll("[class*=captcha i],[id*=captcha i],.g-recaptcha,.h-captcha,.cf-turnstile")].filter(shown).map((e) => (e.id || "") + " " + (e.className || "")).filter((m) => CAPTCHA.test(m));
-    const text = (document.body ? document.body.innerText : "").replace(/\n{3,}/g, "\n\n").slice(0, 8000);
-    return { url: location.href, title: document.title, text, els, frames, markers, stamp: stamp() };
+    const text = ((document.body ? document.body.innerText : "") + "\n" + shadowText(4000)).replace(/\n{3,}/g, "\n\n").trim().slice(0, 8000);
+    // a large frame holding another web document: she can't read inside it from here, so its address goes along for her
+    // to open as a page of its own
+    const embeds = [...document.querySelectorAll("iframe")].filter((f) => { const r = f.getBoundingClientRect(); return /^https?:/.test(f.src || "") && !CAPTCHA.test(f.src) && shown(f) && r.width >= 240 && r.height >= 120; }).map((f) => f.src).slice(0, 8);
+    return { url: location.href, title: document.title, text, els, frames, markers, embeds, stamp: stamp() };
   }
 
   function setValue(e, v) {
@@ -90,14 +142,22 @@
     if (a.kind === "click") { e.focus({ preventScroll: true }); e.click(); return { ok: true }; }
     if (a.kind === "type") {
       if (secret(e, labelOf(e))) return { ok: false, error: "The owner types this box." };
-      e.focus({ preventScroll: true }); setValue(e, a.text); e.blur(); return { ok: true };
+      e.focus({ preventScroll: true }); setValue(e, a.text); e.blur();
+      // what the box holds now, read back: a site may reformat it (a phone mask), cut it (maxlength) or refuse it
+      const now = String((e.isContentEditable ? e.textContent : e.value) || "");
+      if (now === String(a.text)) return { ok: true };
+      if (!now && a.text) return { ok: false, error: "The box didn't keep what was typed." };
+      return { ok: true, now: now.slice(0, 120) };
     }
     if (a.kind === "select") {
       const want = String(a.option).trim().toLowerCase();
       if (e.tagName === "SELECT") {
-        const o = [...e.options].find((x) => x.text.trim().toLowerCase() === want) || [...e.options].find((x) => x.text.trim().toLowerCase().includes(want));
-        if (!o) return { ok: false, error: "No such option." };
-        e.value = o.value; e.dispatchEvent(new Event("change", { bubbles: true })); return { ok: true };
+        // by its exact words, then its exact value, then the one option that holds the words; never the first of several
+        const opts = [...e.options], text = (x) => x.text.trim().toLowerCase();
+        const part = opts.filter((x) => want && text(x).includes(want));
+        const o = opts.find((x) => text(x) === want) || opts.find((x) => String(x.value).trim().toLowerCase() === want) || (part.length === 1 ? part[0] : null);
+        if (!o) return { ok: false, error: part.length > 1 ? "More than one option reads like that." : "No such option." };
+        e.value = o.value; e.dispatchEvent(new Event("input", { bubbles: true })); e.dispatchEvent(new Event("change", { bubbles: true })); return { ok: true };
       }
       e.click(); return { ok: true };
     }
@@ -105,7 +165,7 @@
   }
 
   /* ------------------------------------------------------------------ what the owner sees */
-  let ring = null, host = null, cur = null, box = null, tag = null, hud = null, cap = null, btn = null, hint = null;
+  let ring = null, host = null, cur = null, box = null, tag = null, hud = null, cap = null, btn = null, btn2 = null, hint = null;
   let W = {}, mode = "", glowing = false;
   const el = (name, css, text) => { const x = document.createElement(name); x.style.cssText = css; if (text) x.textContent = text; return x; };
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -135,18 +195,25 @@
     btn = el("button", `flex:none;height:30px;padding:0 13px;border:0;border-radius:9px;background:#FAF9F5;color:#141413;cursor:pointer;${font}font-weight:600;`);
     btn.type = "button"; btn.tabIndex = -1;
     btn.addEventListener("click", () => { if (mode === "took") { tell("resume"); } else { if (live) live.stop = "stop"; tell("stop"); } });
-    hud.append(cap, hint, btn);
+    /* Show me only: "Do it for me" hands this one step to her */
+    btn2 = el("button", `flex:none;height:30px;padding:0 12px;border:0;border-radius:9px;background:rgba(250,249,245,.14);color:#FAF9F5;cursor:pointer;white-space:nowrap;${font}font-weight:600;display:none;`);
+    btn2.type = "button"; btn2.tabIndex = -1;
+    btn2.addEventListener("click", () => { if (live && live.guide) live.want = "do"; });
+    hud.append(cap, hint, btn2, btn);
     root.append(box, cur, hud);
     document.documentElement.appendChild(host);
   }
   /* the line at the foot of the page. mode: "run" she is acting, "think" she is reading, "wait" she waits for the owner's
-     answer in the side panel, "took" the owner has the page */
-  function caption(text, m, words) {
+     answer in the side panel, "took" the owner has the page, "guide" it is the owner's turn (doIt: she may do it for them) */
+  function caption(text, m, words, doIt) {
     if (words) W = words;
     ui(); mode = m || mode || "run";
     cap.textContent = text || "";
     btn.textContent = mode === "took" ? (W.resume || "Resume") : (W.stop || "Stop");
-    hint.textContent = mode === "took" || innerWidth < 520 ? "" : (W.esc || "");
+    btn2.textContent = W.doIt || "Do it for me"; btn2.style.display = mode === "guide" && doIt ? "" : "none";
+    hint.textContent = mode === "took" || mode === "guide" || innerWidth < 520 ? "" : (W.esc || "");
+    // while she reads, no box is hers: the frame comes back with the next step
+    if (mode === "think") frame(null);
     return { ok: true };
   }
   let framed = null, framedNote = "";
@@ -158,6 +225,10 @@
     box.style.width = Math.min(innerWidth - 4, r.width + 8) + "px"; box.style.height = Math.min(innerHeight - 4, r.height + 8) + "px";
     box.style.borderStyle = note ? "dashed" : "solid"; box.style.opacity = "1";
     tag.textContent = note || ""; tag.style.display = note ? "block" : "none";
+    // a box's own label sits above its left end, and the owner has to read it: the note goes to the right end of a wide
+    // frame, and stays at the left of a narrow one (a button), where nothing is above it
+    const wide = r.width > 240;
+    tag.style.left = wide ? "auto" : "-2px"; tag.style.right = wide ? "-2px" : "auto";
   }
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   /* her cursor goes to the element, taking ms to get there (at once when ms is 0 or the owner asked for less motion) */
@@ -189,7 +260,8 @@
     const took = (e) => {
       if (!e.isTrusted || !glowing || ours(e)) return;
       touches++;
-      if (live && !live.stop) { live.stop = "took"; tell("took"); }
+      // Show me: the owner's hands on the page are the step being done, not a takeover
+      if (live && !live.stop && !live.guide) { live.stop = "took"; tell("took"); }
     };
     /* the frame follows its element when the page scrolls or the window changes size under it */
     const follow = () => { if (framed && host && host.isConnected) { if (framed.isConnected) frame(framed, framedNote); else frame(null); } };
@@ -245,6 +317,89 @@
     if (st.stop === "took") { caption(W.took || "", "took"); frame(null); cur.style.opacity = "0"; }
     return st.stop ? { results, stopped: st.stop } : { results };
   }
+  /* ------------------------------------------------------------------ Show me: the owner does it, she points */
+  const fillIn = (t, n, v) => String(t || "").replace("{n}", n).replace("{v}", v);
+  const sayGuide = (a, e, own) => {
+    const name = labelOf(e).replace(/ options: .*$/, "").slice(0, 60), v = String(a.kind === "type" ? a.text : a.kind === "select" ? a.option : "").slice(0, 80);
+    const box = e.tagName === "INPUT" && (e.type === "checkbox" || e.type === "radio");
+    if (a.kind === "type") return own || !v ? fillIn(W.gOwn, name, "") : fillIn(W.gType, name, v);
+    if (a.kind === "select" && e.tagName === "SELECT") return fillIn(W.gPick, name, v);
+    return fillIn(box ? W.gTick : W.gClick, name, "");
+  };
+  /* One step, the owner's to do. o: { own } she may not do this one herself (a box only the owner types, a button that
+     files or pays): no "Do it for me"; { was } what the box held when the page was read. Answers when the owner has
+     done it ({ok, by: "owner"}), when she did it for them ({ok, by: "odelia"}), when it was skipped, or when the task
+     was stopped. A step the owner has already done since the page was read (they went ahead while she was reading) is
+     done. A box only the owner types is never read.
+     It waits in short stretches ({ wait } ms, 20 seconds unless told): when one runs out with nothing done it answers
+     { waiting: true } and the panel asks again with { more: true }, the step still standing as it was (Chrome ends a
+     single wait after five minutes, and an owner looking for a password can take longer than that). */
+  let gs = null;
+  const endGuide = () => {
+    if (!gs) return;
+    removeEventListener("click", gs.onClick, true); removeEventListener("input", gs.onInput, true); removeEventListener("change", gs.onChange, true);
+    if (live === gs.st) live = null;
+    gs = null;
+  };
+  async function guide(a, o) {
+    o = o || {};
+    if (o.words) W = o.words;
+    const key = JSON.stringify([a.kind, a.i, a.text || "", a.option || ""]);
+    const val = (e) => String((e.isContentEditable ? e.textContent : e.value) || "");
+    const want = String(a.option || "").trim().toLowerCase();
+    const picked = (e) => e.tagName === "SELECT" && !!e.selectedOptions[0] && [e.selectedOptions[0].text, e.selectedOptions[0].value].some((x) => String(x).trim().toLowerCase() === want);
+    if (!(o.more && gs && gs.key === key)) {
+      endGuide();
+      ui(); arm(); glowing = true;
+      const t = target(a);
+      if (t.error) return { ok: false, error: t.error };
+      const e = t.e, own = !!o.own, hidden = secret(e, labelOf(e));
+      const st = live = { stop: null, hold: 0, guide: true, want: "" };
+      e.scrollIntoView({ block: "center", behavior: "instant" });
+      caption(sayGuide(a, e, own || hidden), "guide", null, !own && !hidden);
+      await point(e, 0); frame(e, W.yours || "");
+      const g = gs = { key, st, e, own, hidden, v0: val(e), c0: !!e.checked, clicked: false, typedAt: 0, wake: () => {} };
+      // inside a web component the event's target is the component: the path says what was really pressed
+      g.onClick = (ev) => { if (ev.isTrusted && ev.composedPath().includes(e)) { g.clicked = true; g.wake(); } };
+      g.onInput = (ev) => { if (ev.composedPath()[0] === e) g.typedAt = Date.now(); };
+      g.onChange = (ev) => { if (ev.composedPath()[0] === e) g.wake(); };
+      addEventListener("click", g.onClick, true); addEventListener("input", g.onInput, true); addEventListener("change", g.onChange, true);
+      const isBox = e.tagName === "INPUT" && (e.type === "checkbox" || e.type === "radio"), was = String(o.was || "");
+      // already as asked (the list is on that option, the box holds those words): nothing for anyone to do
+      const asAsked = (a.kind === "select" && picked(e)) || (a.kind === "type" && !hidden && !!a.text && g.v0 === String(a.text));
+      // done by the owner since the page was read: the box was empty then, the list was elsewhere, the tick wasn't there
+      const since = (a.kind === "type" && !was && !!g.v0) || (a.kind === "select" && e.tagName === "SELECT" && "was" in o && was !== g.v0) || (isBox && was === "unchecked" && g.c0);
+      if (asAsked || since) { const now = a.kind === "type" && !hidden && g.v0 !== String(a.text) ? g.v0.slice(0, 120) : ""; endGuide(); return { ok: true, by: "owner", ...(now ? { now } : {}) }; }
+    }
+    const g = gs, { st, e, own, hidden } = g;
+    const isBox = e.tagName === "INPUT" && (e.type === "checkbox" || e.type === "radio");
+    const done = () => {
+      if (a.kind === "type") { const v = val(e); return !!v && v !== g.v0 && (v === String(a.text) || document.activeElement !== e && e.getRootNode().activeElement !== e || (g.typedAt && Date.now() - g.typedAt > 2500)); }
+      if (a.kind === "select" && e.tagName === "SELECT") return picked(e) || val(e) !== g.v0;
+      if (isBox) return e.type === "radio" ? e.checked : e.checked !== g.c0;
+      return g.clicked;
+    };
+    const until = Date.now() + Math.max(300, Math.min(25000, +o.wait || 20000));
+    for (;;) {
+      if (st.stop) { const how = st.stop; endGuide(); return { stopped: how }; }
+      if (st.want === "skip") { endGuide(); return { ok: false, skipped: true }; }
+      if (st.want === "do" && !own && !hidden) { endGuide(); const r = act(a); return { ...r, by: "odelia" }; }
+      st.want = "";
+      if (!e.isConnected) { endGuide(); return { ok: false, error: "That part of the page is gone." }; }
+      if (done()) { const now = a.kind === "type" && !hidden ? val(e).slice(0, 120) : ""; endGuide(); return { ok: true, by: "owner", ...(now && now !== String(a.text) ? { now } : {}) }; }
+      if (Date.now() >= until) return { waiting: true };
+      await Promise.race([sleep(120), new Promise((r) => (g.wake = r))]);
+    }
+  }
+  /* what the side panel tells her mid-step: "do" this one for the owner, "skip" it, "stop" (the panel's Stop ends a run
+     in the page at once: it used to finish the run it was on first), or the owner said something ("note": whatever she
+     is doing ends there, and the page is read again with their words) */
+  function nudge(what) {
+    if (!live) return { ok: false };
+    if (what === "note" || what === "stop") live.stop = what; else if (live.guide) live.want = what;
+    return { ok: true };
+  }
+
   /* the button she wants to press, framed and named while the side panel asks the owner */
   function hold(i, on, note) {
     const e = on ? map.get(i) : null;
@@ -273,13 +428,28 @@
     } else if (!on) {
       if (ring) { ring.remove(); ring = null; }
       if (live) live.stop = "stop";
+      endGuide();
       if (host) { host.remove(); host = null; }
-      mode = "";
+      mode = ""; beatAt = 0;
     }
     return { ok: true };
   }
+  /* The panel says it is still there every few seconds while a task runs. When it stops saying so (the panel was closed
+     mid-task), everything drawn here goes: no border and no "Stop" is left on a page nobody is working on. Only a panel
+     that has said so once is watched. limit: ms of silence that mean it is gone (35 seconds unless told). */
+  let beatAt = 0, beatLimit = 35000, watch = 0;
+  function beat(limit) {
+    beatAt = Date.now(); beatLimit = Math.max(300, +limit || 35000);
+    if (!watch) watch = setInterval(() => {
+      if (glowing && beatAt && Date.now() - beatAt > beatLimit) glow(false);
+      if (!beatAt) { clearInterval(watch); watch = 0; }
+    }, Math.min(5000, Math.max(100, beatLimit / 3)));
+    return { ok: true };
+  }
   /* what the owner is being shown right now (the shadow root is closed, so the tests ask) */
-  const peek = () => ({ on: !!(host && host.isConnected), mode, caption: cap ? cap.textContent : "", button: btn ? btn.textContent : "", note: tag && tag.style.display !== "none" ? tag.textContent : "",
+  const peek = () => ({ on: !!(host && host.isConnected), mode, caption: cap ? cap.textContent : "", button: btn ? btn.textContent : "", button2: btn2 && btn2.style.display !== "none" ? btn2.textContent : "", note: tag && tag.style.display !== "none" ? tag.textContent : "",
     framed: !!(box && box.style.opacity === "1"), cursor: cur && cur.style.opacity === "1" ? cur.style.transform : "", ring: !!ring });
-  window.__odelia = { read, act, glow, run, hold, caption, settle, stamp, peek };
+  /* the test's hand on "Do it for me" (the shadow root is closed) */
+  const press2 = () => { if (btn2 && btn2.style.display !== "none") btn2.click(); return { ok: true }; };
+  window.__odelia = { read, act, glow, run, hold, caption, settle, stamp, peek, guide, nudge, changed, beat, press2 };
 })();

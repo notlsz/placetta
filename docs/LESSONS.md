@@ -13302,3 +13302,91 @@ as always a name.
 - A box is prefilled only with a value that is the thing it asks for (`markGuess`, src/start.ts): a trade name or
   legal name on record, never the words that describe the business. With none, it is empty and says what to type.
 
+
+## 2026-12-16: a button drawn from its value needed no approval (Spectre, caught before any portal was walked)
+
+**What happened.** Reviewing the extension before adding to it: `<input type="button" value="Pay now">` was read as
+"(no label)". The rule that holds a click for the owner's yes reads the button's words, found none, and let the click
+through. A submit input was caught only because of its type, and asked "Odelia wants to click ctl00$btnSubmit". The
+older government portals draw most of their buttons this way.
+
+**Why.** The page script took an element's label from its text, and for an input from everything except its value,
+because a text box's value is its contents and not its name. For a button input the value is the only place its
+words are. The test page had `<button>` elements only.
+
+**Rules.**
+- What the approval rule reads is what the owner sees on the button, by every way a page can put words there: its
+  text, its value (button, submit and reset inputs), its aria-label, its alt, its title.
+- A test page for anything that reads pages has the old ways of writing each thing, not only the current one.
+
+## 2026-12-16: a list was chosen by the first option holding the letters, and a typed value was taken as held
+
+**What happened.** Asked to choose "CA" in a list of states written out in full, the page script found no option
+that read "CA" and took the first that contained it: "American Samoa" comes before "California". And after typing
+into a box it answered "ok" without looking at the box: a site that reformats a phone number, cuts a value at its
+maximum length or throws it away was reported as filled exactly as asked.
+
+**Why.** "Find the option" fell back to a search inside the words, and a search inside words has a first match even
+when several fit. "Type" reported what it did, not what the box then held.
+
+**Rules.**
+- A choice is made by its exact words or its exact value. Words that fit one option choose it; words that fit
+  several choose none, and say so.
+- A step reports what is true after it, read from the page: what the box now holds, not what was sent to it.
+
+## 2026-12-16: a run pressed on past a box it had never read, and Stop let the run finish
+
+**What happened.** One look at a page comes back as a run: fill these boxes, then click Next. Choosing "LLC" made the
+page show a "Managing member name" box; the run had been planned before that box existed, and went on to click Next
+without it. Separately, Stop in the side panel ended the task in the panel while the page finished the run it had
+been handed: up to twenty-four steps, at Careful speed about eighteen seconds of typing after Stop.
+
+**Why.** A run was checked step by step (is this element still the one that was read) and never as a whole (is the
+page still the page that was read). And Stop was a flag the panel checked between its own steps, while a run lives in
+the page, where nothing told it.
+
+**Rules.**
+- Before the step that moves on, the page's questions are compared with the ones that were read; when one has
+  appeared or gone, the page is read again first. Buttons are left out of the comparison, or a site that draws a
+  "clear" button beside every filled box would cost a look after every run.
+- Stop reaches every place work is happening, at once: a test counts what was done after it and expects none.
+
+## 2026-12-16: any address was a place she could go
+
+**What happened.** The rule for "navigate" was "is it http or https". A page that said, in its own text, to open
+another address and enter the business's details there had only the model's judgment between it and that address;
+so did a link to another site, and a button or redirect that carried the tab somewhere else was followed without a
+word.
+
+**Why.** The rules guarded what she does on a page (a click that files, a box that takes a secret) and not where the
+page is. The page's address was treated as given.
+
+**Rules.**
+- Where the work happens is the owner's choice like what is filed is: the site the task started on, and each site
+  they say yes to, once. Arriving somewhere else is a stop before anything is read into a plan or typed.
+- A site whose terms forbid automated tools is never read or acted on, checked before the page leaves the browser and
+  again on the server; a site joins that list only with the day its terms were read.
+
+## 2026-12-16: her note on the page covered the label of the box it pointed at
+
+**What happened.** In Show me the box to fill is framed with "Your turn" above its top left corner, which is where a
+form puts the box's own label. The first screenshot showed "Your turn" sitting on "Doing business as": the one thing
+the owner had to read to do the step.
+
+**Why.** The note was placed for the earlier use, a button waiting for approval, which has nothing above it.
+
+**Rules.**
+- What she draws on a page never covers what the owner has to read to act: a note goes to the far end of a wide
+  frame, and each new state is looked at on a page with real labels before it ships.
+
+## 2026-12-16: a test that looked at a page while it was loading another called that a failure
+
+**What happened.** The extension test timed how soon boxes fill by reading the page every 20 ms. One run in four the
+read landed while the page was moving to its second step, and the whole test stopped with "Execution context was
+destroyed", on code that was right.
+
+**Why.** A poll assumed the page it read from stays put, in a test whose subject is a form that moves on.
+
+**Rules.**
+- A test that reads a page in a loop treats "the page is loading" as "nothing to see yet", and a test that failed
+  once and passed on a second run is fixed, not rerun.

@@ -1,12 +1,21 @@
 /* Odelia in Chrome: the service worker. The toolbar button opens the side panel; the panel asks this which tab the
    owner is on ("begin"), then to read that tab and carry out steps on it: one step ("do"), or a run of steps that stay
    on the page ("run", back to back, extension/content.js). Only the panel talks to Placetta's server; this touches only the tab. What the page tells
-   the panel (the owner took the page, pressed Stop or Esc twice) goes straight from the page to the panel. */
+   the panel (the owner took the page, pressed Stop or Esc twice) goes straight from the page to the panel.
+   Spectre (2026-12-16): "guide" shows the owner one step and waits for them to do it, "nudge" tells a waiting step what
+   the panel was told, "changed" asks whether the page has grown or lost a part since it was read, "beat" tells the
+   page the panel is still there (when it stops, the page clears what she drew). A site whose terms
+   forbid automated tools is never read: America.gov, as its terms read on 2026-12-02 (the same list as the server's,
+   supabase/functions/browser-step/policy.ts offLimits). The keyboard: one key opens Spectre (the toolbar button's own
+   shortcut), one stops her from anywhere in Chrome. */
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+const OFF_LIMITS = /^https?:\/\/([^/?#@]*\.)?america\.gov(?=[:/?#]|$)/i;
+chrome.commands.onCommand.addListener((c) => { if (c === "stop") chrome.runtime.sendMessage({ key: "stop" }).catch(() => {}); });
 
 async function activeTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (!tab || !/^https?:/.test(tab.url || "")) throw new Error("Open a web page first.");
+  if (OFF_LIMITS.test(tab.url)) throw new Error("off_limits");
   return tab;
 }
 /* The tab a task works in is the one the owner had open when they started it, for the whole task: the panel sends its
@@ -16,6 +25,7 @@ async function taskTab(id) {
   const tab = await chrome.tabs.get(id).catch(() => null);
   if (!tab) throw new Error("That tab was closed.");
   if (!/^https?:/.test(tab.url || "")) throw new Error("That tab is no longer a web page.");
+  if (OFF_LIMITS.test(tab.url)) throw new Error("off_limits");
   return tab;
 }
 async function inPage(tabId, fn, args) {
@@ -47,6 +57,12 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (msg.cmd === "read") return inPage(tab.id, () => window.__odelia.read());
     if (msg.cmd === "glow") return inPage(tab.id, (on) => window.__odelia.glow(on), [!!msg.on]);
     if (msg.cmd === "say") return inPage(tab.id, (t, m, w) => window.__odelia.caption(t, m, w), [String(msg.text || ""), String(msg.mode || "run"), msg.words || null]);
+    if (msg.cmd === "guide") return inPage(tab.id, (a, o) => window.__odelia.guide(a, o), [msg.action || {}, msg.opt || {}]);
+    if (msg.cmd === "nudge") return inPage(tab.id, (w) => window.__odelia.nudge(w), [String(msg.what || "")]);
+    if (msg.cmd === "changed") return inPage(tab.id, () => window.__odelia.changed());
+    if (msg.cmd === "beat") return inPage(tab.id, () => window.__odelia.beat());
+    // after a step the owner did by hand that may have loaded something: the same wait a step of hers gets
+    if (msg.cmd === "settle") { await settled(tab.id, 120); await inPage(tab.id, (ms) => window.__odelia.settle(ms), [1200]).catch(() => {}); return { ok: true }; }
     if (msg.cmd === "hold") return inPage(tab.id, (i, on, t) => window.__odelia.hold(i, on, t), [Number(msg.i) || 0, !!msg.on, String(msg.text || "")]);
     if (msg.cmd === "stamp") return inPage(tab.id, () => window.__odelia.stamp());
     if (msg.cmd === "run") return inPage(tab.id, (s, o) => window.__odelia.run(s, o), [msg.steps || [], msg.opt || {}]);

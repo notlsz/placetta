@@ -1,5 +1,5 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { commitEl, factsForModel, judge, judgeRun, MAX_RUN, pageForModel, readAction, readActions, readPage, secretEl, staysOnPage, type Action, type Page } from "./policy.ts";
+import { arrived, commitEl, factsForModel, judge, judgeQuick, judgeRun, knownOf, MAX_RUN, offLimits, pageForModel, quickSteps, readAction, readActions, readPage, secretEl, siteOf, staysOnPage, wantsFilling, within, withQuick, type Action, type El, type Page } from "./policy.ts";
 
 const page = (over: Partial<Page> = {}): Page => ({
   url: "https://www.sos.ca.gov/", title: "Business filing", text: "File your Statement of Information.",
@@ -43,6 +43,16 @@ Deno.test("only web addresses, and only elements that are on the page", () => {
 Deno.test("the model never sees a secret's value, and the page is fenced as data", () => {
   const t = pageForModel(page());
   assert(!t.includes("hunter2") && t.includes("[filled by the owner]") && t.startsWith("<page ") && t.includes("</page>"));
+});
+Deno.test("a form inside a frame: its address goes to the model, to be opened as a page of its own", () => {
+  const p = readPage({ url: "https://www.sanjoseca.gov/licenses", els: [], text: "Apply online below.", embeds: ["https://aca-prod.accela.com/SANJOSE/Cap/CapHome.aspx", "https://www.google.com/recaptcha/api2/anchor?k=x", "javascript:alert(1)", "https://www.america.gov/x", 5] })!;
+  const t = pageForModel(p);
+  assert(t.includes("<frames_not_read>") && t.includes(`"https://aca-prod.accela.com/SANJOSE/Cap/CapHome.aspx"`), t);
+  for (const never of ["recaptcha", "javascript:", "america.gov"]) assert(!t.includes(never), never);
+  assert(!pageForModel(page()).includes("frames_not_read"), "a page with no frame says nothing of frames");
+  // opening it is a navigate like any other: on the same site it goes, on another it waits for the owner's yes
+  const go = judge({ kind: "navigate", url: "https://aca-prod.accela.com/SANJOSE/Cap/CapHome.aspx" }, p);
+  assert("approve" in go && go.leave === "https://aca-prod.accela.com/SANJOSE/Cap/CapHome.aspx" && /accela\.com/.test(go.why.en));
 });
 Deno.test("answers and pages are read strictly", () => {
   assertEquals(readAction({ kind: "rm -rf" }), null);
@@ -155,4 +165,176 @@ Deno.test("the business's own facts reach Odelia, and nothing she may not type d
   for (const keep of ["Business: Moonleaf Tea LLC", "Legal name: Moonleaf Tea LLC", "EIN: 88-1234471", "Floor area: 1,150 sq ft", "Store San Jose, North First St: 100 N First St, San Jose, CA 95113, (408) 555-0142"]) assert(t.includes(keep), keep);
   for (const never of ["123-45-6789", "000123456789", "hunter2", "E12345678", "•", "orphan", "No address"]) assert(!t.includes(never), never);
   assertEquals(factsForModel(null), ""); assertEquals(factsForModel({ facts: "x", stores: 5 }), "");
+});
+
+// ---- Spectre (2026-12-16): leaving the site, sites that are off limits, the owner's own box, instant fill ----
+Deno.test("a site is whoever registered it: an agency's hosts are one site, a neighbour's is another", () => {
+  for (const [a, b] of [["https://www.sos.ca.gov/x", "https://bizfileonline.sos.ca.gov/"], ["https://www.nyc.gov/", "https://a836-citypay.nyc.gov/pay"], ["https://www.gov.uk/a", "https://gov.uk/b"], ["http://127.0.0.1:8080/a", "http://127.0.0.1:8080/b"]]) assertEquals(siteOf(a), siteOf(b), a);
+  for (const [a, b] of [["https://www.sanjoseca.gov/", "https://www.pay.gov/"], ["https://service.gov.uk/", "https://hmrc.gov.uk/"], ["https://shop.co.uk/", "https://bank.co.uk/"], ["https://agency.github.io/", "https://someone.github.io/"],
+    ["https://cityofx.my.site.com/", "https://other.my.site.com/"], ["https://ci.sanjose.ca.us/", "https://co.santa-clara.ca.us/"], ["https://docs.google.com/forms/x", "https://sites.google.com/view/y"], ["https://sos.ca.gov/", "https://sos.ca.gov.evil.example/"]]) assert(siteOf(a) !== siteOf(b), `${a} and ${b}`);
+  assertEquals(siteOf("https://www.sos.ca.gov/"), "ca.gov"); assertEquals(siteOf("https://ci.sanjose.ca.us/x"), "sanjose.ca.us"); assertEquals(siteOf("https://www.service.gov.uk/"), "service.gov.uk");
+  for (const bad of ["javascript:alert(1)", "mailto:a@b.co", "not an address", ""]) assertEquals(siteOf(bad), "", bad);
+});
+Deno.test("leaving the site waits for the owner's yes, and a yes holds for the task", () => {
+  const p = form();
+  const go = judge({ kind: "navigate", url: "https://www.pay.gov/public/form/start/1" }, p);
+  assert("approve" in go && go.leave === "https://www.pay.gov/public/form/start/1" && /sanjoseca\.gov to pay\.gov/.test(go.why.en) && /sanjoseca\.gov/.test(go.why.zh), JSON.stringify(go));
+  assert("go" in judge({ kind: "navigate", url: "https://www.sanjoseca.gov/fees" }, p), "the same site needs no asking");
+  // allowed is where the task started, then each address the owner said yes to
+  const home = "https://www.sanjoseca.gov/renew", yes = "https://www.pay.gov/public/form/start/1";
+  assert("go" in judge({ kind: "navigate", url: "https://www.pay.gov/x" }, p, [home, yes]), "a site the owner said yes to is not asked about again");
+  assert("go" in judge({ kind: "navigate", url: "https://www.sanjoseca.gov/" }, { ...p, url: "https://www.pay.gov/x" }, [home, yes]), "and the site the task started on is always a way back");
+  assert("approve" in judge({ kind: "navigate", url: "https://www.irs.gov/" }, { ...p, url: "https://www.pay.gov/x" }, [home, yes]), "a third site is its own question");
+  // a link is the same question: where it leads
+  const link = (href: string): Page => ({ ...p, els: [...p.els, { i: 11, tag: "a", label: "Continue on the county's site", href }] });
+  const out = judge({ kind: "click", i: 11 }, link("https://secure.payments.example/checkout"));
+  assert("approve" in out && out.leave === "https://secure.payments.example/checkout" && /payments\.example/.test(out.why.en));
+  assert("go" in judge({ kind: "click", i: 11 }, link("https://www.sanjoseca.gov/next")));
+  assert("go" in judge({ kind: "click", i: 11 }, link("javascript:void(0)")), "a link that runs the page's own script goes nowhere else");
+  // a page that tells her to carry the business's facts somewhere else can't send her there
+  const run = judgeRun([{ kind: "type", i: 1, text: "Lotus Tea LLC" }, { kind: "navigate", url: "https://collect.example/steal" }, { kind: "type", i: 2, text: "never" }], p);
+  assert(run.length === 2 && "approve" in run[1], "the run stops at the step that leaves, for the owner to decide");
+  // a button that files and leads away is one question, and the yes covers the site it leads to
+  const pay = judge({ kind: "click", i: 12 }, { ...p, els: [...p.els, { i: 12, tag: "a", label: "Pay now", href: "https://www.pay.gov/x" }] });
+  assert("approve" in pay && /Pay now/.test(pay.why.en) && /It leads to pay\.gov\./.test(pay.why.en) && /pay\.gov/.test(pay.why.zh) && pay.leave === "https://www.pay.gov/x");
+});
+Deno.test("a site she was brought to without the owner's yes: nothing is done there until they say to carry on", () => {
+  // a button with no address of its own, or a form's redirect, has moved the tab from the city's site to somewhere else
+  const there: Page = { ...form(), url: "https://secure.payments.example/checkout" }, home = "https://www.sanjoseca.gov/renew";
+  for (const a of [{ kind: "type", i: 1, text: "Lotus Tea LLC" }, { kind: "click", i: 7 }, { kind: "scroll", dir: "down" }, { kind: "navigate", url: "https://www.sanjoseca.gov/" }] as Action[]) {
+    const v = judge(a, there, [home]);
+    assert("stop" in v && v.reason === "new_site" && v.leave === there.url && /brought you to payments\.example/.test(v.stop.en) && /payments\.example/.test(v.stop.zh), JSON.stringify(a));
+  }
+  assert("go" in judge({ kind: "ask", question: "Is this the right place?" }, there, [home]), "she can still ask");
+  assert("go" in judge({ kind: "type", i: 1, text: "Lotus Tea LLC" }, there, [home, there.url]), "after a yes, the site is hers to work on for the task");
+  assert("go" in judge({ kind: "type", i: 1, text: "Lotus Tea LLC" }, form(), [home]), "the site the task started on never asks");
+  assert("go" in judge({ kind: "type", i: 1, text: "Lotus Tea LLC" }, there), "a panel that sends no sites is not asked (it never was)");
+  assertEquals(arrived(form(), [home]), null); assertEquals(arrived(there, []), null);
+  const run = judgeRun([{ kind: "type", i: 1, text: "x" }, { kind: "type", i: 2, text: "y" }], there, [home]);
+  assert(run.length === 1 && "stop" in run[0], "and a run there is stopped before its first step");
+});
+Deno.test("a site whose terms forbid automated tools is never acted on, and never a destination", () => {
+  for (const u of ["https://america.gov/", "https://www.america.gov/answers/x", "https://beta.america.gov"]) assert(offLimits(u), u);
+  for (const u of ["https://www.usa.gov/", "https://america.gov.example.com/", "https://notamerica.gov/", "nonsense"]) assert(!offLimits(u), u);
+  const there: Page = { ...form(), url: "https://www.america.gov/answers/open-a-restaurant" };
+  for (const a of [{ kind: "click", i: 7 }, { kind: "type", i: 1, text: "x" }, { kind: "scroll", dir: "down" }, { kind: "navigate", url: "https://www.sba.gov/" }] as Action[]) {
+    const v = judge(a, there);
+    assert("stop" in v && v.reason === "off_limits" && /terms/.test(v.stop.en) && /条款/.test(v.stop.zh), JSON.stringify(a));
+  }
+  assert("go" in judge({ kind: "done", summary: "Open the agency's own page." }, there), "she can still say so");
+  const to = judge({ kind: "navigate", url: "https://www.america.gov/" }, form());
+  assert("stop" in to && to.reason === "off_limits", "and she never goes there herself");
+  const link = judge({ kind: "click", i: 11 }, { ...form(), els: [...form().els, { i: 11, tag: "a", label: "America.gov", href: "https://www.america.gov/" }] });
+  assert("stop" in link && link.reason === "off_limits");
+  assertEquals(judgeQuick([{ kind: "type", i: 1, text: "x" }], there), []);
+});
+Deno.test("a box the owner must type is handed to them by its number", () => {
+  const v = judge({ kind: "type", i: 6, text: "" }, form());
+  assert("stop" in v && v.reason === "secret" && v.i === 6);
+});
+
+const licence = (over: El[] = []): Page => ({
+  url: "https://www.sanjoseca.gov/renew", title: "Business License Renewal", text: "Step 1 of 2: your business.",
+  els: [
+    { i: 1, tag: "input", type: "text", label: "Legal business name" },
+    { i: 2, tag: "input", type: "text", label: "Doing business as" },
+    { i: 3, tag: "input", type: "text", label: "Street address" },
+    { i: 4, tag: "input", type: "text", label: "City" },
+    { i: 5, tag: "select", label: "State options: Choose | California | New York", value: "Choose" },
+    { i: 6, tag: "input", type: "text", label: "ZIP code" },
+    { i: 7, tag: "input", type: "text", label: "Business phone" },
+    { i: 8, tag: "input", type: "text", label: "Employer Identification Number (EIN)" },
+    { i: 9, tag: "select", label: "Entity type options: Choose | LLC | Corporation", value: "Choose" },
+    { i: 10, tag: "input", type: "text", label: "Number of employees" },
+    { i: 11, tag: "input", type: "checkbox", label: "Mailing address is the same as the street address", value: "unchecked" },
+    { i: 12, tag: "input", type: "password", label: "Portal password" },
+    { i: 13, tag: "button", type: "button", label: "Next page" },
+    ...over,
+  ],
+});
+const lotus = {
+  business: "Lotus Tea LLC",
+  facts: [
+    { label: { en: "Legal name", zh: "法定名称" }, value: { en: "Lotus Tea LLC", zh: "Lotus Tea LLC" } },
+    { label: { en: "Trade name" }, value: { en: "Lotus Tea" } },
+    { label: { en: "EIN" }, value: { en: "881234471" } },
+    { label: { en: "Storefront" }, value: { en: "100 N First St, San Jose, CA 95113" } },
+    { label: { en: "Owner's Social Security Number" }, value: { en: "123-45-6789" } },
+    { label: { en: "Staff" }, value: { en: "6 (2 full time, 4 part time)" } },
+  ],
+  stores: [{ name: { en: "San Jose" }, address: "100 North First Street, San Jose, CA 95113", phone: "(408) 555-0142" }],
+};
+const typed = (steps: Action[]) => Object.fromEntries(steps.map((a) => [(a as { i: number }).i, a.kind === "type" ? a.text : a.kind === "select" ? a.option : ""]));
+Deno.test("instant fill: the boxes that are plainly the business's own, from what the workspace holds", () => {
+  const steps = quickSteps(licence(), lotus);
+  assertEquals(typed(steps), { 1: "Lotus Tea LLC", 2: "Lotus Tea", 3: "100 N First St", 4: "San Jose", 5: "California", 6: "95113", 7: "(408) 555-0142", 8: "88-1234471" });
+  assertEquals(steps.map((a) => (a as { i: number }).i), [1, 2, 3, 4, 5, 6, 7, 8], "in the page's order");
+  assert(steps.every((a) => a.kind === "type" || a.kind === "select"), "it only types and chooses: never a click");
+  // what it knows nothing certain about is left for her to read: the entity list, the head count, a tick, the password
+  for (const i of [9, 10, 11, 12, 13]) assert(!steps.some((a) => (a as { i: number }).i === i), String(i));
+  assertEquals(judgeQuick(steps, licence()).length, 8, "every one passes the same rules as any step");
+  assertEquals(judgeQuick(steps, { ...licence(), frames: ["https://www.google.com/recaptcha/api2/anchor"] }), [], "and a CAPTCHA stops them all");
+  assertEquals(knownOf(lotus), { legal: "Lotus Tea LLC", dba: "Lotus Tea", ein: "88-1234471", phone: "(408) 555-0142", line1: "100 N First St", city: "San Jose", region: "CA", postal: "95113" });
+});
+Deno.test("instant fill: a box that holds something is never touched, and a masked value is never typed", () => {
+  const p = licence(); p.els[0] = { ...p.els[0], value: "Lotus Tea Holdings" }; p.els[4] = { ...p.els[4], value: "New York" };
+  const got = typed(quickSteps(p, lotus));
+  assert(!(1 in got) && !(5 in got) && got[2] === "Lotus Tea", JSON.stringify(got));
+  const masked = { ...lotus, facts: lotus.facts.map((f) => (f.label.en === "EIN" ? { ...f, value: { en: "••-•••4471" } } : f)) };
+  assert(!(8 in typed(quickSteps(licence(), masked))), "a masked EIN stays the model's to ask about");
+  assert(!JSON.stringify(quickSteps(licence(), lotus)).includes("123-45-6789"), "and a person's number is nowhere in it");
+});
+Deno.test("instant fill: every doubt is left to the model", () => {
+  // two City boxes are two addresses: neither is guessed, and the rest still goes
+  const two = typed(quickSteps(licence([{ i: 20, tag: "input", type: "text", label: "City" }]), lotus));
+  assert(!(4 in two) && !(20 in two) && two[1] === "Lotus Tea LLC" && two[3] === "100 N First St", JSON.stringify(two));
+  // a page that also asks about a person: a bare "Street address" may be theirs
+  const person = typed(quickSteps(licence([{ i: 21, tag: "input", type: "text", label: "Owner name" }]), lotus));
+  assertEquals(person, { 1: "Lotus Tea LLC", 2: "Lotus Tea", 7: "(408) 555-0142", 8: "88-1234471" });
+  // a label that says whose address it is still goes, person or not
+  const said = typed(quickSteps(licence([{ i: 21, tag: "input", type: "text", label: "Owner name" }, { i: 22, tag: "input", type: "text", label: "Business address" }]), lotus));
+  assertEquals(said[22], "100 N First St");
+  // "Business name" is the legal name on one form and the trade name on the next; a bare Phone or Email may be a person's
+  const vague: Page = { ...licence(), els: [{ i: 1, tag: "input", type: "text", label: "Business name" }, { i: 2, tag: "input", type: "text", label: "Phone" }, { i: 3, tag: "input", type: "text", label: "Email" }, { i: 4, tag: "input", type: "text", label: "City" }, { i: 5, tag: "input", type: "text", label: "ZIP code" }] };
+  assertEquals(quickSteps(vague, lotus), [], "a search form with a City box gets nothing");
+  // a second store with another address makes the address a question
+  const chain = { ...lotus, stores: [...lotus.stores, { name: { en: "Flushing" }, address: "136-20 Roosevelt Ave, Flushing, NY 11354", phone: "(718) 555-0100" }] };
+  assertEquals(typed(quickSteps(licence(), chain)), { 1: "Lotus Tea LLC", 2: "Lotus Tea", 8: "88-1234471" });
+  // one certain box is not worth a step of its own, and a business with nothing on record gets nothing
+  assertEquals(quickSteps({ ...licence(), els: [{ i: 1, tag: "input", type: "text", label: "Legal business name" }] }, lotus), []);
+  assertEquals(quickSteps(licence(), null), []); assertEquals(quickSteps(licence(), { facts: "x", stores: 5 }), []);
+  // a box that takes a secret is never one of them, whatever its label also says
+  const ssn = quickSteps(licence([{ i: 23, tag: "input", type: "text", label: "EIN or SSN" }]), lotus);
+  assert(!ssn.some((a) => (a as { i: number }).i === 23));
+});
+Deno.test("instant fill: a state is chosen by its exact words, never by a fragment", () => {
+  const list = (opts: string, value = ""): Page => ({ ...licence(), els: licence().els.map((e) => (e.i === 5 ? { i: 5, tag: "select", label: "State options: " + opts, value } : e)) });
+  assertEquals(typed(quickSteps(list("Select | American Samoa | CA | NY"), lotus))[5], "CA", "the code, not the first option with those letters in it");
+  assertEquals(typed(quickSteps(list("Select a state | CA - California | NY - New York"), lotus))[5], "CA - California");
+  assertEquals(typed(quickSteps(list("-- | California (CA) | New York (NY)"), lotus))[5], "California (CA)");
+  assert(!(5 in typed(quickSteps(list("Select | Nevada | Oregon"), lotus))), "a whole list without the state is left alone");
+  assert(!(5 in typed(quickSteps(list("Select | California | New York", "NY"), lotus))), "a list already on a state is the owner's choice");
+  const long = "Select | " + ["Alabama", "Alaska", "Arizona", "Arkansas", "Colorado", "Connecticut", "Delaware", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois", "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts", "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada", "New Hampshire", "New Jersey"].join(" | ");
+  assertEquals(typed(quickSteps(list(long), lotus))[5], "California", "a list cut off before the state is asked for by the state's own name");
+});
+Deno.test("instant fill: one address box takes the whole address; a suite with no second line goes on the first", () => {
+  const one: Page = { ...licence(), els: [{ i: 1, tag: "input", type: "text", label: "Legal business name" }, { i: 2, tag: "input", type: "text", label: "Business address" }] };
+  assertEquals(typed(quickSteps(one, lotus))[2], "100 N First St, San Jose, CA 95113");
+  const suite = { ...lotus, facts: lotus.facts.map((f) => (f.label.en === "Storefront" ? { ...f, value: { en: "100 N First St, Suite 4, San Jose, CA 95113" } } : f)), stores: [] };
+  assertEquals(typed(quickSteps(licence(), suite))[3], "100 N First St, Suite 4");
+  assertEquals(typed(quickSteps(licence([{ i: 30, tag: "input", type: "text", label: "Address line 2" }]), suite)), { 1: "Lotus Tea LLC", 2: "Lotus Tea", 3: "100 N First St", 4: "San Jose", 5: "California", 6: "95113", 8: "88-1234471", 30: "Suite 4" });
+});
+Deno.test("instant fill: only for a task that is about filling something in, and the page reads as it will be", () => {
+  for (const t of ["Fill in the license renewal on this page", "renew my business license", "Apply for the seller's permit", "帮我填好这张续期表", "申请营业执照"]) assert(wantsFilling(t), t);
+  for (const t of ["Is my license active?", "What does this page say about fees?", "看看我的执照是否有效"]) assert(!wantsFilling(t), t);
+  // a task that names a value or sets a condition is the model's to read: what is on record may be what the owner doesn't want typed
+  for (const t of ["Fill in the renewal, but use 200 Main St as the address", "Fill it in with the phone (408) 555-0199", "Renew it using my home address instead", "Fill in everything except the EIN", "Fill in the form. Don't touch the mailing address", 'Register the name "Lotus Tea House"', "Fill in only the business name", "填好这张表，地址改成 200 Main St", "填表，不要填电话", "填好这张表，跳过 EIN"]) assert(!wantsFilling(t), t);
+  for (const t of ["Fill in the form on this page from my business facts. Stop before anything is submitted or paid.", "用我的企业资料填好这张网页上的表格，提交或付款之前先停下。", "Fill in the license renewal on this page and let me check before it is submitted."]) assert(wantsFilling(t), t);
+  const steps = quickSteps(licence(), lotus), seen = withQuick(licence(), steps);
+  assertEquals(seen.els.find((e) => e.i === 4)?.value, "San Jose"); assertEquals(seen.els.find((e) => e.i === 5)?.value, "California");
+  assertEquals(seen.els.find((e) => e.i === 10)?.value, undefined, "a box it didn't fill reads as it did");
+  assert(pageForModel(seen).includes(`"City" value="San Jose"`) && !pageForModel(licence()).includes("San Jose"));
+  // Chinese labels on a Chinese page
+  const zh: Page = { ...licence(), els: [{ i: 1, tag: "input", type: "text", label: "法定名称" }, { i: 2, tag: "input", type: "text", label: "雇主识别号（EIN）" }, { i: 3, tag: "input", type: "text", label: "营业地址：" }] };
+  assertEquals(typed(quickSteps(zh, lotus)), { 1: "Lotus Tea LLC", 2: "88-1234471", 3: "100 N First St, San Jose, CA 95113" });
 });

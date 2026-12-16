@@ -1,34 +1,79 @@
-:root { --bg: #FAFAF9; --card: #F2F1EF; --line: #E4E2DD; --ink: #0F0E0D; --ink2: #56534D; --blue: #3E6BE0; --err: #A9512E; color-scheme: light; }
-@media (prefers-color-scheme: dark) { :root { --bg: #141413; --card: #1F1E1C; --line: #2E2C29; --ink: #FAF9F5; --ink2: #B5B2AB; --blue: #7C9BEB; --err: #E08A66; color-scheme: dark; } }
+/* Spectre's side panel (2026-12-16, redrawn): a conversation with no boxes around it, one box at the foot for typing or
+   speaking, and one emphasized thing at a time (the card that waits for the owner). Placetta's own paper and ink. */
+:root { --bg: #FAF9F5; --paper: #FFFFFF; --card: #F0EEE6; --line: rgba(20, 20, 19, .1); --ink: #141413; --ink2: #5E5D59; --ink3: #87867F; --blue: #3E6BE0; --err: #A9512E; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --bg: #141413; --paper: #1F1E1C; --card: #262624; --line: rgba(250, 249, 245, .12); --ink: #FAF9F5; --ink2: #B5B2AB; --ink3: #8A8881; --blue: #7C9BEB; --err: #E08A66; color-scheme: dark; } }
 * { box-sizing: border-box; }
 /* what is marked hidden is not shown: a display rule below (section, form, #card) would otherwise win over the attribute,
    and the sign-in form, an empty approval card and the task box all showed at once (2026-12-15) */
 [hidden] { display: none !important; }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
-header { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; }
-header b { font-size: 15px; }
-header .link { margin-left: auto; }
-section { padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
-h1 { margin: 16px 0 0; font-size: 20px; line-height: 1.3; }
+html, body { height: 100%; }
+body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; -webkit-font-smoothing: antialiased; }
+header { flex: none; display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; }
+header b { font-size: 15px; font-weight: 600; margin-right: auto; }
+h1 { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
 p { margin: 0; color: var(--ink2); }
 form { display: flex; flex-direction: column; gap: 8px; }
-input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-textarea { resize: vertical; min-height: 72px; }
-button { font: inherit; font-weight: 600; min-height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ink); color: var(--bg); cursor: pointer; }
+input, textarea, select { width: 100%; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+button { font: inherit; font-weight: 600; min-height: 40px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ink); color: var(--bg); cursor: pointer; }
 button.ghost { background: var(--card); color: var(--ink); }
-button.link { min-height: 32px; padding: 0 4px; background: none; color: var(--ink2); font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-button:disabled { opacity: .45; cursor: default; }
+button.link { min-height: 32px; padding: 0 4px; background: none; color: var(--ink2); font-weight: 400; font-size: 13px; }
+button.link:hover, button.link[aria-expanded="true"] { color: var(--ink); }
+button:disabled { opacity: .4; cursor: default; }
 .row { display: flex; gap: 8px; align-items: center; }
 .row button { flex: 1; }
-#log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-#log li { padding: 8px 12px; border-radius: 10px; background: var(--card); color: var(--ink); }
-#log li.me { background: none; border: 1px solid var(--line); }
-#log li.sys { background: none; color: var(--ink2); padding: 0 2px; }
-#card { padding: 12px; border-radius: 12px; border: 1px solid var(--blue); display: flex; flex-direction: column; gap: 10px; }
-#card p { color: var(--ink); }
 .err { color: var(--err); min-height: 1.5em; }
-.fine { font-size: 12px; }
-.speed { display: flex; align-items: center; gap: 6px; }
-.speed span { margin-right: auto; color: var(--ink2); font-size: 13px; }
-.speed button { min-height: 32px; padding: 0 12px; border-radius: 9px; background: none; color: var(--ink2); font-weight: 400; font-size: 13px; }
-.speed button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; }
+.fine { font-size: 12px; line-height: 1.5; color: var(--ink3); }
+
+/* signed out */
+#signin { padding: 32px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+
+/* signed in: what was said scrolls; the box to say more stays at the foot */
+#work { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+#ws { flex: none; }
+#hello { display: flex; flex-direction: column; gap: 10px; padding-top: 20px; }
+.ideas { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
+.idea { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; text-align: left; font-weight: 500; background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+.idea:hover { box-shadow: inset 0 0 0 1px var(--ink3); }
+.idea svg { flex: none; color: var(--ink3); }
+
+#log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+#log li { color: var(--ink); overflow-wrap: anywhere; }
+#log li.me { align-self: flex-end; max-width: 88%; padding: 8px 12px; border-radius: 16px 16px 4px 16px; background: var(--card); }
+#log li.sys { color: var(--ink3); font-size: 13px; }
+/* what she is doing right now, while nothing is being asked of the owner */
+.now { display: flex; align-items: center; gap: 8px; color: var(--ink3); font-size: 13px; }
+.now::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 3px; background: var(--blue); animation: now 1.2s ease-in-out infinite; }
+@keyframes now { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .now::before { animation: none; } }
+#card { flex: none; padding: 14px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--blue); display: flex; flex-direction: column; gap: 12px; }
+#card p { color: var(--ink); overflow-wrap: anywhere; }
+
+/* settings: how fast she moves, and what she does every time */
+#prefs { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
+#prefs label { font-weight: 600; }
+#prefs textarea { resize: vertical; min-height: 72px; background: var(--bg); }
+.pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; }
+.seg { display: inline-flex; flex: none; padding: 2px; border-radius: 10px; background: var(--card); }
+.seg button { min-height: 28px; padding: 0 10px; border-radius: 8px; background: none; color: var(--ink2); font-weight: 500; font-size: 13px; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--paper); color: var(--ink); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+
+/* the foot: one box for typing or speaking, who does the steps, and how much of today is used */
+#dock { flex: none; padding: 8px 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+#taskForm { gap: 6px; padding: 10px 10px 8px 12px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 6px 22px rgba(20, 20, 19, .05); }
+#taskForm:focus-within { box-shadow: inset 0 0 0 1px var(--ink3), 0 6px 22px rgba(20, 20, 19, .05); }
+#task { border: 0; padding: 2px 2px 0; min-height: 44px; max-height: 160px; resize: none; background: none; border-radius: 0; }
+#task:focus-visible { outline: none; }
+.bar { display: flex; align-items: center; gap: 6px; }
+.bar .seg { margin-right: auto; }
+button.icon { flex: none; display: grid; place-items: center; width: 32px; min-height: 32px; height: 32px; padding: 0; border-radius: 10px; background: none; color: var(--ink2); }
+button.icon:hover { color: var(--ink); background: var(--card); }
+button.icon.solid, button.icon.solid:hover { background: var(--ink); color: var(--bg); }
+button.icon[aria-pressed="true"] { background: var(--blue); color: #fff; }
+button.small { flex: none; min-height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
+#meter { min-height: 18px; }
+
+/* the page that asks Chrome for the microphone once (mic.html) */
+body.page { align-items: center; justify-content: center; padding: 24px; }
+body.page main { max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
