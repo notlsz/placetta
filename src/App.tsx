@@ -11,7 +11,7 @@ import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
 import { blockersSay, confirmChange, readyToFile } from "./core";
 import { openLocations } from "./replicate";
-import { emptyBook } from "./memory";
+import { emptyBook, keepChat } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
 import { tempChat } from "./odeliaMemory/tempChat";
 import { AgentPanel } from "./AgentPanel";
@@ -714,9 +714,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         if ("text" in req && modelRef.current) history.current.push({ role: "user", content: req.text }, { role: "assistant", content: said });
         // past chats, kept per person: the agent can search them later (Settings, Memory), and Tasks lists each one
         // under Resolved to look back on (src/taskBoard.ts conversations). The sample keeps its own under its one
-        // person. A chat marked "don't remember this chat" is kept nowhere (src/odeliaMemory/tempChat.ts): it used to
-        // be appended here all the same, where a later search of past chats could find it.
-        if ("text" in req && said && !tempChat()) { const who = cloud?.me.id ?? SAMPLE_ME, at = nowIso(); setWs(w => ({ ...w, chats: { ...(w.chats ?? {}), [who]: [...(w.chats?.[who] ?? []), { at, role: "you" as const, text: req.text.slice(0, 2000) }, { at, role: "agent" as const, text: said.slice(0, 2000) }].slice(-300) } })); }
+        // person. A chat marked "don't remember this chat" is kept nowhere (src/memory.ts keepChat): it used to be
+        // appended here all the same, where a later search of past chats could find it.
+        if ("text" in req && said) { const who = cloud?.me.id ?? SAMPLE_ME, at = nowIso(), temp = tempChat(), you = req.text; setWs(w => { const chats = keepChat(w.chats, who, you, said, at, { temp }); return chats === w.chats ? w : { ...w, chats }; }); }
       }
     };
     const m = modelRef.current;

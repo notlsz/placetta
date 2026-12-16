@@ -16,6 +16,7 @@ import { reconcile, type Job, type Routine } from "../src/jobs";
 import { daysFromNow } from "../src/time";
 import type { ChatLine, Workspace } from "../src/model";
 import { board, conversations, hitLine, matches, needCount, oneLine, routineState, rowTitle, scheduled, standing, type Row, type WatchRun } from "../src/taskBoard";
+import { CHAT_KEEP, keepChat } from "../src/memory";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 const noop = () => undefined;
@@ -103,6 +104,16 @@ export function taskBoardTests(ok: Ok) {
   const mixed = board(bare({ jobs: [job("old", "done", 2, 2, { updated: at(100) })] }), today, { chats: lines }).resolved;
   ok(mixed.map(r => r.kind).join() === "chat,chat,job,chat", "Resolved runs newest first, jobs and conversations together", mixed.map(r => r.kind));
 
+  // what is kept as a past chat, and what never is (2026-12-15: a chat marked "don't remember this chat" was kept)
+  const k1 = keepChat(undefined, "u1", "Do we have our EIN yet?", "Yes. The IRS issued it.", at(0));
+  ok(k1?.u1.length === 2 && k1.u1[0].role === "you" && k1.u1[1].role === "agent" && k1.u1[0].at === k1.u1[1].at, "an exchange is kept as the question and its answer, under the person who asked");
+  ok(keepChat(k1, "u1", "And the seller's permit?", "It is in.", at(5), { temp: true }) === k1, "a chat marked \"don't remember this chat\" is kept nowhere: the record is the same object");
+  ok(keepChat(k1, "u2", "Mine", "Yours", at(6))?.u1 === k1!.u1 && keepChat(k1, "u2", "Mine", "Yours", at(6))?.u2.length === 2, "one person's chat never lands under another's");
+  ok(keepChat(k1, "u1", "  ", "x", at(7)) === k1 && keepChat(k1, "u1", "x", "", at(7)) === k1 && keepChat(k1, "", "x", "y", at(7)) === k1, "nothing said, nothing answered or nobody asking keeps nothing");
+  let many = k1; for (let i = 0; i < CHAT_KEEP; i++) many = keepChat(many, "u1", "q" + i, "a".repeat(5000), at(10 + i));
+  ok(many!.u1.length === CHAT_KEEP && many!.u1[many!.u1.length - 1].text.length === 2000 && many!.u1[0].text !== "Do we have our EIN yet?", "past chats keep the latest lines, each cut to its limit");
+  ok(conversations(keepChat(k1, "u1", "And the seller's permit?", "It is in.", at(5))!.u1).length === 1, "what is kept reads back as a conversation");
+
   // search: tasks and conversations, in either language
   const find = (q: string) => board(ws, today, { chats: lines, ideas: ideas(ws, today), q });
   const hits = (q: string) => Object.values(find(q)).flat() as Row[];
@@ -159,6 +170,9 @@ export function taskBoardTests(ok: Ok) {
     ok(count(wait, /class="tk-act"/g) === 0 && wait.includes(L("Nothing for you to do.", "您无需处理。")), `${lang}: nothing under Can wait asks the owner for anything`);
     ok(text(h.slice(h.indexOf("tk-g-resolved"))).includes(L("Answered", "已回答")), `${lang}: Resolved lists the answered conversations`);
     ok(!/[·•—]/.test(t), `${lang}: no dot separators or em dashes in what the owner reads`, t.match(/.{0,30}[·•—].{0,30}/)?.[0]);
+    // a row once carried a bare "job" and took the plan card's box; a row's classes are the panel's own (tk-), or a state
+    const odd = [...h.matchAll(/<li class="(tk-row[^"]*)"/g)].flatMap(m => m[1].split(" ")).filter(c => !/^(tk-[\w-]+|on|need|bad)$/.test(c));
+    ok(odd.length === 0, `${lang}: a row's class names are the panel's own, never a name another component styles`, odd);
     const q = render(ws, lang, { queued: [{ id: "q1", text: "Renew the sign permit" }] });
     ok(q.includes("Renew the sign permit") && q.includes(L("Up next.", "排队中。")), `${lang}: a task added while she is busy shows as up next`);
     const s = render(ws, lang, { view: "scheduled" }), ts = text(s);

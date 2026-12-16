@@ -947,3 +947,31 @@ The founder: "steal and make it 9.5". What was taken, where, and the honest scor
 | Odelia emails before each renewal, from 90 days out | Duet | Finances, government dues card | 9 | Tax dates in the same emails |
 | Help improve Odelia, opt-in, no model training | Muse | Settings, Data controls | 9 | |
 | Link and Shop Pay | Muse | Settings, Wallet | 6.5 | Stripe's and Shopify's payments for agents (founder applies) |
+
+### Odelia's Tasks against Claude Duet's, and Odelia in Chrome against OpenAI's Skydive (Dec 15)
+
+The founder sent two screenshots of Duet's task list and Skydive's diagram: "build it exactly like claude duet so its
+easier to navigate and look back on conversations and tasks", "make odelia work exactly like openai skydive". What was
+taken, where, and the honest score against the one it came from.
+
+| Steal | From | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| The task list: All, Suggested, Scheduled; one line that hands her a task; Important, Can wait, Suggested with Start, Resolved; a dashed card when nothing needs you; a filter and a search | Duet | src/TasksPanel.tsx, src/taskBoard.ts (the Work tab, now Tasks) | 9 | A real account's own history in it (seen only on the sample and the stand-in). A row that changes while its task runs, as Duet's does |
+| Looking back: every answered conversation is a row under Resolved and opens as it was said; search reads tasks and conversations in both languages | Duet (a task is its conversation) | src/taskBoard.ts `conversations`, `hitLine` | 8.5 | A conversation joined to the job it started (today they are two rows). Carrying on a past conversation from where it is opened, not only reading it |
+| Scheduled: next run, last run, a run that could not start or finish in red, paused ones under Not running | Duet | src/taskBoard.ts `routineState` | 8.5 | Read against production once: the failure line comes from the server's own runs, which no local build holds |
+| One count: Important is Home's list in Home's order, and the tab's number is the same number | Home (src/doNext.ts) | src/taskBoard.ts `board`, `needCount` | 9.5 | |
+| Not taken: an older task that needs you dropping to Can wait | Duet | | | An approval that has waited three weeks is more urgent, not less |
+| A run of steps from one look, each judged as a single step is, ending at the first that needs the owner or can change the page: the same twelve-box form in 2 looks, not 14 | Skydive (act continuously, not a step at a time) | supabase/functions/browser-step/policy.ts `judgeRun`, extension/sidepanel.js | 8.5 | The count is the loop's and the rules', with a scripted stand-in for the model: the server function is not deployed and no real portal has been walked. Her answer streamed, so the first box fills before the last is planned |
+| Watch her work: her cursor with her name, a frame on the box she is on, one line that says the step, with Stop | Skydive | extension/content.js | 9 | Seen on a real agency page |
+| The owner first: a click, key, scroll or touch ends the run and hands the page back until Resume; a moving mouse makes her wait; Esc twice stops; a plan made before a touch is thrown away | Skydive | extension/content.js, extension/sidepanel.js | 9 | |
+| Review before anything leaves: the button that files, pays or sends is framed on the page while the panel asks; a button whose words changed after it was judged is not pressed | Skydive, and past it | extension/content.js `target`, `hold` | 9.5 | |
+| Speed is the owner's: Careful, Normal, Fast | Skydive | extension/sidepanel.js | 9 | |
+| Not taken: speaking to her in Chrome | Skydive | | | Chrome's speech recognition sends audio to Google and a side panel cannot ask for the microphone by itself: a decision for the founder. Her voice is in the app |
+
+Found on the way and fixed: a task followed the owner to whatever tab was active; the side panel drew everything marked
+hidden; a chat marked "don't remember this chat" was kept (docs/LESSONS.md, 2026-12-15, three entries).
+
+Odelia as a whole against them: 8.5. She plans, prepares, checks and waits for approval as well as any of them does
+its own job, and now she is as easy to follow as Duet and as live as Skydive on a page. What keeps her from 9.5 is not
+a feature: no agency has received a filing from her yet (docs/FRONTIER.md, docs/BEACHHEAD.md).
+

@@ -13126,3 +13126,70 @@ is; a neighbourhood is read as one only inside them, and alone only where nothin
 (src/geo/hoods.ts, hoodSaid, in the shared first step losAngelesSaid, so every reader reads it the same way). A town and
 its state's code in capitals is read with the comma. A line that names no place as typed is read again with its slips
 read as the names meant. A city a US town shares a name with still waits for its country ("Paris", "London").
+
+## 2026-12-15: a chat marked "don't remember this chat" was still kept in past chats
+
+**What was wrong.** "Don't remember this chat" (src/odeliaMemory/tempChat.ts) says Odelia reads no memory and saves
+nothing from the conversation. The server honoured it. The app did not: when a reply finished it added the question
+and the answer to the person's past chats all the same (src/App.tsx), where "search past chats" could find them later.
+Nobody saw it because past chats had no screen. Found while building one: the Tasks panel lists each past conversation
+under Resolved, and a chat the owner had asked not to be kept would have been on the list.
+
+**The fix.** What is kept as a past chat is one function (src/memory.ts `keepChat`), and a chat marked temporary keeps
+nothing: the record comes back the same object.
+
+**Rules.**
+- A promise not to keep something is checked at every place that keeps it, not at the first one found. Before showing
+  stored data on a new screen, read how it got stored.
+- A thing saved where nobody can see it is still saved. "It has no screen" is not a privacy control.
+
+## 2026-12-15: Odelia in Chrome followed the owner to whatever tab was active
+
+**What was wrong.** Every step of a task in the Chrome extension asked the browser for "the active tab" again
+(extension/background.js). An owner who started a renewal on an agency's site and switched to their mail while she
+worked would have had the next step read the mailbox, send its words to the model, and act on it. The panel said she
+"works only in the tab you have open", and the code read that as the tab open now. Found before any owner met it, while
+making her faster: a run of twelve steps on the wrong tab is twelve times worse than one.
+
+**The fix.** A task is pinned to the tab the owner had open when they pressed Start: the panel asks once ("begin"),
+and sends that tab's id with every read and every step. A closed tab, or one that left the web, ends the task. What a
+page tells the panel (Stop, the owner took the page) is heard only from that tab.
+
+**Rules.**
+- An agent's place of work is fixed when the person points at it, and named in every later call. "Whatever is in
+  front now" is the person's attention, not their consent.
+- The faster an agent acts, the more each of its standing assumptions has to be written down and tested: speed
+  multiplies whatever was wrong.
+
+## 2026-12-15: the extension's side panel drew what was marked hidden
+
+**What was wrong.** The side panel hides its parts with the `hidden` attribute (sign-in, the code box, the work area,
+the approval card). Its stylesheet gave `section`, `form` and `#card` a `display` of their own, and an author's
+`display` wins over the attribute. A signed-in owner saw the sign-in form, the code form, an empty approval card with
+two blank buttons and the task box, all at once. The browser test checked that the sign-in form was visible when signed
+out, and never that anything was not.
+
+**The fix.** `[hidden] { display: none !important; }` in extension/sidepanel.css, and the test now says what each state
+must not show.
+
+**Rules.**
+- A page that hides with `hidden` carries the rule that makes it hold, since any `display` in its own sheet undoes it.
+- A test of what shows is half a test. Each state names what must be absent, and a new screen is looked at once in a
+  real window before it ships.
+
+## 2026-12-15: a new file was written over one of the same name, and a row took a card's class
+
+**What happened.** Two slips of the same kind while building the Tasks panel, both caught the same hour. The board's
+logic was written to `src/tasks.ts`, which already existed (Odelia's outfit for each kind of step) and was replaced;
+`git status` showed a changed file where a new one was expected, and it was restored before anything was built on it.
+Then each row was given its kind as a class (`job`, `idea`), and `.job` is the plan card's own class, so one group of
+rows drew as white boxed cards while the others did not; a screenshot showed it.
+
+**Why.** A short, obvious name is the one most likely to be taken, by a file or by a class.
+
+**Rules.**
+- Before writing a new file, look for its name in the tree in any letter case (`git ls-files | grep -i`). Two files
+  that differ only by case or extension (`tasks.ts`, `Tasks.tsx`) are one file to an import on a Mac.
+- A component's class names carry its own prefix, modifiers included. A bare word on an element is a claim on every
+  stylesheet in the app.
+

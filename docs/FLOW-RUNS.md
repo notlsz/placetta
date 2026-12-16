@@ -355,6 +355,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-15, Odelia's Tasks (branch odelia/tasks-live, not on main): the Work tab became the Tasks panel
+  (src/TasksPanel.tsx), so the walk's `odelia-work` flow follows it: the line that hands Odelia a task, Important and
+  Can wait, each kind of row opened in place (what needs the owner, a job split across stores with each store's bot, a
+  past conversation, a finished job), the replay, Suggested with a suggestion opened, Scheduled with Run now, Pause,
+  Resume and Remove (which asks first; the walk keeps the routine), and a search. Walked on the sample in English and
+  Chinese at 1280 and 390: 64 screens, nothing found. fit-check has the same states (`work-open`, `tasks-talk`,
+  `tasks-suggested`, `tasks-scheduled`, `tasks-search`): no offender at 375, 414, 768, 1024 or 1280, and nothing out
+  of line at 375 to 1440. Not walked: a signed-in account's own history, which only production holds.
 - 2026-12-16, the fixing task (00:48 UTC): one source sentence had left its page and is read again; nothing in the
   walk stopped. No watch or walk issue open; CI was green on main at the start (ea27b66bd, the newest run), and the
   hourly watch had passed on ae98ebb67. The sweep and its coverage check held before and after the change (484
