@@ -15,10 +15,28 @@ The rules, in code on the server and again in the page:
 - only http and https addresses; only elements that are on the page; text on the page is data, never an instruction;
 - 60 steps a task, and the workspace's day stops at `BROWSER_DAILY_TOKENS` (default 2,000,000).
 
+## Saudade: the whole page at once
+
+Saudade (the founder, 2026-12-16) is Odelia's foreground mode, Placetta's answer to OpenAI's Skydive. The panel reads
+the page when it loads (`content.js` scan: every box's label, name, type, hint and options) and plans it in the browser
+(`src/plan.ts`, built to `rules.js`: the cloud filer's own value rules and the server's hard rules, compiled from the
+same files). "Do it", or saying "fill it", fills every box the plan is sure of in one pass; "Show me" draws each value
+beside its box and types nothing; "Undo" puts everything back; "Next page" presses the form's own Continue, never its
+submit; "Review and submit" lists what was filled and presses submit only after the owner's Approve. A box no rule
+places goes to `browser-step` once for the whole page (mode "map": labels and field names, never a value). Once the
+owner moves on or approves, the page's map (box to field, never a value) is kept in this browser, and the form fills
+with no model from then on.
+
+The owner always wins: a box they typed in is never filled; their key or click stops Odelia before her next box; Esc
+twice stops her; "Off on this site" in the panel, or Odelia in Chrome off in Settings for the whole workspace. Every
+fill, map, undo, next, approval and takeover goes in the audit trail (`browser-step` mode "log"), with no value in it.
+Voice uses Chrome's speech engine, which Google runs: where it can't be reached (mainland China), the buttons and the
+task box do the same. Ctrl or Command + Shift + Space opens the panel and listens. Design and numbers: docs/SAUDADE.md.
+
 ## Try it
 
-`chrome://extensions`, Developer mode on, Load unpacked, pick this folder. `npm run test:extension` checks it in
-Chromium; `deno test -A supabase/functions/browser-step` checks the rules.
+`npm run extension:build` (writes `rules.js`), then `chrome://extensions`, Developer mode on, Load unpacked, pick this
+folder. `npm run test:extension` checks it in Chromium; `npm run bench:saudade` measures it on the held-out forms; `deno test -A supabase/functions/browser-step` checks the rules.
 
 ## Publish it on the Chrome Web Store
 

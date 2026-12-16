@@ -19,9 +19,38 @@
 
 <section id="work" hidden>
   <select id="ws" aria-label="Workspace"></select>
+  <p id="wsOff" class="err" role="alert" hidden></p>
+
+  <div id="sd" class="sd">
+    <div class="sd-head"><b data-t="sdName"></b><span id="sdMeter" class="fine"></span></div>
+    <p class="fine" data-t="sdTag"></p>
+    <label class="fine" for="src" data-t="from"></label>
+    <select id="src"></select>
+    <div class="row">
+      <button id="sdShow" type="button" class="ghost" data-t="showB"></button>
+      <button id="sdFill" type="button" data-t="fillB"></button>
+      <button id="sdUndo" type="button" class="ghost" data-t="undoB"></button>
+    </div>
+    <div class="row">
+      <button id="sdTalk" type="button" class="ghost" aria-pressed="false" data-t="talkB"></button>
+      <button id="sdNext" type="button" class="ghost" data-t="nextB"></button>
+    </div>
+    <p id="heard" class="heard" aria-live="polite"></p>
+    <p id="sdStat" class="stat" aria-live="polite"></p>
+    <button id="sdReview" type="button" class="ghost" data-t="reviewB" hidden></button>
+    <div class="row small">
+      <label class="check"><input type="checkbox" id="siteOff"><span data-t="siteOff"></span></label>
+      <button id="sdLogB" type="button" class="link" data-t="activity"></button>
+      <button id="sdExport" type="button" class="link" data-t="export" hidden></button>
+    </div>
+    <ol id="sdLog" class="sd-log" hidden></ol>
+  </div>
+
+  <p class="or" data-t="or"></p>
   <ol id="log" aria-live="polite"></ol>
   <div id="card" hidden>
     <p id="cardText"></p>
+    <ul id="cardList" hidden></ul>
     <input id="answer" hidden>
     <div class="row"><button id="yes"></button><button id="no" class="ghost"></button></div>
   </div>
@@ -31,6 +60,7 @@
   </form>
   <p class="fine" data-t="fine"></p>
 </section>
+<script src="rules.js"></script>
 <script src="sidepanel.js"></script>
 </body>
 </html>

@@ -1,15 +1,1 @@
-{
-  "manifest_version": 3,
-  "name": "Placetta: Odelia in Chrome",
-  "short_name": "Odelia",
-  "version": "0.1.0",
-  "description": "Odelia, Placetta's agent, works on the page you have open: agency portals, forms and filings. You approve every file, pay and send.",
-  "minimum_chrome_version": "116",
-  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
-  "action": { "default_title": "Open Odelia", "default_icon": { "16": "icons/16.png", "32": "icons/32.png" } },
-  "side_panel": { "default_path": "sidepanel.html" },
-  "background": { "service_worker": "background.js" },
-  "permissions": ["sidePanel", "activeTab", "scripting", "tabs", "storage"],
-  "host_permissions": ["<all_urls>"],
-  "content_security_policy": { "extension_pages": "script-src 'self'; object-src 'none'; connect-src https://esquxzcfsylffuijvzec.supabase.co" }
-}
+{"manifest_version":3,"name":"Placetta: Odelia in Chrome","short_name":"Odelia","version":"0.2.0","description":"Odelia, Placetta's agent, works on the page you have open: agency portals, forms and filings. You approve every file, pay and send.","minimum_chrome_version":"116","icons":{"16":"icons/16.png","32":"icons/32.png","48":"icons/48.png","128":"icons/128.png"},"action":{"default_title":"Open Odelia","default_icon":{"16":"icons/16.png","32":"icons/32.png"}},"side_panel":{"default_path":"sidepanel.html"},"background":{"service_worker":"background.js"},"permissions":["sidePanel","activeTab","scripting","tabs","storage"],"host_permissions":["<all_urls>"],"content_security_policy":{"extension_pages":"script-src 'self'; object-src 'none'; connect-src https://esquxzcfsylffuijvzec.supabase.co"},"commands":{"saudade-talk":{"suggested_key":{"default":"Ctrl+Shift+Space","mac":"Command+Shift+Space"},"description":"Talk to Odelia (Saudade)"}}}

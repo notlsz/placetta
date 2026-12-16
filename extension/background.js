@@ -1,6 +1,12 @@
 /* Odelia in Chrome: the service worker. The toolbar button opens the side panel; the panel asks this to read the tab the
    owner is on and to carry out one step on it. Only the panel talks to Placetta's server; this touches only the tab. */
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+/* Saudade's shortcut (Ctrl or Command + Shift + Space): open the panel on this window and start listening */
+chrome.commands.onCommand.addListener(async (cmd, tab) => {
+  if (cmd !== "saudade-talk") return;
+  try { if (tab) await chrome.sidePanel.open({ windowId: tab.windowId }); } catch { /* already open */ }
+  setTimeout(() => chrome.runtime.sendMessage({ listen: true }).catch(() => {}), 300);
+});
 
 async function activeTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
