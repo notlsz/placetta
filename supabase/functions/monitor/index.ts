@@ -585,6 +585,17 @@ function stageDb() {
       if (error) { console.error("stage update", u.workspace_id, error.code); return false; }
       return (data ?? []).length > 0;
     },
+    async question(f: StageFiling) {
+      // carry_run's askOwner saves its question (dedupe carry-ask:<filing>:...) just before it moves the filing, so the
+      // question that goes with this move is the newest one from the quarter hour before it
+      const at = Date.parse(f.updated_at);
+      if (!Number.isFinite(at)) return null;
+      const { data, error } = await admin.from("updates").select("body").eq("workspace_id", f.workspace_id).like("dedupe", `carry-ask:${f.id}:%`)
+        .gte("created_at", new Date(at - 15 * 60_000).toISOString()).lte("created_at", new Date(at + 60_000).toISOString()).order("created_at", { ascending: false }).limit(1);
+      if (error) { console.error("stage question", f.workspace_id, error.code); return null; }
+      const b = (data?.[0]?.body ?? null) as { en?: unknown; zh?: unknown } | null;
+      return b && typeof b.en === "string" && b.en.trim() ? { en: b.en, zh: typeof b.zh === "string" && b.zh.trim() ? b.zh : b.en } : null;
+    },
   };
 }
 function stageOut(key: string) {

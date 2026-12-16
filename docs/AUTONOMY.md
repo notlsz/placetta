@@ -163,10 +163,11 @@ item in a row on one axis, one focus per screen).
     the authorization stands), held for the undo window with Undo on the filing, only back to the agency's own address
     that wrote about that filing and only with this workspace's Documents (supabase/functions/file/reply.ts,
     src/agentReply.ts). Remainder, now item 52: the card with no authorization behind it.)
-23. The question in the notice: when an agency asks for what only the owner can give, the text says "Action needed" and
-    the question ("the notarized affidavit") is a second Update, seen only in the app. Say it in the first one
-    (monitor/stage.ts stageAlert reads the filing's note; setting the note also starts monitor's agencyAsks, so pass the
-    question another way).
+23. (Done 2026-12-16 21:00 UTC: when the agency asks for what only the owner can give, the "Action needed" text or email
+    says the question itself ("The Health Department asks for "the notarized affidavit". Can you send it to Odelia?"):
+    carry_run's askOwner saves the question before the filing moves, and monitor/stage.ts stageAlert reads it (the
+    filing's carry-ask Update from the quarter hour before its move) as the stage's body when there is no note or fee.
+    Remainder, now items 54 and 55.)
 24. The paper that was missing arrives: an agency's ask that waited on one paper is picked up when the owner uploads it
     or texts it, with nobody saying so: match the new file to the open ask (asks.ts), draft the reply with everything.
 25. A paper not in Documents but in a connected app: before the owner is asked for a floor plan, look in the Google Drive
@@ -292,7 +293,29 @@ item in a row on one axis, one focus per screen).
     confirmed the file still waits for the tap. Let a reply whose files review_documents confirmed go the agent's way
     under Autopilot's limits, held for the undo window, the owner told after.
 
+54. One Update, not two, in the app: the question now rides on the "Action needed" stage Update, and the "One question
+    about ..." Update (carry_run askOwner, dedupe carry-ask) says the same words beside it. Show the stage Update only, or
+    fold the question Update into it in the app's timeline (src/Updates list), keeping the carry-ask row as the record
+    stageAlert reads.
+55. The question for the other needs_info paths: the voice calls (need_owner, supabase/functions/_shared/voice_calls.ts)
+    and the file function's own moves to needs_info set the status with no note and no question, so their "Action
+    needed" still says only that. Save the question the same way (a carry-ask Update for the filing, before the move) so
+    stageAlert carries it.
+
 ## Log
+- 2026-12-16 21:00 UTC (Dec 16 4pm, Eastern), autonomy builder: the question rides in the "Action needed" message
+  (item 23; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asked for
+  what only the owner can give, the text or email said "Action needed: <filing>" and nothing more; the question ("The
+  Health Department asks for "the notarized affidavit". Can you send it to Odelia?") was a second Update seen only in the
+  app. Now carry_run's askOwner saves the question before it moves the filing, and monitor/stage.ts stageAlert reads it
+  (StageDb.question: the filing's carry-ask Update from the quarter hour before the move) as the body of the text, the
+  email and the team chat post when there is no agency note or fee; a long one is cut at a word within the 300-character
+  text. Before: 2 touches to learn what to send (the message, then opening the app). After: 1 (answer from the message).
+  Tests: stage_test (the question in both languages, note and fee still first, a return untouched, the cut) and
+  carry_run_test (question saved before the move), each failing without the change. Score 9 against Sierra's and
+  Decagon's notices, which carry the ask itself: the app still shows the question twice (item 54) and the voice and file
+  paths' needs_info don't carry one yet (item 55). CI's security job then failed on a Vite advisory published that day
+  (GHSA-p4f5-76q4-ffq7, the dev server), not this change: npm audit fix moved vite to 8.4.4 in the lockfile.
 - 2026-12-16 17:00 UTC (Dec 16 noon, Eastern), autonomy builder: a reply with files goes without the owner's mailbox
   (item 22; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asks for a
   paper and Odelia drafts the reply with the file on it, an owner with no mailbox connected used to be told "Connect your
