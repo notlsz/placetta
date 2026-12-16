@@ -104,7 +104,8 @@ export const EXPANSION_FORMS: OfficialForm[] = [
     form: "Food business notification", title: ["Food business notification", "食品企业通报"],
     agency: ["City of Sydney (or the NSW Food Authority)", "悉尼市政府（或新南威尔士州食品管理局）"],
     how: ["A food business notifies the council or the NSW Food Authority before it opens; the City of Sydney takes notifications for retail food businesses in its area and inspects them.", "食品企业须在开业前向市政府或新南威尔士州食品管理局通报；悉尼市政府受理其辖区零售食品企业的通报并进行检查。"],
-    url: SYD_FOOD, proof: [SYD_FOOD, "You will need to notify either your council or the NSW Food Authority if you intend to operate a food business."] }),
+    // the page's description was rewritten between 2026-12-13 and 2026-12-15: the requirement stands in a new sentence
+    url: SYD_FOOD, proof: [SYD_FOOD, "All retail food businesses must notify their local council before they begin to trade."] }),
   X({ id: "mel-food-registration", where: "AU-MEL", level: "city", segs: STORES, needs: { food: true }, method: "in_person", order: 75, cur: "AUD",
     form: "Registration or notification of fixed food premises (Food Act 1984)", title: ["Food premises registration or notification", "食品场所登记或通报"],
     agency: ["City of Melbourne", "墨尔本市政府"],

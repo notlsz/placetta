@@ -1184,7 +1184,11 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       {
         // (2026-12-09: the Estate Agents Authority's two rows were here for a day while its whole site answered 404 behind
         // a maintenance notice; the re-read that evening found both at the same address, and they came off.)
-        const KNOWN_MOVED = ["tx-msgp"];
+        // (2026-12-15: Texas's stormwater page came off, read again at its own address. On: California's processed food
+        // pages, whose site was rebuilt (the old addresses answer its "Page Not Found" and its robots.txt now turns every
+        // automated reader away, so the new ones were not looked for by curl), and Seychelles's visitor's permit page,
+        // which hasn't moved: every page under ics.gov.sc's home page answered 404 that day.)
+        const KNOWN_MOVED = ["ca-cdph-pfr", "kind:ca-wholesale-bakery", "visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
