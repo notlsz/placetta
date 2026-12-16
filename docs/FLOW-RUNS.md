@@ -65,11 +65,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
   11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
   the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
-  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two: "wa-bls", the
-  follow-up run after the customer's answers was still going after 9 minutes (the probe removes its rows, so the
-  run's trace was gone when this run looked). To do: run the probe's wa-bls case against the preview build and read
-  where a run can wait that long (the same day dor.wa.gov answered the re-read with 403), and give the step that
-  waited a limit.
+  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two, the cause found on
+  2026-12-16 (docs/LESSONS.md, "killed for CPU"): the follow-up run after the customer's answers "still going after
+  9 minutes" ("wa-bls" on December 14, "lv-food" at 04:51 and 20:01 UTC on December 16). The function's log for the
+  last one: its instance was shut down with "CPU Time exceeded" at 2,014 ms of CPU, 64 seconds in; the watchdog took
+  the run up 7 minutes later and that instance was shut down the same way in 10 seconds (2,063 ms). Supabase gives
+  an instance 2 seconds of CPU. Measured that day: instances of agent-run that ended normally had used 800 to 1,600
+  ms; loading agent.js (3.9 MB) costs 340 to 650 ms of CPU under deno on this task's machine; filling and reading
+  back one form costs 260 to 860 ms there for the largest PDFs (Las Vegas's packet 1.4 MB, Washington's 1.1 MB,
+  Nevada's two at 4.3 MB), before a single answer is written. So a run that fills a large form has no room, and a
+  customer's would stop the same way: about 25 minutes of "working" (8 tries, 3 minutes apart), then "The agent
+  stopped responding." To do, in this order, each measured on the function's own runtime before the next: (a) fill
+  and read back in a function of their own, called by agent-run, so the PDF's cost has its own 2 seconds and the
+  small bundle that does it loads in little (fill.ts, readback.ts, the maps; not agent.js); (b) a run whose instance
+  ended twice without a heartbeat at the same step stops there and says so, instead of six more tries; (c) a budget
+  in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
+  the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
+  nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.

@@ -13222,3 +13222,58 @@ functions job, function-size included) before any push, whatever else it lists.
 - Before a push, run `npm run test:ci-local`, not a list of suites: it is the one place CI's jobs are mirrored.
 - New server code that only one function needs lives with that function (or in `_shared/` imported by it), not in
   agent.js, which every byte of Odelia's core already fills.
+
+## 2026-12-16 (evening): a site sent every link to its home page for a night, and five Polish rules were called changed
+
+**What happened.** Poland's Biznes.gov.pl took a service break (December 16, 18:00, to December 17, 0:25, its own
+notice) and answered every address with a 301 to its home page, which said "Przerwa serwisowa ... W związku z pracami
+serwisowymi ... portal Biznes.gov.pl będzie niedostępny". The nightly Quality sweep followed the redirect, did not
+find the five sentences Placetta quotes from that site (KRS, ZUS, VAT, Sanepid, change of use), and reported each as
+changed, high: the job went red again (issue #270), hours after the Mississippi fix.
+
+**Why.** The rule for "the site says it is down" is a list of words, and the list held this very site's last notice
+("Prace serwisowe", "czasowo niedostępna", December 11) but not this one: Polish declines its nouns, and the next
+notice will be worded another way again. This was the fourth notice in a week that a list missed (French customs,
+Biznes.gov.pl, Mississippi, Biznes.gov.pl). Neither reader looked at the one thing that does not depend on words:
+where the read ended. A link to a page that ends on the site's home page did not read the page.
+
+**The fix.** Both readers now know where a read ended (`Page.url` from the sweep's fetch; curl's `url_effective` in
+the re-read). A link to one of a site's pages that ended on its home page, or on a language's root, is a page not
+read (`sentHome` in src/qa/sweep.ts, `sent_home` in scripts/eval/proof-read.py): medium in the sweep, because anyone
+who follows Placetta's link lands there too, and carried on its last-seen day in the re-read. The sentence is looked
+for first, so a page that really lives at the home address is still read. The Polish words were widened to the
+forms a notice takes ("prace/pracami serwisow...", "przerwa serwisowa/techniczna", "będzie/jest niedostępny"), so a
+break with a notice stays low while the sentence is fresh.
+
+**Rules.**
+- When a list of words has missed the same kind of page twice, stop adding words and find what the page cannot
+  disguise: its status, where the read ended, its length, its title.
+- A redirect is part of the reading. A reader that follows one keeps the address it ended on, and a page asked for
+  that ended somewhere else was not read.
+
+## 2026-12-16 (evening): a run that "never finished" had been killed for CPU, and the answer was in the function's log
+
+**What happened.** The production probe's follow-up run (the customer's answers, then the filled form) was "still
+going after 9 minutes" on December 14 (Washington's business licence) and twice on December 16 (Las Vegas's health
+permit). Three fixing runs logged it as not understood, because the probe removes its rows and "the run's trace was
+gone".
+
+**Why.** The trace was never only in the rows. The function's own log (Supabase, `function_logs`, read on
+2026-12-16 for 20:03 to 20:13 UTC) says what happened: the instance working the follow-up was shut down with "CPU
+Time exceeded" at 2,014 ms, 64 seconds in; the run then sat until the watchdog picked it up 7 minutes later, and the
+next instance was shut down the same way within 10 seconds (2,063 ms). Every "CPU Time exceeded" of the day (four)
+was this one case. An instance of agent-run that finishes normally had used 800 to 1,600 ms of its 2,000, so a run
+has a few hundred milliseconds to spare, and these two forms are filled from the two largest agency PDFs a probe
+case uses (1.4 MB and 1.1 MB; filling and reading one back costs 300 to 750 ms on a faster machine than the
+function's).
+
+**The fix.** Not made yet: it changes where the server fills a form, and it has to be measured on the function's own
+runtime (docs/FLOW-RUNS.md, Open work, first item, has the measurements and the plan). What changed now is the rule
+below.
+
+**Rules.**
+- A run that does not finish: before reading code, read the function's log for that minute and find how its instance
+  ended (shutdown, "CPU Time exceeded", a wall-clock or memory limit). Rows can be removed; the platform's log stays.
+- A limit the platform holds (2 seconds of CPU per instance) is a budget like the dollar and token ceilings: the code
+  that spends most of it (loading the bundle, filling a PDF) should be measured, and no run should depend on being
+  under it by luck.
