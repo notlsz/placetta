@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2026-12-15",
+  "read": "2026-12-16",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -55,7 +55,7 @@
    {
     "name": "Cyber-Related Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/sanctions-related-to-significant-malicious-cyber-enabled-activities",
-    "updated": "2026-11-19"
+    "updated": "2026-12-15"
    },
    {
     "name": "Democratic Republic of the Congo-Related Sanctions",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2026-12-15",
+  "read": "2026-12-16",
   "listed": [
    {
     "name": "Conflict With Iran",
