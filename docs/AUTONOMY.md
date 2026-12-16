@@ -133,7 +133,9 @@ item in a row on one axis, one focus per screen).
     contractor signs and applies (agentAuthority.ts sends "contractor") and the owner's signature never goes on it. Boston's
     common victualler form (bos-cv) is a Google Form behind a Google sign-in, which a run may not pass. Start instead
     from the business licences the owner signs in the most plans (Chicago's, Atlanta's, Denver's, Cupertino's), whose
-    signature block is on a page a run can open; the Secretary of State formations mostly affirm by statute.
+    signature block is on a page a run can open; the Secretary of State formations mostly affirm by statute. Tried 2026-12-16 01:00: Cupertino's and Atlanta's
+    pages answer the reader 403, and Denver's and Chicago's licence applications show their signature only past a sign-in,
+    so none could be read that day.
 17. "Not read yet" accounts: 289 of the 378 portal forms have no row in PORTAL_ACCOUNTS (supabase/functions/file/
     accounts.ts; 303 before 2026-12-14 21:00), so Odelia asks the team before making the business's account. Read each
     portal's own sign-up page, the hosts with the most forms first, and add its row with the page's sentence (business or
@@ -142,11 +144,8 @@ item in a row on one axis, one focus per screen).
     guide says only "Log on"), Pennsylvania's BFS ("your BFS account", nothing on how it's made), Texas's SOSPortal,
     Colorado (its filing page shows no sign-in, but no sentence says none is needed), Florida's e-filing (an optional
     prepaid account; no sentence that none is needed), and the Tyler hosts of North Dakota, Idaho and Montana.
-18. A playbook for the Tyler EnerGov portals (Civic Access, "Self Service"): Sugar Land's three forms, Alhambra's and
-    Arcadia's building permits and Los Angeles County's all start the same way (sign in, Apply, the application's name,
-    then Location, Description, Contacts, Attachments, Review and Submit on the county's page). Write one from the
-    published steps (worker/filer/src/playbooks.ts, with its replay mock), and take energovweb.sugarlandtx.gov off
-    TEACH_FIRST. Until then each one's first filing waits for the team to watch it.
+18. (Done 2026-12-16 01:00 UTC for Sugar Land: its Citizen Self-Service has a playbook from the wizard the city prints
+    page by page, and is off TEACH_FIRST. Remainder, now item 45: Alhambra, Arcadia and Los Angeles County's EnerGov.)
 19. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
     to Odelia as a message, and no tool of hers undoes a held send. Match the words to the names of what is held
     (src/voiceUndo.ts, HeldSend titles): one match is taken back, two or none are named and asked about.
@@ -250,7 +249,36 @@ item in a row on one axis, one focus per screen).
     agent authority (canMakeAccount, file/logic.ts), as on Washington's CCFS now. Drop that need when the business signed
     Placetta as its agent and the host's row is "business", so the screen and the dispatcher agree.
 
+45. The other Tyler EnerGov portals: Alhambra's and Arcadia's building permits (alhambraca-energovpub, arcadiaca-energovpub)
+    and Los Angeles County's business licence (losangelescountyca-energovweb) run the same Civic Access wizard as Sugar
+    Land's, but none of their own pages printed it on 2026-12-16 (the County's business licence FAQ and Commission page
+    give only "submit an online Application"). Find each one's own guide (a city PDF or help page) and give its forms the
+    same steps, its own words quoted, or note that none is published.
+46. A same-country lift that outweighs the words: the analog finder (worker/filer/src/nearest.ts) gives a form on a .gov
+    host +0.06 over denvergov.org's, more than a strong word match is worth, so a US .gov filing whose lines read like
+    Denver's food licence gets Sugar Land's food permit as its outline. Read Denver's host as US (its own domain list,
+    or the playbook's country), and test both together.
+
 ## Log
+
+- 2026-12-16 01:00 UTC (Dec 15 evening, Eastern), autonomy builder: Sugar Land's Citizen Self-Service (EnerGov) now
+  has a playbook (item 18; item 16 tried first and not readable that day, see it; item 17 was the last run's). Its three
+  forms (food permit, food plan review, certificate of occupancy) had no steps, so the host sat on TEACH_FIRST and each
+  one's first filing waited for a person to file it while Odelia watched. The city prints its CSS wizard page by page in
+  its own fire safety permit flyer (Apply and search, "+ Add Location", "Description & Contacts", "Additional
+  Information", "Sign & Submit": "Type your name to electronically sign", "Review & Submit Application"), and each
+  form's way in in its food guide ("type “FOOD”, click on PERMANENT FOOD ESTABLISHMENT PERMIT"; "“Occupancy” for
+  “Tenant Change of Occupancy Application”") and its CSS inspection guide ("Click Submit to complete the application"),
+  all three read 2026-12-16. Now the worker follows those pages itself (worker/filer/src/playbooks.ts, one shared
+  wizard), the only send is Submit on Review, the fee page goes to the person, and the first run stops at the review
+  page for the team's check, as every unverified playbook does. Before, after: registry portal forms with steps, 36 of
+  426, now 39; Sugar Land pages a person drives on a first filing, 9, now 1 (the review check). Tests: the replay mock
+  (test/mocks/energovweb.sugarlandtx.gov.html) walks all nine pages through the guards, and the TEACH_FIRST check fails
+  while the host is listed with a playbook. The analog test's ".gov" host now gave Sugar Land the same-country lift over
+  Denver's .org on 3 shared words against Denver's 12; the test uses a host with no country and item 46 is the fix.
+  No screen, no agency fact on a screen (the quotes guide the worker and are cited in the playbook). Score 9/10 against
+  Devin's and Skyvern's written-workflow-then-recorded approach: the steps are the city's own, but no page of them has
+  been seen on the live site (an SPA behind a sign-in), so the first run is still watched.
 
 - 2026-12-14 21:00 UTC (Dec 14 afternoon, Eastern), autonomy builder: item 16's first form was the wrong start (San
   José's sign permit is the contractor's to sign and file on SJPermits.org; Boston's form sits behind a Google sign-in),
