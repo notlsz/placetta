@@ -150,9 +150,9 @@ item in a row on one axis, one focus per screen).
     back the held send whose title holds those words (src/voiceUndo.ts undoByName, heldByName); two that fit are named
     and asked about, one that fits nothing is said as nothing waiting by that name when the words name a filing, and
     words that name nothing held and no filing ("cancel my subscription") stay Odelia's. Remainder, now item 47.)
-20. "Stop" aloud while Odelia works: with nothing just approved aloud it waits its turn behind the job it was meant to
-    stop (src/App.tsx ask, queued). Said aloud as the whole utterance during a run, it presses the Stop button's own
-    call and she says where the work stands.
+20. (Done 2026-12-16 09:00 UTC: "stop", "cancel that", "停下", "算了" as the whole message while she works, typed or said
+    in a Talk conversation (its new stop_task), press the Stop button's own call at once and she says how far the job got
+    and what is still counting down, src/voiceStop.ts. Remainder, now items 48 and 49.)
 21. Undo by text: an owner who approved from the link in a text can't answer "undo" or "撤销" to take it back. Read
     odelia-sms for how a reply finds its owner, and let the same words reach the file function's undo within the window,
     for an owner's own number only.
@@ -262,8 +262,30 @@ item in a row on one axis, one focus per screen).
 47. Take back by name in the Updates list and by text: the same names typed in the chat ("undo the seller's permit"
     typed, not said) go to the model, which has no tool to undo a held send. Give Odelia's typed path the same match
     (only while something is held, only an undo, never an approval) and let item 21's text reply use heldByName too.
+48. Stop the jobs beside the chat's: "stop" stops the chat's own run; a job started while another ran (App.tsx
+    alongside, up to three at once) and a split job's stores carry on, as they do for the Stop button. Let "stop all",
+    "stop the Irvine job" or "停止尔湾店的工作" reach the Work list's own Stop (stopJob) for them, one by its name as
+    heldByName does for sends, two that fit asked about.
+49. The microphone while she works: the composer's mic is disabled while a job runs (src/Composer.tsx, disabled={busy}),
+    so a "stop" or an "undo" can be typed or said in a Talk conversation, but not dictated. Let the mic open while she
+    works for those two only (saidStop, saidUndo, undoByName), and anything else said goes the way a typed message does.
 
 ## Log
+- 2026-12-16 09:00 UTC (Dec 16 early morning, Eastern), autonomy builder: "stop" while Odelia works now stops her
+  (item 20; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). "Stop", "cancel that",
+  "never mind", "停下", "算了" as the whole message while a job runs presses the Stop button's own call at once, and she
+  says how far it got and the step it was on ("Stopped after 2 steps. The last: Comparing with your workspace."), and
+  names any send still counting down, which stopping leaves alone (Undo in Updates). In a Talk conversation the voice
+  brain has a stop_task for it (supabase/functions/voice), answered in the app so it says only what happened; "stop the
+  liquor license", "cancel my subscription", "wait" and questions stay Odelia's (src/voiceStop.ts; 105 new checks in
+  scripts/voice-stop-test.ts, and a browser check in test:crash at 1280, 768 and 375). Before: a "stop" sent while she
+  worked was queued behind the job it meant to stop (the sample) or started a second paid run beside it that could stop
+  nothing (an account), and in a Talk conversation nothing could stop her, so the owner ended the call and tapped Stop
+  (up to 2 taps). After: 0. Found on the way: every Stop in the browser (sample and local builds) said "I couldn't reach
+  the agent", because a DOMException's own code (20) was read before its name; fixed, lesson and row added. Compared
+  with ChatGPT's and Gemini's voice modes and Devin's "stop" in Slack, which halt the work in hand and say so. Score 9:
+  the jobs running beside the chat's and dictating "stop" with the mic are items 48 and 49.
+
 - 2026-12-16 05:00 UTC (Dec 16 night, Eastern), autonomy builder: one held send taken back by its name. "Undo the
   seller's permit", "cancel the sign permit", "撤销销售许可证" or "取消尔湾店的卫生许可" said aloud while several sends
   count down now takes back the one whose title holds those words, through the Undo button's own calls; two that fit

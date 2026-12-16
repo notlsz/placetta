@@ -13182,3 +13182,21 @@ and "wait" stay).
 
 **Rule.** A filler list stripped from free text strips whole words only: in Chinese, protect every word that contains
 a filler character before stripping, and test each name with the filler character inside it.
+
+## 2026-12-16: every Stop in the browser said "I couldn't reach the agent" (autonomy builder, caught before shipping)
+
+**What happened.** Building "stop" sent while Odelia works, the new browser check sent a request in the sample and
+then "stop": the job stopped, but its turn said "I couldn't reach the agent just now. Try again in a moment." The Stop
+button did the same, in the sample and in a local build, for as long as the run's catch had read the error this way.
+
+**Why.** The catch read `err.code ?? (name === "AbortError" ? "cancelled" : "upstream_error")`. A stop rejects with a
+DOMException named AbortError, and a DOMException carries its own legacy numeric code (20), so `code` was 20, never
+undefined: not "cancelled", not a known code, and the turn fell through to the generic "couldn't reach" line. No test
+pressed Stop in a browser; the account's server runs throw `{ code: "cancelled" }` themselves and were never wrong.
+
+**The fix.** The name is read first (an AbortError is a stop), and a code counts only when it is a string
+(src/App.tsx run's catch).
+
+**Rule.** Read an error by its name before its code, and accept a code only of the type you expect: built-in errors
+(DOMException, Node's) carry codes of their own. Every way of stopping a run is pressed in a real browser
+(`npm run test:crash`, "Stop" sent while she works).

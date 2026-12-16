@@ -382,6 +382,41 @@ const back1 = () => last(() => /Taken back:/.test(document.body.innerText));
   return problems;
 }
 
+/** "Stop" sent while she works (src/voiceStop.ts): it stops the job at once, as the Stop button does, and she says how
+ *  far it got; until 2026-12-16 it was queued behind the job it meant to stop ("Queued. Odelia starts it when ..."). */
+async function stopWhileWorking(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE + "?xmas=0");
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 3; i++) { const s = page.getByRole("button", { name: /^(Skip|Skip tour|跳过)$/ }).first(); if (await s.isVisible().catch(() => false)) { await s.click(); await page.waitForTimeout(300); } else break; }
+  const toChat = page.locator('a[href$="/app/odelia"]').first();
+  if (await toChat.isVisible().catch(() => false)) { await toChat.click(); await page.waitForTimeout(800); }
+  const box = page.getByPlaceholder(/Ask Odelia/).first();
+  await box.waitFor({ state: "visible", timeout: 10000 });
+  await box.click(); await box.fill(MESSAGES[0]); await box.press("Enter");
+  const working = await page.locator(".sendb.stop").first().waitFor({ state: "visible", timeout: 8000 }).then(() => true, () => false);
+  if (!working) { problems.push("she never started working on the first message"); await ctx.close(); return problems; }
+  await page.waitForTimeout(700);
+  await box.click(); await box.fill("stop"); await box.press("Enter");
+  const said = await page.waitForFunction(() => /Stopped (after \d+ steps?\. The last: |before the first step\.)/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!said) problems.push(`"stop" sent while she worked didn't stop her and say where it stood (${(await page.evaluate(() => document.body.innerText)).slice(-300).replace(/\s+/g, " ")})`);
+  if (await page.evaluate(() => /Queued\. Odelia starts it/.test(document.body.innerText))) problems.push(`"stop" was queued behind the job it meant to stop`);
+  const idle = await page.locator(".sendb.stop").first().waitFor({ state: "hidden", timeout: 8000 }).then(() => true, () => false);
+  if (!idle) problems.push("she was still working after \"stop\"");
+  if (process.env.VOICE_SHOTS) await page.screenshot({ path: `${process.env.VOICE_SHOTS}/stop-${viewport.width}.png` });
+  // and nothing she was working on carried on: no answer to the first message arrives later
+  const before = await page.evaluate(() => document.body.innerText.length);
+  await page.waitForTimeout(3000);
+  const after = await page.evaluate(() => document.body.innerText);
+  if (/Stopped/.test(after) && after.length > before + 400) problems.push("more of the stopped job's answer appeared after it was stopped");
+  await ctx.close();
+  return problems;
+}
+
 /** Shanghainese (the founder, Dec 6: "also allow 上海language"): chosen, it's heard where a browser can hear it and
  *  said plainly where it can't. Chrome's recognizer has no Wu, so the take listens for Mandarin and the screen says so;
  *  Apple's lists wuu-CN, and where it turns it down after all the take goes on in Mandarin, said the same way. */
@@ -682,6 +717,11 @@ for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], 
   const problems = await voiceApproval(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  "Approve" said aloud reads back, then approves through the button's path, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await stopWhileWorking(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  "Stop" sent while she works stops the job at once and says where it stands, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
   const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);

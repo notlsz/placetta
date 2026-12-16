@@ -19,6 +19,7 @@ import { Composer } from "./Composer";
 import { HOLD_MINUTES, holdOf, holdsNow, startHold, undoHold } from "./hold";
 import { saidApprove, voicePick, type Said } from "./voiceApprove";
 import { saidUndo, undoByName, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
+import { saidStop, stoppedSaid } from "./voiceStop";
 import { finishWork, stampFilings } from "./finish";
 import { cardFiles, SENDS_MAIL } from "./sendFiles";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
@@ -501,6 +502,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /* Whose memory (src/recall.ts): the signed-in person, or the sample's one person, so the demo remembers too. */
   const me = cloud?.me.id ?? SAMPLE_ME;
   const abort = useRef<AbortController | null>(null);
+  /* "Stop" while she works (src/voiceStop.ts): the chat run's steps so far, and what she says once it is stopped */
+  const runSteps = useRef<Step[]>([]);
+  const stoppedWords = useRef<Bi | null>(null);
   useEffect(() => {
     if (cloud && !api.PREVIEW) {
       const m = wsRef.current.meta, loc = m?.city ? { city: m.city, region: m.region } : undefined;
@@ -684,6 +688,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const upd = (f: (m: Turn) => Partial<Turn>) => setFeed(ms => ms.map(m => (m.id === aid && m.kind === "turn" ? { ...m, ...f(m) } : m)));
     let said = "";
     const ctl = new AbortController(); abort.current = ctl;
+    runSteps.current = []; stoppedWords.current = null;
     // every moment of a run in the browser, for the replay of the jobs it worked (src/replay.ts); the chat shows the steps
     const moments: Step[] = [];
     let onServer = false, firstAt = "";
@@ -693,7 +698,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const onEvent = (e: AgentEvent) => {
       if (e.type === "step") {
         moments.push(e.step.at ? e.step : { ...e.step, at: nowIso() });
-        if (inChat(e.step)) { setStep(e.step); upd(m => ({ steps: [...m.steps, e.step], active: m.steps.length })); }
+        if (inChat(e.step)) { runSteps.current.push(e.step); setStep(e.step); upd(m => ({ steps: [...m.steps, e.step], active: m.steps.length })); }
       }
       else if (e.type === "update") setWs(rec ? rec.wrap(e.patch) : e.patch);
       else if (e.type === "draft") { if (e.text && !firstAt) firstAt = nowIso(); upd(() => ({ draft: e.text })); }
@@ -750,8 +755,16 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         }
       }
     } catch (err) {
-      const code = (err as { code?: string })?.code ?? ((err as Error)?.name === "AbortError" ? "cancelled" : "upstream_error");
-      if (code === "cancelled") upd(m2 => ({ reply: { text: [B("Stopped.", "已停止。")] }, active: -1, steps: m2.steps }));
+      // a stop is an AbortError, whose DOMException carries its own numeric code (20): read the name first, or every Stop
+      // in this browser said "I couldn't reach the agent" (docs/LESSONS.md, 2026-12-16)
+      const own = (err as { code?: unknown })?.code;
+      const code = (err as Error)?.name === "AbortError" ? "cancelled" : typeof own === "string" ? own : "upstream_error";
+      if (code === "cancelled") {
+        // stopped by "stop" said or sent while she worked: where the work stands, spoken when she speaks
+        const w = stoppedWords.current;
+        upd(m2 => ({ reply: { text: [w ?? B("Stopped.", "已停止。")] }, active: -1, steps: m2.steps }));
+        if (w) said = w[lang];
+      }
       else if (api.LIMITS.includes(code)) {
         // the allowance or a rate limit: say exactly why, and open the way to keep going
         const zh: Record<string, string> = {
@@ -828,6 +841,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // (src/voiceUndo.ts), or one by its name ("undo the seller's permit", "撤销销售许可证"); with nothing to take back it's
     // an ordinary message
     if (voice) { const u = saidUndo(q) ?? undoByName(q); if (u && undoRef.current(u, q)) return; }
+    // "Stop", "cancel", "停下" as the whole message while she works: the Stop button's own call, at once, never queued
+    // behind the job it means to stop (src/voiceStop.ts)
+    if (saidStop(q) && stopChatRef.current()) return;
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
@@ -868,6 +884,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     run({ text: q }, q, voice);
   }, [run, say, lang, cloud, plan, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
+  const stopChatRef = useRef<() => Bi | null>(() => null);
   const undoRef = useRef<(u: SaidUndo, shown: string) => boolean>(() => false);
   const takeBackRef = useRef<(id: string, how: "stop" | "undo", quiet?: boolean) => Promise<Took>>(() => Promise.resolve("failed"));
   const batchRef = useRef<VoiceBatch | null>(null);   // the last approvals given aloud, for "undo" (src/voiceUndo.ts)
@@ -1359,6 +1376,16 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       batch.over = true;
     })();
   };
+  /* "Stop" while she works (src/voiceStop.ts): the chat's run stops as the Stop button stops it, and she says how far it
+     got and what is still counting down. Nothing running: null, and the words are Odelia's as usual. */
+  stopChatRef.current = () => {
+    if (!busyRef.current || !abort.current || abort.current.signal.aborted) return null;
+    const left = [...holdsNow().map(h => h.title), ...filingsRef.current.filter(f => f.agent_state === "held").map(f => f.title)];
+    const w = stoppedSaid({ steps: runSteps.current.map(x => x.label), left });
+    stoppedWords.current = w;
+    abort.current.abort();
+    return w;
+  };
   /* Undo by voice (src/voiceUndo.ts): what this tab holds goes through undoHold, what the server holds through the file
      function's undo, as the Undo button does; one whose window just closed is stopped the way the Stop button does it. */
   undoRef.current = (u, shown) => {
@@ -1642,6 +1669,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     lang, t, b, setLang, ws: view_, busy, live: step, uploading,
     mode: model ? model.kind : "demo", apiName, apiModels: localModels, deep, setDeep, voiceOn, setVoiceOn,
     stop: () => abort.current?.abort(),
+    stopSaid: () => stopChatRef.current(),
     applyKey: (key, id, remember) => {
       const L = localRef.current; if (!L) return;
       setModel(L.apiModel(key, id)); setApiName(L.API_MODELS.find(x => x.id === id)?.label ?? id);
