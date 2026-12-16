@@ -841,7 +841,25 @@ const STATES = [
     return false;
   } },
   { name: "playbooks-open", go: async p => { await open(p, "odelia/playbooks"); return click(p, ".pb-tog"); } },
-  { name: "work-open", go: async p => { await open(p, "odelia/work"); for (const t of await p.locator(".job-more").all()) await t.click().catch(() => {}); const a = await click(p, ".hz-tog"); const b = await click(p, ".sec-h.tog"); return a || b; } },
+  // Odelia's Tasks (src/TasksPanel.tsx, Dec 15): Resolved unfolded and a row open to its plan; a past conversation
+  // open; Suggested; Scheduled with a routine open; a search
+  { name: "work-open", go: async p => {
+    await open(p, "odelia/work");
+    const res = p.locator(".tk-g-resolved .tk-gh button"); if (await res.count() && (await res.getAttribute("aria-expanded")) === "false") await res.click().catch(() => {});
+    const a = await click(p, ".tk-g-important .tk-main");
+    for (const t of await p.locator(".tasks .job-more").all()) await t.click().catch(() => {});
+    await click(p, ".tasks .hz-tog");
+    return a;
+  } },
+  { name: "tasks-talk", go: async p => {
+    await open(p, "odelia/work");
+    const res = p.locator(".tk-g-resolved .tk-gh button"); if (await res.count() && (await res.getAttribute("aria-expanded")) === "false") await res.click().catch(() => {});
+    await click(p, ".tk-g-wait .tk-main");
+    return click(p, ".tk-chat .tk-main");
+  } },
+  { name: "tasks-suggested", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(2)"))) return false; await click(p, ".tk-idea .tk-main"); return true; } },
+  { name: "tasks-scheduled", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(3)"))) return false; await click(p, ".tk-routine .tk-main"); return true; } },
+  { name: "tasks-search", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-tools > button.tk-ic"))) return false; await p.locator(".tk-add.find input").fill("plan").catch(() => {}); await settle(p); return true; } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which

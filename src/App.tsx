@@ -13,6 +13,7 @@ import { blockersSay, confirmChange, readyToFile } from "./core";
 import { openLocations } from "./replicate";
 import { emptyBook } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
+import { tempChat } from "./odeliaMemory/tempChat";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
@@ -54,7 +55,8 @@ import { navAsk, placeName, plainZh } from "./appPlaces";
 import { firstAsk } from "./storeAsk";
 import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
-import { WorkPage } from "./Work";
+import { TasksPanel } from "./TasksPanel";
+import { needCount } from "./taskBoard";
 import { ReplayDrawer } from "./Watch";
 import { inChat, keepRun } from "./replay";
 import { PlaybooksPage } from "./Playbooks";
@@ -710,8 +712,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         // timed for What Odelia did this month (src/monthly.ts); a server run is timed in agent_runs
         if ("text" in req && !onServer) { const done = nowIso(); setWs(w => ({ ...w, runs: [...(w.runs ?? []), { id: `run-${aid}-${Date.now().toString(36)}`, prompt: req.text.slice(0, 200), created_at: askedAt, first_text_at: firstAt || done, done_at: done, status: "done" }].slice(-60) })); }
         if ("text" in req && modelRef.current) history.current.push({ role: "user", content: req.text }, { role: "assistant", content: said });
-        // past chats, kept per person so the agent can search them later (Settings, Memory)
-        if ("text" in req && cloud && said) { const me = cloud.me.id, at = nowIso(); setWs(w => ({ ...w, chats: { ...(w.chats ?? {}), [me]: [...(w.chats?.[me] ?? []), { at, role: "you" as const, text: req.text.slice(0, 2000) }, { at, role: "agent" as const, text: said.slice(0, 2000) }].slice(-300) } })); }
+        // past chats, kept per person: the agent can search them later (Settings, Memory), and Tasks lists each one
+        // under Resolved to look back on (src/taskBoard.ts conversations). The sample keeps its own under its one
+        // person. A chat marked "don't remember this chat" is kept nowhere (src/odeliaMemory/tempChat.ts): it used to
+        // be appended here all the same, where a later search of past chats could find it.
+        if ("text" in req && said && !tempChat()) { const who = cloud?.me.id ?? SAMPLE_ME, at = nowIso(); setWs(w => ({ ...w, chats: { ...(w.chats ?? {}), [who]: [...(w.chats?.[who] ?? []), { at, role: "you" as const, text: req.text.slice(0, 2000) }, { at, role: "agent" as const, text: said.slice(0, 2000) }].slice(-300) } })); }
       }
     };
     const m = modelRef.current;
@@ -1738,7 +1743,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
 
   /* page */
   const unread = updates.filter(u => !u.read).length;
-  const waitingJobs = (view_.jobs ?? []).filter(j => j.status === "waiting" && !j.children?.length).length + queued.length;
+  // the Tasks tab counts what needs the owner: Home's number and the panel's Important, one count (src/taskBoard.ts)
+  const waitingJobs = needCount(view_, daysFromNow(0));
   const permitsTab: PermitsTab = PERMITS_TABS.includes(sub as PermitsTab) ? (sub as PermitsTab) : "todo";
   const odeliaTab: OdeliaTab = ODELIA_TABS.includes(sub as OdeliaTab) ? (sub as OdeliaTab) : "chat";
   const leadsDueN = view_.leads?.length ? leadsDue(view_, daysFromNow(0)).length : 0;
@@ -1757,7 +1763,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         ...(odeliaTab === "updates" ? [{ id: "updates", label: t("nav_updates"), count: unread }] : []),
       ]} />
       {odeliaTab === "chat" && <AgentPanel feed={feed} tts={tts} mode="page" asked={asked} />}
-      {odeliaTab === "work" && <WorkPage />}
+      {odeliaTab === "work" && <TasksPanel />}
       {odeliaTab === "playbooks" && <PlaybooksPage />}
       {odeliaTab === "updates" && <UpdatesPage />}
       {odeliaTab === "ideas" && <IdeasPage />}

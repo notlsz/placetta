@@ -20,6 +20,7 @@ import type { Workspace } from "../src/model";
 import { intakeParseTests } from "./intake-parse-test";
 import { firstRunTests } from "./first-run-test";
 import { nowTests } from "./now-test";
+import { taskBoardTests } from "./task-board-test";
 import { exitWhenWritten } from "./exit-when-written.mjs";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
@@ -169,5 +170,6 @@ stepsTests(ok);
 intakeParseTests(ok);
 firstRunTests(ok);
 nowTests(ok, render);
+taskBoardTests(ok);
 if (fails) console.error(`\n${fails} failed`); else console.log("\nall passed");
 exitWhenWritten(fails ? 1 : 0);

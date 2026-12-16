@@ -815,6 +815,15 @@ export async function recentRuns(ws: string): Promise<RunRow[]> {
   if (error) throw fromPg(error);
   return (data ?? []) as RunRow[];
 }
+/** The background runs of the last five weeks (routines, renewals, chases), newest first: what Scheduled reads to say
+ *  when a routine last ran and whether that run failed (src/taskBoard.ts routineState). Row-level security keeps it to
+ *  the person's own workspaces. */
+export async function watchRuns(ws: string): Promise<{ prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[]> {
+  const { data, error } = await supabase().from("agent_runs").select("prompt, status, error, created_at")
+    .eq("workspace_id", ws).eq("kind", "watch").gt("created_at", new Date(Date.now() - 37 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(200);
+  if (error) throw fromPg(error);
+  return (data ?? []) as { prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[];
+}
 /** One past conversation, opened from a link Odelia gave when she searched past chats (/app/?run=<id>,
  *  src/odeliaMemory/retrieve.ts). Row-level security keeps it to the person's own workspaces. */
 export async function pastRun(ws: string, id: string): Promise<RunRow | null> {

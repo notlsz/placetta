@@ -503,6 +503,21 @@ export const SAMPLE_RUNS: RunLog[] = /* @__PURE__ */ (() => [
   ] },
 ])();
 
+/* The sample's past conversations, for Tasks' Resolved group (src/TasksPanel.tsx): questions the owner asked and what
+   Odelia answered, each from the sample's own records (the certificate still in review, the plan check's two missing
+   files and its $1,385 fee, the EIN the IRS issued). In both languages, so the sample reads right in either. */
+export const SAMPLE_TALKS: { at: string; you: Bi; agent: Bi }[] = /* @__PURE__ */ (() => [
+  { at: ago(60 * 24 * 7 - 20), you: B("Do we have our EIN yet?", "我们的 EIN 下来了吗？"),
+    agent: B("Yes. The IRS issued it, and it's saved in your business facts with the IRS letter as its source.", "下来了。国税局已签发，已存入企业资料，来源是国税局的信函。") },
+  { at: ago(60 * 24 * 3 + 50), you: B("What's still missing for the plan check?", "图纸审查还缺什么？"),
+    agent: B("Two files: the floor plan and the equipment list. All 18 lines of the county's form are filled, and the menu and operations narrative is in Documents. Once the two files are in, I put it up for your approval with the $1,385 fee.",
+      "还缺两份文件：平面图和设备清单。县政府表格的 18 行都已填好，菜单与运营说明也已存入文件。两份文件到齐后，我会连同 $1,385 费用提交给您批准。") },
+  { at: ago(60 * 24 * 3 + 44), you: B("Can my contractor send them?", "可以让承包商发过来吗？"),
+    agent: B("Yes. Ask them to email the files, or upload them yourself on the plan check. I attach them the moment they arrive.", "可以。请他们用邮件发送，或者您自己在图纸审查中上传。文件一到我就附上。") },
+  { at: ago(60 * 26), you: B("Is the Business Tax Certificate approved yet?", "营业税证书批下来了吗？"),
+    agent: B("Not yet. San Jose still shows it in review. I check every filing that's with an agency each Monday, and I'll tell you the day this one changes.", "还没有。圣何塞市仍显示审核中。我每周一检查在审的每项申请，这一项有变化的当天就告诉您。") },
+])();
+
 export const SAMPLE: Workspace = /* @__PURE__ */ (() => ({
   business: B("Moonleaf Tea", "Moonleaf Tea 奶茶"),
   goal: B("Open by March 2027", "2027 年 3 月开业"),
@@ -810,6 +825,8 @@ export const SAMPLE: Workspace = /* @__PURE__ */ (() => ({
   routines: [
     { id: "rt-filings", title: B("Check every filing that's with an agency", "检查在审的每项申请"), prompt: "Check the status of every application that's with an agency on that agency's own lookup page. Say only what changed; if nothing did, reply exactly: No changes.", every: "weekly", day: 1, from: inDays(-30), last: inDays(-4), created: ago(60 * 24 * 30) },
     { id: "rt-certs", title: B("Staff certificates at Flushing", "法拉盛门店员工证书"), prompt: "Check every staff certificate at the Flushing store and draft a reminder text for each one that expires in the next 60 days.", every: "monthly", day: 1, from: inDays(-30), last: inDays(-15), created: ago(60 * 24 * 30) },
+    // paused by the owner: Tasks lists it under Scheduled, Not running, with the day it last ran
+    { id: "rt-hq", title: B("Send headquarters the monthly store report", "向总部发送每月门店报告"), prompt: "Write this month's status report for headquarters: each store's stage, what was filed, what is with an agency and what is due next month. Draft it for my approval; send nothing.", every: "monthly", day: 5, from: inDays(-70), paused: true, last: inDays(-41), created: ago(60 * 24 * 70) },
   ],
   connections: [
     { id: "c-irs", name: B("IRS", "美国国税局"), level: "federal", state: "connected", detail: B("EIN on file", "EIN 已存档") },
