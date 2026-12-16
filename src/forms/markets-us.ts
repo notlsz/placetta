@@ -166,6 +166,11 @@ export const MARKETS_US: OfficialForm[] = [
     agency: B("San Mateo County Environmental Health Services", "圣马特奥县环境卫生服务处"), level: "county", where: "SMC", segments: [R, T], needs: { food: true }, method: "portal", order: 76,
     how: B("Create a MyEHS account (staff confirm it), then apply for the permit there, uploading the documents it asks for as PDFs.", "注册 MyEHS 账户（由工作人员确认），然后在门户申请许可证，并以 PDF 上传所需文件。"),
     url: "https://smcehs.my.site.com/s/?language=en_US", info: "https://smchealth.org/division/divisions/environmental-health-services/permits-business-services/food-program/", fee: null, checked: "page", fields: [],
+    // the county's plan check page gives the health permit fee as yearly (read 2026-12-15; the sentence stood in the
+    // plan review FAQ the county took down, and stands on this page with no full stop); no page gives a day, so no
+    // date is read from this line and Odelia asks for the one printed on the permit
+    renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
+    renewsProof: { quote: "Once your facility passes the final inspection, another invoice will be sent to you for the annual health permit fee", read: "https://smchealth.org/division/divisions/environmental-health-services/permits-business-services/food-program/food-facility-plan-check-process/", checked: "2026-12-15" },
   },
   {
     id: "cup-license", form: "Business License application (HdL)", title: B("City of Cupertino business license", "库比蒂诺市营业执照"),
