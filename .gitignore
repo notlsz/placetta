@@ -63,3 +63,5 @@ supabase/functions/i18n/catalog.json
 # Cloudflare Pages local state
 .wrangler/
 dist-extension/
+# the live rules bundled into the extension from supabase/functions/browser-step/policy.ts (npm run extension:build)
+extension/policy.js

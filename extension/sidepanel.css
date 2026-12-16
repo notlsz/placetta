@@ -25,3 +25,11 @@ button:disabled { opacity: .45; cursor: default; }
 #card p { color: var(--ink); }
 .err { color: var(--err); min-height: 1.5em; }
 .fine { font-size: 12px; }
+#live { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; border-top: 1px solid var(--line); }
+#liveBar { padding: 12px; border-radius: 12px; border: 1px solid var(--blue); display: flex; flex-direction: column; gap: 10px; }
+#liveBar p { color: var(--ink); }
+#liveBar.paused { border-color: var(--line); background: var(--card); }
+#review { padding: 12px; border-radius: 12px; background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+#review ul { margin: 0; padding-left: 18px; }
+#review li b { font-weight: 600; }
+#log li.odelia { background: var(--card); }

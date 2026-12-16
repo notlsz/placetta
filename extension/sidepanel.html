@@ -29,8 +29,18 @@
     <textarea id="task" rows="3" required></textarea>
     <div class="row"><button id="go" data-t="start"></button><button id="stop" type="button" class="ghost" data-t="stopB" hidden></button></div>
   </form>
+  <div id="live">
+    <p data-t="liveP"></p>
+    <div class="row"><button id="liveGo" type="button" class="ghost" data-t="live"></button></div>
+    <div id="liveBar" hidden role="status">
+      <p id="liveState"></p>
+      <div class="row"><button id="liveOn" type="button" data-t="goOn" hidden></button><button id="liveEnd" type="button" class="ghost" data-t="end"></button></div>
+    </div>
+    <div id="review" hidden><p data-t="review"></p><ul id="reviewList"></ul><p id="reviewSay"></p></div>
+  </div>
   <p class="fine" data-t="fine"></p>
 </section>
 <script src="sidepanel.js"></script>
+<script type="module" src="panel-live.js"></script>
 </body>
 </html>

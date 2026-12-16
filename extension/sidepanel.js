@@ -9,11 +9,15 @@ const T = zh ? {
   hi: "在当前网页上与 Odelia 一起办事", hiP: "用您的快哉账号邮箱登录，我们会发送一个验证码。", send: "发送验证码", verify: "登录", out: "退出",
   start: "开始", stopB: "停止", fine: "Odelia 只在您打开的标签页上操作。提交、付款、发送和同意前都会先问您；密码、验证码、银行卡、证件号码和人机验证由您亲自完成。",
   task: "要 Odelia 做什么？例如：在这个网站上填好营业执照续期表，提交前让我确认。", approve: "批准", skip: "跳过", cont: "继续", answer: "回复", stopped: "已停止。",
+  live: "实时办理", liveP: "Odelia 看着这个网页、听您说话，并边说边帮您填写。按两次 Esc 结束。", listening: "Odelia 在听，也在看这个网页。", connecting: "正在连接……", paused: "已暂停：您在操作页面。开口说话或点击“继续”，Odelia 就接着做。", goOn: "继续", end: "结束", ended: "实时办理已结束。",
+  review: "提交前请核对 Odelia 填写的内容：", micAsk: "需要使用麦克风。已打开一个新标签页，请在那里允许麦克风，然后回到这里再点“实时办理”。", noMic: "没有找到麦克风。", notWeb: "请先打开一个网页，例如纽约市的网上执照办理页面。", wait: "这一步需要您亲自完成，已在页面上圈出。",
   noAcct: "这个邮箱还没有快哉账号。请先在 placetta.com 注册。", codeSent: "验证码已发送到 ", bad: "验证码不对或已过期。", err: "出了点问题：", done: "完成：", noWs: "这个账号还没有工作区。", captcha: "登录需要人机验证。请在 placetta.com 登录一次后再试。",
 } : {
   hi: "Work with Odelia on the page you have open", hiP: "Sign in with your Placetta email. We'll send you a code.", send: "Send code", verify: "Sign in", out: "Sign out",
   start: "Start", stopB: "Stop", fine: "Odelia works only in the tab you have open. She asks before anything is filed, paid, sent or agreed to; passwords, codes, cards, ID numbers and CAPTCHAs are yours to enter.",
   task: "What should Odelia do? For example: fill in the license renewal on this site and let me check before it's submitted.", approve: "Approve", skip: "Skip", cont: "Continue", answer: "Reply", stopped: "Stopped.",
+  live: "Live", liveP: "Odelia watches this page, listens to you and fills it in as you talk. Press Esc twice to end.", listening: "Odelia is listening and watching this page.", connecting: "Connecting…", paused: "Paused: you have the page. Speak, or press Go on, and Odelia carries on.", goOn: "Go on", end: "End", ended: "The live session ended.",
+  review: "Check what Odelia filled before you submit:", micAsk: "Odelia needs the microphone. A new tab opened: allow the microphone there, then come back and press Live again.", noMic: "No microphone was found.", notWeb: "Open a web page first, such as NYC's online licensing page.", wait: "This step is yours, and it's circled on the page.",
   noAcct: "There's no Placetta account for that email. Sign up at placetta.com first.", codeSent: "Code sent to ", bad: "That code is wrong or has expired.", err: "Something went wrong: ", done: "Done: ", noWs: "This account has no workspace yet.", captcha: "Sign-in needs a human check. Sign in once at placetta.com, then try again.",
 };
 const $ = (id) => document.getElementById(id);
@@ -140,3 +144,6 @@ $("taskForm").onsubmit = async (e) => {
 };
 
 store.get().then((s) => { S = s; show(); });
+
+/* live mode (panel-live.js) uses the same sign-in, workspace and log */
+window.odeliaPanel = { api, say, T, zh, ws: () => $("ws").value, busy: () => running };

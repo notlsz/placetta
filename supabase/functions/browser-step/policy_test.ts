@@ -1,5 +1,5 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { commitEl, judge, pageForModel, readAction, readPage, secretEl, type Page } from "./policy.ts";
+import { commitEl, judge, judgeLive, ownerStep, pageForModel, readAction, readLiveAction, readPage, secretEl, type El, type Page } from "./policy.ts";
 
 const page = (over: Partial<Page> = {}): Page => ({
   url: "https://www.sos.ca.gov/", title: "Business filing", text: "File your Statement of Information.",
@@ -67,4 +67,41 @@ Deno.test("Odelia never types a password, a code, a card or an ID number in any 
   for (const label of ["Account holder name", "Name on card", "Email address for your account", "EIN", "Federal Employer Identification Number (FEIN)", "Tax ID", "Card type", "Username", "企业名称", "Phone number"]) {
     assert(!secretEl({ i: 9, tag: "input", label }), label);
   }
+});
+
+/* live: Odelia acting by voice on NYC's Online Licensing (Accela Citizen Access); the labels below are that system's
+   standard ones as Accela ships them, not read from the live NYC portal (it refuses automated readers) */
+const aca = (els: El[]): Page => ({ url: "https://a816-hlst.nyc.gov/CitizenAccess/Cap/CapApplyDisclaimer.aspx", title: "NYC Online Licensing", text: "", els });
+const el = (i: number, label: string, over: Partial<El> = {}): El => ({ i, tag: "input", type: "text", label, ...over });
+Deno.test("live: ordinary fields, choices and wizard buttons are Odelia's", () => {
+  const p = aca([el(1, "Business Name: *"), el(2, "Trade Name (DBA):"), el(3, "Borough:", { tag: "select", type: undefined }), el(4, "Continue Application »", { tag: "a", type: undefined }),
+    el(5, "Seating: Outdoor seating", { type: "checkbox" }), el(6, "Next", { tag: "button", type: "submit" })]);
+  for (const a of [{ kind: "fill", i: 1, text: "Lotus Tea LLC" }, { kind: "fill", i: 2, text: "Lotus Tea" }, { kind: "choose", i: 3, option: "Queens" }, { kind: "click", i: 4 }, { kind: "tick", i: 5, on: true }, { kind: "click", i: 6 }, { kind: "point", i: 1, note: "here" }, { kind: "scroll", dir: "down" }] as const) {
+    assert("go" in judgeLive(a, p), JSON.stringify(a));
+  }
+});
+Deno.test("live: the owner's steps are never Odelia's, not even after a yes: she points at them", () => {
+  const p = aca([el(1, "I have read and accepted the above terms.", { type: "checkbox" }), el(2, "Signature: type your full name to sign"), el(3, "Food Protection Certificate (upload)", { type: "file" }),
+    el(4, "Password *", { type: "password" }), el(5, "Check Out »", { tag: "a", type: undefined }), el(6, "Submit Application", { tag: "button", type: "submit" }),
+    el(7, "Create an Account", { tag: "a", type: undefined }), el(8, "I certify under penalty of perjury that the above is true", { type: "checkbox" }), el(9, "Pay Fees", { tag: "button", type: "button" }),
+    el(10, "本人已阅读并同意上述条款", { type: "checkbox" }), el(11, "签名"), el(12, "Social Security Number")]);
+  const want: [unknown, string][] = [[{ kind: "tick", i: 1, on: true }, "attest"], [{ kind: "fill", i: 2, text: "Jim Lau" }, "sign"], [{ kind: "click", i: 3 }, "upload"], [{ kind: "fill", i: 4, text: "x" }, "secret"],
+    [{ kind: "click", i: 5 }, "pay"], [{ kind: "click", i: 6 }, "submit"], [{ kind: "click", i: 7 }, "account"], [{ kind: "tick", i: 8, on: true }, "attest"], [{ kind: "click", i: 9 }, "pay"],
+    [{ kind: "click", i: 10 }, "attest"], [{ kind: "fill", i: 11, text: "刘" }, "sign"], [{ kind: "fill", i: 12, text: "123-45-6789" }, "secret"], [{ kind: "fill", i: 1, text: "yes" }, "attest"]];
+  for (const [a, step] of want) {
+    const v = judgeLive(a as never, p);
+    assert("guide" in v && v.guide.step === step && v.guide.say.en.length > 0 && v.guide.say.zh.length > 0, `${JSON.stringify(a)} -> ${JSON.stringify(v)}`);
+  }
+});
+Deno.test("live: a CAPTCHA, a missing element or a non-web address stops; the tool calls are read strictly", () => {
+  const p = { ...aca([el(1, "Business Name")]), markers: ["g-recaptcha"] };
+  assertEquals((judgeLive({ kind: "fill", i: 1, text: "x" }, p) as { reason: string }).reason, "captcha");
+  assertEquals((judgeLive({ kind: "click", i: 9 }, aca([])) as { reason: string }).reason, "bad_action");
+  assertEquals((judgeLive({ kind: "open", url: "javascript:alert(1)" }, aca([])) as { reason: string }).reason, "unsafe_url");
+  assert("go" in judgeLive({ kind: "open", url: "https://a816-hlst.nyc.gov/CitizenAccess/" }, aca([])));
+  assertEquals(readLiveAction("fill", { i: 2, text: "Lotus" }), { kind: "fill", i: 2, text: "Lotus" });
+  assertEquals(readLiveAction("fill", { i: "x", text: "Lotus" }), null);
+  assertEquals(readLiveAction("pay", { i: 2 }), null);
+  assertEquals(readLiveAction("tick", { i: 3 }), { kind: "tick", i: 3, on: true });
+  assertEquals(ownerStep(el(1, "Business Name"), "click"), null);
 });
