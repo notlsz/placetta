@@ -379,7 +379,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   two processed food pages, with the founder, and Seychelles's three). None lost, none set back. Not widened: the
   00:48 run widened today. Every suite passed with the change: sectors, agent, lessons (714 properties), home,
   smart, edges, invariants, jurisdictions, registry, accuracy, 905 deno tests, the type check, the build, the leak
-  check and test:seo (268); the guides, their dates and the landing's re-read day were rebuilt. "Production probe
+  check and test:seo (268); the guides, their dates and the landing's re-read day were rebuilt. Another session
+  pushed twice during the run: its first three commits (Odelia's undo by name, Zoe Atkin's story) were merged and
+  every suite run again on the merged tree; its last (7d5aade3b, the landing and news pages only) was merged and
+  the checks that read the site run again (test:seo, test:agent, the type check, seo --check). "Production probe
   failing" (#263) stays open, as the line below says.
 - 2026-12-16, the fixing task (00:48 UTC): one source sentence had left its page and is read again; nothing in the
   walk stopped. No watch or walk issue open; CI was green on main at the start (ea27b66bd, the newest run), and the
