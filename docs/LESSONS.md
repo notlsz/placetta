@@ -13294,3 +13294,16 @@ Cantonese in Traditional characters). The tests listed the words the writer thou
 **Rule.** A new reader of what an owner says starts from the nearest reader that already exists (its fold, its
 fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
 Cantonese, with the particles people end them with.
+
+## 2026-12-16: the site's header, dropped into the news pages, took the page's own `.cta` style
+
+**What happened.** The ten news pages were given the header every other page uses. Its "Get my plan" link has the
+class `cta`, and each news page already styled `.cta` for its closing call to action, so the link fell 30px below the
+header's row and grew margins. Seen in the first screenshot, before any push.
+
+**Why.** A shared part was pasted into pages with their own bare class names.
+
+**The fix.** The news pages' rule is now `div.cta`, which the header's link can't match.
+
+**Rule.** Before a shared part goes into a page, list the part's class names and search the page's own styles for
+each; then screenshot the part itself at 1280 and 375, closed and open.

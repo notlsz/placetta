@@ -4961,7 +4961,7 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 
 /* Zoe Atkin's feature after the partners (Dec 16, like Anthropic's customer stories): one soft card, her photo bleeding
    to its edge with where it was taken, a large serif headline, her three titles under drawn icons, one dark button */
-.za26c{display:grid;background:#EFF1F4;border-radius:32px;overflow:hidden;isolation:isolate}
+.za26c{display:grid;background:var(--card,#F2F1EF);border-radius:32px;overflow:hidden;isolation:isolate}
 .za26p{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#dfe7f2}
 .za26p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .za26c:hover .za26p img{transform:scale(1.03)}
@@ -5000,7 +5000,7 @@ html.hv body #does .ft-g{display:grid!important;grid-template-columns:minmax(0,1
 html.hv body #does .ft-c{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"h" "p" "s";align-items:start;gap:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
 html.hv body #does .ft-c h3{grid-area:h;margin:0!important;font-size:clamp(28px,3vw,40px)!important;line-height:1.08!important;letter-spacing:-.02em!important;text-wrap:balance}
 html.hv body #does .ft-c p{grid-area:p;display:block!important;margin:16px 0 28px!important;max-width:38ch!important;font-size:17px!important;line-height:1.55!important;color:var(--ink2)!important;text-wrap:pretty}
-html.hv body #does .ft-s{grid-area:s;margin:0!important;aspect-ratio:16/10!important;padding:clamp(14px,2.4vw,32px) 0 0 clamp(14px,2.4vw,32px);border-radius:24px!important;background:#EFF1F4!important;box-shadow:none!important;overflow:hidden!important}
+html.hv body #does .ft-s{grid-area:s;margin:0!important;aspect-ratio:16/10!important;padding:clamp(14px,2.4vw,32px) 0 0 clamp(14px,2.4vw,32px);border-radius:24px!important;background:var(--card)!important;box-shadow:none!important;overflow:hidden!important}
 html.hv body #does .ft-s img{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover!important;object-position:0 0!important;border-radius:10px 0 0 0;box-shadow:0 24px 48px -28px rgba(15,27,51,.35)}
 @media (min-width:1024px){
   html.hv body #does .ft-c{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;grid-template-areas:"h s" "p s";column-gap:clamp(48px,6vw,96px)!important;align-items:center}
@@ -5010,7 +5010,22 @@ html.hv body #does .ft-s img{width:100%!important;height:100%!important;max-widt
 }
 html[lang^="zh"].hv body #does .ft-c p{max-width:24em!important}
 /* the partners: light cards and black logos, a row that vouches without shouting */
-html.hv body #partners .pt97c{--ink:#0F1B33;--ink2:#5B6378;--muted:#6B6F7A;background:#EFF1F4!important;color:var(--ink)!important}
+html.hv body #partners .pt97c{--ink:#0F0E0D;--ink2:#56534D;--muted:#6D6B65;background:var(--card)!important;color:var(--ink)!important}
 html.hv body #partners .pt97l img{filter:brightness(0)!important;opacity:.88}
 html.hv body #partners .pt97c h3,html.hv body #partners .pt97a{color:var(--ink)!important}
 @media (max-width:767px){html.hv body #does .ft-s{aspect-ratio:4/3!important}html.hv body #does .ft-s img{width:165%!important;height:auto!important;object-fit:initial!important}}
+
+/* land18 (2026-12-16, "update the visual ui", landing to 9). Commitments and Security read as one trust card, Sierra's
+   way of keeping trust in one place: the two sections stay whole (every word, every control) and share one soft
+   ground, the card the Zoe feature and the partners already use. The hero loses "See it working" from 1024px up,
+   where the working product already rises out of the hero's lower edge right under it. */
+html.hv body main>#commitments#commitments#commitments{padding-block:clamp(64px,8vw,104px) 0!important;margin:0!important;background:none!important}
+html.hv body main>#security#security#security{padding-block:0 clamp(72px,9vw,120px)!important;margin:0!important;background:none!important}
+html.hv body #commitments .ctr,html.hv body #security .ctr{position:relative;isolation:isolate;padding-inline:calc(var(--hv-pad) + clamp(24px,4.4vw,64px))!important}
+html.hv body #commitments .ctr{padding-block:clamp(36px,5vw,64px) clamp(24px,3vw,36px)}
+html.hv body #security .ctr{padding-block:clamp(24px,3vw,36px) clamp(36px,5vw,64px)}
+html.hv body #commitments .ctr::before,html.hv body #security .ctr::before{content:"";position:absolute;z-index:-1;inset:0 var(--hv-pad);background:var(--card)}
+html.hv body #commitments .ctr::before{border-radius:32px 32px 0 0}
+html.hv body #security .ctr::before{border-radius:0 0 32px 32px}
+@media (max-width:767px){html.hv body #commitments .ctr::before{border-radius:24px 24px 0 0}html.hv body #security .ctr::before{border-radius:0 0 24px 24px}}
+@media (min-width:1024px){html.hv body .hero.l10 .stalt{display:none!important}}
