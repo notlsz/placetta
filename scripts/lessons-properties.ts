@@ -84,7 +84,7 @@ import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
 import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
@@ -414,6 +414,35 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     // that proof-read calls it unread by length (its own older rule); only the sweep's verdict is asked of it
     const pyOk = t === "The program has ended." ? true : is === want;
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+// 2026-12-16: Mississippi's MDES took its systems offline after an attack and answered every address of its site with
+// "MDES Services are Offline". The re-read kept the sentence (the notice is short), but the nightly sweep had no rule
+// for a site that says it is down and called the unemployment tax rule changed, high, two nights running. A site's own
+// notice that it is down is a page not read in both readers, by its words and not its length: quiet while the sentence
+// is fresh, a person sent three weeks before it lapses. A long real page that mentions an outage is still read.
+{
+  const NOTICE = "Important Update MDES Services are Offline MDES has identified a coordinated cyberattack targeting its unemployment insurance system. Our IT team quickly identified the activity and took the unemployment system offline as a precaution to protect the system and its users. The unemployment system will remain unavailable until further notice while this investigation continues.";
+  const PAD = "An equal opportunity employer and program, MDES has auxiliary aids and services available upon request to those with disabilities. ".repeat(14);
+  const REAL = "Employers report wages each quarter and pay unemployment tax on the first $14,000 paid to each worker. ".repeat(70);
+  const cases: [string, string, boolean][] = [
+    ["Mississippi's notice, as served", NOTICE, true],
+    ["the same notice on a longer page, held by its words", `${NOTICE} ${PAD}`, true],
+    ["a site that is offline for now", `Our website is temporarily offline. ${PAD}`, true],
+    ["a portal that is offline", `The licensing portal is currently offline. We apologize for the inconvenience. ${PAD}`, true],
+    ["a long real page that mentions an outage", `${REAL} In 2024 the old system was taken offline and replaced.`, false],
+    ["a real page with none of those words", `Employer FAQs ${PAD} Wage reports are due by the last day of the month after the quarter.`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.walled(t)) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's own notice that it is down is a page not read in both readers, quiet while the sentence is fresh and a person's three weeks before it lapses", cases.map((c, i) => [...c, got[i]] as const), ([name, t, want, is]) => {
+    const proof = (checked: string) => ({ id: "ms-mdes-ui", url: "https://www.mdes.example.gov/employer-faqs/", quote: "A Status Report (Form UI-1) must be completed online or submitted to your local tax field representative.", checked });
+    const page = { status: 200, text: `<html><head><title>Important Update</title></head><body><p>${t}</p><script>window.x=1</script></body></html>` };
+    const fresh = sweepFinding(proof("2026-12-13"), page, "2026-12-16"), old = sweepFinding(proof("2026-09-25"), page, "2026-12-16");
+    const sweepOk = want ? fresh?.kind === "unreachable" && fresh.severity === "low" && old?.kind === "unreachable" && old.severity === "medium" && /down/.test(old.repro)
+      : fresh?.kind === "drift" && fresh.severity === "high";
+    const held = sweepFinding(proof("2026-12-13"), { status: 200, text: `<p>${t} ${proof("").quote}</p>` }, "2026-12-16");
+    return (downPage(page.text) === want && is === want && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, proof-read walled ${is}, sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
