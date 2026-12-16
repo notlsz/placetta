@@ -7,7 +7,7 @@ export { connectAsk } from "./connectAsk";
 import { B, type Bi } from "./model";
 import { copyText } from "./clipboard";
 import { fmtAgo, fmtDay } from "./time";
-import { paceRunsOut } from "./allowance";
+import { paceRunsOut } from "./allowance.ts";
 import { Footer, I, Modal, Select } from "./ui";
 import { ACCENTS, applyAccent, readAccent, useTheme, type Theme } from "./hooks";
 import { IMPORT_PROMPT, PREFS, PROFILE, fileLabel, importMemory } from "./memory";
