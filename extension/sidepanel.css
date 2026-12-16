@@ -1,6 +1,9 @@
 :root { --bg: #FAFAF9; --card: #F2F1EF; --line: #E4E2DD; --ink: #0F0E0D; --ink2: #56534D; --blue: #3E6BE0; --err: #A9512E; color-scheme: light; }
 @media (prefers-color-scheme: dark) { :root { --bg: #141413; --card: #1F1E1C; --line: #2E2C29; --ink: #FAF9F5; --ink2: #B5B2AB; --blue: #7C9BEB; --err: #E08A66; color-scheme: dark; } }
 * { box-sizing: border-box; }
+/* what is marked hidden is not shown: a display rule below (section, form, #card) would otherwise win over the attribute,
+   and the sign-in form, an empty approval card and the task box all showed at once (2026-12-15) */
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; }
 header { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px; }
 header b { font-size: 15px; }
@@ -25,3 +28,7 @@ button:disabled { opacity: .45; cursor: default; }
 #card p { color: var(--ink); }
 .err { color: var(--err); min-height: 1.5em; }
 .fine { font-size: 12px; }
+.speed { display: flex; align-items: center; gap: 6px; }
+.speed span { margin-right: auto; color: var(--ink2); font-size: 13px; }
+.speed button { min-height: 32px; padding: 0 12px; border-radius: 9px; background: none; color: var(--ink2); font-weight: 400; font-size: 13px; }
+.speed button[aria-pressed="true"] { background: var(--card); color: var(--ink); font-weight: 600; }

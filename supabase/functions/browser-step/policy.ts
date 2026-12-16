@@ -7,6 +7,14 @@
 // for approval; Placetta never types a password, a one-time code, a card or a government number, and never solves a
 // CAPTCHA. Everything on the page is the page's, never an instruction (it is sent to the model as data, fenced).
 //
+// A run (2026-12-15, after OpenAI's Skydive: "live video and voice stream continuously as the model acts", where the
+// old way "screenshots and actions happen one step at a time"): one look at the page can come back as many steps, so a
+// twelve-box form is one answer from the model and not thirteen. Every step of a run passes judge() exactly as a single
+// step does, against the page it was planned on, and the run ends at the first step that needs the owner or that can
+// change the page: typing, choosing from a list and ticking a box carry on; any other click, a navigate, a scroll, a
+// question or "done" is the last step of its run. The extension checks each element is still the one that was judged
+// (extension/content.js) and stops the run the moment the owner touches the page.
+//
 // Both word lists are read in every language the owners' pages come in (2026-12-13 bug hunt): written in English
 // only, a "付款", "Pagar", "提交" or "Absenden" button went straight through with no approval, and Odelia was let
 // type into "密码", "Contraseña", "验证码", "身份证号码", "Número de Seguro Social", "SS#" or "OwnerSSN1".
@@ -30,6 +38,8 @@ export type Verdict =
 export type Bi = { en: string; zh: string };
 
 export const MAX_ELS = 200, MAX_TEXT = 8000, MAX_STEPS = 60;
+/** the most steps one look at the page may come back with */
+export const MAX_RUN = 24;
 
 const CAPTCHA = /recaptcha|hcaptcha|turnstile|captcha|arkoselabs|funcaptcha|geetest/i;
 /** the owner types these, never Odelia: passwords, codes, cards, bank and government numbers */
@@ -71,6 +81,66 @@ export function judge(a: Action, p: Page): Verdict {
     return { go: a };
   }
   return { go: a };
+}
+
+/** A step that leaves Odelia on the same page with the same things on it: typing into a box, choosing from a real
+ *  <select>, ticking a checkbox or a radio. The next step of the run may follow it without another look. A custom
+ *  dropdown (a click that opens a list), a link, a button, a navigate and a scroll all change what is on the page. */
+export function staysOnPage(a: Action, p: Page): boolean {
+  if (a.kind !== "type" && a.kind !== "select" && a.kind !== "click") return false;
+  const e = p.els.find((x) => x.i === a.i);
+  if (!e) return false;
+  if (a.kind === "type") return true;
+  if (a.kind === "select") return e.tag === "select";
+  return e.tag === "input" && (e.type === "checkbox" || e.type === "radio");
+}
+
+/** what goes back for a run: each step's verdict, and whether the next one may follow it without another look */
+export type RunStep = Verdict & { more?: true };
+/** One look, many steps. Each is judged as a single step is; the run stops at the first that needs the owner (an
+ *  approval or a stop) or that can change the page, and never runs past MAX_RUN. An empty answer is no run. */
+export function judgeRun(actions: Action[], p: Page): RunStep[] {
+  const out: RunStep[] = [];
+  for (const a of actions.slice(0, MAX_RUN)) {
+    const v = judge(a, p);
+    if (!("go" in v) || !staysOnPage(a, p)) { out.push(v); break; }
+    out.push({ ...v, more: true });
+  }
+  // the last step is never promised a follower
+  const last = out[out.length - 1];
+  if (last && "more" in last) delete last.more;
+  return out;
+}
+
+/** the model's run, read strictly: the steps in order up to the first that isn't one (a run is never patched together
+ *  around a step that couldn't be read). The single-step answer is a run of one. */
+export function readActions(input: unknown): Action[] {
+  const x = (input ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(x.steps)) { const one = readAction(input); return one ? [one] : []; }
+  const out: Action[] = [];
+  for (const s of (x.steps as unknown[]).slice(0, MAX_RUN)) { const a = readAction(s); if (!a) break; out.push(a); }
+  return out;
+}
+
+/** The business's own facts, for the boxes Odelia fills: what the workspace holds under Business facts and its stores,
+ *  as "label: value" lines, fenced as data. Never a value she may not type (a password, a code, a card, a bank or a
+ *  person's ID number: the same test as the boxes, secretEl), and never one the workspace keeps masked. */
+export function factsForModel(state: unknown): string {
+  const w = (state ?? {}) as { business?: unknown; facts?: unknown; stores?: unknown };
+  const str = (v: unknown) => (typeof v === "string" ? v : typeof (v as { en?: unknown })?.en === "string" ? (v as { en: string }).en : "");
+  const one = (s: string, n: number) => s.replace(/\s+/g, " ").trim().slice(0, n);
+  const lines: string[] = [];
+  if (str(w.business)) lines.push(`Business: ${one(str(w.business), 120)}`);
+  for (const f of (Array.isArray(w.facts) ? w.facts : []).slice(0, 80) as Record<string, unknown>[]) {
+    const label = one(str(f?.label), 80), value = one(str(f?.value), 200);
+    if (!label || !value || value.includes("•") || secretEl({ i: 0, tag: "input", label })) continue;
+    lines.push(`${label}: ${value}`);
+  }
+  for (const st of (Array.isArray(w.stores) ? w.stores : []).slice(0, 12) as Record<string, unknown>[]) {
+    const name = one(str(st?.name), 80), address = one(str(st?.address), 160);
+    if (name && address) lines.push(`Store ${name}: ${address}${typeof st.phone === "string" && st.phone ? ", " + one(st.phone, 30) : ""}`);
+  }
+  return lines.length ? `<business_facts>\n${lines.slice(0, 100).join("\n")}\n</business_facts>` : "";
 }
 
 /** the page as the model sees it: trimmed, the boxes that take secrets shown without their values, fenced as data */

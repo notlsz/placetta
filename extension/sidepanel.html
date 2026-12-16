@@ -29,6 +29,12 @@
     <textarea id="task" rows="3" required></textarea>
     <div class="row"><button id="go" data-t="start"></button><button id="stop" type="button" class="ghost" data-t="stopB" hidden></button></div>
   </form>
+  <div id="speed" class="speed" role="group" aria-labelledby="speedL">
+    <span id="speedL" data-t="speed"></span>
+    <button type="button" data-speed="careful" data-t="careful" aria-pressed="false"></button>
+    <button type="button" data-speed="normal" data-t="normal" aria-pressed="true"></button>
+    <button type="button" data-speed="fast" data-t="fast" aria-pressed="false"></button>
+  </div>
   <p class="fine" data-t="fine"></p>
 </section>
 <script src="sidepanel.js"></script>

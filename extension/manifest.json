@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Placetta: Odelia in Chrome",
   "short_name": "Odelia",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Odelia, Placetta's agent, works on the page you have open: agency portals, forms and filings. You approve every file, pay and send.",
   "minimum_chrome_version": "116",
   "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
