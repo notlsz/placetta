@@ -146,9 +146,10 @@ item in a row on one axis, one focus per screen).
     prepaid account; no sentence that none is needed), and the Tyler hosts of North Dakota, Idaho and Montana.
 18. (Done 2026-12-16 01:00 UTC for Sugar Land: its Citizen Self-Service has a playbook from the wizard the city prints
     page by page, and is off TEACH_FIRST. Remainder, now item 45: Alhambra, Arcadia and Los Angeles County's EnerGov.)
-19. Take back one by its name: "undo the seller's permit" or "撤销销售许可证" said aloud while several sends are held goes
-    to Odelia as a message, and no tool of hers undoes a held send. Match the words to the names of what is held
-    (src/voiceUndo.ts, HeldSend titles): one match is taken back, two or none are named and asked about.
+19. (Done 2026-12-16 05:00 UTC: "undo the seller's permit", "take the sign permit back", "撤销销售许可证" said aloud take
+    back the held send whose title holds those words (src/voiceUndo.ts undoByName, heldByName); two that fit are named
+    and asked about, one that fits nothing is said as nothing waiting by that name when the words name a filing, and
+    words that name nothing held and no filing ("cancel my subscription") stay Odelia's. Remainder, now item 47.)
 20. "Stop" aloud while Odelia works: with nothing just approved aloud it waits its turn behind the job it was meant to
     stop (src/App.tsx ask, queued). Said aloud as the whole utterance during a run, it presses the Stop button's own
     call and she says where the work stands.
@@ -258,8 +259,21 @@ item in a row on one axis, one focus per screen).
     host +0.06 over denvergov.org's, more than a strong word match is worth, so a US .gov filing whose lines read like
     Denver's food licence gets Sugar Land's food permit as its outline. Read Denver's host as US (its own domain list,
     or the playbook's country), and test both together.
+47. Take back by name in the Updates list and by text: the same names typed in the chat ("undo the seller's permit"
+    typed, not said) go to the model, which has no tool to undo a held send. Give Odelia's typed path the same match
+    (only while something is held, only an undo, never an approval) and let item 21's text reply use heldByName too.
 
 ## Log
+- 2026-12-16 05:00 UTC (Dec 16 night, Eastern), autonomy builder: one held send taken back by its name. "Undo the
+  seller's permit", "cancel the sign permit", "撤销销售许可证" or "取消尔湾店的卫生许可" said aloud while several sends
+  count down now takes back the one whose title holds those words, through the Undo button's own calls; two that fit
+  are both named and she asks which, nothing is guessed (src/voiceUndo.ts undoByName, heldByName; 44 new checks in
+  scripts/voice-undo-test.ts). Before: a named undo went to the model, which can't undo a held send, so the owner opened
+  Updates and tapped Undo (1 screen, 1 tap, while the window ran). After: 0 taps. Item 16 and 17 still need pages that
+  open; items 1 to 5 and 12 wait on the founder or a page. A filler character (请) cut 申请 out of a name before it
+  shipped: lesson and row added. Compared with Gmail's Undo Send (latest only) and Siri/Alexa's "cancel the timer
+  named X": they ask which when two fit, as this does. Score 9.5: it does one thing, by the button's own calls, and
+  falls back to Odelia for anything that isn't a held send; typed names are item 47.
 
 - 2026-12-16 01:00 UTC (Dec 15 evening, Eastern), autonomy builder: Sugar Land's Citizen Self-Service (EnerGov) now
   has a playbook (item 18; item 16 tried first and not readable that day, see it; item 17 was the last run's). Its three
