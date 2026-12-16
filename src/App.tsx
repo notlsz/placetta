@@ -22,6 +22,7 @@ import { saidUndo, undoByName, undoAloud, undoApplies, type HeldSend, type SaidU
 import { saidStop, stoppedSaid } from "./voiceStop";
 import { finishWork, stampFilings } from "./finish";
 import { cardFiles, SENDS_MAIL } from "./sendFiles";
+import { replyBody, replyFiling, replyRefused, replySaid } from "./agentReply";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
@@ -1290,7 +1291,19 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       if (gone) { say(lang === "zh" ? "要发送的文件已不在“文件”中。请让 Odelia 重新起草。尚未发送任何内容。" : "A file it sends is no longer in Documents. Ask Odelia to draft it again. Nothing was sent."); return; }
       // only the owner's own mailbox can carry the files, and a reply that says "attached" must not go without them: said
       // at the tap, before the undo window, and the card stays until one is connected
-      if (files.length && !mail) { say(lang === "zh" ? `这封邮件附有${files.map(d => d.name).join("、")}。请先在“设置”中连接邮箱，然后再批准。尚未发送任何内容。` : `This one carries ${files.map(d => d.name).join(", ")}. Connect your email in Settings, then approve it. Nothing was sent.`); return; }
+      // with no mailbox, a reply to the agency about a filing made as their agent goes from Odelia's address, held for the
+      // undo window on the filing (src/agentReply.ts); anything else waits for the mailbox, and says why
+      if (files.length && !mail) {
+        const inLang = (x: Bi) => lang === "zh" ? x.zh : x.en, names = files.map(d => d.name), fid = cloud ? replyFiling(a, filingsRef.current) : null, req = replyBody(a, files);
+        if (!cloud || !fid || !req) { say(inLang(replyRefused(null, names))); return; }
+        try {
+          const { reply } = await api.replyAsAgent(cloud.wsId, fid, req);
+          setWs(x => audit("you", B("Approved; Odelia sends it as your agent", "已批准，Odelia 以代理人身份发送"), a.title, same(reply.to))(dropApproval(id)(x)));
+          say(inLang(replySaid(reply)));
+          void refresh();
+        } catch (e) { const er = e as api.ApiError; say(inLang(replyRefused(er?.code === "forbidden" ? B(er.message, er.message_zh ?? er.message) : null, names))); }
+        return;
+      }
       if (holdFirst(a, sig)) return;
       const to = a.data?.find(f => f.id === "to")?.value ?? "", body = a.data?.find(f => f.id === "msg")?.value ?? "";
       const subject = a.data?.find(f => f.id === "subject")?.value || a.title.en;

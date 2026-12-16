@@ -157,10 +157,12 @@ item in a row on one axis, one focus per screen).
 21. (Done 2026-12-16 13:00 UTC: "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's
     permit") texted from an owner's verified number takes a held send back with the Undo button's own step, for an owner
     of that workspace only (supabase/functions/_shared/text_undo.ts, src/textUndo.ts). Remainder, now items 50 and 51.)
-22. A reply with files from an owner with no mailbox connected: the card can't go until they connect one, since only
-    their own mailbox carries it (src/App.tsx approve). The agency outbox already sends from Odelia's address under the
-    agent authorization; let the owner's tap on that one card send it the same way, held for the undo window, without
-    widening what goes unasked (agency_outbox_add refuses a filing with no authorization, so it needs a migration).
+22. (Done 2026-12-16 17:00 UTC: an owner's tap on a reply card that carries files, with no mailbox connected, sends it
+    from Odelia's address as the business's agent when the filing went in under their agent authorization: the file
+    function's reply action queues it in the agency outbox (agency_outbox_add, no migration: the database's own check of
+    the authorization stands), held for the undo window with Undo on the filing, only back to the agency's own address
+    that wrote about that filing and only with this workspace's Documents (supabase/functions/file/reply.ts,
+    src/agentReply.ts). Remainder, now item 52: the card with no authorization behind it.)
 23. The question in the notice: when an agency asks for what only the owner can give, the text says "Action needed" and
     the question ("the notarized affidavit") is a second Update, seen only in the app. Say it in the first one
     (monitor/stage.ts stageAlert reads the filing's note; setting the note also starts monitor's agencyAsks, so pass the
@@ -280,7 +282,34 @@ item in a row on one axis, one focus per screen).
     read as about the send, answer it as an undo and ask whether they also meant to stop texts, else keep the opt-out
     and say in the approval text to reply 撤销.
 
+52. The reply card when the filing has no agent authorization: the owner with no mailbox still has to connect one before
+    a reply with files can go. Where the business hasn't signed the agent packet, say so on the card before the tap
+    ("Sign the agent authorization once and Odelia sends replies like this herself") with the packet one tap away
+    (src/agentPacket.ts), so the choice is the mailbox or the packet, not a refusal after the tap. Read the card's filing's
+    agent_auth into the Filing type the app loads (src/cloud/api.ts) to know it before the tap.
+53. A reply with files under Autopilot: carry_run sends an answer as the agent without the owner only when every ask is
+    answered from Documents and nothing needs a look (answerRoute's check); a reply Odelia drafted after review_documents
+    confirmed the file still waits for the tap. Let a reply whose files review_documents confirmed go the agent's way
+    under Autopilot's limits, held for the undo window, the owner told after.
+
 ## Log
+- 2026-12-16 17:00 UTC (Dec 16 noon, Eastern), autonomy builder: a reply with files goes without the owner's mailbox
+  (item 22; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asks for a
+  paper and Odelia drafts the reply with the file on it, an owner with no mailbox connected used to be told "Connect your
+  email in Settings, then approve it" and the card waited. Now their tap sends it from Odelia's address as the
+  business's agent when the filing went in under their agent authorization: the file function's new reply action
+  queues it in the agency outbox (agency_outbox_add, whose own check of the authorization stands; no migration), held
+  for the undo window with Undo on the filing's timeline, and she says to whom, from whose address and for how long Undo
+  lasts. It goes only back to the agency's own address that wrote about that very filing (its verified mail, not held
+  back, on the agency's domain or a government sender: the bar Odelia's own answers meet) and only with this
+  workspace's Documents; a second tap on the same card is one send; anything refused keeps the card and says why
+  (supabase/functions/file/reply.ts, src/agentReply.ts; 11 server checks in file/reply_test.ts, 3 of them end to end on
+  the stand-in database, and 19 in scripts/agent-reply-test.ts). Before: connect a mailbox (Settings, a sign-in, 3
+  screens) and come back to tap. After: 1 tap. Compared with Lindy's and Poke's agents, which send from their own
+  address when yours isn't connected, and Harvey's and Decagon's held sends. No screen changed (one line of what she
+  says), so no screenshots or fit-check. test:ci-local: 67 of 68, the browser-extension suite needs a Playwright browser
+  this sandbox doesn't have (CI runs it). Score 9: a filing with no agent authorization still waits for a mailbox, and
+  the owner learns which path a card takes only after the tap: items 52 and 53.
 - 2026-12-16 13:00 UTC (Dec 16 morning, Eastern), autonomy builder: undo by text (item 21; items 1 to 5, 12, 16 and 17
   still wait on the founder, a key or a page that opens). An owner who approved, in the app, from a text's link or with
   "YES 4821", now replies "undo", "don't send it", "撤销", "undo all" or one by its name ("undo the seller's permit",

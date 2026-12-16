@@ -41,6 +41,7 @@ import { voiceStopTests } from "./voice-stop-test";
 import { registryProposalTests } from "./registry-proposal-test";
 import { textApproveTests } from "./text-approve-test";
 import { textUndoTests } from "./text-undo-test";
+import { agentReplyTests } from "./agent-reply-test";
 import { agentAuthorityTests } from "./agent-authority-test";
 import { vellumTests } from "./vellum-test";
 import { bakery as replicaBakery, replicateTests } from "./replicate-test";
@@ -4591,6 +4592,7 @@ await agentAuthorityTests(ok, eq);
 vellumTests(ok, eq);
 await textApproveTests(ok, eq);
 await textUndoTests(ok, eq);
+agentReplyTests(ok, eq);
 replicateTests(ok, eq);
 
 {
