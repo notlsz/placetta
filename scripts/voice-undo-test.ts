@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { B } from "../src/bi";
 import { saidApprove } from "../src/voiceApprove";
-import { saidUndo, undoAloud, undoApplies, undoPick, type HeldSend, type Took, type VoiceBatch } from "../src/voiceUndo";
+import { heldByName, saidUndo, undoAloud, undoApplies, undoByName, undoPick, type HeldSend, type Took, type VoiceBatch } from "../src/voiceUndo";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -83,12 +83,50 @@ export async function voiceUndoTests(ok: Ok, eq: Eq) {
   eq(undone, ["a"], "the one on its way is waited for and taken back too");
   ok(/Taken back: File the a\. .*Not approved: File the b\./.test(s2.en), "both are told apart", s2.en);
 
+  console.log("\n# Undo by voice: one taken back by its name");
+  const named = (title: [string, string], key: string, at: number, where: HeldSend["where"] = "tab"): HeldSend => ({ key, where, title: B(...title), about: [key], at });
+  const seller = named(["File the seller's permit", "提交销售许可证"], "seller", 100), sign = named(["File the sign permit", "提交招牌许可证"], "sign", 200, "server");
+  const health = named(["File the health permit for the Irvine store", "提交尔湾卫生许可证"], "health", 150), health2 = named(["File the health permit for the Tustin store", "提交塔斯廷卫生许可证"], "health2", 160);
+  const name = (s: string) => undoByName(s)?.name ?? null;
+  for (const [s, n] of [["undo the seller's permit", "seller's permit"], ["Undo the seller’s permit.", "seller's permit"], ["cancel the sign permit", "sign permit"], ["don't send the sign permit", "sign permit"], ["Take the sign permit back", "sign permit"], ["please undo my seller's permit", "seller's permit"], ["recall the Irvine health permit", "irvine health permit"], ["撤销销售许可证", "销售许可证"], ["撤銷銷售許可證", "销售许可证"], ["把销售许可证撤回", "销售许可证"], ["别发招牌许可证", "招牌许可证"], ["取消尔湾店的卫生许可申请", "尔湾店的卫生许可"]] as const)
+    eq(name(s), n, `"${s}" names the one to take back`);
+  for (const s of ["undo", "undo that", "undo it", "undo all", "don't send it to the landlord", "撤销", "全部撤销", "stop the liquor license", "approve the seller's permit", "what does undo the seller's permit do?", "undo the " + "x".repeat(60), ""])
+    eq(name(s), null, `"${s}" names nothing`);
+  ok(saidUndo("undo the seller's permit") === null, "saidUndo itself still reads a named undo as a message (the name is decided against what is held)");
+  const pickNamed = (s: string, hs: HeldSend[]) => undoPick(undoByName(s)!, hs, null).map(h => h.key);
+  eq(pickNamed("undo the seller's permit", [seller, sign]), ["seller"], "the seller's permit, not the latest send");
+  eq(pickNamed("undo the sign permit", [seller, sign]), ["sign"], "the sign permit by its words");
+  eq(pickNamed("撤销销售许可证", [seller, sign]), ["seller"], "in Chinese too");
+  eq(pickNamed("取消尔湾店的卫生许可", [seller, health, health2]), ["health"], "a store's permit by the store's name, in Chinese");
+  eq(pickNamed("undo the Irvine health permit", [seller, health, health2]), ["health"], "and in English");
+  eq(pickNamed("undo the health permit", [seller, health, health2]), [], "two that fit: nothing is guessed");
+  eq(pickNamed("undo the liquor license", [seller, sign]), [], "one that fits nothing: nothing is taken");
+  eq(heldByName("sellers permits", [seller, sign]).map(h => h.key), ["seller"], "plural and possessive read as one word");
+  ok(undoApplies(undoByName("undo the seller's permit")!, [seller], null) && undoApplies(undoByName("undo the liquor license")!, [seller], null), "a name that fits, or one that names a filing, is an undo while something is held");
+  ok(!undoApplies(undoByName("undo the change to my hours")!, [seller, sign], null) && !undoApplies(undoByName("cancel my subscription")!, [seller], null) && !undoApplies(undoByName("取消订阅")!, [seller], null), "words that name nothing held and no filing stay Odelia's");
+  ok(!undoApplies(undoByName("undo the seller's permit")!, [], null), "with nothing held it's a message");
+  const n1 = await run(undoByName("undo the seller's permit")!, null, [seller, sign]);
+  eq(n1.undone, ["seller"], "only the named one goes through Undo");
+  ok(/^Taken back: File the seller's permit\./.test(n1.text.en) && /Still set to go: File the sign permit\./.test(n1.text.en) && /^已撤回：提交销售许可证/.test(n1.text.zh), "and she says which, and what is still going", n1.text);
+  const n2 = await run(undoByName("undo the health permit")!, null, [seller, health, health2]);
+  eq(n2.undone, [], "two that fit: nothing goes through Undo");
+  ok(/^Which one\? 2 waiting fit "health permit": File the health permit for the Irvine store; File the health permit for the Tustin store\. Say "undo" with more of its name, or "undo all"\. Also set to go: File the seller's permit\.$/.test(n2.text.en) && /^哪一项？有 2 项符合“health permit”/.test(n2.text.zh), "both are named and she asks which", n2.text);
+  const n3 = await run(undoByName("撤销酒类执照")!, null, [seller, sign]);
+  eq(n3.undone, [], "none that fit: nothing goes through Undo");
+  ok(/^Nothing waiting is called "酒类执照"\. Still set to go: File the seller's permit; File the sign permit\./.test(n3.text.en) && /^没有名为“酒类执照”的待发内容。仍将按时发出：提交销售许可证、提交招牌许可证。/.test(n3.text.zh) && !/[•·—]/.test(n3.text.en + n3.text.zh), "she says nothing is called that and names what waits", n3.text);
+  const n4 = await run(undoByName("undo the sign permit")!, null, [seller, sign], () => "gone");
+  ok(/Too late to take back: File the sign permit/.test(n4.text.en) && !/Taken back/.test(n4.text.en), "one that already went is never said to be back");
+  // said over the readback of a batch: the readback stops, and a name that fits one not approved yet is named as such
+  const nb = { items: [{ id: "seller", title: seller.title }, { id: "sign", title: sign.title }], stop: false, given: [] as string[], now: null, over: false };
+  const n5 = await run(undoByName("undo the sign permit")!, nb, []);
+  ok(nb.stop && !n5.undone.length && /^Stopped\. Not approved: File the seller's permit; File the sign permit\./.test(n5.text.en) && !/Nothing waiting is called/.test(n5.text.en), "over the readback, the batch stops and nothing is said to be missing", n5.text.en);
+
   console.log("\n# Undo by voice: the button's own calls");
   const app = readFileSync("src/App.tsx", "utf8");
   const body = app.slice(app.indexOf("undoRef.current = (u, shown)"), app.indexOf("/* ---- Owner controls"));
   ok(/undoHold\(h\.key\)/.test(body) && /takeBackRef\.current\(h\.key, "undo"/.test(body) && /if \(!owner\) return "owner"/.test(body), "through undoHold and the file function's undo, an account's by an owner only");
   ok(!/approve\(|fileOne|sendHeld|sendFilingNow|requestFiling/.test(body), "and nothing in it can approve or send");
-  ok(/if \(voice\) \{ const u = saidUndo\(q\); if \(u && undoRef/.test(app), "only something said aloud (typed text goes to Odelia)");
+  ok(/if \(voice\) \{ const u = saidUndo\(q\) \?\? undoByName\(q\); if \(u && undoRef/.test(app), "only something said aloud (typed text goes to Odelia)");
   const loop = app.slice(app.indexOf("voiceRef.current = (v: Said"), app.indexOf("undoRef.current = (u, shown)"));
   ok(/if \(batch\.stop\) break;/.test(loop) && /hearing\(\)/.test(loop), "a batch checks for a stop before each approval, and waits while someone is talking over the readback");
 }
