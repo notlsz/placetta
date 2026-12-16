@@ -3,7 +3,7 @@
 // or more days at least three weeks apart, so a one-off or two buys in the same week never show as a repeat.
 import { recurring, whereItWent } from "../src/Finances";
 import type { BankTxn } from "../src/cloud/api";
-import { paceRunsOut } from "../src/allowance";
+import { paceRunsOut } from "../src/allowance.ts";
 
 let fails = 0;
 const ok = (c: unknown, what: string) => { if (!c) { fails++; console.error("FAIL", what); } };

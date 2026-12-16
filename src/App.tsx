@@ -19,7 +19,7 @@ import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
 import { HOLD_MINUTES, holdOf, holdsNow, startHold, undoHold } from "./hold";
 import { saidApprove, voicePick, type Said } from "./voiceApprove";
-import { saidUndo, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
+import { saidUndo, undoByName, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
 import { finishWork, stampFilings } from "./finish";
 import { cardFiles, SENDS_MAIL } from "./sendFiles";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
@@ -830,8 +830,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // "Approve", "批准" said aloud: read back, then the same approve() as the button (src/voiceApprove.ts)
     if (voice) { const v = saidApprove(q); if (v) { voiceRef.current(v, q); return; } }
     // "Undo", "don't send it", "撤销" said aloud while a send waits out its window: taken back, as the Undo button does
-    // (src/voiceUndo.ts); with nothing to take back it's an ordinary message
-    if (voice) { const u = saidUndo(q); if (u && undoRef.current(u, q)) return; }
+    // (src/voiceUndo.ts), or one by its name ("undo the seller's permit", "撤销销售许可证"); with nothing to take back it's
+    // an ordinary message
+    if (voice) { const u = saidUndo(q) ?? undoByName(q); if (u && undoRef.current(u, q)) return; }
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
