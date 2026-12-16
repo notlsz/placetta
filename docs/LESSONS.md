@@ -13222,3 +13222,21 @@ functions job, function-size included) before any push, whatever else it lists.
 - Before a push, run `npm run test:ci-local`, not a list of suites: it is the one place CI's jobs are mirrored.
 - New server code that only one function needs lives with that function (or in `_shared/` imported by it), not in
   agent.js, which every byte of Odelia's core already fills.
+
+## 2026-12-16: "stop" in Traditional characters or Cantonese queued behind the job it meant to stop (bug hunt)
+
+**What happened.** The "stop while Odelia works" push (b07739931) read 停下来 but not 停下來, 唔好做 but not 唔好做喇,
+停低 but not 停低喇 or 唔該停低, and none of 夠了, 停一停, 不要再做了, 別再做了, "stop doing it". Each went in the queue
+("Odelia starts it when she finishes") while the job ran on.
+
+**Why.** Its word list and fold were written fresh beside src/voiceUndo.ts instead of from it: the undo's fold already
+carried 來, and its fillers already carried 唔該 and 喇, both learned the hard way on 2026-12-07 (Traditional guards,
+Cantonese in Traditional characters). The tests listed the words the writer thought of, in the script they typed.
+
+**The fix.** src/voiceStop.ts folds 來 夠 該 囉 幹 奧 亞, drops Cantonese's 唔該, 喇 and 啰 as fillers, and reads
+"(别|不要|唔好|不用|唔使)(再)?(做|弄|搞|干)" as one shape instead of a list of pairs; 停一停, 够 and "doing it" /
+"working on it" are stops. "不要停下來", "別再停", "够不够" and "唔使停" stay messages.
+
+**Rule.** A new reader of what an owner says starts from the nearest reader that already exists (its fold, its
+fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
+Cantonese, with the particles people end them with.
