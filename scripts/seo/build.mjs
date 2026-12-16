@@ -598,8 +598,10 @@ infoPage({
    reviewers, its counter, its IT and security team and its buyers each get, in that order of who has to say yes.
    Security lines are the trust page's own facts (US storage, encryption, staff sign-in), and what isn't done yet says
    so. Our own words and facts only: no customers, logos or audits Placetta doesn't have, and the pictures say
-   they're illustrations. The leaders' lines are their public statements about their own programs, each under 15
-   words, copied from the official page it links to (read 2026-12-14) under a heading that says each is about the
+   they're illustrations. The officials' lines are their public statements about their own programs, each under 15
+   words, copied from the page it links to (read 2026-12-16: the government's own page, except the mayor of San José's,
+   which Government Technology reported). The founder, 2026-12-16: the people who run permits (a governor, mayors,
+   the heads of permitting agencies), not heads of state. They sit under a heading that says each is about the
    speaker's own program (the founder, 2026-12-16, had the separate no-endorsement line removed): nobody has endorsed
    Placetta, and the page must never read as if someone had. Planning and permits first, then services, then trust. Half the pilot's price depends on the
    result (Sierra's outcome pricing, never free), under San Francisco's limit for buying general services directly
@@ -610,14 +612,14 @@ const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
 const GV_GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // flag, official page, the words as that page gives them, the speaker
 const GOV_Q = [
+  ["us", "https://www.govtech.com/artificial-intelligence/san-jose-will-leverage-ai-to-address-the-housing-crisis", "It's time to bring permitting into the 21st century", "Matt Mahan"],
   ["au", "https://www.nsw.gov.au/ministerial-releases/nsw-takes-lead-on-adoption-of-artificial-intelligence-planning", "…using technology to do more of the heavy lifting in the planning system", "Paul Scully"],
-  ["gb", "https://www.gov.uk/government/news/prime-minister-sets-out-blueprint-to-turbocharge-ai", "Artificial Intelligence will drive incredible change in our country.", "Sir Keir Starmer"],
-  ["ph", "https://pco.gov.ph/presidential-speech/speech-by-president-ferdinand-r-marcos-jr-a-the-national-launching-of-the-electric-local-government-unit-elgu-and-ereport-systems/", "…our people can avail of a wide range of local government services", "Ferdinand R. Marcos Jr."],
-  ["ca", "https://www.pm.gc.ca/en/news/news-releases/2026/09/03/prime-minister-carney-launches-digital-transformation-canada-deliver", "Digital Transformation Canada will ensure the federal government leads by example.", "Mark Carney"],
+  ["us", "https://www.news.caloes.ca.gov/governor-newsom-announces-launch-of-new-ai-tool-to-supercharge-the-approval-of-building-permits-and-speed-recovery-from-los-angeles-fires/", "The current pace of issuing permits locally is not meeting the magnitude of the challenge…", "Gavin Newsom"],
+  ["ca", "https://www.kelowna.ca/node/526658", "The City's building permit chatbots support homeowners, builders and the development community", "Andreas Boehm"],
+  ["us", "https://harrell.seattle.gov/2025/06/23/mayor-harrell-orders-comprehensive-permitting-reforms-to-accelerate-housing-and-small-business-growth/", "With this executive order, we're improving how the City does business…", "Bruce Harrell"],
+  ["ae", "https://cd1.mediaoffice.ae/en/news/2026/august/09-08/dubai-redefines-the-future-of-building-permits-with-an-ai-system-that-issues-licences-automatically", "…using artificial intelligence not merely to improve government services…", "Mariam Al Muhairi"],
+  ["us", "https://www.honolulu.gov/dpp/city-earns-national-ai-50-award-for-innovative-permit-review-technology/", "It's a win for our customers, our staff, and our community.", "Dawn Takeuchi Apuna"],
   ["kr", "https://en.president.go.kr/news/korea-net/kPoB7oeu", "The core of an AI-powered democratic government is not simply adopting AI…", "Yun Ho Jung"],
-  ["il", "https://www.gov.il/BlobFolder/policy/ai_2023/en/Press%20Release%20AI%2018.12.23%20docx.pdf", "…we must ensure that humans remain at the center of AI development", "Ofir Akunis"],
-  ["jp", "https://japan.kantei.go.jp/105/speech/202610/05shoshinhyomei.html", "We will boldly deploy AX (AI transformation) in society…", "Takaichi Sanae"],
-  ["pl", "https://www.polskieradio.pl/395/7789/Artykul/3747591,poland-to-introduce-fully-online-vehicle-registration-in-2027-minister-says", "Digitalisation is not an end in itself.", "Krzysztof Gawkowski"],
 ];
 const GOV = {
   en: {
@@ -626,15 +628,15 @@ const GOV = {
     lead: "Odelia, Placetta's AI agent, checks each application against your own checklists before it's filed and answers applicants in their language. Your reviewers get complete files, and your counter gets fewer repeat questions.",
     cta: "Start a pilot", cta2: "See services", proof: ["A 90-day pilot for one permit type", "Live in two weeks, nothing to install", "Half the fee depends on the result"],
     art: "Illustration: a noodle restaurant, its permits arriving approved",
-    q: { h: "Governments are putting AI to work on permits and public services.", h2: "In their own words.", p: "What each leader said about their own government's program, linked to the official source.", src: "Source",
-      rows: [["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On putting AI to work in New South Wales' planning assessments."],
-        ["United Kingdom", "Prime Minister, January 2025", "Setting out the UK's AI plan, which he said could speed up planning applications."],
-        ["Philippines", "President, at the launch of the eLGU system", "Launching eLGU, which puts local government services online."],
-        ["Canada", "Prime Minister, September 2026", "Launching Digital Transformation Canada, for faster, more reliable government services."],
-        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's plan for AI in government services, with citizens at its center."],
-        ["Israel", "Then Minister of Innovation, Science and Technology, December 2023", "On Israel's AI policy, which keeps people in charge."],
-        ["Japan", "Prime Minister, policy speech to the 222nd session of the Diet", "On using AI across society to protect essential services."],
-        ["Poland", "Digitalisation Minister, October 2026", "On moving public services fully online, as reported in English by Polish Radio."]] },
+    q: { h: "The people who run permits are putting AI to work.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source",
+      rows: [["United States", "Mayor of San José, California, September 2025", "On San José's AI pilot for building permits, reported by Government Technology."],
+        ["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On putting AI to work in New South Wales' planning assessments."],
+        ["United States", "Governor of California, April 2025", "Launching an AI tool to speed building permit approvals after the Los Angeles fires."],
+        ["Canada", "Intelligent Cities Manager, City of Kelowna, British Columbia, August 2024", "On the AI chatbots that guide Kelowna's building permit applicants."],
+        ["United States", "Mayor of Seattle, Washington, June 2025", "Ordering permit reforms, with an AI pilot to help applicants catch common errors."],
+        ["United Arab Emirates", "CEO, Building Regulation and Permits Agency, Dubai Municipality, August 2026", "On Dubai's AI system that issues building permits automatically."],
+        ["United States", "Director, Honolulu Department of Planning and Permitting, July 2026", "On CivCheck, the AI check Honolulu runs on permit plans."],
+        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's plan for AI in government services, with citizens at its center."]] },
     svc: { h: "Services for permit offices.", h2: "Start with one. Add the rest when it works.", how: "How it works",
       items: [["precheck", "Application pre-check", "Applicants check their files against your published checklists before they submit, so your reviewers open complete ones."],
         ["help", "Applicant help", "Odelia answers applicants day or night, in English or Chinese, and cites your page for every answer, so fewer questions reach your counter."],
@@ -697,15 +699,15 @@ const GOV = {
     lead: "快哉的 AI 代理 Odelia 在申请提交前，对照您自己的清单逐项检查，并用申请人的语言解答。审查员拿到完整的材料，窗口重复的问题也更少。",
     cta: "开始试点", cta2: "查看服务", proof: ["一种许可类型，90 天试点", "两周上线，无需安装", "一半费用取决于结果"],
     art: "示意图：一家面馆，各项许可陆续获批",
-    q: { h: "各国政府正在让 AI 用于许可审批和公共服务。", h2: "他们自己的话。", p: "每位领导人谈的是本国政府自己的计划，均链接到官方出处。", src: "来源",
-      rows: [["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 用于规划评估。"],
-        ["英国", "首相，2025 年 1 月", "发布英国 AI 计划时表示，AI 可以加快规划申请。"],
-        ["菲律宾", "总统，eLGU 系统启动仪式", "启动 eLGU，把地方政府服务搬到网上。"],
-        ["加拿大", "总理，2026 年 9 月", "宣布成立 Digital Transformation Canada，让政府服务更快、更可靠。"],
-        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国以公民为中心的政府服务 AI 计划。"],
-        ["以色列", "时任创新、科学与技术部长，2023 年 12 月", "谈以色列让人始终掌控 AI 的政策。"],
-        ["日本", "首相，第 222 届国会施政演说", "谈在全社会用 AI 守护基本公共服务。"],
-        ["波兰", "数字化部长，2026 年 10 月", "谈把公共服务全面搬到网上，由波兰电台英文报道。"]] },
+    q: { h: "主管许可审批的人，正在让 AI 投入工作。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源",
+      rows: [["美国", "加州圣何塞市市长，2025 年 9 月", "谈圣何塞的建筑许可 AI 试点，由 Government Technology 报道。"],
+        ["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 用于规划评估。"],
+        ["美国", "加州州长，2025 年 4 月", "洛杉矶山火后，推出加快建筑许可审批的 AI 工具。"],
+        ["加拿大", "不列颠哥伦比亚省基洛纳市智慧城市经理，2024 年 8 月", "谈为基洛纳建筑许可申请人答疑的 AI 助手。"],
+        ["美国", "华盛顿州西雅图市市长，2025 年 6 月", "下令改革许可审批，并试点用 AI 帮申请人发现常见错误。"],
+        ["阿联酋", "迪拜市政府建筑法规与许可局首席执行官，2026 年 8 月", "谈迪拜自动签发建筑许可的 AI 系统。"],
+        ["美国", "檀香山规划与许可局局长，2026 年 7 月", "谈檀香山用于审查许可图纸的 AI 工具 CivCheck。"],
+        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国以公民为中心的政府服务 AI 计划。"]] },
     svc: { h: "面向许可部门的服务。", h2: "从一项开始，见效后再增加。", how: "如何运作",
       items: [["precheck", "申请预审", "申请人在提交前对照您公布的清单自查材料，审查员打开的就是完整的申请。"],
         ["help", "申请人解答", "Odelia 全天候用英文或中文解答申请人，每个回答都注明出自您的哪个网页，窗口的问题因此更少。"],

@@ -13252,3 +13252,30 @@ and "wait" stay).
 
 **Rule.** A filler list stripped from free text strips whole words only: in Chinese, protect every word that contains
 a filler character before stripping, and test each name with the filler character inside it.
+
+## 2026-12-16: a notice covered Home's one button at every sign-in
+
+**What happened.** A workspace in its free days got "Odelia stays free for this workspace until December 19…" as a
+notice over the screen each time it opened. The notice floats above the composer, which is where Home's card puts
+its button: two lines of it sat on "Review and approve" for eight seconds. The founder sent the screenshot.
+
+**Why.** A standing fact (a date that holds for days) was said through the channel for passing news, and a long line
+through a channel sized for a short one. Nobody had opened Home with a notice up.
+
+**Rules.**
+- A fact that stays true for days has a place on the screen (`graceUntil`, one quiet line under the composer with
+  its link). A notice over the screen is for what just happened, in one short line.
+- Nothing floats over a screen's one next action.
+
+## 2026-12-16: the trademark sheet offered a description of the business as its mark
+
+**What happened.** "Register a trademark" opened with "Hot pot restaurant in Irvine" already in the box for the mark.
+A workspace made from one line at sign-up is named for what it is, and the sheet took the workspace's name as a brand.
+
+**Why.** One field (`business`) holds a name for some workspaces and a description for others, and the sheet read it
+as always a name.
+
+**Rules.**
+- A box is prefilled only with a value that is the thing it asks for (`markGuess`, src/start.ts): a trade name or
+  legal name on record, never the words that describe the business. With none, it is empty and says what to type.
+

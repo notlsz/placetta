@@ -1028,16 +1028,13 @@ export function CloudRoot() {
       // store plan, before anything else. Inside a workspace's notice it opens, and says until when.
       const pay = await api.paywallStatus(row.id);
       if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout, hq }); return; }
-      if (pay.grace_until && !notice) notice = lang === "zh"
-        ? `本工作区可免费使用 Odelia 至 ${pay.grace_until.slice(5, 7).replace(/^0/, "")} 月 ${pay.grace_until.slice(8).replace(/^0/, "")} 日。之后请开通门店方案（设置 > 账单）。`
-        : `Odelia stays free for this workspace until ${new Date(pay.grace_until + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}. After that she works on the store plan: start it in Settings, Billing.`;
       const [audit, billing, filings, docs, integrations, logins, terms] = await Promise.all([
         api.listAudit(row.id), api.getBilling(row.id), api.listFilings(row.id), api.listDocs(row.id), api.listIntegrations(row.id), api.listLogins(row.id),
         api.termsStatus().catch(() => null),
       ]);
       setPhase({ k: "app", s: {
         me, role: row.role, wsId: row.id, initial: normalize(row.name, row.state), audit, billing, filings, docs, integrations, logins,
-        workspaces: rows.map(r => ({ id: r.id, name: r.name })), hq, terms, notice, approval: row.id === params.get("ws") ? params.get("approval") ?? undefined : undefined,
+        workspaces: rows.map(r => ({ id: r.id, name: r.name })), hq, terms, notice, graceUntil: pay.grace_until ?? undefined, approval: row.id === params.get("ws") ? params.get("approval") ?? undefined : undefined,
         // a filled form from a text or chat (src/forms/versions.ts): its short link's token
         form: row.id === params.get("ws") ? params.get("f") ?? undefined : undefined,
         switchTo: id => void open(id),

@@ -289,6 +289,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /** A sidebar link: a real address (open in a new tab, copy, bookmark), handled in place on a plain click. */
   const navLink = (v: View, s?: string) => ({ href: hrefOf(v, s), onClick: (e: React.MouseEvent) => { if (!plainClick(e)) return; e.preventDefault(); go(v, s); } });
   useEffect(() => { if (cloud?.notice) say(cloud.notice); }, [cloud, say]);
+  /* the day free use ends, as people write a day: "December 19", "12 月 19 日" (src/cloud/session.ts graceUntil) */
+  const grace = cloud?.graceUntil ? (lang === "zh" ? `${Number(cloud.graceUntil.slice(5, 7))} 月 ${Number(cloud.graceUntil.slice(8, 10))} 日` : new Date(cloud.graceUntil + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })) : "";
 
   /* the workspace: the sample, or the account's saved one with the server's facts laid on top */
   const [ws, setWs] = useState<Workspace>(() => (cloud ? { ...cloud.initial, audit: cloud.audit } : SAMPLE_WS));
@@ -1903,7 +1905,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
           {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className={"pn-never dock-never" + (grace ? " grace" : "")}><I.lock /><span>{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}{grace && <> {lang === "zh" ? `Odelia 免费用到 ${grace}。` : `Odelia is free here until ${grace}.`} <button type="button" className="lnk" onClick={() => go("settings", "billing")}>{lang === "zh" ? "开通门店方案" : "Start the store plan"}</button></>}</span></p>}</div>}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>
