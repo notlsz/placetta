@@ -284,3 +284,24 @@ html[lang^="zh"] .gv-big b{font-family:"Newsreader","Newsreader Georgia","Newsre
 .gv-price{margin-top:12px;font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
 .gv-svc-note{margin-top:64px;max-width:46em}
 
+/* the short page (2026-12-16): the three pictures in one row, a name and one line under each. One shared grid, so the
+   pictures are one height and the names and lines stand on one line across. The two speech notes over the first and
+   third pictures need a wider picture than a third of the page and stay with the long page; the question and its
+   answer over the sky keep theirs, and that picture's height is its words'. */
+.gv-trio{display:grid;grid-template-columns:minmax(0,1fr);gap:48px 24px}
+/* in the row of three a picture fills its row of the shared grid; in one column it keeps the pictures' own shape (a
+   height of 100% there is the whole item's, words included, and pushed the words out under the next picture) */
+@media (min-width:900px){.gv-trio{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 24px}
+  .gv-trio li{display:grid;grid-template-rows:subgrid;grid-row:span 3}
+  .gv-trio .gv-vis{aspect-ratio:auto;min-height:280px;height:100%}}
+.gv-trio .gv-vis.gv-photo{aspect-ratio:auto}
+.gv-trio .gv-say{display:none}
+.gv-trio .gv-vis.gv-photo{display:flex}
+.gv-trio .gv-chat{position:relative;inset:auto;flex:1;gap:12px;padding:24px 18px 34px}
+.gv-trio .gv-me,.gv-trio .gv-od{font-size:14px;line-height:20px}
+.gv-trio .gv-me{max-width:86%}
+.gv-trio .gv-od{max-width:94%}
+.gv-trio h3{margin-top:22px;font-size:19px;line-height:26px}
+.gv-trio li>p{margin-top:8px;max-width:26em;font-size:15px;line-height:23px;color:var(--fg2)}
+.gv-why-more{margin-top:40px}
+

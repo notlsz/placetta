@@ -1104,5 +1104,12 @@ paid for, to a stated ceiling). Structure taken, never their words.
 | The long form asks four things, not six, and its button says what it does | Sierra's demo form | site/government.html `#pilot-*` | 9 | |
 | Sixteen services for merchants in the US, numbered on the page itself, with the two prices the founder gave | Devin's and Anthropic's plain lists | site/services.html | 8.5 | No customer named for any of them; the box opens the store plan's questions, not one written for a seller |
 
-Still open on the government page: its security table says SOC 2 Type I and GovRAMP are "Not yet" while the home
-page's footer shows seals for SOC 2 and FedRAMP. One of the two is wrong, and a public buyer will check.
+The same evening the founder asked for the government page "shorter ... short, sharp, concise". It is seven parts
+now, 5,081px tall at 1280 where the re-pitched page was 11,819: the hero, the three answers, the three pictures in one
+row, why Placetta (the price and the two weeks inside its four reasons), four US officials, six questions, and a form
+of four required boxes. The long page's parts are kept in scripts/seo/build.mjs behind `GOV_FULL`. Devin's government
+page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts).
+
+Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
+The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
+two is wrong, and a public buyer will check.

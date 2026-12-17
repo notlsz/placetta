@@ -13673,3 +13673,25 @@ states. Found before the push, by reading every line of the fit check.
 
 **Rule.** Before writing a utility (hidden text, a clamp, a reset), search the site's styles for the one in use and
 copy it: the checks know that one.
+
+## 2026-12-16 (night): asked to make a page clear, it was made longer
+
+**What happened.** The founder asked for the government page to be "exceptional and clear", pitched to the agency:
+why, what it does, why us. Three parts were added (the three answers, the guarantee, a field in the hero) and none
+of the thirteen was taken away, so the page went from 10,563px to 11,819px at 1280. An hour later he wrote: "make it
+shorter. instead of so long. short, sharp, concise." It is seven parts and 5,081px now. A push of the long page was
+30 minutes of checks that had to be stopped.
+
+**Why.** Each existing part had been asked for once, so cutting one felt like undoing his request, and adding felt
+safe. But the new parts said the same things as the old ones in fewer words, which is the definition of a part to cut.
+The page's height was never compared before and after.
+
+**The fix.** The short page (`GOV_SHORT` in scripts/seo/build.mjs), with the long parts kept behind `GOV_FULL`.
+`npm run test:seo` holds it at seven parts, seven questions and five required boxes.
+
+**Rules.**
+- A re-pitch replaces. When a new part says what an old part says, the old part goes in the same change.
+- Measure the page's height before and after. If "clearer" came out longer, it isn't done.
+- In one column, never give a picture `height:100%` inside an item that also holds words: the picture takes the whole
+  item's height and the words fall under the next one (the row of three pictures on a phone, seen in the first
+  screenshot). Give it its shape there, and fill the row only where the row is a shared grid.
