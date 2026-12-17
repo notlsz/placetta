@@ -13660,6 +13660,57 @@ src/skills.ts exports the same `BUILTIN`. agent-run stands 11 KB under its line 
 - Words in bulk (playbooks, tables, copy in two languages) go in a data file that packs, never in a file with functions.
 - 11 KB is not room. The next table of words needs its own room found first.
 
+## 2026-12-16 (late): a bare push put the visas page on main with three errors the edge finder names, and CI went red
+
+**What happened.** The visas page, the footer links and the Licenses tables were merged with main and pushed with
+`git push origin HEAD:main`. CI's app job failed at `npm run test:edges` fourteen minutes later: two rules in
+`site/visas.css` that could never apply (a phone's 40px shortcut and its 68px figures, each written in a media query
+above the rule it was meant to override), and a `café` beside a `\b` in `src/start.ts`, which came in with the merge.
+The site's host had already built the page, so /visas was live; the server functions' deploy was skipped and main
+stayed red until the fix.
+
+**Why.** `scripts/push.sh` exists for exactly this (2026-12-07: the same failure, the same suite) and was not used.
+Before the push the suites were run by name: tsc, test:seo, test:visas, test:locale, test:home, test:crash,
+test:lessons. test:edges was not among them, and the merge's own files were never checked at all. A rule that lives
+in a document was followed from memory, and memory kept the wrong list. Underneath it, both stylesheet rules were
+real bugs the screenshots did not show: on a phone the shortcuts stood 36px tall and the figures 56px, and both looked
+plausible.
+
+**The fix.** The two media rules moved below the rules they override; the pattern ends its words with
+`(?![A-Za-zÀ-ÿ])` in place of the `\b`. A fourth failure sat behind the first: CI's app job stops at its first red
+step, so `test:invariants` never ran there, and it failed too (`src/taskBoard.ts` and its test import `./ideas` beside
+`Ideas.tsx` without the extension). `npm run test:ci-local`, which runs every suite whatever fails, showed it: 66 of
+67 before that fix, all of them and the functions job after. Pushed with `scripts/push.sh`.
+
+**Rules.**
+- main takes pushes from `scripts/push.sh` only. `.githooks/pre-push` refuses any other push to main, and
+  `npm install` turns the hook on (`core.hooksPath`). No list of suites, however long, stands in for it.
+- A push to any other branch runs the edge finder first (five seconds), so a pull request doesn't open red on it.
+- One red step on CI says nothing about the steps after it. Read `test:ci-local`'s whole list, not CI's first failure.
+- `test:ci-local` skips the functions job when `deno` isn't on PATH, and says so on its first line: put
+  `$HOME/.deno/bin` on PATH first, or run `node scripts/ci-local.mjs --only functions` with it.
+- A rule in a media query goes after the rule it overrides. When a screenshot is the check for a size, measure the
+  size (`getComputedStyle`), don't judge it by eye.
+- Held by `npm run test:edges`: `push-guard` (the hook, push.sh and the install step are all still there),
+  `override-before-base` and `dead-boundary`.
+
+## 2026-12-16 (late): a blank's state class named "empty" took the app's own `.empty`, and each blank became a block
+
+**What happened.** The new Improve Odelia page writes its two typed blanks inside a sentence. An unfilled blank was
+given the class `empty`. On the first screenshot each unfilled blank stood on a line of its own, as wide as the page,
+and the sentence broke around it. Seen before any commit.
+
+**Why.** `src/styles.css` already has `.empty { display: flex; ... }` for the app's empty states, and a bare class on
+any element takes it. The same kind of collision as the news pages' `.cta` earlier the same day, on the app's side.
+
+**The fix.** The state is a data attribute (`data-empty`), which no sheet styles by accident.
+
+**Rules.**
+- A component's state goes in a data attribute or a class with the component's own prefix (`imp-...`), never a bare
+  word like `empty`, `on`, `full`, `open` or `active` unless the base sheet's rule for that word is the one wanted.
+- Before using a short class name, search the sheets for it: `grep -n "\.name\b" src/*.css`.
+- No test holds this yet: a detector would have to know which bare classes a component means to borrow. The first
+  screenshot of a new screen is the check, at 1280 and 375, before any polish.
 ## 2026-12-16 (night): a second recipe for hidden text, where the site already had one
 
 **What happened.** The government and services pages' new boxes each carry a label for screen readers. It was hidden
@@ -13695,3 +13746,28 @@ The page's height was never compared before and after.
 - In one column, never give a picture `height:100%` inside an item that also holds words: the picture takes the whole
   item's height and the words fall under the next one (the row of three pictures on a phone, seen in the first
   screenshot). Give it its shape there, and fill the row only where the row is a shared grid.
+
+## 2026-12-17: a product brought in whole brought its demo with it: made-up scarcity, and a checkout that says "You're booked"
+
+**What happened.** The founder asked for his travel agency (Trip by Tor, its own repository) to be added "exactly as
+is" and integrated. Run as it is with no server and no Stripe, which is all this site's host can do, it shows a
+generated catalogue: invented hotels, prices and reviews, "We have 3 left at this price" in red on seeded numbers, and
+a checkout that takes a card number into a form, waits 900 ms and says "You're booked! A confirmation is on its way."
+Nothing is booked and no mail is sent. Found by reading the checkout before putting it on placetta.com, not after.
+
+**Why.** Every one of those is right on a developer's machine, where the person looking knows it is a demo. Under our
+name on a public address the same screens are claims: that these hotels exist, that the price is a price, that a stay
+is booked. "As is" describes the code, not the promises it makes once strangers can open it.
+
+**The fix.** Trip gained a preview build (`trip/assets/js/core/preview.js`): one strip on every page says the
+listings, prices and reviews are samples and nothing can be booked; `/api` is never called; checkout is a door with no
+form. Scarcity shows only when a supplier reports it. The page is kept out of search. `scripts/trip-site.mjs` builds
+only that, and docs/TRIP.md lists the four switches that end it.
+
+**Rules.**
+- Before anything is served under our name, walk it to its last screen as a stranger with no server behind it. What it
+  says there is what we are saying.
+- A demo path that takes a card number or announces a booking never ships to a public address. Close it in the build,
+  not in a notice beside it.
+- Numbers that push (stock left, seats left, a discount) are shown only from the source that owns them.
+

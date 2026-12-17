@@ -12,6 +12,7 @@ export const SETTINGS_CATS: { id: string; label: Bi; items: string[] }[] = [
   { id: "security", label: B("Security", "安全"), items: ["security", "sso", "scim", "pin"] },
   { id: "privacy", label: B("Privacy and data", "隐私与数据"), items: ["recording", "data"] },
   { id: "activity", label: B("Activity", "活动记录"), items: ["activity"] },
+  { id: "improve", label: B("Improve Odelia", "改进 Odelia"), items: ["improve"] },
   { id: "help", label: B("Help and legal", "帮助与法律"), items: ["help", "legal"] },
 ];
 /** Every section Settings shows, by its Group id. */

@@ -281,6 +281,7 @@ export type Workspace = {
   spend?: { policy: SpendPolicy; purchases: Purchase[] };   // what Odelia may buy (outside an account; an account keeps it on the server)
   jobs?: Job[];                            // Odelia's jobs, each with the plan she keeps current (Work)
   routines?: Routine[];                    // jobs she repeats on a schedule
+  feedback?: import("./feedback").Feedback[];   // what the people here told Odelia to improve, each checked and keyed (src/feedback.ts)
   runLog?: RunLog[];                       // the moments of runs that happened in the browser, for each job's replay (src/replay.ts)
   firstPlan?: FirstPlan;                   // the instant plan written at sign-up from the registry, before any model call
   entities?: Entity[];                     // the legal entities and the states each is registered in (src/entity.ts)

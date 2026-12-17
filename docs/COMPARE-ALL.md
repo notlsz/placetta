@@ -1102,7 +1102,7 @@ paid for, to a stated ceiling). Structure taken, never their words.
 | The three questions an agency asks, answered under the hero: why, what it does, why Placetta | Anthropic's three-column summaries | site/government.html | 9 | The "why" is reasoning, not a figure from a city's own records |
 | The guarantee in figures: up to $1,000,000 in service credits if Odelia falls short (the founder, 2026-12-16) | Cognition's guarantee for Devin | site/government.html `#why-*`, FAQ | 8 | Its terms aren't written yet; beside a $9,500 pilot the ceiling only means something on a larger contract; no city has signed |
 | The long form asks four things, not six, and its button says what it does | Sierra's demo form | site/government.html `#pilot-*` | 9 | |
-| Sixteen services for merchants in the US, numbered on the page itself, with the two prices the founder gave | Devin's and Anthropic's plain lists | site/services.html | 8.5 | No customer named for any of them; the box opens the store plan's questions, not one written for a seller |
+| Sixteen services for merchants in the US, on the page itself, with the two prices the founder gave; each with its own small 3D object (a shop, a card and coin, a parcel, a megaphone, a passport ...), soft and solid-colored, rendered from scripts/art/services | Devin's and Anthropic's plain lists; Airbnb's category objects | site/services.html, site/img/services | 9 | No customer named for any of them; the box opens the store plan's questions, not one written for a seller; Airbnb's objects are modelled by hand, ours from primitives |
 
 The same evening the founder asked for the government page "shorter ... short, sharp, concise". It is seven parts
 now, 5,081px tall at 1280 where the re-pitched page was 11,819: the hero, the three answers, the three pictures in one
@@ -1113,3 +1113,29 @@ page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts)
 Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
 The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
 two is wrong, and a public buyer will check.
+
+## 9. Asking owners what to improve, and closing the loop (Dec 16)
+
+The founder asked for a feedback section that is "clear, sharp", that forces exact, actionable input, confines people
+to what they can do, and is enjoyable; and for Odelia to check each ask against her core job before building it.
+Compared with patterns in products whose flows are public and widely used, from general knowledge, not read again
+today, and not with the companies named in CLAUDE.md, whose feedback screens sit behind sign-ins:
+
+| Pattern | Who is known for it | Taken | Left |
+|---|---|---|---|
+| A fixed set of reasons after a thumbs-down, then one optional line | The chat assistants (ChatGPT, Claude, Gemini) | Six things it can be about, each one something Odelia can act on | The thumb itself: it gives a count, not a fix |
+| A report pinned to the thing it is about | Linear, Figma comments, Tesla's in-car bug report | Step 2 is one of the person's own filings, stores or screens | A screenshot or a voice note: nothing private is collected here |
+| The reporter hears back when it ships | Linear, Canny, Superhuman's changelog | The release is the reply: Shipped, with what changed, on the person's own list | Email: nothing is sent |
+| The same ask from many people is one item with a count | Canny, any public roadmap | One key per ask (`keyOf`), ranked by businesses and by whether a filing stopped | A public board with votes: other customers' words are never shown |
+| A blank "anything else?" box | Most products | Nothing | All of it: a blank box is where "make it better" goes |
+
+What is its own: the two lines are checked as they are typed and can't be sent until they name something findable
+(a fee, a line, a page, a step), and the moment it is sent the person is told whether it is part of Odelia's job and
+what happens next, or plainly that it is kept and won't be built.
+
+Score, out of 10, on this slice: clarity of what to write 9; exactness forced 9 (a determined person can still type a
+plausible wrong fee, which the builder's re-read of the agency's page catches); enjoyment 7 (four taps, a gauge that
+fills, an answer at once; no sound, no reward beyond seeing it ship); closing the loop 6 (the ledger and the builder's
+step exist; nothing has shipped through it yet, and there is no team screen); proof 1 (no customer has sent one).
+What would lift it: the first ask shipped end to end, a "Was this right?" on each finished filing that opens the
+same four steps already pinned to that filing, and the count of businesses behind an ask shown to the person who sent it.

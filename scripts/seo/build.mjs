@@ -1122,7 +1122,8 @@ infoPage({
 });
 
 /* Services for merchants doing business in the United States (the founder, 2026-12-16: "we can also do", with his
-   list of sixteen in Chinese; the Chinese here is his, the English is the same lines in English). Prices are the two
+   list of sixteen in Chinese; the Chinese here is his, the English is the same lines in English; the eleventh is the
+   line he replaced it with the same night, given in English, and its Chinese is that line in Chinese). Prices are the two
    he gave: ordinary licenses from $149, marketing from $990 a month for a small shop. Nothing else is priced, promised
    by a date or counted. Dropshipping says "coming soon", as his list does. The note under the list says who does the
    testing, the certifying and the insuring (accredited labs, certification bodies, licensed insurers): Placetta checks,
@@ -1146,7 +1147,7 @@ const SVC = {
       ["New markets", "Local licenses, compliance and logistics for Canada, Europe and other markets."],
       ["Company formation", "US company registration, EIN, bank account opening and a registered agent."],
       ["Trademarks", "US trademark registration, Amazon Brand Registry and protection against copycat listings."],
-      ["Storefront", "Shopify store build, product page writing and Amazon listing optimization."],
+      ["Website building and store setup", "Standalone website design, landing pages, brand sites, Shopify store setup, product page copywriting and Amazon listing optimization."],
       ["Product liability insurance", "Coverage arranged with insurers to meet what marketplaces and retailers require."],
       ["Visas", "Work visas for owners and staff coming to the US, and business and tourist visas."],
       ["Product certification check", "FCC, battery transport and material test reports checked, missing certificates found, and testing labs arranged."],
@@ -1171,7 +1172,7 @@ const SVC = {
       ["拓展新市场", "加拿大、欧洲等市场的当地牌照、合规和物流。"],
       ["公司注册", "美国公司注册、EIN、银行开户、注册代理人。"],
       ["商标", "美国商标注册、亚马逊品牌备案、防跟卖。"],
-      ["店铺搭建", "Shopify 建站、产品页撰写、亚马逊 listing 优化。"],
+      ["网站建设和店铺搭建", "独立站设计、落地页、品牌官网、Shopify 店铺搭建、产品页文案撰写、亚马逊 listing 优化。"],
       ["产品责任险", "对接保险，满足平台和渠道的投保要求。"],
       ["签证", "老板和员工赴美的工作签证、商务和旅游签证。"],
       ["产品认证核查", "核查 FCC、电池运输和材质检测报告，找出缺的证书并对接检测机构。"],
@@ -1181,6 +1182,10 @@ const SVC = {
     end: { h: "告诉我们您最头疼的是哪一块。", h2: "我们就从那里开始。", mail: "发邮件给我们" },
   },
 };
+// one small 3D object for each service, in the list's order (the founder, 2026-12-16: "for each of the 16 services add
+// a custom designed emoji like style of airbnb and anthropic"): rendered once from scripts/art/services to
+// site/img/services, soft and solid-colored, on the page itself with no tile behind them
+const SVC_ICONS = ["open", "payments", "marketplaces", "logistics", "marketing", "brand", "strategy", "markets", "company", "trademark", "storefront", "insurance", "visas", "certification", "wholesale", "hiring"];
 const svcBody = l => {
   const g = SVC[l];
   const box = `<form class="gv-quick" id="ask-${l}" action="/" method="get"><label><span class="gv-sr">${g.ask}</span><input name="ask" type="text" maxlength="200" autocomplete="off" placeholder="${g.ph}" required></label><button class="gv-btn" type="submit">${g.btn}</button></form>`;
@@ -1194,7 +1199,7 @@ ${box}
 <section class="gv-sec" id="all-${l}"><div class="gv-w">
 <div class="gv-head"><h2>${g.h} <span class="m">${g.h2}</span></h2></div>
 <ol class="gv-svcs">
-${g.items.map(([t, p, price], i) => `<li><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p>${price ? `<p class="gv-price">${price}</p>` : ""}</li>`).join("\n")}
+${g.items.map(([t, p, price], i) => `<li><img src="/img/services/${SVC_ICONS[i]}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>${t}</h3><p>${p}${price ? `<b class="gv-price">${price}</b>` : ""}</p></li>`).join("\n")}
 </ol>
 <p class="gv-note gv-svc-note">${g.note}</p>
 </div></section>

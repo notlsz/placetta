@@ -169,6 +169,25 @@ export function planTerms(interval: PlanInterval, n: number): { en: string; zh: 
         zh: `${k} 家门店：每年 ${usd.toLocaleString("en-US")} 美元。每年按同一价格自动续费，可随时在“设置 > 账单”中关闭。` };
 }
 
+/** What Stripe's checkout page says above its button (custom_text.submit.message; it reads Markdown bold). Stripe's
+ *  own headline is the total for every store, so this leads with the price of one store, then the count and the
+ *  total, then the renewal terms word for word as the app showed them (the founder, 2026-12-16: "don't make it say
+ *  the price of multiple stores, still say per store"). Every number here is the one Stripe charges: it may add to
+ *  Stripe's own lines, never differ from them. */
+export function planCheckoutText(interval: PlanInterval, n: number): { en: string; zh: string } {
+  const k = Math.max(1, n), usd = (v: number) => v.toLocaleString("en-US"), t = planTerms(interval, k);
+  const one = interval === "month"
+    ? { en: `**$${usd(SIMPLE.planStoreMonthlyUsd)} a store a month.**`, zh: `**每家门店每月 ${usd(SIMPLE.planStoreMonthlyUsd)} 美元。**` }
+    : { en: `**$${usd(SIMPLE.planStoreMonthUsd)} a store a month, billed yearly ($${usd(PLAN_STORE_YEAR_USD)} a store).**`, zh: `**每家门店每月 ${usd(SIMPLE.planStoreMonthUsd)} 美元，按年付费（每家门店每年 ${usd(PLAN_STORE_YEAR_USD)} 美元）。**` };
+  return { en: `${one.en} ${t.en}`, zh: `${one.zh}${t.zh}` };
+}
+/** The subscription's own description, shown in Stripe's customer portal. No store count: that changes as stores do. */
+export function planDescription(interval: PlanInterval): string {
+  return interval === "month"
+    ? `Placetta store plan: $${SIMPLE.planStoreMonthlyUsd} a store a month. One line, one unit per store.`
+    : `Placetta store plan: $${SIMPLE.planStoreMonthUsd} a store a month, billed yearly ($${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} a store). One line, one unit per store.`;
+}
+
 export type ComplexId = "liquor" | "plan_review" | "import";
 /** The complex list, fixed: a license is complex only when its name matches one of these. Nothing else costs $999. */
 export const COMPLEX_LIST: { id: ComplexId; name: { en: string; zh: string }; match: RegExp; not?: RegExp }[] = [

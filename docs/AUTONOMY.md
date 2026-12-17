@@ -29,7 +29,19 @@ item in a row on one axis, one focus per screen).
 ## How a run goes
 
 1. Read CLAUDE.md, docs/LESSONS.md, this file and docs/OWNER-TOUCHPOINTS.md. Write the done list.
-2. Take the first open item below. If it turns out to be wrong or done, say why in the log and take the next. When the
+2. What owners asked for comes first (2026-12-16; src/feedback.ts, Settings, Improve Odelia). Read the open asks,
+   read-only: run the query at the top of `scripts/feedback-queue.ts` on the Placetta project, save its rows to a file
+   outside the repo, and `FEEDBACK_ROWS=<file> npm run -s feedback:queue`. The list is already checked (only asks that
+   are part of her job reach it) and ranked (a filing that stopped counts nine times a nicety, each business once).
+   Take the top ask that fits inside the limits above and build it as any item: a wrong fact is re-read on the
+   agency's own page and fixed in the library with its proof; an ask or a wait is taken off the owner; a missing
+   license is proposed to the registry with its sentence; a screen is changed when it stopped a filing or tripped more
+   than one business. When it ships, add one line to `src/feedbackShipped.ts`: the ask's key, the day, and what
+   changed in your own words, in English and Chinese. That line is the reply: everyone who sent that ask sees
+   "Shipped" with it. Never copy a customer's words, name or place into the repo, which is public. An ask that can't
+   be built inside the limits (pricing, legal pages, anything that files, pays or sends) goes in the log line as
+   "needs the founder", and the next one is taken. With no open ask, go on:
+   Take the first open item below. If it turns out to be wrong or done, say why in the log and take the next. When the
    list runs short, add items found by reading the code for places Odelia asks, waits or hands back (src/live.ts asks,
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.
@@ -174,8 +186,10 @@ item in a row on one axis, one focus per screen).
     exactly as if it had been there; one whose name says nothing is opened by a run against what's missing; part of it
     leaves an Update saying only what is left (carry_run.ts pickUpAsk, monitor/carry.ts carryPickups). Remainder, now
     items 56 and 57.)
-25. A paper not in Documents but in a connected app: before the owner is asked for a floor plan, look in the Google Drive
-    or Dropbox they connected (find_files) and the mailbox they sent it from, bring it in and say where it came from.
+25. (Done 2026-12-17 05:00 UTC for the drive: before the owner is asked for a paper an agency wants, the Google Drive or
+    Dropbox an owner connected is searched by name (integrations drive_find and drive_take, monitor key, owner-connected
+    only), the newest file whose own name answers the ask comes into Documents, and the reply is drafted for one tap
+    (carry_run.ts fromDrive). Remainder, now items 58 and 59.)
 26. Other server code that reads only the saved state's documents: monitor's inspection photo check (inspectionMoves) and
     the MCP server's document list. Lay the stored files over it with src/storedDocs.ts.
 27. A place for what's inside a page: Odelia takes someone to a page or a Settings section, but not to one store, one
@@ -312,7 +326,28 @@ item in a row on one axis, one focus per screen).
 57. The letter kept whole enough to answer without a model: agency_mail keeps the first 1,200 characters, so a longer
     letter's pick-up goes through a read run (partial). Keep what code read from it (its asks) with the mail, so the
     pick-up answers every ask by code as the first pass did.
+58. The mailbox the owner sent it from: before asking, also look in the connected mailbox for an attachment whose name
+    answers the ask (the inbox sweep's own read, integrations inbox_docs.ts, already files licences from it), bring it in
+    and say where it came from, the same check before it goes.
+59. A drive file whose name says nothing: "Scan 0042.pdf" in a folder named "Floor plans" or for the store isn't found by a
+    name search. Read the folder's name too (Drive's parents, Dropbox's path_display), and for a kind of paper still
+    missing open the two newest candidates against the ask with a run before the owner is asked.
+
 ## Log
+- 2026-12-17 05:00 UTC (Dec 17 midnight, Eastern), autonomy builder: Odelia looks in the owner's drive before she asks
+  for a paper (item 25; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an
+  agency asked for a floor plan, a lease or an insurance certificate the workspace didn't hold, the owner was asked to
+  send it even when it sat in the Google Drive or Dropbox they had connected. Now actOnNews searches that drive first
+  (carry_run.ts fromDrive: the words for each kind of paper, asks.ts driveQueries; never for a signature or an ID), and the
+  newest file whose own name passes the same answerAsks test a file in Documents passes (never the agency's comments on
+  it; whether it is this store's, Odelia checks when she opens it) comes into Documents for the application; the owner sees "Found in your Google Drive", and
+  since a name isn't proof the reply is drafted for one tap with Odelia opening the file first, never sent as agent on
+  its own. Once per news; at most three files; only a drive an owner connected and still owns (integrations drive_find
+  and drive_take with the monitor key, mayReadUnattended, as the weekly team read; docs/SECURITY.md item 12), with an
+  audit line saying where it came from. Before: 2 touches (find the file and send it, then tap the reply). After: 1 (tap
+  the reply). Tests: 4 in carry_run_test.ts, three failing without the change. Score 9 against Sierra's and Decagon's
+  agents, which pull the record from the systems the customer connected before asking: ours finds a file only by its
+  name (item 59) and doesn't look in the mailbox yet (item 58).
 - 2026-12-17 01:00 UTC (Dec 16 8pm, Eastern), autonomy builder: the paper that was missing arrives and the ask moves on
   its own (item 24; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency
   asked for a paper the workspace didn't have, Odelia asked the owner ("Can you send it to Odelia? She answers the agency

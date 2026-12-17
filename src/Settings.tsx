@@ -53,6 +53,8 @@ import googleLogo from "./assets/integrations/google.svg";
 import { McpCustom, McpSheets, MCP_LOGOS, MCP_MONO, useMcp, type McpServer } from "./McpSettings";
 import { catalogEntry, MCP_CATALOG } from "../supabase/functions/_shared/mcp_catalog";
 import { AgentMemoryGroup } from "./AgentMemory";
+import { ImproveBody } from "./Improve";
+import { IMPROVE_NOTE, IMPROVE_TITLE } from "./feedback";
 import "./agent-memory.css";
 /** The database side of agent memory, loaded only when Settings needs it in an account. */
 const memoryDb = () => import("./cloud/memoryApi");
@@ -2145,10 +2147,13 @@ export function Settings() {
             {del && <DeleteAccount onClose={() => setDel(false)} />}
           </Group>
 
+          {show("improve") && <Group id="improve" title={IMPROVE_TITLE} note={IMPROVE_NOTE}><ImproveBody /></Group>}
+
           <Group id="help" hidden={!show("help")} title={B("Help", "帮助")} rows={[
             { label: B("Take the tour", "查看导览"), sub: b(B("Three cards: how Odelia works, in one minute", "三张卡片，一分钟了解 Odelia")), right: <Btn onClick={() => replayTour()}>{lang === "zh" ? "开始" : "Start"}</Btn> },
             { label: B("Help Center", "帮助中心"), sub: b(B("Guides for every part of Placetta", "快哉各项功能的使用指南")), right: <a className="sbtn quiet" href={api.PREVIEW ? "https://placetta.com/help/" : "/help/"} target="_blank" rel="noopener noreferrer">{lang === "zh" ? "打开" : "Open"}</a> },
             { label: B("Email support", "邮件支持"), sub: "support@placetta.com", right: <a className="sbtn quiet" href="mailto:support@placetta.com">{lang === "zh" ? "写邮件" : "Email"}</a> },
+            { label: B("Tell Odelia what to fix", "告诉 Odelia 该改什么"), sub: b(B("Four taps. She checks it at once, and you see when it ships", "点四下。她会立刻核对，上线后您会看到")), right: <Btn onClick={() => { setCat("improve", true); toTop(); }}>{lang === "zh" ? "打开" : "Open"}</Btn> },
             { label: B("Report a problem", "报告问题"), right: <a className="sbtn quiet" href="mailto:support@placetta.com?subject=Problem%20report">{lang === "zh" ? "报告" : "Report"}</a> },
             { label: B("How Placetta's AI works", "快哉的 AI 如何工作"), right: <Btn onClick={() => openLegal("ai")}>{lang === "zh" ? "阅读" : "Read"}</Btn> },
           ]} />

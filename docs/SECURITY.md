@@ -63,6 +63,13 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
     `groq`) while zero retention is required. When Odelia shows someone a place in the app (show_in_app), she opens it
     and points; a password, a code or a card is never typed for them, and sign out, delete and turn off are never pressed.
 
+12. A connected account is read with nobody signed in only through the integrations function's monitor-key actions, and
+    only an account an owner of the workspace connected and still owns (`integrations/access.ts` mayReadUnattended): the
+    weekly team read (`team_read`), and a paper an agency asks for looked for by name in the owner's Google Drive or
+    Dropbox (`drive_find`, `drive_take`, from `_shared/carry_run.ts` fromDrive). What is read goes only into the
+    workspace's own Documents, with a line in the audit log saying where it came from; nothing found there is sent on
+    its own (an answer from a drive file is always `check`: a draft for the owner's tap).
+
 ## Employees' documents (visa cases)
 
 A visa case is about a person, not a store: a passport, a degree, a salary. The product had not held those before

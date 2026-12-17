@@ -27,6 +27,33 @@ Deno.test("the store plan's Checkout: the right price, one line for every store,
   assertEquals([planQuantity(0), planQuantity(1), planQuantity(12), planQuantity(5000)], [1, 1, 12, 2000]);
 });
 
+Deno.test("on Stripe's page the price of one store comes first, then the count and the total (2026-12-16)", () => {
+  const text = (qty: number, interval: "year" | "month", lang?: "en" | "zh") => planCheckoutParams({ ws: WS, back, price: "p", qty, interval, consentAt: "x", lang })["custom_text[submit][message]"];
+  const y3 = text(3, "year");
+  assert(y3.startsWith("**$149 a store a month, billed yearly ($1,788 a store).**"), y3);
+  assert(y3.includes("3 stores: $5,364 a year") && y3.includes("Renews every year") && y3.includes("Settings, Billing"), y3);
+  assert(y3.indexOf("$149 a store") < y3.indexOf("$5,364"), "one store's price is said before the total");
+  const m2 = text(2, "month");
+  assert(m2.startsWith("**$179 a store a month.**") && m2.includes("2 stores: $358 a month") && m2.includes("Cancel anytime") && !/year/i.test(m2), m2);
+  const y1 = text(1, "year");
+  assert(y1.includes("($1,788 a store)") && y1.includes("1 store: $1,788 a year"), y1);
+  // the numbers are the ones Stripe charges: one store's price times the quantity on the line
+  for (const [qty, interval, unit] of [[1, "year", 1788], [7, "year", 1788], [12, "month", 179]] as const) {
+    const p = planCheckoutParams({ ws: WS, back, price: "p", qty, interval, consentAt: "x" });
+    assert(p["custom_text[submit][message]"].includes("$" + (unit * qty).toLocaleString("en-US")), `${qty} ${interval}`);
+    assertEquals(p["line_items[0][quantity]"], String(qty));
+  }
+  // in Chinese when the app is, and within Stripe's 1,200 characters either way
+  const zh = text(3, "year", "zh");
+  assert(zh.startsWith("**每家门店每月 149 美元") && zh.includes("3 家门店：每年 5,364 美元"), zh);
+  assert(y3.length < 1200 && zh.length < 1200 && !/[•·—]/.test(y3 + zh));
+  // the subscription's description names one store's price and no store count, which changes as stores do
+  const d = planCheckoutParams({ ws: WS, back, price: "p", qty: 9, interval: "year", consentAt: "x" })["subscription_data[description]"];
+  assert(d.includes("$149 a store a month") && d.includes("$1,788 a store") && !/\b9\b/.test(d) && d.length <= 500, d);
+  const dm = planCheckoutParams({ ws: WS, back, price: "p", qty: 9, interval: "month", consentAt: "x" })["subscription_data[description]"];
+  assert(dm.includes("$179 a store a month") && !/year/i.test(dm), dm);
+});
+
 Deno.test("one store plan per workspace: a live one blocks a second checkout; an ended one doesn't", () => {
   for (const s of ["active", "trialing", "past_due", "unpaid", "incomplete"]) assert(LIVE_SUB.has(s), s);
   for (const s of ["canceled", "incomplete_expired", "null"]) assert(!LIVE_SUB.has(s), s);
