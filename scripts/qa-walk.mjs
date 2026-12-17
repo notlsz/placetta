@@ -1188,19 +1188,53 @@ flow("odelia-memory-person-undo", ["sample", "preview"], async w => {
 
 flow("odelia-work", ["sample", "preview"], async w => {
   const p = w.p;
+  // Odelia's Tasks (src/TasksPanel.tsx, Dec 15): All, Suggested, Scheduled; a row opens to its plan or its conversation
   await w.go("odelia/work");
-  await w.look("work");
+  await w.look("tasks");
+  await w.expect(await p.locator(".tasks .tk-add input").count(), "no line to hand Odelia a task on Tasks");
+  for (const g of [w.L("Important", "重要"), w.L("Can wait", "可以等")]) await w.expect(await p.locator(".tk-gh").filter({ hasText: new RegExp("^" + g) }).count(), `no "${g}" group on Tasks`);
   if (w.combo.build === "sample") {
-    await w.expect(await p.getByText(new RegExp(w.L("Across your stores", "跨门店的工作"))).count(), "no chief-of-staff row (Across your stores) on Work");
-    await w.expect(await p.getByText(new RegExp(w.L("This store's bot", "这家店的助手"))).count(), "no store group with its bot on Work");
+    await w.expect(await p.locator(".tk-g-important .tk-row .tk-act").count(), "nothing under Important has its button");
+    await w.expect(await p.getByText(new RegExp(w.L("Nothing for you to do", "您无需处理"))).count(), "no row under Can wait says there is nothing for the owner to do");
   }
-  for (const t of await p.locator("main .job-more[aria-expanded=false], main .hz-tog, main .sec-h.tog").all()) { await t.click().catch(() => {}); await p.waitForTimeout(200); }
-  await w.look("work opened up");
-  if (await w.tap(p.locator("main .lnk.watch").first(), { optional: true })) await replay(w);
-  for (const name of [w.L("Run now", "立即运行"), w.L("Pause", "暂停"), w.L("Use a sample file", "使用示例文件"), w.L("Review and approve", "审核并批准"), w.L("Stop this job", "停止这项工作"), w.L("Stop it at every store", "在所有门店停止")]) {
+  const resolved = p.locator(".tk-g-resolved .tk-gh button");
+  if (await resolved.count() && (await resolved.getAttribute("aria-expanded")) === "false") await w.tap(resolved, { optional: true });
+  // each kind of row opens in place: what needs you, what is moving (a job split across stores shows each store's bot), a past conversation
+  for (const sel of [".tk-g-important .tk-main", ".tk-g-wait button.tk-main", ".tk-g-resolved .tk-chat .tk-main", ".tk-g-resolved .tk-job .tk-main"]) {
+    if (await w.tap(p.locator("main " + sel).first(), { optional: true, wait: 300 })) {
+      for (const t of await p.locator("main .tasks .job-more[aria-expanded=false], main .tasks .hz-tog").all()) { await t.click().catch(() => {}); await p.waitForTimeout(200); }
+      await w.look(`tasks: ${sel} opened`);
+    }
+  }
+  if (w.combo.build === "sample") {
     await w.go("odelia/work");
-    for (const t of await p.locator("main .job-more[aria-expanded=false], main .hz-tog, main .sec-h.tog").all()) await t.click().catch(() => {});
-    if (await w.tap(new RegExp("^" + name), { optional: true, wait: 600 })) { await w.look(`work: ${name}`); await w.close(); await w.idle(); await w.look(`work: ${name} done`); }
+    await w.tap(p.locator("main .tk-g-wait button.tk-main").first(), { optional: true, wait: 300 });
+    await w.expect(await p.getByText(new RegExp(w.L("coordinating", "统筹"))).count(), "a job split across stores doesn't open to each store's bot");
+  }
+  if (await w.tap(p.locator("main .tasks .lnk.watch").first(), { optional: true })) await replay(w);
+  for (const name of [w.L("Use a sample file", "使用示例文件"), w.L("Review and approve", "审核并批准"), w.L("Stop this job", "停止这项工作"), w.L("Stop it at every store", "在所有门店停止")]) {
+    await w.go("odelia/work");
+    for (const sel of [".tk-g-important .tk-main", ".tk-g-wait button.tk-main"]) { await w.tap(p.locator("main " + sel).first(), { optional: true, wait: 200 }); for (const t of await p.locator("main .tasks .job-more[aria-expanded=false]").all()) await t.click().catch(() => {}); if (await p.getByText(new RegExp("^" + name)).count()) break; }
+    if (await w.tap(new RegExp("^" + name), { optional: true, wait: 600 })) { await w.look(`tasks: ${name}`); await w.close(); await w.idle(); await w.look(`tasks: ${name} done`); }
+  }
+  // Suggested: her offers, each with Start; Scheduled: every routine, and what one does each time
+  await w.go("odelia/work");
+  if (await w.tap(p.locator("main .tk-views button").nth(1), { optional: true, wait: 300 })) { await w.look("tasks: suggested"); await w.tap(p.locator("main .tk-idea .tk-main").first(), { optional: true, wait: 200 }); await w.look("tasks: a suggestion opened"); }
+  if (await w.tap(p.locator("main .tk-views button").nth(2), { optional: true, wait: 300 })) {
+    await w.look("tasks: scheduled");
+    for (const name of [w.L("Run now", "立即运行"), w.L("Pause", "暂停"), w.L("Resume", "恢复"), w.L("Remove", "删除")]) {
+      if (!(await p.locator("main .tk-routine.on").count())) await w.tap(p.locator("main .tk-routine .tk-main").first(), { optional: true, wait: 200 });
+      if (await w.tap(p.locator("main .tk-acts").getByRole("button", { name, exact: true }).first(), { optional: true, wait: 500 })) { await w.look(`tasks: ${name}`); await w.close(); await w.idle(); }
+    }
+    // Remove asks first; this walk keeps it
+    await w.tap(p.locator("main .tk-acts").getByRole("button", { name: w.L("Keep it", "保留"), exact: true }).first(), { optional: true, wait: 200 });
+  }
+  // search reads tasks and past conversations
+  await w.go("odelia/work");
+  if (await w.tap(p.locator("main .tk-tools > button.tk-ic").first(), { optional: true, wait: 200 })) {
+    await p.locator("main .tk-add.find input").fill(w.L("plan", "图纸")).catch(() => {}); await p.waitForTimeout(300);
+    await w.look("tasks: searched");
+    await p.keyboard.press("Escape");
   }
 });
 

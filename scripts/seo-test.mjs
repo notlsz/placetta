@@ -696,6 +696,18 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
 });
 
+// The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
+// thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
+// rows are counted against the links here.
+group("the footer's links fit two columns on a phone", () => {
+  const css = read("site/landing.css"), rows = +(/\.flinks\{display:grid!important;[^}]*grid-template-rows:repeat\((\d+),auto\);grid-auto-flow:column/.exec(css)?.[1] ?? 0);
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), at = h.indexOf('<div class="flinks">'), box = h.slice(at, h.indexOf('<div class="fcomp"', at));
+    const n = (box.match(/<(?:a|button|span)\b/g) ?? []).length;
+    check(`${f}: ${n} links in ${rows} rows of two columns`, at > 0 && n > 8 && rows > 0 && n <= rows * 2, `${n} links, ${rows} rows`);
+  }
+});
+
 // One template for every customer story (the founder, 2026-12-09: "use same layout/style for all case studies pages.
 // like anthropic"): each page under site/customers/ has the cover, the facts row, the two parts and the related row,
 // and the related row holds four stories, so it never leaves one tile alone (a sixth story left five, Dec 9). A story
@@ -709,6 +721,19 @@ group("every customer story is on one template, with a full related row", () => 
     check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
   }
   const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
+});
+
+// The legal pages' bare rules reach into every page that loads legal.css (LESSONS, 2026-12-16, the visas page): an
+// <article> inside a wide page takes the documents' 56px and 72px of padding, a <ul> laid out with flex runs as a
+// column with an 8px gap, and a <b> in a line takes the documents' ink. A wide page holds its two language articles and
+// no other, and a list the visas page lays out with flex says which way it runs.
+group("a wide page keeps clear of the legal pages' bare rules", () => {
+  for (const f of ["site/government.html", "site/visas.html"]) {
+    const n = (read(f).match(/<article\b/g) || []).length;
+    check(`${f}: its two language articles and no other`, n === 2, n);
+  }
+  const loose = [...read("site/visas.css").matchAll(/([^{}]*\bul\b[^{}]*)\{([^}]*display:flex[^}]*)\}/g)].filter(m => !/flex-direction/.test(m[2])).map(m => m[1].trim());
+  check("visas.css: a list laid out with flex states its direction", !loose.length, loose.join(" | "));
 });
 
 for (const r of results) console.log("  " + r);

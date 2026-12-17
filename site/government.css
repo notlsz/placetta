@@ -84,6 +84,8 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-q figcaption b{display:block;font-weight:500;color:var(--fg)}
 .gv-q figcaption span{display:block;color:var(--fg3)}
 .gv-q figcaption a{display:inline-block;margin-top:8px;color:var(--fg2);text-underline-offset:3px}
+/* each card shares its row's four lines (flag, words, context, speaker), so every name in a row starts on one line */
+@supports (grid-template-rows:subgrid){.gv-q{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}.gv-q figcaption{margin-top:0;align-self:start}}
 
 /* services: Devin's bots, a 3D icon on a pale square with the words beside it */
 .gv-bots{display:grid;gap:32px 32px;grid-template-columns:minmax(0,1fr)}

@@ -168,8 +168,12 @@ item in a row on one axis, one focus per screen).
     carry_run's askOwner saves the question before the filing moves, and monitor/stage.ts stageAlert reads it (the
     filing's carry-ask Update from the quarter hour before its move) as the stage's body when there is no note or fee.
     Remainder, now items 54 and 55.)
-24. The paper that was missing arrives: an agency's ask that waited on one paper is picked up when the owner uploads it
-    or texts it, with nobody saying so: match the new file to the open ask (asks.ts), draft the reply with everything.
+24. (Done 2026-12-17 01:00 UTC: an agency's ask that waited on the owner is picked up once a file comes into Documents
+    after the question (an upload, a texted photo, an email to Odelia, a landlord's reply), every half hour with the
+    sentinel tick and each morning: a file that answers every ask sends the answer as the business's agent or drafts it,
+    exactly as if it had been there; one whose name says nothing is opened by a run against what's missing; part of it
+    leaves an Update saying only what is left (carry_run.ts pickUpAsk, monitor/carry.ts carryPickups). Remainder, now
+    items 56 and 57.)
 25. A paper not in Documents but in a connected app: before the owner is asked for a floor plan, look in the Google Drive
     or Dropbox they connected (find_files) and the mailbox they sent it from, bring it in and say where it came from.
 26. Other server code that reads only the saved state's documents: monitor's inspection photo check (inspectionMoves) and
@@ -302,7 +306,27 @@ item in a row on one axis, one focus per screen).
     needed" still says only that. Save the question the same way (a carry-ask Update for the filing, before the move) so
     stageAlert carries it.
 
+56. The pick-up the moment the file lands, not within the half hour: the upload (src/cloud/api.ts), a texted file
+    (_shared/odelia_db.ts storeDocs) and a chase reply (odelia-mail) could each call the monitor's pick-up for that
+    workspace's waiting filings, the way the stage trigger calls it, so the answer goes in the same minute.
+57. The letter kept whole enough to answer without a model: agency_mail keeps the first 1,200 characters, so a longer
+    letter's pick-up goes through a read run (partial). Keep what code read from it (its asks) with the mail, so the
+    pick-up answers every ask by code as the first pass did.
 ## Log
+- 2026-12-17 01:00 UTC (Dec 16 8pm, Eastern), autonomy builder: the paper that was missing arrives and the ask moves on
+  its own (item 24; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency
+  asked for a paper the workspace didn't have, Odelia asked the owner ("Can you send it to Odelia? She answers the agency
+  for you.") and then nothing watched for it: the upload sat in Documents until the owner also told her in the chat.
+  Now every half hour (the sentinel tick) and each morning, carryPickups reads each filing waiting on the owner, the
+  question's key and the letter or portal read behind it, and pickUpAsk compares the files added since: when they answer
+  every ask, the answer goes the way it would have had the file been there (as the business's agent by email, held for
+  the undo window, with an Update saying so; a draft for one tap; the corrected application on the portal); a photo whose
+  name says nothing is opened by a run against what's missing; part of it leaves one Update with only what's left. Once
+  per new file; never while a reply for that application waits on the owner's tap or after one went; never from the
+  agency's own PDFs or a paper Odelia drafted; a letter kept only in part is read before anything goes. Before: 2 touches
+  (send the paper, then tell Odelia it's there). After: 1 (send the paper). Tests: 6 in carry_run_test.ts, each failing
+  without the change. Score 9 against Decagon's and Sierra's agents, which resume when the customer's artifact lands:
+  ours waits up to half an hour (item 56) and a long letter needs a model read (item 57).
 - 2026-12-16 21:00 UTC (Dec 16 4pm, Eastern), autonomy builder: the question rides in the "Action needed" message
   (item 23; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an agency asked for
   what only the owner can give, the text or email said "Action needed: <filing>" and nothing more; the question ("The

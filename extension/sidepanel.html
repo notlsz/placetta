@@ -3,11 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Odelia</title>
+<title>Spectre</title>
 <link rel="stylesheet" href="sidepanel.css">
 </head>
 <body>
-<header><img src="icons/32.png" alt="" width="20" height="20"><b>Odelia</b><button id="out" class="link" hidden></button></header>
+<header>
+  <img src="icons/32.png" alt="" width="20" height="20"><b>Spectre</b>
+  <button id="gear" class="link" type="button" data-t="settings" aria-expanded="false" aria-controls="prefs" hidden></button>
+  <button id="out" class="link" type="button" hidden></button>
+</header>
 
 <section id="signin" hidden>
   <h1 data-t="hi"></h1>
@@ -18,18 +22,58 @@
 </section>
 
 <section id="work" hidden>
-  <select id="ws" aria-label="Workspace"></select>
-  <ol id="log" aria-live="polite"></ol>
-  <div id="card" hidden>
-    <p id="cardText"></p>
-    <input id="answer" hidden>
-    <div class="row"><button id="yes"></button><button id="no" class="ghost"></button></div>
+  <div id="scroll">
+    <select id="ws" aria-label="Workspace"></select>
+    <div id="prefs" hidden>
+      <div id="speed" class="pick" role="group" aria-labelledby="speedL">
+        <span id="speedL" data-t="speed"></span>
+        <span class="seg">
+          <button type="button" data-speed="careful" data-t="careful" aria-pressed="false"></button>
+          <button type="button" data-speed="normal" data-t="normal" aria-pressed="true"></button>
+          <button type="button" data-speed="fast" data-t="fast" aria-pressed="false"></button>
+        </span>
+      </div>
+      <label for="standing" data-t="everyL"></label>
+      <textarea id="standing" rows="3" maxlength="600"></textarea>
+      <div class="row"><button id="saveStanding" type="button" data-t="save"></button><button id="clearStanding" type="button" class="ghost" data-t="forget"></button></div>
+      <p id="standingSaid" class="fine" role="status"></p>
+      <p class="fine" data-t="everyP"></p>
+      <p id="keys" class="fine"></p>
+    </div>
+    <div id="hello">
+      <h1 data-t="helloH"></h1>
+      <p data-t="helloP"></p>
+      <div class="ideas">
+        <button type="button" class="idea" data-idea="do"><span data-t="ideaDo"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="idea" data-idea="show"><span data-t="ideaShow"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <p class="fine" data-t="fine"></p>
+    </div>
+    <ol id="log" aria-live="polite"></ol>
+    <p id="now" class="now" hidden></p>
+    <div id="card" hidden>
+      <p id="cardText"></p>
+      <input id="answer" hidden>
+      <div class="row"><button id="yes" type="button"></button><button id="no" type="button" class="ghost"></button></div>
+    </div>
   </div>
-  <form id="taskForm">
-    <textarea id="task" rows="3" required></textarea>
-    <div class="row"><button id="go" data-t="start"></button><button id="stop" type="button" class="ghost" data-t="stopB" hidden></button></div>
-  </form>
-  <p class="fine" data-t="fine"></p>
+
+  <div id="dock">
+    <form id="taskForm">
+      <textarea id="task" rows="2" required></textarea>
+      <div class="bar">
+        <span id="mode" class="seg" role="group">
+          <button type="button" data-mode="do" data-t="modeDo" aria-pressed="true"></button>
+          <button type="button" data-mode="show" data-t="modeShow" aria-pressed="false"></button>
+        </span>
+        <button id="stop" type="button" class="ghost small" data-t="stopB" hidden></button>
+        <button id="mic" type="button" class="icon" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.25" y="1.75" width="5.5" height="9" rx="2.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+        <button id="go" class="icon solid"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </form>
+    <p id="micNote" class="fine" hidden data-t="micNote"></p>
+    <p id="meter" class="fine"></p>
+  </div>
 </section>
 <script src="sidepanel.js"></script>
 </body>

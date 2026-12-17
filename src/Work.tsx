@@ -1,31 +1,26 @@
 import { useRef, useState } from "react";
 import { useApp } from "./ctx";
 import { B, type Bi } from "./bi";
-import { fmtAgo, fmtDay } from "./time";
-import { I, Menu } from "./ui";
-import { openSettings } from "./Settings";
+import { fmtAgo } from "./time";
+import { I } from "./ui";
 import { LocalHold, useApprovalHold } from "./SendHold";
-import { awayWait, cadence, continuePrompt, family, nextAction, nextRun, progress, proven, storeOf, type Job, type Routine } from "./jobs";
+import { awayWait, continuePrompt, family, nextAction, progress, proven, storeOf, type Job } from "./jobs";
 import { reportLines } from "./finish";
 import { PREVIEW } from "./cloud/api";
 import { toolbox } from "./jobs";
 import { hasReplay } from "./replay";
 import { AgentBot, StoreBot } from "./Bot";
-import type { Approval, Store, Workspace } from "./model";
+import type { Approval } from "./model";
 import { AskPerson, jobContext } from "./AskPerson";
 import { AssignPicker, CommentsButton } from "./Comments";
 
-/* Work: everything Odelia is on, run like an engineer's tickets, and grouped the way the business is: each store has
-   its own bot working that store's jobs, and Odelia coordinates whatever spans stores, like a chief of staff over a
-   team. Each job shows its plan and where it stands; what she needs from you comes first in every group; what you gave
-   her while she was busy waits in order; routines repeat on schedule. Every job can be watched back, moment by moment. */
+/* A job's cards: its plan and where it stands (PlanCard), a job Odelia split across stores with each store's bot
+   (ChiefRow), the one button that moves it (JobActions), and how she checks her work. Every job can be watched back,
+   moment by moment. The list these open from is the Tasks panel (src/TasksPanel.tsx); Home, the chat and a store's page
+   show the same cards. */
 
 const today = () => new Date().toISOString().slice(0, 10);
 const open = (j: Job) => j.status !== "done" && j.status !== "stopped";
-const ORDER: Record<string, number> = { waiting: 0, running: 1, away: 2, queued: 3, done: 4, stopped: 5 };
-/** A job's place in its group: what needs the person first, then what's moving, then what's with the agency. */
-const rank = (j: Job) => ORDER[awayWait(j) ? "away" : j.status] ?? 6;
-const byNeed = (a: Job, b: Job) => rank(a) - rank(b) || b.updated.localeCompare(a.updated);
 /** "With the agency" or "With Placetta's team": a job waiting on a filing, not on the person. */
 const awayLabel = (j: Job): Bi => (j.on === "team" ? B("With Placetta's team", "快哉团队办理中") : B("With the agency", "机构办理中"));
 /** A job that's waiting, in the words its card shows: on the person, or on the agency. */
@@ -145,35 +140,6 @@ export function ChiefRow({ job, compact }: { job: Job; compact?: boolean }) {
   );
 }
 
-/** One store's group: its bot, and the jobs it's working there, what needs you first. */
-function StoreGroup({ store, jobs }: { store?: Store; jobs: Job[] }) {
-  const { b, lang } = useApp();
-  const zh = lang === "zh";
-  const needs = jobs.filter(needsYou).length, working = jobs.filter(j => j.status === "running").length, queued = jobs.filter(j => j.status === "queued").length;
-  const line = [needs ? (zh ? `${needs} 项需要您` : `${needs} need${needs === 1 ? "s" : ""} you`) : "", working ? (zh ? `${working} 项进行中` : `${working} working`) : "", queued ? (zh ? `${queued} 项排队中` : `${queued} waiting their turn`) : ""].filter(Boolean).join(zh ? "，" : ", ");
-  const title = store ? b(store.name) : zh ? "整个企业" : "Whole business";
-  return (
-    <section className="sec bot-group" aria-label={title}>
-      <div className="sec-h bot-h">
-        <h2>
-          <span className="bot-ico" aria-hidden="true">{store ? <StoreBot id={store.id} size={30} label={title} busy={working > 0} /> : <AgentBot size={30} busy={working > 0} interactive={false} />}</span>
-          <span className="bot-name"><span>{title}</span><small>{store ? (zh ? "这家店的助手" : "This store's bot") : (zh ? "Odelia 本人" : "Odelia herself")}{line ? (zh ? `：${line}` : `: ${line}`) : ""}</small></span>
-        </h2>
-      </div>
-      {jobs.map(j => <PlanCard key={j.id} job={j} />)}
-    </section>
-  );
-}
-
-/** The open jobs, grouped by store, groups that need you first. Jobs that span stores (and their parts) aren't here:
- *  the chief of staff's rows carry them, and each part shows under its own store. */
-function groupsOf(ws: Workspace, jobs: Job[]) {
-  const stores = ws.stores ?? [];
-  const groups = stores.map(s => ({ store: s as Store | undefined, jobs: jobs.filter(j => !j.children?.length && storeOf(stores, j)?.id === s.id).sort(byNeed) }));
-  groups.push({ store: undefined, jobs: jobs.filter(j => !j.children?.length && !storeOf(stores, j)).sort(byNeed) });
-  return groups.filter(g => g.jobs.length).sort((x, y) => Number(y.jobs.some(needsYou)) - Number(x.jobs.some(needsYou)));
-}
-
 /** The one thing that moves this job forward now: your upload, your approval, or Odelia carrying on. Nothing here
  *  ticks a step by hand; steps tick when the workspace shows the work (src/jobs.ts, reconcile). */
 /** rest: the card is at rest, so only the button that moves the job shows; Stop opens with Details. */
@@ -272,205 +238,6 @@ function Harness({ job, compact }: { job: Job; compact?: boolean }) {
             </section>) : null}
         </div>
       )}
-    </div>
-  );
-}
-
-function RoutineRow({ r }: { r: Routine }) {
-  const { b, lang, editWs, ask, busy } = useApp();
-  const zh = lang === "zh", n = nextRun(r, today());
-  const set = (f: (x: Routine) => Routine | null) => editWs(w => ({ ...w, routines: (w.routines ?? []).flatMap(x => (x.id === r.id ? (f(x) ? [f(x)!] : []) : [x])) }));
-  return (
-    <li className="row rt-row">
-      <span className="lr-tx"><b>{b(r.title)}</b><small>{b(cadence(r))}{r.paused ? (zh ? "，已暂停" : ", paused") : n ? (zh ? `，下次 ${fmtDay(n, lang)}` : `, next ${fmtDay(n, lang)}`) : ""}{r.last ? (zh ? `，上次 ${fmtDay(r.last, lang)}` : `, last ${fmtDay(r.last, lang)}`) : ""}</small></span>
-      <span className="rt-act">
-        <button type="button" className="lnk" disabled={busy} onClick={() => { set(x => ({ ...x, last: today() })); ask(r.prompt); }}>{zh ? "立即运行" : "Run now"}</button>
-        <button type="button" className="lnk" onClick={() => set(x => ({ ...x, paused: !x.paused }))}>{r.paused ? (zh ? "恢复" : "Resume") : zh ? "暂停" : "Pause"}</button>
-        <button type="button" className="lnk quiet" onClick={() => set(() => null)}>{zh ? "删除" : "Remove"}</button>
-      </span>
-    </li>
-  );
-}
-
-/** Jobs Odelia knows end to end (Grok Bot's "Start with a Bot that knows the job": don't start from a blank chat).
- *  One agent, not a bot per job. Each line says what comes back; every one stops for a yes before it files, pays or sends. */
-const JOBS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
-  { icon: "store", title: B("Open a new store", "开一家新店"), back: B("Every license it needs, each with its fee, its date and the agency page it comes from", "它需要的每项许可，附费用、日期和出处的机构页面"),
-    ask: B("Map every permit our next store needs, prepare each one and set the deadlines.", "梳理下一家门店需要的全部许可，逐项准备并设好截止日期。") },
-  { icon: "renew", title: B("Renew what expires", "办理即将到期的续期"), back: B("Each renewal in the next 90 days, prepared and waiting for your yes", "未来 90 天内的每项续期，备好后等您确认"),
-    ask: B("List every license and certificate that expires in the next 90 days and prepare each renewal for my approval.", "列出未来 90 天内到期的每项许可和证书，逐项准备续期，等我确认。") },
-  { icon: "shield", title: B("Get ready for an inspection", "为检查做好准备"), back: B("What the inspector checks, and what is still missing at the store", "检查员会查什么，门店还缺什么"),
-    ask: B("Get our open store ready for its next health inspection.", "让已开业门店为下一次卫生检查做好准备。") },
-  { icon: "user", title: B("Get a hire their work visa", "为新员工办工作签证"), back: B("The routes that fit, each quoted from the government's own page, then the case step by step", "适用的签证路径，每条都引自政府官方页面，然后逐步办理"),
-    ask: B("We're hiring someone from another country. Ask me where they will work and their nationality, then show the work visa routes from the official sources and start their case.", "我们要聘用一位外国员工。先问我工作国家和对方国籍，再按官方来源列出工作签证路径，并开始办理。") },
-  { icon: "globe", title: B("A visa for a business trip", "商务出行签证"), back: B("What the visit allows, for how long, and the official page to apply on", "这次出行允许做什么、可停留多久，以及申请的官方页面"),
-    ask: B("A team member is traveling for business. Ask me which country and their nationality, then show the visitor visa route from the official source.", "一位同事要出差。先问我去哪个国家和对方国籍，再按官方来源列出访问签证路径。") },
-  { icon: "find", title: B("Find customers who are about to buy", "寻找即将下单的客户"), back: B("The businesses that meet your buyer first, each with a reason to write this week, and the first message drafted", "最先接触到您顾客的商家，每家附上本周值得联系的理由，并起草好第一封消息"),
-    ask: B("Find customers for my business. Work out who meets my buyer right before they buy, find the best ten with the reason each is worth a message now, save them to Leads and draft the first messages for my approval.", "为我的业务寻找客户。先梳理谁在顾客下单前最先接触到他们，找出最值得联系的十家并说明现在联系的理由，保存到客户线索，并起草第一封消息等我批准。") },
-  { icon: "find", title: B("Find suppliers or buyers", "寻找供应商或买家"), back: B("A short list in any country, each with its own website and what I could not confirm", "任意国家的一份短名单，每家附其官网，并说明我未能确认的内容"),
-    ask: B("Find suppliers for my business. Ask me what I need and in which country, then give me a short list with each company's own website, and draft the first inquiry for my approval.", "为我的业务寻找供应商。先问我需要什么、在哪个国家，再给出一份短名单，附每家公司的官网，并起草第一封询价信等我确认。") },
-  { icon: "clock", title: B("Watch the agencies every week", "每周跟进机构进展"), back: B("Every Monday, only what changed on the filings that are with an agency", "每周一，只告诉您在审申请有什么变化"),
-    ask: B("Every Monday, check each filing that's with an agency and tell me only what changed.", "每周一检查在审的每项申请，只告诉我有变化的。") },
-];
-
-/* The overview at the top of Work (Dec 5, the founder: "add something like image 2 here with overview of tasks in
-   progress, completed, scheduled, all", image 2 being the Claude app's task list): every task Odelia has, filtered by
-   where it stands, one row each with its state on the right, opening to its full card. All keeps the page as it was. */
-type WorkView = "all" | "progress" | "you" | "scheduled" | "done";
-const VIEWS: { k: WorkView; label: Bi }[] = [
-  { k: "all", label: B("All", "全部") }, { k: "progress", label: B("In progress", "进行中") }, { k: "you", label: B("Needs you", "需要您") },
-  { k: "scheduled", label: B("Scheduled", "定期") }, { k: "done", label: B("Completed", "已完成") },
-];
-const VIEW_KEY = "placetta-work-view";
-const readView = (): WorkView => { try { const v = localStorage.getItem(VIEW_KEY); return VIEWS.some(x => x.k === v) ? v as WorkView : "all"; } catch { return "all"; } };
-/** A task's state in a word or two, for the overview's right edge: a job split across stores needs you when any store's
- *  part does. */
-function taskState(j: Job, all: Job[]): { key: string; label: Bi } {
-  const parts = (j.children ?? []).map(id => all.find(x => x.id === id)).filter((x): x is Job => !!x);
-  if (parts.some(needsYou)) return { key: "waiting", label: B("Needs you", "需要您") };
-  if (parts.length && open(j)) return { key: "running", label: B(`${parts.filter(k => !open(k)).length} of ${parts.length} stores done`, `${parts.length} 家门店已完成 ${parts.filter(k => !open(k)).length} 家`) };
-  return partState(j);
-}
-function TaskRow({ job }: { job: Job }) {
-  const { b, lang, ws } = useApp();
-  const [shown, setShown] = useState(false);
-  const all = ws.jobs ?? [], st = taskState(job, all), store = storeOf(ws.stores, job);
-  // how far it has got, as Claude's task list shows it: steps done of the plan's steps, while it is still open
-  const n = job.steps.length, done = job.steps.filter(x => x.done).length;
-  const far = n > 1 && done < n ? (lang === "zh" ? `已完成 ${done}/${n} 步` : `${done} of ${n} steps`) : "";
-  return (
-    <li className={`wv-row${shown ? " on" : ""}`}>
-      <button type="button" className="wv-main" aria-expanded={shown} onClick={() => setShown(v => !v)}>
-        <span className="wv-tx"><b>{b(job.title)}</b><small>{[store ? b(store.name) : "", far, fmtAgo(job.updated, lang)].filter(Boolean).join(lang === "zh" ? "，" : ", ")}</small></span>
-        <span className={`wv-st ${st.key}`}>{b(st.label)}</span>
-      </button>
-      {shown && <div className="wv-card">{job.children?.length ? <ChiefRow job={job} /> : <PlanCard job={job} />}</div>}
-    </li>
-  );
-}
-function TaskList({ view }: { view: Exclude<WorkView, "all"> }) {
-  const { b, lang, ws, queued, unqueue } = useApp();
-  const zh = lang === "zh";
-  const jobs = ws.jobs ?? [], top = jobs.filter(j => !j.parent).sort(byNeed);
-  const needs = (j: Job) => needsYou(j) || (j.children ?? []).some(id => { const k = jobs.find(x => x.id === id); return !!k && needsYou(k); });
-  if (view === "scheduled") {
-    const routines = [...(ws.routines ?? [])].sort((x, y) => (nextRun(x, today()) ?? "9").localeCompare(nextRun(y, today()) ?? "9"));
-    return routines.length ? <ul className="tray wv-list">{routines.map(r => <RoutineRow key={r.id} r={r} />)}</ul>
-      : <p className="quiet wv-none">{zh ? "还没有定期任务。告诉 Odelia 要定期做什么，例如“每周一检查在审的申请”。" : "Nothing scheduled yet. Tell Odelia what to do on a schedule, like \"every Monday, check the filings with agencies\"."}</p>;
-  }
-  const list = view === "you" ? top.filter(j => open(j) && needs(j)) : view === "progress" ? top.filter(j => open(j) && !needs(j)) : top.filter(j => !open(j)).sort((x, y) => y.updated.localeCompare(x.updated));
-  const none = view === "you" ? B("Nothing needs you right now.", "目前没有需要您处理的事。") : view === "progress" ? B("Nothing in progress. Ask Odelia for a job, or start one below.", "目前没有进行中的工作。可以让 Odelia 接一项工作，或从下方开始。") : B("Nothing completed yet.", "还没有已完成的工作。");
-  return (
-    <>
-      {list.length ? <ul className="tray wv-list">{list.map(j => <TaskRow key={j.id} job={j} />)}</ul> : <p className="quiet wv-none">{b(none)}</p>}
-      {view === "progress" && queued.length > 0 && (
-        <ol className="tray q-list wv-next" aria-label={zh ? "接下来" : "Up next"}>
-          {queued.map((q, i) => (
-            <li key={q.id} className="row">
-              <span className="q-n">{i + 1}</span>
-              <span className="lr-tx"><b>{q.text}</b></span>
-              <span className="wv-st queued">{zh ? "排队中" : "Up next"}</span>
-              <button type="button" className="icbtn" onClick={() => unqueue(q.id)} aria-label={zh ? "移除" : "Remove"}><I.x /></button>
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
-  );
-}
-
-/** The Work tab of Odelia's page (App renders the page shell and the tab strip). */
-export function WorkPage() {
-  const { b, lang, ws, busy, live, ask, queued, unqueue, go } = useApp();
-  const [showDone, setShowDone] = useState(false);
-  const [view, setViewState] = useState<WorkView>(readView);
-  const setView = (v: WorkView) => { setViewState(v); try { localStorage.setItem(VIEW_KEY, v); } catch { /* storage off */ } };
-  const zh = lang === "zh";
-  const jobs = ws.jobs ?? [], routines = ws.routines ?? [];
-  const live_ = jobs.filter(open);
-  const chiefs = live_.filter(j => j.children?.length);
-  const groups = groupsOf(ws, live_);
-  const done = jobs.filter(j => !open(j) && !j.parent);
-  const top = jobs.filter(j => !j.parent);
-  const needsAny = (j: Job) => needsYou(j) || (j.children ?? []).some(id => { const k = jobs.find(x => x.id === id); return !!k && needsYou(k); });
-  const count: Record<WorkView, number> = { all: top.length + routines.length + queued.length, progress: top.filter(j => open(j) && !needsAny(j)).length + queued.length,
-    you: top.filter(j => open(j) && needsAny(j)).length, scheduled: routines.length, done: done.length };
-  // Muse's avatar opens its activity log and the permissions you've approved; Codex and Linear keep a list's other
-  // places in one menu at the end of its filter row. So: one row, the views and then More, not a sentence, a line of
-  // four links and the views stacked over the first job (Dec 7). Ideas left the tabs Nov 2 and Leads came Dec 3
-  // (src/Leads.tsx); both open from here.
-  const more = [
-    { key: "activity", label: zh ? "她做过的每件事" : "Everything she's done", onPick: () => openSettings(go, "activity") },
-    { key: "approvals", label: zh ? "她不用问就能做的事" : "What she may do without asking", onPick: () => openSettings(go, "approvals") },
-    { key: "ideas", label: zh ? "她给门店的建议" : "Her ideas for your stores", onPick: () => go("odelia", "ideas") },
-    { key: "leads", label: zh ? "她找到的客户" : "Customers she found", onPick: () => go("odelia", "leads") },
-  ];
-  return (
-    <div className="work tabbed">
-      {/* what Work is, said once, while there's nothing on it yet; after that the jobs say it */}
-      {!top.length && <p className="tab-lede">{zh ? "Odelia 手上的每项工作，按门店分组。每项都可以回看。" : "Every job Odelia is on, by store. Watch back any of them."}</p>}
-
-      {busy && live && <p className="work-now"><I.spark /><span>{zh ? "正在做：" : "Working now: "}{b(live.label)}…</span></p>}
-
-      <div className="tab-bar wk-bar">
-        <div className="seg sm wv-views" data-hscroll role="group" aria-label={zh ? "按状态查看" : "Show tasks"}>
-          {VIEWS.map(v => <button key={v.k} type="button" aria-pressed={view === v.k} onClick={() => setView(v.k)}>{b(v.label)}<span>{count[v.k]}</span></button>)}
-        </div>
-        <Menu className="wk-more" buttonClass="wk-more-b" label={zh ? "她的记录、权限、建议和客户" : "Her record, permissions, ideas and customers"}
-          button={<><span>{zh ? "更多" : "More"}</span><I.chev /></>} items={more} />
-      </div>
-
-      {view !== "all" ? <TaskList view={view} /> : <>
-      {chiefs.length > 0 && (
-        <section className="sec">
-          <div className="sec-h"><h2>{zh ? "跨门店的工作" : "Across your stores"}<em>{chiefs.length}</em></h2></div>
-          {chiefs.map(j => <ChiefRow key={j.id} job={j} />)}
-        </section>
-      )}
-
-      {groups.map(g => <StoreGroup key={g.store?.id ?? "business"} store={g.store} jobs={g.jobs} />)}
-
-      {queued.length > 0 && (
-        <section className="sec">
-          <div className="sec-h"><h2>{zh ? "接下来" : "Up next"}<em>{queued.length}</em></h2></div>
-          <ol className="tray q-list">
-            {queued.map((q, i) => (
-              <li key={q.id} className="row">
-                <span className="q-n">{i + 1}</span>
-                <span className="lr-tx"><b>{q.text}</b></span>
-                <button type="button" className="icbtn" onClick={() => unqueue(q.id)} aria-label={zh ? "移除" : "Remove"}><I.x /></button>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      <section className="sec">
-        <div className="sec-h"><h2>{zh ? "例行任务" : "Routines"}{routines.length ? <em>{routines.length}</em> : null}</h2></div>
-        {routines.length ? <ul className="tray">{routines.map(r => <RoutineRow key={r.id} r={r} />)}</ul>
-          : <p className="quiet">{zh ? "告诉 Odelia 要定期做什么，例如“每周一检查在审的申请”，她会按时在后台完成并告诉您变化。" : "Tell Odelia what to do on a schedule, like \"every Monday, check the filings with agencies\", and she runs it in the background and tells you what changed."}</p>}
-      </section>
-
-      <section className="sec wk-jobs">
-        <div className="sec-h"><h2>{zh ? "Odelia 会办的事" : "Jobs Odelia knows"}</h2></div>
-        <ul className="ideas">
-          {JOBS.map(j => { const Ico = I[j.icon]; return (
-            <li key={j.title.en}><button type="button" className="idea" disabled={busy} onClick={() => ask(b(j.ask))}>
-              <span className="idea-ico" aria-hidden="true"><Ico /></span>
-              <span className="idea-tx"><b>{b(j.title)}</b><small>{b(j.back)}</small></span>
-              <I.chevR />
-            </button></li>
-          ); })}
-        </ul>
-      </section>
-
-      {done.length > 0 && (
-        <section className="sec">
-          <button type="button" className="sec-h tog" onClick={() => setShowDone(v => !v)} aria-expanded={showDone}><h2>{zh ? "已完成" : "Done"}<em>{done.length}</em></h2><span className={showDone ? "up" : ""}><I.chev /></span></button>
-          {showDone && done.slice(0, 20).map(j => (j.children?.length ? <ChiefRow key={j.id} job={j} /> : <PlanCard key={j.id} job={j} />))}
-        </section>
-      )}
-      </>}
     </div>
   );
 }

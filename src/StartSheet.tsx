@@ -3,8 +3,9 @@ import { B } from "./bi";
 import { useApp } from "./ctx";
 import { SetSheet } from "./SetUI";
 import { I, Select } from "./ui";
-import { daysFromNow, nDays } from "./time";
-import { PATENT_FEES, renewable, sheetCountries, sheetPassports, startItin, startPatent, startRenewals, startTrademark, startVisa, visaChoices, visaForm, type PatentEntity, type VisaWhere } from "./start";
+import { daysFromNow, fmtDay, nDays } from "./time";
+import { nextRenewal } from "./doNext";
+import { PATENT_FEES, renewable, sheetCountries, sheetPassports, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, visaChoices, visaForm, type PatentEntity, type VisaWhere } from "./start";
 import { countryOf, visaCountryName, type Purpose } from "./visas";
 import "./start.css";
 
@@ -40,7 +41,7 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
   const passports = useMemo(() => sheetPassports().map(c => ({ c, name: c ? visaCountryName(c) : B("Any passport", "任意护照") })), []);
 
   /* ---------------- a trademark: the mark and what it's on ---------------- */
-  const [mark, setMark] = useState(ws.business.en);
+  const [mark, setMark] = useState(() => markGuess(ws));
   const [tmKind, setTmKind] = useState<"words" | "logo">("words");
   const [goods, setGoods] = useState(ws.facts.find(f => /what you sell|products|activity/i.test(f.label.en))?.value[lang] ?? "");
 
@@ -56,6 +57,8 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
 
   /* ---------------- renewals: what's due, all picked ---------------- */
   const due = useMemo(() => (kind === "renew" ? renewable(ws, today) : []), [kind, ws, today]);
+  // the next renewal past the 90 days this sheet covers (one inside them that is not a license, a staff certificate, is Odelia's to remind about)
+  const nextDue = useMemo(() => { const d = kind === "renew" ? nextRenewal(ws, daysFromNow(91)) : null; return d; }, [kind, ws]);
   const [picked, setPicked] = useState<Set<string> | null>(null);
   const sel = picked ?? new Set(due.map(x => x.id));
 
@@ -159,7 +162,7 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
         sub={zh ? "填写商标和使用范围，申请表立即建好，所有人信息自动填入。" : "Say the mark and what it's on. The application is there at once, with the owner's lines filled."}>
         <form className="st-form" onSubmit={e => { e.preventDefault(); const r = startTrademark(ws, { mark, kind: tmKind, goods }); if (r) done(r.ws, r.app, r.filled, r.open, r.documents); }}>
           <label className="st-field">{zh ? "商标" : "The mark"}
-            <input type="text" value={mark} onChange={e => setMark(e.target.value.slice(0, 120))} autoFocus autoComplete="off" />
+            <input type="text" value={mark} onChange={e => setMark(e.target.value.slice(0, 120))} placeholder={zh ? "品牌名称，例如 Moonleaf" : "The brand's name, like Moonleaf"} autoFocus autoComplete="off" />
           </label>
           <div className="st-seg" role="group" aria-label={zh ? "商标类型" : "Mark type"}>
             <button type="button" aria-pressed={tmKind === "words"} onClick={() => setTmKind("words")}>{zh ? "仅文字" : "The words alone"}</button>
@@ -185,7 +188,7 @@ export function StartSheet({ kind, onClose }: { kind: StartKind; onClose: () => 
   return (
     <SetSheet title={zh ? "续期" : "Renew"} onClose={onClose} className="st-body"
       sub={zh ? "未来 90 天内到期的执照。续期申请沿用上次的答案，您只需核对变化。" : "Licenses due in the next 90 days. Each renewal starts with last time's answers, so you only check what changed."}>
-      {due.length === 0 ? <p className="st-none">{zh ? "未来 90 天内没有需要续期的执照。" : "No license renews in the next 90 days."}</p> : (
+      {due.length === 0 ? <p className="st-none">{zh ? "未来 90 天内没有需要续期的执照。" : "No license renews in the next 90 days."}{nextDue && <> {zh ? `下一项：${b(nextDue.title)}，${fmtDay(nextDue.date, lang, true)}。到期前 90 天会出现在这里。` : `Next: ${b(nextDue.title)}, ${fmtDay(nextDue.date, lang, true)}. It shows here 90 days before.`}</>}</p> : (
         <>
           <ul className="st-list st-checks">
             {due.map(x => (
