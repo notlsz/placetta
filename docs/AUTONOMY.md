@@ -194,9 +194,10 @@ item in a row on one axis, one focus per screen).
     photos added on Documents or texted to Odelia are checked against the inspector's list unasked (carry_run.ts
     withStoredPhotos). The MCP server was wrong in this item: it has no document list; its tools read no files.
     Item 60 done with it.)
-27. A place for what's inside a page: Odelia takes someone to a page or a Settings section, but not to one store, one
-    license or one filing ("show me the Irvine store's health permit", "打开尔湾店的卫生许可"). Match the names in the
-    workspace (stores, applications) the way findPlace matches pages, and open that drawer at once with no model call.
+27. (Done 2026-12-17 13:00 UTC: "show me the Flushing store's sign permit", "open my seller's permit", "打开圣何塞店的卫生许可",
+    "喺邊度睇聖何塞店嘅衛生許可" open that license's drawer, and "open the Flushing store", "睇吓法拉盛店" that store, at once
+    with no model call, by the workspace's own names (src/openThing.ts thingAsk); the command bar's store results open the
+    store itself. A name two things share, or a job, stays hers. Remainder: items 63 and 64.)
 28. Places that say they're account-only on the sample: "open the partner program" in the sample goes to the model,
     which can only say it isn't there. Answer it at once instead, in the language asked, with what the place is and that
     it opens in an account (navAsk already knows the place).
@@ -340,8 +341,28 @@ item in a row on one axis, one focus per screen).
     phones are one to the run. Hand it the document ids (doc-<id>) review_documents takes.
 62. A photo when two inspections are ahead: tie it to the one whose list it answers (a hood photo to fire's, a sink to
     health's) by reading it once with a run, or ask in the one question which inspection it's for.
+63. A document or an inspection by its name: "open the lease", "show me the fire inspection checklist", "打开租约" go
+    to Documents or the store's inspections, not to the file or the inspection itself. Match the workspace's documents
+    (file names and kinds) and each store's inspections the way thingAsk matches licenses, and open that one.
+64. Two that fit, asked at once: "show me the sign permit" with San José's and Flushing's goes to the model, which asks
+    which. Answer at once instead with the two named (each store's name on its line, one tap each), no model call, in
+    the language asked, the way connectAsk answers an app.
 
 ## Log
+- 2026-12-17 13:00 UTC (Dec 17 8am, Eastern), autonomy builder: one store or one license opens by its name (item 27; no
+  open owner asks; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). "Show me the
+  Flushing store's sign permit" went to the Licenses page (navAsk read "permit") or to the model, and the owner found the
+  row and tapped it; the command bar's store result only opened the Stores page. Now thingAsk (src/openThing.ts) reads the
+  workspace's own names, its stores (a word of the name or city no other store shares, or the Chinese name) and its
+  licenses (their own words, the store's licenses only when a store is named; the Latin letters of a Chinese name count,
+  so "where's my EIN" opens 雇主识别号码（EIN）), every Traditional character folded to Simplified (odeliaMemory/fold) and
+  Cantonese read as Mandarin, and opens that drawer or that store at once, saying which in the language asked. A job
+  ("renew", "edit", "delete", 续期, 帮我), a name two fit ("show me the sign permit": San José's and Flushing's) or the kind
+  alone ("show me my permit") stays hers. The Stores page takes a store opened from elsewhere (openStore, takeStore).
+  Before: 1 model call or 2 taps (the page, then the row). After: 0. Test: 30 asks in test:agent, failing without the
+  module; seen in the sample at 375, 768 and 1280 ("show me the Flushing store" opened it, "open the San Jose health
+  permit" opened Health permit to operate, no page errors). Score 9.5 against Claude in Chrome's and Lindy's "take me
+  there"; left: documents and inspections by name (item 63), and two that fit answered at once (item 64).
 - 2026-12-17 09:00 UTC (Dec 17 4am, Eastern), autonomy builder: inspection photos are checked wherever they were sent
   (item 26; no open owner asks; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). The
   monitor's photo self-audit read only the saved state's Documents, so photos an owner added on the Documents page or

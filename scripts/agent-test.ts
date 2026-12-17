@@ -4766,6 +4766,46 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
   }
 }
 
+console.log("\n# One store or one license opened by its name, with no model call (src/openThing.ts, AUTONOMY item 27)");
+{
+  const { thingAsk } = await import("../src/openThing");
+  const { SAMPLE_WS } = await import("../src/sample");
+  const ws = SAMPLE_WS;
+  const is = (q: string, want: string | null) => { const r = thingAsk(q, ws); const got = r ? `${r.kind}:${r.id}` : null; ok(got === want, `${q}: ${want ?? "hers"}`, got); };
+  // a license by its own words, with or without the store; the store when only it is named
+  is("show me the San Jose store's health permit", "app:pto");
+  is("open my seller's permit", "app:seller");
+  is("where's the food facility plan check", "app:plancheck");
+  is("show me the Flushing sign permit", "app:fl-sign");
+  is("take me to the fire inspection", "app:fire");
+  is("open the Flushing store", "store:flushing");
+  is("show me san jose", "store:sanjose");
+  // Chinese, Simplified and Traditional, by the names the workspace gives in Chinese
+  is("打开圣何塞店的卫生许可", "app:pto");
+  is("打開聖何塞店的衛生許可", "app:pto");
+  is("打开法拉盛店", "store:flushing");
+  is("销售许可证在哪", "app:seller");
+  is("睇吓法拉盛店", "store:flushing");
+  is("喺邊度睇聖何塞店嘅衛生許可", "app:pto");
+  is("where's my EIN", "app:ein");                // the letters in its Chinese name, 雇主识别号码（EIN）
+  // two that fit, a job, or nothing of this workspace: hers
+  is("show me the sign permit", null);            // San Jose's and Flushing's: she asks which
+  is("open the San Jose sign permit", "app:sign");
+  is("renew the health permit", null);
+  is("show me how to renew the health permit", null);
+  is("delete the flushing store", null);
+  is("edit the health permit", null);
+  is("open the irvine store", null);
+  is("where are my permits", null);
+  is("open billing", null);
+  is("帮我续期卫生许可", null);
+  is("取消法拉盛店", null);
+  is("the health permit", null);                  // no ask to see it: hers
+  // the kind of license alone names none
+  is("show me my permit", null);
+  is("打开许可证", null);
+}
+
 console.log("\n# A turn cut off at the length limit is asked again with room, once (src/serverRun.ts ROOMY_TOKENS)");
 {
   const { ROUND_TOKENS, ROOMY_TOKENS } = await import("../src/serverRun");
