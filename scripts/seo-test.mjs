@@ -696,6 +696,18 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
 });
 
+// The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
+// thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
+// rows are counted against the links here.
+group("the footer's links fit two columns on a phone", () => {
+  const css = read("site/landing.css"), rows = +(/\.flinks\{display:grid!important;[^}]*grid-template-rows:repeat\((\d+),auto\);grid-auto-flow:column/.exec(css)?.[1] ?? 0);
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), at = h.indexOf('<div class="flinks">'), box = h.slice(at, h.indexOf('<div class="fcomp"', at));
+    const n = (box.match(/<(?:a|button|span)\b/g) ?? []).length;
+    check(`${f}: ${n} links in ${rows} rows of two columns`, at > 0 && n > 8 && rows > 0 && n <= rows * 2, `${n} links, ${rows} rows`);
+  }
+});
+
 // One template for every customer story (the founder, 2026-12-09: "use same layout/style for all case studies pages.
 // like anthropic"): each page under site/customers/ has the cover, the facts row, the two parts and the related row,
 // and the related row holds four stories, so it never leaves one tile alone (a sixth story left five, Dec 9). A story

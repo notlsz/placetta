@@ -2698,7 +2698,9 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   .xpmore[aria-expanded="true"]::after{transform:rotate(225deg) translate(-1px,-1px)}
   /* footer links: two even columns of 44px rows */
   /* the second column as wide as its widest link: support@placetta.com ran 9px past an even half at 375 (fit check) */
-  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  /* seven rows, not six: a thirteenth link ("For government") opened a third column and squeezed the first to 70px,
+     so "Customers" ran out of its box (fit check, 2026-12-16). test:seo counts the links against twice the rows. */
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -5029,3 +5031,14 @@ html.hv body #commitments .ctr::before{border-radius:32px 32px 0 0}
 html.hv body #security .ctr::before{border-radius:0 0 32px 32px}
 @media (max-width:767px){html.hv body #commitments .ctr::before{border-radius:24px 24px 0 0}html.hv body #security .ctr::before{border-radius:0 0 24px 24px}}
 @media (min-width:1024px){html.hv body .hero.l10 .stalt{display:none!important}}
+
+/* land19 (2026-12-16): the whole life of a store, eight jobs in plain type under drawn icons, four across. No cards:
+   Sierra's and Anthropic's lists stand on the ground. */
+html.hv body #life .lf19g{list-style:none;margin:clamp(40px,5vw,64px) 0 -44px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+html.hv body #life .lf19g li{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-content:start;justify-items:start;margin:0;padding:0}
+html.hv body #life .lf19g svg{width:32px;height:32px;margin-bottom:18px;color:var(--ink)}
+html.hv body #life .lf19g h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+html[lang^="zh"].hv body #life .lf19g h3{font-family:var(--zhserif);letter-spacing:0;line-height:1.3}
+html.hv body #life .lf19g p{margin:10px 0 44px;max-width:30ch;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+html.hv body #life .sub{max-width:46ch}
+@media (min-width:768px){html.hv body #life .lf19g{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-56px}html.hv body #life .lf19g p{margin-bottom:56px}}

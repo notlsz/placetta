@@ -90,6 +90,56 @@ export const BUILTIN: Skill[] = [
     `1. Write in the agency's language (English for US agencies, Chinese for Chinese agencies, the local language elsewhere) with a translation for the person if it differs.
 2. Use the application's facts and cite the requirement it answers.
 3. draft_document it, then draft_message or send_email for approval. Never send on your own.`),
+  /* The rest of a store's life (2026-12-16, the founder: "implement all services alven.ai offers but differentiate for
+     our customers"). Alven is an AI property manager: it works for the landlord (leasing, maintenance, late rent, move-out,
+     accounting, the portfolio). Placetta's customer is the brand on the other side of that lease, so each service here is
+     the tenant's and the franchisor's version, and each starts from the licenses: a lease is read against what the permits
+     allow, a repair is done by a contractor whose license was checked, a closing cancels every license in the right order.
+     Odelia prepares and drafts; signing, sending and paying wait for approval as everywhere else. */
+  P("lease-desk", B("Check a lease against the licenses", "对照证照核查租约"), B("Before a lease is signed and for as long as it runs: checks that the permitted use and the landlord's consents match the licenses the store needs, and puts every lease date on the calendar.", "签约之前以及整个租期内：核对租约的许可用途和房东同意事项是否与门店所需证照一致，并把租约上的每个日期记入日历。"),
+    `1. review_documents for the lease or the letter of intent. Quote its own words for: permitted use, exclusives, term and commencement, rent commencement, renewal options and their notice dates, signs, alterations, hours, alcohol, repairs, and what the landlord must sign.
+2. license_rules and find_official_forms for the store's business and city. Compare: does the permitted use cover what the licenses need (seating, alcohol, a hood, outdoor tables)? Does the address allow the use? Say what you could not confirm.
+3. List what the permits will need from the landlord (the owner's authorization for building and sign permits, consent for a liquor license, proof of the right to occupy) and draft_message one request for all of it, for approval.
+4. add_deadline for every lease date: rent commencement, each option's notice date and a reminder 90 days before it, the expiry, and any date the lease ties to opening or to permits.
+5. If the lease is not signed yet, draft_document a one-page list of the points to raise, each with the clause it comes from, for the owner and their attorney. Placetta is not a law firm: never say whether to sign.
+6. remember the dates, the repair clause and the landlord's contact, so repairs, renewals and a later closing start from them.`),
+  P("store-repairs", B("Fix what breaks, with a licensed contractor", "故障维修，交给持证承包商"), B("When something breaks or an inspector cites it: works out who must fix it and whether the work needs a permit, gets quotes from contractors whose licenses she checked, books the one you approve and keeps the proof.", "设备故障或被检查员指出问题时：弄清由谁负责维修、是否需要许可，向已核实执照的承包商询价，预约您批准的那一家，并留存凭证。"),
+    `1. Take the problem in the person's words or from the inspection report (review_documents). Name the item, the store, and the date an inspector or the lease sets for the fix.
+2. Decide who fixes it: read the lease's repair clause from memory or review_documents. If it is the landlord's, draft_message the notice the lease asks for, for approval, and add_deadline for their reply.
+3. Check whether the work needs a permit (electrical, plumbing, gas, a hood or fire suppression, structural, signs): license_rules for the city, and city_records where the city publishes its permits. If it does, prepare_application, or note that the contractor pulls it.
+4. Find two or three contractors licensed for that trade in the state. Check each license on the state board's own site and quote what it shows. draft_message a quote request to each, for approval. Never book or pay on your own.
+5. When the owner picks one: request_purchase for a deposit the Spending rules allow, add_calendar_event for the visit, and add_deadline for the date the fix is owed.
+6. Afterwards, review_documents for the invoice, the permit sign-off or the service tag, remember the date, and draft_message the proof to the inspector or the landlord if either asked for it.`),
+  P("rent-and-dues", B("Pay rent and fees on time", "按时缴纳租金和各项费用"), B("Keeps everything a store owes on a schedule on one calendar: rent, common-area charges, royalties, agency fees and taxes. Warns before each is due and, when one is late, prepares the cure before it becomes a default or a penalty.", "把门店按期应付的每一笔款项放在同一个日历上：租金、公共区域费用、特许权使用费、政府规费和税款。到期前提醒；一旦逾期，在构成违约或罚款之前准备好补救。"),
+    `1. List what each store owes on a schedule and to whom: base rent and common-area charges from the lease (review_documents), royalties and fund fees from the franchise agreement, license and permit fees, sales and gross-receipts taxes. Quote the document for each amount, due day, grace period and late charge.
+2. add_deadline for each due date and one 5 days before it. Where a bank is linked, get_bank to see whether last month's went out; say plainly which you could not see.
+3. Before a due date with no payment seen: tell the person the amount, the payee and the last day without a late charge. request_purchase only for what the Spending rules allow, such as an agency fee; rent and royalties the owner pays themselves.
+4. If one is late: read the default and cure clause in the lease or the agreement, add_deadline for the last day to cure, and draft_message a short note to the landlord or the franchisor saying when it will be paid, for approval. For a late agency fee, prepare the late filing and request_filing_approval.
+5. For headquarters: check_stores across franchisees and list who is behind on a renewal or a fee, oldest first, one line each. draft_message each reminder for approval; never threaten, and never state a consequence the agreement does not print.
+6. remember what was late and why. If the same thing is late twice, skill_save a rule so it is caught earlier.`),
+  P("close-a-store", B("Close or move a store cleanly", "干净利落地关店或迁址"), B("When a store closes, moves or is sold: cancels or transfers every license in the right order, files the final returns, gives the landlord the notice the lease asks for, and keeps the record that gets the deposit back.", "门店关闭、迁址或转让时：按正确顺序注销或转移每一项证照，提交最终申报，按租约要求通知房东，并留存有助于取回押金的记录。"),
+    `1. check_progress for the store: list every license, permit, registration, tax account and service it holds, and which can move to a new address or a buyer and which must be cancelled. license_rules or the agency's own page for each; say what you could not confirm.
+2. Read the lease (review_documents) for the notice to give, the condition to return the space in, and when the deposit comes back. add_deadline for the notice date, the last day of business, the day the keys go back and the day the deposit is due.
+3. draft_message the notice to the landlord for approval, in the form and by the method the lease names.
+4. For each license: prepare_application for the cancellation, the surrender or the change of address, in the order that keeps the store legal until its last day (the alcohol and health permits last). Prepare the final sales tax, payroll and gross-receipts returns with the closing date. request_filing_approval for each.
+5. Stop what renews on its own: draft_message to each vendor (hood, pest, fire, grease, alarm, waste) with the end date, for approval, and cancel_routine for the store's routines.
+6. On the last day, ask for a dated photo walk of the space and the receipt for the keys in Documents. If the landlord keeps part of the deposit, review_documents their itemized list against the lease and the photos, and draft_message the reply for approval.
+7. Moving, not closing: replicate_store for the new address, so every filing starts from the old one. When everything is confirmed, remove_store, and draft_document a one-page closing record: what was cancelled, on what date, with each confirmation.`),
+  P("books-to-filings", B("Turn the books into filings", "把账目变成申报"), B("Each month and at year end: reads sales, payroll and income from the apps the business already uses, fills the returns and the renewals priced by revenue from them, and hands the accountant one clean sheet.", "每月及年末：从企业已在使用的应用中读取销售、薪资和收入，据此填写各项申报和按营收计费的续期，并交给会计一份清晰的表格。"),
+    `1. Read, never write: get_sales for each location's month, get_income for the year, get_staff for hours and headcount, get_bank for the agency payments that cleared. Say which app is not connected, and ask once whether to connect it.
+2. For each return or renewal whose amount comes from the books (sales tax, gross receipts, a business tax certificate, a permit priced by revenue or by staff): prepare_application, fill the figure with its source and its period, and request_filing_approval.
+3. Reconcile: every agency fee Placetta recorded against a bank line. List what was paid twice, not at all, or to a payee that is not the agency.
+4. draft_sheet the month: sales by location, tax collected, fees and penalties paid, and what is due next month. One row per item, each with where it came from.
+5. add_deadline for next period's returns. At year end, draft_document the list an accountant asks for (licenses held, fees paid by agency, penalties, vendors Odelia booked) and draft_message it to them for approval.
+6. Odelia prepares figures and filings; she is not an accountant. A question about how to treat an item goes to the business's accountant in a draft_message.`),
+  P("portfolio-review", B("Review every store at once", "一次看清所有门店"), B("Each quarter, for an owner or a headquarters with several stores: which leases and licenses come up in the next year, where the risk is, what Odelia delivered at each store, and the three things to do first.", "每季度，面向拥有多家门店的老板或总部：未来一年哪些租约和证照到期、风险在哪里、Odelia 在每家门店完成了什么，以及最先要做的三件事。"),
+    `1. check_stores and where_we_stand: every store, its stage, what it holds and what is open.
+2. value_report for what Odelia filed, renewed on time and caught at each store, beside the store's fees and fines for the year.
+3. The next 12 months on one timeline: lease option notices and expiries, license renewals, inspections, vendor services. Mark what falls in the same month.
+4. Rank the stores by risk: anything lapsed, anything due in 30 days with nothing prepared, a lease option with under 120 days to its notice date, a failed or overdue inspection.
+5. draft_sheet the portfolio, one row per store, and draft_document a one-page review that opens with the three things to do first, each with a date and who owns it.
+6. If the owner is choosing where to open next, plan_stores for the addresses: what it took here is the best estimate for there.
+7. schedule_routine to repeat it each quarter if the person wants it.`),
 ];
 
 export const allSkills = (w: Workspace): Skill[] => {

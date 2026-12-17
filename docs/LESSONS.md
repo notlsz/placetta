@@ -13307,3 +13307,19 @@ header's row and grew margins. Seen in the first screenshot, before any push.
 
 **Rule.** Before a shared part goes into a page, list the part's class names and search the page's own styles for
 each; then screenshot the part itself at 1280 and 375, closed and open.
+
+## 2026-12-16: a thirteenth footer link opened a third column on phones, and "Customers" left its box
+
+**What happened.** On a phone the landing's footer links stand in two columns of six rows, filled downwards. "For
+government" made thirteen links, so the grid opened a third column for "WeChat", the first column shrank to 70px, "How
+it works" wrapped and "Customers" ran 7px out of its box, into the next column's gap. Found by the fit check while a
+new landing section was being checked, after it had been live for days.
+
+**Why.** The row count was a number in the stylesheet and the link count a number in the page, and nothing compared
+them. The fit check flagged it, but its landing findings were read as "the usual by-design ones" (the marquee, the
+cropped screens) and the one real line among them was passed over.
+
+**The fix.** Seven rows. `npm run test:seo` now counts the links in the footer against twice the rows in the rule.
+
+**Rule.** When a list is laid out by a fixed count, test the count against the list. And read every line of a fit
+check: a finding is by design only when its selector is one already named as by design, never because most are.
