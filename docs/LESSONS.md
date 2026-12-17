@@ -13294,3 +13294,27 @@ Cantonese in Traditional characters). The tests listed the words the writer thou
 **Rule.** A new reader of what an owner says starts from the nearest reader that already exists (its fold, its
 fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
 Cantonese, with the particles people end them with.
+
+## 2026-12-17: a site on its way into maintenance answered 404 first, and 31 Arizona sentences were listed as moved
+
+**What happened.** The fixing task's re-read (the 00:48 UTC run) reached Arizona's Corporation Commission while its
+site was going down for maintenance. Six addresses (the Business Services FAQ, the two fee schedules, the expedite
+instructions) answered 404, for 31 sentences found on them earlier the same day; the home page still answered, so
+the reader's whole-site check called them moved pages, "find where each moved". Asked by hand a few minutes after
+the run, every address on azcc.gov answered 503 with "The requested service is temporarily unavailable. It is either
+overloaded or under maintenance."; within the hour the pages were back, every sentence in place. Nothing had moved.
+No plan changed (a carried sentence stays claimed on its last-seen day), but the commit would have named 31 pages
+to look for, and `npm run test:lessons` ("moved pages: ... found again before the commit") would have stopped it.
+
+**Why.** The reader judges a page on the one moment it asks. The whole-site rule (2026-12-11) asks the home page,
+which holds when a site is fully down, and not when it is halfway: a site being taken down or brought back serves
+some addresses and not others for a few minutes. A run takes most of an hour, and never looked back.
+
+**The fix.** `last_look` in scripts/eval/proof-read.py: when the run ends (two minutes later at the least), each
+page that answered 404 or 410 for a sentence found there before is asked once more, its home page too. Found: read
+today. Answering anything else now (a 503, a wall, no answer, the home page gone as well): carried in those words,
+not listed as moved. Still not found with the home page up, or a real page without the sentence: left as it was,
+for someone to find where it went.
+
+**Rule.** One answer from a site is one moment of it. Before a reader says something lasting about a page (moved,
+gone, changed), it asks again later in the same run, and says the lasting thing only if both answers agree.

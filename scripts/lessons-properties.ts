@@ -622,6 +622,29 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     e => /^the whole site answered HTTP 4\d\d, its home page too, on \d{4}-\d\d-\d\d; last seen \d{4}-\d\d-\d\d$/.test(e.note ?? "") || `${e.id}: ${e.note}`);
 }
 
+// 2026-12-17 (the fixing task's re-read): Arizona's Corporation Commission answered 404 at six addresses while its
+// home page still answered, then 503 with a maintenance notice at every address, then came back within the hour: 31
+// sentences found that same day were listed as moved. A page that answered not found is asked once more when the run
+// ends (scripts/eval/proof-read.py last_look), and only one still not found then is listed as moved.
+{
+  const Q = "A sentence of the agency's own, long enough to be told from the page around it.";
+  const page = "x ".repeat(2000) + Q + " y".repeat(2000);
+  const cases: [string, Record<string, [string | null, string]>, RegExp | null][] = [
+    ["back with its sentence: read today, no note", { "https://az.example.gov/faqs": [page, "200"] }, null],
+    ["503 now: a site in maintenance, carried, not moved", { "https://az.example.gov/faqs": [null, "503"] }, /^HTTP 503 on 2026-12-17; last seen 2026-12-16$/],
+    ["no answer now: carried, not moved", { "https://az.example.gov/faqs": [null, "000"] }, /^HTTP 000 on 2026-12-17; last seen 2026-12-16$/],
+    ["still 404 and its home page too: the whole site", { "https://az.example.gov/faqs": [null, "404"], "https://az.example.gov/": [null, "404"] }, /^the whole site answered HTTP 404, its home page too, on 2026-12-17; last seen 2026-12-16$/],
+    ["still 404 with its home page up: still listed as moved", { "https://az.example.gov/faqs": [null, "404"], "https://az.example.gov/": [page, "200"] }, /^HTTP 404 on 2026-12-17; last seen 2026-12-16$/],
+    ["a real page without the sentence: left as it was", { "https://az.example.gov/faqs": ["z ".repeat(4000), "200"] }, /^HTTP 404 on 2026-12-16; last seen 2026-12-16$/],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nq,cases=json.load(sys.stdin)\nout=[]\nfor pages in cases:\n    m.SITES.clear()\n    log=[{'id':'a','read':'https://az.example.gov/faqs','quote':q,'checked':'2026-12-16','method':'curl','found':True,'note':'HTTP 404 on 2026-12-16; last seen 2026-12-16'},{'id':'b','read':'https://other.example.gov/p','quote':q,'checked':'2026-12-10','method':'curl','found':True,'note':'HTTP 403 on 2026-12-16; last seen 2026-12-10'}]\n    asked=[]\n    def fetch(u,ua,pages=pages,asked=asked):\n        asked.append(u); return tuple(pages.get(u,[None,'000']))\n    m.last_look(log,fetch,'2026-12-17')\n    out.append([log[0].get('note'),log[0]['checked'],log[0]['found'],log[1]['note'],[u for u in asked if 'other' in u]])\nprint(json.dumps(out))"],
+    { input: JSON.stringify([Q, cases.map(c => c[1])]), encoding: "utf8" });
+  const got: [string | null, string, boolean, string, string[]][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answered not found is asked once more when the run ends, and is moved only if it is still not found", cases.map((c, i) => [c[0], c[2], got[i]] as const),
+    ([name, want, out]) => (!!out && out[2] === true && (want ? want.test(out[0] ?? "") && out[1] === "2026-12-16" : out[0] === null && out[1] === "2026-12-17")
+      && out[3] === "HTTP 403 on 2026-12-16; last seen 2026-12-10" && out[4].length === 0) || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 300) : JSON.stringify(out)}`);
+}
+
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
 // without the sentence a browser had read there on 2026-12-02, and called it a changed rule: the nightly went red. Every
 // night it also listed seven pages a browser had already read (Hong Kong's travel agent licence, Mississippi's food
@@ -1249,7 +1272,9 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // pages, whose site was rebuilt (the old addresses answer its "Page Not Found" and its robots.txt now turns every
         // automated reader away, so the new ones were not looked for by curl), and Seychelles's visitor's permit page,
         // which hasn't moved: every page under ics.gov.sc's home page answered 404 that day.)
-        const KNOWN_MOVED = ["ca-cdph-pfr", "kind:ca-wholesale-bakery", "visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
+        // (2026-12-17: California's two came off. Its old addresses now forward to the rebuilt site's pages, its
+        // robots.txt answers not-found (no rule against a reader), and both sentences were read there by curl.)
+        const KNOWN_MOVED = ["visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
