@@ -1760,7 +1760,7 @@ function renderCl(){
   if (!row || !g) return;
   const on = PROOF.customerNames ? CL.filter(c => !c.flag || PROOF[c.flag]) : [], i = L();
   row.hidden = !on.length;
-  g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" decoding="async" draggable="false"></li>`).join("") + `<li class="clmore">${esc(t("cl.more"))}</li>`;
+  g.innerHTML = on.map(c => `<li><img src="${c.s}" alt="${esc(c.a[i])}" style="--h:${c.h}px" loading="lazy" decoding="async" draggable="false"></li>`).join("") + `<li class="clmore">${esc(t("cl.more"))}</li>`;
   fitCl();
   const pt = document.getElementById("partners"); if (pt) pt.hidden = !PROOF.partners;
   const ptg = document.getElementById("ptG"); if (ptg) ptg.hidden = !PROOF.partners;
@@ -1779,7 +1779,7 @@ document.addEventListener("click", e => { const b = e.target.closest(".tsx"); if
 function renderTsStrip(){
   const el = document.getElementById("tsStrip"); if (!el) return; const i = L();
   // Vanta-style: each customer's logo with the result they reported, nothing added
-  el.innerHTML = TS.map((v, k) => { const r = null; return `<button type="button" class="tsx" data-ts="${k}"><img src="${v.logo}" alt="${v.alt[i]}" style="height:${Math.round(v.lh * .7)}px" loading="lazy" decoding="async" draggable="false"><b>${r ? r[0][i] : v.st[i]}</b><span>${r ? r[1][i] : v.sl[i]}</span></button>`; }).join("");
+  el.innerHTML = TS.map((v, k) => { const r = null; return `<button type="button" class="tsx" data-ts="${k}"><img src="${v.logo}" alt="${v.alt[i]}" loading="lazy" style="height:${Math.round(v.lh * .7)}px" loading="lazy" decoding="async" draggable="false"><b>${r ? r[0][i] : v.st[i]}</b><span>${r ? r[1][i] : v.sl[i]}</span></button>`; }).join("");
 }
 function tsWho(v, i){ return v.role ? v.rl[i] : v.co[i]; }
 function tsOff(){ if (!document.getElementById("tsGrid")) return true;   // the quotes are on the home page
@@ -2654,7 +2654,8 @@ function mnReady(){
   if (items.length < 3) { sec.hidden = true; const hx = document.getElementById("hx"); if (hx) { hx.classList.remove("hx-wait"); hx.hidden = true; } return; }
   g.innerHTML = items.map(r => { const c = mnIdx.cities.find(x => x[0] === r[0]); if (!c) return "";
     return `<a class="rd-c" href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-rc="${r[0]}" data-rk="${r[1]}"><b>${esc(mnFill("mn.title", {k: i ? mnKindName(r[1]) : mnCap(mnKindName(r[1])), c: c[1 + i]}))}</b><span>${mnFill("rd.n", {n: r[2], k: r[3]})}</span><span>${r[4] ? mnFill("rd.f", {f: esc(r[4])}) : t("rd.fv")}</span><i>${t("rd.go")}<span aria-hidden="true">→</span></i></a>`; }).join("");
-  sec.hidden = false;
+  // land17 (2026-12-16): the cards repeated the hero's chips word for word, so the section stays hidden and the
+  // three plans live on as the chips below (the founder: "copy anthropic.com and sierra.ai so we are 9")
   // land12: the first three, as one-tap chips under the hero's box, so a visitor gets a plan without typing
   const hx = document.getElementById("hx"), hr = document.getElementById("hxR");
   if (hx && hr) {
