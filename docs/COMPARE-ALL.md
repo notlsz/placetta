@@ -1035,3 +1035,28 @@ names and thirty stores has not been looked at; and the founder has not seen the
 
 Found on the way (docs/LESSONS.md, 2026-12-16, two entries): a table drawn along its short side, and half of a change
 lost to a later stylesheet (every status icon 3px above its word, caught by the alignment pass before commit).
+
+### The travellers' visas page against anthropic.com, airbnb.com, ivisa.com, sunday.ai and bfl.ai (Dec 16)
+
+The founder: "Make it look exceptional like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize
+conversions." Each home page was opened once at 1280 and looked at (pictures, not copies: no words, marks or images of
+theirs are on our page). What each does best, what /visas took, and how close it came:
+
+| Site | What it does best | What /visas took | What it still has that we don't | Score |
+|---|---|---|---|---:|
+| ivisa.com | The funnel: passport and destination before anything else, one button, proof beside it, "private company, not a government agency" under it, do-it-yourself against the service, three steps | The same order. Ours answers on the same screen, with the government's sentence, and asks only for an email; theirs goes to a second page | An approval rate, 76,000 reviews, eight press names, a price and a checkout. None of those exists for our visas | 8 |
+| airbnb.com | The search pill: labels over values, one divider, one dark button; small 3D pictures | The pill, in glass over the sky, with real `<select>`s inside; eight 3D pictures for places, three for the steps (Microsoft's Fluent emoji, MIT) | Photographs of real places | 8.5 |
+| anthropic.com | Paper, a serif, almost nothing else; one picture that carries the page | The site already wears it. One loud thing (the sky and the pass), the rest type and space | A picture made for them alone | 9 |
+| sunday.ai | One very large line over one very large picture | The headline on one line at 1280 (64px, 72px from 1440), the sky under it, both on the first screen with the answer | Film: their picture moves | 8.5 |
+| bfl.ai | The working product inside the picture; a row of large figures; a strip of names | The pass prints inside the sky; three figures counted from the data or already on the About page; a strip of the official sites the answers are read on | Film, and customers' names in the strip where ours has sources | 8.5 |
+
+What is ours and none of theirs: the answer is a boarding pass, stamped "Seen at source" with the day the government's
+page was last read, and a chosen trip prints (the pass comes down, the stamp lands).
+
+What keeps it from 9.5: nothing on the page is proof from a traveller yet (an approval rate and a count of client
+companies wait for the records behind them, as the site's proof rule asks of every claim; the figures row is an array
+in scripts/seo/build.mjs and takes a line the day they are on file); no price is printed; the pictures of places are
+emoji, not photographs, and the sky is a still; the answer is thin for passports other than China's (most routes say
+"whether your passport needs this is on the source page"); and the page is new, so nobody has used it.
+
+Found on the way (docs/LESSONS.md, 2026-12-16): the legal pages' bare rules reached into the page four ways.

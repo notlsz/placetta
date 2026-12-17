@@ -13508,3 +13508,26 @@ never the thing under test.
 - A box is named by what a person reads beside it; what a person can't reach she doesn't touch; a signature is the
   owner's. Each has its case in `scripts/fixtures/extension/agency-form.html`, cut from the real markup.
 - A registry address is a claim with a date: a page that says "moved" is a registry bug to fix the day it is seen.
+
+## 2026-12-16: the legal pages' bare rules reached into the visas page four ways (caught on the first pictures)
+
+**What happened.** The redrawn /visas page made its boarding pass an `<article>`, its strip of official sites a `<ul>`
+laid out with flex, and its stamp's first line a `<b>`. On the first screenshot the pass opened with 116px of empty
+paper above its words, the strip ran down the page as one column sixty rows tall, and the stamp printed in two inks.
+A fourth: the stub's small plane, an `<svg>` given 22px and 3px of padding, drew at half its size.
+
+**Why.** `site/legal.css` is written for the legal documents and styles bare elements: `article{padding:56px 0 72px}`,
+`ul{display:flex;flex-direction:column;gap:8px}`, `li b,p b{font-weight:500;color:var(--ink)}`, and
+`*{box-sizing:border-box}`. Every info page loads it after its own stylesheet. `site/government.css` clears some of it
+for a wide page (`.gv :where(ul,ol){display:block}`, a list item's padding) but not these, and nothing says so where a
+new page is written. The same leak has /government's three proof lines stacked, where their own rule
+(`.gv-proof{display:flex;flex-wrap:wrap}`) asks for a wrapping row: left as drawn, since that is how the page was
+reviewed.
+
+**Rules.**
+- On a page that loads legal.css: a wide page holds its two language articles and no other; a list laid out with flex
+  states its direction; a `<b>` sets its own weight and color; an svg with padding says `box-sizing:content-box`.
+- A new page is looked at in a browser before it is polished. All four showed on the first picture at 1280, minutes
+  after the markup was written, and none would have shown in the generator's output or in test:seo as it was.
+- Held by `npm run test:seo` ("a wide page keeps clear of the legal pages' bare rules") and `npm run test:visas` (every
+  row on one line, the strip of official sites as a row).

@@ -293,11 +293,46 @@ switches on a notReady form (`supabase/functions/file/logic.ts` selfFileScope).
 
 ## A page for travellers (2026-12-16)
 
-The founder: "make a new page visas still under placetta but we can sell to tourists". `site/visas.html` (/visas),
-built by `scripts/seo/build.mjs` in the government page's kit. Its card answers "which visa" from
-`site/data/visas.json`, which `npm run site:visas` writes from this library (only routes current today; the build runs
-it, and `node scripts/visa-site.mjs --check` fails when the committed file names a route the library no longer
-vouches for). The count on the page is read from that file: 124 countries, not "170+", until 170 are verified.
-The page promises what is true: Odelia finds the route and prepares the application, the traveller submits on the
-government's portal. Open, and the founder's: a price for travellers (none is printed), and who answers a trip sent
-through the form (a row in plan_requests, source "visas"; nothing answers it automatically yet).
+The founder: "make a new page visas still under placetta but we can sell to tourists", then "Make it look exceptional
+like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize conversions." `site/visas.html`
+(/visas), built by `scripts/seo/build.mjs` in the government page's kit, with `site/visas.css` and `site/visas.js`.
+
+**What it is.** One line, then a sky that holds the tool: a search (passport, destination, one button), six shortcuts,
+and a boarding pass that prints the visa with the government's own sentence, a link to it, and a stamp with the day it
+was last read. Under the pass, one field: an email, to have Odelia prepare it. Below: three figures and the official
+sites the answers are read on, eight pictured places and every country as a list, three steps, on your own against
+with Odelia, the questions, a last button. On a phone the search comes back as a bar at the thumb.
+
+**Where the answers come from.** `site/data/visas.json`, which `npm run site:visas` writes from this library: only
+routes current today, every passport a traveller can hold (217, the app's own list of countries), and for the four
+countries that restrict paid advice their own rule (the page then links the government's page and prepares nothing).
+The build runs it; `node scripts/visa-site.mjs --check` fails when the committed file names a route the library no
+longer vouches for. The count on the page is read from that file: 124 countries, not "170+", until 170 are verified.
+The pass and its words are drawn by `site/visas.js` in the browser and by the build for the example the page opens on
+(the same function, so they cannot differ). A link can carry a trip: `/visas?to=JP&from=CN`.
+
+**What the page promises** is what is true: Odelia finds the route and prepares the application, the traveller submits
+on the government's portal and pays the government, nobody can promise a visa. A request is a row in plan_requests
+(source "visas": the email, the passport, the place, the route; never a passport number).
+
+**Figures.** Every figure on the page is counted from the data or already published elsewhere on the site: the count
+of countries (from `site/data/visas.json`), the About page's own "31,000+ businesses since 2016", and 0 passport
+numbers asked for. An approval rate and a count of client companies are not there yet: the site's proof rule holds a
+claim until its record is on file. The figures row (`proof.nums` in the page's block of `scripts/seo/build.mjs`) takes
+a line the day it is. What a line needs: for a rate, how many applications and approvals, whose (Placetta's, or the
+team's since 2016, worded as the About page words its businesses) and over what period, and a source for any
+comparison with others; for client companies, the list, and whether they agreed to be counted.
+
+**Pictures.** The sky is the site's own (`site/media/customers-sky`). The 3D pictures are Microsoft's Fluent emoji
+(MIT, `site/img/visas/LICENSE`). The flags are flag-icons' (MIT), painted small by `scripts/visa-flags.mjs`
+(`site/img/flags/s/`, one for each passport and place; `--check` names any that is missing). No flag is drawn for
+Taiwan, so the page reads the same in mainland China: that row shows the name alone. The card a shared link shows is
+`site/media/og-visas.jpg`, taken from the page by `scripts/visa-og.mjs`.
+
+**Checked by** `npm run test:visas` (scripts/visas-page-test.mjs: a real browser, under the site's
+Content-Security-Policy, nothing sent) and `npm run test:seo`. Compared with the five sites in docs/COMPARE-ALL.md.
+
+**Open, and the founder's.** A price for travellers (none is printed; the page says checking is free and any fee is
+quoted first). Who answers a request (nothing answers a row automatically yet, and the page says one business day).
+Whether the header should keep the business links here (they are hidden on this page so a traveller has one thing to
+do; the phone's menu keeps them).

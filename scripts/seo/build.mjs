@@ -14,6 +14,7 @@
    npm run guides. `--check` writes nothing and exits 1 when a file is out of date (npm run test:seo runs it). */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
@@ -425,12 +426,12 @@ const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
 /* wide: a page with its own layout and its own h1 (site/government.html), full width, styled by headExtra's stylesheet */
-function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "" }) {
+function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "", image }) {
   const cls = wide ? "gv" : "trust", h1 = t => wide ? "" : `<h1>${esc(t)}</h1>\n`;
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
     + `<main class="${wide ? "gvm" : "lw"}">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="${cls}">\n${h1(title)}${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="${cls}" hidden>\n${h1(titleZh)}${zhBody}\n</article>\n` + shellFoot;
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
+  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, ...(image ? { image } : {}), extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
@@ -874,88 +875,153 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ visas for travellers (site/visas.html)
-   The founder, 2026-12-16: "make a new page visas still under placetta but we can sell to tourists". Every answer the
-   page gives comes from site/data/visas.json, which scripts/visa-site.mjs writes from the visa library (src/visas):
-   only routes whose own sentence was seen on the government's page within the proof window. What the page promises is
-   what is true today (docs/VISAS.md): Odelia finds the route at the source and prepares the application; the traveller
-   submits it on the government's own portal and pays the government; nobody can promise a visa. No price is printed:
-   none has been set for travellers. The count is read from the data, never typed. The request form adds a row to
-   public.plan_requests (source "visas"); site/visas.js sends it. Styles: site/government.css, then site/visas.css. */
+   The founder, 2026-12-16: "make a new page visas still under placetta but we can sell to tourists", then "Make it look
+   exceptional like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize conversions."
+   What each lent (read 2026-12-16, docs/COMPARE-ALL.md): iVisa's funnel (passport and destination first, proof beside
+   the button, do-it-yourself against the service, three steps, the line that says it is not a government); Airbnb's
+   search pill and its small 3D pictures; sunday's one large line over one large picture; bfl's working product inside
+   the picture and its row of large figures; Anthropic's paper, serif and restraint, which the site already wears.
+   Every answer the page gives comes from site/data/visas.json, which scripts/visa-site.mjs writes from the visa library
+   (src/visas): only routes whose own sentence was seen on the government's page within the proof window. What the page
+   promises is what is true today (docs/VISAS.md): Odelia finds the route at the source and prepares the application;
+   the traveller submits it on the government's own portal and pays the government; nobody can promise a visa. No price
+   is printed: none has been set for travellers. Every figure is counted from the data or already published on the
+   About page, never typed here: a claim with no record behind it (an approval rate, a count of clients) waits for one.
+   The pass and its words are site/visas.js's, run here for the example the page opens on and in the browser for every
+   answer after.
+   A request adds a row to public.plan_requests (source "visas"). Styles: site/government.css, then site/visas.css. */
 const VISA_DATA = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
-const VISA_PICKS = ["JP", "TH", "FR", "US", "VN", "TR"].filter(c => VISA_DATA.places.some(p => p.code === c));
+const VISA_JS = {}; runInNewContext(readFileSync("site/visas.js", "utf8"), VISA_JS);
+const VISA_HOSTS = new Set(VISA_DATA.places.flatMap(p => p.routes.map(r => r.host)));
+const visaPlace = c => VISA_DATA.places.find(p => p.code === c);
+const visaFlag = c => `/img/flags/s/${c === "MAC" ? "mo" : c.toLowerCase()}.webp`;
+const visaHas = list => list.filter(c => visaPlace(Array.isArray(c) ? c[0] : c));
+// where the shortcuts under the search go: for a Chinese reader, where Chinese travellers go most (src/visas/world.ts)
+const VISA_CHIPS = { en: visaHas(["JP", "VN", "FR", "US", "TR", "IN"]), zh: visaHas(["JP", "TH", "VN", "SG", "MY", "FR"]) };
+// the eight pictured places: each has a route for every passport, a picture in site/img/visas (its LICENSE), and a
+// quiet solid tint taken from that picture
+const VISA_TILES = visaHas([["JP", "d-jp", "#F6E7E1"], ["VN", "d-vn", "#E4EDDF"], ["FR", "d-fr", "#ECE8F3"], ["US", "d-us", "#DFEEEA"], ["TR", "d-tr", "#F3EBDA"], ["ID", "d-id", "#DEE9F4"], ["EG", "d-eg", "#F5E9D8"], ["IN", "d-in", "#F8E8DA"]]);
+const VISA_STRIP = [...new Map(visaHas(["JP", "VN", "FR", "US", "TR", "ID", "IN", "EG", "KE", "SG", "MY", "TH", "BR", "MX", "LK", "KH", "AU", "GB", "CA", "NZ"])
+  .map(c => [visaPlace(c).routes[0].host, c])).entries()].map(([host, c]) => [c, host]);
 const VISA = {
   en: {
     eye: "Placetta Visas", h1: "Your visa, ready before your bags are",
-    lead: "Tell Odelia where you're going. She finds the right visa on the government's own page, fills in the official application, and hands it to you to approve.",
-    proof: [`${VISA_DATA.countries} countries checked at the source`, "The official application, never a look-alike", "Your passport number stays with you"],
-    pick: { h: "Check my visa", from: "My passport", to: "I'm going to", choose: "Choose", other: "Another passport", try: "Popular now", go: "Start my application",
-      stay: "Good to know", fee: "Government fee", src: "Read it on", seen: "Checked", online: "Applied for online", depends: "Whether your passport needs this is on the source page. Odelia checks it for you.",
-      none: "We haven't checked this route for your passport yet. Ask, and Odelia reads that government's own page for you.", wait: "Choose where you're going.", fail: "The list didn't load. Tell us your trip below and we'll reply by email." },
-    how: { h: "Three steps.", h2: "One of them is yours.", rows: [
-      ["Step 1", "Say where you're going", "Your passport, your destination, your dates. That's all she needs to start.", ["No account to check a visa", "English or Chinese"]],
-      ["Step 2", "Odelia fills the official form", "She reads the government's own page, tells you which visa fits, and fills in its application from what you told her.", ["Every answer links to its source", "Nothing is guessed"]],
-      ["Step 3", "You approve and send", "You read it, add your passport number yourself, and submit it on the government's own site.", ["You pay the government directly", "Nothing is sent without you"]]] },
+    lead: "See the visa that fits your passport and your trip, quoted from the government's own page. Odelia prepares it for you.",
+    fine: "Placetta is a private company, not a government agency. You apply on the government's own site, and you can always do that yourself.",
+    example: { to: "VN" },
+    pick: { from: "Passport", fromPh: "Your passport", to: "Going to", toPh: "Where to?", btn: "Check my visa", try: "Popular destinations" },
+    proof: { h: "Every answer shows its source.", h2: "Nothing is guessed.", hosts: n => `Read on ${n} official sites, these among them`,
+      nums: [[String(VISA_DATA.countries), "countries checked at the source, and read again every night"],
+        ["31,000+", `businesses the team behind Placetta has worked with since 2016. <a href="/about">About us</a>`],
+        ["0", "passport numbers asked for. You type yours on the government's own site"]] },
+    places: { h: "Where to next?", p: "Pick a place and its visa prints at the top of the page.", all: n => `All ${n} countries` },
+    how: { h: "Three steps.", h2: "One of them is yours.", step: n => `Step ${n}`, rows: [
+      ["step-map", "Say where you're going", "Your passport and your destination. That's all she needs to start."],
+      ["step-source", "Odelia reads the source and prepares it", "She finds the visa that fits on the government's own page and prepares the application from what you told her."],
+      ["step-pen", "You approve and send", "You check it, add your passport number yourself, and submit on the government's own site. The fee goes straight to the government."]] },
+    cmp: { h: "You can do this yourself.", h2: "Here is what Odelia takes off your hands.", a: "On your own", b: "With Odelia",
+      diy: ["Find the real government site among the look-alikes", "Work out which visa fits your passport and your trip", "Read the rules in a language that may not be yours", "Fill in every field yourself"],
+      odelia: ["The official application, never a look-alike", "The visa that fits, with the sentence that says so", "Explained in English or Chinese", "Your application prepared for you to check"] },
     faq: { h: "Questions travellers ask", groups: [["", [
       ["Is Placetta a government site?", "No. Placetta is a private company. Odelia works from each government's own pages and links you to them, and the visa is always applied for on the government's own site."],
       ["Which countries can I check?", `${VISA_DATA.countries} countries are checked against the government's own page and read again every night. For any other country, Odelia reads that government's page when you ask and shows you the sentence she found.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
       ["Can you promise I'll get the visa?", "No one can. The government decides every application. What we can do is get the right form filled correctly."],
-      ["What does it cost?", "The government's fee is paid to the government, and we show it when its page states one. Placetta's own fee is quoted before you start, and nothing is charged before you agree."],
+      ["What does it cost?", "Checking a visa here is free. The government's fee is paid to the government, and we show it when its page states one. Placetta's fee for preparing an application is quoted before you start, and nothing is charged before you agree."],
       ["What happens to my passport details?", "You type your passport number on the government's site yourself. Placetta never asks for it."],
       ["Does it work for the UK, Canada, Australia and New Zealand?", "Those four restrict who may give immigration advice for pay. For them we show you the government's own page and stop there."]]]] },
-    form: { h: "Tell us your trip", p: "We reply by email with the visa that fits and your application, ready for you to check.", alt: "Or write to support@placetta.com.",
-      email: "Email", name: "Name", from: "Passport", to: "Going to", when: "When", whenPh: "March 2027", note: "Anything else", opt: "optional", submit: "Send my trip" },
-    msg: { sending: "Sending…", ok: "Thanks. We'll reply within one business day.", err: "That didn't send. Please email support@placetta.com.", bad: "Please fill in your email, passport and destination." },
     end: { h: "The trip is the fun part.", h2: "Leave the form to Odelia.", cta: "Check my visa" },
   },
   zh: {
     eye: "快哉签证", h1: "行李还没收好，签证材料已经备齐",
-    lead: "告诉 Odelia 你要去哪里。她到该国政府的官方页面找到合适的签证，替你填好官方申请表，交给你确认。",
-    proof: [`${VISA_DATA.countries} 个国家已按官方来源核对`, "只用官方申请表，绝不是仿冒网站", "护照号码始终由你自己填写"],
-    pick: { h: "查一下我的签证", from: "我的护照", to: "我要去", choose: "请选择", other: "其他护照", try: "热门目的地", go: "开始办理",
-      stay: "须知", fee: "政府收费", src: "官方原文见", seen: "核对日期", online: "可在线申请", depends: "你的护照是否需要这张签证，以来源页面为准。Odelia 会替你核对。",
-      none: "这条路线我们还没有为你的护照核对过。告诉我们，Odelia 会替你查阅该国政府的官方页面。", wait: "请选择目的地。", fail: "列表没有加载出来。请在下方告诉我们行程，我们会邮件回复。" },
-    how: { h: "三步完成。", h2: "只有一步需要你。", rows: [
-      ["第 1 步", "告诉她你要去哪里", "你的护照、目的地和日期。有这些她就能开始。", ["查签证无需注册", "中文或英文都可以"]],
-      ["第 2 步", "Odelia 填好官方申请表", "她阅读该国政府的官方页面，告诉你适合哪种签证，并根据你提供的信息填好申请表。", ["每个答案都附官方来源", "从不凭猜测填写"]],
-      ["第 3 步", "你确认并提交", "你核对一遍，自己填上护照号码，然后在该国政府的官方网站提交。", ["费用直接付给政府", "没有你的同意不会发出任何内容"]]] },
+    lead: "马上看到适合你的护照和行程的签证，原文引自该国政府官网，Odelia 替你准备好。",
+    fine: "快哉是一家私营公司，不是政府机构。签证在该国政府的官方网站申请，你也可以随时自行办理。",
+    example: { to: "TH", from: "CN" },
+    pick: { from: "护照", fromPh: "选择护照", to: "目的地", toPh: "去哪里？", btn: "查签证", try: "热门目的地" },
+    proof: { h: "每个答案都附官方原文。", h2: "从不凭猜测。", hosts: n => `答案来自 ${n} 个官方网站，以下是其中一部分`,
+      nums: [[String(VISA_DATA.countries), "个国家已按官方来源核对，每晚重新核对"],
+        ["31,000+", `家企业：快哉背后的团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
+        ["0", "我们索要护照号码的次数。号码由你自己在政府网站填写"]] },
+    places: { h: "下一站去哪？", p: "点选一个目的地，它的签证会显示在页面顶部。", all: n => `全部 ${n} 个国家` },
+    how: { h: "三步完成。", h2: "只有一步需要你。", step: n => `第 ${n} 步`, rows: [
+      ["step-map", "告诉她你要去哪里", "你的护照和目的地，有这些她就能开始。"],
+      ["step-source", "Odelia 查阅官方原文并准备材料", "她在该国政府的官方页面找到适合你的签证，并根据你提供的信息准备好申请表。"],
+      ["step-pen", "你确认并提交", "你核对一遍，自己填上护照号码，在该国政府的官方网站提交。费用直接付给政府。"]] },
+    cmp: { h: "你当然可以自己办。", h2: "这些事，Odelia 替你省掉。", a: "自己办", b: "交给 Odelia",
+      diy: ["在众多仿冒网站中找到真正的政府官网", "弄清哪种签证适合你的护照和行程", "阅读可能不是你母语的规定", "每一栏都自己填"],
+      odelia: ["只用官方申请入口，绝不是仿冒网站", "适合你的签证，并附上原文依据", "用中文或英文讲清楚", "申请材料替你准备好，等你核对"] },
     faq: { h: "旅客常问的问题", groups: [["", [
       ["快哉是政府网站吗？", "不是。快哉是一家私营公司。Odelia 依据各国政府的官方页面工作并附上链接，签证始终在该国政府的官方网站申请。"],
       ["可以查哪些国家？", `${VISA_DATA.countries} 个国家已按政府官方页面核对，并且每晚重新核对。其他国家，Odelia 会在你询问时查阅该国政府的页面，并把找到的原文给你看。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
       ["能保证我拿到签证吗？", "谁也不能保证。每份申请都由政府决定。我们能做的是把正确的表格填对。"],
-      ["费用是多少？", "政府收费直接付给政府，官方页面写明金额时我们会显示。快哉的服务费在开始前报价，未经你同意不会收费。"],
+      ["费用是多少？", "在这里查签证是免费的。政府收费直接付给政府，官方页面写明金额时我们会显示。快哉准备申请材料的服务费在开始前报价，未经你同意不会收费。"],
       ["我的护照信息怎么处理？", "护照号码由你自己在政府网站填写。快哉从不索要。"],
       ["英国、加拿大、澳大利亚和新西兰可以办吗？", "这四个国家限制谁可以有偿提供移民咨询。对这些国家，我们只为你指向政府的官方页面。"]]]] },
-    form: { h: "告诉我们你的行程", p: "我们会邮件回复适合你的签证，以及填好待你核对的申请表。", alt: "也可以写信至 support@placetta.com。",
-      email: "邮箱", name: "姓名", from: "护照", to: "目的地", when: "出行时间", whenPh: "2027 年 3 月", note: "其他说明", opt: "选填", submit: "提交行程" },
-    msg: { sending: "正在发送…", ok: "谢谢。我们会在一个工作日内回复。", err: "发送失败，请写信至 support@placetta.com。", bad: "请填写邮箱、护照和目的地。" },
-    end: { h: "旅行本身才是乐趣。", h2: "表格交给 Odelia。", cta: "查一下我的签证" },
+    end: { h: "旅行本身才是乐趣。", h2: "表格交给 Odelia。", cta: "查签证" },
   },
 };
+const VZ_NO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
 const visaBody = l => {
-  const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0, f = v.form;
-  const words = esc(JSON.stringify({ choose: k.choose, other: k.other, stay: k.stay, fee: k.fee, src: k.src, seen: k.seen, online: k.online, depends: k.depends, none: k.none, wait: k.wait, fail: k.fail }));
-  return `<section class="gv-hero vz-hero"><div class="gv-w gv-hero-in">
-<div class="gv-hero-tx">
-<p class="gv-eye">${v.eye}</p>
+  const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0;
+  const by = (a, b) => a.localeCompare(b, i ? "zh-Hans-CN" : "en");
+  const places = [...VISA_DATA.places].sort((a, b) => by(a.name[i], b.name[i]));
+  const passports = [...VISA_DATA.passports].sort((a, b) => by(a[1 + i], b[1 + i]));
+  const opt = (code, name) => `<option value="${code}">${esc(name)}</option>`;
+  // a Chinese reader's own passport first, then everyone's in order
+  const first = i ? passports.filter(p => p[0] === "CN") : [];
+  const flag = (c, n) => `<img class="vz-flag" src="${visaFlag(c)}" alt="" width="${n}" height="${n * .75}" loading="lazy" decoding="async">`;
+  // the example the page opens on, drawn by the browser's own function so the two never differ
+  const to = visaPlace(v.example.to), from = v.example.from && VISA_DATA.passports.find(p => p[0] === v.example.from), fits = VISA_JS.__visaFits(to, v.example.from || "");
+  const example = VISA_JS.__visaPass({ l: i, lang: l, example: true, from: from ? { code: from[0], name: from[1 + i] } : null, to: { code: to.code, name: to.name[i] }, r: fits[0] || null, also: fits[1] || null, depends: !!fits[0] && !fits[0].only, advise: null }, VISA_JS.__visaWords[l]);
+  const strip = VISA_STRIP.map(([c, host]) => `<li>${flag(c, 20)}<span>${esc(host)}</span></li>`).join("");
+  return `<section class="vz-hero"><div class="gv-w vz-top">
+<p class="vz-eye">${v.eye}</p>
 <h1>${v.h1}</h1>
-<p class="gv-lead">${v.lead}</p>
-<ul class="gv-proof">${v.proof.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul>
+<p class="vz-lead">${v.lead}</p>
 </div>
-<div class="vz-card" id="${id("check")}" data-visa data-l="${i}" data-words="${words}">
-<h2>${k.h}</h2>
-<div class="vz-row"><label><span>${k.from}</span><select data-from aria-label="${k.from}"><option value="">${k.choose}</option></select></label><label><span>${k.to}</span><select data-to aria-label="${k.to}"><option value="">${k.choose}</option></select></label></div>
-<p class="vz-try"><span>${k.try}</span>${VISA_PICKS.map(c => `<button type="button" data-pick="${c}">${esc(VISA_DATA.places.find(p => p.code === c).name[i])}</button>`).join("")}</p>
-<div class="vz-out" data-out aria-live="polite"><p class="vz-wait">${k.wait}</p></div>
-<a class="gv-btn vz-go" href="#${id("trip")}" data-go>${k.go}</a>
+<div class="gv-w">
+<div class="vz-sky" id="${id("check")}" data-visa data-l="${i}" data-example="${v.example.to}"${v.example.from ? ` data-example-from="${v.example.from}"` : ""} style="--vz-ink:url(#${id("vz-ink")})">
+<picture class="vz-sky-bg"><source type="image/avif" srcset="/media/customers-sky.avif"><img src="/media/customers-sky.jpg" alt="" width="2000" height="833" decoding="async" fetchpriority="high"></picture>
+<img class="vz-obj vz-plane" src="/img/visas/plane.webp" alt="" width="128" height="128" decoding="async">
+<img class="vz-obj vz-bag" src="/img/visas/bag.webp" alt="" width="128" height="128" decoding="async">
+<form class="vz-pill" data-pill novalidate role="search" aria-label="${k.btn}">
+<label class="vz-seg"><span>${k.from}</span><select data-from name="from" required autocomplete="country"><option value="">${k.fromPh}</option>${[...first, ...passports.filter(p => !first.includes(p))].map(p => opt(p[0], p[1 + i])).join("")}</select></label>
+<label class="vz-seg"><span>${k.to}</span><select data-to name="to" required><option value="">${k.toPh}</option>${places.map(p => opt(p.code, p.name[i])).join("")}</select></label>
+<button class="vz-find" type="submit">${k.btn}</button>
+</form>
+<div class="vz-try" role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
+<div class="vz-out" data-out aria-live="polite">${example}</div>
+<svg class="vz-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id("vz-ink")}" x="-6%" y="-12%" width="112%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".9" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.72" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
 </div>
+<p class="vz-fine">${v.fine}</p>
+</div></section>
+<section class="gv-sec vz-sec-proof" id="${id("proof")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.proof.h} <span class="m">${v.proof.h2}</span></h2></div>
+<ul class="vz-nums">${v.proof.nums.map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join("")}</ul>
+<p class="vz-hosts-h">${v.proof.hosts(VISA_HOSTS.size)}</p>
+</div>
+<div class="vz-hosts" translate="no" data-no-hant><div class="vz-hosts-in"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div></div>
+</section>
+<section class="gv-sec" id="${id("places")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.places.h}</h2><p class="gv-sub">${v.places.p}</p></div>
+<ul class="vz-places">
+${VISA_TILES.map(([c, img, tint]) => { const p = visaPlace(c), r = p.routes.find(x => !x.only) || p.routes[0]; return `<li><a href="#${id("check")}" data-pick="${c}"><span class="vz-tile" style="--t:${tint}"><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span><span class="vz-pl">${flag(c, 24)}<b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(r.name[i])}</span></a></li>`; }).join("\n")}
+</ul>
+<details class="vz-all"><summary>${v.places.all(VISA_DATA.countries)}</summary><ul>${places.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
 </div></section>
 <section class="gv-sec" id="${id("how")}"><div class="gv-w">
 <div class="gv-head"><h2>${v.how.h} <span class="m">${v.how.h2}</span></h2></div>
-<ol class="gv-three">
-${v.how.rows.map(([w, t, p, li]) => `<li class="gv-st"><p class="gv-when">${w}</p><h3>${t}</h3><p>${p}</p><ul>${li.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`).join("\n")}
+<ol class="vz-steps">
+${v.how.rows.map(([img, t, p], n) => `<li><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><p class="gv-when">${v.how.step(n + 1)}</p><h3>${t}</h3><p>${p}</p></li>`).join("\n")}
 </ol>
+</div></section>
+<section class="gv-sec" id="${id("why")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.cmp.h} <span class="m">${v.cmp.h2}</span></h2></div>
+<div class="vz-cmp">
+<div class="vz-diy"><h3>${v.cmp.a}</h3><ul>${v.cmp.diy.map(x => `<li>${VZ_NO}<span>${x}</span></li>`).join("")}</ul></div>
+<div class="vz-with"><h3>${v.cmp.b}</h3><ul>${v.cmp.odelia.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><a class="gv-btn" href="#${id("check")}">${k.btn}</a></div>
+</div>
 </div></section>
 <section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${v.faq.h}</h2></div>
@@ -963,30 +1029,17 @@ ${v.how.rows.map(([w, t, p, li]) => `<li class="gv-st"><p class="gv-when">${w}</
 ${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`).join("\n")}
 </div>
 </div></section>
-<section class="gv-sec" id="${id("trip")}"><div class="gv-w gv-formw">
-<div class="gv-form-tx"><h2>${f.h}</h2><p>${f.p}</p><p class="gv-note">${f.alt}</p></div>
-<form class="gv-form" data-visa-form novalidate data-sending="${v.msg.sending}" data-ok="${v.msg.ok}" data-err="${v.msg.err}" data-bad="${v.msg.bad}">
-<div class="gv-fields">
-<label><span>${f.email}</span><input name="email" type="email" autocomplete="email" required></label>
-<label><span>${f.name} <small>(${f.opt})</small></span><input name="name" type="text" autocomplete="name"></label>
-<label><span>${f.from}</span><input name="from" type="text" autocomplete="country-name" required></label>
-<label><span>${f.to}</span><input name="to" type="text" required></label>
-<label class="gv-full"><span>${f.when} <small>(${f.opt})</small></span><input name="when" type="text" placeholder="${f.whenPh}"></label>
-</div>
-<label class="gv-full"><span>${f.note} <small>(${f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
-<div class="gv-send"><button class="gv-btn" type="submit">${f.submit}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
-</form>
-</div></section>
 <section class="gv-end"><div class="gv-w">
 <h2><span class="m">${v.end.h}</span> ${v.end.h2}</h2>
 <div class="gv-ctas"><a class="gv-btn" href="#${id("check")}">${v.end.cta}</a></div>
-</div></section>`;
+</div></section>
+<div class="vz-bar" data-bar><a class="gv-btn" href="#${id("check")}">${k.btn}</a></div>`;
 };
 infoPage({
   file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
-  desc: `Placetta Visas: tell Odelia where you're going and she finds the right visa on the government's own page and fills in the official application. ${VISA_DATA.countries} countries checked at the source.`,
-  en: visaBody("en"), zh: visaBody("zh"), wide: true,
-  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n`,
+  desc: `Placetta Visas: pick your passport and destination, see the visa that fits quoted from the government's own page, and have Odelia prepare the application. ${VISA_DATA.countries} countries checked at the source.`,
+  en: visaBody("en"), zh: visaBody("zh"), wide: true, image: ORIGIN + "/media/og-visas.jpg",
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
