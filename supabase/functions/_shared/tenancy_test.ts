@@ -50,6 +50,12 @@ const PROOF: Record<string, RegExp[]> = {
   // public on purpose, with nothing of anyone's in it: Placetta's own screen text, by keys from its catalog only (a key
   // that isn't in it is dropped), a few calls a minute from one address
   // anyone on placetta.com, by design: only its own origin, a known signal and a capped session; reads nothing back
+  // gift cards from the website: anyone may buy, so no person is proven; the order is checked against src/rewards.ts,
+  // and a card is read back only with the Stripe Checkout session id Stripe gave its buyer. No workspace is touched.
+  "gift": [/giftOrder\(b\)/, /SESSION\.test\(sid\)/, /gift_card_by_session/],
+  // paid visa orders from the website: anyone may buy, so no person is proven; the order is checked against the published
+  // visa data and src/visas/sell.ts, and an order is read back only with the Stripe session id its buyer was given
+  "visa": [/visaOrder\(b, data/, /SESSION\.test\(sid\)/, /visa_order_by_session/],
   "intent": [/placetta\\.com\$\/\.test\(origin\)/, /parseBody\(body\)/, />= 30\) return ok\(429\)/],
   "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
 };

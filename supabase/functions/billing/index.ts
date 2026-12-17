@@ -22,6 +22,7 @@ import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, prorationCents,
   returnOrigins, safeReturn, simpleApproval, simpleQuote, type Store, storesFrom, STRIPE_FAILED, LIVE_SUB, packCheckoutParams, SIMPLE_PACK_CREDIT_USD, syncStep } from "./logic.ts";
 import { moduleById } from "../../../src/modules.ts";
+import { giftCreditParams, normalizeCode } from "./gift.ts";
 import { chargedOnApproval, MODULE_PRICES, OWNER_PRICE_ENV, priceModelOf, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
 import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../_shared/outcome.ts";
 // The simple model (src/pricing.ts SIMPLE, docs/PRICING.md), for every workspace that wasn't a customer before it shipped
@@ -324,6 +325,31 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
   }
 }
 
+/** Redeem a card on this workspace: marked used first, then credited on Stripe; if Stripe refuses, it is unused again. */
+async function giftRedeem(ws: string, typed: string, user: { id: string; email?: string }): Promise<Response> {
+  const code = normalizeCode(typed);
+  if (!code) return fail(400, "bad_code", "That code doesn't look right. It reads PLCT, then three groups of four.", "代码格式不对。应为 PLCT 加三组四位字符。");
+  const { data: cents } = await admin.rpc("gift_card_claim", { p_code: code, p_ws: ws, p_user: user.id });
+  if (!(Number(cents) > 0)) return fail(404, "bad_code", "That gift card isn't valid, or it was already used.", "这张礼品卡无效，或已被使用。");
+  try {
+    const { data: bill } = await admin.from("billing").select("stripe_customer_id").eq("workspace_id", ws).maybeSingle();
+    let cus = bill?.stripe_customer_id as string | null | undefined;
+    if (!cus) {
+      const c = await stripe("customers", { ...(user.email ? { email: user.email } : {}), "metadata[workspace_id]": ws }, `customer-${ws}`);
+      cus = String(c.id);
+      await admin.from("billing").update({ stripe_customer_id: cus }).eq("workspace_id", ws).is("stripe_customer_id", null);
+    }
+    await stripe(`customers/${encodeURIComponent(cus)}/balance_transactions`, giftCreditParams(Number(cents), code, ws), `gift-${code}`);
+    const usd = `$${(Number(cents) / 100).toLocaleString("en-US")}`;
+    await admin.from("audit_log").insert({ workspace_id: ws, actor: "you", actor_id: user.id, action: { en: "Redeemed a gift card", zh: "兑换了礼品卡" }, object: { en: `${usd} credit`, zh: `${usd} 余额` } });
+    return json(200, { ok: true, cents: Number(cents) });
+  } catch (e) {
+    await admin.rpc("gift_card_unclaim", { p_code: code, p_ws: ws });
+    console.error("gift redeem:", (e as Error).message.slice(0, 200));
+    return fail(502, "upstream_error", STRIPE_FAILED.en, STRIPE_FAILED.zh);
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return fail(405, "bad_request", "Use POST.");
@@ -383,6 +409,7 @@ Deno.serve(async (req) => {
   }
   if (access === "member" || access === "admin" || access === "viewer") return fail(403, "forbidden", "Only an owner can change the plan or billing.");
   if (access !== "owner") return fail(403, "forbidden", "This isn't your workspace.");
+  if (body.action === "gift_redeem") return await giftRedeem(ws, String(body.code ?? ""), user);
   const back = safeReturn(body.return_url, returnOrigins((k) => Deno.env.get(k)));
   if (!back) return fail(400, "bad_request", "Unknown return address. Add the app's origin to APP_ORIGINS.");
 

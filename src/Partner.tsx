@@ -430,10 +430,13 @@ export function PartnerSharing() {
 export async function claimReferral(ws: string, consent: boolean) {
   const touches = readTouches(), st = readStatusTouch();
   if (!touches.length && !st) return;
+  let partner = false;
   for (const t of touches) {
     const r = await pa.referralClaim(ws, t.code, new Date(t.at).toISOString(), consent).catch(() => null);
-    if (r) break;
+    if (r) { partner = true; break; }
   }
+  // no partner holds any of them: a friend's code (src/rewards.ts), first valid one wins
+  if (!partner) for (const t of touches) if (await pa.friendClaim(ws, t.code, new Date(t.at).toISOString()).catch(() => false)) break;
   if (st) await trustSignupClaim(ws, st.ref, new Date(st.at).toISOString()).catch(() => false);
   clearTouch();
 }

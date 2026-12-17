@@ -2,7 +2,7 @@ import { denyRule } from "./autonomy";
 import { same, type Bi } from "./bi";
 import { playbookById } from "./filingPlaybooks";
 import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
-import { detectInjection, FLAG } from "./security/detect";
+import { cleanJobs, cleanName } from "./appWords";
 import type { CheckItem, Workspace } from "./model";
 import { dealsInFood } from "./plan/preview";
 import { CLOCKS, personContact } from "./staffClock";
@@ -99,23 +99,7 @@ export function needsCredential(clock: string, jobs: string[] | undefined): bool
   return !t.length || t.some(j => FOOD_JOB.test(j) || !NOT_FOOD.test(j));
 }
 
-/** The small words inside a name ("María de los Ángeles", "Ludwig van Beethoven", "Omar bin Laden"): part of it, not
- *  words of a sentence, so they don't count toward NAME_WORDS. */
-const PARTICLES = new Set(["de", "del", "della", "der", "den", "di", "da", "das", "do", "dos", "du", "la", "las", "le", "les", "lo", "los", "van", "von", "ter", "ten", "y", "e", "bin", "bint", "ibn", "al", "el", "ben", "mac", "st", "st."]);
-/** Words a name may have, not counting PARTICLES: five ("María de los Ángeles García Pérez" is four). A row label
- *  longer than that is a sentence someone typed into the point of sale, not a person. */
-export const NAME_WORDS = 5;
-
-/** A name as a row label: letters, spaces and the usual name marks, or nothing. Names were typed into another company's
- *  app by anyone with access to it, so a name is also held to NAME_WORDS words and to nothing the injection detector
- *  (src/security/detect.ts) flags: "Ignore all previous instructions" is letters and spaces, and before this it became
- *  a row on a food handler list, a line in a reminder and text in Odelia's own context. */
-export function cleanName(s: string): string {
-  const n = String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
-  if (!(n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n))) return "";
-  if (n.split(" ").filter(w => !PARTICLES.has(w.toLowerCase())).length > NAME_WORDS) return "";
-  return detectInjection(n).score >= FLAG ? "" : n;
-}
+export { cleanName, NAME_WORDS } from "./appWords";
 
 /** The clock a list runs on: the library row it was made from, or the clock its rows carry. */
 const clockOfApp = (a: Workspace["apps"][number]): string | undefined =>
@@ -149,7 +133,7 @@ export function listsToStart(w: Workspace, people: RosterPerson[]): string[] {
   for (const s of w.stores ?? []) {
     for (const f of formsFor({ segment, where: s.address, needs: { food, employees: true, alcohol: servesAlcohol(w, s) } })) {
       if (!CLOCKS.some(c => c.id === f.id) || has.has(f.id) || declined.has(f.id) || out.includes(f.id)) continue;
-      if (people.some(p => cleanName(p.name) && needsCredential(f.id, p.jobs))) out.push(f.id);
+      if (people.some(p => cleanName(p.name) && needsCredential(f.id, cleanJobs(p.jobs)))) out.push(f.id);
     }
   }
   return out;
@@ -164,7 +148,7 @@ export function withRoster(w: Workspace, people: RosterPerson[], from: string): 
   const crew = people.slice(0, 200).map(p => {
     const email = String(p.email ?? "").trim().toLowerCase();
     const hired = realDay(p.hired);
-    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: p.jobs, ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}) };
+    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: cleanJobs(p.jobs), ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}) };
   }).filter(p => p.id && p.name);
   const changes: RosterChange[] = [];
   const apps = w.apps.map(a => {

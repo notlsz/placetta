@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, adviserRule, allCountries } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, adviserRule, allCountries, visaSellable, NOT_SOLD, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -25,7 +25,10 @@ for (const code of VISIT_COUNTRIES) {
     ...(fee ? { fee: [fee.amount, fee.currency] } : {}), ...(r.only ? { only: r.only.nationals } : {}), ...(r.notFor ? { notFor: r.notFor } : {}), ...(VISA_PORTAL_OF[r.id] ? { online: 1 } : {}),
   }));
   if (!routes.length) continue;
-  const rule = adviserRule(code, today);
+  const law = adviserRule(code, today), held = NOT_SOLD[code];
+  const rule = law ? { text: law.text, url: law.url } : held ? { text: { en: held.en, zh: held.zh }, url: held.url } : null;
+  // what Placetta prepares and charges for (src/visas/sell.ts); never where the law reserves paid advice
+  for (const r of routes) if (visaSellable(r, rule ? { advise: 1 } : undefined)) r.sell = 1;
   places.push({ code, name: nameOf(code), routes, ...(rule ? { advise: [rule.text.en, rule.text.zh, rule.url] } : {}) });
 }
 places.sort((a, b) => a.name[0].localeCompare(b.name[0]));
@@ -33,11 +36,18 @@ places.sort((a, b) => a.name[0].localeCompare(b.name[0]));
 const codes = new Set([...allCountries().map((c) => c.code), "US", ...places.map((p) => p.code)]);
 if (codes.has("MAC")) codes.delete("MO");
 const passports = [...codes].map((code) => [code, ...nameOf(code)]).sort((a, b) => a[1].localeCompare(b[1]));
-const data = { countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, places, passports };
+// every other destination on earth: no route checked yet, so Odelia checks the government's own rule when it's ordered
+const checked = new Set(places.map((p) => p.code));
+const more = passports.filter(([code]) => !checked.has(code)).map(([code, en, zh]) => [code, en, zh, ...(NOT_SOLD[code] ? [NOT_SOLD[code].en, NOT_SOLD[code].zh, NOT_SOLD[code].url] : [])]);
+// a whole-country United States embargo, as the OFAC page read today says (src/geo/world.ts): no order from or to it
+const blocked = Object.fromEntries(EMBARGO.countries.map((e) => [e.cc, [e.program.en, e.program.zh, e.url]]));
+const data = { countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, sell: places.flatMap((p) => p.routes).filter((r) => r.sell).length, places, more, blocked, passports };
 const file = "site/data/visas.json", text = JSON.stringify(data) + "\n";
 if (process.argv.includes("--check")) {
   const had = JSON.parse(readFileSync(file, "utf8")), now = new Set(places.flatMap((p) => p.routes.map((r) => r.id)));
   const gone = had.places.flatMap((p) => p.routes.map((r) => r.id)).filter((id) => !now.has(id));
   if (gone.length) { console.log(`site/data/visas.json names ${gone.length} route(s) the library no longer vouches for: ${gone.slice(0, 5).join(", ")}. Run npm run site:visas.`); process.exit(1); }
+  // the embargo list moves when OFAC's does: an order is refused by the file the visa function was deployed with
+  if (JSON.stringify(Object.keys(had.blocked ?? {}).sort()) !== JSON.stringify(Object.keys(blocked).sort())) { console.log(`site/data/visas.json blocks ${Object.keys(had.blocked ?? {}).join(", ") || "nothing"}; OFAC's list read today is ${Object.keys(blocked).join(", ")}. Run npm run site:visas.`); process.exit(1); }
   console.log(`site/data/visas.json: ${had.countries} countries, every route still current`);
 } else { writeFileSync(file, text); console.log(`${file}: ${data.countries} countries, ${places.reduce((n, p) => n + p.routes.length, 0)} routes, ${data.online} applied for online, ${passports.length} passports, ${text.length} bytes`); }

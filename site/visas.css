@@ -240,3 +240,67 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
   .vz-hosts ul[aria-hidden]{display:none}
   .vz-tile img,.vz-bar{transition:none}
 }
+
+/* paying for it (site/visas.js BUY): nothing to type. Two speeds as cards, each with the day it is ready; that day
+   said once more in full, as Amazon names a delivery; the price as Airbnb itemizes a stay (what Placetta charges, what
+   the government charges and where, the total today); one wide button that says the amount. A trip no one has checked
+   yet has one speed. */
+.gv .vz-buy{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 22px 24px}
+.gv .vz-buy .vz-ask-t{font-size:18px;font-weight:600;line-height:24px;letter-spacing:-.01em}
+.vz-buy-a,.vz-buy-b{display:flex;flex-direction:column;gap:16px;min-width:0}
+.vz-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gv .vz-tier{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:14px 16px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D6D3CA;cursor:pointer;transition:box-shadow .15s ease}
+.vz-tier input{position:absolute;opacity:0;pointer-events:none}
+.gv .vz-tier:hover{box-shadow:inset 0 0 0 1px var(--fg3)}
+.gv .vz-tier:has(input:checked){box-shadow:inset 0 0 0 2px var(--fg)}
+.gv .vz-tier:has(input:focus-visible){outline:2px solid var(--sky);outline-offset:2px}
+.gv .vz-tier-n{grid-column:1;grid-row:1;font-size:15px;font-weight:600;line-height:22px;color:var(--fg)}
+.gv .vz-tier-w{grid-column:1/-1;grid-row:2;font-size:13px;line-height:18px;color:var(--fg2);white-space:nowrap}
+.gv .vz-tier-p{grid-column:2;grid-row:1;font-size:18px;font-weight:600;line-height:22px;color:var(--fg)}
+.gv .vz-get{display:flex;flex-direction:column;gap:2px;margin:0}
+.gv .vz-get b{font-size:16px;font-weight:600;line-height:22px;color:var(--ok)}
+.gv .vz-get span{font-size:14px;line-height:21px;color:var(--fg2);text-wrap:pretty}
+.gv .vz-price{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
+.gv .vz-price div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0}
+.gv .vz-price dt{margin:0;font-size:14px;line-height:20px;color:var(--fg2)}
+.gv .vz-price dd{flex:none;margin:0;font-size:14px;font-weight:500;line-height:20px;color:var(--fg);text-align:right}
+.gv .vz-price .vz-price-due{margin-top:4px;padding-top:12px;box-shadow:inset 0 1px 0 #DAD7CE}
+.gv .vz-price .vz-price-due dt,.gv .vz-price .vz-price-due dd{font-size:17px;font-weight:600;line-height:24px;color:var(--fg)}
+.gv .vz-buy .vz-pay{width:100%;height:54px;border-radius:14px;font-size:17px;font-weight:600}
+.gv .vz-buy .vz-pay:disabled,.gv .vz-bar .gv-btn:disabled{opacity:.6;cursor:progress}
+.gv .vz-wal{margin:-6px 0 0;white-space:nowrap;font-size:13px;line-height:18px;color:var(--fg2);text-align:center}
+.gv .vz-buy .vz-ask-n{text-wrap:pretty}
+.gv .vz-buy .gv-status:empty{display:none}
+.gv .vz-buy .gv-status.bad{color:#B42318}
+@media (min-width:860px){
+  /* two columns, as Airbnb's "Confirm and pay": what you choose and get on the left, the price and the button on the right */
+  .gv .vz-buy{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:16px 36px;padding:26px 30px 28px}
+  .gv .vz-buy .vz-ask-t,.gv .vz-buy .vz-ask-n,.gv .vz-buy .gv-status{grid-column:1/-1}
+}
+@media (max-width:420px){.vz-tiers{grid-template-columns:minmax(0,1fr)}}
+/* the phone's bar, once there is something to pay for: the trip and its day on the left, the button on the right */
+@media (max-width:767px){
+  .vz-bar.vz-bar-buy{display:flex;align-items:center;gap:14px}
+  .gv .vz-bar-t{display:flex;flex-direction:column;flex:1;min-width:0;margin:0}
+  .gv .vz-bar-t[hidden],.gv .vz-bar .gv-btn[hidden]{display:none}
+  .gv .vz-bar-t b{font-size:15px;font-weight:600;line-height:20px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .gv .vz-bar-t span{font-size:13px;line-height:18px;color:var(--ok)}
+  .gv .vz-bar.vz-bar-buy .gv-btn{flex:none;width:auto;min-width:132px;padding:0 24px;border-radius:14px;font-weight:600}
+}
+
+/* /visas-thanks: the order, plainly, and the three things that happen next */
+.gv .vt{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:640px;margin:0 auto;padding:64px max(20px,env(safe-area-inset-right,0px)) 96px max(20px,env(safe-area-inset-left,0px));text-align:center}
+.gv .vt-tick{display:grid;place-items:center;width:56px;height:56px;margin:0;border-radius:16px;background:#E1EFE6;color:var(--ok)}
+.gv .vt h1{margin:8px 0 0;font:600 clamp(32px,4.6vw,44px)/1.1 var(--sans);letter-spacing:-.03em;text-wrap:balance}
+.gv .vt-lead{margin:0;font-size:18px;line-height:1.5;color:var(--fg2)}
+.gv .vt-order{display:flex;flex-direction:column;gap:10px;width:100%;margin:12px 0 0;padding:20px 22px;border-radius:18px;background:var(--tile);text-align:left;box-sizing:border-box}
+.gv .vt-order[hidden]{display:none}
+.gv .vt-order div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0}
+.gv .vt-order dt{margin:0;font-size:14px;color:var(--fg2)}
+.gv .vt-order dd{margin:0;font-size:15px;font-weight:500;color:var(--fg);text-align:right}
+.gv .vt-h2{margin:32px 0 4px;font:600 22px/1.3 var(--sans)}
+.gv .vt-steps{display:flex;flex-direction:column;gap:12px;width:100%;margin:0;padding:0;list-style:none;text-align:left}
+.gv .vt-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;margin:0}
+.gv .vt-steps li b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--fg);font:600 14px/1 var(--sans);color:#FFFFFF}
+.gv .vt-steps p{margin:3px 0 0;font-size:16px;line-height:1.55;color:var(--fg)}
+.gv .vt-help{margin:24px 0 0;font-size:14px;color:var(--fg3)}

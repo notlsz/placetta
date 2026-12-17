@@ -5,6 +5,7 @@ import { hasReplay } from "./replay";
 import { I } from "./ui";
 import { Marked } from "./Suggest";
 import { recents, remember } from "./suggestions";
+import { openStore } from "./openThing";
 
 /* ⌘K (Ctrl+K): jump to anything in the workspace, or hand Odelia a job, from anywhere, without the mouse. Type to
    filter stores, applications, deadlines, documents, jobs, playbooks and pages; Enter on anything else asks Odelia. */
@@ -48,7 +49,7 @@ export function CommandBar({ open, setOpen }: { open: boolean; setOpen: (v: bool
     if (askHit && sentence) out.push(askHit);
     const take = <T,>(list: T[], n: number, f: (x: T) => Hit | null) => { let k = 0; for (const x of list) { if (k >= n) break; const h = f(x); if (h) { out.push(h); k++; } } };
     take(ws.apps, 6, a => has(a.name.en, a.name.zh, a.agency.en, a.agency.zh) ? { id: "a-" + a.id, group: g("Licenses", "执照"), label: b(a.name), sub: b(a.agency), run: close(() => openApp(a.id)) } : null);
-    take(ws.stores ?? [], 4, st => has(st.name.en, st.name.zh, st.address) ? { id: "s-" + st.id, group: g("Stores", "门店"), label: b(st.name), sub: st.address, run: close(() => go("stores")) } : null);
+    take(ws.stores ?? [], 4, st => has(st.name.en, st.name.zh, st.address) ? { id: "s-" + st.id, group: g("Stores", "门店"), label: b(st.name), sub: st.address, run: close(() => { openStore(st.id); go("stores"); }) } : null);
     take(ws.jobs ?? [], 4, j => has(j.title.en, j.title.zh) ? { id: "j-" + j.id, group: g("Tasks", "任务"), label: b(j.title), sub: j.status === "waiting" ? g("Needs you", "需要您") : j.status === "done" ? g("Done", "已完成") : j.status === "queued" ? g("Waiting its turn", "排队中") : g("In progress", "进行中"), run: close(() => go("odelia", "work")) } : null);
     take(allSkills(ws).filter(x => x.on && x.kind !== "form"), 4, p => has(p.name.en, p.name.zh, p.description.en) ? { id: "p-" + p.id, group: g("Playbooks", "手册"), label: b(p.name), sub: g("Run it", "运行"), run: close(() => ask(zh ? `按手册“${p.name.zh}”（${p.id}）来做。` : `Run the playbook "${p.name.en}" (${p.id}).`)) } : null);
     /* What the Odelia panel keeps behind the "…" on her latest answer, and what left the message box (src/AgentPanel.tsx,

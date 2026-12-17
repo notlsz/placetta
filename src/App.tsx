@@ -53,7 +53,8 @@ import { B, same, type Application, type Approval, type Bi, type Doc, type Licen
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
-import { navAsk, placeName, plainZh } from "./appPlaces";
+import { navAsk, placeName, plainZh, sampleAnswer } from "./appPlaces";
+import { openStore, thingAsk } from "./openThing";
 import { firstAsk } from "./storeAsk";
 import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
@@ -855,9 +856,25 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
+    // "Show me the Flushing store's sign permit", "打开圣何塞店": that one license's drawer, or that store, at once, by
+    // the workspace's own names (src/openThing.ts); a name two things share stays hers, to ask which
+    const thing = thingAsk(q, wsRef.current);
+    if (thing) {
+      const zhSaid = lang === "zh" || /[㐀-鿿]/.test(q);
+      if (thing.kind === "app") {
+        const a = wsRef.current.apps.find(x => x.id === thing.id);
+        if (a) { setDrawer({ id: a.id, tab: a.status === "ready" ? "form" : a.preview ? "fees" : "check", edit: false }); say(zhSaid ? `已为您打开：${a.name.zh}。` : `Here: ${a.name.en}.`); return; }
+      } else {
+        const st = (wsRef.current.stores ?? []).find(x => x.id === thing.id);
+        if (st) { openStore(st.id); go("stores"); say(zhSaid ? `已为您打开：${st.name.zh}。` : `Here: ${st.name.en}.`); return; }
+      }
+    }
     // "Where do I change my password", "open billing": taken there at once and pointed at (src/appPlaces.ts navAsk)
     const place = navAsk(q);
-    if (place && (!place.account || cloud)) {
+    // an account place asked for on the sample: what it is and that it opens in an account, at once (sampleAnswer)
+    const notHere = place && !cloud ? sampleAnswer(place, lang === "zh" || /[㐀-鿿]/.test(q)) : null;
+    if (notHere) { say(notHere); return; }
+    if (place && (!place.account || place.sample || cloud)) {
       void showPlace({ place: place.id, open: place.opens && /\b(change|reset|update|turn on|add|invite)\b|改|修改|更改|重置|开启|邀请|添加/i.test(plainZh(q)) }, go);
       // answered in the language asked (a Chinese ask on an English page too)
       say(lang === "zh" || /[㐀-鿿]/.test(q) ? "已为您打开，并标出了位置。" : `Here: ${placeName(place)}.`); return;

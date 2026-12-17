@@ -19,6 +19,7 @@ import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, S
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
+import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -437,14 +438,17 @@ function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, ty
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
-   partners and the press may quote. The Chinese tagline and mission are his; the rest of the Chinese is the same lines
-   in Chinese. The World Bank's SME Finance page: small and medium enterprises are "around 90 percent of all businesses"
+   partners and the press may quote. The mission is his of Dec 17, 2026 ("we make it possible for 8 billion people to start
+   a business, and share the benefits brought by superintelligence", which he asked to have sharpened), and replaced
+   "Make the whole world one place to do business" and its Chinese, 让天下没有难开的店; the new Chinese line is a
+   translation, waiting for his own. The Chinese tagline is his; the rest of
+   the Chinese is the same lines in Chinese. The World Bank's SME Finance page: small and medium enterprises are "around 90 percent of all businesses"
    (read 2026-12-04). */
 const WB = "https://www.worldbank.org/en/topic/smefinance";
 const COMPANY = {
   en: `<section class="co" aria-label="Who we are">
 <p class="co-tag">The world, <span class="co-nb">one yes away.</span></p>
-<p class="co-mis"><span>Our mission</span>Make the whole world one place to do business.</p>
+<p class="co-mis"><span>Our mission</span>Let all 8 billion of us start a business and share in what superintelligence creates.</p>
 <div class="co-man">
 <p>The map should never decide how far you can go.</p>
 <p>A new city can mean months of forms you can't read.</p>
@@ -457,7 +461,7 @@ const COMPANY = {
 </section>`,
   zh: `<section class="co" aria-label="我们是谁">
 <p class="co-tag">一点浩然气，<span class="co-nb">千里快哉风。</span></p>
-<p class="co-mis"><span>我们的使命</span>让天下没有难开的店。</p>
+<p class="co-mis"><span>我们的使命</span>让 80 亿人都能创业，共享超级智能的红利。</p>
 <div class="co-man">
 <p>地图不该决定你能走多远。</p>
 <p>去一座新城市，可能意味着几个月看不懂的表格。</p>
@@ -1001,12 +1005,14 @@ const VISA = {
       odelia: ["The official application, never a look-alike", "The visa that fits, with the sentence that says so", "Explained in English or Chinese", "Your application prepared for you to check"] },
     faq: { h: "Questions travellers ask", groups: [["", [
       ["Is Placetta a government site?", "No. Placetta is a private company. Odelia works from each government's own pages and links you to them, and the visa is always applied for on the government's own site."],
-      ["Which countries can I check?", `${VISA_DATA.countries} countries are checked against the government's own page and read again every night. For any other country, Odelia reads that government's page when you ask and shows you the sentence she found.`],
+      ["Which countries can I go to?", `Every country. ${VISA_DATA.countries} are checked against the government's own page and read again every night. For the other ${VISA_DATA.more.length}, Odelia reads that government's rule for your passport when you order, and if you don't need a visa your fee comes back in full.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
       ["Can you promise I'll get the visa?", "No one can. The government decides every application. What we can do is get the right form filled correctly."],
-      ["What does it cost?", "Checking a visa here is free. The government's fee is paid to the government, and we show it when its page states one. Placetta's fee for preparing an application is quoted before you start, and nothing is charged before you agree."],
+      ["What does it cost?", "Checking is free. Having Odelia prepare the application is $49, ready in 2 business days, or $89, ready the next business day. The government's fee is paid to the government, and we show it when its page states one. If Odelia can't prepare it, your fee comes back in full."],
+      ["How do I pay?", "With one button. It opens Stripe's secure payment page, where Apple Pay, Google Pay, Link or any card pays. We ask for nothing but your trip: no account, no forms, and never your passport number. The page shows the day your application will be ready before you pay."],
       ["What happens to my passport details?", "You type your passport number on the government's site yourself. Placetta never asks for it."],
-      ["Does it work for the UK, Canada, Australia and New Zealand?", "Those four restrict who may give immigration advice for pay. For them we show you the government's own page and stop there."]]]] },
+      ["Does it work for the UK, Canada, Australia, New Zealand and the United States?", "The first four restrict who may give immigration advice for pay, and in California, where Placetta is based, paid help with a US immigration form needs a bonded consultant. For these five we show you the government's own page and charge nothing."],
+      ["Is there anywhere you can't help?", "Cuba, Iran and North Korea, as the destination or the passport: United States embargoes cover them, as read from the Treasury's OFAC page."]]]] },
     end: { h: "The trip is the fun part.", h2: "Leave the form to Odelia.", cta: "Check my visa" },
   },
   zh: {
@@ -1030,12 +1036,14 @@ const VISA = {
       odelia: ["只用官方申请入口，绝不是仿冒网站", "适合你的签证，并附上原文依据", "用中文或英文讲清楚", "申请材料替你准备好，等你核对"] },
     faq: { h: "旅客常问的问题", groups: [["", [
       ["快哉是政府网站吗？", "不是。快哉是一家私营公司。Odelia 依据各国政府的官方页面工作并附上链接，签证始终在该国政府的官方网站申请。"],
-      ["可以查哪些国家？", `${VISA_DATA.countries} 个国家已按政府官方页面核对，并且每晚重新核对。其他国家，Odelia 会在你询问时查阅该国政府的页面，并把找到的原文给你看。`],
+      ["可以去哪些国家？", `所有国家。其中 ${VISA_DATA.countries} 个已按政府官方页面核对，并且每晚重新核对。其余 ${VISA_DATA.more.length} 个，Odelia 会在你下单时查阅该国政府针对你护照的规定；如果你不需要签证，服务费全额退还。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
       ["能保证我拿到签证吗？", "谁也不能保证。每份申请都由政府决定。我们能做的是把正确的表格填对。"],
-      ["费用是多少？", "在这里查签证是免费的。政府收费直接付给政府，官方页面写明金额时我们会显示。快哉准备申请材料的服务费在开始前报价，未经你同意不会收费。"],
+      ["费用是多少？", "查询免费。由 Odelia 准备申请：49 美元，2 个工作日内备好；或 89 美元，下一个工作日备好。政府收费直接付给政府，官方页面写明金额时我们会显示。如果 Odelia 无法准备，服务费全额退还。"],
+      ["怎么付款？", "只需点一个按钮。它会打开 Stripe 的安全付款页面，可用 Apple Pay、Google Pay、Link 或任意银行卡支付。我们只需要知道你的行程：不用注册账号，不用填表，也从不索要护照号码。付款前，页面会显示申请备好的日期。"],
       ["我的护照信息怎么处理？", "护照号码由你自己在政府网站填写。快哉从不索要。"],
-      ["英国、加拿大、澳大利亚和新西兰可以办吗？", "这四个国家限制谁可以有偿提供移民咨询。对这些国家，我们只为你指向政府的官方页面。"]]]] },
+      ["英国、加拿大、澳大利亚、新西兰和美国可以办吗？", "前四个国家限制谁可以有偿提供移民咨询；快哉位于加利福尼亚州，在当地有偿协助美国移民表格须由缴纳保证金的顾问办理。对这五个国家，我们只为你指向政府的官方页面，不收任何费用。"],
+      ["有没有办不了的地方？", "古巴、伊朗和朝鲜，无论作为目的地还是护照国：美国的全面禁运涵盖这些地方，以美国财政部 OFAC 页面为准。"]]]] },
     end: { h: "旅行本身才是乐趣。", h2: "表格交给 Odelia。", cta: "查签证" },
   },
 };
@@ -1044,6 +1052,8 @@ const visaBody = l => {
   const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0;
   const by = (a, b) => a.localeCompare(b, i ? "zh-Hans-CN" : "en");
   const places = [...VISA_DATA.places].sort((a, b) => by(a.name[i], b.name[i]));
+  // every destination on earth: the checked places and the rest, which Odelia checks when ordered
+  const dests = [...VISA_DATA.places.map(p => ({ code: p.code, name: p.name })), ...VISA_DATA.more.map(m => ({ code: m[0], name: [m[1], m[2]] }))].sort((a, b) => by(a.name[i], b.name[i]));
   const passports = [...VISA_DATA.passports].sort((a, b) => by(a[1 + i], b[1 + i]));
   const opt = (code, name) => `<option value="${code}">${esc(name)}</option>`;
   // a Chinese reader's own passport first, then everyone's in order
@@ -1065,7 +1075,7 @@ const visaBody = l => {
 <img class="vz-obj vz-bag" src="/img/visas/bag.webp" alt="" width="128" height="128" decoding="async">
 <form class="vz-pill" data-pill novalidate role="search" aria-label="${k.btn}">
 <label class="vz-seg"><span>${k.from}</span><select data-from name="from" required autocomplete="country"><option value="">${k.fromPh}</option>${[...first, ...passports.filter(p => !first.includes(p))].map(p => opt(p[0], p[1 + i])).join("")}</select></label>
-<label class="vz-seg"><span>${k.to}</span><select data-to name="to" required><option value="">${k.toPh}</option>${places.map(p => opt(p.code, p.name[i])).join("")}</select></label>
+<label class="vz-seg"><span>${k.to}</span><select data-to name="to" required><option value="">${k.toPh}</option>${dests.map(p => opt(p.code, p.name[i])).join("")}</select></label>
 <button class="vz-find" type="submit">${k.btn}</button>
 </form>
 <div class="vz-try" role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
@@ -1086,7 +1096,7 @@ const visaBody = l => {
 <ul class="vz-places">
 ${VISA_TILES.map(([c, img, tint]) => { const p = visaPlace(c), r = p.routes.find(x => !x.only) || p.routes[0]; return `<li><a href="#${id("check")}" data-pick="${c}"><span class="vz-tile" style="--t:${tint}"><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span><span class="vz-pl">${flag(c, 24)}<b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(r.name[i])}</span></a></li>`; }).join("\n")}
 </ul>
-<details class="vz-all"><summary>${v.places.all(VISA_DATA.countries)}</summary><ul>${places.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
+<details class="vz-all"><summary>${v.places.all(dests.length)}</summary><ul>${dests.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
 </div></section>
 <section class="gv-sec" id="${id("how")}"><div class="gv-w">
 <div class="gv-head"><h2>${v.how.h} <span class="m">${v.how.h2}</span></h2></div>
@@ -1111,7 +1121,7 @@ ${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<det
 <h2><span class="m">${v.end.h}</span> ${v.end.h2}</h2>
 <div class="gv-ctas"><a class="gv-btn" href="#${id("check")}">${v.end.cta}</a></div>
 </div></section>
-<div class="vz-bar" data-bar><a class="gv-btn" href="#${id("check")}">${k.btn}</a></div>`;
+<div class="vz-bar" data-bar><a class="gv-btn" href="#${id("check")}">${k.btn}</a><p class="vz-bar-t" hidden><b></b><span></span></p><button type="button" class="gv-btn" data-bar-pay hidden></button></div>`;
 };
 infoPage({
   file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
@@ -1120,6 +1130,43 @@ infoPage({
   headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
+
+/* The page Stripe returns a paid visa order to (supabase/functions/visa): the order number, what was bought, the day
+   it is due and what happens next, read back from the order itself (site/visas-thanks.js). For one buyer: noindex. */
+const visaThanks = l => {
+  const zh = l === "zh";
+  return `<div class="vt" data-visa-thanks data-l="${zh ? 1 : 0}" data-wait="${zh ? "正在确认付款" : "Confirming your payment"}" data-none="${zh ? "还没找到这笔订单。如果你已付款，请稍后刷新本页，或写信至 support@placetta.com。" : "We can't find this order yet. If you paid, refresh in a minute, or write to support@placetta.com."}">
+<p class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+<h1>${zh ? "订单已收到" : "Your visa order is in"}</h1>
+<p class="vt-lead" data-status role="status">${zh ? "正在确认付款" : "Confirming your payment"}</p>
+<dl class="vt-order" hidden><div><dt>${zh ? "订单号" : "Order"}</dt><dd data-ref></dd></div><div><dt>${zh ? "行程" : "Trip"}</dt><dd data-trip></dd></div><div><dt>${zh ? "服务" : "Service"}</dt><dd data-what></dd></div><div><dt>${zh ? "备好日期" : "Ready by"}</dt><dd data-due></dd></div><div><dt>${zh ? "已付" : "Paid"}</dt><dd data-paid></dd></div></dl>
+<h2 class="vt-h2">${zh ? "接下来" : "What happens next"}</h2>
+<ol class="vt-steps">
+<li><b>1</b><p>${zh ? "Odelia 今天开始，使用该国政府的官方表格。" : "Odelia starts today, on the government's own form."}</p></li>
+<li><b>2</b><p>${zh ? "一个工作日内，团队会写信向你了解表格所需的行程信息。护照号码由你自己在政府网站填写，我们从不索要。" : "Within one business day the team writes to you for the trip details the form asks for. Your passport number you type on the government's site yourself; we never ask for it."}</p></li>
+<li><b>3</b><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, your fee comes back in full."}</p></li>
+</ol>
+<p class="vt-help">${zh ? "有问题？写信至 support@placetta.com，并附上订单号。" : "Questions? Write to support@placetta.com with your order number."}</p>
+</div>`;
+};
+infoPage({ file: "site/visas-thanks.html", path: "/visas-thanks.html", title: "Your visa order", titleZh: "你的签证订单", type: "WebPage", wide: true,
+  desc: "Your Placetta visa order: its number, the day it is ready, and what Odelia and the team do next, step by step.",
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas-thanks.js" defer></script>\n`,
+  en: visaThanks("en"), zh: visaThanks("zh") });
+put("site/visas-thanks.html", out.get("site/visas-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
+
+/* Referrals and gift cards (scripts/seo/rewards-pages.mjs; terms in src/rewards.ts). */
+const RW_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/rewards.css">\n<script src="/rewards.js" defer></script>\n`;
+infoPage({ file: "site/refer.html", path: "/refer.html", title: "Refer and earn", titleZh: "推荐有奖", type: "WebPage", wide: true, headExtra: RW_HEAD,
+  desc: "Refer a business to Placetta and earn $100 to $1,000; refer a traveler and give $15 off their visa; refer an agency and extend your service.",
+  en: referBody("en"), zh: referBody("zh") });
+infoPage({ file: "site/giftcards.html", path: "/giftcards.html", title: "Gift cards", titleZh: "礼品卡", type: "WebPage", wide: true, headExtra: RW_HEAD,
+  desc: "Placetta gift cards from $25 to $5,000: they pay for licenses, permits, visas and the store plan. Never expire, no fees.",
+  en: giftBody("en"), zh: giftBody("zh") });
+infoPage({ file: "site/giftcards-thanks.html", path: "/giftcards-thanks.html", title: "Your gift card", titleZh: "您的礼品卡", type: "WebPage", wide: true, headExtra: RW_HEAD,
+  desc: "Your Placetta gift card and its code, ready to copy and give. It never expires and has no fees.", en: giftThanksBody("en"), zh: giftThanksBody("zh") });
+// the thank-you page is for one buyer, never for search: its index tag becomes noindex
+put("site/giftcards-thanks.html", out.get("site/giftcards-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
 
 /* Services for merchants doing business in the United States (the founder, 2026-12-16: "we can also do", with his
    list of sixteen in Chinese; the Chinese here is his, the English is the same lines in English; the eleventh is the
@@ -1251,7 +1298,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/visas.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/visas.html", "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

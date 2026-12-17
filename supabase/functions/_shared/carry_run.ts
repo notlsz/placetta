@@ -411,11 +411,27 @@ export async function runChases(filings: CarryFiling[], o: { states: Map<string,
   return r;
 }
 
+/** The saved state with every file the owner stored laid over its Documents, as the app shows them (src/storedDocs.ts):
+ *  a photo added on the Documents page or texted to Odelia is a row of the documents table and never in the saved state,
+ *  so the photo self-audit read only the state never saw it. Read only when a booked inspection is still ahead, which is
+ *  when the audit looks for photos. What an agency sent is never the owner's photo. */
+async function withStoredPhotos(ws: string, state: WsState, today: string, io: CarryIO): Promise<{ bookings?: unknown; docs?: unknown }> {
+  const st = (state ?? {}) as { bookings?: unknown; docs?: unknown };
+  const ahead = (Array.isArray(st.bookings) ? st.bookings : []).some((b) => (b as BookingLite)?.status === "booked" && String((b as BookingLite).slot ?? "").slice(0, 10) >= today);
+  if (!ahead) return st;
+  const stored = await io.docs(ws).catch((e) => { console.error("inspection photos: documents unread", ws, String((e as Error)?.message ?? e).slice(0, 160)); return []; });
+  const listed = (Array.isArray(st.docs) ? st.docs : []) as { path?: string }[];
+  const have = new Set(listed.map((d) => d?.path).filter(Boolean));
+  const extra = stored.filter((d) => d.source !== "agency" && !have.has(d.path))
+    .map((d) => ({ id: "doc-" + d.id, name: d.name, kind: d.name.split(".").pop()?.toLowerCase(), at: d.created_at, path: d.path, ...(d.app_id ? { app: d.app_id } : {}) }));
+  return extra.length ? { ...st, docs: [...extra, ...listed] } : st;
+}
+
 /** Inspections: email bookings and new times sent as the business's agent, phone ones to the team, and the photo
- *  self-audit for photos sent since the booking. */
+ *  self-audit for photos sent since the booking, whether the state lists them or only Documents holds them. */
 export async function runInspections(ws: string, state: WsState, o: { today: string; holdMinutes: number; emailFor: (b: BookingLite) => string | null; filingFor: (b: BookingLite) => CarryFiling | null; io: CarryIO; address: (b: BookingLite) => string }): Promise<{ sent: number; audits: number; team: number }> {
   const r = { sent: 0, audits: 0, team: 0 };
-  for (const mv of inspectionMoves(state ?? {}, { emailFor: o.emailFor, today: o.today })) {
+  for (const mv of inspectionMoves(await withStoredPhotos(ws, state, o.today, o.io), { emailFor: o.emailFor, today: o.today })) {
     const b = mv.booking;
     if (mv.kind === "photo_audit") {
       if (!(await o.io.once(ws, `photo-audit:${b.id}`, o.today))) continue;
