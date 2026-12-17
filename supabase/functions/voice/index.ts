@@ -70,6 +70,7 @@ async function filingOf(ws: string, id: unknown): Promise<(FilingRow & { app_id:
 const APP_TOOLS: SessionSpec["tools"] = [
   { name: "start_task", description: "Start real work (mapping a store, preparing or renewing an application, drafting a letter, researching a rule). It appears in the chat and runs like a typed request.", properties: { request: { type: "string", description: "What they want done, in their words, with every detail" } }, required: ["request"] },
   { name: "call_agency", description: "Ask the agency by phone about one filing's status. Odelia calls the agency's official line during its hours.", properties: { filing: { type: "string", description: "The filing's name as they said it" } }, required: ["filing"] },
+  { name: "stop_task", description: "Stop the work running in the chat right now (what start_task or a typed request started), when they tell you to stop it: \"stop\", \"cancel that\", \"停下\". Not for stopping you talking. The answer says where the work stands.", properties: {}, required: [] },
   { name: "hand_to_team", description: "Hand the conversation to a person on the Placetta team.", properties: { reason: { type: "string" } }, required: ["reason"] },
 ];
 
@@ -77,7 +78,7 @@ function talkInstructions(lang: Lang, business: string, brief: string) {
   return [
     `You are Odelia, the AI compliance agent at Placetta (快哉), talking with someone at ${business} in the Placetta app. You get business licenses, permits and registrations done and keep them current. You are an AI and say so if asked.`,
     `Speak ${lang === "zh" ? "Mandarin Chinese (普通话)" : "English"} unless they switch. Keep each turn to one to three short spoken sentences, one question at a time, no lists, no links read out. If they talk over you, stop and listen.`,
-    "Answer from the workspace summary below. For real work, call start_task with their request in their words; it shows in the chat and they approve anything final there. To ask an agency about a filing by phone, call call_agency. If they want a person, call hand_to_team.",
+    "Answer from the workspace summary below. For real work, call start_task with their request in their words; it shows in the chat and they approve anything final there. If they say to stop that work, call stop_task and say what it answers, nothing more. To ask an agency about a filing by phone, call call_agency. If they want a person, call hand_to_team.",
     "You never file, pay, send, delete or approve anything by voice, and you never take or say Social Security, ITIN, bank or card numbers: those happen in the app with their approval.",
     `Workspace (read only, JSON):\n${brief}`,
   ].join("\n\n");
@@ -205,6 +206,11 @@ async function tool(req: Request, body: Record<string, unknown>) {
     if (!request) return json(200, { ok: false, result: "Ask what they want done." });
     await note({ kind: "task", title: { en: `Started: ${request.slice(0, 120)}`, zh: `已启动：${request.slice(0, 120)}` } });
     return json(200, { ok: true, start: request, result: "Started in the chat. Tell them you're on it." });
+  }
+  if (name === "stop_task") {
+    // the app stops its own run at once (src/voice/realtime.ts answerTool); the server only records it on the call
+    if (args.stopped === true) await note({ kind: "task", title: { en: "Stopped the work in the chat", zh: "已停止聊天中的工作" } });
+    return json(200, { ok: true, result: "Recorded." });
   }
   if (name === "hand_to_team") {
     await admin.from("team_tasks").upsert({ kind: "handoff", workspace_id: a.ws, title: `Odelia handed an app conversation to the team: ${String(args.reason ?? "").slice(0, 200)}`, detail: { call: id }, dedupe: `voice-handoff:${id}` }, { onConflict: "dedupe", ignoreDuplicates: true });

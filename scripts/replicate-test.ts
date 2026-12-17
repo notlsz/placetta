@@ -110,6 +110,22 @@ export function replicateTests(ok: Ok, eq: Eq) {
   ok(dal.apps.flatMap(a => a.checklist).some(c => c.doc === "d-art") || !dal.apps.some(a => a.checklist.some(c => /articles of organization/i.test(c.label.en))), "a company document the source has is reused by reference");
   ok(!all.flatMap(a => a.checklist).some(c => c.doc === "d-lease"), "a location's document (the lease) is never reused");
 
+  console.log("\n# A form filled once is the template for the next store's same form");
+  {
+    const LOCAL = /address|street|city|zip|postal|county|premises|location|parcel|apn|square f|sq\.? ?ft|floor area|gross area|area of|面积|地址|date|opening|lease|landlord|occupan|seats?|seating|capacity/i;
+    const t0 = bakery();
+    const pc = t0.apps.find(a => a.official === "scc-plan-check")!;
+    const kept = pc.fields.find(f => !LOCAL.test(f.label.en))!, local = pc.fields.find(f => /address/i.test(f.label.en));
+    pc.fields = pc.fields.map(f => (f.id === kept.id ? { ...f, value: "Twelve-seat tea bar, menu attached" } : local && f.id === local.id ? { ...f, value: "100 N First St, San Jose, CA 95113" } : f));
+    const cup = replicate(t0, "sanjose", ["Cupertino, CA"], { today: TODAY })!.targets[0];
+    const twin = cup.apps.find(a => a.official === "scc-plan-check")!;
+    const got = twin.fields.find(f => f.id === kept.id)!;
+    ok(got.value === "Twelve-seat tea bar, menu attached" && /^Template: the same form at San Jose/.test(got.from?.en ?? "") && /^模板/.test(got.from?.zh ?? ""), "the same official form at the new store starts from the first one's answers, said as a template", got);
+    ok(!local || !twin.fields.some(f => f.id === local.id && /100 N First St/.test(f.value)), "a line that belongs to one location (its address) is never carried");
+    const dal = replicate(t0, "sanjose", ["Dallas, TX"], { today: TODAY })!.targets[0];
+    ok(!dal.apps.flatMap(a => a.fields).some(f => /^Template/.test(f.from?.en ?? "")), "a place with none of the same forms gets no template lines");
+  }
+
   console.log("\n# The comparison, in English and Chinese");
   const t = compareTable(r);
   ok(t.rows.en.length === 3 && t.rows.zh.length === 3 && t.columns.length === 6, "one row a place, six columns");

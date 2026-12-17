@@ -13127,6 +13127,99 @@ is; a neighbourhood is read as one only inside them, and alone only where nothin
 its state's code in capitals is read with the comma. A line that names no place as typed is read again with its slips
 read as the names meant. A city a US town shares a name with still waits for its country ("Paris", "London").
 
+## 2026-12-15: a chat marked "don't remember this chat" was still kept in past chats
+
+**What was wrong.** "Don't remember this chat" (src/odeliaMemory/tempChat.ts) says Odelia reads no memory and saves
+nothing from the conversation. The server honoured it. The app did not: when a reply finished it added the question
+and the answer to the person's past chats all the same (src/App.tsx), where "search past chats" could find them later.
+Nobody saw it because past chats had no screen. Found while building one: the Tasks panel lists each past conversation
+under Resolved, and a chat the owner had asked not to be kept would have been on the list.
+
+**The fix.** What is kept as a past chat is one function (src/memory.ts `keepChat`), and a chat marked temporary keeps
+nothing: the record comes back the same object.
+
+**Rules.**
+- A promise not to keep something is checked at every place that keeps it, not at the first one found. Before showing
+  stored data on a new screen, read how it got stored.
+- A thing saved where nobody can see it is still saved. "It has no screen" is not a privacy control.
+
+## 2026-12-15: Odelia in Chrome followed the owner to whatever tab was active
+
+**What was wrong.** Every step of a task in the Chrome extension asked the browser for "the active tab" again
+(extension/background.js). An owner who started a renewal on an agency's site and switched to their mail while she
+worked would have had the next step read the mailbox, send its words to the model, and act on it. The panel said she
+"works only in the tab you have open", and the code read that as the tab open now. Found before any owner met it, while
+making her faster: a run of twelve steps on the wrong tab is twelve times worse than one.
+
+**The fix.** A task is pinned to the tab the owner had open when they pressed Start: the panel asks once ("begin"),
+and sends that tab's id with every read and every step. A closed tab, or one that left the web, ends the task. What a
+page tells the panel (Stop, the owner took the page) is heard only from that tab.
+
+**Rules.**
+- An agent's place of work is fixed when the person points at it, and named in every later call. "Whatever is in
+  front now" is the person's attention, not their consent.
+- The faster an agent acts, the more each of its standing assumptions has to be written down and tested: speed
+  multiplies whatever was wrong.
+
+## 2026-12-15: the extension's side panel drew what was marked hidden
+
+**What was wrong.** The side panel hides its parts with the `hidden` attribute (sign-in, the code box, the work area,
+the approval card). Its stylesheet gave `section`, `form` and `#card` a `display` of their own, and an author's
+`display` wins over the attribute. A signed-in owner saw the sign-in form, the code form, an empty approval card with
+two blank buttons and the task box, all at once. The browser test checked that the sign-in form was visible when signed
+out, and never that anything was not.
+
+**The fix.** `[hidden] { display: none !important; }` in extension/sidepanel.css, and the test now says what each state
+must not show.
+
+**Rules.**
+- A page that hides with `hidden` carries the rule that makes it hold, since any `display` in its own sheet undoes it.
+- A test of what shows is half a test. Each state names what must be absent, and a new screen is looked at once in a
+  real window before it ships.
+
+## 2026-12-15: a new file was written over one of the same name, and a row took a card's class
+
+**What happened.** Two slips of the same kind while building the Tasks panel, both caught the same hour. The board's
+logic was written to `src/tasks.ts`, which already existed (Odelia's outfit for each kind of step) and was replaced;
+`git status` showed a changed file where a new one was expected, and it was restored before anything was built on it.
+Then each row was given its kind as a class (`job`, `idea`), and `.job` is the plan card's own class, so one group of
+rows drew as white boxed cards while the others did not; a screenshot showed it.
+
+**Why.** A short, obvious name is the one most likely to be taken, by a file or by a class.
+
+**Rules.**
+- Before writing a new file, look for its name in the tree in any letter case (`git ls-files | grep -i`). Two files
+  that differ only by case or extension (`tasks.ts`, `Tasks.tsx`) are one file to an import on a Mac.
+- A component's class names carry its own prefix, modifiers included. A bare word on an element is a claim on every
+  stylesheet in the app.
+
+## 2026-12-16: a Latin name ran into the Chinese around it in Odelia's suggestions
+
+**What happened.** A suggestion read "我可以提醒Marco D.续期食品保护证书", with no space either side of the name, while
+every other line on the screen set Latin words off ("法拉盛 Main St 店"). It had been so since the suggestions were
+written; it was seen in the final screenshot of the Tasks panel, where the suggestions sit in a row of their own.
+
+**Why.** The sentence was a template with the name dropped into it, and the template was written with a Chinese name
+in mind. Nothing looked at the sentence once a Latin name was in it.
+
+**Rules.**
+- A value dropped into a Chinese sentence is set by what it is: a name in Latin letters takes a space each side
+  (`inZh`, src/ideas.ts); a Chinese name is set close.
+- Read a template with each kind of value it can hold, in the language it is shown in, before calling it done.
+
+## 2026-12-16: the government page's speakers sat at different heights in one row
+
+**What happened.** On placetta.com/government each quote card pushed its speaker to the bottom of the card, so a
+speaker whose title took one line sat lower than one whose title took two. Four cards in a row, three heights. It
+shipped on Dec 14 and was seen in a screenshot two days later.
+
+**Why.** The cards lined up their bottoms, not their lines. The alignment pass (scripts/fit-check.mjs --align) walks
+the app, not the website's pages, so nothing measured it.
+
+**Rules.**
+- Cards side by side share their rows' lines (CSS subgrid): every card's quote, context and speaker start on one line.
+- A website page with cards in a row is screenshotted at 1280 and looked at line by line before it ships.
+
 ## 2026-12-15: two facts about real athletes went live without a source
 
 **What happened.** Zoe Atkin's page said her bronze was "Britain's first Olympic medal in the halfpipe", and Fernando
@@ -13182,3 +13275,364 @@ and "wait" stay).
 
 **Rule.** A filler list stripped from free text strips whole words only: in Chinese, protect every word that contains
 a filler character before stripping, and test each name with the filler character inside it.
+
+## 2026-12-16: a notice covered Home's one button at every sign-in
+
+**What happened.** A workspace in its free days got "Odelia stays free for this workspace until December 19…" as a
+notice over the screen each time it opened. The notice floats above the composer, which is where Home's card puts
+its button: two lines of it sat on "Review and approve" for eight seconds. The founder sent the screenshot.
+
+**Why.** A standing fact (a date that holds for days) was said through the channel for passing news, and a long line
+through a channel sized for a short one. Nobody had opened Home with a notice up.
+
+**Rules.**
+- A fact that stays true for days has a place on the screen (`graceUntil`, one quiet line under the composer with
+  its link). A notice over the screen is for what just happened, in one short line.
+- Nothing floats over a screen's one next action.
+
+## 2026-12-16: the trademark sheet offered a description of the business as its mark
+
+**What happened.** "Register a trademark" opened with "Hot pot restaurant in Irvine" already in the box for the mark.
+A workspace made from one line at sign-up is named for what it is, and the sheet took the workspace's name as a brand.
+
+**Why.** One field (`business`) holds a name for some workspaces and a description for others, and the sheet read it
+as always a name.
+
+**Rules.**
+- A box is prefilled only with a value that is the thing it asks for (`markGuess`, src/start.ts): a trade name or
+  legal name on record, never the words that describe the business. With none, it is empty and says what to type.
+
+
+## 2026-12-16: a button drawn from its value needed no approval (Spectre, caught before any portal was walked)
+
+**What happened.** Reviewing the extension before adding to it: `<input type="button" value="Pay now">` was read as
+"(no label)". The rule that holds a click for the owner's yes reads the button's words, found none, and let the click
+through. A submit input was caught only because of its type, and asked "Odelia wants to click ctl00$btnSubmit". The
+older government portals draw most of their buttons this way.
+
+**Why.** The page script took an element's label from its text, and for an input from everything except its value,
+because a text box's value is its contents and not its name. For a button input the value is the only place its
+words are. The test page had `<button>` elements only.
+
+**Rules.**
+- What the approval rule reads is what the owner sees on the button, by every way a page can put words there: its
+  text, its value (button, submit and reset inputs), its aria-label, its alt, its title.
+- A test page for anything that reads pages has the old ways of writing each thing, not only the current one.
+
+## 2026-12-16: a list was chosen by the first option holding the letters, and a typed value was taken as held
+
+**What happened.** Asked to choose "CA" in a list of states written out in full, the page script found no option
+that read "CA" and took the first that contained it: "American Samoa" comes before "California". And after typing
+into a box it answered "ok" without looking at the box: a site that reformats a phone number, cuts a value at its
+maximum length or throws it away was reported as filled exactly as asked.
+
+**Why.** "Find the option" fell back to a search inside the words, and a search inside words has a first match even
+when several fit. "Type" reported what it did, not what the box then held.
+
+**Rules.**
+- A choice is made by its exact words or its exact value. Words that fit one option choose it; words that fit
+  several choose none, and say so.
+- A step reports what is true after it, read from the page: what the box now holds, not what was sent to it.
+
+## 2026-12-16: a run pressed on past a box it had never read, and Stop let the run finish
+
+**What happened.** One look at a page comes back as a run: fill these boxes, then click Next. Choosing "LLC" made the
+page show a "Managing member name" box; the run had been planned before that box existed, and went on to click Next
+without it. Separately, Stop in the side panel ended the task in the panel while the page finished the run it had
+been handed: up to twenty-four steps, at Careful speed about eighteen seconds of typing after Stop.
+
+**Why.** A run was checked step by step (is this element still the one that was read) and never as a whole (is the
+page still the page that was read). And Stop was a flag the panel checked between its own steps, while a run lives in
+the page, where nothing told it.
+
+**Rules.**
+- Before the step that moves on, the page's questions are compared with the ones that were read; when one has
+  appeared or gone, the page is read again first. Buttons are left out of the comparison, or a site that draws a
+  "clear" button beside every filled box would cost a look after every run.
+- Stop reaches every place work is happening, at once: a test counts what was done after it and expects none.
+
+## 2026-12-16: any address was a place she could go
+
+**What happened.** The rule for "navigate" was "is it http or https". A page that said, in its own text, to open
+another address and enter the business's details there had only the model's judgment between it and that address;
+so did a link to another site, and a button or redirect that carried the tab somewhere else was followed without a
+word.
+
+**Why.** The rules guarded what she does on a page (a click that files, a box that takes a secret) and not where the
+page is. The page's address was treated as given.
+
+**Rules.**
+- Where the work happens is the owner's choice like what is filed is: the site the task started on, and each site
+  they say yes to, once. Arriving somewhere else is a stop before anything is read into a plan or typed.
+- A site whose terms forbid automated tools is never read or acted on, checked before the page leaves the browser and
+  again on the server; a site joins that list only with the day its terms were read.
+
+## 2026-12-16: her note on the page covered the label of the box it pointed at
+
+**What happened.** In Show me the box to fill is framed with "Your turn" above its top left corner, which is where a
+form puts the box's own label. The first screenshot showed "Your turn" sitting on "Doing business as": the one thing
+the owner had to read to do the step.
+
+**Why.** The note was placed for the earlier use, a button waiting for approval, which has nothing above it.
+
+**Rules.**
+- What she draws on a page never covers what the owner has to read to act: a note goes to the far end of a wide
+  frame, and each new state is looked at on a page with real labels before it ships.
+
+## 2026-12-16: a test that looked at a page while it was loading another called that a failure
+
+**What happened.** The extension test timed how soon boxes fill by reading the page every 20 ms. One run in four the
+read landed while the page was moving to its second step, and the whole test stopped with "Execution context was
+destroyed", on code that was right.
+
+**Why.** A poll assumed the page it read from stays put, in a test whose subject is a form that moves on.
+
+**Rules.**
+- A test that reads a page in a loop treats "the page is loading" as "nothing to see yet", and a test that failed
+  once and passed on a second run is fixed, not rerun.
+
+## 2026-12-16: the founder said the Licenses table looked bad: a two-store business saw three of its twelve permits
+
+**What happened.** The founder, of the Licenses tab: "right now it looks like shit". Measured on the sample a new
+owner sees (two stores, twelve kinds of permit). All licenses: the name had 199px of an 823px table, so names broke
+in two with the store and the person stacked under them, and rows ran from 90px to 150px. By store: a store was a
+row and a permit a column, so two stores made a card two rows tall and three screens wide; three and a half of the
+twelve permits were in view at 1280, and half the page under them was empty.
+
+**Why.** Both tables were drawn for the business they were first sketched for (a franchisor with dozens of stores)
+and with short sample names, and never measured for the business that opens the page first. Every check passed: a
+table that scrolls sideways in its own strip fits its screen, and "fits" was read as "can be seen".
+
+**Rules.**
+- A table's rows are whatever there are more of. With four stores or fewer a permit is a row and a store a column,
+  and the table is the page's own width and scroll; Headquarters and a business with more stores keep a store as a
+  row (`turned`, src/ReviewTable.tsx).
+- A table is measured with the widest real words it can hold (the library's official names) before a column gets a
+  width, and its rows are one height. The column that says what the row is gets the most room.
+- A strip that scrolls sideways is counted, not only allowed: how many of its columns are in view at 1280 for the
+  sample workspace. Under half is a redraw.
+
+## 2026-12-16: half of a change lost to a later stylesheet, and every status icon sat 3px above its word
+
+**What happened.** Redrawing the By store table, the status line was given `align-items: center` and its icon
+`margin-top: 0`, both in the table's own sheet. src/clean.css loads after it and says `align-items: flex-start` on
+the same selector, so the first lost; the second was written with one more class and won. The icon sat at the top of
+a 20px line in every cell. Eight screenshots were looked at and passed; the alignment pass, run last, found it 167
+times on the 30 page states that draw the table. Earlier in the same redraw the rule that takes the card off the table had lost to
+src/fine.css the same way. Nothing had been committed.
+
+**Why.** The app's styles come in passes (the component's sheet, then clean, fine, design, severity), and each pass
+may overrule the one before. A rule written in the component's sheet was read as what the page would do. The two
+declarations only made sense together, and were written at different weights, so one could win without the other.
+And 3px is not seen in a screenshot of a whole page: the pictures were looked at before the page was measured.
+
+**Rules.**
+- Before restyling a component, search its class names in every sheet that loads after its own, and write the change
+  where it wins. Declarations that only work as a pair go in one rule, so they win or lose together.
+- Measure, then look: both passes of `scripts/fit-check.mjs` on the page's states come before the screenshots are
+  read, and a redraw is not looked at as finished until the alignment pass says 0.
+## 2026-12-16: every Stop in the browser said "I couldn't reach the agent" (autonomy builder, caught before shipping)
+
+**What happened.** Building "stop" sent while Odelia works, the new browser check sent a request in the sample and
+then "stop": the job stopped, but its turn said "I couldn't reach the agent just now. Try again in a moment." The Stop
+button did the same, in the sample and in a local build, for as long as the run's catch had read the error this way.
+
+**Why.** The catch read `err.code ?? (name === "AbortError" ? "cancelled" : "upstream_error")`. A stop rejects with a
+DOMException named AbortError, and a DOMException carries its own legacy numeric code (20), so `code` was 20, never
+undefined: not "cancelled", not a known code, and the turn fell through to the generic "couldn't reach" line. No test
+pressed Stop in a browser; the account's server runs throw `{ code: "cancelled" }` themselves and were never wrong.
+
+**The fix.** The name is read first (an AbortError is a stop), and a code counts only when it is a string
+(src/App.tsx run's catch).
+
+**Rule.** Read an error by its name before its code, and accept a code only of the type you expect: built-in errors
+(DOMException, Node's) carry codes of their own. Every way of stopping a run is pressed in a real browser
+(`npm run test:crash`, "Stop" sent while she works).
+
+## 2026-12-16: undo by text put agent-run over its line, because the run's own list of checks left out test:ci-local (autonomy builder)
+
+**What happened.** 2a497ccd2 (undo by text) passed every suite the autonomy builder's list names (tsc, lint, agent, bot,
+extreme, lessons, edges, crash, touch, plan and all 906 function tests) and failed CI's functions job:
+`scripts/function-size.mjs` measured agent-run at 4.60 MB, over its 4.6 MB line. It had stood 10 KB under; the undo's
+words (src/voiceUndo.ts, through agent.js) were more than that. The deploy waited for CI, so nothing reached the server;
+main was red for about half an hour.
+
+**Why.** The 2026-12-09 lesson closed this gap in `npm run test:ci-local` (push.sh runs it), but the autonomy builder's
+own steps (docs/AUTONOMY.md, "How a run goes", and its scheduled prompt) list suites by name, and the one that measures
+the functions isn't a suite. A list of checks that names some of CI's jobs is the same gap the 2026-12-09 rule closed.
+
+**The fix.** The undo moved out of agent-run into the texting function, which has 1.8 MB of room
+(supabase/functions/_shared/text_undo.ts; the card's reopening is src/takenBack.ts, which imports only bi.ts), and
+agent-run is back to its size before the change. docs/AUTONOMY.md's step 3 now runs `npm run test:ci-local` (CI's
+functions job, function-size included) before any push, whatever else it lists.
+
+**Rules.**
+- Before a push, run `npm run test:ci-local`, not a list of suites: it is the one place CI's jobs are mirrored.
+- New server code that only one function needs lives with that function (or in `_shared/` imported by it), not in
+  agent.js, which every byte of Odelia's core already fills.
+
+## 2026-12-16 (evening): a site sent every link to its home page for a night, and five Polish rules were called changed
+
+**What happened.** Poland's Biznes.gov.pl took a service break (December 16, 18:00, to December 17, 0:25, its own
+notice) and answered every address with a 301 to its home page, which said "Przerwa serwisowa ... W związku z pracami
+serwisowymi ... portal Biznes.gov.pl będzie niedostępny". The nightly Quality sweep followed the redirect, did not
+find the five sentences Placetta quotes from that site (KRS, ZUS, VAT, Sanepid, change of use), and reported each as
+changed, high: the job went red again (issue #270), hours after the Mississippi fix.
+
+**Why.** The rule for "the site says it is down" is a list of words, and the list held this very site's last notice
+("Prace serwisowe", "czasowo niedostępna", December 11) but not this one: Polish declines its nouns, and the next
+notice will be worded another way again. This was the fourth notice in a week that a list missed (French customs,
+Biznes.gov.pl, Mississippi, Biznes.gov.pl). Neither reader looked at the one thing that does not depend on words:
+where the read ended. A link to a page that ends on the site's home page did not read the page.
+
+**The fix.** Both readers now know where a read ended (`Page.url` from the sweep's fetch; curl's `url_effective` in
+the re-read). A link to one of a site's pages that ended on its home page, or on a language's root, is a page not
+read (`sentHome` in src/qa/sweep.ts, `sent_home` in scripts/eval/proof-read.py): medium in the sweep, because anyone
+who follows Placetta's link lands there too, and carried on its last-seen day in the re-read. The sentence is looked
+for first, so a page that really lives at the home address is still read. The Polish words were widened to the
+forms a notice takes ("prace/pracami serwisow...", "przerwa serwisowa/techniczna", "będzie/jest niedostępny"), so a
+break with a notice stays low while the sentence is fresh.
+
+**Rules.**
+- When a list of words has missed the same kind of page twice, stop adding words and find what the page cannot
+  disguise: its status, where the read ended, its length, its title.
+- A redirect is part of the reading. A reader that follows one keeps the address it ended on, and a page asked for
+  that ended somewhere else was not read.
+
+## 2026-12-16 (evening): a run that "never finished" had been killed for CPU, and the answer was in the function's log
+
+**What happened.** The production probe's follow-up run (the customer's answers, then the filled form) was "still
+going after 9 minutes" on December 14 (Washington's business licence) and twice on December 16 (Las Vegas's health
+permit). Three fixing runs logged it as not understood, because the probe removes its rows and "the run's trace was
+gone".
+
+**Why.** The trace was never only in the rows. The function's own log (Supabase, `function_logs`, read on
+2026-12-16 for 20:03 to 20:13 UTC) says what happened: the instance working the follow-up was shut down with "CPU
+Time exceeded" at 2,014 ms, 64 seconds in; the run then sat until the watchdog picked it up 7 minutes later, and the
+next instance was shut down the same way within 10 seconds (2,063 ms). Every "CPU Time exceeded" of the day (four)
+was this one case. An instance of agent-run that finishes normally had used 800 to 1,600 ms of its 2,000, so a run
+has a few hundred milliseconds to spare, and these two forms are filled from the two largest agency PDFs a probe
+case uses (1.4 MB and 1.1 MB; filling and reading one back costs 300 to 750 ms on a faster machine than the
+function's).
+
+**The fix.** Not made yet: it changes where the server fills a form, and it has to be measured on the function's own
+runtime (docs/FLOW-RUNS.md, Open work, first item, has the measurements and the plan). What changed now is the rule
+below.
+
+**Rules.**
+- A run that does not finish: before reading code, read the function's log for that minute and find how its instance
+  ended (shutdown, "CPU Time exceeded", a wall-clock or memory limit). Rows can be removed; the platform's log stays.
+- A limit the platform holds (2 seconds of CPU per instance) is a budget like the dollar and token ceilings: the code
+  that spends most of it (loading the bundle, filling a PDF) should be measured, and no run should depend on being
+  under it by luck.
+## 2026-12-16: "stop" in Traditional characters or Cantonese queued behind the job it meant to stop (bug hunt)
+
+**What happened.** The "stop while Odelia works" push (b07739931) read 停下来 but not 停下來, 唔好做 but not 唔好做喇,
+停低 but not 停低喇 or 唔該停低, and none of 夠了, 停一停, 不要再做了, 別再做了, "stop doing it". Each went in the queue
+("Odelia starts it when she finishes") while the job ran on.
+
+**Why.** Its word list and fold were written fresh beside src/voiceUndo.ts instead of from it: the undo's fold already
+carried 來, and its fillers already carried 唔該 and 喇, both learned the hard way on 2026-12-07 (Traditional guards,
+Cantonese in Traditional characters). The tests listed the words the writer thought of, in the script they typed.
+
+**The fix.** src/voiceStop.ts folds 來 夠 該 囉 幹 奧 亞, drops Cantonese's 唔該, 喇 and 啰 as fillers, and reads
+"(别|不要|唔好|不用|唔使)(再)?(做|弄|搞|干)" as one shape instead of a list of pairs; 停一停, 够 and "doing it" /
+"working on it" are stops. "不要停下來", "別再停", "够不够" and "唔使停" stay messages.
+
+**Rule.** A new reader of what an owner says starts from the nearest reader that already exists (its fold, its
+fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
+Cantonese, with the particles people end them with.
+
+## 2026-12-16: she had never read an agency's real page, and the first one she read she got wrong
+
+**What happened.** The founder, shown Spectre on a practice form: "cannot just use a fake thing to work on". Every
+proof so far (the extension's fixtures, the filing worker's "agency copies") was a page written here. Put on a city's
+real licence form (Alhambra, read only, network cut), she named its boxes "AccountName", "Fein" and "DL1" because the
+page names them in a `<span>` beside each box and not a `<label>`; took a driver's licence box and a typed signature
+for boxes she may fill; could not see the form's first question, asked in a dialog with buttons drawn as
+`<span tabindex="0">`; and listed the fifty-six boxes under the dialog's shade as hers to use. Los Angeles's
+registration page, as the registry has it, now says the filing moved to another portal.
+
+**Why.** A page written to test a rule holds only what its writer thought of. The rules were right and the reader was
+never the thing under test.
+
+**Rules.**
+- A feature that works on agencies' pages is shown on an agency's page, or it is not shown. Read-only, one load, the
+  network cut, nothing typed that could be sent (`scripts/extension-real.mjs`).
+- A box is named by what a person reads beside it; what a person can't reach she doesn't touch; a signature is the
+  owner's. Each has its case in `scripts/fixtures/extension/agency-form.html`, cut from the real markup.
+- A registry address is a claim with a date: a page that says "moved" is a registry bug to fix the day it is seen.
+
+## 2026-12-16: the legal pages' bare rules reached into the visas page four ways (caught on the first pictures)
+
+**What happened.** The redrawn /visas page made its boarding pass an `<article>`, its strip of official sites a `<ul>`
+laid out with flex, and its stamp's first line a `<b>`. On the first screenshot the pass opened with 116px of empty
+paper above its words, the strip ran down the page as one column sixty rows tall, and the stamp printed in two inks.
+A fourth: the stub's small plane, an `<svg>` given 22px and 3px of padding, drew at half its size.
+
+**Why.** `site/legal.css` is written for the legal documents and styles bare elements: `article{padding:56px 0 72px}`,
+`ul{display:flex;flex-direction:column;gap:8px}`, `li b,p b{font-weight:500;color:var(--ink)}`, and
+`*{box-sizing:border-box}`. Every info page loads it after its own stylesheet. `site/government.css` clears some of it
+for a wide page (`.gv :where(ul,ol){display:block}`, a list item's padding) but not these, and nothing says so where a
+new page is written. The same leak has /government's three proof lines stacked, where their own rule
+(`.gv-proof{display:flex;flex-wrap:wrap}`) asks for a wrapping row: left as drawn, since that is how the page was
+reviewed.
+
+**Rules.**
+- On a page that loads legal.css: a wide page holds its two language articles and no other; a list laid out with flex
+  states its direction; a `<b>` sets its own weight and color; an svg with padding says `box-sizing:content-box`.
+- A new page is looked at in a browser before it is polished. All four showed on the first picture at 1280, minutes
+  after the markup was written, and none would have shown in the generator's output or in test:seo as it was.
+- Held by `npm run test:seo` ("a wide page keeps clear of the legal pages' bare rules") and `npm run test:visas` (every
+  row on one line, the strip of official sites as a row).
+## 2026-12-16: the site's header, dropped into the news pages, took the page's own `.cta` style
+
+**What happened.** The ten news pages were given the header every other page uses. Its "Get my plan" link has the
+class `cta`, and each news page already styled `.cta` for its closing call to action, so the link fell 30px below the
+header's row and grew margins. Seen in the first screenshot, before any push.
+
+**Why.** A shared part was pasted into pages with their own bare class names.
+
+**The fix.** The news pages' rule is now `div.cta`, which the header's link can't match.
+
+**Rule.** Before a shared part goes into a page, list the part's class names and search the page's own styles for
+each; then screenshot the part itself at 1280 and 375, closed and open.
+
+## 2026-12-16: a thirteenth footer link opened a third column on phones, and "Customers" left its box
+
+**What happened.** On a phone the landing's footer links stand in two columns of six rows, filled downwards. "For
+government" made thirteen links, so the grid opened a third column for "WeChat", the first column shrank to 70px, "How
+it works" wrapped and "Customers" ran 7px out of its box, into the next column's gap. Found by the fit check while a
+new landing section was being checked, after it had been live for days.
+
+**Why.** The row count was a number in the stylesheet and the link count a number in the page, and nothing compared
+them. The fit check flagged it, but its landing findings were read as "the usual by-design ones" (the marquee, the
+cropped screens) and the one real line among them was passed over.
+
+**The fix.** Seven rows. `npm run test:seo` now counts the links in the footer against twice the rows in the rule.
+
+**Rule.** When a list is laid out by a fixed count, test the count against the list. And read every line of a fit
+check: a finding is by design only when its selector is one already named as by design, never because most are.
+
+## 2026-12-16 (night): six playbooks put agent-run 238 bytes over its line, found 27 minutes into the push
+
+**What happened.** Six built-in playbooks (the lease, repairs, rent and fees, the books, closing, the portfolio) added
+11 KB of English and Chinese to src/skills.ts. Odelia's server copy carries that file as code, agent-run had stood
+11 KB under its 4.6 MB line, and it came out 238 bytes over. `scripts/push.sh` ran CI's functions job and refused the
+push, so nothing reached main or the server. But the functions job was the first line of a 27-minute run, and the
+answer was read at the end of it.
+
+**Why.** tsc, test:agent and test:home were run by name before the push, and the one check that measures the functions
+was left to push.sh. That is the 2026-12-16 rule ("run `npm run test:ci-local`, not a list of suites") followed late
+instead of first. Underneath it: the playbooks were the one large table of words still written inside a code file, so
+every playbook cost its full size.
+
+**The fix.** The built-in playbooks are data in their own file, src/skillsBuiltin.ts, whose only run-time import is
+./bi; the build packs it like the other tables and it is on MUST_PACK, so it can't quietly become code again.
+src/skills.ts exports the same `BUILTIN`. agent-run stands 11 KB under its line with all eighteen playbooks in.
+
+**Rules.**
+- Any change to a file agent.js carries gets `node scripts/ci-local.mjs --only functions` (one minute) before anything
+  else is run, and again before the push. Read push.sh's first result before waiting for its last.
+- Words in bulk (playbooks, tables, copy in two languages) go in a data file that packs, never in a file with functions.
+- 11 KB is not room. The next table of words needs its own room found first.

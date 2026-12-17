@@ -18,7 +18,7 @@ const TEXTER: Person = { email: "jun@luckyleaf.example", confirmed: true, phone:
 const NOBODY: Person = { email: "new@luckyleaf.example", confirmed: false, phone: null };
 
 /** A workspace in memory: its people, its saved Updates, and everything sent. */
-function world(o: { f?: StageFiling; members?: { user_id: string; role: string }[]; people?: Record<string, Person>; state?: unknown } = {}) {
+function world(o: { f?: StageFiling; members?: { user_id: string; role: string }[]; people?: Record<string, Person>; state?: unknown; question?: { en: string; zh: string } } = {}) {
   const saved = new Set<string>(), mails: { to: string; subject: string; text: string }[] = [], texts: { user_id: string; body: string; dedupe: string }[] = [], chats: StageUpdate[][] = [];
   let f = o.f ?? filing(), flushed = 0;
   const members = o.members ?? [{ user_id: "u-owner", role: "owner" }, { user_id: "u-member", role: "member" }, { user_id: "u-viewer", role: "member" }];
@@ -31,6 +31,7 @@ function world(o: { f?: StageFiling; members?: { user_id: string; role: string }
     members: async () => members,
     person: async (uid) => people[uid] ?? NOBODY,
     save: async (u) => { if (saved.has(u.dedupe)) return false; saved.add(u.dedupe); return true; },
+    ...(o.question ? { question: async () => o.question! } : {}),
   };
   const out: StageOut = {
     mail: async (to, subject, text) => { mails.push({ to, subject, text }); return true; },
@@ -160,4 +161,37 @@ Deno.test("a text fits one message and names the business", () => {
   const t = stageText(u, "Lucky Leaf Tea", "en");
   assert(t.startsWith("Placetta: Approved by the agency: Food Service Establishment Permit (Lucky Leaf Tea)."));
   assert(t.length <= 300);
+});
+
+Deno.test("the question Odelia asked goes in the \"Action needed\" text and email itself, not only in the app", async () => {
+  const question = { en: "The Health Department asks for \"the notarized affidavit of ownership\". Can you send it to Odelia (a photo, a file or a one-line answer)? She answers the agency for you.",
+    zh: "卫生局要求提供“经公证的所有权宣誓书”。可以发给 Odelia 吗（照片、文件或一句话回答都行）？她会替您回复机构。" };
+  const w = world({ f: filing({ status: "needs_info" }), question });
+  const r = await stageAlert(w.db, w.out, { app: "https://app.placetta.com", filingId: "f1" });
+  assertEquals({ emailed: r.emailed, texted: r.texted }, { emailed: 1, texted: 1 });
+  assert(w.mails[0].text.includes("notarized affidavit of ownership") && w.mails[0].text.includes("经公证的所有权宣誓书"), "the email names what is needed, in both languages");
+  assert(w.texts[0].body.includes("经公证的所有权宣誓书"), "the text names it in the phone's language");
+  // without the question the same move said only "Action needed"
+  const bare = world({ f: filing({ status: "needs_info" }) });
+  await stageAlert(bare.db, bare.out, { app: "", filingId: "f1" });
+  assert(!/affidavit/.test(bare.mails[0].text) && bare.texts[0].body.endsWith("。"));
+  // the agency's own note, or a fee ready to pay, still comes first
+  const noted = world({ f: filing({ status: "needs_info", note: "Upload the floor plan." }), question });
+  await stageAlert(noted.db, noted.out, { app: "", filingId: "f1" });
+  assert(noted.mails[0].text.includes("Upload the floor plan.") && !noted.mails[0].text.includes("affidavit"));
+  const fee = world({ f: filing({ status: "needs_info", payment_url: "https://pay.example.gov/x" }), question });
+  await stageAlert(fee.db, fee.out, { app: "", filingId: "f1" });
+  assert(fee.mails[0].text.includes("fee is ready to pay") && !fee.mails[0].text.includes("affidavit"));
+  // only the move to needs_info reads it: a return says what the agency said
+  const back = world({ f: filing({ status: "rejected" }), question });
+  await stageAlert(back.db, back.out, { app: "", filingId: "f1" });
+  assert(!back.mails[0].text.includes("affidavit"));
+});
+
+Deno.test("a long question is cut at a word, within one text", () => {
+  const long = { en: `The Health Department asks for ${Array.from({ length: 3 }, (_, i) => `"item number ${i + 1} ${"with many words ".repeat(6).trim()}"`).join(", ")}. Can you send them to Odelia?`, zh: "x" };
+  const [u] = stageUpdates(filing({ status: "needs_info" }), long);
+  const t = stageText(u, "Lucky Leaf Tea", "en");
+  assert(t.length <= 300 && t.endsWith("…") && !/\s…$/.test(t));
+  assert(/\b(with|many|words|item|number)…$|"…$|\d…$/.test(t), "ends on a whole word");
 });

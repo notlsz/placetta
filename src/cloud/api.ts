@@ -815,6 +815,15 @@ export async function recentRuns(ws: string): Promise<RunRow[]> {
   if (error) throw fromPg(error);
   return (data ?? []) as RunRow[];
 }
+/** The background runs of the last five weeks (routines, renewals, chases), newest first: what Scheduled reads to say
+ *  when a routine last ran and whether that run failed (src/taskBoard.ts routineState). Row-level security keeps it to
+ *  the person's own workspaces. */
+export async function watchRuns(ws: string): Promise<{ prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[]> {
+  const { data, error } = await supabase().from("agent_runs").select("prompt, status, error, created_at")
+    .eq("workspace_id", ws).eq("kind", "watch").gt("created_at", new Date(Date.now() - 37 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(200);
+  if (error) throw fromPg(error);
+  return (data ?? []) as { prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[];
+}
 /** One past conversation, opened from a link Odelia gave when she searched past chats (/app/?run=<id>,
  *  src/odeliaMemory/retrieve.ts). Row-level security keeps it to the person's own workspaces. */
 export async function pastRun(ws: string, id: string): Promise<RunRow | null> {
@@ -949,6 +958,10 @@ export type KitAddress = { name: string; line1: string; line2?: string; city: st
 export const kitFiling = (ws: string, filingId: string, address: KitAddress) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit", address });
 export const kitUndo = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit_undo" });
 /** Stop a filing before anything has left for the agency. Refused once Placetta has pressed submit or sent it. */
+/** An owner's reply with files, from Odelia's address as their agent, held for the undo window (file/reply.ts). */
+export type ReplyQueued = { id: string | null; to: string; minutes: number; files: number; queued: boolean };
+export const replyAsAgent = (ws: string, filingId: string, r: { to: string; subject: string; body: string; paths: string[]; card: string }) =>
+  fn<{ reply: ReplyQueued }>("file", { workspace_id: ws, filing_id: filingId, action: "reply", ...r });
 export const stopFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "stop" });
 export const filingStatus = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "status" });
 /** Is online filing live: the portal worker beating and the portal channel on (supabase/functions/file action worker). */

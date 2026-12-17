@@ -33,13 +33,13 @@ function world() {
     calls.push(m);
     if (m.cmd === "read") return { url: state.url, title: "Record: Food Service Establishment", text: "Step 1: Business Information", els: structuredClone(state.els), frames: [], markers: state.captcha ? ["g-recaptcha"] : [], errors: [] };
     if (m.cmd === "frame") return "data:image/jpeg;base64,AAAA";
-    if (m.cmd === "live") {
-      const a = m.action, e = state.els.find((x) => x.i === a.i);
+    if (m.cmd === "run") {
+      const a = m.steps[0], e = state.els.find((x) => x.i === a.i);
+      if (!e) return { results: [{ ok: false, error: "That part of the page is gone." }] };
       if (a.kind === "type") e.value = a.text;
       if (a.kind === "select") e.value = a.option;
-      if (a.kind === "check") e.value = a.on ? "checked" : "unchecked";
-      if (a.kind === "click") state.gen++;
-      return { ok: true };
+      if (a.kind === "click") { if (e.type === "checkbox") e.value = e.value === "checked" ? "unchecked" : "checked"; else state.gen++; }
+      return { results: [{ ok: true }] };
     }
     return { ok: true };
   };
@@ -49,8 +49,8 @@ function world() {
 }
 const outputs = (w) => w.sent.filter((e) => e.type === "conversation.item.create" && e.item.type === "function_call_output");
 const lastOut = (w) => outputs(w).at(-1)?.item.output ?? "";
-const acts = (w) => w.calls.filter((c) => c.cmd === "live");
-const points = (w) => w.calls.filter((c) => c.cmd === "point");
+const acts = (w) => w.calls.filter((c) => c.cmd === "run" || c.cmd === "do").map((c) => ({ ...c, action: c.steps ? c.steps[0] : c.action }));
+const points = (w) => w.calls.filter((c) => c.cmd === "hold" && c.on);
 async function turn(w, name, args) {
   const id = "call_" + Math.random().toString(36).slice(2, 8);
   w.live.onEvent({ type: "response.created" });
@@ -176,7 +176,7 @@ async function turn(w, name, args) {
   w.live.onEvent({ type: "response.output_audio_transcript.done", transcript: "好的，我来填写商号名称。" });
   const out = w.live.end("esc");
   check(w.ended === "esc" && out.transcript.length === 2 && out.transcript[0].who === "owner" && out.transcript[1].who === "odelia", "the transcript keeps both sides, in order", JSON.stringify(out.transcript));
-  check(w.calls.at(-1).cmd === "unpoint" && w.live.end("again") === null, "ending clears her ring, and ends once");
+  check(w.calls.at(-1).cmd === "hold" && w.calls.at(-1).on === false && w.live.end("again") === null, "ending clears her ring, and ends once");
   const n = w.sent.length;
   w.live.onEvent({ type: "response.function_call_arguments.done", call_id: "c9", name: "fill", arguments: JSON.stringify({ i: 1, text: "late" }) }); await settle();
   check(w.sent.length === n && !acts(w).length, "after the end, nothing more is sent or done");

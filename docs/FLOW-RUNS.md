@@ -65,11 +65,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
   11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
   the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
-  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two: "wa-bls", the
-  follow-up run after the customer's answers was still going after 9 minutes (the probe removes its rows, so the
-  run's trace was gone when this run looked). To do: run the probe's wa-bls case against the preview build and read
-  where a run can wait that long (the same day dor.wa.gov answered the re-read with 403), and give the step that
-  waited a limit.
+  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two, the cause found on
+  2026-12-16 (docs/LESSONS.md, "killed for CPU"): the follow-up run after the customer's answers "still going after
+  9 minutes" ("wa-bls" on December 14, "lv-food" at 04:51 and 20:01 UTC on December 16). The function's log for the
+  last one: its instance was shut down with "CPU Time exceeded" at 2,014 ms of CPU, 64 seconds in; the watchdog took
+  the run up 7 minutes later and that instance was shut down the same way in 10 seconds (2,063 ms). Supabase gives
+  an instance 2 seconds of CPU. Measured that day: instances of agent-run that ended normally had used 800 to 1,600
+  ms; loading agent.js (3.9 MB) costs 340 to 650 ms of CPU under deno on this task's machine; filling and reading
+  back one form costs 260 to 860 ms there for the largest PDFs (Las Vegas's packet 1.4 MB, Washington's 1.1 MB,
+  Nevada's two at 4.3 MB), before a single answer is written. So a run that fills a large form has no room, and a
+  customer's would stop the same way: about 25 minutes of "working" (8 tries, 3 minutes apart), then "The agent
+  stopped responding." To do, in this order, each measured on the function's own runtime before the next: (a) fill
+  and read back in a function of their own, called by agent-run, so the PDF's cost has its own 2 seconds and the
+  small bundle that does it loads in little (fill.ts, readback.ts, the maps; not agent.js); (b) a run whose instance
+  ended twice without a heartbeat at the same step stops there and says so, instead of six more tries; (c) a budget
+  in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
+  the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
+  nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
@@ -362,6 +374,36 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-15, Odelia's Tasks (branch odelia/tasks-live, not on main): the Work tab became the Tasks panel
+  (src/TasksPanel.tsx), so the walk's `odelia-work` flow follows it: the line that hands Odelia a task, Important and
+  Can wait, each kind of row opened in place (what needs the owner, a job split across stores with each store's bot, a
+  past conversation, a finished job), the replay, Suggested with a suggestion opened, Scheduled with Run now, Pause,
+  Resume and Remove (which asks first; the walk keeps the routine), and a search. Walked on the sample in English and
+  Chinese at 1280 and 390: 64 screens, nothing found. fit-check has the same states (`work-open`, `tasks-talk`,
+  `tasks-suggested`, `tasks-scheduled`, `tasks-search`): no offender at 375, 414, 768, 1024 or 1280, and nothing out
+  of line at 375 to 1440. Not walked: a signed-in account's own history, which only production holds.
+- 2026-12-16, the fixing task (20:48 UTC): the nightly Quality job was red again, over a site's one-night service
+  break, and the probe's run that never finishes has its cause; nothing in the walk stopped. No watch or walk issue
+  open; the hourly watch and the nightly walk had passed on eca36f6f3, Quality and the production probe had not. The
+  sweep and its coverage check held before and after the change (484 places, 11 kinds, 5,324 plans, baseline met).
+  2 of 14 schedules late: the heartbeat 6.2 h and the sentinel 9.1 h. Quality (#270): five Polish rows high, "not
+  on the page". Biznes.gov.pl was on a service break (December 16, 18:00, to December 17, 0:25, its own notice) and
+  sent every address to its home page, with a notice in words neither reader held. Both readers now keep where a
+  read ended: a link to a site's page that ends on its home page is a page not read (`sentHome` in src/qa/sweep.ts,
+  `sent_home` in proof-read.py), and the Polish notice is held in its other forms; lesson and property added
+  (docs/LESSONS.md, 2026-12-16 evening). The production probe (#263, stays open): "lv-food" failed twice today the
+  way "wa-bls" did on the 14th, and the function's log says why: the follow-up run's instance was shut down with
+  "CPU Time exceeded" (2 seconds), and so was the one that took it up. The measurements and the three steps of the
+  fix are the first item of Open work; not changed this run, because it moves where production fills a form and
+  could not be measured on the function's host from here. The re-read (dated 2026-12-16): 2,521 sources, 2,382
+  found with curl this run, 44 by WebFetch and 12 in a browser on their listed days, 85 not read this run and
+  carried on their last-seen day (the five Polish rows among them, noted "the link ended on the site's home page"),
+  the same five behind a not-found page. None lost, none set back. Mississippi's notice still stands. Not widened:
+  the 00:48 run widened today. Every suite passed with the change and again on the merged tree (three commits from
+  other sessions: Vite 8.4.4, "stop" in Traditional characters, the question in the "Action needed" email):
+  sectors, agent, lessons, home, smart, edges, invariants, jurisdictions, registry, accuracy, the deno tests, the
+  type check, the build, the leak check, test:seo and test:ci-local; the guides and the site's dates were rebuilt
+  and did not change.
 - 2026-12-16, the fixing task (04:48 UTC): the nightly Quality job was red over a rule that had not changed, and
   the sweep now reads a site that is down as down; nothing in the walk stopped. No watch or walk issue open; CI was
   green on main at the start (552b80154), and the sweep and its coverage check held before and after the change

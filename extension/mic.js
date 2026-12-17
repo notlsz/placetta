@@ -1,12 +1,21 @@
-/* Chrome won't ask for the microphone from a side panel, so live mode opens this tab once: the owner allows it here, and
-   the answer holds for the panel too. Nothing is recorded here; the microphone is let go at once. */
+/* Spectre: the one page that asks Chrome for the microphone. A side panel can't put up Chrome's own question, so the
+   panel opens this tab the first time the owner taps the microphone and Chrome says no. Nothing is recorded here: the
+   microphone is opened to get Chrome's yes and closed at once. Live by voice (panel-live.js) opens it the same way. */
 const zh = /^zh/i.test(chrome.i18n.getUILanguage());
-const T = zh
-  ? { h: "允许 Odelia 使用麦克风", p: "实时办理时，Odelia 会听您说话。点击下面的按钮，然后在浏览器的提示中选择“允许”。", b: "允许麦克风", ok: "好了。回到 Odelia 的面板，再点一次“实时办理”。这个标签页可以关掉。", no: "麦克风没有被允许。可以在地址栏左侧的网站设置里打开。" }
-  : { h: "Let Odelia use the microphone", p: "In live mode Odelia listens to you. Press the button, then choose Allow in Chrome's question.", b: "Allow the microphone", ok: "Done. Go back to Odelia's panel and press Live again. You can close this tab.", no: "The microphone wasn't allowed. You can turn it on in the site settings, left of the address bar." };
+const T = zh ? {
+  h: "让 Odelia 听到您", p: "点下面的按钮，再在 Chrome 的提示里选择“允许”。之后回到 Spectre，点麦克风就能直接说。Chrome 会把您的语音转成文字；这台电脑上没有该语言时，音频可能会发送给 Google 处理。快哉只收到您发送的文字。实时办理时，您的语音经快哉发送给 OpenAI，由它进行这次通话。",
+  allow: "允许使用麦克风", ok: "可以了。回到 Spectre，点麦克风开始说话。", no: "Chrome 没有允许麦克风。请在 Chrome 的网站设置里为这个扩展打开麦克风，再试一次。",
+} : {
+  h: "Let Odelia hear you", p: "Tap the button, then choose Allow when Chrome asks. After that, go back to Spectre and tap the microphone to speak. Chrome turns your speech into text; where it doesn't have your language on this computer, it may send the audio to Google to do it. Placetta gets only the words you send. In Live, your voice goes through Placetta to OpenAI, which runs the call.",
+  allow: "Allow the microphone", ok: "Done. Go back to Spectre and tap the microphone to speak.", no: "Chrome didn't allow the microphone. Turn it on for this extension in Chrome's site settings, then try again.",
+};
+const $ = (id) => document.getElementById(id);
 document.documentElement.lang = zh ? "zh-CN" : "en";
-for (const k of ["h", "p", "b"]) document.getElementById(k).textContent = T[k];
-document.getElementById("b").onclick = async () => {
-  try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach((t) => t.stop()); document.getElementById("r").textContent = T.ok; }
-  catch { document.getElementById("r").textContent = T.no; }
+$("h").textContent = T.h; $("p").textContent = T.p; $("allow").textContent = T.allow;
+$("allow").onclick = async () => {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream.getTracks().forEach((t) => t.stop());
+    $("said").textContent = T.ok;
+  } catch { $("said").textContent = T.no; }
 };

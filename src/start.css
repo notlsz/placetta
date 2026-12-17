@@ -33,3 +33,12 @@
 }
 /* a quieter line under a choice: after .st-none, whose size and colour it changes */
 .st-none.st-small { font-size: 13px; line-height: 1.45; color: var(--ink3); }
+
+/* a start sheet is a short form, so past a phone it is a dialog in the middle, as tall as what it holds: it was a
+   full-height sheet with one line in it */
+@media (min-width: 641px) {
+  .scrim.right:has(> .sheet > .sst > .st-body) { justify-content: center; align-items: center; }
+  .sheet:has(> .sst > .st-body) { height: auto; max-height: 100%; }
+  .sheet:has(> .sst > .st-body) .sst { height: auto; max-height: 100%; }
+  .sheet:has(> .sst > .st-body) .sst-body { padding-bottom: 8px; }
+}

@@ -211,6 +211,145 @@
   .rv-skel-t > div { grid-template-columns: 1fr 1fr; }
 }
 
+/* ------------------------------ the table, redrawn (2026-12-16) ------------------------------
+   The founder, of the tables in Licenses: "right now it looks like shit". What was wrong with this one, and what each
+   rule below is for (the All licenses list had the same faults and got the same answers, src/ledger.css):
+     a card around the table, on a page that is already paper    the table sits on the page: a hairline under its head
+                                                                 and a faint rule between rows, as in the list
+     twelve permits against two stores: a strip two rows tall    with four stores or fewer it is turned (.rv-turn):
+       and three screens wide                                    permits down the side, a column for each store, all
+                                                                 of it on the page (src/ReviewTable.tsx)
+     a soft tile behind every cell that needs someone            the wash sits behind the status alone, a pill, the way
+                                                                 the list says "Needs you" (the three tones stay)
+     a bar down the edge of a store that needs someone           its count says so under its name, in the same tone
+     the store's name pushed in by a tick box nobody has         the name starts on the page's left edge; the tick box
+       reached for                                               waits at the far end of its cell
+     the name and its cells' first lines on different lines,     one top edge and one line height across a row, and
+       "Store" off the line of the column names                  the head's last line shared by every column
+     initials adrift at the foot of a cell                       on the status line, at its end
+   On a phone a store was a card of tiles; it is the same rows, stacked.
+   Every selector starts at .rv and is a step more specific than the passes loaded after this file (clean, fine, design,
+   severity), so none of them needs to know about it. */
+.rv > .rv-scroll[data-hscroll][tabindex] { border-radius: 0; background: none; box-shadow: none; }
+.rv > .rv-scroll[data-hscroll] :is(th.rv-corner, th.rv-g, th.rv-h, th.rv-s) { background: var(--bg); }
+
+/* what both drawings share: a store's name and count, a permit's name and count, a cell */
+.rv .rv-t .rv-sname { position: relative; display: block; padding-right: 26px; }
+.rv .rv-t .rv-sname > input, .rv .rv-t .rv-pickall > input { position: absolute; top: 2px; right: 0; margin: 0; }
+.rv .rv-t .rv-sname > span { gap: 0; }
+.rv .rv-t .rv-sname b { font-size: 14.5px; font-weight: 550; line-height: 20px; letter-spacing: -.005em; }
+.rv .rv-t .rv-sname small { font-size: 12.5px; line-height: 18px; color: var(--ink3); }
+.rv .rv-t .rv-tally { gap: 2px; margin: 6px 0 0; font-size: 12.5px; line-height: 18px; color: var(--ink3); }
+.rv .rv-t .rv-tally small { font-size: 12.5px; line-height: 18px; }
+.rv .rv-t .rv-tally .rv-need { font-weight: 500; }
+.rv .rv-t .rv-pickall { position: relative; display: block; padding-right: 26px; font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: .01em; color: var(--ink3); }
+.rv .rv-t th.rv-h > label { display: block; min-width: 0; max-width: none; line-height: 20px; }
+.rv .rv-t th.rv-h > label > span { font-size: 14px; font-weight: 550; line-height: 20px; color: var(--ink); }
+.rv .rv-t th.rv-h .rv-h-t { margin: 0; font-size: 12.5px; font-weight: 400; line-height: 18px; color: var(--ink3); }
+.rv .rv-t th.rv-h .rv-h-t small { font-size: 12.5px; }
+.rv .rv-t th.rv-h .rv-h-t .rv-need { font-weight: 500; }
+.rv .rv-t .rv-c { padding: 6px 4px; box-shadow: none; }
+.rv .rv-t .rv-c .rv-cell { gap: 0; padding: 10px 30px 10px 10px; border-radius: 10px; background: none; box-shadow: none; }
+.rv .rv-t .rv-c .rv-cell:is(:hover, :focus-visible) { background: rgba(var(--e), .04); }
+.rv .rv-t .rv-c.on .rv-cell { box-shadow: 0 0 0 2px var(--blue-ink); }
+/* the status line: the icon stays on the first line of its words (the clean pass's rule), centred on a 20px line; the
+   word is what the line's baseline is read from, so a date set beside the status sits on the word's baseline and not
+   on the icon's lower edge */
+.rv .rv-st { gap: 6px; }
+.rv .rv-st svg { margin-top: 3px; }
+.rv .rv-st b { align-self: baseline; font-size: 13.5px; font-weight: 550; line-height: 20px; }
+.rv .rv-t .rv-when { font-size: 12.5px; line-height: 18px; color: var(--ink2); }
+.rv .rv-t .rv-what { font-size: 12.5px; line-height: 18px; color: var(--ink3); }
+/* what needs someone: the wash behind the status, in its tone (warning, hazard, alert), not behind the whole cell */
+.rv :is(.rv-c, .rv-item):is(.s-expiring, .s-missing, .s-lapsed) .rv-st { align-self: flex-start; max-width: calc(100% + 8px); margin-left: -8px; padding: 0 10px 0 8px; border-radius: 10px; }
+.rv :is(.rv-c, .rv-item).s-expiring .rv-st { background: var(--sev-warn-wash); }
+.rv :is(.rv-c, .rv-item).s-missing .rv-st { background: var(--sev-haz-wash); }
+.rv :is(.rv-c, .rv-item).s-lapsed .rv-st { background: var(--sev-alert-wash); }
+/* who has it and how many comments, at the end of the status line; the tick box under them when reached for */
+.rv .rv-t .rv-foot { top: 16px; right: 12px; bottom: 14px; justify-content: flex-start; }
+.rv .rv-t .rv-foot .rv-marks { order: -1; flex-direction: row; align-items: center; gap: 6px; min-height: 20px; }
+.rv .rv-t .rv-foot .rv-pick { margin-top: auto; }
+/* a cell with someone's initials or a comment count keeps its words clear of them */
+.rv .rv-t .rv-c:has(.rv-marks > *) .rv-cell { padding-right: 40px; }
+.rv .rv-t .rv-c:has(.rv-marks > :nth-child(2)) .rv-cell { padding-right: 68px; }
+
+/* stores as rows (Headquarters, and a business with more stores than fit across): the head says what kind of permit
+   (quiet), the permit (in ink) and how far along it is (quiet), every column ending on one line */
+.rv .rv-t:not(.rv-turn) .rv-groups th { height: 28px; padding: 6px 12px 0 14px; font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: .01em; color: var(--ink3); }
+.rv .rv-t:not(.rv-turn) .rv-groups th.rv-g > span { padding-bottom: 0; box-shadow: none; }
+.rv .rv-t:not(.rv-turn) .rv-cols th.rv-h { top: 28px; padding: 4px 30px 12px 14px; vertical-align: bottom; box-shadow: inset 0 -1px 0 var(--line); }
+.rv .rv-t:not(.rv-turn) .rv-cols th.rv-h > label > input { top: 6px; right: 12px; }
+/* a permit's name stays on one line, so every column's head is the same height and its kind sits right above it */
+.rv .rv-t:not(.rv-turn) .rv-cols th.rv-h > label > span { white-space: nowrap; }
+.rv .rv-t:not(.rv-turn) thead th.rv-corner { padding: 0 12px 13px 0; vertical-align: bottom; box-shadow: inset 0 -1px 0 var(--line); }
+.rv .rv-t:not(.rv-turn) tbody th.rv-s { width: 236px; min-width: 236px; max-width: 236px; padding: 16px 12px 16px 0; background: var(--bg); box-shadow: none; }
+.rv .rv-t:not(.rv-turn) tbody tr + tr > :is(th, td), .rv .rv-t:not(.rv-turn) tbody tr + tr > th.rv-s { box-shadow: inset 0 1px 0 rgba(var(--e), .06); }
+.rv .rv-r:is(.w-lapsed, .w-missing, .w-expiring) th.rv-s::before { content: none; }
+.rv .rv-t:not(.rv-turn) .rv-c { min-width: 168px; max-width: 216px; }
+.rv.compact .rv-t .rv-c { padding: 3px 4px; }
+.rv.compact .rv-t .rv-c .rv-cell { padding: 7px 30px 7px 10px; }
+.rv.compact .rv-t:not(.rv-turn) tbody th.rv-s { padding-top: 10px; padding-bottom: 10px; }
+.rv.compact .rv-t .rv-foot { top: 10px; bottom: 8px; }
+
+/* turned (four stores or fewer): a row for each permit, a column for each store, the page's own width and the page's
+   own scroll; the stores stay at the top while the permits go by */
+.rv .rv-scroll.rv-turned { max-height: none; overflow: visible; }
+.rv .rv-turn { width: 100%; table-layout: fixed; }
+.rv .rv-turn thead th { position: sticky; top: 0; z-index: 2; padding: 10px 12px 12px 14px; vertical-align: bottom; background: var(--bg); box-shadow: 0 1px 0 var(--line); }
+.rv .rv-turn thead th.rv-corner { left: auto; z-index: 2; width: 27%; padding: 10px 12px 13px 0; vertical-align: bottom; box-shadow: 0 1px 0 var(--line); }
+.rv .rv-turn thead th.rv-s { left: auto; width: auto; min-width: 0; max-width: none; }
+/* a kind of permit: a quiet word over its rows, with air above it and no rule */
+.rv .rv-turn .rv-grow th.rv-g { position: static; height: auto; padding: 22px 0 0; font-size: 12px; font-weight: 500; line-height: 16px; letter-spacing: .01em; color: var(--ink3); white-space: nowrap; background: none; }
+.rv .rv-turn .rv-grow th.rv-g > span { padding: 0; box-shadow: none; }
+.rv .rv-turn tbody:first-of-type > .rv-grow th.rv-g { padding-top: 14px; }
+.rv .rv-turn .rv-grow + .rv-prow > th.rv-h { padding-top: 8px; }
+.rv .rv-turn .rv-grow + .rv-prow > th.rv-h > label > input { top: 10px; }
+.rv .rv-turn .rv-grow + .rv-prow > .rv-c { padding-top: 0; }
+.rv .rv-turn .rv-grow + .rv-prow > .rv-c .rv-cell { padding-top: 8px; }
+.rv .rv-turn .rv-grow + .rv-prow > .rv-c .rv-foot { top: 8px; }
+.rv .rv-turn tbody th.rv-h { position: relative; padding: 16px 12px 16px 0; vertical-align: top; background: none; box-shadow: none; }
+.rv .rv-turn tbody th.rv-h > label { padding-right: 26px; }
+.rv .rv-turn tbody th.rv-h > label > input { position: absolute; top: 18px; right: 12px; margin: 0; }
+.rv .rv-turn .rv-prow + .rv-prow > :is(th, td) { box-shadow: inset 0 1px 0 rgba(var(--e), .06); }
+.rv .rv-turn .rv-c { min-width: 0; max-width: none; vertical-align: top; }
+/* a cell has room here: the date sits beside the status and drops under it only when the column is narrow */
+.rv .rv-turn .rv-c .rv-cell { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 58px; align-content: flex-start; }
+.rv .rv-turn .rv-c .rv-st { align-self: auto; }
+.rv .rv-turn .rv-c .rv-what { flex: 1 0 100%; -webkit-line-clamp: 2; line-clamp: 2; }
+.rv .rv-turn .rv-c.s-none > span { min-height: 58px; }
+.rv.compact .rv-t .rv-tally { gap: 2px 12px; }
+.rv.compact .rv-turn tbody th.rv-h { padding-top: 10px; padding-bottom: 10px; }
+.rv.compact .rv-turn tbody th.rv-h > label > input { top: 12px; }
+.rv.compact .rv-turn .rv-c .rv-cell, .rv.compact .rv-turn .rv-c.s-none > span { min-height: 44px; }
+@media (hover: hover) {
+  .rv .rv-t :is(.rv-sname, .rv-pickall, th.rv-h > label) > input { opacity: 0; transition: opacity .12s; }
+  .rv .rv-t :is(td, th):hover input[type="checkbox"], .rv .rv-t input:is(:checked, :focus-visible), .rv:has(input:checked) .rv-t input { opacity: 1; }
+}
+
+/* the phone: the same rows, stacked under each store; no card, no tiles */
+.rv .rv-cards { gap: 0; }
+.rv .rv-card, .rv .rv-card:is(.w-lapsed, .w-missing, .w-expiring) { overflow: visible; padding: 18px 0 6px; border-radius: 0; background: none; box-shadow: none; }
+.rv .rv-card + .rv-card, .rv .rv-card + .rv-card:is(.w-lapsed, .w-missing, .w-expiring) { box-shadow: inset 0 1px 0 rgba(var(--e), .1); }
+.rv .rv-card:is(.w-lapsed, .w-missing, .w-expiring) .rv-card-h::before { content: none; }
+.rv .rv-card-h { gap: 0; padding: 0 0 10px; }
+.rv .rv-card-h .rv-sname { flex-direction: row-reverse; justify-content: space-between; gap: 12px; }
+.rv .rv-card-h .rv-sname > input { width: 18px; height: 18px; margin: 2px 6px 0 0; }
+.rv .rv-card-h .rv-sname b { font-size: 15.5px; font-weight: 600; line-height: 22px; }
+.rv .rv-card-h .rv-sname small { font-size: 13px; line-height: 19px; color: var(--ink3); }
+.rv .rv-card-h .rv-tally { margin: 6px 0 0; }
+.rv .rv-items { gap: 0; padding: 0; }
+.rv .rv-item, .rv .rv-item:is(.s-approved, .s-lapsed, .s-missing, .s-expiring) { border-radius: 0; background: none; box-shadow: inset 0 1px 0 rgba(var(--e), .06); }
+.rv .rv-item.on { box-shadow: inset 0 1px 0 rgba(var(--e), .06), inset 3px 0 0 var(--blue-ink); }
+.rv .rv-item .rv-cell { gap: 3px; padding: 12px 6px 12px 0; }
+.rv .rv-item-t b { font-size: 14.5px; font-weight: 550; line-height: 20px; }
+.rv .rv-item .rv-st { margin-top: 1px; }
+/* the date shares the status's line here: the same line height, so the two words sit on one y */
+.rv .rv-item .rv-st .rv-when { font-size: 12.5px; line-height: 20px; }
+.rv .rv-item .rv-what { font-size: 12.5px; line-height: 18px; color: var(--ink3); }
+.rv .rv-cards .rv-item .rv-pick { margin: 13px 6px 0 8px; }
+.rv .rv-fold-b { padding: 0; border-radius: 0; }
+.rv .rv-card-f { height: 40px; padding: 0; box-shadow: inset 0 1px 0 rgba(var(--e), .06); color: var(--ink3); }
+
 /* ------------------------------ comments ------------------------------ */
 .cmt { display: flex; flex-direction: column; gap: 10px; }
 .cmt-empty { margin: 4px 0 0; font-size: 13.5px; color: var(--ink3); }

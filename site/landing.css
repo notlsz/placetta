@@ -2698,7 +2698,9 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   .xpmore[aria-expanded="true"]::after{transform:rotate(225deg) translate(-1px,-1px)}
   /* footer links: two even columns of 44px rows */
   /* the second column as wide as its widest link: support@placetta.com ran 9px past an even half at 375 (fit check) */
-  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  /* seven rows, not six: a thirteenth link ("For government") opened a third column and squeezed the first to 70px,
+     so "Customers" ran out of its box (fit check, 2026-12-16). test:seo counts the links against twice the rows. */
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -4773,15 +4775,7 @@ html.hv body #does .ft-s{margin-top:auto;aspect-ratio:16/10;border-radius:10px 1
 html.hv body #does .ft-s img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;-webkit-user-drag:none;user-select:none}
 html[lang^="zh"].hv body #does .ft-s .ft-en,html.hv:not([lang^="zh"]) body #does .ft-s .ft-zh{display:none}
 html.hv body #does .ft-note{margin-top:16px;color:var(--muted)}
-@media (max-width:767px){
-  html.hv body #does .ft-g{grid-template-columns:minmax(0,1fr);gap:8px}
-  html.hv body #does .ft-c{padding:24px 22px 0}
-  html.hv body #does .ft-c p{margin-bottom:22px;font-size:15px;line-height:22px}
-  /* a phone shows each screen larger and cropped, so its words can be read */
-  html.hv body #does .ft-s{aspect-ratio:4/3}
-  html.hv body #does .ft-s img{width:140%;max-width:none;height:auto;object-fit:initial}
-  html.hv body #does .ft-c:first-child .ft-s img{margin-left:-28%}
-}
+/* land17 (2026-12-16) replaced the phone rules for the four screens; see its block */
 
 /* ======================= land15 (2026-12-03, relit 2026-12-04): no blank box, on the white ground =======================
    This layer was Grok Bot's one dark ground (the founder, Dec 3: "make landing page look exceptional like grokbot.com
@@ -4969,11 +4963,10 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 
 /* Zoe Atkin's feature after the partners (Dec 16, like Anthropic's customer stories): one soft card, her photo bleeding
    to its edge with where it was taken, a large serif headline, her three titles under drawn icons, one dark button */
-.za26c{display:grid;background:#EFF1F4;border-radius:32px;overflow:hidden;isolation:isolate}
+.za26c{display:grid;background:var(--card,#F2F1EF);border-radius:32px;overflow:hidden;isolation:isolate}
 .za26p{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#dfe7f2}
 .za26p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
 .za26c:hover .za26p img{transform:scale(1.03)}
-.za26tag{position:absolute;right:20px;bottom:20px;padding:8px 13px;border-radius:999px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-size:12.5px;font-weight:500;line-height:1;color:var(--ink)}
 .za26t{display:flex;flex-direction:column;justify-content:center;padding:32px 24px 36px}
 .za26t .pt97k{margin:0 0 16px}
 .za26t h2{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4.2vw,54px);line-height:1.04;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
@@ -4983,12 +4976,69 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 .za26s svg{width:32px;height:32px;margin-bottom:14px;color:var(--ink)}
 .za26s b{font-family:var(--serif);font-weight:400;font-size:clamp(17px,1.7vw,21px);line-height:1.15;color:var(--ink)}
 .za26s span{margin-top:6px;font-size:13px;line-height:1.35;color:var(--muted)}
-.za26btn{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:13px 20px;border-radius:999px;background:var(--ink);color:#fff!important;font-size:15px;font-weight:500;line-height:1;text-decoration:none}
+.za26btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:14px 22px;border-radius:12px;background:var(--ink);color:#fff!important;font-size:15px;font-weight:500;line-height:1;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(15,27,51,.18),0 10px 24px -10px rgba(15,27,51,.55);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+/* a sheen that crosses the button on hover, the way cluely.com's buttons catch the light */
+.za26btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.26) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.za26btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 4px rgba(15,27,51,.18),0 16px 32px -12px rgba(15,27,51,.6)}
+.za26btn:hover::before{transform:translateX(130%)}
+.za26btn:active{transform:translateY(0) scale(.98)}
+.za26btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .za26btn i{font-style:normal;transition:transform .25s ease}
 .za26btn:hover i{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.za26btn,.za26btn::before,.za26btn i{transition:none}}
 @media (min-width:768px){.za26t{padding:48px 48px 52px}}
 @media (min-width:1024px){.za26c{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-height:560px}.za26p{aspect-ratio:auto;height:100%}.za26t{padding:56px 60px 56px 56px}}
 html[lang^="zh"] .za26t h2{font-weight:500;letter-spacing:0;word-break:keep-all}
 
 /* photos can't be dragged out, long-pressed or right-clicked open (Dec 14) */
 img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+
+/* land17 (2026-12-16). The founder: "make us stand out, make customers trust us ... copy anthropic.com and sierra.ai
+   exactly so we are 9". Their structure, not their words or art: the four product screens leave the grid for Sierra's
+   feature rows, one large screen per row beside its title and line, sides alternating; the partners' cards turn from
+   the heaviest thing on the page into a quiet light row like Sierra's logo wall; the ready plans live on as the hero's
+   chips. Nothing the founder asked to keep is hidden: four screens, the commitments, the security section. */
+html.hv body #does .ft-g{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:clamp(56px,8vw,112px)!important;margin-top:clamp(32px,5vw,64px)!important}
+html.hv body #does .ft-c{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"h" "p" "s";align-items:start;gap:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
+html.hv body #does .ft-c h3{grid-area:h;margin:0!important;font-size:clamp(28px,3vw,40px)!important;line-height:1.08!important;letter-spacing:-.02em!important;text-wrap:balance}
+html.hv body #does .ft-c p{grid-area:p;display:block!important;margin:16px 0 28px!important;max-width:38ch!important;font-size:17px!important;line-height:1.55!important;color:var(--ink2)!important;text-wrap:pretty}
+html.hv body #does .ft-s{grid-area:s;margin:0!important;aspect-ratio:16/10!important;padding:clamp(14px,2.4vw,32px) 0 0 clamp(14px,2.4vw,32px);border-radius:24px!important;background:var(--card)!important;box-shadow:none!important;overflow:hidden!important}
+html.hv body #does .ft-s img{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover!important;object-position:0 0!important;border-radius:10px 0 0 0;box-shadow:0 24px 48px -28px rgba(15,27,51,.35)}
+@media (min-width:1024px){
+  html.hv body #does .ft-c{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;grid-template-areas:"h s" "p s";column-gap:clamp(48px,6vw,96px)!important;align-items:center}
+  html.hv body #does .ft-c h3{align-self:end}
+  html.hv body #does .ft-c p{align-self:start;margin-bottom:0!important}
+  html.hv body #does .ft-c:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important;grid-template-areas:"s h" "s p"}
+}
+html[lang^="zh"].hv body #does .ft-c p{max-width:24em!important}
+/* the partners: light cards and black logos, a row that vouches without shouting */
+html.hv body #partners .pt97c{--ink:#0F0E0D;--ink2:#56534D;--muted:#6D6B65;background:var(--card)!important;color:var(--ink)!important}
+html.hv body #partners .pt97l img{filter:brightness(0)!important;opacity:.88}
+html.hv body #partners .pt97c h3,html.hv body #partners .pt97a{color:var(--ink)!important}
+@media (max-width:767px){html.hv body #does .ft-s{aspect-ratio:4/3!important}html.hv body #does .ft-s img{width:165%!important;height:auto!important;object-fit:initial!important}}
+
+/* land18 (2026-12-16, "update the visual ui", landing to 9). Commitments and Security read as one trust card, Sierra's
+   way of keeping trust in one place: the two sections stay whole (every word, every control) and share one soft
+   ground, the card the Zoe feature and the partners already use. The hero loses "See it working" from 1024px up,
+   where the working product already rises out of the hero's lower edge right under it. */
+html.hv body main>#commitments#commitments#commitments{padding-block:clamp(64px,8vw,104px) 0!important;margin:0!important;background:none!important}
+html.hv body main>#security#security#security{padding-block:0 clamp(72px,9vw,120px)!important;margin:0!important;background:none!important}
+html.hv body #commitments .ctr,html.hv body #security .ctr{position:relative;isolation:isolate;padding-inline:calc(var(--hv-pad) + clamp(24px,4.4vw,64px))!important}
+html.hv body #commitments .ctr{padding-block:clamp(36px,5vw,64px) clamp(24px,3vw,36px)}
+html.hv body #security .ctr{padding-block:clamp(24px,3vw,36px) clamp(36px,5vw,64px)}
+html.hv body #commitments .ctr::before,html.hv body #security .ctr::before{content:"";position:absolute;z-index:-1;inset:0 var(--hv-pad);background:var(--card)}
+html.hv body #commitments .ctr::before{border-radius:32px 32px 0 0}
+html.hv body #security .ctr::before{border-radius:0 0 32px 32px}
+@media (max-width:767px){html.hv body #commitments .ctr::before{border-radius:24px 24px 0 0}html.hv body #security .ctr::before{border-radius:0 0 24px 24px}}
+@media (min-width:1024px){html.hv body .hero.l10 .stalt{display:none!important}}
+
+/* land19 (2026-12-16): the whole life of a store, eight jobs in plain type under drawn icons, four across. No cards:
+   Sierra's and Anthropic's lists stand on the ground. */
+html.hv body #life .lf19g{list-style:none;margin:clamp(40px,5vw,64px) 0 -44px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+html.hv body #life .lf19g li{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-content:start;justify-items:start;margin:0;padding:0}
+html.hv body #life .lf19g svg{width:32px;height:32px;margin-bottom:18px;color:var(--ink)}
+html.hv body #life .lf19g h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+html[lang^="zh"].hv body #life .lf19g h3{font-family:var(--zhserif);letter-spacing:0;line-height:1.3}
+html.hv body #life .lf19g p{margin:10px 0 44px;max-width:30ch;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+html.hv body #life .sub{max-width:46ch}
+@media (min-width:768px){html.hv body #life .lf19g{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-56px}html.hv body #life .lf19g p{margin-bottom:56px}}

@@ -13,6 +13,9 @@
 //   undo    the customer takes it back during the undo window (SEND_HOLD_MINUTES, 10 by default), while it's held
 //   send_now  the customer ends the undo window early and it goes now
 //   team_approve, take_over   the Placetta team (two-step) in the two-key period, or taking a run over
+//   reply   { to, subject, body, paths, card } the owner's tap on a reply card that carries files, with no mailbox of
+//           theirs connected: queued in the agency outbox from Odelia's address as the business's agent, held for the
+//           undo window, only back to the agency's own address that wrote about this filing (reply.ts)
 //   teach   "Show Odelia how": the owner (or the team, two-step) files it in the live browser while the worker records
 //           the steps as a draft playbook for the team's review (worker/filer/src/teach.ts)
 // POST { action: "sweep" } with x-monitor-key: the monitor's run, and every minute while a held send is due or a portal
@@ -49,6 +52,7 @@ import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, rerouteToGlove, whiteGlo
 import { CAPTCHA_ASK_REF, isChoice, type CaptchaChoice, STANDING_DAYS, STANDING_SAID, TEAM_MONTH, withStanding } from "./captcha.ts";
 import { agencyLetter, envelopeName, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lobSigned, type MailEvent } from "./paper.ts";
 import { pingWorker } from "./wake.ts";
+import { queueReply, REPLY_SAID } from "./reply.ts";
 import { feeAuthority, type Authority } from "../_shared/issuing.ts";
 import { client as stripeClient } from "../_shared/stripe_catalog.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
@@ -1393,6 +1397,14 @@ async function sweep() {
 
 // ------------------------------------------------------------------ router
 
+/** reply: the owner's tap on a reply card that carries files, with no mailbox of theirs connected. It goes from Odelia's
+ *  address as the business's agent, held for the undo window in the agency outbox (reply.ts says when it may). */
+async function replyAsAgent(f: Filing, body: Record<string, unknown>, card: string, by: string, userId: string) {
+  const r = await queueReply(admin as never, { ...f, portal_url: (f as { portal_url?: string | null }).portal_url ?? null }, body, { card, by, userId, minutes: Math.max(1, env().holdMinutes), dest: DEST[f.payload?.official ?? ""] });
+  if (!r.ok) throw new HttpError("forbidden", REPLY_SAID[r.why].en, REPLY_SAID[r.why].zh);
+  return { reply: r.reply };
+}
+
 serve(async (req) => {
   const url = new URL(req.url);
   if (url.searchParams.get("provider") === "telnyx") return await telnyxWebhook(req);
@@ -1451,13 +1463,14 @@ serve(async (req) => {
     const f = await loadFiling(ws, filingId);
     return await settled(() => teach(f, by));
   }
-  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control"].includes(action)) {
-    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, teach, status or worker.");
+  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control", "reply"].includes(action)) {
+    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, reply, teach, status or worker.");
   }
   // Sending, carrying on, and stopping are an owner's, as in the database (only owners approve or cancel filings);
   // any member can check on one.
   await requireAccess(ws, user, jwt, action === "status" ? "member" : "owner");
   const f = await loadFiling(ws, filingId);
+  if (action === "reply") return ok(await replyAsAgent(f, body, String(body.card ?? "").slice(0, 120), by, user.id));
   const resubmit = body.resubmit === true;
   return await settled(() => {
     if (action === "status") return refreshStatus(f);

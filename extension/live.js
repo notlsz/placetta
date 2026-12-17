@@ -2,7 +2,9 @@
    This is the session's brain on the extension's side, kept free of the browser so scripts/extension-live-test.mjs can
    drive it with a fake page and a fake model. The panel (panel-live.js) gives it:
      send(event)   one event to the model's data channel (OpenAI Realtime, set up by Placetta's voice function)
-     tab(msg)      a command to the tab: read, live (one step), point, unpoint, frame (a picture of the tab)
+     tab(msg)      a command to the tab (extension/background.js): read; run (one step, with her cursor and the line that
+                   says what she is doing, Spectre's run() in content.js); do (scroll, or open an address); settle;
+                   hold (the ring and one sentence on a step that is the owner's); frame (a picture of the tab)
      policy        extension/policy.js, built from supabase/functions/browser-step/policy.ts: every step the model asks
                    for passes judgeLive first, and an owner's step (a secret, a signature, a box that attests, a file, a
                    new account, Submit or Pay) is only ever pointed at, never done
@@ -11,11 +13,11 @@
    its context each time, so a long form costs the same per minute as a short one (voice_brain.ts, SCREEN). */
 
 const FRAME_EVERY_MS = 2000;
-const LIVE = { fill: "type", choose: "select", tick: "check", click: "click", scroll: "scroll" };
+const LIVE = { fill: "type", choose: "select", tick: "click", click: "click" };
 const DID = { fill: "filled", choose: "chose", tick: "ticked", click: "clicked", open: "opened", scroll: "scrolled" };
 const OWNER_SAID = { en: "Go on.", zh: "继续。" };
 
-export function createLive({ send, tab, policy, ui, lang = "en", now = () => Date.now() }) {
+export function createLive({ send, tab, policy, ui, lang = "en", now = () => Date.now(), words = null, onStop = () => {} }) {
   const started = now();
   const transcript = [], actions = [];
   let page = null, sign = "", pageItem = null, n = 0, lastFrame = 0;
@@ -79,7 +81,7 @@ export function createLive({ send, tab, policy, ui, lang = "en", now = () => Dat
     }
     if (v.guide) {
       const label = labelOf(v.guide.i);
-      const r = await tab({ cmd: "point", i: v.guide.i, note: L(v.guide.say) });
+      const r = await tab({ cmd: "hold", i: v.guide.i, on: true, text: L(v.guide.say) });
       actions.push({ did: "pointed", label, value: v.guide.step });
       if (v.guide.step === "submit" || v.guide.step === "pay") ui.review(filled(), L(v.guide.say));
       if (r && r.ok === false) return `Not done: ${r.error} Look at the newest page.`;
@@ -87,14 +89,23 @@ export function createLive({ send, tab, policy, ui, lang = "en", now = () => Dat
     }
     const go = v.go;
     if (go.kind === "point") {
-      const r = await tab({ cmd: "point", i: go.i, note: go.note });
+      const r = await tab({ cmd: "hold", i: go.i, on: true, text: go.note || "" });
       return r && r.ok === false ? `Not done: ${r.error}` : "Circled on the page. Say what it is in one sentence.";
     }
     const label = go.kind === "scroll" || go.kind === "open" ? "" : labelOf(go.i);
-    await tab({ cmd: "unpoint" }).catch(() => {});
-    const cmd = go.kind === "open" ? { cmd: "live", action: { kind: "navigate", url: go.url } }
-      : { cmd: "live", action: { kind: LIVE[go.kind], i: go.i, text: go.text, option: go.option, on: go.on, dir: go.dir } };
-    const r = await tab(cmd);
+    await tab({ cmd: "hold", i: 0, on: false }).catch(() => {});
+    let r;
+    if (go.kind === "open") r = await tab({ cmd: "do", action: { kind: "navigate", url: go.url } });
+    else if (go.kind === "scroll") r = await tab({ cmd: "do", action: { kind: "scroll", dir: go.dir } });
+    else if (go.kind === "tick" && page && (page.els.find((x) => x.i === go.i) || {}).value === (go.on ? "checked" : "unchecked")) r = { ok: true };   // already as asked
+    else {
+      // one step through the same run() a typed task uses: her cursor, the line at the foot, the owner's hands first
+      const out = await tab({ cmd: "run", steps: [{ kind: LIVE[go.kind], i: go.i, text: go.text, option: go.option, live: true }], opt: { glide: 380, dwell: 120, ...(words ? { words } : {}) } });
+      if (out && out.stopped === "took") { owner(); return "Not done: the owner put their hands on the page first. Wait until they speak to you."; }
+      if (out && out.stopped) { onStop(out.stopped); return "The owner stopped the session."; }
+      r = (out && out.results && out.results[0]) || { ok: false, error: "The page didn't answer." };
+      if (r.ok && go.kind === "click") await tab({ cmd: "settle" }).catch(() => {});
+    }
     if (r && r.ok === false) { await snap(true); return `Not done: ${r.error} Look at the newest page.`; }
     const value = go.kind === "fill" ? go.text : go.kind === "choose" ? go.option : go.kind === "tick" ? (go.on ? "on" : "off") : go.kind === "open" ? go.url : "";
     if (go.kind !== "scroll") actions.push({ did: DID[go.kind], label, value });
@@ -122,7 +133,7 @@ export function createLive({ send, tab, policy, ui, lang = "en", now = () => Dat
     if (ended || paused) return;
     paused = true;
     if (responseOpen) { send({ type: "response.cancel" }); send({ type: "output_audio_buffer.clear" }); }
-    tab({ cmd: "unpoint" }).catch(() => {});
+    tab({ cmd: "hold", i: 0, on: false }).catch(() => {});
     ui.paused(true);
   }
   async function resume(spoken) {
@@ -134,7 +145,7 @@ export function createLive({ send, tab, policy, ui, lang = "en", now = () => Dat
   function end(why) {
     if (ended) return null;
     ended = true;
-    tab({ cmd: "unpoint" }).catch(() => {});
+    tab({ cmd: "hold", i: 0, on: false }).catch(() => {});
     ui.ended(why);
     return { transcript, actions, seconds: at() };
   }
@@ -156,11 +167,21 @@ export function createLive({ send, tab, policy, ui, lang = "en", now = () => Dat
       case "error": if (e.error && !/cancel/i.test(String(e.error.code || "") + (e.error.message || ""))) ui.say(String(e.error.message || "error").slice(0, 200), "sys"); break;
     }
   }
+  /* words the owner typed in the panel during the call: said to her as if spoken */
+  function note(text) {
+    if (ended || !String(text || "").trim()) return false;
+    const t = String(text).trim().slice(0, 2000);
+    transcript.push({ who: "owner", at: at(), text: t, typed: true }); ui.say(t, "me");
+    if (paused) { paused = false; ui.paused(false); }
+    send({ type: "conversation.item.create", item: { type: "message", role: "user", content: [{ type: "input_text", text: t }] } });
+    if (responseOpen || busy) owed = true; else send({ type: "response.create" });
+    return true;
+  }
   /* the data channel is open: the page first, then her greeting (the session's greeting says she is an AI) */
   async function open() { await snap(true); send({ type: "response.create" }); }
 
   return {
-    open, onEvent, end, owner, resume: () => resume(false),
+    open, onEvent, end, owner, note, resume: () => resume(false),
     changed: () => { if (!paused) snap(false); },
     get paused() { return paused; }, get ended() { return ended; }, get actions() { return actions; }, get transcript() { return transcript; },
   };

@@ -1,7 +1,9 @@
 /* Odelia live, the panel's side: the microphone, the WebRTC call to OpenAI Realtime (Placetta's voice function mints a
    one-minute secret and sets the session: Odelia's instructions, her tools, the NYC permit's playbook; none of it is here),
    the picture of the tab, and the owner's hands. The session's logic is live.js; the rules are policy.js.
-   Ends on End, on Esc pressed twice in the page, when the tab closes, or at the workspace's limit for a session. */
+   It works the tab the owner had open when they pressed Live and no other, like a typed task (background.js "begin").
+   Ends on End, on Stop or Esc pressed twice in the page, on the stop key, when the tab closes, or at the workspace's
+   limit for a session. Words typed in the box at the foot during the call go to her as if spoken. */
 import { createLive } from "./live.js";
 import * as policy from "./policy.js";
 
@@ -45,10 +47,15 @@ async function mic() {
 }
 
 async function start() {
-  if (S || P.busy()) return;
-  $("review").hidden = true;
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!tab || !/^https?:/.test(tab.url || "")) { P.say(T.notWeb, "sys"); return; }
+  if (S) return;
+  if (P.busy()) { P.say(T.liveBusy, "sys"); return; }
+  $("review").hidden = true; $("hello").hidden = true;
+  let tab;
+  try {
+    const b = await chrome.runtime.sendMessage({ cmd: "begin" });
+    if (!b || !b.ok) throw new Error((b && b.error) || "");
+    tab = await chrome.tabs.get(b.result.tabId);
+  } catch (x) { P.say(String((x && x.message) || "") === "off_limits" ? T.offLimits : T.notWeb, "sys"); return; }
   $("liveGo").disabled = true; $("liveBar").hidden = false; $("liveOn").hidden = true; $("liveState").textContent = T.connecting;
   let stream = null, pc = null;
   try {
@@ -62,11 +69,14 @@ async function start() {
     const dc = pc.createDataChannel("oai-events");
     const send = (x) => { if (dc.readyState === "open") dc.send(JSON.stringify(x)); };
     const tabFn = tabCmd(tab.id);
-    const live = createLive({ send, tab: tabFn, policy, ui, lang });
-    S = { tabId: tab.id, pc, stream, live, callId: s.call_id, timer: setTimeout(() => stop("limit"), Math.max(1, s.max_minutes || 10) * 60_000) };
+    const live = createLive({ send, tab: tabFn, policy, ui, lang, words: T.words, onStop: () => stop("esc") });
+    S = { tabId: tab.id, pc, stream, live, callId: s.call_id, timer: setTimeout(() => stop("limit"), Math.max(1, s.max_minutes || 10) * 60_000),
+      // the page clears what she drew when the panel stops saying it is there (content.js beat)
+      beat: setInterval(() => tabFn({ cmd: "beat" }).catch(() => {}), 10_000) };
     dc.onopen = async () => {
       ui.paused(false);
       await tabFn({ cmd: "glow", on: true }).catch(() => {});
+      await tabFn({ cmd: "beat" }).catch(() => {});
       await tabFn({ cmd: "watch", on: true }).catch(() => {});
       live.open();
     };
@@ -88,7 +98,7 @@ function reset() { $("liveGo").disabled = false; $("liveBar").hidden = true; }
 async function stop(why) {
   if (!S) return;
   const s = S; S = null;
-  clearTimeout(s.timer);
+  clearTimeout(s.timer); clearInterval(s.beat);
   const out = s.live.end(why);
   try { s.stream.getTracks().forEach((t) => t.stop()); s.pc.close(); } catch { /* closed */ }
   const tabFn = tabCmd(s.tabId);
@@ -99,22 +109,28 @@ async function stop(why) {
   if (out && s.callId) await P.api("/functions/v1/voice", { method: "POST", body: JSON.stringify({ action: "end", workspace_id: P.ws(), call_id: s.callId, seconds: out.seconds, transcript: out.transcript, actions: out.actions }) }).catch(() => {});
 }
 
-/* the page tells the panel: it changed, the owner took the mouse or the keyboard, or Esc was pressed twice */
+/* the page tells the panel: it changed, the owner's hands are on it, or Stop or Esc twice was pressed; and the stop key
+   from anywhere in Chrome, which only the extension's own worker sends */
 chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (!S || !sender.tab || sender.tab.id !== S.tabId || !msg || !msg.odelia) return false;
+  if (!S || sender.id !== chrome.runtime.id || !msg) return false;
+  if (msg.key === "stop" && !sender.tab) { stop("key"); return false; }
+  if (!sender.tab || sender.tab.id !== S.tabId || !msg.odelia) return false;
   if (msg.odelia === "changed") S.live.changed();
-  else if (msg.odelia === "owner") S.live.owner();
-  else if (msg.odelia === "esc2") stop("esc");
+  else if (msg.odelia === "took") S.live.owner();
+  else if (msg.odelia === "resume") S.live.resume();
+  else if (msg.odelia === "stop") stop("esc");
   return false;
 });
 /* a new page loaded in her tab (a link, a Next, the owner's own click): watch it too, and look at it */
 chrome.tabs.onUpdated.addListener((id, info) => {
   if (!S || id !== S.tabId || info.status !== "complete") return;
   const tabFn = tabCmd(id);
-  tabFn({ cmd: "watch", on: true }).then(() => tabFn({ cmd: "glow", on: true })).then(() => S && S.live.changed()).catch(() => {});
+  tabFn({ cmd: "watch", on: true }).then(() => tabFn({ cmd: "glow", on: true })).then(() => tabFn({ cmd: "beat" })).then(() => S && S.live.changed()).catch(() => {});
 });
 chrome.tabs.onRemoved.addListener((id) => { if (S && id === S.tabId) stop("closed"); });
 
 $("liveGo").onclick = start;
+$("liveIdea").onclick = start;
+window.odeliaLive = { on: () => !!S, note: (text) => !!S && S.live.note(text) };
 $("liveEnd").onclick = () => stop("owner");
 $("liveOn").onclick = () => S && S.live.resume();

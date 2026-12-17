@@ -18,7 +18,7 @@ const ALL = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase
   .split("export const UI_LANGS")[1].split("};")[0].matchAll(/(?:"([\w-]+)"|\b(\w+)):\s*"/g)].map(m => [m[1] || m[2], 1])));
 const LANGS = (arg("--langs", "") || ALL.join(",")).split(",").filter(Boolean);
 export const PAGES = [
-  "/", "/about.html", "/customers.html", "/more.html", "/partners.html", "/government.html", "/trust.html", "/editorial.html", "/privacy.html", "/terms.html",
+  "/", "/about.html", "/customers.html", "/more.html", "/partners.html", "/government.html", "/visas.html", "/trust.html", "/editorial.html", "/privacy.html", "/terms.html",
   "/help/", "/help/essentials/", "/help/billing/", "/help/trouble/",
   "/customers/wakimasu/", "/customers/blankspace/",
   "/guides/", "/guides/irvine/", "/guides/irvine/auto-repair-shop.html", "/guides/new-york/", "/guides/forms/ac-health-permit.html",

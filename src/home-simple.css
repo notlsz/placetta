@@ -918,6 +918,11 @@
 .page.home.simple-home.has-next .hm-goal { margin-top: 6px; }
 /* a phone's Home: the card says "once you approve", so the promise line under the composer gives its room to the step */
 .shell.phone .content.wash ~ .dockbar .dock-never { display: none; }
+/* with a day free use ends on, the line stays on a phone's Home too and may take two lines */
+.shell.phone .content.wash ~ .dockbar .dock-never.grace { display: flex; }
+.dock-never.grace { align-items: flex-start; text-align: center; text-wrap: balance; }
+.dock-never.grace svg { margin-top: 3px; flex: none; }
+.dock-never.grace .lnk { font-size: inherit; }
 /* Licenses: the cost and the report sit under the list, on one line */
 .pm-bar.pm-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
 /* your turn reads first: its heading in ink, the others quiet */
