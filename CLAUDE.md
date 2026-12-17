@@ -23,6 +23,7 @@ copy in the repo. Before serving `site/` or running `test:seo` on a fresh checko
 `npm run beam && npm run site:check && npm run guides:build`.
 After changing what a guide says: `npm run seo:all` (the guides, then the sitemaps they re-date), then commit
 `scripts/guides-dates.json` and the changed files under `site/`.
+`dist/trip/` (placetta.com/trip/, Trip by Tor) is built last by `npm run build` from `trip/` and is never in `site/`.
 
 ## The site's host serves files, and the live site is not a test bench (2026-12-12)
 
@@ -49,6 +50,10 @@ headless runs were a tenth of its traffic. A push that changes nothing the site 
   place "works", and before touching how a place is read (`src/geo/allCountries.ts`, `worldPlaces`, `src/plan/line.ts`).
 
 - [docs/SECURITY.md](docs/SECURITY.md): what must never ship to the browser.
+
+- [docs/TRIP.md](docs/TRIP.md): Trip by Tor, the founder's travel agency, vendored in `trip/` and served at /trip/ as a
+  preview (sample listings, no checkout). Read it before touching `trip/` or `scripts/trip-site.mjs`; `trip/CLAUDE.md`
+  and `trip/DESIGN.md` are law under that folder. Only the preview build ships until its four switches are on.
 
 ## Anything in the United States: America.gov's route first (the founder, 2026-12-04)
 

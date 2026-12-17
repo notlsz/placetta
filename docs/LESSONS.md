@@ -13746,3 +13746,28 @@ The page's height was never compared before and after.
 - In one column, never give a picture `height:100%` inside an item that also holds words: the picture takes the whole
   item's height and the words fall under the next one (the row of three pictures on a phone, seen in the first
   screenshot). Give it its shape there, and fill the row only where the row is a shared grid.
+
+## 2026-12-17: a product brought in whole brought its demo with it: made-up scarcity, and a checkout that says "You're booked"
+
+**What happened.** The founder asked for his travel agency (Trip by Tor, its own repository) to be added "exactly as
+is" and integrated. Run as it is with no server and no Stripe, which is all this site's host can do, it shows a
+generated catalogue: invented hotels, prices and reviews, "We have 3 left at this price" in red on seeded numbers, and
+a checkout that takes a card number into a form, waits 900 ms and says "You're booked! A confirmation is on its way."
+Nothing is booked and no mail is sent. Found by reading the checkout before putting it on placetta.com, not after.
+
+**Why.** Every one of those is right on a developer's machine, where the person looking knows it is a demo. Under our
+name on a public address the same screens are claims: that these hotels exist, that the price is a price, that a stay
+is booked. "As is" describes the code, not the promises it makes once strangers can open it.
+
+**The fix.** Trip gained a preview build (`trip/assets/js/core/preview.js`): one strip on every page says the
+listings, prices and reviews are samples and nothing can be booked; `/api` is never called; checkout is a door with no
+form. Scarcity shows only when a supplier reports it. The page is kept out of search. `scripts/trip-site.mjs` builds
+only that, and docs/TRIP.md lists the four switches that end it.
+
+**Rules.**
+- Before anything is served under our name, walk it to its last screen as a stranger with no server behind it. What it
+  says there is what we are saying.
+- A demo path that takes a card number or announces a booking never ships to a public address. Close it in the build,
+  not in a notice beside it.
+- Numbers that push (stock left, seats left, a discount) are shown only from the source that owns them.
+

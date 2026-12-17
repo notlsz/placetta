@@ -46,7 +46,7 @@
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=635f06ae2b">
+<link rel="stylesheet" href="/landing.css?v=d8a01313e7">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -687,7 +687,7 @@ body .edge + .vdemo{margin-top:56px!important}
       </div>
       <div class="flinks">
         <div class="pair">
-          <div class="col"><a href="/how-it-works" data-sec="how" data-i18n="nav.how">How it works</a><a href="/customers" data-i18n="nav.cases">Customers</a><a href="/faq" data-sec="faq" data-i18n="nav.faq">FAQ</a></div>
+          <div class="col"><a href="/how-it-works" data-sec="how" data-i18n="nav.how">How it works</a><a href="/customers" data-i18n="nav.cases">Customers</a><a href="/faq" data-sec="faq" data-i18n="nav.faq">FAQ</a><a href="/trip/" data-i18n="foot.trip">Flights and hotels</a></div>
           <div class="col"><a href="/pricing" data-sec="pricing" data-i18n="foot.pricing">Pricing</a><a href="/guides/" data-i18n="foot.guides">License guides</a><a href="/about.html" data-i18n="foot.about">About</a><a href="/government.html" data-i18n="foot.gov">For government</a><a href="/visas" data-i18n="foot.visas">Travel visas</a><a href="privacy.html" data-legal="privacy.html" data-i18n="foot.privacy">Privacy policy</a><a href="terms.html" data-legal="terms.html" data-i18n="foot.terms">Terms & conditions</a></div>
         </div>
         <div class="col w"><button type="button" data-open="footer" data-i18n="cta.plan">Get my plan</button><a href="/app/" data-i18n="nav.login">Log in</a><a href="mailto:support@placetta.com">support@placetta.com</a><span data-i18n="foot.wechat">WeChat</span></div>
@@ -777,6 +777,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=73d6f1d449" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=7fef665d9f" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>

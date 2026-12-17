@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run beam && npm run site:check && npm run guides:build && npm run site:visas && npm run seo && node scripts/i18n-catalog.mjs && vite build && node scripts/agent-ready.mjs",
+    "build": "tsc -b && node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run beam && npm run site:check && npm run guides:build && npm run site:visas && npm run seo && node scripts/i18n-catalog.mjs && vite build && node scripts/agent-ready.mjs && npm run site:trip",
     "lint": "oxlint",
     "preview": "vite preview",
     "build:single": "tsc -b && vite build --mode single",
@@ -96,6 +96,8 @@
     "test:demo": "esbuild scripts/demo-quality.ts --bundle --platform=node --format=esm --outfile=.demo-quality.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .demo-quality.mjs; s=$?; rm -f .demo-quality.mjs; exit $s",
     "test:stores": "esbuild scripts/stores-check-test.ts --bundle --platform=node --format=esm --outfile=.stores-check-test.mjs '--external:*.pdf?inline' --log-level=error && node .stores-check-test.mjs; s=$?; rm -f .stores-check-test.mjs; exit $s",
     "site:visas": "node scripts/visa-site.mjs",
+    "site:trip": "node scripts/trip-site.mjs",
+    "test:trip": "node scripts/trip-test.mjs",
     "test:visas": "node scripts/visas-page-test.mjs",
     "site:check": "esbuild src/site/stores-check.ts --bundle --minify --format=iife --target=es2020 --outfile=site/stores-check.js --log-level=warning",
     "leads:fda": "node scripts/fda-leads.mjs",
