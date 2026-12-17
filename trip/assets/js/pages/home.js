@@ -32,15 +32,24 @@ export async function renderHome(root) {
   const recent = state.recentSearches;
 
   root.innerHTML = `
-  <section class="hero">
+  <section class="hero" data-hero>
+    <div class="ai-bar">
+      <div class="ai-bar-in">
+        <span class="ai-bar-tx">Describe your trip and let Tor plan it</span>
+        <button type="button" class="ai-switch" role="switch" aria-checked="false" data-ai-toggle aria-label="AI search">
+          <span class="ai-switch-lb" data-ai-label>Off</span>
+          <span class="ai-switch-tr"><span class="ai-switch-kn"></span></span>
+        </button>
+      </div>
+    </div>
     <div class="hero-inner page">
       <h1 class="hero-title">The one place you go to go places</h1>
-      ${searchWidgetHTML({ tab: 'stays' })}
       <form class="tor-hero" id="tor-hero">
         <span class="tor-hero-ic">${sparkMark(30)}</span>
-        <input id="tor-hero-q" placeholder="Or just tell Tor: “long weekend in Tokyo under $1,500, quiet hotel, great food”" autocomplete="off">
+        <input id="tor-hero-q" placeholder="Describe your trip: “long weekend in Tokyo under $1,500, quiet hotel, great food”" autocomplete="off">
         <button class="btn btn-dark" type="submit">Ask Tor</button>
       </form>
+      ${searchWidgetHTML({ tab: 'stays' })}
     </div>
   </section>
 
@@ -179,6 +188,43 @@ export async function renderHome(root) {
     const q = root.querySelector('#tor-hero-q').value.trim();
     location.hash = q ? `#/tor?q=${encodeURIComponent(q)}` : '#/tor';
   });
+
+  /* The AI-search toggle (ink bar). Off: the structured pill is the hero.
+     On: Tor's own conversational bar leads, the product tabs drop into a pill
+     row beneath it, and the fields step aside — one source of truth for the
+     tabs, moved by CSS, never duplicated. The choice is remembered per viewer. */
+  const hero = root.querySelector('[data-hero]');
+  const aiToggle = root.querySelector('[data-ai-toggle]');
+  const aiLabel = root.querySelector('[data-ai-label]');
+  const aiInput = root.querySelector('#tor-hero-q');
+  const AI_PH = {
+    stays: 'Describe your stay: “quiet hotel in Kyoto under $200, great breakfast”',
+    homes: 'Describe your home: “sea-view villa in Lisbon for six, July”',
+    flights: 'Describe your flight: “SFO to Tokyo in March, nonstop, under $900”',
+    cars: 'Describe your car: “SUV in Denver for a ski week, snow tyres”',
+    packages: 'Describe your trip: “flight and hotel to Cancún, five nights, all-in under $2,000”',
+    things: 'Describe the day: “a food tour and a temple in Osaka, small group”',
+    trains: 'Describe your journey: “Paris to Amsterdam next Friday morning”',
+    transfers: 'Describe the ride: “airport to downtown Rome for four with luggage”',
+    cruises: 'Describe the cruise: “a week in the Mediterranean in September, balcony”',
+  };
+  const setAI = (on, focus) => {
+    hero.classList.toggle('ai-on', on);
+    aiToggle.setAttribute('aria-checked', on ? 'true' : 'false');
+    aiLabel.textContent = on ? 'On' : 'Off';
+    try { localStorage.setItem('tor.aiSearch', on ? '1' : '0'); } catch { /* preview, private mode */ }
+    if (on && focus) aiInput?.focus();
+  };
+  let aiOn = false;
+  try { aiOn = localStorage.getItem('tor.aiSearch') === '1'; } catch { /* ignore */ }
+  setAI(aiOn, false);
+  aiToggle?.addEventListener('click', () => setAI(!hero.classList.contains('ai-on'), true));
+  // In AI mode the tabs still choose a vertical; the prompt follows the tab.
+  root.querySelectorAll('[data-swtab]').forEach((t) => t.addEventListener('click', () => {
+    const ph = AI_PH[t.dataset.swtab];
+    if (ph && aiInput) aiInput.placeholder = ph;
+  }));
+
   wireCarousels(root);
   wireFavs(root);
 

@@ -425,3 +425,51 @@
   .hdr-btn { padding: 0 8px; }
   .hero-inner { padding-top: 28px; }
 }
+
+/* ==========================================================================
+   AI search toggle (home) — the Airbnb pattern on the paper-and-ink system.
+   A slim ink bar carries one switch. Off (default): the structured pill is the
+   hero. On: Tor's conversational bar leads and the product tabs become a pill
+   row below it. The tabs are never duplicated — the same .sw-tabs is restyled
+   and the fields are hidden (home.js wires the switch; the icons are untouched).
+   ========================================================================== */
+.ai-bar { background: var(--navy); }
+.ai-bar-in {
+  position: relative; max-width: var(--page); margin: 0 auto;
+  padding: 11px 24px; display: flex; align-items: center; justify-content: center; gap: 16px;
+}
+.ai-bar-tx { color: #fff; font-weight: 600; font-size: 15px; line-height: 1.3; text-align: center; }
+.ai-switch {
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 9px; background: none; border: 0; padding: 4px; cursor: pointer;
+}
+.ai-switch-lb { color: var(--inverse-muted); font-weight: 600; font-size: 13px; min-width: 20px; text-align: right; transition: color .18s; }
+.ai-switch-tr { position: relative; width: 44px; height: 26px; border-radius: var(--pill); background: rgba(255, 255, 255, .26); transition: background .18s; }
+.ai-switch-kn { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .18s; }
+.ai-switch[aria-checked="true"] .ai-switch-tr { background: var(--blue); }
+.ai-switch[aria-checked="true"] .ai-switch-kn { transform: translateX(18px); }
+.ai-switch[aria-checked="true"] .ai-switch-lb { color: #fff; }
+.ai-switch:focus-visible { outline: none; }
+.ai-switch:focus-visible .ai-switch-tr { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55); }
+
+/* Off: the conversational bar is put away; the structured search is the hero. */
+.hero:not(.ai-on) .tor-hero { display: none; }
+
+/* On: the conversational bar leads, the fields step aside, the tabs become a pill row. */
+.hero.ai-on .tor-hero { margin-top: 30px; box-shadow: var(--sh-2); }
+.hero.ai-on .tor-hero input { font-size: 16px; }
+.hero.ai-on .sw { background: none; }
+.hero.ai-on .sw-body { display: none; }
+.hero.ai-on .sw-tabs {
+  background: var(--surface-2); border-radius: var(--pill); padding: 5px; gap: 2px;
+  width: max-content; max-width: 100%; margin: 18px auto 0; mask-image: none; -webkit-mask-image: none;
+}
+.hero.ai-on .sw-tab { border-radius: var(--pill); padding: 8px 15px; }
+.hero.ai-on .sw-tab.active { background: var(--surface); box-shadow: var(--sh-1); color: var(--text); }
+.hero.ai-on .sw-tab.active::after { display: none; }
+
+@media (max-width: 560px) {
+  .ai-bar-in { flex-direction: column; gap: 8px; padding: 10px 16px 12px; }
+  .ai-bar-tx { font-size: 14px; }
+  .ai-switch { position: static; transform: none; }
+}

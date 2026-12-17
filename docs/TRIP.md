@@ -8,7 +8,7 @@ trains, airport taxis, cruises), kept in its own repository, notlsz/Tor-Trip. Th
 
 | | |
 |---|---|
-| `trip/` | The repository, vendored as it is. Its own `CLAUDE.md` and `DESIGN.md` are law for every edit under it. Commit `248911b` of branch `claude/airbnb-anthropic-look` |
+| `trip/` | The repository, vendored as it is. Its own `CLAUDE.md` and `DESIGN.md` are law for every edit under it. Commit `966ab0b` of branch `claude/airbnb-anthropic-look` |
 | `scripts/trip-site.mjs` | Builds it for this site: the preview build, split into files, with this site's fonts. `npm run site:trip`, the last step of `npm run build`, writes `dist/trip/` |
 | `scripts/trip-test.mjs` | `npm run test:trip` (in CI): what a stranger must not meet, and that the site's policy lets the page run and reach nothing |
 | placetta.com/trip/ | The page. Linked from the footer ("Flights and hotels") |
