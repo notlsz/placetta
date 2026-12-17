@@ -1181,6 +1181,10 @@ const SVC = {
     end: { h: "告诉我们您最头疼的是哪一块。", h2: "我们就从那里开始。", mail: "发邮件给我们" },
   },
 };
+// one small 3D object for each service, in the list's order (the founder, 2026-12-16: "for each of the 16 services add
+// a custom designed emoji like style of airbnb and anthropic"): rendered once from scripts/art/services to
+// site/img/services, soft and solid-colored, on the page itself with no tile behind them
+const SVC_ICONS = ["open", "payments", "marketplaces", "logistics", "marketing", "brand", "strategy", "markets", "company", "trademark", "storefront", "insurance", "visas", "certification", "wholesale", "hiring"];
 const svcBody = l => {
   const g = SVC[l];
   const box = `<form class="gv-quick" id="ask-${l}" action="/" method="get"><label><span class="gv-sr">${g.ask}</span><input name="ask" type="text" maxlength="200" autocomplete="off" placeholder="${g.ph}" required></label><button class="gv-btn" type="submit">${g.btn}</button></form>`;
@@ -1194,7 +1198,7 @@ ${box}
 <section class="gv-sec" id="all-${l}"><div class="gv-w">
 <div class="gv-head"><h2>${g.h} <span class="m">${g.h2}</span></h2></div>
 <ol class="gv-svcs">
-${g.items.map(([t, p, price], i) => `<li><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p>${price ? `<p class="gv-price">${price}</p>` : ""}</li>`).join("\n")}
+${g.items.map(([t, p, price], i) => `<li><img src="/img/services/${SVC_ICONS[i]}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><h3>${t}</h3><p>${p}${price ? `<b class="gv-price">${price}</b>` : ""}</p></li>`).join("\n")}
 </ol>
 <p class="gv-note gv-svc-note">${g.note}</p>
 </div></section>

@@ -713,6 +713,18 @@ group("the government page is short", () => {
   check("the questions in the structured data are the ones on the page", !!ld && ld.mainEntity.length === shown.length && ld.mainEntity.every((q, i) => q.name === shown[i]), `${ld?.mainEntity.length} listed, ${shown.length} shown`);
 });
 
+// The services page: sixteen services in each language, each with its own picture, and every picture is in the repo
+// (the founder, 2026-12-16: "for each of the 16 services add a custom designed emoji").
+group("the services page shows sixteen services, each with its own picture", () => {
+  const h = read("site/services.html");
+  for (const l of ["en", "zh"]) {
+    const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
+    const pics = [...art.matchAll(/<li><img src="\/img\/services\/([a-z]+)\.webp" alt="" width="320" height="320"/g)].map(m => m[1]);
+    check(`${l}: sixteen services, sixteen different pictures`, pics.length === 16 && new Set(pics).size === 16, `${pics.length} pictures, ${new Set(pics).size} different`);
+    check(`${l}: every picture is in site/img/services`, pics.every(p => existsSync(`site/img/services/${p}.webp`)), pics.filter(p => !existsSync(`site/img/services/${p}.webp`)).join(", "));
+  }
+});
+
 // The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
 // thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
 // rows are counted against the links here.

@@ -272,16 +272,17 @@ html[lang^="zh"] .gv-big b{font-family:"Newsreader","Newsreader Georgia","Newsre
    sixteen services as a numbered list on the page itself, four across */
 .gv-solo h1{max-width:13em}
 .gv-solo .gv-lead{max-width:34em}
-/* each service is four rows of one shared grid (number, name, what it is, its price), so a name that wraps moves the
-   whole row of four down together and every line stays on its neighbours' line */
+/* each service is three rows of one shared grid (its object, its name, what it is with its price under it), so a
+   name that wraps moves the whole row down together and every line stays on its neighbours' line */
 .gv-svcs{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px;margin-bottom:-40px}
-.gv-svcs li{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start;padding-bottom:40px}
+.gv-svcs li{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start;padding-bottom:40px}
 @media (min-width:640px){.gv-svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1024px){.gv-svcs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-64px}.gv-svcs li{padding-bottom:64px}}
-.gv-svcs .gv-n{font-size:28px}
-.gv-svcs h3{margin-top:14px;font-size:18px;line-height:25px}
-.gv-svcs li>p:not(.gv-n):not(.gv-price){margin-top:8px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
-.gv-price{margin-top:12px;font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
+/* each service's own small object, on the page itself (no tile, no circle behind it) */
+.gv-svcs li>img{display:block;width:104px;height:104px;margin:-8px 0 -6px -12px;-webkit-user-drag:none;user-select:none}
+.gv-svcs h3{margin-top:12px;font-size:18px;line-height:25px}
+.gv-svcs li>p{margin-top:8px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
+.gv-price{display:block;margin-top:10px;font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
 .gv-svc-note{margin-top:64px;max-width:46em}
 
 /* the short page (2026-12-16): the three pictures in one row, a name and one line under each. One shared grid, so the
