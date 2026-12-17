@@ -14071,3 +14071,22 @@ follows it were two lists of one thing.
 **Rules.**
 - A search that feeds a test searches for every word the test accepts, in every language and script the test reads.
 - Chinese read anywhere is read in both scripts.
+## 2026-12-17: "open a new seller's permit" opened the old one, and "show me it and replace it" dropped the job (bug hunt)
+
+**What happened.** The open-by-name push (c252d8d7b, src/openThing.ts) answers a request to see a license or a store at
+once, with no model call, unless a job is named in it. Its jobs were a hand-typed list, so "open a new seller's permit"
+and "open a new store in Flushing" opened the existing ones, "show me the health permit and replace it", "open my
+seller's permit and add the new address", "show me the sign permit at flushing and upload the photo" and "go to the
+flushing store and deactivate it" opened the drawer and said "Here", and in Chinese 注销, 註銷, 变更, 撤回 and 上传
+(去注销圣何塞店的卫生许可, 查看并上传法拉盛店的招牌许可) did the same. The owner was told "Here" and the job was never started.
+
+**Why.** "Only a look" was decided by the absence of known job words, so every job word the writer didn't think of
+counted as a look, and nothing read the rest of the sentence after the thing was named.
+
+**The fix.** thingAsk adds the missing job words in English and Chinese (close, transfer, replace, upload, add,
+deactivate, start, schedule, share, 注销, 变更, 撤回, 上传, 转让, 停用 and more), reads "a new", "another", 新开, 开一家 as
+a new one (hers), and once the workspace's own names are taken out (so "Beer and wine license" and "Flushing, Main St"
+stay names) any second clause ("and", "then", a comma, 并, 然后, 顺便) is more than a look and stays hers.
+
+**Rule.** A shortcut that skips the model is decided by what the request is (a look, and nothing after it), never only
+by the absence of words on a list; when in doubt it is hers, and its tests carry jobs that are on no list.
