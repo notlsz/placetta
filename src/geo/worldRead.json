@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2026-12-16",
+  "read": "2026-12-17",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -35,7 +35,7 @@
    {
     "name": "Counter Narcotics Trafficking Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/counter-narcotics-trafficking-sanctions",
-    "updated": "2026-12-09"
+    "updated": "2026-12-16"
    },
    {
     "name": "Counter Terrorism Sanctions",
@@ -130,7 +130,7 @@
    {
     "name": "North Korea Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/north-korea-sanctions",
-    "updated": "2026-10-28"
+    "updated": "2026-12-16"
    },
    {
     "name": "Promoting Accountability for Assad and Regional Stabilization Sanctions (PAARSS)",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2026-12-16",
+  "read": "2026-12-17",
   "listed": [
    {
     "name": "Conflict With Iran",
