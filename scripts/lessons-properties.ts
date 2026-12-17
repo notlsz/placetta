@@ -84,7 +84,7 @@ import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
 import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage, sentHome, sweepFinding } from "../src/qa/sweep";
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
@@ -443,6 +443,38 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
       : fresh?.kind === "drift" && fresh.severity === "high";
     const held = sweepFinding(proof("2026-12-13"), { status: 200, text: `<p>${t} ${proof("").quote}</p>` }, "2026-12-16");
     return (downPage(page.text) === want && is === want && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, proof-read walled ${is}, sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+// 2026-12-16 (evening): Poland's Biznes.gov.pl sent every address to its home page for a night's service break, with a
+// notice in words neither reader held ("Przerwa serwisowa ... W związku z pracami serwisowymi ... portal będzie
+// niedostępny"; the list knew "Prace serwisowe"), and the nightly sweep called five Polish rules changed, high. The
+// notice is held in its other forms, and where a read ended is held whatever the words: a link to a site's page that
+// ended on its home page is a page not read, in both readers; a home page asked for itself is read like any other.
+{
+  const NOTICE = "Przerwa serwisowa | Biznes.gov.pl Uwaga W związku z pracami serwisowymi od 16 grudnia 2026 r. od godz. 18:00 do 17 grudnia 2026 r. do godz. 0:25 portal Biznes.gov.pl będzie niedostępny. Przepraszamy za utrudnienia.";
+  const PAD = "Portal Biznes.gov.pl powstał w ramach projektu Konto przedsiębiorcy, usługi online dla firm w jednym miejscu. ".repeat(14);
+  const HOMEPAGE = "Informacje i usługi dla przedsiębiorców. Załóż firmę, rozlicz podatki, zatrudnij pracownika. ".repeat(40);
+  const Q = "Musisz uzyskać wpis do rejestru przedsiębiorców w Krajowym Rejestrze Sądowym (KRS).", ASKED = "https://www.biznes.example.pl/pl/portal/ou1503";
+  // [name, the page's words, where the read ended, is it a page not read, is it the site's own notice]
+  const cases: [string, string, string, boolean, boolean][] = [
+    ["the service break as served, at the home page", `${NOTICE} ${PAD}`, "https://www.biznes.example.pl/", true, true],
+    ["the same notice at the page's own address", `${NOTICE} ${PAD}`, ASKED, true, true],
+    ["a break written another way", `Przerwa techniczna. Serwis jest tymczasowo niedostępny. ${PAD}`, ASKED, true, true],
+    ["sent to the home page with no notice at all", HOMEPAGE, "https://biznes.example.pl/pl/", true, false],
+    ["a real page at its own address, without the sentence", HOMEPAGE, ASKED, false, false],
+    ["a real page behind a redirect to another page", HOMEPAGE, "https://www.biznes.example.pl/pl/portal/ou1503-nowy", false, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor asked,t,landed in json.load(sys.stdin):\n    m.SENT_HOME.clear()\n    if m.sent_home(asked,landed): m.SENT_HOME.add(asked)\n    out.append([bool(m.walled(t,asked)),bool(m.sent_home(asked,asked)),bool(m.sent_home(landed,landed))])\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => [ASKED, c[1], c[2]])), encoding: "utf8" });
+  const got: boolean[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a link that ended on its site's home page, or on a service break in the site's own words, is a page not read in both readers", cases.map((c, i) => [...c, got[i] ?? []] as const), ([name, t, landed, unread, notice, is]) => {
+    const proof = { id: "pl-biznes", url: ASKED, quote: Q, checked: "2026-12-13" };
+    const page = { status: 200, text: `<html><head><title>Biznes.gov.pl</title></head><body><p>${t}</p><script>window.x=1</script></body></html>`, url: landed };
+    const f = sweepFinding(proof, page, "2026-12-16");
+    const sweepOk = !unread ? f?.kind === "drift" && f.severity === "high" : f?.kind === "unreachable" && f.severity === (notice ? "low" : "medium");
+    // the sentence on the page is found wherever the read ended, and a home page asked for itself is no redirect
+    const held = sweepFinding(proof, { ...page, text: `<p>${t} ${Q}</p>` }, "2026-12-16");
+    const own = !sentHome(landed, landed) && !sentHome(ASKED, undefined) && is[1] === false && is[2] === false;
+    return (downPage(page.text) === notice && is[0] === unread && sweepOk && held === null && own) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(ASKED, landed)}, proof-read walled ${is[0]}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
