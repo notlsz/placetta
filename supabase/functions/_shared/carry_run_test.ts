@@ -1,6 +1,6 @@
 // deno test _shared/carry_run_test.ts: carrying a filing to approval with a stand-in database, mailbox and phone.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { actOnNews, type CarryFiling, type CarryIO, type ChaseIO, type NewsIn, type Outbox, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "./carry_run.ts";
+import { actOnNews, askKeyOf, type AskLeft, type CarryFiling, pickUpAsk, type CarryIO, type ChaseIO, type NewsIn, type Outbox, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "./carry_run.ts";
 
 const b = (en: string, zh = en) => ({ en, zh });
 type Row = Awaited<ReturnType<CarryIO["docs"]>>[number];
@@ -250,4 +250,95 @@ Deno.test("a letter code can't fully place is read by Odelia before the owner is
   const h = fake();
   const held = await actOnNews({ ...n, asks: [], held: true }, h.io);
   assert(held.route === "ask_owner" && !h.log.some((l) => l.startsWith("run ")));
+});
+
+/* ------------------------------ the paper that was missing arrives (pickUpAsk) ------------------------------ */
+
+const bare: WsState = { business: b("Tea House LLC"), apps: [{ id: "hp", name: b("Health permit", "卫生许可"), agency: b("County health", "县卫生局") }], docs: [], facts: [] } as WsState;
+const waiting: CarryFiling = { ...filing, status: "needs_info" };
+const asked = "2026-10-28T12:00:00Z";
+const left = (x: Partial<AskLeft> = {}): AskLeft => ({ key: "f1:rfi:m1", at: asked, kind: "rfi", confidence: 0.95, by: "thread", asks: ["A copy of the lease"], messageId: "m1",
+  subject: "Request for information", replyTo: "clerk@sccgov.org", replyToAgency: true, source: "odelia", ...x });
+const later = "2026-10-29T09:00:00Z";
+const pick = (t: ReturnType<typeof fake>, x: Partial<AskLeft> = {}, f: CarryFiling = waiting, state: WsState = bare) => pickUpAsk(f, left(x), { state, today: "2026-10-29", now: later, holdMinutes: 10, io: t.io });
+
+Deno.test("pick-up: the lease the agency asked for comes in after the question, and the answer goes as the business's agent with it", async () => {
+  // the first pass: no lease, so the owner was asked
+  const first = fake({ docs: [] });
+  const r0 = await actOnNews(news({ f: filing, state: bare, kind: "rfi", asks: ["A copy of the lease"], replyTo: "clerk@sccgov.org", replyToAgency: true, subject: "Request for information" }), first.io);
+  assertEquals(r0.route, "ask_owner");
+  // then the owner uploads it (or texts it): nobody says "I sent it"
+  const t = fake({ docs: [row("d9", "Lease 2026.pdf", { created_at: later })] });
+  const p = await pick(t);
+  assertEquals(p, { picked: true, via: "answer", route: "send_as_agent", files: ["Lease 2026.pdf"] });
+  assertEquals(t.out.length, 1);
+  assertEquals([t.out[0].to, t.out[0].in_reply_to, t.out[0].dedupe], ["clerk@sccgov.org", "m1", "rfi:f1:rfi:m1"]);
+  assertEquals(t.out[0].attachments, [{ name: "Lease 2026.pdf", path: "w1/d9/Lease 2026.pdf" }]);
+  const u = t.log.find((l) => l.startsWith("update Odelia is answering County health"))!;
+  assert(/"Lease 2026\.pdf"/.test(u) && /10 minutes/.test(u) && /Undo/.test(u) && /nothing more for you to do/.test(u));
+  // the filing already waits on the agency: no second "Action needed"
+  assert(!t.log.some((l) => l.startsWith("quiet ") || l.startsWith("status ")));
+  // the next sweep sees the same file: once
+  assertEquals(await pick(t), { picked: false, why: "seen" });
+  assertEquals(t.out.length, 1);
+});
+
+Deno.test("pick-up: nothing new, a file from before the question, the agency's own PDF, or a filing no longer waiting: nothing happens", async () => {
+  for (const docs of [[], [row("d1", "Lease 2026.pdf", { created_at: "2026-10-27T00:00:00Z" })], [row("d2", "Lease 2026.pdf", { created_at: later, source: "agency" })]]) {
+    const t = fake({ docs });
+    assertEquals(await pick(t), { picked: false, why: "nothing new" });
+    assertEquals(t.log.length, 0);
+  }
+  const t = fake({ docs: [row("d9", "Lease 2026.pdf", { created_at: later })] });
+  assertEquals(await pick(t, {}, { ...filing, status: "accepted" }), { picked: false, why: "not waiting" });
+  // a reply for this application already waits on the owner's tap: theirs to send, never a second one
+  const card = { ...bare, approvals: [{ id: "a1", kind: "send", app: "hp" }] } as WsState;
+  assertEquals(await pick(t, {}, waiting, card), { picked: false, why: "a reply is waiting for approval" });
+  assertEquals(t.out.length + t.log.length, 0);
+});
+
+Deno.test("pick-up: a photo whose name says nothing is opened against what's missing, and drafted for the owner's tap", async () => {
+  const t = fake({ docs: [row("d9", "IMG_2041.jpg", { created_at: later })] });
+  const p = await pick(t, { asks: ["Floor plan showing the seating"] });
+  assertEquals(p, { picked: true, via: "read", files: ["IMG_2041.jpg"] });
+  assertEquals(t.out.length, 0);
+  const run = t.log.find((l) => l.startsWith("run Reading what you added for County health"))!;
+  assert(/"IMG_2041\.jpg"/.test(run) && /review_documents/.test(run) && /draft_message/.test(run) && /clerk@sccgov\.org/.test(run) && /never ask again/.test(run) && /Never file, pay or send/.test(run));
+  // a paper Odelia drafted herself is never read as the owner's answer
+  const a = fake({ docs: [row("d8", "Cover letter.pdf", { created_at: later, source: "agent", path: "w1/agent/cover.pdf" })] });
+  assertEquals(await pick(a, { asks: ["Floor plan showing the seating"] }), { picked: false, why: "it answers none of it" });
+  // with no plan or the day's cap, nothing claims to be read
+  const n = fake({ docs: [row("d9", "IMG_2041.jpg", { created_at: later })], start: false });
+  assertEquals(await pick(n, { asks: ["Floor plan showing the seating"] }), { picked: false, why: "no run could start" });
+});
+
+Deno.test("pick-up: part of it came, so the owner sees only what is left; a signature is never taken from a file name", async () => {
+  const t = fake({ docs: [row("d9", "Lease 2026.pdf", { created_at: later })] });
+  const p = await pick(t, { asks: ["A copy of the lease", "Signed affidavit of ownership"] });
+  assertEquals(p, { picked: true, via: "left", files: ["Lease 2026.pdf"] });
+  assertEquals(t.out.length, 0);
+  const u = t.log.find((l) => l.startsWith("update Odelia has Lease 2026.pdf. Still needed for the health permit"))!;
+  assert(/Signed affidavit of ownership/.test(u) && !/A copy of the lease/.test(u));
+});
+
+Deno.test("pick-up: a letter kept only in part is read before anything goes; a portal ask is corrected on the portal", async () => {
+  const t = fake({ docs: [row("d9", "Lease 2026.pdf", { created_at: later })] });
+  const p = await pick(t, { partial: true, words: "Request for information\n\nPlease send a copy of the lease and" });
+  assertEquals([p.picked, (p as { route?: string }).route], [true, "read"]);
+  assertEquals(t.out.length, 0);
+  assert(t.log.some((l) => l.startsWith("run Answering County health") && /draft one reply to clerk@sccgov\.org/.test(l)));
+  const portal = fake({ docs: [row("d9", "Lease 2026.pdf", { created_at: later })] });
+  const q = await pickUpAsk({ ...waiting, channel: "portal" }, left({ key: "f1:deficiency:portal:j7", kind: "deficiency", by: "portal", messageId: "portal:j7", replyTo: null, replyToAgency: false, subject: undefined, source: "agency_page" }),
+    { state: bare, today: "2026-10-29", now: later, holdMinutes: 10, io: portal.io });
+  assertEquals((q as { route?: string }).route, "resubmit");
+  assert(portal.log.some((l) => /request_filing_approval/.test(l)) && portal.out.length === 0);
+});
+
+Deno.test("pick-up: the question's key read back", () => {
+  const id = "0b9f2c1e-1111-4222-8333-944455556666";
+  assertEquals(askKeyOf(`carry-ask:${id}:rfi:<abc@mail.gov>`), { key: `${id}:rfi:<abc@mail.gov>`, filing: id, kind: "rfi", messageId: "<abc@mail.gov>" });
+  assertEquals(askKeyOf(`carry-ask:${id}:deficiency:portal:j7`)?.messageId, "portal:j7");
+  assertEquals(askKeyOf(`carry-draft:${id}:rfi:m1`), null);
+  assertEquals(askKeyOf(`carry-ask:${id}:approved:m1`), null);
+  assertEquals(askKeyOf(`carry-ask:${id}:rfi:${"x".repeat(200)}`), null);   // cut at 200: the thread id may be wrong
 });

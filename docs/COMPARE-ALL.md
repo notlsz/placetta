@@ -947,3 +947,31 @@ The founder: "steal and make it 9.5". What was taken, where, and the honest scor
 | Odelia emails before each renewal, from 90 days out | Duet | Finances, government dues card | 9 | Tax dates in the same emails |
 | Help improve Odelia, opt-in, no model training | Muse | Settings, Data controls | 9 | |
 | Link and Shop Pay | Muse | Settings, Wallet | 6.5 | Stripe's and Shopify's payments for agents (founder applies) |
+
+## 7. Alven's services, done for the tenant (Dec 16)
+
+Read on 2026-12-16: [alven.ai](https://alven.ai/). Alven is "the AI property manager": it works for the landlord, inside
+the landlord's system of record, at its own stated $10 a unit a month. Placetta's customer sits across the table: the
+brand that rents the unit, or the franchisor whose stores do. So each service was built from that side. None of them is
+a new tool; each is a built-in playbook (src/skillsBuiltin.ts) over tools Odelia already has, a role (src/roles.ts), a starter
+on Work ("The rest of a store's life", src/Work.tsx) and a line on the landing (`#life`, site/index.html).
+
+| Alven, for the landlord | Placetta, for the tenant | Where | What still waits for the owner |
+|---|---|---|---|
+| Leasing | Lease desk: reads the lease against the licenses (use clause, signage, hours, what the landlord must sign), and puts every lease date on the calendar | `lease-desk`, role `lease` | Sending anything to the landlord. Not legal advice; a lawyer signs off on the lease itself |
+| Maintenance | Repairs desk: who must fix it under the lease, whether the work needs a permit, quotes from contractors whose licenses she checked on the state board's site | `store-repairs`, role `repairs` | Booking and paying the contractor |
+| Rent delinquency | Rent and fees desk: rent, common-area charges, royalties, agency fees and taxes on one calendar, a warning before each, the cure prepared when one is late | `rent-and-dues`, role `dues` | Every payment |
+| Move-out | Closing manager: every license cancelled or transferred in order, final returns, the record for the deposit | `close-a-store`, role `closing` | Each cancellation and filing |
+| Accounting | Books to filings: sales, payroll and income read from the connected apps into the returns and renewals priced by them | `books-to-filings`, role `books` | Each filing. Odelia is not an accountant |
+| Asset management | Portfolio manager: the next 12 months of lease dates, renewals and inspections across every store, ranked by risk | `portfolio-review`, role `portfolio` | Nothing is sent; it is a report |
+| Compliance | Already the product: licenses, renewals, inspections | Licenses, Stores | Filing and paying |
+| Tasks, memory ("Committed to memory"), approvals, analytics, chat, email, phone, Telegram | Already there: Work, `remember`, the approval sheet, Headquarters and reports, the channels in docs/CHANNELS.md | | |
+
+Not built: AppFolio (a landlord's system; our customers keep their stores in Toast, Square, Shopify and their own
+ledgers, which are already connected). Not copied: Alven's words or its pricing page.
+
+Score on this slice, out of 10, beside Alven's own page: coverage of a store's life 9 (Alven covers a unit's life for
+its owner at 9), depth of each job 7 (playbooks over general tools; Alven's leasing and delinquency are wired into
+AppFolio's ledger, ours read the lease and the bank feed), proof 2 (no customer has run them yet). What would lift it:
+a lease abstract saved as a record with its own screen, and rent schedules read from the lease into the calendar
+without a prompt.

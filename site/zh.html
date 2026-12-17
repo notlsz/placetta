@@ -47,7 +47,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=c6b81e5ad4">
+<link rel="stylesheet" href="/landing.css?v=c915cdb25a">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -297,6 +297,23 @@ body .edge + .vdemo{margin-top:56px!important}
   <div class="ctr">
     <div class="sh"><h2 class="h2" id="rdH" data-i18n="rd.h">从一份懂您行业的计划开始。</h2><p class="sub" data-i18n="rd.sub">每份计划列出该行业在该城市需要办理的申请，均来自各机构官网。打开一份，或在页面顶部输入您的业务。</p></div>
     <div class="rd-g" id="rdG"></div>
+  </div>
+</section>
+
+<!-- ======================= THE WHOLE LIFE OF A STORE (land19, Dec 16): the eight jobs Odelia does, from opening to closing. The lease, repairs, rent and fees, the books and closing are the jobs a property manager's AI (Alven) does for a landlord, done here for the tenant; each runs a built-in playbook (src/skills.ts). ======================= -->
+<section class="sec lf19 rv" data-rv="up" id="life" aria-labelledby="lfH">
+  <div class="ctr">
+    <div class="sh"><p class="hv-k" data-i18n="lf.k">Odelia 能做什么</p><h2 class="h2" id="lfH" data-i18n="lf.h">从第一张许可，到最后一天。</h2><p class="sub" data-i18n="lf.sub">在门店的整个生命周期里，Odelia 站在您这一边。未经您批准，绝不提交、付款或发送。</p></div>
+    <ul class="lf19g">
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 14v12.5h22V14"/><path d="M4 13l2.5-7.5h19L28 13"/><path d="M4 13a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M13 26.5V20h6v6.5"/></svg><h3 data-i18n="lf.1h">开店</h3><p data-i18n="lf.1p">新店所需的每项执照，用机构自己的表格填写，按正确顺序提交。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 16a10 10 0 0 1-17.3 6.8"/><path d="M6 16A10 10 0 0 1 23.3 9.2"/><path d="M24 4v5.5h-5.5"/><path d="M8 28v-5.5h5.5"/></svg><h3 data-i18n="lf.2h">续期</h3><p data-i18n="lf.2p">盯住每个到期日，在到期前备好每项续期。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="18" height="22" rx="2.5"/><path d="M12 6V4h8v2"/><path d="M11.5 17.5l3.2 3.2 6-6.4"/></svg><h3 data-i18n="lf.3h">检查</h3><p data-i18n="lf.3p">按机构自己的清单让门店做好准备，并整改每一项被指出的问题。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="21" r="5.5"/><path d="M15 17L27 5"/><path d="M22 10l3.5 3.5"/><path d="M18.5 13.5l2.5 2.5"/></svg><h3 data-i18n="lf.4h">租约</h3><p data-i18n="lf.4p">对照您的证照阅读租约，并把租约上的每个日期记入日历。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5.5a7 7 0 0 0-5.3 9.2l-8.3 8.3a2.8 2.8 0 0 0 4 4l8.3-8.3a7 7 0 0 0 9.2-5.3l-4.4 2.1-3.4-3.4 2.1-4.4a7 7 0 0 0-2.2-2.2Z"/></svg><h3 data-i18n="lf.5h">维修</h3><p data-i18n="lf.5p">找已核实执照的承包商，施工需要许可时一并办理。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22"/><path d="M11 4.5v5"/><path d="M21 4.5v5"/><path d="M12 20l3 3 5.5-5.5"/></svg><h3 data-i18n="lf.6h">租金与规费</h3><p data-i18n="lf.6p">租金、特许权使用费、政府规费和税款放在同一个日历上，到期前提醒。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5.5h15a3 3 0 0 1 3 3V27H10a3 3 0 0 1-3-3Z"/><path d="M7 24a3 3 0 0 1 3-3h15"/><path d="M12 10.5h8"/><path d="M12 14.5h5"/></svg><h3 data-i18n="lf.7h">账目</h3><p data-i18n="lf.7p">从您的应用读取销售、薪资和收入，填入相关的各项申报。</p></li>
+      <li><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 27H8.5A1.5 1.5 0 0 1 7 25.5v-19A1.5 1.5 0 0 1 8.5 5H18"/><path d="M14 16h13"/><path d="M22.5 11.5L27 16l-4.5 4.5"/></svg><h3 data-i18n="lf.8h">关店或迁址</h3><p data-i18n="lf.8p">按顺序注销或转移每一项证照，并留存取回押金所需的记录。</p></li>
+    </ul>
   </div>
 </section>
 
@@ -758,6 +775,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=2d0292a5ae" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=48c5d35560" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>
