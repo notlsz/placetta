@@ -290,3 +290,14 @@ switches on a notReady form (`supabase/functions/file/logic.ts` selfFileScope).
 3. Dump the proofs and run the reader on them; merge what it found into `scripts/eval/proof-log.json` and
    `src/forms/proofChecks.json` (or run `npm run proof:read`, which re-reads everything).
 4. `npm run test:lessons`: the eight "visa:" properties must hold.
+
+## A page for travellers (2026-12-16)
+
+The founder: "make a new page visas still under placetta but we can sell to tourists". `site/visas.html` (/visas),
+built by `scripts/seo/build.mjs` in the government page's kit. Its card answers "which visa" from
+`site/data/visas.json`, which `npm run site:visas` writes from this library (only routes current today; the build runs
+it, and `node scripts/visa-site.mjs --check` fails when the committed file names a route the library no longer
+vouches for). The count on the page is read from that file: 124 countries, not "170+", until 170 are verified.
+The page promises what is true: Odelia finds the route and prepares the application, the traveller submits on the
+government's portal. Open, and the founder's: a price for travellers (none is printed), and who answers a trip sent
+through the form (a row in plan_requests, source "visas"; nothing answers it automatically yet).
