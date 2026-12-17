@@ -40,6 +40,56 @@ engines is.
   (en, zh-CN, zh-Hant, zh-HK, zh-TW, zh-MO); adding the alternates doesn't re-date a page (`scripts/guides-day.mts`).
   Google Search Console is verified (DNS, 2026-12-07) and the sitemap index submitted.
 
+## Re-measured on 2026-12-17, and what changed
+
+The founder: "make our aeo, seo, and geo 100,000x better ... maximize our visibility and website traffic."
+
+| What | Reading |
+|---|---|
+| The brand in web search | "Placetta licenses permits" and `site:placetta.com` returned no Placetta page (one search tool, 23 and 15 results read). Ten days after the baseline, still not found |
+| The head queries | "what licenses do I need to open a restaurant in California": 11 of 17 results are Toast's, then sf.gov, 7shifts, Nolo, Otter. No Placetta page |
+| The site's structure | Every one of 15,937 pages is within four clicks of the home page; none of the indexed ones is deeper. Five pages have no link to them at all (`/partners.html`, `/refer.html`, `/giftcards.html`, and the two Chinese landings, which the language switch reaches by script) |
+| The GitHub repository, first for the brand on Dec 7 | Public, no description, and its homepage is still `https://placetta.vercel.app`: the address on the Vercel account that is blocked |
+
+On the page 9, being found 2: unchanged. What moved on the 17th is on the page, and it is the last of what the page
+can do. Three things were fixed, each found by reading the pages the way a searcher and an assistant would:
+
+- **Every state.** 23 states had a page; the registry held 8 to 36 quoted state filings for all 50. Now each state and
+  the District has its hub (51), and 32 more states have a page per business where the state itself licenses it: 60
+  indexed English pages (a restaurant where the registry holds the state's food licence, a retail store, a grocery
+  store), each built from `formsFor` with the state named and no city, saying the local filings come on top and
+  stating none. Importers', brands' and offices' filings read the same in every state, so they get no state page
+  beyond the 18 states that had them: fewer pages that each answer something.
+- **A number nobody owes.** Every state hub opened "The fixed government fees add up to about $2,290" (docs/LESSONS.md).
+- **Titles.** 1,472 form pages in each language (docs/LESSONS.md): the middle English title went from 76 characters
+  to 65 before the brand, cut-off titles from 117 to 1, lower-cased state names from 328 to 0.
+
+### What we decided not to build: "best of" pages that rank us first
+
+They are the page type ChatGPT cites most (Ahrefs, 26,283 cited URLs: 43.8% are lists), and that is why everyone
+built them. Then: Google began demoting sites built on self-ranked lists in January 2026, with SaaS sites losing 29
+to 49% of their visibility in weeks; and across 100 "best software" queries a brand that ranked itself first was
+left out of the AI answer that cited its page 69% of the time in June and 83% by September (Lily Ray, reported by
+Search Engine Land). The engines cite the list and recommend the brands the rest of the web covers. Schema markup,
+for the record, moved AI citations by nothing measurable in Ahrefs' test.
+
+So the rule: no page here ranks Placetta against others with Placetta on top. A comparison we publish names its
+sources, says when the other choice is the better one, and is something only we could have measured.
+
+### Where the next gain is, in order
+
+It is not on the site. Being recommended follows being covered by others:
+
+1. **Bing Webmaster Tools** (ChatGPT's and Copilot's search read Bing's index): sign in, "Import from Google Search
+   Console", done. Two minutes, the founder's account.
+2. **The GitHub repository's homepage and description** (above). One command, on the founder's yes.
+3. **The category's own lists, the ones other people write**: G2's "Business Filing and Licensing" category (105
+   products; our profile is in `SAME_AS`, and it needs real reviews from the customers on /customers), SourceForge's
+   and Slashdot's business filing listings (free to submit), and Startup Savant's "Best Business License Services"
+   (editorial: the pitch is the registry, 1,472 official forms each quoted from its agency, not an adjective).
+4. **One thing only we can publish**: /stats.html fills in at 20 real filings. Until then the registry itself is the
+   asset: a reporter or a city's economic development office can check any line against the agency's page.
+
 ## What waits on the founder
 
 1. Google Search Console and Bing Webmaster Tools: add `https://www.placetta.com`, choose the HTML tag method, paste
@@ -79,3 +129,7 @@ engines is.
 - 2026-12-07: baseline above. Step 3 of the re-measure was not run (no assistant accounts from here). Score against
   the companies in docs/COMPARE-ALL.md: what is on the page 9, being found 2.
 - 2026-12-07 (evening): Traditional Chinese pages shipped (above). Search Console verified by DNS; Bing Webmaster Tools being set up. Ranked list of 45 directories and listings with submission copy: /mnt/project-files/seo/listings.md (the project's shared folder, not the repo).
+- 2026-12-17: re-measured (above): still not found for the brand or a head query. On the page: a hub for every state,
+  60 state pages where the state licenses the business, the fee total nobody owes removed, form titles rewritten.
+  Decided against self-ranked "best of" pages, with the evidence. Score: on the page 9.3, being found 2.
+

@@ -279,12 +279,26 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   // answer first, the shared filings in a table, each city's own in another, and never an indexed copy of another page
   const stateBiz = [...pages.keys()].filter(f => /^site\/guides\/states\/[^/]+\/[^/]+\.html$/.test(f));
   check(`${stateBiz.length} business-in-a-state guides`, stateBiz.length >= 100 && pages.has("site/guides/states/california/restaurant.html"));
+  // Dec 18: every state has its hub (27 had the registry's filings and no page), and no hub adds up fees nobody pays
+  // together ("The fixed government fees add up to about $2,290" summed an LLC's and a corporation's formation).
+  const hubs = [...pages.keys()].filter(f => /^site\/guides\/states\/[a-z-]+\.html$/.test(f));
+  check(`a hub for every US state and the District (${hubs.length})`, hubs.length === 51, hubs.length);
+  const summed = hubs.filter(f => /fees add up/.test(pages.get(f)));
+  check("no state hub adds up the fees of filings no one business files together", !summed.length, summed.slice(0, 4).join(" | "));
+  // a food business's page in a state with no city guide lists the state's own food filing, or isn't built
+  const bare = stateBiz.filter(f => /\/(restaurant|coffee-shop|bakery)\.html$/.test(f) && !/id="cities"[^>]*>[\s\S]*?<table/.test(pages.get(f).slice(Math.max(0, pages.get(f).indexOf('id="cities"')))) && pages.has(f.replace(/[^/]+$/, "retail-store.html"))
+    && (() => { const ids = h => [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]); const a = ids(pages.get(f)), r = new Set(ids(pages.get(f.replace(/[^/]+$/, "retail-store.html")))); return a.every(x => r.has(x)); })());
+  check("a restaurant's page in a state with no city guide has a food filing a store doesn't", !bare.length, bare.slice(0, 4).join(" | "));
   const sb = {}; const sbNote = (k, f) => { (sb[k] ??= []).push(f); };
   const sbSeen = new Map();
   for (const f of stateBiz) {
     const h = pages.get(f), b = bodyOf(h), dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
     if (words < 20 || words > 90) sbNote("state guide: opening answer is a 20-90 word passage", `${f} (${words})`);
-    if ((b.match(/<table/g) ?? []).length < 2) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    // a state with no full city guide (Dec 18) has the shared filings' table alone, and says the local ones come on top
+    const statewide = !/id="cities"[^>]*>[\s\S]*?<table/.test(b.slice(b.indexOf('id="cities"') - 1 >= 0 ? b.indexOf('id="cities"') : b.length));
+    if ((b.match(/<table/g) ?? []).length < (statewide ? 1 : 2)) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    if (statewide && !/Local filings depend on the address and come on top of these\./.test(b)) sbNote("state guide: one with no city table says the local filings come on top", f);
+    if (statewide && /\bcount(y|ies)\b/i.test(dek)) sbNote("state guide: one with no city table never says county (Louisiana has parishes, Alaska boroughs)", f);
     if (!/<a href="\/guides\/[^/"]+\/[^/"]+\.html">/.test(b)) sbNote("state guide: links to its city guides", f);
     const alt = (h.match(/<link rel="alternate" hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
     if (!alt || !existsSync(fileFor(alt))) sbNote("state guide: has its Chinese page", f);
@@ -305,6 +319,28 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     if (m.has(ti)) sameTitle.push(`${f} = ${m.get(ti)}`); else m.set(ti, f);
   }
   check("no two indexed guide pages in a language share a title", sameTitle.length === 0, `${sameTitle.length}: ${sameTitle.slice(0, 4).join(" | ")}`);
+  // Dec 17: the plan box under every page opened "This guide covers the city", on a state's page, a form's and an answer's too
+  const cityLine = [...pages.keys()].filter(f => /^site\/guides\/(states|forms|answers|business|permits)\//.test(f) && /This guide covers the city/.test(pages.get(f)));
+  check("only a city's pages say the guide covers the city", !cityLine.length, `${cityLine.length}: ${cityLine.slice(0, 3).join(" | ")}`);
+  // Dec 18: a form page's title is what a person types. Until then it led with the form's official name: half the
+  // English ones ran past 87 characters, 117 were cut off mid-name ("Food handler card (Rules of the Albuquerque Food
+  // Service and Retail Ordinance, Part 16(B), each food…: how to file it") and 328 put a state's name in lower case
+  // ("How to file the washington business license").
+  {
+    const un = x => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const ft = [...pages].filter(([f]) => /^site\/guides\/forms\/[^/]+\.html$/.test(f)).map(([f, h]) => [f, un((h.match(/<title>([^<]*) \| Placetta<\/title>/) ?? [])[1] ?? "")]);
+    const len = ft.map(([, x]) => x.length).sort((a, b) => a - b), median = len[len.length >> 1];
+    check(`form titles: the middle one fits a result line (${median} characters)`, median <= 68, median);
+    const cut = ft.filter(([, x]) => x.includes("…"));
+    check("form titles: almost none is cut off", cut.length <= 3, `${cut.length}: ${cut.slice(0, 3).map(x => x[0]).join(" | ")}`);
+    const low = ft.filter(([, x]) => /^[a-z]/.test(x) || /^How to file the [a-z]/.test(x));
+    check("form titles: none starts in lower case or lowers a proper noun", !low.length, low.slice(0, 3).map(x => x.join(": ")).join(" | "));
+    const cite = ft.filter(([, x]) => /^[^:]*\b(Ordinance|Part \d+\(|\d+ M\.R\.S\.|§)/.test(x));
+    check("form titles: none leads with a statute's citation", !cite.length, cite.slice(0, 3).map(x => x.join(": ")).join(" | "));
+    const zt = [...pages].filter(([f]) => /^site\/guides\/zh\/forms\/[^/]+\.html$/.test(f)).map(([f, h]) => [f, un((h.match(/<title>([^<]*) \| Placetta<\/title>/) ?? [])[1] ?? "")]);
+    const enFirst = zt.filter(([, x]) => /^[A-Za-z][A-Za-z ,.'()/&-]{24,}[：:]/.test(x));
+    check("Chinese form titles lead with the Chinese name, not the form's English one", !enFirst.length, `${enFirst.length}: ${enFirst.slice(0, 3).map(x => x.join(": ")).join(" | ")}`);
+  }
   // Until Dec 9 (bug hunt): Los Angeles County's and Orange County's air permit pages shared a description; 40 Chinese
   // form pages had a title with no Chinese in it, cut off after the form's long English name; and 102 form pages in each
   // language said "Where it applies: ORC" (or LOU, SNHD, MOCO, JAL, EU, BD, CA-ON, CH-BE), a library code where a place's name goes.

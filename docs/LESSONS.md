@@ -13870,3 +13870,47 @@ its name isn't a place's name; withRoster and listsToStart read only checked job
 - When one field from another company's app is checked, check every field typed by the same people that reaches the
   model or the record.
 - A label is checked for its shape as well as by the detector: the detector misses what is short.
+
+## 2026-12-17: every state's page said its fees "add up to about $2,290", a sum no business pays
+
+**What happened.** Each state hub opened with "The fixed government fees add up to about $2,290" (California; $3,778
+for Texas). The number was the sum of every state filing the registry holds there: an LLC's formation and a
+corporation's, an out-of-state company's registration, a nonprofit's. No business files all of them, so nobody owes
+it. It sat in the first sentence of 23 pages, in each page's description and in its structured data, which is exactly
+where an assistant takes a figure from. Found while building the hubs for the other 27 states, when Wyoming's came out
+at $1,150 for a state whose LLC costs $100.
+
+**Why.** `feeLine` was written for a guide, where the list is what one business files and the sum is its bill. The hub
+reused it over a list that is a catalogue. The code was right about arithmetic and wrong about what the list was.
+
+**The fix.** A hub says "Which of them apply depends on the company and what it does." and gives no total. `test:seo`
+fails on a state hub that says "fees add up".
+
+**Rules.**
+- A total is stated only over things one filer pays together. Over a catalogue, say what decides which apply.
+- A number in a page's first sentence is the one that gets quoted. Read it as the answer to "how much?" before it ships.
+
+## 2026-12-17: 1,472 form pages were titled for the registry, not for the person searching
+
+**What happened.** A form page's title led with the form's official name: "Food handler card (Rules of the Albuquerque
+Food Service and Retail Ordinance, Part 16(B), each food…: how to file it". Half the English titles ran past 87
+characters, 117 were cut off mid-name, and 328 began "How to file the washington business license" (a helper lowered the
+first letter of a name that was a state's). Chinese pages led with the English form name. docs/growth/VISIBILITY.md had
+listed "4,370 titles are longer than 65 characters" under "Not changed", waiting for data from Search Console that
+never came. Meanwhile the plan box under every page said "This guide covers the city" on a state's page, a form's and
+an answer's.
+
+**Why.** The title was assembled from the fields the registry had, in the order it had them, and the only test was
+that no two matched. Nothing measured whether a person would type it. And a known weakness was parked behind a
+measurement nobody could take.
+
+**The fix.** The plain name, the place when the name doesn't carry it, what to do, and the official form only when it
+is short enough to be typed (FTB 3522). The middle English title is 65 characters, one is cut (Form 5472's own name),
+none starts in lower case. `test:seo` holds the middle length, the cut-off count, the case, that none leads with a
+statute's citation, that Chinese titles lead in Chinese, and that only a city's pages say they cover the city.
+
+**Rules.**
+- A title is written from the query: what it is called by the person looking, where, and what the page does about it.
+- Don't park a fix behind a measurement you can't take. If the flaw is visible on the page, it is measured.
+- Boilerplate that states a fact is checked on every kind of page it is printed on.
+

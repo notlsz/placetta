@@ -292,7 +292,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
 <nav class="crumbs wrap" aria-label="Breadcrumb"><ol>${o.crumbs.map(([n, p, to], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}"${to ? ` data-to="${to}"` : ""}>${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
 ${o.body}
 <section class="wrap helpful" data-helpful hidden><p>${l === "zh" ? "这一页对您有帮助吗？" : "Was this page helpful?"}</p><button type="button" class="hbtn">${l === "zh" ? "有帮助" : "Yes, it helped"}</button><span class="hcount" aria-live="polite"></span></section>
-${convert(l, o.ctx ?? {})}
+${convert(l, o.ctx ?? {}, o.kind)}
 </main>
 <a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>
 <footer class="foot"><div class="wrap">
@@ -308,13 +308,13 @@ ${convert(l, o.ctx ?? {})}
 }
 
 /** The one conversion on every page: the plan for your exact address, prefilled from the page. */
-function convert(l: L, c: Ctx) {
+function convert(l: L, c: Ctx, kind = "") {
   const city = c.place?.name[l] ?? "", biz = c.biz;
   const head = city ? (l === "zh" ? `获取您在${city}的门店专属方案` : `Get the plan for your ${biz ? biz.name.en : "business"} in ${city}`) : (l === "zh" ? "获取您的门店专属方案" : "Get the plan for your exact address");
   return `<section class="convert" id="get-plan"><div class="wrap">
 <div class="cv-copy">
 <h2>${esc(head)}</h2>
-<p>${l === "zh" ? "这份指南适用于整座城市。您的具体地址决定了所属的县、卫生辖区和分区规定。快哉按地址梳理每一项申请，用您的资料填好官方表格，添加截止日期，并交给您批准。" : "This guide covers the city. Your exact address decides the county, the health district and the zoning. Placetta maps every filing for it, fills the official forms from your details, adds the deadlines and puts them up for your approval."}</p>
+<p>${l === "zh" ? (city && kind !== "answer" ? "这份指南适用于整座城市。" : "") + "您的具体地址决定了所属的县、卫生辖区和分区规定。快哉按地址梳理每一项申请，用您的资料填好官方表格，添加截止日期，并交给您批准。" : (city && kind !== "answer" ? "This guide covers the city. " : "") + "Your exact address decides the county, the health district and the zoning. Placetta maps every filing for it, fills the official forms from your details, adds the deadlines and puts them up for your approval."}</p>
 <ul class="cv-points"><li>${l === "zh" ? "按地址列出的完整申请清单" : "The full list for your address, in filing order"}</li><li>${l === "zh" ? "逐行填好的官方表格" : "The official forms, filled line by line"}</li><li>${l === "zh" ? "续期和检查提醒" : "Renewal and inspection reminders"}</li></ul>
 </div>
 <form class="cv-form" data-lead method="post" novalidate>
@@ -585,9 +585,23 @@ const stateOf = (p: Place) => (p.country === "US" && p.state && US_STATES[p.stat
 const statePath = (code: string, l: L) => `${base(l)}/states/${slug(US_STATES[code].en)}.html`;
 const bizPath = (b: Biz, l: L) => `${base(l)}/business/${b.slug}.html`;
 const permitPath = (tp: Topic, l: L) => `${base(l)}/permits/${tp.slug}.html`;
-const stateForms = (code: string) => FORMS.filter(f => f.where === code && f.level === "state").sort((a, b) => a.order - b.order);
-/* a state hub when the state has state-level forms of its own to list */
-const STATE_HUBS = [...new Set(placesUsed.map(stateOf).filter(Boolean))].filter(code => stateForms(code).length >= 2).sort();
+/* The registry's own name for a state's filings, read from the state's name the way an address is (Louisiana's are
+   under LOU, since LA is Los Angeles). A state the registry reads as itself keeps its code. */
+const STATE_WHERE: Record<string, string> = Object.fromEntries(Object.keys(US_STATES).map(code => [code, placesOf(US_STATES[code].en).find(w => w !== "US" && FORMS.some(f => f.where === w && f.level === "state")) ?? code]));
+const stateForms = (code: string) => FORMS.filter(f => f.where === STATE_WHERE[code] && f.level === "state").sort((a, b) => a.order - b.order);
+/* A state hub when the state has state-level forms of its own to list. Every state, since Dec 18: until then only a
+   state with a city guide had one, and 27 states whose filings the registry holds (8 to 16 each, every one quoted from
+   its agency) had a page per form and no page of their own, so "how to register a business in Wyoming" had no answer. */
+const STATE_HUBS = Object.keys(US_STATES).filter(code => stateForms(code).length >= 2).sort();
+/* A state none of whose cities has a full guide: its pages are built from the registry's federal and state filings
+   alone, and say that the county's and city's come on top. */
+const stateCities = (code: string) => placesUsed.filter(p => stateOf(p) === code);
+const statePlace = (code: string): Place => ({ slug: slug(US_STATES[code].en), name: US_STATES[code], where: US_STATES[code].en, country: "US", state: code });
+/* The kinds of business such a state gets a page for: the ones whose licence is the state's or the town's to give, which
+   is what people ask by state ("licenses to open a restaurant in Wyoming"). An importer's or a brand's filings are
+   federal and read the same in every state, so 27 more pages each would be one page said 27 times: those keep the
+   state's hub. Fewer pages that each answer something beat more that don't (docs/growth/VISIBILITY.md, 2026-12-18). */
+const STATEWIDE_KINDS = new Set(["restaurant", "coffee-shop", "milk-tea-shop", "hot-pot-restaurant", "bakery", "dessert-shop", "grocery-store", "retail-store", "nail-salon", "hair-salon", "auto-repair-shop"]);
 const placeCrumbs = (p: Place, l: L): [string, string][] => [[UI.guides[l], base(l) + "/"], ...(STATE_HUBS.includes(stateOf(p)) ? [[US_STATES[stateOf(p)][l], statePath(stateOf(p), l)] as [string, string]] : []), [p.name[l], cityPath(p, l)]];
 const checkedBit = (forms: OfficialForm[], l: L) => { const d = checkedOf(forms); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
@@ -612,13 +626,32 @@ const formTitles: Partial<Record<L, Map<string, number>>> = {}, formDescs: Parti
    one of the state's city guides for that business shares, in order, then what each city adds, linking to its guide.
    Built only from filings already in the city guides: nothing is stated for a place no guide covers, and a state with
    fewer than two state filings of its own for the business gets no page. Two businesses whose filings match state-wide
-   and city by city share one indexed page (the others point to it), as the city guides do. */
+   and city by city share one indexed page (the others point to it), as the city guides do.
+   A state with no full city guide (Dec 18) gets the same page from the registry itself: the federal and state filings
+   the plan gives that kind of business for an address anywhere in the state (formsFor, the state named and no city),
+   with no city table. Nothing local is stated: the page says the county's and city's filings come on top. */
 type StateGuide = { code: string; biz: Biz; shared: OfficialForm[]; facts: Fact[]; cities: { g: Guide; local: OfficialForm[] }[] };
 const stateGuides: StateGuide[] = [];
 for (const code of STATE_HUBS) for (const biz of BUSINESSES) {
   const gs = guides.filter(g => stateOf(g.place) === code && g.biz === biz && !g.place.partial);
   // the District of Columbia is its one city: its city guide is already the page for the whole of it
-  if (!gs.length || code === "DC") continue;
+  if (code === "DC") continue;
+  if (!gs.length) {
+    // only where no city in the state has a full guide for any business: a state with one keeps the rule above
+    if (guides.some(g => stateOf(g.place) === code && !g.place.partial) || !STATEWIDE_KINDS.has(biz.slug)) continue;
+    const place = statePlace(code);
+    const statewide = (b: Biz) => formsFor({ segment: b.seg, where: place.where, needs: b.needs }).filter(f => f.level === "federal" || f.level === "state");
+    const shared = statewide(biz);
+    if (shared.filter(f => f.level === "state").length < 2) continue;
+    // A food business's page needs the state's own food filing. Where food is licensed by the county or the town and the
+    // registry holds no city there, the page would list a company, a tax account and an employer account and leave out
+    // the licence that makes it a restaurant: no page is built, as for any kind whose defining filing the library lacks.
+    if (biz.sector === "food") { const plain = new Set(statewide(BUSINESSES.find(b => b.slug === "retail-store")!).map(f => f.id)); if (shared.every(f => plain.has(f.id))) continue; }
+    const facts = factsFor(biz, place).filter(k => k.level === "federal" || k.level === "state");
+    if (biz.only && !biz.only(shared, facts, place)) continue;
+    stateGuides.push({ code, biz, shared, facts, cities: [] });
+    continue;
+  }
   const shared = gs[0].forms.filter(f => (f.level === "federal" || f.level === "state") && gs.every(g => g.forms.some(x => x.id === f.id)));
   if (shared.filter(f => f.level === "state").length < 2) continue;
   // what an official page says differs for this kind of business, where every city guide in the state carries it
@@ -717,17 +750,43 @@ ${sourcing(l)}
   }
 
   /* a page per official form */
-  // "Food establishment approval: how to file the food establishment approval" says it twice: when the form's own name
-  // is the filing's name, the title names it once, with where it applies
+  /* The title is what a person types, then where, then what the page does (Dec 18). Until then it led with the form's
+     official name ("Food handler card (Rules of the Albuquerque Food Service and Retail Ordinance, Part 16(B), each
+     food…: how to file it"): half the English titles ran past 87 characters, 117 were cut off mid-name, and 328 began
+     "How to file the washington business license", a state's name in lower case. Nobody searches a statute's citation.
+     Now: the plain name, the place when the name doesn't carry it, what to do, and the official form when it is short
+     enough to be something people type (FTB 3522, Form SS-4). Chinese pages lead with the Chinese name. */
+  const formPlace = (f: OfficialForm, l: L) => (l === "zh" ? where(f, l).replace(/全国$/, "") : where(f, l).replace(/, national$/, "").replace(/^US federal$/, "US"));
+  const sayIt = (name: string) => {
+    const head = name.replace(/\s*\(.*$/, "");
+    if (/\bapplication\b/i.test(head)) return "how to apply";
+    if (/\b(registration|account|membership|enrol?lment)\b/i.test(head)) return "how to register";
+    if (/\b(licen[sc]es|permits|certificates|cards|approvals|clearances|bonds)\b/i.test(head)) return "how to get them";
+    if (/\b(licen[sc]e|permit|certificate|card|approval|clearance|bond)\b/i.test(head) || /\b(insurance|coverage|policy)$/i.test(head)) return "how to get it";
+    return "how to file it";
+  };
   const formPlainTitle = (f: OfficialForm, l: L) => {
-    const name = t(f.title, l);
-    const w = (x: string) => new Set(x.toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff ]/g, " ").split(/\s+/).filter(y => y.length > 2));
-    const a = w(f.form), b = w(name);
-    let same = f.form === name;
-    if (a.size && b.size) { let n = 0; for (const x of a) if (b.has(x)) n++; same = n / Math.min(a.size, b.size) >= 0.6; }
-    return same
-      ? (l === "zh" ? `${name}办理指南（${where(f, l)}）` : `How to file the ${lower1(name)} (${where(f, l)})`)
-      : (l === "zh" ? `${f.form}：${name}办理指南` : `${f.form}: how to file the ${lower1(name)}`.length > 100 ? `${f.form}: how to file it` : `${f.form}: how to file the ${lower1(name)}`);
+    const name = t(f.title, l), place = formPlace(f, l);
+    // "Washington business license" carries its place; "Washington State" and "City of Los Angeles" are still it
+    const core = place.replace(/ State$| County$|^City of |^County of /g, "");
+    const has = (x: string) => name.toLowerCase().includes(x.toLowerCase());
+    const named = has(core) || (l === "zh" && has(core.replace(/[州市县省]$/, "")));
+    // the official form, when it is a thing people type and the name doesn't already say it
+    const tag = f.form.length <= 24 && !/[()]/.test(f.form) && !has(f.form) && !f.form.toLowerCase().includes(name.toLowerCase()) && /[A-Za-z0-9]/.test(f.form) ? f.form : "";
+    if (l === "zh") {
+      const bits = [named ? "" : place, tag].filter(Boolean);
+      const full = `${name}办理指南${bits.length ? `（${bits.join("，")}）` : ""}`;
+      return full.length <= 60 ? full : `${name}办理指南${named ? "" : `（${place}）`}`;
+    }
+    const withPlace = (x: string) => (named ? x : x.endsWith(")") ? `${x}, ${place}` : `${x} (${place})`);
+    // a name past a line's length: its form number first when it has one (Form 5472), else without the official
+    // name it carries in brackets ("... in Florida (Application by Foreign Corporation for Authorization to ...)")
+    const long = withPlace(name).length > 95;
+    if (long && tag) return `${tag}: ${withPlace(name)}`;
+    const lead = long ? withPlace(name.replace(/\s*\((?:[^()]|\([^()]*\))*\)$/, "")) : withPlace(name);
+    const title = `${lead}: ${sayIt(name)}`;
+    if (tag && `${title} (${tag})`.length <= 86) return `${title} (${tag})`;
+    return title.length <= 75 ? title : lead;
   };
   // The page cut a long title at its end, so a Chinese page whose form has a long English name kept only the English
   // (40 pages read with no Chinese at all), and a place added to tell two titles apart could be cut off again. The cut
@@ -746,7 +805,9 @@ ${sourcing(l)}
     // Nine states call it "Application for Certificate of Authority (foreign limited liability company)" and fifteen
     // "Workers' compensation policy": the same title on different pages tells a search engine they are one page (102
     // pages in 35 groups, Dec 7). A title another form's page would also carry says where it applies.
-    const title = fitTitle(f, l, (formTitles[l]!.get(plain) ?? 0) > 1 && !plain.includes(where(f, l)) ? (l === "zh" ? `${plain}（${where(f, l)}）` : `${plain} (${where(f, l)})`) : plain);
+    // (Dec 18: the title names its place already unless the form's name does, so what tells two apart then is the form.)
+    const twin = (formTitles[l]!.get(plain) ?? 0) > 1, at = formPlace(f, l), own = clipTitle(f.form, 44);
+    const title = fitTitle(f, l, !twin ? plain : !plain.includes(at) ? (l === "zh" ? `${plain}（${at}）` : `${plain} (${at})`) : (l === "zh" ? `${plain}（${own}）` : `${plain} (${own})`));
     // Los Angeles County's and Orange County's air permits (one district, two pages) had the same description: a
     // description another form's page would also carry says where it applies, as the title does.
     const plainDesc = formDesc(f, l), desc = (formDescs[l]!.get(plainDesc) ?? 0) > 1 ? (l === "zh" ? `${where(f, l)}：${plainDesc}` : `${where(f, l)}: ${plainDesc}`) : plainDesc;
@@ -867,19 +928,26 @@ ${sourcing(l)}
   }
 
   /* hubs by US state: the state's own filings, then its cities */
+  // The line used to end "The fixed government fees add up to about $2,290": the sum of every filing the state has, an
+  // LLC's and a corporation's formation and an out-of-state company's registration among them, which no one business
+  // pays. A number nobody owes, on the page an assistant quotes from. The hub says what decides which apply instead.
+  const whichApply = (l: L) => (l === "zh" ? "具体要办哪些，取决于公司类型和经营内容。" : "Which of them apply depends on the company and what it does.");
+  const fullCities = (ps: Place[]) => ps.some(p => !p.partial);
   for (const code of STATE_HUBS) {
-    const st = US_STATES[code][l], sf = stateForms(code), ps = placesUsed.filter(p => stateOf(p) === code);
+    const st = US_STATES[code][l], sf = stateForms(code), ps = stateCities(code);
     const title = l === "zh" ? `在${st}开店：州级执照、许可与登记` : `Opening a business in ${st}: state licenses, permits and registrations`;
-    const dek = l === "zh" ? `${st}的 ${sf.length} 项州级申请，以及 ${ps.length} 座城市的完整指南。${feeLine(sf, l)}` : `The ${sf.length} state-level filings in ${st}, and full guides for ${plural(ps.length, "city", "cities")} there. ${feeLine(sf, l)}`;
+    const dek = !ps.length
+      ? (l === "zh" ? `${st}的 ${sf.length} 项州级申请：各自的机构、办理方式、费用和官方链接。${whichApply(l)}地方一级的申请因地址而异，另行办理。` : `The ${sf.length} state-level filings in ${st}: the agency, how each is filed, the fee and the official link. ${whichApply(l)} Local filings depend on the address and come on top.`)
+      : l === "zh" ? `${st}的 ${sf.length} 项州级申请，以及 ${ps.length} 座城市的${fullCities(ps) ? "完整" : ""}指南。${whichApply(l)}` : `The ${sf.length} state-level filings in ${st}, and ${fullCities(ps) ? "full guides" : "guides"} for ${plural(ps.length, "city", "cities")} there. ${whichApply(l)}`;
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(sf, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(sf, l, "", false)}
 ${stateGuides.some(x => x.code === code) ? `<section class="more"><h2>${l === "zh" ? `${st}：按业务` : `By business in ${st}`}</h2><ul class="links">${stateGuides.filter(x => x.code === code).map(x => `<li><a href="${stateGuidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}</ul></section>` : ""}
-<section class="more"><h2>${l === "zh" ? `${st}的城市指南` : `City guides in ${st}`}</h2><ul class="links">${ps.map(p => `<li><a href="${cityPath(p, l)}">${esc(p.name[l])}</a></li>`).join("")}</ul></section>
+${ps.length ? `<section class="more"><h2>${l === "zh" ? `${st}的城市指南` : `City guides in ${st}`}</h2><ul class="links">${ps.map(p => `<li><a href="${cityPath(p, l)}">${esc(p.name[l])}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l)}
 </div></div>`;
     const ldc = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": ORIGIN + statePath(code, l) + "#page", name: title, description: dek, inLanguage: inLang(l), url: ORIGIN + statePath(code, l), isPartOf: { "@id": SITE_ID }, publisher: PUB, dateModified: TODAY,
-      about: { "@type": "State", name: st }, citation: [...new Set(sf.map(f => f.url))].map(u => ({ "@type": "CreativeWork", url: u })), hasPart: ps.map(p => ({ "@type": "CollectionPage", name: p.name[l], url: ORIGIN + cityPath(p, l) })) };
+      about: { "@type": "State", name: st }, citation: [...new Set(sf.map(f => f.url))].map(u => ({ "@type": "CreativeWork", url: u })), ...(ps.length ? { hasPart: ps.map(p => ({ "@type": "CollectionPage", name: p.name[l], url: ORIGIN + cityPath(p, l) })) } : {}) };
     write(statePath(code, l), page({ l, path: statePath(code, l), alt: statePath(code, o), title, desc: dek.slice(0, 300), body, ld: [ldc], kind: "topic",
       crumbs: [[UI.guides[l], base(l) + "/"], [st, statePath(code, l)]] }));
     urls.push({ path: statePath(code, l), alt: statePath(code, o), type: "hub" });
@@ -890,10 +958,16 @@ ${sourcing(l)}
     const st = US_STATES[x.code][l], biz = x.biz.name[l], n = x.shared.length, nc = x.cities.length, path = stateGuidePath(x, l), dup = dupState.get(x);
     const one = nc === 1 ? x.cities[0].g.place.name[l] : "";
     const title = l === "zh" ? `在${st}开${biz}需要哪些执照和许可` : `Licenses and permits to open ${an(biz)} ${biz} in ${st}`;
-    const answer = l === "zh"
+    const answer = !nc
+      ? (l === "zh" ? `在${st}开${biz}，无论开在哪里，都要办理 ${n} 项联邦和州级申请，之后还有所在地方政府的申请。以下按办理顺序列出这 ${n} 项的机构、办理方式和费用。`
+        : `${an(biz) === "an" ? "An" : "A"} ${biz} in ${st} files ${n} federal and state filings wherever it opens, then the local ones its address calls for. Here are those ${n} in the order they are filed, with the agency, how each is filed and the fee.`)
+      : l === "zh"
       ? `在${st}开${biz}，无论开在哪座城市，都要办理 ${n} 项联邦和州级申请，之后还有所在县、市各自的申请。以下按办理顺序列出这 ${n} 项的机构、办理方式和费用，${one ? `并列出${one}另需办理的申请` : `并列出 ${nc} 座城市各自另需办理的申请`}。`
       : `${an(biz) === "an" ? "An" : "A"} ${biz} in ${st} files ${n} federal and state filings wherever it opens, then its county's and city's own. Here are those ${n} in the order they are filed, with the agency, how each is filed and the fee, and what ${one || `each of ${plural(nc, "city", "cities")}`} adds.`;
-    const desc = l === "zh" ? `在${st}开${biz}要办理的 ${n} 项联邦和州级执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接，${one ? `并列出${one}另需办理的申请` : `并列出 ${nc} 座城市另需办理的申请`}。`
+    const desc = !nc
+      ? (l === "zh" ? `在${st}开${biz}要办理的 ${n} 项联邦和州级执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接。`
+        : `The ${n} federal and state licenses, permits and registrations ${an(biz)} ${biz} files in ${st}, in order, with the agency, how each is filed, the fee and the official link.`)
+      : l === "zh" ? `在${st}开${biz}要办理的 ${n} 项联邦和州级执照、许可和登记，按顺序列出机构、办理方式、费用和官方链接，${one ? `并列出${one}另需办理的申请` : `并列出 ${nc} 座城市另需办理的申请`}。`
       : `The ${n} federal and state licenses, permits and registrations ${an(biz)} ${biz} files in ${st}, in order, with the agency, how each is filed, the fee and the official link, and what ${one ? `${one} adds` : `${plural(nc, "city", "cities")} add`}.`;
     const dupLine = dup ? (l === "zh" ? `与<a href="${stateGuidePath(dup, l)}">${esc(dup.biz.name.zh)}</a>的申请完全相同。` : `The same filings as <a href="${stateGuidePath(dup, l)}">${esc(dup.biz.plural.en.toLowerCase())}</a>.`) : "";
     const also = alsoState.get(x) ?? [];
@@ -905,14 +979,20 @@ ${x.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(
     const th = (h: string) => `<th scope="col">${h}</th>`;
     const rows = x.cities.map(c => `<tr><th scope="row"><a href="${guidePath(c.g, l)}">${esc(c.g.place.name[l])}</a></th><td>${c.local.length ? c.local.map(f => esc(t(f.title, l))).join(l === "zh" ? "、" : ", ") : (l === "zh" ? "没有另需办理的申请" : "Nothing further")}</td><td>${c.g.forms.length}</td></tr>`).join("\n");
     const others = stateGuides.filter(y => y.code === x.code && y !== x);
+    // no full city guide in the state: say the local filings come on top, and state nothing about them
+    const partialHere = stateCities(x.code);
+    const citiesHtml = nc ? `<section class="glance" id="cities"><h2>${l === "zh" ? (one ? `${one}另需办理的申请` : `${st}各城市另需办理的申请`) : one ? `What ${one} adds` : `What each city in ${st} adds`}</h2><p>${l === "zh" ? "县和市的申请因地址而异。每座城市的完整清单见其指南。" : "County and city filings depend on the address. Each city's guide has its full list in order."}</p>
+<div class="tscroll"><table class="lines gl"><thead><tr>${th(l === "zh" ? "城市" : "City")}${th(l === "zh" ? "县、市另需办理" : "County and city filings")}${th(l === "zh" ? "申请总数" : "Filings in all")}</tr></thead><tbody>
+${rows}
+</tbody></table></div></section>`
+      : `<section class="glance" id="cities"><h2>${l === "zh" ? "地方一级的申请" : "Local filings"}</h2><p>${l === "zh" ? "地方一级的申请因地址而异，需在以上各项之外另行办理。" : "Local filings depend on the address and come on top of these."} ${partialHere.length
+          ? (l === "zh" ? `目前已核实的部分见：${partialHere.map(p => `<a href="${cityPath(p, l)}">${esc(p.name.zh)}</a>`).join("、")}。` : `What we have verified so far: ${partialHere.map(p => `<a href="${cityPath(p, l)}">${esc(p.name.en)}</a>`).join(", ")}.`)
+          : (l === "zh" ? `${st}目前还没有城市指南。` : `No city in ${st} has a guide here yet.`)}</p></section>`;
     const body = `${hero(title, answer, [...bitsFor(l, n), ...checkedBit(x.shared, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(x.shared, l, [esc(t(x.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
 ${factsHtml}${steps(x.shared, l)}
-<section class="glance" id="cities"><h2>${l === "zh" ? (one ? `${one}另需办理的申请` : `${st}各城市另需办理的申请`) : one ? `What ${one} adds` : `What each city in ${st} adds`}</h2><p>${l === "zh" ? "县和市的申请因地址而异。每座城市的完整清单见其指南。" : "County and city filings depend on the address. Each city's guide has its full list in order."}</p>
-<div class="tscroll"><table class="lines gl"><thead><tr>${th(l === "zh" ? "城市" : "City")}${th(l === "zh" ? "县、市另需办理" : "County and city filings")}${th(l === "zh" ? "申请总数" : "Filings in all")}</tr></thead><tbody>
-${rows}
-</tbody></table></div></section>
+${citiesHtml}
 <section class="more"><h2>${l === "zh" ? `${st}的其他业务` : `Other businesses in ${st}`}</h2><ul class="links">${others.map(y => `<li><a href="${stateGuidePath(y, l)}">${esc(y.biz.plural[l])}</a></li>`).join("")}<li><a href="${statePath(x.code, l)}">${l === "zh" ? `${esc(st)}的州级申请一览` : `Every state filing in ${esc(st)}`}</a></li><li><a href="${bizPath(x.biz, l)}">${l === "zh" ? `其他地区的${esc(x.biz.name.zh)}` : `${esc(x.biz.plural.en)} in other places`}</a></li></ul></section>
 ${sourcing(l)}
 </div>${rail(x.shared, l)}</div>`;
