@@ -3,6 +3,7 @@
 // thing either way. The monitor also queues portal checks, chases stale filings, books and moves inspections, and sends
 // the agency outbox once its undo window is over. All database and network work goes through CarryIO, so the rules are
 // tested without either (carry_run_test.ts).
+import { driveQueries } from "./asks.ts";
 import { actFor, answerAsks, answerMail, answerRoute, appealRoute, type BookingLite, bookingMail, chaseStep, type ChaseLogRow, confirmFromMail, inquiryMail, inspectionMoves,
   licenseMoment, oneQuestion, type MailKind, type MatchedBy, photoAuditPrompt, portalCheckDue, prepMessage, namesMore, type Profile, type ProfileDoc, type Hours, PRESENT } from "./carry.ts";
 
@@ -43,7 +44,44 @@ export type CarryIO = {
   agent(ws: string): Promise<{ name: string } | null>;
   /** Once per key (routine_runs): false when it was claimed already. */
   once(ws: string, key: string, day: string): Promise<boolean>;
+  /** The Google Drive or Dropbox an owner of the workspace connected, read with nobody signed in (integrations
+   *  drive_find, drive_take): files whose name holds the words, and one brought into Documents for the application.
+   *  Absent, or [] and null, when no owner connected a drive. */
+  drive?: {
+    find(ws: string, words: string): Promise<DriveFile[]>;
+    take(ws: string, file: DriveFile, appId: string): Promise<{ id: string; name: string; path: string; created_at: string } | null>;
+  };
 };
+export type DriveFile = { source: "gdrive" | "dropbox"; id: string; name: string; modified: string | null };
+const DRIVE_NAME: Record<DriveFile["source"], Bi> = { gdrive: B("Google Drive", "Google 云端硬盘"), dropbox: B("Dropbox", "Dropbox") };
+
+/** Before the owner is asked for a paper, the drive they connected: for each missing paper of a kind Odelia knows, the
+ *  newest file whose own name answers that ask (answerAsks, the same test a file in Documents passes) is brought into
+ *  Documents for the application. At most three files, once per news (its key). What came, by where it came from. */
+async function fromDrive(io: CarryIO, f: CarryFiling, key: string, today: string, missing: string[], prof: Profile): Promise<{ took: { name: string; path: string; source: DriveFile["source"] }[] }> {
+  const took: { name: string; path: string; source: DriveFile["source"] }[] = [];
+  const words = io.drive ? driveQueries(missing) : [];
+  if (!words.length || !(await io.once(f.workspace_id, `drive:${key}`.slice(0, 200), today))) return { took };
+  const found = new Map<string, DriveFile>();
+  for (const w of words) {
+    try { for (const x of await io.drive!.find(f.workspace_id, w)) if (x?.id && x.name && !found.has(`${x.source}:${x.id}`)) found.set(`${x.source}:${x.id}`, x); }
+    catch (e) { console.error("carry drive find", String((e as Error)?.message ?? e).slice(0, 120)); }
+  }
+  const have = new Set(prof.docs.map((d) => d.name.toLowerCase()));
+  const files = [...found.values()].filter((x) => !have.has(x.name.toLowerCase())).sort((a, b) => (b.modified ?? "").localeCompare(a.modified ?? ""));
+  const picked = new Set<DriveFile>();
+  for (const ask of missing) {
+    // the newest file whose name alone answers this ask, as if it were already in Documents for this application
+    const hit = files.find((x) => answerAsks([ask], { ...prof, facts: [], fields: [], docs: [{ id: "drive", name: x.name, path: "drive", app: f.app_id, at: x.modified ?? undefined }] }, f.app_id).answers.length > 0);
+    if (hit) picked.add(hit);
+    if (picked.size >= 3) break;
+  }
+  for (const x of picked) {
+    try { const d = await io.drive!.take(f.workspace_id, x, f.app_id); if (d) took.push({ name: d.name, path: d.path, source: x.source }); }
+    catch (e) { console.error("carry drive take", String((e as Error)?.message ?? e).slice(0, 120)); }
+  }
+  return { took };
+}
 
 export type NewsIn = {
   f: CarryFiling; state: WsState; kind: MailKind; confidence: number; by: MatchedBy | "portal"; today: string; now: string; holdMinutes: number;
@@ -126,8 +164,22 @@ export async function actOnNews(n: NewsIn, io: CarryIO): Promise<NewsOut> {
   }
   if (act.next === "answer") {
     const asks = (n.asks ?? []).filter(Boolean);
-    const prof = profileOf(n.state, f, await io.docs(f.workspace_id));
-    const { answers, missing, unread } = answerAsks(asks, prof, f.app_id);
+    let prof = profileOf(n.state, f, await io.docs(f.workspace_id));
+    let { answers, missing, unread } = answerAsks(asks, prof, f.app_id);
+    // a paper the workspace doesn't hold may be in the drive the owner connected: looked for there before they're asked
+    const drive = !n.held && missing.length ? await fromDrive(io, f, key, n.today, missing, prof) : { took: [] };
+    if (drive.took.length) {
+      prof = profileOf(n.state, f, await io.docs(f.workspace_id));
+      // a file from the drive answers by its name only: Odelia opens it before it goes (the right store, current, signed)
+      const came = new Set(drive.took.map((d) => d.path));
+      ({ answers, missing, unread } = answerAsks(asks, prof, f.app_id));
+      answers = answers.map((a) => (a.doc && came.has(a.doc.path) ? { ...a, check: true as const } : a));
+      const names = drive.took.map((d) => `"${d.name}"`).join(", "), where = DRIVE_NAME[drive.took[0].source];
+      await io.update({ workspace_id: f.workspace_id, kind: "filing", app_id: f.app_id, dedupe: `carry-drive:${key}`.slice(0, 200),
+        title: B(`Found in your ${where.en}: ${names}`, `在您的${where.zh}中找到：${names}`),
+        body: B(`${agency.en} asked for it about the ${lower(name.en)}, so Odelia brought it into Documents instead of asking you. She opens it to make sure it is the one they ask for before anything goes.`,
+          `${agency.zh}就${name.zh}要求提供此文件，Odelia 已将其导入"文件"，无需再问您。发送前她会打开核对是否正是对方所要的文件。`) });
+    }
     const agent = f.agent_auth ? await io.agent(f.workspace_id) : null;
     const said = n.held ? "" : (n.words ?? asks.join("\n"));
     const more = !n.held && (!!n.partial || !asks.length || unread.length > 0 || (!missing.length && !!n.words && namesMore(n.words, asks)));

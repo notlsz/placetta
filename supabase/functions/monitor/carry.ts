@@ -18,7 +18,7 @@ import { stageKey } from "./stage.ts";
 // @deno-types="../_shared/opening.d.ts"
 import { appealFor, deadlineFor, publishedDays, TIERS } from "../_shared/opening.js";
 import { agencyDomains, asksIn, fromDomain, govSender, readNews, type StatusRead } from "../_shared/carry.ts";
-import { actOnNews, type AppLite, askKeyOf, type AskLeft, type CarryFiling, type CarryIO, type ChaseIO, type NewsIn, pickUpAsk, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "../_shared/carry_run.ts";
+import { actOnNews, type AppLite, askKeyOf, type AskLeft, type CarryFiling, type CarryIO, type ChaseIO, type DriveFile, type NewsIn, pickUpAsk, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "../_shared/carry_run.ts";
 
 type Bi = { en: string; zh: string };
 type Env = (k: string) => string | undefined;
@@ -98,6 +98,26 @@ export function carryIO(admin: SupabaseClient, start: Start): CarryIO {
       const { data } = await admin.from("routine_runs").upsert({ workspace_id: ws, routine_id: key.slice(0, 200), day }, { onConflict: "workspace_id,routine_id,day", ignoreDuplicates: true }).select("routine_id");
       return !!data?.length;
     },
+    drive: driveIO(admin),
+  };
+}
+
+/** The drive an owner connected, read for a paper an agency asks for (integrations drive_find and drive_take, with the
+ *  monitor key: only a Google Drive or Dropbox an owner of the workspace connected, docs/SECURITY.md). */
+function driveIO(admin: SupabaseClient): CarryIO["drive"] {
+  const url = Deno.env.get("SUPABASE_URL");
+  if (!url) return undefined;
+  let key = "";
+  const call = async <T>(body: Record<string, unknown>): Promise<T | null> => {
+    if (!key) { const { data } = await admin.rpc("monitor_key"); key = typeof data === "string" ? data : ""; }
+    if (!key) return null;
+    const res = await fetch(`${url}/functions/v1/integrations`, { method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    if (!res?.ok) { await res?.body?.cancel(); console.error("carry drive", body.action, res?.status ?? "unreachable"); return null; }
+    return (await res.json().catch(() => null)) as T | null;
+  };
+  return {
+    async find(ws, words) { return (await call<{ files?: DriveFile[] }>({ action: "drive_find", workspace_id: ws, query: words }))?.files ?? []; },
+    async take(ws, file, appId) { return (await call<{ document?: { id: string; name: string; path: string; created_at: string } }>({ action: "drive_take", workspace_id: ws, kind: file.source, file_id: file.id, app_id: appId }))?.document ?? null; },
   };
 }
 
