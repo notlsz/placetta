@@ -192,8 +192,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: Alameda County's and San Francisco's health permits,
-  then Miami's and Henderson's licence pages with WebFetch. Done: San Mateo County's health permit (2026-12-15:
+  build-out, not a licence that renews: off this list. Next: San Francisco's health permit,
+  then Miami's and Henderson's licence pages with WebFetch. Done: Alameda County's health permit (2026-12-17:
+  yearly, on the Environmental Health Department's billing page, "Annual Permit Fees are non-refundable and
+  non-transferrable to new owners or new locations.", the page naming food and beverage establishments first among
+  the programs it bills; its plan check guide, food FAQ, fee schedule and change of ownership guide state no term,
+  and no page gives a day, so Odelia asks for the one printed on the permit); San Mateo County's health permit (2026-12-15:
   yearly; the plan review FAQ is gone, and its sentence stands on the county's plan check page, "another invoice
   will be sent to you for the annual health permit fee", with no full stop; no page gives a day, so Odelia asks for
   the one printed on the permit); California's
@@ -252,15 +256,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   answers a reader that isn't a person with a "Request Access" page: not read there. The same document (89 FR 88128)
   is on the Government Publishing Office's site, where the sentence was read on 2026-12-09, and the note cites that.
   A Federal Register rule is cited at govinfo.gov from now on (docs/LESSONS.md, 2026-12-09).
-- Five rows on two sites answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page
+- Three rows on one site answer "not found" and are named in `KNOWN_MOVED` (scripts/lessons-properties.ts); a page
   that joins it is found at its new address, one or two a run, and taken off the list. Open the site's home page
-  first. California's Department of Public Health rebuilt its site (2026-12-15): the Processed Food Registration page
-  and its FAQ (`ca-cdph-pfr`, `kind:ca-wholesale-bakery`) answer "Page Not Found" at their old addresses (curl got no
-  connection before), the new addresses look like cdph.ca.gov/ceh/dfdcs/..., and the site's robots.txt now reads
-  "Disallow: /" for every reader, so the new pages were not looked for by curl: not read. A search still lists only
-  the old addresses, and WebFetch answers them from a stored copy with no date, which is not a reading. Both rows
-  stand on their WebFetch days (2026-10-18 and 2026-10-21) and stop being claimed 90 days after unless a person
-  hands over the new address (see "Waiting on the founder"). Seychelles's visitor's permit page (`visa-sc-visitor-permit`
+  first. California's Department of Public Health's two rows came off on 2026-12-17: the Processed Food Registration
+  page and its FAQ (`ca-cdph-pfr`, `kind:ca-wholesale-bakery`) now forward from their old addresses to the rebuilt
+  site's (cdph.ca.gov/ceh/dfdcs/fdbprograms/foodsafetyprogram/processedfoodregistration/ and .../pfrfaqs/), the
+  site's robots.txt answers not-found, and both sentences were read there by curl. Still to do: point the library's
+  citations of the old CDPH addresses (src/forms/proof.ts, kindFacts.ts, local-us.ts, filingSign.json,
+  src/plan/preview.ts, two eval files) at the new ones, each read first. Seychelles's visitor's permit page (`visa-sc-visitor-permit`
   and its two `visa:` rows, last seen 2026-12-13) hasn't moved: on 2026-12-15 every page under ics.gov.sc answered
   "ERROR 404 - Not Found!" while the home page still linked them; re-read it at its own address when the site is
   back. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
@@ -333,11 +336,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
-- California's processed food registration (2026-12-15): CDPH rebuilt its site and its robots.txt turns every
-  automated reader away, so no run may look for the page's new address. Open cdph.ca.gov in a browser, find the
-  Processed Food Registration page and its FAQ, and paste into a task their two addresses and the sentence on each
-  that says who needs the registration; a run records them as read by a person. Without it the two rows stop being
-  claimed in mid-January and the plan names who to ask instead.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -374,6 +372,34 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-17, the fixing task (00:48 UTC): a site going into maintenance was read as 31 moved pages, and the reader
+  now looks again before it says so; nothing in the walk stopped. No watch or walk issue open; CI was green on main
+  at the start (8f3cc78fe, the newest run). The sweep and its coverage check held before and after the change (484
+  places, 11 kinds, 5,324 plans, baseline met). 4 of 14 schedules late: the heartbeat 2.4 h, the hourly watch and
+  the log export 4.8 h, the sentinel 3.8 h; the watch's two checks were run here. The re-read (dated 2026-12-16,
+  the day on the reader's clock): 2,522 sources, 2,384 found with curl, 42 by WebFetch and 12 in a browser on their
+  listed days, 84 not read this run and carried on their last-seen day. Arizona's Corporation Commission answered
+  404 at six addresses mid-run (31 sentences), 503 "under maintenance" at every address minutes later, and was back
+  within the hour: all 31 read again, none lost. The reader now asks a page that answered not found once more when
+  the run ends (`last_look`, scripts/eval/proof-read.py), and lists it as moved only if it is still not found;
+  lesson and property added (docs/LESSONS.md, 2026-12-17). California's two processed food rows came off
+  `KNOWN_MOVED` and off "Waiting on the founder": the old addresses now forward to the rebuilt site's pages, its
+  robots.txt answers not-found, and both sentences were read by curl. Three rows stay behind a not-found page
+  (Seychelles's visitor's permit). Mississippi's row is carried still. Widened by one renewal rule: Alameda
+  County's health permit, yearly ("Annual Permit Fees are non-refundable and non-transferrable to new owners or new
+  locations.", on the Environmental Health Department's billing page, found by the re-read's curl); no page gives
+  the day, so Odelia asks for the one printed on the permit. "Production probe failing" (#263) and "Quality sweep"
+  (#270) stay open from yesterday's runs; neither job has run since, and the probe's fix is still the first item
+  of Open work, not changed here for the reason given there. Every suite passed on main and again with the change:
+  sectors, agent (4,127), lessons (716 properties), home, smart, edges, invariants, jurisdictions, registry,
+  accuracy, 919 deno tests, the type check, the build, the leak check, test:seo and test:ci-local; the guides,
+  their dates and the sitemaps were rebuilt. Twenty-three commits from other sessions landed during the run (the
+  visas page, Odelia's Tasks, land18 and land19) and CI went red on main with them (63678d6e0, `test:edges`; the
+  deploys were skipped). Fixed on the merged tree, each as its check names it: two phone rules in site/visas.css
+  written before the rules they change, so they never applied (the shortcuts are 40px high on a phone now and the
+  figures 68px, looked at at 375, 768 and 1280: nothing runs off); "café" beside a `\b` in src/start.ts, which
+  never matched; and two imports of `./ideas` beside `Ideas.tsx` that name their extension now. The merged tree
+  then passed test:ci-local (68 suites, test:site-links and test:crash among them), 943 deno tests and the build.
 - 2026-12-15, Odelia's Tasks (branch odelia/tasks-live, not on main): the Work tab became the Tasks panel
   (src/TasksPanel.tsx), so the walk's `odelia-work` flow follows it: the line that hands Odelia a task, Important and
   Can wait, each kind of row opened in place (what needs the owner, a job split across stores with each store's bot, a

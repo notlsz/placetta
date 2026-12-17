@@ -13543,6 +13543,29 @@ Cantonese in Traditional characters). The tests listed the words the writer thou
 fillers, its tests in Traditional and Cantonese), and its tests say every stop in Simplified, Traditional and
 Cantonese, with the particles people end them with.
 
+## 2026-12-17: a site on its way into maintenance answered 404 first, and 31 Arizona sentences were listed as moved
+
+**What happened.** The fixing task's re-read (the 00:48 UTC run) reached Arizona's Corporation Commission while its
+site was going down for maintenance. Six addresses (the Business Services FAQ, the two fee schedules, the expedite
+instructions) answered 404, for 31 sentences found on them earlier the same day; the home page still answered, so
+the reader's whole-site check called them moved pages, "find where each moved". Asked by hand a few minutes after
+the run, every address on azcc.gov answered 503 with "The requested service is temporarily unavailable. It is either
+overloaded or under maintenance."; within the hour the pages were back, every sentence in place. Nothing had moved.
+No plan changed (a carried sentence stays claimed on its last-seen day), but the commit would have named 31 pages
+to look for, and `npm run test:lessons` ("moved pages: ... found again before the commit") would have stopped it.
+
+**Why.** The reader judges a page on the one moment it asks. The whole-site rule (2026-12-11) asks the home page,
+which holds when a site is fully down, and not when it is halfway: a site being taken down or brought back serves
+some addresses and not others for a few minutes. A run takes most of an hour, and never looked back.
+
+**The fix.** `last_look` in scripts/eval/proof-read.py: when the run ends (two minutes later at the least), each
+page that answered 404 or 410 for a sentence found there before is asked once more, its home page too. Found: read
+today. Answering anything else now (a 503, a wall, no answer, the home page gone as well): carried in those words,
+not listed as moved. Still not found with the home page up, or a real page without the sentence: left as it was,
+for someone to find where it went.
+
+**Rule.** One answer from a site is one moment of it. Before a reader says something lasting about a page (moved,
+gone, changed), it asks again later in the same run, and says the lasting thing only if both answers agree.
 ## 2026-12-16: she had never read an agency's real page, and the first one she read she got wrong
 
 **What happened.** The founder, shown Spectre on a practice form: "cannot just use a fake thing to work on". Every
@@ -13636,3 +13659,39 @@ src/skills.ts exports the same `BUILTIN`. agent-run stands 11 KB under its line 
   else is run, and again before the push. Read push.sh's first result before waiting for its last.
 - Words in bulk (playbooks, tables, copy in two languages) go in a data file that packs, never in a file with functions.
 - 11 KB is not room. The next table of words needs its own room found first.
+
+## 2026-12-16 (night): a second recipe for hidden text, where the site already had one
+
+**What happened.** The government and services pages' new boxes each carry a label for screen readers. It was hidden
+with `clip-path:inset(50%)`; the landing hides the same kind of label with `clip:rect(0 0 0 0)` (`.sr`). The fit check
+reads `clip` as hidden and not `clip-path`, so it reported the label's words running out of a 1px box on six page
+states. Found before the push, by reading every line of the fit check.
+
+**Why.** A new recipe was written from memory for something the site already does one way.
+
+**The fix.** `.gv-sr` uses the landing's recipe.
+
+**Rule.** Before writing a utility (hidden text, a clamp, a reset), search the site's styles for the one in use and
+copy it: the checks know that one.
+
+## 2026-12-16 (night): asked to make a page clear, it was made longer
+
+**What happened.** The founder asked for the government page to be "exceptional and clear", pitched to the agency:
+why, what it does, why us. Three parts were added (the three answers, the guarantee, a field in the hero) and none
+of the thirteen was taken away, so the page went from 10,563px to 11,819px at 1280. An hour later he wrote: "make it
+shorter. instead of so long. short, sharp, concise." It is seven parts and 5,081px now. A push of the long page was
+30 minutes of checks that had to be stopped.
+
+**Why.** Each existing part had been asked for once, so cutting one felt like undoing his request, and adding felt
+safe. But the new parts said the same things as the old ones in fewer words, which is the definition of a part to cut.
+The page's height was never compared before and after.
+
+**The fix.** The short page (`GOV_SHORT` in scripts/seo/build.mjs), with the long parts kept behind `GOV_FULL`.
+`npm run test:seo` holds it at seven parts, seven questions and five required boxes.
+
+**Rules.**
+- A re-pitch replaces. When a new part says what an old part says, the old part goes in the same change.
+- Measure the page's height before and after. If "clearer" came out longer, it isn't done.
+- In one column, never give a picture `height:100%` inside an item that also holds words: the picture takes the whole
+  item's height and the words fall under the next one (the row of three pictures on a phone, seen in the first
+  screenshot). Give it its shape there, and fill the row only where the row is a shared grid.

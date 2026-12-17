@@ -1088,3 +1088,28 @@ its owner at 9), depth of each job 7 (playbooks over general tools; Alven's leas
 AppFolio's ledger, ours read the lease and the bank feed), proof 2 (no customer has run them yet). What would lift it:
 a lease abstract saved as a record with its own screen, and rent schedules read from the lease into the calendar
 without a prompt.
+
+## 8. The sample plan, the government page and the services page (Dec 16, evening)
+
+Read on 2026-12-16: [devin.ai/government](https://devin.ai/government), [devin.ai/guarantee](https://devin.ai/guarantee)
+and [Cognition's post on it](https://cognition.ai/blog/ai-guarantee) (credits when Devin delivers less than a customer
+paid for, to a stated ceiling). Structure taken, never their words.
+
+| What | From | Where | Score | What holds it under 9.5 |
+|---|---|---|---|---|
+| The sample plan as a route: each license a stop on one line, hollow, ringed, then ticked, the line inking in to the opening date; a phone shows the agency and the day approved in place of eight "Approved"s; Odelia is the cloud she is in the app | Linear's and Stripe's timelines; Sierra's restraint | site/index.html `#how`, landing.css land20 | 9 | Stills where Sierra and Devin show the product moving on its own; the left column on a desktop is half empty until the plan closes |
+| The hero's one field: a work email is a request | Devin's "Get a demo" | site/government.html | 9 | A booking link beside it (none is set) |
+| The three questions an agency asks, answered under the hero: why, what it does, why Placetta | Anthropic's three-column summaries | site/government.html | 9 | The "why" is reasoning, not a figure from a city's own records |
+| The guarantee in figures: up to $1,000,000 in service credits if Odelia falls short (the founder, 2026-12-16) | Cognition's guarantee for Devin | site/government.html `#why-*`, FAQ | 8 | Its terms aren't written yet; beside a $9,500 pilot the ceiling only means something on a larger contract; no city has signed |
+| The long form asks four things, not six, and its button says what it does | Sierra's demo form | site/government.html `#pilot-*` | 9 | |
+| Sixteen services for merchants in the US, numbered on the page itself, with the two prices the founder gave | Devin's and Anthropic's plain lists | site/services.html | 8.5 | No customer named for any of them; the box opens the store plan's questions, not one written for a seller |
+
+The same evening the founder asked for the government page "shorter ... short, sharp, concise". It is seven parts
+now, 5,081px tall at 1280 where the re-pitched page was 11,819: the hero, the three answers, the three pictures in one
+row, why Placetta (the price and the two weeks inside its four reasons), four US officials, six questions, and a form
+of four required boxes. The long page's parts are kept in scripts/seo/build.mjs behind `GOV_FULL`. Devin's government
+page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts).
+
+Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
+The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
+two is wrong, and a public buyer will check.

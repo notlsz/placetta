@@ -696,6 +696,23 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
 });
 
+// Placetta for government stays short (the founder, 2026-12-16: "make it shorter. instead of so long. short, sharp,
+// concise", an hour after a re-pitch that added three parts to thirteen and took none away). Seven parts in each
+// language, a form of four required boxes, and the questions in its structured data are the questions on the page.
+group("the government page is short", () => {
+  const h = read("site/government.html");
+  for (const l of ["en", "zh"]) {
+    const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
+    const parts = (art.match(/<section\b/g) ?? []).length, need = (art.match(/<input[^>]* required>/g) ?? []).length, qs = (art.match(/<details>/g) ?? []).length;
+    check(`${l}: seven parts at most`, at > 0 && parts > 3 && parts <= 7, `${parts} sections`);
+    check(`${l}: the hero's box and four boxes on the form are all a buyer must fill`, need === 5, `${need} required`);
+    check(`${l}: seven questions at most`, qs > 0 && qs <= 7, `${qs} questions`);
+  }
+  const ld = [...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "FAQPage");
+  const en = h.slice(h.indexOf('<article data-block="en"'), h.indexOf("</article>")), shown = [...en.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1].replace(/&amp;/g, "&"));
+  check("the questions in the structured data are the ones on the page", !!ld && ld.mainEntity.length === shown.length && ld.mainEntity.every((q, i) => q.name === shown[i]), `${ld?.mainEntity.length} listed, ${shown.length} shown`);
+});
+
 // The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
 // thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
 // rows are counted against the links here.

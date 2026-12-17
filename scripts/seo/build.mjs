@@ -146,7 +146,9 @@ function demoFill(html, i, get) {
     const m = d => d.toLocaleString("en-US", { month: "short", timeZone: "UTC" });
     return `${m(a)} ${a.getUTCDate()} to ${b.getUTCMonth() !== a.getUTCMonth() ? m(b) + " " : ""}${b.getUTCDate()}`; };
   const st = r => (r.blk ? "b" : "q");
-  const rows = PLAN.map((r, k) => `<div class="sp-row" id="ar${k}"><div class="sp-rn"><b>${r.n[i]}</b><small>${r.a[i]}</small></div><div class="sp-rs"><span class="sp-sx ${st(r)}" id="ap${k}" data-s="${st(r)}">${get("st." + st(r))}</span><small>${wk(r.w)}</small></div></div>`).join("");
+  // land20: each row is a stop on a line (the node), with the day its window ends beside the window itself
+  const end = w => { const b = new Date(W0 + (w[1] * 7 - 1) * 864e5); return i ? `${b.getUTCMonth() + 1}月${b.getUTCDate()}日` : `${b.toLocaleString("en-US", { month: "short", timeZone: "UTC" })} ${b.getUTCDate()}`; };
+  const rows = PLAN.map((r, k) => `<div class="sp-row" id="ar${k}"><i class="sp-nd" aria-hidden="true"></i><div class="sp-rn"><b>${r.n[i]}</b><small>${r.a[i]}</small></div><div class="sp-rs"><span class="sp-sx ${st(r)}" id="ap${k}" data-s="${st(r)}">${get("st." + st(r))}</span><small class="sp-rr">${wk(r.w)}</small><small class="sp-re">${end(r.w)}</small></div></div>`).join("");
   const steps = `<ol>${[1, 2, 3, 4].map(n => `<li data-n="${n}" class="q"><i></i><span>${get("vs." + n)}</span></li>`).join("")}</ol><div class="sp-pk"><span class="sp-pf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="sp-pt"><b>${get("itl.f1")}</b><small>${get("itl.m1")}</small></span><span class="sp-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>${get("f2.ok")}</span></span></div>`;
   html = html.replace('<div class="sp-win" id="spCard">', '<div class="sp-win asked go" id="spCard">')
     .replace(/<span id="appAsk">[^<]*<\/span>/, `<span id="appAsk">${esc1(get("app.ask"))}</span>`)
@@ -625,9 +627,24 @@ const GOV_Q = [
 const GOV = {
   en: {
     eye: "Placetta for government",
-    h1: "Help every business open sooner with AI built for government",
-    lead: "Odelia, Placetta's AI agent, checks each application against your own checklists before it's filed and answers applicants in their language. Your reviewers get complete files, and your counter gets fewer repeat questions.",
-    cta: "Start a pilot", cta2: "See services", proof: ["A 90-day pilot for one permit type", "Live in two weeks, nothing to install", "Half the fee depends on the result"],
+    h1: "Every application checked before it reaches your counter",
+    lead: "Odelia, Placetta's AI agent, checks each application against your own published checklists and answers applicants in their language, so your reviewers open complete files.",
+    cta: "Start a pilot", cta2: "See what it does", proof: ["Live in two weeks, nothing to install", "Half the fee is due only if returns fall", "Backed by up to $1 million in credits"],
+    quick: { label: "Work email", ph: "you@city.gov", btn: "Get a written quote", more: "Add your office's details" },
+    // the three questions a buyer in an agency asks, answered before anything else (the founder, 2026-12-16: "gear the
+    // pitch towards the government agency ... why? what can it do for them? why us?")
+    ans: [["Why", "An incomplete file costs your office twice.", "Once to send it back, and once to read it again. The check can happen before the file ever reaches you."],
+      ["What it does", "Checks every file against your own checklist.", "Odelia finds what's missing, explains it in the applicant's language and cites your page for every point."],
+      ["Why Placetta", "We're paid on the result, and we back it.", "Half the fee is due only if returns fall. If Odelia falls short, we fund up to $1 million in credits."]],
+    // the founder's guarantee (2026-12-16: "we have up to $1M USD in credits ... if we mess up", after Cognition's for
+    // Devin, which funds usage in credits when Devin delivers less than a customer paid for). Credits, never cash, and
+    // the measure is the agreement's own: this page states the ceiling and nothing it wasn't told.
+    why: { h: "Why Placetta.", h2: "If Odelia falls short, the cost is ours.", big: "$1,000,000", bigL: "in service credits, the most we fund",
+      p: "If Odelia falls short of what your office paid for, we fund your usage with service credits until she delivers, up to $1 million. What counts as falling short is written into your agreement and measured from your own records.",
+      items: [["Paid on the result", "A 90-day pilot for one permit type at $9,500. Half is due only if returns fall below your baseline."],
+        ["Nothing to install", "Odelia works from the pages you already publish. Live in two weeks, with no access to your permitting system."],
+        ["Your reviewers decide", "A person decides every application. Nothing is filed or sent without one."],
+        ["Your data stays yours", "Stored in the United States, never sold and never used to train AI models."]] },
     art: "Illustration: a noodle restaurant, its permits arriving approved",
     q: { h: "The people who run permits are putting AI to work.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source",
       rows: [["United States", "Mayor of San José, California, September 2025", "On San José's AI pilot for building permits, reported by Government Technology."],
@@ -648,6 +665,7 @@ const GOV = {
         ["secure", "IT and security", "Nothing to install or integrate", "Odelia works from the pages you already publish. The pilot needs no access to your permitting system.", ["Data stored in the United States", "Single sign-on and an exportable audit trail"], "Security status", "security"],
         ["buy", "Procurement and legal", "Small, fixed and tied to results", "A 90-day pilot at $9,500, under San Francisco's limit for buying directly. Half the fee is due only if returns fall.", ["A written quote and your vendor forms, done", "Nothing renews on its own"], "Pricing", "offer"]] },
     how: { h: "From application to approval,", h2: "your team gets its time back.", cap: "Illustration",
+      short: ["Applicants check their files against your checklists before they submit.", "Odelia explains each gap in the applicant's language and cites your page.", "A Monday report shows what applicants missed that week, by permit type."],
       steps: [["Your reviewers open complete files", "Applicants check their files against your published checklists before they submit. Odelia finds what's missing, like the make and model of each unit on an equipment list.", "How the pilot works", "steps"],
         ["Your counter hears fewer repeat questions", "Odelia explains each gap in the applicant's language, English or Chinese, and cites your page. When your rules don't settle it, she sends them to your counter.", "Read the FAQ", "faq"],
         ["You see what to fix, every Monday", "The Monday report shows what applicants missed that week, by permit type, and where two of your own pages disagree, so your team can fix the page behind it.", "Security status", "security"]],
@@ -682,23 +700,35 @@ const GOV = {
         ["What if she gets something wrong?", "Tell us and we fix it for every applicant after. Your team can email ours directly for the whole pilot."]]],
       ["3. Pricing and procurement", [["How do we buy it?", "Directly, in most cities. The pilot is $9,500 at most, under San Francisco's $20,000 limit for general services bought after three quotes. We'll send a written quote and complete your vendor forms."],
         ["What happens after 90 days?", "The pilot ends. You see the results against your baseline first, then decide whether to continue. Nothing renews on its own."],
-        ["What do you need from us?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."]]]] },
+        ["What do you need from us?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."],
+        ["What does the $1 million cover?", "If Odelia falls short of what your office paid for, we fund your usage with service credits until she delivers, up to $1 million. Credits pay for Placetta's services; they aren't cash. What counts as falling short is written into your agreement and measured from your own records."]]]] },
     form: { h: "Start a pilot in your office", p: "Tell us about your office and the permit type you'd start with. We'll reply with a written quote and a start date.",
+      next: ["A written quote and a start date, by email", "Your vendor forms, done", "Half the fee is due only if returns fall", "Backed by up to $1 million in credits"],
       alt: `Or email <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>.` },
     f: { first: "First name", last: "Last name", title: "Title", agency: "Agency or department", email: "Work email", phone: "Phone", place: "City and state", note: "Anything else", opt: "optional" },
     permitL: "Permit type to start", permits: [["restaurants", "Restaurants and food businesses"], ["retail", "Retail"], ["other", "Another type"]],
     volL: "Applications a month", vols: [["under-50", "Under 50"], ["50-200", "50 to 200"], ["200-500", "200 to 500"], ["over-500", "Over 500"]],
     langL: "Languages your applicants need", langs: [["en", "English"], ["zh", "Chinese"], ["es", "Spanish"], ["fil", "Filipino"], ["vi", "Vietnamese"], ["other", "Other"]],
     consent: "We'll only use this to reply about a pilot. We never sell it.",
-    submit: "Submit",
+    submit: "Start a pilot",
     msg: { sending: "Sending…", ok: "Thank you. We'll be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above." },
     end: { h: "Start with one permit type.", h2: "Bring Placetta to your government.", mail: "Email us" },
   },
   zh: {
     eye: "快哉政务版",
-    h1: "用为政府打造的 AI，<br>让每家企业更早开业",
-    lead: "快哉的 AI 代理 Odelia 在申请提交前，对照您自己的清单逐项检查，并用申请人的语言解答。审查员拿到完整的材料，窗口重复的问题也更少。",
-    cta: "开始试点", cta2: "查看服务", proof: ["一种许可类型，90 天试点", "两周上线，无需安装", "一半费用取决于结果"],
+    h1: "每一份申请，<br>递到您的窗口前都已检查",
+    lead: "快哉的 AI 代理 Odelia 对照您自己公布的清单逐项检查每一份申请，并用申请人的语言解答，审查员打开的就是完整的材料。",
+    cta: "开始试点", cta2: "看看它做什么", proof: ["两周上线，无需安装", "一半费用仅在退件减少时支付", "以最高 100 万美元的服务额度作保"],
+    quick: { label: "工作邮箱", ph: "name@agency.gov", btn: "获取书面报价", more: "补充您办公室的情况" },
+    ans: [["为什么", "一份不完整的材料，要让您的部门花两次功夫。", "退回一次，再审一次。这道检查可以在材料到您手上之前完成。"],
+      ["它做什么", "对照您自己的清单检查每一份材料。", "Odelia 找出缺漏，用申请人的语言说明，每一点都注明出自您的哪个网页。"],
+      ["为什么选快哉", "我们按结果收费，并为结果作保。", "一半费用只有在退件减少时才需支付。如果 Odelia 没有做到，我们提供最高 100 万美元的服务额度。"]],
+    why: { h: "为什么选快哉。", h2: "如果 Odelia 没有做到，成本由我们承担。", big: "100 万美元", bigL: "服务额度，我们承担的上限",
+      p: "如果 Odelia 交付的成果低于您所支付的费用，我们将以服务额度承担您的使用费用，直到她做到为止，最高 100 万美元。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。",
+      items: [["按结果付费", "一种许可类型的 90 天试点，价格 9,500 美元。一半费用只有在退件率低于您的基线时才需支付。"],
+        ["无需安装", "Odelia 只读取您已经公开的网页。两周上线，不需要接入您的许可系统。"],
+        ["决定权在审查员", "每一份申请都由人来决定。未经人工批准，不提交、不发送。"],
+        ["数据属于您", "存储在美国，绝不出售，也绝不用于训练 AI 模型。"]] },
     art: "示意图：一家面馆，各项许可陆续获批",
     q: { h: "主管许可审批的人，正在让 AI 投入工作。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源",
       rows: [["美国", "加州圣何塞市市长，2025 年 9 月", "谈圣何塞的建筑许可 AI 试点，由 Government Technology 报道。"],
@@ -719,6 +749,7 @@ const GOV = {
         ["secure", "信息技术与安全", "无需安装，无需对接", "Odelia 只读取您已经公开的网页。试点不需要接入您的许可系统。", ["数据存储在美国", "单点登录和可导出的审计记录"], "安全状况", "security"],
         ["buy", "采购与法务", "金额小、期限固定、按结果付费", "90 天试点，价格 9,500 美元，低于旧金山的直接采购上限。一半费用只有在退件减少时才需支付。", ["提供书面报价，并填写您的供应商表格", "到期不会自动续约"], "价格", "offer"]] },
     how: { h: "从申请到批准，", h2: "您的团队省下时间。", cap: "示意图",
+      short: ["申请人在提交前，对照您公布的清单检查材料。", "Odelia 用申请人的语言说明每一处缺漏，并注明出自您的哪个网页。", "周一报告按许可类型列出申请人本周缺了什么。"],
       steps: [["审查员打开的都是完整材料", "申请人在提交前对照您公布的清单检查材料。Odelia 会找出缺漏，比如设备清单上每台设备的品牌和型号。", "试点如何进行", "steps"],
         ["窗口听到的重复问题更少", "Odelia 用申请人的语言（英文或中文）说明每一处缺漏，并注明出自您的哪个网页。如果您的规定无法确定，她会请申请人到窗口咨询。", "查看常见问题", "faq"],
         ["每周一，看到该改进什么", "周一报告按许可类型列出申请人本周缺了什么，以及您自己的哪两个网页说法不一致，便于您的团队修改背后的网页。", "安全状况", "security"]],
@@ -753,19 +784,35 @@ const GOV = {
         ["如果她出错怎么办？", "告诉我们，我们会为之后的每一位申请人改正。整个试点期间，您的团队可以直接发邮件给我们的团队。"]]],
       ["3. 价格与采购", [["怎么采购？", "大多数城市可以直接采购。试点最多 9,500 美元，低于旧金山询价三家后直接采购一般服务的 20,000 美元上限。我们会提供书面报价，并填写您的供应商表格。"],
         ["90 天之后呢？", "试点结束。您先看到与基线对比的结果，再决定是否继续。不会自动续约。"],
-        ["需要我们做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"]]]] },
+        ["需要我们做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"],
+        ["100 万美元承担的是什么？", "如果 Odelia 交付的成果低于您所支付的费用，我们将以服务额度承担您的使用费用，直到她做到为止，最高 100 万美元。服务额度用于抵扣快哉的服务，不是现金。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。"]]]] },
     form: { h: "在您的办公室开始试点", p: "介绍一下您的办公室，以及想先从哪种许可开始。我们会回复书面报价和开始日期。",
+      next: ["通过邮件回复书面报价和开始日期", "您的供应商表格由我们填写", "一半费用仅在退件减少时支付", "以最高 100 万美元的服务额度作保"],
       alt: `或发邮件至 <a href="mailto:support@placetta.com?subject=Government%20pilot">support@placetta.com</a>。` },
     f: { first: "名", last: "姓", title: "职务", agency: "机构或部门", email: "工作邮箱", phone: "电话", place: "城市和州", note: "其他说明", opt: "选填" },
     permitL: "先从哪种许可开始", permits: [["restaurants", "餐厅和食品企业"], ["retail", "零售"], ["other", "其他类型"]],
     volL: "每月申请数量", vols: [["under-50", "少于 50"], ["50-200", "50 至 200"], ["200-500", "200 至 500"], ["over-500", "超过 500"]],
     langL: "申请人需要的语言", langs: [["en", "英文"], ["zh", "中文"], ["es", "西班牙文"], ["fil", "菲律宾文"], ["vi", "越南文"], ["other", "其他"]],
     consent: "我们只用这些信息回复试点事宜，绝不出售。",
-    submit: "提交",
+    submit: "开始试点",
     msg: { sending: "正在发送…", ok: "谢谢，我们会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。" },
     end: { h: "从一种许可类型开始。", h2: "把快哉带到您的政府。", mail: "发邮件给我们" },
   },
 };
+/* Short, since 2026-12-16 (the founder, the same evening the page was re-pitched: "make it shorter. instead of so
+   long. short, sharp, concise."). Seven parts in place of thirteen: the hero, the three answers, the three pictures in
+   one row, why Placetta (the guarantee, with the price and the two weeks inside its four reasons), four officials, six
+   questions and a form of four boxes. The long page's parts (the numbered rows, the price with its map, the pilot's
+   three steps, the services, the teams, the security table, all eight officials, every question, the long form, the
+   closing line) are still written below: GOV_FULL = true brings them back. The questions the page shows are the
+   questions its structured data lists (govFaq), never more. */
+const GOV_FULL = false;
+const GOV_SHORT = ["hero", "answers", "trio", "why", "quotes", "faq", "form"];
+// the four officials on the short page: the ones who run permits in the United States, where the pilot is sold
+const GOV_Q_SHORT = [0, 2, 4, 6];
+// [group, question] in GOV[l].faq.groups: reviewers, the permitting system, where data is kept, how to buy, day 90, the $1 million
+const GOV_FAQ_SHORT = [[0, 4], [0, 3], [1, 0], [2, 0], [2, 1], [2, 3]];
+const govFaq = l => GOV_FULL ? GOV[l].faq.groups : [["", GOV_FAQ_SHORT.map(([a, b]) => GOV[l].faq.groups[a][1][b])]];
 const govBody = l => {
   const g = GOV[l], id = s => `${s}-${l}`, each = (a, f) => a.map(f).join("\n"), s = g.svc, h = g.how, r = g.roles;
   const field = (n, type, auto, req, full) => `<label${full ? ' class="gv-full"' : ""}><span>${g.f[n]}${req ? "" : ` <small>(${g.f.opt})</small>`}</span><input name="${n}" type="${type}" autocomplete="${auto}"${req ? " required" : ""}></label>`;
@@ -777,56 +824,79 @@ const govBody = l => {
     `<figure class="gv-vis gv-photo" data-cap="${h.cap}"><picture><source type="image/avif" srcset="/media/customers-sky.avif"><img src="/media/customers-sky.jpg" alt="" width="2000" height="833" loading="lazy" decoding="async"></picture><div class="gv-chat"><p class="gv-me" lang="zh-CN">${h.ask}${h.gloss ? `<small lang="en">${h.gloss}</small>` : ""}</p><div class="gv-od">${who}${h.ans.map(([t, lg]) => `<p lang="${lg}">${t}</p>`).join("")}<p class="gv-src">${h.src}</p></div></div></figure>`,
     `<figure class="gv-vis gv-sage" data-cap="${h.cap}"><img src="/img/gov/report-${l}.webp" srcset="/img/gov/report-${l}-600.webp 600w, /img/gov/report-${l}.webp 1200w" sizes="(min-width: 1024px) 50vw, 100vw" alt="${h.repAlt}" width="1200" height="960" loading="lazy" decoding="async"><p class="gv-say gv-tr"><b class="gv-who"><img src="/img/gov/svc-report.webp" alt="" width="320" height="320" loading="lazy" decoding="async">${h.rep}</b><span>${h.repSay}</span></p></figure>`,
   ];
-  return `<section class="gv-hero"><div class="gv-w gv-hero-in">
+  // the hero's one field: a work email is enough to start; the form at the foot asks the rest
+  const quick = `<form class="gv-quick" data-gov-quick novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}"><label><span class="gv-sr">${g.quick.label}</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="${g.quick.ph}" required></label><button class="gv-btn" type="submit">${g.quick.btn}</button><p class="gv-status" role="status" aria-live="polite"></p></form>`;
+  const ctas = to => `<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id(to)}">${to === "how" ? s.how : g.offer.b2}</a></div>`;
+  const quote = i => { const [flag, url, words, who] = GOV_Q[i]; return `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="en" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`; };
+  const sec = {
+    hero: `<section class="gv-hero"><div class="gv-w gv-hero-in">
 <div class="gv-hero-tx">
 <p class="gv-eye">${g.eye}</p>
 <h1>${g.h1}</h1>
 <p class="gv-lead">${g.lead}</p>
-<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("services")}">${g.cta2}</a></div>
+${quick}
+<p class="gv-also"><a class="gv-link" href="#${id("how")}">${g.cta2}${GV_GO}</a><a class="gv-link" href="#${id("pilot")}" data-gov-more hidden>${g.quick.more}${GV_GO}</a></p>
 <ul class="gv-proof">${g.proof.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul>
 </div>
 <figure class="gv-art"><img src="/img/gov/restaurant.webp" srcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" sizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" alt="${g.art}" width="1120" height="1078" fetchpriority="high" decoding="async"></figure>
-</div></section>
-<section class="gv-sec"><div class="gv-w">
-<div class="gv-head"><h2>${g.q.h} <span class="m">${g.q.h2}</span></h2><p class="gv-sub">${g.q.p}</p></div>
-<div class="gv-quotes">
-${each(GOV_Q, ([flag, url, words, who], i) => `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="en" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`)}
-</div>
-</div></section>
-<section class="gv-sec" id="${id("services")}"><div class="gv-w">
-<div class="gv-head"><h2>${s.h} <span class="m">${s.h2}</span></h2><div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("how")}">${s.how}</a></div></div>
-<div class="gv-bots">
-${each(s.items, ([k, t, p]) => `<div class="gv-bot"><span class="gv-tile"><img src="/img/gov/svc-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><div><h3>${t}</h3><p>${p}</p></div></div>`)}
-</div>
-</div></section>
-<section class="gv-sec"><div class="gv-w">
-<div class="gv-head"><h2>${r.h} <span class="m">${r.h2}</span></h2></div>
-<div class="gv-roles">
-${each(r.items, ([k, who, t, p, lines, lt, to]) => `<div class="gv-role"><img src="/img/gov/role-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><p class="gv-when">${who}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>`)}
-</div>
-</div></section>
-<section class="gv-sec" id="${id("how")}"><div class="gv-w">
+</div></section>`,
+    answers: `<section class="gv-sec gv-answers"><div class="gv-w">
+<ul class="gv-ans">
+${each(g.ans, ([k, t, p]) => `<li class="gv-an"><p class="gv-when">${k}</p><h2>${t}</h2><p>${p}</p></li>`)}
+</ul>
+</div></section>`,
+    // the short page: the three pictures in one row, a name and one line under each
+    trio: `<section class="gv-sec" id="${id("how")}"><div class="gv-w">
+<div class="gv-head"><h2><span class="m">${h.h}</span> ${h.h2}</h2></div>
+<ol class="gv-trio">
+${each(h.steps, ([t], i) => `<li>${pics[i]}<h3>${t}</h3><p>${h.short[i]}</p></li>`)}
+</ol>
+</div></section>`,
+    how: `<section class="gv-sec" id="${id("how")}"><div class="gv-w">
 <div class="gv-head"><h2><span class="m">${h.h}</span> ${h.h2}</h2></div>
 <ol class="gv-steps">
 ${each(h.steps, ([t, p, lt, to], i) => `<li class="gv-step"><div class="gv-step-tx"><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>${pics[i]}</li>`)}
 </ol>
-</div></section>
-<section class="gv-sec" id="${id("offer")}"><div class="gv-w gv-offer-in">
+</div></section>`,
+    why: `<section class="gv-sec" id="${id("why")}"><div class="gv-w">
+<div class="gv-head"><h2>${g.why.h} <span class="m">${g.why.h2}</span></h2>${ctas("faq")}</div>
+<div class="gv-why">
+<p class="gv-big"><b>${g.why.big}</b><span>${g.why.bigL}</span></p>
+<p class="gv-why-p">${g.why.p}</p>
+</div>
+<ul class="gv-reasons">
+${each(g.why.items, ([t, p]) => `<li><h3>${t}</h3><p>${p}</p></li>`)}
+</ul>
+<p class="gv-also gv-why-more"><a class="gv-link" href="/trust">${g.sec.btn}${GV_GO}</a><a class="gv-link" href="/ai.html">${g.sec.btn2}${GV_GO}</a></p>
+</div></section>`,
+    offer: `<section class="gv-sec" id="${id("offer")}"><div class="gv-w gv-offer-in">
 <div class="gv-map"><img src="/img/gov/us.svg" alt="${g.offer.map}" width="975" height="610" loading="lazy" decoding="async"></div>
 <div class="gv-offer-tx">
 <h2>${g.offer.h}</h2>
 <p>${g.offer.p}</p>
 <div class="gv-stats">${g.offer.stats.map(([a, t]) => `<p><b>${a}</b><span>${t}</span></p>`).join("")}</div>
-<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id("faq")}">${g.offer.b2}</a></div>
+${ctas("faq")}
 </div>
-</div></section>
-<section class="gv-sec" id="${id("steps")}"><div class="gv-w">
+</div></section>`,
+    steps: `<section class="gv-sec" id="${id("steps")}"><div class="gv-w">
 <div class="gv-head"><h2>${g.s2.h} <span class="m">${g.s2.h2}</span></h2></div>
 <ol class="gv-three">
 ${each(g.s2.steps, ([when, t, p, lines]) => `<li class="gv-st"><p class="gv-when">${when}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`)}
 </ol>
-</div></section>
-<section class="gv-sec" id="${id("security")}"><div class="gv-w gv-split">
+</div></section>`,
+    services: `<section class="gv-sec" id="${id("services")}"><div class="gv-w">
+<div class="gv-head"><h2>${s.h} <span class="m">${s.h2}</span></h2>${ctas("how")}</div>
+<div class="gv-bots">
+${each(s.items, ([k, t, p]) => `<div class="gv-bot"><span class="gv-tile"><img src="/img/gov/svc-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"></span><div><h3>${t}</h3><p>${p}</p></div></div>`)}
+</div>
+</div></section>`,
+    roles: `<section class="gv-sec"><div class="gv-w">
+<div class="gv-head"><h2>${r.h} <span class="m">${r.h2}</span></h2></div>
+<div class="gv-roles">
+${each(r.items, ([k, who, t, p, lines, lt, to]) => `<div class="gv-role"><img src="/img/gov/role-${k}.webp" alt="" width="320" height="320" loading="lazy" decoding="async"><p class="gv-when">${who}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><a class="gv-link" href="#${id(to)}">${lt}${GV_GO}</a></div>`)}
+</div>
+</div></section>`,
+    security: `<section class="gv-sec" id="${id("security")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${g.sec.h} <span class="m">${g.sec.h2}</span></h2><div class="gv-ctas"><a class="gv-btn gv-ghost" href="/trust">${g.sec.btn}</a><a class="gv-btn gv-ghost" href="/ai.html">${g.sec.btn2}</a></div></div>
 <div>
 <div class="gv-tblw"><table class="gv-tbl"><thead><tr><th scope="col">${g.sec.cols[0]}</th><th scope="col">${g.sec.cols[1]}</th></tr></thead><tbody>
@@ -834,44 +904,50 @@ ${each(g.sec.rows, ([c, on]) => `<tr><td>${c}</td><td class="${on ? "on" : "off"
 </tbody></table></div>
 <p class="gv-note">${g.sec.note}</p>
 </div>
-</div></section>
-<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
+</div></section>`,
+    quotes: `<section class="gv-sec"><div class="gv-w">
+<div class="gv-head"><h2>${g.q.h} <span class="m">${g.q.h2}</span></h2><p class="gv-sub">${g.q.p}</p></div>
+<div class="gv-quotes">
+${each(GOV_FULL ? GOV_Q.map((_, i) => i) : GOV_Q_SHORT, quote)}
+</div>
+</div></section>`,
+    faq: `<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${g.faq.h}</h2></div>
 <div>
-${each(g.faq.groups, ([gh, qs]) => `<div class="gv-faq-g"><h3>${gh}</h3>${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`)}
+${each(govFaq(l), ([gh, qs]) => `<div class="gv-faq-g">${gh ? `<h3>${gh}</h3>` : ""}${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`)}
 </div>
-</div></section>
-<section class="gv-sec" id="${id("pilot")}"><div class="gv-w gv-formw">
-<div class="gv-form-tx"><h2>${g.form.h}</h2><p>${g.form.p}</p><p class="gv-note">${g.form.alt}</p></div>
+</div></section>`,
+    form: `<section class="gv-sec" id="${id("pilot")}"><div class="gv-w gv-formw">
+<div class="gv-form-tx"><h2>${g.form.h}</h2><p>${g.form.p}</p><ul class="gv-next">${g.form.next.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><p class="gv-note">${g.form.alt}</p></div>
 <form class="gv-form" data-gov-form novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}">
 <div class="gv-fields">
 ${field("first", "text", "given-name", 1)}
 ${field("last", "text", "family-name", 1)}
-${field("title", "text", "organization-title", 1)}
-${field("agency", "text", "organization", 1)}
+${GOV_FULL ? field("title", "text", "organization-title", 0) + "\n" : ""}${field("agency", "text", "organization", 1)}
 ${field("email", "email", "email", 1)}
-${field("phone", "tel", "tel", 0)}
-${field("place", "text", "address-level2", 1, 1)}
-</div>
+${GOV_FULL ? field("phone", "tel", "tel", 0) + "\n" : ""}${field("place", "text", "address-level2", 0, 1)}
+</div>${GOV_FULL ? `
 <fieldset><legend>${g.permitL}</legend>${opts("permit", "radio", g.permits, "restaurants", "c1")}</fieldset>
 <fieldset><legend>${g.volL}</legend>${opts("volume", "radio", g.vols, null, "c4")}</fieldset>
-<fieldset><legend>${g.langL}</legend>${opts("langs", "checkbox", g.langs, null, "c3")}</fieldset>
+<fieldset><legend>${g.langL}</legend>${opts("langs", "checkbox", g.langs, null, "c3")}</fieldset>` : ""}
 <label class="gv-full"><span>${g.f.note} <small>(${g.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
 <p class="gv-note">${g.consent}</p>
 <div class="gv-send"><button class="gv-btn" type="submit">${g.submit}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
 </form>
-</div></section>
-<section class="gv-end"><div class="gv-w">
+</div></section>`,
+    end: `<section class="gv-end"><div class="gv-w">
 <h2><span class="m">${g.end.h}</span> ${g.end.h2}</h2>
 <div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="mailto:support@placetta.com?subject=Government%20pilot">${g.end.mail}</a></div>
-</div></section>`;
+</div></section>`,
+  };
+  return (GOV_FULL ? ["hero", "answers", "how", "why", "offer", "steps", "services", "roles", "security", "quotes", "faq", "form", "end"] : GOV_SHORT).map(k => sec[k]).join("\n");
 };
 infoPage({
   file: "site/government.html", path: "/government.html", title: "AI services for permit offices", titleZh: "面向许可部门的 AI 服务", type: "WebPage",
   desc: "Placetta for government: AI services for permit offices. Complete applications before they're filed, answers in the applicant's language, a Monday report for your team, and a 90-day pilot priced on results.",
   en: govBody("en"), zh: govBody("zh"), wide: true,
   headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="preload" as="image" href="/img/gov/restaurant.webp" imagesrcset="/img/gov/restaurant-560.webp 560w, /img/gov/restaurant.webp 1120w" imagesizes="(min-width: 1024px) 50vw, (min-width: 600px) 560px, 100vw" type="image/webp" fetchpriority="high">\n<script src="/government.js" defer></script>\n`,
-  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: GOV.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: govFaq("en").flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
 /* ------------------------------------------------------------ visas for travellers (site/visas.html)
@@ -1045,6 +1121,95 @@ infoPage({
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
+/* Services for merchants doing business in the United States (the founder, 2026-12-16: "we can also do", with his
+   list of sixteen in Chinese; the Chinese here is his, the English is the same lines in English). Prices are the two
+   he gave: ordinary licenses from $149, marketing from $990 a month for a small shop. Nothing else is priced, promised
+   by a date or counted. Dropshipping says "coming soon", as his list does. The note under the list says who does the
+   testing, the certifying and the insuring (accredited labs, certification bodies, licensed insurers): Placetta checks,
+   arranges and manages. No accounting, bookkeeping or tax filing: he left those off the menu (2026-12). The box sends
+   what the visitor types to the home page (/?ask=), which opens their plan with it, as every footer's box does.
+   Styles: site/government.css (the page is built from that page's parts). */
+const SVC = {
+  en: {
+    eye: "Services", h1: "Your brand, selling across America",
+    lead: "Sixteen services for merchants doing business in the United States, from the first license to the first hire. Tell us which one hurts most and we start there.",
+    ask: "What do you need?", ph: "Which one do you need most?", btn: "Get my plan",
+    proof: ["Ordinary licenses from $149", "Marketing from $990 a month for a small shop", "Nothing filed or paid without your approval"],
+    h: "Sixteen services.", h2: "Start with the one that hurts most.",
+    items: [["Opening and compliance", "Business licenses, sales tax, product labels and marketplace rules.", "Ordinary licenses from $149"],
+      ["Payments", "Payment processing for high-risk categories, set up to keep your account from being frozen."],
+      ["Marketplaces", "Category approval and listing on Amazon and other platforms."],
+      ["Supply chain and logistics", "Finding and auditing factories, customs clearance and US warehousing. Dropshipping is coming soon."],
+      ["Marketing", "SEO, email, social media and creator partnerships.", "From $990 a month for a small shop"],
+      ["Brand", "Logo, packaging, brand story and product photos."],
+      ["Strategy and market intelligence", "What to sell and at what price, tariff and policy changes tracked, and which market is worth entering."],
+      ["New markets", "Local licenses, compliance and logistics for Canada, Europe and other markets."],
+      ["Company formation", "US company registration, EIN, bank account opening and a registered agent."],
+      ["Trademarks", "US trademark registration, Amazon Brand Registry and protection against copycat listings."],
+      ["Storefront", "Shopify store build, product page writing and Amazon listing optimization."],
+      ["Product liability insurance", "Coverage arranged with insurers to meet what marketplaces and retailers require."],
+      ["Visas", "Work visas for owners and staff coming to the US, and business and tourist visas."],
+      ["Product certification check", "FCC, battery transport and material test reports checked, missing certificates found, and testing labs arranged."],
+      ["Wholesale and retail", "Wholesale platforms, distributors and physical retail stores."],
+      ["Hiring and payroll", "Hiring US employees and contractors, payroll and labor law compliance."]],
+    note: "Testing and certification are done by accredited labs and certification bodies, and insurance is issued by licensed insurers. Placetta checks, arranges and manages each for you. Placetta is not a law firm.",
+    end: { h: "Tell us which one hurts most.", h2: "We start there.", mail: "Email us" },
+  },
+  zh: {
+    eye: "服务", h1: "让您的品牌，<br>卖遍美国",
+    lead: "为在美国做生意的商家提供 16 项服务，从第一张执照到第一位员工。告诉我们您现在最头疼的是哪一块，我们就从那里开始。",
+    ask: "您需要什么？", ph: "您最需要哪一项？", btn: "获取计划",
+    proof: ["普通牌照 149 美元起", "推广：小店每月 990 美元起", "未经您批准，不提交、不付款"],
+    h: "16 项服务。", h2: "从最头疼的那一项开始。",
+    items: [["开店和合规", "营业执照、销售税、产品标签、平台规定。", "普通牌照 149 美元起"],
+      ["收款", "高风险品类的收款通道开通，防止账户被冻结。"],
+      ["平台入驻", "亚马逊等平台的类目审核和上架。"],
+      ["供应链和物流", "找工厂、验厂、清关、美国海外仓。一件代发即将上线。"],
+      ["推广", "SEO、邮件、社交媒体、达人合作。", "小店每月 990 美元起"],
+      ["品牌", "Logo、包装、品牌故事、产品图。"],
+      ["策略和市场情报", "选品、定价，跟踪关税和政策变化，判断哪个市场值得做。"],
+      ["拓展新市场", "加拿大、欧洲等市场的当地牌照、合规和物流。"],
+      ["公司注册", "美国公司注册、EIN、银行开户、注册代理人。"],
+      ["商标", "美国商标注册、亚马逊品牌备案、防跟卖。"],
+      ["店铺搭建", "Shopify 建站、产品页撰写、亚马逊 listing 优化。"],
+      ["产品责任险", "对接保险，满足平台和渠道的投保要求。"],
+      ["签证", "老板和员工赴美的工作签证、商务和旅游签证。"],
+      ["产品认证核查", "核查 FCC、电池运输和材质检测报告，找出缺的证书并对接检测机构。"],
+      ["批发和线下渠道", "批发平台、经销商、线下零售店入驻。"],
+      ["招聘和薪资", "美国员工和外包招聘、发薪、劳动法合规。"]],
+    note: "检测和认证由具备资质的实验室和认证机构完成，保险由持牌保险公司承保。快哉负责核查、对接和全程跟进。快哉不是律师事务所。",
+    end: { h: "告诉我们您最头疼的是哪一块。", h2: "我们就从那里开始。", mail: "发邮件给我们" },
+  },
+};
+const svcBody = l => {
+  const g = SVC[l];
+  const box = `<form class="gv-quick" id="ask-${l}" action="/" method="get"><label><span class="gv-sr">${g.ask}</span><input name="ask" type="text" maxlength="200" autocomplete="off" placeholder="${g.ph}" required></label><button class="gv-btn" type="submit">${g.btn}</button></form>`;
+  return `<section class="gv-hero gv-solo"><div class="gv-w">
+<p class="gv-eye">${g.eye}</p>
+<h1>${g.h1}</h1>
+<p class="gv-lead">${g.lead}</p>
+${box}
+<ul class="gv-proof">${g.proof.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul>
+</div></section>
+<section class="gv-sec" id="all-${l}"><div class="gv-w">
+<div class="gv-head"><h2>${g.h} <span class="m">${g.h2}</span></h2></div>
+<ol class="gv-svcs">
+${g.items.map(([t, p, price], i) => `<li><p class="gv-n">${i + 1}</p><h3>${t}</h3><p>${p}</p>${price ? `<p class="gv-price">${price}</p>` : ""}</li>`).join("\n")}
+</ol>
+<p class="gv-note gv-svc-note">${g.note}</p>
+</div></section>
+<section class="gv-end"><div class="gv-w">
+<h2><span class="m">${g.end.h}</span> ${g.end.h2}</h2>
+<div class="gv-ctas"><a class="gv-btn" href="#ask-${l}">${g.btn}</a><a class="gv-btn gv-ghost" href="mailto:support@placetta.com?subject=Services">${g.end.mail}</a></div>
+</div></section>`;
+};
+infoPage({
+  file: "site/services.html", path: "/services.html", title: "Services for selling in the United States", titleZh: "在美国做生意的 16 项服务", type: "WebPage",
+  desc: "Sixteen services for merchants doing business in the United States: licenses and compliance, payments, marketplaces, supply chain, marketing, brand, company formation, trademarks, visas, hiring and more. Ordinary licenses from $149.",
+  en: svcBody("en"), zh: svcBody("zh"), wide: true,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n`,
+});
+
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
 // Every number on this page is measured on real filings and shown only with 20 or more behind it (public_outcomes in
 // supabase/migrations/20261105091400_outcomes.sql). Until then the line says so. Nothing here is typed by hand.
@@ -1081,7 +1246,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/visas.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/visas.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

@@ -400,6 +400,41 @@ def states(text, lacks):
     return m.group(0) if m else None
 
 
+def last_look(log, fetch, today, wait=0):
+    """One more read, when the run ends, of each page that answered 404 or 410 for a sentence found there before.
+    Arizona's Corporation Commission answered 404 at six addresses (31 sentences, all found earlier that day) while
+    its home page still answered, on the evening of 2026-12-16; minutes later every address gave 503 and "The requested
+    service is temporarily unavailable. It is either overloaded or under maintenance.", and within the hour the pages
+    were back with their sentences. A site going into maintenance looks, for a while, like a site that moved its
+    pages, and a run takes most of an hour, so the pages are asked again at its end. `fetch(url, ua)` returns
+    (text, status). Found: read today. Answering anything but not-found now (a 503, a wall, a timeout, or its home
+    page gone too): carried in those words, not listed as moved. Still not found, or a real page without the
+    sentence: left as it was, for someone to find where it went. Returns the entries it looked at."""
+    gone = [e for e in log if "last seen" in e.get("note", "") and e["note"].startswith(("HTTP 404", "HTTP 410"))]
+    if gone and wait:
+        time.sleep(wait)
+    pages = {}
+    for e in gone:
+        url = e["read"]
+        if url not in pages:
+            m = re.match(r"(https?://[^/]+)", url)
+            SITES.pop(m.group(1) + "/", None)  # the home page is asked again too
+            pages[url] = fetch(url, UA)
+        text, status = pages[url]
+        seen = e["note"].rsplit("last seen ", 1)[1]
+        if text is not None and norm(e["quote"]) in norm(text):
+            n = norm(text); k = n.index(norm(e["quote"]))
+            del e["note"]
+            e.update(checked=today, method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(e["quote"])) + 80])
+        elif text is None:
+            why = f"the whole site answered HTTP {status[:3]}, its home page too," if whole_site(url, status, fetch) else "HTTP " + status
+            e["note"] = f"{why} on {today}; last seen {seen}"
+        elif not_found(text) or url in SENT_HOME or walled(text, url):
+            why = NOT_FOUND_NOTE if not_found(text) else "the link ended on the site's home page" if url in SENT_HOME else "a bot wall or an empty page"
+            e["note"] = f"{why} on {today}; last seen {seen}"
+    return gone
+
+
 def merged(log, before, partial):
     """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
     the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
@@ -492,6 +527,9 @@ def main():
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
         log.append(entry)
+    # pages that answered not found are asked once more now the run is over (last_look): a site on its way into
+    # maintenance answers 404 before it answers 503
+    last_look(log, text_of, today, wait=120)
     log = merged(log, before_all, len(proofs) < len(before_all) / 2)
     json.dump(log, open(out_path, "w"), indent=1, ensure_ascii=False)
     checks = {}
