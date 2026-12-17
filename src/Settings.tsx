@@ -54,6 +54,7 @@ import { McpCustom, McpSheets, MCP_LOGOS, MCP_MONO, useMcp, type McpServer } fro
 import { catalogEntry, MCP_CATALOG } from "../supabase/functions/_shared/mcp_catalog";
 import { AgentMemoryGroup } from "./AgentMemory";
 import { ImproveBody } from "./Improve";
+import { InviteGiftGroup } from "./InviteGift";
 import { IMPROVE_NOTE, IMPROVE_TITLE } from "./feedback";
 import "./agent-memory.css";
 /** The database side of agent memory, loaded only when Settings needs it in an account. */
@@ -2064,6 +2065,7 @@ export function Settings() {
                   right: <Btn guard onClick={() => void cloud.buyPack()}>{lang === "zh" ? "购买加量包" : "Add a pack"}</Btn> }] : [])] : []),
             ]} />
 
+          {show("billing") && <InviteGiftGroup />}
           {show("contract") && <ContractGroup />}
           {show("modules") && <ModulesGroup />}
           {show("filingcap") && <FilingCapGroup />}

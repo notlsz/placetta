@@ -24,6 +24,7 @@ import { firstRunTests } from "./first-run-test";
 import { nowTests } from "./now-test";
 import { taskBoardTests } from "./task-board-test";
 import { feedbackTests } from "./feedback-test";
+import { rewardsTests } from "./rewards-test";
 import { exitWhenWritten } from "./exit-when-written.mjs";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
@@ -197,6 +198,7 @@ intakeParseTests(ok);
 firstRunTests(ok);
 nowTests(ok, render);
 taskBoardTests(ok);
+rewardsTests(ok);
 feedbackTests(ok);
 if (fails) console.error(`\n${fails} failed`); else console.log("\nall passed");
 exitWhenWritten(fails ? 1 : 0);

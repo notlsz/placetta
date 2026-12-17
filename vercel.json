@@ -192,6 +192,26 @@
       "permanent": true
     },
     {
+      "source": "/visas-thanks",
+      "destination": "/visas-thanks.html",
+      "permanent": false
+    },
+    {
+      "source": "/refer",
+      "destination": "/refer.html",
+      "permanent": true
+    },
+    {
+      "source": "/giftcards",
+      "destination": "/giftcards.html",
+      "permanent": true
+    },
+    {
+      "source": "/giftcards/thanks",
+      "destination": "/giftcards-thanks.html",
+      "permanent": false
+    },
+    {
       "source": "/services",
       "destination": "/services.html",
       "permanent": true

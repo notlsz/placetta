@@ -336,3 +336,54 @@ Content-Security-Policy, nothing sent) and `npm run test:seo`. Compared with the
 quoted first). Who answers a request (nothing answers a row automatically yet, and the page says one business day).
 Whether the header should keep the business links here (they are hidden on this page so a traveller has one thing to
 do; the phone's menu keeps them).
+
+## Paid orders (2026-12-17)
+
+The founder: "make everything working and we are able to charge money like airbnb on there, and make it work and
+compatible with all countries on earth". /visas now takes payment.
+
+**What is sold** (`src/visas/sell.ts`). Odelia prepares the application on the government's own form: Standard $49,
+ready in 2 business days; Express $89, the next business day. The price is Placetta's fee alone; the government's fee
+is shown in its own currency and paid to the government. If Odelia can't prepare it, the fee is refunded in full.
+
+**Every country on earth.** Each of the 217 passports can pick each of the 217 destinations. Where a route is checked
+(124 countries), the page shows it and, if it is something applied for, its price. Where nothing is checked for that
+passport (93 countries have no checked route yet, and some passports on checked ones), the order is "check and
+prepare": Standard only, Odelia reads the government's own rule first, and the fee comes back in full if no visa is
+needed or she can't prepare it.
+
+**Never sold.**
+- To or from a country under a whole-country United States embargo: the OFAC list the world map reads twice a day
+  (Cuba, Iran and North Korea, read 2026-12-17). `npm run site:visas -- --check` fails when the file's list and
+  OFAC's differ, so a deploy can't sell on a stale list.
+- The UK, Canada, Australia and New Zealand: their law restricts paid immigration advice (ADVISER_RULES).
+- The United States: Placetta is in California, where completing a federal immigration form for pay is an immigration
+  consultant's work (Business and Professions Code 22441) and needs a $100,000 bond filed with the Secretary of State
+  first (22443.1). Selling US visas waits for that bond, or for a licensed partner.
+- A route with nothing to prepare: visa-free entry, a visa given only at the border.
+
+**How a payment runs (one press, since the same day).** The founder: "one-click checkout. as few steps, as few details
+needed from customers as possible". The pay form has nothing to type: two speeds, each with the business day it is
+ready ("Ready by Monday, December 21", the same day the order's email names: counted in UTC on both sides), the price
+itemized, and one button that says the amount. On a phone a bar at the thumb carries the same button once a trip is
+chosen. Stripe's page takes the email with the payment; no payment method is named in the session, so that page shows
+every one the account has on (cards, Apple Pay and Google Pay where the device has them, Link, and the local ones
+Stripe picks by country), and a wallet there is one tap. What isn't built: a wallet button on /visas itself. That
+needs Stripe's script on the page (the site's policy allows only its own scripts, docs/SECURITY.md) and the domain
+registered with Stripe for Apple Pay; it waits for the founder's yes.
+
+The page sends the trip (passport, destination, route, speed) to the
+`visa` function, which checks it against the same `site/data/visas.json` the page draws (never the page's word for a
+price) and opens Stripe Checkout for one line. Stripe returns the buyer to /visas-thanks, which reads the order back.
+The order is recorded once, by the webhook or by the thank-you page asking Stripe, whichever comes first
+(`visa_order_record`), with a task in the team's queue (`team_tasks`, kind `visa_order`), an email to the traveler and
+one to the team (ORDERS_ALERT_TO, or the intent alert address), and a Slack line if ORDERS_SLACK_WEBHOOK is set. No
+passport number is asked for anywhere: the traveler types it on the government's site.
+
+**The team's part, per order.** Within one business day, write to the traveler for the trip details the form asks
+for. Prepare it on the government's own form. Mark it with `visa_order_set(ref, 'preparing' | 'ready' | 'refunded')`.
+If it can't be prepared, or no visa is needed, refund the fee in Stripe and mark it refunded.
+
+**Not live until** the migration `20261217110000_visa_orders.sql` is applied and main deploys the `visa` function. Until
+the migration is applied, the function refuses to open Checkout ("Visa orders aren't open yet. Nothing was charged."),
+so no one can pay for an order that can't be recorded.

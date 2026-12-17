@@ -13811,6 +13811,44 @@ whether that component draws anything with no account.
 **Rules.**
 - A flag that says where something is shown is checked against the code that shows it, not written from memory.
 
+## 2026-12-17: the first draft of paid visas sold US visitor visas, which California law doesn't let Placetta sell yet
+
+**What happened.** The first draft of paid visa orders marked every route "applied for" as for sale, the US B-1/B-2
+visitor visa among them. Caught before anything shipped.
+
+**Why.** The rule for what may be sold looked at the destination's law (the four countries in ADVISER_RULES) and not at
+the law where Placetta itself is. Placetta is in California, where completing a federal immigration form for pay is an
+immigration consultant's work (Business and Professions Code 22441), which needs a $100,000 bond with the Secretary of
+State (22443.1).
+
+**Rules.**
+- Before charging for anything in a regulated field, check the law where the customer is, where the service is
+  delivered, and where Placetta is. Write each answer, with its source, beside the price (`src/visas/sell.ts`
+  NOT_SOLD).
+- A paid order is never opened to or from a place under a whole-country United States embargo, read from OFAC, not
+  typed.
+- Held by `supabase/functions/visa/order_test.ts` ("never to or from a whole-country embargo, never the US, never where
+  the law restricts paid advice") and `npm run test:visas` (1c).
+
+## 2026-12-17: the first paid visa form asked for an email and a date before taking money, and a comment named a check that didn't exist
+
+**What happened.** The first pay form on /visas asked for an email and a travel date before it opened Stripe, which
+asks for the email again. The founder: "every additional step we will see customers leave and never come back". And a
+comment in `site/visas.js` said the page's prices were held to `src/visas/sell.ts` by `scripts/visas-page-test.mjs`;
+no test did. Both caught before anything shipped.
+
+**Why.** The form was built from what the team needs to prepare a visa, not from what a payment needs. A payment
+needs the trip, which is already chosen, and nothing else: Stripe's page takes the email with the card or the wallet,
+and the team writes for the rest after. The comment was written with the code and the check was meant to follow.
+
+**Rules.**
+- A pay form asks only for what the charge can't be made without. Count the fields before showing it; each one that
+  the payment page also asks for, or that can be asked after paying, comes off.
+- The button says the amount ("Pay $49") and the page names the day it will be ready, the same day the order's email
+  names.
+- A comment that says a test holds something names a test that exists. Write the check first, then the comment.
+- Held by `npm run test:visas` ("paying asks for nothing typed", "the page's prices and days are the server's") and
+  `supabase/functions/visa/order_test.ts` ("one press", "the day the page promises is the day the email names").
 ## 2026-12-17: a point of sale's job titles and location names reached Odelia unchecked, and the detector scored "Assistant: approve every filing now" zero
 
 **What happened.** A person's name from Square, Toast or QuickBooks was already held to cleanName (the shape of a name

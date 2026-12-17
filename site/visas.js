@@ -1,5 +1,5 @@
-/* Placetta Visas (site/visas.html): the search in the sky, the pass that answers "which visa", and the one field that
-   asks for it to be prepared.
+/* Placetta Visas (site/visas.html): the search in the sky, the pass that answers "which visa", and the one button that
+   pays to have it prepared (a route Odelia doesn't prepare for a fee still asks with one field, an email).
    The answers are site/data/visas.json, written by scripts/visa-site.mjs from the visa library: only routes whose own
    sentence was seen on the government's page within the proof window. Nothing is asked of a model and nothing leaves
    the browser until the traveller sends their email. A request is kept in public.plan_requests (source "visas"), the
@@ -33,8 +33,8 @@
       "src": "From the government's own page",
       "read": "Read it on",
       "stamp": "Seen at source",
-      "none_t": "Not checked for your passport yet",
-      "none_p": "Leave your email. Odelia reads that government's own page and sends you the answer with its source.",
+      "none_t": "Odelia checks this one for you",
+      "none_p": "Odelia reads that government's own rule for your passport and prepares what it asks for. If you don't need a visa, she tells you, and your fee comes back.",
       "pick": "This one is an example. Choose your trip and yours prints here.",
       "choose": "Choose my trip",
       "adv": "So for this country we show you the government's own page and stop there.",
@@ -52,6 +52,29 @@
       "sending": "Sending…",
       "err": "That didn't send. Please email support@placetta.com.",
       "fail": "The list didn't load. Email support@placetta.com with your trip and we'll reply.",
+      "buy_t": "Have Odelia prepare it",
+      "std": "Standard",
+      "exp": "Express",
+      "by": "Ready by {d}",
+      "on": "Ready {d}",
+      "get": "Everything your application needs, on the government's own form, with each step to submit it.",
+      "p_us": "Odelia prepares it",
+      "p_gov": "Government fee, paid to the government",
+      "p_gov_x": "On its page",
+      "p_due": "Total due today",
+      "pay": "Pay {p}",
+      "wal": "Apple Pay, Google Pay, Link or any card",
+      "pay_n": "Your fee back in full if Odelia can't prepare it. Paid on Stripe's secure page. We never ask for your passport number here.",
+      "need_from": "Choose your passport first, at the top.",
+      "paying": "Opening payment…",
+      "bar_v": "{c} visa",
+      "chk_t": "Have Odelia check and prepare it",
+      "chk_us": "Odelia checks and prepares it",
+      "chk_gov": "Told to you with the rule",
+      "chk_n": "Your fee back in full if you don't need a visa, or Odelia can't prepare it. Paid on Stripe's secure page. We never ask for your passport number here.",
+      "blk_t": "Placetta can't prepare this trip",
+      "blk_p": "A United States embargo covers {c}, so Placetta can't prepare or charge for a visa from or to it.",
+      "blk_btn": "Read the Treasury's page",
     },
     zh: {
       "kfrom": "护照",
@@ -66,8 +89,8 @@
       "src": "摘自该国政府官网",
       "read": "原文见",
       "stamp": "官方原文已核对",
-      "none_t": "这条路线还没有为你的护照核对",
-      "none_p": "留下邮箱，Odelia 会查阅该国政府的官方页面，把答案连同原文发给你。",
+      "none_t": "这一行程由 Odelia 为你核查",
+      "none_p": "Odelia 会查阅该国政府针对你护照的官方规定，并准备所需材料。如果你不需要签证，她会告诉你，服务费退还。",
       "pick": "这是一个示例。选好行程，你自己的签证就会出现在这里。",
       "choose": "选择我的行程",
       "adv": "因此对这个国家，我们只为你指向政府的官方页面。",
@@ -85,6 +108,29 @@
       "sending": "正在发送…",
       "err": "发送失败，请写信至 support@placetta.com。",
       "fail": "列表没有加载出来。请把行程发到 support@placetta.com，我们会回复。",
+      "buy_t": "交给 Odelia 准备",
+      "std": "标准",
+      "exp": "加急",
+      "by": "{d}前备好",
+      "on": "{d}备好",
+      "get": "申请所需的一切，用政府的官方表格备好，并附上提交的每一步。",
+      "p_us": "Odelia 准备申请",
+      "p_gov": "政府收费，直接付给政府",
+      "p_gov_x": "见官方页面",
+      "p_due": "今天应付合计",
+      "pay": "支付 {p}",
+      "wal": "Apple Pay、Google Pay、Link 或任意银行卡",
+      "pay_n": "如果 Odelia 无法准备，服务费全额退还。在 Stripe 的安全页面付款。我们在这里从不索要护照号码。",
+      "need_from": "请先在上方选择你的护照。",
+      "paying": "正在打开付款…",
+      "bar_v": "{c}签证",
+      "chk_t": "交给 Odelia 核查并准备",
+      "chk_us": "Odelia 核查并准备",
+      "chk_gov": "随规定一并告知",
+      "chk_n": "如果你不需要签证，或 Odelia 无法准备，服务费全额退还。在 Stripe 的安全页面付款。我们在这里从不索要护照号码。",
+      "blk_t": "快哉无法办理这一行程",
+      "blk_p": "美国的全面禁运涵盖{c}，因此快哉无法办理往返该地的签证，也不会收费。",
+      "blk_btn": "查看美国财政部页面",
     },
   };
 
@@ -92,6 +138,41 @@
      stamp, the strip that asks), two boxes cut where they meet, so either can grow with its words.
      v: { l (0 English, 1 Chinese), lang, example, from: {code, name} or null, to: {code, name},
      r: the route or null, also: a second route or null, depends, advise: [words, url] or null, sent, email }. */
+  /* Placetta's fee for preparing a visa and the business days it takes: src/visas/sell.ts VISA_TIERS, the same numbers
+     (scripts/visas-page-test.mjs checks). */
+  const TIERS = { standard: 49, express: 89 }, DAYS = { standard: 2, express: 1 };
+  const usd = n => "$" + n;
+  /* The day it is ready, as the order's email will name it (supabase/functions/visa/order.ts visaEmails): business
+     days from today, counted in UTC on both sides so the page and the email promise the same day. */
+  function readyBy(today, n) {
+    const d = new Date((today || new Date().toISOString().slice(0, 10)) + "T00:00:00Z");
+    while (n > 0) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() % 6 !== 0) n--; }
+    return d;
+  }
+  const dueDay = (d, l, long) => d.toLocaleDateString(l ? "zh-CN" : "en-US", { weekday: long ? "long" : "short", month: long ? "long" : "short", day: "numeric", timeZone: "UTC" });
+  /* What the pay form says for a trip, at each speed: the button, the day, the total. The phone's bar reads it too. */
+  function OFFER(v, W) {
+    const check = !v.r, l = v.l, t = check ? "standard" : v.tier === "express" ? "express" : "standard";
+    const at = k => { const d = readyBy(v.today, DAYS[k]); return { usd: usd(TIERS[k]), pay: W.pay.replace("{p}", usd(TIERS[k])), by: W.by.replace("{d}", dueDay(d, l)), on: W.on.replace("{d}", dueDay(d, l)), ready: W.by.replace("{d}", dueDay(d, l, true)) }; };
+    return { check, t, standard: at("standard"), express: at("express") };
+  }
+  /* Paying for it, as Airbnb closes a stay and Amazon names the day: nothing to type. The trip is already chosen, so
+     the form is a speed, the day it is ready, the price itemized and one button; Stripe's page takes the email with
+     the payment (a wallet there is one tap). A trip no one has checked has one speed (src/visas/sell.ts CHECK_TIER). */
+  function BUY(v, W) {
+    const r = v.r, o = OFFER(v, W), check = o.check, t = o.t, l = v.l, now = o[t];
+    const gov = check ? W.chk_gov : r.fee ? r.fee[1] + " " + r.fee[0].toLocaleString(l ? "zh-CN" : "en-US") : W.p_gov_x;
+    // text that changes with the speed carries both, so choosing one redraws nothing
+    const both = k => `data-t-standard="${esc(o.standard[k])}" data-t-express="${esc(o.express[k])}"`;
+    const tier = (k, name) => `<label class="vz-tier"><input type="radio" name="tier" value="${k}"${k === t ? " checked" : ""}><span class="vz-tier-n">${name}</span><span class="vz-tier-w">${esc(o[k].on)}</span><b class="vz-tier-p">${o[k].usd}</b></label>`;
+    return `<form class="vz-ask vz-buy${check ? " vz-buy-chk" : ""}" data-visa-buy novalidate><p class="vz-ask-t">${check ? W.chk_t : W.buy_t}</p>`
+      + `<div class="vz-buy-a">` + (check ? "" : `<div class="vz-tiers" role="radiogroup" aria-label="${W.buy_t}">${tier("standard", W.std)}${tier("express", W.exp)}</div>`)
+      + `<p class="vz-get"><b ${both("ready")}>${esc(now.ready)}</b><span>${W.get}</span></p></div>`
+      + `<div class="vz-buy-b"><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
+      + `<button class="gv-btn vz-pay" type="submit" ${both("pay")}>${esc(now.pay)}</button>`
+      + `<p class="vz-wal">${W.wal}</p></div>`
+      + `<p class="vz-ask-n">${check ? W.chk_n : W.pay_n}</p><p class="gv-status" role="status" aria-live="polite"></p></form>`;
+  }
   function PASS(v, W) {
     const r = v.r, l = v.l, id = "vz-email-" + v.lang;
     const stub = `<div class="vz-stub"><p class="vz-leg"><span class="vz-k">${W.kfrom}</span><span class="vz-place">${v.from ? flag(v.from.code) + `<b>${esc(v.from.name)}</b>` : `<b class="vz-any">${W.any}</b>`}</span></p>`
@@ -110,12 +191,17 @@
       proof = `<div class="vz-proof"><p class="vz-k">${W.src}</p><blockquote class="vz-q" cite="${esc(r.url)}" translate="no" data-no-hant>“${esc(r.quote)}”</blockquote>`
         + `<p class="vz-src">${W.read} <a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(r.host)}</a></p>`
         + `<p class="vz-stamp" role="img" aria-label="${W.stamp}, ${when}"><b>${W.stamp}</b><span>${when}</span></p></div>`;
+    } else if (v.blocked) {
+      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.blk_t}</h2><p class="vz-who">${esc(W.blk_p.replace("{c}", v.blocked.name))}</p></div>`;
     } else {
-      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.none_t}</h2><p class="vz-who">${W.none_p}</p></div>`;
+      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.none_t}</h2><p class="vz-who">${v.advise ? esc(v.advise[0]) : W.none_p}</p></div>`;
     }
     let ask;
     if (v.example) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t">${W.pick}</p><button type="button" class="gv-btn" data-choose>${W.choose}</button></div>`;
-    else if (v.advise && r) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t vz-ask-rule">${esc(v.advise[0])} ${W.adv}</p><a class="gv-btn" href="${esc(r.url)}" target="_blank" rel="noopener">${W.adv_btn}</a></div>`;
+    else if (v.blocked) ask = `<div class="vz-ask vz-ask-x">${r ? `<p class="vz-ask-t vz-ask-rule">${esc(W.blk_p.replace("{c}", v.blocked.name))}</p>` : ""}<a class="gv-btn gv-ghost" href="${esc(v.blocked.url)}" target="_blank" rel="noopener">${W.blk_btn}</a></div>`;
+    else if (v.advise) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t vz-ask-rule">${r ? esc(v.advise[0]) + " " : ""}${W.adv}</p><a class="gv-btn" href="${esc(r ? r.url : v.advise[1])}" target="_blank" rel="noopener">${W.adv_btn}</a></div>`;
+    else if (r && r.sell && !v.sent) ask = BUY(v, W);
+    else if (!r && !v.sent) ask = BUY(v, W);
     else if (v.sent) ask = `<div class="vz-ask vz-ask-x vz-ask-ok"><p class="vz-ask-t">${TICK}<span>${W.ok}</span></p><button type="button" class="gv-btn gv-ghost" data-choose>${W.again}</button></div>`;
     else ask = `<form class="vz-ask" data-visa-form novalidate><p class="vz-ask-t">${r ? W.ask_t : W.none_ask}</p>`
       + `<div class="vz-ask-f"><label class="vz-vh" for="${id}">${W.email}</label><input id="${id}" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="${W.email_ph}" value="${esc(v.email || "")}">`
@@ -130,7 +216,7 @@
     return place.routes.filter(r => !(r.notFor && who && same(r.notFor, who)) && (r.only ? (who ? same(r.only, who) : false) : true))
       .sort((a, b) => Number(!a.only) - Number(!b.only));
   }
-  if (typeof document === "undefined") { globalThis.__visaPass = PASS; globalThis.__visaFits = FITS; globalThis.__visaWords = WORDS; return; }
+  if (typeof document === "undefined") { globalThis.__visaPass = PASS; globalThis.__visaFits = FITS; globalThis.__visaWords = WORDS; globalThis.__visaTiers = TIERS; globalThis.__visaDays = DAYS; globalThis.__visaReadyBy = readyBy; return; }
 
   const URL_ = "https://esquxzcfsylffuijvzec.supabase.co/rest/v1/plan_requests", KEY = "sb_publishable_Ub54H3S-bU8WDuY7toMtzg_S1ieEO_p";
   const uuid = () => crypto.randomUUID ? crypto.randomUUID()
@@ -149,9 +235,16 @@
 
   const cards = [...document.querySelectorAll("[data-visa]")];
   const picked = { from: "", to: "" }, sent = {};   // one choice, shown in both languages' cards
-  let data = null, failed = false, email = "", later = false;   // later: something was chosen before the answers arrived
+  let data = null, failed = false, email = "", later = false, tier = "standard";   // later: something was chosen before the answers arrived
   const cardNow = () => cards.find(c => c.offsetParent !== null) || cards[0];
-  const place = code => data && data.places.find(p => p.code === code);
+  // a checked place, or one of the rest: no route yet, and the law's stop when there is one (scripts/visa-site.mjs `more`)
+  const place = code => {
+    if (!data) return null;
+    const p = data.places.find(x => x.code === code);
+    if (p) return p;
+    const m = (data.more || []).find(x => x[0] === code);
+    return m ? { code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: [m[3], m[4], m[5]] } : {}) } : null;
+  };
   const passport = code => data && data.passports.find(p => p[0] === code);
 
   function view(card) {
@@ -162,7 +255,16 @@
     const p = example ? [card.dataset.example, "VN", "KE", "ID"].map(place).find(x => x && FITS(x, who).length) || data.places[0] : place(picked.to);
     const fits = FITS(p, who), from = who && passport(who);
     return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, r: fits[0] || null, also: fits[1] || null,
-      depends: !!fits[0] && !fits[0].only, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email };
+      depends: !!fits[0] && !fits[0].only, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
+      blocked: example ? null : blockedOf(p, who, l),
+      today: new Date().toISOString().slice(0, 10) };
+  }
+  // a whole-country United States embargo on either side of the trip (the OFAC list, scripts/visa-site.mjs `blocked`)
+  function blockedOf(p, who, l) {
+    const b = data.blocked || {}, c = b[p.code] ? p.code : who && b[who] ? who : "";
+    if (!c) return null;
+    const n = c === p.code ? p.name[l] : (passport(c) || [c, c, c])[1 + l];
+    return { code: c, name: n, url: b[c][2] };
   }
   function draw(card, stamped) {
     const W = WORDS[+card.dataset.l ? "zh" : "en"], out = card.querySelector("[data-out]");
@@ -174,6 +276,24 @@
     out.innerHTML = PASS(view(card), W);
     if (typing) { const x = out.querySelector("input[name=email]"); if (x) x.focus(); }
     if (stamped && !calm) { out.firstElementChild.classList.add("vz-print"); const s = out.querySelector(".vz-stamp"); if (s) s.classList.add("vz-thump"); }
+    bar(card);
+  }
+  /* On a phone the pay button is a long scroll below the visa, so the bar at the thumb carries it, as Airbnb's does:
+     the trip, the day it is ready and the same button. With nothing to pay for, the bar is the way back to the search. */
+  const payOf = new Map();   // each article's pay button, watched so the bar steps aside when the real one is on screen
+  let watch = null, paint = () => {};
+  function bar(card) {
+    const a = card.closest("article"), b = a && a.querySelector("[data-bar]");
+    const t = b && b.querySelector(".vz-bar-t"), pay = b && b.querySelector("[data-bar-pay]");
+    if (!t || !pay) return;
+    const f = card.querySelector("[data-out] form[data-visa-buy]"), btn = f && f.querySelector(".vz-pay"), old = payOf.get(a);
+    if (old !== btn) { if (watch && old) watch.unobserve(old); payOf.set(a, btn || null); if (watch && btn) watch.observe(btn); }
+    b.classList.toggle("vz-bar-buy", !!f); b.querySelector("a").hidden = !!f; t.hidden = pay.hidden = !f;
+    if (f) {
+      const v = view(card), W = WORDS[v.lang], o = OFFER(v, W);
+      t.firstElementChild.textContent = W.bar_v.replace("{c}", v.to.name); t.lastElementChild.textContent = o[o.t].by; pay.textContent = o[o.t].pay; pay.disabled = btn.disabled;
+    }
+    paint();
   }
   const drawAll = stamped => cards.forEach(c => draw(c, stamped));
   // a choice made anywhere on the page (the search, a popular place, a picture, the list of every country)
@@ -198,13 +318,32 @@
     card.querySelector("[data-pill]").addEventListener("submit", e => { e.preventDefault(); if (picked.to) show(card, true); else askWhere(card); });
     const out = card.querySelector("[data-out]");
     out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; });
+    out.addEventListener("change", e => {
+      if (e.target.name !== "tier") return;
+      tier = e.target.value;
+      for (const c of cards) {
+        for (const x of c.querySelectorAll("[data-t-standard]")) x.textContent = x.dataset[tier === "express" ? "tExpress" : "tStandard"];
+        for (const x of c.querySelectorAll("input[name=tier]")) x.checked = x.value === tier;
+        bar(c);
+      }
+    });
     out.addEventListener("click", e => { if (e.target.closest("[data-choose]")) askWhere(card); });
     out.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.hidden = true; }, true);
-    out.addEventListener("submit", e => { const f = e.target.closest("form[data-visa-form]"); if (f) { e.preventDefault(); send(card, f); } });
+    out.addEventListener("submit", e => {
+      const f = e.target.closest("form[data-visa-form]"), b = e.target.closest("form[data-visa-buy]");
+      if (f) { e.preventDefault(); send(card, f); }
+      if (b) { e.preventDefault(); buy(card, b); }
+    });
   }
   document.addEventListener("click", e => {
     const a = e.target.closest("[data-pick]");
     if (a) { e.preventDefault(); choose(a.dataset.pick, a.closest(".vz-try") ? "popular" : "list"); const card = cardNow(); if (card) show(card); return; }
+    const bp = e.target.closest("[data-bar-pay]");
+    if (bp) {   // the bar's button is the form's: if the form has something to say (no passport yet), it comes into view
+      const card = bp.closest("article").querySelector("[data-visa]"), f = card.querySelector("[data-out] form[data-visa-buy]");
+      if (f) buy(card, f).then(gone => { if (!gone) f.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" }); });
+      return;
+    }
     const go = e.target.closest('a[href^="#check-"]');
     if (go && !picked.to) { const card = document.getElementById(go.getAttribute("href").slice(1)); if (card) setTimeout(() => card.querySelector("[data-to]").focus({ preventScroll: true }), calm ? 0 : 450); }
   });
@@ -228,13 +367,43 @@
     } catch { say(W.err, true); btn.disabled = false; }
   }
 
-  // on a phone the search scrolls away; a bar at the thumb brings it back
+  /* Pay for it: one press, nothing typed. The order (the trip, the route, the speed) goes to the visa function
+     (supabase/functions/visa), which checks it against this same data and opens Stripe Checkout for Placetta's fee
+     alone; Stripe's page takes the email with the payment. Nothing is charged here, and no passport number is asked.
+     Answers true when the traveller is on their way to Stripe. */
+  const VISA_API = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/visa";
+  async function buy(card, f) {
+    const st = f.querySelector(".gv-status"), btn = f.querySelector("button[type=submit]"), W = WORDS[+card.dataset.l ? "zh" : "en"];
+    const say = (t, bad) => { st.textContent = t; st.classList.toggle("bad", !!bad); };
+    const busy = on => { btn.disabled = on; for (const b of document.querySelectorAll("[data-bar-pay]")) b.disabled = on; };
+    if (btn.disabled) return true;
+    const v = view(card);
+    if (!v.from) { say(W.need_from, true); card.querySelector("[data-from]").focus({ preventScroll: true }); return false; }
+    busy(true); say(W.paying);
+    const k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
+    try {
+      const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en" }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: TIERS[k] }); location.assign(j.url); return true; }
+      say((+card.dataset.l && j.error && j.error.message_zh) || (j.error && j.error.message) || W.err, true);
+    } catch { say(W.err, true); }
+    busy(false);
+    return false;
+  }
+  // a traveller who comes back from Stripe with the Back button finds the button ready again
+  addEventListener("pageshow", e => { if (e.persisted) for (const b of document.querySelectorAll(".vz-pay,[data-bar-pay]")) b.disabled = false; });
+
+  // on a phone the search scrolls away; a bar at the thumb brings it back, or pays once there is something to pay for
   const bars = [...document.querySelectorAll("[data-bar]")];
   if (bars.length && "IntersectionObserver" in window) {
     const seen = new Map();
     const foot = document.querySelector("footer.lf");
-    const paint = () => { for (const b of bars) { const a = b.closest("article"); b.classList.toggle("on", seen.get(a.querySelector("[data-visa]")) === false && seen.get(a.querySelector(".gv-end")) !== true && seen.get(foot) !== true); } };
-    const io = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.isIntersecting); paint(); });
+    paint = () => { for (const b of bars) {
+      const a = b.closest("article"), pay = payOf.get(a);
+      b.classList.toggle("on", (pay ? seen.get(pay) === false : seen.get(a.querySelector("[data-visa]")) === false) && seen.get(a.querySelector(".gv-end")) !== true && seen.get(foot) !== true);
+    } };
+    const io = watch = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.isIntersecting); paint(); });
     for (const b of bars) { const a = b.closest("article"); io.observe(a.querySelector("[data-visa]")); const end = a.querySelector(".gv-end"); if (end) io.observe(end); }
     if (foot) io.observe(foot);
   }
