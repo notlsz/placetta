@@ -56,7 +56,7 @@ import { runStatusChecks, type StatusFiling, type StatusIO, type StatusRun, type
 import { initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 import { holdMinutes } from "../file/logic.ts";
 import { rungMail, rungOf, type WhiteGloveTask } from "./white_glove.ts";
-import { carryDaily, carryOutbox, type Start } from "./carry.ts";
+import { carryDaily, carryOutbox, carryPickups, type Start } from "./carry.ts";
 import { feedsFor, lawWatch } from "./law_watch.ts";
 import type { Alert, WsLite } from "../../../src/lawWatch.ts";
 import { mailOutReady, sendMail as sendOdeliaMail, mailBody } from "../_shared/mail.ts";
@@ -700,8 +700,11 @@ Deno.serve(async (req) => {
   // Sentinel (src/sentinel.ts): every application, filled form, filing and permit of every business checked again, every
   // 30 minutes (tick(), migration 20261214070000_sentinel). SENTINEL=off turns it off.
   if (asked.action === "sentinel") {
-    if (Deno.env.get("SENTINEL") === "off") return json(200, { ok: true, off: true });
-    try { return json(200, await sentinelSweep()); }
+    // an agency's ask that waited on the owner, picked up once the file it waited on came in (carry.ts carryPickups)
+    const picked = await carryPickups(admin, { env: (k) => Deno.env.get(k), start: pickupStarter(req.headers.get("x-monitor-key") ?? ""), now: new Date() })
+      .catch((e) => { console.error("pickups", String(e).slice(0, 160)); return null; });
+    if (Deno.env.get("SENTINEL") === "off") return json(200, { ok: true, off: true, picked });
+    try { return json(200, { ...(await sentinelSweep()), picked }); }
     catch (e) { console.error("sentinel", String(e).slice(0, 160)); return json(500, { error: "sentinel failed" }); }
   }
 
@@ -1334,6 +1337,8 @@ Deno.serve(async (req) => {
     carried = await carryDaily(admin, { env: (k) => Deno.env.get(k), states: states as Map<string, unknown>, start: startJob, today, now: started,
       monitorKey: req.headers.get("x-monitor-key") ?? "", selfUrl: SUPABASE_URL });
   } catch (e) { console.error("carry", String(e).slice(0, 160)); }
+  // the same pick-up the half-hourly sentinel tick does, in case that tick is off
+  await carryPickups(admin, { env: (k) => Deno.env.get(k), start: startJob, now: started }).catch((e) => console.error("pickups", String(e).slice(0, 160)));
 
   // Self-filing: requeue stuck runs, wake a sleeping portal worker for queued filings (or send them another way when it
   // doesn't wake), refresh faxes and letters on their way, flag destinations older than 90 days.
@@ -1378,6 +1383,25 @@ async function heldAsks() {
 
 /** One Sentinel sweep: review each workspace, keep its findings, clear the ones that are fixed, and put each new error
  *  in the business's feed once. A workspace that fails is logged and skipped; the rest go on. */
+/** Runs for the half-hourly pick-up (carryPickups): at most a few a tick, only where Odelia's jobs can run and the
+ *  workspace has a plan, the same way the morning's jobs start. */
+function pickupStarter(key: string, cap = 5): Start {
+  let left = cap;
+  return async (ws, prompt, title) => {
+    if (left <= 0 || !canConverse((k) => Deno.env.get(k)) || Deno.env.get("ODELIA_JOBS") === "off") return null;
+    const { data: plan } = await admin.rpc("plan_of", { ws });
+    if (String(plan ?? "none") === "none") return null;
+    const { data: last } = await admin.from("agent_runs").select("lang").eq("workspace_id", ws).eq("kind", "task").order("created_at", { ascending: false }).limit(1);
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/agent-run`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": key },
+      body: JSON.stringify({ action: "watch", workspace_id: ws, lang: last?.[0]?.lang === "zh" ? "zh" : "en", prompt, title }),
+    }).catch(() => null);
+    if (!res?.ok) { console.error("pickup job", ws, res?.status ?? "unreachable"); return null; }
+    left--;
+    return ((await res.json().catch(() => ({}))) as { id?: string }).id ?? null;
+  };
+}
+
 async function sentinelSweep(): Promise<{ ok: true; workspaces: number; findings: number; errors: number; cleared: number; told: number; failed: number }> {
   const at = new Date().toISOString(), out = { ok: true as const, workspaces: 0, findings: 0, errors: 0, cleared: 0, told: 0, failed: 0 };
   for (let from = 0; ; from += 500) {
