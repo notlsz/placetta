@@ -17,7 +17,7 @@ change a picture.
 | 8 | `markets.webp` | A globe and a pin |
 | 9 | `company.webp` | An office |
 | 10 | `trademark.webp` | A seal with the registered mark |
-| 11 | `storefront.webp` | A shop in a browser window |
+| 11 | `storefront.webp` | A website in a browser window, with its products and a pointer |
 | 12 | `insurance.webp` | An umbrella |
 | 13 | `visas.webp` | A passport with a boarding pass in it |
 | 14 | `certification.webp` | A report under a magnifying glass |
