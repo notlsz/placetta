@@ -178,14 +178,14 @@ export function planCheckoutText(interval: PlanInterval, n: number): { en: strin
   const k = Math.max(1, n), usd = (v: number) => v.toLocaleString("en-US"), t = planTerms(interval, k);
   const one = interval === "month"
     ? { en: `**$${usd(SIMPLE.planStoreMonthlyUsd)} a store a month.**`, zh: `**每家门店每月 ${usd(SIMPLE.planStoreMonthlyUsd)} 美元。**` }
-    : { en: `**$${usd(SIMPLE.planStoreMonthUsd)} a store a month, billed yearly ($${usd(PLAN_STORE_YEAR_USD)} a store).**`, zh: `**每家门店每月 ${usd(SIMPLE.planStoreMonthUsd)} 美元，按年付费（每家门店每年 ${usd(PLAN_STORE_YEAR_USD)} 美元）。**` };
+    : { en: `**$${usd(PLAN_STORE_YEAR_USD)} a store a year, billed yearly (two months free).**`, zh: `**每家门店每年 ${usd(PLAN_STORE_YEAR_USD)} 美元，按年付费（免两个月）。**` };
   return { en: `${one.en} ${t.en}`, zh: `${one.zh}${t.zh}` };
 }
 /** The subscription's own description, shown in Stripe's customer portal. No store count: that changes as stores do. */
 export function planDescription(interval: PlanInterval): string {
   return interval === "month"
     ? `Placetta store plan: $${SIMPLE.planStoreMonthlyUsd} a store a month. One line, one unit per store.`
-    : `Placetta store plan: $${SIMPLE.planStoreMonthUsd} a store a month, billed yearly ($${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} a store). One line, one unit per store.`;
+    : `Placetta store plan: $${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} a store a year, billed yearly (two months free). One line, one unit per store.`;
 }
 
 export type ComplexId = "liquor" | "plan_review" | "import";
