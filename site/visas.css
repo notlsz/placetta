@@ -152,10 +152,11 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 /* ---- proof: three figures, then the sites the answers are read on */
 .vz-sec-proof{overflow:hidden}
 .vz-nums{display:grid;gap:36px 32px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:768px){.vz-nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:768px){.vz-nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.vz-nums{grid-template-columns:repeat(4,minmax(0,1fr))}.vz-nums li b{font-size:min(4.6vw,66px)}}
 @media (max-width:767px){.vz-nums b{font-size:68px}}
 .vz-nums li{display:flex;flex-direction:column;gap:12px}
-.vz-nums b{font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,serif;font-size:clamp(56px,7.4vw,96px);font-weight:400;line-height:.92;letter-spacing:-.035em;color:var(--fg);font-variant-numeric:lining-nums}
+.vz-nums b{font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Iowan Old Style",Georgia,serif;font-size:clamp(56px,6.2vw,84px);font-weight:400;line-height:.92;letter-spacing:-.035em;color:var(--fg);font-variant-numeric:lining-nums}
 .vz-nums span{max-width:17em;font-size:16px;line-height:24px;color:var(--fg2);text-wrap:balance}
 .vz-nums a{color:var(--fg);text-underline-offset:3px;white-space:nowrap}
 .gv .vz-hosts-h{margin-top:56px;font-size:14px;line-height:20px;color:var(--fg3)}

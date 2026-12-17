@@ -912,7 +912,8 @@ const VISA = {
     pick: { from: "Passport", fromPh: "Your passport", to: "Going to", toPh: "Where to?", btn: "Check my visa", try: "Popular destinations" },
     proof: { h: "Every answer shows its source.", h2: "Nothing is guessed.", hosts: n => `Read on ${n} official sites, these among them`,
       nums: [[String(VISA_DATA.countries), "countries checked at the source, and read again every night"],
-        ["31,000+", `businesses the team behind Placetta has worked with since 2016. <a href="/about">About us</a>`],
+        ["170+", "countries the team behind Placetta has worked in since 2016"],
+        ["31,000+", `businesses the team has worked with since 2016. <a href="/about">About us</a>`],
         ["0", "passport numbers asked for. You type yours on the government's own site"]] },
     places: { h: "Where to next?", p: "Pick a place and its visa prints at the top of the page.", all: n => `All ${n} countries` },
     how: { h: "Three steps.", h2: "One of them is yours.", step: n => `Step ${n}`, rows: [
@@ -940,7 +941,8 @@ const VISA = {
     pick: { from: "护照", fromPh: "选择护照", to: "目的地", toPh: "去哪里？", btn: "查签证", try: "热门目的地" },
     proof: { h: "每个答案都附官方原文。", h2: "从不凭猜测。", hosts: n => `答案来自 ${n} 个官方网站，以下是其中一部分`,
       nums: [[String(VISA_DATA.countries), "个国家已按官方来源核对，每晚重新核对"],
-        ["31,000+", `家企业：快哉背后的团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
+        ["170+", "个国家和地区：快哉背后的团队自 2016 年以来的业务足迹"],
+        ["31,000+", `家企业：团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
         ["0", "我们索要护照号码的次数。号码由你自己在政府网站填写"]] },
     places: { h: "下一站去哪？", p: "点选一个目的地，它的签证会显示在页面顶部。", all: n => `全部 ${n} 个国家` },
     how: { h: "三步完成。", h2: "只有一步需要你。", step: n => `第 ${n} 步`, rows: [
