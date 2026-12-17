@@ -374,6 +374,14 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-15, Odelia's Tasks (branch odelia/tasks-live, not on main): the Work tab became the Tasks panel
+  (src/TasksPanel.tsx), so the walk's `odelia-work` flow follows it: the line that hands Odelia a task, Important and
+  Can wait, each kind of row opened in place (what needs the owner, a job split across stores with each store's bot, a
+  past conversation, a finished job), the replay, Suggested with a suggestion opened, Scheduled with Run now, Pause,
+  Resume and Remove (which asks first; the walk keeps the routine), and a search. Walked on the sample in English and
+  Chinese at 1280 and 390: 64 screens, nothing found. fit-check has the same states (`work-open`, `tasks-talk`,
+  `tasks-suggested`, `tasks-scheduled`, `tasks-search`): no offender at 375, 414, 768, 1024 or 1280, and nothing out
+  of line at 375 to 1440. Not walked: a signed-in account's own history, which only production holds.
 - 2026-12-16, the fixing task (20:48 UTC): the nightly Quality job was red again, over a site's one-night service
   break, and the probe's run that never finishes has its cause; nothing in the walk stopped. No watch or walk issue
   open; the hourly watch and the nightly walk had passed on eca36f6f3, Quality and the production probe had not. The

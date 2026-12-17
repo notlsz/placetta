@@ -23,6 +23,10 @@ export type CloudSession = {
   /** Whether this person accepted the current Terms and Privacy Policy (null: the server doesn't track it yet). */
   terms: TermsStatus | null;
   notice?: string;
+  /** The day the workspace's free use of Odelia ends (YYYY-MM-DD), while it has no plan. Said in one quiet line under
+   *  the composer, never in a notice over the screen: it used to cover Home's one button for eight seconds at every
+   *  sign-in (docs/LESSONS.md, 2026-12-16). */
+  graceUntil?: string;
   /** An approval to open right away: Odelia's texts link to /app/?ws=...&approval=... */
   approval?: string;
   /** A filled form to open right away: a reply by text or chat links to /app/?ws=...&f=<token> (src/forms/versions.ts). */

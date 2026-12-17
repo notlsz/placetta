@@ -14,6 +14,7 @@
    npm run guides. `--check` writes nothing and exits 1 when a file is out of date (npm run test:seo runs it). */
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
@@ -425,12 +426,12 @@ const shellSrc = readFileSync("site/trust.html", "utf8");
 const shellHead = shellSrc.slice(0, shellSrc.indexOf('<main class="lw">')), shellFoot = shellSrc.slice(shellSrc.indexOf("</main>"));
 const faqA = (re, l) => { const f = FAQ.find(x => re.test(x[0][0])); return f ? f[1][l] : ""; };
 /* wide: a page with its own layout and its own h1 (site/government.html), full width, styled by headExtra's stylesheet */
-function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "" }) {
+function infoPage({ file, path, title, titleZh, desc, en: enBody, zh: zhBody, type, extraLd = [], wide = false, headExtra = "", image }) {
   const cls = wide ? "gv" : "trust", h1 = t => wide ? "" : `<h1>${esc(t)}</h1>\n`;
   let html = shellHead.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} | Placetta</title>`).replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "")
     + `<main class="${wide ? "gvm" : "lw"}">\n<article data-block="en" lang="en" data-title="${esc(title)} | Placetta" class="${cls}">\n${h1(title)}${enBody}\n</article>\n<article data-block="zh" lang="zh-CN" data-title="${esc(titleZh)} | 快哉" class="${cls}" hidden>\n${h1(titleZh)}${zhBody}\n</article>\n` + shellFoot;
   const d = dated(path, html);
-  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
+  html = block(html, "head", head({ path, title: `${title} | Placetta`, desc, ...(image ? { image } : {}), extra: SERIF_PRELOAD + headExtra, ld: [webPageLd({ path, title, desc, d, type }), crumbsLd([["Placetta", "/"], [title, path]]), ...extraLd] }), "</title>");
   put(file, html);
 }
 /* Who Placetta is, in the founder's words (Dec 4, 2026): the tagline, the mission and the manifesto, and the paragraph
@@ -598,9 +599,12 @@ infoPage({
    reviewers, its counter, its IT and security team and its buyers each get, in that order of who has to say yes.
    Security lines are the trust page's own facts (US storage, encryption, staff sign-in), and what isn't done yet says
    so. Our own words and facts only: no customers, logos or audits Placetta doesn't have, and the pictures say
-   they're illustrations. The leaders' lines are their public statements about their own programs, each under 15
-   words, copied from the official page it links to (read 2026-12-14) and labelled as no endorsement of Placetta:
-   nobody has endorsed it, and the page must never read as if someone had. Half the pilot's price depends on the
+   they're illustrations. The officials' lines are their public statements about their own programs, each under 15
+   words, copied from the page it links to (read 2026-12-16: the government's own page, except the mayor of San José's,
+   which Government Technology reported). The founder, 2026-12-16: the people who run permits (a governor, mayors,
+   the heads of permitting agencies), not heads of state. They sit under a heading that says each is about the
+   speaker's own program (the founder, 2026-12-16, had the separate no-endorsement line removed): nobody has endorsed
+   Placetta, and the page must never read as if someone had. Planning and permits first, then services, then trust. Half the pilot's price depends on the
    result (Sierra's outcome pricing, never free), under San Francisco's limit for buying general services directly
    ("valued at $20,000 or less", sf.gov, Chapter 21 contracting basics). The form adds a row to public.plan_requests
    (source "government"); site/government.js sends it. Styles: site/government.css. Map: site/img/gov/us.svg (U.S.
@@ -609,14 +613,14 @@ const GV_OK = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
 const GV_GO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // flag, official page, the words as that page gives them, the speaker
 const GOV_Q = [
-  ["gb", "https://www.gov.uk/government/news/prime-minister-sets-out-blueprint-to-turbocharge-ai", "Artificial Intelligence will drive incredible change in our country.", "Sir Keir Starmer"],
-  ["ca", "https://www.pm.gc.ca/en/news/news-releases/2026/09/03/prime-minister-carney-launches-digital-transformation-canada-deliver", "Digital Transformation Canada will ensure the federal government leads by example.", "Mark Carney"],
-  ["jp", "https://japan.kantei.go.jp/105/speech/202610/05shoshinhyomei.html", "We will boldly deploy AX (AI transformation) in society…", "Takaichi Sanae"],
+  ["us", "https://www.govtech.com/artificial-intelligence/san-jose-will-leverage-ai-to-address-the-housing-crisis", "It's time to bring permitting into the 21st century", "Matt Mahan"],
   ["au", "https://www.nsw.gov.au/ministerial-releases/nsw-takes-lead-on-adoption-of-artificial-intelligence-planning", "…using technology to do more of the heavy lifting in the planning system", "Paul Scully"],
-  ["pl", "https://www.polskieradio.pl/395/7789/Artykul/3747591,poland-to-introduce-fully-online-vehicle-registration-in-2027-minister-says", "Digitalisation is not an end in itself.", "Krzysztof Gawkowski"],
-  ["il", "https://www.gov.il/BlobFolder/policy/ai_2023/en/Press%20Release%20AI%2018.12.23%20docx.pdf", "…we must ensure that humans remain at the center of AI development", "Ofir Akunis"],
+  ["us", "https://www.news.caloes.ca.gov/governor-newsom-announces-launch-of-new-ai-tool-to-supercharge-the-approval-of-building-permits-and-speed-recovery-from-los-angeles-fires/", "The current pace of issuing permits locally is not meeting the magnitude of the challenge…", "Gavin Newsom"],
+  ["ca", "https://www.kelowna.ca/node/526658", "The City's building permit chatbots support homeowners, builders and the development community", "Andreas Boehm"],
+  ["us", "https://harrell.seattle.gov/2025/06/23/mayor-harrell-orders-comprehensive-permitting-reforms-to-accelerate-housing-and-small-business-growth/", "With this executive order, we're improving how the City does business…", "Bruce Harrell"],
+  ["ae", "https://cd1.mediaoffice.ae/en/news/2026/august/09-08/dubai-redefines-the-future-of-building-permits-with-an-ai-system-that-issues-licences-automatically", "…using artificial intelligence not merely to improve government services…", "Mariam Al Muhairi"],
+  ["us", "https://www.honolulu.gov/dpp/city-earns-national-ai-50-award-for-innovative-permit-review-technology/", "It's a win for our customers, our staff, and our community.", "Dawn Takeuchi Apuna"],
   ["kr", "https://en.president.go.kr/news/korea-net/kPoB7oeu", "The core of an AI-powered democratic government is not simply adopting AI…", "Yun Ho Jung"],
-  ["ph", "https://pco.gov.ph/presidential-speech/speech-by-president-ferdinand-r-marcos-jr-a-the-national-launching-of-the-electric-local-government-unit-elgu-and-ereport-systems/", "…our people can avail of a wide range of local government services", "Ferdinand R. Marcos Jr."],
 ];
 const GOV = {
   en: {
@@ -625,15 +629,15 @@ const GOV = {
     lead: "Odelia, Placetta's AI agent, checks each application against your own checklists before it's filed and answers applicants in their language. Your reviewers get complete files, and your counter gets fewer repeat questions.",
     cta: "Start a pilot", cta2: "See services", proof: ["A 90-day pilot for one permit type", "Live in two weeks, nothing to install", "Half the fee depends on the result"],
     art: "Illustration: a noodle restaurant, its permits arriving approved",
-    q: { h: "Governments are putting AI to work.", h2: "In their own words, from their official pages.", p: "Each statement is about the speaker's own program, linked to its source. None is an endorsement of Placetta.", src: "Source",
-      rows: [["United Kingdom", "Prime Minister, January 2025", "Setting out the UK's AI plan, which he said could speed up planning applications."],
-        ["Canada", "Prime Minister, September 2026", "Launching Digital Transformation Canada, to deliver faster, more reliable government services."],
-        ["Japan", "Prime Minister, policy speech to the 222nd session of the Diet", "On using AI to protect essential services."],
-        ["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On bringing AI into planning assessments in New South Wales."],
-        ["Poland", "Digitalisation Minister, October 2026", "On online public services, as reported in English by Polish Radio."],
-        ["Israel", "Then Minister of Innovation, Science and Technology, December 2023", "On Israel's policy for responsible AI."],
-        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's strategy for AI in government services."],
-        ["Philippines", "President, at the launch of the eLGU system", "On the Philippines' online system for local government services."]] },
+    q: { h: "The people who run permits are putting AI to work.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source",
+      rows: [["United States", "Mayor of San José, California, September 2025", "On San José's AI pilot for building permits, reported by Government Technology."],
+        ["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On putting AI to work in New South Wales' planning assessments."],
+        ["United States", "Governor of California, April 2025", "Launching an AI tool to speed building permit approvals after the Los Angeles fires."],
+        ["Canada", "Intelligent Cities Manager, City of Kelowna, British Columbia, August 2024", "On the AI chatbots that guide Kelowna's building permit applicants."],
+        ["United States", "Mayor of Seattle, Washington, June 2025", "Ordering permit reforms, with an AI pilot to help applicants catch common errors."],
+        ["United Arab Emirates", "CEO, Building Regulation and Permits Agency, Dubai Municipality, August 2026", "On Dubai's AI system that issues building permits automatically."],
+        ["United States", "Director, Honolulu Department of Planning and Permitting, July 2026", "On CivCheck, the AI check Honolulu runs on permit plans."],
+        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's plan for AI in government services, with citizens at its center."]] },
     svc: { h: "Services for permit offices.", h2: "Start with one. Add the rest when it works.", how: "How it works",
       items: [["precheck", "Application pre-check", "Applicants check their files against your published checklists before they submit, so your reviewers open complete ones."],
         ["help", "Applicant help", "Odelia answers applicants day or night, in English or Chinese, and cites your page for every answer, so fewer questions reach your counter."],
@@ -696,15 +700,15 @@ const GOV = {
     lead: "快哉的 AI 代理 Odelia 在申请提交前，对照您自己的清单逐项检查，并用申请人的语言解答。审查员拿到完整的材料，窗口重复的问题也更少。",
     cta: "开始试点", cta2: "查看服务", proof: ["一种许可类型，90 天试点", "两周上线，无需安装", "一半费用取决于结果"],
     art: "示意图：一家面馆，各项许可陆续获批",
-    q: { h: "各国政府正在让 AI 投入工作。", h2: "他们自己的话，出自官方网页。", p: "每段讲话谈的都是讲话人自己的计划，并链接到出处，均不是对快哉的背书。", src: "来源",
-      rows: [["英国", "首相，2025 年 1 月", "发布英国 AI 计划时表示，AI 可以加快规划申请。"],
-        ["加拿大", "总理，2026 年 9 月", "宣布成立 Digital Transformation Canada，提供更快、更可靠的政府服务。"],
-        ["日本", "首相，第 222 届国会施政演说", "谈用 AI 守护基本公共服务。"],
-        ["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 引入规划评估。"],
-        ["波兰", "数字化部长，2026 年 10 月", "谈在线公共服务，由波兰电台英文报道。"],
-        ["以色列", "时任创新、科学与技术部长，2023 年 12 月", "谈以色列负责任的 AI 政策。"],
-        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国的政府服务 AI 战略。"],
-        ["菲律宾", "总统，eLGU 系统启动仪式", "谈菲律宾的地方政府在线服务系统。"]] },
+    q: { h: "主管许可审批的人，正在让 AI 投入工作。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源",
+      rows: [["美国", "加州圣何塞市市长，2025 年 9 月", "谈圣何塞的建筑许可 AI 试点，由 Government Technology 报道。"],
+        ["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 用于规划评估。"],
+        ["美国", "加州州长，2025 年 4 月", "洛杉矶山火后，推出加快建筑许可审批的 AI 工具。"],
+        ["加拿大", "不列颠哥伦比亚省基洛纳市智慧城市经理，2024 年 8 月", "谈为基洛纳建筑许可申请人答疑的 AI 助手。"],
+        ["美国", "华盛顿州西雅图市市长，2025 年 6 月", "下令改革许可审批，并试点用 AI 帮申请人发现常见错误。"],
+        ["阿联酋", "迪拜市政府建筑法规与许可局首席执行官，2026 年 8 月", "谈迪拜自动签发建筑许可的 AI 系统。"],
+        ["美国", "檀香山规划与许可局局长，2026 年 7 月", "谈檀香山用于审查许可图纸的 AI 工具 CivCheck。"],
+        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国以公民为中心的政府服务 AI 计划。"]] },
     svc: { h: "面向许可部门的服务。", h2: "从一项开始，见效后再增加。", how: "如何运作",
       items: [["precheck", "申请预审", "申请人在提交前对照您公布的清单自查材料，审查员打开的就是完整的申请。"],
         ["help", "申请人解答", "Odelia 全天候用英文或中文解答申请人，每个回答都注明出自您的哪个网页，窗口的问题因此更少。"],
@@ -870,6 +874,177 @@ infoPage({
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: GOV.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
+/* ------------------------------------------------------------ visas for travellers (site/visas.html)
+   The founder, 2026-12-16: "make a new page visas still under placetta but we can sell to tourists", then "Make it look
+   exceptional like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize conversions."
+   What each lent (read 2026-12-16, docs/COMPARE-ALL.md): iVisa's funnel (passport and destination first, proof beside
+   the button, do-it-yourself against the service, three steps, the line that says it is not a government); Airbnb's
+   search pill and its small 3D pictures; sunday's one large line over one large picture; bfl's working product inside
+   the picture and its row of large figures; Anthropic's paper, serif and restraint, which the site already wears.
+   Every answer the page gives comes from site/data/visas.json, which scripts/visa-site.mjs writes from the visa library
+   (src/visas): only routes whose own sentence was seen on the government's page within the proof window. What the page
+   promises is what is true today (docs/VISAS.md): Odelia finds the route at the source and prepares the application;
+   the traveller submits it on the government's own portal and pays the government; nobody can promise a visa. No price
+   is printed: none has been set for travellers. Every figure is counted from the data or already published on the
+   About page, never typed here: a claim with no record behind it (an approval rate, a count of clients) waits for one.
+   The pass and its words are site/visas.js's, run here for the example the page opens on and in the browser for every
+   answer after.
+   A request adds a row to public.plan_requests (source "visas"). Styles: site/government.css, then site/visas.css. */
+const VISA_DATA = JSON.parse(readFileSync("site/data/visas.json", "utf8"));
+const VISA_JS = {}; runInNewContext(readFileSync("site/visas.js", "utf8"), VISA_JS);
+const VISA_HOSTS = new Set(VISA_DATA.places.flatMap(p => p.routes.map(r => r.host)));
+const visaPlace = c => VISA_DATA.places.find(p => p.code === c);
+const visaFlag = c => `/img/flags/s/${c === "MAC" ? "mo" : c.toLowerCase()}.webp`;
+const visaHas = list => list.filter(c => visaPlace(Array.isArray(c) ? c[0] : c));
+// where the shortcuts under the search go: for a Chinese reader, where Chinese travellers go most (src/visas/world.ts)
+const VISA_CHIPS = { en: visaHas(["JP", "VN", "FR", "US", "TR", "IN"]), zh: visaHas(["JP", "TH", "VN", "SG", "MY", "FR"]) };
+// the eight pictured places: each has a route for every passport, a picture in site/img/visas (its LICENSE), and a
+// quiet solid tint taken from that picture
+const VISA_TILES = visaHas([["JP", "d-jp", "#F6E7E1"], ["VN", "d-vn", "#E4EDDF"], ["FR", "d-fr", "#ECE8F3"], ["US", "d-us", "#DFEEEA"], ["TR", "d-tr", "#F3EBDA"], ["ID", "d-id", "#DEE9F4"], ["EG", "d-eg", "#F5E9D8"], ["IN", "d-in", "#F8E8DA"]]);
+const VISA_STRIP = [...new Map(visaHas(["JP", "VN", "FR", "US", "TR", "ID", "IN", "EG", "KE", "SG", "MY", "TH", "BR", "MX", "LK", "KH", "AU", "GB", "CA", "NZ"])
+  .map(c => [visaPlace(c).routes[0].host, c])).entries()].map(([host, c]) => [c, host]);
+const VISA = {
+  en: {
+    eye: "Placetta Visas", h1: "Your visa, ready before your bags are",
+    lead: "See the visa that fits your passport and your trip, quoted from the government's own page. Odelia prepares it for you.",
+    fine: "Placetta is a private company, not a government agency. You apply on the government's own site, and you can always do that yourself.",
+    example: { to: "VN" },
+    pick: { from: "Passport", fromPh: "Your passport", to: "Going to", toPh: "Where to?", btn: "Check my visa", try: "Popular destinations" },
+    proof: { h: "Every answer shows its source.", h2: "Nothing is guessed.", hosts: n => `Read on ${n} official sites, these among them`,
+      nums: [[String(VISA_DATA.countries), "countries checked at the source, and read again every night"],
+        ["170+", "countries the team behind Placetta has worked in since 2016"],
+        ["31,000+", `businesses the team has worked with since 2016. <a href="/about">About us</a>`],
+        ["0", "passport numbers asked for. You type yours on the government's own site"]] },
+    places: { h: "Where to next?", p: "Pick a place and its visa prints at the top of the page.", all: n => `All ${n} countries` },
+    how: { h: "Three steps.", h2: "One of them is yours.", step: n => `Step ${n}`, rows: [
+      ["step-map", "Say where you're going", "Your passport and your destination. That's all she needs to start."],
+      ["step-source", "Odelia reads the source and prepares it", "She finds the visa that fits on the government's own page and prepares the application from what you told her."],
+      ["step-pen", "You approve and send", "You check it, add your passport number yourself, and submit on the government's own site. The fee goes straight to the government."]] },
+    cmp: { h: "You can do this yourself.", h2: "Here is what Odelia takes off your hands.", a: "On your own", b: "With Odelia",
+      diy: ["Find the real government site among the look-alikes", "Work out which visa fits your passport and your trip", "Read the rules in a language that may not be yours", "Fill in every field yourself"],
+      odelia: ["The official application, never a look-alike", "The visa that fits, with the sentence that says so", "Explained in English or Chinese", "Your application prepared for you to check"] },
+    faq: { h: "Questions travellers ask", groups: [["", [
+      ["Is Placetta a government site?", "No. Placetta is a private company. Odelia works from each government's own pages and links you to them, and the visa is always applied for on the government's own site."],
+      ["Which countries can I check?", `${VISA_DATA.countries} countries are checked against the government's own page and read again every night. For any other country, Odelia reads that government's page when you ask and shows you the sentence she found.`],
+      ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
+      ["Can you promise I'll get the visa?", "No one can. The government decides every application. What we can do is get the right form filled correctly."],
+      ["What does it cost?", "Checking a visa here is free. The government's fee is paid to the government, and we show it when its page states one. Placetta's fee for preparing an application is quoted before you start, and nothing is charged before you agree."],
+      ["What happens to my passport details?", "You type your passport number on the government's site yourself. Placetta never asks for it."],
+      ["Does it work for the UK, Canada, Australia and New Zealand?", "Those four restrict who may give immigration advice for pay. For them we show you the government's own page and stop there."]]]] },
+    end: { h: "The trip is the fun part.", h2: "Leave the form to Odelia.", cta: "Check my visa" },
+  },
+  zh: {
+    eye: "快哉签证", h1: "行李还没收好，签证材料已经备齐",
+    lead: "马上看到适合你的护照和行程的签证，原文引自该国政府官网，Odelia 替你准备好。",
+    fine: "快哉是一家私营公司，不是政府机构。签证在该国政府的官方网站申请，你也可以随时自行办理。",
+    example: { to: "TH", from: "CN" },
+    pick: { from: "护照", fromPh: "选择护照", to: "目的地", toPh: "去哪里？", btn: "查签证", try: "热门目的地" },
+    proof: { h: "每个答案都附官方原文。", h2: "从不凭猜测。", hosts: n => `答案来自 ${n} 个官方网站，以下是其中一部分`,
+      nums: [[String(VISA_DATA.countries), "个国家已按官方来源核对，每晚重新核对"],
+        ["170+", "个国家和地区：快哉背后的团队自 2016 年以来的业务足迹"],
+        ["31,000+", `家企业：团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
+        ["0", "我们索要护照号码的次数。号码由你自己在政府网站填写"]] },
+    places: { h: "下一站去哪？", p: "点选一个目的地，它的签证会显示在页面顶部。", all: n => `全部 ${n} 个国家` },
+    how: { h: "三步完成。", h2: "只有一步需要你。", step: n => `第 ${n} 步`, rows: [
+      ["step-map", "告诉她你要去哪里", "你的护照和目的地，有这些她就能开始。"],
+      ["step-source", "Odelia 查阅官方原文并准备材料", "她在该国政府的官方页面找到适合你的签证，并根据你提供的信息准备好申请表。"],
+      ["step-pen", "你确认并提交", "你核对一遍，自己填上护照号码，在该国政府的官方网站提交。费用直接付给政府。"]] },
+    cmp: { h: "你当然可以自己办。", h2: "这些事，Odelia 替你省掉。", a: "自己办", b: "交给 Odelia",
+      diy: ["在众多仿冒网站中找到真正的政府官网", "弄清哪种签证适合你的护照和行程", "阅读可能不是你母语的规定", "每一栏都自己填"],
+      odelia: ["只用官方申请入口，绝不是仿冒网站", "适合你的签证，并附上原文依据", "用中文或英文讲清楚", "申请材料替你准备好，等你核对"] },
+    faq: { h: "旅客常问的问题", groups: [["", [
+      ["快哉是政府网站吗？", "不是。快哉是一家私营公司。Odelia 依据各国政府的官方页面工作并附上链接，签证始终在该国政府的官方网站申请。"],
+      ["可以查哪些国家？", `${VISA_DATA.countries} 个国家已按政府官方页面核对，并且每晚重新核对。其他国家，Odelia 会在你询问时查阅该国政府的页面，并把找到的原文给你看。`],
+      ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
+      ["能保证我拿到签证吗？", "谁也不能保证。每份申请都由政府决定。我们能做的是把正确的表格填对。"],
+      ["费用是多少？", "在这里查签证是免费的。政府收费直接付给政府，官方页面写明金额时我们会显示。快哉准备申请材料的服务费在开始前报价，未经你同意不会收费。"],
+      ["我的护照信息怎么处理？", "护照号码由你自己在政府网站填写。快哉从不索要。"],
+      ["英国、加拿大、澳大利亚和新西兰可以办吗？", "这四个国家限制谁可以有偿提供移民咨询。对这些国家，我们只为你指向政府的官方页面。"]]]] },
+    end: { h: "旅行本身才是乐趣。", h2: "表格交给 Odelia。", cta: "查签证" },
+  },
+};
+const VZ_NO = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7m0-7l-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+const visaBody = l => {
+  const v = VISA[l], k = v.pick, id = s => `${s}-${l}`, i = l === "zh" ? 1 : 0;
+  const by = (a, b) => a.localeCompare(b, i ? "zh-Hans-CN" : "en");
+  const places = [...VISA_DATA.places].sort((a, b) => by(a.name[i], b.name[i]));
+  const passports = [...VISA_DATA.passports].sort((a, b) => by(a[1 + i], b[1 + i]));
+  const opt = (code, name) => `<option value="${code}">${esc(name)}</option>`;
+  // a Chinese reader's own passport first, then everyone's in order
+  const first = i ? passports.filter(p => p[0] === "CN") : [];
+  const flag = (c, n) => `<img class="vz-flag" src="${visaFlag(c)}" alt="" width="${n}" height="${n * .75}" loading="lazy" decoding="async">`;
+  // the example the page opens on, drawn by the browser's own function so the two never differ
+  const to = visaPlace(v.example.to), from = v.example.from && VISA_DATA.passports.find(p => p[0] === v.example.from), fits = VISA_JS.__visaFits(to, v.example.from || "");
+  const example = VISA_JS.__visaPass({ l: i, lang: l, example: true, from: from ? { code: from[0], name: from[1 + i] } : null, to: { code: to.code, name: to.name[i] }, r: fits[0] || null, also: fits[1] || null, depends: !!fits[0] && !fits[0].only, advise: null }, VISA_JS.__visaWords[l]);
+  const strip = VISA_STRIP.map(([c, host]) => `<li>${flag(c, 20)}<span>${esc(host)}</span></li>`).join("");
+  return `<section class="vz-hero"><div class="gv-w vz-top">
+<p class="vz-eye">${v.eye}</p>
+<h1>${v.h1}</h1>
+<p class="vz-lead">${v.lead}</p>
+</div>
+<div class="gv-w">
+<div class="vz-sky" id="${id("check")}" data-visa data-l="${i}" data-example="${v.example.to}"${v.example.from ? ` data-example-from="${v.example.from}"` : ""} style="--vz-ink:url(#${id("vz-ink")})">
+<picture class="vz-sky-bg"><source type="image/avif" srcset="/media/customers-sky.avif"><img src="/media/customers-sky.jpg" alt="" width="2000" height="833" decoding="async" fetchpriority="high"></picture>
+<img class="vz-obj vz-plane" src="/img/visas/plane.webp" alt="" width="128" height="128" decoding="async">
+<img class="vz-obj vz-bag" src="/img/visas/bag.webp" alt="" width="128" height="128" decoding="async">
+<form class="vz-pill" data-pill novalidate role="search" aria-label="${k.btn}">
+<label class="vz-seg"><span>${k.from}</span><select data-from name="from" required autocomplete="country"><option value="">${k.fromPh}</option>${[...first, ...passports.filter(p => !first.includes(p))].map(p => opt(p[0], p[1 + i])).join("")}</select></label>
+<label class="vz-seg"><span>${k.to}</span><select data-to name="to" required><option value="">${k.toPh}</option>${places.map(p => opt(p.code, p.name[i])).join("")}</select></label>
+<button class="vz-find" type="submit">${k.btn}</button>
+</form>
+<div class="vz-try" role="group" aria-label="${k.try}">${VISA_CHIPS[l].map(c => `<button type="button" data-pick="${c}" aria-pressed="false">${flag(c, 24)}<span>${esc(visaPlace(c).name[i])}</span></button>`).join("")}</div>
+<div class="vz-out" data-out aria-live="polite">${example}</div>
+<svg class="vz-defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id("vz-ink")}" x="-6%" y="-12%" width="112%" height="124%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale=".9" xChannelSelector="R" yChannelSelector="G" result="d"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.5 0 0 0 1.72" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
+</div>
+<p class="vz-fine">${v.fine}</p>
+</div></section>
+<section class="gv-sec vz-sec-proof" id="${id("proof")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.proof.h} <span class="m">${v.proof.h2}</span></h2></div>
+<ul class="vz-nums">${v.proof.nums.map(([n, t]) => `<li><b>${n}</b><span>${t}</span></li>`).join("")}</ul>
+<p class="vz-hosts-h">${v.proof.hosts(VISA_HOSTS.size)}</p>
+</div>
+<div class="vz-hosts" translate="no" data-no-hant><div class="vz-hosts-in"><ul>${strip}</ul><ul aria-hidden="true">${strip}</ul></div></div>
+</section>
+<section class="gv-sec" id="${id("places")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.places.h}</h2><p class="gv-sub">${v.places.p}</p></div>
+<ul class="vz-places">
+${VISA_TILES.map(([c, img, tint]) => { const p = visaPlace(c), r = p.routes.find(x => !x.only) || p.routes[0]; return `<li><a href="#${id("check")}" data-pick="${c}"><span class="vz-tile" style="--t:${tint}"><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"></span><span class="vz-pl">${flag(c, 24)}<b>${esc(p.name[i])}</b></span><span class="vz-pk">${esc(r.name[i])}</span></a></li>`; }).join("\n")}
+</ul>
+<details class="vz-all"><summary>${v.places.all(VISA_DATA.countries)}</summary><ul>${places.map(p => `<li><a href="#${id("check")}" data-pick="${p.code}">${esc(p.name[i])}</a></li>`).join("")}</ul></details>
+</div></section>
+<section class="gv-sec" id="${id("how")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.how.h} <span class="m">${v.how.h2}</span></h2></div>
+<ol class="vz-steps">
+${v.how.rows.map(([img, t, p], n) => `<li><img src="/img/visas/${img}.webp" alt="" width="256" height="256" loading="lazy" decoding="async"><p class="gv-when">${v.how.step(n + 1)}</p><h3>${t}</h3><p>${p}</p></li>`).join("\n")}
+</ol>
+</div></section>
+<section class="gv-sec" id="${id("why")}"><div class="gv-w">
+<div class="gv-head"><h2>${v.cmp.h} <span class="m">${v.cmp.h2}</span></h2></div>
+<div class="vz-cmp">
+<div class="vz-diy"><h3>${v.cmp.a}</h3><ul>${v.cmp.diy.map(x => `<li>${VZ_NO}<span>${x}</span></li>`).join("")}</ul></div>
+<div class="vz-with"><h3>${v.cmp.b}</h3><ul>${v.cmp.odelia.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul><a class="gv-btn" href="#${id("check")}">${k.btn}</a></div>
+</div>
+</div></section>
+<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${v.faq.h}</h2></div>
+<div>
+${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>`).join("\n")}
+</div>
+</div></section>
+<section class="gv-end"><div class="gv-w">
+<h2><span class="m">${v.end.h}</span> ${v.end.h2}</h2>
+<div class="gv-ctas"><a class="gv-btn" href="#${id("check")}">${v.end.cta}</a></div>
+</div></section>
+<div class="vz-bar" data-bar><a class="gv-btn" href="#${id("check")}">${k.btn}</a></div>`;
+};
+infoPage({
+  file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
+  desc: `Placetta Visas: pick your passport and destination, see the visa that fits quoted from the government's own page, and have Odelia prepare the application. ${VISA_DATA.countries} countries checked at the source.`,
+  en: visaBody("en"), zh: visaBody("zh"), wide: true, image: ORIGIN + "/media/og-visas.jpg",
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n`,
+  extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+});
+
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
 // Every number on this page is measured on real filings and shown only with 20 or more behind it (public_outcomes in
 // supabase/migrations/20261105091400_outcomes.sql). Until then the line says so. Nothing here is typed by hand.
@@ -906,7 +1081,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/visas.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

@@ -21,6 +21,9 @@ export type IdeaIcon = "renew" | "person" | "fast" | "fee" | "store" | "margin";
 export type Idea = { id: string; icon: IdeaIcon; title: Bi; why: Bi; ask: Bi; rank: number };
 
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** A name in Latin letters takes a space each side inside a Chinese sentence, as the rest of the app sets one
+ *  ("法拉盛 Main St 店"): "提醒 Marco D. 续期", never "提醒Marco D.续期". A Chinese name is set close. */
+export const inZh = (name: string) => /^[A-Za-z]/.test(name) ? ` ${name} ` : name;
 
 export function ideas(w: Workspace, today: string, o: { unpublished?: number } = {}): Idea[] {
   const out: Idea[] = [];
@@ -29,7 +32,8 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
   // 1. renewals in the next 90 days: a license Odelia renews, a certificate she reminds its holder about
   for (const r of runway(w, today)) {
     if (r.lane === "lapsed") continue;
-    const at = r.holder ? B(` for ${r.holder.en}`, `${r.holder.zh}的`) : B("", "");
+    const holderZh = r.holder ? inZh(r.holder.zh) : "";
+    const at = r.holder ? B(` for ${r.holder.en}`, `${holderZh}的`) : B("", "");
     if (r.kind === "license") {
       out.push({
         id: "renew:" + r.id, icon: "renew", rank: r.days,
@@ -44,12 +48,13 @@ export function ideas(w: Workspace, today: string, o: { unpublished?: number } =
       const cert = (w.stores ?? []).flatMap(st => st.certs ?? []).find(c => c.person.split(" ")[0] === first);
       const who = cert ? B(cert.person, cert.person) : r.holder;
       const what = cert ? cert.kind : B(r.name.en.replace(/^\S+'s\s+/, ""), r.name.zh);
+      const whoZh = inZh(who.zh);
       out.push({
         id: "cert:" + r.id, icon: "person", rank: r.days + 5,
-        title: B(`I can remind ${who.en} to renew the ${what.en}`, `我可以提醒${who.zh}续期${what.zh}`),
+        title: B(`I can remind ${who.en} to renew the ${what.en}`, `我可以提醒${whoZh}续期${what.zh}`),
         why: B(`Renewal is due ${day(r.date)}${cert ? `, before it expires ${day(cert.expires)}` : ""}. I'll text the reminder in ${first}'s own language and keep the new card on file.`,
-          `${day(r.date, true)}前要续期${cert ? `，${day(cert.expires, true)}到期` : ""}。我会用${who.zh}的母语发提醒，并把新证存档。`),
-        ask: B(`Remind ${r.holder.en} to renew their ${r.name.en} before ${r.date}, and keep the new card on file.`, `提醒${r.holder.zh}在 ${r.date} 前续期${r.name.zh}，并把新证存档。`),
+          `${day(r.date, true)}前要续期${cert ? `，${day(cert.expires, true)}到期` : ""}。我会用${whoZh}的母语发提醒，并把新证存档。`),
+        ask: B(`Remind ${r.holder.en} to renew their ${r.name.en} before ${r.date}, and keep the new card on file.`, `提醒${holderZh}在 ${r.date} 前续期${r.name.zh}，并把新证存档。`),
       });
     }
   }

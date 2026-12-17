@@ -3,7 +3,7 @@ import { B, type Bi } from "./bi";
 import type { Lang } from "./i18n";
 import {
   buildGrid, colTally, doneSay, filterGrid, gridCsv, gridTally, GROUPS, itemCounts, itemStatus, preparePrompt, RANK, RENEWALS, rowTally, sortRows, STATUS_WORDS, statusSay,
-  storesOfWorkspace, toPrepare, type CellStatus, type ReviewCell, type ReviewGrid, type ReviewRow, type ReviewSort, type ReviewStore, type Tally,
+  storesOfWorkspace, toPrepare, type CellStatus, type ReviewCell, type ReviewColumn, type ReviewGrid, type ReviewRow, type ReviewSort, type ReviewStore, type Tally,
 } from "./review";
 import { useApp } from "./ctx";
 import { useTeam } from "./Comments";
@@ -23,7 +23,11 @@ import "./review.css";
    a filter); on each store and each column, its own count. Hovering or focusing a cell shows its agency, dates, next
    step, whether the agency confirmed it and the page it rests on. Arrow keys move between cells, Space picks. On a
    phone, one card per store, worst first. The same table serves Permits (a workspace with two or more stores) and
-   Headquarters (every franchisee that shared with it): what each can do with picked cells comes from its caller. */
+   Headquarters (every franchisee that shared with it): what each can do with picked cells comes from its caller.
+   Turned (2026-12-16): with four stores or fewer on Permits the table is drawn the other way, permits down the side and
+   a column for each store, so all of it is on the page and nothing scrolls sideways (twelve kinds of permit against
+   two stores was a strip two rows tall and three screens wide). The cells, the picking, the card on hover and the
+   arrow keys are the same ones; only what is a row and what is a column changes. */
 
 const sv = { width: 15, height: 15, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 /** One plain icon per status, no shape behind it. */
@@ -259,6 +263,74 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
     <input type="checkbox" className="rv-pick" checked={picked.has(k)} onChange={() => flip([k])} aria-label={zh ? `选择：${b(r.store.name)}，${b(c.label)}` : `Pick ${b(r.store.name)}, ${b(c.label)}`} />
   );
 
+  /* A few stores read better turned: permits down the side, a column for each store, nothing to scroll sideways to.
+     Headquarters keeps stores as rows (it has dozens), and so does a business with more stores than fit across. */
+  const turned = !hq && rows.length > 0 && rows.length <= 4;
+  /* a permit's heading: its name, how far along it is across the stores, and the tick box that picks all of it.
+     as: the head of a column (stores as rows) or of a row (turned) */
+  const colHead = (c: ReviewColumn, as: "col" | "row") => {
+    const ks = colKeys(c.key), t = colTally(rows, c.key);
+    const cw = rows.reduce<CellStatus>((w, r) => (RANK[r.cells[c.key].status] < RANK[w] ? r.cells[c.key].status : w), "none");
+    return (
+      <th key={c.key} scope={as} className={"rv-h g-" + c.group}>
+        <label>
+          <input type="checkbox" disabled={!ks.length} checked={ks.length > 0 && ks.every(k => picked.has(k))} onChange={() => flip(ks)} aria-label={zh ? `选择这一${as === "col" ? "列" : "行"}：${b(c.label)}` : `Pick the ${as === "col" ? "column" : "row"}: ${b(c.label)}`} />
+          <span>{b(c.label)}</span>
+        </label>
+        {/* turned, the row's own cells say what needs someone, in their tone, right beside this: the head keeps to
+            how far along the permit is, so the colour is in one place on the row */}
+        <span className="rv-h-t">
+          {t.attention > 0 && as === "col" ? <small className={"rv-need w-" + cw}><AttnIcon />{needSay(t.attention, lang)}</small>
+            : <small>{c.key === RENEWALS.key ? (zh ? `${t.total} 家门店有日期` : `${t.total} with a date`) : doneSay(t, lang)}</small>}
+        </span>
+      </th>
+    );
+  };
+  /* one cell: a store's state for one permit. The arrows move the way the table is drawn: with stores as rows, right is
+     the next permit; turned, right is the next store. */
+  const cellTd = (r: ReviewRow, ri: number, c: ReviewColumn, ci: number, turn: boolean) => {
+    const cell = r.cells[c.key], k = keyOf({ row: r.store.key, col: c.key });
+    if (cell.status === "none") return <td key={k} className="rv-c s-none"><span><span className="sr-only">{statusSay("none", undefined, lang)}</span></span></td>;
+    const Icon = STATUS_ICON[cell.status], on = picked.has(k), dim = !f.match(r, c.key);
+    const say = statusSay(cell.status, cell.days, lang), when = dateLine(cell, lang), what = whatLine(cell, c.label, lang);
+    return (
+      <td key={k} className={"rv-c s-" + cell.status + (on ? " on" : "") + (dim ? " dim" : "")}>
+        <button type="button" className="rv-cell" tabIndex={k === tabKey ? 0 : -1}
+          ref={el => { if (el) cells.current.set(k, el); else cells.current.delete(k); }}
+          aria-describedby={peek?.key === k ? "rv-peek" : undefined}
+          aria-label={`${b(r.store.name)}, ${b(c.label)}: ${say}${when ? `, ${when}` : ""}${on ? (zh ? "，已选" : ", picked") : ""}`}
+          onClick={() => onOpen(r, c.key, cell)}
+          onFocus={e => { setCur(k); if (e.currentTarget.matches(":focus-visible")) showPeek(e.currentTarget, r, c.key, 0); }}
+          onBlur={() => hidePeek(0)}
+          onMouseEnter={e => showPeek(e.currentTarget, r, c.key, peek ? 60 : 380)}
+          onMouseLeave={() => hidePeek()}
+          onKeyDown={e => {
+            // [store, permit] steps
+            const go: Record<string, [number, number]> = turn
+              ? { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }
+              : { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
+            if (go[e.key]) { e.preventDefault(); move(ri, ci, ...go[e.key]); }
+            else if (e.key === "Home") { e.preventDefault(); if (turn) move(-1, ci, 1, 0); else move(ri, -1, 0, 1); }
+            else if (e.key === "End") { e.preventDefault(); if (turn) move(rows.length, ci, -1, 0); else move(ri, f.columns.length, 0, -1); }
+            else if (e.key === " ") { e.preventDefault(); if (!dim) flip([k]); }
+            else if (e.key === "Escape") { setPeek(null); }
+          }}
+          onKeyUp={e => { if (e.key === " ") e.preventDefault(); }}>
+          <span className="rv-st"><Icon /><b>{say}</b></span>
+          {when && <small className="rv-when">{when}</small>}
+          {what && <small className="rv-what" title={what}>{what}</small>}
+        </button>
+        <span className="rv-foot">
+          {!dim && pickBox(k, r, c)}
+          <span className="rv-marks">
+            {cell.comments > 0 && <span className="rv-cm" title={zh ? `${cell.comments} 条未解决的评论` : `${cell.comments} open comment${cell.comments === 1 ? "" : "s"}`}><I.message />{cell.comments}</span>}
+            {mark?.(r, cell)}
+          </span>
+        </span>
+      </td>
+    );
+  };
+
   /* ---- the detail card's contents ---- */
   const peekCard = (() => {
     if (!peek || phone) return null;
@@ -429,7 +501,48 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
           <p>{zh ? "没有符合条件的门店。" : "No stores match these filters."}</p>
           {narrowed && <button type="button" className="sbtn quiet" onClick={reset}>{zh ? "清除筛选" : "Clear the filters"}</button>}
         </div>
-      ) : phone ? cards : (
+      ) : phone ? cards : turned ? (
+        /* a few stores: permits down the side, a column for each store, the whole table on the page with nothing to
+           scroll to. Twelve kinds of permit against two stores used to be a strip two rows tall and three screens wide. */
+        <div ref={frame} className="rv-scroll rv-turned" data-hscroll tabIndex={-1}>
+          <table className="rv-t rv-turn" aria-label={zh ? "审阅表：许可为行，门店为列" : "Review table: permits as rows, stores as columns"} aria-describedby="rv-keys">
+            <thead>
+              <tr className="rv-stores">
+                <th className="rv-corner" scope="col">
+                  <label className="rv-pickall">
+                    <input type="checkbox" checked={allKeys.length > 0 && allKeys.every(k => picked.has(k))} onChange={() => flip(allKeys)} aria-label={zh ? "全选" : "Pick every cell"} />
+                    <span>{zh ? "许可" : "Permit"}</span>
+                  </label>
+                </th>
+                {rows.map(r => {
+                  const ks = rowKeys(r);
+                  return (
+                    <th key={r.store.key} scope="col" className={"rv-s w-" + r.worst}>
+                      <label className="rv-sname">
+                        <input type="checkbox" disabled={!ks.length} checked={ks.length > 0 && ks.every(k => picked.has(k))} onChange={() => flip(ks)} aria-label={zh ? `选择这家门店的全部：${b(r.store.name)}` : `Pick everything at ${b(r.store.name)}`} />
+                        <span><b>{b(r.store.name)}</b><small>{storeLine(r)}</small></span>
+                      </label>
+                      {rowSummary(r)}
+                    </th>
+                  );
+                })}
+              </tr>
+            </thead>
+            {/* a body for each kind of permit, so its name is read as the heading of the rows under it */}
+            {groupRuns.map((g, gi) => {
+              const from = groupRuns.slice(0, gi).reduce((n, x) => n + x.span, 0);
+              return (
+                <tbody key={g.id + gi}>
+                  <tr className="rv-grow"><th colSpan={rows.length + 1} scope="rowgroup" className={"rv-g g-" + g.id}><span>{b(g.label)}</span></th></tr>
+                  {f.columns.slice(from, from + g.span).map((c, j) => (
+                    <tr key={c.key} className="rv-prow">{colHead(c, "row")}{rows.map((r, ri) => cellTd(r, ri, c, from + j, true))}</tr>
+                  ))}
+                </tbody>
+              );
+            })}
+          </table>
+        </div>
+      ) : (
         <div ref={frame} className={"rv-scroll" + (moreRight ? " more-r" : "")} data-hscroll tabIndex={-1}>
           <table className="rv-t" aria-label={zh ? "审阅表：门店为行，许可为列" : "Review table: stores as rows, permits as columns"} aria-describedby="rv-keys">
             <thead>
@@ -442,24 +555,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                 </th>
                 {groupRuns.map((g, i) => <th key={g.id + i} colSpan={g.span} scope="colgroup" className={"rv-g g-" + g.id}><span>{b(g.label)}</span></th>)}
               </tr>
-              <tr className="rv-cols">
-                {f.columns.map(c => {
-                  const ks = colKeys(c.key), t = colTally(rows, c.key);
-                  const cw = rows.reduce<CellStatus>((w, r) => (RANK[r.cells[c.key].status] < RANK[w] ? r.cells[c.key].status : w), "none");
-                  return (
-                    <th key={c.key} scope="col" className={"rv-h g-" + c.group}>
-                      <label>
-                        <input type="checkbox" disabled={!ks.length} checked={ks.length > 0 && ks.every(k => picked.has(k))} onChange={() => flip(ks)} aria-label={zh ? `选择这一列：${b(c.label)}` : `Pick the column: ${b(c.label)}`} />
-                        <span>{b(c.label)}</span>
-                      </label>
-                      <span className="rv-h-t">
-                        {t.attention > 0 ? <small className={"rv-need w-" + cw}><AttnIcon />{needSay(t.attention, lang)}</small>
-                          : <small>{c.key === RENEWALS.key ? (zh ? `${t.total} 家门店有日期` : `${t.total} with a date`) : doneSay(t, lang)}</small>}
-                      </span>
-                    </th>
-                  );
-                })}
-              </tr>
+              <tr className="rv-cols">{f.columns.map(c => colHead(c, "col"))}</tr>
             </thead>
             <tbody>
               {rows.map((r, ri) => {
@@ -477,45 +573,7 @@ export function ReviewTable({ lang, stores, hq, mineId, mineLabel, onOpen, bulk,
                       </label>
                       {rowSummary(r)}
                     </th>
-                    {f.columns.map((c, ci) => {
-                      const cell = r.cells[c.key], k = keyOf({ row: r.store.key, col: c.key });
-                      if (cell.status === "none") return <td key={c.key} className="rv-c s-none"><span><span className="sr-only">{statusSay("none", undefined, lang)}</span></span></td>;
-                      const Icon = STATUS_ICON[cell.status], on = picked.has(k), dim = !f.match(r, c.key);
-                      const say = statusSay(cell.status, cell.days, lang), when = dateLine(cell, lang), what = whatLine(cell, c.label, lang);
-                      return (
-                        <td key={c.key} className={"rv-c s-" + cell.status + (on ? " on" : "") + (dim ? " dim" : "")}>
-                          <button type="button" className="rv-cell" tabIndex={k === tabKey ? 0 : -1}
-                            ref={el => { if (el) cells.current.set(k, el); else cells.current.delete(k); }}
-                            aria-describedby={peek?.key === k ? "rv-peek" : undefined}
-                            aria-label={`${b(r.store.name)}, ${b(c.label)}: ${say}${when ? `, ${when}` : ""}${on ? (zh ? "，已选" : ", picked") : ""}`}
-                            onClick={() => onOpen(r, c.key, cell)}
-                            onFocus={e => { setCur(k); if (e.currentTarget.matches(":focus-visible")) showPeek(e.currentTarget, r, c.key, 0); }}
-                            onBlur={() => hidePeek(0)}
-                            onMouseEnter={e => showPeek(e.currentTarget, r, c.key, peek ? 60 : 380)}
-                            onMouseLeave={() => hidePeek()}
-                            onKeyDown={e => {
-                              const go: Record<string, [number, number]> = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] };
-                              if (go[e.key]) { e.preventDefault(); move(ri, ci, ...go[e.key]); }
-                              else if (e.key === "Home") { e.preventDefault(); move(ri, -1, 0, 1); }
-                              else if (e.key === "End") { e.preventDefault(); move(ri, f.columns.length, 0, -1); }
-                              else if (e.key === " ") { e.preventDefault(); if (!dim) flip([k]); }
-                              else if (e.key === "Escape") { setPeek(null); }
-                            }}
-                            onKeyUp={e => { if (e.key === " ") e.preventDefault(); }}>
-                            <span className="rv-st"><Icon /><b>{say}</b></span>
-                            {when && <small className="rv-when">{when}</small>}
-                            {what && <small className="rv-what" title={what}>{what}</small>}
-                          </button>
-                          <span className="rv-foot">
-                            {!dim && pickBox(k, r, c)}
-                            <span className="rv-marks">
-                              {cell.comments > 0 && <span className="rv-cm" title={zh ? `${cell.comments} 条未解决的评论` : `${cell.comments} open comment${cell.comments === 1 ? "" : "s"}`}><I.message />{cell.comments}</span>}
-                              {mark?.(r, cell)}
-                            </span>
-                          </span>
-                        </td>
-                      );
-                    })}
+                    {f.columns.map((c, ci) => cellTd(r, ri, c, ci, false))}
                   </tr>
                 );
               })}

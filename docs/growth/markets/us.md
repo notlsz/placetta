@@ -49,6 +49,18 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-15: the beachhead narrowed, on the founder's ask ("a beachhead so small ... they do not even want to
+  compete", "do one thing"). The proposal, his to accept: Chinese tea, coffee and dessert chains opening stores in
+  Santa Clara County, sold once to the brand's US lead or its franchisor; one number, avoidable days (the days a
+  store's permits waited on anyone but the agency). Why there: the brands are arriving now (Chagee nine US stores by
+  June 2026, Cotti at least 29 with a 2026 franchise filing, Luckin 14), it is the one job the product does with no
+  model call, the library holds 17 steps in the county, and the county takes a plan check by email. Chosen for
+  readiness, not size: more of these stores open in Southern California and New York, and the first brand that says
+  yes decides the county. Sources, Thiel's seven questions answered honestly, what each leading agent teaches, the
+  kill list and the thirty days are in docs/BEACHHEAD.md; the funnel is counted from our own tables by
+  scripts/funnel.sql. Learned: no source read says permitting is these brands' bottleneck. That is the bet, and the
+  first ten conversations test it before anything more is built. Not done, and the founder's: the conversations, any
+  change to prices or pages, the kill list.
 - 2026-12-14: first government beachhead, San Francisco. A paid 90-day pilot for the Office of Small Business or
   Planning (PermitSF): Odelia pre-checks small restaurant permit applications against the city's own checklists, in
   English and Chinese, for $9,500 with half on the outcome ($4,750 to start, $4,750 at day 90 only if returns fall

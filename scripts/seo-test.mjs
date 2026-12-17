@@ -723,6 +723,19 @@ group("every customer story is on one template, with a full related row", () => 
   const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
 });
 
+// The legal pages' bare rules reach into every page that loads legal.css (LESSONS, 2026-12-16, the visas page): an
+// <article> inside a wide page takes the documents' 56px and 72px of padding, a <ul> laid out with flex runs as a
+// column with an 8px gap, and a <b> in a line takes the documents' ink. A wide page holds its two language articles and
+// no other, and a list the visas page lays out with flex says which way it runs.
+group("a wide page keeps clear of the legal pages' bare rules", () => {
+  for (const f of ["site/government.html", "site/visas.html"]) {
+    const n = (read(f).match(/<article\b/g) || []).length;
+    check(`${f}: its two language articles and no other`, n === 2, n);
+  }
+  const loose = [...read("site/visas.css").matchAll(/([^{}]*\bul\b[^{}]*)\{([^}]*display:flex[^}]*)\}/g)].filter(m => !/flex-direction/.test(m[2])).map(m => m[1].trim());
+  check("visas.css: a list laid out with flex states its direction", !loose.length, loose.join(" | "));
+});
+
 for (const r of results) console.log("  " + r);
 console.log(`\ntest:seo: ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

@@ -187,6 +187,11 @@
       "permanent": true
     },
     {
+      "source": "/visas",
+      "destination": "/visas.html",
+      "permanent": true
+    },
+    {
       "source": "/stats",
       "destination": "/stats.html",
       "permanent": true

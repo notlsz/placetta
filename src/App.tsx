@@ -11,8 +11,9 @@ import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
 import { blockersSay, confirmChange, readyToFile, takenBack } from "./core";
 import { openLocations } from "./replicate";
-import { emptyBook } from "./memory";
+import { emptyBook, keepChat } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
+import { tempChat } from "./odeliaMemory/tempChat";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
@@ -56,7 +57,8 @@ import { navAsk, placeName, plainZh } from "./appPlaces";
 import { firstAsk } from "./storeAsk";
 import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
-import { WorkPage } from "./Work";
+import { TasksPanel } from "./TasksPanel";
+import { needCount } from "./taskBoard";
 import { ReplayDrawer } from "./Watch";
 import { inChat, keepRun } from "./replay";
 import { PlaybooksPage } from "./Playbooks";
@@ -289,6 +291,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /** A sidebar link: a real address (open in a new tab, copy, bookmark), handled in place on a plain click. */
   const navLink = (v: View, s?: string) => ({ href: hrefOf(v, s), onClick: (e: React.MouseEvent) => { if (!plainClick(e)) return; e.preventDefault(); go(v, s); } });
   useEffect(() => { if (cloud?.notice) say(cloud.notice); }, [cloud, say]);
+  /* the day free use ends, as people write a day: "December 19", "12 月 19 日" (src/cloud/session.ts graceUntil) */
+  const grace = cloud?.graceUntil ? (lang === "zh" ? `${Number(cloud.graceUntil.slice(5, 7))} 月 ${Number(cloud.graceUntil.slice(8, 10))} 日` : new Date(cloud.graceUntil + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })) : "";
 
   /* the workspace: the sample, or the account's saved one with the server's facts laid on top */
   const [ws, setWs] = useState<Workspace>(() => (cloud ? { ...cloud.initial, audit: cloud.audit } : SAMPLE_WS));
@@ -716,8 +720,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         // timed for What Odelia did this month (src/monthly.ts); a server run is timed in agent_runs
         if ("text" in req && !onServer) { const done = nowIso(); setWs(w => ({ ...w, runs: [...(w.runs ?? []), { id: `run-${aid}-${Date.now().toString(36)}`, prompt: req.text.slice(0, 200), created_at: askedAt, first_text_at: firstAt || done, done_at: done, status: "done" }].slice(-60) })); }
         if ("text" in req && modelRef.current) history.current.push({ role: "user", content: req.text }, { role: "assistant", content: said });
-        // past chats, kept per person so the agent can search them later (Settings, Memory)
-        if ("text" in req && cloud && said) { const me = cloud.me.id, at = nowIso(); setWs(w => ({ ...w, chats: { ...(w.chats ?? {}), [me]: [...(w.chats?.[me] ?? []), { at, role: "you" as const, text: req.text.slice(0, 2000) }, { at, role: "agent" as const, text: said.slice(0, 2000) }].slice(-300) } })); }
+        // past chats, kept per person: the agent can search them later (Settings, Memory), and Tasks lists each one
+        // under Resolved to look back on (src/taskBoard.ts conversations). The sample keeps its own under its one
+        // person. A chat marked "don't remember this chat" is kept nowhere (src/memory.ts keepChat): it used to be
+        // appended here all the same, where a later search of past chats could find it.
+        if ("text" in req && said) { const who = cloud?.me.id ?? SAMPLE_ME, at = nowIso(), temp = tempChat(), you = req.text; setWs(w => { const chats = keepChat(w.chats, who, you, said, at, { temp }); return chats === w.chats ? w : { ...w, chats }; }); }
       }
     };
     const m = modelRef.current;
@@ -1776,7 +1783,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
 
   /* page */
   const unread = updates.filter(u => !u.read).length;
-  const waitingJobs = (view_.jobs ?? []).filter(j => j.status === "waiting" && !j.children?.length).length + queued.length;
+  // the Tasks tab counts what needs the owner: Home's number and the panel's Important, one count (src/taskBoard.ts)
+  const waitingJobs = needCount(view_, daysFromNow(0));
   const permitsTab: PermitsTab = PERMITS_TABS.includes(sub as PermitsTab) ? (sub as PermitsTab) : "todo";
   const odeliaTab: OdeliaTab = ODELIA_TABS.includes(sub as OdeliaTab) ? (sub as OdeliaTab) : "chat";
   const leadsDueN = view_.leads?.length ? leadsDue(view_, daysFromNow(0)).length : 0;
@@ -1795,7 +1803,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         ...(odeliaTab === "updates" ? [{ id: "updates", label: t("nav_updates"), count: unread }] : []),
       ]} />
       {odeliaTab === "chat" && <AgentPanel feed={feed} tts={tts} mode="page" asked={asked} />}
-      {odeliaTab === "work" && <WorkPage />}
+      {odeliaTab === "work" && <TasksPanel />}
       {odeliaTab === "playbooks" && <PlaybooksPage />}
       {odeliaTab === "updates" && <UpdatesPage />}
       {odeliaTab === "ideas" && <IdeasPage />}
@@ -1934,7 +1942,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
           {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className={"pn-never dock-never" + (grace ? " grace" : "")}><I.lock /><span>{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}{grace && <> {lang === "zh" ? `Odelia 免费用到 ${grace}。` : `Odelia is free here until ${grace}.`} <button type="button" className="lnk" onClick={() => go("settings", "billing")}>{lang === "zh" ? "开通门店方案" : "Start the store plan"}</button></>}</span></p>}</div>}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>

@@ -948,6 +948,119 @@ The founder: "steal and make it 9.5". What was taken, where, and the honest scor
 | Help improve Odelia, opt-in, no model training | Muse | Settings, Data controls | 9 | |
 | Link and Shop Pay | Muse | Settings, Wallet | 6.5 | Stripe's and Shopify's payments for agents (founder applies) |
 
+### Odelia's Tasks against Claude Duet's, and Odelia in Chrome against OpenAI's Skydive (Dec 15)
+
+The founder sent two screenshots of Duet's task list and Skydive's diagram: "build it exactly like claude duet so its
+easier to navigate and look back on conversations and tasks", "make odelia work exactly like openai skydive". What was
+taken, where, and the honest score against the one it came from.
+
+| Steal | From | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| The task list: All, Suggested, Scheduled; one line that hands her a task; Important, Can wait, Suggested with Start, Resolved; a dashed card when nothing needs you; a filter and a search | Duet | src/TasksPanel.tsx, src/taskBoard.ts (the Work tab, now Tasks) | 9 | A real account's own history in it (seen only on the sample and the stand-in). A row that changes while its task runs, as Duet's does |
+| Looking back: every answered conversation is a row under Resolved and opens as it was said; search reads tasks and conversations in both languages | Duet (a task is its conversation) | src/taskBoard.ts `conversations`, `hitLine` | 8.5 | A conversation joined to the job it started (today they are two rows). Carrying on a past conversation from where it is opened, not only reading it |
+| Scheduled: next run, last run, a run that could not start or finish in red, paused ones under Not running | Duet | src/taskBoard.ts `routineState` | 8.5 | Read against production once: the failure line comes from the server's own runs, which no local build holds |
+| One count: Important is Home's list in Home's order, and the tab's number is the same number | Home (src/doNext.ts) | src/taskBoard.ts `board`, `needCount` | 9.5 | |
+| Not taken: an older task that needs you dropping to Can wait | Duet | | | An approval that has waited three weeks is more urgent, not less |
+| A run of steps from one look, each judged as a single step is, ending at the first that needs the owner or can change the page: the same twelve-box form in 2 looks, not 14 | Skydive (act continuously, not a step at a time) | supabase/functions/browser-step/policy.ts `judgeRun`, extension/sidepanel.js | 8.5 | The count is the loop's and the rules', with a scripted stand-in for the model: the server function is not deployed and no real portal has been walked. Her answer streamed, so the first box fills before the last is planned |
+| Watch her work: her cursor with her name, a frame on the box she is on, one line that says the step, with Stop | Skydive | extension/content.js | 9 | Seen on a real agency page |
+| The owner first: a click, key, scroll or touch ends the run and hands the page back until Resume; a moving mouse makes her wait; Esc twice stops; a plan made before a touch is thrown away | Skydive | extension/content.js, extension/sidepanel.js | 9 | |
+| Review before anything leaves: the button that files, pays or sends is framed on the page while the panel asks; a button whose words changed after it was judged is not pressed | Skydive, and past it | extension/content.js `target`, `hold` | 9.5 | |
+| Speed is the owner's: Careful, Normal, Fast | Skydive | extension/sidepanel.js | 9 | |
+| Not taken: speaking to her in Chrome | Skydive | | | Chrome's speech recognition sends audio to Google and a side panel cannot ask for the microphone by itself: a decision for the founder. Her voice is in the app |
+
+Found on the way and fixed: a task followed the owner to whatever tab was active; the side panel drew everything marked
+hidden; a chat marked "don't remember this chat" was kept (docs/LESSONS.md, 2026-12-15, three entries).
+
+Odelia as a whole against them: 8.5. She plans, prepares, checks and waits for approval as well as any of them does
+its own job, and now she is as easy to follow as Duet and as live as Skydive on a page. What keeps her from 9.5 is not
+a feature: no agency has received a filing from her yet (docs/FRONTIER.md, docs/BEACHHEAD.md).
+
+### Spectre against OpenAI's Skydive, item by item (Dec 16)
+
+The founder pasted Skydive's announcement again: "build something exactly like OpenAI's Skydive for Placetta", with
+the seven things worth taking in his own order, and what not to take (the screen-streaming architecture, the persona,
+multi-agent, connectors, proactivity). Spectre is the Chrome extension (extension/); the job is one: the official form
+on the agency's own site. Scores are against Skydive at that job, and each is capped by the same three facts: the
+server function is not deployed, no real agency portal has been walked, and no microphone has been tried.
+
+| His list | What Spectre does now | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| 1. One plain-language box, voice and text the same | One box at the foot of the panel: typed or spoken, the words land in it to be read before they are sent; two one-tap starts ("Fill in this page for me", "Show me how to fill it in") | extension/sidepanel.js | 8.5 | A real microphone: the recognizer in the tests is a stand-in. Skydive hears continuously; here the owner taps to speak |
+| 2. Guide or do, with the page itself marked | Do it, or Show me: each step framed on the page with "Your turn" and one line that says what to type or press; "Do it for me" hands one step back; a step the owner already did is counted | extension/content.js `guide`, extension/sidepanel.js | 9 | Seen on a real agency page |
+| 3. Watch it happen, and correct it by talking over it | Her cursor, a frame, one line, Stop (Dec 15); a word from the owner mid-run, typed or spoken, stops her where she is and the page is read again with it; a word instead of Approve is not an approval | extension/sidepanel.js `note` | 8.5 | Talking over her without tapping anything |
+| 4. Hard takeover, a stop from anywhere, a pause before anything that can't be undone | The owner's click, key or scroll takes the page (Dec 15); Stop in the panel now ends a run in the page at once; a stop key from anywhere in Chrome; Approve before a step that files, pays, sends or agrees | extension/content.js `nudge`, extension/manifest.json `commands` | 9.5 | |
+| 5. Standing instructions, and memory that can be reset | "Every time": kept in this browser, sent with each look, cleared in one tap. Nothing else is kept between tasks | extension/sidepanel.js | 8.5 | The same instruction following the owner to another computer, if he wants that (today it deliberately doesn't) |
+| 6. A usage meter with one hard pause | How much of the workspace's day is used, on every look; what a task took (steps, looks, seconds); at the cap she says so and stops | supabase/functions/browser-step/index.ts `usage` | 8.5 | The cap as the owner's own setting |
+| 7. Scoped, revocable permissions | One tab for a task; leaving the site waits for a yes, once per site; a site a button or redirect brought the tab to is not worked on until the owner says so; a site whose terms forbid automated tools is never read | supabase/functions/browser-step/policy.ts `within`, `arrived`, `offLimits` | 8 | Chrome's own permission is still "all sites"; asking Chrome site by site needs a prompt only a person can press, so it could not be tested here |
+
+Past Skydive, for this job:
+
+| What | Where | Score | What 9.5 still needs |
+|---|---|---:|---|
+| Instant fill: the boxes that need no thinking are typed with no model call while the model plans the rest; the plan is used only when what it assumed is what was done. With a stand-in model that takes 2.0 s, the first box is in at 0.1 s and eight before the answer; without it, nothing for 2 s | policy.ts `quickSteps`, `judgeQuick`, `withQuick` | 8.5 | The real saving measured against the deployed function (how much shorter the model's answer is with eight boxes done) |
+| Never past what she hasn't read: a box that appears after a choice sends her back for another look before the step that moves on | extension/content.js `changed` | 9 | |
+| What she typed is read back; a list is chosen by its exact words or value; a button drawn from its value is read by it | extension/content.js `act`, `labelOf` | 9 | |
+| A box only the owner may type is framed, named and waited for, and she carries on by herself once it is filled | policy.ts (the stop carries the box), extension/content.js `guide` | 9 | A CAPTCHA noticed as solved (today it waits for Continue) |
+| Reach: boxes inside web components (open and closed); a framed form opened as a page of its own | extension/content.js `all` | 8 | A frame from another site read in place |
+
+Not taken, as he said: streaming the screen, a persona, more than one agent, connectors, acting unasked. Not built:
+anything outside Chrome's tabs.
+
+Found on the way and fixed (docs/LESSONS.md, 2026-12-16, five entries): a button drawn from its value needed no
+approval; a list was chosen by the first option holding the letters asked for; a run pressed on past a box it had
+never read, and Stop let the run finish; any address was a place she could go; her note on the page covered the label
+of the box it pointed at.
+
+Spectre against Skydive at this one job: 9 on everything that can be checked without a real portal, a deployed server
+or a microphone, and no higher until those three have happened.
+
+
+### The Licenses tables against Anthropic's and OpenAI's (Dec 16)
+
+The founder: "make licenses view/tab the table look 9.5 exceptional like anthropic and openai, right now it looks like
+shit". Their signed-in consoles were not opened for this (they need an account); the comparison is with how their
+tables are remembered: quiet column names, a hairline between rows, no card around the table, rows of one height, one
+accent on a row and no more. What each of ours was measured at first, and what it is now:
+
+| Table | Measured before | Now | Score |
+|---|---|---|---:|
+| All licenses (src/LicenseLedger.tsx) | The name had 199px of 823, so names broke in two; rows ran from 90px to 150px | Every row 78px whatever it holds (checked with a 93-character official name); the name has 30% of the table; the person sits beside the store; outlined buttons of one size, and the first row's is the one dark button | 9 |
+| By store, four stores or fewer (src/ReviewTable.tsx `turned`) | A store was a row and a permit a column: two stores made a card two rows tall and three screens wide, with three and a half of twelve permits in view at 1280 and half the page empty | A permit is a row and a store a column, on the page's own width and scroll: all twelve in view, nothing to scroll sideways to. The colour is in one place on a row (the status that needs someone, in its tone); the row's head says only how far along the permit is. Tick boxes appear when reached for | 9 |
+| By store with more stores, and Headquarters | The same strip, in a card, with a coloured bar down each store's edge | Stores stay rows (there are dozens); no card, no bar, the head in three quiet lines (kind, permit, progress) that end on one line, a permit's name on one line | 8.5 |
+| The phone | A card for each store with a tile for each permit | The same rows stacked under each store, ruled the same way, no card and no tiles | 8.5 |
+
+What keeps these from 9.5: Headquarters still scrolls sideways once there are more permits than fit, which is the
+nature of that table and not solved by drawing; nobody but the sample has filled them, so a business with long Chinese
+names and thirty stores has not been looked at; and the founder has not seen them yet.
+
+Found on the way (docs/LESSONS.md, 2026-12-16, two entries): a table drawn along its short side, and half of a change
+lost to a later stylesheet (every status icon 3px above its word, caught by the alignment pass before commit).
+
+### The travellers' visas page against anthropic.com, airbnb.com, ivisa.com, sunday.ai and bfl.ai (Dec 16)
+
+The founder: "Make it look exceptional like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize
+conversions." Each home page was opened once at 1280 and looked at (pictures, not copies: no words, marks or images of
+theirs are on our page). What each does best, what /visas took, and how close it came:
+
+| Site | What it does best | What /visas took | What it still has that we don't | Score |
+|---|---|---|---|---:|
+| ivisa.com | The funnel: passport and destination before anything else, one button, proof beside it, "private company, not a government agency" under it, do-it-yourself against the service, three steps | The same order. Ours answers on the same screen, with the government's sentence, and asks only for an email; theirs goes to a second page | An approval rate, 76,000 reviews, eight press names, a price and a checkout. None of those exists for our visas | 8 |
+| airbnb.com | The search pill: labels over values, one divider, one dark button; small 3D pictures | The pill, in glass over the sky, with real `<select>`s inside; eight 3D pictures for places, three for the steps (Microsoft's Fluent emoji, MIT) | Photographs of real places | 8.5 |
+| anthropic.com | Paper, a serif, almost nothing else; one picture that carries the page | The site already wears it. One loud thing (the sky and the pass), the rest type and space | A picture made for them alone | 9 |
+| sunday.ai | One very large line over one very large picture | The headline on one line at 1280 (64px, 72px from 1440), the sky under it, both on the first screen with the answer | Film: their picture moves | 8.5 |
+| bfl.ai | The working product inside the picture; a row of large figures; a strip of names | The pass prints inside the sky; three figures counted from the data or already on the About page; a strip of the official sites the answers are read on | Film, and customers' names in the strip where ours has sources | 8.5 |
+
+What is ours and none of theirs: the answer is a boarding pass, stamped "Seen at source" with the day the government's
+page was last read, and a chosen trip prints (the pass comes down, the stamp lands).
+
+What keeps it from 9.5: nothing on the page is proof from a traveller yet (an approval rate and a count of client
+companies wait for the records behind them, as the site's proof rule asks of every claim; the figures row is an array
+in scripts/seo/build.mjs and takes a line the day they are on file); no price is printed; the pictures of places are
+emoji, not photographs, and the sky is a still; the answer is thin for passports other than China's (most routes say
+"whether your passport needs this is on the source page"); and the page is new, so nobody has used it.
+
+Found on the way (docs/LESSONS.md, 2026-12-16): the legal pages' bare rules reached into the page four ways.
+
 ## 7. Alven's services, done for the tenant (Dec 16)
 
 Read on 2026-12-16: [alven.ai](https://alven.ai/). Alven is "the AI property manager": it works for the landlord, inside

@@ -52,6 +52,16 @@ export function searchMemory(book: MemoryBook, q: string) {
   return book.files.flatMap(f => f.lines.map(l => ({ file: f.name, kind: f.kind, line: l, score: words.filter(w => (f.name + " " + l).toLowerCase().includes(w)).length })))
     .filter(x => !words.length || x.score > 0).sort((a, b) => b.score - a.score).slice(0, 20);
 }
+/** How many lines of past chat a person keeps (150 exchanges), and how much of each. */
+export const CHAT_KEEP = 300, CHAT_LINE = 2000;
+/** One exchange added to a person's past chats: what they said, then what Odelia answered, at one time. Nothing is
+ *  added from a chat marked "don't remember this chat" (temp): that chat is kept nowhere, so no later search of past
+ *  chats and no list of past conversations can show it. Returns the same record when nothing is kept. */
+export function keepChat(chats: Record<string, ChatLine[]> | undefined, who: string, you: string, agent: string, at: string, o: { temp?: boolean } = {}): Record<string, ChatLine[]> | undefined {
+  if (o.temp || !who || !you.trim() || !agent.trim()) return chats;
+  const mine = [...(chats?.[who] ?? []), { at, role: "you" as const, text: you.slice(0, CHAT_LINE) }, { at, role: "agent" as const, text: agent.slice(0, CHAT_LINE) }];
+  return { ...(chats ?? {}), [who]: mine.slice(-CHAT_KEEP) };
+}
 export function searchChats(lines: ChatLine[], q: string) {
   const words = q.toLowerCase().split(/\s+/).filter(w => w.length > 2);
   return lines.map((l, i) => ({ ...l, i, score: words.filter(w => l.text.toLowerCase().includes(w)).length }))
