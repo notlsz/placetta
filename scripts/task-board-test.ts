@@ -179,7 +179,7 @@ export function taskBoardTests(ok: Ok) {
     ok(ts.includes(L("Not running", "未运行")) && count(s, /class="tk-row tk-routine/g) === (ws.routines ?? []).length, `${lang}: Scheduled lists every routine, the paused one under Not running`, count(s, /class="tk-row tk-routine/g));
     ok(!ts.includes(L("Couldn't", "未能")), `${lang}: the sample, with no server runs to read, calls nothing a failure`);
     const sg = render(ws, lang, { view: "suggested" });
-    ok(count(sg, /class="tk-row tk-idea/g) === bd.suggested.length && count(sg, /class="tk-row tk-starter/g) === 3, `${lang}: Suggested lists her offers, then three jobs she knows`, [count(sg, /class="tk-row tk-idea/g), count(sg, /class="tk-row tk-starter/g)]);
+    ok(count(sg, /class="tk-row tk-idea/g) === bd.suggested.length && count(sg, /class="tk-row tk-starter/g) === 9, `${lang}: Suggested lists her offers, then three jobs she knows and six for the rest of a store's life`, [count(sg, /class="tk-row tk-idea/g), count(sg, /class="tk-row tk-starter/g)]);
   }
   // a Latin name inside a Chinese sentence takes a space each side ("提醒 Marco D. 续期"), as the rest of the app sets
   // one: the Suggested rows once read "提醒Marco D.续期"

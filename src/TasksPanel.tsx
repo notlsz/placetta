@@ -48,6 +48,25 @@ const STARTERS: { icon: keyof typeof I; title: Bi; back: Bi; ask: Bi }[] = [
     ask: B("Get our open store ready for its next health inspection.", "让已开业门店为下一次卫生检查做好准备。") },
 ];
 
+/** The rest of a store's life: the same jobs a property manager's AI does for a landlord (Alven), from the tenant's and
+ *  the franchisor's side, each starting from the licenses. */
+const LIFE: typeof STARTERS = [
+  // The rest of a store's life (2026-12-16; src/skills.ts "lease-desk" and after, src/roles.ts): the lease, repairs, rent
+  // and fees, the books, closing, and the whole portfolio, each from the tenant's and the franchisor's side.
+  { icon: "key", title: B("Check a lease against the licenses", "对照证照核查租约"), back: B("The clauses that touch your permits, what the landlord must sign, and every lease date on the calendar", "涉及许可的条款、需要房东签署的文件，以及记入日历的每个租约日期"),
+    ask: B("Act as my lease desk: read the lease for each store, check its permitted use against the licenses the store needs, list what we need the landlord to sign, and put every lease date on the calendar.", "担任我的租约专员：阅读每家门店的租约，核对许可用途与门店所需证照是否一致，列出需要房东签署的文件，并把租约上的每个日期记入日历。") },
+  { icon: "fast", title: B("Fix what broke at a store", "修好门店的故障"), back: B("Who must fix it under the lease, whether it needs a permit, and quotes from contractors whose licenses were checked", "按租约应由谁维修、是否需要许可，以及已核实执照的承包商报价"),
+    ask: B("Act as my repairs desk: ask me what broke and at which store, tell me whether the landlord or we must fix it and whether the work needs a permit, then get quotes from licensed contractors for my approval.", "担任我的维修专员：问我哪家门店的什么坏了，告诉我应由房东还是我们维修、是否需要许可，然后向持证承包商询价，交我批准。") },
+  { icon: "card", title: B("Keep rent and fees on time", "按时缴纳租金和规费"), back: B("Everything each store owes on a schedule, with its due day, grace period and late charge", "每家门店按期应付的每一笔款项，附到期日、宽限期和滞纳金"),
+    ask: B("Act as my rent and fees desk: list everything each store owes on a schedule, with the due day, grace period and late charge from the lease or the agreement, and tell me what is due in the next 30 days.", "担任我的租金与规费专员：列出每家门店按期应付的每一笔款项，以及租约或协议中的到期日、宽限期和滞纳金，并告诉我未来 30 天内到期的款项。") },
+  { icon: "book", title: B("Turn the books into filings", "把账目变成申报"), back: B("Each return and renewal priced by sales or staff, filled from your apps with its source and period", "每项按销售额或员工数计费的申报和续期，从您的应用填好并注明来源和期间"),
+    ask: B("Act as my books to filings desk: read this month's sales, payroll and income from the connected apps, tell me which returns and renewals depend on them and when each is due, and prepare the next one.", "担任我的账目申报专员：从已连接的应用读取本月的销售、薪资和收入，告诉我哪些申报和续期取决于这些数字、各自何时到期，并准备下一项。") },
+  { icon: "logout", title: B("Close or move a store", "关闭或迁移门店"), back: B("Every license cancelled or transferred in the right order, the final returns, and the record for your deposit", "按正确顺序注销或转移的每项证照、最终申报，以及取回押金所需的记录"),
+    ask: B("Act as my closing manager: ask me which store is closing or moving and when, list every license, tax account and service it holds and what happens to each, and prepare the plan with dates.", "担任我的关店经理：问我哪家门店要关闭或迁址、何时进行，列出它持有的每项证照、税务账户和服务以及各自的处理方式，并准备带日期的计划。") },
+  { icon: "hq", title: B("Review every store at once", "一次看清所有门店"), back: B("The next 12 months of lease dates, renewals and inspections, the stores ranked by risk, and three things to do first", "未来 12 个月的租约日期、续期和检查，按风险排序的门店，以及最先要做的三件事"),
+    ask: B("Act as my portfolio manager: review every store, show the next 12 months of lease dates, renewals and inspections on one timeline, rank the stores by risk, and give me the three things to do first.", "担任我的门店组合经理：检视所有门店，把未来 12 个月的租约日期、续期和检查放在一条时间线上，按风险给门店排序，并告诉我最先要做的三件事。") },
+];
+
 export function TasksPanel() {
   const { b, t, lang, ws, busy, live, ask, queued, unqueue, go, me, cloud } = useApp();
   const zh = lang === "zh";
@@ -230,6 +249,19 @@ export function TasksPanel() {
             <h2 className="tk-gh"><span>{zh ? "或者从这些开始" : "Or start with one of these"}</span></h2>
             <ul className="tk-list">
               {STARTERS.map(j => { const Ico = I[j.icon]; return (
+                <li key={j.title.en} className="tk-row tk-starter">
+                  <div className="tk-line">
+                    <div className="tk-main"><span className="tk-ico" aria-hidden="true"><Ico /></span><span className="tk-tx"><b>{b(j.title)}</b><small>{b(j.back)}</small></span></div>
+                    <span className="tk-act"><button type="button" className="sbtn line tk-btn" disabled={busy} onClick={() => ask(b(j.ask))}>{zh ? "开始" : "Start"}</button></span>
+                  </div>
+                </li>
+              ); })}
+            </ul>
+          </section>
+          <section className="tk-group tk-g-starters" aria-label={zh ? "门店的其余大事" : "The rest of a store's life"}>
+            <h2 className="tk-gh"><span>{zh ? "门店的其余大事" : "The rest of a store's life"}</span></h2>
+            <ul className="tk-list">
+              {LIFE.map(j => { const Ico = I[j.icon]; return (
                 <li key={j.title.en} className="tk-row tk-starter">
                   <div className="tk-line">
                     <div className="tk-main"><span className="tk-ico" aria-hidden="true"><Ico /></span><span className="tk-tx"><b>{b(j.title)}</b><small>{b(j.back)}</small></span></div>
