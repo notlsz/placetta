@@ -393,7 +393,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   of Open work, not changed here for the reason given there. Every suite passed on main and again with the change:
   sectors, agent (4,127), lessons (716 properties), home, smart, edges, invariants, jurisdictions, registry,
   accuracy, 919 deno tests, the type check, the build, the leak check, test:seo and test:ci-local; the guides,
-  their dates and the sitemaps were rebuilt.
+  their dates and the sitemaps were rebuilt. Twenty-three commits from other sessions landed during the run (the
+  visas page, Odelia's Tasks, land18 and land19) and CI went red on main with them (63678d6e0, `test:edges`; the
+  deploys were skipped). Fixed on the merged tree, each as its check names it: two phone rules in site/visas.css
+  written before the rules they change, so they never applied (the shortcuts are 40px high on a phone now and the
+  figures 68px, looked at at 375, 768 and 1280: nothing runs off); "café" beside a `\b` in src/start.ts, which
+  never matched; and two imports of `./ideas` beside `Ideas.tsx` that name their extension now. The merged tree
+  then passed test:ci-local (68 suites, test:site-links and test:crash among them), 943 deno tests and the build.
 - 2026-12-15, Odelia's Tasks (branch odelia/tasks-live, not on main): the Work tab became the Tasks panel
   (src/TasksPanel.tsx), so the walk's `odelia-work` flow follows it: the line that hands Odelia a task, Important and
   Can wait, each kind of row opened in place (what needs the owner, a job split across stores with each store's bot, a

@@ -221,7 +221,7 @@ export function markGuess(w: Workspace): string {
   const legal = (fact(/^legal name$|^entity name$/i) || w.entities?.[0]?.name || "").replace(/[,\s]+(l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|l\.?p\.?|llp)\s*$/i, "").trim();
   if (legal) return legal;
   const biz = w.business.en.trim(), what = (w.meta?.what ?? w.firstPlan?.what ?? "").trim().toLowerCase();
-  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)\b.* in [A-Z]/.test(biz);
+  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)(?![\p{L}\p{N}_]).* in [A-Z]/u.test(biz);
   return described ? "" : biz;
 }
 
