@@ -13792,3 +13792,21 @@ installed. The placeholder is allowed by its exact value in .github/gitleaks.tom
 - A check CI runs and the local run doesn't is a red main waiting for the right push. When one is found, give the
   local run a way to do it, even one that skips where a tool is missing.
 
+
+## 2026-12-17: "only in an account" was said of two places the sample has
+
+**What happened.** Every place in src/appPlaces.ts marked `account` was treated as missing from the sample: the chat
+skipped it there, and the show_in_app tool told the model "Only in an account: the sample workspace has none." Two of
+them are on the sample: Headquarters (App.tsx canHq takes the sample) and Plan and billing (Settings draws the sample
+plan). Building the sample's instant answer for account places (AUTONOMY item 28) would have told a sample visitor that
+a page in their own sidebar doesn't exist.
+
+**Why.** The flag was written from what a place needs (a real account to change a password, to see invoices), not from
+what the sample draws, and nothing compared the two.
+
+**The fix.** `sample: true` on the two places the sample shows; the instant answer (sampleAnswer) and the tool's note
+skip them. test:agent reads App.tsx and each Settings section's component and holds every account place's flag to
+whether that component draws anything with no account.
+
+**Rules.**
+- A flag that says where something is shown is checked against the code that shows it, not written from memory.

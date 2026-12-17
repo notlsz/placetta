@@ -198,9 +198,10 @@ item in a row on one axis, one focus per screen).
     "喺邊度睇聖何塞店嘅衛生許可" open that license's drawer, and "open the Flushing store", "睇吓法拉盛店" that store, at once
     with no model call, by the workspace's own names (src/openThing.ts thingAsk); the command bar's store results open the
     store itself. A name two things share, or a job, stays hers. Remainder: items 63 and 64.)
-28. Places that say they're account-only on the sample: "open the partner program" in the sample goes to the model,
-    which can only say it isn't there. Answer it at once instead, in the language asked, with what the place is and that
-    it opens in an account (navAsk already knows the place).
+28. (Done 2026-12-17 17:00 UTC: "open the partner program", "where do I change my password", "合作夥伴計劃喺邊" on the
+    sample are answered at once, with no model call, by the place's own name and that it's only in an account
+    (src/appPlaces.ts sampleAnswer); Headquarters and Plan and billing, which the sample has, open there. Remainder:
+    item 65.)
 29. Other fields from a connected app that become words Odelia reads: a location's name from Square or Toast
     (src/placesOnConnect.ts) and a job title (needsCredential only matches it, but get_staff hands it to the model) get
     the same check as a person's name (src/staffRoster.ts cleanName: the injection detector and the shape of what it
@@ -347,8 +348,23 @@ item in a row on one axis, one focus per screen).
 64. Two that fit, asked at once: "show me the sign permit" with San José's and Flushing's goes to the model, which asks
     which. Answer at once instead with the two named (each store's name on its line, one tap each), no model call, in
     the language asked, the way connectAsk answers an app.
+65. A way in from the sample's answer: "The partner program is only in an account" ends there, and the visitor finds
+    the sign-up themselves. Give the answer one button to create an account, and after sign-up open the place they asked
+    for (the way a deep link to /app/partner survives sign-in, src/cloud/Root.tsx "came"), so the ask is finished, not
+    restarted.
 
 ## Log
+- 2026-12-17 17:00 UTC (Dec 17 noon, Eastern), autonomy builder: account places asked for on the sample are answered
+  at once (item 28; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the
+  founder, a key or a page that opens). "Open the partner program", "where do I change my password", "合作夥伴計劃喺邊"
+  on the sample went to the model, which could only say the place wasn't there. Now sampleAnswer (src/appPlaces.ts)
+  says, in the language asked, the place's own name (each of the 15 account-only places has one in English and
+  Chinese) and that it's only in an account, free with no card, before any model call. Found on the way: the account
+  flag was also on Headquarters and Plan and billing, which the sample shows, so the tool told the model they weren't
+  there; both now carry sample: true and open as before, and test:agent holds every flag to the component that draws
+  it (docs/LESSONS.md, same day). Before: 1 model call per ask. After: 0. Test: 36 checks in test:agent, failing without
+  the change; screens at 375, 768 and 1280, fit-check and --align clean. Score 9.5: Claude's and Linear's command bars
+  answer a missing feature in one line at once; the one thing they add, a way straight in, is item 65.
 - 2026-12-17 13:00 UTC (Dec 17 8am, Eastern), autonomy builder: one store or one license opens by its name (item 27; no
   open owner asks; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). "Show me the
   Flushing store's sign permit" went to the Licenses page (navAsk read "permit") or to the model, and the owner found the

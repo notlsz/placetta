@@ -2340,7 +2340,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!p) throw new Error(`Pick one of the places: ${APP_PLACES.map(x => x.id).join(", ")}.`);
         made.show = { place: p.id, ...(i?.open === true && p.opens ? { open: true } : {}) }; mark();
         S("searching", L(`Showing where: ${p.about.split(":")[0]}`, `指出位置：${p.about.split(":")[0]}`));
-        return { shown: p.id, where: p.about, opened: made.show.open === true, ...(p.account ? { note: "Only in an account: the sample workspace has none." } : {}) };
+        return { shown: p.id, where: p.about, opened: made.show.open === true, ...(p.account && !p.sample ? { note: "Only in an account: the sample workspace has none." } : {}) };
       },
     },
     {
