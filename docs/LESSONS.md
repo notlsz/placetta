@@ -13771,3 +13771,24 @@ only that, and docs/TRIP.md lists the four switches that end it.
   not in a notice beside it.
 - Numbers that push (stock left, seats left, a discount) are shown only from the source that owns them.
 
+## 2026-12-17: a vendored folder went to main without the secret scan, and the security job went red on a placeholder
+
+**What happened.** `trip/` (267 files from another repository) was pushed after 69 of 69 local suites passed. CI's
+security job then failed: gitleaks' Stripe rule matched `'sk_test_placeholder'` in trip/server/livecheck.mjs, the value
+that script sends when no key is set to prove Stripe refuses it. Not a secret, but main's head was red for one push,
+and a real key in that folder would have been caught only after it was public.
+
+**Why.** scripts/ci-local.mjs runs every `npm run test:*` step CI names, plus four commands CI runs outside them. The
+gitleaks step was not one of the four: it needs a Go install, so it had only ever run in CI. Code we write is checked as
+it is written; a folder brought in whole is exactly what a scanner is for, and it was the one check not run here.
+
+**The fix.** `scripts/secret-scan-local.sh` runs CI's own gitleaks command over the commits about to be pushed, and
+scripts/ci-local.mjs (so `scripts/push.sh`) runs it with the rest; it skips itself, saying so, where gitleaks isn't
+installed. The placeholder is allowed by its exact value in .github/gitleaks.toml, with the reason.
+
+**Rules.**
+- Before a folder from another repository is pushed, run the secret scan over the commit that adds it. Read what it
+  finds; allow only an exact value that is public by design, never a path.
+- A check CI runs and the local run doesn't is a red main waiting for the right push. When one is found, give the
+  local run a way to do it, even one that skips where a tool is missing.
+

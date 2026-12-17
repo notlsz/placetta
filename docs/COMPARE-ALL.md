@@ -1139,3 +1139,22 @@ fills, an answer at once; no sound, no reward beyond seeing it ship); closing th
 step exist; nothing has shipped through it yet, and there is no team screen); proof 1 (no customer has sent one).
 What would lift it: the first ask shipped end to end, a "Was this right?" on each finished filing that opens the
 same four steps already pinned to that filing, and the count of businesses behind an ask shown to the person who sent it.
+
+## 10. Travel: Trip by Tor at /trip/ (Dec 17)
+
+The founder: "make the design look like airbnb.com and anthropic.com", the nine product icons unchanged. None of the
+named companies sells travel, so the comparison is with the two he named. Structure taken, never their words, marks,
+fonts or pictures (Trip's own DESIGN.md already refuses Airbnb's licensed face and its video).
+
+| What | From | Where | Score | What holds it under 9.5 |
+|---|---|---|---|---|
+| Product tabs standing on the page with their 3D icons, the selected one underlined in ink | Airbnb's home | trip/assets/css/pages.css `.sw-tabs` | 9 | The rail scrolls on a phone and a tablet (nine tabs); Airbnb shows three |
+| Search as one white pill, segments divided by a hairline that steps aside, one colored action | Airbnb's search bar | `.sw-fields` | 9 | Stacked on a phone it is a card of cells, not a single collapsed pill that opens a sheet |
+| Photo cards with no border, 16px corners, facts under the picture | Airbnb's listings | `.pcard` | 8 | The pictures are our drawings (labelled "Illustration, not a photo"); real photographs arrive with suppliers |
+| Warm paper, white cards, ink text and ink buttons, one warm panel tint, solid colors | Anthropic's home | trip/assets/css/tokens.css | 9 | |
+| Serif headline on paper with no picture behind it; serif section headings | Anthropic's home | `.hero-title`, `.sec-hd h2` | 9 | On placetta.com it is set in Newsreader, this site's face; in Trip's own build, Source Serif 4 |
+| One strip saying what is and isn't real, and a closed checkout | Neither: the rule is ours (LESSONS, 2026-12-17) | trip/assets/js/core/preview.js | 9 | It is still a preview: the score for the product on this site is whatever a page that books nothing earns |
+
+Overall, design 8.5: it reads as one system with Placetta's pages. What is missing is not style: photographs, live
+rates and a booking. Those are the four switches in docs/TRIP.md.
+
