@@ -190,6 +190,44 @@ Deno.test("inspections: an email booking goes as agent, a phone move goes to the
   assertEquals(again.audits, 0);
 });
 
+Deno.test("inspections: photos only Documents holds (added there or texted) are audited (a camera-named one too, when one inspection is ahead), never the agency's, and nothing is read with no inspection ahead", async () => {
+  const bk = { id: "bk3", store: "s1", inspection: "health-preopening", name: b("Pre-opening inspection"), agency: b("County health"), method: "phone", status: "booked", app: "hp", slot: "2026-11-12, morning", created: "x", updated: "2026-10-20T00:00:00Z" };
+  const o = (io: CarryIO) => ({ today: "2026-10-28", holdMinutes: 10, emailFor: () => null, filingFor: () => filing, io, address: () => "1 Main St" });
+  const t = fake({ docs: [
+    row("u1", "hood.jpg", { app_id: "hp", created_at: "2026-10-27T00:00:00Z" }),
+    row("u2", "inspection sink.png", { created_at: "2026-10-26T00:00:00Z" }),
+    row("u3", "old.jpg", { app_id: "hp", created_at: "2026-10-01T00:00:00Z" }),
+    row("u4", "site visit.jpg", { app_id: "hp", source: "agency", created_at: "2026-10-27T00:00:00Z" }),
+    row("u5", "lease.pdf", { app_id: "hp", created_at: "2026-10-27T00:00:00Z" }),
+    row("u6", "IMG_2231.jpg", { created_at: "2026-10-27T00:00:00Z" }),
+  ] });
+  t.state = { bookings: [bk], docs: [] };
+  assertEquals(await runInspections("w1", t.state as WsState, o(t.io) as never), { sent: 0, audits: 1, team: 0 });
+  const run = t.log.find((l) => l.startsWith("run Photo self-audit"))!;
+  assert(/3 photos/.test(run) && /hood\.jpg/.test(run) && /inspection sink\.png/.test(run) && /IMG_2231\.jpg/.test(run));
+  assert(!/old\.jpg|site visit|lease/.test(run));
+  // two inspections ahead: a photo with no application and a camera name is for neither
+  const two = fake({ docs: [row("u6", "IMG_2231.jpg", { created_at: "2026-10-27T00:00:00Z" })] });
+  const r2 = await runInspections("w1", { bookings: [bk, { ...bk, id: "bk4", app: "fire", slot: "2026-11-20, morning" }], docs: [] } as WsState, o(two.io) as never);
+  assertEquals(r2.audits, 0);
+  // a file the state lists already is counted once
+  const t2 = fake({ docs: [row("u1", "hood.jpg", { app_id: "hp", created_at: "2026-10-27T00:00:00Z" })] });
+  t2.state = { bookings: [bk], docs: [{ id: "doc-u1", name: "hood.jpg", kind: "jpg", at: "2026-10-27T00:00:00Z", app: "hp", path: "w1/u1/hood.jpg" }] };
+  await runInspections("w1", t2.state as WsState, o(t2.io) as never);
+  assert(/ 1 photo for/.test(t2.log.find((l) => l.startsWith("run Photo self-audit"))!));
+  // no booked inspection ahead: Documents isn't read at all
+  let reads = 0;
+  const t3 = fake();
+  const io3 = { ...t3.io, docs: async () => { reads++; return []; } };
+  await runInspections("w1", { bookings: [{ ...bk, slot: "2026-10-01, morning" }], docs: [] } as WsState, o(io3) as never);
+  assertEquals(reads, 0);
+  // Documents that can't be read leave the state's own photos audited
+  const t4 = fake();
+  const io4 = { ...t4.io, docs: async () => { throw new Error("down"); } };
+  const r4 = await runInspections("w1", { bookings: [bk], docs: [{ id: "p1", name: "hood.jpg", kind: "jpg", at: "2026-10-27T00:00:00Z", app: "hp" }] } as WsState, o(io4) as never);
+  assertEquals(r4.audits, 1);
+});
+
 Deno.test("the outbox goes once its window is over, with its files; a missing file fails the send instead of going without it", async () => {
   const sent: string[] = [], done: string[] = [];
   const r = await sendOutbox({

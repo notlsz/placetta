@@ -190,8 +190,10 @@ item in a row on one axis, one focus per screen).
     Dropbox an owner connected is searched by name (integrations drive_find and drive_take, monitor key, owner-connected
     only), the newest file whose own name answers the ask comes into Documents, and the reply is drafted for one tap
     (carry_run.ts fromDrive). Remainder, now items 58 and 59.)
-26. Other server code that reads only the saved state's documents: monitor's inspection photo check (inspectionMoves) and
-    the MCP server's document list. Lay the stored files over it with src/storedDocs.ts.
+26. (Done 2026-12-17 09:00 UTC: the monitor's photo self-audit reads every stored file, not only the saved state's, so
+    photos added on Documents or texted to Odelia are checked against the inspector's list unasked (carry_run.ts
+    withStoredPhotos). The MCP server was wrong in this item: it has no document list; its tools read no files.
+    Item 60 done with it.)
 27. A place for what's inside a page: Odelia takes someone to a page or a Settings section, but not to one store, one
     license or one filing ("show me the Irvine store's health permit", "打开尔湾店的卫生许可"). Match the names in the
     workspace (stores, applications) the way findPlace matches pages, and open that drawer at once with no model call.
@@ -332,8 +334,27 @@ item in a row on one axis, one focus per screen).
 59. A drive file whose name says nothing: "Scan 0042.pdf" in a folder named "Floor plans" or for the store isn't found by a
     name search. Read the folder's name too (Drive's parents, Dropbox's path_display), and for a kind of paper still
     missing open the two newest candidates against the ask with a run before the owner is asked.
+60. (Done 2026-12-17 09:00 UTC with item 26: a photo sent with no application, whatever its name, is for the inspection
+    when it is the only one booked ahead (carry.ts inspectionMoves). With two ahead it is for neither; item 62.)
+61. The audit's photos by their document id: photoAuditPrompt names photos by file name, so two "IMG_0001.jpg" from two
+    phones are one to the run. Hand it the document ids (doc-<id>) review_documents takes.
+62. A photo when two inspections are ahead: tie it to the one whose list it answers (a hood photo to fire's, a sink to
+    health's) by reading it once with a run, or ask in the one question which inspection it's for.
 
 ## Log
+- 2026-12-17 09:00 UTC (Dec 17 4am, Eastern), autonomy builder: inspection photos are checked wherever they were sent
+  (item 26; no open owner asks; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). The
+  monitor's photo self-audit read only the saved state's Documents, so photos an owner added on the Documents page or
+  texted to Odelia (rows of the documents table, never in the state) were never checked against the inspector's list;
+  the owner had to ask Odelia in the chat to look. Now runInspections lays the stored files over the state first
+  (carry_run.ts withStoredPhotos, as src/storedDocs.ts does for the app), only when a booked inspection is still ahead
+  (no read otherwise), never the agency's files, each file once; Documents that can't be read leave the state's photos
+  audited as before. Before: 1 ask (have Odelia check the photos). After: 0. The item's MCP half was wrong: the MCP
+  server lists no documents. Test: 1 in carry_run_test.ts, failing without the change. First scored 9 against Sierra's and
+  Decagon's agents, which act on what the customer sent wherever it came in. Adjusted from 9 by doing item 60 in the
+  same run: a photo with no application and a camera name ("IMG_2231.jpg") is for the inspection when it is the only one
+  booked ahead (carry.ts inspectionMoves). Score 9.5; left: two inspections ahead (item 62), photos named by file name
+  to the run (item 61).
 - 2026-12-17 05:00 UTC (Dec 17 midnight, Eastern), autonomy builder: Odelia looks in the owner's drive before she asks
   for a paper (item 25; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). When an
   agency asked for a floor plan, a lease or an insurance certificate the workspace didn't hold, the owner was asked to
