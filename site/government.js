@@ -13,6 +13,10 @@
     const set = () => { const zh = (document.documentElement.lang || "").startsWith("zh"); cta.textContent = zh ? "开始试点" : "Start a pilot"; cta.href = "#pilot-" + (zh ? "zh" : "en"); };
     set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
+  const meta = () => ({ page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) });
+  const send = async row => { const r = await fetch(URL_, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
+    if (!r.ok && r.status !== 409) throw new Error(String(r.status)); };
+  const langOf = f => (f.closest("article") || document.documentElement).lang || "en";
   for (const f of document.querySelectorAll("form[data-gov-form]")) {
     const st = f.querySelector(".gv-status"), btn = f.querySelector("button[type=submit]");
     const say = (k, bad) => { st.textContent = f.dataset[k] || ""; st.classList.toggle("bad", !!bad); };
@@ -22,18 +26,34 @@
       e.preventDefault();
       f.classList.add("tried");
       if (!f.checkValidity()) { say("bad", true); const x = f.querySelector(":invalid"); if (x) x.focus(); return; }
-      const lang = (f.closest("article") || document.documentElement).lang || "en";
       const row = {
-        client_id: uuid(), source: "government", page_lang: lang, industry: "government", contact_method: "email",
+        client_id: uuid(), source: "government", page_lang: langOf(f), industry: "government", contact_method: "email",
         email: val("email"), company: val("agency") || null, market: val("place") || null,
-        answers: { first: val("first"), last: val("last"), title: val("title"), phone: val("phone") || null, permit: picked("permit"), volume: picked("volume"),
+        answers: { first: val("first"), last: val("last"), title: val("title") || null, phone: val("phone") || null, permit: picked("permit"), volume: picked("volume"),
           langs: [...f.querySelectorAll('input[name="langs"]:checked')].map(x => x.value), note: String(f.elements.note.value || "").trim().slice(0, 2000) || null },
-        page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300),
+        ...meta(),
       };
       btn.disabled = true; say("sending");
+      try { await send(row); f.reset(); f.classList.remove("tried"); say("ok"); } catch { say("err", true); }
+      btn.disabled = false;
+    });
+  }
+  // The hero's one field (2026-12-16): a work email alone is a request. It is kept the same way, marked quick, and the
+  // long form in the same language is filled with the address, with a link to it, for a buyer who wants to say more.
+  for (const f of document.querySelectorAll("form[data-gov-quick]")) {
+    const st = f.querySelector(".gv-status"), btn = f.querySelector("button[type=submit]"), box = f.elements.email;
+    const say = (k, bad) => { st.textContent = f.dataset[k] || ""; st.classList.toggle("bad", !!bad); };
+    f.addEventListener("submit", async e => {
+      e.preventDefault();
+      f.classList.add("tried");
+      const email = String(box.value || "").trim().slice(0, 300);
+      if (!f.checkValidity() || !email) { say("bad", true); box.focus(); return; }
+      btn.disabled = true; say("sending");
       try {
-        const r = await fetch(URL_, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) });
-        if (!r.ok && r.status !== 409) throw new Error(String(r.status));
+        await send({ client_id: uuid(), source: "government", page_lang: langOf(f), industry: "government", contact_method: "email", email, answers: { quick: true }, ...meta() });
+        const art = f.closest("article"), full = art && art.querySelector("form[data-gov-form]"), more = art && art.querySelector("[data-gov-more]");
+        if (full && full.elements.email && !full.elements.email.value) full.elements.email.value = email;
+        if (more) more.hidden = false;
         f.reset(); f.classList.remove("tried"); say("ok");
       } catch { say("err", true); }
       btn.disabled = false;

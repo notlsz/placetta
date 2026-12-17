@@ -64,6 +64,22 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 .gv-proof{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px 24px}
 .gv-proof li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;color:var(--fg2)}
 .gv-proof svg{flex:none;color:var(--ok)}
+/* the hero's one field (2026-12-16): a work email starts a pilot; the long form further down asks the rest */
+/* read aloud, not shown: the same recipe as the landing's .sr (clip, which the fit check also reads as hidden) */
+.gv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.gv-quick{margin-top:32px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:33em}
+@media (min-width:480px){.gv-quick{grid-template-columns:minmax(0,1fr) auto}}
+.gv-quick label{display:block;min-width:0}
+.gv-quick input{display:block;width:100%;height:50px;padding:0 20px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);font:400 16px/1 var(--sans);color:var(--fg);-webkit-appearance:none;appearance:none}
+.gv-quick input::placeholder{color:var(--fg3)}
+.gv-quick input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.gv-quick.tried input:invalid{box-shadow:inset 0 0 0 1.5px #B4412B}
+.gv .gv-quick .gv-btn{height:50px;padding:0 24px;font-size:16px}
+.gv-quick .gv-status{grid-column:1/-1;margin:0;min-height:0;font-size:14px;line-height:20px;color:var(--fg2)}
+.gv-quick .gv-status:empty{display:none}
+.gv-quick .gv-status.bad{color:#B4412B}
+.gv-also{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 28px}
+.gv-also [hidden]{display:none}
 .gv-art{max-width:100%;margin:0 auto;width:min(100%,560px)}
 @media (min-width:1024px){.gv-art{width:100%;margin-right:-16px}}
 .gv-art img{display:block;width:100%;height:auto}
@@ -221,3 +237,50 @@ html[lang^="zh"] .gv h2{font-size:clamp(28px,3vw,40px)}
 @media (min-width:1024px){.gv-end{padding-block:96px 160px}}
 .gv-end h2{margin:0 auto;max-width:18em}
 .gv-end .gv-ctas{justify-content:center;margin-top:36px}
+
+/* the three questions an agency asks, answered under the hero (2026-12-16): the question small, the answer in the
+   serif, one line of why under it. On the page itself, no boxes and no rules; the three rows line up across. */
+.gv-answers{padding-block:24px 72px}
+@media (min-width:1024px){.gv-answers{padding-block:32px 104px}}
+.gv-ans{display:grid;grid-template-columns:minmax(0,1fr);gap:40px 40px}
+@media (min-width:768px){.gv-ans{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 40px}}
+.gv-an{display:grid;grid-template-rows:subgrid;grid-row:span 3;align-content:start}
+@media (max-width:767px){.gv-an{display:block}}
+.gv .gv-an h2{margin-top:14px;font-size:clamp(24px,2.3vw,30px);line-height:1.2;letter-spacing:-.015em;text-wrap:balance}
+html[lang^="zh"] .gv .gv-an h2{font-size:clamp(22px,2.1vw,27px);line-height:1.4;letter-spacing:0}
+.gv-an>p:not(.gv-when){margin-top:14px;max-width:25em;font-size:15px;line-height:24px;color:var(--fg2)}
+
+/* why Placetta: the guarantee in figures on the page itself, the four reasons under it */
+.gv-why{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center}
+@media (min-width:1024px){.gv-why{grid-template-columns:auto minmax(0,1fr);gap:72px}}
+.gv-big b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(56px,8.6vw,124px);line-height:.92;letter-spacing:-.04em;color:var(--fg);font-variant-numeric:lining-nums;white-space:nowrap}
+html[lang^="zh"] .gv-big b{font-family:"Newsreader","Newsreader Georgia","Newsreader Times","Newsreader Noto","Newsreader DejaVu","Noto Sans SC","PingFang SC",Georgia,serif;font-size:clamp(48px,7.4vw,104px);letter-spacing:-.02em;line-height:1.05}
+.gv-big span{display:block;margin-top:16px;font-size:15px;line-height:22px;font-weight:500;color:var(--fg2)}
+.gv-why-p{max-width:31em;font-size:17px;line-height:27px;color:var(--fg2)}
+.gv-reasons{margin-top:64px;display:grid;grid-template-columns:minmax(0,1fr);gap:32px 32px}
+@media (min-width:640px){.gv-reasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.gv-reasons{margin-top:88px;grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gv-reasons h3{font-size:17px;line-height:24px}
+.gv-reasons p{margin-top:8px;max-width:22em;font-size:15px;line-height:23px;color:var(--fg2)}
+
+/* beside the form: what happens after Submit */
+.gv-next{margin-top:24px;display:grid;gap:10px}
+.gv-next li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:22px;color:var(--fg)}
+.gv-next li svg{flex:none;margin-top:4px;color:var(--ok)}
+
+/* the services page (site/services.html, 2026-12-16), built from this page's parts: a hero with no picture, and the
+   sixteen services as a numbered list on the page itself, four across */
+.gv-solo h1{max-width:13em}
+.gv-solo .gv-lead{max-width:34em}
+/* each service is four rows of one shared grid (number, name, what it is, its price), so a name that wraps moves the
+   whole row of four down together and every line stays on its neighbours' line */
+.gv-svcs{display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px;margin-bottom:-40px}
+.gv-svcs li{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start;padding-bottom:40px}
+@media (min-width:640px){.gv-svcs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.gv-svcs{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-64px}.gv-svcs li{padding-bottom:64px}}
+.gv-svcs .gv-n{font-size:28px}
+.gv-svcs h3{margin-top:14px;font-size:18px;line-height:25px}
+.gv-svcs li>p:not(.gv-n):not(.gv-price){margin-top:8px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
+.gv-price{margin-top:12px;font-size:14px;line-height:20px;font-weight:500;color:var(--fg)}
+.gv-svc-note{margin-top:64px;max-width:46em}
+

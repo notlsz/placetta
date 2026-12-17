@@ -13659,3 +13659,17 @@ src/skills.ts exports the same `BUILTIN`. agent-run stands 11 KB under its line 
   else is run, and again before the push. Read push.sh's first result before waiting for its last.
 - Words in bulk (playbooks, tables, copy in two languages) go in a data file that packs, never in a file with functions.
 - 11 KB is not room. The next table of words needs its own room found first.
+
+## 2026-12-16 (night): a second recipe for hidden text, where the site already had one
+
+**What happened.** The government and services pages' new boxes each carry a label for screen readers. It was hidden
+with `clip-path:inset(50%)`; the landing hides the same kind of label with `clip:rect(0 0 0 0)` (`.sr`). The fit check
+reads `clip` as hidden and not `clip-path`, so it reported the label's words running out of a 1px box on six page
+states. Found before the push, by reading every line of the fit check.
+
+**Why.** A new recipe was written from memory for something the site already does one way.
+
+**The fix.** `.gv-sr` uses the landing's recipe.
+
+**Rule.** Before writing a utility (hidden text, a clamp, a reset), search the site's styles for the one in use and
+copy it: the checks know that one.

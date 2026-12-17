@@ -192,6 +192,11 @@
       "permanent": true
     },
     {
+      "source": "/services",
+      "destination": "/services.html",
+      "permanent": true
+    },
+    {
       "source": "/stats",
       "destination": "/stats.html",
       "permanent": true
