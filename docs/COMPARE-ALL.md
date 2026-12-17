@@ -953,7 +953,7 @@ The founder: "steal and make it 9.5". What was taken, where, and the honest scor
 Read on 2026-12-16: [alven.ai](https://alven.ai/). Alven is "the AI property manager": it works for the landlord, inside
 the landlord's system of record, at its own stated $10 a unit a month. Placetta's customer sits across the table: the
 brand that rents the unit, or the franchisor whose stores do. So each service was built from that side. None of them is
-a new tool; each is a built-in playbook (src/skills.ts) over tools Odelia already has, a role (src/roles.ts), a starter
+a new tool; each is a built-in playbook (src/skillsBuiltin.ts) over tools Odelia already has, a role (src/roles.ts), a starter
 on Work ("The rest of a store's life", src/Work.tsx) and a line on the landing (`#life`, site/index.html).
 
 | Alven, for the landlord | Placetta, for the tenant | Where | What still waits for the owner |

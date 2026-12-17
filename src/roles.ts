@@ -44,7 +44,7 @@ export const ROLES: Role[] = [
     asks: B("Asks before any payment.", "任何付款前先问您。"),
     prompt: B("Act as my fees and receipts desk: list every agency fee paid and due, check each against the agency's published amount, and flag any that don't match or lack a receipt.", "担任我的费用与收据专员：列出每笔已付和待付的机构费用，逐一与机构公布的金额核对，并标出对不上或缺收据的。") },
   /* The rest of a store's life (2026-12-16): Alven's seven jobs are a landlord's; these are the same jobs from the
-     tenant's and the franchisor's side, each run by a built-in playbook (src/skills.ts, "lease-desk" and after). */
+     tenant's and the franchisor's side, each run by a built-in playbook (src/skillsBuiltin.ts, "lease-desk" and after). */
   { id: "lease", name: B("Lease desk", "租约专员"),
     does: B("Reads a lease against the licenses the store needs and keeps every lease date.", "对照门店所需证照阅读租约，并记下租约上的每个日期。"),
     back: B("The clauses that touch your permits, what the landlord must sign, and every date on the calendar.", "涉及许可的条款、需要房东签署的文件，以及记入日历的每个日期。"),

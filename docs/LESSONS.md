@@ -13323,3 +13323,26 @@ cropped screens) and the one real line among them was passed over.
 
 **Rule.** When a list is laid out by a fixed count, test the count against the list. And read every line of a fit
 check: a finding is by design only when its selector is one already named as by design, never because most are.
+
+## 2026-12-16 (night): six playbooks put agent-run 238 bytes over its line, found 27 minutes into the push
+
+**What happened.** Six built-in playbooks (the lease, repairs, rent and fees, the books, closing, the portfolio) added
+11 KB of English and Chinese to src/skills.ts. Odelia's server copy carries that file as code, agent-run had stood
+11 KB under its 4.6 MB line, and it came out 238 bytes over. `scripts/push.sh` ran CI's functions job and refused the
+push, so nothing reached main or the server. But the functions job was the first line of a 27-minute run, and the
+answer was read at the end of it.
+
+**Why.** tsc, test:agent and test:home were run by name before the push, and the one check that measures the functions
+was left to push.sh. That is the 2026-12-16 rule ("run `npm run test:ci-local`, not a list of suites") followed late
+instead of first. Underneath it: the playbooks were the one large table of words still written inside a code file, so
+every playbook cost its full size.
+
+**The fix.** The built-in playbooks are data in their own file, src/skillsBuiltin.ts, whose only run-time import is
+./bi; the build packs it like the other tables and it is on MUST_PACK, so it can't quietly become code again.
+src/skills.ts exports the same `BUILTIN`. agent-run stands 11 KB under its line with all eighteen playbooks in.
+
+**Rules.**
+- Any change to a file agent.js carries gets `node scripts/ci-local.mjs --only functions` (one minute) before anything
+  else is run, and again before the push. Read push.sh's first result before waiting for its last.
+- Words in bulk (playbooks, tables, copy in two languages) go in a data file that packs, never in a file with functions.
+- 11 KB is not room. The next table of words needs its own room found first.
