@@ -14051,3 +14051,23 @@ bookstore), and "office" is no office before supplies, products, equipment, furn
 **Rules.**
 - A need is read from what the business does, not from one word for where it sits; test both ways, a trade that never
   says the word and a shop whose goods carry it.
+
+## 2026-12-17 (bug hunt): the owner's drive searched in English for papers named in Chinese
+
+**What happened.** b09955fac has Odelia look in the owner's Google Drive or Dropbox for a paper an agency asks for
+before she asks the owner. The words it searched for (`DRIVE_WORDS` in supabase/functions/_shared/asks.ts) were English
+only, though the test a found file must pass (`KINDS[].doc`) already reads 保险, 平面图 and 营业执照. A Flushing owner's
+保险单_法拉盛店.pdf was never searched for, so the owner was asked for a paper sitting in their own drive. And the kinds read
+Simplified only: a Taiwan or Hong Kong owner's 保險證明.pdf, 平面圖.pdf or 營業執照.jpg answered nothing, in the drive or
+in Documents.
+
+**Why.** The same mistake as the money words (2026-12-10) and the Traditional guards (2026-12-07): a new word list was
+written in the language its author pictured, beside a reader that already knew more. The search and the test that
+follows it were two lists of one thing.
+
+**The fix.** `DRIVE_ZH` gives each kind its Chinese names, Simplified and Traditional, searched after the English ones;
+`simp` reads Traditional characters as Simplified wherever a paper's kind is read (the ask, a file's name, its label).
+
+**Rules.**
+- A search that feeds a test searches for every word the test accepts, in every language and script the test reads.
+- Chinese read anywhere is read in both scripts.
