@@ -203,6 +203,7 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     ...(s.leads ? { leads: s.leads } : {}), ...(s.corrections ? { corrections: s.corrections } : {}), ...(s.trade ? { trade: s.trade } : {}),
     ...(typeof s.shareLearning === "boolean" ? { shareLearning: s.shareLearning } : {}),
     ...(typeof s.improveOdelia === "boolean" ? { improveOdelia: s.improveOdelia } : {}),
+    ...(s.feedback ? { feedback: s.feedback } : {}),   // what the people here told Odelia to improve (src/feedback.ts)
   };
 }
 /** What's saved: everything but the audit trail (that has its own table) and payment cards (made from the filings). */

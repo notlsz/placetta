@@ -732,7 +732,7 @@ async function signIn(p) {
 
 /* Four places plus Settings (src/route.ts): Home, Permits with its tabs, Stores, Odelia with its tabs. The old
    addresses (/work, /applications, /context and the rest) are checked too: each opens its new home. */
-const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "help"];
+const SETTINGS = ["general", "facts", "team", "odelia", "connections", "billing", "security", "privacy", "activity", "improve", "help"];
 const PAGES = [["home", ""], ["permits", "permits"], ["permits-filed", "permits/filed"], ["permits-review", "permits/review"], ["permits-documents", "permits/documents"], ["permits-deadlines", "permits/deadlines"],
   ["find", "permits/find"], ["stores", "stores"], ["odelia-chat", "odelia"], ["odelia-work", "odelia/work"], ["odelia-leads", "odelia/leads"], ["odelia-playbooks", "odelia/playbooks"], ["odelia-updates", "odelia/updates"],
   ["headquarters", "headquarters"], ["partner", "partner"],

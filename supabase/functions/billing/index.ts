@@ -548,7 +548,7 @@ Deno.serve(async (req) => {
       }
       const notReady = await webhookReady();
       if (notReady) return notReady;
-      const p = planCheckoutParams({ ws, back, price: chain, qty, interval, consentAt: new Date().toISOString() });
+      const p = planCheckoutParams({ ws, back, price: chain, qty, interval, consentAt: new Date().toISOString(), lang: body.lang === "zh" ? "zh" : "en" });
       if (customer) p.customer = customer; else if (user.email) p.customer_email = user.email;
       const s = await stripe("checkout/sessions", p);
       await admin.from("billing").update({ checkout_store_ids: all.map((x) => x.id) }).eq("workspace_id", ws);

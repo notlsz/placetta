@@ -29,7 +29,19 @@ item in a row on one axis, one focus per screen).
 ## How a run goes
 
 1. Read CLAUDE.md, docs/LESSONS.md, this file and docs/OWNER-TOUCHPOINTS.md. Write the done list.
-2. Take the first open item below. If it turns out to be wrong or done, say why in the log and take the next. When the
+2. What owners asked for comes first (2026-12-16; src/feedback.ts, Settings, Improve Odelia). Read the open asks,
+   read-only: run the query at the top of `scripts/feedback-queue.ts` on the Placetta project, save its rows to a file
+   outside the repo, and `FEEDBACK_ROWS=<file> npm run -s feedback:queue`. The list is already checked (only asks that
+   are part of her job reach it) and ranked (a filing that stopped counts nine times a nicety, each business once).
+   Take the top ask that fits inside the limits above and build it as any item: a wrong fact is re-read on the
+   agency's own page and fixed in the library with its proof; an ask or a wait is taken off the owner; a missing
+   license is proposed to the registry with its sentence; a screen is changed when it stopped a filing or tripped more
+   than one business. When it ships, add one line to `src/feedbackShipped.ts`: the ask's key, the day, and what
+   changed in your own words, in English and Chinese. That line is the reply: everyone who sent that ask sees
+   "Shipped" with it. Never copy a customer's words, name or place into the repo, which is public. An ask that can't
+   be built inside the limits (pricing, legal pages, anything that files, pays or sends) goes in the log line as
+   "needs the founder", and the next one is taken. With no open ask, go on:
+   Take the first open item below. If it turns out to be wrong or done, say why in the log and take the next. When the
    list runs short, add items found by reading the code for places Odelia asks, waits or hands back (src/live.ts asks,
    approvals in src/autonomy.ts, Updates that reach the owner in supabase/functions/monitor), compared with how the
    companies in CLAUDE.md do it.

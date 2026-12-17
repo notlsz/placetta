@@ -1123,7 +1123,8 @@ export const licenseQuote = (ws: string, ref: string) => fn<{ ok: true; quote: L
 export const licensePay = (ws: string, ref: string, shown: { tier: string; cents: number }) =>
   fn<{ ok: true; paid: boolean; included?: boolean; url?: string; cents?: number; /** outcome pricing: card saved, nothing charged; the filing may go in */ authorized?: boolean }>("billing", { action: "license_pay", workspace_id: ws, ref, shown_tier: shown.tier, shown_cents: shown.cents, return_url: appHome() });
 /** The store plan for every store, billed yearly or month to month, after the renewal terms were agreed to next to the button. */
-export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, renewal_consent: true, return_url: appHome() });
+/** `lang`: the language Stripe's page says the price of one store in, above its button (src/pricing.ts planCheckoutText). */
+export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year", lang: "en" | "zh" = "en") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, lang, renewal_consent: true, return_url: appHome() });
 export const syncLocations = (ws: string) => fn<{ synced: boolean }>("billing", { action: "sync_locations", workspace_id: ws, return_url: appHome() });
 /** Back from Stripe Checkout: the billing function applies what Stripe says now, so the plan shows at once. */
 /** AWS Marketplace (supabase/functions/aws-marketplace): links the AWS license behind the one-time code AWS's

@@ -1113,3 +1113,29 @@ page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts)
 Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
 The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
 two is wrong, and a public buyer will check.
+
+## 9. Asking owners what to improve, and closing the loop (Dec 16)
+
+The founder asked for a feedback section that is "clear, sharp", that forces exact, actionable input, confines people
+to what they can do, and is enjoyable; and for Odelia to check each ask against her core job before building it.
+Compared with patterns in products whose flows are public and widely used, from general knowledge, not read again
+today, and not with the companies named in CLAUDE.md, whose feedback screens sit behind sign-ins:
+
+| Pattern | Who is known for it | Taken | Left |
+|---|---|---|---|
+| A fixed set of reasons after a thumbs-down, then one optional line | The chat assistants (ChatGPT, Claude, Gemini) | Six things it can be about, each one something Odelia can act on | The thumb itself: it gives a count, not a fix |
+| A report pinned to the thing it is about | Linear, Figma comments, Tesla's in-car bug report | Step 2 is one of the person's own filings, stores or screens | A screenshot or a voice note: nothing private is collected here |
+| The reporter hears back when it ships | Linear, Canny, Superhuman's changelog | The release is the reply: Shipped, with what changed, on the person's own list | Email: nothing is sent |
+| The same ask from many people is one item with a count | Canny, any public roadmap | One key per ask (`keyOf`), ranked by businesses and by whether a filing stopped | A public board with votes: other customers' words are never shown |
+| A blank "anything else?" box | Most products | Nothing | All of it: a blank box is where "make it better" goes |
+
+What is its own: the two lines are checked as they are typed and can't be sent until they name something findable
+(a fee, a line, a page, a step), and the moment it is sent the person is told whether it is part of Odelia's job and
+what happens next, or plainly that it is kept and won't be built.
+
+Score, out of 10, on this slice: clarity of what to write 9; exactness forced 9 (a determined person can still type a
+plausible wrong fee, which the builder's re-read of the agency's page catches); enjoyment 7 (four taps, a gauge that
+fills, an answer at once; no sound, no reward beyond seeing it ship); closing the loop 6 (the ledger and the builder's
+step exist; nothing has shipped through it yet, and there is no team screen); proof 1 (no customer has sent one).
+What would lift it: the first ask shipped end to end, a "Was this right?" on each finished filing that opens the
+same four steps already pinned to that filing, and the count of businesses behind an ask shown to the person who sent it.

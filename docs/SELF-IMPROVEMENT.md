@@ -124,6 +124,56 @@ its date: the address, owner or broker it was filed under, even if they have cha
 3. *A graph database* (Graphiti's Neo4j or FalkorDB). The names are computed at recall time over at most a few hundred
    memories a workspace (the cap is 300), which takes milliseconds. A database is for millions of nodes.
 
+## The loop, in one picture (2026-12-16)
+
+The founder asked for a system "like Tesla FSD that improves itself with every conversation, license filed", with
+templates that get better after each filing and always on the government's own form. Most of that engine was already
+built, in pieces. This is the whole of it in one place: what each event leaves behind, where it goes, and what every
+business after it gets. Nothing here trains a model's weights. It works the way a fleet does: every run sends back
+what went wrong, the fix is checked, and the fix ships to everyone.
+
+| What happens | What it leaves behind | Where | Who gets it next |
+|---|---|---|---|
+| A conversation with Odelia | A slip she made and the fix that worked, as a shape, never a value | `src/selfLearn.ts` (`fixLessons`), kept by `agent-run` | Every business on that form or tool, once it wins more than it loses (`lessonUsable`) |
+| A job finishes | Lessons about the place, the agency and the form, each with its source | `src/learning.ts` (the distiller), confirmed by a second business before it is used | Every business filing there |
+| A form is filled | The agency's own PDF, each answer on its own line, read back and compared | `src/forms/fill.ts`, `src/forms/readback.ts`, `src/forms/versions.ts` | The owner, before approval: a line that reads back wrong never goes up |
+| A filing run stops short | A case: portal, form, page, step, reason | `worker/filer/src/cases.ts`, `filer_cases` | The next run on that page reads it first; the same stop after a pass is a regression |
+| A filing is submitted | Its steps, as a skill for that portal | `worker/filer` (`agent_skills`) | Every business on that portal; and, as an outline only, every unseen portal of its kind (`nearest.ts`) |
+| An agency changes a page | A proposal to the registry, with the sentence | `src/licenses/propose.ts`, the nightly re-read | Everyone, after the proof is re-read |
+| An owner says what to improve | An exact, keyed ask, checked the moment it is sent | `src/feedback.ts`, Settings, Improve Odelia | The builder takes the heaviest first (docs/AUTONOMY.md); the release marks it Shipped for everyone who asked |
+| Every 4 hours | One change that takes a step off the owner | The autonomy builder (docs/AUTONOMY.md) | Everyone |
+
+**The form is always the government's own.** A template here is never a document Placetta wrote. It is the agency's
+PDF, downloaded from the agency, plus a map of which answer goes on which of its lines (`src/forms/maps`), or the
+agency's portal where a form exists only online. What improves with each filing is the map and what is known about
+each line (which answers owners correct, which lines an agency sends back, which steps a portal takes), never the
+form. A fill starts from the agency's PDF for a form in the registry and stops if that PDF doesn't load
+(`fillForm` in `src/forms/fill.ts`). The only pages Placetta draws itself are receipts, cover sheets and, for a filing
+an agency takes only on its website, a plain page of the answers, titled as that and laid out so it can't pass for
+the agency's form (`src/forms/summary.ts`).
+
+**What the owner's feedback adds (built 2026-12-16).** It is never a blank box. A person picks one of six things it
+can be about, each one something Odelia can act on, then where it happened (their own filings, stores or screens),
+then writes two short lines. The lines are checked as they are typed and can't be sent until they name something a
+builder can find (a fee, a line, a page, a step). The moment it is sent, code decides whether it is part of her one
+job (`triage`): if so it goes on her list with the kind of upgrade it calls for, and if not it is kept and the person
+is told plainly it won't be built. The same ask from many businesses is one item (`keyOf`), ranked by how many
+businesses sent it and whether it stopped a filing (`queue`). When the builder ships it, one line in
+`src/feedbackShipped.ts` turns it to Shipped for everyone who asked. Tests: `scripts/feedback-test.ts`, in
+`npm run test:home`.
+
+**What is not there yet, plainly.**
+- No filing has been sent to an agency, so the parts that learn from filings (cases, recorded skills, outlines) have
+  learned from dry runs and tests only (gap 1 below).
+- The optimizer has never run on a real model: no model key is set for it (gap 3 below).
+- A map for an official PDF that has none is still written by a person or a run, then checked line by line. Nothing
+  drafts a map from the PDF's own fields and a first filled copy. That is the next piece of "templates that write
+  themselves": propose the map from the agency's PDF, fill a sample, read it back, and keep it only when every line
+  reads back on its own line.
+- Lines owners correct before approving (`FormVersion.changed`) are kept on the workspace and not yet counted across
+  businesses, so a line every owner fixes is not yet flagged on the form for everyone.
+- The owner's asks are read by the builder with a read-only query. There is no team screen for them yet.
+
 ## The gaps
 
 1. **Real filings as the eval set.** Waiting on real filings, not on code: none has been sent yet (`FILER_DRY_RUN` is
@@ -194,3 +244,8 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   bench (`scripts/memory-longmem-bench.ts`, in `npm run test:agent`; `npm run bench:memory` prints it). No dependency.
 - 2026-12-09, second pass: memory in Traditional Chinese and Spanish (the paragraph "Other businesses and languages"
   above). `fold()`, the OpenCC table, the gazetteer's cities, Chinese names as nodes, Spanish in the glossary.
+- 2026-12-16: the loop written down in one picture (above), and the owner's side of it built: Settings, Improve Odelia
+  (`src/feedback.ts`, `src/Improve.tsx`), the builder's list (`npm run feedback:queue`), the shipped ledger
+  (`src/feedbackShipped.ts`) and the builder's step (docs/AUTONOMY.md). No dependency. Caught before any commit:
+  `normalizeState` keeps named fields only, so what an owner sent would have vanished on the next load
+  (`npm run test:invariants` holds it, and the feedback test saves and loads one).

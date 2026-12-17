@@ -109,6 +109,22 @@ license reuses its existing $999 price. `node scripts/stripe-outcome-prices.mjs`
 `--create` and a test-mode key (`sk_test_`) it creates them in test mode and refuses a live key.
 | `STRIPE_PRICE_RENEWAL` | Placetta renewal | $99.00 | one time |
 
+### What Stripe's page says (2026-12-16)
+
+Stripe's checkout headline is the total for every store ("$5,364.00 per year" for three), with one store's price in
+small type on the line under it. The founder: "don't make it say the price of multiple stores, still say per store."
+So the checkout for the store plan now carries a line above Stripe's button (`custom_text.submit.message`,
+`planCheckoutText` in src/pricing.ts) that says one store's price first, in bold, then the count and the total, then
+the renewal terms word for word as the app showed them, in English or Chinese as the app is:
+"**$149 a store a month, billed yearly ($1,788 a store).** 3 stores: $5,364 a year. Renews every year at the same
+price until you turn auto-renew off in Settings, Billing." The subscription's description (Stripe's customer portal)
+names one store's price and no count. Every number is computed from the same constants Stripe's price is checked
+against, so the line can add to Stripe's own and never differ from it (`supabase/functions/billing/money_test.ts`).
+Two things only the founder can do, in Stripe's dashboard, since the code never edits a product: keep "a store" in
+each product's name as the table above has it, and give each product the description "$149 a store a month, billed
+yearly. The quantity is your number of stores." ("$179 a store a month" on the monthly one). Stripe prints the
+description under the name.
+
 Until each exists, its item falls back to a team quote. The webhook needs no new event: license payments come in on
 `checkout.session.completed` (metadata `kind=license`) and the store plan on the subscription events (metadata
 `plan=store`, or `plan=store_monthly` for the monthly plan). The code never creates these prices: the billing function
