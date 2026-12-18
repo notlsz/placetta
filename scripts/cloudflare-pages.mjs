@@ -6,7 +6,7 @@
 //                 pass-throughs. Every other page is a static file and costs no CPU.
 // It also writes functions/_generated.js (the Supabase pass-throughs and the app's headers, which _headers does not
 // reach because functions answer those paths), and removes what Pages can't take on the free plan:
-// the guides' .md copies (20,000-file cap) and any file over 25 MiB.
+// any guide .md copy (20,000-file cap; scripts/agent-ready.mjs makes none since 2026-12-18) and any file over 25 MiB.
 // Run after `npm run build`: node scripts/cloudflare-pages.mjs
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -63,6 +63,9 @@ const hdr = blocks.flatMap(([src, rows]) => [src, ...rows]);
 writeFileSync(join(dist, "_headers"), hdr.join("\n") + "\n");
 
 const include = ["/app/*", "/help/*", "/mcp", "/mcp/*", "/.well-known/*", ...proxies.map(([s]) => s.replace(/\/:[A-Za-z]\w*[*+]$/, "/*")).filter((s) => !s.startsWith("/mcp") && !s.startsWith("/.well-known"))];
+// Yandex reads its verification file at the exact .html address, and Pages answers a .html address with a redirect to the
+// address without it, so those files go through the function, which answers 200 at the .html address (Dec 2026)
+include.push(...readdirSync(dist).filter((f) => /^yandex_[0-9a-f]+\.html$/.test(f)).map((f) => "/" + f));
 writeFileSync(join(dist, "_routes.json"), JSON.stringify({ version: 1, include: [...new Set(include)], exclude: ["/app/assets/*", "/app/pdfjs/*", "/app/forms/*"] }, null, 2) + "\n");
 
 writeFileSync(join(root, "functions", "_generated.js"), `// Written by scripts/cloudflare-pages.mjs from vercel.json. Do not edit.

@@ -18,14 +18,22 @@ import { type OAuthDeps, oauthRoute, wwwAuthenticate } from "./oauth.ts";
 export const STATELESS = "2026-07-28";
 export const LEGACY = ["2025-11-25", "2025-06-18", "2025-03-26"];
 export const SUPPORTED = [STATELESS, ...LEGACY];
-export const SERVER_INFO = { name: "placetta", title: "Placetta", version: "1.0.0" };
+export const SERVER_INFO = { name: "placetta", title: "Placetta", version: "1.1.0" };
 const INSTRUCTIONS = "Placetta tracks a business's licenses, permits, filings, appeals, inspections and compliance deadlines per store. Every tool only reads, and only this token's workspace. Start with compliance_status for the store ids; status_timeline shows how each filing has moved, appeals the deadlines to contest a denial, inspections what is booked. Dates are YYYY-MM-DD. Lists longer than 50 come in pages: pass next_cursor back as cursor.";
 /** Calls per token per minute, and requests per address per minute before a token is checked. */
 export const PER_TOKEN = 60, PER_IP = 120;
 /** Public tool calls a day from one address with no token. An assistant's own servers call for many people from a few
  *  addresses, so this is a ceiling against a runaway loop, not a quota for one person. */
 export const ANON_PER_DAY = 3000;
-const INSTRUCTIONS_ANON = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Without signing in you can call: plan_preview (the permits a kind of business needs in a US city, each with its official source and fee), visa_routes, regulated_license, pricing (Placetta's published prices) and start_plan (a link the person opens to start: free, no card, nothing filed or charged without their approval). Give the person the start link; never sign up, sign or approve for them. Every other tool reads a customer's own stores and asks them to sign in to Placetta. These are previews from official sources to check against the agency, not legal advice.";
+/** Orders from one address an hour, and from everyone an hour: an agent orders for one business at a time, and a loop
+ *  can't fill the team's queue (the website's own form allows 5 and 300). */
+export const ORDERS_PER_IP_HOUR = 5, ORDERS_PER_HOUR = 300;
+const REF_ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function newOrderRef(): string {
+  const b = crypto.getRandomValues(new Uint8Array(8)), s = [...b].map((x) => REF_ALPHA[x % REF_ALPHA.length]).join("");
+  return `PO-${s.slice(0, 4)}-${s.slice(4)}`;
+}
+const INSTRUCTIONS_ANON = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Without signing in you can call: plan_preview (the permits a kind of business needs in a US city, each with its official source and fee), visa_routes, regulated_license, pricing (Placetta's published prices), quote (a priced quote with every license, Placetta's fee and when it's charged, agency fees, first-year totals and the projected opening), request_order (orders Placetta for the business, after your person agrees: Placetta confirms with the business's contact, and nothing is filed or charged without the business's approval) and start_plan (a link the person opens to start: free, no card). Never sign up, sign or approve filings for the business. Every other tool reads a customer's own stores and asks them to sign in to Placetta. These are previews from official sources to check against the agency, not legal advice.";
 
 export type Token = { token_id: string; prefix: string; workspace_id: string; scopes: Scope[]; actor_id: string; role: "owner" | "admin" };
 export type Audit = { workspace_id: string; actor_id: string; actor_role: string; tool: string; input_hash: string; decision: "allow" | "deny" | "error"; code: string; reason?: string };
@@ -38,7 +46,7 @@ export type Deps = {
   events?(id: string): Promise<EventRow[]>;
   audit(a: Audit): Promise<void>;
   tools: McpToolDef[];
-  run(name: string, args: Record<string, unknown>, ctx: { workspace: { name: string; state: unknown }; filings: FilingRow[]; events?: EventRow[]; today: string }): unknown;
+  run(name: string, args: Record<string, unknown>, ctx: { workspace: { name: string; state: unknown }; filings: FilingRow[]; events?: EventRow[]; today: string; order?: { ref: string; clientId: string; userAgent?: string } }): unknown;
   isToolError(e: unknown): boolean;
   check(schema: unknown, input: unknown): { ok: boolean; errors: string[] };
   today(): string;
@@ -51,6 +59,11 @@ export type Deps = {
   /** Tools anyone may call with no token (src/mcpServer.ts, PUBLIC_TOOLS): they read the registry and the price list,
    *  never a workspace. Without it every call needs a token, as before. */
   public?: ReadonlySet<string>;
+  /** The tools that write (src/mcpServer.ts, ORDER_TOOLS: request_order). Each runs only when order is set. */
+  orderTools?: ReadonlySet<string>;
+  /** Saves an agent's order (a plan_requests row) and tells the team; false when it couldn't. Unset: ordering is off
+   *  (AGENT_ORDERS=off), and request_order answers orders_off with the start link to give the person instead. */
+  order?(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean>;
   /** One line per call made without a token (no workspace to audit it in): which tool, and whether it ran. */
   usage?(tool: string, decision: Audit["decision"]): void;
 };
@@ -262,6 +275,24 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       const why = `Invalid arguments for ${name}: ${fit.errors.join("; ")}.`;
       await log(name, args, "deny", why);
       return toolError("invalid_arguments", why);
+    }
+    // an order: rate-limited, given its ref and row id here, saved by d.order; off unless d.order is set
+    if (d.orderTools?.has(name)) {
+      if (d.order && (!(await d.limit(`mcp-order:${ip}`, ORDERS_PER_IP_HOUR, 3600)) || !(await d.limit("mcp-order:all", ORDERS_PER_HOUR, 3600)))) {
+        await log(name, args, "deny", "order rate limited");
+        return reply({ status: 429, headers: { "Retry-After": "3600" }, body: rpcError(id, -32000, "Too many orders from this address this hour. Try again later, or give your person the start link.", { code: "rate_limited", retry_after_s: 3600 }) });
+      }
+      try {
+        const order = d.order ? { ref: newOrderRef(), clientId: crypto.randomUUID(), userAgent: (req.headers.get("user-agent") ?? "").slice(0, 300) } : undefined;
+        const out = d.run(name, args, { workspace: { name: "", state: {} }, filings: [], events: [], today: d.today(), ...(order ? { order } : {}) }) as { row: Record<string, unknown>; answer: Record<string, unknown> };
+        if (!(await d.order!(out.row, out.answer))) { await log(name, args, "error", "order not saved"); return reply({ status: 200, body: rpcError(id, -32603, "Placetta couldn't take the order right now. Try again, or give your person the start link.", { code: "internal" }) }); }
+        await log(name, args, "allow");
+        return done({ content: [{ type: "text", text: JSON.stringify(out.answer) }], structuredContent: out.answer, isError: false });
+      } catch (e) {
+        if (d.isToolError(e)) { await log(name, args, "deny", (e as Error).message); return toolError((e as { code?: string }).code ?? "invalid_arguments", (e as Error).message); }
+        await log(name, args, "error", String((e as Error)?.message ?? e));
+        return reply({ status: 200, body: rpcError(id, -32603, "Placetta couldn't answer that right now. Try again.", { code: "internal" }) });
+      }
     }
     try {
       const c = await ctx(tool.scope === "filings", name === "status_timeline");

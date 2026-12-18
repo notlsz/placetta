@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /* The website for AI agents and feed readers, made from the built site (runs after vite build; `npm run build` does it).
-   - A Markdown copy of every public page next to it: /index.md, /zh.md, /guides/<city>/<business>.md,
-     /help/<section>/<article>/index.md, and so on. Each page names its copy with
-     <link rel="alternate" type="text/markdown">, and llms.txt says the rule.
+   - A Markdown copy of every public page next to it: /index.md, /zh.md, /help/<section>/<article>/index.md, and so on.
+     Each page names its copy with <link rel="alternate" type="text/markdown">, and llms.txt says the rule. The guides
+     get none: the host takes 20,000 files and they are 16,000 pages, so Cloudflare Pages dropped their copies while
+     every guide still named one, 16,000 links that answered 404 (docs/LESSONS.md, 2026-12-18). Their full text is in
+     llms-full.txt and their data in guides/data.json.
    - /feed.xml (Atom) and /rss.xml (RSS 2.0): the news, and the guides and help articles most recently changed, with the
      dates their own structured data carries. Every page names /feed.xml with <link rel="alternate">.
    Nothing here changes what a person sees. The app (dist/app) is left alone.
@@ -104,19 +106,19 @@ export function run(dist = "dist") {
     const canonical = canonicalOf(html);
     if (!canonical || !canonical.startsWith(ORIGIN) || /<meta name="robots" content="[^"]*noindex/i.test(html)) continue;
     const rel = file.slice(dist.length);                       // /guides/x/y.html, /help/a/b/index.html, /index.html
-    const mdPath = rel.replace(/\.html$/, ".md");
+    const copy = !rel.startsWith("/guides/"), mdPath = copy ? rel.replace(/\.html$/, ".md") : null;
     const title = decode((html.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "").trim();
     const desc = meta(html, "name", "description");
-    const body = toMarkdown(html);
     const d = dates(html);
-    const head = [`# ${title}`, "", `Source: ${canonical}`, ...(d.modified ? [`Last changed: ${d.modified.slice(0, 10)}`] : []), ...(desc ? ["", `> ${desc}`] : []), ""].join("\n");
-    writeFileSync(join(dist, mdPath), head + "\n" + body);
-    mds++;
-    const links = `<link rel="alternate" type="text/markdown" href="${mdPath}">\n${FEED_LINK}`;
+    if (copy) {
+      const head = [`# ${title}`, "", `Source: ${canonical}`, ...(d.modified ? [`Last changed: ${d.modified.slice(0, 10)}`] : []), ...(desc ? ["", `> ${desc}`] : []), ""].join("\n");
+      writeFileSync(join(dist, mdPath), head + "\n" + toMarkdown(html)); mds++;
+    }
+    const links = (copy ? `<link rel="alternate" type="text/markdown" href="${mdPath}">\n` : "") + FEED_LINK;
     // right after the canonical link: every indexed page has one, and some pages leave out </head>
-    if (!html.includes(`type="text/markdown"`)) writeFileSync(file, html.replace(/<link rel="canonical" href="[^"]*">/, m => `${m}\n${links}`));
+    if (!html.includes(FEED_LINK)) writeFileSync(file, html.replace(/<link rel="canonical" href="[^"]*">/, m => `${m}\n${links}`));
     const kind = rel.startsWith("/news/") ? "news" : rel.startsWith("/guides/") ? "guide" : rel.startsWith("/help/") && rel !== "/help/index.html" ? "help" : null;
-    if (kind && d.modified) entries.push({ kind, title, url: canonical, summary: desc, updated: d.modified, published: d.published ?? d.modified });
+    if (kind && d.modified) entries.push({ kind, title, url: canonical, md: mdPath && ORIGIN + mdPath, summary: desc, updated: d.modified, published: d.published ?? d.modified });
   }
   // the news always; then the most recently changed guides and help articles (newest first, then by address, so the same
   // build gives the same feed)
@@ -140,8 +142,7 @@ export function run(dist = "dist") {
 ${feed.map(e => `<entry>
 <title>${xml(e.title)}</title>
 <link rel="alternate" type="text/html" href="${xml(e.url)}"/>
-<link rel="alternate" type="text/markdown" href="${xml(e.url.replace(/\.html$/, ".md").replace(/\/$/, "/index.md"))}"/>
-<id>${xml(e.url)}</id>
+${e.md ? `<link rel="alternate" type="text/markdown" href="${xml(e.md)}"/>\n` : ""}<id>${xml(e.url)}</id>
 <published>${iso(e.published)}</published>
 <updated>${iso(e.updated)}</updated>
 <category term="${e.kind}"/>

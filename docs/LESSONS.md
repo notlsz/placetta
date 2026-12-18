@@ -13932,6 +13932,199 @@ that every letter on the five languages' hubs falls in a range of a face the sit
   a screenshot of a real page in it, before it ships.
 - Never trust the device's fallback for a language we publish in.
 
+## 2026-12-17: the plan gave every state the federal 20 days to report a new hire
+
+**What was wrong.** The plan's "New hire report" step said "within 20 days of each hire" for every US state but
+California and New York, from the federal page's first sentence ("Federal law requires employers to report basic
+information on new and rehired employees within 20 days of hire"). The same page, read again for the autonomy builder's
+item 30, goes on: "However, states are given the option of establishing reporting time frames that may be shorter than
+20 days." A state with a shorter count was told a later day than its own.
+
+**Why.** The proof held one sentence, and it was true; the sentence after it limited it. A quote proves what it says,
+not that nothing on the page narrows it.
+
+**The fix.** The federal step now says "within 20 days of each hire, or sooner where the state sets it", with the
+limiting sentence in the proof (src/newHireReport.ts SOONER, scripts/eval/proof-dump.ts `new-hire:sooner`). A date for
+one person (src/newHireReport.ts hireReports) comes only from the state's own sentence (California, New York, Texas,
+Washington, each read 2026-12-17), never from the federal one.
+
+**Rules.**
+- When a rule is taken from a federal or general page, read the page around the quote for "however", "unless" or
+  "may be shorter" before the rule is applied to every state.
+- A date counted for one person is counted from the narrowest sentence that binds them, and abstains where none was read.
+- A proof read for one feature doesn't date the landing's "re-read" line: the day the page shows counts the forms'
+  re-reads only (scripts/seo/build.mjs lastFormRead). The first `npm run seo` after these five reads moved it to Dec 17
+  though no form had been re-read; caught before the push by reading the diff it wrote.
+
+## 2026-12-18: for a week, every canonical, hreflang and sitemap entry named an address that answered with a redirect
+
+**What happened.** After the five languages went live, a check of the live pages found that
+`https://www.placetta.com/guides/de/marke-in-den-usa-anmelden.html`, the address the page's own canonical tag named,
+answered 308 to the same address without ".html". The same was true of all 16,037 canonicals, every hreflang
+alternate, every og:url and JSON-LD address, every sitemap entry, llms.txt, llms-full.txt and the IndexNow list. Each
+named the .html address. The same check found that every guide named a Markdown copy
+(`<link rel="alternate" type="text/markdown">`, and the Atom feed's entries) that answered 404, and that llms.txt and
+agents.txt sent agents to one as their example.
+
+**Why.** On 2026-12-12 the site moved from Vercel to Cloudflare Pages (the lessons above). Pages always serves
+/about.html as a 308 to /about, and /x/index.html as one to /x/. Vercel, as configured, served the .html address itself.
+The addresses the builds wrote were right for the old host and wrong for the new one. Nothing checked the live response
+of a canonical; test:seo checked that each canonical pointed at its own file, which it did. The 20,000-file limit on
+Pages made scripts/cloudflare-pages.mjs drop the guides' .md copies, but scripts/agent-ready.mjs had already written a
+link to each one. A canonical that redirects and hreflang that lands on a redirect are signals that disagree: Google picks
+one and drops hreflang that doesn't land on the page itself, so the five languages shipped the same day were the work
+most at risk.
+
+**The fix.** `prettyUrls` (scripts/seo/config.mjs) writes every address on the site the way the page answers at it, in
+the guides (build-guides.mts writes each page through it, after the page is dated, so no page's day moved), the website
+pages, sitemaps, llms files and urls.txt (scripts/seo/build.mjs, whose content hash now reads the addresses the same
+way and accepted the old hash once). Links inside pages keep their .html: each is one hop for a click, and the local
+servers the tests run serve files by name. vercel.json has `cleanUrls: true`, so a move back to Vercel answers at the
+same addresses. The guides get no Markdown copy and name none; llms.txt and agents.txt say where their full text is
+(llms-full.txt, guides/data.json). test:seo checks that no page, sitemap, llms file or IndexNow list names an address
+on the site ending in .html, that vercel.json has cleanUrls, and that neither llms.txt nor agents.txt names a guide's
+Markdown copy; agent-ready.test.mjs checks that a guide gets no copy and the feed names one only where it exists.
+
+**Rules.**
+- When the host changes, request a canonical, an hreflang alternate, a sitemap entry and a Markdown copy from the live
+  site once, with redirects off, and expect 200 from each.
+- An address the site gives to search engines or agents must answer 200 itself. A redirect is fine for a click, never
+  for a canonical, an alternate or a sitemap.
+- What one step removes (the Pages script's 20,000-file trim), nothing earlier may still link to.
+
+## 2026-12-18: a check on what the model read ran only on turns that called a tool
+
+**What was wrong.** The autonomy builder's item 32 holds each lead the run handed on against the pages web_fetch read
+after it. The first wiring read the turn where the server pushes a tool-calling turn into the conversation, so a turn
+that fetched the page and then ended the run ("Fresno's page no longer says that") was never read, and that is the turn
+that most often carries the finding. The pure checks passed; the end-to-end test on runRounds read 0 leads of 1. Caught
+before the push.
+
+**Why.** runRounds handles a model turn on three paths (paused, ended, called tools), and only the last one pushes the
+turn at that spot. A hook placed at a push looks like "after each turn" and isn't.
+
+**The fix.** The read sits with the other reads of the vendor's server-tool blocks (scanServerResults, usedInBlocks),
+which run on every turn before the paths split (src/serverRun.ts). scripts/registry-proposal-test.ts runs a two-turn
+run on runRounds whose second turn fetches the page and ends, and expects the lead found gone (and standing when the
+page still says it).
+
+**Rules.**
+- Anything that reads what a model turn holds (fetched pages, citations, search results) goes where every turn passes,
+  beside scanServerResults, never beside one path's push.
+- Test it with a run whose reading turn is its last.
+
+## 2026-12-18: the world watch's reading was refused by the repo's own hook
+
+**What was wrong.** From 2026-12-17 22:00 UTC the World watch read the embargo and war lists, passed test:map on them,
+and failed at its push three times a run: "pre-push: main takes pushes from scripts/push.sh only". The map kept the
+older reading, and every run went red for a reason that wasn't the reading.
+
+**Why.** On 2026-12-17 a pre-push hook (.githooks/pre-push) began refusing any push to main that scripts/push.sh didn't
+make, and package.json's postinstall turns the hooks on. The workflow runs npm ci for test:map, so the hook was on in CI
+too, and the workflow's bare `git push origin HEAD:main` was refused. The hook's change was checked against people and
+agents pushing, not against the workflows that push.
+
+**The fix.** The workflow pushes with PLACETTA_PUSH=checked, after test:map passed on the one file it commits. The edge
+finder's hook-push detector reads every workflow that installs and then pushes to main, and stops CI on one that
+doesn't say it is checked.
+
+**Rules.**
+- A hook or a rule about pushes is tested against every place that pushes: people, agents and each workflow.
+- A workflow that pushes to main runs the checks its change depends on, then says so to the hook.
+
+## 2026-12-18: an accountant's office was read as a shop because it didn't say "office"
+
+**What was wrong.** In San Francisco, "Consulting business", "Accounting firm", "Architecture firm", "Marketing agency"
+and 会计师事务所 got the Formula Retail affidavit, a chain store's filing, while "Law office" got none. Planning's
+affidavit lists the "Businesses subject to the formula retail establishment controls" (read 2026-12-18): eating and
+drinking, groceries, shops, gyms, financial, instructional and personal services, and no professional service or
+office. The other way round, "Office supply store" and "Post office box rental" got none, though a shop is on that list.
+
+**Why.** The office need was read from the word "office" (and tech words), not from the trade, so a firm that names its
+trade and not its premises was a shop, and a shop whose goods are for offices was an office.
+
+**The fix.** src/forms/sectors.ts officeUse: an office by its trade (accounting, consulting, architecture, engineering,
+an agency, a law firm, and their Chinese names) unless the words also name a counter that sells (a shop, a store, a
+bookstore), and "office" is no office before supplies, products, equipment, furniture, machines or boxes, or after
+"post". scripts/plan-test.ts holds eleven offices without the affidavit and six counters with it.
+
+**Rules.**
+- A need is read from what the business does, not from one word for where it sits; test both ways, a trade that never
+  says the word and a shop whose goods carry it.
+
+## 2026-12-17 (bug hunt): the owner's drive searched in English for papers named in Chinese
+
+**What happened.** b09955fac has Odelia look in the owner's Google Drive or Dropbox for a paper an agency asks for
+before she asks the owner. The words it searched for (`DRIVE_WORDS` in supabase/functions/_shared/asks.ts) were English
+only, though the test a found file must pass (`KINDS[].doc`) already reads 保险, 平面图 and 营业执照. A Flushing owner's
+保险单_法拉盛店.pdf was never searched for, so the owner was asked for a paper sitting in their own drive. And the kinds read
+Simplified only: a Taiwan or Hong Kong owner's 保險證明.pdf, 平面圖.pdf or 營業執照.jpg answered nothing, in the drive or
+in Documents.
+
+**Why.** The same mistake as the money words (2026-12-10) and the Traditional guards (2026-12-07): a new word list was
+written in the language its author pictured, beside a reader that already knew more. The search and the test that
+follows it were two lists of one thing.
+
+**The fix.** `DRIVE_ZH` gives each kind its Chinese names, Simplified and Traditional, searched after the English ones;
+`simp` reads Traditional characters as Simplified wherever a paper's kind is read (the ask, a file's name, its label).
+
+**Rules.**
+- A search that feeds a test searches for every word the test accepts, in every language and script the test reads.
+- Chinese read anywhere is read in both scripts.
+## 2026-12-17: "open a new seller's permit" opened the old one, and "show me it and replace it" dropped the job (bug hunt)
+
+**What happened.** The open-by-name push (c252d8d7b, src/openThing.ts) answers a request to see a license or a store at
+once, with no model call, unless a job is named in it. Its jobs were a hand-typed list, so "open a new seller's permit"
+and "open a new store in Flushing" opened the existing ones, "show me the health permit and replace it", "open my
+seller's permit and add the new address", "show me the sign permit at flushing and upload the photo" and "go to the
+flushing store and deactivate it" opened the drawer and said "Here", and in Chinese 注销, 註銷, 变更, 撤回 and 上传
+(去注销圣何塞店的卫生许可, 查看并上传法拉盛店的招牌许可) did the same. The owner was told "Here" and the job was never started.
+
+**Why.** "Only a look" was decided by the absence of known job words, so every job word the writer didn't think of
+counted as a look, and nothing read the rest of the sentence after the thing was named.
+
+**The fix.** thingAsk adds the missing job words in English and Chinese (close, transfer, replace, upload, add,
+deactivate, start, schedule, share, 注销, 变更, 撤回, 上传, 转让, 停用 and more), reads "a new", "another", 新开, 开一家 as
+a new one (hers), and once the workspace's own names are taken out (so "Beer and wine license" and "Flushing, Main St"
+stay names) any second clause ("and", "then", a comma, 并, 然后, 顺便) is more than a look and stays hers.
+
+**Rule.** A shortcut that skips the model is decided by what the request is (a look, and nothing after it), never only
+by the absence of words on a list; when in doubt it is hers, and its tests carry jobs that are on no list.
+## 2026-12-18: a Toronto store was told California's new hire deadline
+
+**What happened.** Found by the bug hunt the morning after it shipped (67566e9be), before any owner abroad used it.
+`workState` (src/newHireReport.ts) took the first two-letter code `placesOf` gave for each store's address as its US
+state. Abroad, `placesOf` gives the country's code first, so a store in Toronto or Vancouver read as California and
+its crew got "New hire reports to EDD's New Employee Registry, 20 days from each start"; a San Jose store beside a
+Toronto one read as one state; Medellín read as Colorado and Berlin as Delaware, waiting for the day those states'
+sentences are read.
+
+**Why.** The 2026-12-07 lesson (California's filings read "Canada, national"), met again in new code: US state codes and
+ISO country codes share one space, and a new reader picked "a two-letter code that isn't US" without asking which
+standard it came from. The place readers already written guard it (`placeState` in src/live.ts reads a state only after
+"US"; src/answer.ts checks `abroad`); this one was written fresh beside them.
+
+**Rules.**
+- A two-letter code from `placesOf` is a US state only when the list starts with "US". Read it the way `placeState`
+  does, or call that.
+- A new reader of places is tested with one address abroad whose country code is a state's (Toronto, Berlin).
+## 2026-12-18: "no live music" counted only in English and Simplified Chinese
+
+What happened: a business's own words that say it has no live music (`noShows`, src/plan/preview.ts) were read only as
+"no/without live music" in English and 不/无/没有 in Simplified Chinese. "Restaurante sin música en vivo", "we don't have
+live music", "without any live music", "never live music", "live music: none" and 沒有現場音樂 put Los Angeles's Police
+Commission entertainment permit ($789) in the plan from the very words that said none (the Spanish one because "música en
+vivo" is a show word and "sin" wasn't a "no"). And "sans musique live", "keine Livemusik", "senza musica dal vivo", "sem
+música ao vivo", ライブ演奏なし, 라이브 음악 없음 and "không có nhạc sống" weren't read as none, so today's push that adds
+the permit when Google Business Profile lists "Live music" (src/plan/showsStep.ts) let the app outweigh the owner. The
+other way, "Restaurant with live music, no DJs" read as none and got no permit.
+
+Why: the words that turn a reader off were written for two languages while the words that turn it on had a third, and a
+"no" anywhere was read as a "no" to every show. simp() doesn't fold 沒 to 没, so Traditional "沒有" never matched either.
+
+Rule: a "none" reader covers every language its "some" reader (and every app that feeds it) can meet, and both the
+contracted and the listed forms ("don't have", "X: none"); what is left once the denied words are read out decides
+("no DJs" beside live music isn't none). Don't count on simp() for every Traditional character: write both.
 
 ## 2026-12-18: the first reader of unmapped forms put a business's answers in boxes meant for someone else
 

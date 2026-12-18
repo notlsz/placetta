@@ -2,7 +2,7 @@
 // Store locations from Google Business Profile, Clover, Shopify, Square and Toast, and the company's profile from Xero, read
 // against recorded answers shaped like each API's documented response: what is asked, and what comes back.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { cloverPlaces, GBP_READ_MASK, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastInfoPlace, toastLocations, xeroProfile } from "./places.ts";
+import { cloverPlaces, GBP_ATTR_READS, GBP_READ_MASK, gbpLiveMusic, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastInfoPlace, toastLocations, xeroProfile } from "./places.ts";
 import { type Call, PosError, type ToastCtx } from "./pos.ts";
 
 type Seen = { url: string; method: string; headers: Headers; body: Record<string, unknown> | null };
@@ -34,7 +34,7 @@ Deno.test("Google Business Profile: every managed location, paged, with address,
   ]);
   const places = await gbpPlaces(call);
   const q = new URL(seen[0].url).searchParams;
-  assertEquals([q.get("readMask"), q.get("pageSize"), seen.length], [GBP_READ_MASK, "100", 2]);
+  assertEquals([q.get("readMask"), q.get("pageSize"), seen.filter((x) => x.url.startsWith(GBP)).length], [GBP_READ_MASK, "100", 2]);
   assertEquals(places, [
     { source: "Google Business Profile", id: "locations/111", name: "Golden Ox Tea Flushing", address: { line1: "136-20 Roosevelt Ave", line2: "Suite 2", city: "Flushing", state: "NY", zip: "11354", country: "US" },
       phone: "+1 718-555-0100", hours: ["MONDAY 09:00-21:00", "FRIDAY-SATURDAY 10:00-01:30"] },
@@ -42,6 +42,28 @@ Deno.test("Google Business Profile: every managed location, paged, with address,
   ]);
   assertEquals(gbpPlace({ title: "x" }), null);
   assertEquals(placeLine(places[0]), "Golden Ox Tea Flushing: 136-20 Roosevelt Ave, Suite 2, Flushing, NY 11354 (Google Business Profile)");
+});
+
+Deno.test("Google Business Profile: live music from each location's own attributes, and only a true BOOL says so", async () => {
+  const ATTR = "https://mybusinessbusinessinformation.googleapis.com/v1/locations/";
+  const loc = (n: string, city: string) => ({ name: `locations/${n}`, title: `Store ${n}`, storefrontAddress: { regionCode: "US", postalCode: "90012", administrativeArea: "CA", locality: city, addressLines: [`${n} Main St`] } });
+  const { call, seen } = api([
+    [(s) => s.url.startsWith(GBP), () => ({ locations: [loc("1", "Los Angeles"), loc("2", "Los Angeles"), loc("3", "San Francisco"), loc("4", "Irvine")] })],
+    // the shape Google's attributes page shows for a location's own values (developers.google.cn, read 2026-12-18)
+    [(s) => s.url === `${ATTR}1/attributes`, () => ({ name: "locations/1/attributes", attributes: [{ name: "attributes/wi_fi", valueType: "ENUM", values: ["free_wi_fi"] }, { name: "attributes/has_live_music", valueType: "BOOL", values: [true] }] })],
+    [(s) => s.url === `${ATTR}2/attributes`, () => ({ name: "locations/2/attributes", attributes: [{ name: "attributes/has_live_music", valueType: "BOOL", values: [false] }] })],
+    [(s) => s.url === `${ATTR}3/attributes`, () => new Response("{}", { status: 403 })],
+  ]);
+  const places = await gbpPlaces(call);
+  assertEquals(places.map((p) => [p.id, p.live_music ?? false]), [["locations/1", true], ["locations/2", false], ["locations/3", false], ["locations/4", false]]);
+  // one GET a location, by its own name, nothing written
+  assertEquals(seen.filter((s) => s.url.startsWith(ATTR)).map((s) => [s.method, s.url.slice(ATTR.length)]), [["GET", "1/attributes"], ["GET", "2/attributes"], ["GET", "3/attributes"], ["GET", "4/attributes"]]);
+  // a word in another place, a string "true", or a missing list say nothing
+  for (const j of [{}, { attributes: [{ name: "attributes/has_live_music", valueType: "BOOL", values: ["true"] }] }, { attributes: [{ name: "attributes/live_music", valueType: "BOOL", values: [true] }] }, { attributes: "has_live_music" }, null]) assertEquals(gbpLiveMusic(j), false);
+  // a chain's hundreds aren't read in one go
+  const many = api([[(s) => s.url.startsWith(GBP), () => ({ locations: Array.from({ length: 40 }, (_, k) => loc(String(k + 10), "Los Angeles")) })]]);
+  await gbpPlaces(many.call);
+  assertEquals(many.seen.filter((s) => s.url.startsWith(ATTR)).length, GBP_ATTR_READS);
 });
 
 Deno.test("Google Business Profile: a refused or rate-limited read says so in both languages", async () => {
