@@ -446,3 +446,38 @@ import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
   const ap = seatsApplied(seat(sf, "80"), T);
   eq([ap.ws.audit[0]?.action.en, ap.ws.audit[0]?.object.en, /says 80/.test(ap.ws.audit[0]?.detail?.en ?? "")], ["Added to the plan", "Fire Department place of assembly permit", true], "the audit trail says what was added and why");
 }
+// Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
+// a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.
+import { showsApplied, showsSteps } from "../src/plan/showsStep";
+import { placesOnto } from "../src/placesOnConnect";
+import { factLines, placeFacts } from "../src/connectorFacts";
+{
+  const T = "2026-12-18";
+  const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state} 90012`, now: new Date("2026-12-18T12:00:00Z") }).state;
+  const gbp = (w: ReturnType<typeof start>, live: boolean) => [{ source: "Google Business Profile", id: "locations/1", name: "Main St", address: { line1: "500 Main St", city: w.stores![0].address.split(", ")[1], state: w.stores![0].address.split(", ")[2].slice(0, 2), zip: "90012", country: "US" }, ...(live ? { live_music: true } : {}) }];
+  const la = start("Restaurant", "Los Angeles", "CA");
+  eq(la.apps.some(a => a.official === "la-police-ces"), false, "a restaurant whose words don't say live music: no entertainment permit step");
+  eq(showsSteps(la, T).added, [], "nothing is added before an app lists live music");
+  // the app connects: the store's live music goes on the record and the permit into its plan, in one pass, no question
+  const on = placesOnto(la, gbp(la, true), ["gbp"], `${T}T13:00:00Z`);
+  const row = on.ws.apps.find(a => a.official === "la-police-ces");
+  eq([on.ws.stores![0].liveMusic, !!row, row?.abstain, on.ws.stores![0].apps!.includes(row?.id ?? "?"), on.filled.filter(f => f.what !== "line").map(f => [f.what, f.value])],
+    ["Google Business Profile", true, undefined, true, [["live music", "listed"]]], "Google Business Profile lists Live music: the Police Commission's permit is a step of the store's plan, claimed");
+  eq(/^Added because Google Business Profile lists Live music for .+, and City of Los Angeles Board of Police Commissioners, Permit Processing Section says: "/.test(row?.next?.en ?? ""), true, "the step says why: the app's words and the agency's own");
+  eq([on.ws.audit.some(a => a.action.en === "Added to the plan" && /Live music/.test(a.detail?.en ?? "")), factLines(placeFacts(la, gbp(la, true)))], [true, []], "the audit trail says it, and Odelia isn't handed it as a question");
+  eq(showsSteps(on.ws, T).added, [], "run again, nothing more is added");
+  eq(placesOnto(la, gbp(la, false), ["gbp"], `${T}T13:00:00Z`).ws.apps.some(a => a.official === "la-police-ces"), false, "an app that lists no live music adds nothing");
+  const sf = start("Restaurant", "San Francisco", "CA");
+  eq(placesOnto(sf, gbp(sf, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "sf-llp").length, 1, "San Francisco: the Limited Live Performance permit");
+  const music = (w: ReturnType<typeof start>) => ({ ...w, stores: w.stores!.map(s => ({ ...s, liveMusic: "Google Business Profile" })) });
+  eq(showsSteps(music(start("Restaurant", "Oakland", "CA")), T).added, [], "a city whose page Placetta hasn't read gets no step");
+  eq(showsSteps(music(start("Restaurant, no live music", "Los Angeles", "CA")), T).added, [], "their own words say none: the app's listing doesn't outweigh them");
+  eq(showsSteps(music(start("Taco truck", "Los Angeles", "CA")), T).added, [], "a truck has no stage of its own");
+  eq(showsSteps(music(start("Restaurant", "Los Angeles", "CA", 0)), T).added, [], "a store already open isn't given an opening permit");
+  eq(showsSteps(music(start("Clothing boutique", "Los Angeles", "CA")), T).added, [], "a shop isn't given a restaurant's permit");
+  eq(showsSteps({ ...music(la), declined: [{ official: "la-police-ces", name: B("x", "x"), at: T }] }, T).added, [], "the owner said it isn't needed: never added back");
+  eq(showsSteps(music(la), "2027-06-01").added, [], "past 90 days unread, no step (fail closed)");
+  eq(showsSteps(music(start("Jazz bar", "Los Angeles", "CA")), T).added, [], "words that already said it: the step is in the plan, not added twice");
+  const ap = showsApplied(music(la), T);
+  eq([ap.added.map(a => [a.form, a.source]), ap.ws.audit[0]?.action.en], [[["la-police-ces", "Google Business Profile"]], "Added to the plan"], "showsApplied writes the audit line");
+}

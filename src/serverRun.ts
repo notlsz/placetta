@@ -18,6 +18,7 @@ import { typedStart } from "./start";
 import { chainApproval, weldedReply } from "./oneRound";
 import { daysFromNow } from "./time";
 import { seatsApplied } from "./plan/seatsStep";
+import { showsApplied } from "./plan/showsStep";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
 import { MAIN_BOT, proven, reconcile, settleJobs, STOPPED_HERE, type Job } from "./jobs";
@@ -431,6 +432,14 @@ async function roundsLoop(o: {
       o.apply(w => seatsApplied(w, daysFromNow(0)).ws);
       for (const a of seated) st.made.apps = [...new Set([...st.made.apps, a.app])];
       st.seated = `Added to the plan by itself at the start of this run (say it once in your answer, with why): ${seated.map(a => `${a.app} (store ${a.store}): ${a.why[o.lang === "zh" ? "zh" : "en"]}`).join(" ")}`;
+    }
+    // Live music a store's app lists (Google Business Profile, read onto the store when it connected): the city's
+    // entertainment permit is in that store's plan the same way (src/plan/showsStep.ts)
+    const shown = showsApplied(o.ws(), daysFromNow(0)).added;
+    if (shown.length) {
+      o.apply(w => showsApplied(w, daysFromNow(0)).ws);
+      for (const a of shown) st.made.apps = [...new Set([...st.made.apps, a.app])];
+      st.seated = `${st.seated ? st.seated + " " : "Added to the plan by itself at the start of this run (say it once in your answer, with why): "}${shown.map(a => `${a.app} (store ${a.store}): ${a.why[o.lang === "zh" ? "zh" : "en"]}`).join(" ")}`;
     }
   }
   const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, asks: st.made.asks, show: st.made.show, lastToolAt: st.lastToolAt,

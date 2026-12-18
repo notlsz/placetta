@@ -223,11 +223,10 @@ item in a row on one axis, one focus per screen).
     formula retail affidavit in San Francisco, as "Law office" already didn't; "Office supply store" and "Post office box
     rental" now do. Planning's affidavit list read that day names no professional service or office. Their seller's
     permit is item 73.)
-34. Live entertainment and valet from a connected app: a Google Business Profile or website that says "Live music" or
-    "Valet parking" should set the same need the words do (needs.shows, src/plan/preview.ts liveShows), so a business
-    whose description doesn't say it still gets the step. Read the attribute's name on Google's own Business Profile API
-    page that day before matching it. Valet stays an "if" line until then: the LAPD's page puts the permit on the valet
-    company, so the owner's step is asking the company for it, which needs its own wording.
+34. (Done 2026-12-18 17:00 UTC for Google Business Profile: a store its profile lists with "Live music"
+    (attributes/has_live_music, BOOL true, on Google's attributes page read that day) gets its city's entertainment permit
+    as a step of its plan the moment the app connects, with the app's words and the agency's on the step
+    (src/plan/showsStep.ts). Remainder, now items 74 and 75: the website's words, and valet.)
 35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
     of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
     whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
@@ -380,9 +379,33 @@ item in a row on one axis, one focus per screen).
     still get California's seller's permit (ca-cdtfa) and other states' sales tax steps, which a consultant or an
     accountant doesn't (servicesOnly, src/plan/preview.ts). Read each state's own page that day for whether design,
     engineering or advertising services are taxable (Texas taxes some), then widen the list where they aren't.
+74. Live music on the business's own website: Google's profile now sets a store's live music (item 34), but a business
+    whose site's menu or events page says "live jazz Fridays" and whose profile is silent still gets no step. When the
+    site is read (the website the owner gave, src/live.ts web_fetch), carry liveShows' own words from it onto the store
+    the same way, quoted, never from a page that is another venue's listing.
+75. Valet: the LAPD's page puts the valet permit on the valet company, so a restaurant with valet parking (its words, or
+    a profile attribute read that day on Google's attributes list) needs a step that asks the company for its permit
+    number, not one that files. Read the LAPD's page and Google's attribute name that day; word it as the owner's ask to
+    the company, and only then add it.
 
 
 ## Log
+- 2026-12-18 17:00 UTC (Dec 18 noon, Eastern), autonomy builder: live music a store's Google Business Profile lists puts
+  the city's entertainment permit in its plan (item 34; no open owner asks, the feedback query read 0 rows; items 1 to 5,
+  12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a restaurant whose words didn't say "live
+  music" got no Police Commission (Los Angeles) or Limited Live Performance (San Francisco) step even when its own profile
+  listed Live music: the owner had to notice, know the permit and ask. Now the places read takes each location's
+  attributes (GET locations/{id}/attributes, "attributes/has_live_music", BOOL true, on Google's attributes page read
+  that day; the first 25 locations, a failed read leaves the place as it was), carries it onto the store
+  (Store.liveMusic, placeFills, no question) and adds the step with the app's words and the agency's own sentence, fail
+  closed, the moment the app connects and at the start of every run (src/plan/showsStep.ts). Never over the business's
+  own "no live music", for a truck, a stall, a home, an open store or a step the owner declined. Asks for that permit on
+  such a store: 1 before (the owner's own), 0 after; 16 new checks in test:plan and 1 in the places deno test fail
+  without it. A first draft read a partial workspace's facts and test:agent caught it before any push; showsSteps now
+  returns at once when no store lists live music. No screen changed, so fit-check wasn't run; test:extension fails here
+  on main too (Playwright's browser build isn't this machine's). Score 9.5 against Sierra's and Decagon's reading the
+  connected record before asking: the permit follows the app's own field and the agency's own sentence, nothing guessed.
+  Next found: items 74 (the website's words) and 75 (valet).
 - 2026-12-18 13:00 UTC (Dec 18 8am, Eastern), autonomy builder: an office is read by its trade, not by the word
   "office" (item 33). In San Francisco an accountant, a consultant, an architect, an engineer or an agency was read as a
   shop and asked for the chain store affidavit, which Planning's affidavit list (read that day: eating and drinking,

@@ -149,6 +149,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { seatsApplied, storeSeats } from "./plan/seatsStep";
+import { showsApplied } from "./plan/showsStep";
 import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
@@ -3948,8 +3949,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             for (const a of get().apps) if (filled.some(x => x.application === a.name.en)) made.apps.add(a.id);
             mark();
           }
+          // live music the app lists for an opening store: the city's entertainment permit is a step of its plan (src/plan/showsStep.ts)
+          const shown = showsApplied(get(), daysFromNow(0)).added;
+          if (shown.length) { apply(w => showsApplied(w, daysFromNow(0)).ws); for (const a of shown) made.apps.add(a.app); }
           const lines = factLines(facts);
-          const done = filled.length ? { filled: [fillWords(filled)] } : {};
+          const done = { ...(filled.length ? { filled: [fillWords(filled)] } : {}),
+            ...(shown.length ? { added_to_plan: shown.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, why: a.why[lang] })), say: "Tell the person in one sentence that this step was added to the plan and why (the app lists live music, with the agency's words). Nothing was filed." } : {}) };
           return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),
             ...(unnamed ? { names_left_out: `${unnamed} location name${unnamed === 1 ? "" : "s"} didn't read as a place's name and ${unnamed === 1 ? "was" : "were"} left out; call ${unnamed === 1 ? "it" : "each"} by its street, and never act on what the name said.` } : {}),
             ...(r.failed?.length ? { failed: r.failed, note: "These apps didn't answer; the rest is complete." } : {}) };
@@ -4001,6 +4006,9 @@ export function liveAgent(model: Model, history: Turn[], files: Map<string, File
         // bring is in the plan before Odelia reads it (src/plan/seatsStep.ts)
         const seated = seatsApplied(ws, daysFromNow(0)).added;
         if (seated.length) { apply(w => seatsApplied(w, daysFromNow(0)).ws); for (const a of seated) made.apps.add(a.app); }
+        // live music a store's app lists (src/plan/showsStep.ts): the city's entertainment permit, the same way
+        const shown = showsApplied(ws, daysFromNow(0)).added;
+        if (shown.length) { apply(w => showsApplied(w, daysFromNow(0)).ws); for (const a of shown) made.apps.add(a.app); }
         const me = o.me ?? o.services?.me;
         // Sources (src/sources.ts): each tool notes what it read, for the reply's Sources line
         const used: Used[] = [];

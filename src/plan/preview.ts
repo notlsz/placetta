@@ -510,6 +510,8 @@ const SHOWS = /\blive[- ](?:music|bands?|jazz|blues|entertainment|performances?|
 // a business that serves performers or sells to them has no stage of its own: "DJ equipment store", "Live music booking agency"
 const SHOWS_TRADE = /\b(?:booking|talent|equipment|gear|rentals?|hire|suppl(?:y|ies)|lessons?|school|academy|agency|instruments?|records?|vinyl)\b|租赁|培训|经纪|器材/i;
 const NO_SHOWS = /\b(?:no|without|never any)\s+(?:live[- ])?(?:music|bands?|djs?|karaoke|entertainment|shows?|performances?)\b|(?:不|无|没有)(?:设|提供)?(?:现场|驻唱|演出|卡拉)/i;
+/** Their own words say there is none: "no live music", "without a DJ", "不设驻唱". What an app lists never outweighs it. */
+export const noShows = (what: string) => NO_SHOWS.test(simp(ownWords(what)));
 export const liveShows = (what: string) => { const w = simp(ownWords(what)); return SHOWS.test(w) && !NO_SHOWS.test(w) && !SHOWS_TRADE.test(w); };
 
 type Role = "entity" | "ein" | "tax" | "employer" | "plan" | "food" | "license" | "building" | "publication" | "other";
