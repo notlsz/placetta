@@ -206,15 +206,10 @@ item in a row on one axis, one focus per screen).
     their own shape, the detector and no role addressed with a colon (src/appWords.ts cleanJob, cleanPlaceName);
     get_staff hands the model Square's and Toast's reading through staffForModel, and a location whose name is a
     sentence is proposed by its street. Remainder, now item 66.)
-30. Every other "days from hire" in the library (swept 2026-12-12 04:00 UTC run, over src/forms and
-    scripts/eval/proof-log.json). Florida's food manager count now has its clock. The rest of the proved counts from a
-    hire are per-person filings by the employer, not a credential the employee earns, so they need a different reminder
-    (to the owner or Odelia's own filing, not the employee): new hire reporting within 20 days (life:new-hire-report,
-    federal; life:ny-new-hire, 20 calendar days), Poland's ZUS registration within 7 days of starting work (pl-zus),
-    China's social insurance within thirty days (cn-social, 三十日内), Hong Kong's MPF enrolment within the first 60 days
-    (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
-    each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
-    it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
+30. (Done 2026-12-18 01:00 UTC for new hire reporting in the states whose own page was read: California, New York,
+    Texas and Washington. Each person Odelia knows the hire date of (get_staff, the weekly team read, QuickBooks'
+    HiredDate) gets that report's own date, from the state's own sentence, in get_staff's answer and in the weekly
+    read's Update, src/newHireReport.ts. Remainder, now items 67 and 68.)
 31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
     same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
     business's starting page too.
@@ -356,8 +351,33 @@ item in a row on one axis, one focus per screen).
     row's name), connected_locations' failed list, a Shopify or Square item's name in a sales reading, and the event
     titles a connected calendar hands her. Run each through the same checks (src/appWords.ts) where the model is handed
     it, with a sentence typed as each in the test.
+67. New hire reports in the other states with staff in the plans: Illinois, Florida, Oregon, Arizona, Utah, New Mexico,
+    Nevada and the rest have no date per person yet (src/newHireReport.ts HIRE_REPORT), because the federal page says a
+    state may set fewer than 20 days. Read each state's own registry page that day for its count and what it counts
+    from (IDES's and Florida's pages moved; both answered 404 on 2026-12-17), add the row with its sentence to the proof
+    (scripts/eval/proof-dump.ts `new-hire:`), and say none where the page gives no count. The other per-hire filings
+    item 30 listed (Poland's ZUS in 7 days, China's social insurance in thirty, Hong Kong's MPF in 60, Macau's M/2 in 15)
+    come after, the same way.
+68. Whether the payroll already reports new hires: get_staff tells the model "unless their payroll service already
+    reports new hires", an if the owner shouldn't have to answer. When Gusto or ADP is connected (items 3, 4), read each
+    one's own page that day for whether it files state new hire reports, and when it does, say so on the line in place
+    of the date (one thing fewer for the owner); QuickBooks' API doesn't say whether the business pays through
+    QuickBooks Payroll, so it stays an if until a field says.
 
 ## Log
+- 2026-12-18 01:00 UTC (Dec 17 8pm, Eastern), autonomy builder: each new hire's report to the state has its own date
+  (item 30; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder,
+  a key or a page that opens). The plan's step said "within
+  20 days of each hire" and left the counting to the owner, one person at a time. Now src/newHireReport.ts reads the
+  count out of the state's own sentence (California's EDD, New York's Tax Department, Texas's Attorney General,
+  Washington's DCS, all read 2026-12-17 and in the fail-closed proof), and get_staff and the weekly team read name each
+  person still open with their date (in the weekly read's Update: "Noor Haddad by Dec 21"); stores in two states, a
+  state not read, or a sentence unseen for 90 days give no date. Found on the way: the federal page says states "may"
+  set "shorter than 20 days", so the plan's federal step gave every other state a day that could be late; it now says
+  "or sooner where the state sets it" (docs/LESSONS.md, same day). Before: 1 date for the owner to work out per hire.
+  After: 0 in four states. Test: 24 checks in test:agent, failing without the change; no screen's layout touched.
+  Score 9.5: Gusto and Rippling file new hire reports themselves; Odelia can't file without the employer's state
+  account, so she names the day, and the step that ends the owner's part (the payroll's own page) is item 68.
 - 2026-12-17 21:00 UTC (Dec 17 4pm, Eastern), autonomy builder: what a point of sale's people type reaches Odelia as
   words checked like a name (item 29; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17
   still wait on the founder, a key or a page that opens). get_staff handed the model Square's and Toast's names in every
