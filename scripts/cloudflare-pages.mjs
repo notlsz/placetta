@@ -6,7 +6,7 @@
 //                 pass-throughs. Every other page is a static file and costs no CPU.
 // It also writes functions/_generated.js (the Supabase pass-throughs and the app's headers, which _headers does not
 // reach because functions answer those paths), and removes what Pages can't take on the free plan:
-// any guide .md copy (20,000-file cap; scripts/agent-ready.mjs makes none since 2026-12-18) and any file over 25 MiB.
+// the guides' .md copies (20,000-file cap) and any file over 25 MiB.
 // Run after `npm run build`: node scripts/cloudflare-pages.mjs
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from "node:fs";
 import { join } from "node:path";

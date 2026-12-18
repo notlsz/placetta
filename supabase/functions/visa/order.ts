@@ -118,3 +118,28 @@ export function visaEmails(v: PaidVisa, ref: string, names: { route: string; pla
     text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\nTravel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nPrepare it on the government's own form (docs/VISAS.md, "Paid orders"). If it can't be prepared, refund the fee in Stripe and mark it refunded.` };
   return { traveler, team, due: dueDay };
 }
+
+/** The trip details the thank-you page sends: every field a visa form asks first, each checked and cut to size. A
+ *  passport number is refused wherever it shows up: the traveler types it on the government's own site. */
+export type TripDetails = { name: string; born: string; arrive: string; leave?: string; purpose: string; stay: string; phone: string; note?: string };
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+export function tripDetails(x: unknown, today = new Date().toISOString().slice(0, 10)): { details: TripDetails } | { error: string; zh: string } {
+  const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+  const s = (k: string, n: number) => (typeof o[k] === "string" ? (o[k] as string).replace(/\s+/g, " ").trim().slice(0, n) : "");
+  const d = { name: s("name", 120), born: s("born", 10), arrive: s("arrive", 10), leave: s("leave", 10), purpose: s("purpose", 20), stay: s("stay", 200), phone: s("phone", 40), note: s("note", 500) };
+  if (d.name.split(" ").filter(Boolean).length < 2) return { error: "Write your full name as it is on your passport.", zh: "请填写与护照一致的全名。" };
+  if (!DAY.test(d.born) || d.born > today || d.born < "1900-01-01") return { error: "Your date of birth isn't a real date.", zh: "出生日期无效。" };
+  if (!DAY.test(d.arrive) || d.arrive < today) return { error: "The arrival date must be today or later.", zh: "入境日期须为今天或之后。" };
+  if (d.leave && (!DAY.test(d.leave) || d.leave < d.arrive)) return { error: "The departure date must be after you arrive.", zh: "离境日期须晚于入境日期。" };
+  if (!["tourism", "business", "family", "transit", "study", "other"].includes(d.purpose)) return { error: "Pick why you're going.", zh: "请选择出行目的。" };
+  if (d.stay.length < 3) return { error: "Say where you'll stay: a hotel, or a city.", zh: "请填写住宿地点：酒店或城市。" };
+  if (d.phone.replace(/\D/g, "").length < 7) return { error: "Leave a phone number we can reach you on.", zh: "请留下可以联系到你的电话。" };
+  // a passport number is never taken: nine-ish letters and digits mixed, or the words themselves
+  const all = Object.values(d).join(" ");
+  if (/passport\s*(no|number|#)|护照号/i.test(all) || /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,9}\b/.test(d.note.toUpperCase()))
+    return { error: "Leave the passport number out: you'll type it on the government's site yourself.", zh: "请勿填写护照号码：它由你本人在政府网站填写。" };
+  const out: TripDetails = { name: d.name, born: d.born, arrive: d.arrive, purpose: d.purpose, stay: d.stay, phone: d.phone };
+  if (d.leave) out.leave = d.leave;
+  if (d.note) out.note = d.note;
+  return { details: out };
+}

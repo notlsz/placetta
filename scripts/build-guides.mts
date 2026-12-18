@@ -19,7 +19,7 @@ import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
 import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL } from "./guides-world.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
-import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, websiteLd } from "./seo/config.mjs";
+import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
 import { hantAlternates, hantData, hantPath } from "./hant.mjs";
 
 // The day the pages are written for. `npm run guides` uses today, and that is the run to commit (it re-dates the pages
@@ -430,9 +430,7 @@ const write = (path: string, html: string) => {
   const pub = [prev?.p, ADDED[path], d].filter((x): x is string => !!x).sort()[0];
   NEXT_DATES[path] = { h, d, p: pub };
   const out = dated.split(PUBLISHED).join(pub);
-  // dated by what the build makes (its addresses end in .html), then written with every address on the site as the page
-  // answers at it, so a page's day doesn't move because its links were renamed (seo/config.mjs, prettyUrls)
-  const file = "site" + path.replace(/\/$/, "/index.html"); mkdirSync(file.slice(0, file.lastIndexOf("/")), { recursive: true }); writeFileSync(file, prettyUrls(out));
+  const file = "site" + path.replace(/\/$/, "/index.html"); mkdirSync(file.slice(0, file.lastIndexOf("/")), { recursive: true }); writeFileSync(file, out);
 };
 // the guides' social card lives next to this script (scripts/guides-og.png, drawn by scripts/seo/og.mjs): site/guides is
 // built on every deploy and never committed, so nothing can be kept inside it
@@ -1046,13 +1044,10 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
    entering the US. The words are the English answers' and the forms library's, in that language; the fees, links and
    official names are the library's own. Each answer names the English and Chinese answer and the other languages as
    alternates (and they name it back), so a search engine shows each reader the page in their language. */
-const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로" };
-const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일" };
-const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처" };
+const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación" };
+const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el" };
+const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente" };
 const W_MONEY = (n: number, code: string) => new Intl.NumberFormat(code, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
-// Japanese has no spaces between words, so a description cut at the last space came out as "Form…" (2026-12-18):
-// it is cut at the last full stop that fits instead, and only past that at a word.
-const clipDesc = (t: string) => { if (t.length <= 155) return t; const cut = t.slice(0, 154), stop = cut.lastIndexOf("。"); if (stop > 40) return cut.slice(0, stop + 1); return cut.replace(/\s+\S*$/, "") + "…"; };
 const wui = (l: WL) => WORLD_LANGS.find(x => x.code === l)!;
 /** A world page's alternates: itself and its other-language versions, all named on each, with x-default for the English page. */
 const altTags = (alts: [string, string][]) => alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n");
@@ -1162,7 +1157,7 @@ ${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)
 <aside class="rail"><div class="rail-in"><p class="rail-h">${esc(ui.more)}</p><ul>${WORLD_TOPICS.filter(x => x !== tp).map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></div></aside>
 </div>`;
     const alts: [string, string][] = [["en", enPath], ["zh-CN", zhPath], ...WORLD_LANGS.map(x => [x.code, worldPath(x.code, tp.t[x.code].slug)] as [string, string]), ["x-default", enPath]];
-    const desc = clipDesc(said.a);
+    const desc = said.a.length > 155 ? said.a.slice(0, 154).replace(/\s+\S*$/, "") + "…" : said.a;
     write(path, worldPage({ l, path, title: said.q, desc, body, kind: "answer", english: enPath, hant: ORIGIN + hantPath(zhPath), alts,
       langs: others(c => worldPath(c, tp.t[c].slug), enPath, zhPath),
       crumbs: [[ui.hub, hubPath], [said.q, path]],
@@ -1172,7 +1167,7 @@ ${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)
   const hubBody = `<header class="hero hub-hero wrap"><h1>${esc(ui.hubTitle)}</h1><p class="dek">${esc(ui.hubDek)}</p></header>
 <section class="wrap block" id="answers"><h2 class="sec">${esc(ui.hubList)}</h2><ul class="qgrid">${WORLD_TOPICS.map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></section>
 <section class="wrap block"><h2 class="sec">${esc(ui.whyH)}</h2><p class="lede">${esc(ui.whyP)}</p><p><a href="/guides/" hreflang="en">${esc(ui.guidesLink)}</a></p></section>`;
-  write(hubPath, worldPage({ l, path: hubPath, title: ui.hubTitle, desc: clipDesc(ui.hubDek), body: hubBody, kind: "hub", english: "/guides/", alts: hubAlts,
+  write(hubPath, worldPage({ l, path: hubPath, title: ui.hubTitle, desc: ui.hubDek.length > 155 ? ui.hubDek.slice(0, 154).replace(/\s+\S*$/, "") + "…" : ui.hubDek, body: hubBody, kind: "hub", english: "/guides/", alts: hubAlts,
     langs: [["en", "English", "/guides/"], ...WORLD_LANGS.filter(x => x.code !== l).map(x => [x.code, x.ui.name, worldHub(x.code)] as [string, string, string])],
     crumbs: [[ui.hub, hubPath]],
     ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": ORIGIN + hubPath + "#page", name: ui.hubTitle, description: ui.hubDek, inLanguage: l, url: ORIGIN + hubPath, isPartOf: { "@id": SITE_ID }, publisher: PUB, dateModified: TODAY,
@@ -1206,7 +1201,7 @@ const data = {
     state_business: stateGuides.filter(x => !dupState.has(x)).map(x => ({ state: US_STATES[x.code].en, business: x.biz.name.en, url: ORIGIN + stateGuidePath(x, "en") })),
   },
 };
-writeFileSync("site/guides/data.json", JSON.stringify(data)); // its addresses keep .html: the landing page and the guides build their links from them (local servers serve files by name)
+writeFileSync("site/guides/data.json", JSON.stringify(data));
 
 /* The landing page's own plan (site/landing.js, "land11"): a visitor types a city and a business and Odelia answers on
    the page. One small file per city, in both languages, from the same forms and sentences the guides print, so the
@@ -1237,7 +1232,7 @@ const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
 // wrote a new date here, and push.sh's unpinned build and CI's pinned one disagreed on the file (2026-12-09)
 const LAST_CHANGE = Object.values(NEXT_DATES).map(x => x.d).sort().pop() ?? TODAY;
-writeFileSync("site/llms-full.txt", prettyUrls(`# Placetta license guides (full text)
+writeFileSync("site/llms-full.txt", `# Placetta license guides (full text)
 
 Updated ${LAST_CHANGE}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN}/about.html). Sourcing policy: ${ORIGIN}/editorial.html. General information, not legal advice; check each agency's page before filing.
 
@@ -1253,15 +1248,15 @@ ${WORLD_LANGS.map(x => `### ${x.ui.name}: ${x.ui.hubTitle}\n${ORIGIN}${worldHub(
 
 ## City guides
 ${guides.filter(indexed).map(g => `### ${g.biz.plural.en} in ${g.place.name.en}\n${ORIGIN}${guidePath(g, "en")}\n${guideAnswer(g, "en")}${alsoGuide.get(g) ? ` The same filings apply to ${listEn(alsoGuide.get(g)!.map(x => x.biz.plural.en.toLowerCase()))}.` : ""}\n${g.forms.map((f, i) => `${i + 1}. ${f.title.en}, ${f.agency.en}. ${clean(f.how.en)} Fee: ${fee(f, "en")}.${f.takes ? ` Takes: ${clean(f.takes.en)}` : ""} ${f.url}`).join("\n")}${g.facts.length ? `\n${factsHeading(g, "en")}:\n${g.facts.map(k => `- ${clean(k.text.en)} ${k.agency.en}: "${k.proof.quote}" ${k.proof.read} (read ${k.seen})`).join("\n")}` : ""}`).join("\n\n")}
-`));
+`);
 
 /* sitemaps by type (the index, sitemap.xml, and the website's own pages come from scripts/seo/build.mjs); noindex pages stay out */
 mkdirSync("site/sitemaps", { recursive: true });
 for (const type of ["hub", "guide", "topic", "form", "answer"] as Kind[]) {
   const rows = urls.filter(u => u.type === type && !NOINDEX.has(u.path)).map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod><xhtml:link rel="alternate" hreflang="${u.path.includes("/zh/") ? "zh-CN" : "en"}" href="${ORIGIN}${u.path}"/><xhtml:link rel="alternate" hreflang="${u.path.includes("/zh/") ? "en" : "zh-CN"}" href="${ORIGIN}${u.alt}"/><xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${u.path.includes("/zh/") ? u.alt : u.path}"/></url>`);
-  writeFileSync(`site/sitemaps/guides-${type}s.xml`, prettyUrls(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.join("\n")}\n</urlset>\n`));
+  writeFileSync(`site/sitemaps/guides-${type}s.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.join("\n")}\n</urlset>\n`);
 }
-writeFileSync("site/sitemaps/guides-languages.xml", prettyUrls(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${worldUrls.map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod>${u.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`));
+writeFileSync("site/sitemaps/guides-languages.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${worldUrls.map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod>${u.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries(NEXT_DATES).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
-writeFileSync("site/guides/urls.txt", prettyUrls(urls.filter(u => !NOINDEX.has(u.path)).map(u => ORIGIN + u.path).join("\n") + "\n"));
+writeFileSync("site/guides/urls.txt", urls.filter(u => !NOINDEX.has(u.path)).map(u => ORIGIN + u.path).join("\n") + "\n");
 console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);

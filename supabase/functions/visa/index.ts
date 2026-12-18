@@ -6,7 +6,8 @@
 // once (visa_order_record says which call made it).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { client } from "../_shared/stripe_catalog.ts";
-import { visaCheckoutParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { tripDetails, visaCheckoutParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { recordVisa } from "./record.ts";
 import data from "../../../site/data/visas.json" with { type: "json" };
 
@@ -40,6 +41,21 @@ Deno.serve(async (req) => {
       if (v) { await recordVisa(admin, env, v, data as unknown as Data); ({ data: order } = await admin.rpc("visa_order_by_session", { p_session: sid })); }
     }
     return json(200, { ok: true, order: order ?? null });
+  }
+
+  // the trip details, given on the thank-you page right after paying: checked, kept on the order, and the team told
+  // once; Odelia starts from them instead of the team writing to ask
+  if (b.action === "details") {
+    const sid = String(b.session_id ?? "");
+    if (!SESSION.test(sid)) return fail(400, "Unknown order.", "订单无效。");
+    const d = tripDetails(b.details);
+    if ("error" in d) return fail(400, d.error, d.zh);
+    const { data: got, error } = await admin.rpc("visa_order_details", { p_session: sid, p_details: d.details });
+    if (error || !got) return fail(404, "That order isn't open. Write to support@placetta.com with your order number.", "找不到这笔订单。请附上订单号写信至 support@placetta.com。");
+    const r = got as { ref: string; saved: boolean };
+    if (r.saved && systemMailReady(env)) await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("ORDERS_ALERT_TO") || env("INTENT_ALERT_TO") || "jim.lau@placetta.com"],
+      subject: `Trip details in: ${r.ref}`, text: Object.entries(d.details).map(([k, v]) => `${k}: ${v}`).join("\n") }).catch(() => null);
+    return json(200, { ok: true, ref: r.ref, saved: r.saved });
   }
 
   if (b.action === "checkout") {

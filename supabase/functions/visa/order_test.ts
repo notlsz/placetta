@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { orderRef, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { orderRef, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
 import { recordVisa } from "./record.ts";
 import { VISA_TIERS, visaSellable } from "../../../src/visas/sell.ts";
 import raw from "../../../site/data/visas.json" with { type: "json" };
@@ -151,4 +151,14 @@ Deno.test("the day the page promises is the day the email names, every day of th
       assertEquals(g.__visaReadyBy(today, VISA_TIERS[tier].days).toISOString().slice(0, 10), mail.due, `${tier} ordered ${today}`);
     }
   }
+});
+
+Deno.test("trip details: every field checked, and a passport number never taken", () => {
+  const ok = { name: "Ada Lovelace", born: "1990-05-04", arrive: "2099-02-10", leave: "2099-02-20", purpose: "tourism", stay: "Nairobi Serena Hotel", phone: "+1 415 555 0100" };
+  const good = tripDetails(ok, "2026-12-18");
+  if (!("details" in good) || good.details.name !== "Ada Lovelace") throw new Error("a full trip is taken: " + JSON.stringify(good));
+  for (const [bad, why] of [[{ ...ok, name: "Ada" }, "one name"], [{ ...ok, born: "2030-01-01" }, "born in the future"], [{ ...ok, arrive: "2020-01-01" }, "arriving in the past"],
+    [{ ...ok, leave: "2099-01-01" }, "leaving before arriving"], [{ ...ok, purpose: "spying" }, "an unknown purpose"], [{ ...ok, phone: "12" }, "no phone"],
+    [{ ...ok, note: "my passport number is E12345678" }, "a passport number"]] as const)
+    if (!("error" in tripDetails(bad, "2026-12-18"))) throw new Error(`refused: ${why}`);
 });

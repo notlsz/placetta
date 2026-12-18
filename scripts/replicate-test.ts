@@ -2,8 +2,9 @@
 // the fees, the opening estimate, the price, the one approval, prefill that never invents, and Odelia's demo intent.
 // Run from scripts/agent-test.ts.
 import { previewPlan } from "../src/plan/preview";
-import { compareTable, COVERAGE_SAY, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
-import { applyChange, normalizeState } from "../src/core";
+import { businessKey } from "../src/forms/businessKeys";
+import { compareTable, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
+import { applyChange, normalizeState, isBlank as isBlankV } from "../src/core";
 import { openingOf } from "../src/smart";
 import { SIMPLE } from "../src/pricing";
 import { B, same } from "../src/bi";
@@ -151,6 +152,31 @@ export function replicateTests(ok: Ok, eq: Eq) {
   ok(dallas.address === "500 Main St, Dallas, TX 75201" && dallas.plannedOpen === "2027-03-01" && dallas.replica!.sqft === "1,400", "the location's own facts land on its store");
   const street = after.apps.filter(a => (dallas.apps ?? []).includes(a.id)).flatMap(a => a.fields).filter(f => /500 Main St/.test(f.value));
   ok(street.length > 0 && street.every(f => /this location/.test(f.from?.en ?? "")), "the address fills its lines, said as the location's own", street.slice(0, 2));
+  // copy and paste: every line San José's filings already answered is answered again on Dallas's own forms (different
+  // forms, different words), with the filing it came from; nothing that belongs to one location is carried
+  {
+    const src = w.apps.flatMap(a => a.fields.map(f => ({ a, f }))).filter(x => !isBlankV(x.f.value));
+    const dalApps = after.apps.filter(a => (dallas.apps ?? []).includes(a.id));
+    const byMeaning = dalApps.flatMap(a => a.fields).filter(f => /^Your /.test(f.from?.en ?? ""));
+    ok(src.length === 0 || byMeaning.length > 0, "Dallas's own forms answered by meaning from San José's filings", { src: src.length, byMeaning: byMeaning.slice(0, 4) });
+    ok(byMeaning.every(f => !/address|street|city|zip|phone|telephone|square|seats?|hours|employees|county/i.test(f.label.en) || /mailing|e-?mail/i.test(f.label.en)), "nothing about one location is carried from another", byMeaning.filter(f => /address|phone|square|seats|hours/i.test(f.label.en)).slice(0, 3));
+    const ein = { id: "fein", label: B("Federal employer identification number (FEIN)", "联邦雇主识别号"), value: "" };
+    const phone = { id: "phone", label: B("Business phone", "企业电话"), value: "" };
+    const filled = fillByMeaning([{ ...dalApps[0], fields: [ein, phone] }], { ...w, facts: [], apps: [{ ...w.apps[0], id: "x-ein", fields: [{ id: "ein", label: B("EIN", "EIN"), value: "12-3456789" }, { id: "phone", label: B("Phone", "电话"), value: "408-555-0100" }] }] });
+    ok(filled.apps[0].fields[0].value === "12-3456789" && /Your /.test(filled.apps[0].fields[0].from?.en ?? ""), "an EIN given once fills every form's EIN line, whatever the form calls it", filled.apps[0].fields[0]);
+    ok(filled.apps[0].fields[1].value === "", "the old store's phone never fills the new store's phone line", filled.apps[0].fields[1]);
+    const clash = fillByMeaning([{ ...dalApps[0], fields: [ein] }], { ...w, facts: [], apps: [{ ...w.apps[0], id: "x1", fields: [{ id: "ein", label: B("EIN", "EIN"), value: "12-3456789" }] }, { ...w.apps[0], id: "x2", fields: [{ id: "ein", label: B("EIN", "EIN"), value: "98-7654321" }] }] });
+    ok(clash.apps[0].fields[0].value === "", "two filings that disagree: left for Odelia to ask", clash.apps[0].fields[0]);
+    // what the business sells and who runs it, the same at every store: carried, and shown to confirm
+    eq([businessKey("alcohol", "Line 41: Sell alcoholic beverages? If yes, which permit"), businessKey("x", "CO Application: Will alcohol be sold and/or served?"),
+      businessKey("officer1_position", "Line 9: Partner, officer or managing member 1: position held"), businessKey("person1_title", "Line 3: Governing person 1: title"),
+      businessKey("owner_ssn", "Line 9, 11: Social Security number of the sole owner"), businessKey("landlord", "Line 29: Name and address of the owner or landlord of the place of business"),
+      businessKey("signer1_license", "Line 55: Signer 1: driver license number and state")],
+      ["sells_alcohol", "sells_alcohol", "person1:position", "person1:position", null, null, null], "the same question in any form's words; never an ID number, never one location's landlord");
+    const wide = fillByMeaning([{ ...dalApps[0], fields: [{ id: "x", label: B("Will alcohol be sold and/or served?", "是否售酒"), value: "" }] }],
+      { ...w, facts: [], apps: [{ ...w.apps[0], id: "x3", fields: [{ id: "alcohol", label: B("Line 41: Sell alcoholic beverages? If yes, which permit", "售酒"), value: "No" }] }] });
+    ok(wide.apps[0].fields[0].value === "No" && wide.apps[0].fields[0].confirm === true, "\"Will alcohol be sold?\" answered from the Texas permit's \"Sell alcoholic beverages?\", for the owner to confirm", wide.apps[0].fields[0]);
+  }
   const toronto = added.find(s => /Toronto/.test(s.name.en))!;
   eq(missingFacts(toronto), ["address", "sqft", "opening"], "the batched form asks only the location's facts it doesn't have");
   const later = setLocationFacts(after, { [toronto.id]: { address: "200 Queen St W, Toronto, ON", sqft: "900", opening: "2027-04-01" } });

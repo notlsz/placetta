@@ -450,6 +450,18 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.
     formPdf: (file: string) => sitePdf(file),
+    // forms never mapped by hand: their learned maps (form_maps), and the work-out, done by the forms function
+    formMap: {
+      get: async (fp: string) => /^[0-9a-f]{64}$/.test(fp) ? (await admin.from("form_maps").select("boxes").eq("fingerprint", fp).maybeSingle()).data?.boxes ?? null : null,
+      save: async (fp: string, name: string, boxes: unknown) => { await admin.rpc("form_map_save", { p_fingerprint: fp, p_name: name.slice(0, 200), p_workspace: ws, p_boxes: boxes }); },
+    },
+    async newForm(o) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/forms`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": await monitorKey() },
+        body: JSON.stringify({ action: "work_out", ...o }), signal: AbortSignal.timeout(20000),
+      }).catch(() => null);
+      return res?.ok ? await res.json().catch(() => null) : null;
+    },
     // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
     // at most 15 MB, the same rules as the forms function
     async officialPdf(url: string) {
