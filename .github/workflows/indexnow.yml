@@ -1,30 +1,43 @@
-# After Vercel reports a successful production deploy, tell the IndexNow engines (Bing, Yandex and others) which pages
-# changed (scripts/indexnow.mjs). Keyless-safe: it uses the public key file committed in site/, sends nothing when that
-# file isn't live on the host, and never fails.
+# After a production deploy goes live, tell the IndexNow engines (Bing, Yandex, Seznam, Naver, Yep) which pages changed
+# (scripts/indexnow.mjs). Keyless-safe: it uses the public key file committed in site/, sends nothing when that file
+# isn't live on the host, and never fails.
+# The site moved to Cloudflare Pages on 2026-12-18. Cloudflare reports a deploy as a "Cloudflare Pages" check run on the
+# commit, not as a GitHub deployment, so the deployment_status trigger stopped firing and no engine was told of a page
+# again (it had happened once already, Dec 12 to 18, with Vercel's deploy hook). The check run is the signal now.
 name: IndexNow
 on:
+  check_run:
+    types: [completed]
   deployment_status:
   workflow_dispatch:
     inputs:
       all: { description: "Send every URL in the sitemaps", type: boolean, default: false }
       base: { description: "Send the pages changed since this commit (a catch-up after a gap)", type: string, default: "" }
-permissions: { contents: read, deployments: read }
+permissions: { contents: read, deployments: read, checks: read }
 jobs:
   ping:
-    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'check_run' && github.event.check_run.name == 'Cloudflare Pages' && github.event.check_run.conclusion == 'success' && github.event.check_run.check_suite.head_branch == 'main') ||
+      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         # enough history to compare the sitemaps with the last deploy's
-        with: { ref: "${{ github.event.deployment.sha || github.sha }}", fetch-depth: 300 }
+        with: { ref: "${{ github.event.check_run.head_sha || github.event.deployment.sha || github.sha }}", fetch-depth: 300 }
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
       # the production deploy before this one: only pages whose sitemap entry changed since then are sent
       - name: The last production deploy
         id: prev
-        env: { GH_TOKEN: "${{ github.token }}", THIS: "${{ github.event.deployment.sha || github.sha }}" }
+        env: { GH_TOKEN: "${{ github.token }}", THIS: "${{ github.event.check_run.head_sha || github.event.deployment.sha || github.sha }}" }
         run: |
-          # the newest earlier deploy that went live: one that failed never showed its pages to anyone
+          # Cloudflare Pages: the newest earlier commit on main whose Cloudflare Pages check passed (it went live)
+          for sha in $(git rev-list --first-parent --max-count=40 "$THIS~1" 2>/dev/null); do
+            ok=$(gh api "repos/${{ github.repository }}/commits/$sha/check-runs?check_name=Cloudflare%20Pages" --jq '[.check_runs[].conclusion] | index("success") != null' 2>/dev/null || true)
+            if [ "$ok" = "true" ]; then echo "sha=$sha" >> "$GITHUB_OUTPUT"; exit 0; fi
+          done
+          # Vercel, before the move: the newest earlier deploy that went live (one that failed never showed its pages)
           gh api "repos/${{ github.repository }}/deployments?environment=Production&per_page=20" --jq ".[] | select(.sha != \"$THIS\") | \"\(.id) \(.sha)\"" 2>/dev/null | head -8 > prev.txt || true
           while read -r id sha; do
             live=$(gh api "repos/${{ github.repository }}/deployments/$id/statuses?per_page=10" --jq '[.[].state] | index("success") != null' 2>/dev/null || true)
