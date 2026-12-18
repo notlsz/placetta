@@ -1046,10 +1046,13 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
    entering the US. The words are the English answers' and the forms library's, in that language; the fees, links and
    official names are the library's own. Each answer names the English and Chinese answer and the other languages as
    alternates (and they name it back), so a search engine shows each reader the page in their language. */
-const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación" };
-const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el" };
-const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente" };
+const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로" };
+const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일" };
+const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처" };
 const W_MONEY = (n: number, code: string) => new Intl.NumberFormat(code, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+// Japanese has no spaces between words, so a description cut at the last space came out as "Form…" (2026-12-18):
+// it is cut at the last full stop that fits instead, and only past that at a word.
+const clipDesc = (t: string) => { if (t.length <= 155) return t; const cut = t.slice(0, 154), stop = cut.lastIndexOf("。"); if (stop > 40) return cut.slice(0, stop + 1); return cut.replace(/\s+\S*$/, "") + "…"; };
 const wui = (l: WL) => WORLD_LANGS.find(x => x.code === l)!;
 /** A world page's alternates: itself and its other-language versions, all named on each, with x-default for the English page. */
 const altTags = (alts: [string, string][]) => alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n");
@@ -1159,7 +1162,7 @@ ${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)
 <aside class="rail"><div class="rail-in"><p class="rail-h">${esc(ui.more)}</p><ul>${WORLD_TOPICS.filter(x => x !== tp).map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></div></aside>
 </div>`;
     const alts: [string, string][] = [["en", enPath], ["zh-CN", zhPath], ...WORLD_LANGS.map(x => [x.code, worldPath(x.code, tp.t[x.code].slug)] as [string, string]), ["x-default", enPath]];
-    const desc = said.a.length > 155 ? said.a.slice(0, 154).replace(/\s+\S*$/, "") + "…" : said.a;
+    const desc = clipDesc(said.a);
     write(path, worldPage({ l, path, title: said.q, desc, body, kind: "answer", english: enPath, hant: ORIGIN + hantPath(zhPath), alts,
       langs: others(c => worldPath(c, tp.t[c].slug), enPath, zhPath),
       crumbs: [[ui.hub, hubPath], [said.q, path]],
@@ -1169,7 +1172,7 @@ ${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)
   const hubBody = `<header class="hero hub-hero wrap"><h1>${esc(ui.hubTitle)}</h1><p class="dek">${esc(ui.hubDek)}</p></header>
 <section class="wrap block" id="answers"><h2 class="sec">${esc(ui.hubList)}</h2><ul class="qgrid">${WORLD_TOPICS.map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></section>
 <section class="wrap block"><h2 class="sec">${esc(ui.whyH)}</h2><p class="lede">${esc(ui.whyP)}</p><p><a href="/guides/" hreflang="en">${esc(ui.guidesLink)}</a></p></section>`;
-  write(hubPath, worldPage({ l, path: hubPath, title: ui.hubTitle, desc: ui.hubDek.length > 155 ? ui.hubDek.slice(0, 154).replace(/\s+\S*$/, "") + "…" : ui.hubDek, body: hubBody, kind: "hub", english: "/guides/", alts: hubAlts,
+  write(hubPath, worldPage({ l, path: hubPath, title: ui.hubTitle, desc: clipDesc(ui.hubDek), body: hubBody, kind: "hub", english: "/guides/", alts: hubAlts,
     langs: [["en", "English", "/guides/"], ...WORLD_LANGS.filter(x => x.code !== l).map(x => [x.code, x.ui.name, worldHub(x.code)] as [string, string, string])],
     crumbs: [[ui.hub, hubPath]],
     ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": ORIGIN + hubPath + "#page", name: ui.hubTitle, description: ui.hubDek, inLanguage: l, url: ORIGIN + hubPath, isPartOf: { "@id": SITE_ID }, publisher: PUB, dateModified: TODAY,
