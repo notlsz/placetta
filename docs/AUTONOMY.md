@@ -218,12 +218,11 @@ item in a row on one axis, one focus per screen).
     web_fetch reads later in the same run (src/licenses/leadCheck.ts, src/serverRun.ts); a page read whole as text
     without the sentence is one vote against that proposal when the run ends (agent-run learnFromRun, lesson_vote -1),
     and leadsFrom stops handing it on. No model decides it. A lead page that is a PDF is item 71.)
-33. An office that isn't a shop: "Consulting business" and "Accounting firm" in San Francisco are read as retail
-    (segment retail, no office flag), so their plans get the formula retail affidavit, the tenant improvement permit and
-    the sign permit a storefront takes; "Law office" is read as an office and gets none. Formula retail's own list
-    (the affidavit packet, Planning Code 303.1) names financial, personal and instructional services but no professional
-    office. Read the office words a business uses (consultant, accountant, architect, agency) and give them the office
-    plan, with the City's own sentence for what an office files.
+33. (Done 2026-12-18 13:00 UTC: an office is read by its trade, src/forms/sectors.ts officeUse. "Consulting business",
+    "Accounting firm", "Architecture firm", "Engineering firm", "Marketing agency", 会计师事务所 and the rest file no
+    formula retail affidavit in San Francisco, as "Law office" already didn't; "Office supply store" and "Post office box
+    rental" now do. Planning's affidavit list read that day names no professional service or office. Their seller's
+    permit is item 73.)
 34. Live entertainment and valet from a connected app: a Google Business Profile or website that says "Live music" or
     "Valet parking" should set the same need the words do (needs.shows, src/plan/preview.ts liveShows), so a business
     whose description doesn't say it still gets the step. Read the attribute's name on Google's own Business Profile API
@@ -377,8 +376,23 @@ item in a row on one axis, one focus per screen).
     today, because the read is of another page. Follow the redirect's own page: when it holds the sentence, save the
     new address as the proposal's page (lesson_add with the new source_url), so the next business opens the page that
     answers, not a redirect.
+73. A firm that sells no goods but isn't in SERVICES_ONLY: "Architecture firm", "Engineering firm" and "Marketing agency"
+    still get California's seller's permit (ca-cdtfa) and other states' sales tax steps, which a consultant or an
+    accountant doesn't (servicesOnly, src/plan/preview.ts). Read each state's own page that day for whether design,
+    engineering or advertising services are taxable (Texas taxes some), then widen the list where they aren't.
+
 
 ## Log
+- 2026-12-18 13:00 UTC (Dec 18 8am, Eastern), autonomy builder: an office is read by its trade, not by the word
+  "office" (item 33). In San Francisco an accountant, a consultant, an architect, an engineer or an agency was read as a
+  shop and asked for the chain store affidavit, which Planning's affidavit list (read that day: eating and drinking,
+  groceries, shops, gyms, financial, instructional and personal services) doesn't name; an office supply store or a post
+  office box shop was read as an office and skipped it. Steps on those plans: 11 office trades lose one filing each, 2
+  shops gain the one they owe; 13 checks in test:plan failed without the change. Also fixed: since 2026-12-17 22:00 UTC
+  the World watch's push was refused by the repo's own pre-push hook (npm ci turns it on), so the map's reading never
+  landed; it now pushes with PLACETTA_PUSH=checked after test:map, and test:edges' hook-push detector stops any workflow
+  that pushes to main without it. Two lessons, two rows. No screen changed, so fit-check wasn't run. Score 9.5 against
+  Harvey's and Legora's cited answers: the step follows the agency's own list, with no new claim. Next found: item 73.
 - 2026-12-18 09:00 UTC (Dec 18 4am, Eastern), autonomy builder: a lead whose page no longer says it stops being handed on
   (item 32; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a
   key or a page that opens). A lead another business read (find_official_forms, license_rules) was re-read by the next

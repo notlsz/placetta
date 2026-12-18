@@ -14012,3 +14012,42 @@ page still says it).
 - Anything that reads what a model turn holds (fetched pages, citations, search results) goes where every turn passes,
   beside scanServerResults, never beside one path's push.
 - Test it with a run whose reading turn is its last.
+
+## 2026-12-18: the world watch's reading was refused by the repo's own hook
+
+**What was wrong.** From 2026-12-17 22:00 UTC the World watch read the embargo and war lists, passed test:map on them,
+and failed at its push three times a run: "pre-push: main takes pushes from scripts/push.sh only". The map kept the
+older reading, and every run went red for a reason that wasn't the reading.
+
+**Why.** On 2026-12-17 a pre-push hook (.githooks/pre-push) began refusing any push to main that scripts/push.sh didn't
+make, and package.json's postinstall turns the hooks on. The workflow runs npm ci for test:map, so the hook was on in CI
+too, and the workflow's bare `git push origin HEAD:main` was refused. The hook's change was checked against people and
+agents pushing, not against the workflows that push.
+
+**The fix.** The workflow pushes with PLACETTA_PUSH=checked, after test:map passed on the one file it commits. The edge
+finder's hook-push detector reads every workflow that installs and then pushes to main, and stops CI on one that
+doesn't say it is checked.
+
+**Rules.**
+- A hook or a rule about pushes is tested against every place that pushes: people, agents and each workflow.
+- A workflow that pushes to main runs the checks its change depends on, then says so to the hook.
+
+## 2026-12-18: an accountant's office was read as a shop because it didn't say "office"
+
+**What was wrong.** In San Francisco, "Consulting business", "Accounting firm", "Architecture firm", "Marketing agency"
+and 会计师事务所 got the Formula Retail affidavit, a chain store's filing, while "Law office" got none. Planning's
+affidavit lists the "Businesses subject to the formula retail establishment controls" (read 2026-12-18): eating and
+drinking, groceries, shops, gyms, financial, instructional and personal services, and no professional service or
+office. The other way round, "Office supply store" and "Post office box rental" got none, though a shop is on that list.
+
+**Why.** The office need was read from the word "office" (and tech words), not from the trade, so a firm that names its
+trade and not its premises was a shop, and a shop whose goods are for offices was an office.
+
+**The fix.** src/forms/sectors.ts officeUse: an office by its trade (accounting, consulting, architecture, engineering,
+an agency, a law firm, and their Chinese names) unless the words also name a counter that sells (a shop, a store, a
+bookstore), and "office" is no office before supplies, products, equipment, furniture, machines or boxes, or after
+"post". scripts/plan-test.ts holds eleven offices without the affidavit and six counters with it.
+
+**Rules.**
+- A need is read from what the business does, not from one word for where it sits; test both ways, a trade that never
+  says the word and a shop whose goods carry it.

@@ -164,6 +164,14 @@ import { officialSource } from "./eval/official";
     eq(p.also.filter(a => /formula/i.test(a.id + a.line.en) || /11 or more other locations/.test(a.line.en)).map(a => a.id), [], `SF ${what}: no condition line says only chains file it`);
   }
   eq(previewPlan("Law office", "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail"), false, "SF: a law office files no formula retail affidavit");
+  // Planning's affidavit lists the uses it controls (read 2026-12-18) and names no professional service or office: an
+  // accountant, a consultant, an architect or an agency is an office by its trade, not only by the word "office"; an
+  // office supply store is a shop by its counter (docs/AUTONOMY.md item 33, docs/LESSONS.md 2026-12-18)
+  const affidavit = (what: string) => previewPlan(what, "San Francisco, CA", "2027-04-01", { today: T }).apps.some(a => (a.official ?? a.id) === "sf-formula-retail");
+  for (const what of ["Consulting business", "Accounting firm", "CPA firm", "Architecture firm", "Engineering firm", "Marketing agency", "Bookkeeping", "Furniture store consulting", "会计师事务所", "咨询公司", "建筑设计事务所"])
+    eq(affidavit(what), false, `SF ${what}: an office files no formula retail affidavit`);
+  for (const what of ["Office supply store", "Post office box rental", "Design shop", "Architecture bookstore", "Clothing boutique", "Coffee shop"])
+    eq(affidavit(what), true, `SF ${what}: a counter that sells files the formula retail affidavit`);
   // a business whose own words say it has live entertainment (docs/AUTONOMY.md items 8 and 10, 2026-12-13): the city's
   // entertainment permit is a step, claimed from the page read that day, and the "if you plan" line isn't said beside it
   {
