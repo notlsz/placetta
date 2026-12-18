@@ -6,7 +6,7 @@
    a page per question and the hub. Each page ends in the same conversion: the plan for your exact address.
    Run: npm run guides (output is committed; Vite copies site/ into dist/). */
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
+import { datedPage, fmtDay, fmtWorld, seenDay } from "./guides-day.mts";
 import { execFileSync } from "node:child_process";
 import { CITIES, COUNTRIES } from "../src/forms/world.ts";
 import { COUNTIES } from "../src/forms/usplace.ts";
@@ -17,6 +17,7 @@ import { proofCurrent } from "../src/plan/ask.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
 import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
+import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL } from "./guides-world.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, websiteLd } from "./seo/config.mjs";
 import { hantAlternates, hantData, hantPath } from "./hant.mjs";
@@ -238,7 +239,7 @@ const sponsors = (l: L) => `<aside class="sponsors" aria-label="${l === "zh" ? "
 /** Titles stay under search engines' cutoff (the page keeps the full name in its h1): cut at a word, with an ellipsis. */
 const clipTitle = (t: string, max = 118) => { if (t.length <= max) return t; const cut = t.slice(0, max - 1); const at = cut.lastIndexOf(" "); return (at > 60 ? cut.slice(0, at) : cut).replace(/[\s,:;(]+$/, "") + "…"; };
 type Ctx = { place?: Place; biz?: Biz };
-function page(o: { l: L; path: string; alt: string; title: string; desc: string; crumbs: ([string, string] | [string, string, string])[]; body: string; ld: unknown[]; kind: string; ctx?: Ctx; noindex?: boolean }) {
+function page(o: { l: L; path: string; alt: string; title: string; desc: string; crumbs: ([string, string] | [string, string, string])[]; body: string; ld: unknown[]; kind: string; ctx?: Ctx; noindex?: boolean; alts?: [string, string][] }) {
   const url = ORIGIN + o.path, altUrl = ORIGIN + o.alt, l = o.l;
   if (o.noindex) NOINDEX.add(o.path);
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: o.crumbs.filter((c, i) => !c[2] || i === o.crumbs.length - 1).map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + path })) };
@@ -255,7 +256,7 @@ ${l === "zh" ? BAIDU_META + "\n" : ""}<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="${l === "zh" ? "zh-CN" : "en"}" href="${url}">
 <link rel="alternate" hreflang="${l === "zh" ? "en" : "zh-CN"}" href="${altUrl}">
 <link rel="alternate" hreflang="x-default" href="${l === "en" ? url : altUrl}">
-${hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}
+${hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}${(o.alts ?? []).map(([h, p]) => `\n<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("")}
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.desc)}">
@@ -402,7 +403,7 @@ const embed = (title: string, forms: OfficialForm[], url: string, l: L) => {
 
 /* ------------------------------------------------------------ build */
 
-type Kind = "hub" | "guide" | "topic" | "form" | "answer";
+type Kind = "hub" | "guide" | "topic" | "form" | "answer" | "world";
 const urls: { path: string; alt: string; type: Kind }[] = [];
 /** Pages kept out of search (noindex, follow): near-duplicates of another page. Left out of the sitemaps and IndexNow. */
 const NOINDEX = new Set<string>();
@@ -867,13 +868,14 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     const body = `${hero(q, clean(short), [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites", ...checkedBit(forms, l)])}
 <div class="cols wrap"><div class="main">
 ${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
-${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
+${a.source ? `<p class="src"><a href="${esc(a.source.url)}" rel="noopener">${esc(a.source.name[l])}</a></p>\n` : ""}${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l, true)}
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "更多问答" : "More answers"}</p><ul>${related(a).map(x => `<li><a href="${answerPath(x.slug, l)}">${esc(x.q[l])}</a></li>`).join("")}</ul></div></aside>
 </div>`;
     const ld = faqLd(l, [[q, clean(short)]]);
-    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body, kind: "answer", ctx: { place },
+    const wv = worldOf(a.slug), alts = wv ? WORLD_LANGS.map(x => [x.code, worldPath(x.code, wv.t[x.code].slug)] as [string, string]) : undefined;
+    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body, kind: "answer", ctx: { place }, alts,
       ld: [articleLd({ l, path: answerPath(a.slug, l), title: q, desc: clean(short), forms, ...(place ? { about: placeLd(place, l) } : {}) }), ld],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.answers[l], `${base(l)}/`, "answers"], [q, answerPath(a.slug, l)]] }));
     urls.push({ path: answerPath(a.slug, l), alt: answerPath(a.slug, o), type: "answer" });
@@ -1027,6 +1029,7 @@ ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).fil
 <section class="wrap block" id="by-permit"><h2 class="sec">${l === "zh" ? "按许可类型" : "By kind of permit"}</h2><ul class="qgrid">${permitHubs.map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="by-state"><h2 class="sec">${l === "zh" ? "按美国州" : "By US state"}</h2><ul class="qgrid">${STATE_HUBS.map(c => `<li><a href="${statePath(c, l)}">${esc(US_STATES[c][l])}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="answers"><h2 class="sec">${UI.answers[l]}</h2><ul class="qgrid">${ANSWERS.map(a => `<li data-f="${esc((a.q.en + " " + a.q.zh).toLowerCase())}"><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>
+<section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="forms"><h2 class="sec">${UI.forms[l]}</h2>
 ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<details class="fgroup"${w === (l === "zh" ? "美国联邦" : "US federal") ? " open" : ""}><summary><b>${esc(w)}</b><span>${fs.length}</span></summary><ul class="fgrid">${fs.map(f => `<li data-f="${esc((f.form + " " + f.title.en + " " + f.title.zh + " " + f.agency.en + " " + f.agency.zh).toLowerCase())}"><a href="${formPath(f, l)}"><b>${esc(f.form)}</b><span>${esc(t(f.title, l))}</span></a></li>`).join("")}</ul></details>`; }).join("")}
 </section>`;
@@ -1034,6 +1037,142 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
     websiteLd(SEARCH_PATH)];
   write(base(l) + "/", page({ l, path: base(l) + "/", alt: base(o) + "/", title: hubTitle, desc: hubDek, body: hub, ld, kind: "hub", crumbs: [[UI.home[l], "/"], [UI.guides[l], base(l) + "/"]] }));
   urls.push({ path: base(l) + "/", alt: base(o) + "/", type: "hub" });
+}
+
+/* ------------------------------------------------------------ the answers in five more languages (scripts/guides-world.mts)
+   A hub and an answer per question in German, French, Greek, Italian and Spanish, for a business from those markets
+   entering the US. The words are the English answers' and the forms library's, in that language; the fees, links and
+   official names are the library's own. Each answer names the English and Chinese answer and the other languages as
+   alternates (and they name it back), so a search engine shows each reader the page in their language. */
+const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación" };
+const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el" };
+const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente" };
+const W_MONEY = (n: number, code: string) => new Intl.NumberFormat(code, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+const wui = (l: WL) => WORLD_LANGS.find(x => x.code === l)!;
+/** A world page's alternates: itself and its other-language versions, all named on each, with x-default for the English page. */
+const altTags = (alts: [string, string][]) => alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n");
+function worldPage(o: { l: WL; path: string; title: string; desc: string; body: string; ld: unknown[]; crumbs: [string, string][]; alts: [string, string][]; hant?: string; english: string; kind: string; langs: [string, string, string][] }) {
+  const { ui, og } = wui(o.l), url = ORIGIN + o.path;
+  const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: o.crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + path })) };
+  return `<!doctype html>
+<html lang="${o.l}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${esc(clipTitle(o.title))} | Placetta</title>
+<meta name="description" content="${esc(o.desc)}">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="${url}">
+${altTags(o.alts)}${o.hant ? "\n" + hantAlternates(o.hant) : ""}
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(o.title)}">
+<meta property="og:description" content="${esc(o.desc)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${ORIGIN}/guides/og.png">
+<meta property="og:site_name" content="Placetta">
+<meta property="og:locale" content="${og}">
+<meta property="article:modified_time" content="${TODAY}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(o.title)}">
+<meta name="twitter:description" content="${esc(o.desc)}">
+<meta name="twitter:image" content="${ORIGIN}/guides/og.png">
+${FAVICON}
+<link rel="stylesheet" href="${FONTS}">
+<link rel="stylesheet" href="/guides/guides.css">
+${[crumbs, ...o.ld].map(ldTag).join("\n")}
+<script src="/guides/guides.js" defer></script>
+</head>
+<body class="pg-${o.kind} pg-world">
+<a class="skip" role="link" tabindex="0" data-to="main">${esc(ui.skip)}</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
+  <nav class="topnav" aria-label="${esc(ui.hub)}"><a href="${worldHub(o.l)}">${esc(ui.hub)}</a></nav>
+  <a class="lang" href="${o.english}" hreflang="en" lang="en">English</a>
+  <a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${esc(ui.plan)}</a>
+</div></header>
+<main id="main">
+<nav class="crumbs wrap" aria-label="${esc(W_CRUMBS[o.l])}"><ol>${o.crumbs.map(([n, p], i) => (i < o.crumbs.length - 1 ? `<li><a href="${p}">${esc(n)}</a></li>` : `<li aria-current="page">${esc(n)}</li>`)).join("")}</ol></nav>
+${o.body}
+<section class="convert" id="get-plan"><div class="wrap">
+<div class="cv-copy">
+<h2>${esc(ui.cvHead)}</h2>
+<p>${esc(ui.cvBody)}</p>
+<ul class="cv-points">${ui.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+</div>
+<form class="cv-form" data-lead data-err-company="${esc(ui.errCompany)}" data-err-email="${esc(ui.errEmail)}" method="post" novalidate>
+<input type="hidden" name="sell" value=""><input type="hidden" name="business" value=""><input type="hidden" name="city" value="">
+<label><span>${esc(ui.company)}</span><input name="company" autocomplete="organization" required maxlength="120"></label>
+<label><span>${esc(ui.where)}</span><input name="address" autocomplete="address-level1" maxlength="200"></label>
+<label><span>${esc(ui.email)}</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<button class="btn big" type="submit">${esc(ui.plan)}</button>
+<p class="cv-fine">${esc(ui.cvFine)}</p>
+<p class="cv-err" role="alert" hidden></p>
+</form>
+</div></section>
+</main>
+<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(ui.plan)}</a>
+<footer class="foot"><div class="wrap">
+  ${sponsors("en").replace(/aria-label="Sponsors"/, `aria-label="${esc(ui.sponsored)}"`).replace(/<span>Sponsored by<\/span>/, `<span>${esc(ui.sponsored)}</span>`)}
+  <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
+  <p>${esc(ui.foot)}</p>
+  <nav class="langs" aria-label="${esc(ui.otherLangs)}">${o.langs.map(([code, name, href]) => `<a href="${href}" hreflang="${code}" lang="${code}">${esc(name)}</a>`).join("")}</nav>
+  <nav class="site"><a href="/">${esc(ui.home)}</a><a href="/about.html">${esc(ui.about)}</a><a href="/privacy.html">${esc(ui.privacy)}</a><a href="/terms.html">${esc(ui.terms)}</a></nav>
+  <small>Placetta © 2016–2026</small>
+</div></footer>
+</body>
+</html>
+`;
+}
+const worldLd = (o: { l: WL; path: string; title: string; desc: string; forms?: OfficialForm[]; type?: string }) => ({
+  "@context": "https://schema.org", "@type": o.type ?? "Article", "@id": ORIGIN + o.path + "#article", headline: o.title.slice(0, 110), name: o.title, description: o.desc,
+  inLanguage: o.l, url: ORIGIN + o.path, mainEntityOfPage: ORIGIN + o.path, isPartOf: { "@id": SITE_ID }, datePublished: PUBLISHED, dateModified: TODAY,
+  author: PUB, publisher: PUB, image: ORIGIN + "/guides/og.png",
+  ...(o.forms?.length ? { citation: [...new Set(o.forms.map(f => f.url))].map(u => ({ "@type": "CreativeWork", url: u })) } : {}),
+});
+const worldUrls: { path: string; alts: [string, string][] }[] = [];
+for (const { code: l, ui } of WORLD_LANGS) {
+  const hubPath = worldHub(l), hubAlts = WORLD_LANGS.map(x => [x.code, worldHub(x.code)] as [string, string]);
+  const others = (pick: (x: WL) => string, en: string, zh?: string): [string, string, string][] => [["en", "English", en], ...(zh ? [["zh-CN", "中文", zh] as [string, string, string]] : []), ...WORLD_LANGS.filter(x => x.code !== l).map(x => [x.code, x.ui.name, pick(x.code)] as [string, string, string])];
+  for (const tp of WORLD_TOPICS) {
+    const said = tp.t[l], en = ANSWERS.find(a => a.slug === tp.en);
+    if (!en) throw new Error(`guides-world: no English answer ${tp.en}`);
+    const forms = tp.forms.map(id => { const f = formById(id); if (!f) throw new Error(`guides-world: no form ${id}`); return f; });
+    const path = worldPath(l, said.slug), enPath = answerPath(tp.en, "en"), zhPath = answerPath(tp.en, "zh");
+    const items = forms.map(f => {
+      const w = WORLD_FORMS[f.id]?.[l], ag = WORLD_AGENCY[f.id]?.[l];
+      if (!w || !ag) throw new Error(`guides-world: ${f.id} has no ${l} words`);
+      const feeText = w.fee ?? (f.fee === 0 ? ui.free : typeof f.fee === "number" ? W_MONEY(f.fee, l) : "");
+      return `<li><h3>${esc(w.title)}</h3><p class="by">${esc(ag)}<span>${esc(ui.formLabel)}: ${esc(f.form)}</span></p><p>${esc(w.how)}</p>${feeText ? `<dl class="facts"><div><dt>${esc(ui.fee)}</dt><dd>${esc(feeText)}</dd></div></dl>` : ""}<p class="src"><a href="${esc(f.url)}" rel="noopener">${esc(ui.agencySite)}</a></p></li>`;
+    }).join("");
+    const checked = checkedOf(forms);
+    // two lines of facts, not three: every card links its agency and the fine print says where the facts come from, and a
+    // third ("Sources: the agencies' sites") stood alone on its line at 768 in French, Greek and Spanish (fit-check --align)
+    const bits = [`${esc(ui.updated)} ${fmtWorld(TODAY, l)}`, ...(checked ? [`${esc(W_CHECKED[l])} ${seenDay(checked, l)}`] : [esc(ui.sources)])];
+    const body = `${hero(said.q, said.a, bits)}
+<div class="cols wrap"><div class="main">
+<section><h2>${esc(ui.formsH)}</h2><ol class="cards">${items}</ol></section>
+${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)}" rel="noopener">${esc(new URL(en.source.url).hostname.replace(/^www\./, ""))}</a></p>` : ""}
+<p class="fine">${esc(ui.fine)} <a href="/editorial.html" hreflang="en">${esc(ui.howWeSource)}</a></p>
+</div>
+<aside class="rail"><div class="rail-in"><p class="rail-h">${esc(ui.more)}</p><ul>${WORLD_TOPICS.filter(x => x !== tp).map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></div></aside>
+</div>`;
+    const alts: [string, string][] = [["en", enPath], ["zh-CN", zhPath], ...WORLD_LANGS.map(x => [x.code, worldPath(x.code, tp.t[x.code].slug)] as [string, string]), ["x-default", enPath]];
+    const desc = said.a.length > 155 ? said.a.slice(0, 154).replace(/\s+\S*$/, "") + "…" : said.a;
+    write(path, worldPage({ l, path, title: said.q, desc, body, kind: "answer", english: enPath, hant: ORIGIN + hantPath(zhPath), alts,
+      langs: others(c => worldPath(c, tp.t[c].slug), enPath, zhPath),
+      crumbs: [[ui.hub, hubPath], [said.q, path]],
+      ld: [worldLd({ l, path, title: said.q, desc: said.a, forms }), { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: l, mainEntity: [{ "@type": "Question", name: said.q, acceptedAnswer: { "@type": "Answer", text: said.a } }] }] }));
+    urls.push({ path, alt: enPath, type: "world" }); worldUrls.push({ path, alts });
+  }
+  const hubBody = `<header class="hero hub-hero wrap"><h1>${esc(ui.hubTitle)}</h1><p class="dek">${esc(ui.hubDek)}</p></header>
+<section class="wrap block" id="answers"><h2 class="sec">${esc(ui.hubList)}</h2><ul class="qgrid">${WORLD_TOPICS.map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></section>
+<section class="wrap block"><h2 class="sec">${esc(ui.whyH)}</h2><p class="lede">${esc(ui.whyP)}</p><p><a href="/guides/" hreflang="en">${esc(ui.guidesLink)}</a></p></section>`;
+  write(hubPath, worldPage({ l, path: hubPath, title: ui.hubTitle, desc: ui.hubDek.length > 155 ? ui.hubDek.slice(0, 154).replace(/\s+\S*$/, "") + "…" : ui.hubDek, body: hubBody, kind: "hub", english: "/guides/", alts: hubAlts,
+    langs: [["en", "English", "/guides/"], ...WORLD_LANGS.filter(x => x.code !== l).map(x => [x.code, x.ui.name, worldHub(x.code)] as [string, string, string])],
+    crumbs: [[ui.hub, hubPath]],
+    ld: [{ "@context": "https://schema.org", "@type": "CollectionPage", "@id": ORIGIN + hubPath + "#page", name: ui.hubTitle, description: ui.hubDek, inLanguage: l, url: ORIGIN + hubPath, isPartOf: { "@id": SITE_ID }, publisher: PUB, dateModified: TODAY,
+      hasPart: WORLD_TOPICS.map(x => ({ "@type": "Article", name: x.t[l].q, url: ORIGIN + worldPath(l, x.t[l].slug) })) }] }));
+  urls.push({ path: hubPath, alt: "/guides/", type: "world" }); worldUrls.push({ path: hubPath, alts: hubAlts });
 }
 
 /* ------------------------------------------------------------ assets, data and the files engines read */
@@ -1103,6 +1242,10 @@ ${ANSWERS.map(a => {
   return `### ${a.q.en}\n${clean(a.a.en)} ${ORIGIN}${answerPath(a.slug, "en")}`;
 }).join("\n\n")}
 
+## In German, French, Greek, Italian and Spanish
+For businesses from abroad entering the US: each question below, answered in that language from the same official sources.
+${WORLD_LANGS.map(x => `### ${x.ui.name}: ${x.ui.hubTitle}\n${ORIGIN}${worldHub(x.code)}\n${WORLD_TOPICS.map(tp => `- ${tp.t[x.code].q} ${ORIGIN}${worldPath(x.code, tp.t[x.code].slug)}`).join("\n")}`).join("\n\n")}
+
 ## City guides
 ${guides.filter(indexed).map(g => `### ${g.biz.plural.en} in ${g.place.name.en}\n${ORIGIN}${guidePath(g, "en")}\n${guideAnswer(g, "en")}${alsoGuide.get(g) ? ` The same filings apply to ${listEn(alsoGuide.get(g)!.map(x => x.biz.plural.en.toLowerCase()))}.` : ""}\n${g.forms.map((f, i) => `${i + 1}. ${f.title.en}, ${f.agency.en}. ${clean(f.how.en)} Fee: ${fee(f, "en")}.${f.takes ? ` Takes: ${clean(f.takes.en)}` : ""} ${f.url}`).join("\n")}${g.facts.length ? `\n${factsHeading(g, "en")}:\n${g.facts.map(k => `- ${clean(k.text.en)} ${k.agency.en}: "${k.proof.quote}" ${k.proof.read} (read ${k.seen})`).join("\n")}` : ""}`).join("\n\n")}
 `);
@@ -1113,6 +1256,7 @@ for (const type of ["hub", "guide", "topic", "form", "answer"] as Kind[]) {
   const rows = urls.filter(u => u.type === type && !NOINDEX.has(u.path)).map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod><xhtml:link rel="alternate" hreflang="${u.path.includes("/zh/") ? "zh-CN" : "en"}" href="${ORIGIN}${u.path}"/><xhtml:link rel="alternate" hreflang="${u.path.includes("/zh/") ? "en" : "zh-CN"}" href="${ORIGIN}${u.alt}"/><xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${u.path.includes("/zh/") ? u.alt : u.path}"/></url>`);
   writeFileSync(`site/sitemaps/guides-${type}s.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${rows.join("\n")}\n</urlset>\n`);
 }
+writeFileSync("site/sitemaps/guides-languages.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${worldUrls.map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod>${u.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries(NEXT_DATES).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
 writeFileSync("site/guides/urls.txt", urls.filter(u => !NOINDEX.has(u.path)).map(u => ORIGIN + u.path).join("\n") + "\n");
 console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);

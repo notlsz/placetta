@@ -13914,3 +13914,21 @@ statute's citation, that Chinese titles lead in Chinese, and that only a city's 
 - Don't park a fix behind a measurement you can't take. If the flaw is visible on the page, it is measured.
 - Boilerplate that states a fact is checked on every kind of page it is printed on.
 
+## 2026-12-18: a page in Greek was drawn in a font that has no Greek, and its accents stood apart from their letters
+
+**What happened.** The first build of the Greek guides (/guides/el/) showed "Επε´κταση" for "Επέκταση" in the screenshot
+at 375: every accented letter's accent floated beside it. The text was right (precomposed, U+03AD); the font was not.
+Caught at the screenshot, before any push.
+
+**Why.** The site serves its own fonts (scripts/fonts.mjs) and kept only the latin and latin-ext faces of Inter, so a
+Greek letter fell through to whatever the device had. On this machine that was a face without the precomposed accented
+letters. The pages were written, tested for words, links and hreflang, and none of that reads the glyphs.
+
+**The fix.** Inter's greek face is served (19 KB, fetched only by a page that shows a Greek letter). test:seo now checks
+that every letter on the five languages' hubs falls in a range of a face the site serves.
+
+**Rules.**
+- A new language is a new script until shown otherwise: check its letters against the fonts' unicode-ranges, and look at
+  a screenshot of a real page in it, before it ships.
+- Never trust the device's fallback for a language we publish in.
+

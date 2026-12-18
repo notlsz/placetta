@@ -49,6 +49,15 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-18: availability, not a wave. European businesses entering the US can read the ten questions they ask first
+  (trademark, FDA facility and prior notice, cosmetics, EIN, Form 5472, BOIR, importer of record, CPSC certificate, de
+  minimis) in German, French, Greek, Italian and Spanish (/guides/de/ and the rest, scripts/guides-world.mts), each from
+  the registry's sourced facts, and the app speaks Greek. No spend and no change to the beachhead: these are static
+  pages, the way the free license map is available everywhere. What they're for is to be found where the local law
+  firms are the only answer (searches 2026-12-17: "Marke in den USA anmelden" and "déposer une marque aux États-Unis"
+  return law firms and the national IP office's PDF; Toast's state pages exist in Spanish, Chinese, Vietnamese and Thai
+  but cover restaurants, not import or trademark). Judge them by Search Console impressions per language in a month.
+
 - 2026-12-15: the beachhead narrowed, on the founder's ask ("a beachhead so small ... they do not even want to
   compete", "do one thing"). The proposal, his to accept: Chinese tea, coffee and dessert chains opening stores in
   Santa Clara County, sold once to the brand's US lead or its franchisor; one number, avoidable days (the days a

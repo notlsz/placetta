@@ -245,7 +245,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -759,6 +759,64 @@ group("the services page shows sixteen services, each with its own picture", () 
     check(`${l}: sixteen services, sixteen different pictures`, pics.length === 16 && new Set(pics).size === 16, `${pics.length} pictures, ${new Set(pics).size} different`);
     check(`${l}: every picture is in site/img/services`, pics.every(p => existsSync(`site/img/services/${p}.webp`)), pics.filter(p => !existsSync(`site/img/services/${p}.webp`)).join(", "));
   }
+});
+
+// Dec 18: the answers in German, French, Greek, Italian and Spanish for businesses entering the US
+// (scripts/guides-world.mts). A search engine shows each reader the page in their language only if every version names
+// every other and is named back; the opening is the answer; every link out is the agency's own; no English is left on the
+// page but the official names; and the engines can find them all (their own sitemap, llms-full.txt).
+group("the answers in five more languages: each names every other, answers first, links only agencies", () => {
+  const LANGS = ["de", "fr", "el", "it", "es"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
+  const map = read("site/sitemaps/guides-languages.xml"), full = read("site/llms-full.txt");
+  const altsOf = h => Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]));
+  let answers = 0;
+  for (const l of LANGS) {
+    check(`${l}: a hub`, pages.has(`site/guides/${l}/index.html`));
+    const files = [...pages.keys()].filter(f => f.startsWith(`site/guides/${l}/`) && !f.endsWith("index.html") && f.endsWith(".html"));
+    check(`${l}: ten answers`, files.length === 10, files.length);
+    for (const f of [...files, `site/guides/${l}/index.html`]) {
+      const h = pages.get(f), b = bodyOf(h), url = urlFor(f), alts = altsOf(h);
+      if (!h.startsWith(`<!doctype html>\n<html lang="${l}">`)) note("the page says its language", f);
+      if (linkOf(h, "canonical") !== url) note("canonical is the page itself", f);
+      if (alts[l] !== url) note("names itself among the alternates", f);
+      if (!map.includes(`<loc>${url}</loc>`) || !full.includes(url)) note("in its sitemap and llms-full.txt", f);
+      for (const x of LANGS) if (!alts[x]) note(`names its ${x} version`, f);
+      // every alternate is a real page that names this one back
+      for (const [code, href] of Object.entries(alts)) {
+        if (code === "x-default" || /^zh-(HK|TW|MO)$/.test(code)) continue;
+        const g = fileFor(href); if (!existsSync(g)) { note("every alternate exists", `${f} ${code}`); continue; }
+        if (!read(g).includes(`hreflang="${l}" href="${url}"`)) note("every alternate names it back", `${f} <- ${g}`);
+      }
+      if (f.endsWith("index.html")) continue;
+      answers++;
+      if (!alts.en || !alts["zh-CN"] || alts["x-default"] !== alts.en) note("an answer names its English and Chinese page, English as x-default", f);
+      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
+      if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
+      const out = [...b.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith(ORIGIN) && !/rel="sponsored/.test(b.slice(b.indexOf(u) - 5, b.indexOf(u) + u.length + 40)));
+      const sponsored = new Set([...b.matchAll(/<a href="(https?:\/\/[^"]+)" rel="sponsored/g)].map(m => m[1]));
+      if (out.filter(u => !sponsored.has(u)).some(u => !/^https:\/\/([a-z0-9-]+\.)*(gov|fda\.gov)\//.test(u))) note("every link out is an agency's own (.gov)", `${f} ${out.filter(u => !sponsored.has(u) && !/\.gov\//.test(u)).slice(0, 2).join(" ")}`);
+      const text = strip(b);
+      for (const en of ["Get my plan", "The agency's site", "Sponsored by", "Questions and answers", "Updated ", "Free to start"]) if (text.includes(en)) note("no English words left on the page", `${f}: ${en}`);
+    }
+    // the facts are the library's: the trademark fee and the 5472 penalty, in each language's own number format
+    const tm = files.find(f => /marke|marque|marchio|marca|sima/.test(f)), f5472 = files.find(f => /5472/.test(f));
+    check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
+    check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
+  }
+  check(`${answers} answers in five languages`, answers === 50, answers);
+  // Greek was drawn by the device's fallback font until Inter's greek face was served (2026-12-18): on a device whose
+  // fallback lacks it the accents stood apart from their letters. Every letter of every page here is in a face we serve.
+  const ranges = [...read("site/fonts/fonts.css").matchAll(/font-family: 'Inter';[\s\S]*?unicode-range: ([^;]+);/g)].flatMap(m => m[1].split(",").map(r => r.trim().replace(/^U\+/, "").split("-").map(x => parseInt(x, 16)))).map(([a, b]) => [a, b ?? a]);
+  const uncovered = new Set();
+  for (const l of LANGS) for (const c of strip(bodyOf(pages.get(`site/guides/${l}/index.html`)))) { const n = c.codePointAt(0); if (n > 0x7f && /\p{L}/u.test(c) && !ranges.some(([a, b]) => n >= a && n <= b)) uncovered.add(`${l}:${c}`); }
+  check("every letter on the five languages' pages is in a face the site serves (Inter's greek included)", uncovered.size === 0, [...uncovered].slice(0, 12).join(" "));
+  // and the English and Chinese answers they translate name them, in every script
+  for (const en of ["us-trademark-for-foreign-companies", "fda-food-facility-registration", "de-minimis-800-exemption-status"])
+    for (const dir of ["answers", "zh/answers", "zh-hant/answers"]) {
+      const f = `site/guides/${dir}/${en}.html`, alts = pages.has(f) ? altsOf(pages.get(f)) : {};
+      check(`${dir}/${en} names the five languages`, LANGS.every(x => alts[x]), Object.keys(alts).join(","));
+    }
+  for (const [k, fs] of Object.entries(bad)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
 });
 
 // The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A

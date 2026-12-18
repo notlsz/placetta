@@ -3,6 +3,9 @@
    app through the same handoff the homepage uses, so sign-up opens already filled in. */
 (() => {
   const zh = document.documentElement.lang.startsWith("zh");
+  // a page in German, French, Greek, Italian or Spanish (scripts/guides-world.mts): the lead records its language and the
+  // app opens in it; the English counts ("1,200 views") stay off it
+  const LANG = (document.documentElement.lang || "en").slice(0, 2), WORLD = { de: "de-DE", fr: "fr-FR", el: "el", it: "it-IT", es: "es-ES" }[LANG];
   window.dataLayer = window.dataLayer || [];
   const track = (event, data) => window.dataLayer.push(Object.assign({ event, page: location.pathname, ts: Date.now() }, data || {}));
 
@@ -80,7 +83,7 @@
       if (!s) return;
       set("pv:" + path, day);
       const meta = document.querySelector(".hero .meta");
-      if (meta && s.views >= VIEWS_MIN) { const sp = document.createElement("span"); sp.textContent = zh ? fmt(s.views) + " 次浏览" : fmt(s.views) + (s.views === 1 ? " view" : " views"); meta.appendChild(sp); }
+      if (meta && s.views >= VIEWS_MIN && !WORLD) { const sp = document.createElement("span"); sp.textContent = zh ? fmt(s.views) + " 次浏览" : fmt(s.views) + (s.views === 1 ? " view" : " views"); meta.appendChild(sp); }
       show(s.helpful);
     });
   }
@@ -96,16 +99,17 @@
       e.preventDefault();
       const f = Object.fromEntries(new FormData(form)), err = form.querySelector(".cv-err");
       const email = String(f.email || "").trim(), company = String(f.company || "").trim();
-      const bad = !company ? (zh ? "请填写品牌或公司名称。" : "Add your brand or company name.") : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? (zh ? "请填写有效的邮箱。" : "Enter a valid email address.") : "";
+      const bad = !company ? (form.dataset.errCompany || (zh ? "请填写品牌或公司名称。" : "Add your brand or company name.")) : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? (form.dataset.errEmail || (zh ? "请填写有效的邮箱。" : "Enter a valid email address.")) : "";
       if (bad) { err.textContent = bad; err.hidden = false; return; }
       err.hidden = true;
       const addr = String(f.address || "").trim(), city = String(f.city || "").trim();
       const market = (addr && city && !addr.toLowerCase().includes(city.toLowerCase()) ? addr + ", " + city : addr || city).slice(0, 200), p = new URLSearchParams(location.search), utm = {};
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach(k => { if (p.get(k)) utm[k] = p.get(k).slice(0, 200); });
-      const row = { client_id: crypto.randomUUID(), source: "guides", page_lang: zh ? "zh" : "en", preferred_language: zh ? "zh" : "en", market, industry: INDUSTRY[f.sell] || (f.sell ? "other" : null),
+      const row = { client_id: crypto.randomUUID(), source: "guides", page_lang: zh ? "zh" : WORLD ? LANG : "en", preferred_language: zh ? "zh" : WORLD || "en", market, industry: INDUSTRY[f.sell] || (f.sell ? "other" : null),
         contact_method: "email", email: email.slice(0, 320), company: company.slice(0, 300), answers: { business: f.business || null, sell: f.sell || null, city: f.city || null, address: f.address || null }, utm,
         page_url: (location.origin + location.pathname).slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) };
       const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
+      if (WORLD) set("placetta-speak", WORLD);   // the app's language picker (site/locale.js): it opens in the page's language
       try { localStorage.setItem("placetta-handoff", JSON.stringify({ v: 1, at: Date.now(), email, company, market, sell: f.sell || "", plang: zh ? "zh" : "en" })); } catch (_) {}
       const go = () => { location.href = "/app/"; };
       track("lead_submitted", { business: f.business, city: f.city });

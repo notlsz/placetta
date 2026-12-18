@@ -1,6 +1,6 @@
 # Placetta license guides (full text)
 
-Updated 2026-12-17. Source: https://www.placetta.com/guides/. Publisher: Placetta (https://www.placetta.com/about.html). Sourcing policy: https://www.placetta.com/editorial.html. General information, not legal advice; check each agency's page before filing.
+Updated 2026-12-18. Source: https://www.placetta.com/guides/. Publisher: Placetta (https://www.placetta.com/about.html). Sourcing policy: https://www.placetta.com/editorial.html. General information, not legal advice; check each agency's page before filing.
 
 ## Answers
 ### How do I get an EIN without an SSN or ITIN?
@@ -102,6 +102,9 @@ File Form W-7 with the IRS, generally attached to a US federal tax return unless
 ### Does a Chinese company need a US attorney to file a trademark?
 Yes. The USPTO requires every applicant domiciled outside the US to be represented by a US-licensed attorney, and every applicant must give and keep current its domicile address. The base application fee is $350 for each class of goods or services. https://www.placetta.com/guides/answers/us-trademark-for-chinese-companies.html
 
+### How does a company outside the US register and keep a US trademark?
+It files with the USPTO through a US-licensed attorney, which the USPTO requires of every applicant domiciled outside the US. The base application fee is $350 for each class of goods or services. Once registered, the owner files a declaration of use between the fifth and sixth year after registration and the first renewal between the ninth and tenth; each deadline has a six-month grace period for an extra fee, after which the registration is canceled or deemed expired. https://www.placetta.com/guides/answers/us-trademark-for-foreign-companies.html
+
 ### Does a restaurant that sells alcohol have to register with the TTB?
 Yes. Every business that sells beer, wine or spirits, restaurants, bars and convenience stores included, registers with TTB before it starts selling, once for each location. File Form 5630.5d or register in Permits Online; TTB's page lists no fee. After that, re-register by July 1 only if your information has changed, and within 30 days of going out of business. https://www.placetta.com/guides/answers/does-a-restaurant-register-with-ttb.html
 
@@ -146,6 +149,73 @@ For beer and wine, the Wine and Malt Beverage Retailer's Permit (BG) from the Te
 
 ### Food handler card or food manager certificate: which does a California restaurant need?
 Both, for different people. At least one owner or employee passes an accredited food protection manager exam, within 60 days of opening or of a change of owner, and renews every 5 years. Every other employee who prepares, stores or handles food gets a California Food Handler Card within 30 days of hire, good for 3 years; anyone with a valid manager certificate is exempt. Keep both on file for the inspector. https://www.placetta.com/guides/answers/food-handler-vs-food-manager-california.html
+
+## In German, French, Greek, Italian and Spanish
+For businesses from abroad entering the US: each question below, answered in that language from the same official sources.
+### Deutsch: In die USA expandieren: Marke, FDA, Steuernummer und Zoll
+https://www.placetta.com/guides/de/
+- Marke in den USA anmelden: Braucht ein Unternehmen aus Europa einen US-Anwalt? https://www.placetta.com/guides/de/marke-in-den-usa-anmelden.html
+- FDA-Registrierung für Lebensmittel: Braucht mein Betrieb sie für den Export in die USA? https://www.placetta.com/guides/de/fda-registrierung-lebensmittel.html
+- Brauchen Lebensmittelsendungen in die USA eine FDA Prior Notice? https://www.placetta.com/guides/de/fda-prior-notice-lebensmittel.html
+- Kosmetik in den USA verkaufen: Muss ich sie bei der FDA registrieren? https://www.placetta.com/guides/de/kosmetik-fda-registrierung.html
+- Wie bekomme ich eine EIN ohne SSN oder ITIN? https://www.placetta.com/guides/de/ein-ohne-ssn-beantragen.html
+- Muss eine US-LLC mit ausländischem Alleingesellschafter Formular 5472 einreichen? https://www.placetta.com/guides/de/formular-5472-us-llc.html
+- Muss mein Unternehmen einen BOIR-Bericht an FinCEN einreichen? https://www.placetta.com/guides/de/boir-meldung-fincen.html
+- Wie werde ich Importer of Record in den USA? https://www.placetta.com/guides/de/importer-of-record-usa.html
+- Brauchen Konsumgüter für den Import in die USA eine Konformitätsbescheinigung? https://www.placetta.com/guides/de/konformitaetsbescheinigung-usa-import.html
+- Gilt die 800-Dollar-Befreiung (de minimis) für Sendungen in die USA noch? https://www.placetta.com/guides/de/de-minimis-800-dollar-usa.html
+
+### Français: S'implanter aux États-Unis : marque, FDA, numéro fiscal et douane
+https://www.placetta.com/guides/fr/
+- Déposer une marque aux États-Unis : une entreprise européenne doit-elle passer par un avocat américain ? https://www.placetta.com/guides/fr/deposer-une-marque-aux-etats-unis.html
+- Enregistrement FDA : mon établissement alimentaire en a-t-il besoin pour exporter aux États-Unis ? https://www.placetta.com/guides/fr/enregistrement-fda-etablissement-alimentaire.html
+- Les envois de denrées alimentaires vers les États-Unis nécessitent-ils une Prior Notice de la FDA ? https://www.placetta.com/guides/fr/prior-notice-fda-denrees-alimentaires.html
+- Vendre des cosmétiques aux États-Unis : faut-il les enregistrer auprès de la FDA ? https://www.placetta.com/guides/fr/cosmetiques-enregistrement-fda.html
+- Comment obtenir un EIN sans SSN ni ITIN ? https://www.placetta.com/guides/fr/obtenir-un-ein-sans-ssn.html
+- Une LLC américaine détenue par un associé unique étranger doit-elle déposer le formulaire 5472 ? https://www.placetta.com/guides/fr/formulaire-5472-llc-americaine.html
+- Mon entreprise doit-elle déposer une déclaration BOIR auprès du FinCEN ? https://www.placetta.com/guides/fr/declaration-boir-fincen.html
+- Comment devenir importateur officiel (Importer of Record) aux États-Unis ? https://www.placetta.com/guides/fr/importer-of-record-etats-unis.html
+- Les produits de consommation importés aux États-Unis ont-ils besoin d'un certificat de conformité ? https://www.placetta.com/guides/fr/certificat-de-conformite-importation-etats-unis.html
+- La franchise de 800 dollars (de minimis) s'applique-t-elle encore aux envois vers les États-Unis ? https://www.placetta.com/guides/fr/franchise-de-minimis-800-dollars.html
+
+### Ελληνικά: Επέκταση στις ΗΠΑ: εμπορικό σήμα, FDA, φορολογικός αριθμός και τελωνείο
+https://www.placetta.com/guides/el/
+- Εμπορικό σήμα στις ΗΠΑ: χρειάζεται μια ευρωπαϊκή επιχείρηση Αμερικανό δικηγόρο; https://www.placetta.com/guides/el/emporiko-sima-stis-ipa.html
+- Καταχώριση στην FDA: τη χρειάζεται η επιχείρηση τροφίμων μου για εξαγωγή στις ΗΠΑ; https://www.placetta.com/guides/el/kataxorisi-fda-trofimon.html
+- Χρειάζονται οι αποστολές τροφίμων στις ΗΠΑ Prior Notice της FDA; https://www.placetta.com/guides/el/fda-prior-notice-trofima.html
+- Πώληση καλλυντικών στις ΗΠΑ: πρέπει να καταχωριστούν στην FDA; https://www.placetta.com/guides/el/kallyntika-kataxorisi-fda.html
+- Πώς παίρνω EIN χωρίς SSN ή ITIN; https://www.placetta.com/guides/el/ein-choris-ssn.html
+- Πρέπει μια αμερικανική LLC με μοναδικό αλλοδαπό μέλος να υποβάλλει το έντυπο 5472; https://www.placetta.com/guides/el/entypo-5472-llc.html
+- Πρέπει η επιχείρησή μου να υποβάλει αναφορά BOIR στο FinCEN; https://www.placetta.com/guides/el/anafora-boir-fincen.html
+- Πώς γίνομαι Importer of Record στις ΗΠΑ; https://www.placetta.com/guides/el/importer-of-record-ipa.html
+- Χρειάζονται τα καταναλωτικά προϊόντα πιστοποιητικό συμμόρφωσης για εισαγωγή στις ΗΠΑ; https://www.placetta.com/guides/el/pistopoiitiko-symmorfosis-eisagogi-ipa.html
+- Ισχύει ακόμη η απαλλαγή των 800 δολαρίων (de minimis) για αποστολές στις ΗΠΑ; https://www.placetta.com/guides/el/de-minimis-800-dolaria.html
+
+### Italiano: Espandersi negli Stati Uniti: marchio, FDA, codice fiscale e dogana
+https://www.placetta.com/guides/it/
+- Registrare un marchio negli Stati Uniti: un'impresa europea ha bisogno di un avvocato americano? https://www.placetta.com/guides/it/registrare-un-marchio-negli-stati-uniti.html
+- Registrazione FDA: serve al mio stabilimento alimentare per esportare negli Stati Uniti? https://www.placetta.com/guides/it/registrazione-fda-stabilimento-alimentare.html
+- Le spedizioni di alimenti verso gli Stati Uniti richiedono la Prior Notice della FDA? https://www.placetta.com/guides/it/prior-notice-fda-alimenti.html
+- Vendere cosmetici negli Stati Uniti: bisogna registrarli presso la FDA? https://www.placetta.com/guides/it/cosmetici-registrazione-fda.html
+- Come ottenere un EIN senza SSN né ITIN? https://www.placetta.com/guides/it/ottenere-ein-senza-ssn.html
+- Una LLC americana con un unico socio straniero deve presentare il modulo 5472? https://www.placetta.com/guides/it/modulo-5472-llc-americana.html
+- La mia impresa deve presentare la dichiarazione BOIR al FinCEN? https://www.placetta.com/guides/it/dichiarazione-boir-fincen.html
+- Come si diventa Importer of Record negli Stati Uniti? https://www.placetta.com/guides/it/importer-of-record-stati-uniti.html
+- I prodotti di consumo importati negli Stati Uniti hanno bisogno di un certificato di conformità? https://www.placetta.com/guides/it/certificato-di-conformita-importazione-usa.html
+- L'esenzione da 800 dollari (de minimis) vale ancora per le spedizioni verso gli Stati Uniti? https://www.placetta.com/guides/it/esenzione-de-minimis-800-dollari.html
+
+### Español: Expandirse a Estados Unidos: marca, FDA, número fiscal y aduanas
+https://www.placetta.com/guides/es/
+- Registrar una marca en Estados Unidos: ¿una empresa de fuera del país necesita un abogado estadounidense? https://www.placetta.com/guides/es/registrar-una-marca-en-estados-unidos.html
+- Registro ante la FDA: ¿lo necesita mi instalación de alimentos para exportar a Estados Unidos? https://www.placetta.com/guides/es/registro-fda-instalacion-de-alimentos.html
+- ¿Los envíos de alimentos a Estados Unidos necesitan el aviso previo (Prior Notice) de la FDA? https://www.placetta.com/guides/es/aviso-previo-fda-alimentos.html
+- Vender cosméticos en Estados Unidos: ¿hay que registrarlos ante la FDA? https://www.placetta.com/guides/es/cosmeticos-registro-fda.html
+- ¿Cómo obtengo un EIN sin SSN ni ITIN? https://www.placetta.com/guides/es/obtener-ein-sin-ssn.html
+- ¿Una LLC estadounidense con un único socio extranjero debe presentar el formulario 5472? https://www.placetta.com/guides/es/formulario-5472-llc-estadounidense.html
+- ¿Mi empresa debe presentar el informe BOIR ante FinCEN? https://www.placetta.com/guides/es/informe-boir-fincen.html
+- ¿Cómo me convierto en Importer of Record en Estados Unidos? https://www.placetta.com/guides/es/importer-of-record-estados-unidos.html
+- ¿Los productos de consumo importados a Estados Unidos necesitan un certificado de conformidad? https://www.placetta.com/guides/es/certificado-de-conformidad-importacion-eeuu.html
+- ¿Sigue vigente la exención de 800 dólares (de minimis) para envíos a Estados Unidos? https://www.placetta.com/guides/es/exencion-de-minimis-800-dolares.html
 
 ## City guides
 ### Milk tea and bubble tea shops in New York City

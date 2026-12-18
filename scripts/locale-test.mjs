@@ -1,4 +1,4 @@
-/* The 35 languages, end to end (site/locale.js, src/locale.ts, scripts/i18n-catalog.mjs, supabase/functions/i18n).
+/* The 36 languages, end to end (site/locale.js, src/locale.ts, scripts/i18n-catalog.mjs, supabase/functions/i18n).
      node scripts/locale-test.mjs             the lists and the catalog, then the website and the app in Chromium
      node scripts/locale-test.mjs --no-browser
    The browser half builds the sample app, serves it beside the website and answers /i18n-api itself: each template
@@ -20,11 +20,11 @@ const ok = (c, what, detail) => { if (c) { pass++; console.log("ok   " + what); 
 /* ------------------------------ the lists ------------------------------ */
 const appLangs = [...readFileSync(join(ROOT, "src/langs.ts"), "utf8").matchAll(/\{ code: "([^"]+)", native: "([^"]+)", en: "([^"]+)" \}/g)].map(m => m.slice(1, 4).join("|"));
 const siteLangs = [...readFileSync(join(ROOT, "site/locale.js"), "utf8").matchAll(/\["([\w-]+)", "([^"]+)", "([^"]+)"\]/g)].map(m => m.slice(1, 4).join("|"));
-ok(appLangs.length === 35, "the app offers 35 languages", appLangs.length);
-ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 35, in the same order, with the same names", { appLangs, siteLangs });
+ok(appLangs.length === 36, "the app offers 36 languages (Greek added 2026-12-18)", appLangs.length);
+ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 36, in the same order, with the same names", { appLangs, siteLangs });
 const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
 const translated = appLangs.map(x => x.split("|")[0]).filter(c => !/^(en|zh)/.test(c));
-ok(translated.length === 32 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 32, "the server translates exactly the 32 that aren't English or Chinese", { translated, serverLangs });
+ok(translated.length === 33 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 33, "the server translates exactly the 33 that aren't English or Chinese", { translated, serverLangs });
 
 /* ------------------------------ the catalog ------------------------------ */
 const cat = buildCatalog(ROOT), texts = new Set(cat.s.map(x => x[1]));
@@ -206,7 +206,7 @@ const overlaps = p => p.evaluate(() => {
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "English United States", "it says English, United States");
   ok(!(await p.locator("#lBtn").count()), "the old EN / 中文 menu under the slogan is gone (one language control in the footer)");
   await p.locator(".pl-locale-btn").click();
-  ok((await p.locator(".pl-locale-list li[data-code]").count()) === 35, "it lists all 35 languages");
+  ok((await p.locator(".pl-locale-list li[data-code]").count()) === 36, "it lists all 36 languages");
   ok(await p.locator(".pl-locale-q").evaluate(e => document.activeElement === e), "its search box has the focus");
   await p.locator(".pl-locale-q").fill("esp");
   ok((await p.locator(".pl-locale-list li[data-code]").count()) === 2, "searching \"esp\" finds the two Spanish");

@@ -163,6 +163,7 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Can a Chinese investor get an E-2 visa?](https://www.placetta.com/guides/answers/is-china-an-e2-treaty-country.html)
 - [How does a foreign owner get an ITIN?](https://www.placetta.com/guides/answers/how-to-get-an-itin.html)
 - [Does a Chinese company need a US attorney to file a trademark?](https://www.placetta.com/guides/answers/us-trademark-for-chinese-companies.html)
+- [How does a company outside the US register and keep a US trademark?](https://www.placetta.com/guides/answers/us-trademark-for-foreign-companies.html)
 - [Does a restaurant that sells alcohol have to register with the TTB?](https://www.placetta.com/guides/answers/does-a-restaurant-register-with-ttb.html)
 - [How long does it take to get a liquor license in California?](https://www.placetta.com/guides/answers/how-long-does-a-california-liquor-license-take.html)
 - [Does California's Proposition 65 apply to a small business?](https://www.placetta.com/guides/answers/does-prop-65-apply-to-small-businesses.html)

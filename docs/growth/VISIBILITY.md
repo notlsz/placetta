@@ -90,6 +90,54 @@ It is not on the site. Being recommended follows being covered by others:
 4. **One thing only we can publish**: /stats.html fills in at 20 real filings. Until then the registry itself is the
    asset: a reporter or a city's economic development office can check any line against the agency's page.
 
+## 2026-12-18: five more languages, trademarks, and where the states stand
+
+The founder: "add for trademarks, all sorts of licenses, most searched keywords, all 50 us states, find those
+competitors do not actively push we push those states, add and push in foreign languages like greek for greece,
+german, french".
+
+What the searches showed (2026-12-17, one search tool):
+
+| Query | Who answers |
+|---|---|
+| "restaurant licenses and permits Wyoming" | Toast, a page per business per state, and the same pages in Spanish, Chinese, Vietnamese and Thai; Otter |
+| "Marke in den USA anmelden als deutsches Unternehmen" | German law firms, GTAI, Austria's patent office PDF, two agencies selling filings |
+| "déposer une marque aux États-Unis entreprise française" | INPI's PDFs, the USPTO's own French PDFs, two agencies |
+| Greek, "εγγραφή FDA εξαγωγή τροφίμων" | a ministry PDF from 2018, DHL's and FedEx's Greek help pages |
+| "LegalZoom en español" | LegalZoom serves other countries in English; reviewers note one rival only for Spanish LLC formation |
+
+So: no state is unpushed for restaurants (Toast has all 50, in four languages). The opening is the language and the
+topic together: a business abroad asking about trademarks, the FDA, customs and US tax forms in its own language finds
+law firms' brochures and PDFs, not an answer.
+
+What shipped:
+
+- **/guides/de/, /fr/, /el/, /it/, /es/**: a hub and ten answers each (50 pages, `scripts/guides-world.mts`): the
+  trademark, FDA facility registration, prior notice, cosmetics (MoCRA), EIN without an SSN, Form 5472, BOIR, importer
+  of record, CPSC certificate and de minimis. Each is the English answer's facts in that language, with the official
+  forms, fees and agency links from the registry; an H1 in the words people type ("Marke in den USA anmelden",
+  "Déposer une marque aux États-Unis"); answer first; Article and FAQPage data in the page's language; the plan form in
+  that language, which records the language with the lead and opens the app in it.
+- **Every version names every other**: each answer names the English, Chinese (Simplified and Traditional) and four
+  other languages, English as x-default, and the English and Chinese answers name them back (hreflang, reciprocal,
+  checked by test:seo). Their own sitemap (`sitemaps/guides-languages.xml`, with the alternates), and a section in
+  `llms-full.txt` listing every question in every language.
+- **Trademarks**: a new answer in English and Chinese, "How does a company outside the US register and keep a US
+  trademark?": the attorney rule, $350 a class, the declaration of use (years 5 to 6), the first renewal (years 9 to
+  10), the six-month grace and what follows, quoted from the USPTO's pages.
+- **Greek in the app** (36 languages): a Greek reader who fills the form lands in an app that speaks Greek.
+- The guides' hub links the five hubs.
+
+Not done, and why:
+
+- **"Most searched keywords"**: no tool here gives search volumes. Search Console (verified 2026-12-07) holds the real
+  queries and impressions once pages are indexed; the H1s above were picked from what the competitors' pages are titled
+  for, which is the market's own evidence of demand.
+- **Japanese and Korean**, the corridors the playbook names before Europe: the same generator takes them; they need
+  their own words written and checked, and their incumbents (行政書士, 법무사) are partners, not rivals (PLAYBOOK.md).
+
+Score against the companies in docs/COMPARE-ALL.md: on the page 9.4, being found still 2 until the engines index it.
+
 ## What waits on the founder
 
 1. Google Search Console and Bing Webmaster Tools: add `https://www.placetta.com`, choose the HTML tag method, paste
@@ -129,6 +177,7 @@ It is not on the site. Being recommended follows being covered by others:
 - 2026-12-07: baseline above. Step 3 of the re-measure was not run (no assistant accounts from here). Score against
   the companies in docs/COMPARE-ALL.md: what is on the page 9, being found 2.
 - 2026-12-07 (evening): Traditional Chinese pages shipped (above). Search Console verified by DNS; Bing Webmaster Tools being set up. Ranked list of 45 directories and listings with submission copy: /mnt/project-files/seo/listings.md (the project's shared folder, not the repo).
+- 2026-12-18: German, French, Greek, Italian and Spanish answers (50 pages) with reciprocal hreflang and their own sitemap; a trademark answer; Greek in the app; Inter's greek face served. Score: on the page 9.4, being found 2.
 - 2026-12-17: re-measured (above): still not found for the brand or a head query. On the page: a hub for every state,
   60 state pages where the state licenses the business, the fee total nobody owes removed, form titles rewritten.
   Decided against self-ranked "best of" pages, with the evidence. Score: on the page 9.3, being found 2.
