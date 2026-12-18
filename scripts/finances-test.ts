@@ -3,6 +3,7 @@
 // or more days at least three weeks apart, so a one-off or two buys in the same week never show as a repeat.
 import { recurring, whereItWent } from "../src/Finances";
 import type { BankTxn } from "../src/cloud/api";
+import { paceRunsOut } from "../src/allowance.ts";
 
 let fails = 0;
 const ok = (c: unknown, what: string) => { if (!c) { fails++; console.error("FAIL", what); } };
@@ -26,6 +27,20 @@ const reps = recurring([
 ok(reps.length === 1 && reps[0].name === "NORTH FIRST PROPERTIES" && reps[0].times === 3 && reps[0].last === "2026-12-02",
   `repeats: the same payee on days three weeks or more apart, money out only, case aside (${JSON.stringify(reps)})`);
 ok(recurring([]).length === 0 && whereItWent([]).length === 0, "nothing linked, nothing shown");
+
+// Settings' "At this pace" line (src/allowance.ts), at its extremes: said only when the allowance runs out before it resets
+const at = (iso: string) => Date.parse(iso), reset = "2026-12-20T00:00:00Z";   // a monthly period, Nov 20 to Dec 20
+const half = paceRunsOut(50, reset, "monthly", at("2026-11-30T00:00:00Z"));    // half used in 10 of 30 days: out Dec 10
+ok(half?.toISOString() === "2026-12-10T00:00:00.000Z", `pace: half used a third of the way through runs out at two thirds (${half?.toISOString()})`);
+ok(paceRunsOut(30, reset, "monthly", at("2026-12-10T00:00:00Z")) === null, "pace: on track says nothing");
+ok(paceRunsOut(4, reset, "monthly", at("2026-11-30T00:00:00Z")) === null && paceRunsOut(100, reset, "monthly", at("2026-11-30T00:00:00Z")) === null, "pace: under 5% or already used up says nothing");
+ok(paceRunsOut(60, reset, "monthly", at("2026-11-20T12:00:00Z")) === null, "pace: the first day of a period says nothing");
+ok(paceRunsOut(50, null, "monthly") === null && paceRunsOut(50, "not a date", "monthly") === null && paceRunsOut(NaN, reset, "monthly", at("2026-11-30T00:00:00Z")) === null, "pace: no reset date or no number, nothing");
+ok(paceRunsOut(90, reset, "monthly", at("2026-12-21T00:00:00Z")) === null, "pace: a reset already past says nothing");
+const mar = paceRunsOut(50, "2026-03-31T00:00:00Z", "monthly", at("2026-03-15T00:00:00Z"));   // period starts Feb 28, not Mar 3
+ok(mar?.toISOString() === "2026-03-30T00:00:00.000Z", `pace: a period ending on the 31st starts on February's last day, so half used in 15 days runs out on day 30 (${mar?.toISOString()})`);
+const entry = paceRunsOut(50, "2026-12-31T00:00:00Z", "entry", at("2026-12-06T00:00:00Z"));   // 30 days from Dec 1: 5 days, half
+ok(entry?.toISOString() === "2026-12-11T00:00:00.000Z", `pace: the entry plan's 30 days (${entry?.toISOString()})`);
 
 console.log(fails ? `test:finances: ${fails} failed` : "test:finances: all checks passed");
 process.exit(fails ? 1 : 0);

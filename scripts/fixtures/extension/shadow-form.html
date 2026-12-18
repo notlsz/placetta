@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Vendor registration: web components</title>
+<style>body{font:15px system-ui;margin:24px;max-width:640px}</style></head><body>
+<h1>Vendor registration</h1>
+<p>The boxes on this page live inside web components, the way a portal built on Salesforce keeps them.</p>
+<vendor-field label="Legal business name" id="v1"></vendor-field>
+<vendor-field label="Business phone" id="v2" closed></vendor-field>
+<div id="plain"></div>
+<iframe id="big" src="/long" width="600" height="300" title="Application"></iframe>
+<iframe id="tiny" src="/long?tiny=1" width="1" height="1" title="Tracker"></iframe>
+<script>
+customElements.define("vendor-field", class extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({ mode: this.hasAttribute("closed") ? "closed" : "open" });
+    root.innerHTML = '<style>label{display:block;margin:10px 0 2px}input{width:100%;padding:6px}</style><label for="x">' + this.getAttribute("label") + '</label><input id="x" type="text"><p>Shown on your certificate.</p>';
+    this.box = root.querySelector("input");
+  }
+});
+// a root on a plain element too
+const d = document.getElementById("plain").attachShadow({ mode: "open" });
+d.innerHTML = '<label>Website <input type="text" id="w"></label> <button type="button" id="b" onclick="document.body.dataset.checked=1">Check address</button>';
+</script>
+</body></html>

@@ -5,6 +5,9 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { client, webhookSecret } from "../_shared/stripe_catalog.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { handle } from "./handler.ts";
+import { visaFromSession, type Data } from "../visa/order.ts";
+import { recordVisa } from "../visa/record.ts";
+import visaData from "../../../site/data/visas.json" with { type: "json" };
 import { reconcile, STRIPE_VERSION, type CardPurchase } from "../_shared/issuing.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -31,6 +34,8 @@ Deno.serve((req) => handle(req, {
   } },
   env,
   secret: () => webhookSecret(env, configStore(admin)),
+  // a paid visa order from /visas: recorded once, with its task and its two emails (../visa/record.ts)
+  visaPaid: async (o) => { const v = visaFromSession(o); if (v) await recordVisa(admin, env, v, visaData as unknown as Data); },
   paymentIntentMeta: async (id) => env("STRIPE_SECRET_KEY") ? ((await client(env).get(`payment_intents/${encodeURIComponent(id)}`))?.metadata ?? null) : null,
   issuing: {
     // the purchase a single-use card was made for, and whether the authority behind it is still live: the Autopilot

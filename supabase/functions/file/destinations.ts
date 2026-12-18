@@ -895,7 +895,8 @@ export const DEST: Record<string, Dest> = {
   },
   "nj-formation": {
     // Form the entity "online" (www.njportal.com/DOR/BusinessFormation): "The fee is $100 for all for-profit entities".
-    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/Home/Welcome",
+    // The service's own welcome page makes an account optional (NJ_FORMATION_OPEN in accounts.ts, read 2026-12-14).
+    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/Home/Welcome", noLogin: true,
     signature: "typed", payment: "portal", onBehalf: "unstated",
     checked: "2026-10-18", source: "https://www.nj.gov/treasury/revenue/gettingregistered.shtml",
   },
@@ -905,8 +906,9 @@ export const DEST: Record<string, Dest> = {
   // so no worker playbook is written for it: the first filing runs in teach mode with the team watching. ----
   // New Jersey's Business Formation service: "file certificates of formation and authorization of business entities";
   // an account is optional ("you may want to consider creating an account"), the fee is paid by "Credit Card or eCheck"
+  // (so noLogin: its welcome page's sentence is NJ_FORMATION_OPEN in accounts.ts, re-read 2026-12-14)
   ...Object.fromEntries(["nj-corp-form", "nj-foreign-registration", "nj-corp-qualify"].map((id) => [id, {
-    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/",
+    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/", noLogin: true,
     signature: "typed", payment: "portal", onBehalf: "unstated",
     ...(id !== "nj-corp-form" ? { attach: ["Good Standing Certificate from your home state (only for foreign entities)"] } : {}),
     checked: "2026-10-27", source: "https://www.njportal.com/DOR/BusinessFormation/",

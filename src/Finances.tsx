@@ -22,14 +22,16 @@ import { AppMark, GoalIcon, Illustration, MadeUpBank, PromiseIcon, type GoalId }
 
 type Goal = { id: GoalId; label: Bi; ask: Bi };
 const GOALS: Goal[] = [
+  // the beachhead (the founder, 2026-12-14: "a hair on fire problem"): what a multi-store owner owes any government, before
+  // it's late. Only Placetta has the licenses and renewals beside the books, so it leads, and it's the first chip.
+  { id: "bills", label: B("Never miss a government due date", "不错过任何政府截止日期"),
+    ask: B("What do we owe any government in the next 90 days, store by store: license and permit renewals, fees, and sales and payroll tax filings, with each due date, the amount and the agency's penalty if it's late? Flag anything already late.", "未来 90 天我们欠各级政府什么？按门店列出执照和许可续期、规费、销售税和工资税申报，附每项的截止日期、金额以及机构规定的逾期罚款，并标出已经逾期的项目。") },
   { id: "accounts", label: B("Keep track of all our accounts", "掌握所有账户"),
     ask: B("Give me one view of our money: income and expenses from our books, sales from our sales apps, by month.", "用一个视图告诉我们的资金情况：账簿里的收入和支出，销售应用里的销售额，按月列出。") },
   { id: "where", label: B("Know where our money goes", "知道钱花在哪里"),
     ask: B("Where did our money go last month? Group our expenses by category from our books and compare with the month before.", "上个月我们的钱花在了哪里？按账簿中的类别汇总支出，并与前一个月比较。") },
   { id: "recurring", label: B("Find recurring charges to trim", "找出可以削减的固定支出"),
     ask: B("Find the charges that repeat every month in our books, with what each costs a year, and which look worth cutting.", "找出账簿中每月重复的支出，列出各自一年的费用，以及哪些值得削减。") },
-  { id: "bills", label: B("Stay ahead of bills and tax dates", "提前掌握账单和税务日期"),
-    ask: B("What do we owe in the next 60 days: bills in our books, tax filings and license renewals, with dates and amounts?", "未来 60 天我们要付什么：账簿中的账单、税务申报和执照续期，附日期和金额。") },
   { id: "budget", label: B("Set up and track a budget", "制定并跟踪预算"),
     ask: B("Suggest a monthly budget for each store from our last three months, and show where we are against it.", "根据过去三个月，为每家门店建议月度预算，并显示目前的执行情况。") },
   { id: "opening", label: B("Plan the cost of a new store", "规划新店成本"),
@@ -245,8 +247,8 @@ function Intro({ onStart }: { onStart: () => void }) {
       </div>
       <div className="fin-hero">
         <span className="fin-beta">Beta</span>
-        <h1>{zh ? "和 Odelia 一起读懂公司的钱" : "Understand your company's money with Odelia"}</h1>
-        <p>{zh ? "连接账簿和销售应用，问 Odelia 现金、支出、税务，以及执照和许可的花费。" : "Link your books and sales apps, then ask Odelia about cash, spending, taxes and what your licenses cost."}</p>
+        <h1>{zh ? "每个政府截止日期，都在逾期之前" : "Every government due date, before it's late"}</h1>
+        <p>{zh ? "每家门店欠各机构的续期、规费和税务日期，附金额和逾期的代价。连接账簿和销售应用后，还能问 Odelia 现金、支出和利润。" : "Every renewal, fee and tax date your stores owe any agency, with the amount and what it costs if it's late. Link your books and sales apps to ask Odelia about cash, spending and margin too."}</p>
         <button type="button" className="pill ink" onClick={onStart}>{zh ? "开始" : "Get started"}</button>
         <small className="fin-note">{zh ? "本页卡片均为示意。" : "The cards on this page are illustrations."}</small>
       </div>
@@ -296,10 +298,13 @@ function Home({ banks, goals, linked, onGoals, onData, data, closeData, askIt }:
           {byStore.length > 1 && <><small className="fin-sub">{zh ? "按门店" : "By store"}</small><ul className="fin-bars">{byStore.map(x => <li key={b(x.name)}><span>{b(x.name)}</span><span className="bar"><i style={{ width: `${Math.round((100 * x.n) / top)}%` }} /></span><b>{money(x.n)}</b></li>)}</ul></>}
         </section>
         <section className="fin-card">
-          <small>{zh ? "未来 90 天" : "Next 90 days"}</small>
+          <small>{zh ? "未来 90 天应付政府的款项" : "Owed to agencies, next 90 days"}</small>
           {upcoming.length ? <ul className="fin-dates">{upcoming.map(({ d, app }) => { const x = day(d.date); return (
             <li key={d.id}><em>{x.m}<b>{x.n}</b></em><span>{b(d.title)}</span>{app && feeOf(app.fees) > 0 && d.kind === "renewal" ? <b>{money(feeOf(app.fees))}</b> : null}</li>); })}</ul>
             : <p className="quiet">{zh ? "未来 90 天没有到期事项。" : "Nothing comes due in the next 90 days."}</p>}
+          {/* it reaches you first, as Duet does: the monitor emails each renewal at 90, 60, 30, 14, 7 and 1 days
+             (supabase/functions/monitor RENEWAL_ALERTS; daily job placetta-monitor, read 2026-12-14) */}
+          {cloud && <p className="quiet">{zh ? "每项续期到期前，Odelia 会从 90 天前开始发邮件提醒您。" : "Odelia emails you before each renewal, starting 90 days out."}</p>}
         </section>
         <section className="fin-card">
           <small>{zh ? "已连接" : "Linked"}</small>

@@ -2,7 +2,7 @@
 // "Odelia gets the login": which portals Odelia may make the business's account on, and how the dispatcher queues a
 // portal filing with no saved login (the worker makes the account first) instead of asking the owner.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { ACCOUNT_SAY, accountOf, accountProblems, PORTAL_ACCOUNTS } from "./accounts.ts";
+import { ACCOUNT_READS, ACCOUNT_SAY, accountOf, accountProblems, NJ_FORMATION_OPEN, PORTAL_ACCOUNTS } from "./accounts.ts";
 import { DEST, type Dest, destinationProblems } from "./destinations.ts";
 import { canMakeAccount, envFrom, type Filing, pick, PORTAL_FAILED, rerouteLead, whyYours } from "./logic.ts";
 import { inboxRow } from "../_shared/agent_inbox_in.ts";
@@ -23,6 +23,18 @@ Deno.test("every account row is a host a destination files on, with its reason",
   assertEquals(accountProblems(PORTAL_ACCOUNTS, portals), []);
   assertEquals(destinationProblems(), []);
   assertEquals(destinationProblems({ x: { portal: "x.gov", noLogin: true, account: "business", signature: "none", checked: "2026-11-05", source: "https://x.gov" } }).length, 1, "an open portal has no account to make");
+});
+
+Deno.test("read 2026-12-14: Washington's filing system takes a business's own account, New Jersey's formation service none", () => {
+  // CCFS's own help: an Entity account is a general login by email, not tied to one person; so Odelia makes it
+  for (const id of ["wa-sos", "wa-sos-foreign", "wa-corp-form", "wa-corp-qualify", "wa-lp-form", "wa-llp-form", "wa-np-form"]) assertEquals(accountOf(DEST[id]), "business", id);
+  // the Business Formation service's account is optional: it files without one, so nobody makes or saves a login
+  for (const id of NJ_FORMATION_OPEN.forms as string[]) { assertEquals(accountOf(DEST[id]), "none", id); assert(DEST[id].noLogin, id); }
+  // the same host's tax registration is another service, and nothing read says it files without an account
+  assertEquals(accountOf(DEST["nj-reg"]), "unknown");
+  assert(!Object.entries(DEST).some(([id, d]) => d.portal === "www.njportal.com" && d.noLogin && !(NJ_FORMATION_OPEN.forms as string[]).includes(id)), "a noLogin row on njportal.com is one the sentence covers");
+  // every row read from here on carries the page's sentence, re-read with the other proofs
+  for (const [h, r] of Object.entries(ACCOUNT_READS)) { assertEquals(PORTAL_ACCOUNTS[h]?.basis, "page", h); assert(PORTAL_ACCOUNTS[h].why.includes(r.quote.replace(/\.$/, "")), h); }
 });
 
 Deno.test("no saved login: a business-account portal is queued for the worker under agent authority, never without it", () => {

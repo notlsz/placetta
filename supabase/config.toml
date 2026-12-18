@@ -6,6 +6,9 @@ project_id = "esquxzcfsylffuijvzec"
 [functions.stripe-webhook]
 verify_jwt = false
 
+[functions.intent]
+verify_jwt = false
+
 [functions.oauth-callback]
 verify_jwt = false
 
@@ -63,4 +66,10 @@ verify_jwt = false
 
 # AWS Marketplace: the fulfillment URL (AWS's buyers), EventBridge, the monitor and the app. It checks its own keys.
 [functions.aws-marketplace]
+verify_jwt = false
+
+[functions.gift]
+verify_jwt = false
+
+[functions.visa]
 verify_jwt = false

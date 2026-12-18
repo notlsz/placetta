@@ -173,6 +173,33 @@ function parts(whole: string): string[] {
 }
 const tidy = (s: string) => s.replace(/\s+/g, " ").replace(/^[\s:,\-]+|[\s.;:,]+$/g, "").trim();
 
+/* ------------------------------ looking in the owner's drive first ------------------------------ */
+
+/** What a file of each kind is usually called, as words a drive's name search finds (Google Drive's "name contains" and
+ *  Dropbox's search both match whole words from their start). Two at most per kind; the file found must still pass
+ *  answerAsks by its own name, so a word that finds too much costs a search, never a wrong paper. */
+const DRIVE_WORDS: Record<string, string[]> = {
+  workers_comp: ["workers comp"], haccp: ["HACCP"], landlord_letter: ["landlord"], lease: ["lease", "rental agreement"],
+  insurance: ["insurance", "COI"], sign_plan: ["sign plan", "signage"], site_plan: ["site plan", "plot plan"], floor_plan: ["floor plan", "layout"],
+  menu: ["menu"], resale: ["resale"], sellers_permit: ["seller", "sales tax"], statement_of_information: ["statement of information"],
+  operating_agreement: ["operating agreement"], articles: ["articles", "certificate of formation"], ein: ["EIN", "CP575"],
+  food_handler: ["food handler"], food_manager: ["ServSafe", "food manager"], spec_sheets: ["spec sheet", "cut sheet"], equipment: ["equipment"],
+  hood: ["hood", "fire suppression"], pest: ["pest"], grease: ["grease"], backflow: ["backflow"], occupancy: ["occupancy"], zoning: ["zoning"],
+  business_license: ["business license"], liquor: ["liquor license", "ABC license"], health_permit: ["health permit"],
+};
+/** The words to look for in the owner's drive, for each missing ask that is a paper of a kind Odelia knows. Not what only
+ *  a person can give (a signature, an ID: never in a drive as the answer), and not a paper of no listed kind (its name is
+ *  anyone's guess). Each word once, at most `max` in all. */
+export function driveQueries(missing: string[], max = 4): string[] {
+  const out: string[] = [];
+  for (const ask of missing) {
+    if (personal(ask)) continue;
+    const k = kindOf(ask);
+    for (const w of (k && DRIVE_WORDS[k.id]) || []) if (!out.includes(w)) out.push(w);
+  }
+  return out.slice(0, max);
+}
+
 /** What the agency asks for, one line each: the list items, and the sentences that ask for something (at most 12). A
  *  lead-in ("Please provide the following:"), a deadline, a thank-you and who to call aren't asks. */
 export function asksIn(text: string): string[] {

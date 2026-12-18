@@ -1,7 +1,7 @@
 import TIMES from "./times.json";
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
-import { WORLD_FORMS, businessNamesOut, drop, unaccent, worldPlaces } from "./world";
+import { WORLD_FORMS, businessNamesOut, drop, placeTypos, unaccent, worldPlaces } from "./world";
 import { LOCAL_US } from "./local-us";
 import { BEACHHEAD } from "./beachhead";
 import { TOP_CITIES } from "./topcities";
@@ -30,7 +30,7 @@ import { NATIONS_FIXES, NATIONS_FORMS } from "./nations";
 import { MIDWEST_FORMS } from "./states/midwest";
 import { applyEntities, buildState, sElection } from "./entities";
 import { applyKinds } from "./entityKinds";
-import { ENTITY_STATES } from "./entity-data";
+import { ENTITY_STATES } from "./entityStates";
 import { MIDATLANTIC_FORMS } from "./states/midatlantic";
 import { VISA_FORMS } from "./visa";
 import { VISA_PORTAL_FORMS } from "./visaPortals";
@@ -1411,7 +1411,8 @@ const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|su
 export function placesOf(place: string): Where[] {
   // a place's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" gets no Texas steps
   // (src/forms/world.ts, businessNamesOut); "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
-  const where = businessNamesOut(unaccent(losAngelesSaid(place)));
+  // and a slip of the finger is the place meant, as the plan reads it (worldPlaces): "Brookyln" is Brooklyn's steps
+  const where = businessNamesOut(unaccent(losAngelesSaid(placeTypos(place).text)));
   const w = where.toLowerCase();
   const world = worldPlaces(where);
   const abroad = !!world.country && world.country.code !== "US";

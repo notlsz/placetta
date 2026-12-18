@@ -245,7 +245,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -279,12 +279,26 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   // answer first, the shared filings in a table, each city's own in another, and never an indexed copy of another page
   const stateBiz = [...pages.keys()].filter(f => /^site\/guides\/states\/[^/]+\/[^/]+\.html$/.test(f));
   check(`${stateBiz.length} business-in-a-state guides`, stateBiz.length >= 100 && pages.has("site/guides/states/california/restaurant.html"));
+  // Dec 18: every state has its hub (27 had the registry's filings and no page), and no hub adds up fees nobody pays
+  // together ("The fixed government fees add up to about $2,290" summed an LLC's and a corporation's formation).
+  const hubs = [...pages.keys()].filter(f => /^site\/guides\/states\/[a-z-]+\.html$/.test(f));
+  check(`a hub for every US state and the District (${hubs.length})`, hubs.length === 51, hubs.length);
+  const summed = hubs.filter(f => /fees add up/.test(pages.get(f)));
+  check("no state hub adds up the fees of filings no one business files together", !summed.length, summed.slice(0, 4).join(" | "));
+  // a food business's page in a state with no city guide lists the state's own food filing, or isn't built
+  const bare = stateBiz.filter(f => /\/(restaurant|coffee-shop|bakery)\.html$/.test(f) && !/id="cities"[^>]*>[\s\S]*?<table/.test(pages.get(f).slice(Math.max(0, pages.get(f).indexOf('id="cities"')))) && pages.has(f.replace(/[^/]+$/, "retail-store.html"))
+    && (() => { const ids = h => [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]); const a = ids(pages.get(f)), r = new Set(ids(pages.get(f.replace(/[^/]+$/, "retail-store.html")))); return a.every(x => r.has(x)); })());
+  check("a restaurant's page in a state with no city guide has a food filing a store doesn't", !bare.length, bare.slice(0, 4).join(" | "));
   const sb = {}; const sbNote = (k, f) => { (sb[k] ??= []).push(f); };
   const sbSeen = new Map();
   for (const f of stateBiz) {
     const h = pages.get(f), b = bodyOf(h), dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
     if (words < 20 || words > 90) sbNote("state guide: opening answer is a 20-90 word passage", `${f} (${words})`);
-    if ((b.match(/<table/g) ?? []).length < 2) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    // a state with no full city guide (Dec 18) has the shared filings' table alone, and says the local ones come on top
+    const statewide = !/id="cities"[^>]*>[\s\S]*?<table/.test(b.slice(b.indexOf('id="cities"') - 1 >= 0 ? b.indexOf('id="cities"') : b.length));
+    if ((b.match(/<table/g) ?? []).length < (statewide ? 1 : 2)) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    if (statewide && !/Local filings depend on the address and come on top of these\./.test(b)) sbNote("state guide: one with no city table says the local filings come on top", f);
+    if (statewide && /\bcount(y|ies)\b/i.test(dek)) sbNote("state guide: one with no city table never says county (Louisiana has parishes, Alaska boroughs)", f);
     if (!/<a href="\/guides\/[^/"]+\/[^/"]+\.html">/.test(b)) sbNote("state guide: links to its city guides", f);
     const alt = (h.match(/<link rel="alternate" hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
     if (!alt || !existsSync(fileFor(alt))) sbNote("state guide: has its Chinese page", f);
@@ -305,6 +319,28 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     if (m.has(ti)) sameTitle.push(`${f} = ${m.get(ti)}`); else m.set(ti, f);
   }
   check("no two indexed guide pages in a language share a title", sameTitle.length === 0, `${sameTitle.length}: ${sameTitle.slice(0, 4).join(" | ")}`);
+  // Dec 17: the plan box under every page opened "This guide covers the city", on a state's page, a form's and an answer's too
+  const cityLine = [...pages.keys()].filter(f => /^site\/guides\/(states|forms|answers|business|permits)\//.test(f) && /This guide covers the city/.test(pages.get(f)));
+  check("only a city's pages say the guide covers the city", !cityLine.length, `${cityLine.length}: ${cityLine.slice(0, 3).join(" | ")}`);
+  // Dec 18: a form page's title is what a person types. Until then it led with the form's official name: half the
+  // English ones ran past 87 characters, 117 were cut off mid-name ("Food handler card (Rules of the Albuquerque Food
+  // Service and Retail Ordinance, Part 16(B), each food…: how to file it") and 328 put a state's name in lower case
+  // ("How to file the washington business license").
+  {
+    const un = x => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const ft = [...pages].filter(([f]) => /^site\/guides\/forms\/[^/]+\.html$/.test(f)).map(([f, h]) => [f, un((h.match(/<title>([^<]*) \| Placetta<\/title>/) ?? [])[1] ?? "")]);
+    const len = ft.map(([, x]) => x.length).sort((a, b) => a - b), median = len[len.length >> 1];
+    check(`form titles: the middle one fits a result line (${median} characters)`, median <= 68, median);
+    const cut = ft.filter(([, x]) => x.includes("…"));
+    check("form titles: almost none is cut off", cut.length <= 3, `${cut.length}: ${cut.slice(0, 3).map(x => x[0]).join(" | ")}`);
+    const low = ft.filter(([, x]) => /^[a-z]/.test(x) || /^How to file the [a-z]/.test(x));
+    check("form titles: none starts in lower case or lowers a proper noun", !low.length, low.slice(0, 3).map(x => x.join(": ")).join(" | "));
+    const cite = ft.filter(([, x]) => /^[^:]*\b(Ordinance|Part \d+\(|\d+ M\.R\.S\.|§)/.test(x));
+    check("form titles: none leads with a statute's citation", !cite.length, cite.slice(0, 3).map(x => x.join(": ")).join(" | "));
+    const zt = [...pages].filter(([f]) => /^site\/guides\/zh\/forms\/[^/]+\.html$/.test(f)).map(([f, h]) => [f, un((h.match(/<title>([^<]*) \| Placetta<\/title>/) ?? [])[1] ?? "")]);
+    const enFirst = zt.filter(([, x]) => /^[A-Za-z][A-Za-z ,.'()/&-]{24,}[：:]/.test(x));
+    check("Chinese form titles lead with the Chinese name, not the form's English one", !enFirst.length, `${enFirst.length}: ${enFirst.slice(0, 3).map(x => x.join(": ")).join(" | ")}`);
+  }
   // Until Dec 9 (bug hunt): Los Angeles County's and Orange County's air permit pages shared a description; 40 Chinese
   // form pages had a title with no Chinese in it, cut off after the form's long English name; and 102 form pages in each
   // language said "Where it applies: ORC" (or LOU, SNHD, MOCO, JAL, EU, BD, CA-ON, CH-BE), a library code where a place's name goes.
@@ -696,6 +732,105 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
 });
 
+// Placetta for government stays short (the founder, 2026-12-16: "make it shorter. instead of so long. short, sharp,
+// concise", an hour after a re-pitch that added three parts to thirteen and took none away). Seven parts in each
+// language, a form of four required boxes, and the questions in its structured data are the questions on the page.
+group("the government page is short", () => {
+  const h = read("site/government.html");
+  for (const l of ["en", "zh"]) {
+    const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
+    const parts = (art.match(/<section\b/g) ?? []).length, need = (art.match(/<input[^>]* required>/g) ?? []).length, qs = (art.match(/<details>/g) ?? []).length;
+    check(`${l}: seven parts at most`, at > 0 && parts > 3 && parts <= 7, `${parts} sections`);
+    check(`${l}: the hero's box and four boxes on the form are all a buyer must fill`, need === 5, `${need} required`);
+    check(`${l}: seven questions at most`, qs > 0 && qs <= 7, `${qs} questions`);
+  }
+  const ld = [...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "FAQPage");
+  const en = h.slice(h.indexOf('<article data-block="en"'), h.indexOf("</article>")), shown = [...en.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1].replace(/&amp;/g, "&"));
+  check("the questions in the structured data are the ones on the page", !!ld && ld.mainEntity.length === shown.length && ld.mainEntity.every((q, i) => q.name === shown[i]), `${ld?.mainEntity.length} listed, ${shown.length} shown`);
+});
+
+// The services page: sixteen services in each language, each with its own picture, and every picture is in the repo
+// (the founder, 2026-12-16: "for each of the 16 services add a custom designed emoji").
+group("the services page shows sixteen services, each with its own picture", () => {
+  const h = read("site/services.html");
+  for (const l of ["en", "zh"]) {
+    const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
+    const pics = [...art.matchAll(/<li><img src="\/img\/services\/([a-z]+)\.webp" alt="" width="320" height="320"/g)].map(m => m[1]);
+    check(`${l}: sixteen services, sixteen different pictures`, pics.length === 16 && new Set(pics).size === 16, `${pics.length} pictures, ${new Set(pics).size} different`);
+    check(`${l}: every picture is in site/img/services`, pics.every(p => existsSync(`site/img/services/${p}.webp`)), pics.filter(p => !existsSync(`site/img/services/${p}.webp`)).join(", "));
+  }
+});
+
+// Dec 18: the answers in German, French, Greek, Italian and Spanish for businesses entering the US
+// (scripts/guides-world.mts). A search engine shows each reader the page in their language only if every version names
+// every other and is named back; the opening is the answer; every link out is the agency's own; no English is left on the
+// page but the official names; and the engines can find them all (their own sitemap, llms-full.txt).
+group("the answers in five more languages: each names every other, answers first, links only agencies", () => {
+  const LANGS = ["de", "fr", "el", "it", "es"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
+  const map = read("site/sitemaps/guides-languages.xml"), full = read("site/llms-full.txt");
+  const altsOf = h => Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]));
+  let answers = 0;
+  for (const l of LANGS) {
+    check(`${l}: a hub`, pages.has(`site/guides/${l}/index.html`));
+    const files = [...pages.keys()].filter(f => f.startsWith(`site/guides/${l}/`) && !f.endsWith("index.html") && f.endsWith(".html"));
+    check(`${l}: ten answers`, files.length === 10, files.length);
+    for (const f of [...files, `site/guides/${l}/index.html`]) {
+      const h = pages.get(f), b = bodyOf(h), url = urlFor(f), alts = altsOf(h);
+      if (!h.startsWith(`<!doctype html>\n<html lang="${l}">`)) note("the page says its language", f);
+      if (linkOf(h, "canonical") !== url) note("canonical is the page itself", f);
+      if (alts[l] !== url) note("names itself among the alternates", f);
+      if (!map.includes(`<loc>${url}</loc>`) || !full.includes(url)) note("in its sitemap and llms-full.txt", f);
+      for (const x of LANGS) if (!alts[x]) note(`names its ${x} version`, f);
+      // every alternate is a real page that names this one back
+      for (const [code, href] of Object.entries(alts)) {
+        if (code === "x-default" || /^zh-(HK|TW|MO)$/.test(code)) continue;
+        const g = fileFor(href); if (!existsSync(g)) { note("every alternate exists", `${f} ${code}`); continue; }
+        if (!read(g).includes(`hreflang="${l}" href="${url}"`)) note("every alternate names it back", `${f} <- ${g}`);
+      }
+      if (f.endsWith("index.html")) continue;
+      answers++;
+      if (!alts.en || !alts["zh-CN"] || alts["x-default"] !== alts.en) note("an answer names its English and Chinese page, English as x-default", f);
+      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
+      if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
+      const out = [...b.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith(ORIGIN) && !/rel="sponsored/.test(b.slice(b.indexOf(u) - 5, b.indexOf(u) + u.length + 40)));
+      const sponsored = new Set([...b.matchAll(/<a href="(https?:\/\/[^"]+)" rel="sponsored/g)].map(m => m[1]));
+      if (out.filter(u => !sponsored.has(u)).some(u => !/^https:\/\/([a-z0-9-]+\.)*(gov|fda\.gov)\//.test(u))) note("every link out is an agency's own (.gov)", `${f} ${out.filter(u => !sponsored.has(u) && !/\.gov\//.test(u)).slice(0, 2).join(" ")}`);
+      const text = strip(b);
+      for (const en of ["Get my plan", "The agency's site", "Sponsored by", "Questions and answers", "Updated ", "Free to start"]) if (text.includes(en)) note("no English words left on the page", `${f}: ${en}`);
+    }
+    // the facts are the library's: the trademark fee and the 5472 penalty, in each language's own number format
+    const tm = files.find(f => /marke|marque|marchio|marca|sima/.test(f)), f5472 = files.find(f => /5472/.test(f));
+    check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
+    check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
+  }
+  check(`${answers} answers in five languages`, answers === 50, answers);
+  // Greek was drawn by the device's fallback font until Inter's greek face was served (2026-12-18): on a device whose
+  // fallback lacks it the accents stood apart from their letters. Every letter of every page here is in a face we serve.
+  const ranges = [...read("site/fonts/fonts.css").matchAll(/font-family: 'Inter';[\s\S]*?unicode-range: ([^;]+);/g)].flatMap(m => m[1].split(",").map(r => r.trim().replace(/^U\+/, "").split("-").map(x => parseInt(x, 16)))).map(([a, b]) => [a, b ?? a]);
+  const uncovered = new Set();
+  for (const l of LANGS) for (const c of strip(bodyOf(pages.get(`site/guides/${l}/index.html`)))) { const n = c.codePointAt(0); if (n > 0x7f && /\p{L}/u.test(c) && !ranges.some(([a, b]) => n >= a && n <= b)) uncovered.add(`${l}:${c}`); }
+  check("every letter on the five languages' pages is in a face the site serves (Inter's greek included)", uncovered.size === 0, [...uncovered].slice(0, 12).join(" "));
+  // and the English and Chinese answers they translate name them, in every script
+  for (const en of ["us-trademark-for-foreign-companies", "fda-food-facility-registration", "de-minimis-800-exemption-status"])
+    for (const dir of ["answers", "zh/answers", "zh-hant/answers"]) {
+      const f = `site/guides/${dir}/${en}.html`, alts = pages.has(f) ? altsOf(pages.get(f)) : {};
+      check(`${dir}/${en} names the five languages`, LANGS.every(x => alts[x]), Object.keys(alts).join(","));
+    }
+  for (const [k, fs] of Object.entries(bad)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
+});
+
+// The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
+// thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
+// rows are counted against the links here.
+group("the footer's links fit two columns on a phone", () => {
+  const css = read("site/landing.css"), rows = +(/\.flinks\{display:grid!important;[^}]*grid-template-rows:repeat\((\d+),auto\);grid-auto-flow:column/.exec(css)?.[1] ?? 0);
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), at = h.indexOf('<div class="flinks">'), box = h.slice(at, h.indexOf('<div class="fcomp"', at));
+    const n = (box.match(/<(?:a|button|span)\b/g) ?? []).length;
+    check(`${f}: ${n} links in ${rows} rows of two columns`, at > 0 && n > 8 && rows > 0 && n <= rows * 2, `${n} links, ${rows} rows`);
+  }
+});
+
 // One template for every customer story (the founder, 2026-12-09: "use same layout/style for all case studies pages.
 // like anthropic"): each page under site/customers/ has the cover, the facts row, the two parts and the related row,
 // and the related row holds four stories, so it never leaves one tile alone (a sixth story left five, Dec 9). A story
@@ -709,6 +844,19 @@ group("every customer story is on one template, with a full related row", () => 
     check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
   }
   const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
+});
+
+// The legal pages' bare rules reach into every page that loads legal.css (LESSONS, 2026-12-16, the visas page): an
+// <article> inside a wide page takes the documents' 56px and 72px of padding, a <ul> laid out with flex runs as a
+// column with an 8px gap, and a <b> in a line takes the documents' ink. A wide page holds its two language articles and
+// no other, and a list the visas page lays out with flex says which way it runs.
+group("a wide page keeps clear of the legal pages' bare rules", () => {
+  for (const f of ["site/government.html", "site/visas.html"]) {
+    const n = (read(f).match(/<article\b/g) || []).length;
+    check(`${f}: its two language articles and no other`, n === 2, n);
+  }
+  const loose = [...read("site/visas.css").matchAll(/([^{}]*\bul\b[^{}]*)\{([^}]*display:flex[^}]*)\}/g)].filter(m => !/flex-direction/.test(m[2])).map(m => m[1].trim());
+  check("visas.css: a list laid out with flex states its direction", !loose.length, loose.join(" | "));
 });
 
 for (const r of results) console.log("  " + r);

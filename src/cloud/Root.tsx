@@ -23,6 +23,7 @@ import { applyTheme, readTheme } from "../hooks";
 import type { HqRow } from "../hq";
 import { firstPlanClock } from "../plan/prefill";
 import { ownWords, parsePlace, placeLabel, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
+import { placeGuess } from "../forms/world";
 import { firstWorkspace } from "../plan/start";
 import { MoreStep } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
@@ -565,7 +566,15 @@ function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCance
   const [mode, setMode] = useState<"plan" | "existing">("plan");
   const read = readLine(line);
   const sellNow = f.sell || read.sell || (line.trim() && !read.sell ? "other" : "");
-  const placeNow = f.place || read.place;
+  // the place as typed, then as read: a slip of the finger is read as the place meant ("Toronot" is Toronto, "Flushng"
+  // is Flushing), on the device, as they type (src/forms/world.ts, placeGuess). When the reading was a guess, the line
+  // below asks once, with one tap to keep it, take the next likeliest place or type another; the guess holds unanswered.
+  const placeTyped = f.place || read.place;
+  const guess = useMemo(() => (placeTyped.trim() ? placeGuess(placeTyped) : null), [placeTyped]);
+  const placeNow = guess?.text ?? placeTyped;
+  const [placeOk, setPlaceOk] = useState("");
+  const [placeEdit, setPlaceEdit] = useState(false);
+  const askPlace = !!guess && !guess.sure && placeOk !== placeNow && !placeEdit;
   // their own words for what it is ("Hot pot restaurant", "奶茶店"), so Odelia knows exactly what she's licensing
   const own = ownWords(line);
   const otherNow = f.other || (sellNow === "other" ? own : "");
@@ -759,15 +768,22 @@ function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, onCance
         {line.trim() && (
           <p className="onb-read" aria-live="polite">
             {what ? <span><I.check />{what}</span> : <span className="miss">{L(B("What kind of business?", "什么类型的业务？"))}</span>}
-            {parsed || (placeNow && f.state) ? <span><I.check />{placeLabel(placeNow)}{!parsed && f.state ? `, ${f.state}` : ""}</span> : <span className="miss">{L(B("Which city? With its state or country", "哪个城市？请附上所在的州或国家"))}</span>}
+            {parsed || (placeNow && f.state) || askPlace ? <span><I.check />{guess?.label ?? placeLabel(placeNow)}{!parsed && f.state ? `, ${f.state}` : ""}{askPlace && "?"}</span> : <span className="miss">{L(B("Which city? With its state or country", "哪个城市？请附上所在的州或国家"))}</span>}
+            {askPlace && guess && (
+              <span className="onb-ask">
+                <button type="button" className="chip" onClick={() => { setF({ ...f, place: placeNow }); setPlaceOk(placeNow); }}>{L(B("Yes", "是"))}</button>
+                {guess.alt && <button type="button" className="chip" onClick={() => { setF({ ...f, place: guess.alt!.text }); setPlaceOk(guess.alt!.text); }}>{guess.alt.label}</button>}
+                <button type="button" className="chip" onClick={() => { setF({ ...f, place: placeNow }); setPlaceEdit(true); }}>{L(B("Another place", "其他地点"))}</button>
+              </span>
+            )}
             {streetNow && <span><I.check />{streetNow}</span>}
             {whenNow === 3 && <span><I.check />{L(B("Already open", "已开业"))}</span>}
           </p>
         )}
-        {line.trim() && !read.place && !f.place && (
+        {line.trim() && ((!read.place && !f.place) || placeEdit) && (
           <label className="q">
             <span>{L(B("City and state", "城市和州"))}</span>
-            <SuggestInput id="onb-place" lang={lang} value={f.place} onValue={v => setF({ ...f, place: v })} source={placeSrc} placeholder="Flushing, NY" />
+            <SuggestInput id="onb-place" lang={lang} value={f.place} onValue={v => { setF({ ...f, place: v }); setPlaceOk(v); }} source={placeSrc} placeholder="Flushing, NY" />
           </label>
         )}
         {needState && (
@@ -1012,16 +1028,13 @@ export function CloudRoot() {
       // store plan, before anything else. Inside a workspace's notice it opens, and says until when.
       const pay = await api.paywallStatus(row.id);
       if (!pay.paid) { setPhase({ k: "pay", email: me.email, row, rows, pending: backFromCheckout, hq }); return; }
-      if (pay.grace_until && !notice) notice = lang === "zh"
-        ? `本工作区可免费使用 Odelia 至 ${pay.grace_until.slice(5, 7).replace(/^0/, "")} 月 ${pay.grace_until.slice(8).replace(/^0/, "")} 日。之后请开通门店方案（设置 > 账单）。`
-        : `Odelia stays free for this workspace until ${new Date(pay.grace_until + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })}. After that she works on the store plan: start it in Settings, Billing.`;
       const [audit, billing, filings, docs, integrations, logins, terms] = await Promise.all([
         api.listAudit(row.id), api.getBilling(row.id), api.listFilings(row.id), api.listDocs(row.id), api.listIntegrations(row.id), api.listLogins(row.id),
         api.termsStatus().catch(() => null),
       ]);
       setPhase({ k: "app", s: {
         me, role: row.role, wsId: row.id, initial: normalize(row.name, row.state), audit, billing, filings, docs, integrations, logins,
-        workspaces: rows.map(r => ({ id: r.id, name: r.name })), hq, terms, notice, approval: row.id === params.get("ws") ? params.get("approval") ?? undefined : undefined,
+        workspaces: rows.map(r => ({ id: r.id, name: r.name })), hq, terms, notice, graceUntil: pay.grace_until ?? undefined, approval: row.id === params.get("ws") ? params.get("approval") ?? undefined : undefined,
         // a filled form from a text or chat (src/forms/versions.ts): its short link's token
         form: row.id === params.get("ws") ? params.get("f") ?? undefined : undefined,
         switchTo: id => void open(id),

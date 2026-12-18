@@ -1,0 +1,475 @@
+/* ==========================================================================
+   Trip by Tor — page layouts
+   ========================================================================== */
+
+/* ------------------------------------------------------------------ Hero */
+/* No photograph behind the search. The headline is serif ink on paper and
+   the product starts directly under it (DESIGN.md, "Surface"). The only
+   hero ground left is the solid ink panel (.hero-bg.plain). */
+.hero { position: relative; padding: 0 0 30px; }
+.hero-bg { position: absolute; inset: 0; background-size: cover; background-position: center 42%; }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,16,32,.42) 0%, rgba(10,16,32,.18) 46%, rgba(255,255,255,0) 78%); }
+/* A flat colour wash needs no photo scrim at all. */
+.hero-bg.plain::after { background: none; }
+/* A light sky needs no scrim — fade it into the page instead. */
+.hero-bg.sky::after { background: linear-gradient(180deg, rgba(255,255,255,0) 55%, rgba(255,255,255,.55) 85%, #fff 100%); }
+.hero-inner { position: relative; padding-top: 52px; }
+.hero-title {
+  font-family: var(--serif); font-size: clamp(34px, 5vw, 58px); line-height: 1.06; font-weight: 400; color: var(--text);
+  text-align: center; margin: 0 auto 30px; max-width: 20ch; letter-spacing: -.02em;
+}
+.hero-title.dark { color: var(--text); }
+
+/* Search widget ----------------------------------------------------------- */
+/* The tabs stand on the page; the fields are one white pill with one blue
+   action. Nothing else in the product is this shape, so it reads as the
+   device (DESIGN.md, "Components"). */
+.sw { background: none; }
+.sw-tabs { display: flex; gap: 4px; width: max-content; max-width: 100%; margin: 0 auto; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.sw-tabs::-webkit-scrollbar { display: none; }
+.sw-tab {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 10px 16px 12px; min-width: 84px; border-radius: var(--r);
+  font-size: var(--fs-base); font-weight: 500; color: var(--text-2); white-space: nowrap;
+}
+.sw-tab:hover { background: var(--surface-2); color: var(--text); }
+.sw-tab.active { color: var(--text); font-weight: 600; }
+.sw-tab.active::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 2px; height: 2px; background: var(--text); border-radius: 2px; }
+.sw-tab svg { width: 30px; height: 30px; }
+.sw-body { padding: 14px 0 0; }
+.sw-fields {
+  display: grid; gap: 0; align-items: stretch;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--pill);
+  box-shadow: var(--sh-2); padding: 7px;
+}
+.sw-fields > * { position: relative; }
+.sw-fields .field { border: 0; background: transparent; border-radius: var(--pill); padding: 8px 20px; min-height: 54px; }
+.sw-fields .field:hover { background: var(--surface-2); }
+.sw-fields .field.is-open, .sw-fields .field:focus-within { background: var(--surface); box-shadow: var(--sh-2); }
+.sw-fields .field:focus-visible, .sw-fields .field:has(:focus-visible) { box-shadow: var(--focus); }
+/* One hairline between segments; it steps aside for the segment in use. */
+.sw-fields > * + *:not(.sw-search)::before {
+  content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 1px; background: var(--line);
+  transition: opacity .15s;
+}
+.sw-fields > *:hover::before, .sw-fields > *:hover + *::before,
+.sw-fields > .is-open::before, .sw-fields > .is-open + *::before,
+.sw-fields > *:focus-within::before, .sw-fields > *:focus-within + *::before { opacity: 0; }
+/* Grid items default to min-width:auto and refuse to shrink below their
+   content, which pushes the whole row past a narrow viewport. */
+.sw-fields > * { min-width: 0; }
+.sw-search .btn { max-width: 100%; }
+.sw-fields.hotels  { grid-template-columns: 1.55fr 1.15fr 1.1fr auto; }
+.sw-fields.flights { grid-template-columns: 1fr 1fr 1.2fr 1fr auto; }
+.sw-fields.cars    { grid-template-columns: 1.3fr 1.3fr 1fr 1fr auto; }
+.sw-fields.things  { grid-template-columns: 2fr 1.4fr auto; }
+.sw-fields.cruises  { grid-template-columns: 1.25fr 1.4fr 1.1fr auto; }
+.sw-fields.packages { grid-template-columns: 1.1fr 1.35fr 1.15fr 1fr auto; }
+/* The swap button sits on the hairline between the two places, so the second one starts clear of it. */
+.sw-fields > div:has(> .sw-swap) + .field { padding-left: 32px; }
+.sw-search { align-self: center; padding-left: 8px; }
+.sw-search .btn { height: 54px; min-height: 54px; padding: 0 30px; }
+.sw-extra { display: flex; gap: 22px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 16px 4px 2px; }
+.sw-swap {
+  position: absolute; right: -14px; top: 50%; transform: translateY(-50%); z-index: 4;
+  width: 30px; height: 30px; border-radius: var(--pill); background: #fff; border: 1px solid var(--line-2);
+  display: flex; align-items: center; justify-content: center; color: var(--text-2); box-shadow: var(--sh-1);
+}
+.sw-swap:hover { background: var(--surface-2); }
+/* Radios and the class pill are different heights, so the row centres them
+   on one optical line rather than letting each sit where it lands. */
+.sw-triptype {
+  display: flex; align-items: center; gap: 18px; min-height: 34px;
+  padding: 0 22px 12px; flex-wrap: wrap;
+}
+.sw-triptype .cb { align-items: center; }
+
+/* compact variant used on results pages */
+.sw.compact .sw-body { padding: 0; }
+.sw.compact .sw-fields { box-shadow: var(--sh-1); padding: 5px; }
+.sw.compact .field { min-height: 46px; }
+.sw.compact .sw-search .btn { min-height: 46px; height: 46px; padding: 0 24px; }
+/* Scrolls away with the page — only the header stays pinned. Switch this to
+   `position: sticky; top: var(--sticky-top)` to make it follow again. */
+.sw-bar { position: relative; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); padding: 10px 0; }
+
+/* -------------------------------------------------------------- Sections */
+.sec { padding: 34px 0; }
+.sec-hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.sec-hd h2 { font-family: var(--serif); font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -.015em; }
+.sec-hd p { font-size: var(--fs-base); color: var(--text-2); margin-top: 4px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+
+/* promo banner: the warm panel, ink on oat, one dark button */
+.banner {
+  display: flex; align-items: center; gap: 18px; background: var(--oat); color: var(--text);
+  border-radius: var(--r-lg); padding: 18px 22px;
+}
+.banner-icon { width: 52px; height: 52px; flex: none; display: flex; align-items: center; justify-content: center; }
+.banner h3 { font-size: var(--fs-xl); font-weight: 700; }
+.banner p { font-size: var(--fs-base); color: var(--text-2); margin-top: 2px; }
+
+/* recent activity */
+.recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.recent-card { display: flex; gap: 14px; align-items: center; padding: 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); text-align: left; width: 100%; }
+.recent-card:hover { border-color: var(--line-2); text-decoration: none; }
+.recent-thumb { width: 74px; height: 62px; border-radius: var(--r); flex: none; background: var(--surface-2); display: flex; align-items: center; justify-content: center; color: var(--blue); }
+.recent-card b { font-size: var(--fs-base); font-weight: 600; display: block; }
+.recent-card span { font-size: var(--fs-sm); color: var(--muted); display: block; }
+/* ...except the thumb, which is a span too and centres its icon. */
+.recent-card .recent-thumb { display: flex; color: var(--blue); }
+
+/* promo cards */
+.promo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.promo h3 { font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 400; letter-spacing: -.01em; }
+.promo p { font-size: var(--fs-base); color: var(--text-2); }
+.promo .btn { margin-top: 6px; }
+
+/* category tiles */
+.tile { position: relative; border-radius: var(--r-lg); overflow: hidden; aspect-ratio: 4 / 5; display: block; }
+.tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.tile:hover img { transform: scale(1.05); }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.62)); }
+.tile b { position: absolute; left: 14px; bottom: 12px; z-index: 2; color: #fff; font-size: var(--fs-md); font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,.4); }
+
+/* destination cards */
+.dcard .carousel { aspect-ratio: 16 / 9; }
+.dcard-tag { position: absolute; top: 10px; left: 10px; z-index: 3; background: rgba(15,20,35,.78); color: #fff; padding: 4px 10px; border-radius: var(--r-sm); font-size: var(--fs-xs); font-weight: 600; }
+
+/* value props */
+.props { background: var(--surface-2); border-radius: var(--r-xl); padding: 40px 30px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.prop { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.prop h3 { font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 400; }
+.prop p { font-size: var(--fs-base); color: var(--text-2); max-width: 260px; }
+.prop .btn { margin-top: 6px; }
+
+/* credit-card / ad banner */
+.wide-banner { display: grid; grid-template-columns: 320px 1fr auto; align-items: center; gap: 24px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; text-align: left; width: 100%; }
+.wide-banner img { height: 170px; width: 100%; object-fit: cover; display: block; }
+.wide-banner h3 { font-family: var(--serif); font-size: var(--fs-2xl); font-weight: 600; letter-spacing: -.01em; color: var(--text); }
+.wide-banner:hover { text-decoration: none; }
+.wide-banner p { font-size: var(--fs-base); color: var(--text-2); margin-top: 4px; }
+.wide-banner .chev { padding-right: 24px; color: var(--text-2); display: flex; align-items: center; }
+.wide-banner-copy { padding: 20px 4px 20px 0; }
+.adslot { position: relative; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.ad-tag { position: absolute; left: 10px; bottom: 8px; font-size: 10px; color: var(--muted); background: rgba(255,255,255,.85); padding: 1px 5px; border-radius: 3px; }
+
+/* ---------------------------------------------------------------- Footer */
+.ftr-explore { padding: 34px 0 44px; }
+.ftr-explore h2 { font-family: var(--serif); font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -.015em; margin-bottom: 14px; }
+.ftr-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 24px; padding-top: 18px; }
+.ftr-links a { font-size: var(--fs-base); color: var(--text-2); }
+.ftr-group { background: var(--surface-2); padding: 40px 0 24px; }
+.ftr-brand { display: flex; align-items: center; gap: 9px; margin-bottom: 26px; }
+.ftr-cols { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+.ftr-cols h4 { font-size: var(--fs-md); font-weight: 700; color: var(--navy); margin-bottom: 12px; }
+.ftr-cols li { margin-bottom: 9px; }
+.ftr-cols a { font-size: var(--fs-base); color: var(--text-2); }
+.ftr-legal { border-top: 1px solid var(--line); margin-top: 32px; padding-top: 18px; font-size: var(--fs-xs); color: var(--text-2); }
+.ftr-help {
+  position: fixed; right: 20px; bottom: 20px; z-index: 55; display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid var(--line-2); border-radius: var(--pill); padding: 10px 18px;
+  box-shadow: var(--sh-2); font-weight: 600; color: var(--text);
+}
+.ftr-help:hover { background: var(--surface-2); }
+
+/* --------------------------------------------------------- Results page */
+.results { display: grid; grid-template-columns: 268px 1fr; gap: 28px; align-items: start; padding: 22px 0 60px; }
+.results.with-map { grid-template-columns: 268px 1fr 420px; }
+.filters { position: sticky; top: calc(var(--bar-top) + 16px); max-height: calc(100vh - var(--bar-top) - 32px); overflow-y: auto; padding-right: 6px; }
+.filters h3 { font-size: var(--fs-lg); font-weight: 600; }
+.fgroup { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.fgroup > h4 { font-size: var(--fs-base); font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+.fgroup .cb { padding: 6px 0; width: 100%; }
+.fgroup-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-base); font-weight: 700; margin-bottom: 12px; }
+.range { position: relative; height: 34px; margin: 6px 4px 0; }
+.range input[type=range] { position: absolute; inset: 0; width: 100%; margin: 0; background: none; pointer-events: none; appearance: none; height: 34px; }
+.range input[type=range]::-webkit-slider-thumb { pointer-events: all; appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); box-shadow: var(--sh-1); cursor: grab; }
+.range input[type=range]::-moz-range-thumb { pointer-events: all; width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid var(--blue); cursor: grab; }
+.range-track { position: absolute; top: 15px; left: 0; right: 0; height: 4px; border-radius: 4px; background: var(--surface-3); }
+.range-fill { position: absolute; top: 15px; height: 4px; border-radius: 4px; background: var(--blue); }
+.res-hd { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.res-hd > * { min-width: 0; }
+/* Sort + map controls must wrap on a narrow screen rather than push the row wide. */
+.res-hd .row { flex-wrap: wrap; }
+.res-hd select.input { max-width: 100%; }
+/* Same min-width:auto trap at page level: a grid column will not shrink below
+   its content unless told to, so a narrow viewport scrolls sideways. */
+.results > *, .co-layout > *, .prop-layout > *, .acct-layout > * { min-width: 0; }
+.rcard, .fl-card, .car-card, .trip-card, .room { min-width: 0; }
+/* And their children: a carousel's flex track has a large min-content width
+   (three full-width images), which otherwise inflates the grid track above the
+   card's own box. */
+.rcard > *, .fl-card > *, .car-card > *, .trip-card > *, .room > * { min-width: 0; }
+.res-hd h1 { overflow-wrap: anywhere; }
+.res-hd h1 { font-size: var(--fs-2xl); font-weight: 600; }
+.res-list { display: flex; flex-direction: column; gap: 16px; }
+.chips-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+.chip-x { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--pill); padding: 5px 8px 5px 12px; font-size: var(--fs-sm); font-weight: 500; }
+.chip-x button { display: flex; color: var(--text-2); }
+.map-panel { position: sticky; top: calc(var(--bar-top) + 16px); height: calc(100vh - var(--bar-top) - 32px); border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: #dfeaf3; }
+.map-svg { width: 100%; height: 100%; }
+.map-pin { cursor: pointer; }
+.map-pin rect { fill: #fff; stroke: var(--line-2); }
+.map-pin text { font: 600 11px var(--font); fill: var(--text); }
+.map-pin.on rect { fill: var(--navy); stroke: var(--navy); }
+.map-pin.on text { fill: #fff; }
+
+/* -------------------------------------------------------- Property page */
+.gallery { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 420px; border-radius: var(--r-lg); overflow: hidden; }
+.gallery > button { position: relative; overflow: hidden; background: var(--surface-3); }
+.gallery > button:first-child { grid-row: 1 / 3; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.gallery > button:hover img { transform: scale(1.04); }
+.gallery-more { position: absolute; right: 12px; bottom: 12px; background: rgba(255,255,255,.94); border-radius: var(--pill); padding: 7px 14px; font-size: var(--fs-sm); font-weight: 600; box-shadow: var(--sh-1); }
+.prop-layout { display: grid; grid-template-columns: 1fr 330px; gap: 34px; align-items: start; padding-bottom: 60px; }
+/* Share/save and badge rows wrap instead of widening the page on small screens. */
+.prop-layout .row, .prop-layout .row-between { flex-wrap: wrap; }
+.book-card { position: sticky; top: calc(var(--bar-top) + 16px); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--sh-1); }
+.amen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px; }
+.amen-grid li { display: flex; gap: 10px; align-items: center; font-size: var(--fs-base); }
+.amen-grid svg { color: var(--text-2); flex: none; }
+.room {
+  display: grid; grid-template-columns: 220px 1fr 220px; gap: 18px; border: 1px solid var(--line);
+  border-radius: var(--r-lg); overflow: hidden; align-items: stretch;
+}
+.room img { width: 100%; height: 100%; min-height: 170px; object-fit: cover; }
+.room-mid { padding: 16px 0; display: flex; flex-direction: column; gap: 8px; }
+.room-right { padding: 16px 18px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 8px; text-align: right; background: var(--surface-2); }
+.rev-summary { display: grid; grid-template-columns: 200px 1fr; gap: 30px; align-items: start; }
+.rev-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; }
+.rev-card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px; }
+.rev-avatar { width: 38px; height: 38px; border-radius: var(--pill); background: var(--surface-3); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-2); }
+.big-score { font-size: 44px; font-weight: 700; line-height: 1; color: var(--green); }
+.sticky-nav { position: sticky; top: var(--bar-top); background: var(--bg); z-index: 40; border-bottom: 1px solid var(--line); }
+/* The section nav sticks below the header, so jumped-to sections must clear
+   both. --sticky-nav-h is measured at runtime alongside the other offsets. */
+.prop-layout section[id^="sec-"] { scroll-margin-top: calc(var(--bar-top) + var(--sticky-nav-h, 0px) + 16px); }
+.res-list { scroll-margin-top: calc(var(--sticky-top) + 16px); }
+
+/* ------------------------------------------------------------- Checkout */
+.co-layout { display: grid; grid-template-columns: 1fr 380px; gap: 34px; align-items: start; padding: 24px 0 70px; }
+.co-card { border: 1px solid var(--line); border-radius: var(--r-lg); padding: 22px; margin-bottom: 20px; }
+.co-card h2 { font-size: var(--fs-xl); margin-bottom: 4px; }
+.co-summary { position: sticky; top: calc(var(--sticky-top) + 16px); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--sh-1); }
+.co-summary-top { display: flex; gap: 14px; padding: 18px; border-bottom: 1px solid var(--line); }
+.co-summary-top img { width: 84px; height: 74px; border-radius: var(--r-sm); object-fit: cover; flex: none; }
+.co-step { display: flex; align-items: center; gap: 10px; font-size: var(--fs-base); }
+.co-step i { width: 24px; height: 24px; border-radius: var(--pill); background: var(--surface-3); color: var(--text-2); display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: 700; font-size: var(--fs-xs); }
+.co-step.on i { background: var(--blue); color: #fff; }
+.co-step.done i { background: var(--green); color: #fff; }
+.co-steps { display: flex; gap: 18px; flex-wrap: wrap; padding: 16px 0; }
+.pay-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 10px; margin-top: 10px; }
+.pay-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 6px;
+  border: 1px solid var(--line-2); border-radius: var(--r); background: #fff;
+  font-size: var(--fs-xs); font-weight: 600; color: var(--text-2); transition: border-color .12s, box-shadow .12s;
+}
+.pay-tile:hover { border-color: var(--text-2); }
+.pay-tile.on { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); background: var(--blue-tint); color: var(--blue-active); }
+.paycard { display: flex; align-items: center; gap: 12px; border: 1px solid var(--line-2); border-radius: var(--r); padding: 14px; cursor: pointer; }
+.paycard.on { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); background: var(--blue-tint); }
+
+/* ---------------------------------------------------------------- Trips */
+.trip-card { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; display: grid; grid-template-columns: 210px 1fr auto; gap: 0; }
+.trip-card img { width: 100%; height: 100%; min-height: 160px; object-fit: cover; }
+.trip-mid { padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.trip-right { padding: 18px; display: flex; flex-direction: column; gap: 8px; justify-content: center; border-left: 1px solid var(--line); min-width: 210px; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: 700; padding: 4px 10px; border-radius: var(--pill); }
+.status.upcoming { background: var(--blue-tint); color: var(--blue-active); }
+.status.completed { background: var(--surface-3); color: var(--text-2); }
+.status.cancelled { background: var(--danger-tint); color: var(--danger); }
+
+/* ------------------------------------------------------ Flights / cars */
+.fl-card { display: grid; grid-template-columns: 1fr 210px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.fl-main { padding: 18px; display: flex; flex-direction: column; gap: 16px; }
+.fl-leg { display: grid; grid-template-columns: 46px 1fr; gap: 14px; align-items: center; }
+.fl-logo { width: 40px; height: 40px; border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: var(--fs-sm); }
+.fl-times { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; }
+.fl-time b { font-size: var(--fs-lg); font-weight: 700; display: block; }
+.fl-time span { font-size: var(--fs-sm); color: var(--muted); }
+.fl-path { text-align: center; }
+.fl-line { position: relative; height: 2px; background: var(--line-2); margin: 6px 0; }
+.fl-line::before, .fl-line::after { content: ""; position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); }
+.fl-line::before { left: 0; } .fl-line::after { right: 0; }
+.fl-stop { position: absolute; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); transform: translateX(-50%); }
+.fl-right { border-left: 1px solid var(--line); padding: 18px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; background: var(--surface-2); text-align: center; }
+.car-card { display: grid; grid-template-columns: 240px 1fr 200px; border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.car-card img { width: 100%; height: 100%; min-height: 165px; object-fit: cover; background: var(--surface-2); }
+
+/* --------------------------------------------------------- Account etc. */
+.acct-layout { display: grid; grid-template-columns: 240px 1fr; gap: 34px; align-items: start; padding: 26px 0 70px; }
+.side-nav { position: sticky; top: calc(var(--sticky-top) + 16px); display: flex; flex-direction: column; gap: 2px; }
+.side-nav a { padding: 11px 14px; border-radius: var(--r); color: var(--text); font-weight: 500; text-decoration: none !important; }
+.side-nav a:hover { background: var(--surface-2); }
+.side-nav a.on { background: var(--blue-tint); color: var(--blue-active); font-weight: 600; }
+/* List-your-property — earnings first, form second. */
+.lp-hero { display: grid; grid-template-columns: 1.05fr .95fr; gap: 40px; align-items: center; padding-bottom: 40px; }
+.lp-calc { padding: 22px 24px; }
+.lp-est { font-size: 40px; font-weight: 600; margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.lp-est-per { font-family: var(--font); font-size: var(--fs-md); font-weight: 400; color: var(--muted); }
+.lp-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.lp-step { display: flex; gap: 12px; align-items: flex-start; }
+.lp-step-n {
+  width: 28px; height: 28px; flex: none; border-radius: var(--pill);
+  background: var(--blue-tint); color: var(--blue); font-weight: 700; font-size: var(--fs-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+@media (max-width: 900px) {
+  .lp-hero { grid-template-columns: 1fr; gap: 24px; }
+  .lp-steps { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) { .lp-steps { grid-template-columns: 1fr; } }
+
+/* Rewards hero — the member's card, floating on the brand wash. */
+.rw-hero { position: relative; overflow: hidden; border-radius: var(--r-lg); color: #fff; background: var(--grad-brand); }
+.rw-hero-in { display: flex; align-items: center; gap: 32px; padding: 28px; }
+.rw-card { flex: 0 0 auto; transform: rotate(4deg); filter: var(--sh-float); }
+.rw-card svg { display: block; }
+@media (max-width: 1100px) { .rw-card { display: none; } }
+
+/* The featured membership plan: a navy ring and a full badge — emphasis
+   without freelance elevation, and blue stays reserved for the one CTA. */
+.plan-featured { border: 2px solid var(--navy); overflow: visible; }
+
+.tier-bar { display: flex; align-items: center; gap: 4px; margin: 16px 0; }
+.tier-seg { flex: 1; height: 8px; border-radius: var(--pill); background: var(--surface-3); }
+.tier-seg.on { background: var(--blue); }
+.auth-wrap { max-width: 460px; margin: 44px auto 90px; }
+.auth-card { border: 1px solid var(--line); border-radius: var(--r-xl); padding: 28px; }
+.auth-hd { margin-bottom: 22px; }
+.auth-hd h1 {
+  font-family: var(--serif); font-size: 30px; font-weight: 400;
+  letter-spacing: -.01em; line-height: 1.15;
+}
+.auth-hd p { font-size: var(--fs-base); color: var(--text-2); margin-top: 8px; }
+
+/* What an account is actually for, stated once, under the card. */
+.auth-perks { display: grid; gap: 18px; margin: 28px 4px 0; }
+.auth-perks li { display: flex; gap: 12px; align-items: flex-start; }
+.auth-perks svg { flex: none; width: 26px; height: 26px; }
+.auth-perks b { display: block; font-size: var(--fs-base); font-weight: 600; }
+.auth-perks span { display: block; font-size: var(--fs-sm); color: var(--text-2); margin-top: 2px; }
+
+/* ------------------------------------------------------------ Responsive */
+@media (max-width: 1180px) {
+  .results.with-map { grid-template-columns: 268px 1fr; }
+  .results.with-map .map-panel { display: none; }
+}
+@media (max-width: 1000px) {
+  .prop-layout, .co-layout { grid-template-columns: 1fr; }
+  .book-card, .co-summary { position: static; }
+  /* Three stay three until they stack: two columns left the third card alone on its row. */
+  .grid-3, .props { gap: 16px; }
+  .props { padding: 32px 20px; }
+  .grid-5 { grid-template-columns: repeat(3, 1fr); }
+  .amen-grid { grid-template-columns: 1fr 1fr; }
+  .room { grid-template-columns: 180px 1fr; }
+  .room-right { grid-column: 1 / -1; text-align: left; }
+  .ftr-cols, .ftr-links { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 860px) {
+  .sw-fields.hotels, .sw-fields.flights, .sw-fields.cars, .sw-fields.things,
+  .sw-fields.cruises, .sw-fields.packages { grid-template-columns: 1fr 1fr; }
+  .sw-search { grid-column: 1 / -1; padding-left: 0; }
+  .sw-search .btn { width: 100%; }
+  /* Stacked, the pill is a card and each segment is its own soft cell. */
+  .sw-fields, .sw.compact .sw-fields { border-radius: var(--r-xl); padding: 10px; gap: 8px; }
+  .sw-fields .field { background: var(--surface-2); border-radius: var(--r); padding: 8px 12px; }
+  .sw-fields .field.is-open, .sw-fields .field:focus-within { box-shadow: inset 0 0 0 1.5px var(--blue); }
+  .sw-fields > *::before { display: none; }
+  .sw-fields > div:has(> .sw-swap) + .field { padding-left: 22px; }
+  .sw-fields.hotels > :first-child, .sw-fields.cruises > :first-child { grid-column: 1 / -1; }
+  .sw-triptype { padding: 0 4px 12px; }
+  /* The rail runs past the edge here, so it fades where it is clipped and
+     its last tab stops short of the fade. */
+  .sw-tabs { padding-right: 28px;
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent); }
+  .results, .results.with-map { grid-template-columns: 1fr; }
+  .filters { position: static; max-height: none; display: none; }
+  .filters.open { display: block; }
+  .gallery { grid-template-columns: 1fr 1fr; height: 300px; }
+  .gallery > button:first-child { grid-column: 1 / -1; grid-row: auto; }
+  .gallery > button:nth-child(n+4) { display: none; }
+  .trip-card, .fl-card, .car-card { grid-template-columns: 1fr; }
+  .trip-right, .fl-right { border-left: 0; border-top: 1px solid var(--line); }
+  .acct-layout { grid-template-columns: 1fr; }
+  .side-nav { position: static; flex-direction: row; overflow-x: auto; }
+  .rev-summary { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+  /* Stacked: the art runs edge to edge, the copy gets its own margins back,
+     and the chevron retires rather than dangling under the text. */
+  .wide-banner { grid-template-columns: 1fr; }
+  .wide-banner img { height: 190px; }
+  .wide-banner-copy { padding: 18px 20px 20px; }
+  .wide-banner .chev { display: none; }
+  .grid-3, .grid-4, .grid-2, .props, .amen-grid, .rev-cats { grid-template-columns: 1fr; }
+  .grid-5 { grid-template-columns: 1fr 1fr; }
+  /* An odd tile out takes the full row as a wide picture instead of sitting alone beside a gap. */
+  .grid-5 > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+  .sec-hd { flex-direction: column; align-items: flex-start; }
+  .hide-sm { display: none !important; }
+  .brand-name em { display: none; }
+  .banner { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 520px) {
+  .hdr-inner { gap: 2px; }
+  .hdr-btn[data-menu="shop"] { display: none; }
+  .brand-name { font-size: 17px; }
+  .hdr-btn { padding: 0 8px; }
+  .hero-inner { padding-top: 28px; }
+}
+
+/* ==========================================================================
+   AI search toggle (home) — the Airbnb pattern on the paper-and-ink system.
+   A slim ink bar carries one switch. Off (default): the structured pill is the
+   hero. On: Tor's conversational bar leads and the product tabs become a pill
+   row below it. The tabs are never duplicated — the same .sw-tabs is restyled
+   and the fields are hidden (home.js wires the switch; the icons are untouched).
+   ========================================================================== */
+.ai-bar { background: var(--navy); }
+.ai-bar-in {
+  position: relative; max-width: var(--page); margin: 0 auto;
+  padding: 11px 24px; display: flex; align-items: center; justify-content: center; gap: 16px;
+}
+.ai-bar-tx { color: #fff; font-weight: 600; font-size: 15px; line-height: 1.3; text-align: center; }
+.ai-switch {
+  position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+  display: inline-flex; align-items: center; gap: 9px; background: none; border: 0; padding: 4px; cursor: pointer;
+}
+.ai-switch-lb { color: var(--inverse-muted); font-weight: 600; font-size: 13px; min-width: 20px; text-align: right; transition: color .18s; }
+.ai-switch-tr { position: relative; width: 44px; height: 26px; border-radius: var(--pill); background: rgba(255, 255, 255, .26); transition: background .18s; }
+.ai-switch-kn { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .35); transition: transform .18s; }
+.ai-switch[aria-checked="true"] .ai-switch-tr { background: var(--blue); }
+.ai-switch[aria-checked="true"] .ai-switch-kn { transform: translateX(18px); }
+.ai-switch[aria-checked="true"] .ai-switch-lb { color: #fff; }
+.ai-switch:focus-visible { outline: none; }
+.ai-switch:focus-visible .ai-switch-tr { box-shadow: 0 0 0 3px rgba(255, 255, 255, .55); }
+
+/* Off: the conversational bar is put away; the structured search is the hero. */
+.hero:not(.ai-on) .tor-hero { display: none; }
+
+/* On: the conversational bar leads, the fields step aside, the tabs become a pill row. */
+.hero.ai-on .tor-hero { margin-top: 30px; box-shadow: var(--sh-2); }
+.hero.ai-on .tor-hero input { font-size: 16px; }
+.hero.ai-on .sw { background: none; }
+.hero.ai-on .sw-body { display: none; }
+.hero.ai-on .sw-tabs {
+  background: var(--surface-2); border-radius: var(--pill); padding: 5px; gap: 2px;
+  width: max-content; max-width: 100%; margin: 18px auto 0; mask-image: none; -webkit-mask-image: none;
+}
+.hero.ai-on .sw-tab { border-radius: var(--pill); padding: 8px 15px; }
+.hero.ai-on .sw-tab.active { background: var(--surface); box-shadow: var(--sh-1); color: var(--text); }
+.hero.ai-on .sw-tab.active::after { display: none; }
+
+@media (max-width: 560px) {
+  .ai-bar-in { flex-direction: column; gap: 8px; padding: 10px 16px 12px; }
+  .ai-bar-tx { font-size: 14px; }
+  .ai-switch { position: static; transform: none; }
+}

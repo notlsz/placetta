@@ -30,13 +30,10 @@ const FORMATION_TEACH_FIRST = ["efile.sunbiz.org", "file.dos.pa.gov", "egov.mary
   "business.sos.ok.gov", "business.sos.ri.gov", "tncab.tnsos.gov", "bizfilings.vermont.gov", "wyobiz.wyo.gov",
   "webservices.sos.state.tx.us", "mibusinessregistry.lara.state.mi.us", "firststop.sos.nd.gov",
   "arizonabusinesscenter.azcc.gov", "businessfilings.sc.gov"];
-// Sugar Land's Citizen Self-Service (energovweb.sugarlandtx.gov): its certificate of occupancy made it three forms on
-// 2026-12-10. The city's guide prints only the way in (register, Apply, the application's name), not the application's
-// own pages, so its first filing is watched and recorded too (docs/AUTONOMY.md has its playbook as an open item).
-const TEACH_FIRST = new Set(["www.njportal.com", "services.abc.ca.gov", "energovweb.sugarlandtx.gov", ...FORMATION_TEACH_FIRST]);
+const TEACH_FIRST = new Set(["www.njportal.com", "services.abc.ca.gov", ...FORMATION_TEACH_FIRST]);
 
 test("every portal three or more forms use has a playbook, and the state formation portals with written guides too", () => {
-  assert.equal(US_PLAYBOOKS.length, 15);
+  assert.equal(US_PLAYBOOKS.length, 16);
   // the online visa portals, each from its own published steps (src/visaPlaybooks.ts): every one a portal form's host
   for (const p of VISA_PLAYBOOKS) assert.ok(Object.keys(p.forms).every((id) => id.startsWith("visa-") && DEST[id]?.portal === p.host), `${p.host}: a visa portal form's own host`);
   assert.equal(new Set(PLAYBOOKS.map((p) => p.host)).size, PLAYBOOKS.length, "one playbook per portal");

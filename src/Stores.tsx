@@ -31,6 +31,7 @@ import { ChecksSheet, CheckList } from "./Checks";
 import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
+import { takeStore } from "./openThing";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -559,7 +560,13 @@ function BulkPlan({ onClose, onBack }: { onClose: () => void; onBack?: () => voi
 
 export function Stores() {
   const { t, b, ws, ask, busy, lang, go } = useApp();
-  const [open, setOpen] = useState<string | null>(null);
+  // a store named to Odelia or picked in the command bar opens here (src/openThing.ts)
+  const [open, setOpen] = useState<string | null>(() => takeStore());
+  useEffect(() => {
+    const on = (e: Event) => { takeStore(); setOpen((e as CustomEvent<string>).detail ?? null); };
+    addEventListener("placetta:open-store", on);
+    return () => removeEventListener("placetta:open-store", on);
+  }, []);
   const [bulk, setBulk] = useState(false);
   const [check, setCheck] = useState(false);
   const [report, setReport] = useState(false);

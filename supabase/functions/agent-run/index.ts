@@ -76,8 +76,8 @@ import { loadMemory, saveRun, type RunMemory } from "./agent.js";
 import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
-import { instantLane, templateLane } from "./agent.js";
-import { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting } from "./agent.js";
+import { instantLane, preloadGazetteer, templateLane } from "./agent.js";
+import { announced, announcedByText, earlierRuns, jobCarries, renewalClaim, renewalNews, renewalStuck, renewalTries, resumedJob, stillWaiting, TEXT_CARDS, type Claim } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
@@ -1225,7 +1225,7 @@ async function queueApprovalTexts(run: Run, approvals: string[], texters: { user
   if (!approvals.length || !texters.length) return;
   const origin = appOrigin(env);
   const cards = ((w?.approvals ?? []) as { id?: string; title?: { en: string; zh: string } }[]);
-  const rows = texters.flatMap((l) => approvals.slice(0, 3).map((ap) => {
+  const rows = texters.flatMap((l) => approvals.slice(0, TEXT_CARDS).map((ap) => {
     const t = cards.find((c) => c?.id === ap)?.title ?? run.title ?? { en: "An approval", zh: "一项批准" };
     return {
       user_id: l.user_id, workspace_id: run.workspace_id, kind: "text", urgent: false, dedupe: `approval:${run.workspace_id}:${ap}`.slice(0, 300), approval_id: ap,
@@ -1314,11 +1314,19 @@ async function textInstead(run: Run, ids: string[], title: { en: string; zh: str
   if (rows.length) await admin.from("odelia_outbox").upsert(rows, { onConflict: "user_id,dedupe", ignoreDuplicates: true });
 }
 
-/** The renewal this run was started for by the monitor (its claim in routine_runs carries the run), or null. */
-async function renewalOf(run: Run): Promise<{ key: string; expires: string } | null> {
+/** The renewal this run was started for by the monitor (its claim in routine_runs carries the run), or the renewal whose
+ *  job this run picked back up (the monitor's "resume:<job>" claim carries it, and the job's earlier runs lead to the
+ *  renewal's claim, src/renewalNews.ts renewalClaim), or null. */
+async function renewalOf(run: Run, w?: Workspace): Promise<{ key: string; expires: string } | null> {
   if (run.kind !== "watch" || !run.title) return null;
-  const { data } = await admin.from("routine_runs").select("routine_id, day").eq("workspace_id", run.workspace_id).eq("run_id", run.id).like("routine_id", "renewal:%").limit(1);
-  return data?.[0] ? { key: String(data[0].routine_id), expires: String(data[0].day).slice(0, 10) } : null;
+  const { data: mine } = await admin.from("routine_runs").select("routine_id, day, run_id").eq("workspace_id", run.workspace_id).eq("run_id", run.id).limit(5);
+  const claims = (mine ?? []) as Claim[];
+  const before = earlierRuns((w as { jobs?: unknown } | undefined)?.jobs, resumedJob(claims, run.id), run.id);
+  if (before.length && !claims.some((c) => String(c.routine_id).startsWith("renewal:"))) {
+    const { data } = await admin.from("routine_runs").select("routine_id, day, run_id").eq("workspace_id", run.workspace_id).in("run_id", before).like("routine_id", "renewal:%").limit(10);
+    claims.push(...((data ?? []) as Claim[]));
+  }
+  return renewalClaim(run.id, claims, (w as { jobs?: unknown } | undefined)?.jobs);
 }
 /** How each owner who isn't skipped hears about finished work: by email, or by text when they asked for that. */
 async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: string }[], skip = new Set<string>()): Promise<{ emails: string[]; texts: string[] }> {
@@ -1334,7 +1342,7 @@ async function ownersBy(run: Run, w: Workspace | undefined, owners: { user_id: s
 /** A renewal's run that failed: its claim is given back, so the monitor starts it again tomorrow, unless its job is
  *  already hers to pick up. After three failures the owner hears it (src/renewalNews.ts renewalStuck). */
 async function renewalFailed(run: Run, w: Workspace) {
-  const rn = await renewalOf(run);
+  const rn = await renewalOf(run, w);
   if (!rn || jobCarries((w as { jobs?: unknown }).jobs, run.id)) return;
   // this renewal's tries only: its three wordings, since this expiry's window opened (src/renewalNews.ts renewalTries)
   const tries = renewalTries(run.title!, rn.expires);
@@ -1405,7 +1413,7 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // A renewal she started on her own ends with what it came to: waiting for the owner, by when and why, filed, or not
   // ready (src/renewalNews.ts). Nothing was said when it started.
   const zh = reply.text.map((t) => t.zh).join(" ").trim();
-  const rn = await renewalOf(run);
+  const rn = await renewalOf(run, w);
   const news = rn && w && run.title ? renewalNews(w, rn.key, rn.expires, workspaceToday(w.stores, new Date()), { title: run.title, said: { en: said, zh }, cards: up }) : null;
   const title = news ? news.title : run.title ? run.title
     : run.kind === "watch" ? { en: "Weekly check: something changed", zh: "每周检查：有变化" }
@@ -1427,7 +1435,9 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // the cards every owner was just emailed about, kept on the Update once the email went: the next morning tells only
   // what they haven't heard (src/notice.ts toldOf)
   const keys = announced(up, { emails: emails.length, mailed, texted: texters.length + texts.length });
-  if (keys.length) await admin.from("updates").update({ body: { ...body, keys } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
+  // the cards texted instead: told once each text goes (the outbox keeps when), read by the morning (src/notice.ts textedRows)
+  const texted = announcedByText(up, { emails: emails.length, mailed, texters: texters.length, texts: texts.length });
+  if (keys.length || texted) await admin.from("updates").update({ body: { ...body, ...(keys.length ? { keys } : {}), ...(texted ? { byText: texted } : {}) } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
 }
 
 /** The forms a text or call filled, emailed to the person who asked, from Odelia's address: documents go by email, the
@@ -1451,6 +1461,8 @@ async function mailForms(run: Run, forms: FilledForm[]) {
 export async function handle(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return fail(405, "bad_request", "Use POST.");
+  // the open places database, from the site, once per isolate (src/geo/gazetteer.ts): places are read as in the app
+  if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v1.json`, 3000);
   // Messages are text and short; files go through Documents. Anything bigger is not a conversation.
   if (tooLarge(req.headers.get("content-length"))) return fail(413, "bad_request", "That request is too large. Upload files to Documents instead of pasting them.");
   let body: Record<string, unknown>;
