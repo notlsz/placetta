@@ -1500,6 +1500,8 @@ async function pointOfSale() {
   ok(tq.ok, "get_staff works with QuickBooks alone", tq.out);
   eq(fhq.map(a => a.checklist.map(c => [c.label.en, c.hired])), [[["Wei Zhang", "2026-09-14"]]], "with QuickBooks alone the food handler list starts and fills itself, hire date and all (before: \"Square or Toast isn't connected\")");
   eq(rq.w.apps.filter(a => a.official === "ca-abc-rbs").length, 0, "no job titles in QuickBooks: no RBS list is started on a guess");
+  // a hire from September is long past California's 20 days: no report is named (src/newHireReport.ts hireReports)
+  eq(tq.parsed?.new_hire_reports, undefined, "a hire whose report window closed months ago isn't named as due");
   eq(integrations.filter(([a]) => a === "pos_staff").length, before, "with no point of sale, nothing asks one for hours");
   // a San Jose bistro with a liquor licence and no RBS list: reading the team starts the list itself, then fills it
   const sj = { id: "st-sj", name: same("Lucky Leaf Bistro"), address: "100 N First St, San Jose, CA 95113", stage: "open" as const, liquor: true, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 } };
