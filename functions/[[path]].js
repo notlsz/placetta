@@ -54,6 +54,14 @@ export async function onRequest({ request, env }) {
     if (file.ok) return new Response(file.body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
   }
 
+  // Yandex's and Naver's verification files, at their exact .html address (Pages would redirect a .html address to the
+  // address without it, and both search engines read the file only at the address they gave). Keep this: Yandex and
+  // Naver recheck ownership from time to time.
+  if (/^\/(yandex_[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(path)) {
+    const file = await env.ASSETS.fetch(new URL(path.slice(0, -5), url));
+    if (file.ok) return new Response(file.body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+  }
+
   const isApp = path.startsWith("/app/");
   const appHeaders = { "Content-Security-Policy": isApp ? APP_CSP : SITE_CSP };
   let res = await env.ASSETS.fetch(request);

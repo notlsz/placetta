@@ -66,6 +66,10 @@ const include = ["/app/*", "/help/*", "/mcp", "/mcp/*", "/.well-known/*", ...pro
 // Yandex reads its verification file at the exact .html address, and Pages answers a .html address with a redirect to the
 // address without it, so those files go through the function, which answers 200 at the .html address (Dec 2026)
 include.push(...readdirSync(dist).filter((f) => /^yandex_[0-9a-f]+\.html$/.test(f)).map((f) => "/" + f));
+// Yandex and Naver read their verification files at the exact .html address, and Pages answers a .html address with a
+// redirect to the address without it, so those files go through the function, which answers 200 there (Dec 2026).
+// Keep this: both recheck ownership from time to time.
+include.push(...readdirSync(dist).filter((f) => /^(yandex_[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f)).map((f) => "/" + f));
 writeFileSync(join(dist, "_routes.json"), JSON.stringify({ version: 1, include: [...new Set(include)], exclude: ["/app/assets/*", "/app/pdfjs/*", "/app/forms/*"] }, null, 2) + "\n");
 
 writeFileSync(join(root, "functions", "_generated.js"), `// Written by scripts/cloudflare-pages.mjs from vercel.json. Do not edit.
