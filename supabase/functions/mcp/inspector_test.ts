@@ -175,7 +175,7 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
     const first = new StreamableHTTPClientTransport(new URL(srv.base), { authProvider: p });
     const c1 = new Client({ name: "inspector-test", version: "1.0.0" });
     await c1.connect(first);
-    assertEquals((await c1.listTools()).tools!.length, 12, "every tool is listed before sign-in");
+    assertEquals((await c1.listTools()).tools!.length, 14, "every tool is listed before sign-in");
     const open = await c1.callTool({ name: "plan_preview", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
     assert(!open.isError && ((open.structuredContent as { permits: unknown[] }).permits.length > 0), "a public tool answers with no sign-in");
     const link = await c1.callTool({ name: "start_plan", arguments: { business: "bubble tea shop", place: "Flushing, NY" } });
@@ -204,8 +204,8 @@ Deno.test("an MCP client signs in with OAuth and reads everything a Placetta wor
 
     type Tool = { name: string; annotations?: { readOnlyHint?: boolean; destructiveHint?: boolean }; outputSchema?: unknown };
     const tools = (await client.listTools()).tools as Tool[];
-    assertEquals(tools.map((t) => t.name).sort(), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "regulated_license", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
-    assert(tools.every((t) => t.annotations?.readOnlyHint === true && t.annotations?.destructiveHint === false && !!t.outputSchema), "every tool is read only, with an output schema");
+    assertEquals(tools.map((t) => t.name).sort(), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
+    assert(tools.every((t) => t.annotations?.readOnlyHint === (t.name !== "request_order") && t.annotations?.destructiveHint === false && !!t.outputSchema), "every tool but request_order is read only; none is destructive; all have an output schema");
     const call = async (name: string, args: Record<string, unknown> = {}) => {
       const r = await client.callTool({ name, arguments: args });
       assert(!r.isError, `${name}: ${JSON.stringify(r.content).slice(0, 300)}`);

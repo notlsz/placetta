@@ -4,6 +4,9 @@
 //   Google Business Profile  every location the sign-in manages, with its storefront address, phone and regular hours
 //                            GET https://mybusinessbusinessinformation.googleapis.com/v1/accounts/-/locations?readMask=...
 //                            (https://developers.google.com/my-business/content/location-data)
+//                            and each location's own attributes: GET .../v1/locations/{locationId}/attributes, whose
+//                            "attributes/has_live_music" (valueType BOOL, displayName "Live music") says the place has
+//                            live music; read 2026-12-18 on developers.google.cn/my-business/content/attributes
 //   Clover                   the merchant and its address: GET /v3/merchants/{mId}?expand=address
 //                            (https://docs.clover.com/dev/reference/merchants)
 //   Shopify                  the store's locations through the GraphQL Admin API, the token in X-Shopify-Access-Token
@@ -32,6 +35,9 @@ export type Place = {
   phone?: string;
   /** Regular hours, one line a period: "MONDAY 09:00-17:00". */
   hours?: string[];
+  /** The app lists live music for this place (Google Business Profile's "has_live_music" set to true): what puts the
+   *  city's entertainment permit in that store's plan (src/plan/showsStep.ts). Absent when it says nothing or false. */
+  live_music?: true;
 };
 
 export type CompanyProfile = {
@@ -90,8 +96,32 @@ export function gbpPlace(l: GbpLocation): Place | null {
   };
 }
 
-/** Every location the sign-in manages ("-" includes those managed through a group), paged, at most MAX. */
+/** The location's attributes say it has live music: "attributes/has_live_music" with valueType BOOL and the value true,
+ *  as Google's attributes page shows the answer. Anything else (false, missing, another shape) says nothing. */
+export function gbpLiveMusic(j: unknown): boolean {
+  const list = (j as { attributes?: unknown })?.attributes;
+  if (!Array.isArray(list)) return false;
+  return list.some((a) => a && typeof a === "object" && (a as { name?: unknown }).name === "attributes/has_live_music"
+    && (a as { valueType?: unknown }).valueType === "BOOL" && Array.isArray((a as { values?: unknown }).values) && (a as { values: unknown[] }).values[0] === true);
+}
+/** How many locations' attributes are read in one pass: one call each, so a chain of hundreds isn't read in one go. */
+export const GBP_ATTR_READS = 25;
+
+/** Every location the sign-in manages ("-" includes those managed through a group), paged, at most MAX, with live music
+ *  marked on the first GBP_ATTR_READS from each one's attributes. A failed attributes read leaves that place unmarked. */
 export async function gbpPlaces(call: Call, maxPages = 3): Promise<Place[]> {
+  const out = await gbpLocations(call, maxPages);
+  for (const p of out.slice(0, GBP_ATTR_READS)) {
+    if (!/^locations\/[\w-]+$/.test(p.id)) continue;
+    try {
+      const res = await call(`https://mybusinessbusinessinformation.googleapis.com/v1/${p.id}/attributes`, { headers: { Accept: "application/json" } });
+      if (res.ok && gbpLiveMusic(await res.json().catch(() => ({})))) p.live_music = true;
+    } catch { /* the place stays as its record says */ }
+  }
+  return out;
+}
+
+async function gbpLocations(call: Call, maxPages: number): Promise<Place[]> {
   const out: Place[] = [];
   let token = "";
   for (let page = 0; page < maxPages; page++) {

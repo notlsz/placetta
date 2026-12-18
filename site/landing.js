@@ -492,7 +492,7 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
 
 function applyStatic(){
   if (PG_MORE) document.title = t("more.title");
-  else document.title = lang === "zh" ? "快哉：品牌出海开店，执照、许可和登记一次办好" : "Placetta: licenses, permits and registrations to open in a new market";
+  else document.title = lang === "zh" ? "快哉：品牌出海开店，执照、许可和登记一次办好" : "Placetta: licenses and permits to open in a new market";
   // Only what differs is written (2026-12-10). The page arrives with its own language's words already in it, so
   // writing all of them again was a few hundred DOM changes for nothing on every load, and on /zh-hant, whose <html>
   // says zh-Hant, setting zh-CN and having hant.js set it back restyled the whole page twice.
