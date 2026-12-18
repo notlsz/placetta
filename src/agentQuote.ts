@@ -114,7 +114,7 @@ export function agentQuote(input: QuoteInput, today: string) {
       licenses: zh ? `每项执照${OUTCOME_RULE.short.zh}` : `Each license is charged ${OUTCOME_RULE.short.en}`,
       other_rejections: OUTCOME_RULE.other[L],
       agency_fees: zh ? "政府规费按实际金额，由企业直接支付给各机构。" : "Government fees are paid at cost, by the business directly to each agency.",
-      chain: chain ? (zh ? `${c.stores} 家门店在方案内：每项新执照全部包含。` : `${c.stores} stores on the plan: every new license is included.`) : null,
+      chain: chain ? (zh ? `${c.stores} 家门店在方案内：每项新执照全部包含。` : `${c.stores} ${c.stores === 1 ? "store" : "stores"} on the plan: every new license is included.`) : null,
     },
     timeline: {
       filings: licenses.reduce((s, x) => s + times(x), 0),
