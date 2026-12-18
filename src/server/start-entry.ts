@@ -15,3 +15,6 @@ export function planForText(text: string, now = new Date()): { line: StartLine; 
   const f = firstWorkspace({ what: line.what, city: line.city, state: line.state, lang: line.lang, months: line.open ? 0 : null, now });
   return { line, name: f.name, state: stripState(f.state) as Record<string, unknown>, facts: startFacts(f, now) };
 }
+// The open places database (src/geo/gazetteer.ts): fetched from the site once per isolate, so the server reads places as
+// the app and the tests do. Without it the readers fall back on the lists typed by hand.
+export { preloadGazetteer } from "../geo/gazetteer";

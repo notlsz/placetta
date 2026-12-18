@@ -1,0 +1,24 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Business License Renewal: your business (a box appears)</title>
+<style>body{font:15px system-ui;margin:24px;max-width:640px}label{display:block;margin:10px 0 2px}input[type=text],select{width:100%;padding:6px}.pad{height:900px}</style></head><body>
+<h1>Business License Renewal</h1>
+<p>Step 1 of 2: your business.</p>
+<form id="f" onsubmit="event.preventDefault()">
+<label for="a1">Legal business name</label><input id="a1" type="text">
+<label for="a2">Doing business as</label><input id="a2" type="text">
+<label for="a3">Street address</label><input id="a3" type="text">
+<label for="a4">City</label><input id="a4" type="text">
+<label for="a5">State</label><select id="a5"><option>Choose</option><option>California</option><option>New York</option></select>
+<label for="a6">ZIP code</label><input id="a6" type="text">
+<label for="a7">Business phone</label><input id="a7" type="text">
+<label for="a8">Employer Identification Number (EIN)</label><input id="a8" type="text">
+<label for="a9">Entity type</label><select id="a9" onchange="document.getElementById('more').hidden=this.value!=='LLC'"><option>Choose</option><option>LLC</option><option>Corporation</option></select>
+<div id="more" hidden><label for="mm">Managing member name</label><input id="mm" type="text"></div>
+<label for="a10">Number of employees</label><input id="a10" type="text">
+<label><input id="a11" type="checkbox"> Mailing address is the same as the street address</label>
+<label><input id="a12" type="checkbox"> Food is prepared on site</label>
+<label for="pw">Portal password</label><input id="pw" type="password">
+<p><button type="button" id="next" onclick="location.href='?p=2&'+new URLSearchParams([...document.querySelectorAll('input[type=text],select')].map(e=>[e.id,e.value])).toString()+'&c='+[a11.checked,a12.checked]">Next page</button></p>
+</form>
+<div class="pad"></div>
+<p id="end">End of the page.</p>
+</body></html>

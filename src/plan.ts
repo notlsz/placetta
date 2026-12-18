@@ -143,10 +143,10 @@ export function planCsv(plans: StorePlan[]): string {
 
 /** A store that just opened: each renewing permit it needed, with an expiry from that agency's renewal cycle,
     so renewals are tracked from day one. Upload the certificates to replace these with the exact dates. */
-export function permitsOnOpening(row: StoreRow, business: string, opened: string): { name: Bi; expires: string }[] {
+export function permitsOnOpening(row: StoreRow, business: string, opened: string): { name: Bi; expires: string; official: string }[] {
   const plan = planStore(row, segmentOf(business), [], opened);
   return plan.forms.filter(f => f.everyMonths && f.everyMonths >= 3).map(f => {
     const d = new Date(opened + "T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + f.everyMonths!);
-    return { name: B(`${f.form.form} (estimated)`, `${f.form.form}（估算）`), expires: d.toISOString().slice(0, 10) };
+    return { name: B(`${f.form.form} (estimated)`, `${f.form.form}（估算）`), expires: d.toISOString().slice(0, 10), official: f.form.id };
   });
 }

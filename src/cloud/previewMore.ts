@@ -137,6 +137,9 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
       k.save(); return k.json({ id, prefix, key });
     }
     case "partner_key_revoke": { const p = mine(); const x = k.t("partner_api_keys").find(y => y.id === body.p_id && y.partner_id === p?.id && !y.revoked_at); if (!x) return k.pgErr("No such key."); x.revoked_at = k.now(); k.save(); return k.json(null); }
+    // friend referrals (supabase/migrations/20261217090000_rewards.sql): a fixed code here; a claim records nothing
+    case "friend_code": return k.isOwner(ws, c) ? k.json("PREVIEW7") : k.pgErr("Only an owner can do this.");
+    case "friend_claim": return k.json(false);
     case "referral_claim": {
       if (!k.isOwner(ws, c)) return k.pgErr("Only an owner can do this.");
       const at = new Date(String(body.p_touched_at ?? "")).getTime();

@@ -648,6 +648,9 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         save();
         return view();
       }
+      // a reply with files from Odelia's address (file/reply.ts): the preview's filings went in under no agent
+      // authorization and no agency wrote about them, so the card stays for the mailbox, as the server says
+      if (body.action === "reply") return fnErr("forbidden", "This filing didn't go in under your agent authorization, so Odelia can't send for you.", 403);
       // the undo window (the file function's undo): only while it's held, then it's the Stop button's
       if (body.action === "undo") {
         if (f.agent_state !== "held" || f.submit_clicked_at) return fnErr("too_late", "The time to undo is over: it's on its way. Use Stop until it reaches the agency.", 409);

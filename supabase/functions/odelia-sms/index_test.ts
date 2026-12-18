@@ -193,6 +193,67 @@ Deno.test("approval by text: YES and the code goes to agent-run as that owner; t
   eq(asked.action, undefined);
 });
 
+Deno.test("undo by text: the owner's undo takes the held send back and opens its card; nothing held goes to Odelia; STOP and CANCEL stay the carriers'", async () => {
+  const held = (id: string, en: string, zh: string, at: string, ws = WS) => ({ id, workspace_id: ws, app_id: "app-" + id, title: { en, zh }, approved_at: at, send_after: null, agent_state: "held", submit_clicked_at: null, status: "approved" });
+  let calls: string[];
+  const setup = () => {
+    fresh();
+    db.tables.workspaces[0].updated_at = "2026-12-16T12:00:00Z";
+    db.tables.workspaces[0].state = { apps: [{ id: "app-f-sign", status: "filing" }, { id: "app-f-seller", status: "filing" }], approvals: [],
+      closed: [{ id: "ap-sign", kind: "file", app: "app-f-sign", title: { en: "File the sign permit", zh: "提交招牌许可" } }, { id: "ap-seller", kind: "file", app: "app-f-seller", title: { en: "File the seller's permit", zh: "提交销售许可证" } }] };
+    db.tables.filings = [held("f-seller", "File the seller's permit", "提交销售许可证", "2026-12-16T12:00:00Z"), held("f-sign", "File the sign permit", "提交招牌许可", "2026-12-16T12:05:00Z")];
+    agentRun = (b) => { calls.push(String(b.action)); return new Response(JSON.stringify({ id: crypto.randomUUID() }), { status: 202 }); };
+    db.rpcs.undo_held_filing = (a, d) => { const f = d.rows("filings").find((x) => x.id === a.p_id)!; if (f.agent_state !== "held") throw new Error("too_late: the time to undo is over"); f.status = "canceled"; f.agent_state = "failed"; f.by = a.p_by; return f; };
+  };
+  calls = [];
+  setup();
+  await linq(OWNER, "Undo");
+  const f = (id: string) => db.rows("filings").find((x) => x.id === id)!;
+  eq([f("f-sign").status, f("f-seller").status], ["canceled", "approved"], "the latest approved is taken back, the other still goes");
+  eq(f("f-sign").by, `text:${OWNER_ID}`, "as this owner, by text");
+  eq(textsTo(OWNER), ["Taken back: File the sign permit. Nothing was sent. It's with you to approve again when you're ready. Still set to go: File the seller's permit. Reply \"undo\" to take it back too."]);
+  const st = db.rows("workspaces")[0].state as { approvals: { id: string }[]; closed: { id: string }[]; apps: { id: string; status: string }[] };
+  ok(st.approvals.some((a) => a.id === "ap-sign") && !st.closed.some((a) => a.id === "ap-sign") && st.apps.find((a) => a.id === "app-f-sign")!.status === "ready", "its card is open again, as the app's Undo leaves it");
+  eq(calls, [], "no run started");
+  ok(!db.rows("odelia_messages").some((m) => m.body === "Undo"), "logged as an undo by text");
+  // by its Chinese name
+  setup(); sent = [];
+  await linq(OWNER, "撤销销售许可证");
+  eq([f("f-seller").status, f("f-sign").status], ["canceled", "approved"], "by its name: the one it fits");
+  // a member who isn't an owner: told why, nothing taken back
+  setup(); sent = [];
+  db.tables.workspace_members[0].role = "member";
+  await linq(OWNER, "undo all");
+  eq([f("f-seller").status, f("f-sign").status], ["approved", "approved"]);
+  ok(/^Only an owner of this workspace can take back/.test(textsTo(OWNER)[0] ?? ""), textsTo(OWNER).join(" | "));
+  // nothing held: it goes to Odelia as a message
+  setup(); sent = []; calls = [];
+  db.tables.filings = [];
+  await linq(OWNER, "undo");
+  eq(calls, ["start_as"], "nothing held: Odelia answers it");
+  // the filings can't be read: they hear it couldn't, and no run starts while the send counts down
+  setup(); sent = []; calls = [];
+  const from = db.from.bind(db);
+  db.from = (t: string) => { if (t === "filings") throw new Error("down"); return from(t); };
+  await linq(OWNER, "don't send it");
+  eq(calls, []);
+  ok(/Tap Undo in Updates/.test(textsTo(OWNER)[0] ?? ""), textsTo(OWNER).join(" | "));
+  // what isn't an undo by text goes to Odelia, even with sends held
+  setup(); calls = [];
+  await linq(OWNER, "wait");
+  await linq(OWNER, "What's due this month?");
+  eq(calls, ["start_as", "start_as"]);
+  eq(f("f-sign").status, "approved");
+  // CANCEL alone is the carriers' opt-out word: they opt out, as the carriers require, and nothing is undone
+  await linq(OWNER, "CANCEL");
+  ok(db.rows("phone_links")[0].opted_out_at, "CANCEL opts out");
+  eq(f("f-sign").status, "approved");
+  // a stranger's undo reaches nothing
+  setup();
+  await linq(STRANGER, "undo");
+  eq([f("f-seller").status, f("f-sign").status], ["approved", "approved"], "a number nobody linked undoes nothing");
+});
+
 Deno.test("the injection rules score what comes in: aimed at an AI is held back, suspicious only reads and drafts", async () => {
   fresh();
   let asked: Record<string, unknown> = {};
@@ -256,4 +317,17 @@ Deno.test("updates go by iMessage to an iPhone with a conversation, by SMS other
   await flush();
   eq(textsTo(OWNER), []);
   eq(db.rows("odelia_outbox")[0].sent_at, null);
+});
+
+Deno.test("six cards in one text: the four it names went, the two it couldn't name are marked unnamed so the morning still tells them", async () => {
+  fresh({ imessage: false });
+  const titles = ["Seller's permit", "Health permit", "Sign permit", "Fire permit", "Business tax certificate", "Alarm permit"];
+  titles.forEach((t, i) => queue({ approval_id: `ap-${i}`, body: `Placetta: ${t} is waiting for your approval.`, created_at: new Date(Date.now() + i).toISOString() }));
+  await flush();
+  eq(out("api.telnyx.com").length, 1);
+  const rows = db.rows("odelia_outbox") as { approval_id: string; sent_at: string | null; note?: string | null }[];
+  ok(rows.every((r) => r.sent_at), "all six went in the one text");
+  const unnamed = rows.filter((r) => r.note === "unnamed").map((r) => r.approval_id).sort();
+  ok(unnamed.includes("ap-4") && unnamed.includes("ap-5"), JSON.stringify(unnamed));
+  ok(!unnamed.includes("ap-0"), "the first is named in full");
 });

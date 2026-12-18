@@ -43,3 +43,24 @@ export function allowanceLine(text: string, o: { deep?: boolean; ownKey?: boolea
     ? B(`A job like this usually uses about ${$(e.typical)} on your API key, about ${$(e.atCap)} if it runs all ${ROUNDS} rounds.`, `这类工作通常消耗您的 API 密钥约 ${$(e.typical)}，用满 ${ROUNDS} 轮约 ${$(e.atCap)}。`)
     : B(`A job like this usually uses about ${$(e.typical)} of your Odelia allowance, about ${$(e.atCap)} if it runs all ${ROUNDS} rounds, and never more than ${$(e.ceiling)}.`, `这类工作通常使用约 ${$(e.typical)} 的 Odelia 额度，用满 ${ROUNDS} 轮约 ${$(e.atCap)}，最多不超过 ${$(e.ceiling)}。`);
 }
+
+/** "At this pace": the day this period's allowance runs out if Odelia keeps being used as she has been since the period
+ *  began (the founder, 2026-12-14, from Claude's usage page: "At this pace you'll run out tomorrow evening, before
+ *  Tuesday's reset"). Null unless it runs out before the reset, so a quiet period says nothing; null too in a period's
+ *  first day or under 5% used, where one busy hour would read as a trend. A monthly period starts on the same day of
+ *  the month before its reset (that month's last day, when it is shorter); the entry plan's is 30 days. */
+const DAY = 864e5;
+export function paceRunsOut(usedPct: number, resetsAt: string | null, plan: string, now = Date.now()): Date | null {
+  const end = resetsAt ? Date.parse(resetsAt) : NaN;
+  if (!Number.isFinite(end) || end <= now || !(usedPct >= 5) || usedPct >= 100) return null;
+  let start = end - 30 * DAY;
+  if (plan !== "entry") {
+    const e = new Date(end), y = e.getUTCFullYear(), m = e.getUTCMonth() - 1;
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    start = Date.UTC(y, m, Math.min(e.getUTCDate(), last), e.getUTCHours(), e.getUTCMinutes(), e.getUTCSeconds());
+  }
+  const gone = now - start;
+  if (gone < DAY) return null;
+  const out = start + (gone * 100) / usedPct;
+  return out < end ? new Date(out) : null;
+}

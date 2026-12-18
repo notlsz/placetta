@@ -91,7 +91,7 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
   const start = async () => {
     if (!agreed) { setErr(L(B("Check the box to agree to the renewal terms.", "请勾选同意续费条款。"))); return; }
     setBusy(true); setErr("");
-    try { location.assign((await api.planCheckout(row.id, n, interval)).url); }
+    try { location.assign((await api.planCheckout(row.id, n, interval, zh ? "zh" : "en")).url); }
     catch (e) { const x = e as api.ApiError; setErr((zh && x.message_zh) || x.message); setBusy(false); }
   };
   const demo = `mailto:support@placetta.com?subject=${encodeURIComponent(zh ? "快哉演示" : "Placetta demo")}`;

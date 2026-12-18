@@ -224,11 +224,20 @@ export declare function templateLane(text: string, facts?: unknown[], today?: st
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
 /** What the owner hears when a renewal she started by herself ends, and which of a run's cards still wait (src/renewalNews.ts). */
 export declare function renewalNews(w: Workspace, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: "waiting" | "filed" | "preparing" | "none"; title: Bi; body: Bi };
 export declare function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null;
 export declare function renewalTries(title: Bi, expires: string): { titles: string[]; since: string };
+export declare const TEXT_CARDS: number;
+export declare function announcedByText(up: string[], sent: { emails: number; mailed: boolean; texters: number; texts: number }): { keys: string[]; n: number } | null;
 export declare function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[];
 export declare function stillWaiting(w: Workspace | undefined, ids: string[] | undefined): string[];
 export declare function jobCarries(jobs: unknown, run: string): boolean;
+/** The renewal a run works: its own claim, or the claim of the renewal whose job it picked back up (src/renewalNews.ts). */
+export type Claim = { routine_id?: string | null; day?: string | null; run_id?: string | null };
+export declare function renewalClaim(run: string, claims: Claim[], jobs: unknown): { key: string; expires: string } | null;
+export declare function resumedJob(claims: Claim[], run: string): string | null;
+export declare function earlierRuns(jobs: unknown, job: string | null, run: string): string[];
 export declare const RENEWAL_TRIES: number;

@@ -18,6 +18,7 @@ import { US_STATE } from "./geo/places";
 import { DUE_SOON_DAYS, requiredFor, type Required } from "./plan/existing";
 import { carryForward, openRenewal } from "./renewCarry";
 import { fmtDay } from "./time";
+import { sameName } from "./permitName";
 import { STATE_WORD, nextIn, standing, storeState, type Place, type StoreState } from "./standing.ts";
 
 /** "Flushing, NY" from a store's address; "" when the address has no city and state to read. */
@@ -28,17 +29,6 @@ export function cityOf(address: string): string {
   const st = stateCode(parts[parts.length - 1].replace(/\s*\d{5}(-\d{4})?$/, ""));
   const city = cityName(parts[parts.length - 2]);
   return st && city && !/\d/.test(city) ? `${city}, ${st}` : "";
-}
-
-const words = (s: string) => new Set(s.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter(w => w.length > 2 && !/^(the|and|for|of|permit|license|licence|registration|certificate)$/.test(w)));
-/** Two names for the same permit: most of the shorter one's words are in the longer one. */
-function sameName(a: string, b: string): boolean {
-  const x = words(a), y = words(b);
-  if (!x.size || !y.size) return false;
-  const [small, big] = x.size <= y.size ? [x, y] : [y, x];
-  let hit = 0;
-  for (const w of small) if (big.has(w)) hit++;
-  return hit / small.size >= 0.6;
 }
 
 const dayNum = (iso: string) => Math.floor(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86_400_000);

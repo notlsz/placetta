@@ -41,6 +41,9 @@ const CMD = {
   "filing coverage --check": ["node", ["scripts/filing-coverage.mjs", "--check"]],
   "lines --check": ["python3", ["scripts/build-lines.py", "--check"]],
   "plain words": ["node", ["scripts/plain-words.mjs"]],
+  // the security job's gitleaks step, over the commits about to be pushed (2026-12-17: a vendored folder went to main
+  // unscanned and that job went red on a placeholder); skips itself where gitleaks isn't installed
+  "secret scan (gitleaks)": ["bash", ["scripts/secret-scan-local.sh"]],
 };
 for (const k of Object.keys(CMD)) if (!skip.has(k) && !only.size) tests.unshift(k);
 const run = t => new Promise(res => {

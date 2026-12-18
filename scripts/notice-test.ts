@@ -3,8 +3,8 @@
 
    The case this exists for (the founder's Updates page, Dec 4): two approvals waited 22 days and made 44 notices, two a
    morning, plus a Monday "all clear" beside them. Told once and reminded on days 3 and 10, that is 3. */
-import { announced } from "../src/renewalNews";
-import { foldUpdates, isStanding, noticeKey, reminderNo, standingNotice, toldBefore, toldKeys, toldOf, REMIND_AFTER, REMIND_EVERY, type Foldable } from "../src/notice";
+import { announced, announcedByText } from "../src/renewalNews";
+import { foldUpdates, isStanding, noticeKey, reminderNo, standingNotice, textedRows, toldBefore, toldKeys, toldOf, REMIND_AFTER, REMIND_EVERY, type Foldable } from "../src/notice";
 import { same } from "../src/model";
 import { dayGroup } from "../src/time";
 
@@ -108,6 +108,32 @@ eq([REMIND_AFTER, REMIND_EVERY], [[3, 10, 24], 30], "the schedule itself");
   const up = ["a", "b"], sent = { emails: 1, mailed: true, texted: 0 };
   eq(announced(up, sent), ["a:a", "a:b"], "emailed: every card in it");
   eq([announced(up, { ...sent, mailed: false }), announced(up, { ...sent, texted: 1 }), announced(up, { emails: 0, mailed: false, texted: 0 })], [[], [], []], "an email that didn't go, an owner reached by text (a queued text can still be dropped), nobody reached: nothing counts as told");
+}
+
+/* ---- a text that went counts as told (docs/AUTONOMY.md item 15) ---- */
+{
+  // a run ended with Irvine's card waiting; its one owner takes texts, so no email went and the run's Update has no keys
+  const run = { created_at: "2026-12-14T15:00:00Z", body: { ...same("Placetta finished"), byText: announcedByText(["ap-irvine"], { emails: 0, mailed: false, texters: 1, texts: 0 }) } };
+  const went = { approval_id: "ap-irvine", user_id: "u1", sent_at: "2026-12-14T15:10:00Z", note: null };
+  const morning = (sent: { approval_id: string; user_id: string; sent_at: string | null; note: string | null }[], today = "2026-12-15", rows: { created_at: string; body: unknown }[] = [run]) =>
+    standingNotice([irvine], [], today, toldOf([...rows, ...textedRows(rows, sent)], [irvine.key], today));
+  eq(morning([went]), null, "the text went the day before: the morning doesn't tell it again");
+  ok(morning([])?.title.en === "1 thing needs you", "no text went (still queued, or dropped by the three-a-day limit): the morning tells it", morning([]));
+  ok(morning([{ ...went, sent_at: null }]) !== null, "a text put back after a failed send tells nobody");
+  ok(morning([{ ...went, note: "unnamed" }]) !== null, "a text that went without naming the card (past the first four, or cut to fit) tells nobody");
+  ok(morning([{ ...went, approval_id: "ap-oc" }]) !== null, "another card's text doesn't count for this one");
+  const two = [{ ...run, body: { ...run.body, byText: announcedByText(["ap-irvine"], { emails: 0, mailed: false, texters: 2, texts: 0 }) } }];
+  ok(morning([went], "2026-12-15", two) !== null, "two owners texted, one text went: not told");
+  eq(morning([went, { ...went, user_id: "u2", sent_at: "2026-12-14T16:00:00Z" }], "2026-12-15", two), null, "both went: told");
+  eq(textedRows(two, [went, { ...went, sent_at: "2026-12-14T16:00:00Z" }]), [], "the same owner twice is still one owner");
+  eq(textedRows(two, [went, { ...went, user_id: "u2", sent_at: "2026-12-14T16:00:00Z" }]).map(r => r.created_at), ["2026-12-14T16:00:00Z"], "told on the day the last of them went");
+  // reminders run from the text's day: day 3 after it, the first reminder
+  ok(/^Still waiting on you/.test(morning([went], "2026-12-17")?.title.en ?? ""), "three days after the text: the first reminder, not a first notice", morning([went], "2026-12-17"));
+  eq(textedRows([{ created_at: "2026-12-14T15:00:00Z", body: same("x") }, { created_at: "x", body: null }, { created_at: "x", body: { byText: { keys: ["a:ap-irvine"], n: 0 } } }, { created_at: "x", body: { byText: { keys: "a:ap-irvine", n: 1 } } }], [went]), [], "an Update with no byText, a broken one or zero owners counts nothing");
+  // what a run may record: only when every other owner was emailed, and nobody hears its words by text without its cards
+  eq(announcedByText(["a", "b", "c", "d"], { emails: 1, mailed: true, texters: 1, texts: 0 }), { keys: ["a:a", "a:b", "a:c"], n: 1 }, "emailed the rest, texted one: the three cards texted, to one owner");
+  eq([announcedByText(["a"], { emails: 1, mailed: false, texters: 1, texts: 0 }), announcedByText(["a"], { emails: 0, mailed: false, texters: 1, texts: 1 }), announcedByText(["a"], { emails: 1, mailed: true, texters: 0, texts: 0 }), announcedByText([], { emails: 0, mailed: false, texters: 1, texts: 0 })],
+    [null, null, null, null], "an email that didn't go, an owner who hears only the run's words by text, nobody texted, no cards: nothing recorded");
 }
 
 /* ---- the changeover: someone the old daily notices already told is not told again as new ---- */

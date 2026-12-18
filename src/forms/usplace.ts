@@ -1,3 +1,5 @@
+import { hoodSaid } from "../geo/hoods";
+import { placesNamed, townThenCode } from "../geo/gazetteer";
 /* Where a US address is, the way the agencies divide it: the city (not the street: "2140 Dallas Pkwy, Plano" is in
    Plano), the state, the county whose health department or business tax applies, and whether the place is
    unincorporated (then the county, not a city, licenses and permits). Pure functions: the registry, the instant plan
@@ -277,6 +279,20 @@ function laNameIn(before: string): string | undefined {
   }
   return undefined;
 }
+/** A town and its state's code written without a comma, "Columbus GA" or "Bakery in Paris TX", read with the comma, so
+ *  the code is the state's: until 2026-12-14 "Bakery in Columbus GA" was planned in Columbus, Ohio, and "Bakery in
+ *  Paris TX" as no place. Only a code in capitals ("in Portland or" is no state) after a town the places database has
+ *  in that state; Louisiana's "LA" is read by losAngelesSaid below. */
+let TOWN_NAMES: Set<string> | undefined;
+const knownTown = (name: string) => (TOWN_NAMES ??= new Set(KNOWN_TOWNS.flatMap(t => t.names.map(n => n.toLowerCase())))).has(name);
+function codeAfterTown(text: string): string {
+  if (!text || /[,，]\s*[a-z]{2}\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(text)) return text;
+  const t = townThenCode(text);
+  if (!t || t.at < 0 || t.state === "LA") return text;
+  const end = t.at + t.town.length;
+  if (text.slice(end).trim().slice(0, 2) !== t.state) return text;
+  return `${text.slice(0, end)},${text.slice(end)}`;
+}
 /** Los Angeles where people write it as "LA", Louisiana's postal code: "Hollywood, LA" and "Santa Monica, LA" are in
  *  California ("Hollywood, Los Angeles, CA", "Santa Monica, CA"), and so are "Los Angeles, LA", "Bakery in LA", "L.A."
  *  and "DTLA"; a town Louisiana has too ("Arcadia, LA", "Venice, LA") and every other town stays in Louisiana, unless
@@ -288,6 +304,7 @@ function laNameIn(before: string): string | undefined {
  *  read as no city at all.
  *  The registry, the plan, sign-up and the agent read places through here, so each reads it the same way. */
 export function losAngelesSaid(text: string): string {
+  text = codeAfterTown(hoodSaid(text, knownTown));
   if (!text || !/\bl\.?\s?a\b|dtla/i.test(text)) return text;
   for (const [re, to] of LA_PARTS) if (re.test(text)) return text.replace(re, to);
   if (LA_THEN_CA.test(text)) return text.replace(LA_THEN_CA, "$1Los Angeles");
@@ -358,6 +375,9 @@ export function usPlace(where: string): UsPlace {
   }
   const zip = /\b(\d{5})(-\d{4})?\s*$/.exec(locality)?.[1];
   if (city) city = city.replace(/\d{5}(-\d{4})?/g, "").trim();
+  // a sentence before the town is not its name: "opening a bakery in Houston, TX" is in Houston (until 2026-12-14 it took
+  // Texas's steps without the City of Houston's); "Lake in the Hills, IL" is a town of its own name
+  if (city && state && /\b(?:in|at|near)\s/i.test(city) && !placesNamed(city).some(x => x.country === "US" && x.region === state)) city = city.replace(/^.*\b(?:in|at|near)\s+/i, "").trim() || city;
   if (city && /^\d/.test(city)) city = undefined;
   // the ZIP decides where an address mailed as a big city really is (ZIP above)
   const z = zip ? ZIP[zip] : undefined;

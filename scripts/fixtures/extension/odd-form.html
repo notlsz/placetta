@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Seller's Permit: odd parts</title>
+<style>body{font:15px system-ui;margin:24px;max-width:640px}label{display:block;margin:10px 0 2px}input[type=text],select{width:100%;padding:6px}</style></head><body>
+<h1>Seller's Permit</h1>
+<p>The parts of a real portal that trip a careless hand.</p>
+<form id="f" onsubmit="event.preventDefault()">
+<label for="st">State</label><select id="st"><option value="">Select</option><option value="AL">Alabama</option><option value="AS">American Samoa</option><option value="CA">California</option><option value="NC">North Carolina</option></select>
+<label for="ph">Business phone</label><input id="ph" type="text" oninput="var d=this.value.replace(/\D/g,'');this.value=d.length>=10?'('+d.slice(0,3)+') '+d.slice(3,6)+'-'+d.slice(6,10):d">
+<label for="no">Promo code</label><input id="no" type="text" oninput="this.value=''">
+<label for="ent">Entity type</label><select id="ent" onchange="document.getElementById('more').hidden=this.value!=='LLC'"><option>Choose</option><option>LLC</option><option>Corporation</option></select>
+<div id="more" hidden><label for="mm">Managing member name</label><input id="mm" type="text"></div>
+<label for="notes">Notes for the clerk</label><textarea id="notes"></textarea>
+<p><input type="button" id="pay" value="Pay now" onclick="document.body.dataset.paid='1'"> <input type="submit" id="sub" value="File the return"></p>
+<p><a id="out" href="https://county.example.test/pay">Continue on the county's site</a></p>
+<p><button type="button" id="hop" onclick="location.href='https://county.example.test/portal'">Open the county portal</button></p>
+</form>
+</body></html>

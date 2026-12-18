@@ -1,0 +1,60 @@
+// visa: /visas sells Odelia's preparation of a visa here (src/visas/sell.ts: what, where, how much), and its thank-you
+// page reads the order back. Open without signing in (supabase/config.toml), like gift and intent. The order is checked
+// against the same published data the page draws from (site/data/visas.json), so the page never names a price or a
+// route Stripe charges for. An order is recorded when Stripe says the Checkout is paid: by the webhook, or here, by
+// asking Stripe, when the traveler arrives first. Either way it's recorded once, and the team and the traveler are told
+// once (visa_order_record says which call made it).
+import { createClient } from "npm:@supabase/supabase-js@2.117.2";
+import { client } from "../_shared/stripe_catalog.ts";
+import { visaCheckoutParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { recordVisa } from "./record.ts";
+import data from "../../../site/data/visas.json" with { type: "json" };
+
+const env = (k: string) => Deno.env.get(k);
+const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+const SITE = env("SITE_ORIGIN") ?? "https://www.placetta.com";
+const ORIGINS = /^https:\/\/(www\.)?placetta\.com$|^https:\/\/[a-z0-9-]+\.vercel\.app$|^https:\/\/[a-z0-9-]+\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const SESSION = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
+const cors = (origin: string | null) => ({ "Access-Control-Allow-Origin": origin && ORIGINS.test(origin) ? origin : SITE, "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "content-type", Vary: "Origin" });
+
+Deno.serve(async (req) => {
+  const h = cors(req.headers.get("origin"));
+  const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { ...h, "Content-Type": "application/json" } });
+  const fail = (status: number, message: string, zh: string) => json(status, { error: { message, message_zh: zh } });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
+  if (req.method !== "POST") return fail(405, "Use POST.", "请使用 POST。");
+  if (!env("STRIPE_SECRET_KEY")) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
+  const b = await req.json().catch(() => null) as Record<string, unknown> | null;
+  if (!b) return fail(400, "Send JSON.", "请发送 JSON。");
+  const stripe = client(env);
+
+  if (b.action === "receipt") {
+    const sid = String(b.session_id ?? "");
+    if (!SESSION.test(sid)) return fail(400, "Unknown order.", "订单无效。");
+    let { data: order } = await admin.rpc("visa_order_by_session", { p_session: sid });
+    if (!order) {
+      // the traveler is back before the webhook: ask Stripe, and record it if it's paid
+      const s = await stripe.get(`checkout/sessions/${encodeURIComponent(sid)}`).catch(() => null);
+      const v = s ? visaFromSession(s) : null;
+      if (v) { await recordVisa(admin, env, v, data as unknown as Data); ({ data: order } = await admin.rpc("visa_order_by_session", { p_session: sid })); }
+    }
+    return json(200, { ok: true, order: order ?? null });
+  }
+
+  if (b.action === "checkout") {
+    const o = visaOrder(b, data as unknown as Data);
+    if ("error" in o) return fail(400, o.error, o.zh);
+    // never take a payment the database can't record: until the visa orders migration is applied, nothing is sold
+    const { error: notReady } = await admin.rpc("visa_order_by_session", { p_session: "cs_test_readinessprobe0" });
+    if (notReady) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
+    try {
+      const s = await stripe.post("checkout/sessions", visaCheckoutParams(o, SITE));
+      return json(200, { ok: true, url: s.url });
+    } catch (e) {
+      console.error("visa checkout:", (e as Error).message.slice(0, 200));
+      return fail(502, "Stripe didn't answer. Nothing was charged. Try again in a minute.", "Stripe 未响应，未收取任何费用。请稍后再试。");
+    }
+  }
+  return fail(400, "Unknown action.", "未知操作。");
+});
