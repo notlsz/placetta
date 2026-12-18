@@ -3,7 +3,8 @@
 // (3), Denver's portals at denvergov.org (3) and California's bizfile Online (3). Fairfax County's PLUS also has 3
 // forms, but its only published guides are videos. Then the formation portals of the states whose Secretary publishes
 // a written walkthrough: Washington's CCFS, Georgia's eCorp and Virginia's Clerk's Information System (one form each).
-// And Austin's AB+C Portal (3 forms since its building final is booked online), from the city's scheduling steps.
+// And Austin's AB+C Portal (3 forms since its building final is booked online), from the city's scheduling steps, and
+// Sugar Land's Citizen Self-Service (EnerGov, 3 forms), from the wizard the city prints page by page.
 //
 // test/replay.test.ts walks each playbook through a static copy of the pages its guide documents (test/mocks), so a
 // guide's page names, buttons and fee pages stay consistent with what the guards key on.
@@ -59,6 +60,24 @@ export type Playbook = {
 };
 
 const ACA = "https://dallascityhall.com/departments/sustainabledevelopment/DCH%20documents/3.%20Applying%20for%20a%20Commercial%20Alteration%20and%20Addition%20Application.pdf";
+
+const SL_CSS = "https://energovweb.sugarlandtx.gov/EnerGov_prod/SelfService#/home";
+const SL_FIRE_FLYER = "https://www.sugarlandtx.gov/DocumentCenter/View/31288/FAQ-Flyer---Fire-Safety-Permits-Process-Instructions-042423";
+const SL_FOOD_GUIDE = "https://www.sugarlandtx.gov/DocumentCenter/View/26923/Pre-Opening-New-Construction-Remodel-and-Change-of-Ownership-Requirements";
+const SL_CSS_GUIDE = "https://www.sugarlandtx.gov/DocumentCenter/View/42122/CSS-Application-for-Inspection-or-Consultation-Guidance-Document";
+/** Sugar Land's CSS wizard, the same for every application (the fire flyer's steps 1 to 6): only the application's
+ *  search and its attachments differ. */
+const slSteps = (choose: string, upload: string): Step[] => [
+  { page: "Login", do: "sign_in", note: "\"Login or register in at CITIZEN SELF-SERVICE (CSS)\": the saved login." },
+  { page: "Home", do: "open", selector: "link:Apply", note: "\"At menu bar, select APPLY\"." },
+  { page: "Application Assistant", do: "choose", note: choose },
+  { page: "Locations", do: "fill", note: "\"Click on \"+ Add Location\"\", type the street number in Address Information, click the magnifying glass, select the store's address from the approved values, then \"Add\" and \"Next\"." },
+  { page: "Description", do: "fill", note: "\"Enter in brief description of permit type requested & click \"Next\"\"; the contacts from the approved values." },
+  { page: "Additional Information", do: "fill", note: "\"Provide Business Name\", \"Provide Business Address and phone number\", from the approved values." },
+  { page: "Attachments", do: "upload", note: upload },
+  { page: "Sign & Submit", do: "agree", note: "\"Type your name to electronically sign and click \"Next\"\": only the approved signer's name, typed after the owner approved this filing; otherwise ask the person." },
+  { page: "Review", do: "review", selector: "button:Submit", note: "\"Review & Submit Application\": the worker compares the page with the approved values before Submit." },
+];
 
 export const US_PLAYBOOKS: Playbook[] = [
   {
@@ -464,6 +483,38 @@ export const US_PLAYBOOKS: Playbook[] = [
           { page: "My Inspections", do: "receipt", note: "\"a confirmation note will appear at the top of the page\": it either confirms the inspection was scheduled or shows an error code (step 5). Record it as the booking's confirmation." },
         ],
       },
+    },
+  },
+
+  {
+    // Sugar Land's Citizen Self-Service (Tyler EnerGov), 3 forms. The city prints its CSS wizard page by page in its fire
+    // safety permit flyer (Log In; "Click on "Apply"" and search; "+ Add Location"; "Description & Contacts";
+    // "Additional Information"; "Sign & Submit": "Type your name to electronically sign and click "Next""; "Review &
+    // Submit Application"), and each form's way in in its food guide (the APPLY search words) and its CSS inspection
+    // guide ("Click Submit to complete the application"; "Application Assistant screen"). Read 2026-12-16.
+    host: "energovweb.sugarlandtx.gov",
+    name: "Sugar Land Citizen Self-Service (EnerGov)",
+    guides: [SL_FIRE_FLYER, SL_FOOD_GUIDE, SL_CSS_GUIDE],
+    read: "2026-12-16",
+    verified: null,
+    // "Review & Submit Application"; "Click Submit to complete the application."
+    final: [{ page: "Review", button: "Submit" }],
+    // "Pay your invoice (credit card payment only)"
+    pay: ["Pay Invoice", "Payment", "Checkout"],
+    receipt: ["Submitted", "Confirmation"],
+    forms: {
+      "sl-food-permit": { start: SL_CSS, guides: [SL_FOOD_GUIDE], steps: slSteps(
+        "\"In the search bar type “FOOD”, click on PERMANENT FOOD ESTABLISHMENT PERMIT, and select APPLY\" (the food guide's step 3).",
+        "\"Begin your application process and upload all required supporting documents\" (step 4): the Certified Food Protection Manager certificate and the grease trap service receipt or waste manifest, from the approved files.") },
+      "sl-plan-review": { start: SL_CSS, guides: [SL_FOOD_GUIDE], steps: slSteps(
+        "\"Plan reviews are only accepted online through Citizen Self-Service (CSS) Portal.\" The guide doesn't print the application's name: search \"Food\" and pick the food establishment plan review application; if none is listed by that name, ask the person.",
+        "\"Submit your menu, floor plans, including equipment & finish schedules for your food establishment\", from the approved files.") },
+      "sl-co": { start: SL_CSS, guides: [SL_FOOD_GUIDE], steps: [
+        ...slSteps(
+          "\"type the name or keyword of the application, i.e., “Occupancy” for “Tenant Change of Occupancy Application” in the search box, and press apply again\".",
+          "Attach the approved files the application asks for; ask the person for any it names that aren't there."),
+        { page: "Pay Invoice", do: "pay", note: "\"Pay your invoice (credit card payment only)\": the person pays the fee." },
+      ] },
     },
   },
 

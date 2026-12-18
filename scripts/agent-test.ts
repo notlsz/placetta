@@ -37,8 +37,11 @@ import { BUILTIN } from "../src/skills";
 import { autopilotTests, grant as autopilotGrant } from "./autopilot-test";
 import { voiceApproveTests } from "./voice-approve-test";
 import { voiceUndoTests } from "./voice-undo-test";
+import { voiceStopTests } from "./voice-stop-test";
 import { registryProposalTests } from "./registry-proposal-test";
 import { textApproveTests } from "./text-approve-test";
+import { textUndoTests } from "./text-undo-test";
+import { agentReplyTests } from "./agent-reply-test";
 import { agentAuthorityTests } from "./agent-authority-test";
 import { vellumTests } from "./vellum-test";
 import { bakery as replicaBakery, replicateTests } from "./replicate-test";
@@ -4583,10 +4586,13 @@ lawWatchTests(ok, eq);
 await autopilotTests(ok, eq);
 voiceApproveTests(ok, eq);
 await voiceUndoTests(ok, eq);
+await voiceStopTests(ok, eq);
 registryProposalTests(ok, eq);
 await agentAuthorityTests(ok, eq);
 vellumTests(ok, eq);
 await textApproveTests(ok, eq);
+await textUndoTests(ok, eq);
+agentReplyTests(ok, eq);
 replicateTests(ok, eq);
 
 {
@@ -4758,6 +4764,89 @@ console.log("\n# Odelia takes the person to a place in the app (src/appPlaces.ts
     ok(!!placeById("settings.password")?.opens && !placeById("settings.account")?.opens, "sign out is never a form she opens");
     ok(/no screen to show it on/.test(channelRefuses({ channel: "sms" }, "show_in_app", {}) ?? "") && channelRefuses({ channel: "app" }, "show_in_app", {}) === null, "by text there's no screen: she says where in words");
   }
+}
+
+console.log("\n# A place only an account has, asked for on the sample: said at once (src/appPlaces.ts sampleAnswer, AUTONOMY item 28)");
+{
+  const { PLACES, navAsk, sampleAnswer } = await import("../src/appPlaces");
+  const { readFileSync } = await import("node:fs");
+  // every account place has its name in both languages, and the answer says what it is, in the language asked
+  ok(PLACES.filter(p => p.account).every(p => p.name?.en && /[㐀-鿿]/.test(p.name.zh)), "every account place has its name in English and Chinese", PLACES.filter(p => p.account && !p.name).map(p => p.id));
+  for (const [q, id, zh, has] of [
+    ["open the partner program", "partner", false, /^The partner program is only in an account, not in this sample\. Create one to use it, free with no card\.$/],
+    ["where do I change my password", "settings.password", false, /^Changing your password is only in an account, not in this sample\./],
+    ["take me to my team", "settings.team", false, /^Your team is only in an account, not in this sample\./],
+    ["where are filings past my plan", "settings.filingcap", false, /^Filings past your plan are only in an account/],
+    ["open screen recording consent", "settings.recording", false, /^Screen recording consent is only in an account, not in this sample\./],
+    ["合作伙伴计划在哪", "partner", true, /^合作伙伴计划只在账户中提供，示例里没有。创建账户即可使用，免费，无需绑卡。$/],
+    ["合作夥伴計劃喺邊", "partner", true, /^合作伙伴计划只在账户中提供/],
+    ["怎么改密码", "settings.password", true, /^修改登录密码只在账户中提供/],
+    ["點樣取消自動續費", "settings.contract", true, /^合同与续费只在账户中提供/],
+  ] as const) {
+    const p = navAsk(q);
+    ok(p?.id === id, `${q}: ${id}, at once`, p?.id);
+    const said = p ? sampleAnswer(p, zh) : null;
+    ok(!!said && has.test(said), `${q}: said at once on the sample, what it is and that it's in an account`, said);
+  }
+  // what the sample shows itself is opened there, not refused: its Headquarters page and its sample plan
+  for (const q of ["take me to headquarters", "open billing", "where do I see my invoices", "去總部"]) {
+    const p = navAsk(q);
+    ok(!!p && sampleAnswer(p, false) === null, `${q}: the sample has it, so she opens it there`, p?.id);
+  }
+  // a place anyone has is never answered as an account's
+  ok(PLACES.filter(p => !p.account).every(p => sampleAnswer(p, false) === null), "a place the sample has is never called account-only");
+  // read from the code: a sample flag only where the sample shows the place (App.tsx canHq takes the sample; Settings
+  // draws billing with no account), and no flag where the section's component draws nothing without one
+  const app = readFileSync("src/App.tsx", "utf8"), set = ["Settings", "Growth", "Partner"].map(f => readFileSync(`src/${f}.tsx`, "utf8")).join("\n");
+  ok(/canHq = [^;]*\|\| !cloud/.test(app) === !!PLACES.find(p => p.id === "headquarters")?.sample, "Headquarters is flagged as on the sample exactly when the sample has the page");
+  for (const p of PLACES.filter(p => p.account && p.view === "settings" && p.sub)) {
+    const comp = new RegExp(`show\\("${p.sub}"\\) && <(\\w+)`).exec(set)?.[1];
+    const body = comp ? set.slice(set.search(new RegExp(`function ${comp}\\(`))).slice(0, 4000) : "";
+    const gated = new RegExp(`cloud && show\\("${p.sub}"\\)`).test(set) || /if \(!cloud(?: \|\| !\w+)?\) return null/.test(body);
+    ok(gated === !p.sample, `${p.id}: ${p.sample ? "the sample shows it" : "only an account shows it"}, as the code draws it`, { comp, gated });
+  }
+  // the chat takes it before the model: App.ask says it and returns
+  ok(/const notHere = place && !cloud \? sampleAnswer\(place[^\n]*\n\s*if \(notHere\) \{ say\(notHere\); return; \}/.test(app), "the chat says it at once on the sample, before any model call");
+}
+
+console.log("\n# One store or one license opened by its name, with no model call (src/openThing.ts, AUTONOMY item 27)");
+{
+  const { thingAsk } = await import("../src/openThing");
+  const { SAMPLE_WS } = await import("../src/sample");
+  const ws = SAMPLE_WS;
+  const is = (q: string, want: string | null) => { const r = thingAsk(q, ws); const got = r ? `${r.kind}:${r.id}` : null; ok(got === want, `${q}: ${want ?? "hers"}`, got); };
+  // a license by its own words, with or without the store; the store when only it is named
+  is("show me the San Jose store's health permit", "app:pto");
+  is("open my seller's permit", "app:seller");
+  is("where's the food facility plan check", "app:plancheck");
+  is("show me the Flushing sign permit", "app:fl-sign");
+  is("take me to the fire inspection", "app:fire");
+  is("open the Flushing store", "store:flushing");
+  is("show me san jose", "store:sanjose");
+  // Chinese, Simplified and Traditional, by the names the workspace gives in Chinese
+  is("打开圣何塞店的卫生许可", "app:pto");
+  is("打開聖何塞店的衛生許可", "app:pto");
+  is("打开法拉盛店", "store:flushing");
+  is("销售许可证在哪", "app:seller");
+  is("睇吓法拉盛店", "store:flushing");
+  is("喺邊度睇聖何塞店嘅衛生許可", "app:pto");
+  is("where's my EIN", "app:ein");                // the letters in its Chinese name, 雇主识别号码（EIN）
+  // two that fit, a job, or nothing of this workspace: hers
+  is("show me the sign permit", null);            // San Jose's and Flushing's: she asks which
+  is("open the San Jose sign permit", "app:sign");
+  is("renew the health permit", null);
+  is("show me how to renew the health permit", null);
+  is("delete the flushing store", null);
+  is("edit the health permit", null);
+  is("open the irvine store", null);
+  is("where are my permits", null);
+  is("open billing", null);
+  is("帮我续期卫生许可", null);
+  is("取消法拉盛店", null);
+  is("the health permit", null);                  // no ask to see it: hers
+  // the kind of license alone names none
+  is("show me my permit", null);
+  is("打开许可证", null);
 }
 
 console.log("\n# A turn cut off at the length limit is asked again with room, once (src/serverRun.ts ROOMY_TOKENS)");

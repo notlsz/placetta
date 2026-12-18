@@ -29,6 +29,7 @@ export declare function oneTap(w: Ws, today: string, o: { account: boolean; fili
 export declare function noticeKey(keys: string[]): string;
 export declare function reminderNo(first: string, today: string): number;
 export declare function standingNotice(needs: { key: string; title: Bi }[], started: { title: Bi }[], today: string, o?: { first?: string | null; reminded?: number; oneTap?: number; news?: string[]; mixed?: boolean }): { dedupe: string; title: Bi; body: Bi & { keys?: string[] } } | null;
+export declare function textedRows(updates: { body?: unknown; created_at: string }[], sent: { approval_id?: string | null; user_id?: string | null; sent_at?: string | null; note?: string | null }[]): { body?: unknown; created_at: string }[];
 export declare function toldOf(rows: { body?: unknown; created_at: string }[], keys: string[], today: string, exact?: { first: string | null; reminded: number }): { first: string | null; reminded: number; news?: string[]; mixed?: boolean };
 export declare function toldBefore(rows: { body?: Bi | null; created_at: string }[], titles: string[]): { first: string; last: string } | null;
 export declare const REMIND_AFTER: number[];

@@ -18,7 +18,8 @@
 // On iMessage the typing bubble shows while Odelia works; "On it." goes out only if the run takes more than 8 seconds.
 // Nothing is paid, sent or deleted by text, and the only thing filed is a card an owner approves by replying "YES" and
 // the 4-digit code from the text that asked (_shared/text_approval.ts, agent-run text_approve, the app's gates); else
-// the reply links to the approval in the app. Every text is scored by the injection rules first: one aimed at an AI is
+// the reply links to the approval in the app. "undo" or "撤销" takes a held send back within its window (_shared/
+// text_undo.ts, an owner's own). Every text is scored by the injection rules first: one aimed at an AI is
 // held back, a suspicious one only reads and drafts.
 // Outbox: what the monitor and finished runs want to tell people, held for quiet hours (9pm to 8am theirs by
 // default), at most one call (odelia-voice dials) and three texts a day; pending items go out together in one text.
@@ -28,7 +29,7 @@
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
 import {
   appLink, appOrigin, BLOCKED_BY_STOP, inboundFlood, inQuietHours, KEYWORD_REPLY, keyword, type Lang, localMinutes, LIMITS, normalizePhone, odeliaNumber,
-  pickWorkspace, prettyPhone, randomCode, SAY, smsCountries, smsCountryAllowed, smsReady, splitSms, strangerMayGetReply, switchTarget, underDailyLimit,
+  pickWorkspace, prettyPhone, randomCode, SAY, smsCountries, smsCountryAllowed, smsReady, splitSms, strangerMayGetReply, switchTarget, underDailyLimit, unnamedIn,
   verifyTelnyx, voiceReady,
 } from "../_shared/odelia.ts";
 import { currentWorkspace, criticalLines, DOC_MAX, DOC_TYPES, forgetCriticalLines, storeDocs, type Link, linkByNumber, linkOf, logMessage, sendText, textingReady, textUser } from "../_shared/odelia_db.ts";
@@ -42,6 +43,10 @@ import { scoreText } from "../_shared/injection.ts";
 import { APPROVE_SAY, approvalAsk, approvalReply, cardByText } from "../_shared/text_approval.ts";
 import { takesIMessage } from "../_shared/deliver.ts";
 import { approvalCode } from "../_shared/odelia_db.ts";
+import { textUndoSaid } from "../../../src/voiceUndo.ts";
+import { undoByText } from "../_shared/text_undo.ts";
+
+const UNDO_FAILED: Record<Lang, string> = { en: "I couldn't reach your filings to take it back. Tap Undo in Updates in Placetta to stop it.", zh: "暂时无法撤回。请在快哉的“动态”中点“撤销”。" };
 
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 let admin: SupabaseClient = createClient(SUPABASE_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false } });
@@ -197,6 +202,21 @@ async function inbound(p: Inbound, logId: number, via: Via = {}) {
   if (yes?.bare === "approve") {
     const { count: open } = await admin.from("text_approvals").select("id", { count: "exact", head: true }).eq("user_id", link.user_id).is("used_at", null).gt("expires_at", now.toISOString());
     if (open) { await textUser(admin, env, { link, workspace_id: ws.id, segments: [APPROVE_SAY.how[lang]], kind: "system" }); return; }
+  }
+
+  // Undo by text: "undo", "don't send it", "撤销", or one by its name ("undo the seller's permit"), while a send waits out
+  // its undo window (_shared/text_undo.ts): the Undo button's own step, for an owner of that workspace only; with nothing
+  // held the text goes to Odelia as usual. If the filings can't be read the owner hears that, never silence while the
+  // send counts down.
+  if (textUndoSaid(text)) {
+    let out: Awaited<ReturnType<typeof undoByText>> | "failed";
+    try { out = await undoByText(admin, link.user_id, text); } catch (e) { console.error("text undo", String((e as Error)?.message ?? e).slice(0, 160)); out = "failed"; }
+    if (out) {
+      await admin.from("odelia_messages").update({ body: lang === "zh" ? "短信撤销" : "Undo by text" }).eq("id", logId);
+      const say = out === "failed" ? UNDO_FAILED[lang] : out.say[lang] || out.say.en;
+      await textUser(admin, env, { link, workspace_id: out === "failed" ? ws.id : out.workspace_id ?? ws.id, segments: splitSms(say, { max: 2, lang }), kind: "system" });
+      return;
+    }
   }
 
   // A code an agency texted the owner for an account Odelia is making for the business (the one tap: forward it here).
@@ -511,8 +531,15 @@ export async function flush(now = new Date()) {
     // a card waiting for them can be approved by replying with its code; the code and the link always fit
     const ask = await askLine(uid, rest, lang).catch(() => "");
     const end = [ask, tail].filter(Boolean).join(" ");
-    const r = await textUser(admin, env, { link, workspace_id: rest[0].workspace_id, segments: splitSms(body, { max: 1, lang, tail: end || undefined }), kind: rest.some((i) => i.urgent) ? "urgent" : "update" });
-    if (r.ok) texts++;
+    const segments = splitSms(body, { max: 1, lang, tail: end || undefined });
+    const r = await textUser(admin, env, { link, workspace_id: rest[0].workspace_id, segments, kind: rest.some((i) => i.urgent) ? "urgent" : "update" });
+    if (r.ok) {
+      texts++;
+      // what went but wasn't named (past the first four, or cut to fit): sent, yet it told them nothing of it, so the
+      // morning still names it (src/notice.ts textedRows)
+      const unnamed = unnamedIn(segments, rest.map((i) => i.body.replace(/^Placetta: |^快哉：/, ""))).map((x) => rest[x].id);
+      await mark(unnamed, { note: "unnamed" });
+    }
     else if (r.code === "opted_out" || r.code === BLOCKED_BY_STOP) await mark(rest.map((i) => i.id), { sent_at: null, dropped_at: now.toISOString(), note: "opted_out" });
     else await mark(rest.map((i) => i.id), { sent_at: null });   // try again at the next sweep
   }

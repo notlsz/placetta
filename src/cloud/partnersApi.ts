@@ -73,6 +73,10 @@ export const partnerLookup = (code: string) => rpc<{ org_name: string; kind: Par
 export const referralClaim = (ws: string, code: string, touchedAt: string, consent: boolean) =>
   rpc<ReferralInfo>("referral_claim", { ws, p_code: code, p_touched_at: touchedAt, p_consent: consent });
 export const referralFor = (ws: string) => rpc<ReferralInfo>("referral_for", { ws });
+/** A friend's code at sign-up, when no partner holds it (supabase/migrations/20261217090000_rewards.sql). */
+export const friendClaim = (ws: string, code: string, touchedAt: string) => rpc<boolean>("friend_claim", { ws, p_code: code, p_touched_at: touchedAt });
+/** This workspace's own invite code, made on first ask (owners only). */
+export const friendCode = (ws: string) => rpc<string>("friend_code", { ws });
 export const referralConsentSet = (ws: string, consent: boolean) => rpc<ReferralInfo>("referral_consent_set", { ws, p_consent: consent });
 
 export const partnerAdminList = () => rpc<PartnerAdminRow[]>("partner_admin_list");

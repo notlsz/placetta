@@ -2,6 +2,7 @@
 // "confirm" (the person back from Checkout, so the plan shows at once even if the webhook is late). Every write is a
 // database function that is safe to apply twice: a subscription older than the last one applied is ignored, a license
 // charge is settled once, a pack's credit is added once per Checkout session and taken back once per refund.
+import { giftCode, giftFromSession } from "../billing/gift.ts";
 import { itemOf } from "./stripe_catalog.ts";
 import { checkoutEffect } from "../stripe-webhook/logic.ts";
 import { storePlanItemOf, TERM_PRICE_ENV } from "../../../src/pricing.ts";
@@ -53,6 +54,12 @@ export const NOTICE = {
 
 /** A paid Checkout: the customer, a license charge paid, a pack's credit, and (older plans) entry markets and stores. */
 export async function applyCheckoutSession(db: Db, o: Obj, type = "checkout.session.completed"): Promise<void> {
+  // a gift card bought on the website: issued once per session when paid (the buyer has no workspace)
+  if (o.metadata?.kind === "gift") {
+    const g = type === "checkout.session.async_payment_failed" ? null : giftFromSession(o);
+    if (g) await must(db.rpc("gift_card_issue", { p_session: g.session, p_code: giftCode(), p_cents: g.cents, p_design: g.design, p_to: g.to, p_from: g.from, p_message: g.message, p_email: g.email }));
+    return;
+  }
   // what this event may fulfil (stripe-webhook/logic.ts checkoutEffect): "completed" when paid then, or
   // "async_payment_succeeded" when a delayed method (a bank debit) clears; unpaid or failed fulfils nothing paid for
   const c = checkoutEffect(type, o);

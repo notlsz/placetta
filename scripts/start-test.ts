@@ -7,7 +7,7 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
+import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
 import { majorIn } from "../src/licenses";
 import { MAJOR } from "../src/licenses/major";
 import { coreFields } from "../src/live";
@@ -98,6 +98,13 @@ console.log("\nThe lines every agency asks");
 
 console.log("\nTrademark");
 {
+  // the mark's box starts with a brand, never with a description of the business ("Hot pot restaurant in Irvine" was
+  // offered as the mark for a workspace made from one line at sign-up)
+  const described = { ...ws(), business: { en: "Hot pot restaurant in Irvine", zh: "尔湾火锅店" }, meta: { what: "Hot pot restaurant", city: "Irvine", region: "CA" }, facts: [], entities: [] } as Workspace;
+  ok(markGuess(described) === "", "a workspace named for what it is offers no mark", markGuess(described));
+  ok(markGuess({ ...described, meta: undefined } as Workspace) === "", "and none when only its words say so (a restaurant in a place)");
+  ok(markGuess({ ...described, facts: [{ id: "f", group: "business", label: { en: "Legal name", zh: "法定名称" }, value: { en: "Red Lantern Hot Pot LLC", zh: "Red Lantern Hot Pot LLC" }, source: { en: "You", zh: "您" } }] } as Workspace) === "Red Lantern Hot Pot", "the legal name without its company ending is offered");
+  ok(markGuess(ws()) === "Moonleaf Tea", "a business with a name of its own is offered that name", markGuess(ws()));
   const r = startTrademark(ws(), { mark: " Moonleaf ", kind: "words", goods: "Milk tea and fruit tea drinks" })!, app = r.ws.apps.find(a => a.id === r.app)!;
   ok(app.official === "uspto-tm" && app.name.en === "Trademark: Moonleaf" && val(r.ws, r.app, "tm-mark")?.value === "Moonleaf" && val(r.ws, r.app, "tm-goods")?.value.startsWith("Milk tea"), "the mark and its goods are on a USPTO application");
   ok(val(r.ws, r.app, "core-legal-name")?.value && val(r.ws, r.app, "core-address")?.value, "the owner's name and address come from the records", [val(r.ws, r.app, "core-legal-name"), val(r.ws, r.app, "core-address")]);

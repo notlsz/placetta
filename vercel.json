@@ -182,6 +182,41 @@
       "permanent": true
     },
     {
+      "source": "/government",
+      "destination": "/government.html",
+      "permanent": true
+    },
+    {
+      "source": "/visas",
+      "destination": "/visas.html",
+      "permanent": true
+    },
+    {
+      "source": "/visas-thanks",
+      "destination": "/visas-thanks.html",
+      "permanent": false
+    },
+    {
+      "source": "/refer",
+      "destination": "/refer.html",
+      "permanent": true
+    },
+    {
+      "source": "/giftcards",
+      "destination": "/giftcards.html",
+      "permanent": true
+    },
+    {
+      "source": "/giftcards/thanks",
+      "destination": "/giftcards-thanks.html",
+      "permanent": false
+    },
+    {
+      "source": "/services",
+      "destination": "/services.html",
+      "permanent": true
+    },
+    {
       "source": "/stats",
       "destination": "/stats.html",
       "permanent": true

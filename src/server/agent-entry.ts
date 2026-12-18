@@ -40,6 +40,6 @@ export { teamLists, teamOnto } from "../staffRoster";
 // the app and the tests do. Without it the readers fall back on the lists typed by hand.
 export { preloadGazetteer } from "../geo/gazetteer";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
-export { announced, earlierRuns, jobCarries, renewalClaim, renewalNews, resumedJob, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES, type Claim } from "../renewalNews";
+export { announced, announcedByText, TEXT_CARDS, earlierRuns, jobCarries, renewalClaim, renewalNews, resumedJob, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES, type Claim } from "../renewalNews";
 // Every stored file laid over the saved state, as the app shows Documents (src/storedDocs.ts)
 export { storedDocs, STORED_COLS, withStored, type StoredRow } from "../storedDocs";

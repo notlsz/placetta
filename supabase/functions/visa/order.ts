@@ -1,0 +1,120 @@
+// A paid visa order from /visas (src/visas/sell.ts holds the prices and the rule for what is sold). Pure functions:
+// the order checked against the published visa data (never the page's word for a price or a route), the Stripe
+// Checkout for it, the order as the database keeps it once Stripe says it's paid, and the two emails that follow.
+// visa/index.ts and the Stripe webhook do the calls. Tested in order_test.ts.
+import { CHECK_ROUTE, CHECK_TIER, VISA_TIERS, visaBlocked, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
+
+export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; sell?: number; only?: string[]; notFor?: string[] };
+export type Place = { code: string; name: string[]; routes: Route[]; advise?: unknown };
+export type Data = { places: Place[]; passports: [string, string, string][]; more?: string[][]; blocked?: Record<string, string[]> };
+/** The routes that fit a passport, as the page shows them (site/visas.js FITS). */
+export const fits = (p: Place, from: string) => p.routes.filter((r) => !r.notFor?.includes(from) && (!r.only || r.only.includes(from)));
+const CHECK = (): Route => ({ id: CHECK_ROUTE, name: ["Visa check and preparation", "签证核查与准备"], agency: ["", ""], url: "" });
+export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh" };
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** The order from the page's request, checked against the published data, or why not. */
+export function visaOrder(b: Record<string, unknown>, data: Data, today = new Date().toISOString().slice(0, 10)): VisaOrder | { error: string; zh: string } {
+  const to = String(b.to ?? "").toUpperCase(), from = String(b.from ?? "").toUpperCase();
+  const pass = data.passports.find((p) => p[0] === from);
+  if (!pass) return { error: "Choose your passport first.", zh: "请先选择你的护照。" };
+  // an unchecked destination is a place with no route yet; a held one keeps its reason in the 4th to 6th fields
+  const extra = data.more?.find((m) => m[0] === to);
+  const place: Place | undefined = data.places.find((p) => p.code === to) ?? (extra ? { code: to, name: [extra[1], extra[2]], routes: [], ...(extra[3] ? { advise: extra.slice(3) } : {}) } : undefined);
+  if (!place) return { error: "Choose your trip again: that country isn't on the list.", zh: "请重新选择行程：列表中没有这个国家。" };
+  if (visaBlocked(data.blocked ?? {}, from, to)) return { error: "Placetta can't prepare this trip: a United States embargo covers it.", zh: "快哉无法办理这一行程：美国的全面禁运涵盖此地。" };
+  if (place.advise) return { error: "Odelia doesn't prepare this one for a fee. The government's own page has every step.", zh: "这项签证 Odelia 不收费代办，政府官方页面有全部步骤。" };
+  let route: Route | undefined;
+  if (b.route === CHECK_ROUTE) {
+    // checked and prepared: only where no checked route already answers this passport
+    if (fits(place, from).length) return { error: "This trip already has a checked answer. Choose your trip again.", zh: "这一行程已有核实过的答案，请重新选择。" };
+    route = CHECK();
+  } else {
+    route = place.routes.find((r) => r.id === b.route);
+    if (!route) return { error: "Choose your trip again: that visa isn't on the list.", zh: "请重新选择行程：列表中没有这个签证。" };
+    if (!route.sell) return { error: "Odelia doesn't prepare this one for a fee. The government's own page has every step.", zh: "这项签证 Odelia 不收费代办，政府官方页面有全部步骤。" };
+    if (!fits(place, from).includes(route)) return { error: "That visa isn't for your passport. Choose your trip again.", zh: "这项签证不适用于你的护照，请重新选择。" };
+  }
+  const tier = visaTier(b.tier);
+  if (!tier) return { error: "Choose Standard or Express.", zh: "请选择标准或加急。" };
+  if (route.id === CHECK_ROUTE && tier !== CHECK_TIER) return { error: "A trip Odelia checks first is prepared at the Standard speed.", zh: "需要先核查的行程按标准速度办理。" };
+  // the page asks for nothing but the trip: Stripe's page takes the email with the payment. One sent along (a link
+  // from an email, a returning traveler) fills that page in; a mistyped one is still refused rather than dropped.
+  const typed = String(b.email ?? "").trim().slice(0, 200), email = typed || null;
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "Check your email address.", zh: "请检查邮箱地址。" };
+  const t = String(b.travel ?? "");
+  const travel = ISO_DAY.test(t) ? t : null;
+  if (travel && travel < today) return { error: "Your travel date is in the past.", zh: "出行日期已经过去。" };
+  return { route, place, from, fromName: pass[1], tier, email, travel, lang: b.lang === "zh" ? "zh" : "en" };
+}
+
+/** The Stripe Checkout for one order: one line, Placetta's fee for this tier, paid now. The government's fee is not
+ *  on it: it is shown on the page and paid to the government. Kept to the fewest steps Stripe has: no payment method
+ *  types are named, so the page shows every one the account has on (cards, the wallets a device has, Link, and the
+ *  local ones Stripe picks by country); no address or phone is asked for; the email is Stripe's one field. Where Stripe
+ *  shows a local currency (Adaptive Pricing), amount_total and currency stay in dollars at this API version
+ *  (_shared/stripe_catalog.ts VERSION, 2025-03-31), which visaFromSession relies on. */
+export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string, string> {
+  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE;
+  const name = check ? `${o.place.name[0]} visa, checked and prepared by Odelia` : `${o.place.name[0]} visa, prepared by Odelia (${t.name.en})`;
+  const gov = o.route.fee ? ` The government's fee (${o.route.fee[1]} ${o.route.fee[0].toLocaleString("en-US")}) is paid to the government, not here.` : " Any government fee is paid to the government, not here.";
+  const what = check ? `Odelia reads ${o.place.name[0]}'s own rule for a ${o.fromName} passport and prepares what it asks for. If you don't need a visa, or she can't prepare it, your fee comes back in full.` : `${o.route.name[0]}. ${t.when.en}.`;
+  return {
+    mode: "payment",
+    success_url: `${origin}/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/visas.html?to=${o.place.code}&from=${o.from}`,
+    ...(o.email ? { customer_email: o.email } : {}),
+    submit_type: "pay",
+    billing_address_collection: "auto",
+    "line_items[0][quantity]": "1",
+    "line_items[0][price_data][currency]": "usd",
+    "line_items[0][price_data][unit_amount]": String(t.usd * 100),
+    "line_items[0][price_data][product_data][name]": name,
+    "line_items[0][price_data][product_data][description]": `${what}${gov}${check ? "" : " Your fee back in full if Odelia can't prepare it."}`.slice(0, 500),
+    "custom_text[submit][message]": (o.lang === "zh"
+      ? `**Odelia 准备申请所需的一切，${t.when.zh}。** 政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。`
+      : `**Odelia prepares everything the application needs. ${t.when.en}.** The government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.`),
+    "invoice_creation[enabled]": "true",
+    locale: o.lang === "zh" ? "zh" : "auto",
+    "metadata[kind]": "visa", "metadata[route]": o.route.id, "metadata[to]": o.place.code, "metadata[from]": o.from,
+    "metadata[tier]": o.tier, "metadata[usd]": String(t.usd), "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
+    "payment_intent_data[metadata][kind]": "visa",
+    "payment_intent_data[description]": name,
+  };
+}
+
+/** Readable order numbers: PV-XXXX-XXXX, from the gift card's alphabet (no 0, O, 1, I or L). */
+const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function orderRef(rand: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {
+  const out: string[] = [];
+  while (out.length < 8) for (const b of rand(12)) if (b < 248 && out.length < 8) out.push(ALPHA[b % 31]);
+  return `PV-${out.slice(0, 4).join("")}-${out.slice(4).join("")}`;
+}
+
+export type PaidVisa = { session: string; cents: number; route: string; to: string; from: string; tier: VisaTier; travel: string | null; email: string | null; lang: "en" | "zh" };
+/** A paid visa Checkout, as the row the database keeps; null when it isn't one, isn't paid, or doesn't match its price. */
+export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amount_total?: unknown; currency?: unknown; metadata?: Record<string, unknown> | null; customer_details?: { email?: unknown } | null; customer_email?: unknown }): PaidVisa | null {
+  const m = s.metadata ?? {};
+  const tier = visaTier(m.tier);
+  if (m.kind !== "visa" || s.payment_status !== "paid" || typeof s.id !== "string" || !tier) return null;
+  const cents = Number(s.amount_total);
+  if (cents !== VISA_TIERS[tier].usd * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
+  const email = typeof s.customer_details?.email === "string" ? s.customer_details.email : typeof s.customer_email === "string" ? s.customer_email : null;
+  return { session: s.id, cents, route: String(m.route ?? ""), to: String(m.to ?? ""), from: String(m.from ?? ""), tier,
+    travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en" };
+}
+
+/** The two emails a paid order sends: the traveler's (what happens next) and the team's (what to prepare, by when). */
+export function visaEmails(v: PaidVisa, ref: string, names: { route: string; place: string; passport: string }, now = new Date()) {
+  const t = VISA_TIERS[v.tier];
+  // the business day it is due: weekends skipped
+  const due = new Date(now); let left = t.days;
+  while (left > 0) { due.setUTCDate(due.getUTCDate() + 1); if (due.getUTCDay() % 6 !== 0) left--; }
+  const dueDay = due.toISOString().slice(0, 10), usd = `$${(v.cents / 100).toLocaleString("en-US")}`;
+  const traveler = v.lang === "zh"
+    ? { subject: `你的${names.place}签证订单 ${ref}`, text: `已收到你的订单 ${ref}：${names.route}，${t.name.zh}，${usd}。\n\n${v.route === "check" ? "Odelia 正在查阅政府针对你护照的官方规定。" : ""}${dueDay} 前，你会拿到申请所需的一切，使用政府官方表格，并附上在官方网站提交的每一步。一个工作日内，团队会写信向你了解表格所需的行程信息。我们从不索要护照号码：护照号码由你自己在政府网站填写。\n\n政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。\n\n直接回复本邮件即可联系我们。` }
+    : { subject: `Your ${names.place} visa order ${ref}`, text: `We have your order ${ref}: ${names.route}, ${t.name.en}, ${usd}.\n\n${v.route === "check" ? "Odelia is reading the government's own rule for your passport now. " : ""}By ${dueDay} you'll have everything the application needs, on the government's own form, with each step to submit it there. Within one business day the team writes to you for the trip details that form asks for. Never your passport number: you type that on the government's site yourself.\n\nThe government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.\n\nReply to this email to reach us.` };
+  const team = { subject: `Paid visa order ${ref}: ${names.place}, ${t.name.en}, due ${dueDay}`,
+    text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\nTravel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nPrepare it on the government's own form (docs/VISAS.md, "Paid orders"). If it can't be prepared, refund the fee in Stripe and mark it refunded.` };
+  return { traveler, team, due: dueDay };
+}

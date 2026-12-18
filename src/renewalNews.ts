@@ -31,6 +31,15 @@ export function announced(up: string[], sent: { emails: number; mailed: boolean;
   return sent.emails && sent.mailed && !sent.texted ? up.map(id => `a:${id}`) : [];
 }
 
+/** The cards a run texted (the first three, one text a card, agent-run queueApprovalTexts) and to how many owners, kept on
+ *  the run's Update so the morning can count each as told once its text went (src/notice.ts textedRows). Null when an
+ *  owner was left with neither: an email that didn't go, or an owner who hears the run's words by text but not its cards. */
+export const TEXT_CARDS = 3;
+export function announcedByText(up: string[], sent: { emails: number; mailed: boolean; texters: number; texts: number }): { keys: string[]; n: number } | null {
+  if (!up.length || !sent.texters || sent.texts || (sent.emails && !sent.mailed)) return null;
+  return { keys: up.slice(0, TEXT_CARDS).map(id => `a:${id}`), n: sent.texters };
+}
+
 export type RenewalStage = { stage: "waiting"; card: string; why?: Bi } | { stage: "filed" | "preparing" | "none" };
 /** Where the renewal of the licence `app` stands for the expiry `expires`. `cards`: the run's own cards, for a permit
  *  that has no application on file to be the renewal of. */

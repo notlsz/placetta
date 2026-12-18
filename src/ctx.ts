@@ -121,6 +121,8 @@ export type Ctx = {
   voiceOn: boolean;
   setVoiceOn(v: boolean): void;
   stop(): void;
+  /** Stops the chat's run as Stop does, and gives what Odelia says of where it stands; null when nothing runs (src/voiceStop.ts). */
+  stopSaid(): Bi | null;
   applyKey(key: string, model: string, remember: boolean): void;
   dropKey(): void;
   uploading: { app: string; item: string } | null;

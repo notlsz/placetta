@@ -69,6 +69,15 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
     ok(!c.needs.some(n => /Check how it's renewed/.test(n.why.en)), `${id}: and they aren't sent to find out how it's renewed: it's the same form`);
   }
 
+  // 2026-12-14: New Jersey's Business Formation service files without an account (its welcome page: an account is for a
+  // business that files often), so a formation there never waits on the owner's saved login (AUTONOMY item 17)
+  {
+    const off = formById("nj-np-form")!, a: Application = { ...food(), id: "nj", official: "nj-np-form", name: off.title, agency: off.agency };
+    const g = grant({ scope: { stores: ["business"], agencies: [off.agency.en], forms: ["nj-np-form"] } }), w = ws([a], g);
+    const c = autopilotCheck(w, w.approvals[0], { now: NOW, logins: [] });
+    ok((SIGN as Record<string, { open?: boolean }>)["nj-np-form"].open && !c.needs.some(n => n.kind === "login"), "a New Jersey formation asks for no saved login", c.needs);
+  }
+
   console.log("\n# Autopilot: every check, and why a filing waits");
   const w0 = ws([food()]);
   const c0 = autopilotCheck(w0, w0.approvals[0], { now: NOW });

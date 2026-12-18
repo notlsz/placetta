@@ -30,6 +30,8 @@ export type Deps = {
   };
   env: (k: string) => string | undefined;
   secret: () => Promise<string | undefined>;
+  /** a paid visa order (kind "visa"): recorded, with the team's task and the two emails (../visa/record.ts) */
+  visaPaid?: (o: Obj) => Promise<void>;
   /** a PaymentIntent's metadata (a refund names its PaymentIntent, not the Checkout that made it) */
   paymentIntentMeta: (id: string) => Promise<Obj | null>;
   /** Single-use cards: the purchase a card was made for (with whether its grant is still live), and marking it paid. */
@@ -95,6 +97,9 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
       // a delayed payment (a bank debit) that never cleared: nothing is fulfilled, and the owner can pay again
       const ws = o.metadata?.workspace_id;
       if (typeof ws === "string" && ws) await d.db.insert("audit_log", { workspace_id: ws, actor: "you", actor_id: null, action: { en: "A payment didn't go through", zh: "一笔付款未成功" }, object: { en: String(o.metadata?.ref ?? o.id ?? ""), zh: String(o.metadata?.ref ?? o.id ?? "") } });
+    } else if (event.type.startsWith("checkout.session.") && o.metadata?.kind === "visa") {
+      // a traveler's visa order: no workspace; recorded only once Stripe calls it paid (visaFromSession checks)
+      if (d.visaPaid) await d.visaPaid(o);
     } else if (event.type.startsWith("checkout.session.")) await applyCheckoutSession(d.db, o, event.type);
     else if (event.type.startsWith("customer.subscription.")) await applySubscription(d.db, o, event.type, createdAt, d.env);
     else if (event.type.startsWith("invoice.")) await applyInvoice(d.db, o, event.type, createdAt);

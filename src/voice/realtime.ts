@@ -39,8 +39,15 @@ export function pairLines(lines: Heard[]): { at: number; said: string; translate
  * The answer to a tool the brain called in the app, as the brain reads it. In a rehearsal nothing runs. In a talk the
  * server answers (with the person's own access), and work it starts goes into the chat exactly like a typed request.
  */
-export async function answerTool(t: ToolCall, o: { mode: "talk" | "interpreter" | "rehearse"; call(name: string, args: Record<string, unknown>): Promise<{ ok: boolean; result: string; start?: string }>; ask(text: string): void }): Promise<string> {
+export async function answerTool(t: ToolCall, o: { mode: "talk" | "interpreter" | "rehearse"; call(name: string, args: Record<string, unknown>): Promise<{ ok: boolean; result: string; start?: string }>; ask(text: string): void; stop?(): string | null }): Promise<string> {
   if (o.mode !== "talk") return JSON.stringify({ ok: true, result: `Rehearsal: ${t.name} would run here. Carry on.` });
+  // "stop", "cancel that", "停下" while the work she started runs: stopped here at once, as the Stop button does, and
+  // the brain says only what really happened (src/voiceStop.ts); the server just records it on the call
+  if (t.name === "stop_task" && o.stop) {
+    const said = o.stop();
+    void o.call(t.name, { stopped: !!said }).catch(() => undefined);
+    return JSON.stringify(said ? { ok: true, result: `Stopped. Tell them this, briefly, in their language: ${said}` } : { ok: false, result: "Nothing is running in the chat right now, so there was nothing to stop. Tell them so." });
+  }
   const r = await o.call(t.name, t.args);
   if (r.start) o.ask(r.start);
   return JSON.stringify({ ok: r.ok, result: r.result });

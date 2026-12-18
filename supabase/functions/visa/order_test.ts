@@ -1,0 +1,154 @@
+import { assert, assertEquals } from "jsr:@std/assert@1";
+import { orderRef, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { recordVisa } from "./record.ts";
+import { VISA_TIERS, visaSellable } from "../../../src/visas/sell.ts";
+import raw from "../../../site/data/visas.json" with { type: "json" };
+
+const data = raw as unknown as Data;
+const sellable = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.only).map((r) => ({ p, r })));
+const { p: P, r: R } = sellable.find(({ r }) => r.fee)!;
+const ok = { to: P.code, route: R.id, from: "CN", tier: "standard", email: "mei@example.com", travel: "2099-05-01" };
+
+Deno.test("what is sold: applications only; never visa-free entry, a visa given at the border, or where the law reserves paid advice", () => {
+  assert(sellable.length >= 60, String(sellable.length));
+  for (const p of data.places) for (const r of p.routes) {
+    if (p.advise) assert(!r.sell, `${r.id}: the law there reserves paid advice`);
+    if (/visa-free|visa-exempt|waiver/.test(r.id) && !/authori[sz]ation|\beta\b/i.test(r.name[0])) assert(!r.sell, r.id);
+    assertEquals(!!r.sell, visaSellable(r, p.advise ? { advise: 1 } : undefined), `${r.id}: the data and the rule agree`);
+  }
+  assert(visaSellable({ id: "lk-visa-free", name: ["Visa-free entry with an Electronic Travel Authorization"], online: 1 }), "an ETA is still prepared");
+  assert(!visaSellable({ id: "jo-voa", name: ["Visa on arrival for non-restricted nationalities"] }), "nothing to prepare at a border");
+});
+
+Deno.test("an order: checked against the published data, never the page's word", () => {
+  const o = visaOrder(ok, data, "2026-12-17");
+  assert(!("error" in o), JSON.stringify(o));
+  const bad = (b: Record<string, unknown>) => "error" in visaOrder({ ...ok, ...b }, data, "2026-12-17");
+  assert(bad({ route: "made-up" }) && bad({ to: "ZZ" }) && bad({ tier: "platinum" }) && bad({ email: "nope" }) && bad({ from: "XX" }) && bad({ travel: "2020-01-01" }));
+  const free = data.places.flatMap((p) => p.routes.filter((r) => !r.sell).map((r) => ({ p, r })))[0];
+  assert(bad({ to: free.p.code, route: free.r.id }), "a route not for sale can't be bought");
+  const only = data.places.flatMap((p) => p.routes.filter((r) => r.sell && r.only).map((r) => ({ p, r })))[0];
+  if (only) assert(bad({ to: only.p.code, route: only.r.id, from: data.passports.find((x) => !only.r.only!.includes(x[0]))![0] }), "a visa for other passports can't be bought for yours");
+  assertEquals((visaOrder({ ...ok, travel: "soon" }, data) as { travel: string | null }).travel, null);
+});
+
+Deno.test("its Checkout: Placetta's fee for the tier only, the government's fee named and not charged, back to the thank-you page", () => {
+  for (const tier of ["standard", "express"] as const) {
+    const o = visaOrder({ ...ok, tier }, data, "2026-12-17");
+    assert(!("error" in o));
+    const p = visaCheckoutParams(o, "https://www.placetta.com");
+    assertEquals([p.mode, p["line_items[0][price_data][unit_amount]"], p["line_items[0][price_data][currency]"], p["metadata[kind]"], p["metadata[tier]"], p.customer_email],
+      ["payment", String(VISA_TIERS[tier].usd * 100), "usd", "visa", tier, "mei@example.com"]);
+    assert(!Object.keys(p).some((k) => k.startsWith("line_items[1]")), "one line: the government's fee is never added");
+    assert(p["line_items[0][price_data][product_data][description]"].includes(`${R.fee![1]} ${R.fee![0].toLocaleString("en-US")}`), "the government's fee is named");
+    assert(p.success_url === "https://www.placetta.com/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}");
+    assert(p.cancel_url.includes(`to=${P.code}`) && p.cancel_url.includes("from=CN"), "cancel returns to the same trip");
+    assert(p["custom_text[submit][message]"].length <= 1200 && /back in full/.test(p["custom_text[submit][message]"]));
+  }
+  assert(visaCheckoutParams(visaOrder({ ...ok, lang: "zh" }, data, "2026-12-17") as never, "https://x").locale === "zh");
+});
+
+Deno.test("recorded only for a paid visa Checkout that matches its tier's price", () => {
+  const s = { id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: 4900, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier: "standard", travel: "2099-05-01", lang: "en" }, customer_details: { email: "mei@example.com" } };
+  assertEquals(visaFromSession(s)?.cents, 4900);
+  assertEquals(visaFromSession({ ...s, payment_status: "unpaid" }), null);
+  assertEquals(visaFromSession({ ...s, amount_total: 100 }), null);
+  assertEquals(visaFromSession({ ...s, metadata: { ...s.metadata, tier: "express" } }), null, "a standard price under an express tier is refused");
+  assertEquals(visaFromSession({ ...s, metadata: { ...s.metadata, kind: "gift" } }), null);
+  assert(/^PV-[A-HJKMNP-Z2-9]{4}-[A-HJKMNP-Z2-9]{4}$/.test(orderRef()));
+});
+
+Deno.test("the emails: due on a business day, in the traveler's language, the team told what to prepare", () => {
+  const v = visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: 8900, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier: "express", lang: "zh" }, customer_details: { email: "a@b.co" } })!;
+  const fri = new Date("2026-12-18T15:00:00Z");   // a Friday: express is due Monday
+  const m = visaEmails(v, "PV-ABCD-EFGH", { route: "x", place: "y", passport: "China" }, fri);
+  assertEquals(m.due, "2026-12-21");
+  assert(m.traveler.subject.includes("PV-ABCD-EFGH") && /[\u4e00-\u9fff]/.test(m.traveler.text) && m.traveler.text.includes("全额退还"));
+  assert(m.team.subject.includes("due 2026-12-21") && m.team.text.includes("cs_test_abcdefghijkl") && m.team.text.includes("China (CN)"));
+  assert(!/passport number/i.test(m.team.text) && !/[•·—]/.test(m.traveler.text + m.team.text));
+});
+
+Deno.test("recordVisa: once per session; only the call that made it sends the emails", async () => {
+  const v = visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: 4900, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier: "standard" }, customer_details: { email: "a@b.co" } })!;
+  const made = new Map<string, string>(); const sent: string[] = [];
+  const db = { rpc: (_fn: string, a: Record<string, unknown>) => { const s = String(a.p_session), created = !made.has(s); if (created) made.set(s, String(a.p_ref)); return Promise.resolve({ data: { ref: made.get(s), created }, error: null }); } };
+  const env = (k: string) => ({ RESEND_API_KEY: "re_x", MAIL_FROM: "Placetta <hello@placetta.com>" } as Record<string, string>)[k];
+  const f = ((u: string, i: RequestInit) => { sent.push(String(i.body)); return Promise.resolve(new Response('{"id":"1"}', { status: 200 })); }) as unknown as typeof fetch;
+  const a = await recordVisa(db, env, v, data, f), b = await recordVisa(db, env, v, data, f);
+  assertEquals(a, b);
+  assertEquals(sent.length, 2, "the traveler and the team, once");
+  assert(sent.some((x) => x.includes("a@b.co")) && sent.some((x) => x.includes("jim.lau@placetta.com")));
+});
+
+// ---- every destination, the embargo and the US (2026-12-17)
+import { fits as fitsOf } from "./order.ts";
+const world = JSON.parse(Deno.readTextFileSync(new URL("../../../site/data/visas.json", import.meta.url))) as Data;
+
+Deno.test("every country on earth can be chosen: a checked route, the check-and-prepare order, or the government's page", () => {
+  const dest = new Set([...world.places.map((p) => p.code), ...(world.more ?? []).map((m) => m[0])]);
+  for (const [code] of world.passports) assert(dest.has(code), `${code} can be chosen as a destination`);
+  assert((world.more ?? []).length > 0 && world.places.length + (world.more ?? []).length === world.passports.length, "each country once");
+});
+
+Deno.test("a trip no one has checked is sold as check and prepare, Standard only", () => {
+  const to = (world.more ?? []).find((m) => !m[3] && !world.blocked?.[m[0]])![0];
+  const ok = visaOrder({ to, route: "check", from: "CN", tier: "standard", email: "a@b.co" }, world);
+  assert(!("error" in ok), JSON.stringify(ok));
+  if (!("error" in ok)) {
+    const p = visaCheckoutParams(ok, "https://www.placetta.com");
+    assertEquals(p["line_items[0][price_data][unit_amount]"], "4900");
+    assert(/checked and prepared by Odelia/.test(p["line_items[0][price_data][product_data][name]"]));
+    assert(/fee comes back in full/.test(p["line_items[0][price_data][product_data][description]"]));
+  }
+  assert("error" in visaOrder({ to, route: "check", from: "CN", tier: "express", email: "a@b.co" }, world), "an unchecked trip can't promise next-day");
+});
+
+Deno.test("check and prepare is refused where a checked route already answers the passport", () => {
+  const p = world.places.find((x) => !x.advise && x.routes.length && !x.routes.some((r) => r.only || r.notFor))!;
+  const from = world.passports.find(([c]) => c !== p.code && !world.blocked?.[c])![0];
+  assert(fitsOf(p, from).length > 0);
+  assert("error" in visaOrder({ to: p.code, route: "check", from, tier: "standard", email: "a@b.co" }, world));
+});
+
+Deno.test("never to or from a whole-country embargo, never the US, never where the law restricts paid advice", () => {
+  const blocked = Object.keys(world.blocked ?? {});
+  assert(blocked.length >= 1, "the OFAC list is read into the data");
+  const free = (world.more ?? []).find((m) => !m[3] && !world.blocked?.[m[0]])![0];
+  for (const c of blocked) {
+    assert("error" in visaOrder({ to: c, route: "check", from: "GB", tier: "standard", email: "a@b.co" }, world), `to ${c}`);
+    assert("error" in visaOrder({ to: free, route: "check", from: c, tier: "standard", email: "a@b.co" }, world), `from ${c}`);
+  }
+  for (const p of world.places.filter((x) => x.advise)) {
+    assert(!p.routes.some((r) => r.sell), `${p.code}: nothing marked for sale`);
+    for (const r of [...p.routes.map((x) => x.id), "check"]) assert("error" in visaOrder({ to: p.code, route: r, from: "CN", tier: "standard", email: "a@b.co" }, world), `${p.code} ${r}`);
+  }
+  assert(world.places.find((p) => p.code === "US")?.advise, "the US shows the government's page, not a price");
+});
+
+Deno.test("one press: an order with nothing typed is an order, and Stripe's page takes the email", () => {
+  const o = visaOrder({ to: P.code, route: R.id, from: "CN", tier: "express" }, data);
+  assert(!("error" in o), JSON.stringify(o));
+  if ("error" in o) return;
+  assertEquals([o.email, o.travel], [null, null]);
+  const p = visaCheckoutParams(o, "https://www.placetta.com");
+  assert(!("customer_email" in p), "no email is sent to Stripe when none was typed");
+  assertEquals([p.submit_type, p["line_items[0][price_data][unit_amount]"]], ["pay", "8900"]);
+  // nothing that adds a field to Stripe's page: no phone, no shipping, no named payment methods (so wallets and Link show)
+  for (const k of Object.keys(p)) assert(!/^(phone_number_collection|shipping_address_collection|payment_method_types|custom_fields)/.test(k), k);
+  // the email Stripe collected is the one the order keeps
+  const v = visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: 8900, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier: "express", lang: "en" }, customer_details: { email: "paid@example.com" } });
+  assertEquals(v?.email, "paid@example.com");
+});
+
+Deno.test("the day the page promises is the day the email names, every day of the week, at both speeds", async () => {
+  await import("../../../site/visas.js");
+  const g = globalThis as unknown as { __visaReadyBy: (today: string, n: number) => Date; __visaDays: Record<string, number>; __visaTiers: Record<string, number> };
+  for (const tier of ["standard", "express"] as const) {
+    assertEquals([g.__visaTiers[tier], g.__visaDays[tier]], [VISA_TIERS[tier].usd, VISA_TIERS[tier].days]);
+    for (let d = 14; d <= 27; d++) {
+      const today = `2026-12-${d}`, v = visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: VISA_TIERS[tier].usd * 100, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier } })!;
+      const mail = visaEmails(v, "PV-TEST-TEST", { route: "r", place: "p", passport: "c" }, new Date(today + "T15:00:00Z"));
+      assertEquals(g.__visaReadyBy(today, VISA_TIERS[tier].days).toISOString().slice(0, 10), mail.due, `${tier} ordered ${today}`);
+    }
+  }
+});

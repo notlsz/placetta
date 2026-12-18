@@ -77,7 +77,7 @@ import { autofileAll, type AutofileIO } from "./agent.js";
 import { gradeRun, GRADER_SAMPLE_RATE, sampled } from "./agent.js";
 import { fromWatch } from "./agent.js";
 import { instantLane, preloadGazetteer, templateLane } from "./agent.js";
-import { announced, earlierRuns, jobCarries, renewalClaim, renewalNews, renewalStuck, renewalTries, resumedJob, stillWaiting, type Claim } from "./agent.js";
+import { announced, announcedByText, earlierRuns, jobCarries, renewalClaim, renewalNews, renewalStuck, renewalTries, resumedJob, stillWaiting, TEXT_CARDS, type Claim } from "./agent.js";
 import { teamLists, teamOnto } from "./agent.js";
 import { STORED_COLS, type StoredRow, withStored } from "./agent.js";
 import { memoryDb, pastRuns } from "./memory.ts";
@@ -1225,7 +1225,7 @@ async function queueApprovalTexts(run: Run, approvals: string[], texters: { user
   if (!approvals.length || !texters.length) return;
   const origin = appOrigin(env);
   const cards = ((w?.approvals ?? []) as { id?: string; title?: { en: string; zh: string } }[]);
-  const rows = texters.flatMap((l) => approvals.slice(0, 3).map((ap) => {
+  const rows = texters.flatMap((l) => approvals.slice(0, TEXT_CARDS).map((ap) => {
     const t = cards.find((c) => c?.id === ap)?.title ?? run.title ?? { en: "An approval", zh: "一项批准" };
     return {
       user_id: l.user_id, workspace_id: run.workspace_id, kind: "text", urgent: false, dedupe: `approval:${run.workspace_id}:${ap}`.slice(0, 300), approval_id: ap,
@@ -1435,7 +1435,9 @@ async function finish(run: Run, reply: Reply, steps: Step[], lease: Lease, w?: W
   // the cards every owner was just emailed about, kept on the Update once the email went: the next morning tells only
   // what they haven't heard (src/notice.ts toldOf)
   const keys = announced(up, { emails: emails.length, mailed, texted: texters.length + texts.length });
-  if (keys.length) await admin.from("updates").update({ body: { ...body, keys } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
+  // the cards texted instead: told once each text goes (the outbox keeps when), read by the morning (src/notice.ts textedRows)
+  const texted = announcedByText(up, { emails: emails.length, mailed, texters: texters.length, texts: texts.length });
+  if (keys.length || texted) await admin.from("updates").update({ body: { ...body, ...(keys.length ? { keys } : {}), ...(texted ? { byText: texted } : {}) } }).eq("workspace_id", run.workspace_id).eq("dedupe", `run:${run.id}`);
 }
 
 /** The forms a text or call filled, emailed to the person who asked, from Odelia's address: documents go by email, the

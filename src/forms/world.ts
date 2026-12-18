@@ -12,6 +12,7 @@ import { MEXICO_FORMS } from "./mexico";
 
 import { ABROAD_CITIES, allCountries, anyCountry, cityAlias, cityWhole, countryNamed, isCountryName, provinceOf, regionOf, regionWritten } from "../geo/allCountries";
 import { BIG_ALONE, cityAbroadAlone, cityInRegion, codeAbroad, placesNamed, regionsNamed, townThenCode, usPlaceNamed } from "../geo/gazetteer";
+import { hoodCities, hoodNames } from "../geo/hoods";
 import { CITY_SITES } from "./citySites";
 import { nearestName, shown } from "../geo/typos";
 export type Country = { code: string; en: string; zh: string; currency: string; names: RegExp };
@@ -972,13 +973,13 @@ let LISTED: Set<string> | undefined;
 /** The cities and towns abroad, and the Los Angeles names, the lists here know by name and alias ("frankfurt", "north vancouver"): a name the
  *  database files under a longer one (Frankfurt am Main) is still a name as written, never a slip for a US town. */
 const listedAbroad = () => LISTED ??= new Set([...CITIES.flatMap(c => [c.en, ...c.aliases]), ...TOWNS_ABROAD.flatMap(t => [t.en, ...t.names]), ...Object.values(ABROAD_CITIES).flatMap(o => Object.keys(o)), ...losAngelesNames()].filter(n => /^[\x00-\x7f]+$/.test(n)).map(n => unaccent(n.toLowerCase()).trim()));
-const typoNames = () => TYPO_NAMES ??= [...allCountries().map(c => c.en), ...Object.keys(US_STATE_NAMES), ...usListed(), ...listedAbroad()];
+const typoNames = () => TYPO_NAMES ??= [...allCountries().map(c => c.en), ...Object.keys(US_STATE_NAMES), ...usListed(), ...listedAbroad(), ...hoodNames().filter(n => /^[\x00-\x7f]+$/.test(n))];
 const STREET_WORD = /\b(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|way|ln|lane|pl|place|ct|court|pkwy|hwy|suite|ste|unit|floor|fl|apt|room|tower|building|bldg|po|box)\b|[#\d]/i;
 /** Whether a part of a place already names something as written: a place or division in the database, a country, a US
  *  state by name or code, or a town the lists know. */
 const namesSomething = (p: string) => {
   const l = unaccent(p.toLowerCase()).trim();
-  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || !!cityAlias(l);
+  return /^[a-z]{2}$/.test(l) || placesNamed(l).length > 0 || regionsNamed(l).length > 0 || isCountryName(l) || l in US_STATE_NAMES || usListed().has(l) || listedAbroad().has(l) || !!cityAlias(l) || hoodCities(l).length > 0;
 };
 const TYPOS = new Map<string, Typos>();
 export type Typos = { text: string; fixes: { from: string; to: string; close?: string }[] };
@@ -997,16 +998,50 @@ export function placeTypos(place: string): Typos {
   const state = /^[a-z]{2}$/.test(lastL) && US_STATE_CODES.has(lastL.toUpperCase()) ? lastL.toUpperCase() : US_STATE_NAMES[lastL];
   const country = !state && idx.length > 1 ? countryNamed(last)?.code : undefined;
   const fits = (key: string) => placesNamed(key).some(x => state ? x.country === "US" && x.region === state : !!country && x.country === country);
+  // what the parts after a part say the place is: the US state or the country written last, else what the rest reads as
+  // ("Seoul", "Vancouver, BC"). A part before them is a neighbourhood or a town there, so it is read again only as a name
+  // there. Until 2026-12-14 "Tribeca, NY" was read as Trinec (Czechia), "Gangnam, Seoul" as Gannan (China), "Gastown,
+  // Vancouver, BC" as Gaston and "Leslieville, Toronto, ON" as Lewisville: neighbourhoods the database doesn't hold
+  const within = (i: number): { country: string; state?: string } | undefined => {
+    if (state) return { country: "US", state };
+    if (country) return { country };
+    // a US state named after it ("Tribeca, New York, USA"), or the US itself, which reads as no country
+    for (const j of idx.filter(j => j > i)) {
+      const l = unaccent(parts[j].toLowerCase()).trim().replace(/\s+\d.*$/, "");
+      if (US_STATE_NAMES[l]) return { country: "US", state: US_STATE_NAMES[l] };
+      if (/^(usa|u\.?s\.?(a\.?)?|united states( of america)?|america|美国)$/.test(l)) return { country: "US" };
+    }
+    const rest = parts.slice(i + 1).join("").replace(/^\s*[,，]\s*/, "").trim();
+    if (!rest) return undefined;
+    const w = worldPlaces(rest);
+    return w.country ? { country: w.country.code } : w.state ? { country: "US", state: w.state } : undefined;
+  };
+  const agrees = (at: { country: string; state?: string }) => (key: string): boolean => {
+    if (placesNamed(key).some(x => x.country === at.country && (!at.state || x.region === at.state))) return true;
+    if (regionsNamed(key).some(r => r.country === at.country)) return true;
+    if (at.country === "US" && !at.state && key in US_STATE_NAMES) return true;
+    if (isCountryName(key)) return countryNamed(key)?.code === at.country;
+    // a town the lists typed by hand know in that state ("flushing", which the database holds only in Michigan)
+    if (at.country === "US" && MAIN_SELF[key] && (!at.state || MAIN_SELF[key] === at.state)) return true;
+    if (at.country === "US" && KNOWN_TOWNS.some(t => (!at.state || t.state === at.state) && t.names.some(n => unaccent(n.toLowerCase()) === key))) return true;
+    // a neighbourhood of a city there (src/geo/hoods.ts): "Tribeka, NY" is Tribeca, as "Tribeca" is New York's
+    if (hoodCities(key).some(c => c.country === at.country && (!at.state || c.state === at.state))) return true;
+    // a name only the lists typed by hand know ("koreatown"): what it reads as on its own
+    if (placesNamed(key).length || regionsNamed(key).length) return false;
+    const w = worldPlaces(shown(key));
+    return w.country ? w.country.code === at.country : !!w.state && at.country === "US" && (!at.state || w.state === at.state);
+  };
   for (const i of idx.slice(-3)) {
     const part = parts[i];
     if (!part.trim() || STREET_WORD.test(part) || /[^\x00-\x7f]/.test(unaccent(part))) continue;
     const m = /^(.*\b(?:in|at|near)\s+)(.+)$/i.exec(part), lead = m ? m[1] : part.match(/^\s*/)![0], word = (m ? m[2] : part).trim();
     // a town and its state's code with no comma between ("Columbus GA") is read whole elsewhere (townThenCode)
     if (word.split(/\s+/).length > 3 || /\s([a-z]\.?){2}$/i.test(word) || namesSomething(word)) continue;
-    const near = nearestName(word, typoNames(), i === idx[idx.length - 1] ? undefined : fits);
-    if (!near) continue;
+    const lastPart = i === idx[idx.length - 1], at = lastPart ? undefined : within(i);
+    const near = nearestName(word, typoNames(), lastPart ? undefined : at ? agrees(at) : fits);
+    if (!near || (at && !agrees(at)(near.key))) continue;
     const to = shown(near.key);
-    fixes.push({ from: word, to, ...(near.close ? { close: shown(near.close) } : {}) });
+    fixes.push({ from: word, to, ...(near.close && (!at || agrees(at)(near.close)) ? { close: shown(near.close) } : {}) });
     parts[i] = `${lead}${to}${part.slice(part.lastIndexOf(word) + word.length)}`;
   }
   const out = { text: fixes.length ? parts.join("") : place, fixes };

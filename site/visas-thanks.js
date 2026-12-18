@@ -1,0 +1,46 @@
+/* /visas-thanks: the visa order Stripe just took, read back from the visa function by the Checkout session id in the
+   address (supabase/functions/visa, "receipt"), and named from the same data the visas page draws (site/data/visas.json).
+   The order may land a moment after the traveler: ask again for twenty seconds. No inline script (the site's CSP). */
+(function () {
+  var API = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/visa";
+  var roots = Array.prototype.slice.call(document.querySelectorAll("[data-visa-thanks]"));
+  if (!roots.length) return;
+  var sid = new URLSearchParams(location.search).get("session_id") || "";
+  var each = function (f) { roots.forEach(f); };
+  var none = function () { each(function (r) { r.querySelector("[data-status]").textContent = r.getAttribute("data-none"); }); };
+  if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) { none(); return; }
+  var day = function (iso, zh) { var d = new Date(iso + "T12:00:00Z"); return d.toLocaleDateString(zh ? "zh-CN" : "en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }); };
+  var tries = 0, data = null;
+  fetch("/data/visas.json").then(function (r) { return r.json(); }).then(function (d) { data = d; }).catch(function () {});
+  var nameOf = function (code, l) {
+    if (!data) return code;
+    var p = data.places.find(function (x) { return x.code === code; }); if (p) return p.name[l];
+    var m = (data.more || []).find(function (x) { return x[0] === code; }); if (m) return m[1 + l];
+    var q = data.passports.find(function (x) { return x[0] === code; }); return q ? q[1 + l] : code;
+  };
+  var routeOf = function (o, l) {
+    if (o.route === "check") return l ? "签证核查与准备" : "Visa check and preparation";
+    var p = data && data.places.find(function (x) { return x.code === o.to; }), r = p && p.routes.find(function (x) { return x.id === o.route; });
+    return r ? r.name[l] : o.route;
+  };
+  var show = function (o) {
+    each(function (root) {
+      var l = +root.getAttribute("data-l"), zh = !!l, set = function (k, t) { root.querySelector("[data-" + k + "]").textContent = t; };
+      set("ref", o.ref);
+      set("trip", nameOf(o.from, l) + (zh ? " 护照，前往 " : " passport to ") + nameOf(o.to, l));
+      set("what", routeOf(o, l) + (zh ? "，" : ", ") + (o.tier === "express" ? (zh ? "加急" : "Express") : (zh ? "标准" : "Standard")));
+      set("due", day(o.due, zh));
+      set("paid", "$" + (o.cents / 100).toLocaleString("en-US"));
+      root.querySelector(".vt-order").hidden = false;
+      root.querySelector("[data-status]").textContent = zh ? "已付款。确认邮件已发送到你的邮箱。" : "Paid. A confirmation is on its way to your email.";
+    });
+    try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_paid", value: o.cents / 100, currency: "USD", transaction_id: o.ref }); } catch (e) {}
+  };
+  var ask = function () {
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "receipt", session_id: sid }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (j && j.order) { var go = function () { data || tries > 3 ? show(j.order) : (tries++, setTimeout(go, 300)); }; go(); } else if (++tries < 10) setTimeout(ask, 2000); else none(); })
+      .catch(function () { if (++tries < 10) setTimeout(ask, 2000); else none(); });
+  };
+  ask();
+})();

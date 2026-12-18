@@ -7,6 +7,7 @@ export { connectAsk } from "./connectAsk";
 import { B, type Bi } from "./model";
 import { copyText } from "./clipboard";
 import { fmtAgo, fmtDay } from "./time";
+import { paceRunsOut } from "./allowance.ts";
 import { Footer, I, Modal, Select } from "./ui";
 import { ACCENTS, applyAccent, readAccent, useTheme, type Theme } from "./hooks";
 import { IMPORT_PROMPT, PREFS, PROFILE, fileLabel, importMemory } from "./memory";
@@ -52,6 +53,9 @@ import googleLogo from "./assets/integrations/google.svg";
 import { McpCustom, McpSheets, MCP_LOGOS, MCP_MONO, useMcp, type McpServer } from "./McpSettings";
 import { catalogEntry, MCP_CATALOG } from "../supabase/functions/_shared/mcp_catalog";
 import { AgentMemoryGroup } from "./AgentMemory";
+import { ImproveBody } from "./Improve";
+import { InviteGiftGroup } from "./InviteGift";
+import { IMPROVE_NOTE, IMPROVE_TITLE } from "./feedback";
 import "./agent-memory.css";
 /** The database side of agent memory, loaded only when Settings needs it in an account. */
 const memoryDb = () => import("./cloud/memoryApi");
@@ -1897,7 +1901,7 @@ export function openSettings(go: (v: "settings") => void, section: string) {
 }
 
 export function Settings() {
-  const { t, b, lang, cloud, mode, apiName, apiModels, deep, setDeep, voiceOn, setVoiceOn, applyKey, dropKey, exportAudit, openLegal, ws } = useApp();
+  const { t, b, lang, cloud, mode, apiName, apiModels, deep, setDeep, voiceOn, setVoiceOn, applyKey, dropKey, exportAudit, openLegal, ws, editWs } = useApp();
   const [key, setKey] = useState("");
   const [id, setId] = useState("");
   const [remember, setRemember] = useState(false);
@@ -1929,6 +1933,14 @@ export function Settings() {
     : cloud.plan === "monthly" ? ({ starter: B("Starter plan", "入门版"), growth: B("Growth plan", "成长版"), scale: B("Scale plan", "规模版"), locations: B("Essentials, per location", "基础版（按门店）"), pro: B("Pro, per location", "专业版（按门店）"), store: B("Store plan, billed yearly", "门店方案（按年计费）"), store_monthly: B("Store plan, monthly", "门店方案（按月）") } as Record<string, Bi>)[bl?.subscription_plan ?? ""] ?? B(bl?.comped ? "Monthly plan (pilot)" : "Monthly plan", bl?.comped ? "月度方案（试点）" : "月度方案")
     : cloud.plan === "simple" ? B("Per license: each one priced before you approve it", "按执照计价：每项在您批准前显示价格")
     : cloud.plan === "entry" ? B(`Entry plan, ${bl?.entry_markets ?? 1} market${(bl?.entry_markets ?? 1) > 1 ? "s" : ""}`, `开店计划，${bl?.entry_markets ?? 1} 个市场`) : B("No plan yet", "尚未开通");
+  // "At this pace" (src/allowance.ts), as Claude's usage page says it: only when the allowance would run out before it resets
+  const runOut = ai && ai.plan !== "none" && ai.plan !== "entry_ended" ? paceRunsOut(ai.used_pct, ai.resets_at, ai.plan) : null;
+  // its own "Heads up" row, as Claude's usage page has it, with the pack button right under it
+  // said the way Claude says it: how soon first ("tomorrow", "in 5 days"), then the day
+  const left = runOut ? Math.max(1, Math.round((runOut.getTime() - Date.now()) / 864e5)) : 0;
+  const pace = runOut && ai ? (lang === "zh"
+    ? `按目前的用量，额度将在${left === 1 ? "明天" : ` ${left} 天后`}（${fmtDay(runOut.toISOString(), lang)}）用完，${ai.plan === "entry" ? "早于 30 天期满" : "早于重置日"}。${ai.has_credit ? "之后将使用加量包额度。" : ""}`
+    : `At this pace you'll run out ${left === 1 ? "tomorrow" : `in ${left} days`}, around ${fmtDay(runOut.toISOString(), lang)}, ${ai.plan === "entry" ? "before the 30 days end" : "before it resets"}.${ai.has_credit ? " Your pack credit is used after that." : ""}`) : "";
   const renew = bl?.current_period_end ? (lang === "zh" ? `${fmtDay(bl.current_period_end, lang, true)} 续费` : `Renews ${fmtDay(bl.current_period_end, lang, true)}`) : "";
   // Like Anthropic's settings: a short sidebar of categories, and only the chosen one on the right.
   const CATS = SETTINGS_CATS.map(c => ({ ...c, items: c.items.filter(k => cloud || !CLOUD_ONLY.has(k)) })).filter(c => c.items.length);
@@ -2048,10 +2060,12 @@ export function Settings() {
               ...(cloud && api.dunningOf(bl ?? null) ? [{ label: B("Payment", "付款"), sub: <span role="status">{b(api.dunningOf(bl ?? null)!)}</span> }] : []),
               ...(ai && ai.plan !== "none" ? [{ label: B("Odelia allowance", "Odelia 额度"), sub: aiSub,
                 right: <span className="aimeter" aria-label={`${ai.used_pct}%`}><i style={{ width: `${ai.used_pct}%` }} className={ai.used_pct >= 100 ? "full" : ai.used_pct >= (ai.saver_at_pct ?? 60) ? "near" : ""} /></span> },
+                ...(pace ? [{ label: B("Heads up", "提醒"), sub: <span role="status">{pace}</span> }] : []),
                 ...(cloud?.owner && (ai.plan === "monthly" || ai.plan === "entry" || ai.plan === "comped") ? [{ label: B("Odelia packs", "Odelia 加量包"), sub: b(B("More allowance on top of your plan. It carries over until it's used.", "在方案之外增加额度，长期有效直到用完。")),
                   right: <Btn guard onClick={() => void cloud.buyPack()}>{lang === "zh" ? "购买加量包" : "Add a pack"}</Btn> }] : [])] : []),
             ]} />
 
+          {show("billing") && <InviteGiftGroup />}
           {show("contract") && <ContractGroup />}
           {show("modules") && <ModulesGroup />}
           {show("filingcap") && <FilingCapGroup />}
@@ -2086,6 +2100,7 @@ export function Settings() {
           <Group id="approvals" hidden={!show("approvals")} title={B("Approvals", "批准")} note={B("Placetta prepares on its own. It never buys, pays or sends without your approval, and never files without it unless you signed Autopilot (above), which you can turn off in one tap.", "快哉会自行准备材料，但未经您批准绝不购买、付款或发送；除非您签署了“自动驾驶”授权（见上方，可一键关闭），否则也绝不提交。")}
             rows={[...[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }) as Row), ...(humanChecks ? [humanChecks] : [])]} />
           {show("spending") && <SpendingGroup />}
+          {show("wallet") && <WalletGroup />}
           {show("bank") && <BankGroup />}
           {show("memory") && <MemoryGroup />}
           {/* Agent memory (src/AgentMemory.tsx): what Odelia keeps about the business, opt-in, with every control */}
@@ -2121,6 +2136,9 @@ export function Settings() {
           {show("recording") && <RecordingGroup />}
 
           <Group id="data" hidden={!show("data")} title={B("Data controls", "数据管理")} note={B("Your data is yours. Placetta doesn't sell it or use it to train AI models.", "您的数据属于您。快哉不会出售数据，也不会用它训练 AI 模型。")} rows={[
+            // the founder, 2026-12-14, from Muse's data controls; opt-in, and it never trains a model (site/privacy.html)
+            { label: B("Help improve Odelia", "帮助改进 Odelia"), sub: b(B("Allow us to use your interactions with Odelia to develop and improve her autonomy and capabilities. People at Placetta may read them to fix where she went wrong; no AI model is trained on them. Off unless you turn it on.", "允许我们使用您与 Odelia 的互动来开发和提升她的自主能力与本领。快哉的人员可能会阅读这些互动，以修正她出错的地方；不会用它们训练任何 AI 模型。除非您开启，否则保持关闭。")),
+              right: !cloud || cloud.owner ? <Toggle on={ws.improveOdelia === true} set={v => editWs(w => ({ ...w, improveOdelia: v }))} label="Help improve Odelia" /> : <em className="lock">{ws.improveOdelia ? (lang === "zh" ? "开" : "On") : (lang === "zh" ? "关" : "Off")}</em> },
             { label: B("Download your workspace data", "下载工作区数据"), sub: b(B("Applications, facts, deadlines, filings and the audit trail, as JSON", "申请、资料、截止日期、申报和审计记录（JSON）")), right: <Btn guard onClick={() => (cloud ? cloud.exportData() : exportAudit())}>{lang === "zh" ? "下载" : "Download"}</Btn> },
             { label: B("Export the audit trail", "导出审计记录"), sub: cloud ? b(B("Every entry, as CSV. Owners and admins; the export is recorded in the trail too.", "全部记录（CSV）。所有者和管理员可导出，导出本身也会记入审计记录。")) : "CSV",
               right: !cloud || cloud.admin ? <Btn guard onClick={exportAudit}>{lang === "zh" ? "导出" : "Export"}</Btn> : <em className="lock">{lang === "zh" ? "由所有者和管理员导出" : "Owners and admins"}</em> },
@@ -2131,10 +2149,13 @@ export function Settings() {
             {del && <DeleteAccount onClose={() => setDel(false)} />}
           </Group>
 
+          {show("improve") && <Group id="improve" title={IMPROVE_TITLE} note={IMPROVE_NOTE}><ImproveBody /></Group>}
+
           <Group id="help" hidden={!show("help")} title={B("Help", "帮助")} rows={[
             { label: B("Take the tour", "查看导览"), sub: b(B("Three cards: how Odelia works, in one minute", "三张卡片，一分钟了解 Odelia")), right: <Btn onClick={() => replayTour()}>{lang === "zh" ? "开始" : "Start"}</Btn> },
             { label: B("Help Center", "帮助中心"), sub: b(B("Guides for every part of Placetta", "快哉各项功能的使用指南")), right: <a className="sbtn quiet" href={api.PREVIEW ? "https://placetta.com/help/" : "/help/"} target="_blank" rel="noopener noreferrer">{lang === "zh" ? "打开" : "Open"}</a> },
             { label: B("Email support", "邮件支持"), sub: "support@placetta.com", right: <a className="sbtn quiet" href="mailto:support@placetta.com">{lang === "zh" ? "写邮件" : "Email"}</a> },
+            { label: B("Tell Odelia what to fix", "告诉 Odelia 该改什么"), sub: b(B("Four taps. She checks it at once, and you see when it ships", "点四下。她会立刻核对，上线后您会看到")), right: <Btn onClick={() => { setCat("improve", true); toTop(); }}>{lang === "zh" ? "打开" : "Open"}</Btn> },
             { label: B("Report a problem", "报告问题"), right: <a className="sbtn quiet" href="mailto:support@placetta.com?subject=Problem%20report">{lang === "zh" ? "报告" : "Report"}</a> },
             { label: B("How Placetta's AI works", "快哉的 AI 如何工作"), right: <Btn onClick={() => openLegal("ai")}>{lang === "zh" ? "阅读" : "Read"}</Btn> },
           ]} />
@@ -2184,6 +2205,25 @@ const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits
 
 /** What Odelia may ask to buy, from whom, how much, the budgets, and every purchase. Owners change it; nothing is ever
  *  paid without an owner's approval, and the payment is made on the payee's own page. */
+/* Wallet (the founder, 2026-12-14, from Muse's Wallet settings: "add the wallet too, and the 2 integrations"): Link
+   (Stripe's wallet) and Shop Pay (Shopify's), so a purchase an owner approved is paid with the card already saved there
+   and Placetta never sees its number. Both wait on Placetta's access to each wallet's payments for agents, so each
+   says Coming soon until then. Muse's "Preapproved purchases" is Spending, above: Odelia may only ask for what its
+   rules allow, and every purchase still waits for an owner's approval. */
+function WalletGroup() {
+  const { lang } = useApp();
+  const zh = lang === "zh";
+  const soon = <span className="ch-soon">{zh ? "即将推出" : "Coming soon"}</span>;
+  return (
+    <Group id="wallet" title={B("Wallet", "钱包")} note={B("Pay for what you approve with a wallet you already use. Your card stays with Link or Shop Pay; Placetta never sees its number.", "用您已在使用的钱包，为您批准的购买付款。卡片保存在 Link 或 Shop Pay，快哉看不到卡号。")}
+      rows={[
+        { label: B("Link", "Link"), sub: zh ? "Stripe 的钱包。您批准一笔购买后，在支持 Link 的结账页面用其中保存的卡付款。" : "Stripe's wallet. After you approve a purchase, it's paid at checkouts that take Link, with the card saved there.", right: soon },
+        { label: B("Shop Pay", "Shop Pay"), sub: zh ? "Shopify 的钱包，用于在 Shopify 商店购买招牌、法定告示和安全用品等。" : "Shopify's wallet, for purchases from Shopify stores: signs, required posters, safety supplies.", right: soon },
+        { label: B("Preapproved purchases", "预先批准的购买"), sub: zh ? "Odelia 只能在“支出”规则允许的类别、收款方和金额内申请购买，每一笔仍需您批准。" : "Odelia may only ask to buy what your Spending rules allow, from whom and up to how much, and each purchase still waits for your approval.", right: <a className="sbtn quiet" href="#set-spending">{zh ? "设置规则" : "Set rules"}</a> },
+      ]} />
+  );
+}
+
 function SpendingGroup() {
   const { lang, ws, editWs, say, cloud } = useApp();
   const zh = lang === "zh", tx = (b: Bi) => b[lang];

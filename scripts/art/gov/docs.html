@@ -1,0 +1,127 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// The application pre-check, as the applicant's four documents on the desk: the floor plan, the menu, the equipment
+// list (its make and model columns empty, flagged) and the fee receipt (checked). Transparent, shadows included.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search), W = +(q.get("w") || 1600), H = +(q.get("h") || 1200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get("exp") || 1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; renderer.setClearColor(0, 0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+const cam = new THREE.PerspectiveCamera(+(q.get("fov") || 24), W / H, 1, 100);
+cam.position.set(+(q.get("cx") || 0.4), +(q.get("cy") || 11), +(q.get("cz") || 9.5)); cam.lookAt(+(q.get("tx") || 0), 0, +(q.get("tz") || 0.3));
+
+// the paper, drawn on canvases
+const INK = "#2F2D29", MID = "#8C877D", LITE = "#D9D3C7", BLUE = "#3E5F84";
+const sheet = (w, h, bg, draw) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const c = cv.getContext("2d");
+  c.fillStyle = bg; c.fillRect(0, 0, w, h); draw(c, w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
+const txt = (c, s, x, y, font, color = INK, align = "left") => { c.font = font; c.fillStyle = color; c.textAlign = align; c.textBaseline = "alphabetic"; c.fillText(s, x, y); };
+const line = (c, x1, y1, x2, y2, wdt = 3, color = INK) => { c.strokeStyle = color; c.lineWidth = wdt; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); };
+const SANS = "'Inter','DejaVu Sans',sans-serif", SERIF = "Georgia,'DejaVu Serif',serif", CJK = "'Noto Serif CJK SC','Noto Sans CJK SC',serif";
+
+const floor = sheet(1024, 1320, "#FCFBF8", (c, w, h) => {
+  txt(c, "FLOOR PLAN", 80, 120, `600 40px ${SANS}`); txt(c, "Restaurant, 42 seats", 80, 168, `400 30px ${SANS}`, MID);
+  const X = 90, Y = 230, PW = 844, PH = 880;
+  c.strokeStyle = INK; c.lineWidth = 16; c.strokeRect(X, Y, PW, PH);
+  // the kitchen at the back, behind a partition with a door
+  line(c, X, Y + 330, X + 520, Y + 330, 10); line(c, X + 640, Y + 330, X + PW, Y + 330, 10);
+  c.lineWidth = 3; c.beginPath(); c.arc(X + 520, Y + 330, 120, -Math.PI / 2, 0); c.stroke();
+  c.fillStyle = "#E8E3D8"; c.strokeStyle = INK; c.lineWidth = 4;
+  for (const [x, y, ww, hh] of [[20, 20, 260, 90], [300, 20, 180, 90], [500, 20, 150, 90], [680, 20, 140, 140], [20, 180, 90, 120]]) { c.fillRect(X + x, Y + y, ww, hh); c.strokeRect(X + x, Y + y, ww, hh); }
+  c.beginPath(); c.arc(X + 760, Y + 250, 34, 0, Math.PI * 2); c.stroke();
+  txt(c, "KITCHEN", X + 330, Y + 250, `600 26px ${SANS}`, MID);
+  // the dining room: ten tables of four, one of two
+  c.lineWidth = 4;
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 5; k++) { const cx = X + 110 + k * 160, cy = Y + 470 + r * 190;
+    c.fillStyle = "#FFFFFF"; c.fillRect(cx - 40, cy - 40, 80, 80); c.strokeRect(cx - 40, cy - 40, 80, 80);
+    c.fillStyle = INK; for (const [dx, dy] of [[-62, 0], [62, 0], [0, -62], [0, 62]]) { c.beginPath(); c.arc(cx + dx, cy + dy, 11, 0, Math.PI * 2); c.fill(); } }
+  { const cx = X + 110, cy = Y + 820; c.fillStyle = "#FFFFFF"; c.fillRect(cx - 40, cy - 30, 80, 60); c.strokeRect(cx - 40, cy - 30, 80, 60);
+    c.fillStyle = INK; for (const dx of [-62, 62]) { c.beginPath(); c.arc(cx + dx, cy, 11, 0, Math.PI * 2); c.fill(); } }
+  txt(c, "DINING  42 SEATS", X + 540, Y + 830, `600 26px ${SANS}`, MID);
+  // the front door and a dimension line
+  c.fillStyle = "#FCFBF8"; c.fillRect(X + 640, Y + PH - 10, 140, 22); c.lineWidth = 3; c.strokeStyle = INK; c.beginPath(); c.arc(X + 640, Y + PH, 140, -Math.PI / 2, 0); c.stroke();
+  line(c, X, Y + PH + 70, X + PW, Y + PH + 70, 3, BLUE); line(c, X, Y + PH + 50, X, Y + PH + 90, 3, BLUE); line(c, X + PW, Y + PH + 50, X + PW, Y + PH + 90, 3, BLUE);
+  txt(c, "42' - 0\"", X + PW / 2, Y + PH + 58, `500 26px ${SANS}`, BLUE, "center");
+  txt(c, "A-1", w - 80, h - 50, `600 30px ${SANS}`, INK, "right");
+});
+const menu = sheet(1024, 1320, "#FBF5EA", (c, w) => {
+  txt(c, "面馆", w / 2, 190, `600 108px ${CJK}`, INK, "center");
+  txt(c, "NOODLE HOUSE", w / 2, 270, `500 40px ${SERIF}`, "#B9603F", "center"); line(c, 420, 310, 604, 310, 3, "#B9603F");
+  const sec = [["汤面", "Soup noodles", [["牛肉面", "Beef noodle soup"], ["番茄鸡蛋面", "Tomato and egg noodles"], ["酸菜鱼面", "Pickled greens and fish"]]],
+    ["拌面", "Dry noodles", [["葱油拌面", "Scallion oil noodles"], ["炸酱面", "Zhajiang noodles"], ["麻酱面", "Sesame noodles"]]]];
+  let y = 420;
+  for (const [zh, en, items] of sec) { txt(c, `${zh}  ${en}`, 110, y, `600 40px ${CJK}`, INK); y += 70;
+    for (const [a, b] of items) { txt(c, a, 110, y, `400 36px ${CJK}`, INK); txt(c, b, 110, y + 46, `400 28px ${SERIF}`, MID); y += 120; }
+    y += 40; }
+});
+const equip = sheet(1024, 1320, "#FCFBF8", (c, w) => {
+  txt(c, "EQUIPMENT LIST", 80, 120, `600 40px ${SANS}`); txt(c, "Plan review, sheet 3 of 4", 80, 168, `400 30px ${SANS}`, MID);
+  const cols = [80, 470, 650, 830], top = 240, rh = 104, rows = ["Walk-in cooler", "Range, six burner", "Exhaust hood", "Three-compartment sink", "Hand sink", "Reach-in freezer", "Dishwasher", "Prep table"];
+  // the make and model columns are empty: the check flags them
+  c.fillStyle = "rgba(217,164,65,0.34)"; c.fillRect(cols[1] - 16, top + 16, cols[3] - cols[1] - 10, rh * rows.length + 8); c.strokeStyle = "#C98A1B"; c.lineWidth = 5; c.strokeRect(cols[1] - 16, top + 16, cols[3] - cols[1] - 10, rh * rows.length + 8);
+  txt(c, "ITEM", cols[0], top, `600 26px ${SANS}`, MID); txt(c, "MAKE", cols[1], top, `600 26px ${SANS}`, MID); txt(c, "MODEL", cols[2], top, `600 26px ${SANS}`, MID); txt(c, "NSF", cols[3], top, `600 26px ${SANS}`, MID);
+  line(c, 80, top + 24, w - 80, top + 24, 3, INK);
+  rows.forEach((r, i) => { const y = top + 24 + rh * (i + 1);
+    txt(c, r, cols[0], y - 36, `400 32px ${SANS}`);
+    line(c, cols[1], y - 40, cols[1] + 120, y - 40, 3, "#C4A25A"); line(c, cols[2], y - 40, cols[2] + 120, y - 40, 3, "#C4A25A");
+    c.strokeStyle = "#2F6B45"; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.moveTo(cols[3] + 8, y - 52); c.lineTo(cols[3] + 24, y - 36); c.lineTo(cols[3] + 54, y - 70); c.stroke();
+    line(c, 80, y, w - 80, y, 2, LITE); });
+});
+const receipt = sheet(760, 1320, "#FCFBF8", (c, w, h) => {
+  txt(c, "PLAN REVIEW FEE", w / 2, 150, `600 40px ${SANS}`, INK, "center"); txt(c, "Receipt", w / 2, 200, `400 32px ${SANS}`, MID, "center");
+  c.setLineDash([10, 10]); line(c, 70, 250, w - 70, 250, 3, LITE); c.setLineDash([]);
+  for (const [a, y] of [["Permit type", 330], ["Application", 410], ["Paid to", 490], ["Method", 570]]) { txt(c, a, 80, y, `400 30px ${SANS}`, MID); line(c, 380, y - 10, w - 80, y - 10, 4, LITE); }
+  c.setLineDash([10, 10]); line(c, 70, 650, w - 70, 650, 3, LITE); c.setLineDash([]);
+  c.save(); c.translate(w / 2, 900); c.rotate(-0.18); c.strokeStyle = "#2F6B45"; c.lineWidth = 10; c.strokeRect(-190, -80, 380, 160);
+  txt(c, "PAID", 0, 32, `700 96px ${SANS}`, "#2F6B45", "center"); c.restore();
+  for (let x = 0; x < w; x += 40) { c.fillStyle = "rgba(0,0,0,0)"; }
+});
+
+// the desk: only its shadows show
+const catcher = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: +(q.get("so") || 0.22) }));
+catcher.rotation.x = -Math.PI / 2; catcher.receiveShadow = true; scene.add(catcher);
+const paper = (tex, w, h, x, y, z, ry) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; scene.add(g);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.018, h), [0, 1, 2, 3, 4, 5].map(i => i === 2 ? new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92 }) : new THREE.MeshStandardMaterial({ color: 0xEDE8DE, roughness: 0.9 })));
+  m.castShadow = m.receiveShadow = true; g.add(m); return g; };
+const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+const tile = (color, ok) => { const g = new THREE.Group();
+  const geo = new THREE.ExtrudeGeometry(rr(0.56, 0.56, 0.15), { depth: 0.1, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 8, curveSegments: 24 });
+  const t = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color, roughness: 0.4, clearcoat: 0.35, clearcoatRoughness: 0.35, envMapIntensity: 0.35 })); t.castShadow = true; g.add(t);
+  const wm = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 });
+  const cap = (len, x, y, rz) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, len, 8, 16), wm); m.position.set(x, y, 0.17); m.rotation.z = rz; m.castShadow = true; g.add(m); };
+  if (ok) { cap(0.14, -0.085, -0.02, 0.8); cap(0.3, 0.075, 0.05, -0.62); }
+  else { cap(0.2, 0, 0.06, 0); const d = new THREE.Mesh(new THREE.SphereGeometry(0.05, 16, 16), wm); d.position.set(0, -0.15, 0.17); g.add(d); }
+  return g; };
+// four documents, fanned left to right
+const docs = JSON.parse(q.get("lay") || "null") ? JSON.parse(q.get("lay")).map((d, i) => [[floor, menu, equip, receipt][i], ...d]) : [
+  [floor, 2.2, 2.84, -2.35, 0.06, -1.55, 0.14, 1], [menu, 2.2, 2.84, 1.25, 0.1, -1.7, -0.1, 1],
+  [equip, 2.2, 2.84, -0.55, 0.26, 1.15, 0.05, 0], [receipt, 1.62, 2.84, 2.55, 0.16, 1.2, -0.16, 1]];
+const badgeAt = [];
+for (const [tx, w, h, x, y, z, ry, ok] of docs) {
+  const g = paper(tx, w, h, x, y, z, ry);
+  const b = tile(ok ? 0x2F7A4F : 0xD28A14, ok); b.position.set(w / 2 - 0.36, 0.42, -h / 2 + 0.4); g.add(b);
+  g.updateMatrixWorld(true); b.lookAt(cam.position);
+  badgeAt.push(b);
+}
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0xB8AE9C, +(q.get("hemi") || 1.5)));
+const key = new THREE.DirectionalLight(0xFFF5E8, 2.2); key.position.set(-6, 14, 7); key.castShadow = true;
+key.shadow.mapSize.set(4096, 4096); key.shadow.radius = 8; key.shadow.blurSamples = 20; key.shadow.bias = -0.0005;
+Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 }); scene.add(key);
+renderer.render(scene, cam);
+scene.updateMatrixWorld(true);
+// where each badge lands on screen, for the page's labels
+window.probe = badgeAt.map(b => { const v = b.getWorldPosition(new THREE.Vector3()).project(cam); return [+(((v.x + 1) / 2) * 100).toFixed(1), +(((1 - v.y) / 2) * 100).toFixed(1)]; });
+window.done = true;
+</script>
+</body></html>

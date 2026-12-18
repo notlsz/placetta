@@ -29,8 +29,10 @@ test("a portal's own playbook is never its own analog, nor the same form id", ()
 });
 
 test("the closer the approved lines are to a form's steps, the higher it ranks", () => {
-  const plain = nearestForm({ official: "x-food", title: "food permit", labels: [], host: "x.gov" }, PLAYBOOKS)!;
-  const close = nearestForm({ official: "x-food", title: "food permit", labels: ["zoning use permit", "sales tax license", "licensed establishment", "entity registration"], host: "x.gov" }, PLAYBOOKS)!;
+  // a host that names no country, so only the words rank: denvergov.org names none, and a .gov host would give every
+  // US .gov portal's form (Sugar Land's, since 2026-12-16) the same-country lift over Denver's
+  const plain = nearestForm({ official: "x-food", title: "food permit", labels: [], host: "x.example" }, PLAYBOOKS)!;
+  const close = nearestForm({ official: "x-food", title: "food permit", labels: ["zoning use permit", "sales tax license", "licensed establishment", "entity registration"], host: "x.example" }, PLAYBOOKS)!;
   assert.ok(close.score > plain.score);
   assert.equal(close.official, "den-food-license");
 });
