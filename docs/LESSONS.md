@@ -13932,62 +13932,46 @@ that every letter on the five languages' hubs falls in a range of a face the sit
   a screenshot of a real page in it, before it ships.
 - Never trust the device's fallback for a language we publish in.
 
-## 2026-12-17: the plan gave every state the federal 20 days to report a new hire
 
-**What was wrong.** The plan's "New hire report" step said "within 20 days of each hire" for every US state but
-California and New York, from the federal page's first sentence ("Federal law requires employers to report basic
-information on new and rehired employees within 20 days of hire"). The same page, read again for the autonomy builder's
-item 30, goes on: "However, states are given the option of establishing reporting time frames that may be shorter than
-20 days." A state with a shorter count was told a later day than its own.
+## 2026-12-18: the first reader of unmapped forms put a business's answers in boxes meant for someone else
 
-**Why.** The proof held one sentence, and it was true; the sentence after it limited it. A quote proves what it says,
-not that nothing on the page narrows it.
+**What happened.** The first pass of the reader that works out a form Placetta never mapped (src/forms/meaning.ts),
+measured on 86 hand-checked maps held out one at a time, wrote 1,212 boxes on its own and only 35% matched the map. It
+read City_2 as a second person's city (a PDF builder numbers a box's copies), wrote the first owner's phone into Owner
+#2's box, took "Physical location address (if different than mailing address)" for the mailing address, trusted a
+tooltip that said "Business Address" on a box named "Business Name", read "Legal name of entity for whom the EIN is
+being requested" as the EIN, and ticked all four of Oregon's LLC boxes. Caught by the measurement, before any push.
 
-**The fix.** The federal step now says "within 20 days of each hire, or sooner where the state sets it", with the
-limiting sentence in the proof (src/newHireReport.ts SOONER, scripts/eval/proof-dump.ts `new-hire:sooner`). A date for
-one person (src/newHireReport.ts hireReports) comes only from the state's own sentence (California, New York, Texas,
-Washington, each read 2026-12-17), never from the federal one.
+**Why.** Each rule was written from what a label usually means, not checked against every box that label sits on.
+And the words a form uses to point at another box ("if different than mailing", "for whom the EIN") were read as this
+box's words.
 
-**Rules.**
-- When a rule is taken from a federal or general page, read the page around the quote for "however", "unless" or
-  "may be shorter" before the rule is applied to every state.
-- A date counted for one person is counted from the narrowest sentence that binds them, and abstains where none was read.
-- A proof read for one feature doesn't date the landing's "re-read" line: the day the page shows counts the forms'
-  re-reads only (scripts/seo/build.mjs lastFormRead). The first `npm run seo` after these five reads moved it to Dec 17
-  though no form had been re-read; caught before the push by reading the diff it wrote.
-
-## 2026-12-18: for a week, every canonical, hreflang and sitemap entry named an address that answered with a redirect
-
-**What happened.** After the five languages went live, a check of the live pages found that
-`https://www.placetta.com/guides/de/marke-in-den-usa-anmelden.html`, the address the page's own canonical tag named,
-answered 308 to the same address without ".html". The same was true of all 16,037 canonicals, every hreflang
-alternate, every og:url and JSON-LD address, every sitemap entry, llms.txt, llms-full.txt and the IndexNow list. Each
-named the .html address. The same check found that every guide named a Markdown copy
-(`<link rel="alternate" type="text/markdown">`, and the Atom feed's entries) that answered 404, and that llms.txt and
-agents.txt sent agents to one as their example.
-
-**Why.** On 2026-12-12 the site moved from Vercel to Cloudflare Pages (the lessons above). Pages always serves
-/about.html as a 308 to /about, and /x/index.html as one to /x/. Vercel, as configured, served the .html address itself.
-The addresses the builds wrote were right for the old host and wrong for the new one. Nothing checked the live response
-of a canonical; test:seo checked that each canonical pointed at its own file, which it did. The 20,000-file limit on
-Pages made scripts/cloudflare-pages.mjs drop the guides' .md copies, but scripts/agent-ready.mjs had already written a
-link to each one. A canonical that redirects and hreflang that lands on a redirect are signals that disagree: Google picks
-one and drops hreflang that doesn't land on the page itself, so the five languages shipped the same day were the work
-most at risk.
-
-**The fix.** `prettyUrls` (scripts/seo/config.mjs) writes every address on the site the way the page answers at it, in
-the guides (build-guides.mts writes each page through it, after the page is dated, so no page's day moved), the website
-pages, sitemaps, llms files and urls.txt (scripts/seo/build.mjs, whose content hash now reads the addresses the same
-way and accepted the old hash once). Links inside pages keep their .html: each is one hop for a click, and the local
-servers the tests run serve files by name. vercel.json has `cleanUrls: true`, so a move back to Vercel answers at the
-same addresses. The guides get no Markdown copy and name none; llms.txt and agents.txt say where their full text is
-(llms-full.txt, guides/data.json). test:seo checks that no page, sitemap, llms file or IndexNow list names an address
-on the site ending in .html, that vercel.json has cleanUrls, and that neither llms.txt nor agents.txt names a guide's
-Markdown copy; agent-ready.test.mjs checks that a guide gets no copy and the feed names one only where it exists.
+**The fix.** Odelia writes a box on her own only when two readers agree (the rules, and what the hand-checked maps teach
+about boxes worded like it), the answer is on file without a second answer, and it fits the box's shape. A builder's
+numbering is not a second person; a box whose name and tooltip share no word is asked; a clause that names another box
+is read out of the box's words; two tick boxes for the same kind are asked; a phone or email with no one named is asked
+unless it follows the business's own lines. Held-out: 255 written, 242 the same as the map (95%), the rest mostly
+equivalent lines (docs/NEW-FORMS.md). On the two forms no map was ever written for, 21 of 21.
 
 **Rules.**
-- When the host changes, request a canonical, an hreflang alternate, a sitemap entry and a Markdown copy from the live
-  site once, with redirects off, and expect 200 from each.
-- An address the site gives to search engines or agents must answer 200 itself. A redirect is fine for a click, never
-  for a canonical, an alternate or a sitemap.
-- What one step removes (the Pages script's 20,000-file trim), nothing earlier may still link to.
+- A rule that reads a form is measured on every mapped form before it ships, and its misses are read one by one.
+- Words that point at another box ("if different than", "for whom", "Item 4a") are never this box's meaning.
+- When two places on the form, or two filings, could each be right, ask; never pick.
+
+## 2026-12-18: the first heading reader made the form reader worse
+
+**What happened.** Giving every unclaimed box the heading printed over it took the held-out accuracy of what Odelia
+writes on her own from 94.9% to 89.7%. It took form titles ("Food Establishment Plan Review") and questions set large
+("b. Select an ownership structure (choose one):") for section headings, and let a heading 200 points up overrule the
+address line right beside the box. Caught by the measurement, before any push.
+
+**Why.** A heading was trusted before the evidence closer to the box, and anything printed large was taken for one.
+
+**The fix.** The heading is read last: the box's own words, its name's sections and the boxes on its line come first. A
+title (application, permit, form, review) or a question (select, choose, a question mark, a lettered item) is never a
+heading, and a heading names the business only when it is about the business's details. 93.9% held out, with 19 more
+boxes right than before headings.
+
+**Rules.**
+- Evidence is read nearest first; a farther clue never overrules a nearer one.
+- Every change to how a form is read is measured held out before it ships, and a drop is a failure, not a trade.

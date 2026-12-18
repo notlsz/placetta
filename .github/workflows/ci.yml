@@ -67,6 +67,8 @@ jobs:
       - run: npm run test:leads
       - run: npm run test:notice
       - run: npm run test:docfill
+      # a form Placetta never mapped, worked out box by box from what the hand-checked maps teach (src/forms/draft.ts)
+      - run: npm run test:new-forms
       - run: npm run test:records
       # the human check on sign-in: a fresh single-use Turnstile token on every Supabase Auth call, none while it's off
       - run: npm run test:human

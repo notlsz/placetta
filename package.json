@@ -27,6 +27,8 @@
     "test:forms": "node scripts/forms-roundtrip.mjs",
     "test:ci-local": "node scripts/ci-local.mjs",
     "test:records": "esbuild scripts/records-test.ts --bundle --platform=node --format=esm --outfile=.records-test.mjs --external:thinking-orbs --log-level=error && node .records-test.mjs; s=$?; rm -f .records-test.mjs; exit $s",
+    "forms:learn": "esbuild scripts/forms-learn.mts --bundle --platform=node --format=esm --outfile=.forms-learn.mjs --external:pdfjs-dist --external:thinking-orbs '--external:*.pdf?inline' --log-level=error && node .forms-learn.mjs",
+    "test:new-forms": "esbuild scripts/new-forms-test.ts --bundle --platform=node --format=esm --outfile=.new-forms-test.mjs --external:thinking-orbs --log-level=error && node .new-forms-test.mjs && npm run --silent forms:learn -- --check; s=$?; rm -f .new-forms-test.mjs .forms-learn.mjs; exit $s",
     "test:docfill": "esbuild scripts/docfill-test.ts --bundle --platform=node --format=esm --outfile=.docfill-test.mjs --external:thinking-orbs --log-level=error && node .docfill-test.mjs; s=$?; rm -f .docfill-test.mjs; exit $s",
     "test:notice": "esbuild scripts/notice-test.ts --bundle --platform=node --format=esm --outfile=.notice-test.mjs --external:thinking-orbs --log-level=error && node .notice-test.mjs; s=$?; rm -f .notice-test.mjs; exit $s",
     "test:leads": "esbuild scripts/leads-test.ts --bundle --platform=node --format=esm --outfile=.leads-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .leads-test.mjs; s=$?; rm -f .leads-test.mjs; exit $s",

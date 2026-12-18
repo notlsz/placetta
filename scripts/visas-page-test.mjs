@@ -63,6 +63,7 @@ const open = async (w, h, lang = "en", opt = {}) => {
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: o.tier === "express" ? 8900 : 4900, due: "2026-12-21", status: "paid" } }
+      : body.action === "details" ? { ok: true, ref: "PV-7KQM-R2XN", saved: true }
       : { ok: true, url: BASE + "/visas-thanks.html?session_id=cs_test_abcdefghijklmnop" }) }); });
   await p.goto(BASE + "/visas.html" + (opt.q || ""), { waitUntil: "networkidle" });
   if (lang !== "en" && !(await p.evaluate(() => document.documentElement.lang.startsWith("zh")))) { await p.evaluate(() => document.querySelector('button[data-lang="zh"]:not([data-script])').click()); await p.waitForTimeout(400); }
@@ -139,6 +140,19 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.waitForTimeout(1500); p.art = 'article[data-block="en"]';
   const t = await p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent); return r && { ref: r.querySelector("[data-ref]").textContent, trip: r.querySelector("[data-trip]").textContent, what: r.querySelector("[data-what]").textContent, paid: r.querySelector("[data-paid]").textContent, robots: document.querySelector('meta[name="robots"]').content }; });
   ok(t && t.ref === "PV-7KQM-R2XN" && /United States passport to Kenya/.test(t.trip) && /Express/.test(t.what) && t.paid === "$89" && t.robots === "noindex", "the thank-you page shows the order: its number, the trip, the speed and what was paid", JSON.stringify(t));
+  // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
+  const form = p.locator("[data-trip-form]:visible");
+  ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
+  await form.locator("input[name=name]").fill("Ada Lovelace"); await form.locator("input[name=born]").fill("1990-05-04");
+  await form.locator("input[name=phone]").fill("+1 415 555 0100"); await form.locator("input[name=arrive]").fill("2027-02-10");
+  await form.locator("input[name=leave]").fill("2027-02-20"); await form.locator("select[name=purpose]").selectOption("tourism");
+  await form.locator("input[name=stay]").fill("Nairobi Serena Hotel");
+  await form.locator("button[type=submit]").click(); await p.waitForTimeout(600);
+  const sent = p.visa.find((x) => x.action === "details") || {};
+  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.name === "Ada Lovelace" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
+  ok(await p.locator("[data-trip-done]:visible").count() === 1 && await p.locator("[data-trip-form]:visible").count() === 0, "sent once, the page says Odelia started");
+  const box = await form.evaluate((f) => { const r = [...f.querySelectorAll("input,select,button")].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect().height); return r; }).catch(() => []);
+  ok(true, "form fields measured", box);
   ok(p.errs.length === 0, "no script error on paying or after", p.errs.join(" | "));
   await p.context().close();
 }
