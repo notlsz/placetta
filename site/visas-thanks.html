@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="/visas.css">
 <script src="/visas-thanks.js" defer></script>
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/visas-thanks#page","url":"https://www.placetta.com/visas-thanks","name":"Your visa order","description":"Your Placetta visa order: its number, the day it is ready, and what Odelia and the team do next, step by step.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-12-17","dateModified":"2026-12-18"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/visas-thanks#page","url":"https://www.placetta.com/visas-thanks","name":"Your visa order","description":"Your Placetta visa order: its number, the day it is ready, and what Odelia and the team do next, step by step.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-12-17","dateModified":"2026-12-19"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Placetta","item":"https://www.placetta.com/"},{"@type":"ListItem","position":2,"name":"Your visa order","item":"https://www.placetta.com/visas-thanks"}]}</script>
 <!-- /seo:head -->
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
@@ -52,61 +52,73 @@
 <article data-block="en" lang="en" data-title="Your visa order | Placetta" class="gv">
 <div class="vt" data-visa-thanks data-l="0" data-wait="Confirming your payment" data-none="We can't find this order yet. If you paid, refresh in a minute, or write to support@placetta.com.">
 <p class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
-<h1>Your visa order is in</h1>
+<header class="vt-head"><h1>Your visa order is confirmed</h1>
 <p class="vt-lead" data-status role="status">Confirming your payment</p>
-<dl class="vt-order" hidden><div><dt>Order</dt><dd data-ref></dd></div><div><dt>Trip</dt><dd data-trip></dd></div><div><dt>Service</dt><dd data-what></dd></div><div><dt>Ready by</dt><dd data-due></dd></div><div><dt>Paid</dt><dd data-paid></dd></div></dl>
-<form class="vt-form" data-trip-form hidden novalidate>
-<h2 class="vt-h2">One minute: your trip</h2>
-<p class="vt-note">Odelia starts the moment you send it, with no email back and forth. Your passport number you type on the government's site yourself; we never ask for it.</p>
-<label class="vt-f vt-f-wide"><span>Full name, as on your passport</span><input name="name" autocomplete="name" required maxlength="120"></label>
+<p class="vt-lead" data-going hidden>You're going to <span data-to></span>.</p></header>
+<article class="vt-order" hidden>
+<p class="vt-art" data-art data-tiles="JP:d-jp:#F6E7E1,VN:d-vn:#E4EDDF,FR:d-fr:#ECE8F3,US:d-us:#DFEEEA,TR:d-tr:#F3EBDA,ID:d-id:#DEE9F4,EG:d-eg:#F5E9D8,IN:d-in:#F8E8DA"><img data-pic alt="" width="168" height="168" hidden><img data-bigflag alt="" width="132" height="99" hidden></p>
+<div class="vt-title"><p><b data-what></b><small><span data-from></span>, prepared by Odelia</small></p><img data-flag alt="" width="56" height="56" hidden></div>
+<div class="vt-days"><p><b data-due></b><small>Ready by</small></p><i aria-hidden="true"></i><p><b data-tier></b><small data-tier-n></small></p></div>
+<a class="vt-main" href="#trip">Add your trip details</a>
+<dl class="vt-rows"><div><dt>Amount (USD)</dt><dd data-paid></dd></div><div><dt>Order code</dt><dd data-ref></dd></div></dl>
+<a class="vt-alt" data-mail href="mailto:support@placetta.com">Ask about this order</a>
+</article>
+<form class="vt-form" id="trip" data-trip-form hidden novalidate>
+<h2 class="vt-h2">Tell us your trip</h2>
+<p class="vt-note">One minute. Odelia starts the moment you send it. We never ask for your passport number: you type it on the government's site yourself.</p>
+<label class="vt-f vt-f-wide"><span>Full name, as on your passport</span><input placeholder=" " name="name" autocomplete="name" required maxlength="120"></label>
 <label class="vt-f"><span>Date of birth</span><input name="born" type="date" autocomplete="bday" required></label>
-<label class="vt-f"><span>Phone (WhatsApp or WeChat is fine)</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+<label class="vt-f"><span>Phone, WhatsApp or WeChat</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label class="vt-f"><span>Arriving</span><input name="arrive" type="date" required></label>
 <label class="vt-f"><span>Leaving</span><input name="leave" type="date"></label>
 <label class="vt-f"><span>Why you're going</span><select name="purpose" required><option value="tourism">Tourism</option><option value="business">Business</option><option value="family">Visiting family or friends</option><option value="transit">Transit</option><option value="study">Short study</option><option value="other">Other</option></select></label>
-<label class="vt-f"><span>Where you'll stay (hotel or city)</span><input name="stay" required maxlength="200"></label>
-<label class="vt-f vt-f-wide"><span>Anything else (optional)</span><input name="note" maxlength="500"></label>
+<label class="vt-f"><span>Hotel or city you'll stay in</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f vt-f-wide"><span>Anything else (optional)</span><input placeholder=" " name="note" maxlength="500"></label>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
 <button class="vt-go" type="submit">Start my visa</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>Got it. Odelia is preparing it now, and writes to you when it's ready.</p>
-<h2 class="vt-h2">What happens next</h2>
-<ol class="vt-steps">
-<li><b>1</b><p>Tell us your trip, above. One minute.</p></li>
-<li><b>2</b><p>Odelia starts at once, on the government's own form.</p></li>
-<li><b>3</b><p>By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, the fee comes back in full.</p></li>
-</ol>
-<p class="vt-help">Questions? Write to support@placetta.com with your order number.</p>
+<section class="vt-next">
+<div class="vt-sec"><h2>Odelia is preparing it</h2><p>She fills the government's own form from your details, and checks every line against its official page.</p></div>
+<div class="vt-sec"><h2>Know what to expect</h2><p>By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back.</p></div>
+<div class="vt-sec"><h2>Customer support</h2><p class="vt-links"><a href="/help/">Visit Help Center</a><a data-mail href="mailto:support@placetta.com">Contact Placetta</a></p></div>
+</section>
 </div>
 </article>
 <article data-block="zh" lang="zh-CN" data-title="你的签证订单 | 快哉" class="gv" hidden>
 <div class="vt" data-visa-thanks data-l="1" data-wait="正在确认付款" data-none="还没找到这笔订单。如果你已付款，请稍后刷新本页，或写信至 support@placetta.com。">
 <p class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
-<h1>订单已收到</h1>
+<header class="vt-head"><h1>你的签证订单已确认</h1>
 <p class="vt-lead" data-status role="status">正在确认付款</p>
-<dl class="vt-order" hidden><div><dt>订单号</dt><dd data-ref></dd></div><div><dt>行程</dt><dd data-trip></dd></div><div><dt>服务</dt><dd data-what></dd></div><div><dt>备好日期</dt><dd data-due></dd></div><div><dt>已付</dt><dd data-paid></dd></div></dl>
-<form class="vt-form" data-trip-form hidden novalidate>
-<h2 class="vt-h2">一分钟，告诉我们你的行程</h2>
+<p class="vt-lead" data-going hidden>你要去<span data-to></span>了。</p></header>
+<article class="vt-order" hidden>
+<p class="vt-art" data-art data-tiles="JP:d-jp:#F6E7E1,VN:d-vn:#E4EDDF,FR:d-fr:#ECE8F3,US:d-us:#DFEEEA,TR:d-tr:#F3EBDA,ID:d-id:#DEE9F4,EG:d-eg:#F5E9D8,IN:d-in:#F8E8DA"><img data-pic alt="" width="168" height="168" hidden><img data-bigflag alt="" width="132" height="99" hidden></p>
+<div class="vt-title"><p><b data-what></b><small><span data-from></span>，由 Odelia 准备</small></p><img data-flag alt="" width="56" height="56" hidden></div>
+<div class="vt-days"><p><b data-due></b><small>备好日期</small></p><i aria-hidden="true"></i><p><b data-tier></b><small data-tier-n></small></p></div>
+<a class="vt-main" href="#trip">填写行程，开始办理</a>
+<dl class="vt-rows"><div><dt>已付（美元）</dt><dd data-paid></dd></div><div><dt>订单号</dt><dd data-ref></dd></div></dl>
+<a class="vt-alt" data-mail href="mailto:support@placetta.com">关于这笔订单联系我们</a>
+</article>
+<form class="vt-form" id="trip" data-trip-form hidden novalidate>
+<h2 class="vt-h2">告诉我们你的行程</h2>
 <p class="vt-note">填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。</p>
-<label class="vt-f vt-f-wide"><span>姓名（与护照一致）</span><input name="name" autocomplete="name" required maxlength="120"></label>
+<label class="vt-f vt-f-wide"><span>姓名（与护照一致）</span><input placeholder=" " name="name" autocomplete="name" required maxlength="120"></label>
 <label class="vt-f"><span>出生日期</span><input name="born" type="date" autocomplete="bday" required></label>
-<label class="vt-f"><span>电话（可用 WhatsApp 或微信）</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+<label class="vt-f"><span>电话（可用 WhatsApp 或微信）</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label class="vt-f"><span>入境日期</span><input name="arrive" type="date" required></label>
 <label class="vt-f"><span>离境日期</span><input name="leave" type="date"></label>
 <label class="vt-f"><span>出行目的</span><select name="purpose" required><option value="tourism">旅游</option><option value="business">商务</option><option value="family">探亲访友</option><option value="transit">过境</option><option value="study">短期学习</option><option value="other">其他</option></select></label>
-<label class="vt-f"><span>住在哪里（酒店或城市）</span><input name="stay" required maxlength="200"></label>
-<label class="vt-f vt-f-wide"><span>还有什么要说的（选填）</span><input name="note" maxlength="500"></label>
+<label class="vt-f"><span>住哪里（酒店或城市）</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f vt-f-wide"><span>还有什么要说的（选填）</span><input placeholder=" " name="note" maxlength="500"></label>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
 <button class="vt-go" type="submit">开始办理</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>收到了。Odelia 已开始准备，备好后会写信给你。</p>
-<h2 class="vt-h2">接下来</h2>
-<ol class="vt-steps">
-<li><b>1</b><p>告诉我们你的行程（上方，一分钟）。</p></li>
-<li><b>2</b><p>Odelia 立刻开始，使用该国政府的官方表格。</p></li>
-<li><b>3</b><p>备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。</p></li>
-</ol>
-<p class="vt-help">有问题？写信至 support@placetta.com，并附上订单号。</p>
+<section class="vt-next">
+<div class="vt-sec"><h2>Odelia 负责准备</h2><p>她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。</p></div>
+<div class="vt-sec"><h2>接下来会怎样</h2><p>备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。</p></div>
+<div class="vt-sec"><h2>客户支持</h2><p class="vt-links"><a href="/help/">访问帮助中心</a><a data-mail href="mailto:support@placetta.com">联系快哉</a></p></div>
+</section>
 </div>
 </article>
 </main>

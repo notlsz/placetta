@@ -418,6 +418,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check("vercel.json CSP: font-src and style-src allow no Google host", csp.length >= 2 && csp.every(v => !GOOGLE.test(v) && /font-src 'self'/.test(v)), csp.join(" | "));
   try { execFileSync("node", ["scripts/fonts.mjs", "--check"], { stdio: "pipe" }); check("site/fonts is what npm run fonts writes", true); }
   catch (e) { check("site/fonts is what npm run fonts writes", false, String(e.stderr || e.message)); }
+  // the landing page's pictures of the product are taken from the screens as they are now (docs/LESSONS.md, 2026-12-17)
+  try { execFileSync("node", ["scripts/feat-shots.mjs", "--check"], { stdio: "pipe" }); check("the landing page's product pictures match their screens", true); }
+  catch (e) { check("the landing page's product pictures match their screens", false, String(e.stderr || e.message)); }
   // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
   const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css") + read("site/fonts/fonts-zh-web.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
