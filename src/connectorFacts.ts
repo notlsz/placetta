@@ -17,12 +17,14 @@ import type { Workspace } from "./model";
    and a location that matches no store is offered, not added (add_store). Pure: the server's connected_locations tool,
    the app's read when a location app connects (src/placesOnConnect.ts) and the tests share it. */
 
-export type PlaceRecord = { source: string; id?: string; name: string; address: { line1: string; line2?: string; city: string; state: string; zip: string; country?: string }; phone?: string; hours?: string[] };
+export type PlaceRecord = { source: string; id?: string; name: string; address: { line1: string; line2?: string; city: string; state: string; zip: string; country?: string }; phone?: string; hours?: string[];
+  /** the app lists live music for the place (Google Business Profile's "has_live_music"): the city's entertainment permit (src/plan/showsStep.ts) */
+  live_music?: boolean };
 export type CompanyRecord = { source: string; name: string; legal_name?: string; addresses?: { kind: string; line1: string; city: string; state: string; zip: string }[] };
 
 export type Fact = {
   /** what the fact is about */
-  kind: "store_address" | "store_phone" | "store_hours" | "new_store" | "legal_name";
+  kind: "store_address" | "store_phone" | "store_hours" | "store_shows" | "new_store" | "legal_name";
   /** the store it was matched to, if one */
   store?: { id: string; name: string };
   /** the app's value, and its own words (the record as the app returned it, quoted) */
@@ -102,6 +104,9 @@ export function placeFacts(w: Pick<Workspace, "stores" | "apps">, places: PlaceR
       const hours = p.hours.join("; ").slice(0, 300);
       out.push({ kind: "store_hours", store, value: hours, quote: `${p.source}: ${hours}`.slice(0, 300), source: p.source, ...(!st.hours ? { status: "fill" as const } : st.hours.trim() === hours.trim() ? { status: "matches" as const } : { status: "check" as const, record: st.hours }) });
     }
+    // live music the app lists for the place goes on the store (placeFills), the step it brings follows (src/plan/showsStep.ts);
+    // only a yes is carried: an app that says nothing, or no, takes nothing away
+    if (p.live_music === true) out.push({ kind: "store_shows", store, value: "Live music", quote: `${p.source}: Live music`, source: p.source, status: st.liveMusic ? "matches" : "fill" });
   }
   return out;
 }
@@ -132,7 +137,7 @@ const NOT_PLACE = /mailing|agent|registered office|home|residen|books|records|ow
 /** Applications still being put together: a line is filled there, never on one filed, approved or waiting for approval. */
 const OPEN = new Set(["draft", "needs", "todo", "waiting"]);
 
-export type Filled = { store: string; what: "phone" | "hours" | "line"; application?: string; line?: string; value: string; source: string };
+export type Filled = { store: string; what: "phone" | "hours" | "live music" | "line"; application?: string; line?: string; value: string; source: string };
 
 /** What the business's own app says about each store, put where it belongs without a question (Square, Clover, Shopify and
  *  Google Business Profile keep the store's phone and hours, and Placetta's record had nowhere for them): the store's empty
@@ -148,8 +153,10 @@ export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled
     const ph = facts.find(f => f.kind === "store_phone" && f.store?.id === st.id && f.status === "fill");
     const hr = facts.find(f => f.kind === "store_hours" && f.store?.id === st.id && f.status === "fill");
     if (ph) filled.push({ store: st.name.en, what: "phone", value: ph.value, source: ph.source });
+    const sh = facts.find(f => f.kind === "store_shows" && f.store?.id === st.id && f.status === "fill");
     if (hr) filled.push({ store: st.name.en, what: "hours", value: hr.value, source: hr.source });
-    return ph || hr ? { ...st, ...(ph ? { phone: ph.value } : {}), ...(hr ? { hours: hr.value } : {}) } : st;
+    if (sh) filled.push({ store: st.name.en, what: "live music", value: "listed", source: sh.source });
+    return ph || hr || sh ? { ...st, ...(ph ? { phone: ph.value } : {}), ...(hr ? { hours: hr.value } : {}), ...(sh ? { liveMusic: sh.source } : {}) } : st;
   });
   const next = storeLines({ ...w, stores: w.stores ? stores : w.stores }, undefined, facts, true);
   return { ws: next.ws, filled: [...filled, ...next.filled] };
@@ -218,7 +225,7 @@ export function companyFacts(w: Pick<Workspace, "entities">, c: CompanyRecord): 
 /** One line for Odelia per fact that needs a person: what the app says, what the record says, with the quote. */
 export function factLines(facts: Fact[]): string[] {
   // a phone or hours the record had no place for is filled by placeFills, not asked
-  return facts.filter(f => f.status !== "matches" && !(f.status === "fill" && (f.kind === "store_phone" || f.kind === "store_hours"))).slice(0, 20).map(f => {
+  return facts.filter(f => f.status !== "matches" && !(f.status === "fill" && (f.kind === "store_phone" || f.kind === "store_hours" || f.kind === "store_shows"))).slice(0, 20).map(f => {
     const where = f.store ? ` (${f.store.name})` : "";
     if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours")) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". Ask which is right; the record stays as it is until they say.`;
     if (f.kind === "new_store") return `${f.source} has a location Placetta doesn't: ${f.value}. Quote: "${f.quote}". Offer to add it as a store.`;

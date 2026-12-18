@@ -256,6 +256,10 @@ html[lang^="zh"] .cv-copy h2{letter-spacing:0;line-height:1.3}
 .sponsors a:hover b{color:var(--ink)}
 .sponsors img{height:20px;width:auto;display:block}
 .sponsors a{opacity:.9;transition:opacity .15s}.sponsors a:hover{opacity:1}
+.sponsors a.sp-you{opacity:1;gap:3px;font:500 13px/24px var(--sans);color:var(--ink2);padding:0 12px;border:1px solid var(--rule2);border-radius:999px;background:var(--white);transition:border-color .15s,color .15s}
+.sponsors a.sp-you:hover{color:var(--ink);border-color:var(--ink2)}
+.sponsors a.sp-you:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sponsors a.sp-you svg{display:block;flex:none}
 .hub-hero .sponsors{margin-top:26px}
 .foot .sponsors{padding-bottom:22px}
 
