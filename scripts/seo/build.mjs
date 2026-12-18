@@ -92,8 +92,8 @@ const webPageLd = ({ path, title, desc, type = "WebPage", d, extra = {} }) => ({
   inLanguage: "en", isPartOf: { "@id": SITE_ID }, publisher: PUB, about: { "@id": ORG_ID }, ...(d ? { datePublished: d.p, dateModified: d.d } : {}), ...extra });
 
 /* ------------------------------------------------------------ the landing page */
-// Yandex verifies site ownership from this tag on the home page (and from site/yandex_b30aae3dfaf7f2ba.html) (Dec 2026)
-const YANDEX = '<meta name="yandex-verification" content="b30aae3dfaf7f2ba">';
+// Yandex and Shenma verify site ownership from these tags on the home page (and from site/yandex_b30aae3dfaf7f2ba.html) (Dec 2026)
+const YANDEX = '<meta name="yandex-verification" content="b30aae3dfaf7f2ba">\n<meta name="shenma-site-verification" content="bf979d1152f84e0f6407d07c688f563b_1797628791">';
 const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css", CREW_JS = "site/crew.js";
 let landing = read(LANDING);
 // the page's script and stylesheet are files of their own (land9, Oct 29), shared by /, /zh and /more.html
@@ -1464,7 +1464,8 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
-- [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices and a start link for the person; a customer's own stores are read only and ask them to sign in
+- [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
+- [Buying Placetta for a business](${ORIGIN}/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval
 
 ## Pricing
 ${TIERS.map(x => `- ${x.l[0]}: ${x.v[0]}${x.u[0]}. ${x.ps[0]}. ${x.n[0]}`.replace(/\.\./g, ".")).join("\n")}

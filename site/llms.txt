@@ -29,7 +29,8 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](https://www.placetta.com/feed.xml) (Atom; [RSS](https://www.placetta.com/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](https://www.placetta.com/openapi.json)
-- [Placetta's MCP server](https://www.placetta.com/.well-known/mcp/server-card.json): at https://www.placetta.com/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices and a start link for the person; a customer's own stores are read only and ask them to sign in
+- [Placetta's MCP server](https://www.placetta.com/.well-known/mcp/server-card.json): at https://www.placetta.com/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
+- [Buying Placetta for a business](https://www.placetta.com/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval
 
 ## Pricing
 - Store plan: $149/store a month. Billed yearly. For every store, open or opening, kept current.
