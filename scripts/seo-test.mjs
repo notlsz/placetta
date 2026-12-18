@@ -126,7 +126,8 @@ group("every page is in sync with npm run seo", () => {
 
 /* ------------------------------------------------------------ every page */
 function walk(d, out = []) { for (const f of readdirSync(d)) { const p = d + "/" + f; if (statSync(p).isDirectory()) { if (f !== "app" && f !== "sponsors") walk(p, out); } else if (p.endsWith(".html")) out.push(p); } return out; }
-const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f));
+// a search engine's verification file (site/yandex_*.html) is its own bare page, not one of ours
+const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f) && !/^site\/yandex_[0-9a-f]+\.html$/.test(f));
 const pages = new Map(files.map(f => [f, read(f)]));
 const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
 
