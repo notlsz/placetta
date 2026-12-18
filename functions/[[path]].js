@@ -48,12 +48,6 @@ export async function onRequest({ request, env }) {
     }
   }
 
-  // Yandex's verification file, at its exact .html address (Pages would redirect it to the address without .html)
-  if (/^\/yandex_[0-9a-f]+\.html$/.test(path)) {
-    const file = await env.ASSETS.fetch(new URL(path.slice(0, -5), url));
-    if (file.ok) return new Response(file.body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
-  }
-
   const isApp = path.startsWith("/app/");
   const appHeaders = { "Content-Security-Policy": isApp ? APP_CSP : SITE_CSP };
   let res = await env.ASSETS.fetch(request);

@@ -94,12 +94,7 @@ const DETAIL = /\b(showing|shows?|that (includes?|states?|lists?|matches)|includ
 const DISPUTED = /\b(correct(ion)?|clarif\w+|explain\w*|explanation|discrepan\w+|does ?n[o']t match|do not match|inconsisten\w+|conflicts?)\b/i;
 
 // what stands in brackets explains the paper named outside them: "seller's permit (resale certificate)"
-/** Traditional characters of the Chinese words above, as Simplified: a Taiwan or Hong Kong owner's 租約, 保險, 平面圖 or
- *  營業執照 (a file's name, a label or the agency's own ask) is the same paper as 租约, 保险, 平面图 or 营业执照. Before
- *  2026-12-17 the kinds read Simplified only, so a Traditional name answered nothing and the owner was asked again. */
-const T2S: Record<string, string> = { 傷: "伤", 東: "东", 權: "权", 約: "约", 賃: "赁", 險: "险", 總: "总", 圖: "图", 單: "单", 銷: "销", 許: "许", 經: "经", 設: "设", 備: "备", 區: "区", 營: "营", 業: "业", 執: "执", 衛: "卫", 證: "证" };
-const simp = (s: string) => s.replace(/[\u3400-\u9fff]/g, (c) => T2S[c] ?? c);
-const kindOf = (ask0: string) => { const ask = simp(ask0); const bare = ask.replace(/\([^)]*\)/g, " ").replace(/\b(permit|licen[cs]e|certificate|tax) (application|renewal|fee)s?\b/gi, "$2"); return KINDS.find((k) => k.ask.test(bare)) ?? (FACTS.some((f) => f.ask.test(bare)) ? undefined : KINDS.find((k) => k.ask.test(ask))); };
+const kindOf = (ask: string) => { const bare = ask.replace(/\([^)]*\)/g, " ").replace(/\b(permit|licen[cs]e|certificate|tax) (application|renewal|fee)s?\b/gi, "$2"); return KINDS.find((k) => k.ask.test(bare)) ?? (FACTS.some((f) => f.ask.test(bare)) ? undefined : KINDS.find((k) => k.ask.test(ask))); };
 const UNSIGNED = /\b(not|never|n't|un)[- ]?(been |yet )?(signed|notarized|executed|initialed)\b|\b(missing|need|needs|lacks?|without|requires?) (a |an |the |your |original |\w+'s )*(signatures?|initials)\b/i;
 const personal = (ask: string) => UNSIGNED.test(ask) || PERSON.test(ask.replace(SIGN_PAPER, " ").replace(TAX_ID, " ").replace(SIGNED, " "));
 const SIGN_PAPER = /\bsign(age)? (plans?|drawings?|elevations?|permit|program|details?)\b/gi;
@@ -192,28 +187,17 @@ const DRIVE_WORDS: Record<string, string[]> = {
   hood: ["hood", "fire suppression"], pest: ["pest"], grease: ["grease"], backflow: ["backflow"], occupancy: ["occupancy"], zoning: ["zoning"],
   business_license: ["business license"], liquor: ["liquor license", "ABC license"], health_permit: ["health permit"],
 };
-/** The same papers as a Chinese-speaking owner names them, Simplified then Traditional where they differ: a Flushing or
- *  Taipei owner's drive holds 租约_法拉盛店.pdf or 營業執照.jpg, which no English word finds. Searched after the English. */
-const DRIVE_ZH: Record<string, string[]> = {
-  workers_comp: ["工伤", "工傷"], landlord_letter: ["房东", "房東"], lease: ["租约", "租約", "租赁", "租賃"], insurance: ["保险", "保險"],
-  sign_plan: ["招牌"], site_plan: ["总平面", "總平面"], floor_plan: ["平面图", "平面圖"], menu: ["菜单", "菜單"], sellers_permit: ["销售许可", "銷售許可"],
-  articles: ["公司章程"], food_manager: ["食品安全", "食品经理", "食品經理"], equipment: ["设备清单", "設備清單"], hood: ["消防"], occupancy: ["入住"],
-  zoning: ["分区", "分區"], business_license: ["营业执照", "營業執照"], liquor: ["酒牌"], health_permit: ["卫生许可", "衛生許可"],
-};
 /** The words to look for in the owner's drive, for each missing ask that is a paper of a kind Odelia knows. Not what only
  *  a person can give (a signature, an ID: never in a drive as the answer), and not a paper of no listed kind (its name is
  *  anyone's guess). Each word once, at most `max` in all. */
 export function driveQueries(missing: string[], max = 4): string[] {
-  const en: string[] = [], zh: string[] = [];
+  const out: string[] = [];
   for (const ask of missing) {
     if (personal(ask)) continue;
     const k = kindOf(ask);
-    for (const w of (k && DRIVE_WORDS[k.id]) || []) if (!en.includes(w)) en.push(w);
-    for (const w of (k && DRIVE_ZH[k.id]) || []) if (!zh.includes(w)) zh.push(w);
+    for (const w of (k && DRIVE_WORDS[k.id]) || []) if (!out.includes(w)) out.push(w);
   }
-  // the English words within `max`, then each kind's Chinese names: before 2026-12-17 only English was searched, so a
-  // paper named in Chinese, the name Odelia's own test reads, was never found and the owner was asked for it
-  return [...en.slice(0, max), ...zh.slice(0, max * 2)];
+  return out.slice(0, max);
 }
 
 /** What the agency asks for, one line each: the list items, and the sentences that ask for something (at most 12). A
@@ -290,7 +274,7 @@ function paper(kind: Kind, p: Profile, appId: string | undefined, since: string 
   const rank = (d: ProfileDoc) => (d.app && d.app === appId ? 0 : d.app && mine.includes(d.app) ? 1 : !d.app || !(p.stores ?? []).some((s) => s.includes(d.app!)) ? 2 : 9);
   const fits = p.docs.filter((d) => d.path).map((d) => {
     const name = plain(d.name), label = [d.tag?.en, d.tag?.zh, d.item?.en, d.item?.zh].map(plain);
-    const byName = kind.doc.test(simp(name)), by = byName || label.some((x) => x && kind.doc.test(simp(x))) || (!!d.kind && SWEPT[d.kind] === kind.id);
+    const byName = kind.doc.test(name), by = byName || label.some((x) => x && kind.doc.test(x)) || (!!d.kind && SWEPT[d.kind] === kind.id);
     return { d, byName, ok: by && !ABOUT.test(name) && !(d.source === "agency" && !byName && !d.kind), r: rank(d) };
   }).filter((x) => x.ok && x.r < 9 && (!since || (x.d.at ?? "") > since)).sort((a, b) => a.r - b.r || (b.d.at ?? "").localeCompare(a.d.at ?? ""));
   const best = fits[0];

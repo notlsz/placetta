@@ -26,6 +26,10 @@ import { openingPath, type Hinge } from "./smart";
 import { licenseTierOf, PLAN_STORE_YEAR_USD, SIMPLE, tierUsd } from "./pricing";
 import { autopilotOn } from "./autopilot";
 import { countyOf } from "./counties";
+import { isBlank } from "./core";
+import { answersOnFile, conceptOfLabel } from "./forms/draft";
+import { businessKey } from "./forms/businessKeys";
+import type { Concept } from "./forms/meaning";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
 export type ReplicaRow = {
@@ -489,6 +493,51 @@ export function missingFacts(s: Store): (keyof LocationFacts)[] {
  *  pipeline, status as the plan left them: nothing filed, nothing put up for approval), the company's shared steps
  *  pointed at by reference, and the facts asked for each location in place. Returns the workspace, untouched when the
  *  source store is gone. */
+/** What belongs to one location, never carried from another store: where it is, its phone, how big, how many seats and
+ *  staff, its hours, its opening day. */
+const AT_ONE_PLACE = new Set<Concept>(["address", "phone", "fax", "county", "square_feet", "seats", "employees", "hours", "opening_date"]);
+
+/** Copy and paste (Dec 18, the founder: "as simple as copy and paste: ctrl c, ctrl v"): every empty line of every new
+ *  location's form that asks something the business already answered, on any filing for any store, in any form's
+ *  words, is filled by what it means (src/forms/meaning.ts), with the filing it came from. A line two filings answer
+ *  differently stays empty and is asked; a line about one location (AT_ONE_PLACE) is never carried; the new location's
+ *  own opening day fills its date lines. Runs where the locations are opened (the app, on the owner's approval). */
+export function fillByMeaning(apps: Application[], w: Workspace, here?: LocationFacts): { apps: Application[]; filled: number } {
+  const onFile = answersOnFile(w.facts, w.apps.map(a => ({ name: a.name, status: a.status, fields: a.fields })));
+  // the business-wide answers beyond the profile (what it sells and how, who runs it): each key's answer on file, and
+  // where; a key two filings answer differently is left out
+  const wide = new Map<string, { value: string; from: Bi } | null>();
+  for (const a of w.apps) for (const f of a.fields) {
+    const k = isBlank(f.value) ? null : businessKey(f.id, f.label.en);
+    if (!k) continue;
+    const had = wide.get(k);
+    if (had === undefined) wide.set(k, { value: f.value, from: B(`Your ${a.name.en}, "${f.label.en.replace(/^line\s+\S+:\s*/i, "")}"`, `您的${a.name.zh}，「${f.label.zh || f.label.en}」`) });
+    else if (had && had.value.trim().toLowerCase() !== f.value.trim().toLowerCase()) wide.set(k, null);
+  }
+  let filled = 0;
+  const out = apps.map(a => ({
+    ...a,
+    fields: a.fields.map((f): Field => {
+      if (!isBlank(f.value)) return f;
+      const c = conceptOfLabel(f.id, f.label.en);
+      if (!c) {
+        const k = businessKey(f.id, f.label.en), got = k ? wide.get(k) : undefined;
+        if (!got) return f;
+        // the same at every store of a chain, but shown for the owner to confirm: one may differ
+        filled++;
+        return { ...f, value: got.value, from: got.from, confirm: true };
+      }
+      if (c === "opening_date" && here?.opening) { filled++; return { ...f, value: here.opening, from: B("From this location's details", "来自本门店信息") }; }
+      if (AT_ONE_PLACE.has(c)) return f;
+      const got = onFile.get(c);
+      if (!got || got.others?.length) return f;
+      filled++;
+      return { ...f, value: got.value, from: got.from };
+    }),
+  }));
+  return { apps: out, filled };
+}
+
 export function openLocations(w: Workspace, source: string, targets: ReplicaTarget[], today: string): Workspace {
   const facts = Object.fromEntries(targets.map(t => [t.place, { address: t.address, sqft: t.sqft, opening: t.opening }]));
   const r = replicate(w, source, targets.map(t => t.place), { today, facts });
@@ -498,7 +547,8 @@ export function openLocations(w: Workspace, source: string, targets: ReplicaTarg
   for (const t of r.targets) {
     const f = facts[t.place] ?? {};
     const storeId = t.storeId;
-    const own = t.apps.filter(a => !ids.has(a.id));
+    // every line the business already answered on any filing, filled by what it means
+    const own = fillByMeaning(t.apps.filter(a => !ids.has(a.id)), w, f).apps;
     apps = [...apps, ...own];
     stores = [...stores, {
       id: storeId, name: t.label, address: f.address?.trim() || t.place, stage: "opening", ...(f.opening ? { plannedOpen: f.opening } : {}),

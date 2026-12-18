@@ -197,19 +197,7 @@ export const PLANT_WORDS = new RegExp([
 ].join(""), "i");
 /** A factory named in any language Placetta speaks, and not a store that sells what one made. */
 export const factorySite = (what: string): boolean => { const f = careFold(what); return (FACTORY_WORDS.test(f) || PLANT_WORDS.test(f)) && !FACTORY_STORE.test(f) && !autoShop(what); };
-// "office" is no office in an office supply store or a post office box shop: those sell goods over a counter, and
-// Planning's affidavit names "Retail Sales and Service, General" among the uses it controls (read 2026-12-18)
-const OFFICE = /(?<!\bpost )\b(office(?! (?:suppl\w*|products?|equipment|furniture|machines?|box(?:es)?)\b)|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
-/** A professional office by its trade: an accountant, a consultant, an architect, an engineering or marketing firm. San
- *  Francisco Planning's Formula Retail affidavit lists the "Businesses subject to the formula retail establishment
- *  controls" (read 2026-12-18): eating and drinking, groceries, shops, gyms, financial, instructional and personal
- *  services, and no professional service or office. Until 2026-12-18 "Law office" was read as an office by its word and
- *  "Accounting firm" or "Consulting business" as a shop, so theirs filed the chain store affidavit (docs/LESSONS.md). Not
- *  when the words also name a counter that sells: "Architecture bookstore", "Design shop". */
-const PRO_OFFICE = /\b(?:accounting|accountants?|cpas?(?: firm)?|bookkeep(?:ing|ers?)|(?:management |business |strategy |it |hr |engineering |tech(?:nology)? )?consult(?:ing|ancy|ancies|ants?)|architect(?:s|ure|ural)?(?: (?:firm|studio|office|practice)s?)?|(?:civil |structural |mechanical |electrical )?engineering (?:firm|office|consultants?)s?|(?:marketing|advertising|ad|branding|creative|digital|pr|public relations|design) (?:agency|agencies|firm|studio)s?|law (?:firm|practice|group)s?|attorneys?(?: at law)?|lawyers?|legal services|recruit(?:ing|ment) (?:agency|firm)|staffing (?:agency|firm))\b|会计事务所|会计师事务所|代理记账|咨询公司|管理咨询|建筑事务所|建筑设计事务所|设计事务所|工程咨询|广告公司|营销公司|律师事务所|律所|猎头公司/i;
-const COUNTER = /\b(?:shops?|stores?|boutiques?|outlets?|markets?|showrooms?|supply|supplies|bookstores?|bookshops?|gallery|galleries|caf[eé]s?|bars?|restaurants?)\b|店|铺|舖|超市|商场/i;
-/** An office: a tech company or studio by its words, or a professional office whose words name no counter that sells. */
-export const officeUse = (w: string): boolean => OFFICE.test(w) || (PRO_OFFICE.test(w) && !COUNTER.test(w));
+const OFFICE = /\b(office|startup|software|saas|tech(nology)? (company|office|startup)|game studio|gaming studio|video games?|r ?& ?d center|ai (company|lab))\b|科技公司|初创公司|初创企业|人工智能|软件|游戏工作室|办公室|研发中心/i;
 /** Sends money, changes currency or cashes cheques: a remittance shop, a money transfer service, a currency exchange. */
 export const MONEY = /\bmoney (transfer|transmi(t|tt?er|ssion)|services?|exchange|changer|remittance)s?\b|\bremittance\b|\bcurrency exchange\b|\bforeign exchange (bureau|office|shop)\b|\bbureau de change\b|\bche(ck|que) cashing\b|汇款|匯款|货币兑换|貨幣兌換|找换|找換|兑换店|兌換店|金钱服务|金錢服務/i;
 /** The same, in the other languages Placetta speaks (read on careFold): an envío de dinero or casa de cambio, a remessa,
@@ -346,5 +334,5 @@ export function sectorNeeds(what: string): Pick<Needs, "salon" | "autoRepair" | 
   // line "Smith Insurance" was "Insurance", and until 2026-12-10 its plan held no insurance agency licence)
   const w = servedOut(what || ""), sm = smokes(w);
   return { ...tradeNeeds(what || ""), ...alcoholMaker(w), ...(sm.tobacco ? { tobacco: true } : {}), ...(sm.vapes ? { vapes: true } : {}), ...(careSalon(w) ? { salon: true } : {}), ...(autoShop(w) ? { autoRepair: true } : {}), ...(deviceTrade(w) ? { devices: true } : {}), ...(moneyShop(w) ? { moneyServices: true } : {}),
-    ...(((MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w))) || factorySite(w)) && !FACTORY_STORE.test(careFold(w)) && !autoShop(w) ? { manufactures: true } : {}), ...(officeUse(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
+    ...(((MANUFACTURES.test(w) && (!FURNITURE.test(w) || PLANT.test(w))) || factorySite(w)) && !FACTORY_STORE.test(careFold(w)) && !autoShop(w) ? { manufactures: true } : {}), ...(OFFICE.test(w) && !careSalon(w) && !FURNITURE.test(w) ? { office: true } : {}) };
 }

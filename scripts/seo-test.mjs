@@ -37,10 +37,8 @@ const bodyOf = h => { const i = h.search(/<body\b/i); return (i >= 0 ? h.slice(i
 const metaOf = (h, attr, name) => (h.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`)) ?? [])[1];
 const linkOf = (h, rel) => (h.match(new RegExp(`<link rel="${rel}" href="([^"]*)"`)) ?? [])[1];
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
-// a page's address is its file without ".html" (Cloudflare Pages answers /x.html with a 308 to /x; scripts/seo/config.mjs,
-// prettyUrls), and a folder's page is its folder; the file an address is served from is the reverse
-const fileFor = url => { const p = new URL(url).pathname; const q = p.endsWith("/") ? p + "index.html" : /\.[a-z0-9]+$/i.test(p) ? p : p + ".html"; return "site" + q; };
-const urlFor = file => ORIGIN + file.slice(4).replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
+const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/customers": "/customers.html", "/zh": "/zh.html", "/zh-hant": "/zh-hant.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
+const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/customers\.html$/, "/customers").replace(/^\/zh\.html$/, "/zh").replace(/^\/zh-hant\.html$/, "/zh-hant");
 const DATE = /^\d{4}-\d\d-\d\d(T[\d:.]+(Z|[+-]\d\d:\d\d)?)?$/;
 const today = new Date().toISOString().slice(0, 10);
 
@@ -73,7 +71,7 @@ group("sitemap index split by type, every URL live, dated and canonical", () => 
     else if (!existsSync(fileFor(u))) bad.push("missing " + u);
   }
   check("every sitemap URL is on the origin, dated and has a file", !bad.length, bad.slice(0, 5));
-  check("sitemaps hold the website and the guides", sitemapUrls.has(ORIGIN + "/") && sitemapUrls.has(ORIGIN + "/about") && sitemapUrls.has(ORIGIN + "/guides/") && sitemapUrls.size > 1000, sitemapUrls.size);
+  check("sitemaps hold the website and the guides", sitemapUrls.has(ORIGIN + "/") && sitemapUrls.has(ORIGIN + "/about.html") && sitemapUrls.has(ORIGIN + "/guides/") && sitemapUrls.size > 1000, sitemapUrls.size);
 });
 
 const data = JSON.parse(read("site/guides/data.json"));
@@ -83,7 +81,7 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("llms.txt states the real city count", t.includes(`${cov.cities} cities in ${cov.countries} countries`) && !/\b66 cities\b/.test(t), (t.match(/\d+ cities/g) || []).join(","));
   check("llms.txt states the real form count", t.includes(`${cov.official_forms} official forms`));
   const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map(m => m[1]);
-  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html").replace(/\/index\.html$/, "/"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
+  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
   check("llms.txt links are on the origin", !off.length, off.slice(0, 3));
   check("llms.txt links all resolve", !missing.length, missing.slice(0, 3));
   // What an AI agent is told Placetta costs (the MCP server's pricing tool) is the landing page's own price table.
@@ -91,10 +89,7 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("the landing page's price table was read", tiers.length >= 4 && tiers.some(x => x[1] === "Free"), JSON.stringify(tiers));
   check("the prices agents are told are the landing page's, row for row", tiers.every(([name, price]) => prices.includes(JSON.stringify(name)) && prices.includes(JSON.stringify(price))) && (prices.match(/"name": \[/g) || []).length === tiers.length, JSON.stringify(tiers));
   check("llms.txt and agents.txt say which MCP tools need no sign-in", /No sign-in for permit plans/.test(t) && /start_plan/.test(read("site/agents.txt")) && /"required": false/.test(read("site/.well-known/mcp/server-card.json")));
-  check("llms.txt links About, editorial policy and pricing", t.includes(`(${ORIGIN}/about)`) && t.includes(`(${ORIGIN}/editorial)`) && t.includes("## Pricing"));
-  // the host takes 20,000 files and drops the guides' Markdown copies, so neither file names one (docs/LESSONS.md,
-  // 2026-12-18: every guide named a copy that answered 404)
-  check("llms.txt and agents.txt name no Markdown copy of a guide", !/\/guides\/[^)\s,]*\.md\b/.test(t) && !/\/guides\/[^)\s,]*\.md\b/.test(read("site/agents.txt")));
+  check("llms.txt links About, editorial policy and pricing", t.includes("/about.html") && t.includes("/editorial.html") && t.includes("## Pricing"));
   check("llms-full.txt has the guides", full.split("\n### ").length > 100);
 });
 
@@ -126,32 +121,9 @@ group("every page is in sync with npm run seo", () => {
 
 /* ------------------------------------------------------------ every page */
 function walk(d, out = []) { for (const f of readdirSync(d)) { const p = d + "/" + f; if (statSync(p).isDirectory()) { if (f !== "app" && f !== "sponsors") walk(p, out); } else if (p.endsWith(".html")) out.push(p); } return out; }
-// a search engine's verification file (site/yandex_*.html) is its own bare page, not one of ours
-const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f) && !/^site\/yandex_[0-9a-f]+\.html$/.test(f));
+const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f));
 const pages = new Map(files.map(f => [f, read(f)]));
 const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
-
-/* Cloudflare Pages answers /x.html with a 308 to /x. A canonical, hreflang, og:url, JSON-LD address or sitemap entry
-   that names the .html address points search and answer engines at a redirect: two signals that disagree, and hreflang
-   that doesn't land is dropped (docs/LESSONS.md, 2026-12-18; 16,000 pages named one for a week). */
-/* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
-group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {
-  const strips = [...pages].filter(([, h]) => h.includes('class="sponsors"')), off = strips.filter(([, h]) => !/<a class="sp-you" href="\/sponsor\.html(?:\?lang=zh)?"/.test(h)).map(([f]) => f);
-  check(`every sponsors strip ends with Become a sponsor (${strips.length} pages)`, strips.length > 1000 && !off.length, off.slice(0, 5));
-  const sp = read("site/sponsor.html");
-  check("the sponsor page has its form, in English and Chinese, kept as source sponsor", (sp.match(/data-sp-form/g) || []).length === 2 && (sp.match(/data-sp-quick/g) || []).length === 2 && read("site/sponsor.js").includes('source: "sponsor"'));
-  check("the sponsor page prints no price and no reader count", !/\$\d|visitors|readers a month|monthly readers/i.test(sp.replace(/<script[\s\S]*?<\/script>/g, "")));
-});
-group("every address the engines read is the page itself, not a redirect", () => {
-  const SAME = new RegExp(ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[^\"'<>\\s)]*\\.html\\b");
-  const off = [...pages].filter(([, h]) => SAME.test(h)).map(([f]) => f);
-  check(`no page names an address on the site ending in .html (${pages.size} pages)`, !off.length, off.slice(0, 5));
-  const texts = ["site/llms.txt", "site/llms-full.txt", "site/agents.txt", "site/robots.txt", "site/sitemap.xml", "site/guides/urls.txt", ...readdirSync("site/sitemaps").map(f => "site/sitemaps/" + f)];
-  const offText = texts.filter(f => existsSync(f) && SAME.test(read(f)));
-  check("no sitemap, llms file or IndexNow list names one", !offText.length, offText);
-  check("an address ending in .html is still a page of its own (the links inside pages keep it)", existsSync(fileFor(ORIGIN + "/about")) && fileFor(ORIGIN + "/about") === "site/about.html" && urlFor("site/guides/index.html") === ORIGIN + "/guides/");
-  check("Vercel would answer at the same addresses (cleanUrls)", JSON.parse(read("vercel.json")).cleanUrls === true);
-});
 
 group(`every page (${files.length}): one h1, title, description, canonical, cards, JSON-LD, one origin`, () => {
   const bad = {};
@@ -160,7 +132,7 @@ group(`every page (${files.length}): one h1, title, description, canonical, card
     const v = visible(h), b = bodyOf(v);
     const h1 = (b.match(/<h1\b/g) ?? []).length; if (h1 !== 1) note("one visible h1", `${f} (${h1})`);
     const title = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? ""; if (title.length < 10 || title.length > 130) note("title 10-130 chars", `${f} "${title}"`);
-    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="(zh-(CN|Hant)|ja|ko)"/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
+    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="zh-(CN|Hant)"/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
     if ((h.match(/<meta name="description"/g) ?? []).length !== 1 || (h.match(/<link rel="canonical"/g) ?? []).length !== 1) note("one description and one canonical", f);
     const canon = linkOf(h, "canonical"); if (canon !== urlFor(f)) note("canonical is the page's own URL on the origin", `${f} ${canon}`);
     const robots = metaOf(h, "name", "robots") ?? ""; if (sitemapUrls.has(urlFor(f)) && /noindex/.test(robots)) note("no noindex on a sitemap page", f);
@@ -273,7 +245,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -794,7 +766,7 @@ group("the services page shows sixteen services, each with its own picture", () 
 // every other and is named back; the opening is the answer; every link out is the agency's own; no English is left on the
 // page but the official names; and the engines can find them all (their own sitemap, llms-full.txt).
 group("the answers in five more languages: each names every other, answers first, links only agencies", () => {
-  const LANGS = ["de", "fr", "el", "it", "es", "ja", "ko"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
+  const LANGS = ["de", "fr", "el", "it", "es"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   const map = read("site/sitemaps/guides-languages.xml"), full = read("site/llms-full.txt");
   const altsOf = h => Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]));
   let answers = 0;
@@ -818,8 +790,7 @@ group("the answers in five more languages: each names every other, answers first
       if (f.endsWith("index.html")) continue;
       answers++;
       if (!alts.en || !alts["zh-CN"] || alts["x-default"] !== alts.en) note("an answer names its English and Chinese page, English as x-default", f);
-      // Japanese is written without spaces: its opening answer is measured in characters, about 3.3 to a word
-      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = l === "ja" ? Math.round(dek.length / 3.3) : dek.split(/\s+/).length;
+      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
       if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
       const out = [...b.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith(ORIGIN) && !/rel="sponsored/.test(b.slice(b.indexOf(u) - 5, b.indexOf(u) + u.length + 40)));
       const sponsored = new Set([...b.matchAll(/<a href="(https?:\/\/[^"]+)" rel="sponsored/g)].map(m => m[1]));
@@ -828,17 +799,16 @@ group("the answers in five more languages: each names every other, answers first
       for (const en of ["Get my plan", "The agency's site", "Sponsored by", "Questions and answers", "Updated ", "Free to start"]) if (text.includes(en)) note("no English words left on the page", `${f}: ${en}`);
     }
     // the facts are the library's: the trademark fee and the 5472 penalty, in each language's own number format
-    const tm = files.find(f => /marke|marque|marchio|marca|sima|shohyo|sangpyo/.test(f)), f5472 = files.find(f => /5472/.test(f));
+    const tm = files.find(f => /marke|marque|marchio|marca|sima/.test(f)), f5472 = files.find(f => /5472/.test(f));
     check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
-    check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.,\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
+    check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
   }
-  check(`${answers} answers in five languages`, answers === LANGS.length * 10, answers);
+  check(`${answers} answers in five languages`, answers === 50, answers);
   // Greek was drawn by the device's fallback font until Inter's greek face was served (2026-12-18): on a device whose
   // fallback lacks it the accents stood apart from their letters. Every letter of every page here is in a face we serve.
   const ranges = [...read("site/fonts/fonts.css").matchAll(/font-family: 'Inter';[\s\S]*?unicode-range: ([^;]+);/g)].flatMap(m => m[1].split(",").map(r => r.trim().replace(/^U\+/, "").split("-").map(x => parseInt(x, 16)))).map(([a, b]) => [a, b ?? a]);
-  // Chinese, Japanese and Korean letters are drawn by the system CJK font every phone and computer ships; only the language menu shows them here
   const uncovered = new Set();
-  for (const l of LANGS) for (const c of strip(bodyOf(pages.get(`site/guides/${l}/index.html`)))) { const n = c.codePointAt(0); if (n > 0x7f && /\p{L}/u.test(c) && !/[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u.test(c) && !ranges.some(([a, b]) => n >= a && n <= b)) uncovered.add(`${l}:${c}`); }
+  for (const l of LANGS) for (const c of strip(bodyOf(pages.get(`site/guides/${l}/index.html`)))) { const n = c.codePointAt(0); if (n > 0x7f && /\p{L}/u.test(c) && !ranges.some(([a, b]) => n >= a && n <= b)) uncovered.add(`${l}:${c}`); }
   check("every letter on the five languages' pages is in a face the site serves (Inter's greek included)", uncovered.size === 0, [...uncovered].slice(0, 12).join(" "));
   // and the English and Chinese answers they translate name them, in every script
   for (const en of ["us-trademark-for-foreign-companies", "fda-food-facility-registration", "de-minimis-800-exemption-status"])

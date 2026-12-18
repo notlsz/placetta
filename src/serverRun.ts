@@ -18,7 +18,6 @@ import { typedStart } from "./start";
 import { chainApproval, weldedReply } from "./oneRound";
 import { daysFromNow } from "./time";
 import { seatsApplied } from "./plan/seatsStep";
-import { showsApplied } from "./plan/showsStep";
 import { addSpan, modelSpan, type Span } from "./trace";
 import { B } from "./bi";
 import { MAIN_BOT, proven, reconcile, settleJobs, STOPPED_HERE, type Job } from "./jobs";
@@ -47,7 +46,6 @@ import { usedFor } from "./odeliaMemory/retrieve";
 import { addCall, cacheUse, emptyStats, type CacheStats } from "./odeliaMemory/cache";
 import { shape } from "./odeliaMemory/processors";
 import { pairServerTools } from "./serverTools";
-import { handedLeads, readLeads, type Handed, type LeadRead } from "./licenses/leadCheck";
 
 /* ------------------------------------------------------------------ *
  * The agent's tool loop as the server runs it: the same tools and
@@ -133,9 +131,6 @@ export type RunState = {
   toolGroups?: string[];
   /** The trace (src/trace.ts): each model call and tool call, when, how long, tokens, cache and price. */
   trace?: Span[];
-  /** The network's leads this run handed on, and what its own later page reads found of each (src/licenses/leadCheck.ts):
-   *  a sentence gone from its page is a vote against that lead when the run ends. */
-  leadsHanded?: Handed[]; leadReads?: LeadRead[];
 };
 
 const MAX_ROUNDS = 16;
@@ -208,6 +203,8 @@ const PLAIN_SMS_MAY = new Set([
   "get_official_form",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
+  // a copied store's empty lines next to what the source store answered; reads only (fill_fields writes)
+  "copy_answers",
   // the store tools (src/storeAgent.ts): planning, checking and reporting read; a saved document stays in Documents;
   // the two that share put up one card for an owner in the app. What add or plan would change isn't kept from here.
   "plan_stores", "check_stores", "store_checks", "where_we_stand", "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters",
@@ -432,14 +429,6 @@ async function roundsLoop(o: {
       o.apply(w => seatsApplied(w, daysFromNow(0)).ws);
       for (const a of seated) st.made.apps = [...new Set([...st.made.apps, a.app])];
       st.seated = `Added to the plan by itself at the start of this run (say it once in your answer, with why): ${seated.map(a => `${a.app} (store ${a.store}): ${a.why[o.lang === "zh" ? "zh" : "en"]}`).join(" ")}`;
-    }
-    // Live music a store's app lists (Google Business Profile, read onto the store when it connected): the city's
-    // entertainment permit is in that store's plan the same way (src/plan/showsStep.ts)
-    const shown = showsApplied(o.ws(), daysFromNow(0)).added;
-    if (shown.length) {
-      o.apply(w => showsApplied(w, daysFromNow(0)).ws);
-      for (const a of shown) st.made.apps = [...new Set([...st.made.apps, a.app])];
-      st.seated = `${st.seated ? st.seated + " " : "Added to the plan by itself at the start of this run (say it once in your answer, with why): "}${shown.map(a => `${a.app} (store ${a.store}): ${a.why[o.lang === "zh" ? "zh" : "en"]}`).join(" ")}`;
     }
   }
   const made: Made = { apps: new Set(st.made.apps), approvals: [...st.made.approvals], memory: [...st.made.memory], skills: [...(st.made.skills ?? [])], files: [...st.made.files], matches: st.made.matches, table: st.made.table, asks: st.made.asks, show: st.made.show, lastToolAt: st.lastToolAt,
@@ -718,9 +707,6 @@ async function roundsLoop(o: {
       for (const c of data.content) for (const ci of c.citations ?? []) if (ci.url && !sources.has(ci.url)) sources.set(ci.url, { url: ci.url, title: ci.title || ci.url });
       st.sources = [...sources.values()];
       addUsed(st.used ??= [], usedInBlocks(data.content));
-      // a lead handed on earlier in this run, read again on its page in this turn, whatever the turn does next: still
-      // there, or gone (item 32; a turn that ends the run is read too, as the turn that says the page changed often is)
-      if (st.leadsHanded?.length) try { st.leadReads = readLeads(st.leadsHanded, data.content, st.leadReads); } catch { /* never breaks a run */ }
       const text = data.content.filter(c => c.type === "text").map(c => c.text).join("");
       if (text) { st.text += (st.text ? "\n\n" : "") + text; o.draft?.(safeOut(clean(st.text.slice(made.lastToolAt)))); }
       if (data.stop_reason === "pause_turn") { st.messages.push({ role: "assistant", content: data.content }); continue; }
@@ -770,7 +756,6 @@ async function roundsLoop(o: {
             if (line) { instantShown = true; o.draft(line); }
           }
           if (!r.is_error) addUsed(st.used ??= [], usedBy(name, input, r.content, o.ws()));
-          if (!r.is_error) try { const h = handedLeads(name, input, String(r.content ?? ""), o.ws()); if (h.length) st.leadsHanded = [...(st.leadsHanded ?? []), ...h].slice(-12); } catch { /* never breaks a run */ }
           const note = r.is_error ? null : channelNote(from, name);
           const said = r.is_error ? withNextPath(name, String(r.content ?? "")) : r.content;
           out = (note ? { ...r, content: `${said}\n\nNote: ${note}` } : { ...r, content: said }) as unknown as Record<string, unknown>;

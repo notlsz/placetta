@@ -19,12 +19,7 @@ export type Thing = { kind: "app"; id: string; store?: string } | { kind: "store
 const SHOW = /^\s*(?:hey odelia[,\s]+)?(?:please\s+)?(?:can you\s+|could you\s+)?(?:open( up)?|show( me)?|take me to|bring me to|go to|bring up|pull up|let me see|i want to see|i'd like to see|where(?:'s| is| are| can i (?:see|find)| do i (?:see|find)))\b/i;
 const SHOW_ZH = /打开|查看|看|睇|显示|在哪|哪里|去/;
 /** A job named anywhere in it: hers, even with "show" in front ("show me how to renew the health permit"). */
-const JOB = /\b(renew\w*|file|filing it|submit\w*|apply|applying|update|change|edit|cancel|delete|remove|withdraw|fix|send|pay|sign (it|this|that|the)|approve|undo|stop|how (do|can|to)|why|when|what|status|fill|close|shut|transfer|move|replace|upload|attach|add|deactivate|reactivate|reinstate|terminate|suspend|start|request|book|schedule|reschedule|share|forward|email|mail|text|archive|duplicate|copy|rename|correct)\b|申请|办理|提交|续期|续|填|报|交|删除|取消|修改|更改|改成|改为|改一下|变更|更新|批准|撤销|撤回|注销|吊销|作废|停用|关闭|关掉|恢复|转让|过户|搬|迁|上传|上载|附上|添加|加上|新增|补办|换证|预约|安排|发给|发送|转发|分享|为什么|怎么|如何|什么时候|几时|进度|帮我|替我|你帮/i;
-/** A new one, not one already here: "open a new seller's permit", "open another store in Flushing", 开一家新的 ... */
-const NEW = /\b(?:a|an|one more)\s+(?:new|second|third|additional|other)\b|\banother\b|新开|开一家|开个新|开新|再开|新的|一家新|多开/i;
-/** More than a look after it: "show me the health permit and replace it", "打开销售许可证然后…". A name that has "and" in it
- *  ("Beer and wine license") is taken out first (thingAsk), so only a second clause counts. */
-const MORE = /\b(?:and|then|so (?:i|we) can|after that)\b|[,;，；]|并且?|然后|顺便|之后|接着|跟住|再去/i;
+const JOB = /\b(renew\w*|file|filing it|submit\w*|apply|applying|update|change|edit|cancel|delete|remove|withdraw|fix|send|pay|sign (it|this|that|the)|approve|undo|stop|how (do|can|to)|why|when|what|status|fill)\b|申请|办理|提交|续期|续|填|报|交|删除|取消|修改|更改|批准|撤销|为什么|怎么|如何|什么时候|几时|进度|帮我|替我|你帮/i;
 /** Words every license or store name has, which pick out nothing. */
 const GENERIC = new Set(["the", "a", "an", "my", "our", "of", "for", "and", "to", "in", "at", "on", "me", "show", "open", "up", "see", "where", "is", "are", "s",
   "permit", "permits", "license", "licenses", "licence", "licences", "application", "applications", "certificate", "certificates", "registration", "card", "cards",
@@ -49,13 +44,7 @@ export function thingAsk(text: string, ws: Pick<Workspace, "apps" | "stores">): 
   if (!raw || raw.length > 120) return null;
   const t = zhPlain(raw);
   const zh = /[㐀-鿿]/.test(t);
-  if (!(SHOW.test(t) || (zh && SHOW_ZH.test(t))) || JOB.test(t) || NEW.test(t)) return null;
-  // a second clause asks for more than a look: hers. The workspace's own names are taken out first, so a name with "and"
-  // or a comma in it ("Beer and wine license", "Flushing, Main St") is still only a name.
-  let bare = t.toLowerCase();
-  for (const n of [...(ws.apps ?? []).flatMap(a => [a.name.en, a.plain?.en ?? "", a.name.zh, a.plain?.zh ?? ""]), ...(ws.stores ?? []).flatMap(s => [s.name.en, s.name.zh, s.address])])
-    if (n && n.trim()) bare = bare.split(zhPlain(n).toLowerCase()).join(" ");
-  if (MORE.test(bare)) return null;
+  if (!(SHOW.test(t) || (zh && SHOW_ZH.test(t))) || JOB.test(t)) return null;
   const said = new Set(sig(t)), saidHan = han(t).join(" ");
   const stores = ws.stores ?? [], apps = ws.apps ?? [];
 

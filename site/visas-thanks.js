@@ -32,9 +32,36 @@
       set("due", day(o.due, zh));
       set("paid", "$" + (o.cents / 100).toLocaleString("en-US"));
       root.querySelector(".vt-order").hidden = false;
+      trip(root, zh);
       root.querySelector("[data-status]").textContent = zh ? "已付款。确认邮件已发送到你的邮箱。" : "Paid. A confirmation is on its way to your email.";
     });
     try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_paid", value: o.cents / 100, currency: "USD", transaction_id: o.ref }); } catch (e) {}
+  };
+  // the trip details, right here, the moment the order is confirmed: Odelia starts on them at once (visa "details")
+  var trip = function (root, zh) {
+    var f = root.querySelector("[data-trip-form]"), done = root.querySelector("[data-trip-done]"), err = root.querySelector("[data-trip-err]");
+    if (!f || f.dataset.on) return;
+    f.dataset.on = "1";
+    var today = new Date().toISOString().slice(0, 10);
+    f.elements.arrive.min = today; f.elements.leave.min = today; f.elements.born.max = today;
+    f.elements.arrive.addEventListener("change", function () { f.elements.leave.min = f.elements.arrive.value || today; });
+    try { if (localStorage.getItem("visaTrip:" + sid)) { done.hidden = false; return; } } catch (e) {}
+    f.hidden = false;
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = {}; ["name", "born", "phone", "arrive", "leave", "purpose", "stay", "note"].forEach(function (k) { d[k] = (f.elements[k].value || "").trim(); });
+      var btn = f.querySelector("button"); btn.disabled = true; err.hidden = true;
+      fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "details", session_id: sid, details: d }) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (j && j.ok) {
+            f.hidden = true; done.hidden = false;
+            try { localStorage.setItem("visaTrip:" + sid, "1"); } catch (e) {}
+            try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_trip_details" }); } catch (e) {}
+          } else { err.textContent = (j && j.error && (zh ? j.error.message_zh : j.error.message)) || (zh ? "没有发送成功，请再试一次。" : "That didn't go through. Try again."); err.hidden = false; btn.disabled = false; }
+        })
+        .catch(function () { err.textContent = zh ? "没有发送成功，请再试一次。" : "That didn't go through. Try again."; err.hidden = false; btn.disabled = false; });
+    });
   };
   var ask = function () {
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "receipt", session_id: sid }) })

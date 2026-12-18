@@ -46,6 +46,7 @@ align-out/
 supabase/functions/_shared/opening.js
 supabase/functions/_shared/start.js
 supabase/functions/agent-run/agent.js
+supabase/functions/forms/newform.js
 supabase/functions/mcp/tools.js
 supabase/functions/partner-api/plan.js
 # Python caches: written whenever a test asks scripts/eval/proof-read.py a question; never committed

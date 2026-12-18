@@ -303,4 +303,18 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vt-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;margin:0}
 .gv .vt-steps li b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--fg);font:600 14px/1 var(--sans);color:#FFFFFF}
 .gv .vt-steps p{margin:3px 0 0;font-size:16px;line-height:1.55;color:var(--fg)}
+/* the trip details, given right after paying (site/visas-thanks.js) */
+.gv .vt-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;width:100%;margin:8px 0 0;padding:24px;border-radius:18px;background:var(--tile);text-align:left;box-sizing:border-box}
+.gv .vt-form[hidden],.gv [data-trip-done][hidden],.gv .vt-err[hidden]{display:none}
+.gv .vt-form .vt-h2{grid-column:1/-1;margin:0}
+.gv .vt-note{grid-column:1/-1;margin:-6px 0 4px;font-size:15px;line-height:1.5;color:var(--fg2)}
+.gv .vt-f{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0}
+.gv .vt-f-wide{grid-column:1/-1}
+.gv .vt-f span{font-size:14px;font-weight:500;color:var(--fg)}
+.gv .vt-f input,.gv .vt-f select{height:46px;padding:0 14px;border:1px solid var(--line,#D9D7D0);border-radius:12px;background:#FFFFFF;font:16px var(--sans);color:var(--fg);box-sizing:border-box;width:100%}
+.gv .vt-f input:focus,.gv .vt-f select:focus{outline:2px solid var(--fg);outline-offset:1px;border-color:transparent}
+.gv .vt-err{grid-column:1/-1;margin:0;font-size:15px;color:#B42318}
+.gv .vt-go{grid-column:1/-1;height:52px;border:0;border-radius:14px;background:var(--fg);font:600 17px var(--sans);color:#FFFFFF;cursor:pointer}
+.gv .vt-go:disabled{opacity:.5;cursor:default}
+@media (max-width:560px){.gv .vt-form{grid-template-columns:1fr;padding:20px 16px}}
 .gv .vt-help{margin:24px 0 0;font-size:14px;color:var(--fg3)}

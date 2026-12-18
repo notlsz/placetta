@@ -3,7 +3,6 @@ export { channelHint, runRounds, startState, type Channel, type ChildResult, typ
 export { normalizeState, stripState, type Reply, type Step } from "../core";
 export type { Role, Services } from "../live";
 export { asEarlierRead, proposalsToday } from "../licenses/propose";
-export { goneIds } from "../licenses/leadCheck";
 export { agencyKey, DISTILL_SYSTEM, distillPrompt, filingEvidence, lessonKeys, rank, lessonsBrief, parseDistill, runEvidence, worthLearning, type Lesson } from "../learning";
 export { fixLessons, lessonVerdicts } from "../selfLearn";
 // Memory that acts (src/recall.ts): the details a person mentioned once, read after each run and kept in their memory

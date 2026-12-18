@@ -62,9 +62,7 @@ jobs:
           git add src/geo/worldRead.json
           git commit -m "World map: the embargo and war lists as their sources read today"
           for n in 1 2 3; do
-            # npm ci turned on .githooks (postinstall), whose pre-push takes main only from scripts/push.sh: this push
-            # carries one data file that test:map just passed on, so it says so (docs/LESSONS.md, 2026-12-18)
-            if PLACETTA_PUSH=checked git push origin HEAD:main; then exit 0; fi
+            if git push origin HEAD:main; then exit 0; fi
             git pull --rebase origin main
           done
           echo "main moved three times in a row; the next run commits the reading" ; exit 1

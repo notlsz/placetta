@@ -380,25 +380,6 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`model-key: ${actions} uses of Claude's action, each after a key check unless reported`);
 }
 
-/* 16b. A workflow's push to main that the repo's own hook refuses (LESSONS 2026-12-18 "the world watch's reading was
-        refused by the repo's own hook"): npm ci or npm install turns on .githooks (package.json postinstall), whose
-        pre-push takes main only with PLACETTA_PUSH=checked, so a workflow that installs and then pushes to main without
-        saying it is checked fails at its push every time. */
-{
-  const L = "2026-12-18: the world watch's reading was refused by the repo's own hook";
-  let pushes = 0;
-  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
-    const file = `.github/workflows/${f}`, text = readFileSync(file, "utf8"), lines = text.split("\n");
-    if (!/\bnpm (?:ci|install|i)\b/.test(text)) continue;
-    lines.forEach((line, i) => {
-      if (/^\s*#/.test(line) || !/\bgit push\b[^\n]*\b(?:HEAD:main|HEAD:refs\/heads\/main|origin main)\b/.test(line)) return;
-      pushes++;
-      if (!/PLACETTA_PUSH=checked/.test(line) && !/--no-verify/.test(line)) add("hook-push", L, "error", `${file}:${i + 1}`, "a push to main after npm installed the repo's hooks, without PLACETTA_PUSH=checked: .githooks/pre-push refuses it every run", "run the checks the push depends on first, then push with PLACETTA_PUSH=checked git push ...");
-    });
-  }
-  console.log(`hook-push: ${pushes} workflow pushes to main after an install, each saying it is checked unless reported`);
-}
-
 /* 17. A \b beside a letter outside ASCII (LESSONS 2026-12-06 "a \b beside 身份证号, über or até never matched"): in
        every regular expression the app, the filer and the server functions write as a literal, no alternative starts
        or ends with a letter outside ASCII (中, é, ж) next to a \b, which holds there only beside an ASCII letter. */

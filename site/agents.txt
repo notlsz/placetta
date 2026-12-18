@@ -2,10 +2,9 @@
 # Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.
 
 ## Read freely
-# The website, the license guides and the Help Center are public. Every page of the website and the Help Center has a
-# Markdown copy beside it (/index.md, /about.md, /help/essentials/sign-in/index.md), named by
-# <link rel="alternate" type="text/markdown"> in the page. The guides have none (the host takes 20,000 files): their
-# full text is in llms-full.txt and their data in guides/data.json.
+# The website, the license guides and the Help Center are public. Every page has a Markdown copy at the same address
+# ending in .md (/index.md, /guides/new-york-city/milk-tea-shop.md, /help/essentials/sign-in/index.md), named by
+# <link rel="alternate" type="text/markdown"> in the page.
 Site: https://www.placetta.com/
 Summary: https://www.placetta.com/llms.txt
 Full-text: https://www.placetta.com/llms-full.txt
@@ -20,33 +19,24 @@ Plan-preview: GET https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-
 OpenAPI: https://www.placetta.com/openapi.json
 
 ## The MCP server
-# Connect with no sign-in. Seven tools answer anyone: plan_preview (the permits a kind of business needs in a US city,
-# each with the agency's own page and fee), visa_routes, regulated_license, pricing (Placetta's published prices),
-# quote (a priced quote for your person: every license, Placetta's fee and when it's charged, agency fees, first-year
-# totals, the projected opening), request_order (order Placetta for the business) and start_plan (a link for your
-# person to open).
+# Connect with no sign-in. Five tools answer anyone: plan_preview (the permits a kind of business needs in a US city,
+# each with the agency's own page and fee), visa_routes, regulated_license, pricing (Placetta's published prices) and
+# start_plan (a link for your person to open).
 # A customer's own stores (status, deadlines, filings, inspections) are read only and ask that customer to sign in:
 # the call answers HTTP 401 with WWW-Authenticate, as the MCP authorization spec describes.
 MCP: https://www.placetta.com/mcp
 MCP-server-card: https://www.placetta.com/.well-known/mcp/server-card.json
 
-## Buying Placetta for your person
-# 1. quote: show your person the quote (or GET /v1/quote on the Partner API). Nothing is due today: the store plan is
-#    billed once they start, and Placetta's license fee is charged only when the agency approves.
-# 2. Once they agree, request_order (or POST /v1/orders) with the business, the place, the number of stores, the
-#    company and a contact email. You get an order reference. A person at Placetta confirms with that contact, the
-#    business signs up and approves, and only then is anything filed or charged.
-# If ordering isn't open, the call says orders_off: give your person start_url from quote or start_plan instead.
-# They can always start themselves: free, no card. Prices: the pricing tool, or https://www.placetta.com/#pricing.
-Quote: GET https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/quote?type=Milk%20tea&city=Flushing,%20NY&stores=3
-Order: POST https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/orders
+## When your person wants Placetta to do the work
+# Call start_plan (or use start_url from the plan preview) and give them the link. They sign up themselves: free, no
+# card. Their plan is in their workspace, Odelia prepares each application, and nothing is filed or charged without
+# their approval. Prices: the pricing tool, or https://www.placetta.com/#pricing.
 # Building an agent that brings businesses to Placetta? Approved partners pass their code as partner_code (or ?ref=)
-# and are credited for the businesses that sign up: https://www.placetta.com/partners
+# and are credited for the businesses that sign up: https://www.placetta.com/partners.html
 
 ## Don't
 # Don't crawl, scrape or automate /app/: it is the signed-in app, and robots.txt disallows it. Use the MCP server.
-# Order only what your person agreed to, with a contact who expects to hear from Placetta. Don't sign up, sign,
-# submit the website's forms, approve or file anything on their behalf, or pay: the business does that in Placetta.
+# Don't sign up, submit the website's forms, approve or file anything on someone's behalf: hand them the link.
 Disallow: /app/
 
 ## Facts

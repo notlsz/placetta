@@ -329,10 +329,7 @@ export const LIFECYCLE: LifeItem[] = [
   },
   {
     id: "new-hire-report", stage: "employ", kind: "filing", level: "state", where: "US", needs: ["employees"], except: ["CA", "NY"],
-    // the federal page's next sentence (read 2026-12-17, src/newHireReport.ts SOONER): "However, states are given the
-    // option of establishing reporting time frames that may be shorter than 20 days." Until then this said 20 days for
-    // every state but California and New York.
-    title: L("New hire report", "新员工报告"), when: L("within 20 days of each hire, or sooner where the state sets it", "每次雇人后 20 天内；州规定更短的，从州规定"),
+    title: L("New hire report", "新员工报告"), when: L("within 20 days of each hire", "每次雇人后 20 天内"),
     why: L("Each new employee is reported to the state where they work.", "每位新员工都须向其工作所在州报告。"),
     agency: L("The state's new hire registry (federal rule)", "州新员工登记处（联邦规定）"), url: NEW_HIRE, feeless: true,
     source: { url: NEW_HIRE, quote: "Federal law requires employers to report basic information on new and rehired employees within 20 days of hire" },

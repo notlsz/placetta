@@ -1,5 +1,4 @@
 import { appOriginsSetting, publicFunctionsUrl } from "../_shared/public_url.ts";
-import { sendEmail, systemMailReady } from "../_shared/email.ts";
 // mcp: Placetta's own MCP server, read only, for Claude, ChatGPT and any other MCP client. The protocol and the rules
 // are in logic.ts; the tools are src/mcpServer.ts, bundled into tools.js by `npm run build:agent`. This file wires in the
 // database with the service role: every call is checked against its token first (mcp_token_auth), reads only that
@@ -8,7 +7,7 @@ import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { type Audit, type Deps, handle, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, preloadGazetteer, getPrompt, listResources, ORDER_TOOLS, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
+import { checkArgs, preloadGazetteer, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type EventRow, type FilingRow } from "./tools.js";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -54,10 +53,6 @@ const deps: Deps = {
   // isn't a customer's finds Placetta useful. Counted in the function's log, one line a call, with nothing about who.
   public: PUBLIC_TOOLS,
   usage: (tool, decision) => console.log(`mcp anon ${decision} ${tool}`),
-  // Agents ordering for a business (request_order; docs/AGENT-COMMERCE.md). On (the founder, 2026-12-18) unless AGENT_ORDERS=off: each order is
-  // a plan_requests row (source agent:mcp) and an email to the team (INTENT_ALERT_TO, else jim.lau@placetta.com).
-  orderTools: ORDER_TOOLS,
-  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { order: saveOrder } : {}),
   run: runMcpTool,
   isToolError: (e) => e instanceof ToolError,
   check: checkArgs,
@@ -97,22 +92,6 @@ const deps: Deps = {
     },
   },
 };
-
-async function saveOrder(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean> {
-  const { error } = await admin.from("plan_requests").insert(row);
-  if (error) { console.error("agent order", error.code ?? ""); return false; }
-  const env = (k: string) => Deno.env.get(k);
-  if (systemMailReady(env)) {
-    const a = row.answers as Record<string, unknown>, t = a.totals as Record<string, number>;
-    const text = [`${answer.order_ref}: ${row.company} wants ${row.industry} in ${row.market}, ${row.locations} store(s), billed ${a.billing}ly.`,
-      `Contact: ${a.contact_name ?? ""} <${row.email}>. Ordered by: ${a.agent ?? "an agent (no name given)"}.`, a.note ? `Note: ${a.note}` : "",
-      `Quote ${a.quote_id}: Placetta first year $${t.placetta_first_year_usd}, agency fees known $${t.agency_fees_known_usd}.`,
-      "Confirm with the contact before anything is filed. Row: plan_requests, source agent:mcp."].filter(Boolean).join("\n");
-    await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("INTENT_ALERT_TO") || "jim.lau@placetta.com"], subject: `Agent order ${answer.order_ref}: ${row.company}`, text }).catch(() => undefined);
-  }
-  console.log(`mcp order ${answer.order_ref}`);
-  return true;
-}
 
 Deno.serve(async (req) => {
   try {

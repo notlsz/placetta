@@ -206,27 +206,34 @@ item in a row on one axis, one focus per screen).
     their own shape, the detector and no role addressed with a colon (src/appWords.ts cleanJob, cleanPlaceName);
     get_staff hands the model Square's and Toast's reading through staffForModel, and a location whose name is a
     sentence is proposed by its street. Remainder, now item 66.)
-30. (Done 2026-12-18 01:00 UTC for new hire reporting in the states whose own page was read: California, New York,
-    Texas and Washington. Each person Odelia knows the hire date of (get_staff, the weekly team read, QuickBooks'
-    HiredDate) gets that report's own date, from the state's own sentence, in get_staff's answer and in the weekly
-    read's Update, src/newHireReport.ts. Remainder, now items 67 and 68.)
-31. (Done 2026-12-18 05:00 UTC: find_official_forms, where the library holds no local permits for the place or no
-    place at all, hands on the network's leads for it the way license_rules does, as pages to re-read that day; and a
-    permit read on its agency's page is saved as kind license with its sentence, so it becomes the next business's lead.
-    Several cities at once is item 69.)
-32. (Done 2026-12-18 09:00 UTC: each lead find_official_forms or license_rules hands on is held against the pages
-    web_fetch reads later in the same run (src/licenses/leadCheck.ts, src/serverRun.ts); a page read whole as text
-    without the sentence is one vote against that proposal when the run ends (agent-run learnFromRun, lesson_vote -1),
-    and leadsFrom stops handing it on. No model decides it. A lead page that is a PDF is item 71.)
-33. (Done 2026-12-18 13:00 UTC: an office is read by its trade, src/forms/sectors.ts officeUse. "Consulting business",
-    "Accounting firm", "Architecture firm", "Engineering firm", "Marketing agency", 会计师事务所 and the rest file no
-    formula retail affidavit in San Francisco, as "Law office" already didn't; "Office supply store" and "Post office box
-    rental" now do. Planning's affidavit list read that day names no professional service or office. Their seller's
-    permit is item 73.)
-34. (Done 2026-12-18 17:00 UTC for Google Business Profile: a store its profile lists with "Live music"
-    (attributes/has_live_music, BOOL true, on Google's attributes page read that day) gets its city's entertainment permit
-    as a step of its plan the moment the app connects, with the app's words and the agency's on the step
-    (src/plan/showsStep.ts). Remainder, now items 74 and 75: the website's words, and valet.)
+30. Every other "days from hire" in the library (swept 2026-12-12 04:00 UTC run, over src/forms and
+    scripts/eval/proof-log.json). Florida's food manager count now has its clock. The rest of the proved counts from a
+    hire are per-person filings by the employer, not a credential the employee earns, so they need a different reminder
+    (to the owner or Odelia's own filing, not the employee): new hire reporting within 20 days (life:new-hire-report,
+    federal; life:ny-new-hire, 20 calendar days), Poland's ZUS registration within 7 days of starting work (pl-zus),
+    China's social insurance within thirty days (cn-social, 三十日内), Hong Kong's MPF enrolment within the first 60 days
+    (hkmo.ts) and Macau's M/2 within 15 days of hiring (mac-salaries-tax-m2). Build one: a per-hire employer filing on
+    each person's hire date, starting with new hire reporting (every US state with staff), and say whether Odelia files
+    it herself or the payroll app already does (Gusto and ADP report new hires; read each one's own page that day).
+31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
+    same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
+    business's starting page too.
+32. A lead whose page changed: when the next business re-reads a lead's page and the sentence is no longer there, nothing
+    tells the network, so the lead is handed to every later business in that city until the watch run reaches it. Let
+    her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
+    agent-run's lesson_vote), so a lead one read disproved stops being handed on (leadsFrom already drops one with as
+    many contradictions as confirmations).
+33. An office that isn't a shop: "Consulting business" and "Accounting firm" in San Francisco are read as retail
+    (segment retail, no office flag), so their plans get the formula retail affidavit, the tenant improvement permit and
+    the sign permit a storefront takes; "Law office" is read as an office and gets none. Formula retail's own list
+    (the affidavit packet, Planning Code 303.1) names financial, personal and instructional services but no professional
+    office. Read the office words a business uses (consultant, accountant, architect, agency) and give them the office
+    plan, with the City's own sentence for what an office files.
+34. Live entertainment and valet from a connected app: a Google Business Profile or website that says "Live music" or
+    "Valet parking" should set the same need the words do (needs.shows, src/plan/preview.ts liveShows), so a business
+    whose description doesn't say it still gets the step. Read the attribute's name on Google's own Business Profile API
+    page that day before matching it. Valet stays an "if" line until then: the LAPD's page puts the permit on the valet
+    company, so the owner's step is asking the company for it, which needs its own wording.
 35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
     of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
     whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
@@ -349,114 +356,8 @@ item in a row on one axis, one focus per screen).
     row's name), connected_locations' failed list, a Shopify or Square item's name in a sales reading, and the event
     titles a connected calendar hands her. Run each through the same checks (src/appWords.ts) where the model is handed
     it, with a sentence typed as each in the test.
-67. New hire reports in the other states with staff in the plans: Illinois, Florida, Oregon, Arizona, Utah, New Mexico,
-    Nevada and the rest have no date per person yet (src/newHireReport.ts HIRE_REPORT), because the federal page says a
-    state may set fewer than 20 days. Read each state's own registry page that day for its count and what it counts
-    from (IDES's and Florida's pages moved; both answered 404 on 2026-12-17), add the row with its sentence to the proof
-    (scripts/eval/proof-dump.ts `new-hire:`), and say none where the page gives no count. The other per-hire filings
-    item 30 listed (Poland's ZUS in 7 days, China's social insurance in thirty, Hong Kong's MPF in 60, Macau's M/2 in 15)
-    come after, the same way.
-68. Whether the payroll already reports new hires: get_staff tells the model "unless their payroll service already
-    reports new hires", an if the owner shouldn't have to answer. When Gusto or ADP is connected (items 3, 4), read each
-    one's own page that day for whether it files state new hire reports, and when it does, say so on the line in place
-    of the date (one thing fewer for the owner); QuickBooks' API doesn't say whether the business pays through
-    QuickBooks Payroll, so it stays an if until a field says.
-69. Leads in plan_markets: a packet for several cities lists each uncovered city's steps with no starting page, while
-    find_official_forms for one of them now hands on what another business read there (item 31). Ask the network once
-    for every uncovered city's key and put each city's leads on its own market, with the same note.
-70. A lead she re-read and confirmed, said back to the next one: when she skill_saves a lead's sentence the run sends it as
-    the earlier proposal (asEarlierRead), but the lead itself doesn't say how many businesses read it in words the owner
-    sees. Let the plan's research line say "another business read this page on <day>" only after her own re-read today,
-    so the owner knows where it came from without a new screen.
-71. A lead page that is a PDF: web_fetch returns a PDF as base64, so leadCheck can't search it and a changed PDF lead is
-    never voted against. Read its text with the same reader the forms use (src/agentCore.ts pdfPages, or pdf.js on the
-    server) before the check, and keep "unsure" for a scanned page with no text layer.
-72. A lead page that moved: a fetch that answers with another address (a redirect to the city's new site) is "unsure"
-    today, because the read is of another page. Follow the redirect's own page: when it holds the sentence, save the
-    new address as the proposal's page (lesson_add with the new source_url), so the next business opens the page that
-    answers, not a redirect.
-73. A firm that sells no goods but isn't in SERVICES_ONLY: "Architecture firm", "Engineering firm" and "Marketing agency"
-    still get California's seller's permit (ca-cdtfa) and other states' sales tax steps, which a consultant or an
-    accountant doesn't (servicesOnly, src/plan/preview.ts). Read each state's own page that day for whether design,
-    engineering or advertising services are taxable (Texas taxes some), then widen the list where they aren't.
-74. Live music on the business's own website: Google's profile now sets a store's live music (item 34), but a business
-    whose site's menu or events page says "live jazz Fridays" and whose profile is silent still gets no step. When the
-    site is read (the website the owner gave, src/live.ts web_fetch), carry liveShows' own words from it onto the store
-    the same way, quoted, never from a page that is another venue's listing.
-75. Valet: the LAPD's page puts the valet permit on the valet company, so a restaurant with valet parking (its words, or
-    a profile attribute read that day on Google's attributes list) needs a step that asks the company for its permit
-    number, not one that files. Read the LAPD's page and Google's attribute name that day; word it as the owner's ask to
-    the company, and only then add it.
-
 
 ## Log
-- 2026-12-18 17:00 UTC (Dec 18 noon, Eastern), autonomy builder: live music a store's Google Business Profile lists puts
-  the city's entertainment permit in its plan (item 34; no open owner asks, the feedback query read 0 rows; items 1 to 5,
-  12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a restaurant whose words didn't say "live
-  music" got no Police Commission (Los Angeles) or Limited Live Performance (San Francisco) step even when its own profile
-  listed Live music: the owner had to notice, know the permit and ask. Now the places read takes each location's
-  attributes (GET locations/{id}/attributes, "attributes/has_live_music", BOOL true, on Google's attributes page read
-  that day; the first 25 locations, a failed read leaves the place as it was), carries it onto the store
-  (Store.liveMusic, placeFills, no question) and adds the step with the app's words and the agency's own sentence, fail
-  closed, the moment the app connects and at the start of every run (src/plan/showsStep.ts). Never over the business's
-  own "no live music", for a truck, a stall, a home, an open store or a step the owner declined. Asks for that permit on
-  such a store: 1 before (the owner's own), 0 after; 16 new checks in test:plan and 1 in the places deno test fail
-  without it. A first draft read a partial workspace's facts and test:agent caught it before any push; showsSteps now
-  returns at once when no store lists live music. No screen changed, so fit-check wasn't run; test:extension fails here
-  on main too (Playwright's browser build isn't this machine's). Score 9.5 against Sierra's and Decagon's reading the
-  connected record before asking: the permit follows the app's own field and the agency's own sentence, nothing guessed.
-  Next found: items 74 (the website's words) and 75 (valet).
-- 2026-12-18 13:00 UTC (Dec 18 8am, Eastern), autonomy builder: an office is read by its trade, not by the word
-  "office" (item 33). In San Francisco an accountant, a consultant, an architect, an engineer or an agency was read as a
-  shop and asked for the chain store affidavit, which Planning's affidavit list (read that day: eating and drinking,
-  groceries, shops, gyms, financial, instructional and personal services) doesn't name; an office supply store or a post
-  office box shop was read as an office and skipped it. Steps on those plans: 11 office trades lose one filing each, 2
-  shops gain the one they owe; 13 checks in test:plan failed without the change. Also fixed: since 2026-12-17 22:00 UTC
-  the World watch's push was refused by the repo's own pre-push hook (npm ci turns it on), so the map's reading never
-  landed; it now pushes with PLACETTA_PUSH=checked after test:map, and test:edges' hook-push detector stops any workflow
-  that pushes to main without it. Two lessons, two rows. No screen changed, so fit-check wasn't run. Score 9.5 against
-  Harvey's and Legora's cited answers: the step follows the agency's own list, with no new claim. Next found: item 73.
-- 2026-12-18 09:00 UTC (Dec 18 4am, Eastern), autonomy builder: a lead whose page no longer says it stops being handed on
-  (item 32; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a
-  key or a page that opens). A lead another business read (find_official_forms, license_rules) was re-read by the next
-  business, and when the sentence was gone nothing told the network, so every later business in that city was sent to
-  the same stale page until the watch run reached it. Now the server's loop keeps the leads it hands on and holds each
-  against the pages web_fetch reads after it in the same run, on every turn; a page read whole, as text, without the
-  sentence (not a PDF, an error, a bot wall, a stub or a page cut at the fetch's limit) is one vote against that
-  proposal when the run ends, from a business that shares learning, and leadsFrom drops it. Before: 0 votes from a
-  re-read, so a disproved lead went to every later business there. After: the first business whose read finds it gone
-  takes it off the next one's list. No agency fact stated. Tests: 44 checks in test:agent (pure, wiring, and a run on
-  runRounds whose last turn fetches the page), 5 failing without the change; the first wiring missed a fetch on the
-  run's last turn, caught by that run (docs/LESSONS.md, same day). agent-run stood 2 KB under its 4.6 MB line and
-  this put it 1.2 KB over, so Los Angeles's, Texas's and Houston's 21 rows moved unchanged from registry.ts to
-  src/forms/la-tx.ts, which packs: 13 KB under, the library's JSON hashed the same. No screen touched. Score 9.5: Harvey's and Legora's
-  shared research marks a source superseded the moment a lawyer's check finds it changed, which this now does for
-  leads; a PDF lead and a moved page are items 71 and 72.
-- 2026-12-18 05:00 UTC (Dec 18 midnight, Eastern), autonomy builder: a permit researched once is the next business's
-  starting page (item 31; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the
-  founder, a key or a page that opens). find_official_forms in a place whose local permits the library doesn't hold
-  (Fresno, Boise, Almaty) used to say "research the city's official pages" and nothing more, so each business there
-  started from a search; license_rules alone handed on what others had read. Now it asks the network once for that place
-  and hands on up to five leads (another business's page and sentence, never one with more after the sentence or one
-  more businesses contradicted than confirmed), as pages to open today before saying anything; and its note says to save
-  each permit read as kind license with its sentence, which is what makes a registry proposal (a kind place playbook
-  never did). Before: 0 pages handed on to the next business's forms research in an uncovered city. After: up to 5.
-  No agency fact is stated by the change. Tests: 8 checks in test:agent, 5 failing without it. No screen touched.
-  Score 9.5: Harvey's and Legora's shared research hands the next lawyer the source another read, cited and re-checked,
-  which this now does for permits as well as licences; several cities at once (plan_markets) is item 69.
-- 2026-12-18 01:00 UTC (Dec 17 8pm, Eastern), autonomy builder: each new hire's report to the state has its own date
-  (item 30; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder,
-  a key or a page that opens). The plan's step said "within
-  20 days of each hire" and left the counting to the owner, one person at a time. Now src/newHireReport.ts reads the
-  count out of the state's own sentence (California's EDD, New York's Tax Department, Texas's Attorney General,
-  Washington's DCS, all read 2026-12-17 and in the fail-closed proof), and get_staff and the weekly team read name each
-  person still open with their date (in the weekly read's Update: "Noor Haddad by Dec 21"); stores in two states, a
-  state not read, or a sentence unseen for 90 days give no date. Found on the way: the federal page says states "may"
-  set "shorter than 20 days", so the plan's federal step gave every other state a day that could be late; it now says
-  "or sooner where the state sets it" (docs/LESSONS.md, same day). Before: 1 date for the owner to work out per hire.
-  After: 0 in four states. Test: 24 checks in test:agent, failing without the change; no screen's layout touched.
-  Score 9.5: Gusto and Rippling file new hire reports themselves; Odelia can't file without the employer's state
-  account, so she names the day, and the step that ends the owner's part (the payroll's own page) is item 68.
 - 2026-12-17 21:00 UTC (Dec 17 4pm, Eastern), autonomy builder: what a point of sale's people type reaches Odelia as
   words checked like a name (item 29; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17
   still wait on the founder, a key or a page that opens). get_staff handed the model Square's and Toast's names in every

@@ -49,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { asEarlierRead, goneIds, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -450,6 +450,18 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
     // The agencies' PDFs for filling a form here (src/forms/fill.ts): the two kept with the code are inside agent.js; the
     // rest are the site's own copies under /app/forms/, or the "forms" storage bucket when the site can't be reached.
     formPdf: (file: string) => sitePdf(file),
+    // forms never mapped by hand: their learned maps (form_maps), and the work-out, done by the forms function
+    formMap: {
+      get: async (fp: string) => /^[0-9a-f]{64}$/.test(fp) ? (await admin.from("form_maps").select("boxes").eq("fingerprint", fp).maybeSingle()).data?.boxes ?? null : null,
+      save: async (fp: string, name: string, boxes: unknown) => { await admin.rpc("form_map_save", { p_fingerprint: fp, p_name: name.slice(0, 200), p_workspace: ws, p_boxes: boxes }); },
+    },
+    async newForm(o) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/forms`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": await monitorKey() },
+        body: JSON.stringify({ action: "work_out", ...o }), signal: AbortSignal.timeout(20000),
+      }).catch(() => null);
+      return res?.ok ? await res.json().catch(() => null) : null;
+    },
     // the agency's own PDF of a form Placetta has no box map for (get_official_form): government hosts only, every hop,
     // at most 15 MB, the same rules as the forms function
     async officialPdf(url: string) {
@@ -621,14 +633,6 @@ export async function learnFromRun(run: Run, w: Workspace, st: RunState, reply: 
     // second business on it, whatever each called the licence (asEarlierRead)
     const props = proposalsToday(w), earlier = props.length ? await proposalsAt([...new Set(props.map((n) => n.key))]) : [];
     for (const n of props.map((p) => asEarlierRead(p, earlier))) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
-    // a lead this run handed on and then read on its page, the sentence gone (src/licenses/leadCheck.ts): one vote
-    // against that proposal, so the next business there isn't sent to it (leadsFrom drops it at as many against as for)
-    const reads = ((st as { leadReads?: { keys: string[]; page: string; page_said: string; gone: boolean }[] }).leadReads ?? []).filter((r) => r.gone);
-    if (reads.length) {
-      const gone = goneIds(reads, await proposalsAt([...new Set(reads.flatMap((r) => r.keys))]));
-      for (const id of gone) await admin.rpc("lesson_vote", { p_lesson: id, p_ws: run.workspace_id, p_vote: -1 });
-      if (gone.length) console.log("leads gone", run.id, gone.length);
-    }
     const ev = runEvidence(w, { started: String(st.started ?? run.heartbeat_at), reply: reply.text.map((t) => t.en).join("\n"), sources: (st.sources ?? []) as { url: string; title?: string }[], asked: String(st.request ?? run.prompt) });
     if (!worthLearning(ev)) return;
     await distill(run.workspace_id, w, ev, lessonKeys(w), { uid: run.created_by, spent: 0 });

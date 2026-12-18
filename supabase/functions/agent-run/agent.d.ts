@@ -31,6 +31,10 @@ export type Services = {
   formPdf?(file: string): Promise<Uint8Array | null>;
   /** An agency's own PDF of an official form by its link (src/live.ts get_official_form); government hosts only. */
   officialPdf?(url: string): Promise<Uint8Array | null>;
+  /** A form Placetta never mapped, worked out box by box (src/forms/newForm.ts) by the forms function: the boxes
+   *  fill_document listed, the labels read off the page, and the business's facts and filings. null when unreachable. */
+  formMap?: { get(fingerprint: string): Promise<Record<string, { c: string; p?: string; by?: unknown[] }> | null>; save(fingerprint: string, name: string, boxes: Record<string, { c: string; p?: string }>): Promise<void> };
+  newForm?(o: { spots: unknown[]; labels: Record<string, string>; heads: Record<string, string>; known?: Record<string, unknown>; facts: unknown[]; apps: unknown[]; lang: "en" | "zh" }): Promise<Record<string, unknown> | null>;
   /** Team review: the workspace's comments, for read_comments (src/live.ts AgentComment). */
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;
   /** A Placetta specialist (src/escalate.ts, ask_specialist): opens a review for the team; when they answer by. */
@@ -138,8 +142,6 @@ export declare function lessonKeys(w: Workspace): string[];
 export declare function proposalsToday(w: Workspace): NewLesson[];
 /** A proposal sent as the one already in the network with the same place, page and sentence, so a second business's read counts on it. */
 export declare function asEarlierRead(n: NewLesson, earlier: Pick<Lesson, "key" | "text" | "source_url" | "businesses">[]): NewLesson;
-/** The proposals a run's own page reads found no longer saying their sentence, by id (src/licenses/leadCheck.ts). */
-export declare function goneIds(reads: { keys: string[]; page: string; page_said: string; gone: boolean }[], proposals: Pick<Lesson, "id" | "key" | "source_url" | "text">[]): string[];
 export declare function lessonsBrief(ls: Lesson[], lang: "en" | "zh"): string;
 /** Her own slips a later call fixed, as live lessons for their forms and tools (src/selfLearn.ts). */
 export declare function fixLessons(fixes: unknown[]): NewLesson[];

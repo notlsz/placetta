@@ -314,8 +314,7 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   assumed name, a $40 renewal with no date): Odelia now asks for the date printed on the licence.
 
 - Odelia's server function has 43 KB left under its 4.6 MB line (2026-12-09, after the patent row moved out of
-  `src/forms/registry.ts` and Europe's table packed). Los Angeles's, Texas's and Houston's 21 rows moved to `src/forms/la-tx.ts` on 2026-12-18, when agent-run stood 2 KB under its line
-  (13 KB after; the library's JSON hashed the same before and after). Move registry.ts's remaining 38 rows, a block a run, to data files that pack (import only
+  `src/forms/registry.ts` and Europe's table packed). Move registry.ts's remaining 59 rows, a block a run, to data files that pack (import only
   ../bi, on MUST_PACK in scripts/build-agent.mjs), measuring agent-run with `node scripts/function-size.mjs deno`
   each time; `test:lessons` holds the count from rising.
 - What the server says in the 32 other languages (2026-12-09): the catalog no longer reads the server-only modules
