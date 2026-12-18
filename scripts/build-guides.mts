@@ -231,10 +231,13 @@ const sponsorLogo = (s: (typeof SPONSORS)[number]) => { const x = LOGOS.find(y =
    strip was one line until the logos arrived and two after, on a phone on a slow connection, and the page under it
    moved (layout shift 0.006, 2026-12-10). */
 const sponsorWidth = (s: (typeof SPONSORS)[number]) => { const x = LOGOS.find(y => y.name === s.name), m = x && /\.svg$/.test(x.file) ? /viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(x.bytes.toString("utf8")) : null; return m ? Math.round(20 * +m[1] / +m[2]) : undefined; };
-const sponsors = (l: L) => `<aside class="sponsors" aria-label="${l === "zh" ? "赞助方" : "Sponsors"}"><span>${l === "zh" ? "赞助方" : "Sponsored by"}</span>${SPONSORS.map(sp => {
+/* The last item is for the next sponsor: a company reading the strip can ask to be on it (/sponsor, the founder,
+   2026-12-18). It sits inside the strip, so it wraps with the logos and never stands alone on a line of its own. */
+const BECOME: Record<string, string> = { en: "Become a sponsor", zh: "成为赞助方", de: "Sponsor werden", fr: "Devenir sponsor", el: "Γίνετε χορηγός", it: "Diventa sponsor", es: "Hazte patrocinador", ja: "スポンサーになる", ko: "스폰서 되기" };
+const sponsors = (l: L | WL, label?: string) => `<aside class="sponsors" aria-label="${label ? esc(label) : l === "zh" ? "赞助方" : "Sponsors"}"><span>${label ? esc(label) : l === "zh" ? "赞助方" : "Sponsored by"}</span>${SPONSORS.map(sp => {
   const logo = sp.logo ?? sponsorLogo(sp), w = sp.logo ? undefined : sponsorWidth(sp), inner = logo ? `<img src="${logo}" alt="${esc(sp.name)}"${w ? ` width="${w}"` : ""} height="20">` : `<b>${esc(sp.name)}</b>`;
   return sp.url ? `<a href="${sp.url}" rel="sponsored noopener" target="_blank" data-track="sponsor_${slug(sp.name)}">${inner}</a>` : `<span class="sp">${inner}</span>`;
-}).join("")}</aside>`;
+}).join("")}<a class="sp-you" href="/sponsor.html${l === "zh" ? "?lang=zh" : ""}" data-track="sponsor_become"${l === "en" || l === "zh" ? "" : ` hreflang="en"`}>${esc(BECOME[l] ?? BECOME.en)}<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></aside>`;
 
 /** Titles stay under search engines' cutoff (the page keeps the full name in its h1): cut at a word, with an ellipsis. */
 const clipTitle = (t: string, max = 118) => { if (t.length <= max) return t; const cut = t.slice(0, max - 1); const at = cut.lastIndexOf(" "); return (at > 60 ? cut.slice(0, at) : cut).replace(/[\s,:;(]+$/, "") + "…"; };
@@ -1117,7 +1120,7 @@ ${o.body}
 </main>
 <a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(ui.plan)}</a>
 <footer class="foot"><div class="wrap">
-  ${sponsors("en").replace(/aria-label="Sponsors"/, `aria-label="${esc(ui.sponsored)}"`).replace(/<span>Sponsored by<\/span>/, `<span>${esc(ui.sponsored)}</span>`)}
+  ${sponsors(o.l, ui.sponsored)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <p>${esc(ui.foot)}</p>
   <nav class="langs" aria-label="${esc(ui.otherLangs)}">${o.langs.map(([code, name, href]) => `<a href="${href}" hreflang="${code}" lang="${code}">${esc(name)}</a>`).join("")}</nav>

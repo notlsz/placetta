@@ -374,6 +374,7 @@ Each state also has a guide per kind of business: the federal and state filings 
 
 ## For government
 - [Placetta for government](https://www.placetta.com/government): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
+- [Sponsor the guides](https://www.placetta.com/sponsor): for companies whose products owners use to open and run a business. A logo and link in the "Sponsored by" strip on every guide, in every language, marked rel="sponsored"; sponsors never change what a guide says; priced by written quote.
 
 ## Trust
 - [Trust and security](https://www.placetta.com/trust)

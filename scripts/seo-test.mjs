@@ -133,6 +133,14 @@ const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
 /* Cloudflare Pages answers /x.html with a 308 to /x. A canonical, hreflang, og:url, JSON-LD address or sitemap entry
    that names the .html address points search and answer engines at a redirect: two signals that disagree, and hreflang
    that doesn't land is dropped (docs/LESSONS.md, 2026-12-18; 16,000 pages named one for a week). */
+/* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
+group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {
+  const strips = [...pages].filter(([, h]) => h.includes('class="sponsors"')), off = strips.filter(([, h]) => !/<a class="sp-you" href="\/sponsor\.html(?:\?lang=zh)?"/.test(h)).map(([f]) => f);
+  check(`every sponsors strip ends with Become a sponsor (${strips.length} pages)`, strips.length > 1000 && !off.length, off.slice(0, 5));
+  const sp = read("site/sponsor.html");
+  check("the sponsor page has its form, in English and Chinese, kept as source sponsor", (sp.match(/data-sp-form/g) || []).length === 2 && (sp.match(/data-sp-quick/g) || []).length === 2 && read("site/sponsor.js").includes('source: "sponsor"'));
+  check("the sponsor page prints no price and no reader count", !/\$\d|visitors|readers a month|monthly readers/i.test(sp.replace(/<script[\s\S]*?<\/script>/g, "")));
+});
 group("every address the engines read is the page itself, not a redirect", () => {
   const SAME = new RegExp(ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[^\"'<>\\s)]*\\.html\\b");
   const off = [...pages].filter(([, h]) => SAME.test(h)).map(([f]) => f);
