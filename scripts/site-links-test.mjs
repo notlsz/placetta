@@ -300,8 +300,9 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    and those pages still wore the navy palette the landing left on Dec 3. Every page but the landing family, the 404, the
    help center and the guides (each with a header of its own) now wears site/nav.css's bar and the landing's colours. */
 {
+  // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is the engine's bare page, not one of ours
   const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
-  const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n)).map(n => "/" + n),
+  const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
   const LINKS = ["/how-it-works", "/customers", "/pricing", "/faq"];
   let bad = 0;
@@ -322,7 +323,7 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   // every page in standards mode: the landing and its Chinese copies had no doctype since they were written, so they
   // drew in quirks mode (Lighthouse, best practices); and muted text readable (WCAG AA, 4.5:1) on the page and its cards,
   // the government page's own grays included (its small gray text was first written at 3.3:1 and nothing caught it: LESSONS 2026-12-14)
-  const noDoctype = [...readdirSync(SITE).filter(n => n.endsWith(".html")).map(n => "/" + n), ...pages.filter(x => x.startsWith("/customers/"))]
+  const noDoctype = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n), ...pages.filter(x => x.startsWith("/customers/"))]
     .filter(pg => !/^<!doctype html>/i.test(readFileSync(join(SITE, pg), "utf8").trimStart()));
   if (noDoctype.length) fail("every page starts <!doctype html>", noDoctype.join(", "));
   else ok("every page starts <!doctype html>, so none draws in quirks mode");

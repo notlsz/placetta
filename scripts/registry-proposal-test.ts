@@ -3,9 +3,13 @@
 import { readFileSync } from "node:fs";
 import { asEarlierRead, leadKeys, leadsFrom, pageOf, parseProposal, proposalKey, proposalsFor, proposalsFrom, sentenceOf } from "../src/licenses/propose";
 import { lessonKeys } from "../src/learning";
+import { fetchedPage, goneIds, handedLeads, leadOnPage, readLeads } from "../src/licenses/leadCheck";
 import { savedLicenses } from "../src/skills";
 import { report } from "./registry-proposals";
 import { B } from "../src/bi";
+import { runRounds, startState, type Send } from "../src/serverRun";
+import type { Services } from "../src/live";
+import { SAMPLE_WS } from "../src/sample";
 import type { Skill, Workspace } from "../src/model";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
@@ -20,7 +24,7 @@ const skill = (over: Partial<Skill> = {}): Skill => ({
 } as Skill);
 const ws = (skills: Skill[], over: Partial<Workspace> = {}) => ({ skills, meta: { city: "Irvine", region: "CA" }, stores: [], apps: [], business: B("Moonleaf Tea"), ...over } as unknown as Workspace);
 
-export function registryProposalTests(ok: Ok, eq: Eq) {
+export async function registryProposalTests(ok: Ok, eq: Eq) {
   console.log("\n# Registry proposals: the key the next business in that city reads");
   eq(proposalKey("Irvine, CA"), "place:irvine-ca", "a US city keeps its state");
   eq(proposalKey("Almaty, Kazakhstan"), "place:almaty", "a city abroad keys by its name alone, as a workspace there does");
@@ -152,4 +156,99 @@ export function registryProposalTests(ok: Ok, eq: Eq) {
   ok(/registry-proposals/.test(q) && /Registry proposals from research/.test(q), "the nightly run keeps the issue");
   ok(/Registry proposals from research/.test(readFileSync("docs/FLOW-RUNS.md", "utf8")), "the fixing task reads it");
   ok(/leads: \(keys: string\[\]\) => lessonsFor\(keys, \["live", "candidate"\]\)/.test(server), "the server hands license_rules the proposals one business read, not only the live lessons");
+
+  leadPageTests(ok, eq, server, learn);
+  await leadPageRunTests(ok, eq);
+}
+
+/** Item 32: a lead whose page no longer says its sentence, found by the run's own read, is a vote against it. */
+function leadPageTests(ok: Ok, eq: Eq, server: string, learn: string) {
+  console.log("\n# Leads: a page read today that no longer says the sentence (item 32)");
+  const PAGE = "https://www.irvine.gov/business-license";
+  const lead = { licence: "Business license in Irvine", agency: "City of Irvine Finance", page: PAGE, page_said: Q, read_by: 1 };
+  const filler = "The City of Irvine Finance Commission oversees revenue. ".repeat(12);
+  const fetch = (text: string, url = PAGE, over: Record<string, unknown> = {}) => ({ type: "web_fetch_tool_result", tool_use_id: "srv1",
+    content: { type: "web_fetch_result", url, content: { type: "document", source: { type: "text", media_type: "text/plain", data: text }, title: "Business License" }, ...over } });
+  const w = ws([]);
+  const handed = handedLeads("license_rules", { place: "Irvine, CA" }, JSON.stringify({ covered: false, leads: [lead], leads_note: "x" }), w);
+  eq(handed, [{ keys: ["place:irvine-ca"], page: PAGE, page_said: Q }], "a lead license_rules handed on is kept with its place's key");
+  eq(handedLeads("find_official_forms", { place: "Irvine, CA" }, JSON.stringify({ leads: [lead] }), w).length, 1, "find_official_forms' leads too");
+  eq(handedLeads("web_search", { place: "Irvine, CA" }, JSON.stringify({ leads: [lead] }), w), [], "no other tool's");
+  eq(handedLeads("license_rules", { place: "Irvine, CA" }, "Error: no", w), [], "never an error");
+  eq(handedLeads("license_rules", { place: "Irvine, CA" }, JSON.stringify({ leads: [lead] }).slice(0, 40), w), [], "never a result that doesn't parse whole");
+
+  eq(fetchedPage(fetch("x")), { url: PAGE, text: "x" }, "a page web_fetch read, as text");
+  eq(fetchedPage({ type: "web_fetch_tool_result", content: { type: "web_fetch_tool_error", error_code: "url_not_accessible" } }), null, "not a fetch that failed");
+  eq(fetchedPage({ type: "web_fetch_tool_result", content: { type: "web_fetch_result", url: PAGE + ".pdf", content: { source: { type: "base64", media_type: "application/pdf", data: "JVBERi0" } } } }), null, "not a PDF, which can't be searched here");
+  eq(fetchedPage({ type: "web_search_tool_result", content: [] }), null, "not a search");
+
+  const page = (t: string) => ({ url: PAGE, text: t });
+  eq(leadOnPage(lead, page(`${filler}\n\n## Who needs one\n\n${Q}\n\n${filler}`)), "there", "the sentence still on the page");
+  eq(leadOnPage(lead, page(`${filler} A business license is required for **every person** conducting business within the [City of Irvine](https://www.irvine.gov).`)), "there", "there through the fetch's markdown: emphasis and a link");
+  eq(leadOnPage(lead, page(`${filler}\nA  business license is required for every person conducting\nbusiness within the City of Irvine`)), "there", "there whatever the line breaks and spacing");
+  eq(leadOnPage(lead, { url: "https://irvine.gov/business-license/#top", text: `${filler} ${Q}` }), "there", "the same page however it's linked");
+  eq(leadOnPage(lead, page(`${filler} A business license is no longer required for home-based businesses in the City of Irvine. ${filler}`)), "gone", "the sentence gone from a page read whole");
+  eq(leadOnPage(lead, page(`${filler} ${Q.replace("every person", "every company")} ${filler}`)), "gone", "a word changed is gone");
+  eq(leadOnPage(lead, { url: "https://www.irvine.gov/other", text: filler }), "unsure", "another page says nothing about this one");
+  eq(leadOnPage(lead, page("Page not found.")), "unsure", "a page too short to be the page");
+  eq(leadOnPage(lead, page(`Access denied. You don't have permission to access this server. ${filler}`)), "unsure", "a bot wall");
+  eq(leadOnPage(lead, page("x".repeat(60_000))), "unsure", "a page cut at the fetch's limit");
+
+  const goneRead = readLeads(handed, [{ type: "text", text: "Reading the page." }, { type: "server_tool_use", id: "srv1", name: "web_fetch", input: { url: PAGE } }, fetch(`${filler} Home businesses apply online. ${filler}`)]);
+  eq(goneRead, [{ keys: ["place:irvine-ca"], page: PAGE, page_said: Q, gone: true }], "a turn whose fetch no longer holds the sentence records the lead gone");
+  eq(readLeads(handed, [fetch(`${filler} ${Q}`)])[0]?.gone, false, "one that still holds it, there");
+  eq(readLeads(handed, [fetch(`${filler} ${Q}`)], goneRead)[0].gone, false, "a later read that finds it undoes gone");
+  eq(readLeads(handed, [fetch(`${filler} nothing`)], readLeads(handed, [fetch(`${filler} ${Q}`)]))[0].gone, false, "and gone never undoes one that was there");
+  eq(readLeads(handed, [fetch("Page not found.")]), [], "an unsure read records nothing");
+  eq(readLeads([], [fetch(`${filler} nothing`)]), [], "nothing handed on, nothing read for");
+
+  const p = proposalsFrom(skill(), TODAY, ws([]))[0];
+  const rows = [{ id: "L1", key: p.key, text: p.text, source_url: p.source_url }, { id: "L2", key: "place:tustin-ca", text: p.text, source_url: p.source_url },
+    { id: "L3", key: p.key, text: B(`Registry proposal: The agency's page says: "A home business needs a home occupation permit as well."`), source_url: p.source_url }];
+  eq(goneIds(goneRead, rows), ["L1"], "the vote goes to that place's proposal for that page and sentence, not another city's or another sentence's");
+  eq(goneIds(readLeads(handed, [fetch(`${filler} ${Q}`)]), rows), [], "a lead still on its page gets no vote");
+  // before: the same rows, nothing voted, so the next business is sent to it; after: one vote against, and leadsFrom drops it
+  const row = { key: p.key, text: p.text, source_url: p.source_url!, businesses: 1, confirms: 1, contradicts: 0 };
+  eq(leadsFrom([row], ["place:irvine-ca"]).length, 1, "before the vote, the next Irvine business is sent to the page");
+  eq(leadsFrom([{ ...row, businesses: 2, contradicts: goneIds(goneRead, rows).length }], ["place:irvine-ca"]).length, 0, "after one read found it gone, it isn't");
+
+  const run = readFileSync("src/serverRun.ts", "utf8");
+  ok(/handedLeads\(name, input, String\(r\.content/.test(run) && /readLeads\(st\.leadsHanded, data\.content, st\.leadReads\)/.test(run), "the server's loop keeps the leads it hands on and what each later turn's reads found");
+  ok(/leadReads[\s\S]{0,200}goneIds\(reads, await proposalsAt/.test(learn) && /lesson_vote", \{ p_lesson: id, p_ws: run\.workspace_id, p_vote: -1 \}/.test(learn), "when the run ends, each lead found gone is one vote against its proposal");
+  ok(learn.indexOf("sharesLearning(w)") < learn.indexOf("goneIds("), "only from a business that shares learning");
+  ok(/goneIds/.test(readFileSync("src/server/agent-entry.ts", "utf8")) && /goneIds/.test(server.slice(0, 6000)), "the server bundle carries it");
+}
+
+/** Item 32 end to end, on the server's own loop (runRounds, what agent-run runs): license_rules hands on a Fresno lead,
+ *  the next turn's web_fetch reads the page without the sentence, and the run's state names the lead gone. */
+async function leadPageRunTests(ok: Ok, eq: Eq) {
+  console.log("\n# Leads: found gone on the server's own loop (item 32)");
+  const PAGE = "https://www.fresno.gov/finance/business-tax/";
+  const SAID = "Every person conducting business within the City of Fresno must obtain a business tax certificate.";
+  const lesson = { id: "L-fresno", kind: "place" as const, key: "place:fresno-ca", text: B(`Registry proposal: Business tax certificate, issued by City of Fresno Finance. The agency's page says: "${SAID}"`),
+    source_url: PAGE, businesses: 1, confirms: 1, contradicts: 0, wins: 0, losses: 0 };
+  const once = async (pageText: string) => {
+    let w: Workspace = { ...structuredClone(SAMPLE_WS), meta: { ...SAMPLE_WS.meta, city: "Fresno", region: "CA" } };
+    let n = 0;
+    const send: Send = async () => {
+      n++;
+      if (n === 1) return { content: [{ type: "tool_use", id: "t1", name: "license_rules", input: { question: "open a smoke shop", place: "Fresno, CA" } }], stop_reason: "tool_use" };
+      if (n === 2) return { content: [{ type: "server_tool_use", id: "srv1", name: "web_fetch", input: { url: PAGE } },
+        { type: "web_fetch_tool_result", tool_use_id: "srv1", content: { type: "web_fetch_result", url: PAGE, content: { type: "document", source: { type: "text", media_type: "text/plain", data: pageText } } } },
+        { type: "text", text: "Fresno's page no longer says that, so I'll research it on the city's pages." }], stop_reason: "end_turn" };
+      return { content: [{ type: "text", text: "Done." }], stop_reason: "end_turn" };
+    };
+    const svc = { leads: async () => [lesson], filings: () => [], connected: () => [] } as unknown as Services;
+    const state = startState([], "What licence does a smoke shop in Fresno need?");
+    await runRounds({ state, ws: () => w, apply: (p) => { w = p(w); }, step: () => undefined, send, lang: "en", deep: false, account: true, svc,
+      signal: new AbortController().signal, until: Date.now() + 30_000, research: true });
+    return state;
+  };
+  const filler = "The Finance Department collects business taxes and fees for the City of Fresno. ".repeat(10);
+  const gone = await once(`${filler} Business tax certificates are now issued by the county. ${filler}`);
+  eq((gone.leadsHanded ?? []).map(l => [l.keys, l.page]), [[["place:fresno-ca"], PAGE]], "the lead license_rules handed on is kept in the run's state", gone.leadsHanded);
+  eq((gone.leadReads ?? []).map(r => r.gone), [true], "the page read without its sentence leaves it gone", gone.leadReads);
+  eq(goneIds(gone.leadReads ?? [], [lesson]), ["L-fresno"], "and that is the proposal agent-run votes against");
+  const there = await once(`${filler} ${SAID} ${filler}`);
+  eq((there.leadReads ?? []).map(r => r.gone), [false], "a page that still says it leaves it standing", there.leadReads);
 }

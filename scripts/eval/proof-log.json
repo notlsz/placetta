@@ -25080,5 +25080,55 @@
   "found": true,
   "sha256": "9cbc88b1158002a2",
   "context": "at is the food and drug branch (fdb) processed food registration program (pfr)? general foods such as bakery products, noodles, seafood (except molluscan shellfish), fruit juices, snacks, nuts, oils, processed or packaged vegetables, candy, etc"
+ },
+ {
+  "id": "new-hire:CA",
+  "read": "https://edd.ca.gov/en/payroll_taxes/new_hire_reporting",
+  "quote": "you must report all new or rehired employees who work in California to the NER within 20 calendar days of their start-of-work date",
+  "checked": "2026-12-17",
+  "method": "curl",
+  "found": true,
+  "sha256": "b4c77dd8726b9c14",
+  "context": "eir children. show all reporting requirements if you are a california employer, you must report all new or rehired employees who work in california to the ner within 20 calendar days of their start-of-work date, which is the first day the employee performed services for pay. you must repor"
+ },
+ {
+  "id": "new-hire:NY",
+  "read": "https://www.tax.ny.gov/bus/wt/newhire.htm",
+  "quote": "You must report newly hired or rehired employees who will be employed in New York State within 20 calendar days from the hiring date.",
+  "checked": "2026-12-17",
+  "method": "curl",
+  "found": true,
+  "sha256": "eb66f488ccb54aa6",
+  "context": "employee and if so, the date the employee qualifies for the benefits. due dates you must report newly hired or rehired employees who will be employed in new york state within 20 calendar days from the hiring date. the hiring date is the first day the employee: performs any services for which "
+ },
+ {
+  "id": "new-hire:TX",
+  "read": "https://www.texasattorneygeneral.gov/child-support/employers/new-hire-reporting",
+  "quote": "Federal and state law requires employers to report new hires and rehires within 20 calendar days from the date the employee starts earning wages.",
+  "checked": "2026-12-17",
+  "method": "curl",
+  "found": true,
+  "sha256": "f0fdab4d1c7a4952",
+  "context": "lay a critical role in the child support mission. responsibilities of employers federal and state law requires employers to report new hires and rehires within 20 calendar days from the date the employee starts earning wages. all newly hired or rehired employees who live or work in any state must be repo"
+ },
+ {
+  "id": "new-hire:WA",
+  "read": "https://www.dshs.wa.gov/esa/division-child-support/new-hire-reporting",
+  "quote": "Federal and state laws require employers to report all newly hired or rehired employees working in Washington state to DCS within 20 days of the employee's start date.",
+  "checked": "2026-12-17",
+  "method": "curl",
+  "found": true,
+  "sha256": "112b691cee1d918a",
+  "context": "ms reporting careers blake refunds child support application new hire reporting federal and state laws require employers to report all newly hired or rehired employees working in washington state to dcs within 20 days of the employee's start date. washington matches new-hire reports against child support records to locate par"
+ },
+ {
+  "id": "new-hire:sooner",
+  "read": "https://www.acf.hhs.gov/css/employers/employer-responsibilities/new-hire-reporting",
+  "quote": "However, states are given the option of establishing reporting time frames that may be shorter than 20 days.",
+  "checked": "2026-12-17",
+  "method": "curl",
+  "found": true,
+  "sha256": "0bf2203e949462c8",
+  "context": "ral law mandates that new hires be reported within 20 days of the date of hire. however, states are given the option of establishing reporting time frames that may be shorter than 20 days. you must adhere to the reporting time frame of the state to which you report. b"
  }
 ]
