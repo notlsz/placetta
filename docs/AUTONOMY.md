@@ -418,6 +418,10 @@ item in a row on one axis, one focus per screen).
   sendable routes 468 to 469. Chicago was read and held back (its Code's exemptions not readable that day, item 76).
   Score 9.0: the step, its route and its line are proven and tested; short of 9.5 because three of the four cities the
   item named still have no answer, for pages that refuse the reader.
+  Not on main: main's own CI was red when it was ready (ea751caa3, test:lessons on src/agentQuote.ts's "stores on the
+  plan" count, and test:seo on the root's Yandex files, neither this run's), so the run left main untouched and the work
+  waits, tested and merged with main at ac9dde378, on branch autonomy/bos-live-ent: the next run merges it once main is
+  green, before taking item 36.
 - 2026-12-18 17:00 UTC (Dec 18 noon, Eastern), autonomy builder: live music a store's Google Business Profile lists puts
   the city's entertainment permit in its plan (item 34; no open owner asks, the feedback query read 0 rows; items 1 to 5,
   12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a restaurant whose words didn't say "live
