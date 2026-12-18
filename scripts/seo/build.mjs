@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -60,9 +60,12 @@ const setAttr = (tagHtml, name, value) => (new RegExp(`\\s${name}="[^"]*"`).test
 const DATES_FILE = "scripts/seo/dates.json";
 const DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 const NEXT = {};
+// hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
+// doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
 const dated = (path, html) => {
-  const h = createHash("sha256").update(hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""))).digest("hex").slice(0, 16);
-  const prev = DATES[path], d = prev && prev.h === h ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
+  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""));
+  const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
+  const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
 
 /* ------------------------------------------------------------ shared head */
@@ -89,6 +92,8 @@ const webPageLd = ({ path, title, desc, type = "WebPage", d, extra = {} }) => ({
   inLanguage: "en", isPartOf: { "@id": SITE_ID }, publisher: PUB, about: { "@id": ORG_ID }, ...(d ? { datePublished: d.p, dateModified: d.d } : {}), ...extra });
 
 /* ------------------------------------------------------------ the landing page */
+// Yandex and Shenma verify site ownership from these tags on the home page (and from site/yandex_b30aae3dfaf7f2ba.html) (Dec 2026)
+const YANDEX = '<meta name="yandex-verification" content="b30aae3dfaf7f2ba">\n<meta name="shenma-site-verification" content="bf979d1152f84e0f6407d07c688f563b_1797628791">';
 const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css", CREW_JS = "site/crew.js";
 let landing = read(LANDING);
 // the page's script and stylesheet are files of their own (land9, Oct 29), shared by /, /zh and /more.html
@@ -119,7 +124,9 @@ function fillDiv(html, open, inner) {
 /** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
 /** The latest day a license fact was read at its source. The visa library's sentences (ids "visa:…") are read on their
  *  own days and don't move this date: the page says when the forms were last re-read, so it counts only them. */
-function lastFormRead(log) { return log.filter(r => !/^(visa|major):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
+// A sentence read for one feature alone (the new hire counts, "new-hire:…", src/newHireReport.ts) is no re-read of the
+// forms either: on 2026-12-17 five of them, read on their own, moved the page's "re-read Dec 16" to Dec 17.
+function lastFormRead(log) { return log.filter(r => !/^(visa|major|new-hire):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
 function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
@@ -209,7 +216,7 @@ const HERO_FONT = JSON.parse(readFileSync("site/fonts/hero/hero.json", "utf8"));
 const HERO_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/${HERO_FONT.file}" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
-const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
+const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
   // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
   // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
@@ -222,7 +229,7 @@ const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to op
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -954,6 +961,115 @@ infoPage({
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/government.html#faq", mainEntity: govFaq("en").flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 
+/* ------------------------------------------------------------ sponsors (site/sponsor.html)
+   The founder, 2026-12-18: "add a sponsor clickable for potential sponsors interested in sponsoring". Every guide's
+   "Sponsored by" strip ends with "Become a sponsor", which opens this page (scripts/build-guides.mts, BECOME). Sold the
+   way the founder sells (the dream: the brand an owner sees the day they open), built like the government page, and
+   honest the way the site is: every figure is counted from the guides as built, never typed; there are no reader
+   numbers on it, because none are on record; no price, because none is set: a sponsor gets a written quote. A request
+   is kept in plan_requests, source "sponsor" (site/sponsor.js). */
+const SP_PAGES = readdirSync("site/sitemaps").filter(f => /^guides-.*\.xml$/.test(f)).reduce((n, f) => n + (readFileSync("site/sitemaps/" + f, "utf8").match(/<loc>/g) || []).length, 0);
+const SP_LANGS = { en: ["English", "Chinese", "German", "French", "Greek", "Italian", "Spanish"], zh: ["英语", "中文", "德语", "法语", "希腊语", "意大利语", "西班牙语"] };
+const spBody = l => {
+  const zh = l === "zh", id = k => `${k}-${l}`, n = Math.floor(SP_PAGES / 1000) * 1000;
+  const chev = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const tick = `<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const t = zh ? {
+    eye: "赞助快哉", h1: "让开店的人，在开业那天看到你的品牌",
+    lead: `快哉的免费指南，把在 ${cov.cities} 个城市开店需要的每一张执照和许可讲清楚，${SP_LANGS.zh.length} 种语言。赞助方出现在每一份指南上，就在店主要找的答案旁边。`,
+    email: "工作邮箱", ph: "you@company.com", cta: "成为赞助方", more: "看看你的品牌出现在哪里", add: "补充公司信息",
+    proof: [`出现在 ${n.toLocaleString("en-US")} 多个指南页面`, SP_LANGS.zh.join("、"), "每个链接都按搜索引擎要求标为赞助"],
+    sending: "正在发送…", ok: "谢谢，我们会通过邮件发来书面报价。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的信息。",
+    fig: { k: "纽约指南", t: "在纽约开一家奶茶店", m: "每一张执照、许可和登记，按办理顺序排列", by: "赞助方", you: "你的品牌", cap: "你的标志出现的位置：指南首页的顶部，和每一份指南的底部。" },
+    ans: [["谁在读", "准备开业的店主。", "餐厅、咖啡馆、美容院和零售店的老板，加盟团队，以及从海外进入美国的公司。他们在签租约、买设备前的那几周读这些指南。"],
+      ["出现在哪里", "每一份指南，每一种语言。", "指南首页顶部和每一页底部的“赞助方”一栏，放你的标志和网站链接。"],
+      ["什么不变", "指南的内容由我们决定。", "赞助方不能改变指南的任何内容。每一条事实都来自政府机构自己的网页。"]],
+    howH: "怎么开始。", howM: "一封邮件，一份书面报价。",
+    steps: [["告诉我们你想触达谁", "城市、行业、语言，或者全部指南。"], ["收到书面报价", "写明你的标志会出现的页面和期限。"], ["发来你的标志", "SVG 或 PNG，我们审核后上线。"], ["上线", "下一次更新指南时，你的标志就出现在每个页面上。"]],
+    faqH: "常见问题",
+    faq: [["赞助链接怎么标注？", "页面上写着“赞助方”，代码里按 Google 和 Bing 的要求标为 rel=\"sponsored\"。"],
+      ["赞助方能改变指南的内容吗？", "不能。指南说什么由编辑政策决定，每一条都来自机构自己的网页。赞助不改变任何一页的内容。"],
+      ["费用是多少？", "取决于期限和出现的范围。我们会通过邮件回复书面报价。"],
+      ["谁可以赞助？", "店主开店和经营时会用到的产品和服务：支付、银行、保险、设备、软件、物流等。每个赞助方上线前我们都会审核，会误导店主的一律不接。"]],
+    formH: "成为赞助方", formP: "介绍一下你的公司和想触达的人。我们会通过邮件回复书面报价。",
+    next: ["书面报价，通过邮件发送", "你的标志会出现的页面", "一个联系人，从报价到上线"],
+    f: { first: "名", last: "姓", co: "公司", em: "工作邮箱", web: "网站", reach: "想触达谁", opt: "选填" },
+    consent: "这些信息只用于回复赞助事宜，我们绝不出售。", guides: "看看指南", editorial: "编辑政策",
+  } : {
+    eye: "Sponsor Placetta", h1: "Be the name a business sees the day it opens",
+    lead: `Placetta's free guides show owners every license and permit for opening a business in ${cov.cities} cities, in ${SP_LANGS.en.length} languages. Sponsors appear on every guide, beside the answer the owner came for.`,
+    email: "Work email", ph: "you@company.com", cta: "Become a sponsor", more: "See where your brand appears", add: "Add your company's details",
+    proof: [`On more than ${n.toLocaleString("en-US")} guide pages`, `In ${SP_LANGS.en.slice(0, -1).join(", ")} and ${SP_LANGS.en.at(-1)}`, "Every link marked sponsored, as search engines ask"],
+    sending: "Sending…", ok: "Thank you. We'll email you a written quote.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above.",
+    fig: { k: "New York City guides", t: "Open a milk tea shop in New York City", m: "Every license, permit and registration, in the order they run", by: "Sponsored by", you: "Your brand", cap: "Where your logo appears: the top of the guides' front page and the foot of every guide." },
+    ans: [["Who reads them", "Owners about to open.", "Restaurant, café, salon and shop owners, franchise teams, and companies entering the US from abroad, in the weeks before they sign a lease and buy equipment."],
+      ["Where you appear", "On every guide, in every language.", "The “Sponsored by” strip at the top of the guides' front page and the foot of every guide, with your logo and a link to your site."],
+      ["What stays ours", "What the guides say.", "Sponsors never change a word of a guide. Every fact comes from the agency's own page."]],
+    howH: "How it starts.", howM: "One email, one written quote.",
+    steps: [["Tell us who you want to reach", "Cities, kinds of business, languages, or every guide."], ["Get a written quote", "The pages your logo would appear on, and for how long."], ["Send your logo", "SVG or PNG. We review every sponsor before it goes up."], ["Go live", "Your logo appears on every page with the next update to the guides."]],
+    faqH: "FAQ",
+    faq: [["How are sponsored links marked?", "The strip says “Sponsored by”, and every link in it carries rel=\"sponsored\", as Google and Bing ask."],
+      ["Can a sponsor change what a guide says?", "No. The editorial policy decides what a guide says, and every fact comes from the agency's own page. Sponsoring changes nothing on any page but the strip."],
+      ["What does it cost?", "It depends on how long and where your logo appears. We reply with a written quote by email."],
+      ["Who can sponsor?", "Companies whose products owners use to open and run a business: payments, banking, insurance, equipment, software, logistics and more. We review every sponsor before its logo goes up and decline any that would mislead an owner."]],
+    formH: "Become a sponsor", formP: "Tell us about your company and who you want to reach. We'll reply with a written quote by email.",
+    next: ["A written quote, by email", "The pages your logo would appear on", "One person from quote to launch"],
+    f: { first: "First name", last: "Last name", co: "Company", em: "Work email", web: "Website", reach: "Who do you want to reach?", opt: "optional" },
+    consent: "We'll only use this to reply about sponsoring. We never sell it.", guides: "See the guides", editorial: "Editorial policy",
+  };
+  const st = `data-sending="${esc(t.sending)}" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-bad="${esc(t.bad)}"`;
+  return `<section class="gv-hero"><div class="gv-w gv-hero-in">
+<div class="gv-hero-tx">
+<p class="gv-eye">${t.eye}</p>
+<h1>${t.h1}</h1>
+<p class="gv-lead">${t.lead}</p>
+<form class="gv-quick" data-sp-quick novalidate ${st}><label><span class="gv-sr">${t.email}</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="${t.ph}" required></label><button class="gv-btn" type="submit">${t.cta}</button><p class="gv-status" role="status" aria-live="polite"></p></form>
+<p class="gv-also"><a class="gv-link" href="#${id("where")}">${t.more}${chev}</a><a class="gv-link" href="#${id("sponsor")}" data-sp-more hidden>${t.add}${chev}</a></p>
+<ul class="gv-proof">${t.proof.map(x => `<li>${tick}<span>${x}</span></li>`).join("")}</ul>
+</div>
+<figure class="gv-art sp-art"><div class="sp-card" aria-hidden="true"><p class="sp-k">${t.fig.k}</p><p class="sp-t">${t.fig.t}</p><p class="sp-m">${t.fig.m}</p><div class="sp-strip"><span>${t.fig.by}</span><span class="sp-slot">${t.fig.you}</span></div></div><figcaption>${t.fig.cap}</figcaption></figure>
+</div></section>
+<section class="gv-sec gv-answers" id="${id("where")}"><div class="gv-w">
+<ul class="gv-ans">
+${t.ans.map(([w, h, p]) => `<li class="gv-an"><p class="gv-when">${w}</p><h2>${h}</h2><p>${p}</p></li>`).join("\n")}
+</ul>
+<p class="gv-also gv-why-more"><a class="gv-link" href="/guides/${zh ? "zh/" : ""}">${t.guides}${chev}</a><a class="gv-link" href="/editorial.html">${t.editorial}${chev}</a></p>
+</div></section>
+<section class="gv-sec"><div class="gv-w">
+<div class="gv-head"><h2>${t.howH} <span class="m">${t.howM}</span></h2></div>
+<ol class="gv-reasons sp-steps">
+${t.steps.map(([h, p], i) => `<li><p class="sp-n">${i + 1}</p><h3>${h}</h3><p>${p}</p></li>`).join("\n")}
+</ol>
+</div></section>
+<section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
+<div class="gv-split-h"><h2>${t.faqH}</h2></div>
+<div>
+<div class="gv-faq-g">${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+</div>
+</div></section>
+<section class="gv-sec" id="${id("sponsor")}"><div class="gv-w gv-formw">
+<div class="gv-form-tx"><h2>${t.formH}</h2><p>${t.formP}</p><ul class="gv-next">${t.next.map(x => `<li>${tick}<span>${x}</span></li>`).join("")}</ul></div>
+<form class="gv-form" data-sp-form novalidate ${st}>
+<div class="gv-fields">
+<label><span>${t.f.first}</span><input name="first" type="text" autocomplete="given-name" required></label>
+<label><span>${t.f.last}</span><input name="last" type="text" autocomplete="family-name" required></label>
+<label><span>${t.f.co}</span><input name="company" type="text" autocomplete="organization" required></label>
+<label><span>${t.f.em}</span><input name="email" type="email" autocomplete="email" required></label>
+<label class="gv-full"><span>${t.f.web} <small>(${t.f.opt})</small></span><input name="website" type="url" autocomplete="url" inputmode="url" placeholder="https://"></label>
+</div>
+<label class="gv-full"><span>${t.f.reach} <small>(${t.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
+<p class="gv-note">${t.consent}</p>
+<div class="gv-send"><button class="gv-btn" type="submit">${t.cta}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
+</form>
+</div></section>`;
+};
+infoPage({
+  file: "site/sponsor.html", path: "/sponsor.html", title: "Sponsor Placetta's license guides", titleZh: "赞助快哉的开店许可指南", type: "WebPage",
+  desc: `Put your brand on Placetta's free license guides: every permit for opening a business in ${cov.cities} cities, in ${SP_LANGS.en.length} languages, read by owners in the weeks before they open. Sponsors never change what a guide says.`,
+  en: spBody("en"), zh: spBody("zh"), wide: true,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/sponsor.css">\n<script src="/sponsor.js" defer></script>\n`,
+});
+
 /* ------------------------------------------------------------ visas for travellers (site/visas.html)
    The founder, 2026-12-16: "make a new page visas still under placetta but we can sell to tourists", then "Make it look
    exceptional like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize conversions."
@@ -1313,7 +1429,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/visas.html", "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
@@ -1326,9 +1442,11 @@ put("site/sitemaps/pages.xml", pagesXml);
 const maps = [...new Set(["pages.xml", ...readdirSync("site/sitemaps").filter(f => f.endsWith(".xml"))])].sort();
 const lastOf = f => { const x = f === "pages.xml" ? pagesXml : readFileSync("site/sitemaps/" + f, "utf8"); return [...x.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m => m[1]).sort().pop() ?? TODAY; };
 put("site/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map(f => `<sitemap><loc>${ORIGIN}/sitemaps/${f}</loc><lastmod>${lastOf(f)}</lastmod></sitemap>`).join("\n")}\n</sitemapindex>\n`);
+// Daum (Korea) verifies site ownership from this comment at the bottom of robots.txt (Dec 2026)
+const DAUM = "#DaumWebMasterTool:61d8c8ddf79117b32cb13cea98f4c208b6b1cf208770d5b98fca6edcd04c1157:51hRLgTJBLVdxbR1mhmmuw==";
 // search engines and AI answer engines are welcome on the website and the guides; the app stays private
 const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Baiduspider", "Bytespider", "Sogou web spider", "360Spider", "YisouSpider", "YandexBot", "DuckDuckBot", "meta-externalagent", "MistralAI-User", "cohere-ai", "Amazonbot", "DuckAssistBot", "PetalBot", "Yeti", "Google-CloudVertexBot"];
-put("site/robots.txt", `${bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /app/\n`).join("\n")}\nUser-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+put("site/robots.txt", `${bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /app/\n`).join("\n")}\nUser-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${ORIGIN}/sitemap.xml\n\n${DAUM}\n`);
 const helpLinks = [...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => { const h = out.get(f); return `- [${strip((h.match(/<title>([^<]*)</) ?? [, ""])[1]).replace(/ \| Placetta Help Center$/, "")}](${ORIGIN}${f.slice(4).replace(/index\.html$/, "")})`; });
 put("site/llms.txt", `# Placetta
 
@@ -1357,11 +1475,12 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [Structured data for all guides](${ORIGIN}/guides/data.json)
 
 ## For agents
-Every page has a Markdown copy at the same address ending in .md: [${ORIGIN}/index.md](${ORIGIN}/index.md), [a city guide](${ORIGIN}/guides/new-york-city/milk-tea-shop.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md).
+Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
-- [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices and a start link for the person; a customer's own stores are read only and ask them to sign in
+- [Placetta's MCP server](${ORIGIN}/.well-known/mcp/server-card.json): at ${ORIGIN}/mcp. No sign-in for permit plans, visa routes, regulated licenses, prices, a priced quote, ordering Placetta for a business and a start link for the person; a customer's own stores are read only and ask them to sign in
+- [Buying Placetta for a business](${ORIGIN}/agents.txt): quote, then request_order once your person agrees; nothing is filed or charged without the business's approval
 
 ## Pricing
 ${TIERS.map(x => `- ${x.l[0]}: ${x.v[0]}${x.u[0]}. ${x.ps[0]}. ${x.n[0]}`.replace(/\.\./g, ".")).join("\n")}
@@ -1388,6 +1507,7 @@ ${helpLinks.join("\n")}
 
 ## For government
 - [Placetta for government](${ORIGIN}/government.html): AI services for permit offices. Applications checked against the office's own checklists before they're filed, answers for applicants in English or Chinese, a Monday report for the permit team, and a 90-day pilot for one permit type at $9,500, half of it due only if returns fall.
+- [Sponsor the guides](${ORIGIN}/sponsor.html): for companies whose products owners use to open and run a business. A logo and link in the "Sponsored by" strip on every guide, in every language, marked rel="sponsored"; sponsors never change what a guide says; priced by written quote.
 
 ## Trust
 - [Trust and security](${ORIGIN}/trust)
@@ -1415,6 +1535,16 @@ for (const f of readdirSync("site", { recursive: true }).map(String).filter(f =>
   if (/<html[^>]*\slang="zh/.test(next) && !next.includes('href="/fonts/fonts-zh.css"')) next = next.replace('<link rel="stylesheet" href="/fonts/fonts.css">', '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/fonts/fonts-zh.css">');
   if (next !== cur) put(f, next);
 }
+
+/* ------------------------------------------------------------ every address on the site as the page answers at it
+   (scripts/seo/config.mjs, prettyUrls): the pages this build wrote and every other page, sitemap and text file of the
+   website. The guides write theirs (build-guides.mts); the app is not the website. */
+const WEB = f => /^site\/(?!guides\/|app\/|vendor\/).*\.(html|xml|txt)$/.test(f) && !/^site\/sitemaps\/guides-/.test(f);
+for (const f of readdirSync("site", { recursive: true }).map(String).map(f => "site/" + f).filter(WEB)) if (!out.has(f) && statSync(f).isFile()) {
+  const cur = readFileSync(f, "utf8"), next = prettyUrls(cur);
+  if (next !== cur) put(f, next);
+}
+for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];

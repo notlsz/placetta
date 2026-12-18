@@ -445,6 +445,18 @@ Deno.test("drive: the same news twice searches the drive once, and a file brough
 });
 
 Deno.test("drive: the words looked for, by the kind of paper", () => {
-  assertEquals(driveQueries(["A floor plan of the kitchen", "Signed affidavit", "Certificate of insurance", "the lease"]), ["floor plan", "layout", "insurance", "COI"]);
+  assertEquals(driveQueries(["A floor plan of the kitchen", "Signed affidavit", "Certificate of insurance", "the lease"]), ["floor plan", "layout", "insurance", "COI", "平面图", "平面圖", "保险", "保險", "租约", "租約", "租赁", "租賃"]);
   assertEquals(driveQueries(["Your driver's license", "Explain the hours"]), []);
+});
+
+Deno.test("drive: a paper a Chinese-speaking owner named in Chinese, Simplified or Traditional, is found and answers the ask (2026-12-17)", async () => {
+  // the words searched hold each kind's Chinese names after the English ones
+  const q = driveQueries(["A copy of the lease", "Business license"]);
+  for (const w of ["lease", "租约", "租約", "营业执照", "營業執照"]) assert(q.includes(w), `${w} in ${q.join(", ")}`);
+  for (const [name, ask] of [["保险单_法拉盛店.pdf", "Certificate of liability insurance"], ["保險證明_信義店.pdf", "Certificate of liability insurance"], ["平面圖 v2.pdf", "A floor plan of the kitchen"], ["營業執照.jpg", "A copy of your business license"]] as const) {
+    const t = fake({ drive: [gd("1", name)] });
+    await actOnNews(news({ kind: "rfi", asks: [ask], replyTo: "clerk@sccgov.org", replyToAgency: true, subject: "Request for information" }), t.io);
+    assert(t.log.includes(`drive take ${name} for hp`), `${name}: ${t.log.join("\n")}`);
+    assert(!t.log.some((l) => l.startsWith("update One question")), `${name}: the owner isn't asked`);
+  }
 });

@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2026-12-17",
+  "read": "2026-12-18",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -40,7 +40,7 @@
    {
     "name": "Counter Terrorism Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/counter-terrorism-sanctions",
-    "updated": "2026-12-10"
+    "updated": "2026-12-18"
    },
    {
     "name": "Countering America's Adversaries Through Sanctions Act-Related Sanctions",
@@ -50,7 +50,7 @@
    {
     "name": "Cuba Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions",
-    "updated": "2026-11-20"
+    "updated": "2026-12-18"
    },
    {
     "name": "Cyber-Related Sanctions",
@@ -90,7 +90,7 @@
    {
     "name": "Iran Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/iran-sanctions",
-    "updated": "2026-12-08"
+    "updated": "2026-12-18"
    },
    {
     "name": "Iraq-Related Sanctions",
@@ -145,7 +145,7 @@
    {
     "name": "Russian Harmful Foreign Activities Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/russian-harmful-foreign-activities-sanctions",
-    "updated": "2026-12-14"
+    "updated": "2026-12-18"
    },
    {
     "name": "Somalia Sanctions",
@@ -165,7 +165,7 @@
    {
     "name": "Transnational Criminal Organizations",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/transnational-criminal-organizations",
-    "updated": "2026-11-05"
+    "updated": "2026-12-18"
    },
    {
     "name": "Ukraine-/Russia-related Sanctions",
@@ -175,7 +175,7 @@
    {
     "name": "Venezuela-Related Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/venezuela-related-sanctions",
-    "updated": "2026-12-10"
+    "updated": "2026-12-17"
    },
    {
     "name": "Yemen-related Sanctions",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2026-12-17",
+  "read": "2026-12-18",
   "listed": [
    {
     "name": "Conflict With Iran",
