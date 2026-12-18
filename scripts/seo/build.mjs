@@ -92,6 +92,8 @@ const webPageLd = ({ path, title, desc, type = "WebPage", d, extra = {} }) => ({
   inLanguage: "en", isPartOf: { "@id": SITE_ID }, publisher: PUB, about: { "@id": ORG_ID }, ...(d ? { datePublished: d.p, dateModified: d.d } : {}), ...extra });
 
 /* ------------------------------------------------------------ the landing page */
+// Yandex verifies site ownership from this tag on the home page (and from site/yandex_b30aae3dfaf7f2ba.html) (Dec 2026)
+const YANDEX = '<meta name="yandex-verification" content="b30aae3dfaf7f2ba">';
 const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css", CREW_JS = "site/crew.js";
 let landing = read(LANDING);
 // the page's script and stylesheet are files of their own (land9, Oct 29), shared by /, /zh and /more.html
@@ -227,7 +229,7 @@ const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new mar
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
