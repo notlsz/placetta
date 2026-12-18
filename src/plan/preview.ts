@@ -509,10 +509,33 @@ export const terrace = (what: string) => /\bterrace\b|\bterrasse\b|outdoor (seat
 const SHOWS = /\blive[- ](?:music|bands?|jazz|blues|entertainment|performances?|performers?|shows?|djs?|comedy|acts?|singers?|musicians?)\b|\b(?:jazz|blues|piano|karaoke|comedy|cabaret) (?:bar|club|lounge|night)s?\b|\bkaraoke\b|\bdjs?\b|\bstand-?up comedy\b|\bcomedy (?:shows?|nights?)\b|\bopen[- ]mic\b|\bcabaret\b|\bburlesque\b|\bdrag (?:shows?|brunch|nights?)\b|\bdinner theat(?:er|re)\b|\bmusic venue\b|m[uú]sica en vivo|现场(?:音乐|演出|乐队|表演|演奏)|驻唱|乐队演出|卡拉\s*ok|\bktv\b|爵士(?:酒)?吧|脱口秀/i;
 // a business that serves performers or sells to them has no stage of its own: "DJ equipment store", "Live music booking agency"
 const SHOWS_TRADE = /\b(?:booking|talent|equipment|gear|rentals?|hire|suppl(?:y|ies)|lessons?|school|academy|agency|instruments?|records?|vinyl)\b|租赁|培训|经纪|器材/i;
-const NO_SHOWS = /\b(?:no|without|never any)\s+(?:live[- ])?(?:music|bands?|djs?|karaoke|entertainment|shows?|performances?)\b|(?:不|无|没有)(?:设|提供)?(?:现场|驻唱|演出|卡拉)/i;
+// Their own words that say there is none, in each language a business writes them (2026-12-18, the bug hunt): until then
+// only "no/without live music" in English and 不/无/没有 in Simplified Chinese counted, so "Restaurante sin música en
+// vivo", "we don't have live music", "without any live music", "never live music", "live music: none" and 沒有現場音樂
+// put Los Angeles's Police Commission permit in the plan from the owner's own words, and "sans musique live", "keine
+// Livemusik", "senza musica dal vivo", "sem música ao vivo", ライブ演奏なし, 라이브 음악 없음 and "không có nhạc sống"
+// let an app's "Live music" listing outweigh them (src/plan/showsStep.ts). A "no" about one kind next to another the
+// business has ("Live music, no DJs") isn't none: what's left once the denied words are read out still says a show.
+const SHOW_NOUN = "(?:live[- ]?)?(?:music|bands?|djs?|karaoke|entertainment|shows?|performances?|performers?|musicians?|singers?|acts?|comedy)";
+const NO_SHOWS_G = new RegExp([
+  `\\b(?:no|without(?:\\s+any)?|never(?:\\s+any)?|not\\s+any|none\\s+of\\s+the|(?:do|does|will|would)\\s*n[o']?t\\s+(?:have|offer|host|do|feature|play)(?:\\s+any)?|(?:don|doesn|won)'?t\\s+(?:have|offer|host|do|feature|play)(?:\\s+any)?)\\s+${SHOW_NOUN}\\b(?:\\s+(?:or|and|nor|/)\\s+${SHOW_NOUN}\\b)*`,
+  `\\b${SHOW_NOUN}\\s*[:：=]\\s*(?:none|no|n/?a)(?=\\s*(?:[.,;)]|$))`,
+  "\\b(?:sin|no hay|no tenemos|no ofrecemos|nada de)\\s+(?:m[uú]sica|bandas?|djs?|karaoke|espect[aá]culos?|shows?|conciertos?)(?:\\s+(?:en vivo|en directo))?",
+  "\\b(?:sans|pas de|aucune?)\\s+(?:musique|concerts?|groupes?|djs?|karaok[eé]|spectacles?)(?:\\s+(?:live|en direct|en live))?",
+  "\\b(?:keine?n?|ohne)\\s+(?:live-?)?(?:musik|bands?|djs?|karaoke|konzerte?|auftritte?|unterhaltung)",
+  "\\b(?:senza|niente|nessuna?)\\s+(?:musica|band|dj|karaoke|concerti|spettacoli)(?:\\s+dal vivo)?",
+  "\\b(?:sem|n[aã]o temos|nada de)\\s+(?:m[uú]sica|bandas?|djs?|karaok[eê]|shows?|espet[aá]culos?)(?:\\s+ao vivo)?",
+  "(?:ライブ|生演奏|演奏|カラオケ|音楽)[^。、,，]{0,6}?(?:なし|無し|ありません|はない|がない|しない|しません)",
+  "(?:라이브|공연|밴드|노래방|음악)[^.,，、]{0,8}?(?:없음|없습니다|없어요|없다|안\\s?함|안\\s?합니다)",
+  "\\bkh[oô]ng\\s+(?:c[oó]\\s+)?(?:nh[aạ]c|ban nh[aạ]c|karaoke|bi[eể]u di[eễ]n|djs?)(?:\\s+s[oố]ng)?",
+  "(?:不|无|無|没有|沒有|不会有|不設|不设|不提供|从不|從不|禁止)(?:设|提供|安排)?(?:现场|現場|驻唱|駐唱|演出|乐队|樂隊|卡拉\\s*ok|ktv)",
+  "(?:现场|現場)(?:音乐|音樂|演出|表演)\\s*[:：]\\s*(?:无|無|没有|沒有|否)",
+].join("|"), "gi");
+const NO_SHOWS = new RegExp(NO_SHOWS_G.source, "i");
+const noneSaid = (w: string) => NO_SHOWS.test(w) && !SHOWS.test(w.replace(NO_SHOWS_G, " "));
 /** Their own words say there is none: "no live music", "without a DJ", "不设驻唱". What an app lists never outweighs it. */
-export const noShows = (what: string) => NO_SHOWS.test(simp(ownWords(what)));
-export const liveShows = (what: string) => { const w = simp(ownWords(what)); return SHOWS.test(w) && !NO_SHOWS.test(w) && !SHOWS_TRADE.test(w); };
+export const noShows = (what: string) => noneSaid(simp(ownWords(what)));
+export const liveShows = (what: string) => { const w = simp(ownWords(what)); return SHOWS.test(w) && !noneSaid(w) && !SHOWS_TRADE.test(w); };
 
 type Role = "entity" | "ein" | "tax" | "employer" | "plan" | "food" | "license" | "building" | "publication" | "other";
 /** What a form does in an opening, so the rows can be chained in order. */

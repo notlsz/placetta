@@ -14108,3 +14108,20 @@ standard it came from. The place readers already written guard it (`placeState` 
 - A two-letter code from `placesOf` is a US state only when the list starts with "US". Read it the way `placeState`
   does, or call that.
 - A new reader of places is tested with one address abroad whose country code is a state's (Toronto, Berlin).
+## 2026-12-18: "no live music" counted only in English and Simplified Chinese
+
+What happened: a business's own words that say it has no live music (`noShows`, src/plan/preview.ts) were read only as
+"no/without live music" in English and 不/无/没有 in Simplified Chinese. "Restaurante sin música en vivo", "we don't have
+live music", "without any live music", "never live music", "live music: none" and 沒有現場音樂 put Los Angeles's Police
+Commission entertainment permit ($789) in the plan from the very words that said none (the Spanish one because "música en
+vivo" is a show word and "sin" wasn't a "no"). And "sans musique live", "keine Livemusik", "senza musica dal vivo", "sem
+música ao vivo", ライブ演奏なし, 라이브 음악 없음 and "không có nhạc sống" weren't read as none, so today's push that adds
+the permit when Google Business Profile lists "Live music" (src/plan/showsStep.ts) let the app outweigh the owner. The
+other way, "Restaurant with live music, no DJs" read as none and got no permit.
+
+Why: the words that turn a reader off were written for two languages while the words that turn it on had a third, and a
+"no" anywhere was read as a "no" to every show. simp() doesn't fold 沒 to 没, so Traditional "沒有" never matched either.
+
+Rule: a "none" reader covers every language its "some" reader (and every app that feeds it) can meet, and both the
+contracted and the listed forms ("don't have", "X: none"); what is left once the denied words are read out decides
+("no DJs" beside live music isn't none). Don't count on simp() for every Traditional character: write both.

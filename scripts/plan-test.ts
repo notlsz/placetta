@@ -473,6 +473,16 @@ import { factLines, placeFacts } from "../src/connectorFacts";
   eq(showsSteps(music(start("Restaurant", "Oakland", "CA")), T).added, [], "a city whose page Placetta hasn't read gets no step");
   eq(showsSteps(music(start("Restaurant, no live music", "Los Angeles", "CA")), T).added, [], "their own words say none: the app's listing doesn't outweigh them");
   eq(showsSteps(music(start("Taco truck", "Los Angeles", "CA")), T).added, [], "a truck has no stage of its own");
+  // the bug hunt, 2026-12-18: "none" said in the business's own words, in each language and way it's said, holds both
+  // ways: no permit from the words, and no permit from the app's listing over them; "no DJs" beside live music is no "none"
+  for (const none of ["Restaurante sin música en vivo", "Restaurante, no hay música en vivo", "Restaurant, we don't have live music", "Restaurant without any live music",
+    "Café, never live music", "Restaurant, live music: none", "Restaurant, music: no", "Restaurant sans musique live", "Restaurant, keine Livemusik", "Ristorante senza musica dal vivo",
+    "Restaurante sem música ao vivo", "レストラン、ライブ演奏なし", "레스토랑, 라이브 음악 없음", "Nhà hàng không có nhạc sống", "餐廳，沒有現場音樂"]) {
+    const w = start(none, "Los Angeles", "CA");
+    eq([w.apps.some(a => a.official === "la-police-ces"), showsSteps(music(w), T).added.length], [false, 0], `their own words say none, "${none}": no entertainment permit from the words or the app`);
+  }
+  for (const live of ["Restaurant with live music, no DJs", "Bar, live music - no cover", "Bar, live music: no cover charge", "Restaurant, live music nightly, no smoking"])
+    eq(start(live, "Los Angeles", "CA").apps.some(a => a.official === "la-police-ces"), true, `"${live}" has live music: a "no" about something else isn't none`);
   eq(showsSteps(music(start("Restaurant", "Los Angeles", "CA", 0)), T).added, [], "a store already open isn't given an opening permit");
   eq(showsSteps(music(start("Clothing boutique", "Los Angeles", "CA")), T).added, [], "a shop isn't given a restaurant's permit");
   eq(showsSteps({ ...music(la), declined: [{ official: "la-police-ces", name: B("x", "x"), at: T }] }, T).added, [], "the owner said it isn't needed: never added back");
