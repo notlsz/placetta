@@ -6,7 +6,7 @@ import type { SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
 import { appOrigin, type Env, smsCountries, smsReady } from "./odelia.ts";
 import { logMessage, sendText, textingReady } from "./odelia_db.ts";
 // @ts-types="./start.d.ts"
-import { planForText, readPart } from "./start.js";
+import { planForText, preloadGazetteer, readPart } from "./start.js";
 import { type OpenStart, reminderMayGo, reminderText, signStart, type StartChannel, type StartOut, startLink, textStart } from "./text_start.ts";
 import { waWindowOpen } from "./whatsapp.ts";
 import { wechatAccount } from "./wechat_db.ts";
@@ -31,6 +31,8 @@ export const textStartOn = (env: Env) => (env("ODELIA_TEXT_START") ?? "").trim()
 /** One message from someone who isn't on Placetta: decides and saves (text_start.ts), and returns the one reply to
  *  send, if any. The caller sends it back the way it came. */
 export async function startForStranger(admin: SupabaseClient, env: Env, o: { channel: StartChannel; handle: string; text: string; line?: string | null; now?: Date }): Promise<StartOut> {
+  // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
+  if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v1.json`, 3000);
   const now = o.now ?? new Date();
   const out = await textStart({ channel: o.channel, handle: o.handle, text: o.text, now, countries: smsCountries(env), globalPerHour: Number(env("ODELIA_START_PER_HOUR")) || undefined }, {
     // a limit the database can't check counts as reached: nothing is sent on a guess

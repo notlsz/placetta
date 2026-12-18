@@ -1,0 +1,177 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// The Monday report: City Hall on its plinth, and the week's report rising over it, its bars standing out of the
+// page, last week's reports stacked behind. The same light, palette and plinth as the restaurant (restaurant.html).
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+const q = new URLSearchParams(location.search);
+const W = +(q.get("w") || 1500), H = +(q.get("h") || 1200);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get("exp") || 1.0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(+(q.get("fov") || 22), W / H, 1, 300);
+cam.position.set(+(q.get("cx") || 30.8), +(q.get("cy") || 21.8), +(q.get("cz") || 32.5));
+cam.lookAt(+(q.get("tx") || -0.6), +(q.get("ty") || 3.4), +(q.get("tz") || 1.1));
+
+const M = (c, r = 0.78, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, ...o });
+const add = (mesh, x, y, z, parent = scene) => { mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh; };
+const box = (w, h, d, r, m) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3)), m);
+const cyl = (rt, rb, h, m, s = 40) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m);
+const C = { plaza: 0xE8DFD1, walk: 0xDDD3C3, stone: 0xF4EDE1, stone2: 0xE9DFCF, trim: 0xDCCFBB, frame: 0x2A2926, clay: 0xD97757,
+  copper: 0xD9A441, copper2: 0xE8C27A, glass: 0x9FB6CB, leaf: 0x6FA287, leaf2: 0x7DB093, wood: 0x8A5A3B, white: 0xFBF8F3, sky: 0x6A9BCC, line: 0xE1DBD0, ok: 0x2F6B45 };
+
+// the plinth, the plaza and a soft shadow under it all
+add(box(12.4, 0.6, 10.2, 0.3, M(0xD6CBB9)), 0, -0.32, 0.6);
+add(box(12.2, 0.1, 10.0, 0.05, M(C.plaza)), 0, 0.0, 0.6);
+{ const sc = document.createElement("canvas"); sc.width = sc.height = 256; const c = sc.getContext("2d");
+  const gr = c.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, "rgba(40,30,20,0.55)"); gr.addColorStop(0.55, "rgba(40,30,20,0.22)"); gr.addColorStop(1, "rgba(40,30,20,0)");
+  c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
+  const st = new THREE.CanvasTexture(sc); const sh = new THREE.Mesh(new THREE.PlaneGeometry(16.5, 14), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.55 }));
+  sh.rotation.x = -Math.PI / 2; sh.position.set(0.4, -0.66, 0.9); sh.renderOrder = -1; scene.add(sh); }
+// the front walk, in pavers
+add(box(4.6, 0.05, 4.2, 0.02, M(C.walk)), 0, 0.03, 3.6);
+for (let z = 1.9; z <= 5.4; z += 0.7) add(box(4.5, 0.056, 0.035, 0.01, M(0xD3C8B6)), 0, 0.04, z);
+
+// City Hall
+const B = new THREE.Group(); scene.add(B);
+const zF = 0.9; // the front of the podium
+add(box(8.8, 0.62, 5.8, 0.08, M(C.stone2)), 0, 0.36, -1.3, B);
+for (let i = 0; i < 3; i++) add(box(4.6 - i * 0.2, 0.22, 0.5, 0.04, M(C.stone2)), 0, 0.11 + i * 0.2, zF + 1.25 - i * 0.42, B);
+add(box(8.0, 3.3, 4.6, 0.1, M(C.stone)), 0, 0.67 + 1.65, -1.6, B);
+add(box(8.3, 0.3, 4.9, 0.06, M(C.trim)), 0, 0.67 + 3.3 + 0.12, -1.6, B);
+add(box(8.1, 0.2, 4.7, 0.05, M(C.stone2)), 0, 0.67 + 3.3 + 0.37, -1.6, B);
+// the portico: six columns, the beam and the pediment
+const top = 0.67, colH = 2.9;
+for (let i = 0; i < 6; i++) {
+  const x = -2.25 + i * 0.9;
+  add(cyl(0.2, 0.2, 0.14, M(C.trim)), x, top + 0.07, zF + 0.05, B);
+  add(cyl(0.17, 0.19, colH - 0.3, M(C.white, 0.6), 32), x, top + 0.14 + (colH - 0.3) / 2, zF + 0.05, B);
+  add(box(0.46, 0.14, 0.46, 0.03, M(C.trim)), x, top + colH - 0.1, zF + 0.05, B);
+}
+add(box(5.5, 0.5, 2.2, 0.05, M(C.stone)), 0, top + colH + 0.2, zF - 0.55, B);
+// the name, carved in the beam
+const nc = document.createElement("canvas"); nc.width = 1400; nc.height = 120;
+{ const c = nc.getContext("2d"); c.fillStyle = "#F4EDE1"; c.fillRect(0, 0, 1400, 120); c.fillStyle = "#8C7F6B"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = "600 78px Georgia, 'DejaVu Serif', serif"; c.letterSpacing = "18px"; c.fillText("CITY HALL", 700, 64); }
+const nt = new THREE.CanvasTexture(nc); nt.colorSpace = THREE.SRGBColorSpace; nt.anisotropy = 8;
+{ const p = new THREE.Mesh(new THREE.PlaneGeometry(5.3, 0.4), new THREE.MeshStandardMaterial({ map: nt, roughness: 0.8 })); p.position.set(0, top + colH + 0.2, zF + 0.552); B.add(p); }
+{ const s = new THREE.Shape(); s.moveTo(-2.9, 0); s.lineTo(2.9, 0); s.lineTo(0, 1.05); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: 2.1, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 3 });
+  const ped = new THREE.Mesh(g, M(C.stone)); ped.position.set(0, top + colH + 0.45, zF - 1.6); ped.castShadow = ped.receiveShadow = true; B.add(ped);
+  const s2 = new THREE.Shape(); s2.moveTo(-2.35, 0.12); s2.lineTo(2.35, 0.12); s2.lineTo(0, 0.86); s2.closePath();
+  const t = new THREE.Mesh(new THREE.ExtrudeGeometry(s2, { depth: 0.04, bevelEnabled: false }), M(C.trim)); t.position.set(0, top + colH + 0.45, zF + 0.5); B.add(t); }
+// doors behind the columns, windows in rows
+add(box(1.0, 1.9, 0.12, 0.04, M(C.wood, 0.6)), 0, top + 0.95, 0.72, B);
+for (const x of [-1.6, 1.6]) add(box(0.7, 1.5, 0.1, 0.03, M(C.wood, 0.6)), x, top + 0.75, 0.73, B);
+const glass = M(C.glass, 0.22, { emissive: 0xFFD9A0, emissiveIntensity: 0.12 });
+const win = (x, y, z, ry = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; B.add(g);
+  add(box(0.72, 1.18, 0.08, 0.03, M(C.white, 0.6)), 0, 0, 0, g); add(box(0.56, 1.0, 0.09, 0.02, glass), 0, 0, 0.01, g);
+  add(box(0.04, 1.0, 0.1, 0.01, M(C.white, 0.6)), 0, 0, 0.02, g); add(box(0.56, 0.04, 0.1, 0.01, M(C.white, 0.6)), 0, 0.1, 0.02, g);
+  add(box(0.86, 0.1, 0.16, 0.02, M(C.trim)), 0, -0.64, 0.04, g); };
+for (const y of [top + 0.95, top + 2.45]) for (const x of [-3.35, 3.35]) win(x, y, 0.71);
+for (const y of [top + 0.95, top + 2.45]) for (const z of [-0.6, -1.6, -2.6]) win(4.01, y, z, Math.PI / 2);
+// the dome: a drum with windows, the dome itself, a lantern
+const dy = top + 3.3 + 0.47;
+add(cyl(1.5, 1.6, 0.3, M(C.trim), 48), 0, dy + 0.15, -1.7, B);
+add(cyl(1.32, 1.32, 1.0, M(C.stone), 48), 0, dy + 0.8, -1.7, B);
+for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const w = add(box(0.22, 0.55, 0.06, 0.02, glass), Math.sin(a) * 1.33, dy + 0.82, -1.7 + Math.cos(a) * 1.33, B); w.rotation.y = a; }
+add(cyl(1.42, 1.42, 0.14, M(C.trim), 48), 0, dy + 1.35, -1.7, B);
+{ const d = new THREE.Mesh(new THREE.SphereGeometry(1.36, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), M(C.copper, 0.42, { metalness: 0.25 })); add(d, 0, dy + 1.4, -1.7, B); d.scale.y = 0.92;
+  for (let i = 0; i < 12; i++) { const r = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.025, 6, 48, Math.PI / 2), M(C.copper2, 0.5)); r.rotation.set(0, (i / 12) * Math.PI * 2, Math.PI / 2); r.scale.set(1, 0.92, 1); add(r, 0, dy + 1.4, -1.7, B); } }
+add(cyl(0.26, 0.3, 0.5, M(C.stone), 24), 0, dy + 2.88, -1.7, B);
+{ const l = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(C.copper, 0.55)); add(l, 0, dy + 3.13, -1.7, B); }
+add(cyl(0.025, 0.025, 0.5, M(C.frame, 0.4)), 0, dy + 3.6, -1.7, B);
+
+// the grounds: hedges, trees, lamps, a flag, a bench
+for (const x of [-3.4, 3.4]) { add(box(2.3, 0.42, 0.56, 0.08, M(0x5E9474, 0.9)), x, 0.88, 1.0, B);
+  for (const dx of [-0.75, 0, 0.75]) { const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 1), M(C.leaf2, 0.9, { flatShading: true })); add(b, x + dx, 1.18, 1.02, B); } }
+const tree = (x, z, s = 1) => { add(cyl(0.13 * s, 0.17 * s, 1.4 * s, M(0x8A6346, 0.9)), x, 0.7 * s, z);
+  const t1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.05 * s, 1), M(C.leaf, 0.9, { flatShading: true })); add(t1, x, 2.05 * s, z); t1.rotation.set(0.4, 0.2, 0);
+  const t2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7 * s, 1), M(C.leaf2, 0.9, { flatShading: true })); add(t2, x + 0.4 * s, 2.7 * s, z + 0.3 * s); };
+tree(-5.0, -2.9, 1.05); tree(5.1, -3.2, 1.1); tree(4.9, 3.9, 0.85);
+const lamp = (x, z) => { add(cyl(0.05, 0.07, 2.4, M(C.frame, 0.5)), x, 1.2, z); add(box(0.4, 0.1, 0.4, 0.04, M(C.frame, 0.5)), x, 2.45, z);
+  add(box(0.3, 0.24, 0.3, 0.06, M(0xFFE7B8, 0.3, { emissive: 0xFFC46B, emissiveIntensity: 0.8 })), x, 2.28, z); };
+lamp(-2.75, 3.4); lamp(2.75, 3.4);
+{ const bg = new THREE.Group(); bg.position.set(4.2, 0, 2.2); bg.rotation.y = -Math.PI / 2 + 0.25; scene.add(bg);
+  add(box(1.5, 0.08, 0.5, 0.03, M(C.wood, 0.7)), 0, 0.5, 0, bg); add(box(1.5, 0.42, 0.08, 0.03, M(C.wood, 0.7)), 0, 0.78, -0.22, bg);
+  for (const x of [-0.6, 0.6]) add(box(0.08, 0.5, 0.42, 0.02, M(C.frame, 0.5)), x, 0.25, 0, bg); }
+
+// people coming and going, one with a folder
+const person = (x, z, ry, shirt, folder) => { const g = new THREE.Group(); g.position.set(x, 0.05, z); g.rotation.y = ry; scene.add(g);
+  for (const dx of [-0.09, 0.09]) add(new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.42, 6, 12), M(0x3A3F48, 0.8)), dx, 0.3, 0, g);
+  add(new THREE.Mesh(new THREE.CapsuleGeometry(0.2, 0.36, 8, 16), M(shirt, 0.75)), 0, 0.92, 0, g);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), M(0xE2B58F, 0.7)), 0, 1.38, 0, g);
+  add(new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), M(0x3B2A22, 0.8)), 0, 1.41, -0.01, g);
+  if (folder) add(box(0.32, 0.42, 0.06, 0.02, M(C.white, 0.5)), 0.24, 0.9, 0.12, g).rotation.set(0, 0.3, 0.1); };
+person(-0.55, 3.3, Math.PI + 0.15, C.clay, true);
+person(0.75, 4.7, Math.PI - 0.3, C.sky, false);
+person(2.45, 2.45, 0.7, 0xE3C26E, true);
+
+// a sign by the walk: this is where permits are reviewed
+{ const sg = new THREE.Group(); sg.position.set(-2.95, 0, 4.7); sg.rotation.y = 0.0; scene.add(sg);
+  add(box(2.0, 0.18, 0.5, 0.05, M(C.stone2)), 0, 0.09, 0, sg);
+  add(box(1.8, 0.62, 0.18, 0.06, M(0x2F3B45, 0.6)), 0, 0.55, 0, sg);
+  const sc2 = document.createElement("canvas"); sc2.width = 900; sc2.height = 280; const c2 = sc2.getContext("2d");
+  c2.fillStyle = "#2F3B45"; c2.fillRect(0, 0, 900, 280); c2.fillStyle = "#F4EDE1"; c2.textAlign = "center"; c2.textBaseline = "middle";
+  c2.font = "600 92px 'Inter','DejaVu Sans',sans-serif"; c2.fillText("PERMIT CENTER", 450, 146);
+  const t2 = new THREE.CanvasTexture(sc2); t2.colorSpace = THREE.SRGBColorSpace; t2.anisotropy = 8;
+  const p2 = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.53), new THREE.MeshStandardMaterial({ map: t2, roughness: 0.6 })); p2.position.set(0, 0.55, 0.095); sg.add(p2); }
+
+// the Monday report, rising over it: its bars stand out of the page; last week's reports are stacked behind
+const day = q.get("day") || "MON";
+const card = (x, y, z, ry, rz, live) => {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(-0.06, ry, rz); scene.add(g);
+  add(box(3.1, 3.7, 0.16, 0.16, M(C.white, 0.45, { emissive: 0xFFFFFF, emissiveIntensity: live ? 0.2 : 0.12 })), 0, 0, 0, g);
+  if (!live) { add(box(3.1, 0.5, 0.17, 0.14, M(0xEFE7DA, 0.6)), 0, 1.6, 0.005, g); return g; }
+  // the calendar: a clay band, the day under it
+  const cal = new THREE.Group(); cal.position.set(-0.95, 1.12, 0.2); g.add(cal);
+  add(box(0.86, 0.9, 0.24, 0.1, M(C.white, 0.5, { emissive: 0xFFFFFF, emissiveIntensity: 0.15 })), 0, 0, 0, cal);
+  add(box(0.86, 0.26, 0.25, 0.08, M(C.clay, 0.55)), 0, 0.33, 0.003, cal);
+  for (const xx of [-0.22, 0.22]) add(cyl(0.035, 0.035, 0.2, M(C.frame, 0.4)), xx, 0.5, 0.0, cal);
+  const dc = document.createElement("canvas"); dc.width = 256; dc.height = 160; const c = dc.getContext("2d");
+  c.fillStyle = "#FBF8F3"; c.fillRect(0, 0, 256, 160); c.fillStyle = "#2A2926"; c.textAlign = "center"; c.textBaseline = "middle";
+  c.font = day.length > 2 ? "700 86px 'Inter','DejaVu Sans',sans-serif" : "700 96px 'Noto Sans CJK SC','Noto Serif CJK SC',sans-serif"; c.fillText(day, 128, 86);
+  const dt = new THREE.CanvasTexture(dc); dt.colorSpace = THREE.SRGBColorSpace; dt.anisotropy = 8;
+  const dp = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.46), new THREE.MeshStandardMaterial({ map: dt, roughness: 0.6 })); dp.position.set(0, -0.1, 0.126); cal.add(dp);
+  // the title, in lines
+  add(box(1.35, 0.13, 0.17, 0.05, M(0xCFC6B8)), 0.42, 1.3, 0.01, g);
+  add(box(0.95, 0.1, 0.17, 0.04, M(C.line)), 0.22, 1.02, 0.01, g);
+  // the three reasons most missed: a label, then the bar, standing out of the page
+  [[2.3, 0.42], [1.45, -0.42], [0.85, -1.26]].forEach(([w, yy], i) => {
+    add(box(0.9 - i * 0.12, 0.08, 0.17, 0.03, M(C.line)), -1.1 + (0.9 - i * 0.12) / 2, yy + 0.3, 0.01, g);
+    add(box(w, 0.34, 0.36 - i * 0.04, 0.1, M(C.clay, 0.5, { emissive: C.clay, emissiveIntensity: 0.04 })), -1.12 + w / 2, yy, 0.18, g);
+  });
+  return g;
+};
+cam.updateMatrixWorld();
+const R = JSON.parse(q.get("rp") || "[-0.5,0.5,34,0.74,0.05]");
+const at = ([nx, ny, d]) => { const dir = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize(); return cam.position.clone().add(dir.multiplyScalar(d)); };
+const stack = JSON.parse(q.get("st") || "[[-0.66,0.62,38,0.7,0.12],[-0.78,0.72,41,0.66,0.18]]");
+stack.forEach(s => { const p = at(s); card(p.x, p.y, p.z, s[3], s[4], false); });
+{ const p = at(R); card(p.x, p.y, p.z, R[3], R[4], true); }
+
+// light: the restaurant's
+scene.add(new THREE.HemisphereLight(0xFFF7EA, 0xCDBBA3, 1.25));
+const sun = new THREE.DirectionalLight(0xFFF0DA, 2.6); sun.position.set(-9, 18, 13);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 9; sun.shadow.blurSamples = 20; sun.shadow.bias = -0.0004;
+Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 }); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xDCE7FF, 0.55); fill.position.set(14, 6, 4); scene.add(fill);
+const front = new THREE.DirectionalLight(0xFFFFFF, +(q.get("front") || 0.7)); front.position.copy(cam.position); scene.add(front);
+
+renderer.render(scene, cam);
+const pb = new THREE.Box3().setFromObject(scene.children[0]); const ndc = [];
+for (const x of [pb.min.x, pb.max.x]) for (const y of [pb.min.y, pb.max.y]) for (const z of [pb.min.z, pb.max.z]) ndc.push(new THREE.Vector3(x, y, z).project(cam));
+const dome = new THREE.Vector3(0, 8.3, -1.7).project(cam);
+window.probe = { plazaX: [Math.min(...ndc.map(v => v.x)), Math.max(...ndc.map(v => v.x))].map(v => +v.toFixed(2)), plazaY: [Math.min(...ndc.map(v => v.y)), Math.max(...ndc.map(v => v.y))].map(v => +v.toFixed(2)), dome: [+dome.x.toFixed(2), +dome.y.toFixed(2)] };
+window.done = true;
+</script>
+</body></html>

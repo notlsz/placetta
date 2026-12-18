@@ -815,6 +815,15 @@ export async function recentRuns(ws: string): Promise<RunRow[]> {
   if (error) throw fromPg(error);
   return (data ?? []) as RunRow[];
 }
+/** The background runs of the last five weeks (routines, renewals, chases), newest first: what Scheduled reads to say
+ *  when a routine last ran and whether that run failed (src/taskBoard.ts routineState). Row-level security keeps it to
+ *  the person's own workspaces. */
+export async function watchRuns(ws: string): Promise<{ prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[]> {
+  const { data, error } = await supabase().from("agent_runs").select("prompt, status, error, created_at")
+    .eq("workspace_id", ws).eq("kind", "watch").gt("created_at", new Date(Date.now() - 37 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(200);
+  if (error) throw fromPg(error);
+  return (data ?? []) as { prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[];
+}
 /** One past conversation, opened from a link Odelia gave when she searched past chats (/app/?run=<id>,
  *  src/odeliaMemory/retrieve.ts). Row-level security keeps it to the person's own workspaces. */
 export async function pastRun(ws: string, id: string): Promise<RunRow | null> {
@@ -949,6 +958,10 @@ export type KitAddress = { name: string; line1: string; line2?: string; city: st
 export const kitFiling = (ws: string, filingId: string, address: KitAddress) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit", address });
 export const kitUndo = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit_undo" });
 /** Stop a filing before anything has left for the agency. Refused once Placetta has pressed submit or sent it. */
+/** An owner's reply with files, from Odelia's address as their agent, held for the undo window (file/reply.ts). */
+export type ReplyQueued = { id: string | null; to: string; minutes: number; files: number; queued: boolean };
+export const replyAsAgent = (ws: string, filingId: string, r: { to: string; subject: string; body: string; paths: string[]; card: string }) =>
+  fn<{ reply: ReplyQueued }>("file", { workspace_id: ws, filing_id: filingId, action: "reply", ...r });
 export const stopFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "stop" });
 export const filingStatus = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "status" });
 /** Is online filing live: the portal worker beating and the portal channel on (supabase/functions/file action worker). */
@@ -1110,7 +1123,10 @@ export const licenseQuote = (ws: string, ref: string) => fn<{ ok: true; quote: L
 export const licensePay = (ws: string, ref: string, shown: { tier: string; cents: number }) =>
   fn<{ ok: true; paid: boolean; included?: boolean; url?: string; cents?: number; /** outcome pricing: card saved, nothing charged; the filing may go in */ authorized?: boolean }>("billing", { action: "license_pay", workspace_id: ws, ref, shown_tier: shown.tier, shown_cents: shown.cents, return_url: appHome() });
 /** The store plan for every store, billed yearly or month to month, after the renewal terms were agreed to next to the button. */
-export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, renewal_consent: true, return_url: appHome() });
+/** Redeem a Placetta gift card on this workspace: its value becomes credit Stripe uses before any card (billing/gift.ts). */
+export const giftRedeem = (ws: string, code: string) => fn<{ cents: number }>("billing", { action: "gift_redeem", workspace_id: ws, code });
+/** `lang`: the language Stripe's page says the price of one store in, above its button (src/pricing.ts planCheckoutText). */
+export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year", lang: "en" | "zh" = "en") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, lang, renewal_consent: true, return_url: appHome() });
 export const syncLocations = (ws: string) => fn<{ synced: boolean }>("billing", { action: "sync_locations", workspace_id: ws, return_url: appHome() });
 /** Back from Stripe Checkout: the billing function applies what Stripe says now, so the plan shows at once. */
 /** AWS Marketplace (supabase/functions/aws-marketplace): links the AWS license behind the one-time code AWS's

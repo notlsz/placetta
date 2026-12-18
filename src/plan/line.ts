@@ -6,7 +6,7 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
-import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
+import { businessNamesOut, placeTypos, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, BAR_NO_DRINK, BURGER_WORDS, CANDY_STORES, SANDWICH, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
 import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, deviceTrade, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
@@ -746,6 +746,13 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
  * 火锅店" all read; "hello", "is this the permit place" and "What's the weather in Flushing, NY?" don't. Deterministic.
  */
 export function readStart(text: string): StartLine | null {
+  return readStartAs(text) ?? (fixed(text) ? readStartAs(fixed(text)!) : null);
+}
+/** A line read again with a slip of the finger in its place read as the name meant (placeTypos, src/forms/world.ts):
+ *  "Bakery in Brookyln" is in Brooklyn and "Tea shop in Kowlon" in Hong Kong. Until 2026-12-14 the line was read only
+ *  as typed and the first screen asked "Which city?". Only when the line as typed names no place. */
+const fixed = (text: string): string | undefined => { const t = tidy(text) ?? "", f = t ? placeTypos(t).text : t; return f !== t ? f : undefined; };
+function readStartAs(text: string): StartLine | null {
   const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return null;
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
@@ -761,6 +768,10 @@ export function readStart(text: string): StartLine | null {
 /** Half a line: the business ("I want to open a milk tea shop") or the place ("Flushing", "Springfield, IL"), for an
  *  answer to Odelia's one question that names only what was missing. Empty when it names neither. */
 export function readPart(text: string): { what?: string; where?: string } {
+  const r = readPartAs(text), f = r.where ? undefined : fixed(text);
+  return f ? { ...readPartAs(f), ...(r.what ? { what: r.what } : {}) } : r;
+}
+function readPartAs(text: string): { what?: string; where?: string } {
   const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return {};
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";

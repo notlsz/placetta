@@ -210,6 +210,21 @@ export function startVisa(w: Workspace, o: { country: string; route: string; whe
 /** Start a US trademark application: the mark and what it's used on, with the owner's lines from the records. The
  *  USPTO takes it online and its form asks more than this (the class, the filing basis, a specimen): those are the
  *  lines left open, and a foreign-domiciled owner needs a US attorney (the library's own note, from the USPTO's page). */
+/** The name to offer as the mark: the brand the business trades under, never a description of it. A workspace made
+ *  from one line at sign-up is named for what it is ("Hot pot restaurant in Irvine"), and that once filled the mark's
+ *  box as if it were a brand. A trade name on record first, then the legal name without its company ending, then the
+ *  workspace's name when it isn't that description; otherwise nothing, and the owner types the mark. */
+export function markGuess(w: Workspace): string {
+  const fact = (re: RegExp) => w.facts.find(f => re.test(f.label.en))?.value.en.trim() ?? "";
+  const trade = fact(/^(trade name|dba|doing business as|brand( name)?|store name)$/i);
+  if (trade) return trade;
+  const legal = (fact(/^legal name$|^entity name$/i) || w.entities?.[0]?.name || "").replace(/[,\s]+(l\.?l\.?c\.?|inc\.?|incorporated|corp\.?|corporation|co\.?|ltd\.?|limited|l\.?p\.?|llp)\s*$/i, "").trim();
+  if (legal) return legal;
+  const biz = w.business.en.trim(), what = (w.meta?.what ?? w.firstPlan?.what ?? "").trim().toLowerCase();
+  const described = (!!what && biz.toLowerCase().startsWith(what)) || /\b(restaurant|shop|store|cafe|café|bakery|salon|bar|studio|clinic|market|truck|business|company)(?![\p{L}\p{N}_]).* in [A-Z]/u.test(biz);
+  return described ? "" : biz;
+}
+
 export function startTrademark(w: Workspace, o: { mark: string; kind: "words" | "logo"; goods: string }): Started | null {
   const form = formById("uspto-tm"), mark = o.mark.trim().slice(0, 120), goods = o.goods.trim().slice(0, 300);
   if (!form || !mark) return null;

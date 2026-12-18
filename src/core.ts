@@ -5,6 +5,7 @@ import type { Lang } from "./i18n";
 import type { Cite } from "./sources";
 import { nowIso } from "./time";
 import { B, same } from "./bi";
+export { takenBack } from "./takenBack.ts";
 import { countyOf } from "./counties";
 
 /* The agent's contract and the patches it makes to a workspace. No sample data here: this runs in the browser and,
@@ -201,6 +202,8 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     // rounds and trade lanes vanished on the next load, and "Learn with other businesses" turned off read as on)
     ...(s.leads ? { leads: s.leads } : {}), ...(s.corrections ? { corrections: s.corrections } : {}), ...(s.trade ? { trade: s.trade } : {}),
     ...(typeof s.shareLearning === "boolean" ? { shareLearning: s.shareLearning } : {}),
+    ...(typeof s.improveOdelia === "boolean" ? { improveOdelia: s.improveOdelia } : {}),
+    ...(s.feedback ? { feedback: s.feedback } : {}),   // what the people here told Odelia to improve (src/feedback.ts)
   };
 }
 /** What's saved: everything but the audit trail (that has its own table) and payment cards (made from the filings). */

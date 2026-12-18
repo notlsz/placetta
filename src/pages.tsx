@@ -290,7 +290,7 @@ const readMore = (): boolean => { try { return localStorage.getItem(HOME_MORE) =
 
 /** The one primary button a to-do needs: Approve opens the approval (you confirm there), Upload opens the file picker on
  *  the document it's for, Pay opens the agency's page. big: the "Do this next" card's. */
-function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
+export function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
   const { b, t, busy, openApproval, openApp, approve, upload, go } = useApp();
   const pick = useRef<HTMLInputElement>(null);
   const hold = useApprovalHold(x.kind === "approval" ? x.a.id : "");
@@ -314,7 +314,7 @@ function TodoButton({ x, big }: { x: Todo; big?: boolean }) {
 
 /** Why it's first, in one short line: its date, that the opening waits on it, or what happens once you act. Nothing
  *  that repeats the button. */
-function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): ReactNode {
+export function whyLine(x: Todo, lang: "en" | "zh", t: (k: Key) => string): ReactNode {
   const zh = lang === "zh";
   const parts: string[] = [];
   // the date leads, in its tone (src/severity.css): late is an alert, a week or less a hazard, a month a warning

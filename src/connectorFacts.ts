@@ -1,3 +1,4 @@
+import { cleanPlaceName } from "./appWords";
 import type { Workspace } from "./model";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
@@ -76,10 +77,12 @@ export function placeFacts(w: Pick<Workspace, "stores" | "apps">, places: PlaceR
   const out: Fact[] = [];
   for (const p of places.slice(0, 60)) {
     const full = oneLine(p.address);
-    const quote = `${p.source}: ${p.name}, ${full}${p.phone ? `, ${p.phone}` : ""}`.slice(0, 300);
+    // the name as the app keeps it, checked as a place's name (src/appWords.ts); the street when it isn't one
+    const name = cleanPlaceName(p.name) || p.address.line1.trim().slice(0, 80);
+    const quote = `${p.source}: ${name}, ${full}${p.phone ? `, ${p.phone}` : ""}`.slice(0, 300);
     const st = stores.find(s => s.address && samePlace(s.address, full));
     if (!st) {
-      out.push({ kind: "new_store", value: full, quote, source: p.source, status: "fill", propose: { tool: "add_store", input: { name: p.name, address: full } } });
+      out.push({ kind: "new_store", value: full, quote, source: p.source, status: "fill", propose: { tool: "add_store", input: { name, address: full } } });
       continue;
     }
     const store = { id: st.id, name: st.name.en };
