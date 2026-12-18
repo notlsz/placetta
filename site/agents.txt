@@ -2,9 +2,10 @@
 # Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.
 
 ## Read freely
-# The website, the license guides and the Help Center are public. Every page has a Markdown copy at the same address
-# ending in .md (/index.md, /guides/new-york-city/milk-tea-shop.md, /help/essentials/sign-in/index.md), named by
-# <link rel="alternate" type="text/markdown"> in the page.
+# The website, the license guides and the Help Center are public. Every page of the website and the Help Center has a
+# Markdown copy beside it (/index.md, /about.md, /help/essentials/sign-in/index.md), named by
+# <link rel="alternate" type="text/markdown"> in the page. The guides have none (the host takes 20,000 files): their
+# full text is in llms-full.txt and their data in guides/data.json.
 Site: https://www.placetta.com/
 Summary: https://www.placetta.com/llms.txt
 Full-text: https://www.placetta.com/llms-full.txt
@@ -32,7 +33,7 @@ MCP-server-card: https://www.placetta.com/.well-known/mcp/server-card.json
 # card. Their plan is in their workspace, Odelia prepares each application, and nothing is filed or charged without
 # their approval. Prices: the pricing tool, or https://www.placetta.com/#pricing.
 # Building an agent that brings businesses to Placetta? Approved partners pass their code as partner_code (or ?ref=)
-# and are credited for the businesses that sign up: https://www.placetta.com/partners.html
+# and are credited for the businesses that sign up: https://www.placetta.com/partners
 
 ## Don't
 # Don't crawl, scrape or automate /app/: it is the signed-in app, and robots.txt disallows it. Use the MCP server.

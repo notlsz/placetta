@@ -37,8 +37,10 @@ const bodyOf = h => { const i = h.search(/<body\b/i); return (i >= 0 ? h.slice(i
 const metaOf = (h, attr, name) => (h.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`)) ?? [])[1];
 const linkOf = (h, rel) => (h.match(new RegExp(`<link rel="${rel}" href="([^"]*)"`)) ?? [])[1];
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/customers": "/customers.html", "/zh": "/zh.html", "/zh-hant": "/zh-hant.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
-const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/customers\.html$/, "/customers").replace(/^\/zh\.html$/, "/zh").replace(/^\/zh-hant\.html$/, "/zh-hant");
+// a page's address is its file without ".html" (Cloudflare Pages answers /x.html with a 308 to /x; scripts/seo/config.mjs,
+// prettyUrls), and a folder's page is its folder; the file an address is served from is the reverse
+const fileFor = url => { const p = new URL(url).pathname; const q = p.endsWith("/") ? p + "index.html" : /\.[a-z0-9]+$/i.test(p) ? p : p + ".html"; return "site" + q; };
+const urlFor = file => ORIGIN + file.slice(4).replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
 const DATE = /^\d{4}-\d\d-\d\d(T[\d:.]+(Z|[+-]\d\d:\d\d)?)?$/;
 const today = new Date().toISOString().slice(0, 10);
 
@@ -71,7 +73,7 @@ group("sitemap index split by type, every URL live, dated and canonical", () => 
     else if (!existsSync(fileFor(u))) bad.push("missing " + u);
   }
   check("every sitemap URL is on the origin, dated and has a file", !bad.length, bad.slice(0, 5));
-  check("sitemaps hold the website and the guides", sitemapUrls.has(ORIGIN + "/") && sitemapUrls.has(ORIGIN + "/about.html") && sitemapUrls.has(ORIGIN + "/guides/") && sitemapUrls.size > 1000, sitemapUrls.size);
+  check("sitemaps hold the website and the guides", sitemapUrls.has(ORIGIN + "/") && sitemapUrls.has(ORIGIN + "/about") && sitemapUrls.has(ORIGIN + "/guides/") && sitemapUrls.size > 1000, sitemapUrls.size);
 });
 
 const data = JSON.parse(read("site/guides/data.json"));
@@ -81,7 +83,7 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("llms.txt states the real city count", t.includes(`${cov.cities} cities in ${cov.countries} countries`) && !/\b66 cities\b/.test(t), (t.match(/\d+ cities/g) || []).join(","));
   check("llms.txt states the real form count", t.includes(`${cov.official_forms} official forms`));
   const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map(m => m[1]);
-  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
+  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html").replace(/\/index\.html$/, "/"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
   check("llms.txt links are on the origin", !off.length, off.slice(0, 3));
   check("llms.txt links all resolve", !missing.length, missing.slice(0, 3));
   // What an AI agent is told Placetta costs (the MCP server's pricing tool) is the landing page's own price table.
@@ -89,7 +91,10 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("the landing page's price table was read", tiers.length >= 4 && tiers.some(x => x[1] === "Free"), JSON.stringify(tiers));
   check("the prices agents are told are the landing page's, row for row", tiers.every(([name, price]) => prices.includes(JSON.stringify(name)) && prices.includes(JSON.stringify(price))) && (prices.match(/"name": \[/g) || []).length === tiers.length, JSON.stringify(tiers));
   check("llms.txt and agents.txt say which MCP tools need no sign-in", /No sign-in for permit plans/.test(t) && /start_plan/.test(read("site/agents.txt")) && /"required": false/.test(read("site/.well-known/mcp/server-card.json")));
-  check("llms.txt links About, editorial policy and pricing", t.includes("/about.html") && t.includes("/editorial.html") && t.includes("## Pricing"));
+  check("llms.txt links About, editorial policy and pricing", t.includes(`(${ORIGIN}/about)`) && t.includes(`(${ORIGIN}/editorial)`) && t.includes("## Pricing"));
+  // the host takes 20,000 files and drops the guides' Markdown copies, so neither file names one (docs/LESSONS.md,
+  // 2026-12-18: every guide named a copy that answered 404)
+  check("llms.txt and agents.txt name no Markdown copy of a guide", !/\/guides\/[^)\s,]*\.md\b/.test(t) && !/\/guides\/[^)\s,]*\.md\b/.test(read("site/agents.txt")));
   check("llms-full.txt has the guides", full.split("\n### ").length > 100);
 });
 
@@ -124,6 +129,20 @@ function walk(d, out = []) { for (const f of readdirSync(d)) { const p = d + "/"
 const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f));
 const pages = new Map(files.map(f => [f, read(f)]));
 const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
+
+/* Cloudflare Pages answers /x.html with a 308 to /x. A canonical, hreflang, og:url, JSON-LD address or sitemap entry
+   that names the .html address points search and answer engines at a redirect: two signals that disagree, and hreflang
+   that doesn't land is dropped (docs/LESSONS.md, 2026-12-18; 16,000 pages named one for a week). */
+group("every address the engines read is the page itself, not a redirect", () => {
+  const SAME = new RegExp(ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[^\"'<>\\s)]*\\.html\\b");
+  const off = [...pages].filter(([, h]) => SAME.test(h)).map(([f]) => f);
+  check(`no page names an address on the site ending in .html (${pages.size} pages)`, !off.length, off.slice(0, 5));
+  const texts = ["site/llms.txt", "site/llms-full.txt", "site/agents.txt", "site/robots.txt", "site/sitemap.xml", "site/guides/urls.txt", ...readdirSync("site/sitemaps").map(f => "site/sitemaps/" + f)];
+  const offText = texts.filter(f => existsSync(f) && SAME.test(read(f)));
+  check("no sitemap, llms file or IndexNow list names one", !offText.length, offText);
+  check("an address ending in .html is still a page of its own (the links inside pages keep it)", existsSync(fileFor(ORIGIN + "/about")) && fileFor(ORIGIN + "/about") === "site/about.html" && urlFor("site/guides/index.html") === ORIGIN + "/guides/");
+  check("Vercel would answer at the same addresses (cleanUrls)", JSON.parse(read("vercel.json")).cleanUrls === true);
+});
 
 group(`every page (${files.length}): one h1, title, description, canonical, cards, JSON-LD, one origin`, () => {
   const bad = {};

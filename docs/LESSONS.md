@@ -13932,3 +13932,62 @@ that every letter on the five languages' hubs falls in a range of a face the sit
   a screenshot of a real page in it, before it ships.
 - Never trust the device's fallback for a language we publish in.
 
+## 2026-12-17: the plan gave every state the federal 20 days to report a new hire
+
+**What was wrong.** The plan's "New hire report" step said "within 20 days of each hire" for every US state but
+California and New York, from the federal page's first sentence ("Federal law requires employers to report basic
+information on new and rehired employees within 20 days of hire"). The same page, read again for the autonomy builder's
+item 30, goes on: "However, states are given the option of establishing reporting time frames that may be shorter than
+20 days." A state with a shorter count was told a later day than its own.
+
+**Why.** The proof held one sentence, and it was true; the sentence after it limited it. A quote proves what it says,
+not that nothing on the page narrows it.
+
+**The fix.** The federal step now says "within 20 days of each hire, or sooner where the state sets it", with the
+limiting sentence in the proof (src/newHireReport.ts SOONER, scripts/eval/proof-dump.ts `new-hire:sooner`). A date for
+one person (src/newHireReport.ts hireReports) comes only from the state's own sentence (California, New York, Texas,
+Washington, each read 2026-12-17), never from the federal one.
+
+**Rules.**
+- When a rule is taken from a federal or general page, read the page around the quote for "however", "unless" or
+  "may be shorter" before the rule is applied to every state.
+- A date counted for one person is counted from the narrowest sentence that binds them, and abstains where none was read.
+- A proof read for one feature doesn't date the landing's "re-read" line: the day the page shows counts the forms'
+  re-reads only (scripts/seo/build.mjs lastFormRead). The first `npm run seo` after these five reads moved it to Dec 17
+  though no form had been re-read; caught before the push by reading the diff it wrote.
+
+## 2026-12-18: for a week, every canonical, hreflang and sitemap entry named an address that answered with a redirect
+
+**What happened.** After the five languages went live, a check of the live pages found that
+`https://www.placetta.com/guides/de/marke-in-den-usa-anmelden.html`, the address the page's own canonical tag named,
+answered 308 to the same address without ".html". The same was true of all 16,037 canonicals, every hreflang
+alternate, every og:url and JSON-LD address, every sitemap entry, llms.txt, llms-full.txt and the IndexNow list. Each
+named the .html address. The same check found that every guide named a Markdown copy
+(`<link rel="alternate" type="text/markdown">`, and the Atom feed's entries) that answered 404, and that llms.txt and
+agents.txt sent agents to one as their example.
+
+**Why.** On 2026-12-12 the site moved from Vercel to Cloudflare Pages (the lessons above). Pages always serves
+/about.html as a 308 to /about, and /x/index.html as one to /x/. Vercel, as configured, served the .html address itself.
+The addresses the builds wrote were right for the old host and wrong for the new one. Nothing checked the live response
+of a canonical; test:seo checked that each canonical pointed at its own file, which it did. The 20,000-file limit on
+Pages made scripts/cloudflare-pages.mjs drop the guides' .md copies, but scripts/agent-ready.mjs had already written a
+link to each one. A canonical that redirects and hreflang that lands on a redirect are signals that disagree: Google picks
+one and drops hreflang that doesn't land on the page itself, so the five languages shipped the same day were the work
+most at risk.
+
+**The fix.** `prettyUrls` (scripts/seo/config.mjs) writes every address on the site the way the page answers at it, in
+the guides (build-guides.mts writes each page through it, after the page is dated, so no page's day moved), the website
+pages, sitemaps, llms files and urls.txt (scripts/seo/build.mjs, whose content hash now reads the addresses the same
+way and accepted the old hash once). Links inside pages keep their .html: each is one hop for a click, and the local
+servers the tests run serve files by name. vercel.json has `cleanUrls: true`, so a move back to Vercel answers at the
+same addresses. The guides get no Markdown copy and name none; llms.txt and agents.txt say where their full text is
+(llms-full.txt, guides/data.json). test:seo checks that no page, sitemap, llms file or IndexNow list names an address
+on the site ending in .html, that vercel.json has cleanUrls, and that neither llms.txt nor agents.txt names a guide's
+Markdown copy; agent-ready.test.mjs checks that a guide gets no copy and the feed names one only where it exists.
+
+**Rules.**
+- When the host changes, request a canonical, an hreflang alternate, a sitemap entry and a Markdown copy from the live
+  site once, with redirects off, and expect 200 from each.
+- An address the site gives to search engines or agents must answer 200 itself. A redirect is fine for a click, never
+  for a canonical, an alternate or a sitemap.
+- What one step removes (the Pages script's 20,000-file trim), nothing earlier may still link to.
