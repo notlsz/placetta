@@ -5,8 +5,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { handle, type Deps, type PlanRow, type ReferralRow } from "./logic.ts";
 // @ts-types="./plan.d.ts"
-import { preloadGazetteer, previewPlan, stateOf } from "./plan.js";
+import { agentOrder, agentQuote, orderRef, preloadGazetteer, previewPlan, stateOf } from "./plan.js";
 import { appOriginsSetting } from "../_shared/public_url.ts";
+import { sendEmail, systemMailReady } from "../_shared/email.ts";
 
 const URL_ = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/+$/, "");
 const admin = createClient(URL_, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
@@ -38,7 +39,29 @@ const deps: Deps = {
     return ((data as { org_name?: string } | null)?.org_name) ?? null;
   },
   appOrigin: origin,
+  quote: (input, today) => agentQuote(input, today),
+  order: (input, o) => agentOrder(input, o),
+  today: () => new Date().toISOString().slice(0, 10),
+  newRef: () => orderRef(crypto.getRandomValues(new Uint8Array(8))),
+  // Agents ordering for a business (docs/AGENT-COMMERCE.md). Off until AGENT_ORDERS=on.
+  ...(Deno.env.get("AGENT_ORDERS") === "on" ? { saveOrder } : {}),
 };
+
+async function saveOrder(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean> {
+  const { error } = await admin.from("plan_requests").insert(row);
+  if (error) { console.error("agent order", error.code ?? ""); return false; }
+  const env = (k: string) => Deno.env.get(k);
+  if (systemMailReady(env)) {
+    const a = row.answers as Record<string, unknown>, t = a.totals as Record<string, number>;
+    const text = [`${answer.order_ref}: ${row.company} wants ${row.industry} in ${row.market}, ${row.locations} store(s), billed ${a.billing}ly.`,
+      `Contact: ${a.contact_name ?? ""} <${row.email}>. Ordered by: ${a.agent ?? "an agent (no name given)"}.`, a.note ? `Note: ${a.note}` : "",
+      `Quote ${a.quote_id}: Placetta first year $${t.placetta_first_year_usd}, agency fees known $${t.agency_fees_known_usd}.`,
+      "Confirm with the contact before anything is filed. Row: plan_requests, source agent:api."].filter(Boolean).join("\n");
+    await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("INTENT_ALERT_TO") || "jim.lau@placetta.com"], subject: `Agent order ${answer.order_ref}: ${row.company}`, text }).catch(() => undefined);
+  }
+  console.log(`partner-api order ${answer.order_ref}`);
+  return true;
+}
 
 Deno.serve(async (req) => {
   try {
