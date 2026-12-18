@@ -138,6 +138,18 @@ Not done, and why:
 
 Score against the companies in docs/COMPARE-ALL.md: on the page 9.4, being found still 2 until the engines index it.
 
+### Same day: every address the engines read now answers 200 itself
+
+Checking the live pages after the push found the biggest technical fault the site had. Since the move to Cloudflare
+Pages (2026-12-12), every `.html` address answers 308 to the same address without it. Every canonical, hreflang
+alternate, og:url, JSON-LD address, sitemap entry, llms.txt and llms-full.txt line and IndexNow URL still named the
+`.html` one, 16,000 pages of them. Google reads a canonical that redirects as a conflicting signal and drops hreflang that
+lands on a redirect, so the five languages above were the work most at risk. The guides also named Markdown copies the
+host had dropped (404). All fixed (docs/LESSONS.md, 2026-12-18, and the test in test:seo that keeps it so). What follows
+for us: Search Console will show the old addresses as "Page with redirect" for a few weeks while it re-crawls; that is
+the old entries leaving, not a new fault. Internal links still carry `.html` (one hop for a click); moving them is the
+next technical step once the local test servers serve extensionless addresses.
+
 ## What waits on the founder
 
 1. Google Search Console and Bing Webmaster Tools: add `https://www.placetta.com`, choose the HTML tag method, paste
@@ -178,6 +190,7 @@ Score against the companies in docs/COMPARE-ALL.md: on the page 9.4, being found
   the companies in docs/COMPARE-ALL.md: what is on the page 9, being found 2.
 - 2026-12-07 (evening): Traditional Chinese pages shipped (above). Search Console verified by DNS; Bing Webmaster Tools being set up. Ranked list of 45 directories and listings with submission copy: /mnt/project-files/seo/listings.md (the project's shared folder, not the repo).
 - 2026-12-18: German, French, Greek, Italian and Spanish answers (50 pages) with reciprocal hreflang and their own sitemap; a trademark answer; Greek in the app; Inter's greek face served. Score: on the page 9.4, being found 2.
+- 2026-12-18 (later): every canonical, hreflang, sitemap and llms address now the page itself (no .html, which redirects on Cloudflare Pages); the guides' dead Markdown links removed. Score unchanged on the page; being found should no longer be held back by mixed signals.
 - 2026-12-17: re-measured (above): still not found for the brand or a head query. On the page: a hub for every state,
   60 state pages where the state licenses the business, the fee total nobody owes removed, form titles rewritten.
   Decided against self-ranked "best of" pages, with the evidence. Score: on the page 9.3, being found 2.
