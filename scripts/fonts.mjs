@@ -9,8 +9,8 @@
    - site/fonts/files/*.woff2   only the weights and subsets used: latin and latin-ext, plus the Chinese chunks of the
                                 SC fonts, and Inter's greek for the Greek guides (/guides/el/, 2026-12-18: without it a
                                 Greek page drew its accents apart from their letters on a device whose fallback font
-                                lacks them). No woff, no cyrillic or vietnamese; a page fetches the greek file only when it
-                                shows a Greek letter.
+                                lacks them). Inter's cyrillic and vietnamese and Newsreader's vietnamese for the Russian and Vietnamese guides (2026-12-18). No woff;
+                                a page fetches one of these files only when it shows one of its letters.
    - site/fonts/LICENSES/       each family's SIL Open Font License, as the license asks
 
    Pages link it with <link rel="stylesheet" href="/fonts/fonts.css">. The family names are the ones the pages' CSS
@@ -27,8 +27,8 @@ export const FAMILIES = [
   { name: "Noto Serif SC", pkg: "@fontsource/noto-serif-sc", css: ["400.css", "500.css"], zh: true },
   { name: "IBM Plex Mono", pkg: "@fontsource/ibm-plex-mono", css: ["400.css", "500.css"] },
 ];
-/** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]), and Inter's greek. */
-const KEEP = (subset, family) => subset === "latin" || subset === "latin-ext" || /^\[\d+\]$/.test(subset) || (subset === "greek" && family === "Inter");
+/** A face is kept when its subset is latin, latin-ext, or one of the numbered Chinese chunks ([0] to [119]), Inter's greek, cyrillic and vietnamese, and Newsreader's vietnamese. */
+const KEEP = (subset, family) => subset === "latin" || subset === "latin-ext" || /^\[\d+\]$/.test(subset) || (subset === "greek" && family === "Inter") || ((subset === "cyrillic" || subset === "vietnamese") && family === "Inter") || (subset === "vietnamese" && family === "Newsreader");
 
 const OUT = "site/fonts", FILES = join(OUT, "files"), LIC = join(OUT, "LICENSES");
 const CHECK = process.argv.includes("--check");
