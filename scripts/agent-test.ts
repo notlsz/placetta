@@ -4883,6 +4883,23 @@ console.log("\n# One store or one license opened by its name, with no model call
   // the kind of license alone names none
   is("show me my permit", null);
   is("打开许可证", null);
+  // a job not on the hand-typed list, a new one, or a second clause after the look: hers, never just the drawer
+  // (bug hunt 2026-12-17 20:40: each of these opened the drawer and dropped the job)
+  is("open a new seller's permit", null);
+  is("open a new store in Flushing", null);
+  is("show me the health permit and replace it", null);
+  is("open my seller's permit and add the new address", null);
+  is("show me the sign permit at flushing and upload the photo", null);
+  is("show me the flushing store, then close it", null);
+  is("go to the flushing store and deactivate it", null);
+  is("去注销圣何塞店的卫生许可", null);
+  is("去註銷聖何塞店嘅衛生許可", null);
+  is("去变更圣何塞店的卫生许可", null);
+  is("撤回圣何塞店的卫生许可看看", null);
+  is("查看并上传法拉盛店的招牌许可", null);
+  is("去开一家新的法拉盛店", null);
+  // a name with a comma in it is still only a name
+  is("open Flushing, Main St", "store:flushing");
 }
 
 console.log("\n# A turn cut off at the length limit is asked again with room, once (src/serverRun.ts ROOMY_TOKENS)");

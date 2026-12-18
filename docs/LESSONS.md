@@ -14051,3 +14051,77 @@ bookstore), and "office" is no office before supplies, products, equipment, furn
 **Rules.**
 - A need is read from what the business does, not from one word for where it sits; test both ways, a trade that never
   says the word and a shop whose goods carry it.
+
+## 2026-12-17 (bug hunt): the owner's drive searched in English for papers named in Chinese
+
+**What happened.** b09955fac has Odelia look in the owner's Google Drive or Dropbox for a paper an agency asks for
+before she asks the owner. The words it searched for (`DRIVE_WORDS` in supabase/functions/_shared/asks.ts) were English
+only, though the test a found file must pass (`KINDS[].doc`) already reads 保险, 平面图 and 营业执照. A Flushing owner's
+保险单_法拉盛店.pdf was never searched for, so the owner was asked for a paper sitting in their own drive. And the kinds read
+Simplified only: a Taiwan or Hong Kong owner's 保險證明.pdf, 平面圖.pdf or 營業執照.jpg answered nothing, in the drive or
+in Documents.
+
+**Why.** The same mistake as the money words (2026-12-10) and the Traditional guards (2026-12-07): a new word list was
+written in the language its author pictured, beside a reader that already knew more. The search and the test that
+follows it were two lists of one thing.
+
+**The fix.** `DRIVE_ZH` gives each kind its Chinese names, Simplified and Traditional, searched after the English ones;
+`simp` reads Traditional characters as Simplified wherever a paper's kind is read (the ask, a file's name, its label).
+
+**Rules.**
+- A search that feeds a test searches for every word the test accepts, in every language and script the test reads.
+- Chinese read anywhere is read in both scripts.
+## 2026-12-17: "open a new seller's permit" opened the old one, and "show me it and replace it" dropped the job (bug hunt)
+
+**What happened.** The open-by-name push (c252d8d7b, src/openThing.ts) answers a request to see a license or a store at
+once, with no model call, unless a job is named in it. Its jobs were a hand-typed list, so "open a new seller's permit"
+and "open a new store in Flushing" opened the existing ones, "show me the health permit and replace it", "open my
+seller's permit and add the new address", "show me the sign permit at flushing and upload the photo" and "go to the
+flushing store and deactivate it" opened the drawer and said "Here", and in Chinese 注销, 註銷, 变更, 撤回 and 上传
+(去注销圣何塞店的卫生许可, 查看并上传法拉盛店的招牌许可) did the same. The owner was told "Here" and the job was never started.
+
+**Why.** "Only a look" was decided by the absence of known job words, so every job word the writer didn't think of
+counted as a look, and nothing read the rest of the sentence after the thing was named.
+
+**The fix.** thingAsk adds the missing job words in English and Chinese (close, transfer, replace, upload, add,
+deactivate, start, schedule, share, 注销, 变更, 撤回, 上传, 转让, 停用 and more), reads "a new", "another", 新开, 开一家 as
+a new one (hers), and once the workspace's own names are taken out (so "Beer and wine license" and "Flushing, Main St"
+stay names) any second clause ("and", "then", a comma, 并, 然后, 顺便) is more than a look and stays hers.
+
+**Rule.** A shortcut that skips the model is decided by what the request is (a look, and nothing after it), never only
+by the absence of words on a list; when in doubt it is hers, and its tests carry jobs that are on no list.
+## 2026-12-18: a Toronto store was told California's new hire deadline
+
+**What happened.** Found by the bug hunt the morning after it shipped (67566e9be), before any owner abroad used it.
+`workState` (src/newHireReport.ts) took the first two-letter code `placesOf` gave for each store's address as its US
+state. Abroad, `placesOf` gives the country's code first, so a store in Toronto or Vancouver read as California and
+its crew got "New hire reports to EDD's New Employee Registry, 20 days from each start"; a San Jose store beside a
+Toronto one read as one state; Medellín read as Colorado and Berlin as Delaware, waiting for the day those states'
+sentences are read.
+
+**Why.** The 2026-12-07 lesson (California's filings read "Canada, national"), met again in new code: US state codes and
+ISO country codes share one space, and a new reader picked "a two-letter code that isn't US" without asking which
+standard it came from. The place readers already written guard it (`placeState` in src/live.ts reads a state only after
+"US"; src/answer.ts checks `abroad`); this one was written fresh beside them.
+
+**Rules.**
+- A two-letter code from `placesOf` is a US state only when the list starts with "US". Read it the way `placeState`
+  does, or call that.
+- A new reader of places is tested with one address abroad whose country code is a state's (Toronto, Berlin).
+## 2026-12-18: "no live music" counted only in English and Simplified Chinese
+
+What happened: a business's own words that say it has no live music (`noShows`, src/plan/preview.ts) were read only as
+"no/without live music" in English and 不/无/没有 in Simplified Chinese. "Restaurante sin música en vivo", "we don't have
+live music", "without any live music", "never live music", "live music: none" and 沒有現場音樂 put Los Angeles's Police
+Commission entertainment permit ($789) in the plan from the very words that said none (the Spanish one because "música en
+vivo" is a show word and "sin" wasn't a "no"). And "sans musique live", "keine Livemusik", "senza musica dal vivo", "sem
+música ao vivo", ライブ演奏なし, 라이브 음악 없음 and "không có nhạc sống" weren't read as none, so today's push that adds
+the permit when Google Business Profile lists "Live music" (src/plan/showsStep.ts) let the app outweigh the owner. The
+other way, "Restaurant with live music, no DJs" read as none and got no permit.
+
+Why: the words that turn a reader off were written for two languages while the words that turn it on had a third, and a
+"no" anywhere was read as a "no" to every show. simp() doesn't fold 沒 to 没, so Traditional "沒有" never matched either.
+
+Rule: a "none" reader covers every language its "some" reader (and every app that feeds it) can meet, and both the
+contracted and the listed forms ("don't have", "X: none"); what is left once the denied words are read out decides
+("no DJs" beside live music isn't none). Don't count on simp() for every Traditional character: write both.
