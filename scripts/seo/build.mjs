@@ -214,7 +214,7 @@ const HERO_FONT = JSON.parse(readFileSync("site/fonts/hero/hero.json", "utf8"));
 const HERO_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/${HERO_FONT.file}" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
-const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
+const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
   // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
   // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
