@@ -10,7 +10,6 @@ import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
 import { DECLARES, SILENT } from "../../src/forms/esign";
 import { BILLED_LATER } from "../../src/forms/billLater";
-import { HIRE_REPORT, SOONER } from "../../src/newHireReport";
 import { ACCOUNT_READS, NJ_FORMATION_OPEN } from "../../supabase/functions/file/accounts";
 const out: { id: string; read: string; quote: string; lacks?: string }[] = [];
 for (const f of FORMS) if (f.proof) out.push({ id: f.id, read: f.proof.read, quote: f.proof.quote });
@@ -22,9 +21,6 @@ for (const [id, d] of Object.entries(DECLARES)) out.push({ id: `declares:${id}`,
 for (const [id, d] of Object.entries(SILENT)) out.push({ id: `silent:${id}`, read: d.says.read, quote: d.says.quote, lacks: d.lacks });
 // that sending one pays nothing: the agency bills its fee afterwards (src/forms/billLater.ts)
 for (const [id, d] of Object.entries(BILLED_LATER)) out.push({ id: `billed-later:${id}`, read: d.read, quote: d.quote });
-// each state's count for a new hire's report, and why no other state gets the federal one (src/newHireReport.ts)
-for (const [st, d] of Object.entries(HIRE_REPORT)) out.push({ id: `new-hire:${st}`, read: d.read, quote: d.quote });
-out.push({ id: "new-hire:sooner", read: SOONER.read, quote: SOONER.quote });
 // who makes a portal's account, or that it files without one (supabase/functions/file/accounts.ts)
 for (const [k, d] of Object.entries({ ...ACCOUNT_READS, "nj-formation-open": NJ_FORMATION_OPEN })) out.push({ id: `account:${k}`, read: d.read, quote: d.quote });
 // the company filings' processing times, expedite tiers, agent rules and reports (src/forms/entities.ts)

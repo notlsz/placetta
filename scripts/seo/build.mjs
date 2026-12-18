@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -60,12 +60,9 @@ const setAttr = (tagHtml, name, value) => (new RegExp(`\\s${name}="[^"]*"`).test
 const DATES_FILE = "scripts/seo/dates.json";
 const DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 const NEXT = {};
-// hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
-// doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
 const dated = (path, html) => {
-  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""));
-  const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
-  const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
+  const h = createHash("sha256").update(hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""))).digest("hex").slice(0, 16);
+  const prev = DATES[path], d = prev && prev.h === h ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
 
 /* ------------------------------------------------------------ shared head */
@@ -122,9 +119,7 @@ function fillDiv(html, open, inner) {
 /** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
 /** The latest day a license fact was read at its source. The visa library's sentences (ids "visa:…") are read on their
  *  own days and don't move this date: the page says when the forms were last re-read, so it counts only them. */
-// A sentence read for one feature alone (the new hire counts, "new-hire:…", src/newHireReport.ts) is no re-read of the
-// forms either: on 2026-12-17 five of them, read on their own, moved the page's "re-read Dec 16" to Dec 17.
-function lastFormRead(log) { return log.filter(r => !/^(visa|major|new-hire):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
+function lastFormRead(log) { return log.filter(r => !/^(visa|major):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
 function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
@@ -214,7 +209,7 @@ const HERO_FONT = JSON.parse(readFileSync("site/fonts/hero/hero.json", "utf8"));
 const HERO_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/${HERO_FONT.file}" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
-const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
+const LANDING_TITLE = { en: "Placetta: licenses, permits and registrations to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
 {
   // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
   // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
@@ -1145,11 +1140,26 @@ const visaThanks = l => {
 <h1>${zh ? "订单已收到" : "Your visa order is in"}</h1>
 <p class="vt-lead" data-status role="status">${zh ? "正在确认付款" : "Confirming your payment"}</p>
 <dl class="vt-order" hidden><div><dt>${zh ? "订单号" : "Order"}</dt><dd data-ref></dd></div><div><dt>${zh ? "行程" : "Trip"}</dt><dd data-trip></dd></div><div><dt>${zh ? "服务" : "Service"}</dt><dd data-what></dd></div><div><dt>${zh ? "备好日期" : "Ready by"}</dt><dd data-due></dd></div><div><dt>${zh ? "已付" : "Paid"}</dt><dd data-paid></dd></div></dl>
+<form class="vt-form" data-trip-form hidden novalidate>
+<h2 class="vt-h2">${zh ? "一分钟，告诉我们你的行程" : "One minute: your trip"}</h2>
+<p class="vt-note">${zh ? "填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。" : "Odelia starts the moment you send it, with no email back and forth. Your passport number you type on the government's site yourself; we never ask for it."}</p>
+<label class="vt-f vt-f-wide"><span>${zh ? "姓名（与护照一致）" : "Full name, as on your passport"}</span><input name="name" autocomplete="name" required maxlength="120"></label>
+<label class="vt-f"><span>${zh ? "出生日期" : "Date of birth"}</span><input name="born" type="date" autocomplete="bday" required></label>
+<label class="vt-f"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone (WhatsApp or WeChat is fine)"}</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+<label class="vt-f"><span>${zh ? "入境日期" : "Arriving"}</span><input name="arrive" type="date" required></label>
+<label class="vt-f"><span>${zh ? "离境日期" : "Leaving"}</span><input name="leave" type="date"></label>
+<label class="vt-f"><span>${zh ? "出行目的" : "Why you're going"}</span><select name="purpose" required><option value="tourism">${zh ? "旅游" : "Tourism"}</option><option value="business">${zh ? "商务" : "Business"}</option><option value="family">${zh ? "探亲访友" : "Visiting family or friends"}</option><option value="transit">${zh ? "过境" : "Transit"}</option><option value="study">${zh ? "短期学习" : "Short study"}</option><option value="other">${zh ? "其他" : "Other"}</option></select></label>
+<label class="vt-f"><span>${zh ? "住在哪里（酒店或城市）" : "Where you'll stay (hotel or city)"}</span><input name="stay" required maxlength="200"></label>
+<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的（选填）" : "Anything else (optional)"}</span><input name="note" maxlength="500"></label>
+<p class="vt-err" data-trip-err role="alert" hidden></p>
+<button class="vt-go" type="submit">${zh ? "开始办理" : "Start my visa"}</button>
+</form>
+<p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
 <h2 class="vt-h2">${zh ? "接下来" : "What happens next"}</h2>
 <ol class="vt-steps">
-<li><b>1</b><p>${zh ? "Odelia 今天开始，使用该国政府的官方表格。" : "Odelia starts today, on the government's own form."}</p></li>
-<li><b>2</b><p>${zh ? "一个工作日内，团队会写信向你了解表格所需的行程信息。护照号码由你自己在政府网站填写，我们从不索要。" : "Within one business day the team writes to you for the trip details the form asks for. Your passport number you type on the government's site yourself; we never ask for it."}</p></li>
-<li><b>3</b><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, your fee comes back in full."}</p></li>
+<li><b>1</b><p>${zh ? "告诉我们你的行程（上方，一分钟）。" : "Tell us your trip, above. One minute."}</p></li>
+<li><b>2</b><p>${zh ? "Odelia 立刻开始，使用该国政府的官方表格。" : "Odelia starts at once, on the government's own form."}</p></li>
+<li><b>3</b><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, the fee comes back in full."}</p></li>
 </ol>
 <p class="vt-help">${zh ? "有问题？写信至 support@placetta.com，并附上订单号。" : "Questions? Write to support@placetta.com with your order number."}</p>
 </div>`;
@@ -1316,11 +1326,9 @@ put("site/sitemaps/pages.xml", pagesXml);
 const maps = [...new Set(["pages.xml", ...readdirSync("site/sitemaps").filter(f => f.endsWith(".xml"))])].sort();
 const lastOf = f => { const x = f === "pages.xml" ? pagesXml : readFileSync("site/sitemaps/" + f, "utf8"); return [...x.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m => m[1]).sort().pop() ?? TODAY; };
 put("site/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${maps.map(f => `<sitemap><loc>${ORIGIN}/sitemaps/${f}</loc><lastmod>${lastOf(f)}</lastmod></sitemap>`).join("\n")}\n</sitemapindex>\n`);
-// Daum (Korea) verifies site ownership from this comment at the bottom of robots.txt (Dec 2026)
-const DAUM = "#DaumWebMasterTool:61d8c8ddf79117b32cb13cea98f4c208b6b1cf208770d5b98fca6edcd04c1157:51hRLgTJBLVdxbR1mhmmuw==";
 // search engines and AI answer engines are welcome on the website and the guides; the app stays private
 const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Baiduspider", "Bytespider", "Sogou web spider", "360Spider", "YisouSpider", "YandexBot", "DuckDuckBot", "meta-externalagent", "MistralAI-User", "cohere-ai", "Amazonbot", "DuckAssistBot", "PetalBot", "Yeti", "Google-CloudVertexBot"];
-put("site/robots.txt", `${bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /app/\n`).join("\n")}\nUser-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${ORIGIN}/sitemap.xml\n\n${DAUM}\n`);
+put("site/robots.txt", `${bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /app/\n`).join("\n")}\nUser-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 const helpLinks = [...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => { const h = out.get(f); return `- [${strip((h.match(/<title>([^<]*)</) ?? [, ""])[1]).replace(/ \| Placetta Help Center$/, "")}](${ORIGIN}${f.slice(4).replace(/index\.html$/, "")})`; });
 put("site/llms.txt", `# Placetta
 
@@ -1349,7 +1357,7 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [Structured data for all guides](${ORIGIN}/guides/data.json)
 
 ## For agents
-Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
+Every page has a Markdown copy at the same address ending in .md: [${ORIGIN}/index.md](${ORIGIN}/index.md), [a city guide](${ORIGIN}/guides/new-york-city/milk-tea-shop.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md).
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
@@ -1407,16 +1415,6 @@ for (const f of readdirSync("site", { recursive: true }).map(String).filter(f =>
   if (/<html[^>]*\slang="zh/.test(next) && !next.includes('href="/fonts/fonts-zh.css"')) next = next.replace('<link rel="stylesheet" href="/fonts/fonts.css">', '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/fonts/fonts-zh.css">');
   if (next !== cur) put(f, next);
 }
-
-/* ------------------------------------------------------------ every address on the site as the page answers at it
-   (scripts/seo/config.mjs, prettyUrls): the pages this build wrote and every other page, sitemap and text file of the
-   website. The guides write theirs (build-guides.mts); the app is not the website. */
-const WEB = f => /^site\/(?!guides\/|app\/|vendor\/).*\.(html|xml|txt)$/.test(f) && !/^site\/sitemaps\/guides-/.test(f);
-for (const f of readdirSync("site", { recursive: true }).map(String).map(f => "site/" + f).filter(WEB)) if (!out.has(f) && statSync(f).isFile()) {
-  const cur = readFileSync(f, "utf8"), next = prettyUrls(cur);
-  if (next !== cur) put(f, next);
-}
-for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];
