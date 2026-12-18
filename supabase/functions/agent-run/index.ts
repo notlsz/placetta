@@ -49,7 +49,7 @@ import { mailBody, replySubject, sendMail as sendOdeliaMail } from "../_shared/m
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
 // @ts-types="./agent.d.ts"
-import { asEarlierRead, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
+import { asEarlierRead, goneIds, proposalsToday, fixLessons, lessonVerdicts, agencyKey, chipsOf, CLASSIFIER_SYSTEM, classifierPrompt, parseClassifier, type ToolLog, DISTILL_SYSTEM, distillPrompt, filingEvidence, type FilingRow, finishWork, keepRecall, type Lesson, lessonKeys, lessonsBrief, type MemoryBook, normalizeState, parseDistill, rank, type Recall, recallFrom, runEvidence, runRounds, startState, stampFilings, stripState, worthLearning, type Reply, type RunState, type Services, type Step } from "./agent.js";
 import { mayEmail, reachOf, wantsTexts } from "../_shared/reach.ts";
 import { updateChannel } from "../_shared/deliver.ts";
 import { APPROVE_SAY, approvalAsk } from "../_shared/text_approval.ts";
@@ -621,6 +621,14 @@ export async function learnFromRun(run: Run, w: Workspace, st: RunState, reply: 
     // second business on it, whatever each called the licence (asEarlierRead)
     const props = proposalsToday(w), earlier = props.length ? await proposalsAt([...new Set(props.map((n) => n.key))]) : [];
     for (const n of props.map((p) => asEarlierRead(p, earlier))) await admin.rpc("lesson_add", { p_ws: run.workspace_id, p_kind: n.kind, p_key: n.key, p_en: n.text.en, p_zh: n.text.zh, p_url: n.source_url ?? null, p_official: n.official });
+    // a lead this run handed on and then read on its page, the sentence gone (src/licenses/leadCheck.ts): one vote
+    // against that proposal, so the next business there isn't sent to it (leadsFrom drops it at as many against as for)
+    const reads = ((st as { leadReads?: { keys: string[]; page: string; page_said: string; gone: boolean }[] }).leadReads ?? []).filter((r) => r.gone);
+    if (reads.length) {
+      const gone = goneIds(reads, await proposalsAt([...new Set(reads.flatMap((r) => r.keys))]));
+      for (const id of gone) await admin.rpc("lesson_vote", { p_lesson: id, p_ws: run.workspace_id, p_vote: -1 });
+      if (gone.length) console.log("leads gone", run.id, gone.length);
+    }
     const ev = runEvidence(w, { started: String(st.started ?? run.heartbeat_at), reply: reply.text.map((t) => t.en).join("\n"), sources: (st.sources ?? []) as { url: string; title?: string }[], asked: String(st.request ?? run.prompt) });
     if (!worthLearning(ev)) return;
     await distill(run.workspace_id, w, ev, lessonKeys(w), { uid: run.created_by, spent: 0 });

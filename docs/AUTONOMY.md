@@ -214,11 +214,10 @@ item in a row on one axis, one focus per screen).
     place at all, hands on the network's leads for it the way license_rules does, as pages to re-read that day; and a
     permit read on its agency's page is saved as kind license with its sentence, so it becomes the next business's lead.
     Several cities at once is item 69.)
-32. A lead whose page changed: when the next business re-reads a lead's page and the sentence is no longer there, nothing
-    tells the network, so the lead is handed to every later business in that city until the watch run reaches it. Let
-    her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
-    agent-run's lesson_vote), so a lead one read disproved stops being handed on (leadsFrom already drops one with as
-    many contradictions as confirmations).
+32. (Done 2026-12-18 09:00 UTC: each lead find_official_forms or license_rules hands on is held against the pages
+    web_fetch reads later in the same run (src/licenses/leadCheck.ts, src/serverRun.ts); a page read whole as text
+    without the sentence is one vote against that proposal when the run ends (agent-run learnFromRun, lesson_vote -1),
+    and leadsFrom stops handing it on. No model decides it. A lead page that is a PDF is item 71.)
 33. An office that isn't a shop: "Consulting business" and "Accounting firm" in San Francisco are read as retail
     (segment retail, no office flag), so their plans get the formula retail affidavit, the tenant improvement permit and
     the sign permit a storefront takes; "Law office" is read as an office and gets none. Formula retail's own list
@@ -371,8 +370,31 @@ item in a row on one axis, one focus per screen).
     the earlier proposal (asEarlierRead), but the lead itself doesn't say how many businesses read it in words the owner
     sees. Let the plan's research line say "another business read this page on <day>" only after her own re-read today,
     so the owner knows where it came from without a new screen.
+71. A lead page that is a PDF: web_fetch returns a PDF as base64, so leadCheck can't search it and a changed PDF lead is
+    never voted against. Read its text with the same reader the forms use (src/agentCore.ts pdfPages, or pdf.js on the
+    server) before the check, and keep "unsure" for a scanned page with no text layer.
+72. A lead page that moved: a fetch that answers with another address (a redirect to the city's new site) is "unsure"
+    today, because the read is of another page. Follow the redirect's own page: when it holds the sentence, save the
+    new address as the proposal's page (lesson_add with the new source_url), so the next business opens the page that
+    answers, not a redirect.
 
 ## Log
+- 2026-12-18 09:00 UTC (Dec 18 4am, Eastern), autonomy builder: a lead whose page no longer says it stops being handed on
+  (item 32; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a
+  key or a page that opens). A lead another business read (find_official_forms, license_rules) was re-read by the next
+  business, and when the sentence was gone nothing told the network, so every later business in that city was sent to
+  the same stale page until the watch run reached it. Now the server's loop keeps the leads it hands on and holds each
+  against the pages web_fetch reads after it in the same run, on every turn; a page read whole, as text, without the
+  sentence (not a PDF, an error, a bot wall, a stub or a page cut at the fetch's limit) is one vote against that
+  proposal when the run ends, from a business that shares learning, and leadsFrom drops it. Before: 0 votes from a
+  re-read, so a disproved lead went to every later business there. After: the first business whose read finds it gone
+  takes it off the next one's list. No agency fact stated. Tests: 44 checks in test:agent (pure, wiring, and a run on
+  runRounds whose last turn fetches the page), 5 failing without the change; the first wiring missed a fetch on the
+  run's last turn, caught by that run (docs/LESSONS.md, same day). agent-run stood 2 KB under its 4.6 MB line and
+  this put it 1.2 KB over, so Los Angeles's, Texas's and Houston's 21 rows moved unchanged from registry.ts to
+  src/forms/la-tx.ts, which packs: 13 KB under, the library's JSON hashed the same. No screen touched. Score 9.5: Harvey's and Legora's
+  shared research marks a source superseded the moment a lawyer's check finds it changed, which this now does for
+  leads; a PDF lead and a moved page are items 71 and 72.
 - 2026-12-18 05:00 UTC (Dec 18 midnight, Eastern), autonomy builder: a permit researched once is the next business's
   starting page (item 31; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the
   founder, a key or a page that opens). find_official_forms in a place whose local permits the library doesn't hold

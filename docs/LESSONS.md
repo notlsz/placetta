@@ -13991,3 +13991,24 @@ Markdown copy; agent-ready.test.mjs checks that a guide gets no copy and the fee
 - An address the site gives to search engines or agents must answer 200 itself. A redirect is fine for a click, never
   for a canonical, an alternate or a sitemap.
 - What one step removes (the Pages script's 20,000-file trim), nothing earlier may still link to.
+
+## 2026-12-18: a check on what the model read ran only on turns that called a tool
+
+**What was wrong.** The autonomy builder's item 32 holds each lead the run handed on against the pages web_fetch read
+after it. The first wiring read the turn where the server pushes a tool-calling turn into the conversation, so a turn
+that fetched the page and then ended the run ("Fresno's page no longer says that") was never read, and that is the turn
+that most often carries the finding. The pure checks passed; the end-to-end test on runRounds read 0 leads of 1. Caught
+before the push.
+
+**Why.** runRounds handles a model turn on three paths (paused, ended, called tools), and only the last one pushes the
+turn at that spot. A hook placed at a push looks like "after each turn" and isn't.
+
+**The fix.** The read sits with the other reads of the vendor's server-tool blocks (scanServerResults, usedInBlocks),
+which run on every turn before the paths split (src/serverRun.ts). scripts/registry-proposal-test.ts runs a two-turn
+run on runRounds whose second turn fetches the page and ends, and expects the lead found gone (and standing when the
+page still says it).
+
+**Rules.**
+- Anything that reads what a model turn holds (fetched pages, citations, search results) goes where every turn passes,
+  beside scanServerResults, never beside one path's push.
+- Test it with a run whose reading turn is its last.

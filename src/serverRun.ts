@@ -46,6 +46,7 @@ import { usedFor } from "./odeliaMemory/retrieve";
 import { addCall, cacheUse, emptyStats, type CacheStats } from "./odeliaMemory/cache";
 import { shape } from "./odeliaMemory/processors";
 import { pairServerTools } from "./serverTools";
+import { handedLeads, readLeads, type Handed, type LeadRead } from "./licenses/leadCheck";
 
 /* ------------------------------------------------------------------ *
  * The agent's tool loop as the server runs it: the same tools and
@@ -131,6 +132,9 @@ export type RunState = {
   toolGroups?: string[];
   /** The trace (src/trace.ts): each model call and tool call, when, how long, tokens, cache and price. */
   trace?: Span[];
+  /** The network's leads this run handed on, and what its own later page reads found of each (src/licenses/leadCheck.ts):
+   *  a sentence gone from its page is a vote against that lead when the run ends. */
+  leadsHanded?: Handed[]; leadReads?: LeadRead[];
 };
 
 const MAX_ROUNDS = 16;
@@ -705,6 +709,9 @@ async function roundsLoop(o: {
       for (const c of data.content) for (const ci of c.citations ?? []) if (ci.url && !sources.has(ci.url)) sources.set(ci.url, { url: ci.url, title: ci.title || ci.url });
       st.sources = [...sources.values()];
       addUsed(st.used ??= [], usedInBlocks(data.content));
+      // a lead handed on earlier in this run, read again on its page in this turn, whatever the turn does next: still
+      // there, or gone (item 32; a turn that ends the run is read too, as the turn that says the page changed often is)
+      if (st.leadsHanded?.length) try { st.leadReads = readLeads(st.leadsHanded, data.content, st.leadReads); } catch { /* never breaks a run */ }
       const text = data.content.filter(c => c.type === "text").map(c => c.text).join("");
       if (text) { st.text += (st.text ? "\n\n" : "") + text; o.draft?.(safeOut(clean(st.text.slice(made.lastToolAt)))); }
       if (data.stop_reason === "pause_turn") { st.messages.push({ role: "assistant", content: data.content }); continue; }
@@ -754,6 +761,7 @@ async function roundsLoop(o: {
             if (line) { instantShown = true; o.draft(line); }
           }
           if (!r.is_error) addUsed(st.used ??= [], usedBy(name, input, r.content, o.ws()));
+          if (!r.is_error) try { const h = handedLeads(name, input, String(r.content ?? ""), o.ws()); if (h.length) st.leadsHanded = [...(st.leadsHanded ?? []), ...h].slice(-12); } catch { /* never breaks a run */ }
           const note = r.is_error ? null : channelNote(from, name);
           const said = r.is_error ? withNextPath(name, String(r.content ?? "")) : r.content;
           out = (note ? { ...r, content: `${said}\n\nNote: ${note}` } : { ...r, content: said }) as unknown as Record<string, unknown>;

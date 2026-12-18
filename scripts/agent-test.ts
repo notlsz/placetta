@@ -4623,7 +4623,7 @@ await autopilotTests(ok, eq);
 voiceApproveTests(ok, eq);
 await voiceUndoTests(ok, eq);
 await voiceStopTests(ok, eq);
-registryProposalTests(ok, eq);
+await registryProposalTests(ok, eq);
 await agentAuthorityTests(ok, eq);
 vellumTests(ok, eq);
 await textApproveTests(ok, eq);
