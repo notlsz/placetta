@@ -13932,3 +13932,26 @@ that every letter on the five languages' hubs falls in a range of a face the sit
   a screenshot of a real page in it, before it ships.
 - Never trust the device's fallback for a language we publish in.
 
+## 2026-12-17: the plan gave every state the federal 20 days to report a new hire
+
+**What was wrong.** The plan's "New hire report" step said "within 20 days of each hire" for every US state but
+California and New York, from the federal page's first sentence ("Federal law requires employers to report basic
+information on new and rehired employees within 20 days of hire"). The same page, read again for the autonomy builder's
+item 30, goes on: "However, states are given the option of establishing reporting time frames that may be shorter than
+20 days." A state with a shorter count was told a later day than its own.
+
+**Why.** The proof held one sentence, and it was true; the sentence after it limited it. A quote proves what it says,
+not that nothing on the page narrows it.
+
+**The fix.** The federal step now says "within 20 days of each hire, or sooner where the state sets it", with the
+limiting sentence in the proof (src/newHireReport.ts SOONER, scripts/eval/proof-dump.ts `new-hire:sooner`). A date for
+one person (src/newHireReport.ts hireReports) comes only from the state's own sentence (California, New York, Texas,
+Washington, each read 2026-12-17), never from the federal one.
+
+**Rules.**
+- When a rule is taken from a federal or general page, read the page around the quote for "however", "unless" or
+  "may be shorter" before the rule is applied to every state.
+- A date counted for one person is counted from the narrowest sentence that binds them, and abstains where none was read.
+- A proof read for one feature doesn't date the landing's "re-read" line: the day the page shows counts the forms'
+  re-reads only (scripts/seo/build.mjs lastFormRead). The first `npm run seo` after these five reads moved it to Dec 17
+  though no form had been re-read; caught before the push by reading the diff it wrote.
