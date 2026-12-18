@@ -1,0 +1,107 @@
+/* Odelia's Tasks (src/TasksPanel.tsx): Claude Duet's task list, in Placetta's paper and ink.
+   One column of rows with no rules between them: a row is its icon, what it is, one line of where it stands, and a
+   button only when the owner has something to do. Everything on a row sits on one centre line. */
+
+.tasks { --tk-in: 32px; }   /* where a row's words start, past its icon: what opens under a row lines up with them */
+
+/* the views and the two tools, on one line */
+.tk-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; }
+.tk-bar > .seg.tk-views { margin: 0; flex: none; }
+.tk-tools { display: flex; align-items: center; gap: 2px; margin-right: -8px; }
+.tk-ic { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; color: var(--ink2); transition: color .15s, background-color .15s; }
+.tk-ic:hover, .tk-ic:focus-visible, .tk-ic[aria-expanded="true"] { color: var(--ink); background: var(--mist); }
+.tk-ic.on { color: var(--ink); background: rgba(var(--e), .07); }
+.tk-ic > svg { width: 18px; height: 18px; }
+.tk-filter .menu { left: auto; right: 0; min-width: 220px; }
+
+/* the one line that hands her a task (and, with the glass, the one that searches) */
+.tk-add { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 14px; border-radius: 14px; background: var(--card); box-shadow: var(--hair); transition: box-shadow .15s; }
+.tk-add:focus-within { box-shadow: 0 0 0 1px rgba(var(--e), .28); }
+.tk-add-i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; color: var(--ink2); }
+.tk-add-i > svg { width: 18px; height: 18px; }
+.tk-add input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 15px; color: var(--ink); }
+.tk-add input::placeholder { color: var(--ink2); opacity: 1; }
+.tk-add input[type="search"]::-webkit-search-cancel-button { appearance: none; }
+.tk-add-go { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--ink); transition: background-color .15s, opacity .15s; }
+.tk-add-go:disabled { color: var(--ink2); opacity: .55; }
+.tk-add-go:not(:disabled):hover { background: var(--mist); }
+.tk-add-go > svg { width: 17px; height: 17px; }
+.tk-add.find { padding-right: 14px; }
+
+.tk-now { margin: 14px 0 0; }
+.tk-picked { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 14px 0 0; font-size: 13px; color: var(--ink2); }
+.tk-none { margin: 22px 0 0; }
+
+/* a group: its name, how many, and (all but Important) a fold */
+.tk-group { margin-top: 28px; }
+.tk-gh { display: flex; align-items: center; gap: 7px; margin: 0 0 4px; font-size: 13px; line-height: 20px; font-weight: 500; letter-spacing: 0; color: var(--ink2); }
+.tk-gh > button { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; margin: -4px -8px; padding: 4px 8px; border-radius: 8px; font: inherit; color: inherit; transition: color .15s, background-color .15s; }
+.tk-gh > button:hover, .tk-gh > button:focus-visible { color: var(--ink); background: var(--mist); }
+.tk-gh em { font-style: normal; font-weight: 400; font-variant-numeric: tabular-nums; color: var(--ink2); }
+.tk-gh i { display: inline-grid; place-items: center; width: 14px; height: 14px; transition: rotate .15s; }
+.tk-gh i.down { rotate: 90deg; }
+.tk-gh i > svg { width: 13px; height: 13px; }
+
+/* rows */
+.tk-list { list-style: none; margin: 0; padding: 0; }
+.tk-solo { margin-top: 14px; }
+.tk-line { display: flex; align-items: center; gap: 12px; min-height: 56px; margin: 0 -10px; padding: 7px 10px; border-radius: 12px; transition: background-color .15s; }
+.tk-line:has(> button.tk-main:hover), .tk-row.on > .tk-line { background: rgba(var(--e), .035); }
+.tk-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 0; text-align: left; color: inherit; font: inherit; }
+button.tk-main { cursor: pointer; }
+.tk-ico { flex: none; display: grid; place-items: center; width: 20px; height: 20px; color: var(--ink2); }
+.tk-ico > svg { width: 18px; height: 18px; }
+.tk-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.tk-tx > b { font-size: 14.5px; line-height: 1.4; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.tk-tx > small { font-size: 12.5px; line-height: 1.45; color: var(--ink2); overflow-wrap: anywhere; }
+/* a suggestion's reason keeps to two lines until the row is opened */
+.tk-idea:not(.on) .tk-tx > small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.tk-row.need .tk-tx > small { color: var(--sev-haz); }
+.tk-tx > small.tk-bad { color: var(--sev-alert); }
+.tk-g-resolved .tk-tx > b, .tk-g-idle .tk-tx > b { font-weight: 400; }
+.tk-act { flex: none; display: flex; align-items: center; gap: 6px; }
+.tk-btn.sbtn { height: 32px; padding: 0 15px; font-size: 13px; }
+.tk-all { display: inline-block; margin: 6px 0 0 var(--tk-in); font-size: 13px; }
+
+/* what opens under a row */
+.tk-body { padding: 6px 0 16px var(--tk-in); display: flex; flex-direction: column; gap: 12px; }
+.tk-body > :is(.job, .cos) { margin: 0; }
+.tk-note { margin: 0; max-width: 68ch; font-size: 13.5px; line-height: 1.55; color: var(--ink2); }
+.tk-note > b { font-weight: 500; color: var(--ink); }
+.tk-does h3 { margin: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--ink2); }
+.tk-does ol { margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.6; color: var(--ink); }
+.tk-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; font-size: 13.5px; }
+
+/* a past conversation, as it was said */
+.tk-talk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; max-width: 72ch; }
+.tk-talk > li { display: flex; flex-direction: column; gap: 10px; }
+.tk-you { align-self: flex-end; max-width: 86%; margin: 0; padding: 9px 15px; border-radius: 18px; background: var(--mist2); font-size: 14.5px; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.tk-her { font-size: 14.5px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.tk-her > :first-child { margin-top: 0; } .tk-her > :last-child { margin-bottom: 0; }
+
+/* nothing needs you: Duet's dashed card, with her mark */
+.tk-calm { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 22px 18px 24px; border-radius: 16px; border: 1px dashed rgba(var(--e), .2); text-align: center; }
+.tk-calm-i { display: grid; place-items: center; width: 24px; height: 24px; margin-bottom: 5px; color: var(--ink2); }
+.tk-calm-i > svg { width: 22px; height: 22px; }
+.tk-calm > b { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+.tk-calm > span:last-child { max-width: 46ch; font-size: 13px; line-height: 1.5; color: var(--ink2); }
+
+.tk-foot { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 36px 0 0; font-size: 13px; }
+
+@media (max-width: 699px) {
+  .tasks { --tk-in: 0px; }
+  .tk-bar { margin-top: 0; }
+  .tk-ic { width: 44px; height: 44px; }
+  .tk-tools { margin-right: -12px; gap: 0; }
+  .tk-add { height: 50px; }
+  .tk-add input { font-size: 16px; }   /* 16px: a phone doesn't zoom the page when the line takes focus */
+  .tk-add-go { width: 40px; height: 40px; }
+  /* a phone's keyboard has its own send key: the mark shows once there is something to send, so the line's words fit */
+  .tk-add-go:disabled { display: none; }
+  .tk-add { padding-right: 12px; }
+  .tk-line { min-height: 60px; }
+  .tk-btn.sbtn { height: 36px; }
+  .tk-gh > button { min-height: 44px; margin: -12px -8px; }
+  .tk-all { margin-left: 32px; min-height: 44px; }
+  .tk-you { max-width: 92%; }
+}

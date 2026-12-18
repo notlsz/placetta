@@ -9,6 +9,8 @@ import { speedSources } from "../../src/forms/speed";
 import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
 import { DECLARES, SILENT } from "../../src/forms/esign";
+import { BILLED_LATER } from "../../src/forms/billLater";
+import { ACCOUNT_READS, NJ_FORMATION_OPEN } from "../../supabase/functions/file/accounts";
 const out: { id: string; read: string; quote: string; lacks?: string }[] = [];
 for (const f of FORMS) if (f.proof) out.push({ id: f.id, read: f.proof.read, quote: f.proof.quote });
 // a renewal rule read on the agency's own page (OfficialForm.renewsProof)
@@ -17,6 +19,10 @@ for (const f of FORMS) if (f.renewsProof) out.push({ id: `renews:${f.id}`, read:
 for (const [id, d] of Object.entries(DECLARES)) out.push({ id: `declares:${id}`, read: d.says.read, quote: d.says.quote }, ...(d.renews ? [{ id: `renews-on:${id}`, read: d.renews.read, quote: d.renews.quote }] : []));
 // and the ones that state nothing: found only while the page still holds none of `lacks` (SILENT)
 for (const [id, d] of Object.entries(SILENT)) out.push({ id: `silent:${id}`, read: d.says.read, quote: d.says.quote, lacks: d.lacks });
+// that sending one pays nothing: the agency bills its fee afterwards (src/forms/billLater.ts)
+for (const [id, d] of Object.entries(BILLED_LATER)) out.push({ id: `billed-later:${id}`, read: d.read, quote: d.quote });
+// who makes a portal's account, or that it files without one (supabase/functions/file/accounts.ts)
+for (const [k, d] of Object.entries({ ...ACCOUNT_READS, "nj-formation-open": NJ_FORMATION_OPEN })) out.push({ id: `account:${k}`, read: d.read, quote: d.quote });
 // the company filings' processing times, expedite tiers, agent rules and reports (src/forms/entities.ts)
 out.push(...speedSources(FORMS));
 // what differs by kind of food business (src/forms/kinds.ts)

@@ -7,7 +7,7 @@ import { isBlank } from "../src/core";
 import { BY_HAND } from "../src/guard";
 import { formById, formsFor } from "../src/forms/registry";
 import { I129_BY_HAND, I129_ID } from "../src/forms/visa";
-import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
+import { coreLines, PATENT_FEES, renewable, startEin, startItin, startPatent, startRenewals, startTrademark, startVisa, markGuess, TM_ATTORNEY, TM_EITHER, TM_OWNER, typedStart, usBusiness, visaChoices, visaForm } from "../src/start";
 import { majorIn } from "../src/licenses";
 import { MAJOR } from "../src/licenses/major";
 import { coreFields } from "../src/live";
@@ -98,6 +98,13 @@ console.log("\nThe lines every agency asks");
 
 console.log("\nTrademark");
 {
+  // the mark's box starts with a brand, never with a description of the business ("Hot pot restaurant in Irvine" was
+  // offered as the mark for a workspace made from one line at sign-up)
+  const described = { ...ws(), business: { en: "Hot pot restaurant in Irvine", zh: "尔湾火锅店" }, meta: { what: "Hot pot restaurant", city: "Irvine", region: "CA" }, facts: [], entities: [] } as Workspace;
+  ok(markGuess(described) === "", "a workspace named for what it is offers no mark", markGuess(described));
+  ok(markGuess({ ...described, meta: undefined } as Workspace) === "", "and none when only its words say so (a restaurant in a place)");
+  ok(markGuess({ ...described, facts: [{ id: "f", group: "business", label: { en: "Legal name", zh: "法定名称" }, value: { en: "Red Lantern Hot Pot LLC", zh: "Red Lantern Hot Pot LLC" }, source: { en: "You", zh: "您" } }] } as Workspace) === "Red Lantern Hot Pot", "the legal name without its company ending is offered");
+  ok(markGuess(ws()) === "Moonleaf Tea", "a business with a name of its own is offered that name", markGuess(ws()));
   const r = startTrademark(ws(), { mark: " Moonleaf ", kind: "words", goods: "Milk tea and fruit tea drinks" })!, app = r.ws.apps.find(a => a.id === r.app)!;
   ok(app.official === "uspto-tm" && app.name.en === "Trademark: Moonleaf" && val(r.ws, r.app, "tm-mark")?.value === "Moonleaf" && val(r.ws, r.app, "tm-goods")?.value.startsWith("Milk tea"), "the mark and its goods are on a USPTO application");
   ok(val(r.ws, r.app, "core-legal-name")?.value && val(r.ws, r.app, "core-address")?.value, "the owner's name and address come from the records", [val(r.ws, r.app, "core-legal-name"), val(r.ws, r.app, "core-address")]);
@@ -111,8 +118,12 @@ console.log("\nTrademark");
   // a US town named for a country is in the US, and an address read as no country isn't taken for the US (bug hunt, Dec 9)
   const at = (address: string) => { const x = ws(); x.stores = []; x.facts = x.facts.filter(f => !/address|storefront|location/i.test(f.label.en)); x.facts.push({ id: "f-addr", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: address, zh: address } } as never); const r = startTrademark(x, { mark: "Moonleaf", kind: "words", goods: "Tea" })!; return r.ws.apps.find(a => a.id === r.app)!; };
   for (const a of ["12 River Ave, Holland, MI 49423", "1 Elm St, Lebanon, PA 17042", "100 Main St, Mexico, MO 65265", "8 Harbor Dr, Panama City, FL 32401"]) ok(at(a).next === TM_OWNER && !at(a).specialist, `${a}: an owner based in the US files it themselves`, at(a).next?.en);
+  // Seoul in Korean was read as no country until the open places database (docs/PLACES.md, 2026-12-10): it is Korea now,
+  // so a US attorney files it; an address that still reads as no country says who files either way
   const kr = at("서울특별시 강남구 테헤란로 152");
-  ok(kr.next === TM_EITHER && !kr.specialist, "an address read as no country says who files either way, never that the owner files it", kr.next?.en);
+  ok(kr.next === TM_ATTORNEY && kr.specialist === TM_ATTORNEY, "an address in Seoul, in Korean, is abroad: a US attorney files it", kr.next?.en);
+  const none = at("Room 1203, Tower B, 88 Harbour Road");
+  ok(none.next === TM_EITHER && !none.specialist, "an address read as no country says who files either way, never that the owner files it", none.next?.en);
   const pk = startPatent((() => { const x = ws(); x.stores = []; x.facts = x.facts.filter(f => !/address|storefront|location/i.test(f.label.en)); x.facts.push({ id: "f-addr", group: "business", label: { en: "Mailing address", zh: "邮寄地址" }, value: { en: "152 Teheran-ro, Gangnam-gu, Seoul 06236", zh: "152 Teheran-ro, Gangnam-gu, Seoul 06236" } } as never); return x; })(), { title: "Tea press", entity: "small" }, TODAY)!;
   ok(val(pk.ws, pk.app, "corr_country")?.value !== "United States", "a Seoul address isn't written as the United States on the patent cover sheet", val(pk.ws, pk.app, "corr_country"));
   ok(startTrademark(ws(), { mark: "  ", kind: "words", goods: "x" }) === null, "no mark, nothing started");

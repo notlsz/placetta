@@ -9,7 +9,7 @@
 
    Adding a lesson to docs/LESSONS.md? Add its detector here in the same commit: a lesson nothing checks is a mistake
    waiting to happen again. Run: npm run test:edges [-- --json out.json --md out.md] */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, relative, resolve } from "node:path";
 import { FORMS, formById } from "../src/forms/registry";
@@ -524,6 +524,19 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
       `add ${f} to ${missing.join(" and ")}`);
   }
   console.log(`filer-image: ${seen.size} files the worker imports read, ${outside.size} outside worker/`);
+}
+
+/* push-guard: a push to main goes through scripts/push.sh, and the hook that says so stays in place.
+   2026-12-16: a bare `git push origin HEAD:main` put the visas page on main with two dead media rules and a dead \b,
+   all three caught by this file, which was not run; 2026-12-07 was the same push with a hand-kept list. */
+{
+  const L = "2026-12-16: a bare push put three edge-finder errors on main; push.sh, which runs them, was not used";
+  const read = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "");
+  const hook = read(".githooks/pre-push"), push = read("scripts/push.sh"), pkg = read("package.json");
+  if (!/refs\/heads\/main/.test(hook) || !/PLACETTA_PUSH/.test(hook) || !/exit 1/.test(hook)) add("push-guard", L, "error", ".githooks/pre-push", "the hook no longer refuses a push to main that didn't come from scripts/push.sh", "restore it: a push whose remote ref is refs/heads/main exits 1 unless PLACETTA_PUSH=checked");
+  if (!/PLACETTA_PUSH=checked git push/.test(push) || !/test:ci-local/.test(push)) add("push-guard", L, "error", "scripts/push.sh", "push.sh no longer runs test:ci-local, or no longer marks its push for the hook", "it runs npm run test:ci-local on the rebased tree, then pushes with PLACETTA_PUSH=checked");
+  if (!/"postinstall":[^\n]*core\.hooksPath \.githooks/.test(pkg)) add("push-guard", L, "error", "package.json", "npm install no longer turns the hooks on (core.hooksPath .githooks)", "postinstall sets git config core.hooksPath .githooks");
+  console.log("push-guard: the pre-push hook, push.sh and the install step read");
 }
 
 /* report */

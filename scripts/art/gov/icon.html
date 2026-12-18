@@ -1,0 +1,63 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// One service icon in the manner of Devin's bots: a glossy colored plate with four screws, a dark screen inset,
+// and a glowing line glyph on the screen. Rendered transparent, square.
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search), k = q.get("k") || "precheck", S = +(q.get("s") || 640);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(S, S);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap; renderer.setClearColor(0, 0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = +(q.get("env") || 0.4);
+const cam = new THREE.PerspectiveCamera(16, 1, 1, 100); cam.position.set(0, 0, +(q.get("cz") || 14.2)); cam.lookAt(0, 0, 0);
+const PLATE = { precheck: 0x5E9C84, help: 0x6A9BCC, report: 0xD97757, review: 0xD9A441, permit: 0x6A9BCC, secure: 0x5E9C84, buy: 0xD97757 }[k];
+const GLOW = { precheck: "#D9F2E6", help: "#DCEBFA", report: "#FBE1D6", review: "#FBEBC4", permit: "#DCEBFA", secure: "#D9F2E6", buy: "#FBE1D6" }[k];
+const rr = (w, h, r) => { const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r); s.lineTo(x + w, y + h - r);
+  s.quadraticCurveTo(x + w, y + h, x + w - r, y + h); s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s; };
+const slab = (w, h, r, d, bev, mat) => { const g = new THREE.ExtrudeGeometry(rr(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 10, curveSegments: 32 });
+  g.translate(0, 0, -d / 2); const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m; };
+const root = new THREE.Group(); root.rotation.set(-0.32, 0.42, 0.02); scene.add(root);
+// the plate
+root.add(slab(2.6, 2.6, 0.5, 0.34, 0.16, new THREE.MeshPhysicalMaterial({ color: PLATE, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.25 })));
+// four screws
+for (const [x, y] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+  const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.05, 32), new THREE.MeshPhysicalMaterial({ color: 0xB8B2A7, roughness: 0.3, metalness: 0.7 }));
+  sc.rotation.x = Math.PI / 2; sc.position.set(x * 1.06, y * 1.06, 0.36); root.add(sc);
+}
+// the screen: a dark inset with a thin bezel
+const bezel = slab(1.82, 1.82, 0.3, 0.06, 0.04, new THREE.MeshPhysicalMaterial({ color: 0x2A2926, roughness: 0.5 })); bezel.position.z = 0.3; root.add(bezel);
+const scr = slab(1.62, 1.62, 0.22, 0.04, 0.02, new THREE.MeshPhysicalMaterial({ color: 0x0E0E0D, roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.08 })); scr.position.z = 0.36; root.add(scr);
+// the glyph, drawn as glowing lines
+const cv = document.createElement("canvas"); cv.width = cv.height = 512; const c = cv.getContext("2d");
+c.strokeStyle = GLOW; c.fillStyle = GLOW; c.lineWidth = 26; c.lineCap = "round"; c.lineJoin = "round"; c.shadowColor = GLOW; c.shadowBlur = 22;
+const R = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.stroke(); };
+const L = (...p) => { c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+if (k === "precheck") { R(142, 104, 228, 304, 28); L(196, 180, 316, 180); L(196, 236, 286, 236); L(204, 316, 244, 356, 324, 276); }
+else if (k === "help") { c.beginPath(); c.roundRect(116, 128, 280, 196, 42); c.stroke(); L(176, 324, 160, 392, 240, 324); L(182, 200, 330, 200); L(182, 256, 286, 256); }
+else if (k === "report") { L(122, 396, 390, 396); L(172, 396, 172, 300); L(256, 396, 256, 222); L(340, 396, 340, 140); }
+else if (k === "permit") { L(128, 206, 256, 122, 384, 206, 128, 206); L(140, 236, 372, 236); for (const x of [172, 230, 282, 340]) L(x, 262, x, 352); L(120, 386, 392, 386); }
+else if (k === "secure") { c.beginPath(); c.moveTo(256, 104); c.lineTo(372, 146); c.lineTo(372, 246); c.quadraticCurveTo(372, 342, 256, 404); c.quadraticCurveTo(140, 342, 140, 246); c.lineTo(140, 146); c.closePath(); c.stroke(); L(200, 258, 240, 298, 316, 214); }
+else if (k === "buy") { R(132, 100, 210, 280, 26); L(176, 166, 296, 166); L(176, 218, 270, 218); L(178, 316, 206, 290, 228, 318, 250, 292, 272, 316); L(318, 404, 400, 322); L(400, 322, 414, 336); }
+else { R(118, 104, 200, 268, 24); L(162, 168, 272, 168); L(162, 220, 248, 220); c.beginPath(); c.arc(300, 300, 64, 0, Math.PI * 2); c.stroke(); L(346, 346, 400, 400); }
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
+gl.position.z = 0.43; root.add(gl);
+// light
+scene.add(new THREE.HemisphereLight(0xFFFFFF, 0x8C857A, 1.3));
+const key = new THREE.DirectionalLight(0xFFF4E6, 2.4); key.position.set(-5, 7, 9); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 4; key.shadow.blurSamples = 12; key.shadow.bias = -0.0008;
+Object.assign(key.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 30 }); scene.add(key);
+const rim = new THREE.DirectionalLight(0xE6EEFF, 1.0); rim.position.set(7, -2, 4); scene.add(rim);
+renderer.render(scene, cam);
+window.done = true;
+</script>
+</body></html>

@@ -84,7 +84,7 @@ import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
 import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
 import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
-import { browserSeen, dollarsInWords, gatePage, holdsFee, notFoundPage, sweepFinding } from "../src/qa/sweep";
+import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage, sentHome, sweepFinding } from "../src/qa/sweep";
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
 import { spawnSync } from "node:child_process";
@@ -112,6 +112,7 @@ import { MAJOR, MAJOR_SOURCES, licenseSteps, majorAnswer } from "../src/licenses
 import { MAJOR_PLACE } from "../src/licenses/major";
 import { isStat, statRun, statTone } from "../src/statusList";
 import { exitWhenWritten } from "./exit-when-written.mjs";
+import { sameName } from "../src/permitName";
 
 const SEED = Number(process.env.PROP_SEED ?? 20261201), N = Number(process.env.PROP_N ?? 600);
 type R = () => number;
@@ -415,6 +416,67 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
     return (gatePage(`<p>${t}</p>`) === want && pyOk && sweepOk) || `${t.slice(0, 50)}: gate ${gatePage(t)}, proof-read walled ${is}, sweep ${f?.kind}/${f?.severity}${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
 }
 
+// 2026-12-16: Mississippi's MDES took its systems offline after an attack and answered every address of its site with
+// "MDES Services are Offline". The re-read kept the sentence (the notice is short), but the nightly sweep had no rule
+// for a site that says it is down and called the unemployment tax rule changed, high, two nights running. A site's own
+// notice that it is down is a page not read in both readers, by its words and not its length: quiet while the sentence
+// is fresh, a person sent three weeks before it lapses. A long real page that mentions an outage is still read.
+{
+  const NOTICE = "Important Update MDES Services are Offline MDES has identified a coordinated cyberattack targeting its unemployment insurance system. Our IT team quickly identified the activity and took the unemployment system offline as a precaution to protect the system and its users. The unemployment system will remain unavailable until further notice while this investigation continues.";
+  const PAD = "An equal opportunity employer and program, MDES has auxiliary aids and services available upon request to those with disabilities. ".repeat(14);
+  const REAL = "Employers report wages each quarter and pay unemployment tax on the first $14,000 paid to each worker. ".repeat(70);
+  const cases: [string, string, boolean][] = [
+    ["Mississippi's notice, as served", NOTICE, true],
+    ["the same notice on a longer page, held by its words", `${NOTICE} ${PAD}`, true],
+    ["a site that is offline for now", `Our website is temporarily offline. ${PAD}`, true],
+    ["a portal that is offline", `The licensing portal is currently offline. We apologize for the inconvenience. ${PAD}`, true],
+    ["a long real page that mentions an outage", `${REAL} In 2024 the old system was taken offline and replaced.`, false],
+    ["a real page with none of those words", `Employer FAQs ${PAD} Wage reports are due by the last day of the month after the quarter.`, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nprint(json.dumps([bool(m.walled(t)) for t in json.load(sys.stdin)]))"], { input: JSON.stringify(cases.map(c => c[1])), encoding: "utf8" });
+  const got: boolean[] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a site's own notice that it is down is a page not read in both readers, quiet while the sentence is fresh and a person's three weeks before it lapses", cases.map((c, i) => [...c, got[i]] as const), ([name, t, want, is]) => {
+    const proof = (checked: string) => ({ id: "ms-mdes-ui", url: "https://www.mdes.example.gov/employer-faqs/", quote: "A Status Report (Form UI-1) must be completed online or submitted to your local tax field representative.", checked });
+    const page = { status: 200, text: `<html><head><title>Important Update</title></head><body><p>${t}</p><script>window.x=1</script></body></html>` };
+    const fresh = sweepFinding(proof("2026-12-13"), page, "2026-12-16"), old = sweepFinding(proof("2026-09-25"), page, "2026-12-16");
+    const sweepOk = want ? fresh?.kind === "unreachable" && fresh.severity === "low" && old?.kind === "unreachable" && old.severity === "medium" && /down/.test(old.repro)
+      : fresh?.kind === "drift" && fresh.severity === "high";
+    const held = sweepFinding(proof("2026-12-13"), { status: 200, text: `<p>${t} ${proof("").quote}</p>` }, "2026-12-16");
+    return (downPage(page.text) === want && is === want && sweepOk && held === null) || `${name}: down ${downPage(page.text)}, proof-read walled ${is}, sweep ${fresh?.kind}/${fresh?.severity} and ${old?.kind}/${old?.severity} when old, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
+// 2026-12-16 (evening): Poland's Biznes.gov.pl sent every address to its home page for a night's service break, with a
+// notice in words neither reader held ("Przerwa serwisowa ... W związku z pracami serwisowymi ... portal będzie
+// niedostępny"; the list knew "Prace serwisowe"), and the nightly sweep called five Polish rules changed, high. The
+// notice is held in its other forms, and where a read ended is held whatever the words: a link to a site's page that
+// ended on its home page is a page not read, in both readers; a home page asked for itself is read like any other.
+{
+  const NOTICE = "Przerwa serwisowa | Biznes.gov.pl Uwaga W związku z pracami serwisowymi od 16 grudnia 2026 r. od godz. 18:00 do 17 grudnia 2026 r. do godz. 0:25 portal Biznes.gov.pl będzie niedostępny. Przepraszamy za utrudnienia.";
+  const PAD = "Portal Biznes.gov.pl powstał w ramach projektu Konto przedsiębiorcy, usługi online dla firm w jednym miejscu. ".repeat(14);
+  const HOMEPAGE = "Informacje i usługi dla przedsiębiorców. Załóż firmę, rozlicz podatki, zatrudnij pracownika. ".repeat(40);
+  const Q = "Musisz uzyskać wpis do rejestru przedsiębiorców w Krajowym Rejestrze Sądowym (KRS).", ASKED = "https://www.biznes.example.pl/pl/portal/ou1503";
+  // [name, the page's words, where the read ended, is it a page not read, is it the site's own notice]
+  const cases: [string, string, string, boolean, boolean][] = [
+    ["the service break as served, at the home page", `${NOTICE} ${PAD}`, "https://www.biznes.example.pl/", true, true],
+    ["the same notice at the page's own address", `${NOTICE} ${PAD}`, ASKED, true, true],
+    ["a break written another way", `Przerwa techniczna. Serwis jest tymczasowo niedostępny. ${PAD}`, ASKED, true, true],
+    ["sent to the home page with no notice at all", HOMEPAGE, "https://biznes.example.pl/pl/", true, false],
+    ["a real page at its own address, without the sentence", HOMEPAGE, ASKED, false, false],
+    ["a real page behind a redirect to another page", HOMEPAGE, "https://www.biznes.example.pl/pl/portal/ou1503-nowy", false, false],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nout=[]\nfor asked,t,landed in json.load(sys.stdin):\n    m.SENT_HOME.clear()\n    if m.sent_home(asked,landed): m.SENT_HOME.add(asked)\n    out.append([bool(m.walled(t,asked)),bool(m.sent_home(asked,asked)),bool(m.sent_home(landed,landed))])\nprint(json.dumps(out))"], { input: JSON.stringify(cases.map(c => [ASKED, c[1], c[2]])), encoding: "utf8" });
+  const got: boolean[][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a link that ended on its site's home page, or on a service break in the site's own words, is a page not read in both readers", cases.map((c, i) => [...c, got[i] ?? []] as const), ([name, t, landed, unread, notice, is]) => {
+    const proof = { id: "pl-biznes", url: ASKED, quote: Q, checked: "2026-12-13" };
+    const page = { status: 200, text: `<html><head><title>Biznes.gov.pl</title></head><body><p>${t}</p><script>window.x=1</script></body></html>`, url: landed };
+    const f = sweepFinding(proof, page, "2026-12-16");
+    const sweepOk = !unread ? f?.kind === "drift" && f.severity === "high" : f?.kind === "unreachable" && f.severity === (notice ? "low" : "medium");
+    // the sentence on the page is found wherever the read ended, and a home page asked for itself is no redirect
+    const held = sweepFinding(proof, { ...page, text: `<p>${t} ${Q}</p>` }, "2026-12-16");
+    const own = !sentHome(landed, landed) && !sentHome(ASKED, undefined) && is[1] === false && is[2] === false;
+    return (downPage(page.text) === notice && is[0] === unread && sweepOk && held === null && own) || `${name}: down ${downPage(page.text)}, sent home ${sentHome(ASKED, landed)}, proof-read walled ${is[0]}, sweep ${f?.kind}/${f?.severity}, ${held?.kind ?? "held"} with the sentence on it${py.status ? " (" + py.stderr.slice(0, 200) + ")" : ""}`; });
+}
+
 // 2026-12-09: the autonomy builder read its one new proof (New York City's Place of Assembly page) with proof-read.py
 // against the real log and checks files, and the script wrote a log of one entry and a checks file of one claim: every
 // other claim in the app would have abstained. A read of fewer than half the log keeps every entry it didn't read; a
@@ -558,6 +620,29 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; note?: string }[];
   forEvery("re-read: a whole site answering not found is carried on its last-seen day, in those words", log.filter(e => /^the whole site answered/.test(e.note ?? "")),
     e => /^the whole site answered HTTP 4\d\d, its home page too, on \d{4}-\d\d-\d\d; last seen \d{4}-\d\d-\d\d$/.test(e.note ?? "") || `${e.id}: ${e.note}`);
+}
+
+// 2026-12-17 (the fixing task's re-read): Arizona's Corporation Commission answered 404 at six addresses while its
+// home page still answered, then 503 with a maintenance notice at every address, then came back within the hour: 31
+// sentences found that same day were listed as moved. A page that answered not found is asked once more when the run
+// ends (scripts/eval/proof-read.py last_look), and only one still not found then is listed as moved.
+{
+  const Q = "A sentence of the agency's own, long enough to be told from the page around it.";
+  const page = "x ".repeat(2000) + Q + " y".repeat(2000);
+  const cases: [string, Record<string, [string | null, string]>, RegExp | null][] = [
+    ["back with its sentence: read today, no note", { "https://az.example.gov/faqs": [page, "200"] }, null],
+    ["503 now: a site in maintenance, carried, not moved", { "https://az.example.gov/faqs": [null, "503"] }, /^HTTP 503 on 2026-12-17; last seen 2026-12-16$/],
+    ["no answer now: carried, not moved", { "https://az.example.gov/faqs": [null, "000"] }, /^HTTP 000 on 2026-12-17; last seen 2026-12-16$/],
+    ["still 404 and its home page too: the whole site", { "https://az.example.gov/faqs": [null, "404"], "https://az.example.gov/": [null, "404"] }, /^the whole site answered HTTP 404, its home page too, on 2026-12-17; last seen 2026-12-16$/],
+    ["still 404 with its home page up: still listed as moved", { "https://az.example.gov/faqs": [null, "404"], "https://az.example.gov/": [page, "200"] }, /^HTTP 404 on 2026-12-17; last seen 2026-12-16$/],
+    ["a real page without the sentence: left as it was", { "https://az.example.gov/faqs": ["z ".repeat(4000), "200"] }, /^HTTP 404 on 2026-12-16; last seen 2026-12-16$/],
+  ];
+  const py = spawnSync("python3", ["-I", "-B", "-c", "import importlib.util,json,sys\nspec=importlib.util.spec_from_file_location('pr','scripts/eval/proof-read.py');m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)\nq,cases=json.load(sys.stdin)\nout=[]\nfor pages in cases:\n    m.SITES.clear()\n    log=[{'id':'a','read':'https://az.example.gov/faqs','quote':q,'checked':'2026-12-16','method':'curl','found':True,'note':'HTTP 404 on 2026-12-16; last seen 2026-12-16'},{'id':'b','read':'https://other.example.gov/p','quote':q,'checked':'2026-12-10','method':'curl','found':True,'note':'HTTP 403 on 2026-12-16; last seen 2026-12-10'}]\n    asked=[]\n    def fetch(u,ua,pages=pages,asked=asked):\n        asked.append(u); return tuple(pages.get(u,[None,'000']))\n    m.last_look(log,fetch,'2026-12-17')\n    out.append([log[0].get('note'),log[0]['checked'],log[0]['found'],log[1]['note'],[u for u in asked if 'other' in u]])\nprint(json.dumps(out))"],
+    { input: JSON.stringify([Q, cases.map(c => c[1])]), encoding: "utf8" });
+  const got: [string | null, string, boolean, string, string[]][] = py.status === 0 ? JSON.parse(py.stdout) : [];
+  forEvery("re-read: a page that answered not found is asked once more when the run ends, and is moved only if it is still not found", cases.map((c, i) => [c[0], c[2], got[i]] as const),
+    ([name, want, out]) => (!!out && out[2] === true && (want ? want.test(out[0] ?? "") && out[1] === "2026-12-16" : out[0] === null && out[1] === "2026-12-17")
+      && out[3] === "HTTP 403 on 2026-12-16; last seen 2026-12-10" && out[4].length === 0) || `${name}: ${out === undefined ? "no output " + py.stderr.slice(0, 300) : JSON.stringify(out)}`);
 }
 
 // 2026-12-09: Guangdong's portal draws its 企业开办 card by script, so the nightly sweep's plain reader got a long page
@@ -1183,7 +1268,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       {
         // (2026-12-09: the Estate Agents Authority's two rows were here for a day while its whole site answered 404 behind
         // a maintenance notice; the re-read that evening found both at the same address, and they came off.)
-        const KNOWN_MOVED = ["tx-msgp"];
+        // (2026-12-15: Texas's stormwater page came off, read again at its own address. On: California's processed food
+        // pages, whose site was rebuilt (the old addresses answer its "Page Not Found" and its robots.txt now turns every
+        // automated reader away, so the new ones were not looked for by curl), and Seychelles's visitor's permit page,
+        // which hasn't moved: every page under ics.gov.sc's home page answered 404 that day.)
+        // (2026-12-17: California's two came off. Its old addresses now forward to the rebuilt site's pages, its
+        // robots.txt answers not-found (no rule against a reader), and both sentences were read there by curl.)
+        const KNOWN_MOVED = ["visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -5813,6 +5904,18 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("county steps: a step whose agency is a county health department the library knows is filed under that county, so every city in it gets the step",
     FORMS.filter(f => Object.values(COUNTIES).some(c => c.health && f.agency.en.includes(c.health.en))),
     f => { const c = Object.values(COUNTIES).find(x => x.health && f.agency.en.includes(x.health.en))!; return f.where === c.code || f.where === c.state || `${f.id}: filed under ${f.where}, not ${c.code} (${c.en})`; });
+}
+
+/* 2026-12-14 (bug hunt): a permit's name was compared by its runs of a to z (src/permitName.ts, shared since dbff2eacc by
+   the store check and the dates a renewal moves on Stores). A name in Chinese, Japanese or Korean had no words and
+   matched nothing; an accented word broke in two, so two different Brazilian licences read as one. */
+{
+  forEvery("permit names: the same permit named in Chinese, Japanese, Korean, accented Latin or full width is the same permit",
+    [["食品经营许可证", "食品经营许可证: renewal"], ["食物製造廠牌照", "食物製造廠牌照"], ["飲食店営業許可", "飲食店営業許可"], ["일반음식점 영업신고증", "일반음식점 영업신고증"], ["Licença Sanitária", "Licença Sanitária"], ["ＦＯＯＤ Dealer", "food dealer permit"], ["Food dealer permit", "Food dealer license: renewal"]] as [string, string][],
+    ([a, b]) => sameName(a, b) || `${a} / ${b}: not the same permit`);
+  forEvery("permit names: two different permits in any script are never one",
+    [["Licença Ambiental de Operação", "Licença Ambiental de Instalação"], ["食品经营许可证", "食品生产许可证"], ["酒类零售许可证", "酒类批发许可证"], ["Liquor license", "Tobacco license"], ["許可證", "许可证"]] as [string, string][],
+    ([a, b]) => !sameName(a, b) || `${a} / ${b}: read as one permit`);
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

@@ -326,7 +326,7 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   const apps = keep.map(t => ownApp(t, storeId, remap, w, src));
   const ids = new Map(keep.map((t, k) => [t.id, apps[k].id]));
   for (const a of apps) a.checklist = a.checklist.map(c => (c.dep && ids.has(c.dep) ? { ...c, dep: ids.get(c.dep) } : c));
-  const filled = fillFrom(apps, src, place, o.facts);
+  const filled = fillFrom(apps, src, place, o.facts, srcApps);
 
   // the opening estimate: the same critical path as every store's, on a copy of the workspace with this store in it
   const store: Store = { id: storeId, name: placeLabel(place), address: o.facts?.address || place, stage: "opening", plannedOpen: o.facts?.opening, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: filled.map(a => a.id) };
@@ -386,20 +386,36 @@ function ownApp(t: Application, storeId: string, remap: Map<string, string>, w: 
  *  sells; and the location's own facts as the owner typed them. Nothing else is written, and nothing is guessed: the
  *  same line-by-line rules as the signup's prefill (src/plan/prefill.ts), which never fills a number, an ID or a date
  *  nobody gave. */
-function fillFrom(apps: Application[], src: SourceFacts, place: string, facts?: LocationFacts): Application[] {
+/** A line that belongs to one location, never copied from another store's filing: where it is, how big, when, and
+ *  anything Odelia only estimated there. */
+const LOCAL_LINE = /address|street|city|zip|postal|county|premises|location|parcel|apn|square f|sq\.? ?ft|floor area|gross area|area of|面积|地址|date|opening|lease|landlord|occupan|seats?|seating|capacity/i;
+
+/** The new store's forms, filled three ways, nearest first: this location's own details; the same official form the
+ *  source store already filled (its template: menu, hours, equipment, contacts, answered once and reused, so the
+ *  second store's packet starts nine tenths done); then the business's approved facts. A template line keeps its
+ *  source, and nothing that belongs to one location is ever carried (LOCAL_LINE). */
+function fillFrom(apps: Application[], src: SourceFacts, place: string, facts?: LocationFacts, prior: Application[] = []): Application[] {
   const out = prefill(apps, { what: src.what, where: place, legal: src.legal, owner: src.owner, address: facts?.address || undefined, today: undefined }).apps;
   const from = B(`From ${src.store.name.en}'s approved facts`, `来自${src.store.name.zh}已确认的资料`);
+  const tpl = B(`Template: the same form at ${src.store.name.en}`, `模板：${src.store.name.zh}的同一份表格`);
   const here = B("From this location's details", "来自本门店信息");
   const AREA = /square f|sq\.? ?ft|floor area|gross area|area of (the )?(premises|space|establishment)|面积/i;
-  return out.map((a, k) => ({
-    ...a,
-    fields: a.fields.map((f, j): Field => {
-      const was = apps[k].fields[j]?.value ?? "";
-      if (f.value && f.value !== was) return { ...f, from: /address|street|city|zip|county|premises|location/i.test(f.label.en) ? here : from };
-      if (!f.value && facts?.sqft && AREA.test(f.label.en)) return { ...f, value: facts.sqft, from: here };
-      return f;
-    }),
-  }));
+  return out.map((a, k) => {
+    const twin = a.official ? prior.find(p => p.official === a.official) : undefined;
+    return {
+      ...a,
+      fields: a.fields.map((f, j): Field => {
+        const was = apps[k].fields[j]?.value ?? "";
+        if (f.value && f.value !== was) return { ...f, from: /address|street|city|zip|county|premises|location/i.test(f.label.en) ? here : from };
+        if (!f.value && facts?.sqft && AREA.test(f.label.en)) return { ...f, value: facts.sqft, from: here };
+        if (!f.value && twin && !LOCAL_LINE.test(f.label.en)) {
+          const t = twin.fields.find(x => x.id === f.id);
+          if (t?.value && !t.confirm) return { ...f, value: t.value, from: tpl, ...(t.quote ? { quote: t.quote } : {}) };
+        }
+        return f;
+      }),
+    };
+  });
 }
 
 /* ------------------------------------------------------------------ several places */
@@ -505,7 +521,8 @@ export function setLocationFacts(w: Workspace, byStore: Record<string, LocationF
     const src = sourceFacts(out, s.replica.source);
     const address = f.address?.trim() || s.address, sqft = f.sqft?.trim() || s.replica.sqft, opening = f.opening?.trim() || s.plannedOpen;
     const mine = out.apps.filter(a => (s.apps ?? []).includes(a.id));
-    const filled = src ? fillFrom(mine, src, address, { address: /\d/.test(address) ? address : undefined, sqft }) : mine;
+    const prior = out.apps.filter(a => (src?.store.apps ?? []).includes(a.id));
+    const filled = src ? fillFrom(mine, src, address, { address: /\d/.test(address) ? address : undefined, sqft }, prior) : mine;
     const by = new Map(filled.map(a => [a.id, a]));
     out = {
       ...out,

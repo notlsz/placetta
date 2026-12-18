@@ -31,7 +31,7 @@ import { HOOK_KINDS, hookData, hookDigest, hookPlan, postHook, type HookKind, ty
 import { dbJobs, pollBatches } from "../_shared/batch.ts";
 import { deadlineRules } from "../_shared/business_rules.ts";
 // @deno-types="../_shared/opening.d.ts"
-import { appealFor, daysLeft, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, noticeKey, reminderNo, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
+import { appealFor, daysLeft, preloadGazetteer, deadlineFor, type FilingRow, finishWork, MAX_RESUMES, normalizeState, review, sweepPlan, noticeKey, reminderNo, textedRows, toldBefore, toldOf, NOT_A_LAW_FIRM, openingLine, openingPath, resumable, runsOn, type Routine, stampFilings, standingNotice, TIERS } from "../_shared/opening.js";
 import { cityOf, cityRecords, type CityRecord } from "../../../src/opendata.ts";
 import { workspaceToday } from "../../../src/localDay.ts";
 import { renewalInHand } from "../../../src/renewal.ts";
@@ -56,7 +56,7 @@ import { runStatusChecks, type StatusFiling, type StatusIO, type StatusRun, type
 import { initiative, movePrompt, sendHeldAsks, specialistWake, type ChaseRow, type HeldAsk, type InitIO } from "./initiative.ts";
 import { holdMinutes } from "../file/logic.ts";
 import { rungMail, rungOf, type WhiteGloveTask } from "./white_glove.ts";
-import { carryDaily, carryOutbox, type Start } from "./carry.ts";
+import { carryDaily, carryOutbox, carryPickups, type Start } from "./carry.ts";
 import { feedsFor, lawWatch } from "./law_watch.ts";
 import type { Alert, WsLite } from "../../../src/lawWatch.ts";
 import { mailOutReady, sendMail as sendOdeliaMail, mailBody } from "../_shared/mail.ts";
@@ -585,6 +585,17 @@ function stageDb() {
       if (error) { console.error("stage update", u.workspace_id, error.code); return false; }
       return (data ?? []).length > 0;
     },
+    async question(f: StageFiling) {
+      // carry_run's askOwner saves its question (dedupe carry-ask:<filing>:...) just before it moves the filing, so the
+      // question that goes with this move is the newest one from the quarter hour before it
+      const at = Date.parse(f.updated_at);
+      if (!Number.isFinite(at)) return null;
+      const { data, error } = await admin.from("updates").select("body").eq("workspace_id", f.workspace_id).like("dedupe", `carry-ask:${f.id}:%`)
+        .gte("created_at", new Date(at - 15 * 60_000).toISOString()).lte("created_at", new Date(at + 60_000).toISOString()).order("created_at", { ascending: false }).limit(1);
+      if (error) { console.error("stage question", f.workspace_id, error.code); return null; }
+      const b = (data?.[0]?.body ?? null) as { en?: unknown; zh?: unknown } | null;
+      return b && typeof b.en === "string" && b.en.trim() ? { en: b.en, zh: typeof b.zh === "string" && b.zh.trim() ? b.zh : b.en } : null;
+    },
   };
 }
 function stageOut(key: string) {
@@ -662,6 +673,8 @@ function statusIO(start: (ws: string, prompt: string, title: Bi) => Promise<stri
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
+  // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
+  if (APP) await preloadGazetteer(`${APP}/app/data/places-v1.json`, 3000);
   const { data: okKey } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (okKey !== true) return json(401, { error: "unauthorized" });
 
@@ -682,6 +695,17 @@ Deno.serve(async (req) => {
     if (Deno.env.get("CARRY") === "off") return json(200, { ok: true, off: true, asks });
     try { return json(200, { ...(await carryOutbox(admin, (k) => Deno.env.get(k))), asks }); }
     catch (e) { console.error("agency outbox", String(e).slice(0, 160)); return json(500, { error: "outbox failed" }); }
+  }
+
+  // Sentinel (src/sentinel.ts): every application, filled form, filing and permit of every business checked again, every
+  // 30 minutes (tick(), migration 20261214070000_sentinel). SENTINEL=off turns it off.
+  if (asked.action === "sentinel") {
+    // an agency's ask that waited on the owner, picked up once the file it waited on came in (carry.ts carryPickups)
+    const picked = await carryPickups(admin, { env: (k) => Deno.env.get(k), start: pickupStarter(req.headers.get("x-monitor-key") ?? ""), now: new Date() })
+      .catch((e) => { console.error("pickups", String(e).slice(0, 160)); return null; });
+    if (Deno.env.get("SENTINEL") === "off") return json(200, { ok: true, off: true, picked });
+    try { return json(200, { ...(await sentinelSweep()), picked }); }
+    catch (e) { console.error("sentinel", String(e).slice(0, 160)); return json(500, { error: "sentinel failed" }); }
   }
 
   const started = new Date(), today = day(started), now = started.getTime();
@@ -764,7 +788,12 @@ Deno.serve(async (req) => {
     const first = rows.find((r) => r.dedupe === key)?.created_at ?? null, written = Math.max(0, ...rows.map((r) => Number(/:r(\d+)$/.exec(r.dedupe)?.[1] ?? 0)));
     // what each notice named: the mornings', and a run's that ended with a card waiting (agent-run finish)
     const { data: named } = keys.length ? await admin.from("updates").select("body, created_at").eq("workspace_id", ws).or("dedupe.like.needs:%,dedupe.like.run:%").order("created_at", { ascending: false }).limit(300) : { data: [] };
-    const told = toldOf((named ?? []) as { body?: unknown; created_at: string }[], keys, today, { first, reminded: written });
+    // and a run's cards that went by text instead: told once every texted owner's text named them (src/notice.ts textedRows)
+    const runs = (named ?? []) as { body?: unknown; created_at: string }[], ids = keys.filter((k) => k.startsWith("a:")).map((k) => k.slice(2));
+    const { data: went } = ids.length && runs.some((r) => (r.body as { byText?: unknown } | null)?.byText)
+      ? await admin.from("odelia_outbox").select("approval_id, user_id, sent_at, note").eq("workspace_id", ws).in("approval_id", ids).not("sent_at", "is", null).is("dropped_at", null).limit(200)
+      : { data: [] };
+    const told = toldOf([...runs, ...textedRows(runs, (went ?? []) as { approval_id: string; user_id: string; sent_at: string; note: string | null }[])], keys, today, { first, reminded: written });
     if (told.first || told.news || !titles.length) return told;
     // the changeover: the old notices went every morning, keyed by the day. A workspace they already told about exactly
     // these things is not told again as new; its reminders carry on from the day it first heard.
@@ -1308,6 +1337,8 @@ Deno.serve(async (req) => {
     carried = await carryDaily(admin, { env: (k) => Deno.env.get(k), states: states as Map<string, unknown>, start: startJob, today, now: started,
       monitorKey: req.headers.get("x-monitor-key") ?? "", selfUrl: SUPABASE_URL });
   } catch (e) { console.error("carry", String(e).slice(0, 160)); }
+  // the same pick-up the half-hourly sentinel tick does, in case that tick is off
+  await carryPickups(admin, { env: (k) => Deno.env.get(k), start: startJob, now: started }).catch((e) => console.error("pickups", String(e).slice(0, 160)));
 
   // Self-filing: requeue stuck runs, wake a sleeping portal worker for queued filings (or send them another way when it
   // doesn't wake), refresh faxes and letters on their way, flag destinations older than 90 days.
@@ -1348,4 +1379,57 @@ async function heldAsks() {
     mail: async (to, subject, text) => { const b = mailBody(text); const r = await sendOdeliaMail((k) => Deno.env.get(k), { to, subject, text: b.text, html: b.html }, fetch, suppressedIn(admin)); return { ok: r.ok, id: r.id }; },
     done: async (id, ok, provider) => { await admin.rpc("chase_send_done", { p_id: id, p_ok: ok, p_provider: provider }); },
   });
+}
+
+/** One Sentinel sweep: review each workspace, keep its findings, clear the ones that are fixed, and put each new error
+ *  in the business's feed once. A workspace that fails is logged and skipped; the rest go on. */
+/** Runs for the half-hourly pick-up (carryPickups): at most a few a tick, only where Odelia's jobs can run and the
+ *  workspace has a plan, the same way the morning's jobs start. */
+function pickupStarter(key: string, cap = 5): Start {
+  let left = cap;
+  return async (ws, prompt, title) => {
+    if (left <= 0 || !canConverse((k) => Deno.env.get(k)) || Deno.env.get("ODELIA_JOBS") === "off") return null;
+    const { data: plan } = await admin.rpc("plan_of", { ws });
+    if (String(plan ?? "none") === "none") return null;
+    const { data: last } = await admin.from("agent_runs").select("lang").eq("workspace_id", ws).eq("kind", "task").order("created_at", { ascending: false }).limit(1);
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/agent-run`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": key },
+      body: JSON.stringify({ action: "watch", workspace_id: ws, lang: last?.[0]?.lang === "zh" ? "zh" : "en", prompt, title }),
+    }).catch(() => null);
+    if (!res?.ok) { console.error("pickup job", ws, res?.status ?? "unreachable"); return null; }
+    left--;
+    return ((await res.json().catch(() => ({}))) as { id?: string }).id ?? null;
+  };
+}
+
+async function sentinelSweep(): Promise<{ ok: true; workspaces: number; findings: number; errors: number; cleared: number; told: number; failed: number }> {
+  const at = new Date().toISOString(), out = { ok: true as const, workspaces: 0, findings: 0, errors: 0, cleared: 0, told: 0, failed: 0 };
+  for (let from = 0; ; from += 500) {
+    const { data: rows, error } = await admin.from("workspaces").select("id, name, state").order("created_at").range(from, from + 499);
+    if (error) throw new Error("workspaces: " + error.code);
+    for (const r of rows ?? []) {
+      try {
+        const w = normalizeState(String(r.name ?? "Your business"), r.state ?? {});
+        const found = review(w, workspaceToday((r.state as { stores?: unknown } | null)?.stores, new Date(at)));
+        const { data: open, error: oe } = await admin.from("sentinel_findings").select("finding_id").eq("workspace_id", r.id).is("resolved_at", null);
+        if (oe) throw new Error("open: " + oe.code);
+        const plan = sweepPlan(r.id, found, open ?? [], at);
+        if (plan.rows.length) {
+          const { error: ue } = await admin.from("sentinel_findings").upsert(plan.rows.map((x) => ({ ...x, resolved_at: null })), { onConflict: "workspace_id,finding_id" });
+          if (ue) throw new Error("upsert: " + ue.code);
+        }
+        if (plan.cleared.length) {
+          const { error: ce } = await admin.from("sentinel_findings").update({ resolved_at: at }).eq("workspace_id", r.id).in("finding_id", plan.cleared);
+          if (ce) throw new Error("clear: " + ce.code);
+        }
+        if (plan.notify.length) {
+          const { data: fresh, error: ne } = await admin.from("updates").upsert(plan.notify, { onConflict: "workspace_id,dedupe", ignoreDuplicates: true }).select("dedupe");
+          if (ne) console.error("sentinel updates", r.id, ne.code); else out.told += (fresh ?? []).length;
+        }
+        out.workspaces++; out.findings += found.length; out.errors += found.filter((f) => f.severity === "error").length; out.cleared += plan.cleared.length;
+      } catch (e) { out.failed++; console.error("sentinel workspace", r.id, String(e).slice(0, 160)); }
+    }
+    if (!rows || rows.length < 500) break;
+  }
+  return out;
 }

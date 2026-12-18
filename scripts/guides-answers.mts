@@ -7,6 +7,8 @@ export type Answer = {
   forms: string[];                         // official form ids, in filing order
   plan?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" }[];   // related city guides
   cost?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" };     // add up that guide's fixed fees
+  // a fact the forms library doesn't hold, with the official page it is quoted from (shown under the forms)
+  source?: { url: string; quote: string; checked: string; name: { en: string; zh: string } };
 };
 
 export const ANSWERS: Answer[] = [
@@ -236,6 +238,14 @@ export const ANSWERS: Answer[] = [
     a: { en: "Yes. The USPTO requires every applicant domiciled outside the US to be represented by a US-licensed attorney, and every applicant must give and keep current its domicile address. The base application fee is $350 for each class of goods or services.",
          zh: "必须。USPTO 要求住所在美国境外的申请人委托持美国执照的律师代理，所有申请人都须提供并及时更新住所地址。每个商品或服务类别的基本申请费为 350 美元。" },
     forms: ["uspto-tm"], plan: [{ place: "los-angeles", seg: "seller" }],
+  },
+  {
+    slug: "us-trademark-for-foreign-companies",
+    q: { en: "How does a company outside the US register and keep a US trademark?", zh: "美国境外的公司如何注册并维持美国商标？" },
+    a: { en: "It files with the USPTO through a US-licensed attorney, which the USPTO requires of every applicant domiciled outside the US. The base application fee is $350 for each class of goods or services. Once registered, the owner files a declaration of use between the fifth and sixth year after registration and the first renewal between the ninth and tenth; each deadline has a six-month grace period for an extra fee, after which the registration is canceled or deemed expired.",
+         zh: "须通过持美国执照的律师向 USPTO 提交，这是 USPTO 对所有住所在美国境外的申请人的要求。每个商品或服务类别的基本申请费为 350 美元。注册后，权利人须在注册后第五至第六年间提交使用声明，并在第九至第十年间办理首次续展；每个期限都有六个月的宽限期，须另缴费用，逾期则注册被撤销或视为失效。" },
+    forms: ["uspto-tm"],
+    source: { url: "https://www.uspto.gov/trademarks/maintain/keeping-your-registration-alive", quote: "There is a six-month grace period after each of the above deadlines.", checked: "2026-12-17", name: { en: "The USPTO's page on keeping a registration alive", zh: "USPTO 关于维持注册的页面" } },
   },
   {
     slug: "does-a-restaurant-register-with-ttb",

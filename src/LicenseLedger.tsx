@@ -9,12 +9,16 @@
    agency's page, a start or finished answers go to Odelia, questions open the form). Rows run in the order to do them:
    the owner's own steps, then what waits on an earlier step, Odelia's, the agencies', the approved. The first row is
    the one to do now, so it alone has the dark button. The status column says whose turn it is, so no group headers
-   repeat it; nothing draws a line between rows.
+   repeat it.
 
-   Copied: Linear's list (one ordered list, the status on each row, the action on the row), Claude's settings tables
-   (sentence-case column labels, quiet rows, a pill under the pointer), Duet's one thing first (the dark button), and
-   Placetta's own old table (the four columns the founder named). The order and the words are src/turn.ts; a row
-   opens the license's drawer. */
+   Redrawn Dec 16 (the founder: "make the table look exceptional like anthropic and openai"): every row the same
+   height, the person beside the store on one line, a faint rule between rows and the column names in view while the
+   list scrolls (src/ledger.css says what was wrong and what each change is for). The markup is the same table.
+
+   Copied: Anthropic Console's and OpenAI Platform's tables (quiet column names over a rule, rows of one height with
+   a faint rule between, outlined buttons on the right edge), Linear's list (one ordered list, the status on each row,
+   the action on the row), Duet's one thing first (the dark button), and Placetta's own old table (the four columns
+   the founder named). The order and the words are src/turn.ts; a row opens the license's drawer. */
 import { useMemo, useRef, type KeyboardEvent } from "react";
 import { useApp } from "./ctx";
 import { useTeam } from "./Comments";
@@ -102,7 +106,7 @@ export function LicenseLedger({ rows: list }: { rows: Application[] }) {
               <div key={r.key} className={"lg-row lg-open lg-r-" + r.group + (lead ? " lg-lead" : "")} data-key={r.key} role="row" tabIndex={0}
                 aria-label={[b(r.app.name), r.app.filed?.status === "rejected" ? t("s_denied") : t(("s_" + st) as Key), due?.text, f, txt(r.now)].filter(Boolean).join(", ")}
                 onClick={() => openApp(r.app.id)} onKeyDown={e => keyOpen(e, r.app.id)}>
-                <span className="lg-name" role="cell"><b>{b(r.app.name)}</b><small title={store ? `${b(store.name)}, ${b(r.app.agency)}` : b(r.app.agency)}>
+                <span className="lg-name" role="cell"><b title={b(r.app.name)}>{b(r.app.name)}</b><small title={store ? `${b(store.name)}, ${b(r.app.agency)}` : b(r.app.agency)}>
                   <span className="lg-where">{store ? b(store.name) : b(r.app.agency)}</span>
                   {/* who on the team has it; its comments are in the drawer (a count here pushed the store off the line) */}
                   {who && <span className="lg-who"><I.user />{personName(who)}</span>}
