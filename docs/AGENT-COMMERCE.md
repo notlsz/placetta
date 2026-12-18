@@ -24,7 +24,8 @@ No tool signs, approves, files or pays for anyone. Code: `src/agentQuote.ts`, `s
 
 ## Switches and limits
 
-- `AGENT_ORDERS=on` (Supabase function secret, read by `mcp` and `partner-api`) opens ordering. Off: `request_order`
+- Ordering is on (the founder, 2026-12-18). `AGENT_ORDERS=off` (Supabase function secret, read by `mcp` and
+  `partner-api`) turns it off: `request_order`
   answers `orders_off` and `POST /v1/orders` answers 503, both pointing the agent to the start link. `quote` is always on.
 - Orders: 5 an hour per address, 300 an hour in all (the service role skips the table's own trigger, so the function
   limits them). Quotes share the plan box's limits: 20 a minute, 300 a day per address.

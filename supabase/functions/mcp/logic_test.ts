@@ -289,7 +289,7 @@ Deno.test("no token: a token that doesn't work is still a 401, a signed-in call 
 });
 
 Deno.test("selling to agents: quote prices the whole job, request_order saves an order only when ordering is on, never charges, and is rate-limited", async () => {
-  // off (as deployed until AGENT_ORDERS=on): the quote works, an order is refused with the start link to give instead
+  // off (AGENT_ORDERS=off): the quote works, an order is refused with the start link to give instead
   const off = server({ open: true });
   const q = await structured(await off.post(call("quote", { business: "bubble tea shop", place: "Flushing, NY", stores: 3 })));
   assert(!q.isError, JSON.stringify(q.content).slice(0, 300));

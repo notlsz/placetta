@@ -54,10 +54,10 @@ const deps: Deps = {
   // isn't a customer's finds Placetta useful. Counted in the function's log, one line a call, with nothing about who.
   public: PUBLIC_TOOLS,
   usage: (tool, decision) => console.log(`mcp anon ${decision} ${tool}`),
-  // Agents ordering for a business (request_order; docs/AGENT-COMMERCE.md). Off until AGENT_ORDERS=on: then each order is
+  // Agents ordering for a business (request_order; docs/AGENT-COMMERCE.md). On (the founder, 2026-12-18) unless AGENT_ORDERS=off: each order is
   // a plan_requests row (source agent:mcp) and an email to the team (INTENT_ALERT_TO, else jim.lau@placetta.com).
   orderTools: ORDER_TOOLS,
-  ...(Deno.env.get("AGENT_ORDERS") === "on" ? { order: saveOrder } : {}),
+  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { order: saveOrder } : {}),
   run: runMcpTool,
   isToolError: (e) => e instanceof ToolError,
   check: checkArgs,

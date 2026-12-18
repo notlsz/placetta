@@ -43,8 +43,8 @@ const deps: Deps = {
   order: (input, o) => agentOrder(input, o),
   today: () => new Date().toISOString().slice(0, 10),
   newRef: () => orderRef(crypto.getRandomValues(new Uint8Array(8))),
-  // Agents ordering for a business (docs/AGENT-COMMERCE.md). Off until AGENT_ORDERS=on.
-  ...(Deno.env.get("AGENT_ORDERS") === "on" ? { saveOrder } : {}),
+  // Agents ordering for a business (docs/AGENT-COMMERCE.md). On unless AGENT_ORDERS=off.
+  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { saveOrder } : {}),
 };
 
 async function saveOrder(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean> {

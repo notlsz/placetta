@@ -12,7 +12,7 @@
 //     it's charged, agency fees, first-year totals, the projected opening. No key. Same limits as the plan box.
 //   POST /partner-api/v1/orders   {business, place, stores?, billing?, company, contact_email, contact_name?, agent?, note?}
 //     An agent orders Placetta for a business. Saved as a plan_requests row; a person at Placetta confirms with the
-//     contact before anything is filed or charged. Off (503 orders_off) until AGENT_ORDERS=on. 5 an hour per address.
+//     contact before anything is filed or charged. On unless AGENT_ORDERS=off (then 503 orders_off). 5 an hour per address.
 
 export type Bi = { en: string; zh: string };
 export type ReferralRow = {
@@ -36,7 +36,7 @@ export type Deps = {
   /** src/agentQuote.ts: throws an error with a code for bad input. */
   quote(input: Record<string, unknown>, today: string): unknown;
   order(input: Record<string, unknown>, o: { today: string; ref: string; clientId: string; via: "api"; userAgent?: string }): { row: Record<string, unknown>; answer: Record<string, unknown> };
-  /** Saves an order and tells the team; false when it couldn't. Unset: ordering is off (AGENT_ORDERS isn't on). */
+  /** Saves an order and tells the team; false when it couldn't. Unset: ordering is off (AGENT_ORDERS=off). */
   saveOrder?(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean>;
   today(): string;
   newRef(): string;

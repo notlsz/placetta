@@ -7,8 +7,8 @@ server is `supabase/functions/mcp`, read only but for `request_order`. Its addre
 business: every license with Placetta's fee and when it's charged, agency fees, the store plan, first-year totals and
 the projected opening (`src/agentQuote.ts`, from `src/pricing.ts`). `request_order` orders Placetta for the business
 once the agent's person agrees: a `plan_requests` row (`source` `agent:mcp`) and an email to the team. Nothing is
-filed or charged; a person confirms with the contact. It is off until the function's secret `AGENT_ORDERS=on`; until
-then it answers `orders_off` and the agent gives its person the start link. 5 orders an hour per address, 300 an
+filed or charged; a person confirms with the contact. It is on (the founder, 2026-12-18); the function secret `AGENT_ORDERS=off` turns
+it off, and it then answers `orders_off` and the agent gives its person the start link. 5 orders an hour per address, 300 an
 hour in all. It is the one tool with `readOnlyHint: false` (`ORDER_TOOLS`), so Placetta's own MCP client and any
 careful assistant ask before calling it.
 
@@ -32,7 +32,7 @@ Tests: `logic_test.ts` ("no token"), and `inspector_test.ts` runs the official S
 | `plan_preview` | plan, or none | The permits a kind of business needs in a US city, from the registry, each with its source |
 | `pricing` | plan, or none | Placetta's published prices, from the landing page's own table (`src/publishedPrices.ts`, written by `npm run seo`) |
 | `quote` | plan, or none | A priced quote: licenses, Placetta's fee per license and when it's charged, agency fees, first-year totals, projected opening. Nothing due today |
-| `request_order` | plan, or none | Orders Placetta for a business (company, contact email) once the person agrees. Saves a lead; files and charges nothing. Off until `AGENT_ORDERS=on` |
+| `request_order` | plan, or none | Orders Placetta for a business (company, contact email) once the person agrees. Saves a lead; files and charges nothing. `AGENT_ORDERS=off` turns it off |
 | `start_plan` | plan, or none | A link for the person to open to start with Placetta for one business in one city; creates nothing |
 | `visa_routes` | plan, or none | Work or visitor visa routes for a country, each quoted from the government's own page; an unverified country says so |
 | `regulated_license` | plan, or none | The US federal high-cost licenses (money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade), each quoted from the CFR, with what isn't covered yet |

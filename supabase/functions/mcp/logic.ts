@@ -62,7 +62,7 @@ export type Deps = {
   /** The tools that write (src/mcpServer.ts, ORDER_TOOLS: request_order). Each runs only when order is set. */
   orderTools?: ReadonlySet<string>;
   /** Saves an agent's order (a plan_requests row) and tells the team; false when it couldn't. Unset: ordering is off
-   *  (AGENT_ORDERS isn't on), and request_order answers orders_off with the start link to give the person instead. */
+   *  (AGENT_ORDERS=off), and request_order answers orders_off with the start link to give the person instead. */
   order?(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean>;
   /** One line per call made without a token (no workspace to audit it in): which tool, and whether it ran. */
   usage?(tool: string, decision: Audit["decision"]): void;

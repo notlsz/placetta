@@ -3,7 +3,7 @@
    order it. plan_preview answers the first; this file answers the other two, for the MCP server (quote, request_order;
    src/mcpServer.ts) and the Partner API (GET /v1/quote, POST /v1/orders; supabase/functions/partner-api).
    Pure: the plan, the price list and today come in; JSON goes out. Nothing here writes, sends or charges: an order is a
-   row the caller's server adds to plan_requests, and only when AGENT_ORDERS is on (docs/AGENT-COMMERCE.md).
+   row the caller's server adds to plan_requests, unless AGENT_ORDERS=off (docs/AGENT-COMMERCE.md).
    Every price comes from src/pricing.ts (SIMPLE, licenseTierOf), the same list the landing page and Stripe use. */
 
 import { previewPlan, stateOf } from "./plan/preview";

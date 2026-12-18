@@ -167,7 +167,7 @@ Deno.test("every answer is JSON a browser won't sniff as something else (nosniff
 
 const post = (path: string, body: unknown, headers: Record<string, string> = {}) => new Request(`https://x.supabase.co/functions/v1/partner-api${path}`, { method: "POST", headers: { "x-forwarded-for": "203.0.113.9", "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
 
-Deno.test("agents: GET /v1/quote prices the job; POST /v1/orders is off until AGENT_ORDERS=on, then saves a lead and charges nothing", async () => {
+Deno.test("agents: GET /v1/quote prices the job; POST /v1/orders saves a lead and charges nothing", async () => {
   const { d } = await world();
   const q = await handle(get("/v1/quote?type=Milk%20tea&city=Flushing,%20NY&stores=3"), d);
   assertEquals(q.status, 200);
