@@ -203,6 +203,8 @@ const PLAIN_SMS_MAY = new Set([
   "get_official_form",
   // plans new locations and puts up one card; the stores open only when an owner approves it in the app
   "replicate_store",
+  // a copied store's empty lines next to what the source store answered; reads only (fill_fields writes)
+  "copy_answers",
   // the store tools (src/storeAgent.ts): planning, checking and reporting read; a saved document stays in Documents;
   // the two that share put up one card for an owner in the app. What add or plan would change isn't kept from here.
   "plan_stores", "check_stores", "store_checks", "where_we_stand", "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters",
