@@ -142,6 +142,8 @@ export declare function lessonKeys(w: Workspace): string[];
 export declare function proposalsToday(w: Workspace): NewLesson[];
 /** A proposal sent as the one already in the network with the same place, page and sentence, so a second business's read counts on it. */
 export declare function asEarlierRead(n: NewLesson, earlier: Pick<Lesson, "key" | "text" | "source_url" | "businesses">[]): NewLesson;
+/** The proposals a run's own page reads found no longer saying their sentence, by id (src/licenses/leadCheck.ts). */
+export declare function goneIds(reads: { keys: string[]; page: string; page_said: string; gone: boolean }[], proposals: Pick<Lesson, "id" | "key" | "source_url" | "text">[]): string[];
 export declare function lessonsBrief(ls: Lesson[], lang: "en" | "zh"): string;
 /** Her own slips a later call fixed, as live lessons for their forms and tools (src/selfLearn.ts). */
 export declare function fixLessons(fixes: unknown[]): NewLesson[];
