@@ -115,5 +115,3 @@ Allow: /
 Disallow: /app/
 
 Sitemap: https://www.placetta.com/sitemap.xml
-
-#DaumWebMasterTool:61d8c8ddf79117b32cb13cea98f4c208b6b1cf208770d5b98fca6edcd04c1157:51hRLgTJBLVdxbR1mhmmuw==

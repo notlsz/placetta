@@ -31,6 +31,10 @@ export type Services = {
   formPdf?(file: string): Promise<Uint8Array | null>;
   /** An agency's own PDF of an official form by its link (src/live.ts get_official_form); government hosts only. */
   officialPdf?(url: string): Promise<Uint8Array | null>;
+  /** A form Placetta never mapped, worked out box by box (src/forms/newForm.ts) by the forms function: the boxes
+   *  fill_document listed, the labels read off the page, and the business's facts and filings. null when unreachable. */
+  formMap?: { get(fingerprint: string): Promise<Record<string, { c: string; p?: string; by?: unknown[] }> | null>; save(fingerprint: string, name: string, boxes: Record<string, { c: string; p?: string }>): Promise<void> };
+  newForm?(o: { spots: unknown[]; labels: Record<string, string>; heads: Record<string, string>; known?: Record<string, unknown>; facts: unknown[]; apps: unknown[]; lang: "en" | "zh" }): Promise<Record<string, unknown> | null>;
   /** Team review: the workspace's comments, for read_comments (src/live.ts AgentComment). */
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;
   /** A Placetta specialist (src/escalate.ts, ask_specialist): opens a review for the team; when they answer by. */

@@ -11,18 +11,6 @@
 export const ORIGIN = (process.env.SITE_ORIGIN || "https://www.placetta.com").replace(/\/$/, "");
 export const HOST = new URL(ORIGIN).host;
 
-/* The address a page answers at, without ".html". Cloudflare Pages (the host since 2026-12-12) answers /about.html with a
-   308 to /about, and /x/index.html with one to /x/; vercel.json's cleanUrls does the same on Vercel. A canonical, an
-   hreflang, an og:url or a sitemap entry that names the .html address points at a redirect, and Google reads that as
-   two signals that disagree: it keeps whichever it likes and drops hreflang that doesn't land (docs/LESSONS.md,
-   2026-12-18). So every absolute address on the site names the page itself. The links inside a page keep their .html:
-   each is one hop for a click, and the local servers the tests run serve files by name. */
-export const prettyPath = p => p.replace(/\/index\.html(?=$|[#?])/, "/").replace(/\.html(?=$|[#?])/, "");
-const SAME_HTML = new RegExp(`${ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(/[^"'<>\\s()#?&]*?)\\.html(?=[#?"'<>\\s)\\]&,;:.]|$)`, "gm");
-/** Every address on the origin in a page, sitemap, feed or text file, as the page answers at it (a .gov page's .html
- *  is someone else's address and stays as it is). */
-export const prettyUrls = s => s.replace(SAME_HTML, (_, p) => ORIGIN + (p === "/index" || p.endsWith("/index") ? p.slice(0, -5) : p));
-
 export const SAME_AS = [
   "https://www.producthunt.com/products/placetta",
   "https://www.g2.com/products/placetta/reviews",

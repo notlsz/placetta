@@ -5,7 +5,6 @@ import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
 import { cleanJobs, cleanName } from "./appWords";
 import type { CheckItem, Workspace } from "./model";
 import { dealsInFood } from "./plan/preview";
-import { hireReportLine, hireReports } from "./newHireReport";
 import { CLOCKS, personContact } from "./staffClock";
 
 /* ------------------------------------------------------------------ *
@@ -235,9 +234,8 @@ export function teamLists(w: Workspace): string[] {
     .map(a => a.id);
 }
 
-/** The week's read onto the workspace's lists, with its one quiet Update (or none when nothing changed). The Update
- *  also names each new hire report still open, by its date (src/newHireReport.ts), where the state's page was read. */
-export function teamOnto(w: Workspace, read: TeamRead, today = new Date().toISOString().slice(0, 10)): { ws: Workspace; changes: RosterChange[]; update: { title: Bi; body: Bi } | null } {
+/** The week's read onto the workspace's lists, with its one quiet Update (or none when nothing changed). */
+export function teamOnto(w: Workspace, read: TeamRead): { ws: Workspace; changes: RosterChange[]; update: { title: Bi; body: Bi } | null } {
   const lists = new Set(teamLists(w));
   if (!lists.size) return { ws: w, changes: [], update: null };
   const from = ["Square", "Toast"].find(n => n === read.source) ?? "your point of sale";
@@ -256,11 +254,9 @@ export function teamOnto(w: Workspace, read: TeamRead, today = new Date().toISOS
     ? { en: `Added ${added.length} new ${added.length === 1 ? "person" : "people"} from ${from} to ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 ${from} 将 ${added.length} 名新员工加入${listNames.map(n => n.zh).join("和")}` }
     : dated.length ? { en: `${dated.length} hire date${dated.length === 1 ? "" : "s"} from QuickBooks on ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 QuickBooks 为${listNames.map(n => n.zh).join("和")}填入 ${dated.length} 个入职日期` }
     : { en: `Staff emails from ${from} on ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 ${from} 为${listNames.map(n => n.zh).join("和")}填入员工邮箱` };
-  // everyone the read dated, on a list or not (a cashier with no card to get is still a new hire to report)
-  const reports = hireReportLine(hireReports(ws, people, today));
   const body: Bi = {
-    en: [added.length ? `${names(added)}.` : "", "Odelia reminds each person before their card is due.", undated.length ? `Still needs a hire date: ${names(undated)}.` : "", reports?.en ?? ""].filter(Boolean).join(" "),
-    zh: [added.length ? `${namesZh(added)}。` : "", "Odelia 会在每人的证书到期前提醒本人。", undated.length ? `仍需入职日期：${namesZh(undated)}。` : "", reports?.zh ?? ""].filter(Boolean).join(""),
+    en: [added.length ? `${names(added)}.` : "", "Odelia reminds each person before their card is due.", undated.length ? `Still needs a hire date: ${names(undated)}.` : ""].filter(Boolean).join(" "),
+    zh: [added.length ? `${namesZh(added)}。` : "", "Odelia 会在每人的证书到期前提醒本人。", undated.length ? `仍需入职日期：${namesZh(undated)}。` : ""].filter(Boolean).join(""),
   };
   return { ws, changes, update: { title, body } };
 }
