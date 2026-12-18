@@ -54,11 +54,15 @@ export function reportDays(quote: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
-/** The one state every store is in, or nothing (no stores, a store abroad or unread, or stores in two states). */
+/** The one state every store is in, or nothing (no stores, a store abroad or unread, or stores in two states).
+ *  A store abroad has its country's code first, and US state codes and country codes share one space ("CA" is
+ *  California and Canada, "CO" Colorado and Colombia, "IN" Indiana and India): a code is a state only after "US".
+ *  Until 2026-12-18 a Toronto or Vancouver store read as California and got EDD's 20 days (docs/LESSONS.md). */
 export function workState(w: Pick<Workspace, "stores">): string | undefined {
   const states = new Set<string>();
   for (const s of w.stores ?? []) {
-    const st = placesOf(String(s.address ?? "")).find(p => /^[A-Z]{2}$/.test(p) && p !== "US");
+    const places = placesOf(String(s.address ?? ""));
+    const st = places[0] === "US" ? places.find((p, k) => k > 0 && /^[A-Z]{2}$/.test(p)) : undefined;
     if (!st) return undefined;
     states.add(st);
   }

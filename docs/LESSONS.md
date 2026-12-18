@@ -14090,3 +14090,21 @@ stay names) any second clause ("and", "then", a comma, 并, 然后, 顺便) is m
 
 **Rule.** A shortcut that skips the model is decided by what the request is (a look, and nothing after it), never only
 by the absence of words on a list; when in doubt it is hers, and its tests carry jobs that are on no list.
+## 2026-12-18: a Toronto store was told California's new hire deadline
+
+**What happened.** Found by the bug hunt the morning after it shipped (67566e9be), before any owner abroad used it.
+`workState` (src/newHireReport.ts) took the first two-letter code `placesOf` gave for each store's address as its US
+state. Abroad, `placesOf` gives the country's code first, so a store in Toronto or Vancouver read as California and
+its crew got "New hire reports to EDD's New Employee Registry, 20 days from each start"; a San Jose store beside a
+Toronto one read as one state; Medellín read as Colorado and Berlin as Delaware, waiting for the day those states'
+sentences are read.
+
+**Why.** The 2026-12-07 lesson (California's filings read "Canada, national"), met again in new code: US state codes and
+ISO country codes share one space, and a new reader picked "a two-letter code that isn't US" without asking which
+standard it came from. The place readers already written guard it (`placeState` in src/live.ts reads a state only after
+"US"; src/answer.ts checks `abroad`); this one was written fresh beside them.
+
+**Rules.**
+- A two-letter code from `placesOf` is a US state only when the list starts with "US". Read it the way `placeState`
+  does, or call that.
+- A new reader of places is tested with one address abroad whose country code is a state's (Toronto, Berlin).
