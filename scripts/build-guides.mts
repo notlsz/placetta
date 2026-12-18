@@ -1049,9 +1049,9 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
    entering the US. The words are the English answers' and the forms library's, in that language; the fees, links and
    official names are the library's own. Each answer names the English and Chinese answer and the other languages as
    alternates (and they name it back), so a search engine shows each reader the page in their language. */
-const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로" };
-const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일" };
-const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처" };
+const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로", vi: "Đường dẫn điều hướng", cs: "Drobečková navigace", ru: "Навигационная цепочка" };
+const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일", vi: "Nguồn được kiểm tra ngày", cs: "Zdroje ověřeny", ru: "Источники проверены" };
+const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처", vi: "Nguồn", cs: "Zdroj", ru: "Источник" };
 const W_MONEY = (n: number, code: string) => new Intl.NumberFormat(code, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 // Japanese has no spaces between words, so a description cut at the last space came out as "Form…" (2026-12-18):
 // it is cut at the last full stop that fits instead, and only past that at a word.

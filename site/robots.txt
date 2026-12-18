@@ -110,6 +110,22 @@ User-agent: Google-CloudVertexBot
 Allow: /
 Disallow: /app/
 
+User-agent: CCBot
+Allow: /
+Disallow: /app/
+
+User-agent: SeznamBot
+Allow: /
+Disallow: /app/
+
+User-agent: coccocbot-web
+Allow: /
+Disallow: /app/
+
+User-agent: Daumoa
+Allow: /
+Disallow: /app/
+
 User-agent: *
 Allow: /
 Disallow: /app/

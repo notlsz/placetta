@@ -273,7 +273,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko|vi|cs|ru)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -794,7 +794,7 @@ group("the services page shows sixteen services, each with its own picture", () 
 // every other and is named back; the opening is the answer; every link out is the agency's own; no English is left on the
 // page but the official names; and the engines can find them all (their own sitemap, llms-full.txt).
 group("the answers in five more languages: each names every other, answers first, links only agencies", () => {
-  const LANGS = ["de", "fr", "el", "it", "es", "ja", "ko"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
+  const LANGS = ["de", "fr", "el", "it", "es", "ja", "ko", "vi", "cs", "ru"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   const map = read("site/sitemaps/guides-languages.xml"), full = read("site/llms-full.txt");
   const altsOf = h => Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]));
   let answers = 0;
@@ -818,8 +818,9 @@ group("the answers in five more languages: each names every other, answers first
       if (f.endsWith("index.html")) continue;
       answers++;
       if (!alts.en || !alts["zh-CN"] || alts["x-default"] !== alts.en) note("an answer names its English and Chinese page, English as x-default", f);
-      // Japanese is written without spaces: its opening answer is measured in characters, about 3.3 to a word
-      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = l === "ja" ? Math.round(dek.length / 3.3) : dek.split(/\s+/).length;
+      // Japanese is written without spaces: its opening answer is measured in characters, about 3.3 to a word. Vietnamese
+      // puts a space between syllables, and most words are two: about 1.4 spaces to a word
+      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = l === "ja" ? Math.round(dek.length / 3.3) : l === "vi" ? Math.round(dek.split(/\s+/).length / 1.4) : dek.split(/\s+/).length;
       if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
       const out = [...b.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith(ORIGIN) && !/rel="sponsored/.test(b.slice(b.indexOf(u) - 5, b.indexOf(u) + u.length + 40)));
       const sponsored = new Set([...b.matchAll(/<a href="(https?:\/\/[^"]+)" rel="sponsored/g)].map(m => m[1]));
@@ -828,7 +829,7 @@ group("the answers in five more languages: each names every other, answers first
       for (const en of ["Get my plan", "The agency's site", "Sponsored by", "Questions and answers", "Updated ", "Free to start"]) if (text.includes(en)) note("no English words left on the page", `${f}: ${en}`);
     }
     // the facts are the library's: the trademark fee and the 5472 penalty, in each language's own number format
-    const tm = files.find(f => /marke|marque|marchio|marca|sima|shohyo|sangpyo/.test(f)), f5472 = files.find(f => /5472/.test(f));
+    const tm = files.find(f => /marke|marque|marchio|marca|sima|shohyo|sangpyo|nhan-hieu|znamk|tovarn/.test(f)), f5472 = files.find(f => /5472/.test(f));
     check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
     check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.,\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
   }
