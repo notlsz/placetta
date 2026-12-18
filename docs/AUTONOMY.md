@@ -227,9 +227,10 @@ item in a row on one axis, one focus per screen).
     (attributes/has_live_music, BOOL true, on Google's attributes page read that day) gets its city's entertainment permit
     as a step of its plan the moment the app connects, with the app's words and the agency's on the step
     (src/plan/showsStep.ts). Remainder, now items 74 and 75: the website's words, and valet.)
-35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
-    of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
-    whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
+35. (Done 2026-12-18 21:00 UTC for Boston: a restaurant whose words or Google profile say live music gets the City's
+    Annual Live Entertainment License as a step (bos-live-ent), sent by email to MOCAL@boston.gov once the owner signs
+    by hand, and one whose words say nothing is told that recorded music and TVs take the Non-Live license too
+    (bos-entertainment); the City's page read that day. Remainder, now item 76: Chicago, San José, New York City, Houston.)
 36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
     Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
     or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
@@ -388,8 +389,35 @@ item in a row on one axis, one focus per screen).
     number, not one that files. Read the LAPD's page and Google's attribute name that day; word it as the owner's ask to
     the company, and only then add it.
 
+76. Entertainment permits in Chicago, San José, New York City and Houston (item 35's remainder). Chicago's BACP page
+    (chicago.gov/city/en/sites/chicago-business-licensing/home/publicplaceofamusement.html, read 2026-12-18) says "A
+    Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement", but the
+    Municipal Code's exemptions (chapter 4-156) were only reachable as a stored third-party copy and the City's PPA one
+    pager answered 403, so no step yet: read the exemptions on a page that opens before a restaurant with a band is told
+    it needs a 770 USD and up license. San José's Police Permits Unit page answers 403 to the reader. New York City and
+    Houston: find the agency's own sentence that none is asked (the cabaret license was repealed in 2017) before saying
+    none.
+77. Boston's Non-Live license as a step: nearly every Boston restaurant plays recorded music or has a TV, and the City's
+    page says that takes the Non-Live Entertainment License (80 USD and up). Today it is a line (bos-entertainment);
+    a store whose Google profile or words say TVs or background music could have the step itself. Needs a needs key
+    and words read for it; ask nothing the profile can answer.
+
 
 ## Log
+- 2026-12-18 21:00 UTC (Dec 18 4 p.m., Eastern), autonomy builder: Boston restaurants with live music get the City's
+  Annual Live Entertainment License as a step, and Odelia can send it (item 35, Boston; no open owner asks, the feedback
+  query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a Boston
+  jazz bar or a restaurant whose Google profile lists Live music got no entertainment step, and no Boston restaurant was
+  told its background music or TVs need a license: the owner had to find Entertainment Licensing and the form, email it
+  and track the invoice. Now bos-live-ent (src/forms/finish.ts) is a step for needs.shows restaurants, from the words or
+  the profile (showsStep picks it up with no code change), with the City's own sentence read that day ("Required for
+  businesses that host public shows, including live music, DJs, karaoke, dancing, and recorded entertainment like
+  background music or TVs."), its fee tiers, papers and hearing; its route is email to MOCAL@boston.gov, signed by hand
+  (Part V is sworn), billed after (destinations.ts); restaurants whose words say nothing get the bos-entertainment line.
+  Cities with an entertainment step: 2 to 3; Boston live music, owner touches: find, fill, send, track (4) to sign (1);
+  sendable routes 468 to 469. Chicago was read and held back (its Code's exemptions not readable that day, item 76).
+  Score 9.0: the step, its route and its line are proven and tested; short of 9.5 because three of the four cities the
+  item named still have no answer, for pages that refuse the reader.
 - 2026-12-18 17:00 UTC (Dec 18 noon, Eastern), autonomy builder: live music a store's Google Business Profile lists puts
   the city's entertainment permit in its plan (item 34; no open owner asks, the feedback query read 0 rows; items 1 to 5,
   12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a restaurant whose words didn't say "live

@@ -28,6 +28,8 @@ type Entry = {
   /** the day the proof's page was read, when not the finishing pass's (READ_FIN) */
   proofOn?: string;
   info?: string; except?: string[];
+  /** the papers that go with it, as the agency's page lists them */
+  attach?: readonly T[];
   /** internal only, never shown or cited: a secondary source that named the filing when no official page could be read */
   lead?: string;
 };
@@ -38,7 +40,7 @@ function N(o: Entry): OfficialForm {
     ...(o.needs ? { needs: o.needs } : {}), ...(o.unless ? { unless: o.unless } : {}), method: o.method, how: b(o.how), url: o.url, info,
     fee: o.fee === undefined ? null : o.fee, currency: o.cur, ...(o.feeNote ? { feeNote: b(o.feeNote) } : {}), ...(o.takes ? { takes: b(o.takes) } : {}),
     ...(o.renews ? { renews: b(o.renews) } : {}), fields: [], ...(o.foreign ? { foreign: b(o.foreign) } : {}), ...(o.specialist ? { specialist: b(o.specialist) } : {}),
-    ...(o.plain ? { plain: b(o.plain) } : {}), ...(o.except ? { except: o.except } : {}), ...(o.lead ? { lead: o.lead } : {}), checked: o.proof ? "page" : "known", order: o.order,
+    ...(o.plain ? { plain: b(o.plain) } : {}), ...(o.except ? { except: o.except } : {}), ...(o.attach ? { attach: o.attach.map(b) } : {}), ...(o.lead ? { lead: o.lead } : {}), checked: o.proof ? "page" : "known", order: o.order,
     ...(o.proof ? { proof: { read: o.proof[0], quote: o.proof[1], checked: o.proofOn ?? READ_FIN, ...(o.proof[2] ? { en: o.proof[2] } : {}) } } : {}),
   };
 }
@@ -738,6 +740,8 @@ const SJ_SEATING_FORM = "https://www.sanjoseca.gov/home/showpublisheddocument/58
 const LA_CES = "https://lapdonlinestrgeacc.blob.core.usgovcloudapi.net/lapdonlinemedia/CESApplication.pdf";
 const SF_LIVE_PAGE = "https://www.sf.gov/get-limited-live-performance-permit/";
 const SF_LLP_APPLY = "https://digital.forms.sf.gov/t/m1xy6Kyosrus";
+const BOS_ENT = "https://www.boston.gov/permitting/permits/annual-entertainment-license";
+const BOS_LIVE_APP = "https://www.boston.gov/sites/default/files/file/2022/12/Annual%20Live%20Entertainment%20Application%20Updated%20Wu2%20fillable.pdf";
 const US_CITY_PERMITS: OfficialForm[] = [
   N({ id: "nyc-tobacco-dealer", where: "NYC", level: "city", segs: ["retail", "restaurant"], needs: { tobacco: true }, method: "online", order: 72, cur: "USD",
     form: "Tobacco Retail Dealer License (DCWP)", title: ["Tobacco retail dealer license", "烟草零售商执照"],
@@ -794,6 +798,20 @@ const US_CITY_PERMITS: OfficialForm[] = [
     url: SF_LLP_APPLY, info: SF_LIVE_PAGE, feeNote: ["612 USD application fee; the City updates its fees every July.", "申请费 612 美元；市政府每年 7 月调整收费。"],
     plain: ["San Francisco's permit for a restaurant or bar with live music, a DJ, karaoke or comedy on a regular basis.", "旧金山市对定期提供现场音乐、DJ、卡拉 OK 或喜剧的餐厅或酒吧签发的许可。"],
     proofOn: "2026-12-13", proof: [SF_LIVE_PAGE, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity"] }),
+  // Boston (docs/AUTONOMY.md item 35): the City's Annual Entertainment License page, read with curl on 2026-12-18. A
+  // restaurant with live performers takes the Live license from Entertainment Licensing (MOCAL), after its Common
+  // Victualler license; the fee depends on the kind of entertainment and the room's capacity, so none is stated as one.
+  N({ id: "bos-live-ent", where: "BOS", level: "city", segs: ["restaurant"], needs: { shows: true }, method: "pdf_mail", order: 74, cur: "USD",
+    form: "Annual Live Entertainment License application (Entertainment Licensing, Mayor's Office of Consumer Affairs and Licensing)", title: ["Annual live entertainment license", "年度现场娱乐执照"],
+    agency: ["City of Boston Entertainment Licensing, Mayor's Office of Consumer Affairs and Licensing", "波士顿市娱乐执照处（市长消费者事务与执照办公室）"],
+    how: ["Bands, singers, DJs, karaoke hosts, trivia or dancers take the Live license. The space's Certificate of Inspection or of Use and Occupancy must list live entertainment first. Contact the Office of Neighborhood Services liaison on or before the day you apply, email the application with its documents to MOCAL@boston.gov, pay the invoice, and attend the hearing, usually 4 to 6 weeks later. The license follows the Common Victualler or alcohol license, runs to December 31 and doesn't pass to a new owner.", "乐队、歌手、DJ、卡拉 OK 主持、知识问答或舞者表演须申请现场娱乐执照。场所的检查证书或使用与占用证书须先列明现场娱乐。申请当天或之前联系社区服务办公室联络员，将申请表及文件通过电子邮件发送至 MOCAL@boston.gov，支付账单，并出席听证会（通常在 4 至 6 周后）。该执照须在普通餐饮执照或酒类执照之后取得，有效期至 12 月 31 日，不可转让给新业主。"],
+    url: BOS_LIVE_APP, info: BOS_ENT,
+    feeNote: ["35 USD to apply and 100 USD for the hearing, plus the license: 400 USD for three performers or fewer, 800 USD and up with a DJ, karaoke, dancing or a bigger band, by capacity. The City says its fees are subject to change.", "申请费 35 美元、听证费 100 美元，另加执照费：三名及以下表演者 400 美元；有 DJ、卡拉 OK、跳舞或更大乐队的为 800 美元起，按容纳人数计。市政府注明收费可能调整。"],
+    takes: ["About 4 to 6 weeks, to the hearing.", "约 4 至 6 周（至听证会）。"],
+    attach: [["Valid Inspection Certificate listing live entertainment", "列明现场娱乐的有效检查证书"], ["Certificate of Use and Occupancy zoned for live entertainment", "分区允许现场娱乐的使用与占用证书"], ["Business Certificate", "营业证明（DBA）"], ["Common Victualler or alcohol license", "普通餐饮执照或酒类执照"], ["Articles of Organization", "公司组织章程"], ["Deed or lease", "房契或租约"], ["Floor plan", "平面图"]],
+    renews: ["Every year, on December 31", "每年一次，12月31日到期"],
+    plain: ["Boston's yearly license for a restaurant or bar with live music, a DJ, karaoke or other live performers.", "波士顿市对提供现场音乐、DJ、卡拉 OK 或其他现场表演的餐厅或酒吧签发的年度执照。"],
+    proofOn: "2026-12-18", proof: [BOS_ENT, "Required for businesses that host public shows, including live music, DJs, karaoke, dancing, and recorded entertainment like background music or TVs."] }),
   N({ id: "la-alarm-permit", where: "LA", level: "city", segs: ["restaurant", "retail", "warehouse"], needs: { reference: true }, method: "online", order: 85, cur: "USD",
     form: "Police Alarm Permit Application (Office of Finance, for the LAPD)", title: ["Alarm permit", "报警系统许可"],
     agency: ["City of Los Angeles Office of Finance, for the LAPD Alarm Section", "洛杉矶市财政办公室（代洛杉矶警察局报警科）"],

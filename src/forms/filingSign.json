@@ -37,6 +37,7 @@
 "bos-cert": {"s":"wet","f":"wet","p":"with_filing","owner":true,"src":"https://www.boston.gov/permitting/permits/business-certificate","chk":"2026-10-18"},
 "bos-cv": {"s":"typed","f":"esign","p":"invoice","site":"docs.google.com","src":"https://www.boston.gov/permitting/permits/common-victualler-license","chk":"2026-10-18"},
 "bos-food-permit": {"s":"wet","f":"wet","p":"invoice","src":"https://www.boston.gov/permitting/permits/food-service-permit","chk":"2026-10-18"},
+"bos-live-ent": {"s":"wet","f":"wet","p":"invoice","src":"https://www.boston.gov/permitting/permits/annual-entertainment-license","chk":"2026-12-18"},
 "bos-site": {"s":"wet","f":"wet","p":"with_filing","src":"https://www.boston.gov/departments/inspectional-services/how-apply-site-cleanliness-license","chk":"2026-10-18"},
 "ca-abc": {"s":"wet","f":"wet","p":"portal","site":"services.abc.ca.gov","src":"https://www.abc.ca.gov/wp-content/uploads/2026/08/online_application_instructions.pdf","chk":"2026-10-28"},
 "ca-abc-140": {"s":"wet","f":"wet","p":"portal","site":"services.abc.ca.gov","src":"https://www.abc.ca.gov/wp-content/uploads/2026/08/online_application_instructions.pdf","chk":"2026-10-28"},

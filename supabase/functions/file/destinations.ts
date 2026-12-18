@@ -789,6 +789,15 @@ export const DEST: Record<string, Dest> = {
     attach: ["Workers' Compensation Insurance Affidavit", "Federal Tax ID (EIN)", "Food Protection Manager Certificate", "Allergen Certificate"],
     checked: "2026-10-18", source: "https://www.boston.gov/permitting/permits/food-service-permit",
   },
+  "bos-live-ent": {
+    // "Email your completed application and all documents to MOCAL@boston.gov." Fees: "We'll send you an email invoice
+    // for the fees due." The application's Part V is a statement "Under the pains and penalties of perjury", signed by
+    // hand. Read with curl on 2026-12-18 (docs/AUTONOMY.md item 35).
+    email: "MOCAL@boston.gov",
+    signature: "wet", payment: "invoice", onBehalf: "unstated",
+    attach: ["Valid Inspection Certificate listing live entertainment", "Certificate of Use and Occupancy zoned for live entertainment", "Business Certificate", "Common Victualler or alcohol license", "Articles of Organization", "Deed or lease", "Floor plan"],
+    checked: "2026-12-18", source: "https://www.boston.gov/permitting/permits/annual-entertainment-license",
+  },
   "bos-cv": {
     // "Apply online through the Licensing Board's application portal. This is the only way to apply." (a Google Form);
     // "Don't submit payment until Licensing Board staff asks you to"; at the hearing "you or your representative will present".

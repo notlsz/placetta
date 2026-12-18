@@ -86,6 +86,7 @@ const P9 = (read: string, quote: string) => ({ quote, read, checked: "2026-12-09
 /** San Francisco's own pages on a new restaurant's building permit and on live entertainment, read 2026-12-09. */
 const SF_COMMERCIAL = "https://www.sf.gov/information--check-commercial-construction-requirements";
 const SF_LIVE = "https://www.sf.gov/get-limited-live-performance-permit/";
+const BOS_ENT = "https://www.boston.gov/permitting/permits/annual-entertainment-license";
 /** The LAPD's pages for the Board of Police Commissioners' permits (la-police-*), read 2026-12-09. */
 const LAPD_PPS = "https://www.lapdonline.org/police-commission/cid/permit-processing-section/";
 const LAPD_VALET = "https://www.lapdonline.org/newsroom/valet-permits-in-los-angeles-mandatory-on-february-1-2014/";
@@ -485,6 +486,19 @@ export const KIND_FACTS: KindFact[] = [
       "如计划定期提供现场音乐、DJ、卡拉 OK 或其他娱乐，旧金山娱乐委员会负责签发小型现场表演许可（Limited Live Performance）。播放录制音乐无需许可；晚上 10 点前在室内不使用扩音设备的单人表演也无需许可。"),
     agency: B("San Francisco Entertainment Commission", "旧金山娱乐委员会"),
     proof: P9(SF_LIVE, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity"),
+  },
+
+  /* ------------------------------------------------ Boston ------------------------------------------------ */
+  // entertainment (docs/AUTONOMY.md item 35): the City's Annual Entertainment License page, read with curl on 2026-12-18.
+  // Its license covers recorded music and TVs as well as live performers, so a restaurant whose words say nothing of
+  // shows is told of both kinds; one whose words say live music has the Live license as a step (bos-live-ent).
+  {
+    id: "bos-entertainment", kinds: ["restaurant", "tea", "coffee"], where: "BOS", unless: ["shows"], about: "license", venue: true, level: "city",
+    title: B("Background music, TVs or live shows take an entertainment license", "背景音乐、电视或现场演出须取得娱乐执照"),
+    text: B("Boston licenses entertainment every year, recorded as well as live: piped-in music, a radio, a jukebox or TVs take a Non-Live Entertainment License, and bands, singers, DJs, karaoke or trivia take a Live one. Entertainment Licensing issues both, after your Common Victualler license.",
+      "波士顿每年对娱乐活动发放执照，录制和现场均包括在内：播放背景音乐、收音机、点唱机或电视须取得非现场娱乐执照；乐队、歌手、DJ、卡拉 OK 或知识问答须取得现场娱乐执照。两者均由娱乐执照处在普通餐饮执照之后签发。"),
+    agency: B("City of Boston Entertainment Licensing", "波士顿市娱乐执照处"),
+    proof: { read: BOS_ENT, quote: "Required for businesses that host public shows, including live music, DJs, karaoke, dancing, and recorded entertainment like background music or TVs.", checked: "2026-12-18" },
   },
 
   /* ------------------------------------------------ Los Angeles ------------------------------------------------ */

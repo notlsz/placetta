@@ -192,6 +192,19 @@ import { officialSource } from "./eval/official";
       const p = previewPlan(what, where, "2027-04-01", { today: T13 });
       eq(p.apps.some(a => ["la-police-ces", "sf-llp"].includes(a.official ?? a.id)), false, `${what} in ${where}: no entertainment permit step`);
     }
+    // Boston (item 35, 2026-12-18): the Live license is a step for live music; a restaurant whose words say none is told
+    // its recorded music and TVs take the Non-Live one, and isn't given the step
+    const T18 = "2026-12-18";
+    const bos = (what: string) => previewPlan(what, "Boston, MA", "2027-04-01", { today: T18 });
+    for (const what of ["Restaurant with live music", "Karaoke restaurant", "Jazz bar", "驻唱餐厅"]) {
+      const s = bos(what).apps.find(a => (a.official ?? a.id) === "bos-live-ent");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? "")], [true, false], `Boston ${what}: the annual live entertainment license is a step, claimed`);
+      eq(((bos(what) as unknown as { facts?: { id: string }[] }).facts ?? []).some(f => f.id === "bos-entertainment"), false, `Boston ${what}: no "background music or live shows" line beside the step`);
+    }
+    for (const what of ["Restaurant", "Restaurant, no live music", "Food truck with live music", "Clothing boutique"])
+      eq(bos(what).apps.some(a => (a.official ?? a.id) === "bos-live-ent"), false, `Boston ${what}: no live entertainment step`);
+    eq(((bos("Restaurant") as unknown as { facts?: { id: string }[] }).facts ?? []).some(f => f.id === "bos-entertainment"), true, "Boston restaurant whose words say nothing: told that background music or TVs take a license too");
+    eq(previewPlan("Restaurant with live music", "Boston, MA", "2027-04-01", { today: "2027-04-01" }).apps.find(a => (a.official ?? a.id) === "bos-live-ent")?.abstain, true, "Boston, past 90 days unread: the step abstains (fail closed)");
     eq(facts("Restaurant", "Los Angeles, CA").includes("la-police-entertainment"), true, "LA restaurant whose words say nothing: the line keeps its \"if you plan\"");
     eq(previewPlan("Jazz bar", "Los Angeles, CA", "2027-04-01", { today: T13 }).conflicts, [], "LA jazz bar: the police permit is not read as the permit to open");
   }
@@ -470,6 +483,8 @@ import { factLines, placeFacts } from "../src/connectorFacts";
   const sf = start("Restaurant", "San Francisco", "CA");
   eq(placesOnto(sf, gbp(sf, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "sf-llp").length, 1, "San Francisco: the Limited Live Performance permit");
   const music = (w: ReturnType<typeof start>) => ({ ...w, stores: w.stores!.map(s => ({ ...s, liveMusic: "Google Business Profile" })) });
+  const bs = start("Restaurant", "Boston", "MA");
+  eq(placesOnto(bs, gbp(bs, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "bos-live-ent").length, 1, "Boston: the annual live entertainment license");
   eq(showsSteps(music(start("Restaurant", "Oakland", "CA")), T).added, [], "a city whose page Placetta hasn't read gets no step");
   eq(showsSteps(music(start("Restaurant, no live music", "Los Angeles", "CA")), T).added, [], "their own words say none: the app's listing doesn't outweigh them");
   eq(showsSteps(music(start("Taco truck", "Los Angeles", "CA")), T).added, [], "a truck has no stage of its own");

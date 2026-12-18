@@ -25130,5 +25130,25 @@
   "found": true,
   "sha256": "0bf2203e949462c8",
   "context": "ral law mandates that new hires be reported within 20 days of the date of hire. however, states are given the option of establishing reporting time frames that may be shorter than 20 days. you must adhere to the reporting time frame of the state to which you report. b"
+ },
+ {
+  "id": "bos-live-ent",
+  "read": "https://www.boston.gov/permitting/permits/annual-entertainment-license",
+  "quote": "Required for businesses that host public shows, including live music, DJs, karaoke, dancing, and recorded entertainment like background music or TVs.",
+  "checked": "2026-12-18",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc3afa3d19f8b0bf",
+  "context": "annual entertainment license last updated: 9/30/26 annual entertainment license required for businesses that host public shows, including live music, djs, karaoke, dancing, and recorded entertainment like background music or tvs. there are two types of annual entertainment license: a live entertainment licen"
+ },
+ {
+  "id": "kind:bos-entertainment",
+  "read": "https://www.boston.gov/permitting/permits/annual-entertainment-license",
+  "quote": "Required for businesses that host public shows, including live music, DJs, karaoke, dancing, and recorded entertainment like background music or TVs.",
+  "checked": "2026-12-18",
+  "method": "curl",
+  "found": true,
+  "sha256": "cc3afa3d19f8b0bf",
+  "context": "annual entertainment license last updated: 9/30/26 annual entertainment license required for businesses that host public shows, including live music, djs, karaoke, dancing, and recorded entertainment like background music or tvs. there are two types of annual entertainment license: a live entertainment licen"
  }
 ]
