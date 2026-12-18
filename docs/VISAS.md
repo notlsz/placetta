@@ -380,8 +380,18 @@ The order is recorded once, by the webhook or by the thank-you page asking Strip
 one to the team (ORDERS_ALERT_TO, or the intent alert address), and a Slack line if ORDERS_SLACK_WEBHOOK is set. No
 passport number is asked for anywhere: the traveler types it on the government's site.
 
-**The team's part, per order.** Within one business day, write to the traveler for the trip details the form asks
-for. Prepare it on the government's own form. Mark it with `visa_order_set(ref, 'preparing' | 'ready' | 'refunded')`.
+**Trip details, right after paying (2026-12-18).** The founder: "users should be able to come on visa page, get any
+visa they need asap. we automate everything." The thank-you page asks the trip at once, in one short form: the name
+as on the passport, date of birth, a phone (WhatsApp or WeChat), arrival and departure, why, and where they stay. The
+`visa` function's `details` action checks it (`tripDetails`, supabase/functions/visa/order.ts: real dates, arriving
+today or later, no passport number anywhere) and `visa_order_details` keeps it on the order and its team task, once,
+and marks the order preparing; the team is emailed the details. No more writing to the traveler to ask. From the page
+to a prepared application: pick where you're going (the passport is guessed from the browser), press pay, one minute
+of trip details. Still by hand: preparing the application on the government's form, until a traveler's order runs as
+an Odelia job.
+
+**The team's part, per order.** The trip details are on the task when the traveler gave them; only when they didn't,
+write to ask. Prepare it on the government's own form. Mark it with `visa_order_set(ref, 'preparing' | 'ready' | 'refunded')`.
 If it can't be prepared, or no visa is needed, refund the fee in Stripe and mark it refunded.
 
 **Not live until** the migration `20261217110000_visa_orders.sql` is applied and main deploys the `visa` function. Until
