@@ -134,6 +134,17 @@ const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
 /* Cloudflare Pages answers /x.html with a 308 to /x. A canonical, hreflang, og:url, JSON-LD address or sitemap entry
    that names the .html address points search and answer engines at a redirect: two signals that disagree, and hreflang
    that doesn't land is dropped (docs/LESSONS.md, 2026-12-18; 16,000 pages named one for a week). */
+/* The founder, 2026-12-18: "make sure all 12,000 pages are linked to our guide search". The hub's lists hold about 1,700;
+   its search (site/guides/search-<l>.json) must reach every guide page in the sitemaps, in each script. */
+group("the guides' search reaches every page in the sitemaps", () => {
+  const idx = l => new Set(JSON.parse(read(`site/guides/search-${l}.json`)).map(r => r[1]));
+  const en = idx("en"), zh = idx("zh"), hant = idx("zh-hant");
+  const locs = readdirSync("site/sitemaps").filter(f => /^guides-/.test(f)).flatMap(f => [...read("site/sitemaps/" + f).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].slice((ORIGIN + "/guides/").length)));
+  const off = locs.filter(u => !(u.startsWith("zh-hant/") ? hant : u.startsWith("zh/") ? zh : en).has(u) && !zh.has(u));
+  check(`every sitemap page is in the search (${locs.length} pages)`, locs.length > 10000 && !off.length, off.slice(0, 5));
+  check("every search result is a page that exists", [...en, ...zh, ...hant].every(u => existsSync(fileFor(ORIGIN + "/guides/" + u))));
+  check("each hub loads its own script's index", ["", "zh/", "zh-hant/"].every((p, i) => read(`site/guides/${p}index.html`).includes(`data-index="/guides/search-${["en", "zh", "zh-hant"][i]}.json"`)) && !read("site/guides/index.html").includes("@@SEARCH_N@@"));
+});
 /* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
 group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {
   const strips = [...pages].filter(([, h]) => h.includes('class="sponsors"')), off = strips.filter(([, h]) => !/<a class="sp-you" href="\/sponsor\.html(?:\?lang=zh)?"/.test(h)).map(([f]) => f);
