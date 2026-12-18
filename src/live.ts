@@ -112,6 +112,7 @@ import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewin
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
+import { hireReports, hireReportsForModel } from "./newHireReport";
 import { replyMoment, scrubStep, traced } from "./replay";
 import { emailsIn, injected, keptOut, SECRET_WHY } from "./guard";
 import { FILLABLE, blindLabel, fillDocument, filledName, formOf as docForm, gridCopy, norm, numberedCopy, parseSpot, spotId } from "./docFill";
@@ -3886,6 +3887,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const from = pos ? APP_NAMES[source ?? "square"] : "QuickBooks", dates = fromBooks.some(p => p.hired) ? "QuickBooks" : undefined;
           if (!pos) r = { ...r, people: people.filter(p => cleanName(p.name)).map(p => ({ name: cleanName(p.name), ...(p.email ? { email: p.email } : {}), ...(p.hired ? { hired: p.hired } : {}) })) };
           if (booksNote) r = { ...r, hire_dates: booksNote };
+          // each hire's report to the state, by its own date, where the state's page was read (src/newHireReport.ts):
+          // the owner is told the date once, instead of counting 20 days per person from the plan's step
+          const reports = hireReportsForModel(hireReports(get(), people, daysFromNow(0).slice(0, 10)));
+          if (reports.length) r = { ...r, new_hire_reports: reports, new_hire_note: "Each is a report the employer makes to the state; Odelia doesn't file it. Tell the owner the names and dates in one line, unless their payroll service already reports new hires." };
           // a list the library says the business needs and nobody added (the RBS list of a restaurant with a liquor
           // licence) is started first, the way prepare_application starts any filing, so the crew lands on it too
           const started: string[] = [];

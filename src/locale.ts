@@ -1,4 +1,4 @@
-/* The app in 35 languages. English and Chinese are the app's own words; for the other 32, /locale.js (site/locale.js,
+/* The app in 36 languages. English and Chinese are the app's own words; for the other 33, /locale.js (site/locale.js,
    shared with the website) translates what's on screen from the catalog of the screens' English and keeps translating
    whatever React draws next, text only, so React's own updates keep working. Settings > Language picks the language
    (src/Settings.tsx); the same choice carries between the website and the app (localStorage "placetta-speak"). */

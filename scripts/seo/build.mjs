@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -60,9 +60,12 @@ const setAttr = (tagHtml, name, value) => (new RegExp(`\\s${name}="[^"]*"`).test
 const DATES_FILE = "scripts/seo/dates.json";
 const DATES = existsSync(DATES_FILE) ? JSON.parse(readFileSync(DATES_FILE, "utf8")) : {};
 const NEXT = {};
+// hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
+// doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
 const dated = (path, html) => {
-  const h = createHash("sha256").update(hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""))).digest("hex").slice(0, 16);
-  const prev = DATES[path], d = prev && prev.h === h ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
+  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""));
+  const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
+  const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
 
 /* ------------------------------------------------------------ shared head */
@@ -119,7 +122,9 @@ function fillDiv(html, open, inner) {
 /** Forms whose own requirement sentence was found on the official page (one log row per form: an id with no colon). */
 /** The latest day a license fact was read at its source. The visa library's sentences (ids "visa:…") are read on their
  *  own days and don't move this date: the page says when the forms were last re-read, so it counts only them. */
-function lastFormRead(log) { return log.filter(r => !/^(visa|major):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
+// A sentence read for one feature alone (the new hire counts, "new-hire:…", src/newHireReport.ts) is no re-read of the
+// forms either: on 2026-12-17 five of them, read on their own, moved the page's "re-read Dec 16" to Dec 17.
+function lastFormRead(log) { return log.filter(r => !/^(visa|major|new-hire):/.test(String(r.id))).map(r => r.checked || "").sort().pop() || ""; }
 function provenForms(log) { return new Set(log.filter(r => r.found !== false && r.checked && !String(r.id).includes(":")).map(r => r.id)).size; }
 { // the proof band reads its form count and latest read day from the proof log, so the number on the page is the number on file
   const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8"));
@@ -1342,7 +1347,7 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [Structured data for all guides](${ORIGIN}/guides/data.json)
 
 ## For agents
-Every page has a Markdown copy at the same address ending in .md: [${ORIGIN}/index.md](${ORIGIN}/index.md), [a city guide](${ORIGIN}/guides/new-york-city/milk-tea-shop.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md).
+Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [${ORIGIN}/index.md](${ORIGIN}/index.md), [a help article](${ORIGIN}/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](${ORIGIN}/llms-full.txt) and their data in [guides/data.json](${ORIGIN}/guides/data.json).
 - [What agents may read and use](${ORIGIN}/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](${ORIGIN}/feed.xml) (Atom; [RSS](${ORIGIN}/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](${ORIGIN}/openapi.json)
@@ -1400,6 +1405,16 @@ for (const f of readdirSync("site", { recursive: true }).map(String).filter(f =>
   if (/<html[^>]*\slang="zh/.test(next) && !next.includes('href="/fonts/fonts-zh.css"')) next = next.replace('<link rel="stylesheet" href="/fonts/fonts.css">', '<link rel="stylesheet" href="/fonts/fonts.css">\n<link rel="stylesheet" href="/fonts/fonts-zh.css">');
   if (next !== cur) put(f, next);
 }
+
+/* ------------------------------------------------------------ every address on the site as the page answers at it
+   (scripts/seo/config.mjs, prettyUrls): the pages this build wrote and every other page, sitemap and text file of the
+   website. The guides write theirs (build-guides.mts); the app is not the website. */
+const WEB = f => /^site\/(?!guides\/|app\/|vendor\/).*\.(html|xml|txt)$/.test(f) && !/^site\/sitemaps\/guides-/.test(f);
+for (const f of readdirSync("site", { recursive: true }).map(String).map(f => "site/" + f).filter(WEB)) if (!out.has(f) && statSync(f).isFile()) {
+  const cur = readFileSync(f, "utf8"), next = prettyUrls(cur);
+  if (next !== cur) put(f, next);
+}
+for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];

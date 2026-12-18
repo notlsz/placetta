@@ -1,5 +1,14 @@
 /* Self-hosted fonts (npm run fonts, from the @fontsource packages). Licenses: /fonts/LICENSES/. The Chinese faces
    are in /fonts/fonts-zh.css. */
+/* inter-greek-wght-normal */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(files/inter-greek-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF;
+}
 /* inter-latin-ext-wght-normal */
 @font-face {
   font-family: 'Inter';

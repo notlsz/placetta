@@ -13870,3 +13870,124 @@ its name isn't a place's name; withRoster and listsToStart read only checked job
 - When one field from another company's app is checked, check every field typed by the same people that reaches the
   model or the record.
 - A label is checked for its shape as well as by the detector: the detector misses what is short.
+
+## 2026-12-17: every state's page said its fees "add up to about $2,290", a sum no business pays
+
+**What happened.** Each state hub opened with "The fixed government fees add up to about $2,290" (California; $3,778
+for Texas). The number was the sum of every state filing the registry holds there: an LLC's formation and a
+corporation's, an out-of-state company's registration, a nonprofit's. No business files all of them, so nobody owes
+it. It sat in the first sentence of 23 pages, in each page's description and in its structured data, which is exactly
+where an assistant takes a figure from. Found while building the hubs for the other 27 states, when Wyoming's came out
+at $1,150 for a state whose LLC costs $100.
+
+**Why.** `feeLine` was written for a guide, where the list is what one business files and the sum is its bill. The hub
+reused it over a list that is a catalogue. The code was right about arithmetic and wrong about what the list was.
+
+**The fix.** A hub says "Which of them apply depends on the company and what it does." and gives no total. `test:seo`
+fails on a state hub that says "fees add up".
+
+**Rules.**
+- A total is stated only over things one filer pays together. Over a catalogue, say what decides which apply.
+- A number in a page's first sentence is the one that gets quoted. Read it as the answer to "how much?" before it ships.
+
+## 2026-12-17: 1,472 form pages were titled for the registry, not for the person searching
+
+**What happened.** A form page's title led with the form's official name: "Food handler card (Rules of the Albuquerque
+Food Service and Retail Ordinance, Part 16(B), each food…: how to file it". Half the English titles ran past 87
+characters, 117 were cut off mid-name, and 328 began "How to file the washington business license" (a helper lowered the
+first letter of a name that was a state's). Chinese pages led with the English form name. docs/growth/VISIBILITY.md had
+listed "4,370 titles are longer than 65 characters" under "Not changed", waiting for data from Search Console that
+never came. Meanwhile the plan box under every page said "This guide covers the city" on a state's page, a form's and
+an answer's.
+
+**Why.** The title was assembled from the fields the registry had, in the order it had them, and the only test was
+that no two matched. Nothing measured whether a person would type it. And a known weakness was parked behind a
+measurement nobody could take.
+
+**The fix.** The plain name, the place when the name doesn't carry it, what to do, and the official form only when it
+is short enough to be typed (FTB 3522). The middle English title is 65 characters, one is cut (Form 5472's own name),
+none starts in lower case. `test:seo` holds the middle length, the cut-off count, the case, that none leads with a
+statute's citation, that Chinese titles lead in Chinese, and that only a city's pages say they cover the city.
+
+**Rules.**
+- A title is written from the query: what it is called by the person looking, where, and what the page does about it.
+- Don't park a fix behind a measurement you can't take. If the flaw is visible on the page, it is measured.
+- Boilerplate that states a fact is checked on every kind of page it is printed on.
+
+## 2026-12-18: a page in Greek was drawn in a font that has no Greek, and its accents stood apart from their letters
+
+**What happened.** The first build of the Greek guides (/guides/el/) showed "Επε´κταση" for "Επέκταση" in the screenshot
+at 375: every accented letter's accent floated beside it. The text was right (precomposed, U+03AD); the font was not.
+Caught at the screenshot, before any push.
+
+**Why.** The site serves its own fonts (scripts/fonts.mjs) and kept only the latin and latin-ext faces of Inter, so a
+Greek letter fell through to whatever the device had. On this machine that was a face without the precomposed accented
+letters. The pages were written, tested for words, links and hreflang, and none of that reads the glyphs.
+
+**The fix.** Inter's greek face is served (19 KB, fetched only by a page that shows a Greek letter). test:seo now checks
+that every letter on the five languages' hubs falls in a range of a face the site serves.
+
+**Rules.**
+- A new language is a new script until shown otherwise: check its letters against the fonts' unicode-ranges, and look at
+  a screenshot of a real page in it, before it ships.
+- Never trust the device's fallback for a language we publish in.
+
+## 2026-12-17: the plan gave every state the federal 20 days to report a new hire
+
+**What was wrong.** The plan's "New hire report" step said "within 20 days of each hire" for every US state but
+California and New York, from the federal page's first sentence ("Federal law requires employers to report basic
+information on new and rehired employees within 20 days of hire"). The same page, read again for the autonomy builder's
+item 30, goes on: "However, states are given the option of establishing reporting time frames that may be shorter than
+20 days." A state with a shorter count was told a later day than its own.
+
+**Why.** The proof held one sentence, and it was true; the sentence after it limited it. A quote proves what it says,
+not that nothing on the page narrows it.
+
+**The fix.** The federal step now says "within 20 days of each hire, or sooner where the state sets it", with the
+limiting sentence in the proof (src/newHireReport.ts SOONER, scripts/eval/proof-dump.ts `new-hire:sooner`). A date for
+one person (src/newHireReport.ts hireReports) comes only from the state's own sentence (California, New York, Texas,
+Washington, each read 2026-12-17), never from the federal one.
+
+**Rules.**
+- When a rule is taken from a federal or general page, read the page around the quote for "however", "unless" or
+  "may be shorter" before the rule is applied to every state.
+- A date counted for one person is counted from the narrowest sentence that binds them, and abstains where none was read.
+- A proof read for one feature doesn't date the landing's "re-read" line: the day the page shows counts the forms'
+  re-reads only (scripts/seo/build.mjs lastFormRead). The first `npm run seo` after these five reads moved it to Dec 17
+  though no form had been re-read; caught before the push by reading the diff it wrote.
+
+## 2026-12-18: for a week, every canonical, hreflang and sitemap entry named an address that answered with a redirect
+
+**What happened.** After the five languages went live, a check of the live pages found that
+`https://www.placetta.com/guides/de/marke-in-den-usa-anmelden.html`, the address the page's own canonical tag named,
+answered 308 to the same address without ".html". The same was true of all 16,037 canonicals, every hreflang
+alternate, every og:url and JSON-LD address, every sitemap entry, llms.txt, llms-full.txt and the IndexNow list. Each
+named the .html address. The same check found that every guide named a Markdown copy
+(`<link rel="alternate" type="text/markdown">`, and the Atom feed's entries) that answered 404, and that llms.txt and
+agents.txt sent agents to one as their example.
+
+**Why.** On 2026-12-12 the site moved from Vercel to Cloudflare Pages (the lessons above). Pages always serves
+/about.html as a 308 to /about, and /x/index.html as one to /x/. Vercel, as configured, served the .html address itself.
+The addresses the builds wrote were right for the old host and wrong for the new one. Nothing checked the live response
+of a canonical; test:seo checked that each canonical pointed at its own file, which it did. The 20,000-file limit on
+Pages made scripts/cloudflare-pages.mjs drop the guides' .md copies, but scripts/agent-ready.mjs had already written a
+link to each one. A canonical that redirects and hreflang that lands on a redirect are signals that disagree: Google picks
+one and drops hreflang that doesn't land on the page itself, so the five languages shipped the same day were the work
+most at risk.
+
+**The fix.** `prettyUrls` (scripts/seo/config.mjs) writes every address on the site the way the page answers at it, in
+the guides (build-guides.mts writes each page through it, after the page is dated, so no page's day moved), the website
+pages, sitemaps, llms files and urls.txt (scripts/seo/build.mjs, whose content hash now reads the addresses the same
+way and accepted the old hash once). Links inside pages keep their .html: each is one hop for a click, and the local
+servers the tests run serve files by name. vercel.json has `cleanUrls: true`, so a move back to Vercel answers at the
+same addresses. The guides get no Markdown copy and name none; llms.txt and agents.txt say where their full text is
+(llms-full.txt, guides/data.json). test:seo checks that no page, sitemap, llms file or IndexNow list names an address
+on the site ending in .html, that vercel.json has cleanUrls, and that neither llms.txt nor agents.txt names a guide's
+Markdown copy; agent-ready.test.mjs checks that a guide gets no copy and the feed names one only where it exists.
+
+**Rules.**
+- When the host changes, request a canonical, an hreflang alternate, a sitemap entry and a Markdown copy from the live
+  site once, with redirects off, and expect 200 from each.
+- An address the site gives to search engines or agents must answer 200 itself. A redirect is fine for a click, never
+  for a canonical, an alternate or a sitemap.
+- What one step removes (the Pages script's 20,000-file trim), nothing earlier may still link to.

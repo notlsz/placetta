@@ -1,4 +1,4 @@
-/* Placetta in 35 languages, on the website and in the app (src/locale.ts loads this file; site/hant.js is its sibling
+/* Placetta in 36 languages, on the website and in the app (src/locale.ts loads this file; site/hant.js is its sibling
    for 繁體中文). English and Chinese are written by hand; for the other 32, what's on screen is read against the catalog
    of the screens' English (scripts/i18n-catalog.mjs, /i18n/catalog.json) and each template's translation is put in
    its place, numbers and names kept where they were. A template not yet translated is asked of the server
@@ -21,7 +21,7 @@
     ["zh-CN", "简体中文", "Chinese (Simplified)"], ["zh-TW", "繁體中文", "Chinese (Traditional)"], ["da", "Dansk", "Danish"],
     ["nl", "Nederlands", "Dutch"], ["en-US", "English (United States)", "English (United States)"], ["fil", "Filipino", "Filipino"],
     ["fi", "Suomi", "Finnish"], ["fr-FR", "Français (France)", "French (France)"], ["de-DE", "Deutsch (Deutschland)", "German (Germany)"],
-    ["gu", "ગુજરાતી", "Gujarati"], ["ha", "Hausa", "Hausa"], ["hi-IN", "हिन्दी (भारत)", "Hindi (India)"],
+    ["el", "Ελληνικά", "Greek"], ["gu", "ગુજરાતી", "Gujarati"], ["ha", "Hausa", "Hausa"], ["hi-IN", "हिन्दी (भारत)", "Hindi (India)"],
     ["id-ID", "Bahasa Indonesia (Indonesia)", "Indonesian (Indonesia)"], ["it-IT", "Italiano (Italia)", "Italian (Italy)"],
     ["ja-JP", "日本語 (日本)", "Japanese (Japan)"], ["kn", "ಕನ್ನಡ", "Kannada"], ["ko-KR", "한국어 (대한민국)", "Korean (South Korea)"],
     ["ml", "മലയാളം", "Malayalam"], ["mr", "मराठी", "Marathi"], ["nb", "Norsk bokmål", "Norwegian Bokmål"],
