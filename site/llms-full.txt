@@ -232,6 +232,32 @@ https://www.placetta.com/guides/es/
 - ¿Los productos de consumo importados a Estados Unidos necesitan un certificado de conformidad? https://www.placetta.com/guides/es/certificado-de-conformidad-importacion-eeuu
 - ¿Sigue vigente la exención de 800 dólares (de minimis) para envíos a Estados Unidos? https://www.placetta.com/guides/es/exencion-de-minimis-800-dolares
 
+### 日本語: 米国進出：商標、FDA、EIN、通関の手続き
+https://www.placetta.com/guides/ja/
+- 米国で商標登録するには、日本企業でも米国の弁護士が必要ですか？ https://www.placetta.com/guides/ja/beikoku-shohyo-toroku
+- 米国へ食品を輸出するには、FDAの食品施設登録が必要ですか？ https://www.placetta.com/guides/ja/fda-shokuhin-shisetsu-toroku
+- 米国へ食品を輸出するとき、FDAの事前通知（Prior Notice）は必要ですか？ https://www.placetta.com/guides/ja/fda-jizen-tsuchi-shokuhin
+- 米国で化粧品を販売するには、FDAへの登録が必要ですか？ https://www.placetta.com/guides/ja/fda-keshohin-toroku
+- SSNもITINもない場合、EINはどうやって取得しますか？ https://www.placetta.com/guides/ja/ein-ssn-nashi
+- 外国人が単独で所有する米国LLCは、Form 5472を提出する必要がありますか？ https://www.placetta.com/guides/ja/form-5472-gaishi-llc
+- 当社はFinCENにBOIR（実質的支配者情報の報告）を提出する必要がありますか？ https://www.placetta.com/guides/ja/fincen-boir-hokoku
+- 米国でImporter of Record（輸入者）になるには、どうすればよいですか？ https://www.placetta.com/guides/ja/importer-of-record-beikoku
+- 米国に輸入する消費者製品には、適合証明書が必要ですか？ https://www.placetta.com/guides/ja/beikoku-yunyu-tekigo-shomeisho
+- 米国向けの800ドル少額免税（de minimis）は、今も使えますか？ https://www.placetta.com/guides/ja/de-minimis-800-doru-menzei
+
+### 한국어: 미국 진출: 상표, FDA, EIN, 통관 절차
+https://www.placetta.com/guides/ko/
+- 미국 상표 등록, 한국 기업도 미국 변호사가 꼭 필요한가요? https://www.placetta.com/guides/ko/miguk-sangpyo-deungnok
+- 미국에 식품을 수출하려면 FDA 식품 시설 등록이 필요한가요? https://www.placetta.com/guides/ko/fda-sikpum-siseol-deungnok
+- 미국으로 식품을 보낼 때 FDA 사전 통지(Prior Notice)를 해야 하나요? https://www.placetta.com/guides/ko/fda-sajeon-tongji-sikpum
+- 미국에서 화장품을 판매하려면 FDA 등록을 해야 하나요? https://www.placetta.com/guides/ko/hwajangpum-fda-deungnok
+- SSN이나 ITIN 없이 EIN은 어떻게 발급받나요? https://www.placetta.com/guides/ko/ein-ssn-eopsi
+- 외국인 1인 소유 미국 LLC도 Form 5472를 제출해야 하나요? https://www.placetta.com/guides/ko/form-5472-llc
+- 우리 회사도 FinCEN에 BOIR(실소유자 보고서)를 제출해야 하나요? https://www.placetta.com/guides/ko/fincen-boir-bogo
+- 미국에서 수입자(Importer of Record)가 되려면 어떻게 해야 하나요? https://www.placetta.com/guides/ko/importer-of-record-miguk
+- 미국에 수입하는 소비자 제품도 적합성 인증서가 필요한가요? https://www.placetta.com/guides/ko/sobija-jepum-jeokhapseong-injeungseo
+- 미국 800달러 소액 면세(de minimis), 지금도 적용되나요? https://www.placetta.com/guides/ko/de-minimis-800-dalleo-myeonse
+
 ## City guides
 ### Milk tea and bubble tea shops in New York City
 https://www.placetta.com/guides/new-york-city/milk-tea-shop

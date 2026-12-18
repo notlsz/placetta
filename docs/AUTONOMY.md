@@ -210,9 +210,10 @@ item in a row on one axis, one focus per screen).
     Texas and Washington. Each person Odelia knows the hire date of (get_staff, the weekly team read, QuickBooks'
     HiredDate) gets that report's own date, from the state's own sentence, in get_staff's answer and in the weekly
     read's Update, src/newHireReport.ts. Remainder, now items 67 and 68.)
-31. Leads for a permit, not only a licence: find_official_forms in a city the library doesn't hold could hand on the
-    same proposals license_rules now does (src/licenses/propose.ts leadsFrom), so a permit researched once is the next
-    business's starting page too.
+31. (Done 2026-12-18 05:00 UTC: find_official_forms, where the library holds no local permits for the place or no
+    place at all, hands on the network's leads for it the way license_rules does, as pages to re-read that day; and a
+    permit read on its agency's page is saved as kind license with its sentence, so it becomes the next business's lead.
+    Several cities at once is item 69.)
 32. A lead whose page changed: when the next business re-reads a lead's page and the sentence is no longer there, nothing
     tells the network, so the lead is handed to every later business in that city until the watch run reaches it. Let
     her say so (a contradict vote on that proposal, from the page read that day, src/licenses/propose.ts and
@@ -363,8 +364,27 @@ item in a row on one axis, one focus per screen).
     one's own page that day for whether it files state new hire reports, and when it does, say so on the line in place
     of the date (one thing fewer for the owner); QuickBooks' API doesn't say whether the business pays through
     QuickBooks Payroll, so it stays an if until a field says.
+69. Leads in plan_markets: a packet for several cities lists each uncovered city's steps with no starting page, while
+    find_official_forms for one of them now hands on what another business read there (item 31). Ask the network once
+    for every uncovered city's key and put each city's leads on its own market, with the same note.
+70. A lead she re-read and confirmed, said back to the next one: when she skill_saves a lead's sentence the run sends it as
+    the earlier proposal (asEarlierRead), but the lead itself doesn't say how many businesses read it in words the owner
+    sees. Let the plan's research line say "another business read this page on <day>" only after her own re-read today,
+    so the owner knows where it came from without a new screen.
 
 ## Log
+- 2026-12-18 05:00 UTC (Dec 18 midnight, Eastern), autonomy builder: a permit researched once is the next business's
+  starting page (item 31; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the
+  founder, a key or a page that opens). find_official_forms in a place whose local permits the library doesn't hold
+  (Fresno, Boise, Almaty) used to say "research the city's official pages" and nothing more, so each business there
+  started from a search; license_rules alone handed on what others had read. Now it asks the network once for that place
+  and hands on up to five leads (another business's page and sentence, never one with more after the sentence or one
+  more businesses contradicted than confirmed), as pages to open today before saying anything; and its note says to save
+  each permit read as kind license with its sentence, which is what makes a registry proposal (a kind place playbook
+  never did). Before: 0 pages handed on to the next business's forms research in an uncovered city. After: up to 5.
+  No agency fact is stated by the change. Tests: 8 checks in test:agent, 5 failing without it. No screen touched.
+  Score 9.5: Harvey's and Legora's shared research hands the next lawyer the source another read, cited and re-checked,
+  which this now does for permits as well as licences; several cities at once (plan_markets) is item 69.
 - 2026-12-18 01:00 UTC (Dec 17 8pm, Eastern), autonomy builder: each new hire's report to the state has its own date
   (item 30; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder,
   a key or a page that opens). The plan's step said "within
