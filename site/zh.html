@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=e2356ce947">
+<link rel="stylesheet" href="/landing.css?v=378956a0c6">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -189,6 +189,7 @@ body .edge + .vdemo{margin-top:56px!important}
     <div class="hl">
       <div class="hstack">
         <p class="hk10"><b>Odelia</b><span data-i18n="hk.t">您团队的新成员，专办每一张执照</span></p>
+        <p class="htrust" data-proof="stats31000"><span data-i18n="htrust">自 2016 年起，31,000 多家企业的信赖之选</span></p>
         <h1 data-i18n="hero.h1">把品牌开到<br><em>您想去的每一座城市。</em></h1>
         <p class="hsub" data-i18n="hero.sub">选好城市，快哉的 AI 代理 Odelia 梳理在当地开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。</p>
         <p class="hsubm" data-i18n="hero.subm">选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。</p>
@@ -782,6 +783,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=f4ec90bb10" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=1f19d8fa12" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>

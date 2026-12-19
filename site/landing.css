@@ -5133,3 +5133,9 @@ html.hv body #how.sps .sp-steps li.d i{background-image:url("data:image/svg+xml,
 @media (max-width:767px){.hagw{display:flex;justify-content:flex-start;margin-top:14px}.hagent{height:48px;font-size:15px}}
 /* in the hero's two columns the button sits under the form's note, in the right column */
 html.hv body .hero.l10 .hagw{grid-column:2;grid-row:6;align-self:start;margin:22px 0 0!important}
+/* the hero's proof line, over the headline (the founder, 2026-12-19, from a "Trusted by 500,000+ people" badge): the
+   count on file since 2016 (PROOF.stats31000, site/landing.js), as the About page words it. No stars: there is no rating
+   on record to show. */
+.htrust{margin:0 0 14px;color:rgba(255,255,255,.82);font:500 14px/20px var(--sans);letter-spacing:-.1px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+html.hv body .hero.l10 .htrust{grid-column:1;grid-row:1;align-self:end;margin:0 0 16px!important}
+@media (max-width:767px){.htrust{margin-bottom:10px;font-size:13px}}
