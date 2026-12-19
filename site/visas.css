@@ -241,80 +241,141 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
   .vz-tile img,.vz-bar{transition:none}
 }
 
-/* paying for it (site/visas.js BUY): nothing to type. Two speeds as cards, each with the day it is ready; that day
-   said once more in full, as Amazon names a delivery; the price as Airbnb itemizes a stay (what Placetta charges, what
-   the government charges and where, the total today); one wide button that says the amount. A trip no one has checked
-   yet has one speed. */
-.gv .vz-buy{grid-template-columns:minmax(0,1fr);gap:16px;padding:22px 22px 24px}
-.gv .vz-buy .vz-ask-t{font-size:18px;font-weight:600;line-height:24px;letter-spacing:-.01em}
-.vz-buy-a,.vz-buy-b{display:flex;flex-direction:column;gap:16px;min-width:0}
-.vz-tiers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.gv .vz-tier{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:14px 16px;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #D6D3CA;cursor:pointer;transition:box-shadow .15s ease}
-.vz-tier input{position:absolute;opacity:0;pointer-events:none}
-.gv .vz-tier:hover{box-shadow:inset 0 0 0 1px var(--fg3)}
-.gv .vz-tier:has(input:checked){box-shadow:inset 0 0 0 2px var(--fg)}
-.gv .vz-tier:has(input:focus-visible){outline:2px solid var(--sky);outline-offset:2px}
-.gv .vz-tier-n{grid-column:1;grid-row:1;font-size:15px;font-weight:600;line-height:22px;color:var(--fg)}
-.gv .vz-tier-w{grid-column:1/-1;grid-row:2;font-size:13px;line-height:18px;color:var(--fg2);white-space:nowrap}
-.gv .vz-tier-p{grid-column:2;grid-row:1;font-size:18px;font-weight:600;line-height:22px;color:var(--fg)}
-.gv .vz-get{display:flex;flex-direction:column;gap:2px;margin:0}
-.gv .vz-get b{font-size:16px;font-weight:600;line-height:22px;color:var(--ok)}
-.gv .vz-get span{font-size:14px;line-height:21px;color:var(--fg2);text-wrap:pretty}
-.gv .vz-price{display:flex;flex-direction:column;gap:8px;margin:0;padding:0}
-.gv .vz-price div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin:0}
-.gv .vz-price dt{margin:0;font-size:14px;line-height:20px;color:var(--fg2)}
-.gv .vz-price dd{flex:none;margin:0;font-size:14px;font-weight:500;line-height:20px;color:var(--fg);text-align:right}
-.gv .vz-price .vz-price-due{margin-top:4px;padding-top:12px;box-shadow:inset 0 1px 0 #DAD7CE}
-.gv .vz-price .vz-price-due dt,.gv .vz-price .vz-price-due dd{font-size:17px;font-weight:600;line-height:24px;color:var(--fg)}
-.gv .vz-buy .vz-pay{width:100%;height:54px;border-radius:14px;font-size:17px;font-weight:600}
-.gv .vz-buy .vz-pay:disabled,.gv .vz-bar .gv-btn:disabled{opacity:.6;cursor:progress}
-.gv .vz-wal{margin:-6px 0 0;white-space:nowrap;font-size:13px;line-height:18px;color:var(--fg2);text-align:center}
-.gv .vz-buy .vz-ask-n{text-wrap:pretty}
-.gv .vz-buy .gv-status:empty{display:none}
-.gv .vz-buy .gv-status.bad{color:#B42318}
-@media (min-width:860px){
-  /* two columns, as Airbnb's "Confirm and pay": what you choose and get on the left, the price and the button on the right */
-  .gv .vz-buy{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;gap:16px 36px;padding:26px 30px 28px}
-  .gv .vz-buy .vz-ask-t,.gv .vz-buy .vz-ask-n,.gv .vz-buy .gv-status{grid-column:1/-1}
+/* paying for it (site/visas.js BUY), Dec 17 second pass (the founder: "Looks like shit. Design it like apple, airbnb,
+   anthropic"). As Airbnb's "Confirm and pay": on the left the choice (two speeds as Apple's selectable tiles, each with
+   its ready day), the day it is ready said once in full, and the refund in a sentence; on the right a white card with
+   the thing bought (its flag and name), the price details and the one button. Nothing to type. A trip no one has
+   checked has one speed, so its left side is the day and the sentence. */
+.gv .vz-buy { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 24px 22px 22px; background: #F5F4EF; }
+.gv .vz-buy .vz-ask-t { font: 600 22px/28px var(--sans); letter-spacing: -.015em; }
+.vz-buy-a, .vz-buy-b { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+/* the two speeds, stacked as Airbnb lists its ways to pay: one wide row each, the name and its day on the left, the
+   price on the right, the chosen one drawn in ink */
+.vz-tiers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.gv .vz-tier { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; padding: 14px 18px; border-radius: 16px; background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .1); cursor: pointer; transition: box-shadow .15s ease; }
+.vz-tier input { position: absolute; opacity: 0; pointer-events: none; }
+.gv .vz-tier:hover { box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .28); }
+.gv .vz-tier:has(input:checked) { box-shadow: inset 0 0 0 2px var(--fg); }
+.gv .vz-tier:has(input:focus-visible) { outline: 2px solid var(--sky); outline-offset: 2px; }
+.gv .vz-tier-n { grid-column: 1; grid-row: 1; font-size: 16px; font-weight: 600; line-height: 22px; color: var(--fg); }
+.gv .vz-tier-w { grid-column: 1 / -1; grid-row: 2; font-size: 14px; line-height: 20px; color: var(--fg2); white-space: nowrap; }
+.gv .vz-tier-p { grid-column: 2; grid-row: 1; font-size: 16px; font-weight: 600; line-height: 22px; color: var(--fg); }
+.gv .vz-get { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.gv .vz-get b { font-size: 17px; font-weight: 600; line-height: 24px; color: var(--ok); }
+.gv .vz-get span { font-size: 15px; line-height: 22px; color: var(--fg2); text-wrap: pretty; }
+.gv .vz-buy .vz-ask-n { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--fg3); text-wrap: pretty; }
+/* the card: Airbnb's, white with a soft shadow */
+.gv .vz-buy-b { gap: 12px; padding: 20px 22px 16px; border-radius: 20px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(20, 20, 19, .06), 0 10px 30px -12px rgba(20, 20, 19, .18); }
+.gv .vz-sum-h { display: flex; align-items: center; gap: 12px; margin: 0; }
+.gv .vz-sum-h .vz-flag { flex: none; width: 40px; height: 30px; border-radius: 6px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08); }
+.gv .vz-sum-h span { display: flex; flex-direction: column; min-width: 0; }
+.gv .vz-sum-h b { font-size: 16px; font-weight: 600; line-height: 22px; color: var(--fg); overflow-wrap: anywhere; }
+.gv .vz-sum-h small { font-size: 13.5px; line-height: 18px; color: var(--fg2); }
+.gv .vz-sum-k { margin: 0; font-size: 15px; font-weight: 600; line-height: 22px; color: var(--fg); }
+.gv .vz-price { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; }
+.gv .vz-price div { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0; }
+.gv .vz-price dt { margin: 0; font-size: 15px; line-height: 22px; color: var(--fg2); }
+.gv .vz-price dd { flex: none; margin: 0; font-size: 15px; line-height: 22px; color: var(--fg); text-align: right; }
+.gv .vz-price .vz-price-due { margin-top: 4px; padding-top: 14px; box-shadow: inset 0 1px 0 rgba(20, 20, 19, .08); }
+.gv .vz-price .vz-price-due dt, .gv .vz-price .vz-price-due dd { font-size: 16px; font-weight: 600; color: var(--fg); }
+.gv .vz-buy .vz-pay { width: 100%; height: 52px; margin-top: 4px; border-radius: 12px; font-size: 17px; font-weight: 600; }
+.gv .vz-buy .vz-pay:disabled, .gv .vz-bar .gv-btn:disabled { opacity: .6; cursor: progress; }
+.gv .vz-wal { margin: -2px 0 0; font-size: 13px; line-height: 18px; color: var(--fg2); text-align: center; }
+.gv .vz-buy .gv-status:empty { display: none; }
+.gv .vz-buy .gv-status.bad { color: #B42318; }
+@media (min-width: 860px) {
+  .gv .vz-buy { grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: start; gap: 16px 32px; padding: 26px 30px 26px; }
+  .gv .vz-buy .vz-ask-t, .gv .vz-buy .gv-status { grid-column: 1 / -1; }
+  .gv .vz-buy-a { grid-column: 1; }
+  .gv .vz-buy-b { grid-column: 2; grid-row: 2 / span 2; }
 }
-@media (max-width:420px){.vz-tiers{grid-template-columns:minmax(0,1fr)}}
 /* the phone's bar, once there is something to pay for: the trip and its day on the left, the button on the right */
-@media (max-width:767px){
-  .vz-bar.vz-bar-buy{display:flex;align-items:center;gap:14px}
-  .gv .vz-bar-t{display:flex;flex-direction:column;flex:1;min-width:0;margin:0}
-  .gv .vz-bar-t[hidden],.gv .vz-bar .gv-btn[hidden]{display:none}
-  .gv .vz-bar-t b{font-size:15px;font-weight:600;line-height:20px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .gv .vz-bar-t span{font-size:13px;line-height:18px;color:var(--ok)}
-  .gv .vz-bar.vz-bar-buy .gv-btn{flex:none;width:auto;min-width:132px;padding:0 24px;border-radius:14px;font-weight:600}
+@media (max-width: 767px) {
+  .vz-bar.vz-bar-buy { display: flex; align-items: center; gap: 14px; }
+  .gv .vz-bar-t { display: flex; flex-direction: column; flex: 1; min-width: 0; margin: 0; }
+  .gv .vz-bar-t[hidden], .gv .vz-bar .gv-btn[hidden] { display: none; }
+  .gv .vz-bar-t b { font-size: 15px; font-weight: 600; line-height: 20px; color: var(--fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gv .vz-bar-t span { font-size: 13px; line-height: 18px; color: var(--ok); }
+  .gv .vz-bar.vz-bar-buy .gv-btn { flex: none; width: auto; min-width: 132px; padding: 0 24px; border-radius: 12px; font-weight: 600; }
 }
 
-/* /visas-thanks: the order, plainly, and the three things that happen next */
-.gv .vt{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:640px;margin:0 auto;padding:64px max(20px,env(safe-area-inset-right,0px)) 96px max(20px,env(safe-area-inset-left,0px));text-align:center}
-.gv .vt-tick{display:grid;place-items:center;width:56px;height:56px;margin:0;border-radius:16px;background:#E1EFE6;color:var(--ok)}
-.gv .vt h1{margin:8px 0 0;font:600 clamp(32px,4.6vw,44px)/1.1 var(--sans);letter-spacing:-.03em;text-wrap:balance}
-.gv .vt-lead{margin:0;font-size:18px;line-height:1.5;color:var(--fg2)}
-.gv .vt-order{display:flex;flex-direction:column;gap:10px;width:100%;margin:12px 0 0;padding:20px 22px;border-radius:18px;background:var(--tile);text-align:left;box-sizing:border-box}
-.gv .vt-order[hidden]{display:none}
-.gv .vt-order div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin:0}
-.gv .vt-order dt{margin:0;font-size:14px;color:var(--fg2)}
-.gv .vt-order dd{margin:0;font-size:15px;font-weight:500;color:var(--fg);text-align:right}
-.gv .vt-h2{margin:32px 0 4px;font:600 22px/1.3 var(--sans)}
-.gv .vt-steps{display:flex;flex-direction:column;gap:12px;width:100%;margin:0;padding:0;list-style:none;text-align:left}
-.gv .vt-steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start;margin:0}
-.gv .vt-steps li b{display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--fg);font:600 14px/1 var(--sans);color:#FFFFFF}
-.gv .vt-steps p{margin:3px 0 0;font-size:16px;line-height:1.55;color:var(--fg)}
-/* the trip details, given right after paying (site/visas-thanks.js) */
-.gv .vt-form{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;width:100%;margin:8px 0 0;padding:24px;border-radius:18px;background:var(--tile);text-align:left;box-sizing:border-box}
-.gv .vt-form[hidden],.gv [data-trip-done][hidden],.gv .vt-err[hidden]{display:none}
-.gv .vt-form .vt-h2{grid-column:1/-1;margin:0}
-.gv .vt-note{grid-column:1/-1;margin:-6px 0 4px;font-size:15px;line-height:1.5;color:var(--fg2)}
-.gv .vt-f{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0}
-.gv .vt-f-wide{grid-column:1/-1}
-.gv .vt-f span{font-size:14px;font-weight:500;color:var(--fg)}
-.gv .vt-f input,.gv .vt-f select{height:46px;padding:0 14px;border:1px solid var(--line,#D9D7D0);border-radius:12px;background:#FFFFFF;font:16px var(--sans);color:var(--fg);box-sizing:border-box;width:100%}
-.gv .vt-f input:focus,.gv .vt-f select:focus{outline:2px solid var(--fg);outline-offset:1px;border-color:transparent}
-.gv .vt-err{grid-column:1/-1;margin:0;font-size:15px;color:#B42318}
-.gv .vt-go{grid-column:1/-1;height:52px;border:0;border-radius:14px;background:var(--fg);font:600 17px var(--sans);color:#FFFFFF;cursor:pointer}
-.gv .vt-go:disabled{opacity:.5;cursor:default}
-@media (max-width:560px){.gv .vt-form{grid-template-columns:1fr;padding:20px 16px}}
-.gv .vt-help{margin:24px 0 0;font-size:14px;color:var(--fg3)}
+/* /visas-thanks, Dec 18, the founder: "Just copy airbnb.com's". Airbnb's "Your reservation is confirmed", line for
+   line, in one column at every width: the heading and where you're going; the picture of the place; the thing bought
+   with its flag beside it where Airbnb puts the host; the two facts that matter, left and right, split by a thin
+   slash; one wide button; ruled rows; an outlined button; then the trip form and Airbnb's closing sections. */
+.gv .vt { display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; padding: 56px max(20px, env(safe-area-inset-right, 0px)) 96px max(20px, env(safe-area-inset-left, 0px)); text-align: left; }
+.gv .vt-tick { display: none; }
+.gv .vt h1 { margin: 0; font: 600 clamp(28px, 4vw, 34px)/1.15 var(--sans); letter-spacing: -.02em; text-wrap: balance; }
+.gv .vt-lead { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--fg2); }
+.gv .vt-lead[hidden] { display: none; }
+.gv .vt-order { display: flex; flex-direction: column; margin: 24px 0 0; padding: 0; }
+.gv .vt-order[hidden] { display: none; }
+.gv .vt-art { display: grid; place-items: center; aspect-ratio: 3 / 2; margin: 0; border-radius: 12px; background: #EFEDE6; overflow: hidden; }
+.gv .vt-art img { display: block; max-width: 100%; }
+.gv .vt-art img[hidden] { display: none; }
+.gv .vt-art [data-pic] { width: 46%; height: auto; }
+.gv .vt-art [data-bigflag] { width: 36%; height: auto; border-radius: 10px; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08), 0 10px 24px -12px rgba(20, 20, 19, .4); }
+.gv .vt-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 0; box-shadow: inset 0 -1px 0 var(--vt-rule); }
+.gv .vt { --vt-rule: rgba(20, 20, 19, .12); }
+.gv .vt-title p { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin: 0; }
+.gv .vt-title b { font-size: 22px; font-weight: 500; line-height: 28px; letter-spacing: -.01em; color: var(--fg); overflow-wrap: anywhere; }
+.gv .vt-title small { font-size: 14px; line-height: 20px; color: var(--fg2); }
+.gv .vt-title img { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px rgba(20, 20, 19, .08); }
+.gv .vt-title img[hidden] { display: none; }
+.gv .vt-days { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: start; padding: 20px 0; box-shadow: inset 0 -1px 0 var(--vt-rule); }
+.gv .vt-days p { display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.gv .vt-days p + i + p { text-align: right; }
+.gv .vt-days b { font-size: 22px; font-weight: 400; line-height: 28px; color: var(--fg); white-space: pre-line; }
+.gv .vt-days small { font-size: 14px; line-height: 20px; color: var(--fg2); }
+.gv .vt-days i { align-self: center; justify-self: center; width: 1px; height: 52px; background: var(--vt-rule); transform: rotate(28deg); }
+.gv .vt-main, .gv .vt-alt { display: flex; align-items: center; justify-content: center; height: 56px; border-radius: 8px; font: 600 17px/1 var(--sans); text-decoration: none; }
+.gv .vt-main { margin: 24px 0; background: var(--fg); color: #FFFFFF; }
+.gv .vt-main:hover { opacity: .9; }
+.gv .vt-rows { display: flex; flex-direction: column; margin: 0; padding: 0; box-shadow: inset 0 1px 0 var(--vt-rule); }
+.gv .vt-rows div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; padding: 20px 0; box-shadow: inset 0 -1px 0 var(--vt-rule); }
+.gv .vt-rows dt { margin: 0; font-size: 18px; line-height: 24px; color: var(--fg); }
+.gv .vt-rows dd { margin: 0; font-size: 18px; line-height: 24px; color: var(--fg); text-align: right; font-variant-numeric: tabular-nums; }
+.gv .vt-alt { margin: 24px 0 0; box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .3); background: #FFFFFF; color: var(--fg); }
+.gv .vt-alt:hover { box-shadow: inset 0 0 0 1px var(--fg); }
+.gv .vt-main:focus-visible, .gv .vt-alt:focus-visible, .gv .vt-links a:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+/* Airbnb's closing sections: a bold heading, a line, a link */
+.gv .vt-next { display: flex; flex-direction: column; gap: 32px; margin-top: 48px; }
+.gv .vt-sec h2 { margin: 0; font: 600 20px/1.3 var(--sans); color: var(--fg); }
+.gv .vt-sec p { margin: 6px 0 0; font-size: 15px; line-height: 1.55; color: var(--fg2); text-wrap: pretty; }
+.gv .vt-links { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.gv .vt-links a { font-weight: 600; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.gv .vt-h2 { margin: 0 0 4px; font: 600 20px/1.3 var(--sans); }
+/* the trip, asked right after paying (site/visas-thanks.js): Airbnb's checkout fields. Each field is one rounded box
+   with its label inside, small, over the value; the chosen field is ringed in ink. Two to a row on wide screens, one
+   on a phone; the button as wide as the form and saying what it does. */
+.gv .vt-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; width: 100%; margin: 40px 0 0; padding: 0; box-sizing: border-box; scroll-margin-top: 88px; }
+.gv .vt-form[hidden], .gv [data-trip-done][hidden], .gv .vt-err[hidden] { display: none; }
+.gv .vt-form .vt-h2 { grid-column: 1 / -1; margin: 0; }
+.gv .vt-note { grid-column: 1 / -1; margin: -4px 0 8px; font-size: 15px; line-height: 1.5; color: var(--fg2); text-wrap: pretty; }
+.gv .vt-f { position: relative; display: flex; flex-direction: column; justify-content: center; min-width: 0; height: 60px; margin: 0; padding: 0 14px; border-radius: 12px; background: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .22); box-sizing: border-box; cursor: text; transition: box-shadow .15s ease; }
+.gv .vt-f:hover { box-shadow: inset 0 0 0 1px rgba(20, 20, 19, .5); }
+.gv .vt-f:focus-within { box-shadow: inset 0 0 0 2px var(--fg); }
+.gv .vt-f-wide { grid-column: 1 / -1; }
+/* empty and not chosen: the label sits where the value will go, as Airbnb's do, and moves up when you type */
+.gv .vt-f span { transform-origin: left center; transition: transform .15s ease, font-size .15s ease, color .15s ease; }
+.gv .vt-f:has(input:placeholder-shown:not(:focus)) span { transform: translateY(13px); font-size: 16px; font-weight: 400; line-height: 18px; color: var(--fg2); }
+.gv .vt-f:has(input:placeholder-shown:not(:focus)) input { opacity: 0; }
+.gv .vt-f span { font-size: 12px; font-weight: 600; line-height: 16px; color: var(--fg2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gv .vt-f input, .gv .vt-f select { width: 100%; height: 24px; margin: 2px 0 0; padding: 0; border: 0; background: transparent; font: 16px/24px var(--sans); color: var(--fg); box-sizing: border-box; outline: none; -webkit-appearance: none; appearance: none; }
+.gv .vt-f select { padding-right: 20px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23141413' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right center; cursor: pointer; }
+.gv .vt-f input::-webkit-calendar-picker-indicator { opacity: .55; cursor: pointer; }
+.gv .vt-f:has(:user-invalid) { box-shadow: inset 0 0 0 2px #B42318; }
+.gv .vt-err { grid-column: 1 / -1; margin: 0; font-size: 15px; line-height: 1.5; color: #B42318; }
+.gv .vt-go { grid-column: 1 / -1; height: 56px; margin-top: 8px; border: 0; border-radius: 8px; background: var(--fg); font: 600 17px var(--sans); color: #FFFFFF; cursor: pointer; transition: transform .1s ease, opacity .15s ease; }
+.gv .vt-go:hover { opacity: .9; }
+.gv .vt-go:active { transform: scale(.99); }
+.gv .vt-go:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.gv .vt-go:disabled { opacity: .5; cursor: progress; }
+.gv [data-trip-done] { margin-top: 40px; padding: 18px 20px; border-radius: 16px; background: #E9F2EC; color: var(--fg); font-size: 16px; }
+@media (max-width: 560px) { .gv .vt-form { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .gv .vt-f, .gv .vt-f span, .gv .vt-go { transition: none; } }
+/* the Chinese page sets its own heading sizes for the long pages (government.css); the confirmation keeps Airbnb's scale */
+html[lang^="zh"] .gv .vt h1 { font-size: clamp(28px, 4vw, 34px); font-weight: 600; line-height: 1.25; }
+html[lang^="zh"] .gv .vt h2 { font-size: 20px; font-weight: 600; line-height: 1.4; }

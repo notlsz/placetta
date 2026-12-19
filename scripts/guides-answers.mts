@@ -9,6 +9,9 @@ export type Answer = {
   cost?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" };     // add up that guide's fixed fees
   // a fact the forms library doesn't hold, with the official page it is quoted from (shown under the forms)
   source?: { url: string; quote: string; checked: string; name: { en: string; zh: string } };
+  // an answer outside the US forms library (Southeast Asia, 2026-12-18): the official or law-text pages each fact is
+  // read from, listed on the page in place of the forms. Every number in the answer is on one of these pages.
+  sources?: { url: string; checked: string; name: { en: string; zh: string } }[];
 };
 
 export const ANSWERS: Answer[] = [
@@ -351,5 +354,91 @@ export const ANSWERS: Answer[] = [
     a: { en: "Both, for different people. At least one owner or employee passes an accredited food protection manager exam, within 60 days of opening or of a change of owner, and renews every 5 years. Every other employee who prepares, stores or handles food gets a California Food Handler Card within 30 days of hire, good for 3 years; anyone with a valid manager certificate is exempt. Keep both on file for the inspector.",
          zh: "两者都要，对象不同。至少一名业主或员工须通过认证机构的食品保护经理考试，在开业或更换业主后 60 天内取得，每 5 年更新。其他制作、储存或处理食品的员工须在入职 30 天内取得加州食品处理员卡，有效期 3 年；持有有效经理证书者免办。两者都须留存备检。" },
     forms: ["ca-food-manager", "ca-food-handler"], plan: [{ place: "los-angeles", seg: "restaurant" }, { place: "san-francisco", seg: "restaurant" }],
+  },
+  /* Southeast Asia for Chinese founders (2026-12-18): read from government and law-text pages, researched in
+     /mnt/project-files/seo/sea-research/. Only what an official page states; anything unconfirmed was left out. */
+  {
+    slug: "chinese-company-100-percent-restaurant-vietnam",
+    q: { en: "Can a Chinese company own 100% of a restaurant or milk tea shop in Vietnam?", zh: "中国企业在越南开餐厅或奶茶店可以100%外资独资吗？" },
+    a: { en: "Yes. Vietnam's services schedule under RCEP, which binds Vietnam and China, lists \"None\" for commercial presence in restaurants (CPC 642) and beverage serving (CPC 643). The project still needs an Investment Registration Certificate, issued outside industrial zones by the provincial Department of Finance within 10 working days of a valid dossier when no investment-policy approval is needed. Under Law on Investment 143/2025, in force from 2026-03-01, a foreign investor may set up the company before getting this certificate.",
+         zh: "可以。越南在RCEP下的服务业承诺表（对越南和中国均有约束力）中，餐厅（CPC 642）和饮品服务（CPC 643）的商业存在一栏均为“None”（无限制）。项目仍需取得投资登记证书（IRC）：工业区以外由省级财政厅签发，不需要投资主张批准的项目，自收到合格材料起10个工作日内发证。根据2026年3月1日起施行的第143/2025号《投资法》，外国投资者可以先设立公司，再办理投资登记证书。" },
+    forms: [], sources: [{ url: "https://www.dfat.gov.au/sites/default/files/rcep-annex-ii-schedule-of-vietnam.pdf", checked: "2026-12-18", name: { en: "RCEP Annex II, Viet Nam services schedule (Australian Government copy)", zh: "RCEP附件二越南服务业承诺表（澳大利亚政府存档文本）" } }, { url: "https://thuvienphapluat.vn/van-ban/EN/Dau-tu/Law-143-2025-QH15-on-invesment/689508/tieng-anh.aspx", checked: "2026-12-18", name: { en: "Law on Investment 143/2025/QH15 (law text)", zh: "越南第143/2025/QH15号《投资法》（法律原文）" } }, { url: "https://hethongphapluat.com/nghi-dinh-96-2026-nd-cp-huong-dan-luat-dau-tu/dieu-39", checked: "2026-12-18", name: { en: "Decree 96/2026/NĐ-CP, Article 39 (law text)", zh: "越南第96/2026/NĐ-CP号议定第39条（法律原文）" } }],
+  },
+  {
+    slug: "vietnam-company-registration-cost-and-time",
+    q: { en: "How much does it cost and how long does it take to register a company in Vietnam?", zh: "在越南注册公司要多少钱、多长时间？" },
+    a: { en: "50,000 VND plus a 100,000 VND publication fee, and 3 working days. The provincial business registration authority issues the Enterprise Registration Certificate within 3 working days of receiving the dossier. The enterprise code on the certificate is also the tax code, so there is no separate tax registration. The business licence fee (lệ phí môn bài) was abolished from 2026-01-01. A foreign investor includes its Investment Registration Certificate in the dossier where one is required.",
+         zh: "企业登记费50,000越南盾，另加公告费100,000越南盾，3个工作日。省级企业登记机关自收到材料起3个工作日内签发企业登记证书（ERC）。证书上的企业编码同时就是税号，无需另行办理税务登记。门牌税（lệ phí môn bài）自2026年1月1日起取消。需要投资登记证书（IRC）的外国投资者，须将其放入申请材料。" },
+    forms: [], sources: [{ url: "http://dangkykinhdoanh.gov.vn/vn/ho-tro/221/Phi-le-phi-dang-ky-doanh-nghiep.aspx", checked: "2026-12-18", name: { en: "Vietnam's national business registration portal: registration fees", zh: "越南国家企业登记门户网站：登记费用" } }, { url: "https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Luat-Doanh-nghiep-so-59-2020-QH14-427301.aspx", checked: "2026-12-18", name: { en: "Law on Enterprises 59/2020/QH14 (law text)", zh: "越南第59/2020/QH14号《企业法》（法律原文）" } }, { url: "https://htpldn.moj.gov.vn/noidung/tintuc/Lists/Bantin/Attachments/613/nghi-quyet-198.pdf", checked: "2026-12-18", name: { en: "Resolution 198/2025/QH15 (Ministry of Justice)", zh: "越南第198/2025/QH15号决议（司法部）" } }],
+  },
+  {
+    slug: "vietnam-work-permit-residence-card-chinese-manager",
+    q: { en: "What work permit and residence card does a Chinese manager need in Vietnam, and how long do they take?", zh: "中国管理人员去越南工作需要办什么工作许可和暂住卡？要多久、多少钱？" },
+    a: { en: "A hired manager needs a work permit, then an LĐ2 visa and a temporary residence card. The employer applies to the provincial People's Committee, which issues the work permit within 10 working days of a complete dossier; it lasts up to 2 years and can be extended once for up to 2 years. Immigration issues the residence card within 5 working days, and a card valid up to 2 years costs US$145. An LLC owner contributing 3 billion VND or more needs no work permit.",
+         zh: "受聘管理人员需要先办工作许可证，再办LĐ2签证和暂住卡。由雇主向省级人民委员会申请，材料齐全后10个工作日内签发工作许可证；有效期最长2年，可延期一次，最长再2年。出入境管理机关在5个工作日内签发暂住卡，有效期不超过2年的暂住卡费用为145美元。出资额达到30亿越南盾或以上的有限责任公司所有者免办工作许可证。" },
+    forms: [], sources: [{ url: "https://congbaocdn.chinhphu.vn/CongBaoCP/VanBan/2025/8/45798/58141-1-20251073-1074219-2025-nd-cp.pdf", checked: "2026-12-18", name: { en: "Decree 219/2025/NĐ-CP in Vietnam's Official Gazette", zh: "越南政府公报：第219/2025/NĐ-CP号议定" } }, { url: "https://songv.langson.gov.vn/upload/105396/20250819/Van_ban_hop_nhat_Luat_XNC_cua_nguoi_nuoc_ngoai_a0cbe.pdf", checked: "2026-12-18", name: { en: "Consolidated Law on Entry and Exit of Foreigners (Lạng Sơn provincial portal)", zh: "外国人出入境法合并文本（谅山省政府门户）" } }, { url: "https://congan.hungyen.gov.vn/updload_ubt/userfiles/files/N%E1%BB%99i%20dung%2008%20TTHC%20CATHY.pdf", checked: "2026-12-18", name: { en: "Hưng Yên provincial police procedure list", zh: "兴安省公安厅行政手续清单" } }],
+  },
+  {
+    slug: "foreign-owned-restaurant-thailand-business-licence",
+    q: { en: "Can a Chinese company own a restaurant in Thailand?", zh: "中国企业可以在泰国开餐厅吗？外资持股有什么限制？" },
+    a: { en: "Yes, but a Thai company with half or more of its shares held by foreigners counts as a foreigner under the Foreign Business Act 1999, and \"sale of food and beverages\" is on List Three, which needs a Foreign Business Licence. The application fee is 2,000 THB and the licence costs 5 THB per 1,000 THB of registered capital, minimum 20,000 and maximum 250,000 THB. A decision is due within 60 days. Minimum capital for a business needing a licence is 3 million THB.",
+         zh: "可以，但外国人持股达到一半或以上的泰国公司，在1999年《外国人经商法》下视为外国人；“食品和饮料销售”列在清单三，需要取得外国人经商许可证。申请费2,000泰铢，许可证费按注册资本每1,000泰铢收5泰铢，最低20,000泰铢，最高250,000泰铢。审批须在60天内作出决定。需要许可证的业务，最低资本为300万泰铢。" },
+    forms: [], sources: [{ url: "https://dsi.go.th/Upload/f8a8827538e078db6d2727256b6c04a1.pdf", checked: "2026-12-18", name: { en: "Foreign Business Act B.E. 2542 (English translation prepared for DBD)", zh: "泰国1999年《外国人经商法》（商业发展厅英文译本）" } }, { url: "https://www2.dbd.go.th/dbdweb_en/download/PDF_LAW/MR-Fees_1_.pdf", checked: "2026-12-18", name: { en: "Ministerial Regulation on foreign business fees, B.E. 2544 (DBD)", zh: "泰国2001年外国人经商收费部长条例（商业发展厅）" } }, { url: "https://www.thailand.go.th/event-detail/006-020", checked: "2026-12-18", name: { en: "Thai government portal: Foreign Business Licence", zh: "泰国政府门户：外国人经商许可证" } }],
+  },
+  {
+    slug: "thailand-company-registration-cost-and-time",
+    q: { en: "How much does it cost to register a company in Thailand, and how long does it take?", zh: "在泰国注册公司要多少钱、多长时间？需要几个发起人？" },
+    a: { en: "500 THB to register the memorandum of association plus 5,000 THB to register the company, and the Department of Business Development calls it a one-day procedure. Stamp duty on the memorandum is 200 THB. At least 2 natural persons must sign as promoters. There is no minimum registered capital, but each share must be at least 5 THB and at least 25% of the share value must be paid in. Registration is due within 3 months of the statutory meeting.",
+         zh: "公司章程大纲登记费500泰铢，公司设立登记费5,000泰铢，泰国商务部商业发展厅称其为“一日办结”。章程大纲印花税200泰铢。至少需要2名自然人作为发起人共同签署。没有最低注册资本要求，但每股面值不低于5泰铢，且至少缴纳股份价值的25%。须在创立大会后3个月内办理登记。" },
+    forms: [], sources: [{ url: "https://www2.dbd.go.th/download/article/article_20180511141551.pdf", checked: "2026-12-18", name: { en: "Ministerial Regulation B.E. 2561 on registration fees (DBD)", zh: "泰国2018年登记收费部长条例（商业发展厅）" } }, { url: "https://www2.dbd.go.th/dbdweb_en/download/it_file/28_companyincorporation_info.pdf", checked: "2026-12-18", name: { en: "Thailand's Department of Business Development: company incorporation guide", zh: "泰国商务部商业发展厅：公司设立指南" } }, { url: "https://osos.boi.go.th/EN/how-to/135", checked: "2026-12-18", name: { en: "Thailand BOI One Start One Stop: company registration", zh: "泰国投资促进委员会一站式服务中心：公司登记" } }],
+  },
+  {
+    slug: "thailand-work-permit-non-b-visa-chinese-manager",
+    q: { en: "What visa and work permit does a Chinese manager need in Thailand, and what do they cost?", zh: "中国经理去泰国工作要办什么签证和工作证？费用多少？公司要请几个泰国员工？" },
+    a: { en: "A Non-Immigrant B visa and a work permit. The visa costs 2,000 THB for single entry with three-month validity or 5,000 THB for multiple entries with one-year validity. The work permit costs 100 THB per application form plus 750, 1,500 or 3,000 THB for validity up to 3 months, 6 months or 1 year. To extend the stay, the company needs paid-up capital of at least 2 million THB and 4 permanent Thai employees per foreign employee; the application fee is 1,900 THB.",
+         zh: "需要非移民B类签证和工作许可证。签证费：单次入境（三个月有效）2,000泰铢，多次入境（一年有效）5,000泰铢。工作许可证申请费每份表格100泰铢，另按有效期收费：3个月以内750泰铢，6个月以内1,500泰铢，1年以内3,000泰铢。申请延长居留时，公司实缴资本须至少200万泰铢，且每1名外籍员工须配4名泰籍正式员工；申请费1,900泰铢。" },
+    forms: [], sources: [{ url: "https://www.mfa.go.th/en/page/non-immigrant-visa-b", checked: "2026-12-18", name: { en: "Thailand's Ministry of Foreign Affairs: Non-Immigrant Visa B", zh: "泰国外交部：非移民B类签证" } }, { url: "https://www.thailand.go.th/event-detail/001_03_376", checked: "2026-12-18", name: { en: "Thai government portal: work permit fees", zh: "泰国政府门户：工作许可证费用" } }, { url: "https://thailand.go.th/event-detail/001_01_079", checked: "2026-12-18", name: { en: "Thai government portal: extension of stay for work", zh: "泰国政府门户：工作类居留延期" } }],
+  },
+  {
+    slug: "bpom-registration-fresh-milk-tea-vs-packaged",
+    q: { en: "Does freshly made milk tea need a BPOM number in Indonesia?", zh: "在印尼卖现做奶茶需要BPOM注册吗？包装产品呢？" },
+    a: { en: "No. BPOM exempts ready-to-eat food, food packaged in front of the buyer in small amounts, and food with a shelf life under 7 days that shows dates on the label. Processed food in retail packaging, local or imported, must have a marketing authorisation (izin edar): MD for food made in Indonesia, ML for imported food. Under PP 15/2026, new registration costs from Rp200,000 to Rp3,000,000 per item depending on food category. For ML, the importer applies and needs an NPWP and a risk-based NIB.",
+         zh: "不需要。BPOM豁免即食食品、在买方面前少量包装的食品，以及保质期不足7天且标签注明日期的食品。零售包装的加工食品，无论本地生产还是进口，都必须取得流通许可（izin edar）：印尼本地生产为MD，进口为ML。根据PP 15/2026，新注册费用按食品类别每个品项Rp200,000至Rp3,000,000不等。ML由进口商申请，进口商须持有税号NPWP和基于风险的NIB。" },
+    forms: [], sources: [{ url: "https://www.pom.go.id/penjelasan-publik/penjelasan-badan-pom-ri-tentang-ketentuan-perizinan-pangan-olahan-yang-disimpan-beku", checked: "2026-12-18", name: { en: "BPOM public explanation on processed food licensing", zh: "印尼食品药品监督管理局（BPOM）关于加工食品许可的公开说明" } }, { url: "https://jdih.kemenkeu.go.id/dok/pp-15-tahun-2026/summary", checked: "2026-12-18", name: { en: "Government Regulation PP 15/2026 on BPOM tariffs (Ministry of Finance legal database)", zh: "印尼第15/2026号政府条例（BPOM收费，财政部法规库）" } }, { url: "https://registrasipangan.pom.go.id/layanan", checked: "2026-12-18", name: { en: "BPOM food registration portal", zh: "BPOM食品注册门户" } }],
+  },
+  {
+    slug: "indonesia-halal-certificate-cost-foreign-company",
+    q: { en: "How much does a halal certificate cost in Indonesia for a large or foreign company?", zh: "外国企业或大企业在印尼办清真认证要多少钱、多久？" },
+    a: { en: "Rp12,150,500 for the application plus Rp349,500 for the fatwa session, which BPJPH's brochure totals as Rp12,500,000 per certificate, per product type, per submission. The halal inspection body (LPH) audit is charged on top, as mandays times unit cost. BPJPH's service standard sets 2 working days for document checks and LPH assignment, 15 for the LPH inspection, 2 for the fatwa session and 1 for issuing the certificate. For foreign producers, the importer files the application.",
+         zh: "申请费Rp12,150,500，另加教法裁决会议（fatwa）费Rp349,500；BPJPH宣传册合计为每份证书、每1类产品、每次申请Rp12,500,000。清真检查机构（LPH）的审核费另计，按人天数乘以单价计算。BPJPH服务标准规定：材料审查及指定LPH 2个工作日，LPH检查15个工作日，教法裁决会议2个工作日，签发证书1个工作日。外国生产商的申请由进口商提交。" },
+    forms: [], sources: [{ url: "https://cmsbl.halal.go.id/uploads/Keputusan_Kepala_Badan_No_243_Tahun_2025_tentang_Standar_Pelayanan_pada_Badan_Penyelenggara_Jaminan_Produk_Halal_9289e80bf5.pdf", checked: "2026-12-18", name: { en: "BPJPH Head Decree 243/2025 on service standards", zh: "印尼清真产品保证局（BPJPH）第243/2025号服务标准决定" } }, { url: "https://cmsbl.halal.go.id/uploads/Brosur_Sertifikasi_Halal_Reguler_5ffd8aa0bf.pdf", checked: "2026-12-18", name: { en: "BPJPH brochure: regular halal certification", zh: "BPJPH常规清真认证宣传册" } }],
+  },
+  {
+    slug: "indonesia-rptka-foreign-worker-levy-us100",
+    q: { en: "How much is the foreign worker levy in Indonesia, and how long does RPTKA approval take?", zh: "印尼雇用中国经理要交多少外劳补偿金？RPTKA审批要多久？" },
+    a: { en: "US$100 per position per person per month. This levy (DKPTKA) is paid in advance for the approved period of the foreign-worker plan (RPTKA), and a part month counts as a full month. Private companies are not exempt. The Indonesian employer applies through the Ministry of Manpower's TKA Online system, and RPTKA approval is issued within 2 working days after the candidate's data is verified. Directors or commissioners with certain shareholdings do not need an RPTKA.",
+         zh: "每个职位每人每月100美元。这笔外劳补偿金（DKPTKA）按外籍劳工使用计划（RPTKA）批准的期限预先缴纳，不足一个月按一个月计。私营公司不在豁免范围内。由印尼雇主通过人力部TKA Online系统申请，候选外籍员工资料核实后2个工作日内签发RPTKA批准。持有一定股份的董事或监事无需办理RPTKA。" },
+    forms: [], sources: [{ url: "https://tka-online.kemnaker.go.id/faq.asp", checked: "2026-12-18", name: { en: "Indonesia's Ministry of Manpower TKA Online FAQ", zh: "印尼人力部TKA Online常见问题" } }, { url: "https://jdih.kemnaker.go.id/asset/data_puu/2021PERMEN8.pdf", checked: "2026-12-18", name: { en: "Minister of Manpower Regulation 8/2021 (law text)", zh: "印尼人力部第8/2021号部长条例（法规原文）" } }],
+  },
+  {
+    slug: "philippines-minimum-capital-foreign-owned-company",
+    q: { en: "What is the minimum capital for a foreign-owned company in the Philippines?", zh: "菲律宾外资公司最低注册资本是多少？20万美元还是10万美元？" },
+    a: { en: "US$200,000 in paid-in capital for a company selling to the domestic market; smaller micro and small domestic-market enterprises are reserved to Filipinos. The floor drops to US$100,000 if the business uses advanced technology determined by the Department of Science and Technology, is endorsed as a startup or startup enabler, or has a majority of Filipino direct employees, at least 15. A foreign retailer needs ₱25,000,000 in paid-up capital, and at least ₱10,000,000 per store if it runs more than one.",
+         zh: "面向国内市场的公司，实缴资本须达20万美元；低于该数额的国内市场微型和小型企业保留给菲律宾人。如果业务涉及经科技部认定的先进技术、被认定为初创企业或初创企业支持机构，或菲律宾籍直接雇员占多数且不少于15人，门槛降至10万美元。外国零售商的实缴资本须达₱25,000,000；经营一家以上门店的，每家门店投资不少于₱10,000,000。" },
+    forms: [], sources: [{ url: "https://www.lawphil.net/statutes/repacts/ra2022/ra_11647_2022.html", checked: "2026-12-18", name: { en: "Republic Act 11647, amended Foreign Investments Act (law text)", zh: "菲律宾第11647号共和国法（修订《外国投资法》，法律原文）" } }, { url: "https://lawphil.net/statutes/repacts/ra2021/ra_11595_2021.html", checked: "2026-12-18", name: { en: "Republic Act 11595, amended Retail Trade Liberalization Act (law text)", zh: "菲律宾第11595号共和国法（修订《零售业自由化法》，法律原文）" } }],
+  },
+  {
+    slug: "philippines-sec-registration-fee-foreign-company",
+    q: { en: "How much does SEC company registration cost in the Philippines?", zh: "菲律宾SEC注册公司费用怎么算？" },
+    a: { en: "The filing fee is 1/5 of 1% of the authorized capital stock or the subscription price of subscribed stock, whichever is higher, and at least ₱2,000. A Legal Research Fee of 1% of the filing fee, at least ₱10, is added. Companies with more than 40% foreign equity are listed under eSPARC Regular processing. Under the Revised Corporation Code, the corporate secretary must be a Philippine citizen and resident, and the treasurer must be a resident.",
+         zh: "申请费为授权股本或已认购股份认购价（取较高者）的1%的五分之一，最低₱2,000。另加法律研究费，为申请费的1%，最低₱10。外资占比超过40%的公司列在eSPARC常规审核（Regular）流程下。根据《修订公司法》，公司秘书必须是菲律宾公民且居住在菲律宾，司库必须是菲律宾居民。" },
+    forms: [], sources: [{ url: "https://www.sec.gov.ph/online-services/registration-calculator/", checked: "2026-12-18", name: { en: "Philippine SEC registration fee calculator", zh: "菲律宾证券交易委员会（SEC）注册费计算器" } }, { url: "https://esparc.sec.gov.ph/application-one-sec/overview-zero", checked: "2026-12-18", name: { en: "Philippine SEC eSPARC OneSEC overview", zh: "菲律宾SEC eSPARC OneSEC流程说明" } }, { url: "https://lawphil.net/statutes/repacts/ra2019/ra_11232_2019.html", checked: "2026-12-18", name: { en: "Revised Corporation Code, Republic Act 11232 (law text)", zh: "菲律宾第11232号共和国法《修订公司法》（法律原文）" } }],
+  },
+  {
+    slug: "philippines-bir-registration-cost-and-time",
+    q: { en: "How long does BIR registration take in the Philippines, and what does it cost?", zh: "菲律宾BIR税务登记要多久、多少钱？" },
+    a: { en: "₱30 and 1 day for a walk-in application, or 3 days online. The ₱30 is documentary stamp tax, plus the cost of printing BIR invoices. A company files BIR Form 1903 with its SEC Certificate of Incorporation and Articles of Incorporation at the Revenue District Office covering its head office, or online via ORUS. The ₱500 annual registration fee was removed under the EOPT Act. The VAT threshold is ₱3,000,000, adjusted every 3 years based on the Consumer Price Index.",
+         zh: "₱30，现场办理1天，网上办理3天。这₱30是印花税，另需承担BIR发票印制费用。公司向总部所在地的税区办公室（RDO）提交BIR 1903表、SEC公司注册证书和公司章程，也可通过ORUS网上办理。根据《EOPT法》，每年₱500的登记年费已取消。增值税起征点为₱3,000,000，每3年根据消费者物价指数调整一次。" },
+    forms: [], sources: [{ url: "https://bir-cdn.bir.gov.ph/BIR/pdf/BIR%20Citizen's%20Charter%20(2026%20Edition)v2.pdf", checked: "2026-12-18", name: { en: "Philippine Bureau of Internal Revenue Citizen's Charter 2026", zh: "菲律宾国税局（BIR）2026年公民服务章程" } }, { url: "https://bir-cdn.bir.gov.ph/BIR/pdf/flyer-eopt.pdf", checked: "2026-12-18", name: { en: "BIR flyer on the Ease of Paying Taxes (EOPT) Act", zh: "BIR《便利纳税法》（EOPT）宣传单" } }],
   },
 ];

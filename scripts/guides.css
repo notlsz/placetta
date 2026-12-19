@@ -146,6 +146,17 @@ html[lang^="zh"] .cta h2{letter-spacing:0;line-height:1.3}
 .find input{width:100%;height:58px;padding:0 24px;border:0;border-radius:999px;background:var(--white);box-shadow:0 1px 2px rgba(26,24,22,.06),0 12px 32px rgba(26,24,22,.06);font:400 16.5px/1 var(--sans);color:var(--ink);outline:0}
 .find input:focus{box-shadow:0 0 0 2px var(--ink),0 12px 32px rgba(26,24,22,.06)}
 .count{min-height:20px;margin:10px 2px 0;font-size:13.5px;color:var(--muted)}
+.indexed main .block{display:none}
+.results{padding-top:8px;padding-bottom:56px}
+.rlist{list-style:none;margin:0;padding:0;max-width:860px}
+.rlist li{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule)}
+.rlist a{flex:1;min-width:0;padding:15px 0;font-size:16px;line-height:24px;color:var(--ink);text-decoration:none;text-wrap:pretty}
+.rlist a:hover{text-decoration:underline;text-underline-offset:3px}
+.rlist a:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+.rk{flex:none;font-size:13px;line-height:20px;color:var(--muted);white-space:nowrap}
+.rmore{margin-top:24px;height:44px;padding:0 22px;border:1px solid var(--rule2);border-radius:999px;background:var(--white);font:500 14.5px/1 var(--sans);color:var(--ink);cursor:pointer}
+.rmore:hover{border-color:var(--ink2)}.rmore:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:600px){.rlist li{flex-direction:column;align-items:flex-start;gap:0;padding:12px 0}.rlist a{padding:0}.rk{margin-top:2px}}
 .stats{display:flex;flex-wrap:wrap;gap:12px 48px;margin:22px 0 0}
 .stats div{display:flex;flex-direction:column-reverse;min-width:92px} /* as wide as its widest figure or label in either font, so the next one doesn't move when Inter arrives */
 .stats dt{font-size:13.5px;color:var(--muted)}

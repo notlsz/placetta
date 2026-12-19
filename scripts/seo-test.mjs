@@ -134,6 +134,17 @@ const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
 /* Cloudflare Pages answers /x.html with a 308 to /x. A canonical, hreflang, og:url, JSON-LD address or sitemap entry
    that names the .html address points search and answer engines at a redirect: two signals that disagree, and hreflang
    that doesn't land is dropped (docs/LESSONS.md, 2026-12-18; 16,000 pages named one for a week). */
+/* The founder, 2026-12-18: "make sure all 12,000 pages are linked to our guide search". The hub's lists hold about 1,700;
+   its search (site/guides/search-<l>.json) must reach every guide page in the sitemaps, in each script. */
+group("the guides' search reaches every page in the sitemaps", () => {
+  const idx = l => new Set(JSON.parse(read(`site/guides/search-${l}.json`)).map(r => r[1]));
+  const en = idx("en"), zh = idx("zh"), hant = idx("zh-hant");
+  const locs = readdirSync("site/sitemaps").filter(f => /^guides-/.test(f)).flatMap(f => [...read("site/sitemaps/" + f).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].slice((ORIGIN + "/guides/").length)));
+  const off = locs.filter(u => !(u.startsWith("zh-hant/") ? hant : u.startsWith("zh/") ? zh : en).has(u) && !zh.has(u));
+  check(`every sitemap page is in the search (${locs.length} pages)`, locs.length > 10000 && !off.length, off.slice(0, 5));
+  check("every search result is a page that exists", [...en, ...zh, ...hant].every(u => existsSync(fileFor(ORIGIN + "/guides/" + u))));
+  check("each hub loads its own script's index", ["", "zh/", "zh-hant/"].every((p, i) => read(`site/guides/${p}index.html`).includes(`data-index="/guides/search-${["en", "zh", "zh-hant"][i]}.json"`)) && !read("site/guides/index.html").includes("@@SEARCH_N@@"));
+});
 /* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
 group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {
   const strips = [...pages].filter(([, h]) => h.includes('class="sponsors"')), off = strips.filter(([, h]) => !/<a class="sp-you" href="\/sponsor\.html(?:\?lang=zh)?"/.test(h)).map(([f]) => f);
@@ -273,7 +284,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko|vi|cs|ru)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -418,6 +429,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check("vercel.json CSP: font-src and style-src allow no Google host", csp.length >= 2 && csp.every(v => !GOOGLE.test(v) && /font-src 'self'/.test(v)), csp.join(" | "));
   try { execFileSync("node", ["scripts/fonts.mjs", "--check"], { stdio: "pipe" }); check("site/fonts is what npm run fonts writes", true); }
   catch (e) { check("site/fonts is what npm run fonts writes", false, String(e.stderr || e.message)); }
+  // the landing page's pictures of the product are taken from the screens as they are now (docs/LESSONS.md, 2026-12-17)
+  try { execFileSync("node", ["scripts/feat-shots.mjs", "--check"], { stdio: "pipe" }); check("the landing page's product pictures match their screens", true); }
+  catch (e) { check("the landing page's product pictures match their screens", false, String(e.stderr || e.message)); }
   // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
   const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css") + read("site/fonts/fonts-zh-web.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
@@ -794,7 +808,7 @@ group("the services page shows sixteen services, each with its own picture", () 
 // every other and is named back; the opening is the answer; every link out is the agency's own; no English is left on the
 // page but the official names; and the engines can find them all (their own sitemap, llms-full.txt).
 group("the answers in five more languages: each names every other, answers first, links only agencies", () => {
-  const LANGS = ["de", "fr", "el", "it", "es", "ja", "ko"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
+  const LANGS = ["de", "fr", "el", "it", "es", "ja", "ko", "vi", "cs", "ru"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   const map = read("site/sitemaps/guides-languages.xml"), full = read("site/llms-full.txt");
   const altsOf = h => Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]));
   let answers = 0;
@@ -818,8 +832,9 @@ group("the answers in five more languages: each names every other, answers first
       if (f.endsWith("index.html")) continue;
       answers++;
       if (!alts.en || !alts["zh-CN"] || alts["x-default"] !== alts.en) note("an answer names its English and Chinese page, English as x-default", f);
-      // Japanese is written without spaces: its opening answer is measured in characters, about 3.3 to a word
-      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = l === "ja" ? Math.round(dek.length / 3.3) : dek.split(/\s+/).length;
+      // Japanese is written without spaces: its opening answer is measured in characters, about 3.3 to a word. Vietnamese
+      // puts a space between syllables, and most words are two: about 1.4 spaces to a word
+      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = l === "ja" ? Math.round(dek.length / 3.3) : l === "vi" ? Math.round(dek.split(/\s+/).length / 1.4) : dek.split(/\s+/).length;
       if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
       const out = [...b.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith(ORIGIN) && !/rel="sponsored/.test(b.slice(b.indexOf(u) - 5, b.indexOf(u) + u.length + 40)));
       const sponsored = new Set([...b.matchAll(/<a href="(https?:\/\/[^"]+)" rel="sponsored/g)].map(m => m[1]));
@@ -828,7 +843,7 @@ group("the answers in five more languages: each names every other, answers first
       for (const en of ["Get my plan", "The agency's site", "Sponsored by", "Questions and answers", "Updated ", "Free to start"]) if (text.includes(en)) note("no English words left on the page", `${f}: ${en}`);
     }
     // the facts are the library's: the trademark fee and the 5472 penalty, in each language's own number format
-    const tm = files.find(f => /marke|marque|marchio|marca|sima|shohyo|sangpyo/.test(f)), f5472 = files.find(f => /5472/.test(f));
+    const tm = files.find(f => /marke|marque|marchio|marca|sima|shohyo|sangpyo|nhan-hieu|znamk|tovarn/.test(f)), f5472 = files.find(f => /5472/.test(f));
     check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
     check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.,\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
   }

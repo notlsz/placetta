@@ -13,9 +13,9 @@
    Every URL comes from scripts/seo/config.mjs. The guides (site/guides, their sitemaps and llms-full.txt) come from
    npm run guides. `--check` writes nothing and exits 1 when a file is out of date (npm run test:seo runs it). */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, GA4_ID, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -63,7 +63,8 @@ const NEXT = {};
 // hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
 // doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
 const dated = (path, html) => {
-  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""));
+  // the analytics tag (GA4, below) is no change to what a page says, so it never moves the day
+  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "").replace('\n<script defer src="/ga.js"></script>', ""));
   const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
   const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
@@ -1253,31 +1254,37 @@ const visaThanks = l => {
   const zh = l === "zh";
   return `<div class="vt" data-visa-thanks data-l="${zh ? 1 : 0}" data-wait="${zh ? "正在确认付款" : "Confirming your payment"}" data-none="${zh ? "还没找到这笔订单。如果你已付款，请稍后刷新本页，或写信至 support@placetta.com。" : "We can't find this order yet. If you paid, refresh in a minute, or write to support@placetta.com."}">
 <p class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
-<h1>${zh ? "订单已收到" : "Your visa order is in"}</h1>
+<header class="vt-head"><h1>${zh ? "你的签证订单已确认" : "Your visa order is confirmed"}</h1>
 <p class="vt-lead" data-status role="status">${zh ? "正在确认付款" : "Confirming your payment"}</p>
-<dl class="vt-order" hidden><div><dt>${zh ? "订单号" : "Order"}</dt><dd data-ref></dd></div><div><dt>${zh ? "行程" : "Trip"}</dt><dd data-trip></dd></div><div><dt>${zh ? "服务" : "Service"}</dt><dd data-what></dd></div><div><dt>${zh ? "备好日期" : "Ready by"}</dt><dd data-due></dd></div><div><dt>${zh ? "已付" : "Paid"}</dt><dd data-paid></dd></div></dl>
-<form class="vt-form" data-trip-form hidden novalidate>
-<h2 class="vt-h2">${zh ? "一分钟，告诉我们你的行程" : "One minute: your trip"}</h2>
-<p class="vt-note">${zh ? "填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。" : "Odelia starts the moment you send it, with no email back and forth. Your passport number you type on the government's site yourself; we never ask for it."}</p>
-<label class="vt-f vt-f-wide"><span>${zh ? "姓名（与护照一致）" : "Full name, as on your passport"}</span><input name="name" autocomplete="name" required maxlength="120"></label>
+<p class="vt-lead" data-going hidden>${zh ? "你要去<span data-to></span>了。" : "You're going to <span data-to></span>."}</p></header>
+<article class="vt-order" hidden>
+<p class="vt-art" data-art data-tiles="${VISA_TILES.map(t => t.join(":")).join(",")}"><img data-pic alt="" width="168" height="168" hidden><img data-bigflag alt="" width="132" height="99" hidden></p>
+<div class="vt-title"><p><b data-what></b><small><span data-from></span>${zh ? "，由 Odelia 准备" : ", prepared by Odelia"}</small></p><img data-flag alt="" width="56" height="56" hidden></div>
+<div class="vt-days"><p><b data-due></b><small>${zh ? "备好日期" : "Ready by"}</small></p><i aria-hidden="true"></i><p><b data-tier></b><small data-tier-n></small></p></div>
+<a class="vt-main" href="#trip">${zh ? "填写行程，开始办理" : "Add your trip details"}</a>
+<dl class="vt-rows"><div><dt>${zh ? "已付（美元）" : "Amount (USD)"}</dt><dd data-paid></dd></div><div><dt>${zh ? "订单号" : "Order code"}</dt><dd data-ref></dd></div></dl>
+<a class="vt-alt" data-mail href="mailto:support@placetta.com">${zh ? "关于这笔订单联系我们" : "Ask about this order"}</a>
+</article>
+<form class="vt-form" id="trip" data-trip-form hidden novalidate>
+<h2 class="vt-h2">${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
+<p class="vt-note">${zh ? "填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。" : "One minute. Odelia starts the moment you send it. We never ask for your passport number: you type it on the government's site yourself."}</p>
+<label class="vt-f vt-f-wide"><span>${zh ? "姓名（与护照一致）" : "Full name, as on your passport"}</span><input placeholder=" " name="name" autocomplete="name" required maxlength="120"></label>
 <label class="vt-f"><span>${zh ? "出生日期" : "Date of birth"}</span><input name="born" type="date" autocomplete="bday" required></label>
-<label class="vt-f"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone (WhatsApp or WeChat is fine)"}</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+<label class="vt-f"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone, WhatsApp or WeChat"}</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label class="vt-f"><span>${zh ? "入境日期" : "Arriving"}</span><input name="arrive" type="date" required></label>
 <label class="vt-f"><span>${zh ? "离境日期" : "Leaving"}</span><input name="leave" type="date"></label>
 <label class="vt-f"><span>${zh ? "出行目的" : "Why you're going"}</span><select name="purpose" required><option value="tourism">${zh ? "旅游" : "Tourism"}</option><option value="business">${zh ? "商务" : "Business"}</option><option value="family">${zh ? "探亲访友" : "Visiting family or friends"}</option><option value="transit">${zh ? "过境" : "Transit"}</option><option value="study">${zh ? "短期学习" : "Short study"}</option><option value="other">${zh ? "其他" : "Other"}</option></select></label>
-<label class="vt-f"><span>${zh ? "住在哪里（酒店或城市）" : "Where you'll stay (hotel or city)"}</span><input name="stay" required maxlength="200"></label>
-<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的（选填）" : "Anything else (optional)"}</span><input name="note" maxlength="500"></label>
+<label class="vt-f"><span>${zh ? "住哪里（酒店或城市）" : "Hotel or city you'll stay in"}</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的（选填）" : "Anything else (optional)"}</span><input placeholder=" " name="note" maxlength="500"></label>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
 <button class="vt-go" type="submit">${zh ? "开始办理" : "Start my visa"}</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
-<h2 class="vt-h2">${zh ? "接下来" : "What happens next"}</h2>
-<ol class="vt-steps">
-<li><b>1</b><p>${zh ? "告诉我们你的行程（上方，一分钟）。" : "Tell us your trip, above. One minute."}</p></li>
-<li><b>2</b><p>${zh ? "Odelia 立刻开始，使用该国政府的官方表格。" : "Odelia starts at once, on the government's own form."}</p></li>
-<li><b>3</b><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, the fee comes back in full."}</p></li>
-</ol>
-<p class="vt-help">${zh ? "有问题？写信至 support@placetta.com，并附上订单号。" : "Questions? Write to support@placetta.com with your order number."}</p>
+<section class="vt-next">
+<div class="vt-sec"><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
+<div class="vt-sec"><h2>${zh ? "接下来会怎样" : "Know what to expect"}</h2><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back."}</p></div>
+<div class="vt-sec"><h2>${zh ? "客户支持" : "Customer support"}</h2><p class="vt-links"><a href="/help/">${zh ? "访问帮助中心" : "Visit Help Center"}</a><a data-mail href="mailto:support@placetta.com">${zh ? "联系快哉" : "Contact Placetta"}</a></p></div>
+</section>
 </div>`;
 };
 infoPage({ file: "site/visas-thanks.html", path: "/visas-thanks.html", title: "Your visa order", titleZh: "你的签证订单", type: "WebPage", wide: true,
@@ -1445,7 +1452,7 @@ put("site/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex x
 // Daum (Korea) verifies site ownership from this comment at the bottom of robots.txt (Dec 2026)
 const DAUM = "#DaumWebMasterTool:61d8c8ddf79117b32cb13cea98f4c208b6b1cf208770d5b98fca6edcd04c1157:51hRLgTJBLVdxbR1mhmmuw==";
 // search engines and AI answer engines are welcome on the website and the guides; the app stays private
-const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Baiduspider", "Bytespider", "Sogou web spider", "360Spider", "YisouSpider", "YandexBot", "DuckDuckBot", "meta-externalagent", "MistralAI-User", "cohere-ai", "Amazonbot", "DuckAssistBot", "PetalBot", "Yeti", "Google-CloudVertexBot"];
+const bots = ["Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot", "Applebot-Extended", "Baiduspider", "Bytespider", "Sogou web spider", "360Spider", "YisouSpider", "YandexBot", "DuckDuckBot", "meta-externalagent", "MistralAI-User", "cohere-ai", "Amazonbot", "DuckAssistBot", "PetalBot", "Yeti", "Google-CloudVertexBot", "CCBot", "SeznamBot", "coccocbot-web", "Daumoa"];
 put("site/robots.txt", `${bots.map(b => `User-agent: ${b}\nAllow: /\nDisallow: /app/\n`).join("\n")}\nUser-agent: *\nAllow: /\nDisallow: /app/\n\nSitemap: ${ORIGIN}/sitemap.xml\n\n${DAUM}\n`);
 const helpLinks = [...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => { const h = out.get(f); return `- [${strip((h.match(/<title>([^<]*)</) ?? [, ""])[1]).replace(/ \| Placetta Help Center$/, "")}](${ORIGIN}${f.slice(4).replace(/index\.html$/, "")})`; });
 put("site/llms.txt", `# Placetta
@@ -1545,6 +1552,50 @@ for (const f of readdirSync("site", { recursive: true }).map(String).map(f => "s
   if (next !== cur) put(f, next);
 }
 for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
+
+/* ------------------------------------------------------------ Google Analytics 4, on every page once GA4_ID is set
+   One first-party file, /ga.js, written here with the ID, and one tag before </head> on every page of the website (the
+   guides included, which the build writes before this runs; not the app, and not an engine's verification file). With
+   no ID the tag comes off every page and /ga.js is removed, so nothing loads from Google.
+   Consent Mode v2: ads storage is always denied (the site runs no ads). Analytics is denied by default in the European
+   Economic Area, the UK and Switzerland, where cookies need consent, so Google counts those visits without a cookie;
+   elsewhere it is granted. A visit that arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok,
+   Le Chat, Doubao, DeepSeek, Kimi, Yuanbao, Qwen) is also sent as an ai_referral event with the assistant's host. */
+const GA_TAG = '<script defer src="/ga.js"></script>';
+const GA_FILE = "site/ga.js";
+const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
+if (GA4_ID && !/^G-[A-Z0-9]{6,12}$/.test(GA4_ID)) { console.error(`seo: GA4_ID "${GA4_ID}" isn't a GA4 measurement ID (G- and letters or digits)`); process.exit(1); }
+const EEA = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"];
+const AI_HOSTS = ["chatgpt.com", "chat.openai.com", "perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "grok.com", "chat.mistral.ai", "doubao.com", "chat.deepseek.com", "kimi.moonshot.cn", "kimi.com", "yuanbao.tencent.com", "tongyi.aliyun.com", "qianwen.com", "yiyan.baidu.com"];
+if (GA4_ID) put(GA_FILE, `/* Google Analytics 4. Written by scripts/seo/build.mjs from GA4_ID in scripts/seo/config.mjs; do not edit. */
+(function () {
+  var id = ${JSON.stringify(GA4_ID)};
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  var no = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+  gtag("consent", "default", Object.assign({ analytics_storage: "denied", region: ${JSON.stringify(EEA)} }, no));
+  gtag("consent", "default", Object.assign({ analytics_storage: "granted" }, no));
+  gtag("js", new Date());
+  gtag("config", id);
+  try {
+    var ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\\./, "") : "";
+    var ai = ${JSON.stringify(AI_HOSTS)};
+    for (var i = 0; i < ai.length; i++) if (ref === ai[i] || ref.slice(-ai[i].length - 1) === "." + ai[i]) { gtag("event", "ai_referral", { ai_source: ai[i] }); break; }
+  } catch (e) {}
+  var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id; document.head.appendChild(s);
+})();
+`);
+else if (existsSync(GA_FILE) && !CHECK) rmSync(GA_FILE);
+for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html")).map(f => "site/" + f)) {
+  if (GA_SKIP(f)) continue;
+  const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8");
+  let next = cur.replace("\n" + GA_TAG, "").replace(GA_TAG, "");
+  if (GA4_ID && next.includes("</head>")) next = next.replace("</head>", GA_TAG + "\n</head>");
+  if (next === cur) continue;
+  // the guides aren't in git (the build writes them), so a guide page is rewritten in place and never counted stale
+  if (f.startsWith("site/guides/")) { if (!CHECK) writeFileSync(f, next); } else put(f, next);
+}
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];

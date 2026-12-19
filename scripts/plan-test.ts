@@ -195,6 +195,25 @@ import { officialSource } from "./eval/official";
     eq(facts("Restaurant", "Los Angeles, CA").includes("la-police-entertainment"), true, "LA restaurant whose words say nothing: the line keeps its \"if you plan\"");
     eq(previewPlan("Jazz bar", "Los Angeles, CA", "2027-04-01", { today: T13 }).conflicts, [], "LA jazz bar: the police permit is not read as the permit to open");
   }
+  // Chicago's Public Place of Amusement license (docs/AUTONOMY.md item 35, 2026-12-18): a step for a restaurant whose
+  // words say live music, karaoke or a DJ, claimed from BACP's page; its exceptions said on it; the "if you plan" line
+  // only for one whose words say nothing
+  {
+    const T18 = "2026-12-18";
+    const plan = (what: string, where = "Chicago, IL") => previewPlan(what, where, "2027-04-01", { today: T18 });
+    const facts = (what: string) => ((plan(what) as unknown as { facts?: { id: string }[] }).facts ?? []).map(f => f.id);
+    for (const what of ["Restaurant with live music", "Karaoke restaurant", "Jazz bar", "Restaurant with a DJ on Fridays", "卡拉OK餐厅"]) {
+      const s = plan(what).apps.find(a => (a.official ?? a.id) === "chi-ppa");
+      eq([!!s, /We'll confirm/.test(s?.name.en ?? ""), s?.source?.quote], [true, false, "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement."], `Chicago ${what}: the Public Place of Amusement license is a step, claimed from BACP's sentence`);
+      eq(facts(what).includes("chi-amusement"), false, `Chicago ${what}: no "if you plan" line beside the step`);
+    }
+    const how = LIBRARY.find(f => f.id === "chi-ppa")!.how.en;
+    eq([/fewer than 100 people/.test(how), /eight or fewer/.test(how)], [true, true], "Chicago: the step says who the City Code leaves out");
+    for (const what of ["Restaurant", "Restaurant, no live music", "Food truck with live music", "DJ equipment store", "Live music booking agency"])
+      eq(plan(what).apps.some(a => (a.official ?? a.id) === "chi-ppa"), false, `Chicago ${what}: no Public Place of Amusement step`);
+    eq(facts("Restaurant").includes("chi-amusement"), true, "Chicago restaurant whose words say nothing: the line keeps its \"if you plan\"");
+    eq(plan("Restaurant with live music", "Houston, TX").apps.some(a => (a.official ?? a.id) === "chi-ppa"), false, "Houston: no Chicago license");
+  }
   eq(["life-law-label", "life-tb117", "life-tsca-label"].every(id => sf.also.find(a => a.id === id)?.group === "labels"), true, "SF: the law label, TB 117-2013 and TSCA labels are labels");
   eq(sf.also.find(a => a.id === "life-prop65-furniture")?.group, "decides", "SF: Prop 65 is OEHHA's to decide");
   const txt = alsoText(sf.also, sf.have, "en");
@@ -469,6 +488,8 @@ import { factLines, placeFacts } from "../src/connectorFacts";
   eq(placesOnto(la, gbp(la, false), ["gbp"], `${T}T13:00:00Z`).ws.apps.some(a => a.official === "la-police-ces"), false, "an app that lists no live music adds nothing");
   const sf = start("Restaurant", "San Francisco", "CA");
   eq(placesOnto(sf, gbp(sf, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "sf-llp").length, 1, "San Francisco: the Limited Live Performance permit");
+  const chi = start("Restaurant", "Chicago", "IL");
+  eq(placesOnto(chi, gbp(chi, true), ["gbp"], `${T}T13:00:00Z`).ws.apps.filter(a => a.official === "chi-ppa").length, 1, "Chicago: the Public Place of Amusement license (item 35)");
   const music = (w: ReturnType<typeof start>) => ({ ...w, stores: w.stores!.map(s => ({ ...s, liveMusic: "Google Business Profile" })) });
   eq(showsSteps(music(start("Restaurant", "Oakland", "CA")), T).added, [], "a city whose page Placetta hasn't read gets no step");
   eq(showsSteps(music(start("Restaurant, no live music", "Los Angeles", "CA")), T).added, [], "their own words say none: the app's listing doesn't outweigh them");

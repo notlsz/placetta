@@ -8,28 +8,80 @@
    button gives its next step the button's room; a faint rule sits between rows, as the tables it copies have (Anthropic
    Console's keys, OpenAI Platform's files), and the column names stay in view while the list scrolls. Buttons are
    outlined and one size, and the first row's is still the one dark button on the page. No card, no dot between words.
-   Its own class names, so no earlier pass reaches it. */
+   Its own class names, so no earlier pass reaches it.
+
+   Dec 17 (the founder: "exceptional like anthropic.com, sierra.ai, and devin.ai ... now it looks like shit"). What was
+   wrong: the page was a table and nothing else, so it had no place for the eye to land and said nothing of the whole.
+   Now a card over the table says it once (approved of all, the opening date, one bar in five solid colors, the five
+   counts, which filter the rows); the rule between rows is gone, air separates them; and the first row, the one to do
+   now, sits on a white card, as Home's "do this next" does. */
 .page.permits .lg { display: flex; flex-direction: column; margin: 10px 0 0; container: lg / inline-size; }
 .page.permits .lg-t { display: flex; flex-direction: column; }
+
+/* the summary, Dec 17 second pass (the founder: "Looks like shit. Design it like apple, airbnb, anthropic"). The card,
+   the five colors and their legend read as a dashboard. Now, as an Apple product page states a thing: two sentences in
+   the heading's serif, the count in ink and the opening date in grey; one thin bar in one hue (approved in ink, moving
+   in its tint, the owner's turn as the track); and a segmented control, Apple's own, for the four views. No card. */
+.page.permits .lg { --lg-in: 20px; }
+.page.permits .lg-sum { display: flex; flex-direction: column; gap: 22px; margin: 18px 0 34px; }
+.page.permits .lg-sum-big { margin: 0; font: 400 34px/42px var(--serif, Georgia, serif); letter-spacing: -.022em; color: var(--ink); text-wrap: balance; font-variant-numeric: lining-nums; }
+.page.permits .lg-sum-big > span { display: block; }
+.page.permits .lg-sum-open { color: #8E8C85; }
+html[lang^="zh"] .page.permits .lg-sum-big { font-family: var(--zh); font-size: 28px; line-height: 38px; font-weight: 600; letter-spacing: 0; }
+.page.permits .lg-bar { display: flex; gap: 3px; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(var(--e), .07); }
+.page.permits .lg-bar i { display: block; flex-basis: 0; min-width: 6px; }
+.page.permits .lg-b-done { background: var(--ink); }
+.page.permits .lg-b-moving { background: rgba(var(--e), .32); }
+.page.permits .lg-b-you { background: transparent; }
+/* the four views: Apple's segmented control, a grey track and a white pill on the chosen one */
+.page.permits .lg-keys { display: inline-flex; align-self: flex-start; gap: 2px; padding: 3px; border-radius: 12px; background: rgba(var(--e), .055); }
+.page.permits .lg-key { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent;
+  font: 500 14px/20px var(--sans); color: var(--ink2); white-space: nowrap; cursor: pointer; transition: background .15s ease, color .15s ease; }
+.page.permits .lg-key b { font-weight: 500; color: var(--ink3); font-variant-numeric: tabular-nums; }
+.page.permits .lg-key:hover { color: var(--ink); }
+.page.permits .lg-key[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(var(--e), .08), 0 0 0 .5px rgba(var(--e), .06); }
+.page.permits .lg-key[aria-selected="true"] b { color: var(--ink2); }
+.page.permits .lg-key:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.page.permits .lg-key:disabled { opacity: .4; cursor: default; }
+@container lg (max-width: 560px) {
+  .page.permits .lg-sum { gap: 18px; margin: 8px 0 24px; }
+  .page.permits .lg-sum-big { font-size: 27px; line-height: 34px; }
+  .page.permits .lg-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-self: stretch; }
+  .page.permits .lg-key { flex-direction: column; justify-content: center; gap: 0; height: 50px; padding: 0 4px; font-size: 12.5px; line-height: 16px; }
+  .page.permits .lg-key span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .page.permits .lg-key b { order: -1; font-size: 15px; line-height: 20px; color: var(--ink); }
+}
+
+/* the status inside the list is words, not a badge: Apple's lists and Airbnb's trips say where a thing stands in
+   plain text, and save color for what needs the reader. The owner's turn and a denial carry their tone; the rest is
+   grey; approved keeps its seal */
+/* (src/clean.css tints every other status's background through four :not()s, so this names the same weight) */
+.page.permits .lg-st .st, .page.permits .lg-st .st:not(.st-approved):not(.st-ready):not(.st-needs):not(.st-filing):not(.st-denied) { height: auto; padding: 0; gap: 5px; border-radius: 0; background: none; box-shadow: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink2); }
+.page.permits .lg-st .st-needs { color: #B4541A; }
+.page.permits .lg-st .st-denied { color: #B42318; }
+.page.permits .lg-st .st-ready { color: var(--ink); }
+.page.permits .lg-st .st-approved { color: var(--ink2); }
+.page.permits .lg-st .st-seal { width: 14px; height: 14px; }
 
 .page.permits .lg-calm { margin: 4px 0 20px; font-size: 15px; line-height: 22px; color: var(--ink2); }
 
 /* the column names, once, in the rows' own grid. The name's column is a share of the table, so every row's is the same
    width; the button's is as wide as its button, and the next step takes what is left */
 .page.permits .lg-cols, .page.permits .lg-row { display: grid; grid-template-columns: clamp(212px, 30cqi, 320px) 106px 88px minmax(0, 1fr) auto; gap: 0 16px; align-items: center; }
-.page.permits .lg-cols { position: sticky; top: 0; z-index: 2; padding: 10px 0; background: var(--bg); box-shadow: 0 1px 0 var(--line);
+.page.permits .lg-cols { position: sticky; top: 0; z-index: 2; padding: 10px 0 8px; background: var(--bg);
   font: 500 12px/16px var(--sans); letter-spacing: .01em; color: var(--ink3); }
 
 /* every row is as tall as the tallest thing a row can hold: a name on two lines with its store under it */
-.page.permits .lg-row { position: relative; z-index: 0; min-height: 78px; padding: 10px 0; cursor: pointer; outline: none; }
+.page.permits .lg-row { position: relative; z-index: 0; min-height: 84px; padding: 12px 0; cursor: pointer; outline: none; }
 /* under the pointer a row is a soft slab a little wider than its words */
-.page.permits .lg-row::before { content: ""; position: absolute; z-index: -1; inset: 1px -12px 0; border-radius: 12px; background: transparent; }
+.page.permits .lg-row::before { content: ""; position: absolute; z-index: -1; inset: 1px calc(-1 * var(--lg-in)) 0; border-radius: 14px; background: transparent; }
 .page.permits .lg-row:hover::before { background: rgba(var(--e), .035); }
 .page.permits .lg-row:focus-visible::before { box-shadow: inset 0 0 0 2px var(--blue); }
 .page.permits .lg-do:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-/* a faint rule between rows; the row under the pointer and the one after it drop theirs, so the slab has no line through its corners */
-.page.permits .lg-row + .lg-row::after { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: rgba(var(--e), .06); pointer-events: none; }
-@media (hover: hover) { .page.permits .lg-row:hover::after, .page.permits .lg-row:hover + .lg-row::after { background: transparent; } }
+/* no rule between rows: each is 78px of air and its own words. The first row, the one to do now, sits on a white card */
+.page.permits .lg-row.lg-lead::before { background: var(--card); border-radius: 18px; box-shadow: 0 0 0 1px rgba(var(--e), .05), 0 6px 20px -6px rgba(var(--e), .12); }
+.page.permits .lg-row.lg-lead:hover::before { background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .12), 0 1px 2px rgba(var(--e), .04); }
+.page.permits .lg-row.lg-lead { margin: 6px 0; }
 
 .page.permits .lg-name, .page.permits .lg-next, .page.permits .lg-st { display: grid; gap: 2px; min-width: 0; }
 .page.permits .lg-name b { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14.5px; line-height: 20px; font-weight: 550; letter-spacing: -.003em; color: var(--ink); text-wrap: pretty; }
@@ -79,7 +131,7 @@
 @container lg (max-width: 780px) {
   .page.permits .lg-cols { display: none; }
   .page.permits .lg-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name act" "st fee" "next next"; gap: 6px 12px; min-height: 0; padding: 14px 0; }
-  .page.permits .lg-row::before { inset: 1px -8px 0; }
+  .page.permits .lg-sum, .page.permits .lg-t { --lg-in: 14px; }
   .page.permits .lg-name { grid-area: name; }
   .page.permits .lg-name small { display: none; }
   .page.permits .lg-act { grid-area: act; }

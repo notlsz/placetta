@@ -428,7 +428,16 @@ if (Object.values(DATES).some(x => !x.p)) {
 }
 const PUBLISHED = "@@PUBLISHED_DATE@@";
 const lastmodOf = (path: string) => NEXT_DATES[path]?.d ?? TODAY;
+/* every page's heading as written, for the hub's search (site/guides/search-<l>.json): the founder, 2026-12-18, "make sure
+   all 12,000 pages are linked to our guide search". The hub lists cities, answers and forms (about 1,700); the search
+   reaches every page in the sitemaps. */
+const HEADS: Record<string, string> = {};
+const headOf = (html: string) => {
+  const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || html.match(/<title>([\s\S]*?)<\/title>/);
+  return m ? m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").replace(/ \| Placetta$/, "").trim() : "";
+};
 const write = (path: string, html: string) => {
+  HEADS[path] = headOf(html);
   const prev = DATES[path], { h, d, out: dated } = datedPage(html, TODAY, prev);
   const pub = [prev?.p, ADDED[path], d].filter((x): x is string => !!x).sort()[0];
   NEXT_DATES[path] = { h, d, p: pub };
@@ -873,7 +882,7 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     const body = `${hero(q, clean(short), [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites", ...checkedBit(forms, l)])}
 <div class="cols wrap"><div class="main">
 ${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
-${a.source ? `<p class="src"><a href="${esc(a.source.url)}" rel="noopener">${esc(a.source.name[l])}</a></p>\n` : ""}${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
+${a.source ? `<p class="src"><a href="${esc(a.source.url)}" rel="noopener">${esc(a.source.name[l])}</a></p>\n` : ""}${a.sources?.length ? `<section><h2>${l === "zh" ? "官方来源" : "Official sources"}</h2><ul class="links">${a.sources.map(x => `<li><a href="${esc(x.url)}" rel="noopener">${esc(x.name[l])}</a> <span class="by">${l === "zh" ? "核对于" : "checked"} ${seenDay(x.checked, l)}</span></li>`).join("")}</ul></section>\n` : ""}${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l, true)}
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "更多问答" : "More answers"}</p><ul>${related(a).map(x => `<li><a href="${answerPath(x.slug, l)}">${esc(x.q[l])}</a></li>`).join("")}</ul></div></aside>
@@ -896,7 +905,13 @@ ${sourcing(l, true)}
     bizHubs.push({ b, gs }); if (l === "en") bizHubsEn.push({ b });
     const title = l === "zh" ? `${b.name.zh}开店执照与许可：按城市查看` : `Licenses and permits to open ${an(b.name.en)} ${b.name.en}, city by city`;
     const counts = gs.map(g => g.forms.length), lo = Math.min(...counts), hi = Math.max(...counts);
-    const dek = l === "zh" ? `在快哉覆盖的 ${gs.length} 座城市开${b.name.zh}，需要办理 ${lo === hi ? lo : `${lo} 到 ${hi}`} 项申请，视城市而定。${t(b.note, l)}下表列出每座城市的申请数量和固定政府规费。` : `${b.plural.en} file ${lo === hi ? lo : `${lo} to ${hi}`} filings to open, depending on the city, across the ${gs.length} cities Placetta covers. ${t(b.note, l)} The table lists each city's filings and fixed government fees.`;
+    // the line an assistant can quote (2026-12-18): across the US cities, the lowest and highest fixed government fees,
+    // each from its city's own guide (complete guides only: a partial one lists only what is verified so far); at least three
+    const us = gs.map(g => ({ g, c: costOf(g.forms) })).filter(x => x.g.place.country === "US" && !x.g.place.partial && x.c.cur === "USD" && x.c.fixed.length).sort((x, y) => x.c.total - y.c.total);
+    const range = us.length >= 3 && us[0].c.total < us[us.length - 1].c.total ? (l === "zh"
+      ? `在美国的 ${us.length} 座城市中，固定政府规费从${us[0].g.place.name.zh}的约 ${money(us[0].c.total, "USD")} 到${us[us.length - 1].g.place.name.zh}的约 ${money(us[us.length - 1].c.total, "USD")} 不等，不含按场所或业务计算的费用。`
+      : `Across ${us.length} US cities, the fixed government fees run from about ${money(us[0].c.total, "USD")} in ${us[0].g.place.name.en} to about ${money(us[us.length - 1].c.total, "USD")} in ${us[us.length - 1].g.place.name.en}, before the fees set by the space or the business. `) : "";
+    const dek = l === "zh" ? `在快哉覆盖的 ${gs.length} 座城市开${b.name.zh}，需要办理 ${lo === hi ? lo : `${lo} 到 ${hi}`} 项申请，视城市而定。${range}${t(b.note, l)}下表列出每座城市的申请数量和固定政府规费。` : `${b.plural.en} file ${lo === hi ? lo : `${lo} to ${hi}`} filings to open, depending on the city, across the ${gs.length} cities Placetta covers. ${range}${t(b.note, l)} The table lists each city's filings and fixed government fees.`;
     const rows = gs.map(g => { const c = costOf(g.forms); return `<tr><th scope="row"><a href="${guidePath(g, l)}">${esc(g.place.name[l])}</a></th><td>${esc(countryName(g.place.country)[l])}</td><td>${g.forms.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td><td>${c.varies.length}</td></tr>`; }).join("\n");
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, l === "zh" ? `${gs.length} 座城市` : `${gs.length} cities`, ...checkedBit(gs.flatMap(g => g.forms), l)])}
 <div class="cols wrap"><div class="main">
@@ -1024,8 +1039,9 @@ ${sourcing(l)}
   }).join("");
   const agencies = [...new Set(FORMS.map(f => where(f, l)))];
   const hub = `<header class="hero hub-hero wrap"><h1>${esc(hubTitle)}</h1><p class="dek">${esc(hubDek)}</p>
-<form class="find" role="search"><label class="sr" for="q">${l === "zh" ? "搜索城市、表格或问题" : "Search cities, forms or questions"}</label><input id="q" type="search" autocomplete="off" placeholder="${l === "zh" ? "搜索城市、表格或问题，例如 上海 或 SS-4" : "Search a city, form or question, e.g. Dubai or SS-4"}"><p class="count" id="count" aria-live="polite"></p></form>
-<dl class="stats"><div><dt>${l === "zh" ? "城市" : "Cities"}</dt><dd>${placesUsed.length}</dd></div><div><dt>${l === "zh" ? "指南" : "Guides"}</dt><dd>${nGuides}</dd></div><div><dt>${l === "zh" ? "官方表格" : "Official forms"}</dt><dd>${FORMS.length}</dd></div><div><dt>${l === "zh" ? "语言" : "Languages"}</dt><dd>2</dd></div></dl>${sponsors(l)}</header>
+<form class="find" role="search"><label class="sr" for="q">${l === "zh" ? "搜索城市、表格或问题" : "Search cities, forms or questions"}</label><input id="q" type="search" autocomplete="off" data-index="/guides/search-${l}.json" placeholder="${l === "zh" ? "搜索全部 @@SEARCH_N@@ 页：城市、行业、许可、表格或问题" : "Search all @@SEARCH_N@@ pages: a city, business, permit, form or question"}"><p class="count" id="count" aria-live="polite"></p></form>
+<dl class="stats"><div><dt>${l === "zh" ? "城市" : "Cities"}</dt><dd>${placesUsed.length}</dd></div><div><dt>${l === "zh" ? "指南" : "Guides"}</dt><dd>${nGuides}</dd></div><div><dt>${l === "zh" ? "官方表格" : "Official forms"}</dt><dd>${FORMS.length}</dd></div><div><dt>${l === "zh" ? "语言" : "Languages"}</dt><dd>${3 + WORLD_LANGS.length}</dd></div></dl>${sponsors(l)}</header>
+<section class="wrap results" id="results" hidden aria-label="${l === "zh" ? "搜索结果" : "Search results"}"><ol class="rlist"></ol><button type="button" class="rmore" hidden>${l === "zh" ? "显示更多" : "Show more"}</button></section>
 <section class="wrap block" id="cities"><h2 class="sec">${l === "zh" ? "品牌正在扩张的城市" : "Where brands are expanding"}</h2>
 <div class="tabs" role="tablist" aria-label="${l === "zh" ? "地区" : "Region"}">${REGIONS.map((r, i) => `<button type="button" role="tab" id="t-${r.id}" aria-controls="r-${r.id}" aria-selected="${i === 0}">${esc(r.name[l])}<span>${placesUsed.filter(p => REGION(p.country) === r.id).length}</span></button>`).join("")}</div><noscript><style>.tabs{display:none!important}.panel~.panel{display:block!important}</style></noscript>
 ${regionPanels}</section>
@@ -1049,9 +1065,9 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
    entering the US. The words are the English answers' and the forms library's, in that language; the fees, links and
    official names are the library's own. Each answer names the English and Chinese answer and the other languages as
    alternates (and they name it back), so a search engine shows each reader the page in their language. */
-const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로" };
-const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일" };
-const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처" };
+const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로", vi: "Đường dẫn điều hướng", cs: "Drobečková navigace", ru: "Навигационная цепочка" };
+const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일", vi: "Nguồn được kiểm tra ngày", cs: "Zdroje ověřeny", ru: "Источники проверены" };
+const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처", vi: "Nguồn", cs: "Zdroj", ru: "Источник" };
 const W_MONEY = (n: number, code: string) => new Intl.NumberFormat(code, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 // Japanese has no spaces between words, so a description cut at the last space came out as "Form…" (2026-12-18):
 // it is cut at the last full stop that fits instead, and only past that at a word.
@@ -1267,4 +1283,22 @@ for (const type of ["hub", "guide", "topic", "form", "answer"] as Kind[]) {
 writeFileSync("site/sitemaps/guides-languages.xml", prettyUrls(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${worldUrls.map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod>${u.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`));
 writeFileSync(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries(NEXT_DATES).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
 writeFileSync("site/guides/urls.txt", prettyUrls(urls.filter(u => !NOINDEX.has(u.path)).map(u => ORIGIN + u.path).join("\n") + "\n"));
-console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);
+
+/* The hub's search index, one per hub language: every page in the sitemaps (the hub's own lists hold about 1,700), each
+   as [heading, address after /guides/ without .html, kind, the other language's heading]. World-language answers are in
+   both. Loaded when someone types in the search, never before (scripts/guides.js). */
+{
+  const KIND = (path: string, type: string) => /^\/guides\/(?:zh\/)?$/.test(path) ? "h" : type === "world" ? "w" : /\/forms\//.test(path) ? "f" : /\/answers\//.test(path) ? "a" : /\/states\/[^/]+\.html$/.test(path) ? "s"
+    : /\/business\//.test(path) ? "b" : /\/permits\//.test(path) ? "p" : /^\/guides\/(?:zh\/)?[^/]+\/$/.test(path) ? "c" : type === "world" ? "w" : type === "guide" ? "g" : type === "topic" ? "t" : "h";
+  const langOf = (path: string) => path.startsWith("/guides/zh/") ? "zh" : (path.match(/^\/guides\/([a-z]{2})\//)?.[1] ?? "en");
+  const live = urls.filter(u => !NOINDEX.has(u.path) && HEADS[u.path]);
+  for (const l of ["en", "zh"] as const) {
+    const rows = live.filter(u => { const x = langOf(u.path); return x === l || (x !== "en" && x !== "zh"); })
+      .map(u => [HEADS[u.path], prettyUrls(ORIGIN + u.path).slice(ORIGIN.length + "/guides/".length), KIND(u.path, u.type), u.alt && HEADS[u.alt] && HEADS[u.alt] !== HEADS[u.path] ? HEADS[u.alt] : ""]);
+    writeFileSync(`site/guides/search-${l}.json`, JSON.stringify(rows));
+    // the hub says how many pages its search reaches (the count is chrome: it doesn't re-date the hub)
+    const hubFile = `site${base(l)}/index.html`, n = rows.length.toLocaleString("en-US");
+    writeFileSync(hubFile, readFileSync(hubFile, "utf8").split("@@SEARCH_N@@").join(n));
+    console.log(`search: ${rows.length} pages in search-${l}.json`);
+  }
+}console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);

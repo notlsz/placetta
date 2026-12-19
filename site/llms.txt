@@ -6,7 +6,7 @@ Odelia, Placetta's AI agent, prepares each application from your documents. You 
 
 Trademarks, patents, EIN and ITIN: Odelia fills the IRS's own forms for an EIN and an ITIN, and your US trademark application, which you file in your own USPTO account; an owner based outside the US needs a US attorney for a trademark, and we introduce one you engage directly. For a patent, she lays out every step, fee and deadline, and the inventor writes it and files it in their own name.
 
-Free license guides: 171 cities in 29 countries (55 in the US), 24 kinds of business, 1472 official forms, in English and Chinese. Every guide lists the filings in the order they are made, with the agency, how each is filed, the government fee and a link to the agency's own page. Agencies change requirements; check the agency's page before filing. Placetta is not a law firm and does not give legal advice.
+Free license guides: 171 cities in 29 countries (55 in the US), 24 kinds of business, 1473 official forms, in English and Chinese. Every guide lists the filings in the order they are made, with the agency, how each is filed, the government fee and a link to the agency's own page. Agencies change requirements; check the agency's page before filing. Placetta is not a law firm and does not give legal advice.
 
 ## 中文简介
 快哉帮出海的中国品牌办好海外开店所需的每一项执照、许可和登记：美国联邦、州、市三级全覆盖，每条要求都附政府官网原文，并持续保持有效。快哉为每个门店地址梳理所需的全部执照、许可和登记，填写政府官方表格，经客户批准后提交，并跟踪续期、检查和规则变化。中英文服务。
@@ -128,7 +128,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [West Virginia](https://www.placetta.com/guides/states/west-virginia)
 - [Wyoming](https://www.placetta.com/guides/states/wyoming)
 
-Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop). All 353 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
+Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop). All 354 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
 
 ## Answers
 - [How do I get an EIN without an SSN or ITIN?](https://www.placetta.com/guides/answers/get-an-ein-without-an-ssn)
@@ -180,6 +180,18 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [How much does a beer and wine license cost for a restaurant in Washington State?](https://www.placetta.com/guides/answers/washington-restaurant-liquor-license-cost)
 - [Which alcohol permit does a restaurant need in Texas?](https://www.placetta.com/guides/answers/texas-restaurant-alcohol-permit)
 - [Food handler card or food manager certificate: which does a California restaurant need?](https://www.placetta.com/guides/answers/food-handler-vs-food-manager-california)
+- [Can a Chinese company own 100% of a restaurant or milk tea shop in Vietnam?](https://www.placetta.com/guides/answers/chinese-company-100-percent-restaurant-vietnam)
+- [How much does it cost and how long does it take to register a company in Vietnam?](https://www.placetta.com/guides/answers/vietnam-company-registration-cost-and-time)
+- [What work permit and residence card does a Chinese manager need in Vietnam, and how long do they take?](https://www.placetta.com/guides/answers/vietnam-work-permit-residence-card-chinese-manager)
+- [Can a Chinese company own a restaurant in Thailand?](https://www.placetta.com/guides/answers/foreign-owned-restaurant-thailand-business-licence)
+- [How much does it cost to register a company in Thailand, and how long does it take?](https://www.placetta.com/guides/answers/thailand-company-registration-cost-and-time)
+- [What visa and work permit does a Chinese manager need in Thailand, and what do they cost?](https://www.placetta.com/guides/answers/thailand-work-permit-non-b-visa-chinese-manager)
+- [Does freshly made milk tea need a BPOM number in Indonesia?](https://www.placetta.com/guides/answers/bpom-registration-fresh-milk-tea-vs-packaged)
+- [How much does a halal certificate cost in Indonesia for a large or foreign company?](https://www.placetta.com/guides/answers/indonesia-halal-certificate-cost-foreign-company)
+- [How much is the foreign worker levy in Indonesia, and how long does RPTKA approval take?](https://www.placetta.com/guides/answers/indonesia-rptka-foreign-worker-levy-us100)
+- [What is the minimum capital for a foreign-owned company in the Philippines?](https://www.placetta.com/guides/answers/philippines-minimum-capital-foreign-owned-company)
+- [How much does SEC company registration cost in the Philippines?](https://www.placetta.com/guides/answers/philippines-sec-registration-fee-foreign-company)
+- [How long does BIR registration take in the Philippines, and what does it cost?](https://www.placetta.com/guides/answers/philippines-bir-registration-cost-and-time)
 
 ## Cities
 - [New York City, United States](https://www.placetta.com/guides/new-york-city/)
