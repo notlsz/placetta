@@ -14168,3 +14168,22 @@ boxes right than before headings.
 **Rules.**
 - Evidence is read nearest first; a farther clue never overrules a nearer one.
 - Every change to how a form is read is measured held out before it ships, and a drop is a failure, not a trade.
+## 2026-12-17: the landing page showed a ten-day-old picture of the Licenses page, and the founder judged the product by it
+
+**What happened.** The founder: "redesign visual for this licenses section on landing page and after login ... now it
+looks like shit", with a picture. The picture was the landing page's own (`site/img/feat/licenses-en.webp`, taken
+Dec 7): the Licenses page had been redrawn on Dec 16 at his ask, and the landing page went on showing the one before.
+The report's picture was as old.
+
+**Why.** The four product pictures on the landing page were taken once, by hand, and nothing tied them to the screens
+they show. A screen changed; its picture didn't; no check said so.
+
+**Rules.**
+- A picture of the product on the website is taken from the product by a script (`scripts/feat-shots.mjs`), never by
+  hand, and the script records what the screen was drawn from (`site/img/feat/shots.json`).
+- A check fails when a screen's files have changed since its picture (`node scripts/feat-shots.mjs --check`, in
+  `npm run test:seo`). Redrawing a screen ends with taking its picture again.
+- The filled-form picture (`visa-*.webp`) is taken the same way since the same evening. Still by hand: the Home
+  picture (`home-*.webp`).
+- The same day's redraw (the Licenses page's summary card; the report's cover and one-line rows, on screen and in the
+  PDF) is in `src/ledger.css` and `src/report.css`, each with what was wrong.

@@ -18,8 +18,15 @@
    Copied: Anthropic Console's and OpenAI Platform's tables (quiet column names over a rule, rows of one height with
    a faint rule between, outlined buttons on the right edge), Linear's list (one ordered list, the status on each row,
    the action on the row), Duet's one thing first (the dark button), and Placetta's own old table (the four columns
-   the founder named). The order and the words are src/turn.ts; a row opens the license's drawer. */
-import { useMemo, useRef, type KeyboardEvent } from "react";
+   the founder named). The order and the words are src/turn.ts; a row opens the license's drawer.
+
+   Dec 17 (the founder: "make it look exceptional like anthropic.com, sierra.ai, and devin.ai ... now it looks like
+   shit"): the table had no top. Now a card over it says the whole of it once, as the license report's first page
+   does: how many are approved, in the heading's serif; when the doors open; one bar, a solid color for each of the
+   five places a license can be; and the five counts under it, which are also the way to see only those rows. The
+   rows lost the rule between them (air separates them, as on Sierra's and Devin's lists), and the first row, the one
+   to do now, sits on a white card like Home's "do this next". The four columns and the order are unchanged. */
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useApp } from "./ctx";
 import { useTeam } from "./Comments";
 import { shortName as personName } from "./collab";
@@ -27,7 +34,9 @@ import { I, StatusChip, feeText, feeTotal } from "./ui";
 import type { Application } from "./model";
 import type { Key } from "./i18n";
 import { daysFromNow, fmtDay, sevOf } from "./time";
-import { ledger, shownStatus, type LedgerRow, type FocusStep } from "./turn";
+import { ledger, ledgerCounts, shownStatus, type LedgerGroup, type LedgerRow, type FocusStep } from "./turn";
+import { workspaceEstimate } from "./smart";
+import { useEvidence } from "./evidence";
 import "./ledger.css";
 
 /** When it's due, said the way a person counts it: days while they're few, then the date; for an approved license, the
@@ -46,7 +55,24 @@ export function dueText(r: Pick<LedgerRow, "group" | "date" | "days">, lang: "en
 export function LicenseLedger({ rows: list }: { rows: Application[] }) {
   const { b, t, lang, ws, busy, cloud, openApp, openApproval, approve, upload, ask } = useApp();
   const zh = lang === "zh";
-  const rows = useMemo(() => ledger({ apps: list, approvals: ws.approvals, deadlines: ws.deadlines }, daysFromNow(0)), [list, ws.approvals, ws.deadlines]);
+  const all = useMemo(() => ledger({ apps: list, approvals: ws.approvals, deadlines: ws.deadlines }, daysFromNow(0)), [list, ws.approvals, ws.deadlines]);
+  // the summary's counts, and the one place the owner asked to see (a count pressed again shows every row)
+  const counts = useMemo(() => ledgerCounts(all), [all]);
+  const total = new Set(all.map(r => r.app.id)).size;
+  // four views, as a segmented control: everything, the owner's turn, what is moving without them, what is done
+  const VIEWS: { id: string; en: string; zh: string; g: LedgerGroup[] }[] = [
+    { id: "all", en: "All", zh: "全部", g: ["you", "waiting", "odelia", "agency", "done"] },
+    { id: "you", en: "Needs you", zh: "需要您处理", g: ["you"] },
+    { id: "moving", en: "In progress", zh: "进行中", g: ["waiting", "odelia", "agency"] },
+    { id: "done", en: "Approved", zh: "已批准", g: ["done"] },
+  ];
+  const n = (gs: LedgerGroup[]) => gs.reduce((sum, g) => sum + counts[g], 0);
+  const [view, setView] = useState("all");
+  const cur = VIEWS.find(v => v.id === view && n(v.g) > 0) ?? VIEWS[0];
+  const rows = cur.id === "all" ? all : all.filter(r => cur.g.includes(r.group));
+  // when the doors open, where the plan gives a date (Home says the same day)
+  const ev = useEvidence();
+  const opening = useMemo(() => (counts.done < total ? workspaceEstimate(ws, daysFromNow(0), ev)?.date ?? null : null), [ws, ev, counts.done, total]);
   const pick = useRef<HTMLInputElement>(null);
   const target = useRef<{ app: string; item: string } | null>(null);
   // a business with more than one store reads which store each license is for
@@ -78,7 +104,7 @@ export function LicenseLedger({ rows: list }: { rows: Application[] }) {
     openApp(a.id);
   };
 
-  const first = rows.find(r => r.group === "you");
+  const first = all.find(r => r.group === "you");
   const txt = (x: { en: string; zh: string } | undefined) => (x ? (zh ? x.zh : x.en) : "");
   const keyOpen = (e: KeyboardEvent<HTMLDivElement>, id: string) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openApp(id); } };
 
@@ -86,6 +112,26 @@ export function LicenseLedger({ rows: list }: { rows: Application[] }) {
     <section className="lg" aria-label={zh ? "执照总览" : "License overview"}>
       <input ref={pick} type="file" hidden multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx"
         onChange={e => { const fs = Array.from(e.target.files ?? []); e.target.value = ""; const to = target.current; target.current = null; if (fs.length && to) upload(to.app, to.item, fs); }} />
+      {/* the whole of it in two sentences, as Apple writes a headline: the count in ink, the opening date in grey; one
+          quiet bar (approved in ink, moving in its tint); then the four views */}
+      <div className="lg-sum">
+        <p className="lg-sum-big">
+          <span>{counts.done === total ? (zh ? `${total} 项全部获批。` : `All ${total} approved.`) : zh ? `${total} 项中已获批 ${counts.done} 项。` : `${counts.done} of ${total} approved.`}</span>
+          {opening && <span className="lg-sum-open">{zh ? `预计 ${fmtDay(opening, lang, true)}开业。` : `Opening around ${new Date(opening + "T00:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", ...(opening.slice(0, 4) !== daysFromNow(0).slice(0, 4) ? { year: "numeric" } : {}), timeZone: "UTC" })}.`}</span>}
+        </p>
+        <div className="lg-bar" role="img" aria-label={zh ? `已批准 ${counts.done} 项，进行中 ${n(VIEWS[2].g)} 项，需要您处理 ${counts.you} 项` : `${counts.done} approved, ${n(VIEWS[2].g)} in progress, ${counts.you} need you`}>
+          {counts.done > 0 && <i className="lg-b-done" style={{ flexGrow: counts.done }} />}
+          {n(VIEWS[2].g) > 0 && <i className="lg-b-moving" style={{ flexGrow: n(VIEWS[2].g) }} />}
+          {counts.you > 0 && <i className="lg-b-you" style={{ flexGrow: counts.you }} />}
+        </div>
+        <div className="lg-keys" role="tablist" aria-label={zh ? "只看" : "Show"}>
+          {VIEWS.map(v => (
+            <button key={v.id} type="button" role="tab" className="lg-key" aria-selected={cur.id === v.id} disabled={!n(v.g)} onClick={() => setView(v.id)}>
+              <span>{zh ? v.zh : v.en}</span><b>{n(v.g)}</b>
+            </button>
+          ))}
+        </div>
+      </div>
       {!first && <p className="lg-calm">{zh ? "现在没有需要您处理的。有需要时，Odelia 会告诉您。" : "Nothing needs you right now. Odelia will tell you when something does."}</p>}
       <div className="lg-t" role="table" aria-label={zh ? "执照总览" : "License overview"}>
         <div className="lg-cols" role="row">

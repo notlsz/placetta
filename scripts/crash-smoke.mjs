@@ -567,6 +567,26 @@ async function report(browser, viewport) {
   const open = page.getByRole("button", { name: "License report" }).first();
   await open.waitFor({ timeout: 10000 }).catch(() => problems.push("Licenses has no License report button"));
   if (problems.length) { await ctx.close(); return problems; }
+  // the Licenses page's summary (Dec 17): the five counts add up to the rows, the bar is those counts, and a count
+  // pressed shows only its rows and pressed again shows them all
+  const sum = await page.evaluate(async () => {
+    const out = [], q = s => [...document.querySelectorAll(".page.permits " + s)], rows = () => new Set(q(".lg-row").map(r => r.dataset.key.split(":")[0])).size;
+    const keys = q(".lg-key"), n = keys.map(k => +k.querySelector("b").textContent), all = rows();
+    // four views: all, and the three that split it (needs you, in progress, approved)
+    if (keys.length !== 4 || n[0] !== all || n[1] + n[2] + n[3] !== all) out.push(`the views' counts (${n.join(", ")}) don't split the ${all} licenses on the page`);
+    const segs = q(".lg-bar i").map(i => +i.style.flexGrow);
+    if (segs.reduce((a, b) => a + b, 0) !== all) out.push("the bar isn't drawn from the counts");
+    if (!/^\d+ of \d+ approved\.|^All \d+ approved\./.test(q(".lg-sum-big")[0]?.textContent ?? "")) out.push("the summary doesn't say how many are approved");
+    const k = keys.slice(1).find(x => !x.disabled && +x.querySelector("b").textContent < all);
+    if (k) {
+      k.click(); await new Promise(r => setTimeout(r, 150));
+      if (rows() !== +k.querySelector("b").textContent || k.getAttribute("aria-selected") !== "true") out.push("a view chosen doesn't show only its licenses");
+      keys[0].click(); await new Promise(r => setTimeout(r, 150));
+      if (rows() !== all) out.push("All doesn't bring every license back");
+    }
+    return out;
+  });
+  problems.push(...sum);
   await open.click();
   await page.waitForSelector(".lr-root .lr-row", { timeout: 10000 }).catch(() => problems.push("the report opened with no license on it"));
   for (const mode of ["English", "中文", "EN + 中文"]) {
@@ -582,17 +602,29 @@ async function report(browser, viewport) {
         // a rule is a border on the top or bottom of anything that isn't a control, or an <hr>
         if (e.tagName === "HR" || (!e.closest("input, select, button, .select") && ["Top", "Bottom"].some(s => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none"))) { out.push(`ruled: ${e.tagName.toLowerCase()}.${e.className}`); break; }
       }
-      // the bare minimum: no panel behind the summary, no card behind a license, and one progress bar that adds up
-      for (const sel of [".lr-sum", ".lr-row"]) { const cs = getComputedStyle(root.querySelector(sel)); if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.boxShadow !== "none") out.push(`${sel} has a box behind it`); }
+      // one cover and nothing else boxed (Dec 17): no card behind a license or a section, and one progress bar that adds up
+      for (const sel of [".lr-sum", ".lr-row", ".lr-lv", ".lr-after"]) { const cs = getComputedStyle(root.querySelector(sel)); if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.boxShadow !== "none") out.push(`${sel} has a box behind it`); }
+      const cover = root.querySelector(".lr-cover"), cv = cover && cover.getBoundingClientRect(), paperL = root.querySelector(".lr-after").getBoundingClientRect().left;
+      // the report is a white sheet on a grey desk (Dec 17, second pass): the paper is white, the desk around it isn't
+      const sheet = getComputedStyle(root.querySelector(".lr-paper")).backgroundColor, desk = getComputedStyle(root).backgroundColor;
+      if (sheet !== "rgb(255, 255, 255)" || desk === sheet) out.push("the report isn't a white sheet on its desk");
+      if (!cover || getComputedStyle(cover).backgroundColor !== "rgba(0, 0, 0, 0)") out.push("the top of the sheet has a block of its own");
+      else if (!cover.contains(root.querySelector("h1")) || !cover.contains(root.querySelector(".lr-figs"))) out.push("the cover doesn't hold the business and the four numbers");
+      else if (Math.abs(root.querySelector("h1").getBoundingClientRect().left - paperL) > 1) out.push("the sheet's title doesn't start on its text's left edge");
+      else if (cv.left < 0 || cv.right > W) out.push("the cover runs off the screen");
       const segs = [...root.querySelectorAll(".lr-prog i")], bar = root.querySelector(".lr-prog")?.getBoundingClientRect(), fig = root.querySelector(".lr-figs").getBoundingClientRect();
-      if (!bar || segs.length < 1 || bar.height < 8 || Math.abs(bar.left - fig.left) > 1 || Math.abs(bar.right - fig.right) > 1) out.push("the progress bar is missing, thin, or off the numbers' edges");
-      else if (segs.some(e => e.getBoundingClientRect().width < 8)) out.push("a part of the progress bar is too small to see");
+      if (!bar || segs.length < 1 || bar.height < 4 || Math.abs(bar.left - fig.left) > 1 || Math.abs(bar.right - fig.right) > 1) out.push("the progress bar is missing, thin, or off the numbers' edges");
+      else if (segs.some(e => e.getBoundingClientRect().width < 5)) out.push("a part of the progress bar is too small to see");
       const wide = W > 720;
       for (const row of root.querySelectorAll(".lr-row")) {
         const c = row.querySelector(".lr-chip")?.getBoundingClientRect(), f = row.querySelector(".lr-fee")?.getBoundingClientRect(), m = row.querySelector(".lr-main").getBoundingClientRect(), name = row.querySelector("h3").textContent.slice(0, 32);
         if (!c || !f) { out.push(`${name}: no badge or no line beside it`); continue; }
-        if (wide ? Math.abs(c.right - f.right) > 1 || m.right > c.left - 8 : Math.abs(c.left - m.left) > 1 || (f.height < 30 && Math.abs((c.top + c.bottom) / 2 - (f.top + f.bottom) / 2) > 2)) out.push(`${name}: the badge and the line with it are out of place`);
+        // a license is one line across: the badge in its own column, the fee ending on the paper's edge, both on the row's middle
+        const mid = (x) => (x.top + x.bottom) / 2, rr = row.getBoundingClientRect();
+        if (wide ? m.right > c.left - 8 || c.right > f.left - 4 || Math.abs(f.right - rr.right) > 1 || Math.abs(mid(c) - mid(f)) > 2 || Math.abs(mid(c) - mid(rr)) > 2
+          : Math.abs(c.left - m.left) > 1 || (f.height < 30 && Math.abs(mid(c) - mid(f)) > 2)) out.push(`${name}: the badge and the line with it are out of place`);
       }
+      if (wide && new Set([...root.querySelectorAll(".lr-row .lr-chip")].map(e => Math.round(e.getBoundingClientRect().left))).size !== 1) out.push("the badges don't line up down the page");
       const dd = [...root.querySelectorAll(".lr-figs dd")];
       if (dd.length !== 4 || new Set(dd.map(e => getComputedStyle(e).fontSize)).size !== 1 || new Set(dd.map(e => Math.round(e.parentElement.getBoundingClientRect().width))).size !== 1) out.push("the four numbers aren't four of one size in columns of one width");
       const shown = [...root.querySelectorAll(".lr-dl")].filter(e => e.getBoundingClientRect().width > 0).length;
@@ -701,7 +733,7 @@ for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], 
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
   const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
-  console.log(`${problems.length ? "FAIL" : "ok  "}  The license report: nothing ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Licenses and its report: the summary adds up, the report a white sheet, nothing on it ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
   const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
