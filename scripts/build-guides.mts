@@ -14,6 +14,7 @@ import { anyCountry } from "../src/geo/allCountries.ts";
 import { FORMS, METHOD, formById, formsFor, placesOf, type Needs, type OfficialForm, type Segment } from "../src/forms/registry.ts";
 import { kindFactsAt, type KindFact, type StoreKind } from "../src/forms/kinds.ts";
 import { proofCurrent } from "../src/plan/ask.ts";
+import { fixedFoodStep } from "../src/plan/preview.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
 import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
@@ -74,6 +75,12 @@ const BUSINESSES: Biz[] = [
     note: B("A restaurant files the most: company and tax registration, then the build-out, the health permit and the inspections that come with it.", "餐厅需要办理的最多：先是公司和税务登记，然后是装修、卫生许可以及随之而来的检查。") },
   { slug: "hot-pot-restaurant", sector: "food", seg: "restaurant", name: B("hot pot restaurant", "火锅店"), plural: B("Hot pot restaurants", "火锅店"), chip: "Restaurant", needs: FOOD, kinds: ["restaurant"],
     note: B("Tabletop cooking adds questions for the build-out and fire review, so the plan for the space matters more than usual.", "桌边加热会给装修和消防审查带来更多问题，因此场地方案比一般餐厅更关键。") },
+  // the founder, 2026-12-18: food trucks, "if we can do them ourselves without partners". Only where the library holds
+  // the vehicle's own health permit (src/forms/mobileFood.ts): a US place, filed by the owner with Odelia, no partner.
+  // The fixed food place's permit and plan review leave its page (fixedFoodStep), as they leave Odelia's plan.
+  { slug: "food-truck", sector: "food", seg: "restaurant", name: B("food truck", "餐车"), plural: B("Food trucks and carts", "餐车与流动餐饮"), chip: "Food truck", needs: { food: true, employees: true, newEntity: true, mobile: true, truck: true },
+    note: B("A food truck is permitted as a vehicle, not a building: no certificate of occupancy or restaurant health permit, but its own health permit, a commissary it works from, and the city's rules on where it may park and sell.", "餐车按车辆而非建筑发证：不需要占用证或餐厅卫生许可，但需要车辆自身的卫生许可、依托的后勤厨房，并遵守城市关于停放和售卖地点的规定。"),
+    only: (f, _k, p) => p.country === "US" && f.some(x => !!x.needs?.truck) },
   { slug: "bakery", sector: "food", seg: "restaurant", name: B("bakery", "烘焙店"), plural: B("Bakeries", "烘焙店"), chip: "Bakery and desserts", needs: FOOD, kinds: ["bakery"],
     note: B("A bakery that bakes on site needs the kitchen approved before opening, the same as a restaurant.", "现场烘焙的店铺需要在开业前通过厨房审批，与餐厅相同。") },
   { slug: "dessert-shop", sector: "food", seg: "restaurant", name: B("dessert shop", "甜品店"), plural: B("Dessert shops", "甜品店"), chip: "Bakery and desserts", needs: FOOD,
@@ -374,6 +381,27 @@ const sourceNote = (f: OfficialForm, l: L) => f.checked === "known"
   : (l === "zh" ? "依据机构官网核对。" : "Checked against the agency's own page.");
 const facts = (f: OfficialForm, l: L) => `<dl class="facts"><div><dt>${l === "zh" ? "费用" : "Fee"}</dt><dd>${fee(f, l)}</dd></div><div><dt>${l === "zh" ? "办理" : "Filed"}</dt><dd>${esc(t(METHOD[f.method], l))}</dd></div>${f.takes ? `<div><dt>${l === "zh" ? "时长" : "Takes"}</dt><dd>${esc(t(f.takes, l))}</dd></div>` : ""}${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renews"}</dt><dd>${esc(t(f.renews, l))}</dd></div>` : ""}</dl>`;
 const hero = (title: string, dek: string, bits: string[]) => `<header class="hero wrap"><h1>${esc(title)}</h1><p class="dek">${esc(dek)}</p><p class="meta">${bits.map(b => `<span>${b}</span>`).join("")}</p></header>`;
+/* Under the headline of every city guide (the founder's conversion brief, Dec 18, 2026): the free plan, the three
+   promises that are true today, and the three ways to get it done, priced. Every number is the home page's, with the
+   same sources (site/landing.js, c96.src): Clio's 2025 lawyer rate, PermitPlace's expediter range for a restaurant
+   opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
+   today", no timer: none of those has a source yet. */
+const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
+const promise = (l: L, city: string) => `<section class="promise wrap"><a class="btn big" href="#get-plan" data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+<ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
+const costBar = (l: L, slugOf: string, city: string) => {
+  const days = PERMIT_DAYS[slugOf];
+  // Anthropic's way of setting a comparison: the heading on the left, the three ways as a quiet list on the right, each
+  // with its own drawn icon (site/img/ways), no boxes and no rules (the founder, Dec 18, 2026: "dont use 3 bentos")
+  const way = (icon: string, name: string, price: string, note: string, us = false) =>
+    `<li${us ? ' class="us"' : ""}><img src="/img/ways/${icon}.svg" alt="" width="56" height="56" loading="lazy"><div><small>${name}</small><b>${price}</b><span>${note}</span></div></li>`;
+  return `<section class="cost wrap"><div class="cost-l"><h2 class="sec">${l === "zh" ? "三种开店方式" : "Three ways to get it done"}</h2>
+${days ? `<p class="cost-days">${l === "zh" ? `在${city}，一项建筑许可用时 ${days} 天。时间由政府机构决定，越早提交，越早开业。` : `A building permit took ${days} days in ${city}. The agencies set the clock, so the sooner it's filed, the sooner you open.`}</p>` : ""}
+<p class="fine">${l === "zh" ? "来源：律师费率，Clio《法律趋势报告》2025；代办费用，PermitPlace，一家餐厅开业，不含政府规费" : "Sources: attorney rate, Clio Legal Trends 2025; expediter range, PermitPlace, for a restaurant opening before agency fees"}${days ? (l === "zh" ? "；建筑许可天数，世界银行《营商环境报告 2020》" : "; building permit days, World Bank Doing Business 2020") : ""}${l === "zh" ? "。" : "."}</p></div>
+<ul class="ways">${way("attorney", l === "zh" ? "请律师" : "An attorney", l === "zh" ? "每小时 378 美元" : "$378 an hour", l === "zh" ? "每次续期另行计费" : "Billed again at each renewal")}
+${way("expediter", l === "zh" ? "许可代办公司" : "A permit expediter", l === "zh" ? "2,000 至 7,500 美元" : "$2,000 to $7,500", l === "zh" ? "一家餐厅开业，开业当天就结束" : "For a restaurant opening; ends on opening day")}
+${way("placetta", l === "zh" ? "快哉，我们的推荐" : "Placetta, our pick", l === "zh" ? "每项执照 149 美元" : "$149 a license", l === "zh" ? "获批时才收费，另加每家门店每月 149 美元，含续期。不到律师 24 分钟的费用。" : "Charged only when approved, plus $149 a store a month with renewals. Less than 24 minutes of an attorney's time.", true)}</ul></section>`;
+};
 /** The sourcing note at the end of every guide: where the facts come from, and the editorial policy behind them. */
 const sourcing = (l: L, advice = false) => `<p class="fine">${l === "zh"
   ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。<a href="/editorial.html">我们如何核对来源</a>`
@@ -470,7 +498,8 @@ const factsFor = (biz: Biz, place: Place): Fact[] => !biz.kinds?.length || place
 const kindFactsOf = (biz: Biz, place: Place): Fact[] => kindFactsAt(biz.kinds!, placesOf(place.where), biz.needs).flatMap(k => { const seen = proofCurrent(k.proof, TODAY); return seen ? [{ ...k, seen }] : []; });
 for (const place of PLACES) {
   for (const biz of BUSINESSES) {
-    const forms = formsFor({ segment: biz.seg, where: place.where, needs: { ...biz.needs, ...(place.country !== "US" ? { foreignEntity: true } : {}) } });
+    const forms = formsFor({ segment: biz.seg, where: place.where, needs: { ...biz.needs, ...(place.country !== "US" ? { foreignEntity: true } : {}) } })
+      .filter(f => !biz.needs.truck || !fixedFoodStep(f, TODAY));
     if (forms.length < 3) continue;
     const g = { place, biz, forms, facts: factsFor(biz, place) };
     if (biz.only && !biz.only(forms, g.facts, place)) continue;
@@ -493,7 +522,7 @@ const placesUsed = PLACES.filter(p => guides.some(g => g.place === p));
    in New York City, a bakery's wholesale registration in California) is its own page. Same for topic pages. */
 const PRIMARY = ["restaurant", "retail-store", "grocery-store", "importer-ecommerce", "warehouse-3pl", "cosmetics-store", "toy-store", "milk-tea-shop", "coffee-shop", "hot-pot-restaurant", "bakery", "dessert-shop",
   "tech-office", "game-studio", "consumer-products-brand", "cosmetics-brand", "hair-salon", "nail-salon", "medical-device-importer", "auto-repair-shop", "light-manufacturing",
-  "furniture-showroom", "furniture-importer", "furniture-maker"];
+  "furniture-showroom", "furniture-importer", "furniture-maker", "food-truck"];
 const sig = (forms: OfficialForm[]) => forms.map(f => f.id).join(",");
 /** What makes a guide the page it is: its filings, and what an official page says differs for its kind of business. */
 const sigG = (g: Guide) => sig(g.forms) + "|" + g.facts.map(k => k.id).join(",");
@@ -549,6 +578,9 @@ function feeLine(forms: OfficialForm[], l: L) {
   return s.charAt(0).toUpperCase() + s.slice(1) + ".";
 }
 const ON_TOP = B("Build-out, insurance and adviser costs are on top.", "装修、保险和顾问费用不在其内。");
+// a truck has no build-out: what costs on top is the vehicle, its fit-out to the health code, the commissary and insurance
+const ON_TOP_TRUCK = B("The truck and its fit-out, the commissary, insurance and adviser costs are on top.", "餐车及其改装、后勤厨房、保险和顾问费用不在其内。");
+const onTop = (g: { biz: { needs: Needs } }) => (g.biz.needs.truck ? ON_TOP_TRUCK : ON_TOP);
 /** The quotable answer at the top of a guide: how many filings, with whom, in what order and what they cost. */
 /** For a city whose pages don't hold every local step (Place.partial): the page says what it lists and what it doesn't. */
 const partialNote = (p: Place, l: L) => !p.partial ? "" : l === "zh"
@@ -561,8 +593,8 @@ function guideAnswer(g: Guide, l: L) {
     ? `在${city}开${biz}，我们已核实 ${n} 项申请，涉及 ${k} 个机构，第一项是${first}，最后一项是${last}。${feeLine(g.forms, l)}${MORE(city, l)}`
     : `For ${an(biz)} ${biz} in ${city} we have verified ${n} filings with ${plural(k, "agency", "agencies")}, starting with the ${lower1(first)} and ending with the ${lower1(last)}. ${feeLine(g.forms, l)} ${MORE(city, l)}`;
   return l === "zh"
-    ? `在${city}开${biz}，需要向 ${k} 个机构办理 ${n} 项申请，第一项是${first}，最后一项是${last}。${feeLine(g.forms, l)}${t(ON_TOP, l)}`
-    : `Opening ${an(biz)} ${biz} in ${city} takes ${n} filings with ${plural(k, "agency", "agencies")}, starting with the ${lower1(first)} and ending with the ${lower1(last)}. ${feeLine(g.forms, l)} ${t(ON_TOP, l)}`;
+    ? `在${city}开${biz}，需要向 ${k} 个机构办理 ${n} 项申请，第一项是${first}，最后一项是${last}。${feeLine(g.forms, l)}${t(onTop(g), l)}`
+    : `Opening ${an(biz)} ${biz} in ${city} takes ${n} filings with ${plural(k, "agency", "agencies")}, starting with the ${lower1(first)} and ending with the ${lower1(last)}. ${feeLine(g.forms, l)} ${t(onTop(g), l)}`;
 }
 const NOT_LISTED = B("Not listed", "未列明");
 /** Fees and timelines as a table: one row per filing, linked to its step. */
@@ -582,12 +614,12 @@ function guideFaq(g: Guide, l: L): [string, string][] {
   const timed = g.forms.filter(f => f.takes);
   const qa: [string, string][] = [];
   if (l === "zh") {
-    qa.push([`在${city}开${biz}，办许可要花多少钱？`, `${feeLine(g.forms, l)}${top ? `金额最高的一项是${t(top.title, l)}，${money(top.fee as number, c.cur)}。` : ""}${t(ON_TOP, l)}`]);
+    qa.push([`在${city}开${biz}，办许可要花多少钱？`, `${feeLine(g.forms, l)}${top ? `金额最高的一项是${t(top.title, l)}，${money(top.fee as number, c.cur)}。` : ""}${t(onTop(g), l)}`]);
     if (timed.length) qa.push([`在${city}开${biz}，办许可需要多长时间？`, `各机构公布的办理时间。${timed.map(f => `${t(f.title, l)}：${endDot(t(f.takes!, l), l)}`).join("")}`]);
     qa.push([`在${city}开${biz}，要和哪些机构打交道？`, `${g.forms.length} 项申请分别向 ${ags.length} 个机构办理：${ags.join("、")}。`]);
     qa.push([`在${city}开${biz}，第一步办什么？`, `第一项是${t(first.title, l)}，由${t(first.agency, l)}办理。${endDot(t(first.how, l), l)}`]);
   } else {
-    qa.push([`How much do the permits cost to open ${an(biz)} ${biz} in ${city}?`, `${feeLine(g.forms, l)}${top ? ` The largest fixed fee is the ${lower1(t(top.title, l))}, at ${money(top.fee as number, c.cur)}.` : ""} ${t(ON_TOP, l)}`]);
+    qa.push([`How much do the permits cost to open ${an(biz)} ${biz} in ${city}?`, `${feeLine(g.forms, l)}${top ? ` The largest fixed fee is the ${lower1(t(top.title, l))}, at ${money(top.fee as number, c.cur)}.` : ""} ${t(onTop(g), l)}`]);
     if (timed.length) qa.push([`How long do the permits take for ${an(biz)} ${biz} in ${city}?`, `The times the agencies give. ${timed.map(f => `${t(f.title, l)}: ${endDot(t(f.takes!, l), l)}`).join(" ")}`]);
     qa.push([`Which agencies issue the permits for ${an(biz)} ${biz} in ${city}?`, `The ${plural(g.forms.length, "filing goes", "filings go")} to ${plural(ags.length, "agency", "agencies")}: ${listEn(ags)}.`]);
     qa.push([`What is the first filing to open ${an(biz)} ${biz} in ${city}?`, `The ${lower1(t(first.title, l))}, with the ${t(first.agency, l).replace(/^The /, "")}. ${endDot(t(first.how, l), l)}`]);
@@ -704,6 +736,8 @@ for (const l of ["en", "zh"] as L[]) {
     const qs = ANSWERS.filter(a => a.forms.some(id => g.forms.some(f => f.id === id))).slice(0, 6);
     const tps = topicPages.filter(x => x.place === g.place);
     const body = `${hero(title, answer, [...bitsFor(l, g.forms.length), ...guideChecked(g, l)])}
+${promise(l, city)}
+${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
 ${factsSection(g, l)}${steps(g.forms, l)}

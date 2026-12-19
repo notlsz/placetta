@@ -2017,9 +2017,26 @@ forEvery("documents: an employer registration is about staff, the employer ident
       .map((where, i) => [["Taco truck", "Coffee cart", "餐车"][i % 3], where] as const),
     ([what, where]) => {
       const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, tx = where.endsWith(", TX");
-      const st = apps.find(a => a.id === "pv-g-tx-mobile-food"), local = apps.find(a => a.id === "pv-g-mobile-food");
+      // since 2026-12-18 the state's license is a library form (src/forms/mobileFood.ts, tx-dshs-mfv), and Los Angeles
+      // County's and King County's trucks get their own county's permit from the library instead of the generic row
+      const st = apps.find(a => a.id === "pv-tx-dshs-mfv" || a.id === "pv-g-tx-mobile-food"), local = apps.find(a => a.id === "pv-g-mobile-food" || (a.level === "county" && /^pv-(?:lac-mff-permit|kc-mobile-food)$/.test(a.id)));
       const claimed = !!st && st.level === "state" && /dshs\.texas\.gov/.test(st.source?.url ?? "") && !!st.source?.checked && !(st as { abstain?: unknown }).abstain;
       return (tx ? claimed && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimed ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
+    });
+  // 2026-12-18 (the founder: food trucks, "if we can do them ourselves without partners"): where the library holds the
+  // vehicle's own permit (src/forms/mobileFood.ts), a truck's plan claims it from the agency's quoted page and keeps no
+  // fixed food place's health permit, plan review or the generic "Odelia confirms" row; a booth at an event never gets it.
+  forEvery("food truck: where the library holds the truck's own permit, the plan claims it, and no restaurant's permit or plan review stays",
+    [["Taco truck", "Houston, TX", "pv-tx-dshs-mfv"], ["Coffee cart", "Miami, FL", "pv-fl-dbpr-mfdv"], ["餐车", "Los Angeles, CA", "pv-lac-mff-permit"], ["Hot dog cart", "New York, NY", "pv-nyc-mfv-permit"],
+      ["Taco truck", "Chicago, IL", "pv-chi-mobile-food"], ["Coffee truck", "Seattle, WA", "pv-kc-mobile-food"], ["Taco truck", "Las Vegas, NV", "pv-snhd-mobile-vendor"], ["Food truck", "Phoenix, AZ", "pv-mc-mobile-food"],
+      ["Food booth at the festival", "Phoenix, AZ", ""]] as const,
+    ([what, where, id]) => {
+      const apps = previewPlan(what, where, undefined, { today: "2026-12-19" }).apps, own = apps.filter(a => /^pv-(?:tx-dshs-mfv|fl-dbpr-mfdv|lac-mff-permit|nyc-mfv-\w+|chi-mobile-food|kc-mobile-food|snhd-mobile-vendor|mc-mobile-food)$/.test(a.id));
+      const fixed = apps.filter(a => /plan (check|review)|food (establishment|facility|service) (health )?(permit|licen)|restaurant licen/i.test(a.name.en) && !own.includes(a));
+      if (!id) return !own.length || `${what} in ${where}: a booth got ${own.map(a => a.id).join(", ")}`;
+      const row = own.find(a => a.id === id);
+      return (!!row && !(row as { abstain?: unknown }).abstain && !!row.source?.checked && !fixed.length && !apps.some(a => a.id === "pv-g-mobile-food"))
+        || `${what} in ${where}: ${row ? (row as { abstain?: unknown }).abstain ? "its permit abstains" : "" : "no truck permit"} ${fixed.map(a => a.id).join(", ")}`;
     });
   // Florida's food trucks and market stalls were sent to a county or city health department, 2026-12-10: DBPR's Division
   // of Hotels and Restaurants licenses them (its mobile food guide: "There are three categories of mobile food vehicles
@@ -2035,8 +2052,9 @@ forEvery("documents: an employer registration is about staff, the employer ident
       [...FL, ...ELSE].flatMap((where, i) => [[["Taco truck", "Hot dog cart", "餐车"][i % 3], where], [["Tea stall at the farmers market", "Lemonade stand at the county fair", "Food booth at the festival"][i % 3], where]] as const),
       ([what, where]) => {
         const apps = previewPlan(what, where, undefined, { today: "2026-12-10" }).apps, fl = where.endsWith(", FL");
-        const truck = /truck|cart|餐车/.test(what), stateId = truck ? "pv-g-fl-mobile-food" : "pv-g-fl-temporary-food", localId = truck ? "pv-g-mobile-food" : "pv-g-temporary-food";
-        const st = apps.find(a => a.id === stateId), local = apps.find(a => a.id === localId);
+        const truck = /truck|cart|餐车/.test(what), stateId = truck ? "pv-fl-dbpr-mfdv" : "pv-g-fl-temporary-food", localId = truck ? "pv-g-mobile-food" : "pv-g-temporary-food";
+        // a truck in Seattle or Chicago gets its own place's permit from the library (src/forms/mobileFood.ts) as its local row
+        const st = apps.find(a => a.id === stateId), local = apps.find(a => a.id === localId || (truck && /^pv-(?:kc-mobile-food|chi-mobile-food)$/.test(a.id)));
         return (fl ? claimedBy(st) && !local : !st && !!local) || `${what} in ${where}: ${st ? `state row${claimedBy(st) ? "" : " (not claimed)"}` : "no state row"}, ${local ? "a local health row" : "no local health row"}`;
       });
   }

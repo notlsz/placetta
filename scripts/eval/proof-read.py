@@ -23,6 +23,14 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # food trucks (src/forms/mobileFood.ts): each sentence read word for word with WebFetch on 2026-12-18
+    "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm": "2026-12-18",
+    "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license": "2026-12-18",
+    "https://nyc-business.nyc.gov/nycbusiness/description/restricted-area-permit": "2026-12-18",
+    "https://www.chicago.gov/city/en/depts/bacp/supp_info/mobile_food_vendorlicenses.html": "2026-12-18",
+    "https://cd.kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/mobile-food-business-permit": "2026-12-18",
+    "https://media.southernnevadahealthdistrict.org/download/eh/2021/plan-review/applications/snhd-application-packet-food-non-permanent.pdf": "2026-12-18",
+    "https://www.maricopa.gov/3977/Mobile-Food-Establishments": "2026-12-18",
     # San José's outdoor dining guide (src/forms/finish.ts, sj-sidewalk-seating): the city's site gives curl a 403; the
     # sentence was read in two halves through WebFetch, whose quotes stop at 125 characters
     "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining": "2026-12-06",
