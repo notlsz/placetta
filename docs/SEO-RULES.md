@@ -70,6 +70,31 @@ the lever. Clear beats clever, always.
     seo/ctr-tests.md (repo: docs/SEO-CTR-TESTS.md). The brand query "Placetta" must rank first with sitelinks: one Organization entity, clear site
     navigation, consistent profiles. No clickbait the page doesn't deliver; bounces hurt rankings.
 
+## What competitors taught us (Dec 19 2026 study: US, Europe, South America, Southeast Asia, China)
+
+Placetta already does what the leaders do on the page: answer first, a table of filing, agency, fee, time and renewal
+with official links, a "sources checked" date, FAQ markup, a named research lead and full translations. Toast's Chinese
+pages translate only the menus, and Avalara publishes city pages with no local data; Placetta beats both. Adopt next, in
+this order:
+1. **Official sources rank first everywhere** (.gov, GTAI, SFA, 走出去 guides): link them on every page and stay the
+   clearest page that explains them.
+2. **Weak result pages are the fastest wins.** The CDMX licencia de funcionamiento results are stale and unsourced; Mexico
+   City in Spanish and São Paulo in Portuguese, from the library's sourced data, come first.
+3. **Corridor pages** ("open a restaurant in Los Angeles from China"), in Simplified and Traditional Chinese, only where
+   the page adds facts the city guide lacks (foreign-owner filings, visas, banking).
+4. **The free permit plan is the tool that earns links**; make it the first thing every guide offers, by address.
+5. **A printable checklist per city guide**, free and ungated.
+6. **Be the source inside others' articles.** Chinese AI assistants cite platforms, not company sites (Doubao leans on
+   Douyin and Toutiao, DeepSeek on NetEase and Sohu). The founder publishes bylined explainers whose titles are the exact
+   buyer question on 公众号, 网易号, 头条号 and Douyin, and offers Placetta's sourced data (days to a permit by city) to
+   36Kr, 虎嗅, 钛媒体 and 志象网 reporters. In the US, Toast, Square, Clover and Stripe guides outrank filing firms:
+   pitch co-written guides. All drafts first.
+7. **Listings:** G2's business filing and licensing category, Capterra, Trustpilot, AMZ123 and 扬帆出海 directories, and a
+   factual Baidu Baike entry once independent press exists to cite.
+Avoid what they do wrong: "Ask ChatGPT" buttons that tell assistants to remember a brand (Microsoft blocks them), a year
+in a title the page doesn't match, duplicate review text, countdown urgency, paid 软文 "GEO" placement networks, and
+self-ranked lists (Ahrefs found 43% of answers citing such a list recommended the competitors on it).
+
 ## The daily loop (the daily SEO agent runs this every day)
 
 1. Read this file. Check yesterday's push deployed and an IndexNow run followed.

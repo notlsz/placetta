@@ -228,10 +228,16 @@ item in a row on one axis, one focus per screen).
     as a step of its plan the moment the app connects, with the app's words and the agency's on the step
     (src/plan/showsStep.ts). Remainder, now items 74 and 75: the website's words, and valet.)
 35. (Done 2026-12-19 01:00 UTC for Chicago: BACP's Public Place of Amusement license is a step (chi-ppa) for a restaurant
-    whose words or Google profile say live music, with the City Code's under-100, no-cover exception said on it.) Left:
-    New York City, Houston, San José and the rest of the beachhead. Read each city's own page that day for whether it
-    asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none. San José's
-    police permit pages (sjpd.org, sanjoseca.gov) gave curl a 403 that day: read them through WebFetch or a browser.
+    whose words or Google profile say live music, with the City Code's under-100, no-cover exception said on it.
+    Done 2026-12-19 05:00 UTC for New York City and Houston, neither with a permit for the music itself, so no step:
+    New York City's line says the cabaret license is gone and what still governs dancing (nyc-no-cabaret, the Office
+    of Nightlife's guide), Houston's names the Commercial Establishment Sound Permit and its 300-feet condition
+    (hou-sound-permit, ARA's Chapter 30 FAQ), src/forms/kindFacts.ts.) Left: San José and the rest of the beachhead.
+    San José's Permits Unit (sjpd.org) and sanjoseca.gov answered curl 403 again on 2026-12-19, and WebFetch served
+    only stored copies ("retrieved_at: unknown"), which aren't a same-day read; its Entertainment Business permit
+    (SJMC 6.60) needs a page that opens or a person's read. Houston's Dance Hall permit (Chapter 5, Art. III, ARA's
+    dancehalls page read that day) is for dancing, not music: give it a step only after its definition (admission
+    charged or not) is read on the Code.
 76. Chicago's small-venue exception from the store's own record: the PPA step names the Code's exception (4-156-305:
     capacity under 100, no admission, cover or minimum), but the plan keeps the step whatever the store holds. When the
     occupancy placard or a floor plan on file gives the capacity, and the owner's words or the profile say no cover,
@@ -396,6 +402,22 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+- 2026-12-19 05:00 UTC (Dec 19 midnight, Eastern), autonomy builder: a New York City or Houston restaurant, café or
+  tea shop is told what live music takes there (item 35, its New York and Houston part; no open owner asks, the feedback
+  query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). Before, both
+  cities' plans and guides said nothing, so an owner with a band or a DJ had to ask whether a permit was needed (1 ask,
+  2 cities). Now neither does: New York City's line says the City no longer requires or issues a cabaret license, and
+  what dancing still needs (zoning, the Certificate of Occupancy, the SLA's method of operation), from the Office of
+  Nightlife's guide read with curl that day ("In 2017, the Cabaret Law was amended to repeal the requirement for a
+  license."); Houston's names ARA's Commercial Establishment Sound Permit for amplified sound heard outside within
+  300 feet of a residence, and the 2 a.m. to 8 a.m. hours it never covers, from ARA's Chapter 30 FAQ read with curl
+  that day. No step in either: neither city issues a permit for the music itself, and Houston's condition (a home
+  within 300 feet) is not on file. Both in the plan, the guides (36 restaurant, café and tea guide pages across three languages) and the
+  proof log; 34 new plan-test checks fail without the change. A pre-existing overflow on Houston's guides at 375 (an
+  email address in a step's text) fixed with overflow-wrap in the guides' stylesheet; fit-check 0 offenders on the
+  touched pages at 375, 768 and 1280, --align no new offenders. San José still blocked (403, stored copies only).
+  Score 9.0 against Harvey's and Legora's cited answers: the owner's question is answered with the agency's sentence and
+  its condition, one city fewer than the item asked; San José needs a page that opens.
 - 2026-12-19 01:00 UTC (Dec 18 8pm, Eastern), autonomy builder: Chicago's Public Place of Amusement license is a step for
   a restaurant with live music (item 35, Chicago part; no open owner asks, the feedback query read 0 rows; items 1 to 5,
   12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a Chicago restaurant whose words said
