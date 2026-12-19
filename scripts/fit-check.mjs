@@ -530,9 +530,10 @@ function align(INDENT_OK) {
     for (const k of kids(cw)) { if (k === comp || k.contains(comp)) continue; const kr = R(k); const off = (kr.left + kr.right) / 2 - cm; if (Math.abs(off) > 2) mark(k, "dock", `${f1(off)}px off the chatbar's center`); }
   }
 
-  /* ---------------- overlap ---------------- */
+  /* ---------------- overlap ----------------
+     (data-stack: marks that overlap on purpose, like the hero's three agent discs; 2026-12-19) */
   for (const el of all) {
-    if (!shown(el) || el.matches("svg")) continue;
+    if (!shown(el) || el.matches("svg") || el.hasAttribute("data-stack")) continue;
     const ks = kids(el); if (ks.length < 2) continue;
     const flow = ks.filter(inFlow);
     const boxes = flow.filter(k => css(k).display !== "inline" && css(k).position !== "sticky");
