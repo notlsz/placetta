@@ -1,6 +1,6 @@
 # Placetta
 
-> Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Placetta (Chinese name 快哉) maps every license, permit and registration a store needs for its address, fills the official government forms, files them after the customer approves, and tracks renewals, inspections and rule changes. It works in English and Chinese.
+> Open your next store without the permit maze. Placetta finds every license your address needs, files the official forms on your OK and keeps them renewed. Placetta (Chinese name 快哉) maps every license, permit and registration a store needs for its address, fills the official government forms, files them after the customer approves, and tracks renewals, inspections and rule changes. It works in English and Chinese.
 
 Odelia, Placetta's AI agent, prepares each application from your documents. You review and approve it, then Odelia files it and follows up until the agency decides. When an agency needs a person, in person or on the phone, our team steps in.
 
@@ -9,7 +9,7 @@ Trademarks, patents, EIN and ITIN: Odelia fills the IRS's own forms for an EIN a
 Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of business, 1482 official forms, in English and Chinese. Every guide lists the filings in the order they are made, with the agency, how each is filed, the government fee and a link to the agency's own page. Agencies change requirements; check the agency's page before filing. Placetta is not a law firm and does not give legal advice.
 
 ## 中文简介
-快哉帮出海的中国品牌办好海外开店所需的每一项执照、许可和登记：美国联邦、州、市三级全覆盖，每条要求都附政府官网原文，并持续保持有效。快哉为每个门店地址梳理所需的全部执照、许可和登记，填写政府官方表格，经客户批准后提交，并跟踪续期、检查和规则变化。中英文服务。
+出海开店，不再被执照和许可困住。快哉按门店地址梳理每一项执照和许可，用您的资料填好政府官方表格，经您确认后提交，并持续续期。快哉为每个门店地址梳理所需的全部执照、许可和登记，填写政府官方表格，经客户批准后提交，并跟踪续期、检查和规则变化。中英文服务。
 
 ## Start here
 - [Placetta](https://www.placetta.com/): what it does, pricing and the FAQ
