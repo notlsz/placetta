@@ -204,7 +204,8 @@ export function parseTargets(text: string, hintState?: string): { places: string
   };
   // a street address: a number and a street, with commas ("88 Queen St W, Toronto") or written in Chinese (松高路11号)
   const isAddress = (line: string) => /\d/.test(line) && (/[,，]/.test(line) || /[路街道巷号號丁目番]/.test(line));
-  const lines = text.split(/[;；\n\r]+/).map(s => s.trim()).filter(Boolean);
+  // a row copied out of a spreadsheet arrives with tabs between its cells: they're the address's commas
+  const lines = text.replace(/\t+/g, ", ").split(/[;；\n\r]+/).map(s => s.trim().replace(/^,\s*|,\s*$/g, "")).filter(Boolean);
   for (const line of lines) {
     const list = listOf(line, hintState);
     // a line is a list of places only when every part placed and it named more than one, with no street number in it

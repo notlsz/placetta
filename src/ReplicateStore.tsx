@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { SetSheet } from "./SetUI";
 import { useApp } from "./ctx";
 import { B, type Approval, type Bi, type Store } from "./model";
 import { addApproval } from "./core";
 import { Pill, Select } from "./ui";
-import { inDays } from "./time";
+import { fmtDay, inDays } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
-import { COVERAGE_SAY, compareTable, missingFacts, openDoes, parseTargets, priceSay, replicate, setLocationFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
-import { SuggestInput } from "./Suggest";
-import { placeSource } from "./suggestions";
+import { COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
 import "./replicate.css";
 
 /* Replicate this store: pick a store that works, name the new places, see each one's plan side by side, give each
@@ -23,11 +21,11 @@ const GROUPS: { kind: ReplicaKind; title: Bi }[] = [
 
 const money = (n: number, cur: string) => (cur === "USD" ? "$" + n.toLocaleString("en-US") : `${n.toLocaleString("en-US")} ${cur}`);
 
-function TargetDetail({ t }: { t: TargetPlan }) {
+function TargetDetail({ t, flat }: { t: TargetPlan; flat?: boolean }) {
   const { b, lang } = useApp();
   const zh = lang === "zh";
   return (
-    <details className="rep-t">
+    <details className="rep-t" open={flat || undefined}>
       <summary>
         <b>{b(t.label)}</b>
         <span>{b(COVERAGE_SAY[t.coverage])}</span>
@@ -67,12 +65,13 @@ export function ReplicateSheet({ onClose, onBack, source: first }: { onClose: ()
   const stores = ws.stores ?? [];
   const [source, setSource] = useState(first ?? stores.find(s => s.stage === "open")?.id ?? stores[0]?.id ?? "");
   const [text, setText] = useState("");
-  // each new place is suggested as it's typed, from the places the registry maps
-  const placeSrc = useMemo(() => placeSource(lang), [lang]);
   const [facts, setFacts] = useState<Record<string, LocationFacts>>({});
   const [pending, setPending] = useState<string | null>(null);
+  const box = useRef<HTMLTextAreaElement>(null);
   const today = inDays(0);
-  const parsed = useMemo(() => parseTargets(text), [text]);
+  // typing stays instant: the plans (about 100ms for 12 places) follow a beat behind the keys, never in front of them
+  const typed = useDeferredValue(text);
+  const parsed = useMemo(() => parseTargets(typed), [typed]);
   // a pasted street address fills that location's address: the paste is the form (the founder, Dec 19: "as easy as copy
   // and paste"). What the owner types into an address box wins, even an emptied one.
   const all = useMemo(() => {
@@ -80,25 +79,26 @@ export function ReplicateSheet({ onClose, onBack, source: first }: { onClose: ()
     for (const [place, address] of Object.entries(parsed.addresses)) if (out[place]?.address === undefined) out[place] = { ...out[place], address };
     return out;
   }, [facts, parsed.addresses]);
-  // a list pasted from a sheet, a doc or an email keeps its lines: one a location (a one-line box would run them together)
-  const paste = (e: React.ClipboardEvent<HTMLInputElement>) => {
-    const got = e.clipboardData.getData("text");
-    if (!/[\r\n]/.test(got.trim())) return;
-    e.preventDefault();
-    const lines = got.split(/\r?\n|\r/).map(l => l.replace(/\t+/g, ", ").trim()).filter(Boolean).join("; ");
-    setText(t => (t.trim() ? `${t.replace(/[;,\s]+$/, "")}; ` : "") + lines);
-  };
-  
   const r = useMemo(() => (source && parsed.places.length ? replicate(ws, source, parsed.places, { today, facts: all }) : null), [ws, source, parsed.places, today, all]);
-  const table = r ? compareTable(r) : null;
-  // the card goes up and is approved by this same press: one approval, the owner's own
+  const from = useMemo(() => (source ? sourceFacts(ws, source) : null), [ws, source]);
+  // where to next, before a word is typed: the cities in the source store's state whose every step Placetta holds, less
+  // the ones there's a store in already. One tap adds a line.
+  const next = useMemo(() => {
+    if (!from?.state || from.country !== "US") return [];
+    const have = (ws.stores ?? []).map(s => `${s.address} ${s.name.en}`.toLowerCase());
+    return coveredCities(from.state).filter(c => !have.some(h => h.includes(c.split(",")[0].toLowerCase())) && !parsed.places.includes(c)).slice(0, 4);
+  }, [from, ws.stores, parsed.places]);
+  const sqftSaid = ws.facts.find(f => /square f(ee|oo)t|sq\.? ?ft|floor area/i.test(f.label.en))?.value.en.trim();
+  // the approval card goes up and is approved by this same press: one approval, the owner's own
   useEffect(() => {
     // after the app has the card (its own effects run after this one's), so the approval finds it
     if (pending && ws.approvals.some(a => a.id === pending)) { const id = pending; setPending(null); setTimeout(() => { void approve(id); onClose(); }, 0); }
   }, [pending, ws.approvals, approve, onClose]);
   const set = (place: string, k: keyof LocationFacts, v: string) => setFacts(f => ({ ...f, [place]: { ...f[place], [k]: v } }));
+  const addLine = (place: string) => { setText(t => (t.trim() ? `${t.replace(/\s+$/, "")}\n` : "") + place); box.current?.focus(); };
+  const owner = !cloud || cloud.owner;
   const open = () => {
-    if (!r) return;
+    if (!r || pending || !owner) return;
     const n = r.targets.length, id = `ap-rep-${Date.now().toString(36)}`;
     const ap: Approval = {
       id, kind: "change", title: B(`Open all ${n} location${n === 1 ? "" : "s"} like ${r.source.store.name.en}`, `按${r.source.store.name.zh}开设全部 ${n} 家新门店`),
@@ -110,50 +110,70 @@ export function ReplicateSheet({ onClose, onBack, source: first }: { onClose: ()
   };
   if (!stores.length) return null;
   const n = r?.targets.length ?? 0;
+  // what the new places take from the one they copy, in the owner's own facts: the company, the business, the owner
+  const carries = from ? (zh
+    ? [from.legal ? `公司（${from.legal}）` : "", from.what ? "经营内容" : "", from.owner ? `负责人（${from.owner}）` : ""].filter(Boolean).join("、")
+    : [from.legal ? `the company (${from.legal})` : "", from.what ? "what it sells" : "", from.owner ? `its owner (${from.owner})` : ""].filter(Boolean).join(", ")) : "";
   return (
     <SetSheet title={zh ? "开一家新店" : "Open a new location"} onClose={onClose} back={onBack} className="rep-body"
-      sub={zh ? "粘贴新地址或城市，世界任何地方都可以，每行一个。快哉照您选的门店复制一切，并列出哪些沿用、哪些新增。" : "Paste the new addresses or cities, anywhere in the world, one a line. Placetta copies everything from the store you pick and shows what carries over and what's new."}
       foot={r ? <>
-        {!!cloud && !cloud.owner && <small>{zh ? "只有所有者可以开设新门店。" : "Only an owner can open new locations."}</small>}
-        <Pill kind="ink" disabled={!!pending || (!!cloud && !cloud.owner)} onClick={open}>{zh ? `开设全部 ${n} 家门店` : `Open all ${n} location${n === 1 ? "" : "s"}`}</Pill>
-      </> : <small>{zh ? "写下新地点后，每个地点的执照会立即列出。" : "Each place's licenses show as you name it."}</small>}>
-      <div className="rep-in">
-        <label>
-          <span>{zh ? "复制哪家门店" : "Store to copy"}</span>
-          <Select value={source} onChange={e => setSource(e.target.value)}>
+        {!owner && <small>{zh ? "只有所有者可以开设新门店。" : "Only an owner can open new locations."}</small>}
+        <Pill kind="ink" disabled={!!pending || !owner} onClick={open}>{zh ? `开设 ${n} 家门店` : `Open ${n} location${n === 1 ? "" : "s"}`}</Pill>
+      </> : undefined}>
+      <div className="rep2">
+        {/* 1. the store being copied, and what comes with it */}
+        <div className="rep2-from">
+          <span className="rep2-k">{zh ? "复制" : "Copying"}</span>
+          <Select value={source} onChange={e => setSource(e.target.value)} aria-label={zh ? "复制哪家门店" : "Store to copy"}>
             {stores.map(s => <option key={s.id} value={s.id}>{b(s.name)}</option>)}
           </Select>
-        </label>
-        <label>
-          <span>{zh ? "新地址或城市" : "New addresses or cities"}</span>
-          <SuggestInput lang={lang} many value={text} onValue={setText} source={placeSrc} onPaste={paste} autoFocus placeholder={zh ? "粘贴地址，或写：东京、伦敦、多伦多" : "Paste addresses, or type: Tokyo, London, Toronto"} />
-        </label>
-      </div>
-      {parsed.unknown.length > 0 && <p className="rep-warn">{zh ? `无法确定这些地点在哪里，请加上州或国家：${parsed.unknown.join("、")}` : `Couldn't tell where ${parsed.unknown.join(", ")} ${parsed.unknown.length === 1 ? "is" : "are"}: add the state or country, as in "Fremont, CA".`}</p>}
-      {r && table && (<>
-        <div className="rep-tbl" role="table" aria-label={b(table.title)}>
-          <div className="rep-tr rep-th" role="row">{table.columns.map((c, k) => <span key={k} role="columnheader">{b(c)}</span>)}</div>
-          {r.targets.map((t, k) => (
-            <div key={t.place} className="rep-tr" role="row">
-              {table.rows[lang][k].map((cell, j) => <span key={j} role="cell" data-l={b(table.columns[j])}>{cell}</span>)}
-            </div>
-          ))}
+          {carries && <p className="rep2-carry">{zh ? `带过去：${carries}，以及它所有已确认的答案。` : `Carries over: ${carries}, and every answer it has approved.`}</p>}
         </div>
-        <p className="rep-price">{b(priceSay(r))}</p>
-        <div className="rep-list">{r.targets.map(t => <TargetDetail key={t.place} t={t} />)}</div>
-        <fieldset className="rep-form">
-          <legend>{zh ? "每家门店的信息（可稍后再填）" : "Each location's details (you can add them later)"}</legend>
-          {r.targets.map(t => (
-            <div key={t.place} className="rep-row">
-              <b>{b(t.label)}</b>
-              <input aria-label={zh ? "地址" : "Address"} placeholder={zh ? "街道地址" : "Street address"} value={all[t.place]?.address ?? ""} onChange={e => set(t.place, "address", e.target.value)} />
-              <input aria-label={zh ? "面积（平方英尺）" : "Square feet"} placeholder={zh ? "面积（平方英尺）" : "Square feet"} inputMode="numeric" value={facts[t.place]?.sqft ?? ""} onChange={e => set(t.place, "sqft", e.target.value)} />
-              <input aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[t.place]?.opening ?? ""} onChange={e => set(t.place, "opening", e.target.value)} />
-            </div>
-          ))}
-        </fieldset>
-        <p className="rep-note">{zh ? "批准后：新门店及其申请会创建，并按原门店已确认的资料预填。在每项申请经过正常批准（或自动驾驶在限额内）之前，什么都不会提交。" : "On approval the new stores and their applications are created, prefilled from the source store's approved facts. Nothing is filed until each filing has its normal approval (or Autopilot within its caps)."}</p>
-      </>)}
+        {/* 2. the paste: one location a line, anywhere */}
+        <label className="rep2-paste">
+          <span className="rep2-k">{zh ? "新地点" : "Where"}</span>
+          <textarea ref={box} autoFocus rows={Math.min(8, Math.max(3, text.split("\n").length + 1))} value={text} onChange={e => setText(e.target.value)}
+            onKeyDown={e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); open(); } }}
+            placeholder={zh ? "粘贴地址，每行一个，世界任何地方\n例如：东京涩谷 1-2-3\n或只写城市：伦敦" : "Paste addresses, one a line, anywhere in the world\n88 Queen St W, Toronto\nor just a city: London"} />
+        </label>
+        {next.length > 0 && !parsed.places.length && (
+          <div className="rep2-next">
+            <span className="rep2-k">{zh ? "可完整规划的城市" : "Planned in full"}</span>
+            <div>{next.map(c => <button key={c} type="button" className="rep2-chip" onClick={() => addLine(c)}>{c}</button>)}</div>
+          </div>
+        )}
+        {parsed.unknown.length > 0 && <p className="rep-warn">{zh ? `无法确定这些地点在哪里，请加上州或国家：${parsed.unknown.join("、")}` : `Couldn't tell where ${parsed.unknown.join(", ")} ${parsed.unknown.length === 1 ? "is" : "are"}: add the state or country, as in "Fremont, CA".`}</p>}
+        {/* 3. each new location, already planned */}
+        {r && (
+          <ul className="rep2-locs">
+            {r.targets.map(t => (
+              <li key={t.place} className="rep2-loc">
+                <div className="rep2-top">
+                  <b className="rep2-name">{b(t.label)}</b>
+                  <span className="rep2-cov">{b(COVERAGE_SAY[t.coverage])}</span>
+                </div>
+                {all[t.place]?.address && <p className="rep2-addr">{all[t.place]!.address}</p>}
+                <div className="rep2-stats">
+                  <span><b>{t.counts.new}</b><small>{zh ? "项新申请" : t.counts.new === 1 ? "new filing" : "new filings"}</small></span>
+                  <span><b>{t.counts.same + t.counts.covered}</b><small>{zh ? "项沿用" : "carry over"}</small></span>
+                  <span><b className="rep2-fee">{t.fees.unknown && !t.fees.published ? (zh ? `${t.fees.unknown} 项待确认` : `${t.fees.unknown} to confirm`) : b(feesSay(t.fees))}</b><small>{zh ? "机构规费" : "agency fees"}</small></span>
+                  <span><b>{t.opening ? fmtDay(t.opening.date, lang) : (zh ? "待定" : "Not yet")}</b><small>{zh ? "许可齐全" : "licenses by"}</small>{t.opening && <em className="rep2-note">{b(daysSay(t))}</em>}</span>
+                </div>
+                <details className="rep2-more">
+                  <summary>{zh ? "地址、面积、开业日期和全部许可" : "Address, size, opening day and every license"}</summary>
+                  <div className="rep2-fields">
+                    <input aria-label={zh ? "地址" : "Address"} placeholder={zh ? "街道地址" : "Street address"} value={all[t.place]?.address ?? ""} onChange={e => set(t.place, "address", e.target.value)} />
+                    <input aria-label={zh ? "面积" : "Size"} placeholder={sqftSaid ? (zh ? `面积，原店 ${sqftSaid}` : `Size, the original is ${sqftSaid}`) : (zh ? "面积（平方英尺）" : "Square feet")} inputMode="numeric" value={facts[t.place]?.sqft ?? ""} onChange={e => set(t.place, "sqft", e.target.value)} />
+                    <input aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[t.place]?.opening ?? ""} onChange={e => set(t.place, "opening", e.target.value)} />
+                  </div>
+                  <TargetDetail t={t} flat />
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+        {r && <p className="rep2-fine">{b(priceSay(r))} {zh ? "批准后，新门店及其申请按原店资料预填；每项申请提交前仍需您批准。" : "On approval each new store and its applications are prefilled from the original. Nothing is filed until you approve each filing."}</p>}
+      </div>
     </SetSheet>
   );
 }
