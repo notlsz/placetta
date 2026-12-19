@@ -227,9 +227,15 @@ item in a row on one axis, one focus per screen).
     (attributes/has_live_music, BOOL true, on Google's attributes page read that day) gets its city's entertainment permit
     as a step of its plan the moment the app connects, with the app's words and the agency's on the step
     (src/plan/showsStep.ts). Remainder, now items 74 and 75: the website's words, and valet.)
-35. Entertainment permits in the other cities the library holds: New York City, Chicago, Houston, San José and the rest
-    of the beachhead have no step for a restaurant whose words say live music. Read each city's own page that day for
-    whether it asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none.
+35. (Done 2026-12-19 01:00 UTC for Chicago: BACP's Public Place of Amusement license is a step (chi-ppa) for a restaurant
+    whose words or Google profile say live music, with the City Code's under-100, no-cover exception said on it.) Left:
+    New York City, Houston, San José and the rest of the beachhead. Read each city's own page that day for whether it
+    asks for a permit and who needs it, then add each as a needs.shows step with its sentence, or say none. San José's
+    police permit pages (sjpd.org, sanjoseca.gov) gave curl a 403 that day: read them through WebFetch or a browser.
+76. Chicago's small-venue exception from the store's own record: the PPA step names the Code's exception (4-156-305:
+    capacity under 100, no admission, cover or minimum), but the plan keeps the step whatever the store holds. When the
+    occupancy placard or a floor plan on file gives the capacity, and the owner's words or the profile say no cover,
+    mark the step not needed with why, citing the Code read that day, so a small café with a guitarist isn't sent to apply.
 36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
     Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
     or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
@@ -390,6 +396,22 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+- 2026-12-19 01:00 UTC (Dec 18 8pm, Eastern), autonomy builder: Chicago's Public Place of Amusement license is a step for
+  a restaurant with live music (item 35, Chicago part; no open owner asks, the feedback query read 0 rows; items 1 to 5,
+  12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a Chicago restaurant whose words said
+  "live music", "karaoke" or "a DJ", or whose Google profile listed Live music, got no step for it and no line saying it:
+  the owner had to know BACP's license and ask. Now chi-ppa (src/forms/finish.ts) is a needs.shows step, claimed from
+  BACP's own page read with curl that day ("A Public Place of Amusement license (PPA) is required to produce, present,
+  or conduct any type of amusement.", proof-log and proofChecks), with the zoning, fingerprint, objection-window and
+  inspection steps, the 770 to 13,200 USD fee by occupancy and the two-year renewal, and the Code's exceptions (fewer
+  than 100 people with no admission, cover or minimum; an orchestra of eight or fewer with no dancing, 4-156-305 read
+  through WebFetch) on the step, so no small café is told it must apply. A restaurant whose words say nothing gets the
+  "if you plan" line (kindFacts chi-amusement) instead. Asks for that license in Chicago: 1 before (the owner's own), 0
+  after; 19 new checks in test:plan fail without it. The guides build ran out of memory on this 8 GB machine until a
+  swap file was added (its pages hold about 6 GB outside the heap); the deploy's runner wasn't affected. No screen
+  changed, so fit-check wasn't run. Score 9.5 against Sierra's and Harvey's reading the source before answering: the
+  step quotes the agency and says the exception, nothing from memory. Next found: item 76 (the exception from the
+  store's own capacity).
 - 2026-12-18 17:00 UTC (Dec 18 noon, Eastern), autonomy builder: live music a store's Google Business Profile lists puts
   the city's entertainment permit in its plan (item 34; no open owner asks, the feedback query read 0 rows; items 1 to 5,
   12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a restaurant whose words didn't say "live

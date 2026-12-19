@@ -505,7 +505,7 @@ export const terrace = (what: string) => /\bterrace\b|\bterrasse\b|outdoor (seat
 /** What it is says it has live entertainment on a regular basis: "jazz bar", "restaurant with live music", "karaoke",
  *  "a DJ on weekends", "comedy club", "驻唱", "卡拉OK". Its own words only ("Live music booking agency for restaurants" is
  *  an agency), and never when they say it has none ("no live music"). The city's entertainment permit is then a step of
- *  the plan (la-police-ces, sf-llp), not an "if you plan" line (docs/AUTONOMY.md items 8 and 10). */
+ *  the plan (la-police-ces, sf-llp, chi-ppa), not an "if you plan" line (docs/AUTONOMY.md items 8, 10 and 35). */
 const SHOWS = /\blive[- ](?:music|bands?|jazz|blues|entertainment|performances?|performers?|shows?|djs?|comedy|acts?|singers?|musicians?)\b|\b(?:jazz|blues|piano|karaoke|comedy|cabaret) (?:bar|club|lounge|night)s?\b|\bkaraoke\b|\bdjs?\b|\bstand-?up comedy\b|\bcomedy (?:shows?|nights?)\b|\bopen[- ]mic\b|\bcabaret\b|\bburlesque\b|\bdrag (?:shows?|brunch|nights?)\b|\bdinner theat(?:er|re)\b|\bmusic venue\b|m[uú]sica en vivo|现场(?:音乐|演出|乐队|表演|演奏)|驻唱|乐队演出|卡拉\s*ok|\bktv\b|爵士(?:酒)?吧|脱口秀/i;
 // a business that serves performers or sells to them has no stage of its own: "DJ equipment store", "Live music booking agency"
 const SHOWS_TRADE = /\b(?:booking|talent|equipment|gear|rentals?|hire|suppl(?:y|ies)|lessons?|school|academy|agency|instruments?|records?|vinyl)\b|租赁|培训|经纪|器材/i;
