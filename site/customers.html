@@ -133,6 +133,25 @@ h1{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5.4vw,60px);lin
 .body li{margin-bottom:12px}
 .body li::marker{color:var(--muted)}
 .body a{text-underline-offset:3px}
+
+/* the closing band's card (claude.com/customers' "Count on Claude": the plan in a dark card, the price and the button on
+   its right, a line for sales and a small line under it) */
+.coc-card{display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,580px);margin-top:36px;padding:20px;border-radius:16px;background:#1F1E1D;color:#FAF9F5;text-align:left;box-shadow:0 10px 40px rgba(10,16,30,.25)}
+@media (min-width:640px){.coc-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:22px 20px}.cc-r{padding-left:20px;box-shadow:inset 1px 0 0 rgba(250,249,245,.14)}}
+.cc-l{display:flex;flex-direction:column;justify-content:flex-end;padding-right:20px}
+.cc-ic{width:40px;height:40px;margin-bottom:auto;color:#FAF9F5;opacity:.85}
+.coc-card h3{margin:22px 0 4px;font-family:var(--serif);font-size:22px;font-weight:500;line-height:1.2;letter-spacing:-.01em;color:#FAF9F5}
+.cc-l p{margin:0;font-size:12px;line-height:1.5;color:rgba(250,249,245,.72)}
+.cc-r{display:flex;flex-direction:column}
+.cc-pr{margin:0;font-size:17px;font-weight:600;line-height:1.3;font-variant-numeric:tabular-nums}
+.cc-fine{margin:6px 0 16px;font-size:10.5px;line-height:1.5;color:rgba(250,249,245,.55)}
+.cc-btn{display:flex;align-items:center;justify-content:center;height:34px;margin-top:auto;border-radius:6px;background:#FAF9F5;color:#141413;font-size:13px;font-weight:500;text-decoration:none;transition:background .15s}
+.cc-btn:hover{background:#fff}
+.cc-btn:focus-visible{outline:2px solid #FAF9F5;outline-offset:2px}
+.cc-help{margin:22px 0 0;font-size:13px;line-height:1.5;color:#FAF9F5;text-shadow:0 1px 12px rgba(10,16,30,.3)}
+.cc-help a,.cc-small a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.cc-small{margin:12px 0 0;font-size:11px;line-height:1.5;color:rgba(250,249,245,.85);text-shadow:0 1px 12px rgba(10,16,30,.3)}
+@media (max-width:639px){.cc-l{padding:0 0 18px}.cc-r{padding-top:18px;box-shadow:inset 0 1px 0 rgba(250,249,245,.14)}}
 </style>
 <style>
 /* customers page (Dec 2): Claude's customers hero, Legora's sections, Placetta's data */
@@ -155,8 +174,8 @@ html[lang^="zh"] .h2{font-family:var(--zhserif);font-weight:500;letter-spacing:0
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hero{padding:clamp(16px,2.4vw,28px) 0 0}
 .hero h1{margin:0 0 14px;font-family:var(--sans);font-size:15px;line-height:16px;font-weight:500;color:var(--ink2)}
-.band{--bh:max(540px,min(calc(100vh - var(--top,calc(94px + clamp(16px,2.4vw,28px)))),860px));position:relative;overflow:hidden;height:var(--bh);background:#141413;isolation:isolate}
-@supports (height:100svh){.band{--bh:max(540px,min(calc(100svh - var(--top,calc(94px + clamp(16px,2.4vw,28px)))),860px))}}
+.band{--bh:max(540px,calc(100vh - var(--hdr,64px)));position:relative;overflow:hidden;height:var(--bh);background:#141413;isolation:isolate}
+@supports (height:100svh){.band{--bh:max(540px,calc(100svh - var(--hdr,64px)))}}
 .band::after{content:"";position:absolute;inset:0;z-index:30;pointer-events:none;opacity:.32;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .panel{position:absolute;inset:0;overflow:hidden;will-change:transform}
 .panel + .panel{transform:translateY(100%)}
@@ -510,7 +529,14 @@ html[lang^="zh"] .sg .card h3,html[lang^="zh"] .sg .card blockquote{font-family:
   <div class="ctr coc-in">
     <h2 class="coc-h" id="cocH"><span class="cl" data-line data-t="coc.a">Count on</span> <svg class="coc-mk" data-mark viewBox="43 51 478 407" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M43 51L252 51L252 213.15A82.5 82.5 0 0 0 258.16 368.98L243.12 423.21A145.5 145.5 0 0 1 198 164.2L198 107L103 107L103 458L43 458ZM521 51L312 51L312 213.15A82.5 82.5 0 0 1 305.84 368.98L320.88 423.21A145.5 145.5 0 0 0 366 164.2L366 107L461 107L461 458L521 458Z"/></svg> <span class="cl" data-line data-still data-t="coc.b">Placetta</span></h2>
     <p class="coc-p" data-sub data-t="end.p">Hear it from the teams who open on time. Then see what your next market needs.</p>
-    <div class="coc-cta" data-cta><a class="btn w" href="/#top" data-t="cta">Get my plan</a><a class="btn dk" href="/sample-plan" data-t="end.s">See a sample plan</a></div>
+    <div class="coc-card" data-cta>
+      <div class="cc-l"><svg class="cc-ic" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M6 16v18h28V16"/><path d="M4 16l3-9h26l3 9z"/><path d="M4 16c0 2.2 1.8 4 4 4s4-1.8 4-4c0 2.2 1.8 4 4 4s4-1.8 4-4c0 2.2 1.8 4 4 4s4-1.8 4-4c0 2.2 1.8 4 4 4s4-1.8 4-4"/><path d="M16 34v-9h8v9"/></svg>
+        <h3 data-t="cc.h">Store plan</h3><p data-t="cc.p">Every license and renewal for every store, open or opening, kept current.</p></div>
+      <div class="cc-r"><p class="cc-pr" data-t="cc.pr">US$149 per store</p><p class="cc-fine" data-t="cc.f">Per store / month, billed yearly, or $179 month to month. Each new license is $149 when it's approved, or $999 for a liquor license, building plan review or an import permit.</p>
+        <a class="cc-btn" href="/#top" data-t="cc.b">Start for free</a></div>
+    </div>
+    <p class="cc-help" data-sub><span data-t="cc.q">Opening many stores?</span> <a href="mailto:support@placetta.com?subject=Opening%20many%20stores" data-t="cc.s">Contact sales</a></p>
+    <p class="cc-small" data-sub><span data-t="cc.sm">Government fees go straight to each agency at cost. Prices may change.</span> <a href="/pricing" data-t="cc.pl">See pricing</a></p>
   </div>
 </section>
 </main>
@@ -556,7 +582,7 @@ var S = {
   "fq.k":"In their words","fq.h":"Teams that open on time.","imp.k":"Results our customers reported","imp.h":"Months back on every opening.",
   "sg.k":"Customer stories","sg.h":"Browse every story.","sg.p":"Restaurants, schools, AI companies, warehouses and factories. Filter by what you are opening.",
   "nw.k":"In the news","nw.h":"Brands going abroad, right now.","nw.p":"Recent firsts from brands in the markets we serve, as the press reported them.",
-  "coc.a":"Count on","coc.b":"Placetta","end.p":"Hear it from the teams who open on time. Then see what your next market needs.","end.s":"See a sample plan",
+  "coc.a":"Count on","coc.b":"Placetta","end.p":"Hear it from the teams who open on time. Then see what your next market needs.","end.s":"See a sample plan","cc.h":"Store plan","cc.p":"Every license and renewal for every store, open or opening, kept current.","cc.pr":"US$149 per store","cc.f":"Per store / month, billed yearly, or $179 month to month. Each new license is $149 when it's approved, or $999 for a liquor license, building plan review or an import permit.","cc.b":"Start for free","cc.q":"Opening many stores?","cc.s":"Contact sales","cc.pl":"See pricing","cc.sm":"Government fees go straight to each agency at cost. Prices may change.",
   "br.k":"Brands","pt.k":"Partners","pt.h":"The channels brands come through.","br.h":"Built for brands like these.","gw.k":"Working with","gw.h":"Governments and public agencies.","gh.k":"Working alongside","gh.h":"Tier-1 global expansion hubs.","si.k":"State incentives","si.h":"What US states pay to win your jobs.","si.h2":"States that invest alongside your investors.","si.n":"From each program's official page. Awards are negotiated case by case.","br.more":"Show all {n}","br.less":"Show fewer","story":"Story","case":"Case study","readc":"Read the case study","reads":"Read the story","n":"{n} stories","all":"All",
   "bx.k":"Customer spotlight","bx.l":"A unicorn backed by SoftBank, Apollo and Amazon.","bx.la":"See what it needs to launch in the US and the EU","bx.h":"Blank Robotics, the personal robotics company.","bx.q":"Every robot until now was built for someone else. Blank builds the one that's yours.",
   "bx.p":"You choose its height, its base, its hands, its face and what it wears. Blank builds that exact robot from as few parts as possible, so it costs less, weighs less and has less to break. New skills arrive as software, so it gets more useful every year it lives with you.",
@@ -566,7 +592,7 @@ var S = {
   "fq.k":"客户原话","fq.h":"如期开业的团队。","imp.k":"客户反馈的成果","imp.h":"每一次开业，都省下数月时间。",
   "sg.k":"客户故事","sg.h":"浏览全部故事。","sg.p":"餐厅、高校、AI 公司、仓储与工厂。按您要开的业务筛选。",
   "nw.k":"新闻动态","nw.h":"正在出海的品牌。","nw.p":"我们所服务市场中的品牌近期的“首店”，以媒体报道为准。",
-  "coc.a":"放心交给","coc.b":"快哉","end.p":"听听如期开业的团队怎么说，再看看您的下一个市场需要什么。","end.s":"查看示例方案",
+  "coc.a":"放心交给","coc.b":"快哉","end.p":"听听如期开业的团队怎么说，再看看您的下一个市场需要什么。","end.s":"查看示例方案","cc.h":"门店套餐","cc.p":"每家门店的每张执照和每次续期，无论已开业还是筹备中，都保持有效。","cc.pr":"每家门店 149 美元","cc.f":"每家门店每月，按年付费；按月付费为 179 美元。每张新执照获批后收费 149 美元；酒类执照、建筑图纸审查或进口许可为 999 美元。","cc.b":"免费开始","cc.q":"要开很多家门店？","cc.s":"联系销售","cc.pl":"查看价格","cc.sm":"政府规费按原价直接交给各机构。价格可能调整。",
   "br.k":"品牌","pt.k":"合作伙伴","pt.h":"品牌出海必经的渠道。","br.h":"为这样的品牌而生。","gw.k":"携手合作","gw.h":"政府与公共机构。","gh.k":"并肩同行","gh.h":"一线出海枢纽。","si.k":"州级激励","si.h":"美国各州为吸引您落地而提供的支持。","si.h2":"与您的投资人共同出资的州。","si.n":"数据来自各项目官方页面，实际金额逐案协商。","br.more":"查看全部 {n} 个","br.less":"收起","story":"故事","case":"案例","readc":"阅读案例","reads":"阅读故事","n":"{n} 个故事","all":"全部",
   "bx.k":"客户聚焦","bx.l":"获软银、阿波罗和亚马逊投资的独角兽。","bx.la":"查看它进入美国和欧盟需要满足的要求","bx.h":"Blank Robotics，个人机器人公司。","bx.q":"以往的每一台机器人，都是为别人造的。Blank 造的，是属于你的那一台。",
   "bx.p":"身高、底座、双手、面孔和外衣，都由你来选。Blank 用尽可能少的零件造出这台机器人，所以更便宜、更轻，也更不容易坏。新技能以软件形式送达，它和你一起生活得越久，就越有用。",
@@ -717,6 +743,7 @@ function renderCloser(){
 function fit(){
   var band = $("band"); if (!band) return;
   document.documentElement.style.setProperty("--top", (band.getBoundingClientRect().top + (window.scrollY || 0)) + "px");
+  document.documentElement.style.setProperty("--hdr", hdr() + "px");
 }
 addEventListener("resize", fit);
 // a language beyond English and Chinese (site/locale.js): the hero's rows and its screen-reader lines drawn again in it
@@ -738,14 +765,20 @@ function arm(){}
    page stops on that line by itself (a wheel doesn't stop on a pixel, and 90px past it the sentence's first lines
    are off the top), and a push taken a little past it brings the page back to it. In a window the hero fits, that
    line is the top of the page, as it always was. */
-function under(){ var b = $("band"); if (!b) return 0; return Math.max(0, Math.round(b.getBoundingClientRect().bottom + (window.scrollY || 0) - innerHeight)); }
+/* The founder, 2026-12-19: the hero fills the window under the header and holds the page there, centred, until every
+   panel has been seen ("lock the users here until they scroll past each"), as claude.com/customers does. The line is
+   where the band's top meets the header's bottom; where the band is taller than the window (it is never under 540px),
+   where its bottom edge meets the window's, as before. */
+function hdr(){ var h = document.querySelector(".snw") || document.querySelector("header"); return h ? Math.round(h.getBoundingClientRect().height) : 64; }
+function under(){ var b = $("band"); if (!b) return 0; var r = b.getBoundingClientRect(), y = window.scrollY || 0, top = r.top + y, bottom = r.bottom + y;
+  return Math.max(0, Math.round(r.height <= innerHeight - hdr() + 1 ? top - hdr() : bottom - innerHeight)); }
 /* is a push this way the hero's? Up: at the top of the page. Down: where the hero's bottom edge has come on screen,
    and for a little past it when the page had to scroll there (a wheel doesn't stop on a pixel), while the hero is
    still most of the window. */
 function held(dir){
   var y = window.scrollY || 0, u;
-  if (dir < 0) return y <= 2;
   u = under();
+  if (dir < 0) return y <= u + 2 && (!hero || hero.can(-1));
   return u <= 2 ? y <= 2 : y >= u - 2 && y <= u + .35 * innerHeight;
 }
 // the page goes to the line where the hero's bottom edge meets the window's
@@ -768,6 +801,8 @@ addEventListener("wheel", function(e){
     var y = window.scrollY || 0, u = dy > 0 && hero.can(1) ? under() : 0, recent = e.timeStamp - wn < 400, to = (recent && wt > y ? wt : y) + dy;
     wg = null; wn = e.timeStamp;
     if (u > 2 && y < u - 2 && to > u - 2) { e.preventDefault(); if (!(recent && wt === u)) settle(Math.abs(dy) >= 50); wt = u; }
+    // and on the way back up from below, the page stops on the line too, with panels behind it to see again
+    else if (dy < 0 && hero.can(-1) && (u = under(), y > u + 2 && (recent && wt < y ? wt : y) + dy < u + 2)) { e.preventDefault(); if (!(recent && wt === u)) settle(Math.abs(dy) >= 50); wt = u; }
     else wt = to;
     return;
   }
@@ -808,6 +843,7 @@ addEventListener("keydown", function(e){
   if (e.target && e.target.closest && e.target.closest("a,button,input,textarea,select,[contenteditable]") && e.key === " ") return;
   var dn = e.key === "ArrowDown" || e.key === "PageDown" || (e.key === " " && !e.shiftKey), up = e.key === "ArrowUp" || e.key === "PageUp" || (e.key === " " && e.shiftKey);
   if (!dn && !up) return;
+  if (dn && hero.can(1) && (window.scrollY || 0) < under() - 2) { e.preventDefault(); settle(true); return; }
   if (!held(dn ? 1 : -1) || !hero.can(dn ? 1 : -1)) return;
   e.preventDefault();
   if (!e.repeat) { hero.flick(dn ? 1 : -1); if (dn) settle(true); }
