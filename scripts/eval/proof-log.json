@@ -25222,5 +25222,25 @@
   "checked": "2026-12-18",
   "method": "webfetch",
   "found": true
+ },
+ {
+  "id": "kind:nyc-no-cabaret",
+  "read": "https://www.nyc.gov/assets/mome/pdf/understanding-the-cabaret-law-repeal.pdf",
+  "quote": "In 2017, the Cabaret Law was amended to repeal the requirement for a license.",
+  "checked": "2026-12-19",
+  "method": "curl",
+  "found": true,
+  "sha256": "ef955c69978b1179",
+  "context": "understanding the cabaret law repeal what was the \"cabaret law?\" in 2017, the cabaret law was amended to repeal the requirement for a license. enacted in 1926, the new york city cabaret law regulated patron dancing at comm"
+ },
+ {
+  "id": "kind:hou-sound-permit",
+  "read": "https://houstontx.gov/ara/rp/chapter-30-faq.html",
+  "quote": "Required for any commercial establishment within 300 feet of a residence that plays amplified sound that can be heard or appreciated outside.",
+  "checked": "2026-12-19",
+  "method": "curl",
+  "found": true,
+  "sha256": "aca984aff3bb9996",
+  "context": "saturday) commercial establishment permit - a 12-month permit; renews annually. required for any commercial establishment within 300 feet of a residence that plays amplified sound that can be heard or appreciated outside. valid from 8:00 am – 10:00 pm (sunday – thursday), 8:00 am – 11:00 pm (friday –"
  }
 ]

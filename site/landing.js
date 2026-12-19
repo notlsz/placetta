@@ -333,6 +333,8 @@ Object.assign(T.zh, {"g95.all": "显示全部 {n} 项", "g95.less": "收起", "a
 Object.assign(T.en, {"hero.sub": "Placetta's AI agent, Odelia, gets every federal, state and city license you need to open in a new market, so you start making money sooner.", "hero.subm": "Odelia gets every license you need, so you start making money sooner.", "c96.h": "Start making money sooner. <em>For less than an expediter.</em>", "final.h": "<span class=\"l1\">Start making money sooner.</span><span class=\"l2\">Hire Odelia.</span>"});
 Object.assign(T.zh, {"hero.sub": "品牌出海，第一家海外门店往往卡在执照上。快哉的 AI 助手 Odelia 用中文为您办好联邦、州和城市的每一项执照，让您更快开始赚钱。", "hero.subm": "出海开店，Odelia 用中文办好每一项执照，让您更快开始赚钱。", "c96.h": "更快开始赚钱。<em>花得比找代办公司还少。</em>", "final.h": "<span class=\"l1\">更快开始赚钱。</span><span class=\"l2\">让 Odelia 加入您的团队。</span>"});
 /* land97 (Oct 24): the sample workspace from the hero, the folds, the trust strip, and the store plan month to month in every price line */
+Object.assign(T.en, {"agent.btn": "Start with your agent", "htrust": "Trusted by 31,000+ companies since 2016"});
+Object.assign(T.zh, {"agent.btn": "用你的 AI 助手开始", "htrust": "自 2016 年起，31,000 多家企业的信赖之选"});
 Object.assign(T.en, {"hero.see": "See it working, no signup", "cs97.h": "Case studies and example plans", "cs97.sub": "What we mapped for real openings, and five tea houses' plans, step by step.", "xp96.h": "Our experts previously worked at", "xp96.sub": "Advisors who worked at the U.S. FDA, U.S. Customs, Harvard, MIT and more.", "calc97.h": "Your numbers: a typical opening, and what sooner is worth", "calc97.sub": "A typical restaurant opening, priced line by line, and a calculator for your rent.", "m97.aria": "More about Placetta",
   "tr97.tc": "Trust Center: security, AI, subprocessors and your rights", "tr97.encs": "Encrypted in transit and at rest. Your filings and documents are always yours.", "tr97.acc": "Two-step sign-in and audit logs", "tr97.accs": "For your whole team, with every action on the record.", "tr97.soc": "Your data, your rights", "tr97.socs": "What we keep, who processes it, and how to export or delete it, on our Trust Center.",
   "tr97.legal": "Placetta is not a law firm or a government agency. <a href=\"/trust\">Trust Center</a>, <a href=\"privacy.html\" data-legal=\"privacy.html\">Privacy</a>, <a href=\"terms.html\" data-legal=\"terms.html\">Terms</a>.",
@@ -1693,7 +1695,8 @@ function openSample(){
   pvLast = document.activeElement; const pv = document.getElementById("mnPv"); pv.hidden = false; document.getElementById("mnPvX").focus();
   track("monitor_sample_alert", {item: monSel});
 }
-function closeSample(){ const pv = document.getElementById("mnPv"); if (pv.hidden) return; pv.hidden = true; if (pvLast) pvLast.focus(); }
+function closeSample(){ const pv = document.getElementById("mnPv"); if (!pv || pv.hidden) return;   // the monitor section is not on every page: Escape threw on each press (2026-12-19)
+  pv.hidden = true; if (pvLast) pvLast.focus(); }
 document.getElementById("mnPv")?.addEventListener("click", e => {
   e.stopPropagation();
   if (e.target.id === "mnPv" || e.target.closest("#mnPvX")){ closeSample(); return; }
@@ -3212,5 +3215,29 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
   document.querySelectorAll(".pt97g, .cm-g, .ck97g, #how .feat, #tsGrid").forEach(g => {
     if (g.getBoundingClientRect().top > innerHeight) { g.classList.add("sg9"); o.observe(g); }
   });
+})();
+
+/* Start with your agent (the hero's outline button, as shopify.com has it, the founder, 2026-12-19): one press copies the
+   sentence a person pastes into Claude, ChatGPT, Gemini or any agent, which reads /SKILL.md and connects Placetta's MCP
+   server. No dialog: a note under the button says it is copied. */
+(() => {
+  const btn = document.getElementById("hAgent"), tip = document.getElementById("hAgentTip"); if (!btn) return;
+  const zh = () => (document.documentElement.lang || "").startsWith("zh");
+  const hant = () => /hant|TW|HK/i.test(document.documentElement.lang || "");
+  const say = { en: ["Copied. Paste it into your agent.", "Couldn't copy. Select it here:"], zh: ["已复制，粘贴到你的 AI 助手即可。", "无法复制，请手动选择："], hant: ["已複製，貼到你的 AI 助手即可。", "無法複製，請手動選擇："] };
+  const text = () => (zh() ? btn.dataset.copyZh : btn.dataset.copy);
+  let timer = 0;
+  const show = (ok, t) => {
+    const w = say[hant() ? "hant" : zh() ? "zh" : "en"];
+    tip.textContent = ok ? w[0] : `${w[1]} ${t}`; tip.classList.toggle("bad", !ok); tip.classList.add("on"); btn.classList.toggle("done", ok);
+    clearTimeout(timer); timer = setTimeout(() => { tip.classList.remove("on"); btn.classList.remove("done"); }, ok ? 2600 : 9000);
+  };
+  const old = t => { const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e) {} ta.remove(); return ok; };
+  btn.addEventListener("click", () => {
+    const t = text();
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => show(true), () => show(old(t), t)); else show(old(t), t);
+    try { (window.dataLayer = window.dataLayer || []).push({ event: "agent_copy", ts: Date.now() }); } catch (e) {}
+  });
+  if (window.placettaAgent) { window.placettaAgent = false; btn.click(); }   // pressed before this script ran (site/late.js)
 })();
 ;document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("img,picture,video,.za26p,.th"))e.preventDefault()});document.addEventListener("dragstart",function(e){if(e.target.closest&&e.target.closest("img"))e.preventDefault()});
