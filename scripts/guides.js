@@ -18,20 +18,64 @@
   document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const a = e.target.closest && e.target.closest("[data-to]:not([href])"); if (!a) return; e.preventDefault(); follow(a); });
   try { const id = sessionStorage.getItem("guides-to") || location.hash.slice(1); sessionStorage.removeItem("guides-to"); if (location.hash) history.replaceState(null, "", location.pathname + location.search); if (id) addEventListener("load", () => setTimeout(() => goTo(id), 50), { once: true }); } catch (e) {}
 
-  /* hub: search across cities, answers and forms */
+  /* hub: search across every page in the sitemaps (site/guides/search-<l>.json, built by build-guides.mts), loaded on
+     the first keystroke. If the index can't load, the hub's own lists filter as before (cities, answers and forms). */
   const q = document.getElementById("q"), count = document.getElementById("count");
   if (q) {
-    // the search filters as you type: Enter never submits the form (no inline handler, so the CSP allows no inline script)
-    q.form?.addEventListener("submit", e => e.preventDefault());
-    const items = [...document.querySelectorAll("[data-f]")];
-    q.addEventListener("input", () => {
-      const v = q.value.trim().toLowerCase(); let n = 0;
-      document.body.classList.toggle("searching", !!v);
+    // the search filters as you type: Enter opens the first result (no inline handler, so the CSP allows no inline script)
+    const items = [...document.querySelectorAll("[data-f]")], res = document.getElementById("results");
+    const list = res && res.querySelector(".rlist"), more = res && res.querySelector(".rmore");
+    const KIND = zh ? { h: "指南", c: "城市", s: "州", b: "行业", p: "许可", g: "开店指南", t: "许可指南", f: "官方表格", a: "问答", w: "其他语言" }
+      : { h: "Guides", c: "City", s: "State", b: "Business", p: "Permit", g: "Guide", t: "Permit guide", f: "Official form", a: "Answer", w: "Other language" };
+    const RANK = { c: 0, s: 1, b: 2, p: 3, a: 4, f: 5, g: 6, t: 7, w: 8, h: 9 };
+    let index = null, loading = null, shown = 0, hits = [];
+    // "SS-4", "ss4" and "ss 4" find the same form; accents don't matter (Zürich, zurich)
+    const norm = x => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+    const flat = x => { const n = norm(x); return n + " " + n.replace(/[-‐–_.'’]/g, ""); };
+    // the words owners type for what the guides call by another name
+    const ALSO = { boba: ["milk tea"], bubble: ["milk tea"], cafe: ["coffee"], café: ["coffee"], espresso: ["coffee"], ecommerce: ["e-commerce", "ecommerce"], online: ["e-commerce"],
+      salon: ["salon"], barber: ["hair salon"], nails: ["nail salon"], liquor: ["alcohol", "liquor"], alcohol: ["liquor", "alcohol"], beer: ["alcohol", "liquor"], wine: ["alcohol", "liquor"],
+      llc: ["llc", "articles of organization"], ein: ["ein", "employer identification"], tax: ["tax"], trademark: ["trademark"], "3pl": ["warehouse"], shop: ["shop", "store"], store: ["store", "shop"],
+      奶茶: ["奶茶"], 珍珠奶茶: ["奶茶"], 咖啡: ["咖啡"] };
+    const hit = (f, w) => f.includes(w) || (ALSO[w] || []).some(a => f.includes(a));
+    const load = () => loading || (loading = fetch(q.dataset.index).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(rows => { index = rows.map(r => ({ t: r[0], u: r[1], k: r[2], f: flat(r[0] + " " + (r[3] || "") + " " + r[1].replace(/[-/]/g, " ")), h: norm(r[0]) })); })
+      .catch(() => { index = null; }));
+    // a page's link keeps its .html, as every link inside the guides does (scripts/seo/config.mjs, prettyPath)
+    const href = u => "/guides/" + u + (u === "" || u.endsWith("/") ? "" : ".html");
+    const draw = () => {
+      const end = Math.min(hits.length, shown + 30);
+      for (let i = shown; i < end; i++) {
+        const x = hits[i], li = document.createElement("li"), a = document.createElement("a"), k = document.createElement("span");
+        a.href = href(x.u); a.textContent = x.t; k.className = "rk"; k.textContent = KIND[x.k] || "";
+        li.append(a, k); list.append(li);
+      }
+      shown = end; more.hidden = shown >= hits.length;
+    };
+    const filterLists = v => { // the hub's own lists, when the index isn't there
+      let n = 0;
       for (const el of items) { const on = !v || el.dataset.f.includes(v); el.hidden = !on; if (on) n++; }
       document.querySelectorAll(".fgroup").forEach(g => { g.hidden = !!v && !g.querySelector("li:not([hidden])"); if (v) g.open = true; });
-      count.textContent = v ? (zh ? "找到 " + n + " 项" : n + (n === 1 ? " match" : " matches")) : "";
-    });
-    q.addEventListener("change", () => track("guides_search", { q: q.value.slice(0, 80) }));
+      return n;
+    };
+    const run = () => {
+      const v = q.value.trim().toLowerCase(), words = norm(v).split(/\s+/).filter(Boolean).map(w => (/[-‐–_.'’]/.test(w) && w.length > 1 ? w.replace(/[-‐–_.'’]/g, "") : w));
+      document.body.classList.toggle("searching", !!v);
+      if (!v) { if (res) res.hidden = true; document.body.classList.remove("indexed"); filterLists(""); count.textContent = ""; return; }
+      if (!index || !res) { const n = filterLists(v); count.textContent = zh ? "找到 " + n + " 项" : n + (n === 1 ? " match" : " matches"); return; }
+      document.body.classList.add("indexed"); filterLists("");
+      hits = index.filter(x => words.every(w => hit(x.f, w)))
+        .map(x => ({ x, s: (x.h.startsWith(words[0]) ? 0 : words.every(w => hit(x.h, w)) ? 1 : 2) * 10 + (RANK[x.k] ?? 9) + x.t.length / 1000 }))
+        .sort((a, b) => a.s - b.s).map(y => y.x);
+      list.textContent = ""; shown = 0; res.hidden = false; draw();
+      const n = hits.length.toLocaleString(zh ? "zh-CN" : "en-US");
+      count.textContent = zh ? "在 " + index.length.toLocaleString("zh-CN") + " 页中找到 " + n + " 项" : n + (hits.length === 1 ? " match" : " matches") + " in " + index.length.toLocaleString("en-US") + " pages";
+    };
+    q.form?.addEventListener("submit", e => { e.preventDefault(); const a = list && !res.hidden && list.querySelector("a"); if (a) location.href = a.href; });
+    q.addEventListener("input", () => { if (index || !q.dataset.index) run(); else { run(); load().then(run); } });
+    q.addEventListener("focus", () => { if (q.dataset.index) load(); }, { once: true });
+    more?.addEventListener("click", draw);
+    q.addEventListener("change", () => track("guides_search", { q: q.value.slice(0, 80), n: hits.length }));
     // /guides/?q=dubai opens with the search run (the site search that search engines and assistants link to)
     try { const pre = new URLSearchParams(location.search).get("q"); if (pre) { q.value = pre.slice(0, 80); q.dispatchEvent(new Event("input")); } } catch (e) {}
   }
