@@ -217,6 +217,8 @@ const articleLd = (o: { l: L; path: string; title: string; desc: string; forms?:
   "@context": "https://schema.org", "@type": o.type ?? "Article", "@id": ORIGIN + o.path + "#article", headline: o.title.slice(0, 110), name: o.title, description: o.desc,
   inLanguage: inLang(o.l), url: ORIGIN + o.path, mainEntityOfPage: ORIGIN + o.path, isPartOf: { "@id": SITE_ID }, datePublished: PUBLISHED, dateModified: TODAY,
   author: PUB, publisher: PUB, image: ORIGIN + "/guides/og.png",
+  // who leads the research (the founder's word, 2026-12-19); name and title only
+  editor: { "@type": "Person", "@id": ORIGIN + "/editorial.html#research-lead", name: "Elizabeth von der Leyen", jobTitle: "Head of Global Research", worksFor: { "@id": ORIGIN + "/#organization" } },
   ...(o.about ? { about: o.about } : {}),
   ...(o.forms?.length ? { citation: [...new Set(o.forms.map(f => f.url))].map(u => ({ "@type": "CreativeWork", url: u })) } : {}),
 });
@@ -404,8 +406,8 @@ ${way("placetta", l === "zh" ? "快哉，我们的推荐" : "Placetta, our pick"
 };
 /** The sourcing note at the end of every guide: where the facts come from, and the editorial policy behind them. */
 const sourcing = (l: L, advice = false) => `<p class="fine">${l === "zh"
-  ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。<a href="/editorial.html">我们如何核对来源</a>`
-  : `${advice ? "General information, not legal or tax advice. " : ""}Every filing links to the agency's own page, and every fact comes from an official form or agency page. Agency requirements change; check the agency's page before you file. <a href="/editorial.html">How we source and check these guides</a>`}</p>`;
+  ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。研究由全球研究负责人 Elizabeth von der Leyen 领导。<a href="/editorial.html">我们如何核对来源</a>`
+  : `${advice ? "General information, not legal or tax advice. " : ""}Every filing links to the agency's own page, and every fact comes from an official form or agency page. Agency requirements change; check the agency's page before you file. Research led by Elizabeth von der Leyen, Head of Global Research. <a href="/editorial.html">How we source and check these guides</a>`}</p>`;
 const bitsFor = (l: L, n: number) => [`${UI.updated[l]} ${day(l)}`, l === "zh" ? `${n} 项申请` : `${n} filing${n === 1 ? "" : "s"}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites"];
 function costOf(forms: OfficialForm[]) {
   const fixed = forms.filter(f => typeof f.fee === "number" && f.fee > 0), free = forms.filter(f => f.fee === 0), varies = forms.filter(f => f.fee === null);
@@ -1290,6 +1292,49 @@ const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed
 // wrote a new date here, and push.sh's unpinned build and CI's pinned one disagreed on the file (2026-12-09)
 const LAST_CHANGE = Object.values(NEXT_DATES).map(x => x.d).sort().pop() ?? TODAY;
+/* RSS 2.0 feeds of the answers, newest first, with each answer's full text (2026-12-19). Naver's Search Advisor takes an
+   RSS feed beside the sitemap and asks for the full text of the latest posts; other readers and engines can use it
+   too. One feed per language of the guides: /guides/feed.xml and /guides/zh/feed.xml. Dated by each answer's own
+   published and changed days (scripts/guides-dates.json), so an unchanged answer keeps its date. */
+for (const l of ["en", "zh"] as L[]) {
+  const xml = (x: string) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const rfc = (iso: string) => new Date(iso + "T12:00:00Z").toUTCString();
+  const text = (a: (typeof ANSWERS)[number]) => {
+    if (!a.cost) return clean(a.a[l]);
+    const g = findGuide(a.cost.place, "restaurant")!, c = costOf(g.forms);
+    return l === "zh" ? `${g.place.name.zh}开餐厅的 ${g.forms.length} 项申请中，固定政府规费合计约 ${money(c.total, c.cur)}；另有 ${c.varies.length} 项按场所或业务计算，${c.free.length} 项免费。`
+      : `Across the ${g.forms.length} filings a restaurant in ${g.place.name.en} makes, the fixed government fees add up to about ${money(c.total, c.cur)}; ${c.varies.length} more depend on the space or business and ${c.free.length} are free.`;
+  };
+  const items = ANSWERS.map(a => ({ a, path: answerPath(a.slug, l), dd: NEXT_DATES[answerPath(a.slug, l)] }))
+    .sort((x, y) => (y.dd?.p ?? "").localeCompare(x.dd?.p ?? "") || (y.dd?.d ?? "").localeCompare(x.dd?.d ?? "")).slice(0, 50);
+  const self = `${ORIGIN}${base(l)}/feed.xml`;
+  const body = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>${xml(l === "zh" ? "快哉 Placetta：出海开店执照与许可问答" : "Placetta: answers on licenses and permits to open in a new market")}</title>
+<link>${ORIGIN}${base(l)}/</link>
+<atom:link href="${self}" rel="self" type="application/rss+xml"/>
+<description>${xml(l === "zh" ? "开店所需执照、许可和登记的问答，每条都来自官方表格和机构页面。" : "Answers on the licenses, permits and registrations a business needs to open, each from the official forms and the agencies' own pages.")}</description>
+<language>${l === "zh" ? "zh-cn" : "en-us"}</language>
+<lastBuildDate>${rfc(LAST_CHANGE)}</lastBuildDate>
+${items.map(({ a, path, dd }) => {
+    const link = ORIGIN + path, refs = [...a.forms.map(id => formById(id)).filter(Boolean).map(f => `${t(f!.title, l)}: ${f!.url}`), ...(a.sources ?? []).map(x => `${x.name[l]}: ${x.url}`)];
+    const full = `<p>${xml(text(a))}</p>${refs.length ? `<ul>${refs.map(r => `<li>${xml(r)}</li>`).join("")}</ul>` : ""}`;
+    return `<item>
+<title>${xml(a.q[l])}</title>
+<link>${link}</link>
+<guid isPermaLink="true">${link}</guid>
+<pubDate>${rfc(dd?.p ?? LAST_CHANGE)}</pubDate>
+<description>${xml(text(a))}</description>
+<content:encoded><![CDATA[${full}]]></content:encoded>
+</item>`;
+  }).join("\n")}
+</channel>
+</rss>
+`;
+  writeFileSync(`site${base(l)}/feed.xml`, prettyUrls(body));
+}
+
 writeFileSync("site/llms-full.txt", prettyUrls(`# Placetta license guides (full text)
 
 Updated ${LAST_CHANGE}. Source: ${ORIGIN}/guides/. Publisher: Placetta (${ORIGIN}/about.html). Sourcing policy: ${ORIGIN}/editorial.html. General information, not legal advice; check each agency's page before filing.

@@ -234,7 +234,8 @@ group("landing page readable without JavaScript", () => {
   check("no copy left for the script to fill (empty or 'x')", !empty.length, empty.slice(0, 3).map(m => m[0]));
   const faq = (b.match(/<div class="faq" id="faqList">([\s\S]*?)<\/div>\s*<\/div>\s*<\/section>/) ?? [])[1] ?? "";
   check("FAQ is in the HTML", (faq.match(/class="fq/g) ?? []).length >= 5);
-  check("description meta says what Placetta is", /^Placetta (gets|is)/.test(metaOf(h, "name", "description") ?? ""));
+  // the description names Placetta and what it does; since 2026-12-19 it opens with the owner's outcome (the founder's wording)
+  check("description meta says what Placetta is", /\bPlacetta (finds|gets|is)\b/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
   check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.webp"'));
   check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));

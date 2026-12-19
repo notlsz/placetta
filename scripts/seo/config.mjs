@@ -46,8 +46,9 @@ export const GA4_ID = process.env.GA4_MEASUREMENT_ID || "";
 
 export const ORG_ID = ORIGIN + "/#organization";
 export const SITE_ID = ORIGIN + "/#website";
-export const DESCRIPTION = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.";
-export const DESCRIPTION_ZH = "快哉帮出海的中国品牌办好海外开店所需的每一项执照、许可和登记：美国联邦、州、市三级全覆盖，每条要求都附政府官网原文，并持续保持有效。";
+// the founder approved this wording on 2026-12-19 ("Put both live"): it sells what an owner gets, and every claim is on the site
+export const DESCRIPTION = "Open your next store without the permit maze. Placetta finds every license your address needs, files the official forms on your OK and keeps them renewed.";
+export const DESCRIPTION_ZH = "出海开店，不再被执照和许可困住。快哉按门店地址梳理每一项执照和许可，用您的资料填好政府官方表格，经您确认后提交，并持续续期。";
 
 export function orgLd() {
   return {
