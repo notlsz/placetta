@@ -131,6 +131,31 @@ Marks for the "Advised by operators from" row, each from the company's own site.
 | `/logos/backers/prometheus.png` | Prometheus | https://www.prometheus.co/ (wordmark, inline SVG, copied from the page in the browser with its colour set to black) | `96562d1fce1150355ecc7994fb294b497bb9d3c2df387a4b4ca4271f7d7c7235` | brand site, one ink |
 | `/logos/backers/figure.png` | Figure | https://www.figure.ai/ (header mark, inline SVG) | `e307909155e918261f152913b2d9736c2fc5104e3d122c0cee52c0092d5a32e2` | brand site, one ink |
 
+## Recorded (2026-12-19)
+
+Alpine, ski and outdoor brands the founder named (2026-12-19), each from the brand's own site, read that day. Inline
+header marks were cut out whole; the hash is of the file as kept.
+
+| File | Brand | Source | SHA-256 of the source | How |
+| --- | --- | --- | --- | --- |
+| `/logos/brands/norrona.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black) | `c19d052d6eb5481e525fe4a5eddbba6d6c09fe63c11ed652425598c8160e063c` | brand site |
+| `/logos/brands/mammut.svg` | Mammut | https://www.mammut.com/us/en (header logo, symbol #svg-logo) | `66e720d9e56774a4309a4a21801364f97ff91ae1f76eaa33895c8f15e78be123` | brand site |
+| `/logos/brands/rab.svg` | Rab | https://rab.equipment/us/ (header, inline svg viewBox 0 0 289 77; size attributes removed) | `e011c94baf2a1566d147bae43323841df49cd758cafd32df1b71cc01a350a141` | brand site |
+| `/logos/brands/klattermusen.svg` | Klättermusen | https://www.klattermusen.com/en-us/ (header, inline svg viewBox 0 0 288 56) | `9f4b8f6756eb8a44c41d496fada363835038a736d64f8cd571bc1a739fdcd87d` | brand site |
+| `/logos/brands/andwander.svg` | and wander | https://www.andwander.com/on/demandware.static/Sites-ANDWANDER-Site/-/default/images/logo.svg | `a909cc6c902e8325461a37b5b585c396f44d4beed4b7cad20baf501d2a0979d0` | brand site |
+| `/logos/brands/goldwin.svg` | Goldwin | https://us.goldwin.global/cdn/shop/files/goldwin-logo-horizon-black.svg | `be4966c615aa7eaf457d134d56f2c0526a0e39cc45c2bc630bdcf7071ce43aa8` | brand site |
+| `/logos/brands/snowpeak.svg` | Snow Peak | https://www.snowpeak.co.jp/assets/images/common/header_logo.svg | `31715459376233998ae2805e49f847dbf59a4d5a36c1f308b84bebc26a7439c2` | brand site |
+| `/logos/brands/bogner.svg` | Bogner | https://www.bogner.com/en-us/ (header, svg.icon-logoBogner1) | `a4fa2297751dea5daec198353eec6058d7d5190f153f42b7dd5cc61543aa3a31` | brand site |
+| `/logos/brands/fusalp.svg` | Fusalp | https://fusalp.com/en-us (header, inline svg viewBox 0 0 180.96 60.66) | `28828e7b65a46a07dd17e9234034af3e978cdc81ef23db894adba69b075749fb` | brand site |
+| `/logos/brands/tonisailer.png` | Toni Sailer | https://www.tonisailer.com/cdn/shop/files/Toni-Sailer_Logo_Web_FP_pos_glow.png (width=600) | `e10f5ac87a617ff741af304ee15548dfd7d35b2a70ee3b7264c23f7410ede0ae` | brand site |
+| `/logos/brands/goldbergh.svg` | Goldbergh | https://goldbergh.com/ (header, inline svg viewBox 0 0 124 22) | `0c538741b861e447ecd1b41541d8470cde1519479995b80f1ab98cd7875db09d` | brand site |
+| `/logos/brands/kastle.svg` | Kästle | https://kaestle.com/cdn/shop/files/black-kaestle-logo.svg | `f8ce14cc1f8ee124fb407b2a5a81684a85672bd7dd8546a8c41f4a43754cfb6f` | brand site |
+| `/logos/brands/stockli.svg` | Stöckli | https://www.stoeckli.ch/ (symbol #sto-logo) | `d09977e1ea3522ab40351f5133c5f6828ea019c9e813126440f66821e1b38e22` | brand site |
+| `/logos/brands/faction.svg` | Faction | https://factionskis.com/en-us (header, inline svg viewBox 0 0 142 36) | `b884be7cd59d17a1da960153b23594f90b7b3fcc980ca65283f7e6bb590ba433` | brand site |
+| `/logos/brands/blackcrows.svg` | Black Crows | https://www.black-crows.com/ (header, svg alt Blackcrows Logo) | `7a76ef6359f335a47f4a55e9b915e797c80c56e05f4f9eca1aab6cbd8d84b1c7` | brand site |
+| `/logos/brands/jottnar.png` | Jöttnar | https://www.jottnar.com/cdn/shop/files/Jottnar_Logo_-_Black_8ef44d7c-dd29-4ea6-891f-01091a504eca.png (width=800) | `ec00bc149ff033a392ece9c7d0b5a8104668238bdaf7a66620ca2b9868969f7e` | brand site |
+| `/logos/brands/filson.svg` | Filson | https://www.filson.com/ (header, inline svg viewBox 0 0 134 32) | `4fa5f3f724531934d4f210780d5d1fac55ba36fcee6a4d4676f9a7dd07d0e8f3` | brand site |
+
 ## On the wall before 2026-12-06, source not recorded
 
 Re-source these from the brand's own site when touched, and move each to the table above.
