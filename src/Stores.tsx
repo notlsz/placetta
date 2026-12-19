@@ -689,7 +689,9 @@ export function Stores() {
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
-        {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
+        {/* a new location is a paste (the founder, Dec 19): the copy sheet opens on its address box, the store that runs best
+            already picked */}
+        {!CLASSIC_STORES && <button type="button" className="st-next" onClick={() => setSheet("replicate")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "再开一家店？粘贴地址，世界任何地方都行。" : "Opening another location? Paste the address, anywhere in the world."}</span><I.chevR /></button>}
         {/* where each country and city stands, then the map it points into (src/Standing.tsx) */}
         <Standing onOpen={setOpen} />
         {/* the map's own heading, in the same voice as "Where you stand", so its row of numbers opens a section instead of

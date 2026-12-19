@@ -47,3 +47,8 @@
   .rep-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rep-row b, .rep-row input:first-of-type, .rep-row .rep-have:first-of-type { grid-column: 1 / -1; }
 }
+/* the counts' columns are as wide as their names, so "Licenses" never breaks inside the word (Dec 19) */
+@media (min-width: 641px) {
+  .rep-tr { grid-template-columns: minmax(0, 1.5fr) repeat(2, max-content) minmax(0, 1.5fr) minmax(0, 1fr) max-content; column-gap: 16px; }
+  .rep-th span { overflow-wrap: normal; word-break: keep-all; }
+}
