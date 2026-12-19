@@ -8,6 +8,7 @@ import { TOP_CITIES } from "./topcities";
 import { PROOF } from "./proof";
 import { countyFor, losAngelesSaid, usPlace } from "./usplace";
 import { MORE_US } from "./more-us";
+import { MOBILE_FOOD_FORMS } from "./mobileFood";
 import { LA_TX_FORMS } from "./la-tx";
 import { MARKETS_US } from "./markets-us";
 import { LINES } from "./lines";
@@ -64,6 +65,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   terrace?: boolean;
   shows?: boolean;   // regular live entertainment, by its own words (live music, a band, a DJ, karaoke, comedy, a jazz bar): Los Angeles's Police Commission permit for café entertainment and shows, San Francisco's Limited Live Performance permit (liveShows, src/plan/preview.ts)
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
+  truck?: boolean;    // a food truck or cart itself, not a stall at an event: the vehicle's own health permit (src/forms/mobileFood.ts)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
   untaxed?: boolean; untaxedNY?: boolean;   // and that service is one Texas and New York don't tax (a law firm, a consultant, a realtor, a tutor), or New York alone (an accounting office: Texas taxes the bookkeeping and payroll work such offices often do): their sales tax permit leaves its plan (untaxedNeeds, src/plan/preview.ts)
@@ -620,7 +622,7 @@ export const FORMS: OfficialForm[] = [
   ...LA_TX_FORMS,
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS, ...MOBILE_FOOD_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
 FORMS.push(...VISA_FORMS, ...VISA_PORTAL_FORMS);   // the agency's own form for a visa route (src/forms/visa.ts): reference only, opened by picking a visa

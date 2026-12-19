@@ -25150,5 +25150,77 @@
   "found": true,
   "sha256": "9a55be69ffe1b314",
   "context": "earch home public place of amusement public place of amusement license overview a public place of amusement license (ppa) is required to produce, present, or conduct any type of amusement. examples include live theaters, movie theaters, nightclubs or dancing, karaoke,"
+ },
+ {
+  "id": "tx-dshs-mfv",
+  "read": "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors",
+  "quote": "Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services",
+  "checked": "2026-12-08",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "fl-dbpr-mfdv",
+  "read": "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/",
+  "quote": "There are three categories of mobile food vehicles licensed by the division",
+  "checked": "2026-12-08",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "lac-mff-permit",
+  "read": "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm",
+  "quote": "Public Health permits and inspects all mobile food facilities in Los Angeles County.",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "nyc-mfv-license",
+  "read": "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license",
+  "quote": "There is no waiting list to apply for this license.",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "nyc-mfv-permit",
+  "read": "https://nyc-business.nyc.gov/nycbusiness/description/restricted-area-permit",
+  "quote": "This permit lets you sell food from a mobile unit on private property.",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "chi-mobile-food",
+  "read": "https://www.chicago.gov/city/en/depts/bacp/supp_info/mobile_food_vendorlicenses.html",
+  "quote": "All operators must work in conjunction with a commissary or shared kitchen to store and prepare food.",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "kc-mobile-food",
+  "read": "https://cd.kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/mobile-food-business-permit",
+  "quote": "Mobile food businesses include food carts, trailers, and trucks as well as food kiosks.",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "snhd-mobile-vendor",
+  "read": "https://media.southernnevadahealthdistrict.org/download/eh/2021/plan-review/applications/snhd-application-packet-food-non-permanent.pdf",
+  "quote": "Mobile vendors that travel from place to place selling food must apply for a Mobile Vendor health permit",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
+ },
+ {
+  "id": "mc-mobile-food",
+  "read": "https://www.maricopa.gov/3977/Mobile-Food-Establishments",
+  "quote": "Mobile Food Type I, II and III are approved to operate at Farmers' Markets, Special Events, business locations",
+  "checked": "2026-12-18",
+  "method": "webfetch",
+  "found": true
  }
 ]

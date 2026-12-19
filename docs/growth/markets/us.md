@@ -49,6 +49,8 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-18: food trucks, where Placetta files itself (no partner, no licensed filer: the owner signs, Odelia prepares). The vehicle's own health permit is in the library for Texas (state, DSHS), Florida (state, DBPR), Los Angeles County, New York City (license and unit permit; street permits are waitlisted, Restricted Area ones aren't), Chicago, King County (Seattle, Bellevue), Southern Nevada (Las Vegas, Henderson) and Maricopa County (Phoenix), each quoted from the agency's page (src/forms/mobileFood.ts). 23 city guides and a business hub; Odelia's truck plans in those places now claim the permit instead of abstaining. Next: Denver, Portland, the other California counties, Atlanta, Philadelphia, DC.
+
 - 2026-12-18: availability, not a wave. European businesses entering the US can read the ten questions they ask first
   (trademark, FDA facility and prior notice, cosmetics, EIN, Form 5472, BOIR, importer of record, CPSC certificate, de
   minimis) in German, French, Greek, Italian and Spanish (/guides/de/ and the rest, scripts/guides-world.mts), each from
