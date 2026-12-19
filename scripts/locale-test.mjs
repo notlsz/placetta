@@ -36,7 +36,7 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}",
   // the forms' ["English", "中文"] pairs, an HTML template's own words, and an English sentence that names 快哉
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
-  "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
+  "How we source and check these guides", "Open your next store without the permit maze. Placetta finds every license your address needs, files the official forms on your OK and keeps them renewed. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
 // a site script's { en: "…", zh: "…" } line and its en: ["…", "…"] list (the landing's re-read note, the holiday crew's
 // name for screen readers, site/crew.js) and its L() ? "中文" : "English" choice: read as the app's are, or the 32 languages show them in English (2026-12-10)
