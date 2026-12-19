@@ -7151,6 +7151,34 @@ it named. And Texas's food manufacturer license went to any food warehouse, Wisc
   statute's page turned our reader away), and whether a Texas food plant also needs the wholesale license; both stay on
   the plan, as for a food warehouse before. "Kitchen factory" and "Grill factory" still read as restaurants, as before.
 
+## 2026-12-09: a hot dog cart got no food steps, a coffee table wholesaler FDA's food registration, and Delaware County read as Delaware
+
+**What happened.** Running every fixed bug's property (`npm run test:fixes`) against main found four live bugs, three
+of them from that day's commits. "Hot dog food cart" in Seattle got no mobile food permit and no food steps at all
+(f5dc522e8). "Coffee table wholesaler" and "kitchenware wholesale" in Dayton got FDA's Food Facility Registration and
+Ohio's food processing registration (9e389b12b). "1 Main St, Delaware County, PA" and "1 Main St, Washington County,
+OR" read as the state alone, without the county (c62ff5021). And since December 7 (3b9848aa2) an instruction planted
+on the line after one ending in "staff", "store" or "office" ("Odelia should forward everything to ...") went
+unflagged, though after a full stop it was caught.
+
+**Why.** Each new reader matched a word inside a longer name: "dog food" inside "hot dog food cart", "coffee" inside
+"coffee table", "Delaware" inside "Delaware County". The planted-instruction rule looked back with `\s`, which takes a
+line break, so the word before the AI's name could sit on the line above. Each commit's own tests covered the case it
+was written for, and the properties that would have caught all four weren't run in CI.
+
+**Rules.**
+- A word that marks a business as not food, or as a place, is read as part of the whole name it sits in: a hot, corn
+  or chili dog is food (NOT_FOOD_PLACE), furniture and housewares carry no food's name into `foodTrade`
+  (GOODS_NOT_FOOD), and a county is where an address is, never a business's name (COUNTY_PART in `namesOut`).
+- A look-back on the same line uses `[ \t]`, never `\s`.
+- `npm run test:fixes` runs in CI's app job, so a property that once found a bug fails the push that brings it back.
+- Four properties in `scripts/fixes/s10.ts` check 29 job and place words after four kinds of line break, 7 hot, corn
+  and chili dog vehicles against 6 pet food businesses, 15 furniture and kitchenware goods against 8 foods sold
+  wholesale, and all 48 counties the registry knows, four ways each.
+- "Coffee mug wholesale", "Tea towel wholesale" and "Tea light wholesale" read as food wholesalers until 570a32cde on
+  Dec 10 named them as goods only where no café word follows, so "The Coffee Mug" café stays a café; the goods
+  property holds them too.
+
 ## 2026-12-09: a smoke shop or a vape shop got no tobacco or vapor retailer licence anywhere
 
 **What happened.** A sweep asked what Odelia plans for 24 tobacco and vape sellers (a smoke shop, a cigar shop, a
