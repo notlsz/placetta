@@ -25130,5 +25130,25 @@
   "found": true,
   "sha256": "0bf2203e949462c8",
   "context": "ral law mandates that new hires be reported within 20 days of the date of hire. however, states are given the option of establishing reporting time frames that may be shorter than 20 days. you must adhere to the reporting time frame of the state to which you report. b"
+ },
+ {
+  "id": "chi-ppa",
+  "read": "https://chicago.gov/city/en/sites/chicago-business-licensing/home/publicplaceofamusement.html",
+  "quote": "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement.",
+  "checked": "2026-12-18",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a55be69ffe1b314",
+  "context": "earch home public place of amusement public place of amusement license overview a public place of amusement license (ppa) is required to produce, present, or conduct any type of amusement. examples include live theaters, movie theaters, nightclubs or dancing, karaoke,"
+ },
+ {
+  "id": "kind:chi-amusement",
+  "read": "https://chicago.gov/city/en/sites/chicago-business-licensing/home/publicplaceofamusement.html",
+  "quote": "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement.",
+  "checked": "2026-12-18",
+  "method": "curl",
+  "found": true,
+  "sha256": "9a55be69ffe1b314",
+  "context": "earch home public place of amusement public place of amusement license overview a public place of amusement license (ppa) is required to produce, present, or conduct any type of amusement. examples include live theaters, movie theaters, nightclubs or dancing, karaoke,"
  }
 ]
