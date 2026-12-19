@@ -14202,3 +14202,12 @@ pages a change touched; no run had touched a Houston guide since the step's word
 - Text that quotes an agency (an address, a link, a form number) may hold a word longer than a phone's line: a step's
   text and a card's text wrap anywhere (`overflow-wrap:anywhere`, `scripts/guides.css`).
 - A change to a guide's words runs the fit check on a page of each city it reaches, at 375, 768 and 1280.
+
+## 2026-12-19: a longer line under the hero's box moved the landing as it loaded
+What broke: twice in one day the push stopped on `test:site-links`: the note under the hero's box was lengthened ("Free
+to start, no card. Nothing filed or paid without your approval"), it fit on one line in the fallback font and wrapped
+to two when the webfont arrived, pushing the logo row and the demo down 21px at 1280.
+Why: copy was changed and checked in a screenshot taken after the fonts had loaded, where the second line looks fine.
+Rule: a line in the first screen stays on one line at every width in both fonts, or its box reserves the height it
+will take. After changing first-screen copy, measure the line's height at 375, 768, 1024, 1280 and 1440 in each
+language before pushing; `test:site-links` measures the shift.
