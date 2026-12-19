@@ -1046,3 +1046,22 @@ html .page.home.simple-home > section.dtn h2, html .page.home.simple-home > sect
 @media (max-width: 640px) { .page.stores-page .sd-l { padding: 4px 16px 8px; border-radius: 20px; } }
 .page.stores-page .store-rows .store-row.plain .sr-tx { align-self: start; } .page.stores-page .store-rows .store-row.plain { grid-template-rows: 20px auto; align-content: start; }
 .page.stores-page .store-rows .store-row + .store-row { margin-top: 0; }
+
+/* The other signed-in screens, Dec 19, 2026 (the founder: each screen after login at 9.5 beside Anthropic and OpenAI).
+   One card language everywhere: white, a soft lift, no drawn edge, 20 to 24px corners. */
+/* Odelia: the job she's on sits on the same lifted card as Home's tiles */
+html body .panel.full .turn .job.compact, html body .page.odelia .panel .job.compact { border: 0; border-radius: 22px; box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22) !important; padding: 16px 20px; }
+/* Find licenses: the three things it gives back are three resting tiles, not a numbered list (they aren't steps) */
+.page .fd-empty { gap: 12px; }
+.page .fd-empty > li { padding: 18px 20px; border-radius: 22px; background: rgba(var(--e), .035); }
+.page .fd-empty > li > span:first-child { display: none; }
+.page .fd-empty > li > b { margin-top: 0; }
+/* Finances: the illustration cards stay inside the screen, clear of its top edge */
+@media (min-width: 900px) { .fin-intro .fin-float { top: 28px; left: 8px; right: 16px; } }
+/* Settings: each section's rows on one white card under its heading, the way ChatGPT and Claude group theirs */
+.page .set-cat .sg-list { padding: 4px 20px; border-radius: 20px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 8px 24px -16px rgba(var(--e), .18); }
+.page .set-cat .sg > h2 { margin-bottom: 10px; }
+.page .set-cat .sg + .sg { margin-top: 36px; }
+@media (max-width: 640px) { .page .set-cat .sg-list { padding: 2px 16px; border-radius: 18px; } .page .fd-empty > li { padding: 14px 16px; border-radius: 18px; } }
+/* Settings on a phone: the sections are one white list, as iOS and the ChatGPT app set theirs */
+@media (max-width: 640px) { .page .set-grid .set-nav { padding: 4px 16px; border-radius: 20px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 8px 24px -16px rgba(var(--e), .18); } }
