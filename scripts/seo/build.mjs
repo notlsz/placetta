@@ -93,8 +93,8 @@ const webPageLd = ({ path, title, desc, type = "WebPage", d, extra = {} }) => ({
   inLanguage: "en", isPartOf: { "@id": SITE_ID }, publisher: PUB, about: { "@id": ORG_ID }, ...(d ? { datePublished: d.p, dateModified: d.d } : {}), ...extra });
 
 /* ------------------------------------------------------------ the landing page */
-// Yandex and Shenma verify site ownership from these tags on the home page (and from site/yandex_b30aae3dfaf7f2ba.html) (Dec 2026)
-const YANDEX = '<meta name="yandex-verification" content="b30aae3dfaf7f2ba">\n<meta name="shenma-site-verification" content="bf979d1152f84e0f6407d07c688f563b_1797628791">';
+// Yandex, Shenma and Sogou verify site ownership from these tags on the home page (and from site/yandex_b30aae3dfaf7f2ba.html) (Dec 2026)
+const YANDEX = '<meta name="yandex-verification" content="b30aae3dfaf7f2ba">\n<meta name="shenma-site-verification" content="bf979d1152f84e0f6407d07c688f563b_1797628791">\n<meta name="sogou_site_verification" content="jCIwwRaHzw">';
 const LANDING = "site/index.html", LANDING_JS = "site/landing.js", LANDING_CSS = "site/landing.css", CREW_JS = "site/crew.js";
 let landing = read(LANDING);
 // the page's script and stylesheet are files of their own (land9, Oct 29), shared by /, /zh and /more.html
