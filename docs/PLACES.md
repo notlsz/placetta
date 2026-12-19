@@ -60,9 +60,10 @@ orientation, as its own footnote says.
 
 Added 2026-12-19 (the founder: "add photos for different cities too, high resolution ones"). The city card on the
 Stores map shows the lead picture of the city's English Wikipedia article (`src/cityPhoto.ts`), 960 pixels wide with
-1.5x and 2x versions for sharp screens, credited under it with its author and license and linked to its Commons page.
-Only a free file on Wikimedia Commons is shown (CC or public domain); an article that isn't about the city, a
-non-free file, a drawing or a map brings no photo, and no photo is better than a wrong one. Wikipedia can't be reached
+1.5x and 2x versions for sharp screens. The founder asked for copyright-free photos with no credit under them, so only a
+file on Wikimedia Commons in the public domain or under CC0 is shown (neither asks for a credit); a CC BY or CC BY-SA
+photo, which would need its author named, is passed over, as are an article that isn't about the city, a drawing and a
+map. Many cities lead with a CC BY-SA photo and so have none: no photo is better than a wrong or uncredited one. Wikipedia can't be reached
 from mainland China, so the card has none there. Tests: `npm run test:map`, on Wikipedia's answers as given.
 
 ## How it is read

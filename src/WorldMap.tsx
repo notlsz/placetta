@@ -527,7 +527,6 @@ function PlaceCard({ city, region, best, near, onCopy }: { city: MapCity; region
     {shot && (
       <figure className="wm-photo">
         <img src={shot.src} srcSet={shot.srcSet} width={shot.width} height={shot.height} alt={zh ? `${city[0]}的照片` : `${city[0]}`} decoding="async" onLoad={e => e.currentTarget.classList.add("in")} />
-        <figcaption><a href={shot.file || shot.page} target="_blank" rel="noopener noreferrer">{zh ? `照片：${shot.artist}，${shot.license}，维基共享资源` : `Photo: ${shot.artist}, ${shot.license}, Wikimedia Commons`}</a></figcaption>
       </figure>
     )}
     <LocalLine city={city} />

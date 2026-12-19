@@ -1,8 +1,9 @@
 /* A photo of any city, for the Stores map's city card (the founder, Dec 19: "add photos for different cities too, high
-   resolution ones"). From Wikipedia's article on the city: its lead picture, only when it's a free file on Wikimedia
-   Commons (pilicense=free), with its author and license read from the file itself and shown under it, as CC BY and
-   CC BY-SA ask. No photo is better than a wrong one: the article found must be named for the city, and a drawing, a
-   map or a flag (anything that isn't a photograph) is passed over.
+   resolution ones", then "use free copyright free photos online" and "dont add credits"). From Wikipedia's article on
+   the city: its lead picture, only when the file on Wikimedia Commons is in the public domain or under CC0, the two
+   that ask for no credit, so the card shows none. A photo under CC BY or CC BY-SA would need its author named under it:
+   those are passed over, and the city has no photo. No photo is better than a wrong one: the article found must be
+   named for the city, and a drawing, a map or a flag (anything that isn't a photograph) is passed over.
 
    Two calls, both to en.wikipedia.org (the app's connect-src allows it; the picture comes from thumb.wikimedia.org or
    upload.wikimedia.org, which img-src allows), made only when a city's card opens, and kept for the visit. The person's browser makes them,
@@ -49,8 +50,8 @@ async function find(city: string, country: string, region?: string): Promise<Cit
     const p = f.query?.pages?.[0], ii = p?.imageinfo?.[0], m = ii?.extmetadata ?? {};
     if (!ii?.thumburl || p?.imagerepository !== "shared" || !/^image\/(jpeg|webp|png)$/.test(ii.mime ?? "")) return null;
     const license = text(m.LicenseShortName?.value);
-    // a free license the credit line can name, nothing else
-    if (!/^(cc|public domain|pd)/i.test(license)) return null;
+    // free of copyright: the public domain or CC0, which ask for no credit; anything else isn't shown
+    if (!/^(public domain|pd\b|pd-|cc0|cc-zero)/i.test(license)) return null;
     if (/\b(maps?|flags?|coats? of arms|logos?|diagrams?|seals?)\b/i.test(text(m.Categories?.value).replace(/\|/g, " ")) && !/photograph/i.test(text(m.Categories?.value))) return null;
     const artist = text(m.Artist?.value) || text(m.Credit?.value) || "Unknown author";
     const r = ii.responsiveUrls ?? {};

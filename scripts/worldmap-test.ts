@@ -118,7 +118,7 @@ console.log("\n# World map: a city's photo, from Wikipedia's answers as given (s
     thumburl: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Austin.jpg/960px-Austin.jpg", thumbwidth: 960, thumbheight: 640, mime: o.mime ?? "image/jpeg",
     responsiveUrls: { "1.5": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Austin.jpg/1440px-Austin.jpg", "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Austin.jpg/1920px-Austin.jpg" },
     descriptionurl: "https://commons.wikimedia.org/wiki/File:Austin.jpg",
-    extmetadata: { Artist: { value: "<a href=\"//commons.wikimedia.org/wiki/User:Someone\">Someone</a>" }, LicenseShortName: { value: o.license ?? "CC BY-SA 4.0" }, LicenseUrl: { value: "https://creativecommons.org/licenses/by-sa/4.0" }, Categories: { value: o.cats ?? "Skylines of Austin, Texas|Lady Bird Lake" } },
+    extmetadata: { Artist: { value: "<a href=\"//commons.wikimedia.org/wiki/User:Someone\">Someone</a>" }, LicenseShortName: { value: o.license ?? "CC0" }, LicenseUrl: { value: "https://creativecommons.org/licenses/by-sa/4.0" }, Categories: { value: o.cats ?? "Skylines of Austin, Texas|Lady Bird Lake" } },
   }] }] } });
   const run = async (city: string, s: unknown, i: unknown) => {
     const real = globalThis.fetch;
@@ -127,7 +127,8 @@ console.log("\n# World map: a city's photo, from Wikipedia's answers as given (s
   };
   const good = await run("Austin", search("Austin, Texas", "Austin.jpg"), info());
   ok(!!good && good.src.startsWith("https://thumb.wikimedia.org/") && /1\.5x/.test(good.srcSet) && /2x$/.test(good.srcSet), "a photo: Wikimedia's standard width, with sharper ones for high-density screens", good);
-  ok(good?.artist === "Someone" && good.license === "CC BY-SA 4.0" && /commons\.wikimedia\.org\/wiki\/File:/.test(good.file), "its author without markup, its license and its file page, for the credit line", good);
+  ok(good?.license === "CC0" && !!(await run("Boise", search("Boise, Idaho", "Boise.jpg"), info({ license: "Public domain" }))), "a CC0 or public-domain photo is shown: neither asks for a credit, and the card shows none", good);
+  ok(await run("Houston", search("Houston", "Houston.jpg"), info({ license: "CC BY-SA 4.0" })) === null && await run("Dallas", search("Dallas", "Dallas.jpg"), info({ license: "CC BY 2.0" })) === null, "a photo whose license asks for its author's name (CC BY, CC BY-SA) isn't shown, since the card carries no credit");
   ok(await run("Chengdu", search("Sichuan University", "Gate_of_scu.jpg"), info()) === null, "an article about something else (the university) brings no photo");
   ok(await run("Lagos", search("Lagos", "Lagos.jpg"), info({ license: "Fair use" })) === null, "a file that isn't freely licensed brings no photo");
   ok(await run("Reykjavik", search("Reykjavík", "Reykjavik.jpg"), info({ repo: "local" })) === null, "a file kept only on English Wikipedia (not Commons) brings no photo");
