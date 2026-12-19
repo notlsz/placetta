@@ -83,7 +83,7 @@ html[lang^="zh"] .hero h1,html[lang^="zh"] .sec,html[lang^="zh"] .city-h b{lette
 .step h2 a:hover,.cards h3 a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .by{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0 0 12px;font-size:14px;color:var(--ink2)}
 .by span{color:var(--muted)}
-.step>p,.cards p{margin:0 0 12px;color:var(--ink)}
+.step>p,.cards p{margin:0 0 12px;color:var(--ink);overflow-wrap:anywhere}
 .facts{display:flex;flex-wrap:wrap;gap:10px 32px;margin:18px 0 0;font-size:14px}
 .facts div{display:grid;gap:2px;min-width:90px;max-width:100%}
 .facts dt{color:var(--muted);font-size:12.5px}
