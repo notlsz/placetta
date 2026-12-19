@@ -742,6 +742,16 @@ const GOV = {
       src: "Source: your plan review checklist",
       rep: "Monday report", repSay: "Most missed this week: the make and model of each unit on the equipment list.",
       repAlt: "Illustration: City Hall, with this week's Monday report rising over it, the three reasons most missed standing out as bars and last week's reports stacked behind." },
+    // ways to buy (the founder, 2026-12-19: "make it easiest for gov to buy and procure, underneath their budget also have
+    // options"; after openai.com/solutions/industries/government's "how to buy"). Each option is its own scope, never one
+    // job cut into pieces to stay under a limit (FAR 13.003 forbids that). Limits quoted: the federal micro-purchase
+    // threshold, $15,000 since 2025-10-01 (FAR 2.101, acquisition.gov "Threshold Changes"), with the purchase card the
+    // preferred way to pay (FAR 13.201); San Francisco's $20,000 (sf.gov, Chapter 21). Never free.
+    buy: { h: "Ways to buy.", h2: "Each one fits under a direct-purchase limit.",
+      p: "Pay by purchasing card or invoice. We send a written quote, a W-9 and your vendor forms, and nothing renews on its own. Working to a smaller limit? Tell us, and we'll scope the pilot to fit it.",
+      items: [["$2,500", "Page review", "Two weeks, one permit type. We read every checklist, form and fee page you publish and show you where they disagree.", ["Payable by purchasing card", "A written report your team keeps"]],
+        ["$9,500", "90-day pilot", "Pre-checks and applicant help for one permit type. Half the fee is due only if returns fall below your baseline.", ["Under the federal $15,000 micro-purchase limit", "Under San Francisco's $20,000 limit for direct purchases"]],
+        ["Quoted", "After the pilot", "More permit types, priced from your pilot's results and bought your usual way: a direct contract, or a bid we answer.", ["You see the results before you decide", "Backed by up to $1 million in credits"]]] },
     offer: { h: "A pilot priced on results",
       p: "A 90-day pilot for one permit type at $9,500, under San Francisco's $20,000 limit for buying general services directly. Half is due only if returns fall below your baseline, measured from your own records.",
       b2: "Read the FAQ", stats: [["$4,750", "at kickoff"], ["$4,750", "at day 90, only if returns fall"]], map: "Map of the United States" },
@@ -764,7 +774,7 @@ const GOV = {
         ["What data do you keep?", "Counts and reasons for your weekly report. Applicants' documents stay theirs unless they choose to share them. We never sell data or use it to train AI models."],
         ["Is it accessible?", "An outside accessibility audit against WCAG 2.1 AA hasn't been done yet. Ask us for its status before you sign."],
         ["What if she gets something wrong?", "Tell us and we fix it for every applicant after. Your team can email ours directly for the whole pilot."]]],
-      ["3. Pricing and procurement", [["How do we buy it?", "Directly, in most cities. The pilot is $9,500 at most, under San Francisco's $20,000 limit for general services bought after three quotes. We'll send a written quote and complete your vendor forms."],
+      ["3. Pricing and procurement", [["How do we buy it?", "Directly, in most cities, by purchasing card or invoice. A page review is $2,500 and the pilot $9,500, under the federal $15,000 micro-purchase limit and San Francisco's $20,000 limit for general services. We'll send a written quote, a W-9 and your vendor forms."],
         ["What happens after 90 days?", "The pilot ends. You see the results against your baseline first, then decide whether to continue. Nothing renews on its own."],
         ["What do you need from us?", "Links to your checklists and forms, last year's return rate for the permit type, and about an hour a week."],
         ["What does the $1 million cover?", "If Odelia falls short of what your office paid for, we fund your usage with service credits until she delivers, up to $1 million. Credits pay for Placetta's services; they aren't cash. What counts as falling short is written into your agreement and measured from your own records."]]]] },
@@ -829,6 +839,11 @@ const GOV = {
       src: "出处：您的图纸审查清单",
       rep: "周一报告", repSay: "本周最常缺：设备清单上每台设备的品牌和型号。",
       repAlt: "示意图：市政厅上方浮起本周的周一报告，三项最常缺的内容以柱形显示，之前几周的报告叠在后面。" },
+    buy: { h: "采购方式。", h2: "每一种都在直接采购上限之内。",
+      p: "可用政府采购卡或发票付款。我们提供书面报价、W-9 表和您的供应商表格，不会自动续约。如果您的上限更低，告诉我们，我们会按上限调整试点范围。",
+      items: [["2,500 美元", "页面审查", "两周，一种许可类型。我们通读您公布的每一份清单、表格和收费页面，指出它们相互矛盾的地方。", ["可用采购卡支付", "一份您团队留存的书面报告"]],
+        ["9,500 美元", "90 天试点", "为一种许可类型提供提交前检查和申请人答疑。一半费用只有在退件率低于您的基线时才需支付。", ["低于联邦 15,000 美元小额采购上限", "低于旧金山 20,000 美元直接采购上限"]],
+        ["按报价", "试点之后", "增加更多许可类型，按试点结果定价，用您惯常的方式采购：直接签约，或由我们参与投标。", ["先看结果，再做决定", "最高 100 万美元服务抵扣额度作保障"]]] },
     offer: { h: "按结果定价的试点",
       p: "一种许可类型的 90 天试点，价格 9,500 美元，低于旧金山直接采购一般服务的 20,000 美元上限。一半费用只有在退件率低于您的基线时才需支付，基线取自您自己的记录。",
       b2: "查看常见问题", stats: [["4,750 美元", "启动时支付"], ["4,750 美元", "第 90 天，仅在退件减少时支付"]], map: "美国地图" },
@@ -851,7 +866,7 @@ const GOV = {
         ["你们保留哪些数据？", "每周报告所需的数量和原因。申请人的文件归申请人所有，除非他们选择分享。我们绝不出售数据，也绝不用它训练 AI 模型。"],
         ["是否无障碍？", "尚未进行外部 WCAG 2.1 AA 无障碍审计。签约前请向我们询问最新进展。"],
         ["如果她出错怎么办？", "告诉我们，我们会为之后的每一位申请人改正。整个试点期间，您的团队可以直接发邮件给我们的团队。"]]],
-      ["3. 价格与采购", [["怎么采购？", "大多数城市可以直接采购。试点最多 9,500 美元，低于旧金山询价三家后直接采购一般服务的 20,000 美元上限。我们会提供书面报价，并填写您的供应商表格。"],
+      ["3. 价格与采购", [["怎么采购？", "大多数城市可以直接采购，用采购卡或发票付款。页面审查 2,500 美元，试点 9,500 美元，都低于联邦 15,000 美元小额采购上限和旧金山一般服务 20,000 美元的直接采购上限。我们会提供书面报价、W-9 表，并填写您的供应商表格。"],
         ["90 天之后呢？", "试点结束。您先看到与基线对比的结果，再决定是否继续。不会自动续约。"],
         ["需要我们做什么？", "提供清单和表格的链接、该许可类型去年的退件率，以及每周约一小时。"],
         ["100 万美元承担的是什么？", "如果 Odelia 交付的成果低于您所支付的费用，我们将以服务额度承担您的使用费用，直到她做到为止，最高 100 万美元。服务额度用于抵扣快哉的服务，不是现金。怎样算没有做到，会写进您的协议，并以您自己的记录衡量。"]]]] },
@@ -876,7 +891,7 @@ const GOV = {
    closing line) are still written below: GOV_FULL = true brings them back. The questions the page shows are the
    questions its structured data lists (govFaq), never more. */
 const GOV_FULL = false;
-const GOV_SHORT = ["hero", "answers", "trio", "why", "quotes", "faq", "form"];
+const GOV_SHORT = ["hero", "answers", "trio", "whybuy", "quotes", "faq", "form"];
 // eight officials on the short page, two rows of four: four who run permits in the United States, where the pilot is
 // sold, Dubai's permits agency, and
 // the ministers of the United Kingdom, France and Germany (the founder, 2026-12-19)
@@ -899,6 +914,14 @@ const govBody = l => {
   const quick = `<form class="gv-quick" data-gov-quick novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}"><label><span class="gv-sr">${g.quick.label}</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="${g.quick.ph}" required></label><button class="gv-btn" type="submit">${g.quick.btn}</button><p class="gv-status" role="status" aria-live="polite"></p></form>`;
   const ctas = to => `<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id(to)}">${to === "how" ? s.how : g.offer.b2}</a></div>`;
   const quote = i => { const [flag, url, words, who, ql = "en"] = GOV_Q[i]; return `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="${ql}" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`; };
+  // ways to buy: its own part on the long page; on the short one it closes the "Why Placetta" part (seven parts at most)
+  const buyIn = `<div class="gv-w gv-buyw">
+<div class="gv-head"><h2>${g.buy.h} <span class="m">${g.buy.h2}</span></h2><p class="gv-sub">${g.buy.p}</p></div>
+<ol class="gv-three gv-buy">
+${each(g.buy.items, ([price, t, p, lines]) => `<li class="gv-st"><p class="gv-price">${price}</p><h3>${t}</h3><p>${p}</p><ul>${lines.map(x => `<li>${GV_OK}<span>${x}</span></li>`).join("")}</ul></li>`)}
+</ol>
+${ctas("faq")}
+</div>`;
   const sec = {
     hero: `<section class="gv-hero"><div class="gv-w gv-hero-in">
 <div class="gv-hero-tx">
@@ -913,6 +936,7 @@ ${quick}
 </div></section>`,
     answers: `<section class="gv-sec gv-answers"><div class="gv-w">
 <ul class="gv-ans">
+
 ${each(g.ans, ([k, t, p]) => `<li class="gv-an"><p class="gv-when">${k}</p><h2>${t}</h2><p>${p}</p></li>`)}
 </ul>
 </div></section>`,
@@ -949,6 +973,7 @@ ${each(g.why.items, ([t, p]) => `<li><h3>${t}</h3><p>${p}</p></li>`)}
 ${ctas("faq")}
 </div>
 </div></section>`,
+    buy: `<section class="gv-sec" id="${id("buy")}">${buyIn}</section>`,
     steps: `<section class="gv-sec" id="${id("steps")}"><div class="gv-w">
 <div class="gv-head"><h2>${g.s2.h} <span class="m">${g.s2.h2}</span></h2></div>
 <ol class="gv-three">
@@ -1011,7 +1036,7 @@ ${GOV_FULL ? field("phone", "tel", "tel", 0) + "\n" : ""}${field("place", "text"
 <div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="mailto:support@placetta.com?subject=Government%20pilot">${g.end.mail}</a></div>
 </div></section>`,
   };
-  return (GOV_FULL ? ["hero", "answers", "how", "why", "offer", "steps", "services", "roles", "security", "quotes", "faq", "form", "end"] : GOV_SHORT).map(k => sec[k]).join("\n");
+  return (GOV_FULL ? ["hero", "answers", "how", "why", "offer", "buy", "steps", "services", "roles", "security", "quotes", "faq", "form", "end"] : GOV_SHORT).map(k => k === "whybuy" ? sec.why.replace(/<\/section>$/, buyIn.replace('class="gv-w gv-buyw"', `class="gv-w gv-buyw" id="${id("buy")}"`) + "</section>") : sec[k]).join("\n");
 };
 infoPage({
   file: "site/government.html", path: "/government.html", title: "AI services for permit offices", titleZh: "面向许可部门的 AI 服务", type: "WebPage",
