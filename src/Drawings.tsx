@@ -49,3 +49,40 @@ export function DrawDrag({ size = 44 }: { size?: number }) {
     </svg>
   );
 }
+
+/* The map's buildings (the founder, Dec 19: "little buildings designed and drawn like anthropic instead of dots on the
+   map for locations. use one single color, different color for different companies"). One ink line, one solid fill,
+   the company's own color: a shop front for a store, a sawtooth roof for a supplier's works, a tower for a customer.
+   A store still being opened is the same shop, paler and drawn in a dashed line: not built yet. */
+export type BuildingKind = "store" | "supplier" | "customer";
+export function Building({ kind, color, opening }: { kind: BuildingKind; color: string; opening?: boolean }) {
+  const line = { fill: "none", stroke: "var(--ink)", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+  // not built yet: the same color, paler, in a dashed line
+  const dash = opening ? { strokeDasharray: "1.6 3" } : {};
+  if (opening) color = `color-mix(in srgb, ${color} 45%, var(--card))`;
+  if (kind === "supplier") return (
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" className="bld" {...line}>
+      <path d="M4 27.5V15l6.5-4.2V15l6.5-4.2V15l6.5-4.2V27.5z" fill={color} {...dash} />
+      <path d="M24 27.5V6.5c0-.8.6-1.3 1.3-1.3h1.4c.7 0 1.3.5 1.3 1.3v21" fill={color} {...dash} />
+      <path d="M8 21h3.5M14.5 21H18" />
+      <path d="M2.5 27.6h27" />
+    </svg>
+  );
+  if (kind === "customer") return (
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" className="bld" {...line}>
+      <path d="M9.5 27.5V6.8c0-1 .7-1.7 1.6-1.8 3.4-.4 6.6-.4 9.9 0 .9.1 1.5.8 1.5 1.8v20.7z" fill={color} {...dash} />
+      <path d="M13.5 10.5h1.5M17.2 10.5h1.5M13.5 15h1.5M17.2 15h1.5M13.5 19.5h1.5M17.2 19.5h1.5" />
+      <path d="M14.5 27.5v-3.6c0-.5.4-.9.9-.9h1.4c.5 0 .9.4.9.9v3.6" fill="var(--card)" />
+      <path d="M6 27.6h20" />
+    </svg>
+  );
+  return (
+    <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" className="bld" {...line}>
+      <path d="M6.5 15.5c.2 4 .2 8 .1 12h19c-.1-4-.1-8 .1-12" fill={color} {...dash} />
+      <path d="M4.5 15.2c.5-3.2 1.4-5.4 2.7-6 5.6-.6 12-.6 17.6 0 1.3.6 2.2 2.8 2.7 6-2.3 1.5-4.6 1.5-7 0-2.3 1.5-4.7 1.5-7 0-2.3 1.5-4.7 1.5-7 0-.7.4-1.5.6-2.3.6" fill="var(--card)" />
+      <path d="M12.5 27.5v-5.6c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2v5.6" fill="var(--card)" />
+      <path d="M20.5 20.5h2" />
+      <path d="M3 27.6h26" />
+    </svg>
+  );
+}

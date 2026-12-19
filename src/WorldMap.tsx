@@ -14,7 +14,8 @@ import { CONFLICTS, EMBARGO, type Conflict } from "./geo/world";
 import { NEAR_KM, relevantWorld } from "./geo/relevant";
 import { anyCountry, countryNamed } from "./geo/allCountries";
 import { feesSay, replicate, COVERAGE_SAY } from "./replicate";
-import { DrawDrag, DrawPin } from "./Drawings";
+import { Building, DrawDrag, DrawPin } from "./Drawings";
+import { companyColors } from "./companyColors";
 import { STORE_DRAG, dragging, setDragging, touchPick, type StoreDragDetail } from "./storeDrag";
 import "./worldmap.css";
 
@@ -160,6 +161,9 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
   const cities = () => (db ? Promise.resolve(db) : loadCities().then(d => { setDb(d); return d; }));
   // the store that runs best is the one a new place is planned like: the first open one, else the first
   const best = stores.find(s => s.stage === "open") ?? stores[0];
+  // the business's own buildings share one color; each supplier and customer company has its own (src/Drawings.tsx)
+  const colors = useMemo(() => companyColors(ws.business.en, trade.filter(t => t.kind !== "shipment").map(t => t.name.en)), [ws.business.en, trade]);
+  const ownColor = colors.get(ws.business.en)!, colorOf = (name: string) => colors.get(name) ?? ownColor;
   const [on, setOn] = useState<Record<Layer, boolean>>({ stores: true, trade: true, embargo: true, conflict: true });
   /* a dot is the same size on every screen: the drawing is 1000 units wide whatever the frame's width, so the pattern
      is scaled by units per pixel (and back by the zoom) */
@@ -312,6 +316,14 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
             {US_STATES.map(([code, en, zhName]) => <option key={code} value={code}>{zh ? zhName : en}</option>)}
           </Select></label>
       )}
+      {/* which color is which company: the business's own first, then each supplier and customer it trades with */}
+      {on.trade && trade.some(t => t.kind !== "shipment") && (
+        <ul className="wm-co" aria-label={zh ? "公司颜色" : "Companies by color"}>
+          {[{ name: ws.business, color: ownColor }, ...[...new Map(trade.filter(t => t.kind !== "shipment").map(t => [t.name.en, t])).values()].map(t => ({ name: t.name, color: colorOf(t.name.en) }))].slice(0, 8).map(c => (
+            <li key={c.name.en}><i style={{ background: c.color }} aria-hidden="true" />{b(c.name)}</li>
+          ))}
+        </ul>
+      )}
       {onCopy && stores.length > 0 && <p className="wm-hint"><DrawDrag size={34} /><span>{zh ? "把门店拖到地图上任何地方，就能在那里照样开一家；点任何城市，看在那里开店需要什么。" : "Drag a store anywhere on the map to open one like it there. Tap any city to see what it would take."}</span></p>}
       <div className="wm-body">
       <div className={"wm-frame" + (hover ? " dropping" : "")} ref={frame} data-surface=""
@@ -346,7 +358,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
           <button key={c.id} type="button" className={"wm-m m-conflict" + (whyWar(c.id) ? " mine" : "") + (c.worsening ? " worse" : "") + (sel?.kind === "conflict" && sel.id === c.id ? " on" : "")} style={{ ...spot(c), animationDelay: `${n * 60}ms` }} onClick={() => openWar(c)} aria-label={b(c.name)}><i aria-hidden="true" /></button>
         ))}
         {on.trade && tradeAt.filter(x => x.t.kind !== "shipment" && inFrame(x.at)).map(x => (
-          <button key={x.t.id} type="button" className={"wm-m m-" + x.t.kind + (sel?.kind === "trade" && sel.item.id === x.t.id ? " on" : "")} style={spot(x.at)} onClick={() => { goTo(x.at.cc); setSel({ kind: "trade", at: x.at, item: x.t }); }} aria-label={b(x.t.name)}><i aria-hidden="true" /></button>
+          <button key={x.t.id} type="button" className={"wm-m m-bld m-" + x.t.kind + (sel?.kind === "trade" && sel.item.id === x.t.id ? " on" : "")} style={spot(x.at)} onClick={() => { goTo(x.at.cc); setSel({ kind: "trade", at: x.at, item: x.t }); }} aria-label={b(x.t.name)}><Building kind={x.t.kind === "customer" ? "customer" : "supplier"} color={colorOf(x.t.name.en)} /></button>
         ))}
         {on.trade && routes.map(r => { const p = r.arc.point(r.t.progress ?? 0); return inFrame(p) && (
           <button key={r.t.id} type="button" className={"wm-m m-ship" + (sel?.kind === "trade" && sel.item.id === r.t.id ? " on" : "")} style={spot(p)} onClick={() => setSel({ kind: "trade", at: { ...p, cc: "" }, item: r.t })} aria-label={b(r.t.name)}><i aria-hidden="true" /></button>
@@ -357,9 +369,9 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
           const state = worstOf(m.items.map(x => storeState(x.s, ws, today)));
           return (
             <button key={`${m.at.lat},${m.at.lng}`} type="button" draggable={!!onCopy} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, m.items[0].s.id); e.dataTransfer.effectAllowed = "copy"; setDragging(m.items[0].s.id); }} onDragEnd={() => { setDragging(null); setHover(null); }}
-              onTouchStart={onCopy ? e => touchPick(e, m.items[0].s.id, b(m.items[0].s.name)) : undefined} className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
+              onTouchStart={onCopy ? e => touchPick(e, m.items[0].s.id, b(m.items[0].s.name)) : undefined} className={"wm-m m-store m-bld" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
               onClick={() => { goTo(m.at.cc); setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) }); }} aria-label={label}>
-              <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{city ?? label}</span>}
+              <Building kind="store" color={ownColor} opening={opening && m.items.every(x => x.s.stage !== "open")} />{state === "needs" && <i className="bld-dot" aria-hidden="true" />}{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{city ?? label}</span>}
             </button>
           );
         })}

@@ -191,3 +191,21 @@ html.carrying, html.carrying * { -webkit-user-select: none; user-select: none; }
 .store-rows .store-row[draggable="true"], .wm-m.m-store { -webkit-touch-callout: none; }
 .wm-state-top { flex-direction: row; margin: 0 0 12px; } .wm-state-top select { min-width: min(100%, 280px); }
 .wm .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Buildings in place of dots (Dec 19): each stands on its point (its ground line at the place), the size of a word, in
+   its company's one color; the one picked stands a little taller on a soft shadow. A store that waits on the owner
+   wears a small amber dot at its corner. */
+.wm-m.m-bld .bld { display: block; translate: 0 -11px; transition: scale .18s cubic-bezier(.2, .7, .2, 1); transform-origin: 50% 100%; filter: drop-shadow(0 1px 0 var(--card)); }
+.wm-m.m-bld::after { content: ""; position: absolute; left: 50%; top: 50%; width: 22px; height: 6px; margin: 2px 0 0 -11px; border-radius: 50%; background: rgba(var(--e), .14); z-index: -1; }
+.wm-m.m-bld:hover .bld, .wm-m.m-bld:focus-visible .bld { scale: 1.12; }
+.wm-m.m-bld.on .bld { scale: 1.2; }
+.wm-m.m-bld.on::after { background: rgba(var(--e), .24); }
+.wm-m.m-bld:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: -2px; border-radius: 12px; }
+.wm-m.m-bld i.bld-dot { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -24px 0 0 6px; border-radius: 50%; background: var(--warm-dot, #E8741C); box-shadow: 0 0 0 2px var(--card); border: 0; }
+.wm-m.m-bld b { top: calc(50% - 8px); }
+.wm-m.m-bld span { top: calc(50% - 8px); }
+.wm-layers .l-stores i { width: 10px; height: 10px; border-radius: 2px; background: #6A9BCC; box-shadow: inset 0 0 0 1.5px var(--ink); }
+@media (prefers-reduced-motion: reduce) { .wm-m.m-bld .bld { transition: none; } }
+.wm-co { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 10px; padding: 0; list-style: none; font-size: 13px; line-height: 18px; color: var(--ink2); }
+.wm-co li { display: inline-flex; align-items: center; gap: 7px; }
+.wm-co i { flex: none; width: 11px; height: 11px; border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--ink); }
