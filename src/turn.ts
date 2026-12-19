@@ -235,6 +235,19 @@ export const GROUP_SAID: Record<LedgerGroup, Bi> = {
   agency: B("With the agency", "机构审核中"), done: B("Approved", "已批准"),
 };
 const GROUP_ORDER: LedgerGroup[] = ["you", "waiting", "odelia", "agency", "done"];
+/** The five places a license can be, from done to the owner's own turn: the order of the bar over the Licenses page
+ *  (src/LicenseLedger.tsx) and of the counts under it. The words are the status column's own. */
+export const LEDGER_KEYS: { g: LedgerGroup; en: string; zh: string }[] = [
+  { g: "done", en: "Approved", zh: "已批准" }, { g: "agency", en: "With the agency", zh: "机构审核中" }, { g: "odelia", en: "Odelia is on it", zh: "Odelia 正在办理" },
+  { g: "waiting", en: "Waiting", zh: "等待中" }, { g: "you", en: "Needs you", zh: "需要您处理" },
+];
+/** How many licenses are in each place: a license with two steps of the owner's is still one license. */
+export function ledgerCounts(rows: Pick<LedgerRow, "group" | "app">[]): Record<LedgerGroup, number> {
+  const seen: Record<LedgerGroup, Set<string>> = { you: new Set(), waiting: new Set(), odelia: new Set(), agency: new Set(), done: new Set() };
+  for (const r of rows) seen[r.group].add(r.app.id);
+  return { you: seen.you.size, waiting: seen.waiting.size, odelia: seen.odelia.size, agency: seen.agency.size, done: seen.done.size };
+}
+
 /** A line's first sentence, without its full stop: a row says one thing. */
 const firstOf = (s: string) => sentenceOf(s).replace(/[.。]$/, "").trim();
 /** Odelia's own line for a row, its first sentence; a line she wrote in one language only reads, in Chinese, as fb's

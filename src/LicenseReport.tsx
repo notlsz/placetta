@@ -121,6 +121,9 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
         </div>
       </div>
       <article className={"lr-paper" + (lang === "both" ? " lr-both" : "")} lang={lang === "zh" ? "zh-CN" : "en"}>
+        {/* the cover: the one solid block on the paper. Whose report, the business large, where and when, then the
+            answer: the sentence, the bar and the four numbers (Dec 17; src/report.css says why) */}
+        <div className="lr-cover">
         <header className="lr-head">
           <p className="lr-brand"><b>Placetta</b><span><W lang={lang} x={B("License and permit report", "执照与许可报告")} /></span></p>
           {r.company && <p className="lr-co"><W lang={lang} x={r.company} /></p>}
@@ -149,6 +152,10 @@ export function LicenseReport({ onClose, store: first }: { onClose: () => void; 
               </div>
             ))}
           </dl>
+        </section>
+        </div>
+
+        <section className="lr-after">
           {reportParts(r).length > 0 && (
             <dl className="lr-parts" aria-label={zh ? "按门店" : "By location"}>
               {reportParts(r).map(x => <div key={x.key}><dt><W lang={lang} x={x.name} /></dt><dd><W lang={lang} x={x.count} /></dd></div>)}

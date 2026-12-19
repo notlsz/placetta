@@ -9,7 +9,7 @@
   var each = function (f) { roots.forEach(f); };
   var none = function () { each(function (r) { r.querySelector("[data-status]").textContent = r.getAttribute("data-none"); }); };
   if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) { none(); return; }
-  var day = function (iso, zh) { var d = new Date(iso + "T12:00:00Z"); return d.toLocaleDateString(zh ? "zh-CN" : "en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" }); };
+  var day = function (iso, zh, short) { var d = new Date(iso + "T12:00:00Z"); return d.toLocaleDateString(zh ? "zh-CN" : "en-US", { weekday: short ? "short" : "long", month: short ? "short" : "long", day: "numeric", timeZone: "UTC" }); };
   var tries = 0, data = null;
   fetch("/data/visas.json").then(function (r) { return r.json(); }).then(function (d) { data = d; }).catch(function () {});
   var nameOf = function (code, l) {
@@ -27,13 +27,27 @@
     each(function (root) {
       var l = +root.getAttribute("data-l"), zh = !!l, set = function (k, t) { root.querySelector("[data-" + k + "]").textContent = t; };
       set("ref", o.ref);
-      set("trip", nameOf(o.from, l) + (zh ? " 护照，前往 " : " passport to ") + nameOf(o.to, l));
-      set("what", routeOf(o, l) + (zh ? "，" : ", ") + (o.tier === "express" ? (zh ? "加急" : "Express") : (zh ? "标准" : "Standard")));
-      set("due", day(o.due, zh));
-      set("paid", "$" + (o.cents / 100).toLocaleString("en-US"));
+      // the trip at the top of the card: where, its flag, and with what passport (Airbnb's booked trip)
+      set("to", nameOf(o.to, l)); set("from", zh ? nameOf(o.from, l) + "护照" : nameOf(o.from, l) + " passport");
+      // Airbnb's confirmation, line for line: the picture of the place, the thing bought with its flag beside it as
+      // Airbnb puts the host, the two facts that matter left and right, then the rows
+      var art = root.querySelector("[data-art]"), pic = root.querySelector("[data-pic]"), big = root.querySelector("[data-bigflag]"), fl = root.querySelector("[data-flag]");
+      var tile = (art.getAttribute("data-tiles") || "").split(",").map(function (x) { return x.split(":"); }).find(function (x) { return x[0] === o.to; });
+      var fsrc = /^[A-Z]{2,3}$/.test(o.to) && o.to !== "TW" ? "/img/flags/s/" + (o.to === "MAC" ? "mo" : o.to.toLowerCase()) + ".webp" : "";
+      if (tile) { pic.src = "/img/visas/" + tile[1] + ".webp"; pic.hidden = false; art.style.background = tile[2]; }
+      else if (fsrc) { big.src = fsrc; big.hidden = false; big.onerror = function () { big.hidden = true; }; }
+      if (fsrc) { fl.src = fsrc; fl.hidden = false; fl.onerror = function () { fl.hidden = true; }; }
+      set("what", routeOf(o, l));
+      set("tier", o.tier === "express" ? (zh ? "加急" : "Express") : (zh ? "标准" : "Standard"));
+      set("tier-n", zh ? "速度" : "Speed");
+      var d = new Date(o.due + "T12:00:00Z");
+      set("due", zh ? d.toLocaleDateString("zh-CN", { month: "long", day: "numeric", timeZone: "UTC" }) + "\n" + d.toLocaleDateString("zh-CN", { weekday: "long", timeZone: "UTC" })
+        : d.toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + ",\n" + d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }));
+      set("paid", "$" + (o.cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2 }));
+      root.querySelectorAll("[data-mail]").forEach(function (a) { a.href = "mailto:support@placetta.com?subject=" + encodeURIComponent((zh ? "签证订单 " : "Visa order ") + o.ref); });
+      root.querySelector("[data-status]").hidden = true; root.querySelector("[data-going]").hidden = false;
       root.querySelector(".vt-order").hidden = false;
       trip(root, zh);
-      root.querySelector("[data-status]").textContent = zh ? "已付款。确认邮件已发送到你的邮箱。" : "Paid. A confirmation is on its way to your email.";
     });
     try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_paid", value: o.cents / 100, currency: "USD", transaction_id: o.ref }); } catch (e) {}
   };

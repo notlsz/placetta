@@ -62,6 +62,8 @@
       "p_gov": "Government fee, paid to the government",
       "p_gov_x": "On its page",
       "p_due": "Total due today",
+      "p_k": "Price details",
+      "by_o": "Prepared by Odelia",
       "pay": "Pay {p}",
       "wal": "Apple Pay, Google Pay, Link or any card",
       "pay_n": "Your fee back in full if Odelia can't prepare it. Paid on Stripe's secure page. We never ask for your passport number here.",
@@ -118,6 +120,8 @@
       "p_gov": "政府收费，直接付给政府",
       "p_gov_x": "见官方页面",
       "p_due": "今天应付合计",
+      "p_k": "价格明细",
+      "by_o": "由 Odelia 准备",
       "pay": "支付 {p}",
       "wal": "Apple Pay、Google Pay、Link 或任意银行卡",
       "pay_n": "如果 Odelia 无法准备，服务费全额退还。在 Stripe 的安全页面付款。我们在这里从不索要护照号码。",
@@ -165,13 +169,17 @@
     // text that changes with the speed carries both, so choosing one redraws nothing
     const both = k => `data-t-standard="${esc(o.standard[k])}" data-t-express="${esc(o.express[k])}"`;
     const tier = (k, name) => `<label class="vz-tier"><input type="radio" name="tier" value="${k}"${k === t ? " checked" : ""}><span class="vz-tier-n">${name}</span><span class="vz-tier-w">${esc(o[k].on)}</span><b class="vz-tier-p">${o[k].usd}</b></label>`;
+    /* Airbnb's "Confirm and pay": the choice and what it gets on the left; on the right a card with the thing bought,
+       its price details and the one button (Dec 17, second pass) */
     return `<form class="vz-ask vz-buy${check ? " vz-buy-chk" : ""}" data-visa-buy novalidate><p class="vz-ask-t">${check ? W.chk_t : W.buy_t}</p>`
       + `<div class="vz-buy-a">` + (check ? "" : `<div class="vz-tiers" role="radiogroup" aria-label="${W.buy_t}">${tier("standard", W.std)}${tier("express", W.exp)}</div>`)
-      + `<p class="vz-get"><b ${both("ready")}>${esc(now.ready)}</b><span>${W.get}</span></p></div>`
-      + `<div class="vz-buy-b"><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
+      + `<p class="vz-get"><b ${both("ready")}>${esc(now.ready)}</b><span>${W.get}</span></p>`
+      + `<p class="vz-ask-n">${check ? W.chk_n : W.pay_n}</p></div>`
+      + `<div class="vz-buy-b"><p class="vz-sum-h">${flag(v.to.code)}<span><b>${esc(check ? v.to.name : r.name[l])}</b><small>${check ? W.chk_us : W.by_o}</small></span></p>`
+      + `<p class="vz-sum-k">${W.p_k}</p><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
       + `<button class="gv-btn vz-pay" type="submit" ${both("pay")}>${esc(now.pay)}</button>`
       + `<p class="vz-wal">${W.wal}</p></div>`
-      + `<p class="vz-ask-n">${check ? W.chk_n : W.pay_n}</p><p class="gv-status" role="status" aria-live="polite"></p></form>`;
+      + `<p class="gv-status" role="status" aria-live="polite"></p></form>`;
   }
   function PASS(v, W) {
     const r = v.r, l = v.l, id = "vz-email-" + v.lang;
