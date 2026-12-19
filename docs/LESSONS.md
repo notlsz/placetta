@@ -14187,3 +14187,18 @@ they show. A screen changed; its picture didn't; no check said so.
   picture (`home-*.webp`).
 - The same day's redraw (the Licenses page's summary card; the report's cover and one-line rows, on screen and in the
   PDF) is in `src/ledger.css` and `src/report.css`, each with what was wrong.
+
+## 2026-12-19: Houston's guides scrolled sideways on a phone, because of an email address
+
+**What happened.** Every Houston guide with the Certificate of Occupancy step (Form CE-1045-A, "emailed to Occupancy
+Inspections (Occupancy.Inspections@houstontx.gov)") was 393 pixels wide at 375: the address is one word with no place
+to break, and the step's text didn't let it break. Found by `scripts/fit-check.mjs` while checking the live music lines
+added to those pages.
+
+**Why.** The guides' stylesheet wrapped words only at spaces, and the fit check had been run on the guides only for
+pages a change touched; no run had touched a Houston guide since the step's words named the address.
+
+**Rules.**
+- Text that quotes an agency (an address, a link, a form number) may hold a word longer than a phone's line: a step's
+  text and a card's text wrap anywhere (`overflow-wrap:anywhere`, `scripts/guides.css`).
+- A change to a guide's words runs the fit check on a page of each city it reaches, at 375, 768 and 1280.

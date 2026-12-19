@@ -214,6 +214,24 @@ import { officialSource } from "./eval/official";
     eq(facts("Restaurant").includes("chi-amusement"), true, "Chicago restaurant whose words say nothing: the line keeps its \"if you plan\"");
     eq(plan("Restaurant with live music", "Houston, TX").apps.some(a => (a.official ?? a.id) === "chi-ppa"), false, "Houston: no Chicago license");
   }
+  // New York City and Houston, live music (docs/AUTONOMY.md item 35, 2026-12-19): no City permit to file for the music
+  // itself, so no step; the line each city's own page supports, for a restaurant whether its words say music or not
+  {
+    const T19 = "2026-12-19";
+    const facts = (what: string, where: string) => ((previewPlan(what, where, "2027-04-01", { today: T19 }) as unknown as { facts?: { id: string }[] }).facts ?? []).map(f => f.id);
+    for (const what of ["Restaurant with live music", "Karaoke restaurant", "Restaurant", "Coffee shop"]) {
+      eq(facts(what, "New York, NY").includes("nyc-no-cabaret"), true, `NYC ${what}: no City cabaret license, said`);
+      eq(facts(what, "Houston, TX").includes("hou-sound-permit"), true, `Houston ${what}: the sound permit's condition, said`);
+    }
+    for (const what of ["Food truck with live music", "Retail store", "DJ equipment store"]) {
+      eq(facts(what, "New York, NY").includes("nyc-no-cabaret"), false, `NYC ${what}: no cabaret line`);
+      eq(facts(what, "Houston, TX").includes("hou-sound-permit"), false, `Houston ${what}: no sound permit line`);
+    }
+    eq(facts("Restaurant with live music", "Chicago, IL").some(id => id === "nyc-no-cabaret" || id === "hou-sound-permit"), false, "Chicago: neither city's line");
+    const hou = FACTS.find(k => k.id === "hou-sound-permit")!;
+    eq([/300 feet of a residence/.test(hou.text.en), /2 a\.m\. and 8 a\.m\./.test(hou.text.en)], [true, true], "Houston: the line names the permit's condition and the hours it never covers");
+    eq(previewPlan("Restaurant with live music", "New York, NY", "2027-04-01", { today: T19 }).apps.some(a => /cabaret/i.test(a.name.en)), false, "NYC: no cabaret step");
+  }
   eq(["life-law-label", "life-tb117", "life-tsca-label"].every(id => sf.also.find(a => a.id === id)?.group === "labels"), true, "SF: the law label, TB 117-2013 and TSCA labels are labels");
   eq(sf.also.find(a => a.id === "life-prop65-furniture")?.group, "decides", "SF: Prop 65 is OEHHA's to decide");
   const txt = alsoText(sf.also, sf.have, "en");
