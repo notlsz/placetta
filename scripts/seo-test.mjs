@@ -149,11 +149,11 @@ group("the guides' search reaches every page in the sitemaps", () => {
    /SKILL.md, which connects the MCP server the server card names and uses only tools it lists. */
 group("Start with your agent: the button, the guide it hands over, and the server the guide names", () => {
   const sk = read("site/SKILL.md"), card = JSON.parse(read("site/.well-known/mcp/server-card.json")), url = card.transport.url;
-  check("the hero has the button, in English and Chinese", ["site/index.html", "site/zh.html", "site/zh-hant.html"].every(f => read(f).includes('id="hAgent"')));
+  check("the hero carries no agent button (the founder, 2026-12-19: delete it); agents find the guide in llms.txt", ["site/index.html", "site/zh.html", "site/zh-hant.html"].every(f => !read(f).includes('id="hAgent"')));
   check("SKILL.md has a name and description, and names the server card's address", /^---\nname: placetta\ndescription: .{40,}\n---/.test(sk) && sk.includes(url) && url === ORIGIN + "/mcp");
   const tools = new Set(card.tools.map(x => x.name)), named = [...sk.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).filter(x => x.includes("_") || ["quote", "pricing"].includes(x));
   check("every tool the guide names is on the server", named.length >= 4 && named.every(n => tools.has(n)), named.filter(n => !tools.has(n)));
-  check("the button copies the sentence that points at the guide", read("site/index.html").includes("connect my existing one by fetching and following the setup guide at https://www.placetta.com/SKILL.md") && read("site/llms.txt").includes("/SKILL.md"));
+  check("llms.txt points agents at the guide", read("site/llms.txt").includes("/SKILL.md"));
 });
 /* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
 group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {

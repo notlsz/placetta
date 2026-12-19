@@ -30,8 +30,6 @@
   var held = null;
   function hold(e) { var f = e.target; if (window.placettaLate === "done" || !(f && f.matches && f.matches("form.starter"))) return; e.preventDefault(); held = f; go(); }
   addEventListener("submit", hold, true);
-  // the hero's "Start with your agent" pressed before the scripts have run: opened once they have (site/landing.js)
-  addEventListener("click", function (e) { var t = e.target; if (window.placettaLate !== "done" && t && t.closest && t.closest("#hAgent")) { window.placettaAgent = true; go(); } }, true);
   // one more frame after the paint, so the frame is on the screen before the script starts
   function soon() { requestAnimationFrame(function () { setTimeout(go, 0); }); }
   // the largest words are drawn again when their font arrives: wait for it, 300 ms at most
