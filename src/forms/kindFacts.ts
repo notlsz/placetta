@@ -681,4 +681,14 @@ export const KIND_FACTS: KindFact[] = [
     agency: B("City of Chicago Department of Business Affairs and Consumer Protection", "芝加哥市商业事务与消费者保护局"),
     proof: P("https://chicago.gov/content/city/en/sites/chicago-business-licensing/home/wholesalefood.html", "only a City of Chicago Retail Food Establishment license is required"),
   },
+  // live entertainment (docs/AUTONOMY.md item 35, 2026-12-18): BACP's Public Place of Amusement page, read with curl that
+  // day. A restaurant whose own words say live music gets the license as a step (src/forms/finish.ts chi-ppa) instead.
+  {
+    id: "chi-amusement", kinds: ["restaurant", "tea", "coffee"], where: "CHI", unless: ["shows"], about: "license", venue: true, level: "city",
+    title: B("Live entertainment or karaoke takes a Public Place of Amusement license", "现场娱乐或卡拉 OK 须取得公共娱乐场所执照"),
+    text: B("If you plan live entertainment, karaoke or dancing, Chicago's Department of Business Affairs and Consumer Protection issues a Public Place of Amusement license, after zoning approval, fingerprints and inspections. The City Code leaves it out for a place that holds fewer than 100 people and charges no admission, cover or minimum.",
+      "如计划提供现场娱乐、卡拉 OK 或跳舞，芝加哥商业事务与消费者保护局负责签发公共娱乐场所执照（Public Place of Amusement），须先取得分区批准、录指纹并通过检查。市法规对容纳不足 100 人且不收门票、入场费或最低消费的场所不作此要求。"),
+    agency: B("City of Chicago Department of Business Affairs and Consumer Protection", "芝加哥市商业事务与消费者保护局"),
+    proof: { quote: "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement.", read: "https://chicago.gov/city/en/sites/chicago-business-licensing/home/publicplaceofamusement.html", checked: "2026-12-18" },
+  },
 ];
