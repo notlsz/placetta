@@ -46,6 +46,16 @@ store is, the time there and the money it's paid in, and what a store like the o
 way a copy is (`src/replicate.ts`). Rent and foot traffic are not in it: no open source holds them for every city, so
 the card's Ask Odelia asks her to look them up with the source and date of every number, never to estimate them.
 
+## States and provinces on the map
+
+Added 2026-12-19 (the founder: "make each 50 state show clear borders in usa, province show in other countries like
+china when clicked"). `public/data/admin1/<ISO>.json`, one file per country (241 of them, 3.1 MB in all, the US 58 KB,
+China 51 KB), fetched only when that country is opened on the Stores map and drawn as thin ink lines over it. A tapped
+city's card names the state or province it is in. Built by `scripts/places/build-provinces.mjs` from Natural Earth's
+admin-1 states and provinces at 1:10m (public domain), simplified to about 1/800 of the country's span and rounded to
+0.01 degrees; the outer rings are wound clockwise for d3-geo. Natural Earth draws disputed lines one way; the map is for
+orientation, as its own footnote says.
+
 ## How it is read
 
 `src/geo/gazetteer.ts` loads it and answers four questions for the place reader (`worldPlaces`, `src/forms/world.ts`),

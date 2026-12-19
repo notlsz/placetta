@@ -1,7 +1,7 @@
 import { nOf } from "./count.ts";
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { storeState, worstOf } from "./standing.ts";
-import { geoInterpolate, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
+import { geoContains, geoInterpolate, geoNaturalEarth1, geoPath, type GeoPermissibleObjects } from "d3-geo";
 import { feature } from "topojson-client";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import atlas from "world-atlas/countries-110m.json";
@@ -72,6 +72,21 @@ const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
   return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
 };
+/* Each country's states and provinces (public/data/admin1/<ISO>.json, Natural Earth, public domain, docs/PLACES.md),
+   fetched when that country is opened and kept for the visit. Their outlines are drawn over it, thin and quiet. */
+type Region = { code: string; en: string; zh: string; geo: { type: "MultiPolygon"; coordinates: number[][][][] }; d: string };
+const ADMIN = new Map<string, Promise<Region[]>>();
+const loadRegions = (cc: string): Promise<Region[]> => {
+  if (!ADMIN.has(cc)) ADMIN.set(cc, fetch(`/app/data/admin1/${cc}.json`).then(r => (r.ok ? r.json() : { regions: [] }))
+    .then((d: { regions: { code: string; en: string; zh: string; rings: number[][][] }[] }) => d.regions.map(x => {
+      const geo = { type: "MultiPolygon" as const, coordinates: x.rings.map(r => [r]) };
+      return { code: x.code, en: x.en, zh: x.zh, geo, d: path(geo as GeoPermissibleObjects) ?? "" };
+    })).catch(() => { ADMIN.delete(cc); return []; }));
+  return ADMIN.get(cc)!;
+};
+/** The state or province a point is in, from the outlines loaded for its country. */
+const regionAt = (list: Region[] | undefined, p: { lat: number; lng: number }) => list?.find(r => geoContains(r.geo as GeoPermissibleObjects, [p.lng, p.lat]));
+
 /** The city nearest a point: in the country tapped when that's known, and within 400 km, else none. */
 function nearestCity(db: MapCity[], p: { lat: number; lng: number }, cc?: string): MapCity | null {
   let best: MapCity | null = null, bestKm = 400;
@@ -79,7 +94,8 @@ function nearestCity(db: MapCity[], p: { lat: number; lng: number }, cc?: string
     if (cc && c[1] !== cc) continue;
     const d = kmBetween(p, { lat: c[3], lng: c[4] });
     // a big city a little farther wins over a village at the tap: what someone means by "here" on a world map
-    const w = d - Math.min(60, Math.log10(c[5] + 1) * 18);
+    // (a city of millions counts as up to 150 km nearer than it is: a tap in the middle of Sichuan means Chengdu)
+    const w = d - Math.min(150, Math.log10(c[5] + 1) * 40);
     if (w < bestKm) { bestKm = w; best = c; }
   }
   return best;
@@ -122,7 +138,7 @@ type Sel =
   | { kind: "trade"; at: Point; item: TradeItem }
   | { kind: "conflict"; id: string }
   | { kind: "country"; cc?: string; name: string }
-  | { kind: "place"; city: MapCity; at: Point };
+  | { kind: "place"; city: MapCity; at: Point; region?: { en: string; zh: string } };
 type Layer = "stores" | "trade" | "embargo" | "conflict";
 
 export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string) => void; onCopy?: (storeId: string | undefined, place: string) => void }) {
@@ -156,6 +172,9 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
   const [view, setView] = useState<View>(() => (home ? viewOf(home) : WORLD));
   const [sel, setSel] = useState<Sel | null>(null);
   const [db, setDb] = useState<MapCity[] | null>(CITY_DB);
+  // the open country's states or provinces: drawn once it's opened (the founder, Dec 19)
+  const [regions, setRegions] = useState<{ cc: string; list: Region[] } | null>(null);
+  const [overRegion, setOverRegion] = useState<string | null>(null);
   // while a store is carried over the map: where the finger or pointer is, and the city under it
   const [hover, setHover] = useState<{ left: string; top: string; city: MapCity | null } | null>(null);
   const cities = () => (db ? Promise.resolve(db) : loadCities().then(d => { setDb(d); return d; }));
@@ -225,6 +244,14 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
     const ll = proj.invert?.([(sx - view.x) / view.k, (sy - view.y) / view.k]);
     return ll ? { lng: ((ll[0] + 540) % 360) - 180, lat: ll[1] } : null;
   };
+  useEffect(() => {
+    const cc = at && /^[A-Z]{2}$/.test(at) ? at : null;
+    if (!cc) return;
+    let live = true;
+    void loadRegions(cc).then(list => { if (live) setRegions({ cc, list }); });
+    return () => { live = false; };
+  }, [at]);
+  const shownRegions = regions && regions.cc === at ? regions.list : null;
   // a store carried by a finger (src/storeDrag.ts): the same line follows it, and letting go over the map drops it
   useEffect(() => {
     const on = (e: Event) => {
@@ -239,7 +266,12 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
     return () => { window.removeEventListener("placetta:store-drag", on); window.removeEventListener("dragend", done); };
   });
   // a city, tapped or dropped on: its card, with what a store like theirs would take there
-  const openCity = (c: MapCity) => setSel({ kind: "place", city: c, at: { lat: c[3], lng: c[4], cc: c[1], city: c[0] } });
+  const openCity = (c: MapCity) => {
+    const at2 = { lat: c[3], lng: c[4], cc: c[1], city: c[0] };
+    const here = (r?: Region) => setSel({ kind: "place", city: c, at: at2, ...(r ? { region: { en: r.en, zh: r.zh } } : {}) });
+    here(regionAt(regions?.cc === c[1] ? regions.list : undefined, at2));
+    if (regions?.cc !== c[1]) void loadRegions(c[1]).then(list => { const r = regionAt(list, at2); if (r) setSel(s => (s?.kind === "place" && s.city === c ? { ...s, region: { en: r.en, zh: r.zh } } : s)); });
+  };
   const tapPlace = (clientX: number, clientY: number, cc?: string) => {
     const p = pointAt(clientX, clientY);
     if (!p) return;
@@ -348,6 +380,11 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
               return <path key={s.id + s.name} d={s.d} className={"wm-c" + (on.stores && mine.has(s.id) ? " mine" : "") + (emb ? " emb" : "") + (at && (at === cc || at === s.name) ? " at" : "")}
                 onClick={e => (view.k >= 1.6 && at === cc ? tapPlace(e.clientX, e.clientY, cc) : (open(cc, s.name, s.id), void cities()))}><title>{cname(cc, s.name)}</title></path>;
             })}
+            {shownRegions && <g className="wm-adm">{shownRegions.map(r => (
+              <path key={r.code + r.en} d={r.d} className={"wm-region" + (overRegion === r.code + r.en ? " over" : "") + (sel?.kind === "place" && sel.region?.en === r.en && sel.at.cc === at ? " picked" : "")}
+                onPointerEnter={() => setOverRegion(r.code + r.en)} onPointerLeave={() => setOverRegion(o => (o === r.code + r.en ? null : o))}
+                onClick={e => tapPlace(e.clientX, e.clientY, at ?? undefined)}><title>{zh && r.zh ? r.zh : r.en}</title></path>
+            ))}</g>}
             {on.trade && routes.map(r => <path key={r.t.id} className={"wm-route" + (r.t.progress ? " live" : "")} d={r.arc.d} />)}
             {on.conflict && near && <circle key={conflict!.id} className="wm-near" cx={near.x} cy={near.y} r={near.r} />}
           </g>
@@ -377,6 +414,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
         })}
 
 
+        {shownRegions && overRegion && !hover && (() => { const r = shownRegions.find(x => x.code + x.en === overRegion); return r && <span className="wm-region-name" aria-hidden="true">{zh && r.zh ? r.zh : r.en}</span>; })()}
         {sel?.kind === "place" && inFrame(sel.at) && <span className="wm-m m-place on" style={spot(sel.at)} aria-hidden="true"><i /></span>}
       </div>
       {sel && (
@@ -406,7 +444,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
             <p className="wm-d">{zh ? "追踪器标注的状态：" : "Status on the tracker: "}<span className={"wm-st" + (conflict.worsening ? " worse" : "")}>{b(conflict.status)}</span></p>
             <p className="wm-src"><a href={conflict.url} target="_blank" rel="noopener noreferrer">{CONFLICTS.source}<I.ext /></a><span className="wm-read">{zh ? `${day(CONFLICTS.read)} 读取` : `Read ${day(CONFLICTS.read)}`}</span></p>
           </>}
-          {sel.kind === "place" && <PlaceCard city={sel.city} best={best} near={stores} onCopy={onCopy} />}
+          {sel.kind === "place" && <PlaceCard city={sel.city} region={sel.region} best={best} near={stores} onCopy={onCopy} />}
           {sel.kind === "country" && <>
             <p className="wm-k">{zh ? "国家或地区" : "Country"}</p>
             <h3>{cname(sel.cc, sel.name)}</h3>
@@ -464,7 +502,7 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
 /** A city anywhere on earth, tapped or dropped on: who lives there, and what a store like the owner's best would take
  *  there, planned the same way a copy is (src/replicate.ts): new filings, what carries over, agency fees, when the
  *  licenses could be in hand, and how much Placetta holds for the place. One press opens a store there. */
-function PlaceCard({ city, best, near, onCopy }: { city: MapCity; best?: Store; near: Store[]; onCopy?: (storeId: string | undefined, place: string) => void }) {
+function PlaceCard({ city, region, best, near, onCopy }: { city: MapCity; region?: { en: string; zh: string }; best?: Store; near: Store[]; onCopy?: (storeId: string | undefined, place: string) => void }) {
   const { ws, b, lang, ask, busy } = useApp();
   const zh = lang === "zh";
   const place = placeOfCity(city), country = ctryOf(city[1]);
@@ -475,7 +513,7 @@ function PlaceCard({ city, best, near, onCopy }: { city: MapCity; best?: Store; 
   // GeoNames' count, in thousands: millions past a thousand of them; 万 in Chinese
   const people = zh ? `约 ${(city[5] / 10).toFixed(city[5] >= 100 ? 0 : 1)} 万人` : city[5] >= 1000 ? `${(city[5] / 1000).toFixed(city[5] >= 10000 ? 0 : 1)} million people` : `${city[5].toLocaleString("en-US")},000 people`;
   return <>
-    <div className="wm-place-h"><DrawPin size={44} /><span><p className="wm-k">{country ? (zh ? country.zh : country.en) : city[1]}{city[1] === "US" && city[2] ? (zh ? `，${city[2]}` : `, ${city[2]}`) : ""}</p><h3>{city[0]}</h3></span></div>
+    <div className="wm-place-h"><DrawPin size={44} /><span><p className="wm-k">{region ? (zh ? `${country?.zh ?? ""}${region.zh || region.en}` : `${region.en}, ${country?.en ?? city[1]}`) : <>{country ? (zh ? country.zh : country.en) : city[1]}{city[1] === "US" && city[2] ? (zh ? `，${city[2]}` : `, ${city[2]}`) : ""}</>}</p><h3>{city[0]}</h3></span></div>
     <LocalLine city={city} />
     <p className="wm-d">{people}{mine ? (zh ? `，距 ${b(mine.s.name)} ${Math.round(mine.km).toLocaleString("en-US")} 公里` : `, ${Math.round(mine.km).toLocaleString("en-US")} km from ${b(mine.s.name)}`) : ""}</p>
     {banned ? <p className="wm-d k-emb">{zh ? "因制裁或出口管制，快哉不服务这个市场。" : "Placetta doesn't serve this market, because of sanctions or export controls."}</p> : plan && <>
