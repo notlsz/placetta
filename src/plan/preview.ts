@@ -561,6 +561,10 @@ function roleOf(f: OfficialForm | null, a: Application): Role {
   return "other";
 }
 
+/** A fixed food place's own health permit or plan review, which a food truck's plan leaves out (the vehicle holds its
+ *  own: src/forms/mobileFood.ts). The guides' food-truck pages use it (scripts/build-guides.mts). */
+export const fixedFoodStep = (f: OfficialForm, today: string) => !f.needs?.truck && ["food", "plan"].includes(roleOf(f, fromForm(f, today)));
+
 const WHEN = {
   ship: B("Before the first shipment", "首批货物发运前"),
   sale: B("Before the first sale", "首笔销售前"),
@@ -706,7 +710,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   const legal = (o.entity ?? "").trim(), home = companyHome(o.formedIn, where);
   // a corporation by its legal name ("Acme Inc."), or by the words before one is formed ("AI startup (C-corp)", "C 型公司")
   const corp = o.corp ?? (/\b(inc|incorporated|corp|corporation)\.?\s*$/i.test(legal) || CORP_WORDS.test(what));
-  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(!(mobile || stall || fromHome) && (o.shows ?? liveShows(what)) ? { shows: true } : {}), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
+  const needs = { food, employees, signage: o.signage ?? !(mobile || stall || fromHome), buildout, newEntity: !legal, imports: o.imports ?? imports(what), alcohol, terrace: o.terrace ?? terrace(what), ...(!(mobile || stall || fromHome) && (o.shows ?? liveShows(what)) ? { shows: true } : {}), ...(assemblyRoom(places, o.seats ?? seatsSaid(what)) ? { assembly: true } : {}), ...(mobile || stall ? { mobile: true } : {}), ...(mobile && !stall ? { truck: true } : {}), ...(fromHome ? { home: true } : {}), ...(services ? serviceNeeds(what, employees) : {}), ...(bakes(own) ? { bakes: true } : {}), ...furnitureNeeds(own), ...sectorNeeds(what), ...(foodTrade(what) === "plant" ? { manufactures: true } : {}), ...productNeeds(own),
     ...(legal && home === "abroad" ? { foreignEntity: true } : legal && home === "other" ? { outOfState: true } : {}), ...(corp ? { corp: true } : {}),
     // a US company (new, or formed in a state) with an owner outside the US: Form 5472 each year. A company formed abroad
     // is foreignEntity instead, which carries its own 5472 and 1120-F
@@ -818,8 +822,13 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
     // a food truck or cart: the fixed facility's plan check and health permit don't apply. The health office permits the
     // vehicle itself, usually with a commissary it works from; the library has none of those forms yet, so the row
     // abstains and names who decides, instead of listing a restaurant's permits
+    // (since 2026-12-18 the library holds the truck's own permit where Placetta files it: src/forms/mobileFood.ts; then that
+    // row stays and the generic one isn't added)
+    const truckOwn = rows.some(r => !!r.f?.needs?.truck);
     if (mobile && foodPlace) {
-      for (let k = rows.length - 1; k >= 0; k--) if (["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
+      for (let k = rows.length - 1; k >= 0; k--) if (!rows[k].f?.needs?.truck && ["food", "plan"].includes(roleOf(rows[k].f, rows[k].a))) rows.splice(k, 1);
+    }
+    if (mobile && foodPlace && !truckOwn) {
       // Texas: the state licenses every truck and cart since July 1, 2026, in place of each city's or county's health
       // department (SRC_TX_MFV); the city's fire, location and zoning rules still apply (HB 2844, Sec. 437B.101)
       if (code === "TX") rows.push({ order: ORDER.food, f: null, a: generic({
