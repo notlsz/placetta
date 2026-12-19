@@ -443,6 +443,186 @@
       "source": "/guides/zh/forms/nl-tax.html",
       "destination": "/guides/zh/forms/nl-btw.html",
       "permanent": true
+    },
+    {
+      "source": "/guides/answers",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/answers/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/business",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/business/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/forms",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/forms/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/permits",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/permits/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/plan",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/plan/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/sponsors",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/sponsors/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/states",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/states/",
+      "destination": "/guides/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/answers",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/answers/",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/business",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/business/",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/forms",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/forms/",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/permits",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/permits/",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/states",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh-hant/states/",
+      "destination": "/guides/zh-hant/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/answers",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/answers/",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/business",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/business/",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/forms",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/forms/",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/permits",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/permits/",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/states",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/guides/zh/states/",
+      "destination": "/guides/zh/",
+      "permanent": false
+    },
+    {
+      "source": "/news",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/news/",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "headers": [
@@ -489,7 +669,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com; media-src 'self'; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' https://www.googletagmanager.com https://www.clarity.ms https://scripts.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://analytics.ahrefs.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com https://*.clarity.ms https://c.bing.com https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com; media-src 'self'; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.clarity.ms https://hm.baidu.com https://mc.yandex.ru https://mc.yandex.com https://analytics.ahrefs.com https://cloudflareinsights.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
         }
       ]
     },

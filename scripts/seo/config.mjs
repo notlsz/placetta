@@ -47,6 +47,15 @@ export const GA4_ID = process.env.GA4_MEASUREMENT_ID || "";
    nothing. Paste the project ID (Clarity: Settings, Overview, the ten-character ID) here or in CLARITY_PROJECT_ID. It
    records sessions, so the privacy policy names it in the same push, and its "masking" setting stays on Strict. */
 export const CLARITY_ID = process.env.CLARITY_PROJECT_ID || "";
+/* Three more site analytics, each off until its ID is set (asked for 2026-12-19). Each sets the privacy policy's terms
+   apart, so the policy names it in the same push. Baidu Tongji and Yandex Metrica set cookies; Ahrefs Web Analytics doesn't.
+   Baidu Tongji (百度统计): the 32-character code after "hm.js?" in its install snippet. Shows Baidu's view of search visits.
+   Yandex Metrica: the counter number. Shows Yandex visits; Webvisor (session recording) stays off.
+   Ahrefs Web Analytics: the data-key from its install snippet. Cloudflare Web Analytics needs no ID here: turn it on in
+   Cloudflare (Pages project, Metrics); the site's content policy already lets its beacon load. */
+export const BAIDU_TONGJI_ID = process.env.BAIDU_TONGJI_ID || "";
+export const YANDEX_METRICA_ID = process.env.YANDEX_METRICA_ID || "";
+export const AHREFS_ANALYTICS_KEY = process.env.AHREFS_ANALYTICS_KEY || "";
 
 export const ORG_ID = ORIGIN + "/#organization";
 export const SITE_ID = ORIGIN + "/#website";

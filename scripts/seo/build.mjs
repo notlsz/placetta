@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, GA4_ID, CLARITY_ID, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHREFS_ANALYTICS_KEY, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -1611,11 +1611,14 @@ const GA_TAG = '<script defer src="/ga.js"></script>';
 const GA_FILE = "site/ga.js";
 const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
 if (CLARITY_ID && !/^[a-z0-9]{8,12}$/.test(CLARITY_ID)) { console.error(`seo: CLARITY_ID "${CLARITY_ID}" isn't a Clarity project ID (lowercase letters and digits)`); process.exit(1); }
-const ANALYTICS_ON = !!(GA4_ID || CLARITY_ID);
+if (BAIDU_TONGJI_ID && !/^[0-9a-f]{32}$/.test(BAIDU_TONGJI_ID)) { console.error(`seo: BAIDU_TONGJI_ID "${BAIDU_TONGJI_ID}" isn't a Baidu Tongji code (32 hex characters)`); process.exit(1); }
+if (YANDEX_METRICA_ID && !/^[0-9]{5,12}$/.test(YANDEX_METRICA_ID)) { console.error(`seo: YANDEX_METRICA_ID "${YANDEX_METRICA_ID}" isn't a Yandex Metrica counter number`); process.exit(1); }
+if (AHREFS_ANALYTICS_KEY && !/^[A-Za-z0-9_-]{8,64}$/.test(AHREFS_ANALYTICS_KEY)) { console.error(`seo: AHREFS_ANALYTICS_KEY "${AHREFS_ANALYTICS_KEY}" isn't an Ahrefs data-key`); process.exit(1); }
+const ANALYTICS_ON = !!(GA4_ID || CLARITY_ID || BAIDU_TONGJI_ID || YANDEX_METRICA_ID || AHREFS_ANALYTICS_KEY);
 if (GA4_ID && !/^G-[A-Z0-9]{6,12}$/.test(GA4_ID)) { console.error(`seo: GA4_ID "${GA4_ID}" isn't a GA4 measurement ID (G- and letters or digits)`); process.exit(1); }
 const EEA = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"];
 const AI_HOSTS = ["chatgpt.com", "chat.openai.com", "perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "grok.com", "chat.mistral.ai", "doubao.com", "chat.deepseek.com", "kimi.moonshot.cn", "kimi.com", "yuanbao.tencent.com", "tongyi.aliyun.com", "qianwen.com", "yiyan.baidu.com"];
-if (ANALYTICS_ON) put(GA_FILE, `/* Site analytics: Google Analytics 4 and Microsoft Clarity. Written by scripts/seo/build.mjs from GA4_ID and CLARITY_ID in
+if (ANALYTICS_ON) put(GA_FILE, `/* Site analytics (Google Analytics 4, Microsoft Clarity, Baidu Tongji, Yandex Metrica, Ahrefs). Written by scripts/seo/build.mjs from the IDs in
    scripts/seo/config.mjs; do not edit. */
 ${CLARITY_ID ? `(function (c, l, a, r, i, t, y) {
   c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
@@ -1639,6 +1642,14 @@ ${CLARITY_ID ? `(function (c, l, a, r, i, t, y) {
   } catch (e) {}
   var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id; document.head.appendChild(s);
 })();
+` : ""}${BAIDU_TONGJI_ID ? `var _hmt = window._hmt = window._hmt || [];
+(function () { var s = document.createElement("script"); s.async = true; s.src = "https://hm.baidu.com/hm.js?" + ${JSON.stringify(BAIDU_TONGJI_ID)}; document.head.appendChild(s); })();
+` : ""}${YANDEX_METRICA_ID ? `(function (m, e, t, r, i, k, a) {
+  m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date();
+  k = e.createElement(t); a = e.getElementsByTagName(t)[0]; k.async = 1; k.src = r; a.parentNode.insertBefore(k, a);
+})(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+ym(${Number(YANDEX_METRICA_ID)}, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false });
+` : ""}${AHREFS_ANALYTICS_KEY ? `(function () { var s = document.createElement("script"); s.async = true; s.src = "https://analytics.ahrefs.com/analytics.js"; s.setAttribute("data-key", ${JSON.stringify(AHREFS_ANALYTICS_KEY)}); document.head.appendChild(s); })();
 ` : ""}`);
 else if (existsSync(GA_FILE) && !CHECK) rmSync(GA_FILE);
 for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html")).map(f => "site/" + f)) {
