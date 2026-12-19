@@ -112,6 +112,7 @@ import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
+import { contactClean, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -2209,8 +2210,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "update_store",
-      description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, reason: { type: "string" } }, required: ["store_id"] },
+      description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
@@ -2218,6 +2219,28 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
         const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
         if (i.seats !== undefined && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more");
+        // A phone or hours said in the chat (docs/AUTONOMY.md item 78, 2026-12-19): the same correction as the store's
+        // page, through contactSet, so it lands on the store and every open line that held the old one in one call.
+        const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null).map(k => {
+          const v = contactClean(k, typeof i[k] === "string" ? (i[k] as string) : String(i[k]));
+          if (v === null) throw new Error(k === "phone" ? "phone must be a phone number with 7 digits or more, as the person gave it" : "hours must be one line, up to 300 characters");
+          return [k, v] as const;
+        });
+        const contactNow = () => {
+          if (!contact.length) return {};
+          const out: { phone?: string; hours?: string; applications_changed: string[]; say?: string } = { applications_changed: [] };
+          const said: string[] = [];
+          for (const [k, v] of contact) {
+            const now = get(), r = contactSet(now, st.id, k, v, "agent");
+            if (!r.ok) continue;
+            if (r.ws !== now) apply(w => contactSet(w, st.id, k, v, "agent").ws);
+            out[k] = v || "(cleared)";
+            for (const l of r.lines) if (!out.applications_changed.includes(l.name.en)) out.applications_changed.push(l.name.en);
+            const s1 = contactSaid(k, r.lines); if (s1) said.push(s1[lang]);
+          }
+          if (said.length) out.say = said.join(" ");
+          return out;
+        };
         // A move abroad (2026-12-04): nine calls in production were refused with "state must be a US state" for Buenos
         // Aires, Lima, São Paulo and Santiago, because a move could only name a US state. It names the country now, the
         // way add_store does.
@@ -2225,13 +2248,17 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
         const abroad = !!land && land.code !== "US";
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
+        if (city && contact.length) throw new Error("A move waits for the person to confirm, and a phone or hours change at once: move the store first, then give its phone or hours in their own update_store call.");
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
         if (!city) {
-          if (!str(i.name) && !planned && seats === undefined) throw new Error("Nothing to change: give a new name, planned_open, seats, or a new city and state.");
+          if (!str(i.name) && !planned && seats === undefined && !contact.length) throw new Error("Nothing to change: give a new name, planned_open, seats, phone, hours, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
-          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
+          const contacted = contactNow();
+          if (str(i.name) || planned || seats !== undefined)
+            apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
           const seated = seatsNow();
-          mark(); return { ok: true, changed_now: true, ...seated };
+          const both = [(contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
+          mark(); return { ok: true, changed_now: true, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}) };
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;

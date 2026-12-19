@@ -32,11 +32,12 @@ export function contactClean(what: ContactWhat, raw: string): string | null {
 /** The same value, as a form line holds it: a phone by its last ten digits, hours as written. */
 const sameValue = (what: ContactWhat, a: string, b: string) => (what === "phone" ? samePhone(a, b) : a.trim() === b.trim());
 
-/** The owner's own phone or hours for one store, typed on the store's page: saved on that store alone with no app beside
+/** The owner's own phone or hours for one store, typed on the store's page or said to Odelia (update_store's phone and
+ *  hours, item 78; by "agent", the line she wrote for them): saved on that store alone with no app beside
  *  it, a line in the audit trail ("you"), and each open application line of that store that held the old value from the
  *  app or from Stores changed to the new one (an empty one filled), so no form carries the number they corrected. ok:
  *  false, and nothing changes, for a store that isn't there or a value that can't be a phone or hours. */
-export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw: string): { ws: Workspace; ok: boolean; lines: ContactLine[] } {
+export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw: string, by: "you" | "agent" = "you"): { ws: Workspace; ok: boolean; lines: ContactLine[] } {
   const s = (w.stores ?? []).find(x => x.id === storeId);
   const v = contactClean(what, raw);
   if (!s || v === null) return { ws: w, ok: false, lines: [] };
@@ -74,7 +75,7 @@ export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw
   const on = n ? B(`; changed on ${n === 1 ? "1 application" : `${n} applications`}`, `；已同步到 ${n} 份申请`) : B("", "");
   const action = v ? (old ? B(`Changed the ${WORD[what].en}`, `修改${WORD[what].zh}`) : B(`Set the ${WORD[what].en}`, `设定${WORD[what].zh}`)) : B(`Cleared the ${WORD[what].en}`, `清除${WORD[what].zh}`);
   const detail = v ? B(`${v}${on.en}`, `${v}${on.zh}`) : B(`No ${WORD[what].en} on file${on.en}`, `未登记${WORD[what].zh}${on.zh}`);
-  return { ws: audit("you", action, s.name, detail)(ws), ok: true, lines };
+  return { ws: audit(by, action, s.name, detail)(ws), ok: true, lines };
 }
 
 /** What she says after a correction: which applications now carry it. Empty when none did. */
