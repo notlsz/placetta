@@ -374,6 +374,27 @@ const sourceNote = (f: OfficialForm, l: L) => f.checked === "known"
   : (l === "zh" ? "依据机构官网核对。" : "Checked against the agency's own page.");
 const facts = (f: OfficialForm, l: L) => `<dl class="facts"><div><dt>${l === "zh" ? "费用" : "Fee"}</dt><dd>${fee(f, l)}</dd></div><div><dt>${l === "zh" ? "办理" : "Filed"}</dt><dd>${esc(t(METHOD[f.method], l))}</dd></div>${f.takes ? `<div><dt>${l === "zh" ? "时长" : "Takes"}</dt><dd>${esc(t(f.takes, l))}</dd></div>` : ""}${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renews"}</dt><dd>${esc(t(f.renews, l))}</dd></div>` : ""}</dl>`;
 const hero = (title: string, dek: string, bits: string[]) => `<header class="hero wrap"><h1>${esc(title)}</h1><p class="dek">${esc(dek)}</p><p class="meta">${bits.map(b => `<span>${b}</span>`).join("")}</p></header>`;
+/* Under the headline of every city guide (the founder's conversion brief, Dec 18, 2026): the free plan, the three
+   promises that are true today, and the three ways to get it done, priced. Every number is the home page's, with the
+   same sources (site/landing.js, c96.src): Clio's 2025 lawyer rate, PermitPlace's expediter range for a restaurant
+   opening, and, for Los Angeles and New York City only, the World Bank's building-permit days. No rent, no "verified
+   today", no timer: none of those has a source yet. */
+const PERMIT_DAYS: Record<string, number> = { "los-angeles": 68, "new-york-city": 89 };
+const promise = (l: L, city: string) => `<section class="promise wrap"><a class="btn big" href="#get-plan" data-track="hero_plan">${l === "zh" ? `免费获取${city}的申请清单` : `Get my ${city} permit plan, free`}</a>
+<ul class="pr-points"><li>${l === "zh" ? "无需绑卡" : "No card needed"}</li><li>${l === "zh" ? "每项执照获批后才收 149 美元" : "$149 a license, charged only when it's approved"}</li><li>${l === "zh" ? "未经您批准，绝不提交或付款" : "Nothing filed or paid without your approval"}</li></ul></section>`;
+const costBar = (l: L, slugOf: string, city: string) => {
+  const days = PERMIT_DAYS[slugOf];
+  // Anthropic's way of setting a comparison: the heading on the left, the three ways as a quiet list on the right, each
+  // with its own drawn icon (site/img/ways), no boxes and no rules (the founder, Dec 18, 2026: "dont use 3 bentos")
+  const way = (icon: string, name: string, price: string, note: string, us = false) =>
+    `<li${us ? ' class="us"' : ""}><img src="/img/ways/${icon}.svg" alt="" width="56" height="56" loading="lazy"><div><small>${name}</small><b>${price}</b><span>${note}</span></div></li>`;
+  return `<section class="cost wrap"><div class="cost-l"><h2 class="sec">${l === "zh" ? "三种开店方式" : "Three ways to get it done"}</h2>
+${days ? `<p class="cost-days">${l === "zh" ? `在${city}，一项建筑许可用时 ${days} 天。时间由政府机构决定，越早提交，越早开业。` : `A building permit took ${days} days in ${city}. The agencies set the clock, so the sooner it's filed, the sooner you open.`}</p>` : ""}
+<p class="fine">${l === "zh" ? "来源：律师费率，Clio《法律趋势报告》2025；代办费用，PermitPlace，一家餐厅开业，不含政府规费" : "Sources: attorney rate, Clio Legal Trends 2025; expediter range, PermitPlace, for a restaurant opening before agency fees"}${days ? (l === "zh" ? "；建筑许可天数，世界银行《营商环境报告 2020》" : "; building permit days, World Bank Doing Business 2020") : ""}${l === "zh" ? "。" : "."}</p></div>
+<ul class="ways">${way("attorney", l === "zh" ? "请律师" : "An attorney", l === "zh" ? "每小时 378 美元" : "$378 an hour", l === "zh" ? "每次续期另行计费" : "Billed again at each renewal")}
+${way("expediter", l === "zh" ? "许可代办公司" : "A permit expediter", l === "zh" ? "2,000 至 7,500 美元" : "$2,000 to $7,500", l === "zh" ? "一家餐厅开业，开业当天就结束" : "For a restaurant opening; ends on opening day")}
+${way("placetta", l === "zh" ? "快哉，我们的推荐" : "Placetta, our pick", l === "zh" ? "每项执照 149 美元" : "$149 a license", l === "zh" ? "获批时才收费，另加每家门店每月 149 美元，含续期。不到律师 24 分钟的费用。" : "Charged only when approved, plus $149 a store a month with renewals. Less than 24 minutes of an attorney's time.", true)}</ul></section>`;
+};
 /** The sourcing note at the end of every guide: where the facts come from, and the editorial policy behind them. */
 const sourcing = (l: L, advice = false) => `<p class="fine">${l === "zh"
   ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。<a href="/editorial.html">我们如何核对来源</a>`
@@ -704,6 +725,8 @@ for (const l of ["en", "zh"] as L[]) {
     const qs = ANSWERS.filter(a => a.forms.some(id => g.forms.some(f => f.id === id))).slice(0, 6);
     const tps = topicPages.filter(x => x.place === g.place);
     const body = `${hero(title, answer, [...bitsFor(l, g.forms.length), ...guideChecked(g, l)])}
+${promise(l, city)}
+${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
 ${factsSection(g, l)}${steps(g.forms, l)}
