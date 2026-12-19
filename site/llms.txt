@@ -185,6 +185,18 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [How much does a beer and wine license cost for a restaurant in Washington State?](https://www.placetta.com/guides/answers/washington-restaurant-liquor-license-cost)
 - [Which alcohol permit does a restaurant need in Texas?](https://www.placetta.com/guides/answers/texas-restaurant-alcohol-permit)
 - [Food handler card or food manager certificate: which does a California restaurant need?](https://www.placetta.com/guides/answers/food-handler-vs-food-manager-california)
+- [Can a Chinese company own 100% of a restaurant or milk tea shop in Vietnam?](https://www.placetta.com/guides/answers/chinese-company-100-percent-restaurant-vietnam)
+- [How much does it cost and how long does it take to register a company in Vietnam?](https://www.placetta.com/guides/answers/vietnam-company-registration-cost-and-time)
+- [What work permit and residence card does a Chinese manager need in Vietnam, and how long do they take?](https://www.placetta.com/guides/answers/vietnam-work-permit-residence-card-chinese-manager)
+- [Can a Chinese company own a restaurant in Thailand?](https://www.placetta.com/guides/answers/foreign-owned-restaurant-thailand-business-licence)
+- [How much does it cost to register a company in Thailand, and how long does it take?](https://www.placetta.com/guides/answers/thailand-company-registration-cost-and-time)
+- [What visa and work permit does a Chinese manager need in Thailand, and what do they cost?](https://www.placetta.com/guides/answers/thailand-work-permit-non-b-visa-chinese-manager)
+- [Does freshly made milk tea need a BPOM number in Indonesia?](https://www.placetta.com/guides/answers/bpom-registration-fresh-milk-tea-vs-packaged)
+- [How much does a halal certificate cost in Indonesia for a large or foreign company?](https://www.placetta.com/guides/answers/indonesia-halal-certificate-cost-foreign-company)
+- [How much is the foreign worker levy in Indonesia, and how long does RPTKA approval take?](https://www.placetta.com/guides/answers/indonesia-rptka-foreign-worker-levy-us100)
+- [What is the minimum capital for a foreign-owned company in the Philippines?](https://www.placetta.com/guides/answers/philippines-minimum-capital-foreign-owned-company)
+- [How much does SEC company registration cost in the Philippines?](https://www.placetta.com/guides/answers/philippines-sec-registration-fee-foreign-company)
+- [How long does BIR registration take in the Philippines, and what does it cost?](https://www.placetta.com/guides/answers/philippines-bir-registration-cost-and-time)
 
 ## Cities
 - [New York City, United States](https://www.placetta.com/guides/new-york-city/)

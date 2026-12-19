@@ -13,9 +13,9 @@
    Every URL comes from scripts/seo/config.mjs. The guides (site/guides, their sitemaps and llms-full.txt) come from
    npm run guides. `--check` writes nothing and exits 1 when a file is out of date (npm run test:seo runs it). */
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, GA4_ID, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -63,7 +63,8 @@ const NEXT = {};
 // hashed with every address as the page answers at it (prettyUrls), so writing a page's .html links without the .html
 // doesn't move its day; `was` is the hash before that rule (2026-12-18), accepted once so no page is re-dated by it
 const dated = (path, html) => {
-  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, ""));
+  // the analytics tag (GA4, below) is no change to what a page says, so it never moves the day
+  const body = hantUnswitch(html.replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->/, "").replace('\n<script defer src="/ga.js"></script>', ""));
   const h = createHash("sha256").update(prettyUrls(body)).digest("hex").slice(0, 16), was = createHash("sha256").update(body).digest("hex").slice(0, 16);
   const prev = DATES[path], d = prev && (prev.h === h || prev.h === was) ? prev.d : TODAY; NEXT[path] = { h, d, p: prev?.p ?? d }; return NEXT[path];
 };
@@ -1545,6 +1546,50 @@ for (const f of readdirSync("site", { recursive: true }).map(String).map(f => "s
   if (next !== cur) put(f, next);
 }
 for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
+
+/* ------------------------------------------------------------ Google Analytics 4, on every page once GA4_ID is set
+   One first-party file, /ga.js, written here with the ID, and one tag before </head> on every page of the website (the
+   guides included, which the build writes before this runs; not the app, and not an engine's verification file). With
+   no ID the tag comes off every page and /ga.js is removed, so nothing loads from Google.
+   Consent Mode v2: ads storage is always denied (the site runs no ads). Analytics is denied by default in the European
+   Economic Area, the UK and Switzerland, where cookies need consent, so Google counts those visits without a cookie;
+   elsewhere it is granted. A visit that arrives from an AI assistant (ChatGPT, Perplexity, Claude, Gemini, Copilot, Grok,
+   Le Chat, Doubao, DeepSeek, Kimi, Yuanbao, Qwen) is also sent as an ai_referral event with the assistant's host. */
+const GA_TAG = '<script defer src="/ga.js"></script>';
+const GA_FILE = "site/ga.js";
+const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
+if (GA4_ID && !/^G-[A-Z0-9]{6,12}$/.test(GA4_ID)) { console.error(`seo: GA4_ID "${GA4_ID}" isn't a GA4 measurement ID (G- and letters or digits)`); process.exit(1); }
+const EEA = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"];
+const AI_HOSTS = ["chatgpt.com", "chat.openai.com", "perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "grok.com", "chat.mistral.ai", "doubao.com", "chat.deepseek.com", "kimi.moonshot.cn", "kimi.com", "yuanbao.tencent.com", "tongyi.aliyun.com", "qianwen.com", "yiyan.baidu.com"];
+if (GA4_ID) put(GA_FILE, `/* Google Analytics 4. Written by scripts/seo/build.mjs from GA4_ID in scripts/seo/config.mjs; do not edit. */
+(function () {
+  var id = ${JSON.stringify(GA4_ID)};
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = gtag;
+  var no = { ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" };
+  gtag("consent", "default", Object.assign({ analytics_storage: "denied", region: ${JSON.stringify(EEA)} }, no));
+  gtag("consent", "default", Object.assign({ analytics_storage: "granted" }, no));
+  gtag("js", new Date());
+  gtag("config", id);
+  try {
+    var ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\\./, "") : "";
+    var ai = ${JSON.stringify(AI_HOSTS)};
+    for (var i = 0; i < ai.length; i++) if (ref === ai[i] || ref.slice(-ai[i].length - 1) === "." + ai[i]) { gtag("event", "ai_referral", { ai_source: ai[i] }); break; }
+  } catch (e) {}
+  var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id; document.head.appendChild(s);
+})();
+`);
+else if (existsSync(GA_FILE) && !CHECK) rmSync(GA_FILE);
+for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html")).map(f => "site/" + f)) {
+  if (GA_SKIP(f)) continue;
+  const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8");
+  let next = cur.replace("\n" + GA_TAG, "").replace(GA_TAG, "");
+  if (GA4_ID && next.includes("</head>")) next = next.replace("</head>", GA_TAG + "\n</head>");
+  if (next === cur) continue;
+  // the guides aren't in git (the build writes them), so a guide page is rewritten in place and never counted stale
+  if (f.startsWith("site/guides/")) { if (!CHECK) writeFileSync(f, next); } else put(f, next);
+}
 
 /* ------------------------------------------------------------ write, or check */
 let stale = [];
