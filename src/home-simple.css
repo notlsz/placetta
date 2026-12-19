@@ -898,10 +898,13 @@
 /* on a phone: a license or permit, the one most come for, across the top; the other six two to a row under it, so none
    sits alone at half width and its longer name never wraps inside its pill */
 @media (max-width: 640px) {
-  .hm-start-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* on a phone the seven starts are one row that scrolls sideways (Shopify's phone pattern), so the step and the
+     progress under it stay on the first screen instead of four rows of pills (the founder's audit, Dec 19, 2026) */
+  .page.home.simple-home .hm-start { margin-inline: -20px; }
+  .page.home.simple-home .hm-start .hm-start-g { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 8px; overflow-x: auto; padding: 2px 20px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .hm-start-g::-webkit-scrollbar { display: none; }
   .hm-start-r { display: contents; }
-  .hm-start-g button { justify-content: center; white-space: nowrap; }
-  .hm-start-r:first-child > button:first-child { grid-column: 1 / -1; }
+  .hm-start-g button { flex: none; white-space: nowrap; scroll-snap-align: start; }
 }
 /* One thing at a time (Dec 3): under the one step, a single quiet line says how many are left and that Odelia does the
    rest. Icon, words and link share one center line. */

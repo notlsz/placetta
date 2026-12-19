@@ -757,7 +757,7 @@ function HomeStart() {
   return (
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
       {/* four and three: one line where all seven fit, two even lines where they don't (src/home-simple.css) */}
-      <div className="hm-start-g">
+      <div className="hm-start-g" data-hscroll="">
         {[items.slice(0, 4), items.slice(4)].filter(row => row.length).map((row, r) => (
           <div key={r} className="hm-start-r">
             {row.map(x => <button key={x.k} type="button" onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>)}
