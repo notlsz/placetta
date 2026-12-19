@@ -428,7 +428,16 @@ if (Object.values(DATES).some(x => !x.p)) {
 }
 const PUBLISHED = "@@PUBLISHED_DATE@@";
 const lastmodOf = (path: string) => NEXT_DATES[path]?.d ?? TODAY;
+/* every page's heading as written, for the hub's search (site/guides/search-<l>.json): the founder, 2026-12-18, "make sure
+   all 12,000 pages are linked to our guide search". The hub lists cities, answers and forms (about 1,700); the search
+   reaches every page in the sitemaps. */
+const HEADS: Record<string, string> = {};
+const headOf = (html: string) => {
+  const m = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || html.match(/<title>([\s\S]*?)<\/title>/);
+  return m ? m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/\s+/g, " ").replace(/ \| Placetta$/, "").trim() : "";
+};
 const write = (path: string, html: string) => {
+  HEADS[path] = headOf(html);
   const prev = DATES[path], { h, d, out: dated } = datedPage(html, TODAY, prev);
   const pub = [prev?.p, ADDED[path], d].filter((x): x is string => !!x).sort()[0];
   NEXT_DATES[path] = { h, d, p: pub };
@@ -1030,8 +1039,9 @@ ${sourcing(l)}
   }).join("");
   const agencies = [...new Set(FORMS.map(f => where(f, l)))];
   const hub = `<header class="hero hub-hero wrap"><h1>${esc(hubTitle)}</h1><p class="dek">${esc(hubDek)}</p>
-<form class="find" role="search"><label class="sr" for="q">${l === "zh" ? "搜索城市、表格或问题" : "Search cities, forms or questions"}</label><input id="q" type="search" autocomplete="off" placeholder="${l === "zh" ? "搜索城市、表格或问题，例如 上海 或 SS-4" : "Search a city, form or question, e.g. Dubai or SS-4"}"><p class="count" id="count" aria-live="polite"></p></form>
-<dl class="stats"><div><dt>${l === "zh" ? "城市" : "Cities"}</dt><dd>${placesUsed.length}</dd></div><div><dt>${l === "zh" ? "指南" : "Guides"}</dt><dd>${nGuides}</dd></div><div><dt>${l === "zh" ? "官方表格" : "Official forms"}</dt><dd>${FORMS.length}</dd></div><div><dt>${l === "zh" ? "语言" : "Languages"}</dt><dd>2</dd></div></dl>${sponsors(l)}</header>
+<form class="find" role="search"><label class="sr" for="q">${l === "zh" ? "搜索城市、表格或问题" : "Search cities, forms or questions"}</label><input id="q" type="search" autocomplete="off" data-index="/guides/search-${l}.json" placeholder="${l === "zh" ? "搜索全部 @@SEARCH_N@@ 页：城市、行业、许可、表格或问题" : "Search all @@SEARCH_N@@ pages: a city, business, permit, form or question"}"><p class="count" id="count" aria-live="polite"></p></form>
+<dl class="stats"><div><dt>${l === "zh" ? "城市" : "Cities"}</dt><dd>${placesUsed.length}</dd></div><div><dt>${l === "zh" ? "指南" : "Guides"}</dt><dd>${nGuides}</dd></div><div><dt>${l === "zh" ? "官方表格" : "Official forms"}</dt><dd>${FORMS.length}</dd></div><div><dt>${l === "zh" ? "语言" : "Languages"}</dt><dd>${3 + WORLD_LANGS.length}</dd></div></dl>${sponsors(l)}</header>
+<section class="wrap results" id="results" hidden aria-label="${l === "zh" ? "搜索结果" : "Search results"}"><ol class="rlist"></ol><button type="button" class="rmore" hidden>${l === "zh" ? "显示更多" : "Show more"}</button></section>
 <section class="wrap block" id="cities"><h2 class="sec">${l === "zh" ? "品牌正在扩张的城市" : "Where brands are expanding"}</h2>
 <div class="tabs" role="tablist" aria-label="${l === "zh" ? "地区" : "Region"}">${REGIONS.map((r, i) => `<button type="button" role="tab" id="t-${r.id}" aria-controls="r-${r.id}" aria-selected="${i === 0}">${esc(r.name[l])}<span>${placesUsed.filter(p => REGION(p.country) === r.id).length}</span></button>`).join("")}</div><noscript><style>.tabs{display:none!important}.panel~.panel{display:block!important}</style></noscript>
 ${regionPanels}</section>
@@ -1273,4 +1283,22 @@ for (const type of ["hub", "guide", "topic", "form", "answer"] as Kind[]) {
 writeFileSync("site/sitemaps/guides-languages.xml", prettyUrls(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${worldUrls.map(u => `<url><loc>${ORIGIN}${u.path}</loc><lastmod>${lastmodOf(u.path)}</lastmod>${u.alts.map(([h, p]) => `<xhtml:link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}"/>`).join("")}</url>`).join("\n")}\n</urlset>\n`));
 writeFileSync(DATES_FILE, JSON.stringify(Object.fromEntries(Object.entries(NEXT_DATES).sort()), null, 0).replace(/},"/g, '},\n"') + "\n");
 writeFileSync("site/guides/urls.txt", prettyUrls(urls.filter(u => !NOINDEX.has(u.path)).map(u => ORIGIN + u.path).join("\n") + "\n"));
-console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);
+
+/* The hub's search index, one per hub language: every page in the sitemaps (the hub's own lists hold about 1,700), each
+   as [heading, address after /guides/ without .html, kind, the other language's heading]. World-language answers are in
+   both. Loaded when someone types in the search, never before (scripts/guides.js). */
+{
+  const KIND = (path: string, type: string) => /^\/guides\/(?:zh\/)?$/.test(path) ? "h" : type === "world" ? "w" : /\/forms\//.test(path) ? "f" : /\/answers\//.test(path) ? "a" : /\/states\/[^/]+\.html$/.test(path) ? "s"
+    : /\/business\//.test(path) ? "b" : /\/permits\//.test(path) ? "p" : /^\/guides\/(?:zh\/)?[^/]+\/$/.test(path) ? "c" : type === "world" ? "w" : type === "guide" ? "g" : type === "topic" ? "t" : "h";
+  const langOf = (path: string) => path.startsWith("/guides/zh/") ? "zh" : (path.match(/^\/guides\/([a-z]{2})\//)?.[1] ?? "en");
+  const live = urls.filter(u => !NOINDEX.has(u.path) && HEADS[u.path]);
+  for (const l of ["en", "zh"] as const) {
+    const rows = live.filter(u => { const x = langOf(u.path); return x === l || (x !== "en" && x !== "zh"); })
+      .map(u => [HEADS[u.path], prettyUrls(ORIGIN + u.path).slice(ORIGIN.length + "/guides/".length), KIND(u.path, u.type), u.alt && HEADS[u.alt] && HEADS[u.alt] !== HEADS[u.path] ? HEADS[u.alt] : ""]);
+    writeFileSync(`site/guides/search-${l}.json`, JSON.stringify(rows));
+    // the hub says how many pages its search reaches (the count is chrome: it doesn't re-date the hub)
+    const hubFile = `site${base(l)}/index.html`, n = rows.length.toLocaleString("en-US");
+    writeFileSync(hubFile, readFileSync(hubFile, "utf8").split("@@SEARCH_N@@").join(n));
+    console.log(`search: ${rows.length} pages in search-${l}.json`);
+  }
+}console.log(`guides: ${urls.length} pages (${urls.length - NOINDEX.size} indexed, ${NOINDEX.size} near-duplicates noindexed): per language ${placesUsed.length} cities, ${guides.length} business guides, ${topicPages.length} topic pages, ${FORMS.length} form pages, ${ANSWERS.length} answers, ${STATE_HUBS.length} state hubs`);

@@ -68,6 +68,7 @@ export function hantPage(html, { zhPath, origin }) {
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
   // a guide's own script, in Traditional (buildGuides writes it)
   h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');
+  h = h.replace(/data-index="\/guides\/search-zh\.json"/, 'data-index="/guides/search-zh-hant.json"');
   h = h.replace(/<html lang="zh-CN"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${zhPath}"`)
     .replace(/<meta property="og:locale" content="zh_CN">/, '<meta property="og:locale" content="zh_TW">')
     .replace(/"inLanguage":"zh-CN"/g, '"inLanguage":"zh-Hant"');
@@ -90,6 +91,9 @@ export async function buildGuides() {
     n++;
   }
   writeFileSync("site/guides/guides.hant.js", hantScript(readFileSync("site/guides/guides.js", "utf8")));
+  // the hub's search index, in Traditional characters, at the Traditional addresses (scripts/guides.js)
+  if (existsSync("site/guides/search-zh.json")) writeFileSync("site/guides/search-zh-hant.json", JSON.stringify(JSON.parse(readFileSync("site/guides/search-zh.json", "utf8"))
+    .map(([t, u, k, a]) => [toHant(t), u.startsWith("zh/") ? "zh-hant/" + u.slice(3) : u, k, t + (a ? " " + a : "")]))); // the Simplified heading too, so 纽约 finds 紐約
   // the sitemap: every Simplified guide the sitemaps list, at its Traditional address, with the same date
   const rows = [];
   for (const m of readdirSync("site/sitemaps").filter(f => /^guides-(?!zh-hant).+\.xml$/.test(f)).sort())

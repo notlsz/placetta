@@ -1254,31 +1254,37 @@ const visaThanks = l => {
   const zh = l === "zh";
   return `<div class="vt" data-visa-thanks data-l="${zh ? 1 : 0}" data-wait="${zh ? "正在确认付款" : "Confirming your payment"}" data-none="${zh ? "还没找到这笔订单。如果你已付款，请稍后刷新本页，或写信至 support@placetta.com。" : "We can't find this order yet. If you paid, refresh in a minute, or write to support@placetta.com."}">
 <p class="vt-tick" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
-<h1>${zh ? "订单已收到" : "Your visa order is in"}</h1>
+<header class="vt-head"><h1>${zh ? "你的签证订单已确认" : "Your visa order is confirmed"}</h1>
 <p class="vt-lead" data-status role="status">${zh ? "正在确认付款" : "Confirming your payment"}</p>
-<dl class="vt-order" hidden><div><dt>${zh ? "订单号" : "Order"}</dt><dd data-ref></dd></div><div><dt>${zh ? "行程" : "Trip"}</dt><dd data-trip></dd></div><div><dt>${zh ? "服务" : "Service"}</dt><dd data-what></dd></div><div><dt>${zh ? "备好日期" : "Ready by"}</dt><dd data-due></dd></div><div><dt>${zh ? "已付" : "Paid"}</dt><dd data-paid></dd></div></dl>
-<form class="vt-form" data-trip-form hidden novalidate>
-<h2 class="vt-h2">${zh ? "一分钟，告诉我们你的行程" : "One minute: your trip"}</h2>
-<p class="vt-note">${zh ? "填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。" : "Odelia starts the moment you send it, with no email back and forth. Your passport number you type on the government's site yourself; we never ask for it."}</p>
-<label class="vt-f vt-f-wide"><span>${zh ? "姓名（与护照一致）" : "Full name, as on your passport"}</span><input name="name" autocomplete="name" required maxlength="120"></label>
+<p class="vt-lead" data-going hidden>${zh ? "你要去<span data-to></span>了。" : "You're going to <span data-to></span>."}</p></header>
+<article class="vt-order" hidden>
+<p class="vt-art" data-art data-tiles="${VISA_TILES.map(t => t.join(":")).join(",")}"><img data-pic alt="" width="168" height="168" hidden><img data-bigflag alt="" width="132" height="99" hidden></p>
+<div class="vt-title"><p><b data-what></b><small><span data-from></span>${zh ? "，由 Odelia 准备" : ", prepared by Odelia"}</small></p><img data-flag alt="" width="56" height="56" hidden></div>
+<div class="vt-days"><p><b data-due></b><small>${zh ? "备好日期" : "Ready by"}</small></p><i aria-hidden="true"></i><p><b data-tier></b><small data-tier-n></small></p></div>
+<a class="vt-main" href="#trip">${zh ? "填写行程，开始办理" : "Add your trip details"}</a>
+<dl class="vt-rows"><div><dt>${zh ? "已付（美元）" : "Amount (USD)"}</dt><dd data-paid></dd></div><div><dt>${zh ? "订单号" : "Order code"}</dt><dd data-ref></dd></div></dl>
+<a class="vt-alt" data-mail href="mailto:support@placetta.com">${zh ? "关于这笔订单联系我们" : "Ask about this order"}</a>
+</article>
+<form class="vt-form" id="trip" data-trip-form hidden novalidate>
+<h2 class="vt-h2">${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
+<p class="vt-note">${zh ? "填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。" : "One minute. Odelia starts the moment you send it. We never ask for your passport number: you type it on the government's site yourself."}</p>
+<label class="vt-f vt-f-wide"><span>${zh ? "姓名（与护照一致）" : "Full name, as on your passport"}</span><input placeholder=" " name="name" autocomplete="name" required maxlength="120"></label>
 <label class="vt-f"><span>${zh ? "出生日期" : "Date of birth"}</span><input name="born" type="date" autocomplete="bday" required></label>
-<label class="vt-f"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone (WhatsApp or WeChat is fine)"}</span><input name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+<label class="vt-f"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone, WhatsApp or WeChat"}</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label class="vt-f"><span>${zh ? "入境日期" : "Arriving"}</span><input name="arrive" type="date" required></label>
 <label class="vt-f"><span>${zh ? "离境日期" : "Leaving"}</span><input name="leave" type="date"></label>
 <label class="vt-f"><span>${zh ? "出行目的" : "Why you're going"}</span><select name="purpose" required><option value="tourism">${zh ? "旅游" : "Tourism"}</option><option value="business">${zh ? "商务" : "Business"}</option><option value="family">${zh ? "探亲访友" : "Visiting family or friends"}</option><option value="transit">${zh ? "过境" : "Transit"}</option><option value="study">${zh ? "短期学习" : "Short study"}</option><option value="other">${zh ? "其他" : "Other"}</option></select></label>
-<label class="vt-f"><span>${zh ? "住在哪里（酒店或城市）" : "Where you'll stay (hotel or city)"}</span><input name="stay" required maxlength="200"></label>
-<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的（选填）" : "Anything else (optional)"}</span><input name="note" maxlength="500"></label>
+<label class="vt-f"><span>${zh ? "住哪里（酒店或城市）" : "Hotel or city you'll stay in"}</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的（选填）" : "Anything else (optional)"}</span><input placeholder=" " name="note" maxlength="500"></label>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
 <button class="vt-go" type="submit">${zh ? "开始办理" : "Start my visa"}</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
-<h2 class="vt-h2">${zh ? "接下来" : "What happens next"}</h2>
-<ol class="vt-steps">
-<li><b>1</b><p>${zh ? "告诉我们你的行程（上方，一分钟）。" : "Tell us your trip, above. One minute."}</p></li>
-<li><b>2</b><p>${zh ? "Odelia 立刻开始，使用该国政府的官方表格。" : "Odelia starts at once, on the government's own form."}</p></li>
-<li><b>3</b><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, the fee comes back in full."}</p></li>
-</ol>
-<p class="vt-help">${zh ? "有问题？写信至 support@placetta.com，并附上订单号。" : "Questions? Write to support@placetta.com with your order number."}</p>
+<section class="vt-next">
+<div class="vt-sec"><h2>${zh ? "Odelia 负责准备" : "Odelia is preparing it"}</h2><p>${zh ? "她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。" : "She fills the government's own form from your details, and checks every line against its official page."}</p></div>
+<div class="vt-sec"><h2>${zh ? "接下来会怎样" : "Know what to expect"}</h2><p>${zh ? "备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。" : "By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back."}</p></div>
+<div class="vt-sec"><h2>${zh ? "客户支持" : "Customer support"}</h2><p class="vt-links"><a href="/help/">${zh ? "访问帮助中心" : "Visit Help Center"}</a><a data-mail href="mailto:support@placetta.com">${zh ? "联系快哉" : "Contact Placetta"}</a></p></div>
+</section>
 </div>`;
 };
 infoPage({ file: "site/visas-thanks.html", path: "/visas-thanks.html", title: "Your visa order", titleZh: "你的签证订单", type: "WebPage", wide: true,
