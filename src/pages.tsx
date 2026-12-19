@@ -713,7 +713,7 @@ function GoalTile({ n, approved, agency, landing }: { n: number; approved: numbe
   );
 }
 
-function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number; now: Now }) {
+function HomeHello({ need, firstRun, now }: { need: number; firstRun: boolean; landing?: string | null; n?: number; approved?: number; agency?: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();
   const zh = lang === "zh";

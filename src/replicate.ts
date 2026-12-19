@@ -170,7 +170,7 @@ export function placeOfLine(line: string, hintState?: string): string | null {
     if (info.city?.state) return `${info.city.en}, ${info.city.state}`;
     // one name with no commas ("Houston", "Texas") reads as it always has
     if (!/[,，]/.test(t)) return resolvePlace(t, hintState);
-    const st = (info.state && usState(info.state) ? info.state : undefined) ?? placesOf(t).find(usState);
+    const st = (info.town?.state && usState(info.town.state) ? info.town.state : undefined) ?? placesOf(t).find(usState);
     if (!st) return resolvePlace(t, hintState);
     // the city is the part before the state's, less any street number or ZIP
     const parts = t.split(/,|，/).map(x => x.trim()).filter(Boolean);

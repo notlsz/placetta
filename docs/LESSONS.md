@@ -1141,6 +1141,10 @@ check says nothing about CI.
 
 **Rules.**
 - The type check that decides a push is `npx tsc -b`, CI's own command. No other invocation counts.
+- Repeated on 2026-12-19, in one long session: its notes carried `npx tsc --noEmit -p .` forward from an earlier
+  context as "the type check", and two days of work passed it while `tsc -b` held four unused props and a field that
+  doesn't exist. `scripts/push.sh` stopped the push, as it should. A command copied from a summary is checked against
+  this rule before it's trusted; at this repo's root `tsc -p .` checks nothing (its tsconfig only references others).
 - Before a push that touches more than copy, run every command in `.github/workflows/ci.yml`'s app job, not the ones
   that seem related.
 - After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
