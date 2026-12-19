@@ -33,6 +33,7 @@ import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
+import { contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -302,6 +303,40 @@ function StoreSeats({ s }: { s: Store }) {
   );
 }
 
+/** The store's phone or hours, where the owner sees the store (docs/AUTONOMY.md item 77): what every form's phone and
+ *  hours lines take, with the app it came from, corrected in place in one field. The correction goes on this store and
+ *  on each open form line that held the old value, the same moment, and she says which (src/storeContact.ts). */
+function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
+  const { b, ws, editWs, say, busy } = useApp();
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const on = s[what], from = what === "phone" ? s.phoneFrom : s.hoursFrom;
+  const label = what === "phone" ? B("Store phone", "门店电话") : B("Opening hours", "营业时间");
+  const save = () => {
+    const r = contactSet(ws, s.id, what, v);
+    if (!r.ok) { say(b(what === "phone" ? B("A phone number, 7 digits or more.", "请填写至少 7 位数字的电话号码。") : B("Hours on one line, up to 300 characters.", "营业时间请写在一行内，不超过 300 字。"))); return; }
+    editWs(() => r.ws);
+    setEdit(false);
+    const said = contactSaid(what, r.lines);
+    if (said) say(b(said));
+  };
+  if (edit) return (
+    <form className={"inl sd-line sd-" + what} onSubmit={e => { e.preventDefault(); save(); }}>
+      <input autoFocus inputMode={what === "phone" ? "tel" : "text"} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setEdit(false); }} placeholder={b(what === "phone" ? B("(718) 555-0100", "(718) 555-0100") : B("Mon to Fri 10:00-22:00", "周一至周五 10:00-22:00"))} aria-label={b(label)} />
+      <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
+    </form>
+  );
+  return (
+    <p className={"sd-line sd-" + what}>
+      {on ? <span className="sd-val">{on}</span> : null}
+      {on && from ? <small className="sd-from">{b(B(`From ${from}`, `来自 ${from}`))}</small> : null}
+      <button type="button" className="lnk" disabled={busy} aria-label={on ? b(B(`Change the ${what === "phone" ? "phone" : "hours"}`, `修改${what === "phone" ? "电话" : "营业时间"}`)) : undefined} onClick={() => { setV(on ?? ""); setEdit(true); }}>
+        {on ? b(B("Change", "修改")) : what === "phone" ? b(B("Add the phone", "添加电话")) : b(B("Add opening hours", "添加营业时间"))}
+      </button>
+    </p>
+  );
+}
+
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const { b, t, lang, ws, ask, busy, updateStore, openApp } = useApp();
   const r = readiness(s, ws);
@@ -326,6 +361,8 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
           <h1>{b(s.name)}</h1>
           <p>{s.address}</p>
           <StoreSeats s={s} />
+          <StoreContact s={s} what="phone" />
+          <StoreContact s={s} what="hours" />
         </div>
         <Grade s={s} />
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {
