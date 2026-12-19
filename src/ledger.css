@@ -179,3 +179,6 @@ html[lang^="zh"] .page.permits .lg-sum-big { font-family: var(--zh); font-size: 
   .page.permits .lg-key b { margin: 0; font-size: 24px; line-height: 28px; }
   .page.permits .lg-key span { overflow: visible; text-overflow: clip; }
 }
+/* on a phone the count and the opening day each keep a line of their own, as before the tiles (Dec 19: the one line
+   wrapped into three ragged ones at 375) */
+@media (max-width: 640px) { .page.permits .lg-sum-big > span { display: block; } .page.permits .lg-sum-big > .lg-sum-open::before { content: none; } }
