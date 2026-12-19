@@ -2,6 +2,26 @@ User-agent: Googlebot
 Allow: /
 Disallow: /app/
 
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /app/
+
+User-agent: Googlebot-Video
+Allow: /
+Disallow: /app/
+
+User-agent: Googlebot-News
+Allow: /
+Disallow: /app/
+
+User-agent: Google-InspectionTool
+Allow: /
+Disallow: /app/
+
+User-agent: GoogleOther
+Allow: /
+Disallow: /app/
+
 User-agent: Bingbot
 Allow: /
 Disallow: /app/
