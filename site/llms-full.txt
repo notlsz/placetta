@@ -1,6 +1,6 @@
 # Placetta license guides (full text)
 
-Updated 2026-12-18. Source: https://www.placetta.com/guides/. Publisher: Placetta (https://www.placetta.com/about). Sourcing policy: https://www.placetta.com/editorial. General information, not legal advice; check each agency's page before filing.
+Updated 2026-12-19. Source: https://www.placetta.com/guides/. Publisher: Placetta (https://www.placetta.com/about). Sourcing policy: https://www.placetta.com/editorial. General information, not legal advice; check each agency's page before filing.
 
 ## Answers
 ### How do I get an EIN without an SSN or ITIN?
@@ -149,6 +149,42 @@ For beer and wine, the Wine and Malt Beverage Retailer's Permit (BG) from the Te
 
 ### Food handler card or food manager certificate: which does a California restaurant need?
 Both, for different people. At least one owner or employee passes an accredited food protection manager exam, within 60 days of opening or of a change of owner, and renews every 5 years. Every other employee who prepares, stores or handles food gets a California Food Handler Card within 30 days of hire, good for 3 years; anyone with a valid manager certificate is exempt. Keep both on file for the inspector. https://www.placetta.com/guides/answers/food-handler-vs-food-manager-california
+
+### Can a Chinese company own 100% of a restaurant or milk tea shop in Vietnam?
+Yes. Vietnam's services schedule under RCEP, which binds Vietnam and China, lists "None" for commercial presence in restaurants (CPC 642) and beverage serving (CPC 643). The project still needs an Investment Registration Certificate, issued outside industrial zones by the provincial Department of Finance within 10 working days of a valid dossier when no investment-policy approval is needed. Under Law on Investment 143/2025, in force from 2026-03-01, a foreign investor may set up the company before getting this certificate. https://www.placetta.com/guides/answers/chinese-company-100-percent-restaurant-vietnam
+
+### How much does it cost and how long does it take to register a company in Vietnam?
+50,000 VND plus a 100,000 VND publication fee, and 3 working days. The provincial business registration authority issues the Enterprise Registration Certificate within 3 working days of receiving the dossier. The enterprise code on the certificate is also the tax code, so there is no separate tax registration. The business licence fee (lệ phí môn bài) was abolished from 2026-01-01. A foreign investor includes its Investment Registration Certificate in the dossier where one is required. https://www.placetta.com/guides/answers/vietnam-company-registration-cost-and-time
+
+### What work permit and residence card does a Chinese manager need in Vietnam, and how long do they take?
+A hired manager needs a work permit, then an LĐ2 visa and a temporary residence card. The employer applies to the provincial People's Committee, which issues the work permit within 10 working days of a complete dossier; it lasts up to 2 years and can be extended once for up to 2 years. Immigration issues the residence card within 5 working days, and a card valid up to 2 years costs US$145. An LLC owner contributing 3 billion VND or more needs no work permit. https://www.placetta.com/guides/answers/vietnam-work-permit-residence-card-chinese-manager
+
+### Can a Chinese company own a restaurant in Thailand?
+Yes, but a Thai company with half or more of its shares held by foreigners counts as a foreigner under the Foreign Business Act 1999, and "sale of food and beverages" is on List Three, which needs a Foreign Business Licence. The application fee is 2,000 THB and the licence costs 5 THB per 1,000 THB of registered capital, minimum 20,000 and maximum 250,000 THB. A decision is due within 60 days. Minimum capital for a business needing a licence is 3 million THB. https://www.placetta.com/guides/answers/foreign-owned-restaurant-thailand-business-licence
+
+### How much does it cost to register a company in Thailand, and how long does it take?
+500 THB to register the memorandum of association plus 5,000 THB to register the company, and the Department of Business Development calls it a one-day procedure. Stamp duty on the memorandum is 200 THB. At least 2 natural persons must sign as promoters. There is no minimum registered capital, but each share must be at least 5 THB and at least 25% of the share value must be paid in. Registration is due within 3 months of the statutory meeting. https://www.placetta.com/guides/answers/thailand-company-registration-cost-and-time
+
+### What visa and work permit does a Chinese manager need in Thailand, and what do they cost?
+A Non-Immigrant B visa and a work permit. The visa costs 2,000 THB for single entry with three-month validity or 5,000 THB for multiple entries with one-year validity. The work permit costs 100 THB per application form plus 750, 1,500 or 3,000 THB for validity up to 3 months, 6 months or 1 year. To extend the stay, the company needs paid-up capital of at least 2 million THB and 4 permanent Thai employees per foreign employee; the application fee is 1,900 THB. https://www.placetta.com/guides/answers/thailand-work-permit-non-b-visa-chinese-manager
+
+### Does freshly made milk tea need a BPOM number in Indonesia?
+No. BPOM exempts ready-to-eat food, food packaged in front of the buyer in small amounts, and food with a shelf life under 7 days that shows dates on the label. Processed food in retail packaging, local or imported, must have a marketing authorisation (izin edar): MD for food made in Indonesia, ML for imported food. Under PP 15/2026, new registration costs from Rp200,000 to Rp3,000,000 per item depending on food category. For ML, the importer applies and needs an NPWP and a risk-based NIB. https://www.placetta.com/guides/answers/bpom-registration-fresh-milk-tea-vs-packaged
+
+### How much does a halal certificate cost in Indonesia for a large or foreign company?
+Rp12,150,500 for the application plus Rp349,500 for the fatwa session, which BPJPH's brochure totals as Rp12,500,000 per certificate, per product type, per submission. The halal inspection body (LPH) audit is charged on top, as mandays times unit cost. BPJPH's service standard sets 2 working days for document checks and LPH assignment, 15 for the LPH inspection, 2 for the fatwa session and 1 for issuing the certificate. For foreign producers, the importer files the application. https://www.placetta.com/guides/answers/indonesia-halal-certificate-cost-foreign-company
+
+### How much is the foreign worker levy in Indonesia, and how long does RPTKA approval take?
+US$100 per position per person per month. This levy (DKPTKA) is paid in advance for the approved period of the foreign-worker plan (RPTKA), and a part month counts as a full month. Private companies are not exempt. The Indonesian employer applies through the Ministry of Manpower's TKA Online system, and RPTKA approval is issued within 2 working days after the candidate's data is verified. Directors or commissioners with certain shareholdings do not need an RPTKA. https://www.placetta.com/guides/answers/indonesia-rptka-foreign-worker-levy-us100
+
+### What is the minimum capital for a foreign-owned company in the Philippines?
+US$200,000 in paid-in capital for a company selling to the domestic market; smaller micro and small domestic-market enterprises are reserved to Filipinos. The floor drops to US$100,000 if the business uses advanced technology determined by the Department of Science and Technology, is endorsed as a startup or startup enabler, or has a majority of Filipino direct employees, at least 15. A foreign retailer needs ₱25,000,000 in paid-up capital, and at least ₱10,000,000 per store if it runs more than one. https://www.placetta.com/guides/answers/philippines-minimum-capital-foreign-owned-company
+
+### How much does SEC company registration cost in the Philippines?
+The filing fee is 1/5 of 1% of the authorized capital stock or the subscription price of subscribed stock, whichever is higher, and at least ₱2,000. A Legal Research Fee of 1% of the filing fee, at least ₱10, is added. Companies with more than 40% foreign equity are listed under eSPARC Regular processing. Under the Revised Corporation Code, the corporate secretary must be a Philippine citizen and resident, and the treasurer must be a resident. https://www.placetta.com/guides/answers/philippines-sec-registration-fee-foreign-company
+
+### How long does BIR registration take in the Philippines, and what does it cost?
+₱30 and 1 day for a walk-in application, or 3 days online. The ₱30 is documentary stamp tax, plus the cost of printing BIR invoices. A company files BIR Form 1903 with its SEC Certificate of Incorporation and Articles of Incorporation at the Revenue District Office covering its head office, or online via ORUS. The ₱500 annual registration fee was removed under the EOPT Act. The VAT threshold is ₱3,000,000, adjusted every 3 years based on the Consumer Price Index. https://www.placetta.com/guides/answers/philippines-bir-registration-cost-and-time
 
 ## In German, French, Greek, Italian and Spanish
 For businesses from abroad entering the US: each question below, answered in that language from the same official sources.
