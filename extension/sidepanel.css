@@ -50,6 +50,17 @@ button:disabled { opacity: .4; cursor: default; }
 #card { flex: none; padding: 14px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--blue); display: flex; flex-direction: column; gap: 12px; }
 #card p { color: var(--ink); overflow-wrap: anywhere; }
 
+/* live by voice: one card while the call is on (blue while she listens, quiet while the page is the owner's), and the
+   list of what she filled, to check before the owner submits */
+#liveBar { flex: none; padding: 14px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--blue); display: flex; flex-direction: column; gap: 12px; }
+#liveBar p { color: var(--ink); }
+#liveBar.paused { background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+#review { flex: none; padding: 14px; border-radius: 14px; background: var(--card); display: flex; flex-direction: column; gap: 6px; }
+#review p { color: var(--ink); }
+#review ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+#review li b { font-weight: 600; }
+#log li.odelia { color: var(--ink); }
+
 /* settings: how fast she moves, and what she does every time */
 #prefs { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); }
 #prefs label { font-weight: 600; }

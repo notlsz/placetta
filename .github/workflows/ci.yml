@@ -197,9 +197,14 @@ jobs:
       - name: The Customers page moves as Anthropic's
         run: npm run test:count-on
       # Odelia in Chrome (extension/): it loads, reads a page without a password's or card's value, types, chooses,
-      # clicks, refuses a secret box and sees a CAPTCHA; its server rules are in browser-step/policy_test.ts
+      # clicks, refuses a secret box and sees a CAPTCHA; live mode on an NYC permit-style page (her cursor, the page
+      # refusing the owner's steps, guide mode, Esc twice, the owner's mouse); its server rules are in policy_test.ts
       - name: Odelia's Chrome extension in a real browser
         run: npm run test:extension
+      # Odelia live (extension/live.js) with a fake model: the owner's steps circled and never done, takeover, old pages
+      # dropped from her context
+      - name: Odelia live on a page
+        run: npm run test:extension-live
       # Teach Odelia's "Show her once": a screen share, and a browser's own WebM, become a picture of each step in one
       # PDF a page each (src/keyframes.ts); a cursor moving is never a step (scripts/keyframes-test.mjs, the same Chromium)
       - name: Steps from a screen recording in a real browser

@@ -17,6 +17,7 @@ const KIND: Record<string, { en: string; zh: string }> = {
   agency_phone: { en: "Odelia called the agency", zh: "Odelia 致电机构" },
   interpreter_phone: { en: "Interpreted phone call", zh: "电话翻译" },
   app_interpreter: { en: "Interpreted at the counter", zh: "现场翻译" },
+  app_browser: { en: "Worked on a page with Odelia live", zh: "与 Odelia 在网页上实时办理" },
 };
 const WHO: Record<string, { en: string; zh: string }> = {
   odelia: { en: "Odelia", zh: "Odelia" }, agency: { en: "Agency", zh: "机构" }, owner: { en: "You", zh: "您" }, clerk: { en: "Clerk", zh: "办事员" },

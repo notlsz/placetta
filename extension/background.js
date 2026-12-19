@@ -7,7 +7,9 @@
    page the panel is still there (when it stops, the page clears what she drew). A site whose terms
    forbid automated tools is never read: America.gov, as its terms read on 2026-12-02 (the same list as the server's,
    supabase/functions/browser-step/policy.ts offLimits). The keyboard: one key opens Spectre (the toolbar button's own
-   shortcut), one stops her from anywhere in Chrome. */
+   shortcut), one stops her from anywhere in Chrome.
+   Live by voice (2026-12-17, extension/panel-live.js): "frame" takes a small picture of the task's tab (only while it is
+   the one on screen, its secret and file boxes blurred first), and "watch" has the page say when it changes. */
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
 const OFF_LIMITS = /^https?:\/\/([^/?#@]*\.)?america\.gov(?=[:/?#]|$)/i;
 chrome.commands.onCommand.addListener((c) => { if (c === "stop") chrome.runtime.sendMessage({ key: "stop" }).catch(() => {}); });
@@ -55,6 +57,14 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if (!Number.isInteger(msg.tabId)) throw new Error("Start the task again.");
     const tab = await taskTab(msg.tabId);
     if (msg.cmd === "read") return inPage(tab.id, () => window.__odelia.read());
+    // live by voice: a small picture of the tab, only while it is the one on screen, secret and file boxes blurred first
+    if (msg.cmd === "frame") {
+      if (!tab.active) return null;
+      await inPage(tab.id, (on) => window.__odelia.veil(on), [true]);
+      try { return await chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 55 }); }
+      finally { await inPage(tab.id, (on) => window.__odelia.veil(on), [false]).catch(() => {}); }
+    }
+    if (msg.cmd === "watch") return inPage(tab.id, (on) => window.__odelia.watch(on), [!!msg.on]);
     if (msg.cmd === "glow") return inPage(tab.id, (on) => window.__odelia.glow(on), [!!msg.on]);
     if (msg.cmd === "say") return inPage(tab.id, (t, m, w) => window.__odelia.caption(t, m, w), [String(msg.text || ""), String(msg.mode || "run"), msg.words || null]);
     if (msg.cmd === "guide") return inPage(tab.id, (a, o) => window.__odelia.guide(a, o), [msg.action || {}, msg.opt || {}]);

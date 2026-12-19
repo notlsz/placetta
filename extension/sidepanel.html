@@ -45,6 +45,7 @@
       <p data-t="helloP"></p>
       <div class="ideas">
         <button type="button" class="idea" data-idea="do"><span data-t="ideaDo"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="idea" id="liveIdea"><span data-t="ideaLive"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="idea" data-idea="show"><span data-t="ideaShow"></span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
       <p class="fine" data-t="fine"></p>
@@ -56,6 +57,11 @@
       <input id="answer" hidden>
       <div class="row"><button id="yes" type="button"></button><button id="no" type="button" class="ghost"></button></div>
     </div>
+    <div id="liveBar" hidden role="status">
+      <p id="liveState"></p>
+      <div class="row"><button id="liveOn" type="button" data-t="goOn" hidden></button><button id="liveEnd" type="button" class="ghost" data-t="end"></button></div>
+    </div>
+    <div id="review" hidden><p data-t="review"></p><ul id="reviewList"></ul><p id="reviewSay"></p></div>
   </div>
 
   <div id="dock">
@@ -67,6 +73,7 @@
           <button type="button" data-mode="show" data-t="modeShow" aria-pressed="false"></button>
         </span>
         <button id="stop" type="button" class="ghost small" data-t="stopB" hidden></button>
+        <button id="liveGo" type="button" class="ghost small" data-t="live"></button>
         <button id="mic" type="button" class="icon" aria-pressed="false" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.25" y="1.75" width="5.5" height="9" rx="2.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
         <button id="go" class="icon solid"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 14.5v-11M4.5 8 9 3.5 13.5 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </div>
@@ -76,5 +83,6 @@
   </div>
 </section>
 <script src="sidepanel.js"></script>
+<script type="module" src="panel-live.js"></script>
 </body>
 </html>

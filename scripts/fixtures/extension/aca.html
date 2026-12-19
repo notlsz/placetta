@@ -1,0 +1,16 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Record: Food Service Establishment</title></head><body>
+<!-- shaped like NYC Online Licensing (Accela Citizen Access): a step of the Food Service Establishment application -->
+<h1>Food Service Establishment (General)</h1>
+<div class="error" role="alert">Business Name is required.</div>
+<h2>Business Information</h2>
+<label for="bn">Business Name: *</label><input id="bn" required aria-invalid="true">
+<label for="pt">Permit Type: *</label><select id="pt"><option>--Select--</option><option>Food Service Establishment (General)</option><option>Food Service Establishment (Also Manufactures Frozen Desserts)</option></select>
+<label for="ssn">Social Security Number:</label><input id="ssn" value="123-45-6789">
+<label><input type="checkbox" id="out"> Seating: outdoor café</label>
+<h2>Attestation</h2>
+<label><input type="checkbox" id="att"> I have read and accepted the above terms.</label>
+<label for="sig">Signature of Applicant (type your full name)</label><input id="sig">
+<label for="doc">Upload: Certificate of Authority (Sales Tax)</label><input id="doc" type="file">
+<a href="#" id="cont" onclick="event.preventDefault();document.body.dataset.cont='1'">Continue Application »</a>
+<button type="button" id="pay" onclick="document.body.dataset.paid='1'">Pay Fees</button>
+</body></html>

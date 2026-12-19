@@ -33,10 +33,19 @@
    A tick box answers its group's question, so the question is part of its name. A tick box the site hides to draw its
    own is still a tick box, and a control the site drew itself and made focusable (<span tabindex="0">) can be pressed.
    What a person can't reach she doesn't touch: when a dialog is open over the page only what is in it is read, and a
-   step on something that lies under something else is refused. */
+   step on something that lies under something else is refused.
+
+   Live by voice (2026-12-17, extension/live.js): the same run() does each step the model asks for, with live set, and
+   act() then refuses a box that attests, a signature line or a file as well; read() adds what is required, what the
+   site marked wrong, its error lines and the section each box sits under; watch() tells the panel when the page changes
+   or the owner's hands are on it; veil() blurs every secret and file box while a picture of the tab is taken. */
 (() => {
   if (window.__odelia) return;
   const SECRET = /\b(password|passcode|pin|one[- ]?time|verification code|security code|otp|card number|credit card|debit card|cvv|cvc|csc|expir|routing|account number|iban|ssn|social security|itin|passport|driver'?s? licen[cs]e|signature|sign here|penalty of perjury)\b/i;
+  /* Live (2026-12-17): what is only ever the owner's in a live session, whatever the model asks: a box that agrees,
+     certifies or attests, a signature, and choosing a file (extension/live.js; the server's judgeLive says the same) */
+  const ATTEST = /\b(i (have )?read|i agree|agree|accept(ed)?|certify|certification|attest|acknowledge|affirm|declare|swear|under penalty|perjury|i understand|consent|terms|disclaimer)\b|同意|确认|確認|声明|聲明|保证|保證|承诺|承諾|宣誓|条款|條款/i;
+  const SIGN = /\b(signature|sign here|e-?signature|signed by|initials?|type your (full |legal )?name to sign)\b|签名|簽名|签字|簽字|署名|서명/i;
   const CAPTCHA = /recaptcha|hcaptcha|turnstile|captcha|arkoselabs|funcaptcha|geetest/i;
   /* what the page itself declares a control */
   const DECLARED = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[role=radio],[role=tab],[role=menuitem],[role=option],[contenteditable=""],[contenteditable=true],summary';
@@ -148,6 +157,19 @@
     return own;
   };
   const secret = (e, label) => e.type === "password" || /^(current-password|new-password|one-time-code|cc-)/.test(e.autocomplete || "") || SECRET.test(label);
+  const ownersOnly = (e, label) => e.type === "file" || SIGN.test(label) || ((e.type === "checkbox" || e.type === "radio" || /^(checkbox|radio|switch)$/.test(e.getAttribute("role") || "")) && ATTEST.test(label));
+  /* the heading or fieldset legend a box sits under, so "Name" under "Applicant" and under "Business" read apart (live) */
+  const sectionOf = (e) => {
+    const fs = e.closest("fieldset"), lg = fs && fs.querySelector("legend");
+    if (lg) return T(lg.innerText).slice(0, 80);
+    let n = e;
+    for (let k = 0; n && k < 40; k++) {
+      let p = n.previousElementSibling;
+      while (p) { if (/^H[1-4]$/.test(p.tagName) || p.getAttribute("role") === "heading") return T(p.innerText).slice(0, 80); const h = p.querySelector && p.querySelector("h1,h2,h3,h4,[role=heading]"); if (h && shown(h)) return T(h.innerText).slice(0, 80); p = p.previousElementSibling; }
+      n = n.parentElement;
+    }
+    return "";
+  };
   /* what an element is, as the server is told it: the same words judge() read are the words checked before a step */
   const describe = (e) => {
     const label = labelOf(e).slice(0, 300), tag = e.tagName.toLowerCase(), type = (e.getAttribute("type") || (tag === "button" ? "submit" : "")).toLowerCase();
@@ -251,6 +273,9 @@
       if (x.type === "checkbox" || x.type === "radio") x.value = e.checked ? "checked" : "unchecked";
       else if ("value" in e && e.value && !secret(e, label)) x.value = String(e.value).slice(0, 300);
       else if ("value" in e && e.value) x.value = "filled";
+      if (e.required || e.getAttribute("aria-required") === "true" || /\*\s*:?\s*$/.test(label)) x.required = true;
+      if (e.getAttribute("aria-invalid") === "true") x.invalid = true;
+      const sec = sectionOf(e); if (sec) x.section = sec;
       map.set(x.i, e); sig.set(x.i, sigOf(d));
       els.push(x);
     }
@@ -261,7 +286,8 @@
     // a large frame holding another web document: she can't read inside it from here, so its address goes along for her
     // to open as a page of its own
     const embeds = [...document.querySelectorAll("iframe")].filter((f) => { const r = f.getBoundingClientRect(); return /^https?:/.test(f.src || "") && !CAPTCHA.test(f.src) && shown(f) && r.width >= 240 && r.height >= 120; }).map((f) => f.src).slice(0, 8);
-    return { url: location.href, title: document.title, text, els, frames, markers, embeds, stamp: stamp(), ...(dlg && behind ? { dialog: true } : {}) };
+    const errors = [...document.querySelectorAll("[role=alert],.error,.errors,.field-error,.validation-error,[class*=Error]")].filter(shown).map((e) => T(e.innerText)).filter(Boolean).slice(0, 10).map((t) => t.slice(0, 200));
+    return { url: location.href, title: document.title, text, els, frames, markers, embeds, errors, stamp: stamp(), ...(dlg && behind ? { dialog: true } : {}) };
   }
 
   function setValue(e, v) {
@@ -283,6 +309,8 @@
     const t = target(a);
     if (t.error) return { ok: false, error: t.error };
     const e = t.e;
+    // a live session's step on what is only ever the owner's is refused here too, whatever was asked
+    if (a.live && ownersOnly(e, labelOf(e))) return { ok: false, error: "This step is the owner's." };
     faceOf(e).scrollIntoView({ block: "center", behavior: "instant" });
     // the way a person would: something lying over it (a dialog, a banner) is in her way as it would be in theirs. A
     // click made by a script goes through whatever covers a button, which is how a form's own first question gets skipped.
@@ -594,10 +622,49 @@
     }, Math.min(5000, Math.max(100, beatLimit / 3)));
     return { ok: true };
   }
+  /* Live: tell the panel when the page changes (a box that appeared, an error), and when the owner's hands are on the page
+     while she isn't in the middle of a run (during a run, arm() tells it). Nothing drawn by her counts as a change. */
+  let watching = null, veiling = false, saidTook = 0;
+  function watchPage(on) {
+    if (on && !watching) {
+      let t = 0;
+      const mine = (n) => n === ring || n === host;
+      const mo = new MutationObserver((recs) => {
+        if (veiling || recs.every((r) => mine(r.target) || [...r.addedNodes, ...r.removedNodes].some(mine))) return;
+        clearTimeout(t); t = setTimeout(() => tell("changed"), 500);
+      });
+      mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true, attributeFilter: ["class", "style", "hidden", "aria-hidden", "aria-invalid", "disabled", "value"] });
+      const ours = (e) => !!host && typeof e.composedPath === "function" && e.composedPath().includes(host);
+      const hands = (e) => {
+        if (!e.isTrusted || live || ours(e)) return;
+        if (e.type === "keydown" && /^(Escape|Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+        touches++;
+        if (Date.now() - saidTook > 800) { saidTook = Date.now(); tell("took"); }
+      };
+      addEventListener("mousedown", hands, true); addEventListener("keydown", hands, true); addEventListener("wheel", hands, { capture: true, passive: true });
+      watching = () => { mo.disconnect(); clearTimeout(t); removeEventListener("mousedown", hands, true); removeEventListener("keydown", hands, true); removeEventListener("wheel", hands, true); };
+    } else if (!on && watching) { watching(); watching = null; }
+    return { ok: true };
+  }
+  /* before a picture of the tab is taken, every box that takes a secret or a file is blurred, and back after (two frames
+     later, so the picture is of the blurred page) */
+  let veiled = [];
+  function veil(on) {
+    if (on) {
+      veiling = true;
+      veiled = all("input,textarea,[contenteditable]", 400).filter((e) => shown(e) && (secret(e, labelOf(e)) || e.type === "file"));
+      for (const e of veiled) { e.dataset.odeliaFilter = e.style.filter; e.style.filter = "blur(8px)"; }
+      return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r({ ok: true, n: veiled.length }))));
+    }
+    for (const e of veiled) { e.style.filter = e.dataset.odeliaFilter || ""; delete e.dataset.odeliaFilter; }
+    veiled = [];
+    setTimeout(() => { veiling = false; }, 0);
+    return { ok: true };
+  }
   /* what the owner is being shown right now (the shadow root is closed, so the tests ask) */
   const peek = () => ({ on: !!(host && host.isConnected), mode, caption: cap ? cap.textContent : "", button: btn ? btn.textContent : "", button2: btn2 && btn2.style.display !== "none" ? btn2.textContent : "", note: tag && tag.style.display !== "none" ? tag.textContent : "",
     framed: !!(box && box.style.opacity === "1"), cursor: cur && cur.style.opacity === "1" ? cur.style.transform : "", ring: !!ring });
   /* the test's hand on "Do it for me" (the shadow root is closed) */
   const press2 = () => { if (btn2 && btn2.style.display !== "none") btn2.click(); return { ok: true }; };
-  window.__odelia = { read, act, glow, run, hold, caption, settle, stamp, peek, guide, nudge, changed, beat, press2 };
+  window.__odelia = { read, act, glow, run, hold, caption, settle, stamp, peek, guide, nudge, changed, beat, press2, watch: watchPage, veil };
 })();

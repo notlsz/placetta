@@ -101,10 +101,45 @@ The rules, in code on the server and again in the page:
 - every step of a run passes the same rules as a single step, against the page it was planned on;
 - 60 steps a task, 24 a look, and the workspace's day stops at `BROWSER_DAILY_TOKENS` (default 2,000,000).
 
+## Live by voice (2026-12-17): talk to Odelia while she fills the page
+
+The panel's Live button (or "Talk it through") starts a voice session on the tab the owner has open, the same tab rules as a typed task, built first for NYC's Food Service
+Establishment permit (NYC Online Licensing, Accela Citizen Access at a816-hlst.nyc.gov, reached from
+nyc.gov/dohmhpermits). The owner talks in English or Chinese; Odelia looks at the page, says what she's doing, and fills
+it with her own cursor as they go.
+
+- Voice: OpenAI Realtime (`gpt-realtime-2.1`) over WebRTC, straight from the panel. Placetta's voice function
+  (`supabase/functions/voice`, mode `screen`) mints a one-minute secret and sets the session: her instructions, her
+  tools (fill, choose, tick, click, scroll, open, point) and the permit's playbook (`_shared/live_screen.ts`). None of
+  that ships here.
+- Sight: the page as a numbered list of fields (`content.js` read, secret values never read) each time it changes, plus a
+  picture of the tab at most every 2 seconds, 1024 px wide, with every secret and file box blurred first. The older page
+  is deleted from her context each time, so a minute costs the same on a long form as a short one.
+- Rules: every step she asks for passes `judgeLive` from `supabase/functions/browser-step/policy.ts`, bundled into
+  `policy.js` (`npm run extension:build`, never committed). A step that is the owner's own is never done, not even on a
+  yes: she frames it (Spectre's `hold`, a ring and one sentence) and waits. That's a password, code, card or ID number; a
+  signature; a box that agrees, certifies or attests; choosing a file; creating an account; and Submit or Pay, after a
+  list of what she filled to check. The page refuses the same steps again (`content.js` act, for a live step), whatever it is asked.
+- The owner is in charge, as in a typed task: each step goes through Spectre's `run()` (her cursor, the line at the foot
+  of the page, Stop). A mouse that moves makes her wait; a click, a key or a scroll on the page pauses her at once (she
+  stops talking and acting); speaking, typing in the panel, Resume or Go on picks it back up. Stop, Esc twice, the stop
+  key or End ends the session. Her transcript and what she did (each field and value, each step she circled) are kept
+  with the call (`voice_calls`, kind `app_browser`).
+- Cost, as priced on 2026-12-16 (`voice_brain.ts`, `SCREEN`): about $0.17 a minute with `gpt-realtime-2.1` ($0.08 the
+  voice, $0.09 the page), about $2.50 for a 15-minute application; `gpt-realtime-2.1-mini` is about $0.05 a minute
+  (`VOICE_BRAIN_APP_BROWSER_EN=openai_mini`). Gemini 3.1 Flash Live would be about $0.03 a minute but takes no WebRTC
+  from a browser and its Mandarin isn't documented, so it isn't wired.
+- The microphone: Chrome won't ask from a side panel, so the first Live opens `mic.html` in a tab to ask once.
+
+Not yet checked against the live portal: its field labels (the playbook names the steps from NYC's own pages; she reads
+the real labels on the page each time).
+
 ## Try it
 
-`chrome://extensions`, Developer mode on, Load unpacked, pick this folder. `npm run test:extension` checks it in
-Chromium; `deno test -A supabase/functions/browser-step` checks the rules. The panel needs the server function, so
+`npm run extension:build` (writes `policy.js`), then `chrome://extensions`, Developer mode on, Load unpacked, pick this
+folder. `npm run test:extension` checks it in Chromium; `npm run test:extension-live` drives a live session with a fake
+model on an NYC permit-style page; `deno test -A supabase/functions/browser-step supabase/functions/_shared/live_screen_test.ts`
+checks the rules and the session. The panel needs the server function, so
 until `browser-step` is deployed a task ends at its first look.
 
 ## Publish it on the Chrome Web Store
