@@ -450,7 +450,7 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 // Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): the floor plan's Seats fact, or a store's own
 // seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
 import { firstWorkspace } from "../src/plan/start";
-import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
+import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
 {
   const T = "2026-12-14";
   const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
@@ -482,6 +482,20 @@ import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
     [[["ny", "nyc-paco"]], true, false], "the New York store's own 90 seats: its certificate goes on its plan, not the other store's");
   const ap = seatsApplied(seat(sf, "80"), T);
   eq([ap.ws.audit[0]?.action.en, ap.ws.audit[0]?.object.en, /says 80/.test(ap.ws.audit[0]?.detail?.en ?? "")], ["Added to the plan", "Fire Department place of assembly permit", true], "the audit trail says what was added and why");
+  // the owner's own count, typed on the store's page (docs/AUTONOMY.md item 36): that store alone, audited as theirs,
+  // and the permit the count now calls for added in the same change
+  const typed = seatsSet(two, "ny", 90, T), nyT = typed.ws.stores!.find(s => s.id === "ny")!;
+  eq([typed.ok, nyT.seats, typed.added.map(a => [a.store, a.form, a.seats]), nyT.apps!.includes(typed.added[0]?.app ?? "?"), typed.ws.stores!.find(s => s.id !== "ny")!.seats],
+    [true, 90, [["ny", "nyc-paco", 90]], true, undefined], "seats typed on the New York store's page: saved on it alone, and its Place of Assembly certificate is a step of its plan");
+  eq(typed.ws.audit.slice(0, 2).map(a => [a.actor, a.action.en]).reverse(), [["you", "Set how many it holds"], ["agent", "Added to the plan"]], "the audit trail: the owner set the count, then the step was added");
+  const lowT = seatsSet(two, "ny", 40, T);
+  eq([lowT.ok, lowT.ws.stores!.find(s => s.id === "ny")!.seats, lowT.added], [true, 40, []], "40 seats: saved, and nothing added (under New York City's 75)");
+  eq(seatsSet(typed.ws, "ny", 40, T).ws.apps.some(a => a.official === "nyc-paco"), true, "a lower count never takes a step out of the plan");
+  eq([seatsSet(two, "ny", 0, T).ok, seatsSet(two, "ny", 2.5, T).ok, seatsSet(two, "ny", 100000, T).ok, seatsSet(two, "nowhere", 90, T).ok, seatsSet(two, "ny", -3, T).ws === two],
+    [false, false, false, false, true], "a count that isn't 1 to 99,999 whole people, or a store that isn't there, changes nothing");
+  const cleared = seatsSet(typed.ws, "ny", undefined, T);
+  eq([cleared.ok, "seats" in cleared.ws.stores!.find(s => s.id === "ny")!, cleared.ws.audit[0].action.en], [true, false, "Cleared how many it holds"], "an empty count clears it, audited");
+  eq(seatsSet(typed.ws, "ny", 90, T).ws === typed.ws, true, "the same count again changes nothing");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.

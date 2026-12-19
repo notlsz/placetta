@@ -32,6 +32,7 @@ import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { takeStore } from "./openThing";
+import { seatsSet, storeSeats } from "./plan/seatsStep";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -269,6 +270,38 @@ function StoreChecks({ s }: { s: Store }) {
   );
 }
 
+/** The store's seats, where the owner sees the store (docs/AUTONOMY.md item 36): the count that decides its place of
+ *  assembly permit, one line under the address, corrected in place. A count that now reaches the city's puts the permit
+ *  in this store's plan the same moment, and she says which and why (src/plan/seatsStep.ts seatsSet). */
+function StoreSeats({ s }: { s: Store }) {
+  const { b, lang, ws, editWs, say, busy } = useApp();
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const on = storeSeats(ws, s);
+  const save = () => {
+    const n = v.trim() === "" ? undefined : Number(v.trim().replace(/,/g, ""));
+    const r = seatsSet(ws, s.id, n, inDays(0));
+    if (!r.ok) { say(b(B("A whole number of people, 1 or more.", "请填写 1 或以上的整数人数。"))); return; }
+    editWs(() => r.ws);
+    setEdit(false);
+    for (const a of r.added) say(b(a.why));
+  };
+  if (edit) return (
+    <form className="inl sd-seats" onSubmit={e => { e.preventDefault(); save(); }}>
+      <input autoFocus inputMode="numeric" value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setEdit(false); }} placeholder={b(B("People inside at once", "室内同时容纳人数"))} aria-label={b(B("People inside at once", "室内同时容纳人数"))} />
+      <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
+    </form>
+  );
+  return (
+    <p className="sd-seats">
+      {on ? <span>{lang === "zh" ? `可容纳 ${on.n} 人` : `Holds ${on.n.toLocaleString("en-US")} ${on.n === 1 ? "person" : "people"}`}</span> : null}
+      <button type="button" className="lnk" disabled={busy} onClick={() => { setV(on ? String(on.n) : ""); setEdit(true); }}>
+        {on ? b(B("Change", "修改")) : b(B("Add how many it holds", "添加容纳人数"))}
+      </button>
+    </p>
+  );
+}
+
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const { b, t, lang, ws, ask, busy, updateStore, openApp } = useApp();
   const r = readiness(s, ws);
@@ -292,6 +325,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         <div>
           <h1>{b(s.name)}</h1>
           <p>{s.address}</p>
+          <StoreSeats s={s} />
         </div>
         <Grade s={s} />
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {

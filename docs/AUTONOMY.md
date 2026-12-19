@@ -242,10 +242,17 @@ item in a row on one axis, one focus per screen).
     capacity under 100, no admission, cover or minimum), but the plan keeps the step whatever the store holds. When the
     occupancy placard or a floor plan on file gives the capacity, and the owner's words or the profile say no cover,
     mark the step not needed with why, citing the Code read that day, so a small café with a guitarist isn't sent to apply.
-36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
-    Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
-    or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
-    patch, and check it at 375, 768 and 1280 with fit-check and --align.
+    Waits for a Code page that opens (2026-12-19): codelibrary.amlegal.com answers curl 403, WebFetch served only a
+    stored copy of 4-156-305 (retrieved 2026-12-16), and BACP's PPA page, read with curl that day, doesn't state the
+    exception.
+36. (Done 2026-12-19 13:00 UTC: the store's page shows its seats under the address ("Holds 120 people", Change; "Add how
+    many it holds" when none is on file), corrected in place in one field; a count that now reaches the city's puts the place of assembly
+    permit in that store's plan the same moment, with why, audited as the owner's (src/plan/seatsStep.ts seatsSet,
+    src/Stores.tsx StoreSeats). Remainder, item 77: the store's phone and hours.)
+77. A store's phone and hours where the owner sees the store: placeFills (src/connectorFacts.ts) saves each store's phone
+    and hours from Square, Clover, Shopify, Toast or Google Business Profile, and every form's phone and hours lines
+    take them, but the store's page shows neither, so a wrong number from an app goes onto filings unseen. Show both
+    under the seats line, corrected in place the same way, and say on each which app it came from.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -402,6 +409,20 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+- 2026-12-19 13:00 UTC (Dec 19 8am, Eastern), autonomy builder: a store's seats are on its page, corrected in place
+  (item 36; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder,
+  a key or a page that opens; 35's San José part and 76 wait on a page that opens: amlegal.com answered curl 403 and
+  WebFetch served only a stored copy of the Chicago Code from 2026-12-16, and BACP's page doesn't state the exception).
+  Before, the seats that decide a store's place of assembly permit (Store.seats, from update_store or a floor plan
+  Odelia read) showed nowhere: an owner with several stores had to ask Odelia what she held and ask her to change it
+  (2 asks). Now the store's page says "Holds 120 people" under the address with Change ("Add how many it holds" when
+  none; "seats" is a banned word on screens, scripts/plain-words.mjs), one field,
+  Save; a count that reaches the city's (San Francisco 50, New York City 75) puts the permit in that store's plan the
+  same moment with why, audited as the owner's, and she says which (src/plan/seatsStep.ts seatsSet, src/Stores.tsx
+  StoreSeats; 0 asks). 8 new plan-test checks fail without it; a new fit-check state (store-detail-seats): 0 offenders
+  at 375, 768 and 1280, --align 0. No agency fact is new: the counts and quotes are the ones already proved. Score 9.5
+  against Sierra's and Decagon's in-place record edits: the value that decides a step is shown where the owner looks,
+  editable in one field, and the consequence applied at once; phone and hours, the same kind of value, are item 77.
 - 2026-12-19 05:00 UTC (Dec 19 midnight, Eastern), autonomy builder: a New York City or Houston restaurant, café or
   tea shop is told what live music takes there (item 35, its New York and Houston part; no open owner asks, the feedback
   query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). Before, both
