@@ -338,6 +338,13 @@ function convert(l: L, c: Ctx, kind = "") {
 <button class="btn big" type="submit">${UI.plan[l]}</button>
 <p class="cv-fine">${l === "zh" ? "免费开始，无需绑卡。我们只用邮箱联系您。" : "Free to start, no card needed. We only use your email to reach you."}</p>
 <p class="cv-err" role="alert" hidden></p>
+<div class="cv-faq">${(l === "zh" ? [
+  ["如果机构驳回申请怎么办？", "如果是我们的失误，这项执照您无需付费，机构费用由我们退还。"],
+  ["Odelia 会不会未经我同意就提交？", "绝不会。每一份填好的表格都先给您过目，您批准后才会提交或付款。"],
+  ["如果开业推迟或取消呢？", "每项执照 149 美元，只在机构批准后才收取。"]] : [
+  ["What if the agency turns it down?", "If it's our mistake, you pay nothing for that license, and we repay the agency fee."],
+  ["Will Odelia file anything without me?", "Never. You see every filled form and approve it before anything is filed or paid."],
+  ["What if my opening is delayed or cancelled?", "You pay the $149 for a license only when the agency approves it."]]).map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
 </form>
 </div></section>`;
 }
