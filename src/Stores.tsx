@@ -32,6 +32,7 @@ import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { takeStore } from "./openThing";
+import { seatsApplied, seatsSteps, seatsTyped, storeSeats, withSeats } from "./plan/seatsStep";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -269,6 +270,46 @@ function StoreChecks({ s }: { s: Store }) {
   );
 }
 
+/** The store's seats, on its own page (docs/AUTONOMY.md item 36): what decides its place of assembly permit
+ *  (src/plan/seatsStep.ts), seen and corrected where the owner sees the store, without asking Odelia. Saved through the
+ *  same store patch as every change here; a count that now calls for the city's permit puts it in this store's plan in
+ *  that same change, with why on the step and in the audit trail, and one line says so. */
+function StoreSeats({ s }: { s: Store }) {
+  const { b, lang, ws, busy, updateStore, say } = useApp();
+  const zh = lang === "zh";
+  const [edit, setEdit] = useState(false);
+  const [text, setText] = useState("");
+  const [bad, setBad] = useState(false);
+  const on = storeSeats(ws, s);
+  const save = () => {
+    const n = seatsTyped(text);
+    if (n === undefined) { setBad(true); return; }
+    setEdit(false); setBad(false);
+    if ((n ?? undefined) === s.seats) return;
+    const today = inDays(0);
+    const added = seatsSteps({ ...ws, stores: (ws.stores ?? []).map(x => (x.id === s.id ? withSeats(x, n) : x)) }, today).added;
+    updateStore(s.id, x => withSeats(x, n),
+      { action: B("Updated a store", "更新门店"), object: s.name, detail: n === null ? B("Seating cleared", "已清除座位数") : B(`Seating for ${n}`, `${n} 个座位`) },
+      w => seatsApplied(w, today).ws);
+    if (added.length) say(b(added[0].why));
+  };
+  if (edit) return (
+    <form className="sd-seats" onSubmit={e => { e.preventDefault(); save(); }}>
+      <label htmlFor={`seats-${s.id}`}>{zh ? "座位" : "Seating"}</label>
+      <input id={`seats-${s.id}`} inputMode="numeric" autoFocus value={text} aria-invalid={bad || undefined}
+        onChange={e => { setText(e.target.value); setBad(false); }} onKeyDown={e => { if (e.key === "Escape") { setEdit(false); setBad(false); } }} />
+      <button type="submit" className="linkish" disabled={busy}>{zh ? "保存" : "Save"}</button>
+      {bad && <span className="sd-seats-bad" role="alert">{zh ? "请输入人数，例如 60" : "A number of people, like 60"}</span>}
+    </form>
+  );
+  return (
+    <p className="sd-seats">
+      <span>{on ? (zh ? `${on.n} 个座位` : `Seating for ${on.n.toLocaleString("en-US")}`) : (zh ? "座位数未登记" : "Seating not on file")}</span>
+      <button type="button" className="linkish" disabled={busy} onClick={() => { setText(on ? String(on.n) : ""); setEdit(true); }}>{on ? (zh ? "修改" : "Change") : (zh ? "添加" : "Add")}</button>
+    </p>
+  );
+}
+
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const { b, t, lang, ws, ask, busy, updateStore, openApp } = useApp();
   const r = readiness(s, ws);
@@ -292,6 +333,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         <div>
           <h1>{b(s.name)}</h1>
           <p>{s.address}</p>
+          <StoreSeats s={s} />
         </div>
         <Grade s={s} />
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {

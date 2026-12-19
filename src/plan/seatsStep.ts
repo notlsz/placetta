@@ -73,6 +73,24 @@ export function seatsSteps(w: Workspace, today: string): { ws: Workspace; added:
   return { ws, added };
 }
 
+/** The seats an owner typed on the store's page (docs/AUTONOMY.md item 36): a whole number of people, 1 to 99,999, as
+ *  Odelia's update_store takes it; "" clears it (null); anything else is refused (undefined). "1,200" and " 60 " count. */
+export function seatsTyped(text: string): number | null | undefined {
+  const t = text.trim().replace(/,(?=\d{3}\b)/g, "");
+  if (!t) return null;
+  if (!/^\d{1,5}$/.test(t)) return undefined;
+  const n = Number(t);
+  return n >= 1 && n <= 99999 ? n : undefined;
+}
+
+/** The store with its seats set (or cleared, with null): what the store's page saves, through the same patch as every
+ *  store change, before seatsApplied brings the permit those seats call for (src/Stores.tsx StoreSeats). */
+export const withSeats = (s: Store, n: number | null): Store => {
+  if (n !== null) return { ...s, seats: n };
+  const { seats: _gone, ...rest } = s;
+  return rest;
+};
+
 /** The same, with a line in the audit trail for each step added (who added it, which, why): what a run applies. */
 export function seatsApplied(w: Workspace, today: string): { ws: Workspace; added: SeatsAdded[] } {
   const r = seatsSteps(w, today);

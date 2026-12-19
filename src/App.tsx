@@ -1788,9 +1788,10 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     memory: view_.memories?.[me] ?? emptyBook(), me,
     editWs: f => setWs(f),
     setMemory: f => setWs(w => ({ ...w, memories: { ...(w.memories ?? {}), [me]: f(w.memories?.[me] ?? emptyBook()) } })),
-    updateStore: (id, f, log) => !held() && setWs(w => {
+    updateStore: (id, f, log, then) => !held() && setWs(w => {
       const next = { ...w, stores: (w.stores ?? []).map(s => (s.id === id ? f(s) : s)) };
-      return log ? audit("you", log.action, log.object, log.detail)(next) : next;
+      const logged = log ? audit("you", log.action, log.object, log.detail)(next) : next;
+      return then ? then(logged) : logged;
     }),
     say,
     openLegal: id => setLegal(id),

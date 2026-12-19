@@ -166,7 +166,9 @@ export type Ctx = {
   editFields(app: string, values: Record<string, string>): void;
   /** source: where the value came from, shown beside the fact (a file's name); "You edited" when left out. */
   editFact(id: string, value: string, source?: Bi): void;
-  updateStore(id: string, f: (s: Store) => Store, log?: { action: Bi; object: Bi; detail?: Bi }): void;
+  /** then: what the change brings to the whole workspace, in the same patch (a store's seats bring its place of assembly
+   *  permit, src/plan/seatsStep.ts seatsApplied) */
+  updateStore(id: string, f: (s: Store) => Store, log?: { action: Bi; object: Bi; detail?: Bi }, then?: (w: Workspace) => Workspace): void;
   /** This person's memory (Settings, Memory), and a way to change it. */
   memory: MemoryBook | null;
   /** Whose memory it is: the signed-in person's id, or the sample's one person (src/recall.ts). */

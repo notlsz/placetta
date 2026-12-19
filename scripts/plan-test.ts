@@ -450,7 +450,7 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 // Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): the floor plan's Seats fact, or a store's own
 // seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
 import { firstWorkspace } from "../src/plan/start";
-import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
+import { seatsApplied, seatsSteps, seatsTyped, storeSeats, withSeats } from "../src/plan/seatsStep";
 {
   const T = "2026-12-14";
   const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
@@ -482,6 +482,18 @@ import { seatsApplied, seatsSteps } from "../src/plan/seatsStep";
     [[["ny", "nyc-paco"]], true, false], "the New York store's own 90 seats: its certificate goes on its plan, not the other store's");
   const ap = seatsApplied(seat(sf, "80"), T);
   eq([ap.ws.audit[0]?.action.en, ap.ws.audit[0]?.object.en, /says 80/.test(ap.ws.audit[0]?.detail?.en ?? "")], ["Added to the plan", "Fire Department place of assembly permit", true], "the audit trail says what was added and why");
+  // The store's page (docs/AUTONOMY.md item 36, 2026-12-19): the seats line shows what decides the permit and takes the
+  // owner's correction, in the same store patch as every store change, with the permit it now calls for
+  eq(["60", " 1,200 ", "", "  ", "0", "-5", "12.5", "sixty", "100000", "60 seats", "1,20"].map(seatsTyped), [60, 1200, null, null, undefined, undefined, undefined, undefined, undefined, undefined, undefined],
+    "typed seats: a whole number of people 1 to 99,999 (commas as thousands), empty clears, anything else is refused");
+  const ny = two.stores.find(s => s.id === "ny")!;
+  eq([withSeats(ny, 90).seats, "seats" in withSeats({ ...ny, seats: 90 }, null), withSeats(ny, 90).id], [90, false, "ny"], "withSeats sets the store's seats, and null clears them");
+  eq([storeSeats(two, ny), storeSeats(two, withSeats(ny, 90))?.n, storeSeats(seat(sf, "80"), sf.stores![0])?.n], [undefined, 90, 80], "the line shows the store's own seats, else (one store) the Seats on file, else nothing");
+  // the page's save: the store patch, then what it brings, the way App's updateStore(id, f, log, then) applies them
+  const saved = seatsApplied({ ...two, stores: two.stores.map(s => (s.id === "ny" ? withSeats(s, 90) : s)) }, T);
+  eq([saved.added.map(a => [a.store, a.form, a.seats]), saved.ws.stores!.find(s => s.id === "ny")!.seats], [[["ny", "nyc-paco", 90]], 90], "seats typed on the New York store's page bring its certificate in the same change");
+  const cleared = seatsApplied({ ...two, stores: two.stores.map(s => (s.id === "ny" ? withSeats({ ...s, seats: 60 }, null) : s)) }, T);
+  eq([cleared.added, cleared.ws.stores!.find(s => s.id === "ny")!.seats], [[], undefined], "cleared seats bring nothing");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.

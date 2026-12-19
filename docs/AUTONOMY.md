@@ -242,10 +242,17 @@ item in a row on one axis, one focus per screen).
     capacity under 100, no admission, cover or minimum), but the plan keeps the step whatever the store holds. When the
     occupancy placard or a floor plan on file gives the capacity, and the owner's words or the profile say no cover,
     mark the step not needed with why, citing the Code read that day, so a small café with a guitarist isn't sent to apply.
-36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
-    Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
-    or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
-    patch, and check it at 375, 768 and 1280 with fit-check and --align.
+    Blocked on 2026-12-19 09:00 UTC: the Code (codelibrary.amlegal.com) and BACP's PDFs answered curl 403, BACP's PPA
+    page (curl 200) doesn't state the exception, and WebFetch served only a stored copy of 4-156-305 (retrieved
+    2026-12-16), not a same-day read. It also needs the capacity, not the seats (item 77): seats under 100 don't prove
+    fewer than 100 people, as src/plan/seats.ts says. Take it when the Code opens or a person reads it that day.
+36. (Done 2026-12-19 09:00 UTC: the store's page shows its seats under the address ("Seating for 60", "Seating not on file") with
+    Change or Add, saved through the same store patch (updateStore's new then step), and a count that now calls for the
+    city's place of assembly permit puts it in that store's plan in the same change, with why, src/Stores.tsx StoreSeats.)
+77. A store's occupancy apart from its seats: the occupancy placard's number ("Occupant load 74") and a floor plan's
+    occupant load are what Chicago's PPA exception (item 76) and the fire codes count, and seats are not that. Keep
+    it on the store (Store.occupancy, from Odelia's read of the placard or the plan, the owner's answer, or the same
+    line on the store's page) with where it came from, and let ASSEMBLY_AT read it before seats when it's there.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -402,6 +409,21 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+- 2026-12-19 09:00 UTC (Dec 19 4am, Eastern), autonomy builder: a store's seats are on its own page, seen and corrected
+  there (item 36; no open owner asks, the feedback query read 0 rows; item 35's San José part and item 76 blocked: San
+  José's sites and Chicago's Code answer 403, and WebFetch serves only stored copies, so no same-day read; items 1 to 5,
+  12, 16 and 17 still wait on the founder, a key or a page that opens). Before, a store's seats (what decides New York
+  City's and San Francisco's place of assembly permit) showed nowhere on the store: to see or fix them the owner had to
+  ask Odelia in the chat and wait for her run (1 ask and 1 run per store, 0 places to see them). Now the store's page
+  says "Seating for 120" or "Seating not on file" under the address, with Change or Add; the owner's number is saved through
+  the same store patch as every change there (App's updateStore takes a then step), and a count that now calls for the
+  city's permit puts it in that store's plan in that same change, with why on the step, a line in the audit trail and
+  one line said (0 asks, 0 runs). Typed text that isn't a whole number of people is refused with "A number of people,
+  like 60", and an empty field clears it. 5 new checks in test:plan (seatsTyped, withSeats, storeSeats, the save's
+  patch with the New York store's certificate, and a clear) fail without it. Screens at 375, 768 and 1280 in the view,
+  the refused and the saved states; fit-check and --align 0 offenders on both stores' pages. Score 9.5 against
+  Sierra's and Decagon's editable records: the one number that decides a permit sits where the owner looks, takes a
+  correction in place and acts on it at once; no new screen.
 - 2026-12-19 05:00 UTC (Dec 19 midnight, Eastern), autonomy builder: a New York City or Houston restaurant, café or
   tea shop is told what live music takes there (item 35, its New York and Houston part; no open owner asks, the feedback
   query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). Before, both
