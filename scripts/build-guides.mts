@@ -251,7 +251,7 @@ const sponsors = (l: L | WL, label?: string) => `<aside class="sponsors" aria-la
 /** Titles stay under search engines' cutoff (the page keeps the full name in its h1): cut at a word, with an ellipsis. */
 const clipTitle = (t: string, max = 118) => { if (t.length <= max) return t; const cut = t.slice(0, max - 1); const at = cut.lastIndexOf(" "); return (at > 60 ? cut.slice(0, at) : cut).replace(/[\s,:;(]+$/, "") + "…"; };
 type Ctx = { place?: Place; biz?: Biz };
-function page(o: { l: L; path: string; alt: string; title: string; desc: string; crumbs: ([string, string] | [string, string, string])[]; body: string; ld: unknown[]; kind: string; ctx?: Ctx; noindex?: boolean; alts?: [string, string][] }) {
+function page(o: { l: L; path: string; alt: string; title: string; seoTitle?: string; desc: string; crumbs: ([string, string] | [string, string, string])[]; body: string; ld: unknown[]; kind: string; ctx?: Ctx; noindex?: boolean; alts?: [string, string][] }) {
   const url = ORIGIN + o.path, altUrl = ORIGIN + o.alt, l = o.l;
   if (o.noindex) NOINDEX.add(o.path);
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: o.crumbs.filter((c, i) => !c[2] || i === o.crumbs.length - 1).map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + path })) };
@@ -261,7 +261,7 @@ function page(o: { l: L; path: string; alt: string; title: string; desc: string;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(clipTitle(o.title))} | Placetta</title>
+<title>${o.seoTitle ? esc(o.seoTitle) + (o.seoTitle.length <= 49 ? " | Placetta" : "") : `${esc(clipTitle(o.title))} | Placetta`}</title>
 <meta name="description" content="${esc(o.desc)}">
 <meta name="robots" content="${o.noindex ? "noindex, follow" : "index, follow, max-snippet:-1, max-image-preview:large"}">
 ${l === "zh" ? BAIDU_META + "\n" : ""}<link rel="canonical" href="${url}">
@@ -752,7 +752,12 @@ ${sourcing(l)}
 </div>${rail(g.forms, l)}</div>`;
     const howto = { "@context": "https://schema.org", "@type": "HowTo", name: title, description: desc, inLanguage: inLang(l), dateModified: TODAY, publisher: PUB,
       step: g.forms.map((f, i) => ({ "@type": "HowToStep", position: i + 1, name: t(f.title, l), text: t(f.how, l), url: ORIGIN + guidePath(g, l) + `#s${i + 1}` })) };
-    write(guidePath(g, l), page({ l, path: guidePath(g, l), alt: guidePath(g, o), title, desc, body, kind: "guide", ctx: { place: g.place, biz: g.biz }, noindex: !!dupOf,
+    // The search result's title leads with the place and the business, then the two numbers a buyer weighs (filings and
+    // fixed fees), so it reads as the answer before the click (CTR test started 2026-12-19; docs/SEO-RULES.md logs it).
+    // The page's own heading keeps the full question.
+    const cst = costOf(g.forms);
+    const seoTitle = l === "en" ? `${city} ${biz.toLowerCase()} permits: ${g.place.partial ? `${g.forms.length} verified filings` : plural(g.forms.length, "filing", "filings")}${!g.place.partial && cst.fixed.length ? `, ${money(cst.total, cst.cur)} fixed fees` : ""}` : undefined;
+    write(guidePath(g, l), page({ l, path: guidePath(g, l), alt: guidePath(g, o), title, seoTitle, desc, body, kind: "guide", ctx: { place: g.place, biz: g.biz }, noindex: !!dupOf,
       ld: [articleLd({ l, path: guidePath(g, l), title, desc: answer, forms: g.forms, about: placeLd(g.place, l) }), howto, faqLd(l, qa)],
       crumbs: [...placeCrumbs(g.place, l), [g.biz.plural[l], guidePath(g, l)]] }));
     urls.push({ path: guidePath(g, l), alt: guidePath(g, o), type: "guide" });

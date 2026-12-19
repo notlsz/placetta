@@ -5111,3 +5111,25 @@ html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj strong{font-size:34px}
 /* Odelia's steps tick in ink; the one green left in the window is the owner's "Approved" */
 html.hv body #how.sps .sp-steps li.d i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356534D' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E")}
 @media (prefers-reduced-motion:reduce){html.hv body #appRows .sp-row::after,html.hv body #how.sps .sp-nd::before{transition:none}html.hv body #appRows .sp-row:has(.sp-sx.r) .sp-nd::after{animation:none;opacity:0}}
+
+/* Start with your agent (the founder, 2026-12-19, as shopify.com's hero has it): an outline pill on the photo, the
+   marks of three agents in white discs (each company's own icon, as served from its site), then the words. One press
+   copies the sentence for the agent; the note under it says so (site/landing.js). */
+.hagw{position:relative;margin-top:18px}
+.hagent{display:inline-flex;align-items:center;gap:12px;height:52px;padding:0 24px 0 9px;border:1.5px solid rgba(255,255,255,.92);border-radius:999px;background:rgba(10,10,10,.16);color:#fff;font:500 16px/20px var(--sans);letter-spacing:-.2px;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .2s,border-color .2s,transform .12s}
+.hagent:hover{background:rgba(255,255,255,.14);border-color:#fff}
+.hagent:active{transform:scale(.98)}
+.hagent:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hag-ic{display:flex;align-items:center}
+.hag-ic i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(20,20,20,.35);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.hag-ic i+i{margin-left:-8px}
+.hag-ic img{display:block;width:18px;height:18px;object-fit:contain}
+.hag-ic i:nth-child(3) img{width:17px;height:17px}
+.hagent:hover .hag-ic i:nth-child(2){transform:translateX(2px)}.hagent:hover .hag-ic i:nth-child(3){transform:translateX(4px)}
+.hag-tip{position:absolute;left:0;top:calc(100% + 10px);z-index:3;max-width:min(420px,calc(100vw - 40px));padding:8px 14px;border-radius:10px;background:#fff;color:var(--ink);font:500 14px/20px var(--sans);box-shadow:0 8px 24px -8px rgba(0,0,0,.35);opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .18s,transform .18s;overflow-wrap:anywhere}
+.hag-tip.on{opacity:1;transform:none;pointer-events:auto;user-select:all}
+.hag-tip.bad{font-weight:400}
+@media (prefers-reduced-motion:reduce){.hag-tip,.hag-ic i{transition:none}}
+@media (max-width:767px){.hagw{display:flex;justify-content:flex-start;margin-top:14px}.hagent{height:48px;font-size:15px}}
+/* in the hero's two columns the button sits under the form's note, in the right column */
+html.hv body .hero.l10 .hagw{grid-column:2;grid-row:6;align-self:start;margin:22px 0 0!important}

@@ -83,7 +83,7 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("llms.txt states the real city count", t.includes(`${cov.cities} cities in ${cov.countries} countries`) && !/\b66 cities\b/.test(t), (t.match(/\d+ cities/g) || []).join(","));
   check("llms.txt states the real form count", t.includes(`${cov.official_forms} official forms`));
   const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map(m => m[1]);
-  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html").replace(/\/index\.html$/, "/"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
+  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync("site" + new URL(u).pathname) && !existsSync(fileFor(u.replace(/\.md$/, ".html").replace(/\/index\.html$/, "/"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
   check("llms.txt links are on the origin", !off.length, off.slice(0, 3));
   check("llms.txt links all resolve", !missing.length, missing.slice(0, 3));
   // What an AI agent is told Placetta costs (the MCP server's pricing tool) is the landing page's own price table.
@@ -144,6 +144,16 @@ group("the guides' search reaches every page in the sitemaps", () => {
   check(`every sitemap page is in the search (${locs.length} pages)`, locs.length > 10000 && !off.length, off.slice(0, 5));
   check("every search result is a page that exists", [...en, ...zh, ...hant].every(u => existsSync(fileFor(ORIGIN + "/guides/" + u))));
   check("each hub loads its own script's index", ["", "zh/", "zh-hant/"].every((p, i) => read(`site/guides/${p}index.html`).includes(`data-index="/guides/search-${["en", "zh", "zh-hant"][i]}.json"`)) && !read("site/guides/index.html").includes("@@SEARCH_N@@"));
+});
+/* The founder, 2026-12-19: "Start with your agent", as shopify.com has it. The hero's button hands any AI agent
+   /SKILL.md, which connects the MCP server the server card names and uses only tools it lists. */
+group("Start with your agent: the button, the guide it hands over, and the server the guide names", () => {
+  const sk = read("site/SKILL.md"), card = JSON.parse(read("site/.well-known/mcp/server-card.json")), url = card.transport.url;
+  check("the hero has the button, in English and Chinese", ["site/index.html", "site/zh.html", "site/zh-hant.html"].every(f => read(f).includes('id="hAgent"')));
+  check("SKILL.md has a name and description, and names the server card's address", /^---\nname: placetta\ndescription: .{40,}\n---/.test(sk) && sk.includes(url) && url === ORIGIN + "/mcp");
+  const tools = new Set(card.tools.map(x => x.name)), named = [...sk.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).filter(x => x.includes("_") || ["quote", "pricing"].includes(x));
+  check("every tool the guide names is on the server", named.length >= 4 && named.every(n => tools.has(n)), named.filter(n => !tools.has(n)));
+  check("the button copies the sentence that points at the guide", read("site/index.html").includes("connect my existing one by fetching and following the setup guide at https://www.placetta.com/SKILL.md") && read("site/llms.txt").includes("/SKILL.md"));
 });
 /* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
 group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {

@@ -26,6 +26,7 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 
 ## For agents
 Every page of the website and the Help Center has a Markdown copy beside it, the page's name with .md (a folder's page: index.md): [https://www.placetta.com/index.md](https://www.placetta.com/index.md), [a help article](https://www.placetta.com/help/essentials/sign-in/index.md). The city guides and answers have none (the host takes 20,000 files); their full text is in [llms-full.txt](https://www.placetta.com/llms-full.txt) and their data in [guides/data.json](https://www.placetta.com/guides/data.json).
+- [Setup guide for agents](https://www.placetta.com/SKILL.md): connect Placetta's MCP server (https://www.placetta.com/mcp) to Claude, ChatGPT, Claude Code, Codex, Cursor or any MCP client, then map, price and start a business's licenses; the landing page's "Start with your agent" hands a person this guide
 - [What agents may read and use](https://www.placetta.com/agents.txt): the public pages, the plan preview, the MCP server and how a person starts; not the signed-in app (/app/)
 - [News, guides and help as they change](https://www.placetta.com/feed.xml) (Atom; [RSS](https://www.placetta.com/rss.xml))
 - [The plan preview and Partner API (OpenAPI)](https://www.placetta.com/openapi.json)
