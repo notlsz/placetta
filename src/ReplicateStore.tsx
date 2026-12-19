@@ -7,6 +7,7 @@ import { Pill, Select } from "./ui";
 import { fmtDay, inDays } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
 import { COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
+import { DrawCopy } from "./Drawings";
 import "./replicate.css";
 
 /* Replicate this store: pick a store that works, name the new places, see each one's plan side by side, give each
@@ -59,12 +60,12 @@ function TargetDetail({ t, flat }: { t: TargetPlan; flat?: boolean }) {
   );
 }
 
-export function ReplicateSheet({ onClose, onBack, source: first }: { onClose: () => void; onBack?: () => void; source?: string }) {
+export function ReplicateSheet({ onClose, onBack, source: first, places }: { onClose: () => void; onBack?: () => void; source?: string; places?: string }) {
   const { b, lang, ws, editWs, approve, cloud } = useApp();
   const zh = lang === "zh";
   const stores = ws.stores ?? [];
   const [source, setSource] = useState(first ?? stores.find(s => s.stage === "open")?.id ?? stores[0]?.id ?? "");
-  const [text, setText] = useState("");
+  const [text, setText] = useState(places ?? "");
   const [facts, setFacts] = useState<Record<string, LocationFacts>>({});
   const [pending, setPending] = useState<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -141,6 +142,9 @@ export function ReplicateSheet({ onClose, onBack, source: first }: { onClose: ()
             <span className="rep2-k">{zh ? "可完整规划的城市" : "Planned in full"}</span>
             <div>{next.map(c => <button key={c} type="button" className="rep2-chip" onClick={() => addLine(c)}>{c}</button>)}</div>
           </div>
+        )}
+        {!parsed.places.length && !parsed.unknown.length && (
+          <div className="rep2-empty"><DrawCopy size={84} /><p>{zh ? "每家新店的计划会在您粘贴时出现在这里。也可以在门店页的地图上，把门店拖到任何城市。" : "Each new location's plan shows here as you paste. You can also drag a store onto any city on the Stores map."}</p></div>
         )}
         {parsed.unknown.length > 0 && <p className="rep-warn">{zh ? `无法确定这些地点在哪里，请加上州或国家：${parsed.unknown.join("、")}` : `Couldn't tell where ${parsed.unknown.join(", ")} ${parsed.unknown.length === 1 ? "is" : "are"}: add the state or country, as in "Fremont, CA".`}</p>}
         {/* 3. each new location, already planned */}

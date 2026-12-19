@@ -108,3 +108,5 @@
 .rep2-stats { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.1fr); } @media (max-width: 600px) { .rep2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .rep2-stats b, .rep2-stats b.rep2-fee { font-size: 16px; line-height: 22px; }
 .rep2-cov { flex: 0 1 auto; min-width: 0; text-align: right; } .rep2-name { flex: none; max-width: 60%; }
+.rep2-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 8px 6px; text-align: center; }
+.rep2-empty p { max-width: 36ch; margin: 0; font-size: 13.5px; line-height: 20px; color: var(--ink3); }

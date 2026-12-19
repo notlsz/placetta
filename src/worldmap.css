@@ -142,3 +142,39 @@
 }
 /* under the store list (Dec 4): the map is the page's second part, so it opens a little away from the list's last line */
 .store-rows ~ .st-next + .wm, .store-rows ~ .wm-wait { margin-top: 36px; }
+
+/* Any city on earth, and a store carried onto it (Dec 19, the founder: "drag and drop store to a new city, country to
+   replicate just as simply on the map. see insights, details for any city on earth"). */
+.wm-hint { display: flex; align-items: center; gap: 10px; margin: 4px 0 12px; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.wm-hint .draw { flex: none; }
+.wm-frame.dropping { outline: 2px dashed rgba(var(--e), .28); outline-offset: -2px; border-radius: inherit; }
+.wm-drop { position: absolute; z-index: 4; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 2px solid var(--blue-ink); background: color-mix(in srgb, var(--blue) 18%, transparent); pointer-events: none; animation: wm-drop 1.2s ease-out infinite; }
+@keyframes wm-drop { 50% { scale: 1.15; } }
+.m-place { pointer-events: none; }
+.m-place i { width: 14px; height: 14px; border-radius: 50%; background: #D97757; box-shadow: 0 0 0 3px var(--card), 0 0 0 4px rgba(var(--e), .2); }
+.wm-m.m-store[draggable="true"] { cursor: grab; }
+.store-rows .store-row[draggable="true"] { cursor: grab; }
+.store-rows .store-row[draggable="true"]:active { cursor: grabbing; }
+.wm-card .wm-place-h { display: flex; align-items: center; gap: 12px; margin-right: 30px; }
+.wm-card .wm-place-h h3 { margin: 0; font-family: var(--serif, Georgia, serif); font-size: 24px; font-weight: 400; line-height: 30px; }
+.wm-card .wm-place-h .wm-k { margin: 0; }
+.wm-card .wm-like { margin-top: 16px; }
+.wm-stats2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; margin-top: 8px; }
+.wm-stats2 > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.wm-stats2 small { font-size: 12px; line-height: 16px; color: var(--ink3); }
+.wm-stats2 b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+.wm-stats2 em { font-style: normal; font-size: 12px; line-height: 16px; color: var(--ink3); }
+.wm-card .wm-cov { font-size: 12.5px; color: var(--ink3); }
+.wm-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 16px; }
+.wm-open { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: var(--ink); color: var(--card); font: 500 14px/40px var(--sans); cursor: pointer; }
+.wm-open:hover { opacity: .88; }
+.wm-open:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
+.wm-cities { margin-top: 14px; }
+.wm-cities > div { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.wm-cities button { height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: rgba(var(--e), .05); font: 500 13px/32px var(--sans); color: var(--ink); cursor: pointer; }
+.wm-cities button:hover { background: rgba(var(--e), .09); }
+@media (prefers-reduced-motion: reduce) { .wm-drop { animation: none; } }
+.wm-acts .wm-go { height: 40px; padding: 0 4px; background: none; color: var(--ink2); } .wm-acts .wm-go:hover:not(:disabled) { background: none; color: var(--ink); }
+.wm-stats2 b.sm { font-size: 14px; line-height: 20px; } .wm-card .wm-cov { margin-top: 10px; font-size: 12px; line-height: 17px; } .wm-card .wm-place-h + .wm-d { margin-top: 8px; }
+.wm-card .wm-stats2 { margin-top: 14px; }
+.wm-card:has(.wm-place-h) { max-height: none; overflow: visible; }

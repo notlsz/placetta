@@ -30,6 +30,20 @@ does. Not used: `country-state-city` (GPL-3.0, would bind the code) and `@countr
 database). GeoNames' own download site (download.geonames.org) refused this environment, so the data came from the
 npm registry, where the same GeoNames files are published as packages.
 
+## The map's cities
+
+Added 2026-12-19, for the Stores map (the founder: "drag and drop store to a new city, country to replicate just as
+simply on the map. see insights, details for any city on earth"). `public/data/map-cities-v1.json` (577 KB, about
+230 KB gzipped), served at `/app/data/map-cities-v1.json`: 15,738 places, every one of 40,000 people or more and every
+capital and first-level seat, each with its country, its US state, its point to two decimals and its people in
+thousands. Built by `scripts/places/build-map-cities.mjs` from GeoNames' cities15000 (CC BY 4.0), downloaded from
+download.geonames.org on 2026-12-19 (it answered this time). The map fetches it the first time it is touched; it is in
+no bundle and not on Odelia's server. The map's own Sources line credits GeoNames.
+
+A tap on a country the map is showing, or a store dropped on the map, lands on the nearest of these cities within
+400 km (a big city a little farther wins over a village at the tap). Its card shows its people, how far the nearest
+store is, and what a store like the owner's would take there, planned the way a copy is (`src/replicate.ts`).
+
 ## How it is read
 
 `src/geo/gazetteer.ts` loads it and answers four questions for the place reader (`worldPlaces`, `src/forms/world.ts`),

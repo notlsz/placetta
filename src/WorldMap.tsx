@@ -12,6 +12,9 @@ import type { Store, TradeItem } from "./model";
 import { BOX, COUNTRIES, cityName, cluster, locate, type Point } from "./geo/places";
 import { CONFLICTS, EMBARGO, type Conflict } from "./geo/world";
 import { NEAR_KM, relevantWorld } from "./geo/relevant";
+import { anyCountry, countryNamed } from "./geo/allCountries";
+import { feesSay, replicate, COVERAGE_SAY } from "./replicate";
+import { DrawDrag, DrawPin } from "./Drawings";
 import "./worldmap.css";
 
 /* The world map: every location of the business on one screen. Asked for on Dec 3 ("see all their locations and click
@@ -51,7 +54,42 @@ const H = Math.round(proj([155, -60])![1] + 8);
 const path = geoPath(proj);
 const SHAPES = land.map(f => ({ id: String(f.id ?? ""), name: f.properties.name, d: path(f as GeoPermissibleObjects) ?? "", f }));
 const NUM2CC = Object.fromEntries(Object.entries(COUNTRIES).map(([cc, c]) => [c.num, cc]));
+// the outline's abbreviated names, and Georgia (a US state's name too), said outright
+const SHAPE_NAMES: Record<string, string> = { "Georgia": "GE", "Dominican Rep.": "DO", "Central African Rep.": "CF", "Solomon Is.": "SB", "Falkland Is.": "FK", "Puerto Rico": "PR", "W. Sahara": "EH" };
+const SHAPE_CC = new Map(SHAPES.map(s => [s.id + s.name, SHAPE_NAMES[s.name] ?? countryNamed(s.name)?.code]).filter((x): x is [string, string] => !!x[1]));
 const xy = (p: { lat: number; lng: number }) => proj([p.lng, p.lat]) ?? [0, 0];
+
+/* Every city of 40,000 people or more, with where it is (public/data/map-cities-v1.json, GeoNames, docs/PLACES.md), so a
+   tap or a dropped store anywhere on earth lands on a named city. Loaded the first time the map is touched, never in a
+   bundle: name, country, US state, latitude, longitude, thousands of people. */
+type MapCity = [name: string, cc: string, state: string, lat: number, lng: number, popK: number];
+let CITY_DB: MapCity[] | null = null, cityLoad: Promise<MapCity[]> | null = null;
+const loadCities = (): Promise<MapCity[]> => (cityLoad ??= fetch("/app/data/map-cities-v1.json").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then((d: { cities: MapCity[] }) => (CITY_DB = d.cities)).catch(() => { cityLoad = null; return []; }));
+const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
+  const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+};
+/** The city nearest a point: in the country tapped when that's known, and within 400 km, else none. */
+function nearestCity(db: MapCity[], p: { lat: number; lng: number }, cc?: string): MapCity | null {
+  let best: MapCity | null = null, bestKm = 400;
+  for (const c of db) {
+    if (cc && c[1] !== cc) continue;
+    const d = kmBetween(p, { lat: c[3], lng: c[4] });
+    // a big city a little farther wins over a village at the tap: what someone means by "here" on a world map
+    const w = d - Math.min(60, Math.log10(c[5] + 1) * 18);
+    if (w < bestKm) { bestKm = w; best = c; }
+  }
+  return best;
+}
+/** A city as plans name it: "Austin, TX" in the United States, "Lagos, Nigeria" elsewhere. */
+/** A country's name in either language; the United States isn't on the list of the rest (it's the reader's default). */
+const ctryOf = (cc: string): { en: string; zh: string } | undefined => (cc === "US" ? { en: "United States", zh: "美国" } : anyCountry(cc));
+const placeOfCity = (c: MapCity) => (c[1] === "US" && c[2] ? `${c[0]}, ${c[2]}` : `${c[0]}, ${anyCountry(c[1])?.en ?? c[1]}`);
+const STORE_DRAG = "application/x-placetta-store";
+/** The markets Placetta doesn't serve (docs/growth/MARKETS.md, "Out": sanctions or export controls), beside the
+ *  embargoed countries the map reads from OFAC. A city in one gets no plan and no button to open there. */
+const OUT = new Set(["RU", "BY", "IR", "KP", "SY", "VE", "CU"]);
 
 type View = { k: number; x: number; y: number };
 const WORLD: View = { k: 1, x: 0, y: 0 };
@@ -82,10 +120,11 @@ type Sel =
   | { kind: "stores"; at: Point; stores: Store[] }
   | { kind: "trade"; at: Point; item: TradeItem }
   | { kind: "conflict"; id: string }
-  | { kind: "country"; cc?: string; name: string };
+  | { kind: "country"; cc?: string; name: string }
+  | { kind: "place"; city: MapCity; at: Point };
 type Layer = "stores" | "trade" | "embargo" | "conflict";
 
-export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void }) {
+export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string) => void; onCopy?: (storeId: string | undefined, place: string) => void }) {
   const { ws, b, lang, ask, busy } = useApp();
   const zh = lang === "zh";
   const stores = ws.stores ?? [], trade = ws.trade ?? [];
@@ -115,6 +154,11 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   const [at, setAt] = useState<string | null>(home);
   const [view, setView] = useState<View>(() => (home ? viewOf(home) : WORLD));
   const [sel, setSel] = useState<Sel | null>(null);
+  const [db, setDb] = useState<MapCity[] | null>(CITY_DB);
+  const [drop, setDrop] = useState<{ left: string; top: string } | null>(null);
+  const cities = () => (db ? Promise.resolve(db) : loadCities().then(d => { setDb(d); return d; }));
+  // the store that runs best is the one a new place is planned like: the first open one, else the first
+  const best = stores.find(s => s.stage === "open") ?? stores[0];
   const [on, setOn] = useState<Record<Layer, boolean>>({ stores: true, trade: true, embargo: true, conflict: true });
   /* a dot is the same size on every screen: the drawing is 1000 units wide whatever the frame's width, so the pattern
      is scaled by units per pixel (and back by the zoom) */
@@ -167,7 +211,29 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
   // on the world nothing of the business sits that near the edge, and a store must never drop off for a margin
   const edge = view.k > 1 ? 23 * unit : 4;
   const inFrame = (p: { lat: number; lng: number }) => { const [x, y] = xy(p); const fx = x * view.k + view.x, fy = y * view.k + view.y; return fx > edge && fx < W - edge && fy > edge && fy < H - edge; };
-  const cname = (cc: string | undefined, fallback: string) => (cc && COUNTRIES[cc] ? b(COUNTRIES[cc].name) : fallback);
+  const cname = (cc: string | undefined, fallback: string) => (cc && COUNTRIES[cc] ? b(COUNTRIES[cc].name) : cc && ctryOf(cc) ? (zh ? ctryOf(cc)!.zh : ctryOf(cc)!.en) : fallback);
+  /** The point of the world under a pointer: the drawing's own units, undone of the zoom, then the projection undone. */
+  const pointAt = (clientX: number, clientY: number): { lat: number; lng: number } | null => {
+    const svg = frame.current?.querySelector("svg");
+    if (!svg) return null;
+    const r = svg.getBoundingClientRect(), sx = ((clientX - r.left) / r.width) * W, sy = ((clientY - r.top) / r.height) * H;
+    const ll = proj.invert?.([(sx - view.x) / view.k, (sy - view.y) / view.k]);
+    return ll ? { lng: ((ll[0] + 540) % 360) - 180, lat: ll[1] } : null;
+  };
+  // a city, tapped or dropped on: its card, with what a store like theirs would take there
+  const openCity = (c: MapCity) => setSel({ kind: "place", city: c, at: { lat: c[3], lng: c[4], cc: c[1], city: c[0] } });
+  const tapPlace = (clientX: number, clientY: number, cc?: string) => {
+    const p = pointAt(clientX, clientY);
+    if (!p) return;
+    void cities().then(d => { const c = nearestCity(d, p, cc) ?? nearestCity(d, p); if (c) openCity(c); });
+  };
+  const dropOn = (e: React.DragEvent) => {
+    const id = e.dataTransfer.getData(STORE_DRAG), p = pointAt(e.clientX, e.clientY);
+    setDrop(null);
+    if (!id || !p) return;
+    e.preventDefault();
+    void cities().then(d => { const c = nearestCity(d, p); if (c) onCopy?.(id, placeOfCity(c)); });
+  };
   /** "in the United States", "in Japan": English names that take "the" */
   const inEn = (name: string) => (/^(United|Netherlands|Philippines|Bahamas|Dominican|Czech|Central African|Democratic|Republic)/.test(name) ? "the " : "") + name;
   // the card stands on the side away from what it describes, so it never covers the marker it's about
@@ -209,8 +275,13 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
         </div>
       </div>
 
+      {onCopy && stores.length > 0 && <p className="wm-hint"><DrawDrag size={34} /><span>{zh ? "把门店拖到地图上任何地方，就能在那里照样开一家；点任何城市，看在那里开店需要什么。" : "Drag a store anywhere on the map to open one like it there. Tap any city to see what it would take."}</span></p>}
       <div className="wm-body">
-      <div className="wm-frame" ref={frame} data-surface="">
+      <div className={"wm-frame" + (drop ? " dropping" : "")} ref={frame} data-surface=""
+        onDragOver={e => { if (!onCopy || !e.dataTransfer.types.includes(STORE_DRAG)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; const r = e.currentTarget.getBoundingClientRect(); setDrop({ left: `${((e.clientX - r.left) / r.width) * 100}%`, top: `${((e.clientY - r.top) / r.height) * 100}%` }); void cities(); }}
+        onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(null); }}
+        onDrop={dropOn}>
+        {drop && <span className="wm-drop" style={drop} aria-hidden="true" />}
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? "世界地图，标有您的网点" : "Map of the world with your locations"}>
           {/* the land is a field of dots; the pattern is scaled back by the zoom so a dot is the same size at every scale */}
           <defs>
@@ -222,9 +293,10 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
           </defs>
           <g className="wm-world" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.k})` }}>
             {SHAPES.map(s => {
-              const cc = NUM2CC[s.id], emb = on.embargo && embargoed.has(s.id);
+              // every country has its code, not only the ones the business is in: the outline's own name read as a country
+              const cc = NUM2CC[s.id] ?? SHAPE_CC.get(s.id + s.name), emb = on.embargo && embargoed.has(s.id);
               return <path key={s.id + s.name} d={s.d} className={"wm-c" + (on.stores && mine.has(s.id) ? " mine" : "") + (emb ? " emb" : "") + (at && (at === cc || at === s.name) ? " at" : "")}
-                onClick={() => open(cc, s.name, s.id)}><title>{cname(cc, s.name)}</title></path>;
+                onClick={e => (view.k >= 1.6 && at === cc ? tapPlace(e.clientX, e.clientY, cc) : (open(cc, s.name, s.id), void cities()))}><title>{cname(cc, s.name)}</title></path>;
             })}
             {on.trade && routes.map(r => <path key={r.t.id} className={"wm-route" + (r.t.progress ? " live" : "")} d={r.arc.d} />)}
             {on.conflict && near && <circle key={conflict!.id} className="wm-near" cx={near.x} cy={near.y} r={near.r} />}
@@ -246,7 +318,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
           // the marker in the state that asks the most of the owner (src/standing.ts): amber when something waits on them
           const state = worstOf(m.items.map(x => storeState(x.s, ws, today)));
           return (
-            <button key={`${m.at.lat},${m.at.lng}`} type="button" className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
+            <button key={`${m.at.lat},${m.at.lng}`} type="button" draggable={!!onCopy} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, m.items[0].s.id); e.dataTransfer.effectAllowed = "copy"; }} className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
               onClick={() => { goTo(m.at.cc); setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) }); }} aria-label={label}>
               <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{city ?? label}</span>}
             </button>
@@ -254,6 +326,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
         })}
 
 
+        {sel?.kind === "place" && inFrame(sel.at) && <span className="wm-m m-place on" style={spot(sel.at)} aria-hidden="true"><i /></span>}
       </div>
       {sel && (
         <aside ref={card} className={"wm-card" + (cardLeft ? " left" : "")} aria-live="polite">
@@ -282,6 +355,7 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
             <p className="wm-d">{zh ? "追踪器标注的状态：" : "Status on the tracker: "}<span className={"wm-st" + (conflict.worsening ? " worse" : "")}>{b(conflict.status)}</span></p>
             <p className="wm-src"><a href={conflict.url} target="_blank" rel="noopener noreferrer">{CONFLICTS.source}<I.ext /></a><span className="wm-read">{zh ? `${day(CONFLICTS.read)} 读取` : `Read ${day(CONFLICTS.read)}`}</span></p>
           </>}
+          {sel.kind === "place" && <PlaceCard city={sel.city} best={best} near={stores} onCopy={onCopy} />}
           {sel.kind === "country" && <>
             <p className="wm-k">{zh ? "国家或地区" : "Country"}</p>
             <h3>{cname(sel.cc, sel.name)}</h3>
@@ -292,6 +366,10 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
               <p className="wm-src"><a href={selEmbargo.url} target="_blank" rel="noopener noreferrer">{EMBARGO.source}<I.ext /></a><span className="wm-read">{zh ? `${day(EMBARGO.read)} 读取。OFAC 于 ${day(selEmbargo.updated)} 更新该项目。` : `Read ${day(EMBARGO.read)}. OFAC last updated this program ${day(selEmbargo.updated)}.`}</span></p>
             </> : <>
               <p className="wm-d">{(() => { const n = sel.cc ? countries.find(c => c[0] === sel.cc)?.[1] ?? 0 : 0; return n ? (zh ? `您在这里有 ${n} 个网点。点一个标记查看。` : `You have ${nOf(n, "location")} here. Pick a marker to see ${n === 1 ? "it" : "one"}.`) : zh ? "您在这里还没有网点。" : "You have no locations here yet."; })()}</p>
+              {db && sel.cc && (() => { const big = db.filter(c => c[1] === sel.cc).slice(0, 6); return big.length > 0 && (
+                <div className="wm-cities"><p className="wm-k">{zh ? "最大的城市" : "Largest cities"}</p>
+                  <div>{big.map(c => <button key={c[0] + c[3]} type="button" onClick={() => openCity(c)}>{c[0]}</button>)}</div></div>
+              ); })()}
               <button type="button" className="wm-go wide" disabled={busy} onClick={() => ask(zh ? `在${cname(sel.cc, sel.name)}开一家店需要什么？列出执照、谁可以代为提交，以及大概要多久。` : `What would it take to open a location in ${inEn(cname(sel.cc, sel.name))}? List the licenses, who may file them, and about how long it takes.`)}>{zh ? "在这里开店需要什么" : "What it takes to open here"}<I.chevR /></button>
             </>}
           </>}
@@ -315,10 +393,45 @@ export default function WorldMap({ onOpen }: { onOpen: (storeId: string) => void
         <summary><span>{zh ? "地图仅供了解情况，不构成建议。" : "The map is for orientation, not advice."}</span><u>{zh ? "来源" : "Sources"}</u></summary>
         <p>
         <span>{zh ? "两份名单每天从来源重新读取两次；只显示与您有关的。战争周围的虚线圆为 600 公里。" : "Both lists are read from their sources twice a day; only what touches your business is shown. The dashed circle around a war is 600 km. "}</span>
+        <span>{zh ? "城市与人口：" : "Cities and their people: "}<a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a>{zh ? "（CC BY 4.0，4 万人以上的城市）。" : " (CC BY 4.0, cities of 40,000 people or more). "}</span>
         {on.embargo && <span>{zh ? "禁运：" : "Embargoes: "}<a href={EMBARGO.url} target="_blank" rel="noopener noreferrer">OFAC</a>{zh ? `（美国的全面制裁，${day(EMBARGO.read)} 读取）。` : ` (comprehensive United States programs, read ${day(EMBARGO.read)}). `}</span>}
         {on.conflict && <span>{zh ? "战争：" : "Wars: "}<a href={CONFLICTS.url} target="_blank" rel="noopener noreferrer">{zh ? "美国外交关系协会全球冲突追踪器" : "CFR Global Conflict Tracker"}</a>{zh ? `（${day(CONFLICTS.read)} 读取）。` : ` (read ${day(CONFLICTS.read)}). `}</span>}
         </p>
       </details>
     </section>
   );
+}
+
+/** A city anywhere on earth, tapped or dropped on: who lives there, and what a store like the owner's best would take
+ *  there, planned the same way a copy is (src/replicate.ts): new filings, what carries over, agency fees, when the
+ *  licenses could be in hand, and how much Placetta holds for the place. One press opens a store there. */
+function PlaceCard({ city, best, near, onCopy }: { city: MapCity; best?: Store; near: Store[]; onCopy?: (storeId: string | undefined, place: string) => void }) {
+  const { ws, b, lang, ask, busy } = useApp();
+  const zh = lang === "zh";
+  const place = placeOfCity(city), country = ctryOf(city[1]);
+  const banned = OUT.has(city[1]) || EMBARGO.countries.some(c => c.cc === city[1]);
+  const plan = useMemo(() => (best && !banned ? replicate(ws, best.id, [place], { today: daysFromNow(0) })?.targets[0] : undefined), [ws, best, place, banned]);
+  const war = CONFLICTS.items.find(c => kmBetween(c, { lat: city[3], lng: city[4] }) <= NEAR_KM);
+  const mine = near.map(s => ({ s, at: locate(s.address) })).filter((x): x is { s: Store; at: Point } => !!x.at).map(x => ({ ...x, km: kmBetween(x.at, { lat: city[3], lng: city[4] }) })).sort((a, z) => a.km - z.km)[0];
+  // GeoNames' count, in thousands: millions past a thousand of them; 万 in Chinese
+  const people = zh ? `约 ${(city[5] / 10).toFixed(city[5] >= 100 ? 0 : 1)} 万人` : city[5] >= 1000 ? `${(city[5] / 1000).toFixed(city[5] >= 10000 ? 0 : 1)} million people` : `${city[5].toLocaleString("en-US")},000 people`;
+  return <>
+    <div className="wm-place-h"><DrawPin size={44} /><span><p className="wm-k">{country ? (zh ? country.zh : country.en) : city[1]}{city[1] === "US" && city[2] ? (zh ? `，${city[2]}` : `, ${city[2]}`) : ""}</p><h3>{city[0]}</h3></span></div>
+    <p className="wm-d">{people}{mine ? (zh ? `，距 ${b(mine.s.name)} ${Math.round(mine.km).toLocaleString("en-US")} 公里` : `, ${Math.round(mine.km).toLocaleString("en-US")} km from ${b(mine.s.name)}`) : ""}</p>
+    {banned ? <p className="wm-d k-emb">{zh ? "因制裁或出口管制，快哉不服务这个市场。" : "Placetta doesn't serve this market, because of sanctions or export controls."}</p> : plan && <>
+      <div className="wm-stats2">
+        <span><small>{zh ? "新申请" : "new filings"}</small><b>{plan.counts.new}</b></span>
+        <span><small>{zh ? "沿用" : "carry over"}</small><b>{plan.counts.same + plan.counts.covered}</b></span>
+        <span><small>{zh ? "机构规费" : "agency fees"}</small><b className="sm">{plan.fees.unknown && !plan.fees.published ? (zh ? `${plan.fees.unknown} 项待确认` : `${plan.fees.unknown} to confirm`) : plan.fees.unknown ? (zh ? `${feesSay({ ...plan.fees, unknown: 0 }).zh}，另 ${plan.fees.unknown} 项待确认` : `${feesSay({ ...plan.fees, unknown: 0 }).en} + ${plan.fees.unknown} to confirm`) : b(feesSay(plan.fees))}</b></span>
+        {/* where no agency on the way publishes a time, the date is a planning figure, and says so in two words */}
+        <span><small>{zh ? "许可齐全" : "licenses by"}</small><b>{plan.opening ? fmtDay(plan.opening.date, lang) : (zh ? "待定" : "Not yet")}</b>{plan.opening && plan.opening.hinge.length > 0 && plan.opening.hinge.every(h => h.timing?.kind === "default") && <em>{zh ? "机构未公布时限" : "no published times"}</em>}</span>
+      </div>
+    </>}
+    {war && <p className="wm-why">{zh ? `${Math.round(kmBetween(war, { lat: city[3], lng: city[4] }))} 公里内有一场冲突：${b(war.name)}。` : `A conflict within ${NEAR_KM} km: ${b(war.name)}.`}</p>}
+    {!banned && <div className="wm-acts">
+      {onCopy && best && <button type="button" className="wm-open" onClick={() => onCopy(best.id, place)}>{zh ? "在这里开一家" : "Open a store here"}</button>}
+      <button type="button" className="wm-go" disabled={busy} onClick={() => ask(zh ? `在${city[0]}开一家像${b(best?.name ?? ws.business)}这样的店，需要什么？` : `What would it take to open a store like ${b(best?.name ?? ws.business)} in ${place}?`)}>{zh ? "问 Odelia" : "Ask Odelia"}<I.chevR /></button>
+    </div>}
+    {plan && !banned && <p className="wm-d wm-cov">{zh ? `按 ${b(best!.name)} 规划。${b(COVERAGE_SAY[plan.coverage])}` : `Planned like ${b(best!.name)}. ${b(COVERAGE_SAY[plan.coverage])}`}</p>}
+  </>;
 }
