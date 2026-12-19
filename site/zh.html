@@ -48,7 +48,7 @@
 <link rel="stylesheet" href="/fonts/fonts-zh.css">
 <script src="/hant.js" defer></script>
 <script src="/locale.js" defer></script>
-<link rel="stylesheet" href="/landing.css?v=378956a0c6">
+<link rel="stylesheet" href="/landing.css?v=edd6a89879">
 <!-- on a phone the serif (273 KB, two files) is asked for once the first screen is drawn, not in a race with it: until
      site/late.js marks the page (html.fl) the headings are set in the serif's stand-ins, which keep its line breaks, so
      nothing moves when it arrives (docs/LESSONS.md, 2026-12-12). Wider screens preload it and are not held. Without
@@ -203,7 +203,6 @@ body .edge + .vdemo{margin-top:56px!important}
           <p class="hcity" id="hCity" aria-live="polite"></p>
           <p class="hnote" data-i18n="hero.note">4 个简单问题，约一分钟。未经您批准，不提交、不付款。</p>
           <p class="stalt"><a href="/app/sample" data-track="hero_sample"><span data-i18n="hero.see">免注册，看看实际效果</span><i aria-hidden="true">→</i></a></p>
-          <p class="hagw"><button type="button" class="hagent" id="hAgent" data-track="hero_agent" data-copy="Start a Placetta plan or connect my existing one by fetching and following the setup guide at https://www.placetta.com/SKILL.md" data-copy-zh="开始一个快哉计划，或连接我已有的账户：获取并按照 https://www.placetta.com/SKILL.md 上的设置指南操作"><span class="hag-ic" aria-hidden="true" data-stack><i><img src="/logos/agents/claude.png" alt="" width="18" height="18"></i><i><img src="/logos/agents/chatgpt.png" alt="" width="18" height="18"></i><i><img src="/logos/agents/google.svg" alt="" width="17" height="17"></i></span><span data-i18n="agent.btn">用你的 AI 助手开始</span></button><span class="hag-tip" id="hAgentTip" role="status" aria-live="polite"></span></p>
           <ul class="htr" id="hTrust" aria-label="值得信赖的理由" data-i18n-aria="htr.aria"><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>1,414 张官方表格，12 月 19 日已在政府官网逐一重读</span></li><li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><a href="/trust">未经您批准，不提交、不付款</a></li></ul>
         </div>
       </div>
@@ -783,6 +782,6 @@ body .edge + .vdemo{margin-top:56px!important}
   new IntersectionObserver(es => { if (!es[0].isIntersecting && !v.paused) v.pause(); }, { threshold: .15 }).observe(w);
 })();
 </script>
-<link rel="preload" as="script" href="/landing.js?v=5b73c2eba1" fetchpriority="low" data-late>
+<link rel="preload" as="script" href="/landing.js?v=96be3ef05d" fetchpriority="low" data-late>
 <link rel="preload" as="script" href="/crew.js?v=0c8230288f" fetchpriority="low" data-late>
 <script defer src="/late.js"></script>

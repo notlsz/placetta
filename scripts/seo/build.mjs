@@ -589,7 +589,7 @@ infoPage({
 <p><strong>A law firm:</strong> you need legal advice or representation, such as a trademark for an owner outside the US, a dispute or a liquor license hearing.</p>
 <p><strong>A permit expediter:</strong> a complex build-out in one city where someone has to stand at the counter.</p>
 <p><strong>Yourself:</strong> one simple license with time to spare.</p>
-<p>Government fees are paid at cost, by you directly to each agency. Placetta is not a law firm and does not give legal advice. <a href="/about.html">About Placetta</a>, <a href="/guides/">free license guides</a>.</p>`,
+<p>Government fees are paid at cost, by you directly to each agency. Placetta is not a law firm and does not give legal advice. <a href="/about.html">About Placetta</a>, <a href="/guides/">free license guides</a>, <a href="/guides/#compare">ranked comparisons by business and by permit</a>.</p>`,
   zh: `<p><strong>对于门店的常规执照和许可（公司与税务登记、卫生许可、招牌许可、续期），快哉按您的地址找出每一项申请，填好官方表格，经您确认后提交，每项执照获批才收 149 美元起。</strong>律师事务所适合需要法律判断的事项，例如美国境外的业主申请商标，必须由美国律师代理。许可代办（expediter）适合需要到某座城市建筑部门现场办理的工作。自己办理只需支付政府规费和时间。</p>
 <div class="tscroll"><table>
 <thead><tr><th scope="col"></th><th scope="col">快哉</th><th scope="col">律师事务所</th><th scope="col">许可代办</th><th scope="col">自己办理</th></tr></thead>
@@ -607,7 +607,7 @@ infoPage({
 <p><strong>律师事务所：</strong>您需要法律意见或代理，例如美国境外业主的商标、纠纷或酒牌听证。</p>
 <p><strong>许可代办：</strong>某座城市的复杂装修，需要有人到窗口现场办理。</p>
 <p><strong>自己办理：</strong>只有一项简单的执照，而且时间充裕。</p>
-<p>政府规费按实际金额由您直接支付给各机构。快哉不是律师事务所，不提供法律意见。<a href="/about.html">关于快哉</a>、<a href="/guides/zh/">免费开店许可指南</a>。</p>`,
+<p>政府规费按实际金额由您直接支付给各机构。快哉不是律师事务所，不提供法律意见。<a href="/about.html">关于快哉</a>、<a href="/guides/zh/">免费开店许可指南</a>、<a href="/guides/zh/#compare">按业务和许可类型的排名对比</a>。</p>`,
 });
 /* The partner channel (src/Partner.tsx), sold on the problem: a signed lease is where a store's licensing starts. No
    numbers but the program's own terms. */
@@ -681,12 +681,17 @@ const GOV_Q = [
   ["ae", "https://cd1.mediaoffice.ae/en/news/2026/august/09-08/dubai-redefines-the-future-of-building-permits-with-an-ai-system-that-issues-licences-automatically", "…using artificial intelligence not merely to improve government services…", "Mariam Al Muhairi"],
   ["us", "https://www.honolulu.gov/dpp/city-earns-national-ai-50-award-for-innovative-permit-review-technology/", "It's a win for our customers, our staff, and our community.", "Dawn Takeuchi Apuna"],
   ["kr", "https://en.president.go.kr/news/korea-net/kPoB7oeu", "The core of an AI-powered democratic government is not simply adopting AI…", "Yun Ho Jung"],
+  // Europe (the founder, 2026-12-19: "add some from France ... Britain, Germany"), each read on its government's own page
+  // on 2026-12-19; a quote not in English carries its language and an English rendering in its context line
+  ["gb", "https://www.gov.uk/government/news/ai-tool-to-slash-planning-decision-times-as-government-accelerates-push-to-build-15-million-homes", "…it's about taking admin off their desks so they can focus…", "Ian Murray"],
+  ["fr", "https://www.info.gouv.fr/actualite/ia-connaissez-vous-albert", "À l'IA les tâches rébarbatives, et aux agents publics, le lien avec nos concitoyens", "Gabriel Attal", "fr"],
+  ["de", "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/bmds-zwischenbilanz-2429726", "Genehmigung statt Geduldspiel. Wir machen den Staat schneller und wirksamer.", "Karsten Wildberger", "de"],
 ];
 const GOV = {
   en: {
     eye: "Placetta for government",
-    h1: "Every application checked before it reaches your counter",
-    lead: "Odelia, Placetta's AI agent, checks each application against your own published checklists and answers applicants in their language, so your reviewers open complete files.",
+    h1: "Faster permits,<br>from the team you&nbsp;have",
+    lead: "Odelia, Placetta's AI agent, checks every application against your own published checklists before it reaches your counter, and answers applicants in their language. Your reviewers open complete files and spend their day deciding.",
     cta: "Start a pilot", cta2: "See what it does", proof: ["Live in two weeks, nothing to install", "Half the fee is due only if returns fall", "Backed by up to $1 million in credits"],
     quick: { label: "Work email", ph: "you@city.gov", btn: "Get a written quote", more: "Add your office's details" },
     // the three questions a buyer in an agency asks, answered before anything else (the founder, 2026-12-16: "gear the
@@ -704,7 +709,7 @@ const GOV = {
         ["Your reviewers decide", "A person decides every application. Nothing is filed or sent without one."],
         ["Your data stays yours", "Stored in the United States, never sold and never used to train AI models."]] },
     art: "Illustration: a noodle restaurant, its permits arriving approved",
-    q: { h: "The people who run permits are putting AI to work.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source",
+    q: { h: "Governments are putting AI to work, so their offices move faster.", h2: "In their own words.", p: "What each official said about their own government's program, linked to its source.", src: "Source",
       rows: [["United States", "Mayor of San José, California, September 2025", "On San José's AI pilot for building permits, reported by Government Technology."],
         ["Australia", "New South Wales Minister for Planning and Public Spaces, September 2025", "On putting AI to work in New South Wales' planning assessments."],
         ["United States", "Governor of California, April 2025", "Launching an AI tool to speed building permit approvals after the Los Angeles fires."],
@@ -712,7 +717,10 @@ const GOV = {
         ["United States", "Mayor of Seattle, Washington, June 2025", "Ordering permit reforms, with an AI pilot to help applicants catch common errors."],
         ["United Arab Emirates", "CEO, Building Regulation and Permits Agency, Dubai Municipality, August 2026", "On Dubai's AI system that issues building permits automatically."],
         ["United States", "Director, Honolulu Department of Planning and Permitting, July 2026", "On CivCheck, the AI check Honolulu runs on permit plans."],
-        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's plan for AI in government services, with citizens at its center."]] },
+        ["South Korea", "Minister of the Interior and Safety, August 2026", "On Korea's plan for AI in government services, with citizens at its center."],
+        ["United Kingdom", "Minister for Data and Modern Digital Government, UK, June 2026", "On the AI tools England is giving every council's planning officers."],
+        ["France", "Prime Minister of France, April 2024", "In English: \u201cLeave the tedious tasks to AI, and the bond with citizens to public servants.\u201d On Albert, the French state's AI for public services."],
+        ["Germany", "Federal Minister for Digital Affairs and State Modernisation, Germany, May 2026", "In English: \u201cApproval instead of a waiting game. We are making the state faster and more effective.\u201d On checking permit procedures with AI."]] },
     svc: { h: "Services for permit offices.", h2: "Start with one. Add the rest when it works.", how: "How it works",
       items: [["precheck", "Application pre-check", "Applicants check their files against your published checklists before they submit, so your reviewers open complete ones."],
         ["help", "Applicant help", "Odelia answers applicants day or night, in English or Chinese, and cites your page for every answer, so fewer questions reach your counter."],
@@ -774,8 +782,8 @@ const GOV = {
   },
   zh: {
     eye: "快哉政务版",
-    h1: "每一份申请，<br>递到您的窗口前都已检查",
-    lead: "快哉的 AI 代理 Odelia 对照您自己公布的清单逐项检查每一份申请，并用申请人的语言解答，审查员打开的就是完整的材料。",
+    h1: "同样的团队，<br>更快批出许可",
+    lead: "快哉的 AI 代理 Odelia 在申请递到您窗口前，对照您自己公布的清单逐项检查，并用申请人的语言解答。审查员打开的都是完整材料，把时间用在作出决定上。",
     cta: "开始试点", cta2: "看看它做什么", proof: ["两周上线，无需安装", "一半费用仅在退件减少时支付", "以最高 100 万美元的服务额度作保"],
     quick: { label: "工作邮箱", ph: "name@agency.gov", btn: "获取书面报价", more: "补充您办公室的情况" },
     ans: [["为什么", "一份不完整的材料，要让您的部门花两次功夫。", "退回一次，再审一次。这道检查可以在材料到您手上之前完成。"],
@@ -788,7 +796,7 @@ const GOV = {
         ["决定权在审查员", "每一份申请都由人来决定。未经人工批准，不提交、不发送。"],
         ["数据属于您", "存储在美国，绝不出售，也绝不用于训练 AI 模型。"]] },
     art: "示意图：一家面馆，各项许可陆续获批",
-    q: { h: "主管许可审批的人，正在让 AI 投入工作。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源",
+    q: { h: "各国政府正在让 AI 投入工作，让办事更快。", h2: "他们自己的话。", p: "每位官员谈的是本地政府自己的计划，均链接到出处。", src: "来源",
       rows: [["美国", "加州圣何塞市市长，2025 年 9 月", "谈圣何塞的建筑许可 AI 试点，由 Government Technology 报道。"],
         ["澳大利亚", "新南威尔士州规划与公共空间部长，2025 年 9 月", "谈新南威尔士州把 AI 用于规划评估。"],
         ["美国", "加州州长，2025 年 4 月", "洛杉矶山火后，推出加快建筑许可审批的 AI 工具。"],
@@ -796,7 +804,10 @@ const GOV = {
         ["美国", "华盛顿州西雅图市市长，2025 年 6 月", "下令改革许可审批，并试点用 AI 帮申请人发现常见错误。"],
         ["阿联酋", "迪拜市政府建筑法规与许可局首席执行官，2026 年 8 月", "谈迪拜自动签发建筑许可的 AI 系统。"],
         ["美国", "檀香山规划与许可局局长，2026 年 7 月", "谈檀香山用于审查许可图纸的 AI 工具 CivCheck。"],
-        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国以公民为中心的政府服务 AI 计划。"]] },
+        ["韩国", "行政安全部长，2026 年 8 月", "谈韩国以公民为中心的政府服务 AI 计划。"],
+        ["英国", "英国数据与现代数字政府部长，2026 年 6 月", "谈英格兰为各地议会规划审批人员提供的 AI 工具。"],
+        ["法国", "法国总理，2024 年 4 月", "意为：\u201c把繁琐的工作交给 AI，把与民众的联系留给公务人员。\u201d谈法国政府为公共服务开发的 AI 工具 Albert。"],
+        ["德国", "德国联邦数字化与国家现代化部长，2026 年 5 月", "意为：\u201c以审批取代漫长等待。我们让国家更快、更有效。\u201d在联邦议院谈用 AI 审查许可程序。"]] },
     svc: { h: "面向许可部门的服务。", h2: "从一项开始，见效后再增加。", how: "如何运作",
       items: [["precheck", "申请预审", "申请人在提交前对照您公布的清单自查材料，审查员打开的就是完整的申请。"],
         ["help", "申请人解答", "Odelia 全天候用英文或中文解答申请人，每个回答都注明出自您的哪个网页，窗口的问题因此更少。"],
@@ -866,8 +877,10 @@ const GOV = {
    questions its structured data lists (govFaq), never more. */
 const GOV_FULL = false;
 const GOV_SHORT = ["hero", "answers", "trio", "why", "quotes", "faq", "form"];
-// the four officials on the short page: the ones who run permits in the United States, where the pilot is sold
-const GOV_Q_SHORT = [0, 2, 4, 6];
+// eight officials on the short page, two rows of four: four who run permits in the United States, where the pilot is
+// sold, Dubai's permits agency, and
+// the ministers of the United Kingdom, France and Germany (the founder, 2026-12-19)
+const GOV_Q_SHORT = [0, 8, 9, 10, 2, 4, 6, 5];
 // [group, question] in GOV[l].faq.groups: reviewers, the permitting system, where data is kept, how to buy, day 90, the $1 million
 const GOV_FAQ_SHORT = [[0, 4], [0, 3], [1, 0], [2, 0], [2, 1], [2, 3]];
 const govFaq = l => GOV_FULL ? GOV[l].faq.groups : [["", GOV_FAQ_SHORT.map(([a, b]) => GOV[l].faq.groups[a][1][b])]];
@@ -885,7 +898,7 @@ const govBody = l => {
   // the hero's one field: a work email is enough to start; the form at the foot asks the rest
   const quick = `<form class="gv-quick" data-gov-quick novalidate data-sending="${g.msg.sending}" data-ok="${g.msg.ok}" data-err="${g.msg.err}" data-bad="${g.msg.bad}"><label><span class="gv-sr">${g.quick.label}</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="${g.quick.ph}" required></label><button class="gv-btn" type="submit">${g.quick.btn}</button><p class="gv-status" role="status" aria-live="polite"></p></form>`;
   const ctas = to => `<div class="gv-ctas"><a class="gv-btn" href="#${id("pilot")}">${g.cta}</a><a class="gv-btn gv-ghost" href="#${id(to)}">${to === "how" ? s.how : g.offer.b2}</a></div>`;
-  const quote = i => { const [flag, url, words, who] = GOV_Q[i]; return `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="en" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`; };
+  const quote = i => { const [flag, url, words, who, ql = "en"] = GOV_Q[i]; return `<figure class="gv-q"><img src="/img/flags/${flag}.svg" alt="${g.q.rows[i][0]}" width="44" height="33" loading="lazy" decoding="async"><blockquote lang="${ql}" cite="${url}">“${words}”</blockquote><p class="ctx">${g.q.rows[i][2]}</p><figcaption><b>${who}</b><span>${g.q.rows[i][1]}</span><a href="${url}" rel="noopener">${g.q.src}</a></figcaption></figure>`; };
   const sec = {
     hero: `<section class="gv-hero"><div class="gv-w gv-hero-in">
 <div class="gv-hero-tx">
