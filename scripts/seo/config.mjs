@@ -43,6 +43,10 @@ export const VERIFY = {
    GA4_MEASUREMENT_ID, then run npm run seo. Turning it on makes the privacy policy's "no third-party trackers or cookies"
    untrue, so the policy changes in the same push (legal/privacy.md). */
 export const GA4_ID = process.env.GA4_MEASUREMENT_ID || "";
+/* Microsoft Clarity (asked for 2026-12-19): heatmaps and session recordings, and AI-assistant referrals. Empty writes
+   nothing. Paste the project ID (Clarity: Settings, Overview, the ten-character ID) here or in CLARITY_PROJECT_ID. It
+   records sessions, so the privacy policy names it in the same push, and its "masking" setting stays on Strict. */
+export const CLARITY_ID = process.env.CLARITY_PROJECT_ID || "";
 
 export const ORG_ID = ORIGIN + "/#organization";
 export const SITE_ID = ORIGIN + "/#website";

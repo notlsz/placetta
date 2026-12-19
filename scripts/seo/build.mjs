@@ -15,7 +15,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { runInNewContext } from "node:vm";
-import { BAIDU_META, GA4_ID, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
+import { BAIDU_META, GA4_ID, CLARITY_ID, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
 import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
@@ -1610,11 +1610,19 @@ for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
 const GA_TAG = '<script defer src="/ga.js"></script>';
 const GA_FILE = "site/ga.js";
 const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
+if (CLARITY_ID && !/^[a-z0-9]{8,12}$/.test(CLARITY_ID)) { console.error(`seo: CLARITY_ID "${CLARITY_ID}" isn't a Clarity project ID (lowercase letters and digits)`); process.exit(1); }
+const ANALYTICS_ON = !!(GA4_ID || CLARITY_ID);
 if (GA4_ID && !/^G-[A-Z0-9]{6,12}$/.test(GA4_ID)) { console.error(`seo: GA4_ID "${GA4_ID}" isn't a GA4 measurement ID (G- and letters or digits)`); process.exit(1); }
 const EEA = ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "IS", "LI", "NO", "GB", "CH"];
 const AI_HOSTS = ["chatgpt.com", "chat.openai.com", "perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "grok.com", "chat.mistral.ai", "doubao.com", "chat.deepseek.com", "kimi.moonshot.cn", "kimi.com", "yuanbao.tencent.com", "tongyi.aliyun.com", "qianwen.com", "yiyan.baidu.com"];
-if (GA4_ID) put(GA_FILE, `/* Google Analytics 4. Written by scripts/seo/build.mjs from GA4_ID in scripts/seo/config.mjs; do not edit. */
-(function () {
+if (ANALYTICS_ON) put(GA_FILE, `/* Site analytics: Google Analytics 4 and Microsoft Clarity. Written by scripts/seo/build.mjs from GA4_ID and CLARITY_ID in
+   scripts/seo/config.mjs; do not edit. */
+${CLARITY_ID ? `(function (c, l, a, r, i, t, y) {
+  c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+  t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+  y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+})(window, document, "clarity", "script", ${JSON.stringify(CLARITY_ID)});
+` : ""}${GA4_ID ? `(function () {
   var id = ${JSON.stringify(GA4_ID)};
   window.dataLayer = window.dataLayer || [];
   function gtag() { window.dataLayer.push(arguments); }
@@ -1631,13 +1639,13 @@ if (GA4_ID) put(GA_FILE, `/* Google Analytics 4. Written by scripts/seo/build.mj
   } catch (e) {}
   var s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + id; document.head.appendChild(s);
 })();
-`);
+` : ""}`);
 else if (existsSync(GA_FILE) && !CHECK) rmSync(GA_FILE);
 for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html")).map(f => "site/" + f)) {
   if (GA_SKIP(f)) continue;
   const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8");
   let next = cur.replace("\n" + GA_TAG, "").replace(GA_TAG, "");
-  if (GA4_ID && next.includes("</head>")) next = next.replace("</head>", GA_TAG + "\n</head>");
+  if (ANALYTICS_ON && next.includes("</head>")) next = next.replace("</head>", GA_TAG + "\n</head>");
   if (next === cur) continue;
   // the guides aren't in git (the build writes them), so a guide page is rewritten in place and never counted stale
   if (f.startsWith("site/guides/")) { if (!CHECK) writeFileSync(f, next); } else put(f, next);
