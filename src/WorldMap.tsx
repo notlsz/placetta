@@ -16,6 +16,7 @@ import { anyCountry, countryNamed } from "./geo/allCountries";
 import { feesSay, replicate, COVERAGE_SAY } from "./replicate";
 import { Building, DrawDrag, DrawPin } from "./Drawings";
 import { companyColors } from "./companyColors";
+import { cityPhoto, type CityPhoto } from "./cityPhoto";
 import { STORE_DRAG, dragging, setDragging, touchPick, type StoreDragDetail } from "./storeDrag";
 import "./worldmap.css";
 
@@ -507,6 +508,15 @@ function PlaceCard({ city, region, best, near, onCopy }: { city: MapCity; region
   const zh = lang === "zh";
   const place = placeOfCity(city), country = ctryOf(city[1]);
   const banned = OUT.has(city[1]) || EMBARGO.countries.some(c => c.cc === city[1]);
+  // the city's photo, from its Wikipedia article (src/cityPhoto.ts): none until it's found, and none if it isn't
+  const [photo, setPhoto] = useState<{ key: string; p: CityPhoto | null } | null>(null);
+  const key = city[0] + city[3] + city[4];
+  useEffect(() => {
+    let live = true;
+    void cityPhoto(city[0], ctryOf(city[1])?.en ?? city[1], region?.en ?? (city[1] === "US" ? US_STATES.find(s => s[0] === city[2])?.[1] : undefined)).then(p => { if (live) setPhoto({ key, p }); });
+    return () => { live = false; };
+  }, [city, key, region?.en]);
+  const shot = photo?.key === key ? photo.p : null;
   const plan = useMemo(() => (best && !banned ? replicate(ws, best.id, [place], { today: daysFromNow(0) })?.targets[0] : undefined), [ws, best, place, banned]);
   const war = CONFLICTS.items.find(c => kmBetween(c, { lat: city[3], lng: city[4] }) <= NEAR_KM);
   const mine = near.map(s => ({ s, at: locate(s.address) })).filter((x): x is { s: Store; at: Point } => !!x.at).map(x => ({ ...x, km: kmBetween(x.at, { lat: city[3], lng: city[4] }) })).sort((a, z) => a.km - z.km)[0];
@@ -514,6 +524,12 @@ function PlaceCard({ city, region, best, near, onCopy }: { city: MapCity; region
   const people = zh ? `约 ${(city[5] / 10).toFixed(city[5] >= 100 ? 0 : 1)} 万人` : city[5] >= 1000 ? `${(city[5] / 1000).toFixed(city[5] >= 10000 ? 0 : 1)} million people` : `${city[5].toLocaleString("en-US")},000 people`;
   return <>
     <div className="wm-place-h"><DrawPin size={44} /><span><p className="wm-k">{region ? (zh ? `${country?.zh ?? ""}${region.zh || region.en}` : `${region.en}, ${country?.en ?? city[1]}`) : <>{country ? (zh ? country.zh : country.en) : city[1]}{city[1] === "US" && city[2] ? (zh ? `，${city[2]}` : `, ${city[2]}`) : ""}</>}</p><h3>{city[0]}</h3></span></div>
+    {shot && (
+      <figure className="wm-photo">
+        <img src={shot.src} srcSet={shot.srcSet} width={shot.width} height={shot.height} alt={zh ? `${city[0]}的照片` : `${city[0]}`} decoding="async" onLoad={e => e.currentTarget.classList.add("in")} />
+        <figcaption><a href={shot.file || shot.page} target="_blank" rel="noopener noreferrer">{zh ? `照片：${shot.artist}，${shot.license}，维基共享资源` : `Photo: ${shot.artist}, ${shot.license}, Wikimedia Commons`}</a></figcaption>
+      </figure>
+    )}
     <LocalLine city={city} />
     <p className="wm-d">{people}{mine ? (zh ? `，距 ${b(mine.s.name)} ${Math.round(mine.km).toLocaleString("en-US")} 公里` : `, ${Math.round(mine.km).toLocaleString("en-US")} km from ${b(mine.s.name)}`) : ""}</p>
     {banned ? <p className="wm-d k-emb">{zh ? "因制裁或出口管制，快哉不服务这个市场。" : "Placetta doesn't serve this market, because of sanctions or export controls."}</p> : plan && <>

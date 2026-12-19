@@ -177,7 +177,6 @@
 .wm-acts .wm-go { height: 40px; padding: 0 4px; background: none; color: var(--ink2); } .wm-acts .wm-go:hover:not(:disabled) { background: none; color: var(--ink); }
 .wm-stats2 b.sm { font-size: 14px; line-height: 20px; } .wm-card .wm-cov { margin-top: 10px; font-size: 12px; line-height: 17px; } .wm-card .wm-place-h + .wm-d { margin-top: 8px; }
 .wm-card .wm-stats2 { margin-top: 14px; }
-.wm-card:has(.wm-place-h) { max-height: none; overflow: visible; }
 /* the line that follows a carried store: the city it would land on, and what a store there takes */
 .wm-hover { position: absolute; z-index: 6; display: flex; flex-direction: column; gap: 1px; max-width: 240px; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: var(--card); pointer-events: none; transform: translate(-50%, calc(-100% - 34px)); white-space: nowrap; box-shadow: 0 8px 24px -10px rgba(var(--e), .45); }
 .wm-hover b { font: 500 14px/19px var(--sans); }
@@ -219,3 +218,18 @@ html.carrying, html.carrying * { -webkit-user-select: none; user-select: none; }
 @keyframes wm-adm-in { from { stroke-opacity: 0; } }
 .wm-region-name { position: absolute; z-index: 3; left: 12px; top: 12px; padding: 5px 10px; border-radius: 10px; background: var(--card); font: 500 13px/18px var(--sans); color: var(--ink); box-shadow: 0 4px 14px -8px rgba(var(--e), .35); pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .wm-region { animation: none; transition: none; } }
+/* the city's photo: the card's full width, under its name, a wide crop that fades in once it has loaded */
+.wm-card .wm-photo { margin: 14px -18px 0; }
+.wm-card .wm-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; background: rgba(var(--e), .05); opacity: 0; transition: opacity .35s ease; }
+.wm-card .wm-photo img.in { opacity: 1; }
+.wm-card .wm-photo figcaption { margin: 6px 18px 0; font-size: 11.5px; line-height: 16px; color: var(--ink3); overflow-wrap: anywhere; }
+.wm-card .wm-photo figcaption a { color: inherit; text-decoration: none; }
+.wm-card .wm-photo figcaption a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .wm-card .wm-photo img { transition: none; } }
+/* a city's card, taller than the map once it has its photo, stands in the map's own grid cell instead of floating over
+   it: the map keeps its size, and what's under the map moves down for the card instead of being covered (Dec 19) */
+@media (min-width: 700px) {
+  .wm-body .wm-frame { align-self: start; }
+  .wm-card:has(.wm-place-h) { position: relative; inset: auto; grid-area: 1 / 1; justify-self: end; align-self: start; max-height: none; overflow: visible; }
+  .wm-card.left:has(.wm-place-h) { justify-self: start; }
+}
