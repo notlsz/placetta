@@ -873,7 +873,7 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     const body = `${hero(q, clean(short), [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites", ...checkedBit(forms, l)])}
 <div class="cols wrap"><div class="main">
 ${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
-${a.source ? `<p class="src"><a href="${esc(a.source.url)}" rel="noopener">${esc(a.source.name[l])}</a></p>\n` : ""}${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
+${a.source ? `<p class="src"><a href="${esc(a.source.url)}" rel="noopener">${esc(a.source.name[l])}</a></p>\n` : ""}${a.sources?.length ? `<section><h2>${l === "zh" ? "官方来源" : "Official sources"}</h2><ul class="links">${a.sources.map(x => `<li><a href="${esc(x.url)}" rel="noopener">${esc(x.name[l])}</a> <span class="by">${l === "zh" ? "核对于" : "checked"} ${seenDay(x.checked, l)}</span></li>`).join("")}</ul></section>\n` : ""}${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l, true)}
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "更多问答" : "More answers"}</p><ul>${related(a).map(x => `<li><a href="${answerPath(x.slug, l)}">${esc(x.q[l])}</a></li>`).join("")}</ul></div></aside>
@@ -896,7 +896,13 @@ ${sourcing(l, true)}
     bizHubs.push({ b, gs }); if (l === "en") bizHubsEn.push({ b });
     const title = l === "zh" ? `${b.name.zh}开店执照与许可：按城市查看` : `Licenses and permits to open ${an(b.name.en)} ${b.name.en}, city by city`;
     const counts = gs.map(g => g.forms.length), lo = Math.min(...counts), hi = Math.max(...counts);
-    const dek = l === "zh" ? `在快哉覆盖的 ${gs.length} 座城市开${b.name.zh}，需要办理 ${lo === hi ? lo : `${lo} 到 ${hi}`} 项申请，视城市而定。${t(b.note, l)}下表列出每座城市的申请数量和固定政府规费。` : `${b.plural.en} file ${lo === hi ? lo : `${lo} to ${hi}`} filings to open, depending on the city, across the ${gs.length} cities Placetta covers. ${t(b.note, l)} The table lists each city's filings and fixed government fees.`;
+    // the line an assistant can quote (2026-12-18): across the US cities, the lowest and highest fixed government fees,
+    // each from its city's own guide (complete guides only: a partial one lists only what is verified so far); at least three
+    const us = gs.map(g => ({ g, c: costOf(g.forms) })).filter(x => x.g.place.country === "US" && !x.g.place.partial && x.c.cur === "USD" && x.c.fixed.length).sort((x, y) => x.c.total - y.c.total);
+    const range = us.length >= 3 && us[0].c.total < us[us.length - 1].c.total ? (l === "zh"
+      ? `在美国的 ${us.length} 座城市中，固定政府规费从${us[0].g.place.name.zh}的约 ${money(us[0].c.total, "USD")} 到${us[us.length - 1].g.place.name.zh}的约 ${money(us[us.length - 1].c.total, "USD")} 不等，不含按场所或业务计算的费用。`
+      : `Across ${us.length} US cities, the fixed government fees run from about ${money(us[0].c.total, "USD")} in ${us[0].g.place.name.en} to about ${money(us[us.length - 1].c.total, "USD")} in ${us[us.length - 1].g.place.name.en}, before the fees set by the space or the business. `) : "";
+    const dek = l === "zh" ? `在快哉覆盖的 ${gs.length} 座城市开${b.name.zh}，需要办理 ${lo === hi ? lo : `${lo} 到 ${hi}`} 项申请，视城市而定。${range}${t(b.note, l)}下表列出每座城市的申请数量和固定政府规费。` : `${b.plural.en} file ${lo === hi ? lo : `${lo} to ${hi}`} filings to open, depending on the city, across the ${gs.length} cities Placetta covers. ${range}${t(b.note, l)} The table lists each city's filings and fixed government fees.`;
     const rows = gs.map(g => { const c = costOf(g.forms); return `<tr><th scope="row"><a href="${guidePath(g, l)}">${esc(g.place.name[l])}</a></th><td>${esc(countryName(g.place.country)[l])}</td><td>${g.forms.length}</td><td>${c.fixed.length ? money(c.total, c.cur) : (l === "zh" ? "无固定规费" : "None fixed")}</td><td>${c.varies.length}</td></tr>`; }).join("\n");
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, l === "zh" ? `${gs.length} 座城市` : `${gs.length} cities`, ...checkedBit(gs.flatMap(g => g.forms), l)])}
 <div class="cols wrap"><div class="main">
