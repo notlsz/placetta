@@ -106,14 +106,17 @@ for (const lang of ["en", "zh", "both"] as const) {
   ok(t0.pages === 1 && /Nothing renews in the next 90 days/.test(t0.text), "an empty business still gets a clean page");
 }
 
-section("License report: the bare minimum. Nothing ruled, nothing boxed, one progress bar");
+section("License report: a white sheet, the bare minimum on it. Nothing ruled, no license boxed, one progress bar");
 {
   const css = fs.readFileSync("src/report.css", "utf8"), tsx = fs.readFileSync("src/LicenseReport.tsx", "utf8"), pdf = fs.readFileSync("src/reportPdf.ts", "utf8");
   ok(!/border(-top|-bottom|-block)?\s*:/.test(css) && !/<hr\b/.test(tsx), "the screen draws no rule and no <hr>: space does the dividing");
   const rule = (sel: string) => new RegExp(sel.replace(/[.]/g, "\\.") + " \\{([^}]*)\\}").exec(css)?.[1] ?? "";
   ok([".lr-sum", ".lr-row", ".lr-list", ".lr-lv"].every(k => rule(k) && !/background|box-shadow|border-radius/.test(rule(k))), "the summary, a section and a license have no panel and no card behind them", [".lr-sum", ".lr-row"].map(rule));
-  ok(/className="lr-prog" role="img"/.test(tsx) && /\.lr-prog \{[^}]*height: 12px/.test(css) && /flexGrow: r\.counts\.approved/.test(tsx), "the one drawn thing is the progress bar: approved, filed and to do in proportion, read out to a screen reader");
-  ok(!/p\.rule\(/.test(pdf) && !/fill: (CARD|PANEL)/.test(pdf) && /p\.bar\(bx, p\.y, bw, 8,/.test(pdf), "the PDF is the same paper: no rule, no box behind anything, the same bar");
+  ok(/className="lr-prog" role="img"/.test(tsx) && /\.lr-prog \{[^}]*height: 6px/.test(css) && /flexGrow: r\.counts\.approved/.test(tsx), "the one drawn thing is the progress bar: approved, filed and to do in proportion, read out to a screen reader");
+  ok(!/p\.rule\(/.test(pdf) && !/fill: (CARD|PANEL)/.test(pdf) && /p\.bar\(bx, p\.y, bw, 5,/.test(pdf), "the PDF is the same paper: no rule, no box behind a license, the same bar");
+  // Dec 17: the one solid block is the cover, on the screen and in the PDF, and both put a license on one line
+  ok(/\.lr-paper \{[^}]*background: #FFFFFF/.test(css) && !/\.lr-cover \{[^}]*background/.test(css) && !/fill: COVER/.test(pdf), "the report is a white sheet, on the screen and in the PDF, with no block on it");
+  ok(/grid-template-areas: "main chip fee"/.test(css) && /chip\(c\.chip\[0\], c\.chip\[1\], chipX,/.test(pdf), "a license is one line across on both: its words, its badge in a column of its own, the fee");
   ok(/reportFigures\(r\)/.test(tsx) && /reportFigures\(r\)/.test(pdf), "the screen and the PDF lead with the same four numbers, from one place");
   const figs = reportFigures(r), lede = reportLede(r);
   eq(figs.map(f => f.label.en), ["Approved", "Filed", "To do", "Agency fees to pay"], "approved, filed, to do, and the fees left");
