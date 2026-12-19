@@ -862,6 +862,8 @@ const STATES = [
   { name: "tasks-scheduled", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(3)"))) return false; await click(p, ".tk-routine .tk-main"); return true; } },
   { name: "tasks-search", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-tools > button.tk-ic"))) return false; await p.locator(".tk-add.find input").fill("plan").catch(() => {}); await settle(p); return true; } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
+  // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
+  { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
   // glides the map to it and opens its card (the waits are the glide's .9s)

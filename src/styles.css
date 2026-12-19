@@ -819,6 +819,10 @@ button.wsname svg { grid-column: 2; grid-row: 1 / 3; align-self: center; color: 
 .sd-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; }
 .sd-head h1 { margin: 0; font: 400 34px/1.1 var(--display); letter-spacing: -.03em; }
 .sd-head p { margin: 6px 0 0; color: var(--ink3); font-size: 14px; }
+.sd-head .sd-seats { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; }
+.sd-head form.sd-seats { margin-top: 8px; max-width: 320px; }
+.sd-head form.sd-seats input { flex: 1 1 auto; }
+.sd-head .sd-seats .lnk { padding: 0; border: 0; background: none; font: inherit; font-size: 14px; cursor: pointer; }
 .sd-head .ring text { font-size: 24px; }
 .parts { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; padding: 16px 18px; border-radius: 18px; background: var(--mist); }
 .part { display: grid; grid-template-columns: 190px minmax(0, 1fr) 190px; align-items: center; gap: 14px; font-size: 13.5px; }
