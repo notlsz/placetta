@@ -38,6 +38,12 @@ export const VERIFY = {
   baidu: process.env.BAIDU_SITE_VERIFICATION || "",
 };
 
+/* Google Analytics 4 (the founder chose it, 2026-12-18). Empty writes nothing: no tag, no /ga.js, nothing loads from Google.
+   Paste the property's measurement ID ("G-" and ten characters, from GA4: Admin, Data streams, the web stream) here or in
+   GA4_MEASUREMENT_ID, then run npm run seo. Turning it on makes the privacy policy's "no third-party trackers or cookies"
+   untrue, so the policy changes in the same push (legal/privacy.md). */
+export const GA4_ID = process.env.GA4_MEASUREMENT_ID || "";
+
 export const ORG_ID = ORIGIN + "/#organization";
 export const SITE_ID = ORIGIN + "/#website";
 export const DESCRIPTION = "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current.";
