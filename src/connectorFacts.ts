@@ -118,7 +118,7 @@ function sameSuite(a: string, b: string): boolean {
 }
 
 /** The same number written two ways ("(718) 555-0100" and "+1 718-555-0100"): the last ten digits. */
-function samePhone(a: string, b: string): boolean {
+export function samePhone(a: string, b: string): boolean {
   const d = (s: string) => s.replace(/\D/g, "").slice(-10);
   return d(a).length >= 7 && d(a) === d(b);
 }
@@ -126,16 +126,16 @@ function samePhone(a: string, b: string): boolean {
 /* --------------------------- filled, no question --------------------------- */
 
 /** A form line that asks for the store's own phone: not a person's (an owner's, a home, cell or emergency number), not a fax. */
-const PHONE_LINE = /\b(phone|telephone|tel)\b|电话/i;
-const NOT_STORE_PHONE = /\b(owner|officer|member|partner|applicant|contact person|manager|agent|preparer|home|personal|residen\w*|cell|mobile|fax|emergency|after.?hours|24.?hour)\b|传真|手机|紧急/i;
+export const PHONE_LINE = /\b(phone|telephone|tel)\b|电话/i;
+export const NOT_STORE_PHONE = /\b(owner|officer|member|partner|applicant|contact person|manager|agent|preparer|home|personal|residen\w*|cell|mobile|fax|emergency|after.?hours|24.?hour)\b|传真|手机|紧急/i;
 /** A line that asks when the store is open: not staff, delivery or construction hours. */
-const HOURS_LINE = /hours of operation|operating hours|business hours|opening hours|hours open|days and hours|hours of business|营业时间/i;
-const NOT_STORE_HOURS = /\b(employee|staff|work(ing)? hours|delivery|construction|loading)\b/i;
+export const HOURS_LINE = /hours of operation|operating hours|business hours|opening hours|hours open|days and hours|hours of business|营业时间/i;
+export const NOT_STORE_HOURS = /\b(employee|staff|work(ing)? hours|delivery|construction|loading)\b/i;
 /** A line that asks where the store is (the business's own premises), not a mailing, home or agent's address. */
 const PLACE_LINE = /\b(business|physical|street|premises|location|store|site|establishment|facility)\b.*\baddress\b|\baddress\b.*\b(business|physical|premises|location|store|site|establishment|facility)\b|^(line [\w.-]+:\s*)?address$|经营地址|营业地址/i;
 const NOT_PLACE = /mailing|agent|registered office|home|residen|books|records|owner|billing|previous|prior/i;
 /** Applications still being put together: a line is filled there, never on one filed, approved or waiting for approval. */
-const OPEN = new Set(["draft", "needs", "todo", "waiting"]);
+export const OPEN = new Set(["draft", "needs", "todo", "waiting"]);
 
 export type Filled = { store: string; what: "phone" | "hours" | "live music" | "line"; application?: string; line?: string; value: string; source: string };
 
@@ -156,7 +156,7 @@ export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled
     const sh = facts.find(f => f.kind === "store_shows" && f.store?.id === st.id && f.status === "fill");
     if (hr) filled.push({ store: st.name.en, what: "hours", value: hr.value, source: hr.source });
     if (sh) filled.push({ store: st.name.en, what: "live music", value: "listed", source: sh.source });
-    return ph || hr || sh ? { ...st, ...(ph ? { phone: ph.value } : {}), ...(hr ? { hours: hr.value } : {}), ...(sh ? { liveMusic: sh.source } : {}) } : st;
+    return ph || hr || sh ? { ...st, ...(ph ? { phone: ph.value, phoneFrom: ph.source } : {}), ...(hr ? { hours: hr.value, hoursFrom: hr.source } : {}), ...(sh ? { liveMusic: sh.source } : {}) } : st;
   });
   const next = storeLines({ ...w, stores: w.stores ? stores : w.stores }, undefined, facts, true);
   return { ws: next.ws, filled: [...filled, ...next.filled] };

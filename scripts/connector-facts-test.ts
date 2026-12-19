@@ -4,6 +4,7 @@
 import { B } from "../src/bi";
 import { addrKey, companyFacts, factLines, placeFacts, placeFills, samePlace, storeLines } from "../src/connectorFacts";
 import { placesDue, placesOnto } from "../src/placesOnConnect";
+import { contactClean, contactSaid, contactSet } from "../src/storeContact";
 import type { Workspace } from "../src/model";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
@@ -99,6 +100,31 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   later.stores = later.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "fire"] } : s));
   const r = storeLines(later, new Set(["fire"]));
   eq(r.ws.apps.find(a => a.id === "fire")!.fields.map(x => [x.value, x.from?.en]), [["+1 718-555-0100", "From Stores"], ["MON 10:00-22:00; TUE 10:00-22:00", "From Stores"]], "a form made later fills its phone and hours from Stores");
+
+  // the store's page shows each with the app it came from, and the owner's correction there reaches every open line
+  // Placetta filled with the old value, the same moment (docs/AUTONOMY.md item 77, src/storeContact.ts)
+  eq([fl.phoneFrom, fl.hoursFrom, sj.phoneFrom, sj.hoursFrom], ["Square", "Square", undefined, "Square"], "each value the app filled says which app; the owner's own phone says none");
+  const typed = { ...later, apps: [...later.apps, app("typed", "Sign permit 2", "draft", [f("p", "Business phone", "+1 718-555-0100")])] } as Workspace;
+  typed.stores = typed.stores!.map(s => (s.id === "fl" ? { ...s, apps: [...(s.apps ?? []), "typed", "empty"] } : s));
+  typed.apps = [...typed.apps, app("empty", "Food permit", "needs", [f("p", "Telephone")])];
+  const fixed = contactSet(typed, "fl", "phone", " (718) 555-0142 ");
+  const fx = (id: string, fid = "p") => fixed.ws.apps.find(a => a.id === id)!.fields.find(x => x.id === fid)!;
+  const ffl = fixed.ws.stores!.find(s => s.id === "fl")!;
+  eq([fixed.ok, ffl.phone, ffl.phoneFrom, ffl.hours, ffl.hoursFrom], [true, "(718) 555-0142", undefined, "MON 10:00-22:00; TUE 10:00-22:00", "Square"], "the owner's phone on the Flushing store: saved, no app beside it, the hours untouched");
+  eq([fx("health").value, fx("health").from?.en, fx("health").quote, fx("fire").value, fx("fire").from?.en], ["(718) 555-0142", "From Stores", undefined, "(718) 555-0142", "From Stores"], "the lines that held Square's number, and the one from Stores, now hold the owner's");
+  eq([fx("empty").value, fx("typed").value, fx("sign").value, fx("filed").value, fx("health", "o").value], ["(718) 555-0142", "+1 718-555-0100", "(718) 555-7777", "", ""], "an empty phone line fills; a line someone typed, another number, a filing and an owner's cell stay");
+  eq(fixed.ws.apps.find(a => a.id === "sj-health")!.fields[0].value, "", "another store's forms are never touched");
+  eq(fixed.lines.map(l => l.application).sort(), ["empty", "fire", "health"], "three applications changed, and the page is told which");
+  eq([fixed.ws.audit[0].actor, fixed.ws.audit[0].action.en, fixed.ws.audit[0].detail?.en], ["you", "Changed the phone", "(718) 555-0142; changed on 3 applications"], "one line in the audit trail, as the owner's");
+  ok(/^The new phone is on .+, .+ and .+ too\.$/.test(contactSaid("phone", fixed.lines)?.en ?? ""), "she says which forms carry it", contactSaid("phone", fixed.lines));
+  const hrs = contactSet(fixed.ws, "fl", "hours", "MON to SAT 09:00-23:00");
+  eq([hrs.ws.apps.find(a => a.id === "health")!.fields.find(x => x.id === "h")!.value, hrs.ws.apps.find(a => a.id === "fire")!.fields.find(x => x.id === "h")!.value, hrs.ws.stores!.find(s => s.id === "fl")!.hoursFrom], ["MON to SAT 09:00-23:00", "MON to SAT 09:00-23:00", undefined], "the hours the same way");
+  const cleared = contactSet(fixed.ws, "fl", "phone", "");
+  eq([cleared.ok, "phone" in cleared.ws.stores!.find(s => s.id === "fl")!, cleared.ws.apps.find(a => a.id === "health")!.fields.find(x => x.id === "p")!.value, cleared.ws.audit[0].action.en], [true, false, "", "Cleared the phone"], "an empty phone clears it and the lines it filled");
+  eq([contactSet(typed, "fl", "phone", "call us").ok, contactSet(typed, "fl", "phone", "12345").ok, contactSet(typed, "nowhere", "phone", "7185550100").ok, contactSet(typed, "fl", "hours", "x".repeat(301)).ok, contactSet(typed, "fl", "phone", "call us").ws === typed],
+    [false, false, false, false, true], "words, too few digits, a store that isn't there or hours past 300 characters change nothing");
+  eq(contactSet(typed, "fl", "phone", "+1 718-555-0100").ws === typed, true, "the same value again changes nothing");
+  eq([contactClean("phone", "718.555.0100 ext 2"), contactClean("phone", "+86 10 6552 9988"), contactClean("hours", "  Mon\n10-22 ")], ["718.555.0100 ext 2", "+86 10 6552 9988", "Mon 10-22"], "numbers as people write them, and hours on one line");
 
   // when an app connects: read once per store, instructions dropped, one line in the timeline
   eq(placesDue(w, ["square", "gmail"]), ["square"], "Square connected and never read: read it");

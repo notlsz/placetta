@@ -864,6 +864,15 @@ const STATES = [
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
   { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },
+  // the store's phone and hours, with the app each came from, corrected in place (docs/AUTONOMY.md item 77)
+  { name: "store-detail-phone", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-phone .lnk"); } },
+  { name: "store-detail-hours", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-hours .lnk"); } },
+  // both saved, the hours as long as an app writes a week of them: the value wraps under the address, Change beside it
+  { name: "store-detail-contact-saved", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false;
+    for (const [k, v] of [["phone", "+1 (718) 555-0142"], ["hours", "MONDAY 10:00-22:00; TUESDAY 10:00-22:00; WEDNESDAY 10:00-22:00; FRIDAY 10:00-02:00"]]) {
+      if (!(await click(p, `.sd-${k} .lnk`))) return false; await p.locator(`.sd-${k} input`).fill(v); await p.locator(`form.sd-${k}`).evaluate(f => f.requestSubmit()); await settle(p);
+    }
+    return true; } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
   // glides the map to it and opens its card (the waits are the glide's .9s)

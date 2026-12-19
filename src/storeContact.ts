@@ -1,0 +1,86 @@
+// A store's phone and hours, corrected where the owner sees the store (docs/AUTONOMY.md item 77, 2026-12-19). Square,
+// Clover, Shopify, Toast and Google Business Profile fill each store's phone and hours (src/connectorFacts.ts
+// placeFills), and every open form's phone and hours lines take them. Before, the store's page showed neither, so a
+// wrong number from an app went onto filings unseen, and changing it meant asking Odelia and then fixing each form's
+// line by hand. Now the page shows both with the app each came from, and the owner's correction is saved on that store
+// and carried the same moment to every open application line that holds the old value Placetta put there (from the
+// app or from Stores). A line someone typed, a line that says something else, and anything filed or waiting for
+// approval are never touched. Pure: the store's page applies it and says what changed.
+import { B, type Bi } from "./bi";
+import { audit } from "./core";
+import type { Store, Workspace } from "./model";
+import { HOURS_LINE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, samePhone } from "./connectorFacts";
+
+export type ContactWhat = "phone" | "hours";
+export type ContactLine = { application: string; name: Bi; line: string };
+
+const WORD: Record<ContactWhat, Bi> = { phone: B("phone", "电话"), hours: B("hours", "营业时间") };
+
+/** What the owner typed, cleaned, or null when it can't be that store's phone or hours. A phone is 7 to 15 digits with
+ *  the marks numbers are written with ("+1 (718) 555-0100", "718.555.0100 ext 2"); hours are one line of words, up to
+ *  300 characters, as the apps keep them. Empty clears. */
+export function contactClean(what: ContactWhat, raw: string): string | null {
+  const v = String(raw ?? "").replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!v) return "";
+  if (what === "phone") {
+    const digits = v.replace(/\D/g, "").length;
+    return v.length <= 40 && /^[+\d\s().\-–]+(\s*(ext\.?|x|#)\s*\d{1,6})?$/i.test(v) && digits >= 7 && digits <= 21 ? v : null;
+  }
+  return v.length <= 300 ? v : null;
+}
+
+/** The same value, as a form line holds it: a phone by its last ten digits, hours as written. */
+const sameValue = (what: ContactWhat, a: string, b: string) => (what === "phone" ? samePhone(a, b) : a.trim() === b.trim());
+
+/** The owner's own phone or hours for one store, typed on the store's page: saved on that store alone with no app beside
+ *  it, a line in the audit trail ("you"), and each open application line of that store that held the old value from the
+ *  app or from Stores changed to the new one (an empty one filled), so no form carries the number they corrected. ok:
+ *  false, and nothing changes, for a store that isn't there or a value that can't be a phone or hours. */
+export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw: string): { ws: Workspace; ok: boolean; lines: ContactLine[] } {
+  const s = (w.stores ?? []).find(x => x.id === storeId);
+  const v = contactClean(what, raw);
+  if (!s || v === null) return { ws: w, ok: false, lines: [] };
+  const old = s[what] ?? "", from = what === "phone" ? s.phoneFrom : s.hoursFrom;
+  if (v === old.trim()) return { ws: w, ok: true, lines: [] };
+  const next: Store = { ...s };
+  if (what === "phone") { delete next.phone; delete next.phoneFrom; } else { delete next.hours; delete next.hoursFrom; }
+  if (v) next[what] = v;
+  // the lines Placetta filled with the old value: "From Stores", or the app's own name
+  const ours = new Set(["From Stores", ...(from ? [`From ${from}`] : [])]);
+  const LINE = what === "phone" ? PHONE_LINE : HOURS_LINE, NOT = what === "phone" ? NOT_STORE_PHONE : NOT_STORE_HOURS;
+  const stores = w.stores ?? [];
+  const one = stores.length === 1, owned = new Set(stores.flatMap(x => x.apps ?? []));
+  const mine = new Set(w.apps.filter(a => (s.apps ?? []).includes(a.id) || (one && !owned.has(a.id))).map(a => a.id));
+  const lines: ContactLine[] = [];
+  const apps = w.apps.map(a => {
+    if (!mine.has(a.id) || !OPEN.has(a.status) || a.yours) return a;
+    let changed = false;
+    const fields = a.fields.map(f => {
+      const label = f.label.en;
+      if (!LINE.test(label) || NOT.test(label)) return f;
+      // ours: the old value Placetta put there; empty: a line that asks for it and nobody filled, as a form made later takes it
+      const held = !!old && !!f.value.trim() && sameValue(what, f.value, old) && ours.has(f.from?.en ?? "");
+      const empty = !f.value.trim() && !!v;
+      if (!held && !empty) return f;
+      changed = true;
+      lines.push({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });
+      const { quote: _q, from: _f, ...bare } = f;
+      return v ? { ...bare, value: v, from: B("From Stores", "来自门店") } : { ...bare, value: "" };
+    });
+    return changed ? { ...a, fields } : a;
+  });
+  const ws: Workspace = { ...w, apps, stores: stores.map(x => (x.id === storeId ? next : x)) };
+  const n = new Set(lines.map(l => l.application)).size;
+  const on = n ? B(`; changed on ${n === 1 ? "1 application" : `${n} applications`}`, `；已同步到 ${n} 份申请`) : B("", "");
+  const action = v ? (old ? B(`Changed the ${WORD[what].en}`, `修改${WORD[what].zh}`) : B(`Set the ${WORD[what].en}`, `设定${WORD[what].zh}`)) : B(`Cleared the ${WORD[what].en}`, `清除${WORD[what].zh}`);
+  const detail = v ? B(`${v}${on.en}`, `${v}${on.zh}`) : B(`No ${WORD[what].en} on file${on.en}`, `未登记${WORD[what].zh}${on.zh}`);
+  return { ws: audit("you", action, s.name, detail)(ws), ok: true, lines };
+}
+
+/** What she says after a correction: which applications now carry it. Empty when none did. */
+export function contactSaid(what: ContactWhat, lines: ContactLine[]): Bi | null {
+  const names = [...new Map(lines.map(l => [l.application, l.name])).values()];
+  if (!names.length) return null;
+  const en = names.map(n => n.en), zh = names.map(n => n.zh);
+  return B(`The new ${WORD[what].en} is on ${en.length === 1 ? en[0] : `${en.slice(0, -1).join(", ")} and ${en[en.length - 1]}`} too.`, `新的${WORD[what].zh}已同步到${zh.join("、")}。`);
+}

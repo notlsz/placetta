@@ -221,6 +221,10 @@ export type Store = {
    *  a form's phone and hours lines take for this store. */
   phone?: string;
   hours?: string;
+  /** The app each came from (Square, Toast, Google Business Profile...), shown beside it on the store's page; none when
+   *  the owner typed it there (src/storeContact.ts contactSet). */
+  phoneFrom?: string;
+  hoursFrom?: string;
   stage: "open" | "opening";
   /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
    *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */

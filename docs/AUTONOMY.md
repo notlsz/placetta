@@ -249,10 +249,18 @@ item in a row on one axis, one focus per screen).
     many it holds" when none is on file), corrected in place in one field; a count that now reaches the city's puts the place of assembly
     permit in that store's plan the same moment, with why, audited as the owner's (src/plan/seatsStep.ts seatsSet,
     src/Stores.tsx StoreSeats). Remainder, item 77: the store's phone and hours.)
-77. A store's phone and hours where the owner sees the store: placeFills (src/connectorFacts.ts) saves each store's phone
-    and hours from Square, Clover, Shopify, Toast or Google Business Profile, and every form's phone and hours lines
-    take them, but the store's page shows neither, so a wrong number from an app goes onto filings unseen. Show both
-    under the seats line, corrected in place the same way, and say on each which app it came from.
+77. (Done 2026-12-19 17:00 UTC: the store's page shows its phone and opening hours under the seats line, each with the
+    app it came from ("From Square"; none when the owner typed it), corrected in place in one field; the correction goes
+    on that store and, the same moment, on every open form line of that store that held the old value Placetta put
+    there (from the app or from Stores), and an empty line that asks for it fills; a line someone typed, another
+    number, a filing and an owner's cell are never touched (src/storeContact.ts contactSet, Store.phoneFrom/hoursFrom).)
+78. A correction said to Odelia does the same: update_store (src/live.ts) takes no phone or hours, so "our number is
+    now (718) 555-0142" in the chat still ends in a question or a form-by-form fix. Give update_store phone and hours
+    that go through contactSet, so a chat correction reaches the store and every open line in one call, audited.
+79. The app and the record disagree, one tap on the store's page: a phone or hours that a connected app says
+    differently from the record is a question Odelia asks (factLines "Ask which is right"). Show it on the store's
+    page under that line instead ("Square says (718) 555-0100", Use this / Keep), so the owner answers in one tap
+    where they look and contactSet carries it to the forms; the chat question goes once it's shown there.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -409,6 +417,19 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+- 2026-12-19 17:00 UTC (Dec 19 noon, Eastern), autonomy builder: a store's phone and hours on its page, corrected in
+  place and carried to its forms (item 77; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page
+  that opens; 35's San José part and 76 wait on a page that opens). Before, the phone and hours an app filled (Square,
+  Clover, Shopify, Toast, Google Business Profile) showed nowhere, so a wrong number went onto every open form unseen,
+  and fixing it took asking Odelia plus a fix on each form's line (1 ask and 1 edit per open form, 3 in the test
+  store). Now the store's page shows both with "From Square" beside each, one field to change, and the change lands on
+  the store and every open line that held the old value the same moment, audited as the owner's, and she says which
+  forms (src/storeContact.ts, src/Stores.tsx StoreContact; 0 asks, 1 edit). 13 new checks in test:agent's connected
+  apps part fail without it; three new fit-check states (store-detail-phone, -hours, -contact-saved): 0 offenders at
+  375, 768 and 1280, --align 0. No agency fact is involved. Score 9.5 against Sierra's and Decagon's in-place record
+  edits and Harvey's cited drafts: the value a filing uses is shown where the owner looks, with its source, editable
+  in one field, and every draft that used it follows; the same correction by chat is item 78, the app-versus-record
+  question on the page is 79.
 - 2026-12-19 13:00 UTC (Dec 19 8am, Eastern), autonomy builder: a store's seats are on its page, corrected in place
   (item 36; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder,
   a key or a page that opens; 35's San José part and 76 wait on a page that opens: amlegal.com answered curl 403 and
