@@ -217,6 +217,8 @@ const articleLd = (o: { l: L; path: string; title: string; desc: string; forms?:
   "@context": "https://schema.org", "@type": o.type ?? "Article", "@id": ORIGIN + o.path + "#article", headline: o.title.slice(0, 110), name: o.title, description: o.desc,
   inLanguage: inLang(o.l), url: ORIGIN + o.path, mainEntityOfPage: ORIGIN + o.path, isPartOf: { "@id": SITE_ID }, datePublished: PUBLISHED, dateModified: TODAY,
   author: PUB, publisher: PUB, image: ORIGIN + "/guides/og.png",
+  // who leads the research (the founder's word, 2026-12-19); name and title only
+  editor: { "@type": "Person", "@id": ORIGIN + "/editorial.html#research-lead", name: "Elizabeth von der Leyen", jobTitle: "Head of Global Research", worksFor: { "@id": ORIGIN + "/#organization" } },
   ...(o.about ? { about: o.about } : {}),
   ...(o.forms?.length ? { citation: [...new Set(o.forms.map(f => f.url))].map(u => ({ "@type": "CreativeWork", url: u })) } : {}),
 });
@@ -404,8 +406,8 @@ ${way("placetta", l === "zh" ? "快哉，我们的推荐" : "Placetta, our pick"
 };
 /** The sourcing note at the end of every guide: where the facts come from, and the editorial policy behind them. */
 const sourcing = (l: L, advice = false) => `<p class="fine">${l === "zh"
-  ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。<a href="/editorial.html">我们如何核对来源</a>`
-  : `${advice ? "General information, not legal or tax advice. " : ""}Every filing links to the agency's own page, and every fact comes from an official form or agency page. Agency requirements change; check the agency's page before you file. <a href="/editorial.html">How we source and check these guides</a>`}</p>`;
+  ? `${advice ? "这是一般信息，不是法律或税务意见。" : ""}每项申请都链接到机构官网，事实只取自官方表格和机构页面。各机构要求可能变化，提交前请以机构官网为准。研究由全球研究负责人 Elizabeth von der Leyen 领导。<a href="/editorial.html">我们如何核对来源</a>`
+  : `${advice ? "General information, not legal or tax advice. " : ""}Every filing links to the agency's own page, and every fact comes from an official form or agency page. Agency requirements change; check the agency's page before you file. Research led by Elizabeth von der Leyen, Head of Global Research. <a href="/editorial.html">How we source and check these guides</a>`}</p>`;
 const bitsFor = (l: L, n: number) => [`${UI.updated[l]} ${day(l)}`, l === "zh" ? `${n} 项申请` : `${n} filing${n === 1 ? "" : "s"}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites"];
 function costOf(forms: OfficialForm[]) {
   const fixed = forms.filter(f => typeof f.fee === "number" && f.fee > 0), free = forms.filter(f => f.fee === 0), varies = forms.filter(f => f.fee === null);

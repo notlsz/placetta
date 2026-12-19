@@ -531,10 +531,14 @@ infoPage({
 <p>Placetta Inc.，地址：1881 Page Mill Rd, Palo Alto, CA 94304, United States；纽约办公室：9 W 57th St, Fl 48, New York, NY 10019。邮箱 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p>
 <p><a href="/trust">信任与安全</a>、<a href="/ai.html">快哉的 AI 如何工作</a>、<a href="/help/">帮助中心</a>、<a href="/privacy.html">隐私政策</a>和<a href="/terms.html">服务条款</a>。</p>`,
 });
+/* Who leads the research behind the guides: the founder's word, 2026-12-19 ("Elizabeth von der Leyen", "Head of Global
+   Research"). Her name and title only; no credentials, photo or profile links until he gives them. */
+const RESEARCH_LEAD = { "@context": "https://schema.org", "@type": "Person", "@id": ORIGIN + "/editorial.html#research-lead", name: "Elizabeth von der Leyen", jobTitle: "Head of Global Research", worksFor: { "@id": ORG_ID } };
 const fmt = iso => new Date(iso + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 const fmtZh = iso => iso.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1 年 $2 月 $3 日");
 infoPage({
   file: "site/editorial.html", path: "/editorial.html", title: "How we source and check the guides", titleZh: "我们如何核对指南的来源", type: "WebPage",
+  extraLd: [RESEARCH_LEAD],
   desc: "Placetta's license guides take every fact from an official form or a government agency's own page, link that page, and show when it was last checked.",
   en: `<p>Every fact in Placetta's license guides comes from an official government form or an agency's own web page, and every filing links to that page. If a fact can't be traced to an official source, it isn't published.</p>
 <h2>The official-source rule</h2>
@@ -543,7 +547,7 @@ infoPage({
 <h2>What we don't publish</h2>
 <p>No invented numbers, no testimonials and no ratings in the guides. Fees are the government's own; build-out, insurance and adviser costs are on top and are said to be. When a city's filings are the same for several kinds of business and no official page states anything that differs between them, one guide is indexed and names the others, so search engines don't see the same page twice. Where an official page does state a difference for one kind of business, such as a bakery's wholesale registration or a coffee shop's inspection category, that guide quotes it in the agency's own words, with the link and the day it was read.</p>
 <h2>Review and dates</h2>
-<p>A person reviews new government facts before they go live. Each page shows the date its content last changed, and its structured data carries the date it was first published and the date it last changed.</p>
+<p>Placetta's research is led by Elizabeth von der Leyen, Head of Global Research. A person reviews new government facts before they go live. Each page shows the date its content last changed, and its structured data carries the date it was first published and the date it last changed.</p>
 <h2>Limits</h2>
 <p>The guides are general information, not legal or tax advice. ${en("foot.disc")} Agency requirements change; check the agency's page before you file.</p>
 <h2>Corrections</h2>
@@ -556,12 +560,54 @@ infoPage({
 <h2>我们不发布什么</h2>
 <p>指南中没有编造的数字、没有客户评价、也没有评分。所列费用均为政府规费；装修、保险和顾问费用另计，并会注明。若某城市多类业务的申请完全相同，且没有官方页面说明它们之间有何不同，只有一份指南会被搜索引擎收录，并列出其他业务。若官方页面说明了某类业务的不同之处（例如烘焙店的批发登记、咖啡店的检查类别），该指南会以机构原文引用，并附链接和读取日期。</p>
 <h2>审核与日期</h2>
-<p>新的政府信息在上线前由人工审核。每个页面显示内容最后变更的日期，结构化数据中包含首次发布日期和最后变更日期。</p>
+<p>快哉的研究由全球研究负责人 Elizabeth von der Leyen 领导。新的政府信息在上线前由人工审核。每个页面显示内容最后变更的日期，结构化数据中包含首次发布日期和最后变更日期。</p>
 <h2>局限</h2>
 <p>指南是一般信息，不是法律或税务意见。${T.zh["foot.disc"]}各机构要求可能变化，提交前请以机构官网为准。</p>
 <h2>纠错</h2>
 <p>如发现错误，请发邮件至 <a href="mailto:support@placetta.com">support@placetta.com</a>，注明页面和机构来源。</p>
 <p><a href="/guides/zh/">开店许可指南</a>、<a href="/about.html">关于快哉</a>、<a href="/ai.html">快哉的 AI 如何工作</a>。</p>`,
+});
+/* Placetta beside a law firm, a permit expediter and doing it yourself (the founder approved this draft, 2026-12-19).
+   Placetta's facts and prices are the site's own; no competitor's price or name, since none is sourced. */
+infoPage({
+  file: "site/compare.html", path: "/compare.html", title: "Placetta, a law firm, a permit expediter or doing it yourself", titleZh: "快哉、律师事务所、许可代办还是自己办理", type: "WebPage",
+  desc: "Which fits opening a store: Placetta finds, fills and files every routine license from $149 when approved; a law firm gives legal advice; an expediter works one city's counter.",
+  en: `<p><strong>For a store's routine licenses and permits (company and tax registration, health permit, sign permit, renewals), Placetta finds each filing for your address, fills the official forms and files them on your approval, from $149 per license when it's approved.</strong> A law firm fits legal judgment calls, such as a trademark for an owner outside the US, which needs a US attorney. A permit expediter fits in-person work with one city's building department. Doing it yourself costs only the government fees and your time.</p>
+<div class="tscroll"><table>
+<thead><tr><th scope="col"></th><th scope="col">Placetta</th><th scope="col">Law firm</th><th scope="col">Permit expediter</th><th scope="col">Doing it yourself</th></tr></thead>
+<tbody>
+<tr><th scope="row">Finds every filing for your address</th><td>Yes, from official sources</td><td>Depends on the firm</td><td>For their city</td><td>You research it</td></tr>
+<tr><th scope="row">Fills the official forms</th><td>Yes, from your documents</td><td>Yes</td><td>Yes</td><td>You</td></tr>
+<tr><th scope="row">Files them</th><td>After you approve</td><td>Yes</td><td>Yes</td><td>You</td></tr>
+<tr><th scope="row">Tracks renewals and deadlines</th><td>Yes, on the store plan</td><td>Depends</td><td>Depends</td><td>You</td></tr>
+<tr><th scope="row">Gives legal advice</th><td>No</td><td>Yes</td><td>No</td><td>No</td></tr>
+<tr><th scope="row">Price</th><td>$149 per license when approved ($999 for liquor, building plan review or an import permit); store plan $149 per store a month</td><td>Quoted by the firm</td><td>Quoted by the expediter</td><td>Government fees only</td></tr>
+<tr><th scope="row">Languages</th><td>English and Chinese</td><td>Depends</td><td>Depends</td><td>Yours</td></tr>
+</tbody></table></div>
+<h2>When to pick each</h2>
+<p><strong>Placetta:</strong> you're opening one or many stores and want every routine filing found, filled, filed and renewed.</p>
+<p><strong>A law firm:</strong> you need legal advice or representation, such as a trademark for an owner outside the US, a dispute or a liquor license hearing.</p>
+<p><strong>A permit expediter:</strong> a complex build-out in one city where someone has to stand at the counter.</p>
+<p><strong>Yourself:</strong> one simple license with time to spare.</p>
+<p>Government fees are paid at cost, by you directly to each agency. Placetta is not a law firm and does not give legal advice. <a href="/about.html">About Placetta</a>, <a href="/guides/">free license guides</a>.</p>`,
+  zh: `<p><strong>对于门店的常规执照和许可（公司与税务登记、卫生许可、招牌许可、续期），快哉按您的地址找出每一项申请，填好官方表格，经您确认后提交，每项执照获批才收 149 美元起。</strong>律师事务所适合需要法律判断的事项，例如美国境外的业主申请商标，必须由美国律师代理。许可代办（expediter）适合需要到某座城市建筑部门现场办理的工作。自己办理只需支付政府规费和时间。</p>
+<div class="tscroll"><table>
+<thead><tr><th scope="col"></th><th scope="col">快哉</th><th scope="col">律师事务所</th><th scope="col">许可代办</th><th scope="col">自己办理</th></tr></thead>
+<tbody>
+<tr><th scope="row">找出该地址的每一项申请</th><td>是，依据官方来源</td><td>视律所而定</td><td>限于所在城市</td><td>自己研究</td></tr>
+<tr><th scope="row">填写官方表格</th><td>是，用您的资料</td><td>是</td><td>是</td><td>自己</td></tr>
+<tr><th scope="row">提交</th><td>经您确认后</td><td>是</td><td>是</td><td>自己</td></tr>
+<tr><th scope="row">跟踪续期和截止日期</th><td>是，门店套餐内</td><td>视情况而定</td><td>视情况而定</td><td>自己</td></tr>
+<tr><th scope="row">提供法律意见</th><td>否</td><td>是</td><td>否</td><td>否</td></tr>
+<tr><th scope="row">价格</th><td>每项执照获批后 149 美元（酒牌、建筑图纸审查或进口许可 999 美元）；门店套餐每店每月 149 美元</td><td>由律所报价</td><td>由代办报价</td><td>仅政府规费</td></tr>
+<tr><th scope="row">语言</th><td>中文和英文</td><td>视情况而定</td><td>视情况而定</td><td>您的语言</td></tr>
+</tbody></table></div>
+<h2>如何选择</h2>
+<p><strong>快哉：</strong>您要开一家或多家门店，希望每一项常规申请都被找出、填好、提交并按时续期。</p>
+<p><strong>律师事务所：</strong>您需要法律意见或代理，例如美国境外业主的商标、纠纷或酒牌听证。</p>
+<p><strong>许可代办：</strong>某座城市的复杂装修，需要有人到窗口现场办理。</p>
+<p><strong>自己办理：</strong>只有一项简单的执照，而且时间充裕。</p>
+<p>政府规费按实际金额由您直接支付给各机构。快哉不是律师事务所，不提供法律意见。<a href="/about.html">关于快哉</a>、<a href="/guides/zh/">免费开店许可指南</a>。</p>`,
 });
 /* The partner channel (src/Partner.tsx), sold on the problem: a signed lease is where a store's licensing starts. No
    numbers but the program's own terms. */
@@ -1436,7 +1482,7 @@ infoPage({
 });
 
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {
