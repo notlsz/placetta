@@ -98,7 +98,7 @@ export function costToOpen(w: Workspace, o: { today: string; billing?: Billed; e
     }
     if (onPlan) placetta.push({ label: B("Store plan", "门店方案"), amount: 0, paid: true, note: B("Your plan: tracking, renewal monitoring, alerts, the document vault, Odelia, and the renewals she files on her own.", "您的方案：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。") });
     else placetta.push({ label: B(`Store plan, first year${stores > 1 ? ` for ${stores} stores` : ""}`, `门店方案首年${stores > 1 ? `（${stores} 家门店）` : ""}`), amount: PLAN_STORE_YEAR_USD * stores,
-      note: B(`$${SIMPLE.planStoreMonthUsd} a store a month, billed yearly: tracking, renewal monitoring, alerts, the document vault, Odelia, and the renewals she files on her own.`, `每家门店每月 $${SIMPLE.planStoreMonthUsd}，按年计费：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。`) });
+      note: B(`$${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} a store a year (or $${SIMPLE.planStoreMonthlyUsd} a month): tracking, renewal monitoring, alerts, the document vault, Odelia, and the renewals she files on her own.`, `每家门店每年 $${PLAN_STORE_YEAR_USD.toLocaleString("en-US")}（或每月 $${SIMPLE.planStoreMonthlyUsd}）：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。`) });
   }
   else {
     for (const s of opening) {

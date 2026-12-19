@@ -116,10 +116,10 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
             <button type="button" aria-pressed={monthly} onClick={() => setInterval_("month")}>{L(B("Monthly", "按月"))}</button>
           </div>
         </div>
-        <p className="pay-price"><b>{money(monthly ? SIMPLE.planStoreMonthlyUsd : SIMPLE.planStoreMonthUsd)}</b><span>{L(B("a store a month", "/店/月"))}</span></p>
+        <p className="pay-price"><b>{money(monthly ? SIMPLE.planStoreMonthlyUsd : PLAN_STORE_YEAR_USD)}</b><span>{L(monthly ? B("a store a month", "/店/月") : B("a store a year", "/店/年"))}</span></p>
         <p className="pay-bill">{monthly
           ? L(B("Billed monthly. Cancel anytime.", "按月计费，可随时取消。"))
-          : <>{L(B(`Billed yearly, ${money(PLAN_STORE_YEAR_USD)} a store. `, `按年计费，每家门店 ${PLAN_STORE_YEAR_USD.toLocaleString("en-US")} 美元。`))}<span className="pay-save">{L(B(`Save ${money(PLAN_STORE_YEAR_SAVES_USD)} a store a year`, `每家门店每年节省 ${PLAN_STORE_YEAR_SAVES_USD} 美元`))}</span></>}</p>
+          : <>{L(B("Billed yearly, two months free. ", "按年计费，免两个月。"))}<span className="pay-save">{L(B(`Save ${money(PLAN_STORE_YEAR_SAVES_USD)} a store a year`, `每家门店每年节省 ${PLAN_STORE_YEAR_SAVES_USD} 美元`))}</span></>}</p>
         {/* Anthropic's "Everything in Free, plus:": what the plan adds to the free plan above it */}
         <p className="pay-plus">{L(B("Everything in your free plan, plus:", "免费计划的全部内容，另加："))}</p>
         <ul className="pay-in">{INCLUDED.map(([en, z], i) => <li key={i}><I.check />{zh ? z : en}</li>)}</ul>

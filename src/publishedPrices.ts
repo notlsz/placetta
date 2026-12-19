@@ -8,12 +8,12 @@ export const PUBLISHED_PRICES: PublishedPrice[] = [
       "门店方案"
     ],
     "price": [
-      "$149/store a month",
-      "149 美元/门店/月"
+      "$1,490/store a year",
+      "1,490 美元/门店/年"
     ],
     "terms": [
-      "Billed yearly",
-      "按年计费"
+      "Billed yearly, two months free",
+      "按年计费，免两个月"
     ],
     "note": [
       "For every store, open or opening, kept current.",
@@ -75,4 +75,4 @@ export const PUBLISHED_PRICES: PublishedPrice[] = [
     ]
   }
 ];
-export const PRICE_SUMMARY: [string, string] = ["$149 a store a month on the store plan, billed yearly, or $179 month to month, cancel anytime: tracking, renewal monitoring, alerts, your document vault, Odelia, and the renewals she files on her own. Each new license is $149, or $999 for a liquor license, building plan review or an import permit, charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing. Turned down for another reason, such as zoning or information it was given, it's charged too. A renewal the plan doesn't include is $99. With 10 or more stores on the plan, every new license is included. Your plan preview is free. Government fees are paid at cost, by you directly to each agency.","门店方案每家门店每月 149 美元，按年计费，或按月 179 美元，可随时取消：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。每项新执照 149 美元，酒类执照、建筑图纸审查或进口许可每项 999 美元，在执照获批时收取。如因我们的失误被退回，您无需付费；因分区规定或所提供的信息等其他原因被退回，同样收费。方案不包含的续期每次 99 美元。方案内有 10 家及以上门店时，每项新执照全部包含。计划预览免费。政府规费按实际金额，由您直接支付给各机构。"];
+export const PRICE_SUMMARY: [string, string] = ["$149 a store a month on the store plan, cancel anytime, or $1,490 a store a year (two months free): tracking, renewal monitoring, alerts, your document vault, Odelia, and the renewals she files on her own. Each new license is $149, or $999 for a liquor license, building plan review or an import permit, charged when the license is approved. If it's turned down because of a mistake on our side, you pay nothing. Turned down for another reason, such as zoning or information it was given, it's charged too. A renewal the plan doesn't include is $99. With 10 or more stores on the plan, every new license is included. Your plan preview is free. Government fees are paid at cost, by you directly to each agency.","门店方案每家门店每月 149 美元，可随时取消，或每家门店每年 1,490 美元（免两个月）：跟踪、续期监控、提醒、文件库、Odelia，以及她自行提交的续期。每项新执照 149 美元，酒类执照、建筑图纸审查或进口许可每项 999 美元，在执照获批时收取。如因我们的失误被退回，您无需付费；因分区规定或所提供的信息等其他原因被退回，同样收费。方案不包含的续期每次 99 美元。方案内有 10 家及以上门店时，每项新执照全部包含。计划预览免费。政府规费按实际金额，由您直接支付给各机构。"];

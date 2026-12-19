@@ -170,7 +170,7 @@ Government, agency and notary fees are at cost. You pay them directly to each ag
 
 Placetta's fees are billed through Stripe. The prices below apply to every workspace that was not already a paying Placetta customer when this pricing took effect in October 2026. Settings, Billing shows which pricing your workspace is on. "Plans from before" below covers the workspaces that were.
 
-- Store plan: $149 per store per month, billed yearly in advance ($1,788 per store per year), or $179 per store per month billed month to month, for each store in the workspace. It covers tracking every license and renewal date, renewal monitoring and rule-change alerts, your document vault, Odelia's chat for your team, and every renewal Odelia files on her own.
+- Store plan: $149 per store per month billed month to month, or $1,490 per store per year billed yearly in advance, for each store in the workspace. It covers tracking every license and renewal date, renewal monitoring and rule-change alerts, your document vault, Odelia's chat for your team, and every renewal Odelia files on her own.
 - New license: $149 for each new license, permit or registration Placetta files, filed and tracked until the agency decides, and charged on the agency's decision as "Charged on the agency's decision" explains.
 - Complex license: $999, only for liquor licenses, building plan review and import permits. No other license costs $999. It is charged the same way as a new license.
 - Renewal the store plan doesn't include: $99. A renewal isn't included when it needs Placetta's team, for example because it needs a handwritten signature, can only be mailed, or has no route Odelia can file on her own, or when the store has no store plan.
@@ -577,7 +577,7 @@ Odelia 是软件，不是真人。
 
 快哉的服务费通过 Stripe 收取。以下价格适用于在本定价于 2026 年 10 月生效时尚不是快哉付费客户的所有工作区。您的工作区适用哪种定价，可在“设置”的“账单”中查看。下文“原有套餐”适用于当时已是付费客户的工作区。
 
-- 门店方案：每家门店每月 149 美元，按年预付（每家门店每年 1,788 美元），或按月付费每家门店每月 179 美元，按工作区中的每家门店收取。包括跟踪每一项执照与续期日期、续期监控与规则变化提醒、您的文件库、供全团队使用的 Odelia 聊天，以及 Odelia 自行提交的每一项续期。
+- 门店方案：每家门店每月 149 美元，按月付费，或每家门店每年 1,490 美元，按年预付，按工作区中的每家门店收取。包括跟踪每一项执照与续期日期、续期监控与规则变化提醒、您的文件库、供全团队使用的 Odelia 聊天，以及 Odelia 自行提交的每一项续期。
 - 新执照：快哉提交的每一项新执照、许可或登记 149 美元，提交并跟踪至机构作出决定，并按“按机构决定收费”所述，在机构作出决定时收取。
 - 复杂执照：999 美元，仅限酒类执照、建筑图纸审查和进口许可。其他执照均不收 999 美元。其收费方式与新执照相同。
 - 门店方案不包含的续期：99 美元。续期需要快哉团队处理（例如需要亲笔签名、只能邮寄，或没有 Odelia 可自行提交的渠道），或该门店未开通门店方案时，该续期不包含在方案中。
