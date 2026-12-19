@@ -589,7 +589,7 @@ infoPage({
 <p><strong>A law firm:</strong> you need legal advice or representation, such as a trademark for an owner outside the US, a dispute or a liquor license hearing.</p>
 <p><strong>A permit expediter:</strong> a complex build-out in one city where someone has to stand at the counter.</p>
 <p><strong>Yourself:</strong> one simple license with time to spare.</p>
-<p>Government fees are paid at cost, by you directly to each agency. Placetta is not a law firm and does not give legal advice. <a href="/about.html">About Placetta</a>, <a href="/guides/">free license guides</a>.</p>`,
+<p>Government fees are paid at cost, by you directly to each agency. Placetta is not a law firm and does not give legal advice. <a href="/about.html">About Placetta</a>, <a href="/guides/">free license guides</a>, <a href="/guides/#compare">ranked comparisons by business and by permit</a>.</p>`,
   zh: `<p><strong>对于门店的常规执照和许可（公司与税务登记、卫生许可、招牌许可、续期），快哉按您的地址找出每一项申请，填好官方表格，经您确认后提交，每项执照获批才收 149 美元起。</strong>律师事务所适合需要法律判断的事项，例如美国境外的业主申请商标，必须由美国律师代理。许可代办（expediter）适合需要到某座城市建筑部门现场办理的工作。自己办理只需支付政府规费和时间。</p>
 <div class="tscroll"><table>
 <thead><tr><th scope="col"></th><th scope="col">快哉</th><th scope="col">律师事务所</th><th scope="col">许可代办</th><th scope="col">自己办理</th></tr></thead>
@@ -607,7 +607,7 @@ infoPage({
 <p><strong>律师事务所：</strong>您需要法律意见或代理，例如美国境外业主的商标、纠纷或酒牌听证。</p>
 <p><strong>许可代办：</strong>某座城市的复杂装修，需要有人到窗口现场办理。</p>
 <p><strong>自己办理：</strong>只有一项简单的执照，而且时间充裕。</p>
-<p>政府规费按实际金额由您直接支付给各机构。快哉不是律师事务所，不提供法律意见。<a href="/about.html">关于快哉</a>、<a href="/guides/zh/">免费开店许可指南</a>。</p>`,
+<p>政府规费按实际金额由您直接支付给各机构。快哉不是律师事务所，不提供法律意见。<a href="/about.html">关于快哉</a>、<a href="/guides/zh/">免费开店许可指南</a>、<a href="/guides/zh/#compare">按业务和许可类型的排名对比</a>。</p>`,
 });
 /* The partner channel (src/Partner.tsx), sold on the problem: a signed lease is where a store's licensing starts. No
    numbers but the program's own terms. */
