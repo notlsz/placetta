@@ -14211,3 +14211,12 @@ Why: copy was changed and checked in a screenshot taken after the fonts had load
 Rule: a line in the first screen stays on one line at every width in both fonts, or its box reserves the height it
 will take. After changing first-screen copy, measure the line's height at 375, 768, 1024, 1280 and 1440 in each
 language before pushing; `test:site-links` measures the shift.
+## 2026-12-19: two store tiles side by side sat 2px apart, and the alignment check passed
+
+When Stores became a row of tiles, the second tile sat 2px lower than the first. An old rule written for a stacked list,
+`.store-row + .store-row { margin-top: 2px }`, still applied once the rows became grid cells. `fit-check --align`
+passed, because it compares the items inside one row, not the tops of sibling cards. Only the screenshot showed it.
+
+Rule: when a list becomes a grid, search the CSS for that list's sibling rules (`+`, `~`, `:nth-child`, `:last-child`)
+and reset them under the grid's selector in the same change. Then compare the first line of every card in the
+screenshot at 1280, not only the check's verdict.

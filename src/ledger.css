@@ -145,3 +145,37 @@ html[lang^="zh"] .page.permits .lg-sum-big { font-family: var(--zh); font-size: 
   .page.permits .lg-do { height: 34px; padding: 0 14px; font-size: 13.5px; }
 }
 @media (hover: none) { .page.permits .lg-row:hover::before { background: transparent; } .page.permits .lg-row:active::before { background: rgba(var(--e), .06); } }
+
+/* Licenses as Home's bento, Dec 19, 2026 (the founder: "bring back bento ... radically improve each ui after login").
+   The two-sentence headline becomes one line; the four views become four tiles of one size, each a large number over
+   its name, the chosen one lifted on white like Home's tiles, the others resting on the page; the table sits in one
+   white card under them, so the page reads: where it stands, pick a view, the rows. */
+.page.permits .lg-sum { gap: 18px; margin: 14px 0 22px; }
+.page.permits .lg-sum-big { font-size: 28px; line-height: 34px; }
+.page.permits .lg-sum-big > span { display: inline; }
+.page.permits .lg-sum-big > .lg-sum-open::before { content: " "; }
+.page.permits .lg-bar { display: none; }
+.page.permits .lg-keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-self: stretch; padding: 0; border-radius: 0; background: none; }
+.page.permits .lg-key { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 4px; height: auto; min-height: 104px; padding: 16px 18px; border-radius: 20px; background: rgba(var(--e), .035); font: 500 13.5px/18px var(--sans); color: var(--ink2); text-align: left; transition: background .15s, box-shadow .15s; }
+.page.permits .lg-key b { order: -1; margin-bottom: auto; font: 400 34px/38px var(--serif, Georgia, serif); letter-spacing: -.02em; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.page.permits .lg-key:hover:not(:disabled) { background: rgba(var(--e), .06); color: var(--ink); }
+.page.permits .lg-key[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 2px rgba(var(--e), .06), 0 10px 28px -16px rgba(var(--e), .24); }
+.page.permits .lg-key[aria-selected="true"] b { color: var(--ink); }
+.page.permits .lg-r-you, .page.permits .lg-key:nth-child(2) b { color: inherit; }
+.page.permits .lg-key:nth-child(2):not(:disabled) b { color: #B4540A; }
+.page.permits .lg-t { padding: 6px var(--lg-in) 10px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .2); }
+.page.permits .lg-cols { background: var(--card); border-radius: 24px 24px 0 0; }
+.page.permits .lg-row::before { inset: 2px calc(-1 * var(--lg-in) + 6px) 2px; }
+@media (max-width: 640px) {
+  .page.permits .lg-sum-big { font-size: 23px; line-height: 29px; }
+  .page.permits .lg-keys { gap: 8px; }
+  .page.permits .lg-key { min-height: 78px; height: auto; padding: 12px 12px; align-items: flex-start; justify-content: flex-end; font-size: 12px; line-height: 16px; }
+  .page.permits .lg-key b { font-size: 26px; line-height: 30px; }
+  .page.permits .lg-t { padding: 2px var(--lg-in) 6px; border-radius: 20px; }
+}
+@media (max-width: 640px) {
+  .page.permits .lg-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page.permits .lg-key { min-height: 0; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 8px; padding: 12px 14px; font-size: 13px; }
+  .page.permits .lg-key b { margin: 0; font-size: 24px; line-height: 28px; }
+  .page.permits .lg-key span { overflow: visible; text-overflow: clip; }
+}
