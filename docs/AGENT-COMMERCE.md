@@ -18,6 +18,11 @@ will come from ai agents." This is how an agent finds Placetta, prices the job a
    `INTENT_ALERT_TO` (default jim.lau@placetta.com). Placetta confirms with the contact, the business signs up and
    approves, and only then is anything filed or charged. The license fee is still charged on agency approval.
 
+6. **Or sets up the account.** `setup_questions` (or `GET /v1/setup/questions`) gives the questions to ask; `setup_account`
+   (or `POST /v1/setup`) builds the workspace from the answers and the owner's email. Placetta emails the owner a signed
+   link; only that address can approve, and the owner agrees to the Terms and grants the Filing Authorization on the
+   claim screen. Added 2026-12-19 (the founder: "Build it").
+
 No tool signs, approves, files or pays for anyone. Code: `src/agentQuote.ts`, `src/mcpServer.ts`,
 `supabase/functions/mcp/logic.ts`, `supabase/functions/partner-api/logic.ts`. Tests: the "selling to agents" test in
 `mcp/logic_test.ts` and the "agents" test in `partner-api/logic_test.ts`.

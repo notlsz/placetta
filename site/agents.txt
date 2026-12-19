@@ -20,11 +20,11 @@ Plan-preview: GET https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-
 OpenAPI: https://www.placetta.com/openapi.json
 
 ## The MCP server
-# Connect with no sign-in. Seven tools answer anyone: plan_preview (the permits a kind of business needs in a US city,
+# Connect with no sign-in. Nine tools answer anyone: plan_preview (the permits a kind of business needs in a US city,
 # each with the agency's own page and fee), visa_routes, regulated_license, pricing (Placetta's published prices),
 # quote (a priced quote for your person: every license, Placetta's fee and when it's charged, agency fees, first-year
-# totals, the projected opening), request_order (order Placetta for the business) and start_plan (a link for your
-# person to open).
+# totals, the projected opening), request_order (order Placetta for the business), setup_questions and setup_account
+# (set up the business's account for its owner to approve) and start_plan (a link for your person to open).
 # A customer's own stores (status, deadlines, filings, inspections) are read only and ask that customer to sign in:
 # the call answers HTTP 401 with WWW-Authenticate, as the MCP authorization spec describes.
 MCP: https://www.placetta.com/mcp
@@ -36,10 +36,15 @@ MCP-server-card: https://www.placetta.com/.well-known/mcp/server-card.json
 # 2. Once they agree, request_order (or POST /v1/orders) with the business, the place, the number of stores, the
 #    company and a contact email. You get an order reference. A person at Placetta confirms with that contact, the
 #    business signs up and approves, and only then is anything filed or charged.
+# 3. To set up the account itself: setup_questions (or GET /v1/setup/questions) gives the few questions to ask your
+#    person; then setup_account (or POST /v1/setup) with their answers and the owner's own email. Placetta builds the
+#    plan and emails the owner a link. Only the owner can approve it: signed in with that email, they agree to the
+#    Terms and grant the Filing Authorization. You never get the link.
 # If ordering isn't open, the call says orders_off: give your person start_url from quote or start_plan instead.
 # They can always start themselves: free, no card. Prices: the pricing tool, or https://www.placetta.com/#pricing.
 Quote: GET https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/quote?type=Milk%20tea&city=Flushing,%20NY&stores=3
 Order: POST https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/orders
+Setup: POST https://esquxzcfsylffuijvzec.supabase.co/functions/v1/partner-api/v1/setup
 # Building an agent that brings businesses to Placetta? Approved partners pass their code as partner_code (or ?ref=)
 # and are credited for the businesses that sign up: https://www.placetta.com/partners
 

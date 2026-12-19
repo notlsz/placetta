@@ -1,5 +1,6 @@
 import { appOriginsSetting, publicFunctionsUrl } from "../_shared/public_url.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
+import { saveSetup, type SetupRow } from "../_shared/agent_setup.ts";
 // mcp: Placetta's own MCP server, read only, for Claude, ChatGPT and any other MCP client. The protocol and the rules
 // are in logic.ts; the tools are src/mcpServer.ts, bundled into tools.js by `npm run build:agent`. This file wires in the
 // database with the service role: every call is checked against its token first (mcp_token_auth), reads only that
@@ -55,9 +56,10 @@ const deps: Deps = {
   public: PUBLIC_TOOLS,
   usage: (tool, decision) => console.log(`mcp anon ${decision} ${tool}`),
   // Agents ordering for a business (request_order; docs/AGENT-COMMERCE.md). On (the founder, 2026-12-18) unless AGENT_ORDERS=off: each order is
-  // a plan_requests row (source agent:mcp) and an email to the team (INTENT_ALERT_TO, else jim.lau@placetta.com).
+  // a plan_requests row (source agent:mcp) and an email to the team (INTENT_ALERT_TO, else jim.lau@placetta.com). An
+  // account an agent sets up (setup_account) waits for the owner's approval by email (_shared/agent_setup.ts).
   orderTools: ORDER_TOOLS,
-  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { order: saveOrder } : {}),
+  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { order: (tool: string, row: Record<string, unknown>, answer: Record<string, unknown>) => tool === "setup_account" ? setup(row, answer) : saveOrder(row, answer) } : {}),
   run: runMcpTool,
   isToolError: (e) => e instanceof ToolError,
   check: checkArgs,
@@ -98,7 +100,14 @@ const deps: Deps = {
   },
 };
 
-async function saveOrder(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean> {
+async function setup(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<Record<string, unknown> | false> {
+  const r = await saveSetup(admin, (k) => Deno.env.get(k), appOriginsSetting((k) => Deno.env.get(k)).split(",")[0] ?? "", row as unknown as SetupRow, answer, "mcp");
+  if (r.ok) return r.answer;
+  if (r.why === "limited") throw new ToolError("Placetta has already sent this owner the most approval emails it sends in a day. Try again tomorrow, or give your person the start link.", "rate_limited");
+  return false;
+}
+
+async function saveOrder(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<Record<string, unknown> | false> {
   const { error } = await admin.from("plan_requests").insert(row);
   if (error) { console.error("agent order", error.code ?? ""); return false; }
   const env = (k: string) => Deno.env.get(k);
@@ -111,7 +120,7 @@ async function saveOrder(row: Record<string, unknown>, answer: Record<string, un
     await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("INTENT_ALERT_TO") || "jim.lau@placetta.com"], subject: `Agent order ${answer.order_ref}: ${row.company}`, text }).catch(() => undefined);
   }
   console.log(`mcp order ${answer.order_ref}`);
-  return true;
+  return answer;
 }
 
 Deno.serve(async (req) => {

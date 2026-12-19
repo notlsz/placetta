@@ -13,6 +13,10 @@
 //   POST /partner-api/v1/orders   {business, place, stores?, billing?, company, contact_email, contact_name?, agent?, note?}
 //     An agent orders Placetta for a business. Saved as a plan_requests row; a person at Placetta confirms with the
 //     contact before anything is filed or charged. On unless AGENT_ORDERS=off (then 503 orders_off). 5 an hour per address.
+//   GET /partner-api/v1/setup/questions?type=Milk%20tea   the intake questions to ask the person first (src/agentSetup.ts)
+//   POST /partner-api/v1/setup   {business, place, owner_email, answers?, company?, legal_name?, ...}
+//     An agent sets up the business's account. The plan waits until the owner approves it from the email Placetta sends
+//     them (signed in with that address); the agent never gets the link. Same switch and limits as orders.
 
 export type Bi = { en: string; zh: string };
 export type ReferralRow = {
@@ -40,6 +44,11 @@ export type Deps = {
   saveOrder?(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean>;
   today(): string;
   newRef(): string;
+  /** src/agentSetup.ts: the intake questions, and the account an agent sets up (throws an error with a code on bad input). */
+  setupQuestions(input: Record<string, unknown>): unknown;
+  setup(input: Record<string, unknown>, today: string): { row: Record<string, unknown>; answer: Record<string, unknown> };
+  /** Keeps it pending and emails the owner; the answer for the agent, "limited" or "failed". Unset: off (AGENT_ORDERS=off). */
+  saveSetup?(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<Record<string, unknown> | "limited" | "failed">;
 };
 
 export const LIMITS = {
@@ -145,6 +154,26 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   const ip = clientIp(req);
   const badInput = (e: unknown) => e instanceof Error && typeof (e as { code?: unknown }).code === "string";
 
+  if (path.endsWith("/v1/setup")) {
+    if (req.method !== "POST") return fail(405, "method_not_allowed", "Use POST with a JSON body.");
+    if (!d.saveSetup) return fail(503, "orders_off", "Account setup through the API isn't open yet. Give your person the start_url from GET /v1/quote.");
+    if (!(await d.limit(`setup:ip:${ip}`, LIMITS.order.max, LIMITS.order.window))) return tooMany(LIMITS.order.window);
+    if (Number(req.headers.get("content-length") ?? 0) > 8_000) return fail(413, "too_large", "Keep it under 8 KB.");
+    let body: unknown;
+    try { body = JSON.parse((await req.text()).slice(0, 8_000)); } catch { return fail(400, "bad_request", "Send a JSON object."); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "bad_request", "Send a JSON object.");
+    try {
+      const out = d.setup(body as Record<string, unknown>, d.today());
+      const r = await d.saveSetup(out.row, out.answer);
+      if (r === "limited") return fail(429, "rate_limited", "Placetta has already sent this owner the most approval emails it sends in a day. Try again tomorrow.", { "Retry-After": "86400" });
+      if (r === "failed") return fail(503, "unavailable", "Placetta couldn't set that up right now. Try again, or give your person the start link.");
+      return json(r, 201);
+    } catch (e) {
+      if (badInput(e)) return fail(400, (e as unknown as { code: string }).code, (e as Error).message);
+      throw e;
+    }
+  }
+
   if (path.endsWith("/v1/orders")) {
     if (req.method !== "POST") return fail(405, "method_not_allowed", "Use POST with a JSON body.");
     if (!d.saveOrder) return fail(503, "orders_off", "Ordering through the API isn't open yet. Give your person the start_url from GET /v1/quote.");
@@ -165,6 +194,12 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   }
 
   if (req.method !== "GET") return fail(405, "method_not_allowed", "Use GET.");
+
+  if (path.endsWith("/v1/setup/questions")) {
+    if (!(await d.limit(`plan:ip:${ip}`, LIMITS.plan.max, LIMITS.plan.window))) return tooMany(LIMITS.plan.window);
+    try { return json(d.setupQuestions({ business: u.searchParams.get("type") ?? u.searchParams.get("business") ?? undefined, lang: u.searchParams.get("lang") ?? undefined })); }
+    catch (e) { if (badInput(e)) return fail(400, (e as unknown as { code: string }).code, (e as Error).message); throw e; }
+  }
 
   if (path.endsWith("/v1/quote")) {
     if (!(await d.limit(`plan:ip:${ip}`, LIMITS.plan.max, LIMITS.plan.window))) return tooMany(LIMITS.plan.window);
@@ -202,5 +237,5 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     return json({ data, count: data.length });
   }
 
-  return fail(404, "not_found", "Try GET /v1/plan, GET /v1/quote, POST /v1/orders or GET /v1/referrals.");
+  return fail(404, "not_found", "Try GET /v1/plan, GET /v1/quote, POST /v1/orders, GET /v1/setup/questions, POST /v1/setup or GET /v1/referrals.");
 }

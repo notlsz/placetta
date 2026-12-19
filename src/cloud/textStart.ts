@@ -12,7 +12,9 @@ const TOKEN = /^[A-Za-z0-9]{10}\.\d{9,11}\.[A-Za-z0-9_-]{16}$/;
 export type StartPeek = {
   status: "ok" | "used" | "expired" | "invalid";
   what?: string; place?: string; place_zh?: string | null; permits?: number; lang?: "en" | "zh";
-  channel?: "sms" | "imessage" | "whatsapp" | "wechat"; phone_last4?: string | null; expires_at?: string;
+  channel?: "sms" | "imessage" | "whatsapp" | "wechat" | "agent"; phone_last4?: string | null; expires_at?: string;
+  /** an AI agent's setup (src/agentSetup.ts): the agent's name ("" when it gave none), and the address it went to, masked */
+  agent?: string | null; email_hint?: string | null;
   /** set when the signed-in person already claimed it: the workspace it became */
   workspace_id?: string | null;
 };
@@ -53,7 +55,7 @@ export async function peekStart(token: string): Promise<StartPeek> {
 export async function claimStart(token: string, linkPhone: boolean): Promise<StartClaim> {
   const { data, error } = await supabase().rpc("text_start_claim", { p_token: token, p_link_phone: linkPhone });
   if (error) {
-    const code = /start_used|start_expired|start_invalid|mfa_required/.exec(error.message ?? "")?.[0] ?? error.code ?? "db_error";
+    const code = /start_used|start_expired|start_invalid|start_email|mfa_required/.exec(error.message ?? "")?.[0] ?? error.code ?? "db_error";
     throw { code, message: error.message ?? "" } as ApiError;
   }
   return data as StartClaim;

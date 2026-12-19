@@ -4,7 +4,7 @@
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 import { clientIp, type Deps, handle, json, keyFrom, LIMITS, planQuery, type PlanRow, type ReferralRow, scope, sha256Hex, startUrl } from "./logic.ts";
 // @ts-types="./plan.d.ts"
-import { agentOrder, agentQuote, previewPlan, stateOf } from "./plan.js";
+import { agentOrder, agentQuote, agentSetup, agentSetupQuestions, previewPlan, stateOf } from "./plan.js";
 
 const KEY_A = "plk_0a1b2c3d_" + "ab".repeat(24);
 const KEY_B = "plk_99aa88bb_" + "cd".repeat(24);
@@ -14,7 +14,7 @@ const row = (id: string, name: string, extra: Record<string, unknown> = {}): Ref
 } as ReferralRow);
 
 /** A stand-in database: two partners, each with their own referrals; a limiter that counts in memory. */
-async function world(o: { limitMax?: number; orders?: boolean | "down" } = {}) {
+async function world(o: { limitMax?: number; orders?: boolean | "down"; setups?: "ok" | "limited" | "failed" } = {}) {
   const hashes: Record<string, string> = { [await sha256Hex(KEY_A)]: "partner-a", [await sha256Hex(KEY_B)]: "partner-b" };
   const byPartner: Record<string, ReferralRow[]> = {
     "partner-a": [row("r1", "Lucky Leaf Tea", { email: "owner@tea.test", ein: "12-3456789" })],
@@ -34,6 +34,9 @@ async function world(o: { limitMax?: number; orders?: boolean | "down" } = {}) {
     order: (input, x) => agentOrder(input, x),
     today: () => "2026-12-18",
     newRef: () => "PO-ABCD-EFGH",
+    setupQuestions: (input) => agentSetupQuestions(input),
+    setup: (input, today) => agentSetup(input, today),
+    ...(o.setups ? { saveSetup: (row: Record<string, unknown>, answer: Record<string, unknown>) => { saved.push(row); return Promise.resolve(o.setups === "ok" ? { setup_ref: "PS-abcdefghij", ...answer } : o.setups!); } } : {}),
     ...(o.orders ? { saveOrder: (row: Record<string, unknown>) => { saved.push(row); return Promise.resolve(o.orders !== "down"); } } : {}),
   };
   return { d, hits, asked, saved };
@@ -203,4 +206,29 @@ Deno.test("agents: GET /v1/quote prices the job; POST /v1/orders saves a lead an
   let last: Response | null = null;
   for (let i = 0; i <= LIMITS.order.max; i++) last = await handle(post("/v1/orders", order), cap.d);
   assertEquals(last!.status, 429);
+});
+
+Deno.test("agents: GET /v1/setup/questions and POST /v1/setup keep the plan for the owner's approval", async () => {
+  const { d } = await world();
+  const q = await handle(get("/v1/setup/questions?type=Milk%20tea"), d);
+  assertEquals(q.status, 200);
+  assert(((await q.json()).questions as { key: string }[]).some((x) => x.key === "employees"));
+  const body = { business: "Milk tea", place: "Flushing, NY", owner_email: "owner@luckyleaf.test", answers: { employees: true } };
+  const off = await handle(post("/v1/setup", body), d);
+  assertEquals([off.status, (await off.json()).error.code], [503, "orders_off"]);
+  const w = await world({ setups: "ok" });
+  const ok = await handle(post("/v1/setup", body), w.d);
+  assertEquals(ok.status, 201);
+  const a = await ok.json();
+  assertEquals([a.setup_ref, a.status, a.owner_email], ["PS-abcdefghij", "sent_to_owner", "owner@luckyleaf.test"]);
+  assertEquals(w.saved.length, 1);
+  const bad = await handle(post("/v1/setup", { ...body, owner_email: "x" }), w.d);
+  assertEquals(bad.status, 400);
+  await bad.body?.cancel();
+  assertEquals(w.saved.length, 1);
+  assertEquals((await handle(get("/v1/setup"), w.d)).status, 405);
+  const lim = await world({ setups: "limited" });
+  assertEquals((await handle(post("/v1/setup", body), lim.d)).status, 429);
+  const down = await world({ setups: "failed" });
+  assertEquals((await handle(post("/v1/setup", body), down.d)).status, 503);
 });

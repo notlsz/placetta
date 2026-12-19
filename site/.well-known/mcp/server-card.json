@@ -2,8 +2,8 @@
   "version": "1.0",
   "protocolVersion": "2026-07-28",
   "supportedProtocolVersions": ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"],
-  "serverInfo": { "name": "placetta", "title": "Placetta", "version": "1.1.0" },
-  "description": "Without signing in: the permits a business needs in a US city (each with its official source and fee), visa routes, regulated licenses, Placetta's prices, a priced quote (every license, fee, first-year total and projected opening), ordering Placetta for a business, and a link for the person to start. Signed in: read-only compliance status, deadlines, store readiness and filings for the customer's own stores. English and Chinese.",
+  "serverInfo": { "name": "placetta", "title": "Placetta", "version": "1.2.0" },
+  "description": "Without signing in: the permits a business needs in a US city (each with its official source and fee), visa routes, regulated licenses, Placetta's prices, a priced quote (every license, fee, first-year total and projected opening), ordering Placetta for a business, setting up its account for the owner to approve by email, and a link for the person to start. Signed in: read-only compliance status, deadlines, store readiness and filings for the customer's own stores. English and Chinese.",
   "websiteUrl": "https://www.placetta.com/",
   "documentationUrl": "https://www.placetta.com/help/",
   "iconUrl": "https://www.placetta.com/icon-512.png",
@@ -11,7 +11,7 @@
   "authentication": {
     "required": false,
     "schemes": ["none", "oauth2", "bearer"],
-    "description": "No sign-in for plan_preview, visa_routes, regulated_license, pricing, quote, request_order and start_plan. Every other tool reads a customer's own stores: calling one without a token answers HTTP 401 with WWW-Authenticate (OAuth 2.1, PKCE), or send a workspace token (plc_mcp_...) made by an owner or admin in Placetta, Settings, Connections, AI assistants. Read only, scoped to one workspace, revocable."
+    "description": "No sign-in for plan_preview, visa_routes, regulated_license, pricing, quote, request_order, setup_questions, setup_account and start_plan. Every other tool reads a customer's own stores: calling one without a token answers HTTP 401 with WWW-Authenticate (OAuth 2.1, PKCE), or send a workspace token (plc_mcp_...) made by an owner or admin in Placetta, Settings, Connections, AI assistants. Read only, scoped to one workspace, revocable."
   },
   "capabilities": { "tools": { "listChanged": false }, "resources": { "subscribe": false, "listChanged": false }, "prompts": { "listChanged": false } },
   "tools": [
@@ -24,6 +24,8 @@
     { "name": "pricing", "title": "Placetta's prices", "description": "Placetta's published prices, as on its website. No sign-in.", "annotations": { "readOnlyHint": true } },
     { "name": "quote", "title": "Priced quote for an agent's buyer", "description": "Every license a business needs in a US city, Placetta's fee for each and when it's charged, agency fees, the store plan, first-year totals and the projected opening. Nothing due today. No sign-in.", "annotations": { "readOnlyHint": true } },
     { "name": "request_order", "title": "Order Placetta for a business", "description": "After your person agrees to the quote: orders Placetta for the business with a contact email. Returns an order reference. Placetta confirms with the contact; nothing is filed or charged without the business's approval. No sign-in.", "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true } },
+    { "name": "setup_questions", "title": "What to ask before setting up an account", "description": "The intake questions that can change a business's plan, and the details worth asking for. No sign-in.", "annotations": { "readOnlyHint": true } },
+    { "name": "setup_account", "title": "Set up a business's Placetta account", "description": "Builds the plan from your person's answers and emails the owner a link to approve it. Only the owner, signed in with that email, can approve. Files, signs and charges nothing. No sign-in.", "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true } },
     { "name": "start_plan", "title": "Start with Placetta", "description": "A link the person opens to start: free, no card, nothing filed or charged without their approval. Creates nothing. No sign-in.", "annotations": { "readOnlyHint": true } },
     { "name": "filing_status", "title": "Filing status", "description": "Filings the team submits: status, confirmation number, dates.", "annotations": { "readOnlyHint": true } }
   ],

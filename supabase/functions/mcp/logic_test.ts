@@ -43,7 +43,7 @@ function server(o: { limited?: boolean; open?: boolean; dayLimit?: boolean; orde
   })();
   const deps: Deps = {
     auth: async (h) => { await ready; return tokens.get(h) ?? null; },
-    limit: (key, max, secs) => { limits.push(`${key}:${max}:${secs}`); return Promise.resolve(!o.limited && !(o.dayLimit && key.startsWith("mcp-anon-day:")) && !(o.orderCap !== undefined && key.startsWith("mcp-order:") && limits.filter((l) => l.startsWith(key + ":")).length > o.orderCap)); },
+    limit: (key, max, secs) => { limits.push(`${key}:${max}:${secs}`); return Promise.resolve(!o.limited && !(o.dayLimit && key.startsWith("mcp-anon-day:")) && !(o.orderCap !== undefined && key.startsWith("mcp-request_order:") && limits.filter((l) => l.startsWith(key + ":")).length > o.orderCap)); },
     workspace: (id) => { reads.push(`ws:${id}`); return Promise.resolve(id === A ? { name: "Lucky Leaf", state: stateA } : id === B ? { name: "Quiet Noodle", state: stateB } : null); },
     filings: (id) => { reads.push(`filings:${id}`); return Promise.resolve(filingsOf[id] ?? []); },
     audit: (a) => { audits.push(a); return Promise.resolve(); },
@@ -66,14 +66,14 @@ const call = (name: string, args: Record<string, unknown>, id = 1) => ({ jsonrpc
 const json = async (r: Response) => await r.json() as { result?: Record<string, unknown>; error?: { code: number; message: string; data?: unknown } };
 const structured = async (r: Response) => (await json(r)).result as { structuredContent: Record<string, unknown>; isError: boolean; content: { text: string }[] };
 
-Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists its fourteen tools (one that orders) and reads its workspace", async () => {
+Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists its sixteen tools (two that write) and reads its workspace", async () => {
   const s = server();
   const c = new McpClient({ url: s.URL_, net: s.net, token: () => Promise.resolve(KEY_A) });
   await c.connect();
   assertEquals([c.protocol, c.session, c.stateless, (c.serverInfo as { name: string }).name], ["2025-11-25", null, false, "placetta"]);
   const tools = await c.listTools();
-  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
-  assert(tools.every((t) => t.read_only === !ORDER_TOOLS.has(t.name)), "every tool is read only but request_order, which Placetta's own client must ask before calling");
+  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "quote", "regulated_license", "request_order", "setup_account", "setup_questions", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
+  assert(tools.every((t) => t.read_only === !ORDER_TOOLS.has(t.name)), "every tool is read only but request_order and setup_account, which Placetta's own client must ask before calling");
   const r = await c.callTool("compliance_status", {});
   assert(!r.is_error && /Flushing, Main St/.test(r.text) && /Upload the landlord's consent/.test(r.text) && !/Oakland/.test(r.text), r.text);
   const deadlines = JSON.parse((await c.callTool("upcoming_deadlines", { days: 60 })).text);
@@ -130,7 +130,7 @@ Deno.test("cross-tenant: workspace A's token never reads workspace B, whatever t
 Deno.test("scopes, argument checks, rate limits, origins, and every call audited", async () => {
   const s = server();
   const list = await json(await s.post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, auth(KEY_PLAN)));
-  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "visa_routes"]);
+  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview", "pricing", "quote", "regulated_license", "request_order", "setup_account", "setup_questions", "start_plan", "visa_routes"]);
   const denied = await json(await s.post(call("filing_status", {}), auth(KEY_PLAN)));
   assert(denied.error?.code === -32602 && /scope/.test(denied.error.message), JSON.stringify(denied));
   const bad = await structured(await s.post(call("upcoming_deadlines", { days: "30" }), auth(KEY_A)));
@@ -234,9 +234,9 @@ Deno.test("no token (lazy authentication): an agent connects, lists every tool, 
   assert(/Without signing in/.test(String((await json(init)).result!.instructions)), "the instructions say what works before sign-in");
   const list = await json(await s.post({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
   const tools = list.result!.tools as { name: string; securitySchemes: { type: string }[] }[];
-  assertEquals(tools.length, 14, "every tool is listed, so calling a protected one can start sign-in");
+  assertEquals(tools.length, 16, "every tool is listed, so calling a protected one can start sign-in");
   for (const t of tools) assertEquals(t.securitySchemes.map((x) => x.type), PUBLIC_TOOLS.has(t.name) ? ["noauth", "oauth2"] : ["oauth2"], t.name);
-  assertEquals([...PUBLIC_TOOLS].sort(), ["plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "visa_routes"]);
+  assertEquals([...PUBLIC_TOOLS].sort(), ["plan_preview", "pricing", "quote", "regulated_license", "request_order", "setup_account", "setup_questions", "start_plan", "visa_routes"]);
 
   const plan = await structured(await s.post(call("plan_preview", { business: "bubble tea shop", place: "Flushing, NY" })));
   assert(!plan.isError && (plan.structuredContent.permits as unknown[]).length > 3, JSON.stringify(plan.structuredContent).slice(0, 200));
@@ -307,7 +307,7 @@ Deno.test("selling to agents: quote prices the whole job, request_order saves an
 
   // on: a row in the shape plan_requests takes, an answer that says nothing is charged, and a person must approve
   const saved: Record<string, unknown>[] = [];
-  const on = server({ open: true, order: (row) => { saved.push(row); return Promise.resolve(true); } });
+  const on = server({ open: true, order: (_t, row, answer) => { saved.push(row); return Promise.resolve(answer); } });
   const ok = await structured(await on.post(call("request_order", order)));
   assert(!ok.isError, JSON.stringify(ok.content).slice(0, 300));
   assert(/^PO-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(String(ok.structuredContent.order_ref)), String(ok.structuredContent.order_ref));
@@ -323,13 +323,45 @@ Deno.test("selling to agents: quote prices the whole job, request_order saves an
   assert(missing.isError && saved.length === 1, "company and contact_email are required");
 
   // the database is down: the agent hears it, nothing pretends to be received
-  const down = server({ open: true, order: () => Promise.resolve(false) });
+  const down = server({ open: true, order: () => Promise.resolve(false as const) });
   const failed = await json(await down.post(call("request_order", order)));
   assertEquals(failed.error!.code, -32603);
 
   // a loop can't fill the team's queue
-  const capped = server({ open: true, order: () => Promise.resolve(true), orderCap: ORDERS_PER_IP_HOUR });
+  const capped = server({ open: true, order: (_t, _r, a) => Promise.resolve(a), orderCap: ORDERS_PER_IP_HOUR });
   let last: Response | null = null;
   for (let i = 0; i <= ORDERS_PER_IP_HOUR; i++) last = await capped.post(call("request_order", order));
   assertEquals(last!.status, 429);
+});
+
+Deno.test("agents set up an account: questions first, then a plan kept for the owner's approval; the agent never gets the link", async () => {
+  const off = server({ open: true });
+  const qs = await structured(await off.post(call("setup_questions", { business: "bubble tea shop" })));
+  assert(!qs.isError, JSON.stringify(qs.content).slice(0, 300));
+  const keys = (qs.structuredContent.questions as { key: string }[]).map((q) => q.key);
+  assert(keys.includes("employees") && !keys.includes("manufactures"), keys.join(","));
+  const setup = { business: "bubble tea shop", place: "Flushing, NY", owner_email: "Owner@LuckyLeaf.test", agent: "Example agent", company: "Lucky Leaf Tea", answers: { employees: true, foreignOwned: false }, opening: "2027-04" };
+  const refused = await structured(await off.post(call("setup_account", setup)));
+  assertEquals([refused.isError, (refused.structuredContent.error as { code: string }).code], [true, "orders_off"]);
+
+  const saved: [string, Record<string, unknown>][] = [];
+  const on = server({ open: true, order: (tool, row, answer) => { saved.push([tool, row]); return Promise.resolve({ setup_ref: "PS-abcdefghij", ...answer, link_expires_at: "2026-12-29T00:00:00.000Z" }); } });
+  const ok = await structured(await on.post(call("setup_account", setup)));
+  assert(!ok.isError, JSON.stringify(ok.content).slice(0, 300));
+  assertEquals([ok.structuredContent.status, ok.structuredContent.setup_ref, ok.structuredContent.owner_email], ["sent_to_owner", "PS-abcdefghij", "owner@luckyleaf.test"]);
+  assert((ok.structuredContent.permits as number) > 3 && /owner/.test(String(ok.structuredContent.a_person_must)));
+  assert(!/\/app\/\?s=/.test(JSON.stringify(ok.structuredContent)), "no claim link goes back to the agent");
+  assertEquals(saved.length, 1);
+  const [tool, row] = saved[0];
+  assertEquals([tool, row.owner_email, row.agent, row.name, row.us_state], ["setup_account", "owner@luckyleaf.test", "Example agent", "Lucky Leaf Tea", "NY"]);
+  assert(row.state && typeof row.state === "object" && (row.permits as number) > 3);
+  for (const bad of [{ ...setup, owner_email: "nope" }, { ...setup, answers: { robots: true } }, { ...setup, opening: "2020-01" }, { ...setup, place: "somewhere" }]) {
+    const r = await structured(await on.post(call("setup_account", bad)));
+    assert(r.isError, JSON.stringify(bad));
+  }
+  assertEquals(saved.length, 1, "nothing bad is kept");
+  // the per-owner limit comes back as a tool error, not a crash
+  const limited = server({ open: true, order: () => { throw new ToolError("too many", "rate_limited"); } });
+  const lr = await structured(await limited.post(call("setup_account", setup)));
+  assertEquals([lr.isError, (lr.structuredContent.error as { code: string }).code], [true, "rate_limited"]);
 });

@@ -10,3 +10,6 @@ export declare class QuoteError extends Error { code: string }
 export declare function agentQuote(input: Record<string, unknown>, today: string): Record<string, unknown>;
 export declare function agentOrder(input: Record<string, unknown>, o: { today: string; ref: string; clientId: string; via: "mcp" | "api"; userAgent?: string }): { row: Record<string, unknown>; answer: Record<string, unknown> };
 export declare function orderRef(bytes: Uint8Array): string;
+/** src/agentSetup.ts: the intake questions an agent asks, and the account it sets up (pending until the owner approves). */
+export declare function agentSetupQuestions(input: Record<string, unknown>): Record<string, unknown>;
+export declare function agentSetup(input: Record<string, unknown>, today: string): { row: Record<string, unknown>; answer: Record<string, unknown> };

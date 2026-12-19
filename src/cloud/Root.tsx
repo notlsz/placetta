@@ -449,7 +449,8 @@ function ClaimStart({ lang, email, token, peek, onDone, onSkip }: { lang: Lang; 
   const [gone, setGone] = useState(false);
   const [doc, setDoc] = useState<string | null>(null);
   const d = LEGAL.find(x => x.id === doc);
-  const phone = peek.channel !== "wechat" && !!peek.phone_last4;
+  const phone = peek.channel !== "wechat" && peek.channel !== "agent" && !!peek.phone_last4;
+  const byAgent = peek.channel === "agent";
   const n = peek.permits ?? 0;
   const place = zh ? peek.place_zh || peek.place : peek.place;
   const claim = async (link: boolean) => {
@@ -470,9 +471,16 @@ function ClaimStart({ lang, email, token, peek, onDone, onSkip }: { lang: Lang; 
       onDone(r.workspace_id, s ? L(s) : undefined);
     } catch (e) {
       const c = (e as { code?: string }).code;
+      if (c === "start_email") {
+        // an agent's setup is approved only by the address it was sent to
+        setErr(L(B(`This plan was sent to ${peek.email_hint ?? "another address"}. Sign out and sign in with that email to approve it.`, `这个计划发到了 ${peek.email_hint ?? "另一个邮箱"}。请退出后用该邮箱登录再批准。`)));
+        setBusy(false);
+        return;
+      }
       if (c === "start_used" || c === "start_expired" || c === "start_invalid") {
         setGone(true);
-        setErr(c === "start_expired" ? L(B("This link has expired. Text Odelia again for a new one, or start here.", "这个链接已过期。请再给 Odelia 发一次消息获取新链接，或在这里开始。"))
+        setErr(byAgent && c !== "start_used" ? L(B("This link has expired or doesn't work. Ask your agent to set it up again, or start here.", "这个链接已过期或无效。请让您的代理重新设置，或在这里开始。"))
+          : c === "start_expired" ? L(B("This link has expired. Text Odelia again for a new one, or start here.", "这个链接已过期。请再给 Odelia 发一次消息获取新链接，或在这里开始。"))
           : c === "start_used" ? L(B("This plan was already opened in another account.", "这个计划已在另一个账户中打开。"))
           : L(B("This link doesn't work. Text Odelia again for a new one, or start here.", "这个链接无效。请再给 Odelia 发一次消息获取新链接，或在这里开始。")));
         clearStart();
@@ -483,7 +491,8 @@ function ClaimStart({ lang, email, token, peek, onDone, onSkip }: { lang: Lang; 
   return (
     <div className="gate-card wide">
       <div className="gate-bot"><GateBot /></div>
-      <h1>{L(B("Your plan is ready.", "您的计划已准备好。"))}</h1>
+      <h1>{byAgent ? L(B("Approve your plan.", "批准您的计划。")) : L(B("Your plan is ready.", "您的计划已准备好。"))}</h1>
+      {byAgent && <p className="gate-sub">{peek.agent ? L(B(`${peek.agent}, an AI agent, set this up for you.`, `AI 代理“${peek.agent}”为您设置了这个计划。`)) : L(B("An AI agent set this up for you.", "一个 AI 代理为您设置了这个计划。"))} {L(B("Nothing happens until you approve it.", "在您批准之前，什么都不会发生。"))}</p>}
       <p className="gate-sub">{L(B(`${n} permit${n === 1 ? "" : "s"} for ${peek.what} in ${place}, in the order the agencies want them. It opens as your workspace, and Odelia keeps working on it with you.`, `${place}${peek.what}需要的 ${n} 项许可，已按各机构要求的顺序排好。打开后就是您的工作区，Odelia 会和您一起继续办理。`))}</p>
       {!gone && (
         <form className="onb" onSubmit={e => { e.preventDefault(); void claim(phone); }}>
@@ -494,7 +503,7 @@ function ClaimStart({ lang, email, token, peek, onDone, onSkip }: { lang: Lang; 
           </div>
           <div className="onb-act">
             {phone && <button type="button" className="sbtn quiet" disabled={busy || !agree} onClick={() => void claim(false)}>{L(B("Open without linking my phone", "打开，但不关联手机"))}</button>}
-            <button type="submit" className="sbtn ink big" disabled={busy || !agree}>{busy ? "…" : phone ? L(B("Open my plan and link my phone", "打开计划并关联手机")) : L(B("Open my plan", "打开计划"))}</button>
+            <button type="submit" className="sbtn ink big" disabled={busy || !agree}>{busy ? "…" : phone ? L(B("Open my plan and link my phone", "打开计划并关联手机")) : byAgent ? L(B("Approve and open my plan", "批准并打开计划")) : L(B("Open my plan", "打开计划"))}</button>
           </div>
         </form>
       )}

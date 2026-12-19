@@ -6,3 +6,4 @@ export { previewPlan, stateOf } from "../plan/preview";
 export { preloadGazetteer } from "../geo/gazetteer";
 // The priced quote and the agent's order (src/agentQuote.ts), for GET /v1/quote and POST /v1/orders.
 export { agentQuote, agentOrder, orderRef, QuoteError } from "../agentQuote";
+export { agentSetup, agentSetupQuestions } from "../agentSetup";

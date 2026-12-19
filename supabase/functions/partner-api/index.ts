@@ -5,7 +5,8 @@
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { handle, type Deps, type PlanRow, type ReferralRow } from "./logic.ts";
 // @ts-types="./plan.d.ts"
-import { agentOrder, agentQuote, orderRef, preloadGazetteer, previewPlan, stateOf } from "./plan.js";
+import { agentOrder, agentQuote, agentSetup, agentSetupQuestions, orderRef, preloadGazetteer, previewPlan, stateOf } from "./plan.js";
+import { saveSetup, type SetupRow } from "../_shared/agent_setup.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 
@@ -44,7 +45,13 @@ const deps: Deps = {
   today: () => new Date().toISOString().slice(0, 10),
   newRef: () => orderRef(crypto.getRandomValues(new Uint8Array(8))),
   // Agents ordering for a business (docs/AGENT-COMMERCE.md). On unless AGENT_ORDERS=off.
-  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { saveOrder } : {}),
+  setupQuestions: (input) => agentSetupQuestions(input),
+  setup: (input, today) => agentSetup(input, today),
+  // An account an agent sets up waits for the owner's approval by email (_shared/agent_setup.ts).
+  ...(Deno.env.get("AGENT_ORDERS") !== "off" ? { saveOrder, saveSetup: async (row: Record<string, unknown>, answer: Record<string, unknown>) => {
+    const r = await saveSetup(admin, (k) => Deno.env.get(k), origin, row as unknown as SetupRow, answer, "api");
+    return r.ok ? r.answer : r.why;
+  } } : {}),
 };
 
 async function saveOrder(row: Record<string, unknown>, answer: Record<string, unknown>): Promise<boolean> {

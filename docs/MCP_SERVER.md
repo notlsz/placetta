@@ -12,6 +12,13 @@ it off, and it then answers `orders_off` and the agent gives its person the star
 hour in all. It is the one tool with `readOnlyHint: false` (`ORDER_TOOLS`), so Placetta's own MCP client and any
 careful assistant ask before calling it.
 
+**Agents set up the account (added 2026-12-19).** `setup_questions` gives the intake questions that can change the plan;
+`setup_account` builds the workspace from the agent's answers (`src/agentSetup.ts`, the app's own `firstWorkspace`) and
+keeps it as a pending start (`text_starts`, channel `agent`). Placetta emails the owner a signed link
+(`_shared/agent_setup.ts`); only the person signed in with that email can claim it, and the claim screen is where they
+agree to the Terms and grant the Filing Authorization (migration `20261219090000_agent_setup`). The agent never gets the
+link. 2 emails a day per owner address, 100 an hour in all, 5 setups an hour per caller. Same `AGENT_ORDERS` switch.
+
 **No sign-in for five tools (added 2026-12-02): how Placetta sells to AI agents.** An agent that has never heard of
 Placetta connects with no token, lists every tool, and calls `plan_preview`, `visa_routes`, `regulated_license`,
 `pricing` and `start_plan`. They read the registry and the published price list, never a workspace. `start_plan`
@@ -33,6 +40,8 @@ Tests: `logic_test.ts` ("no token"), and `inspector_test.ts` runs the official S
 | `pricing` | plan, or none | Placetta's published prices, from the landing page's own table (`src/publishedPrices.ts`, written by `npm run seo`) |
 | `quote` | plan, or none | A priced quote: licenses, Placetta's fee per license and when it's charged, agency fees, first-year totals, projected opening. Nothing due today |
 | `request_order` | plan, or none | Orders Placetta for a business (company, contact email) once the person agrees. Saves a lead; files and charges nothing. `AGENT_ORDERS=off` turns it off |
+| `setup_questions` | plan, or none | The intake questions that can change this business's plan, and the details to ask for |
+| `setup_account` | plan, or none | Sets up the business's account from the agent's answers; the owner approves it from Placetta's email. Files and charges nothing |
 | `start_plan` | plan, or none | A link for the person to open to start with Placetta for one business in one city; creates nothing |
 | `visa_routes` | plan, or none | Work or visitor visa routes for a country, each quoted from the government's own page; an unverified country says so |
 | `regulated_license` | plan, or none | The US federal high-cost licenses (money transmitter, FDA, DEA, firearms, alcohol, tobacco, defense trade), each quoted from the CFR, with what isn't covered yet |
