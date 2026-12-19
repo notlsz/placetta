@@ -210,6 +210,9 @@ export function parseTargets(text: string, hintState?: string): { places: string
     const list = listOf(line, hintState);
     // a line is a list of places only when every part placed and it named more than one, with no street number in it
     // ("Dallas, Houston, Austin"); otherwise it's one place ("Paris, France", "123 Main St, Dallas, TX 75201")
+    // "Washington, DC", "Portland, ME": a city and a US state's code is one place, even when the city is a state's name too
+    const cityState = /^([^,，]+)[,，]\s*([A-Za-z]{2})(?:\s+\d{5}(?:-\d{4})?)?$/.exec(line);
+    if (cityState && usState(cityState[2].toUpperCase())) { add(`${titleCase(cityState[1].trim())}, ${cityState[2].toUpperCase()}`, line); continue; }
     if (list.places.length > 1 && !list.unknown.length && !/\d/.test(line)) { list.places.forEach(p => add(p, p)); continue; }
     const one = placeOfLine(line, hintState);
     if (one) { add(one, line, isAddress(line) ? line : undefined); continue; }

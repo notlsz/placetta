@@ -6,7 +6,7 @@ import { feature } from "topojson-client";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import atlas from "world-atlas/countries-110m.json";
 import { useApp } from "./ctx";
-import { I } from "./ui";
+import { I, Select } from "./ui";
 import { daysFromNow, fmtDay } from "./time";
 import type { Store, TradeItem } from "./model";
 import { BOX, COUNTRIES, cityName, cluster, locate, type Point } from "./geo/places";
@@ -15,6 +15,7 @@ import { NEAR_KM, relevantWorld } from "./geo/relevant";
 import { anyCountry, countryNamed } from "./geo/allCountries";
 import { feesSay, replicate, COVERAGE_SAY } from "./replicate";
 import { DrawDrag, DrawPin } from "./Drawings";
+import { STORE_DRAG, dragging, setDragging, touchPick, type StoreDragDetail } from "./storeDrag";
 import "./worldmap.css";
 
 /* The world map: every location of the business on one screen. Asked for on Dec 3 ("see all their locations and click
@@ -62,9 +63,9 @@ const xy = (p: { lat: number; lng: number }) => proj([p.lng, p.lat]) ?? [0, 0];
 /* Every city of 40,000 people or more, with where it is (public/data/map-cities-v1.json, GeoNames, docs/PLACES.md), so a
    tap or a dropped store anywhere on earth lands on a named city. Loaded the first time the map is touched, never in a
    bundle: name, country, US state, latitude, longitude, thousands of people. */
-type MapCity = [name: string, cc: string, state: string, lat: number, lng: number, popK: number];
-let CITY_DB: MapCity[] | null = null, cityLoad: Promise<MapCity[]> | null = null;
-const loadCities = (): Promise<MapCity[]> => (cityLoad ??= fetch("/app/data/map-cities-v1.json").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then((d: { cities: MapCity[] }) => (CITY_DB = d.cities)).catch(() => { cityLoad = null; return []; }));
+type MapCity = [name: string, cc: string, state: string, lat: number, lng: number, popK: number, zone: number];
+let CITY_DB: MapCity[] | null = null, ZONES: string[] = [], cityLoad: Promise<MapCity[]> | null = null;
+const loadCities = (): Promise<MapCity[]> => (cityLoad ??= fetch("/app/data/map-cities-v1.json").then(r => (r.ok ? r.json() : Promise.reject(r.status))).then((d: { zones?: string[]; cities: MapCity[] }) => { ZONES = d.zones ?? []; return (CITY_DB = d.cities); }).catch(() => { cityLoad = null; return []; }));
 const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) => {
   const r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) ** 2;
@@ -86,7 +87,6 @@ function nearestCity(db: MapCity[], p: { lat: number; lng: number }, cc?: string
 /** A country's name in either language; the United States isn't on the list of the rest (it's the reader's default). */
 const ctryOf = (cc: string): { en: string; zh: string } | undefined => (cc === "US" ? { en: "United States", zh: "美国" } : anyCountry(cc));
 const placeOfCity = (c: MapCity) => (c[1] === "US" && c[2] ? `${c[0]}, ${c[2]}` : `${c[0]}, ${anyCountry(c[1])?.en ?? c[1]}`);
-const STORE_DRAG = "application/x-placetta-store";
 /** The markets Placetta doesn't serve (docs/growth/MARKETS.md, "Out": sanctions or export controls), beside the
  *  embargoed countries the map reads from OFAC. A city in one gets no plan and no button to open there. */
 const OUT = new Set(["RU", "BY", "IR", "KP", "SY", "VE", "CU"]);
@@ -155,7 +155,8 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
   const [view, setView] = useState<View>(() => (home ? viewOf(home) : WORLD));
   const [sel, setSel] = useState<Sel | null>(null);
   const [db, setDb] = useState<MapCity[] | null>(CITY_DB);
-  const [drop, setDrop] = useState<{ left: string; top: string } | null>(null);
+  // while a store is carried over the map: where the finger or pointer is, and the city under it
+  const [hover, setHover] = useState<{ left: string; top: string; city: MapCity | null } | null>(null);
   const cities = () => (db ? Promise.resolve(db) : loadCities().then(d => { setDb(d); return d; }));
   // the store that runs best is the one a new place is planned like: the first open one, else the first
   const best = stores.find(s => s.stage === "open") ?? stores[0];
@@ -220,6 +221,19 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
     const ll = proj.invert?.([(sx - view.x) / view.k, (sy - view.y) / view.k]);
     return ll ? { lng: ((ll[0] + 540) % 360) - 180, lat: ll[1] } : null;
   };
+  // a store carried by a finger (src/storeDrag.ts): the same line follows it, and letting go over the map drops it
+  useEffect(() => {
+    const on = (e: Event) => {
+      const d = (e as CustomEvent<StoreDragDetail>).detail;
+      if (d.phase === "move") hoverAt(d.x, d.y);
+      else if (d.phase === "end") { const r = frame.current?.getBoundingClientRect(); if (r && d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom) dropAt(d.id, d.x, d.y); else setHover(null); }
+      else setHover(null);
+    };
+    // a mouse drag let go anywhere, or called off with Escape: the line goes with it
+    const done = () => { setHover(null); setDragging(null); };
+    window.addEventListener("placetta:store-drag", on); window.addEventListener("dragend", done);
+    return () => { window.removeEventListener("placetta:store-drag", on); window.removeEventListener("dragend", done); };
+  });
   // a city, tapped or dropped on: its card, with what a store like theirs would take there
   const openCity = (c: MapCity) => setSel({ kind: "place", city: c, at: { lat: c[3], lng: c[4], cc: c[1], city: c[0] } });
   const tapPlace = (clientX: number, clientY: number, cc?: string) => {
@@ -227,12 +241,27 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
     if (!p) return;
     void cities().then(d => { const c = nearestCity(d, p, cc) ?? nearestCity(d, p); if (c) openCity(c); });
   };
-  const dropOn = (e: React.DragEvent) => {
-    const id = e.dataTransfer.getData(STORE_DRAG), p = pointAt(e.clientX, e.clientY);
-    setDrop(null);
+  // the city under a carried store, for the line that follows it: found as it moves, once the cities have loaded
+  const hoverAt = (clientX: number, clientY: number) => {
+    const el = frame.current, p = pointAt(clientX, clientY);
+    if (!el || !p) return;
+    const r = el.getBoundingClientRect();
+    if (clientX < r.left || clientX > r.right || clientY < r.top || clientY > r.bottom) { setHover(null); return; }
+    const c = db ? nearestCity(db, p) : null;
+    if (!db) void cities();
+    setHover({ left: `${((clientX - r.left) / r.width) * 100}%`, top: `${((clientY - r.top) / r.height) * 100}%`, city: c });
+  };
+  const dropAt = (id: string, clientX: number, clientY: number) => {
+    const p = pointAt(clientX, clientY);
+    setHover(null); setDragging(null);
     if (!id || !p) return;
-    e.preventDefault();
     void cities().then(d => { const c = nearestCity(d, p); if (c) onCopy?.(id, placeOfCity(c)); });
+  };
+  const dropOn = (e: React.DragEvent) => {
+    const id = e.dataTransfer.getData(STORE_DRAG) || dragging() || "";
+    if (!id) { setHover(null); return; }
+    e.preventDefault();
+    dropAt(id, e.clientX, e.clientY);
   };
   /** "in the United States", "in Japan": English names that take "the" */
   const inEn = (name: string) => (/^(United|Netherlands|Philippines|Bahamas|Dominican|Czech|Central African|Democratic|Republic)/.test(name) ? "the " : "") + name;
@@ -275,13 +304,22 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
         </div>
       </div>
 
+      {/* on the United States, every state is one choice away, Alaska and Hawaii too (they sit off the map's frame) */}
+      {at === "US" && (
+        <label className="wm-state wm-state-top"><span className="sr-only">{zh ? "选一个州" : "Pick a state"}</span>
+          <Select value="" onChange={e => { const code = e.target.value; void cities().then(d => { const c = d.find(x => x[1] === "US" && x[2] === code); if (c) openCity(c); }); }}>
+            <option value="" disabled>{zh ? "选一个州，看在那里开店" : "Pick any of the 50 states, or DC"}</option>
+            {US_STATES.map(([code, en, zhName]) => <option key={code} value={code}>{zh ? zhName : en}</option>)}
+          </Select></label>
+      )}
       {onCopy && stores.length > 0 && <p className="wm-hint"><DrawDrag size={34} /><span>{zh ? "把门店拖到地图上任何地方，就能在那里照样开一家；点任何城市，看在那里开店需要什么。" : "Drag a store anywhere on the map to open one like it there. Tap any city to see what it would take."}</span></p>}
       <div className="wm-body">
-      <div className={"wm-frame" + (drop ? " dropping" : "")} ref={frame} data-surface=""
-        onDragOver={e => { if (!onCopy || !e.dataTransfer.types.includes(STORE_DRAG)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; const r = e.currentTarget.getBoundingClientRect(); setDrop({ left: `${((e.clientX - r.left) / r.width) * 100}%`, top: `${((e.clientY - r.top) / r.height) * 100}%` }); void cities(); }}
-        onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(null); }}
+      <div className={"wm-frame" + (hover ? " dropping" : "")} ref={frame} data-surface=""
+        onDragOver={e => { if (!onCopy || !e.dataTransfer.types.includes(STORE_DRAG)) return; e.preventDefault(); e.dataTransfer.dropEffect = "copy"; hoverAt(e.clientX, e.clientY); }}
+        onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHover(null); }}
         onDrop={dropOn}>
-        {drop && <span className="wm-drop" style={drop} aria-hidden="true" />}
+        {hover && <span className="wm-drop" style={{ left: hover.left, top: hover.top }} aria-hidden="true" />}
+        {hover?.city && <HoverLine city={hover.city} left={hover.left} top={hover.top} />}
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={zh ? "世界地图，标有您的网点" : "Map of the world with your locations"}>
           {/* the land is a field of dots; the pattern is scaled back by the zoom so a dot is the same size at every scale */}
           <defs>
@@ -318,7 +356,8 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
           // the marker in the state that asks the most of the owner (src/standing.ts): amber when something waits on them
           const state = worstOf(m.items.map(x => storeState(x.s, ws, today)));
           return (
-            <button key={`${m.at.lat},${m.at.lng}`} type="button" draggable={!!onCopy} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, m.items[0].s.id); e.dataTransfer.effectAllowed = "copy"; }} className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
+            <button key={`${m.at.lat},${m.at.lng}`} type="button" draggable={!!onCopy} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, m.items[0].s.id); e.dataTransfer.effectAllowed = "copy"; setDragging(m.items[0].s.id); }} onDragEnd={() => { setDragging(null); setHover(null); }}
+              onTouchStart={onCopy ? e => touchPick(e, m.items[0].s.id, b(m.items[0].s.name)) : undefined} className={"wm-m m-store" + (opening ? " opening" : "") + " s-" + state + (sel?.kind === "stores" && sel.at === m.at ? " on" : "")} style={spot(m.at)}
               onClick={() => { goTo(m.at.cc); setSel({ kind: "stores", at: m.at, stores: m.items.map(x => x.s) }); }} aria-label={label}>
               <i aria-hidden="true" />{m.items.length > 1 && <b>{m.items.length}</b>}{view.k > 2.2 && <span>{city ?? label}</span>}
             </button>
@@ -366,6 +405,14 @@ export default function WorldMap({ onOpen, onCopy }: { onOpen: (storeId: string)
               <p className="wm-src"><a href={selEmbargo.url} target="_blank" rel="noopener noreferrer">{EMBARGO.source}<I.ext /></a><span className="wm-read">{zh ? `${day(EMBARGO.read)} 读取。OFAC 于 ${day(selEmbargo.updated)} 更新该项目。` : `Read ${day(EMBARGO.read)}. OFAC last updated this program ${day(selEmbargo.updated)}.`}</span></p>
             </> : <>
               <p className="wm-d">{(() => { const n = sel.cc ? countries.find(c => c[0] === sel.cc)?.[1] ?? 0 : 0; return n ? (zh ? `您在这里有 ${n} 个网点。点一个标记查看。` : `You have ${nOf(n, "location")} here. Pick a marker to see ${n === 1 ? "it" : "one"}.`) : zh ? "您在这里还没有网点。" : "You have no locations here yet."; })()}</p>
+              {/* the United States: every state, and DC, one choice away (the founder, Dec 19: "allow all 50 us states") */}
+              {db && sel.cc === "US" && (
+                <label className="wm-state"><span className="wm-k">{zh ? "选一个州" : "Pick a state"}</span>
+                  <Select value="" onChange={e => { const c = db.find(x => x[1] === "US" && x[2] === e.target.value); if (c) openCity(c); }}>
+                    <option value="" disabled>{zh ? "全部 50 个州和华盛顿特区" : "All 50 states and DC"}</option>
+                    {US_STATES.map(([code, en, zhName]) => <option key={code} value={code}>{zh ? zhName : en}</option>)}
+                  </Select></label>
+              )}
               {db && sel.cc && (() => { const big = db.filter(c => c[1] === sel.cc).slice(0, 6); return big.length > 0 && (
                 <div className="wm-cities"><p className="wm-k">{zh ? "最大的城市" : "Largest cities"}</p>
                   <div>{big.map(c => <button key={c[0] + c[3]} type="button" onClick={() => openCity(c)}>{c[0]}</button>)}</div></div>
@@ -417,6 +464,7 @@ function PlaceCard({ city, best, near, onCopy }: { city: MapCity; best?: Store; 
   const people = zh ? `约 ${(city[5] / 10).toFixed(city[5] >= 100 ? 0 : 1)} 万人` : city[5] >= 1000 ? `${(city[5] / 1000).toFixed(city[5] >= 10000 ? 0 : 1)} million people` : `${city[5].toLocaleString("en-US")},000 people`;
   return <>
     <div className="wm-place-h"><DrawPin size={44} /><span><p className="wm-k">{country ? (zh ? country.zh : country.en) : city[1]}{city[1] === "US" && city[2] ? (zh ? `，${city[2]}` : `, ${city[2]}`) : ""}</p><h3>{city[0]}</h3></span></div>
+    <LocalLine city={city} />
     <p className="wm-d">{people}{mine ? (zh ? `，距 ${b(mine.s.name)} ${Math.round(mine.km).toLocaleString("en-US")} 公里` : `, ${Math.round(mine.km).toLocaleString("en-US")} km from ${b(mine.s.name)}`) : ""}</p>
     {banned ? <p className="wm-d k-emb">{zh ? "因制裁或出口管制，快哉不服务这个市场。" : "Placetta doesn't serve this market, because of sanctions or export controls."}</p> : plan && <>
       <div className="wm-stats2">
@@ -430,8 +478,50 @@ function PlaceCard({ city, best, near, onCopy }: { city: MapCity; best?: Store; 
     {war && <p className="wm-why">{zh ? `${Math.round(kmBetween(war, { lat: city[3], lng: city[4] }))} 公里内有一场冲突：${b(war.name)}。` : `A conflict within ${NEAR_KM} km: ${b(war.name)}.`}</p>}
     {!banned && <div className="wm-acts">
       {onCopy && best && <button type="button" className="wm-open" onClick={() => onCopy(best.id, place)}>{zh ? "在这里开一家" : "Open a store here"}</button>}
-      <button type="button" className="wm-go" disabled={busy} onClick={() => ask(zh ? `在${city[0]}开一家像${b(best?.name ?? ws.business)}这样的店，需要什么？` : `What would it take to open a store like ${b(best?.name ?? ws.business)} in ${place}?`)}>{zh ? "问 Odelia" : "Ask Odelia"}<I.chevR /></button>
+      <button type="button" className="wm-go" disabled={busy} onClick={() => ask(zh ? `在${city[0]}开一家像${b(best?.name ?? ws.business)}这样的店，需要什么？也请查一下那里的商铺租金和客流，每个数字都注明来源和日期。` : `What would it take to open a store like ${b(best?.name ?? ws.business)} in ${place}? Also look up retail rents and foot traffic there, with the source and date for every number.`)}>{zh ? "问 Odelia：租金、客流和执照" : "Ask Odelia: rent, foot traffic, licenses"}<I.chevR /></button>
     </div>}
     {plan && !banned && <p className="wm-d wm-cov">{zh ? `按 ${b(best!.name)} 规划。${b(COVERAGE_SAY[plan.coverage])}` : `Planned like ${b(best!.name)}. ${b(COVERAGE_SAY[plan.coverage])}`}</p>}
   </>;
+}
+
+/** The fifty states and DC, by code, for the map's picker. */
+const US_STATES: [string, string, string][] = ([
+  ["AL", "Alabama", "阿拉巴马州"], ["AK", "Alaska", "阿拉斯加州"], ["AZ", "Arizona", "亚利桑那州"], ["AR", "Arkansas", "阿肯色州"], ["CA", "California", "加利福尼亚州"],
+  ["CO", "Colorado", "科罗拉多州"], ["CT", "Connecticut", "康涅狄格州"], ["DE", "Delaware", "特拉华州"], ["DC", "District of Columbia", "华盛顿特区"], ["FL", "Florida", "佛罗里达州"],
+  ["GA", "Georgia", "佐治亚州"], ["HI", "Hawaii", "夏威夷州"], ["ID", "Idaho", "爱达荷州"], ["IL", "Illinois", "伊利诺伊州"], ["IN", "Indiana", "印第安纳州"],
+  ["IA", "Iowa", "艾奥瓦州"], ["KS", "Kansas", "堪萨斯州"], ["KY", "Kentucky", "肯塔基州"], ["LA", "Louisiana", "路易斯安那州"], ["ME", "Maine", "缅因州"],
+  ["MD", "Maryland", "马里兰州"], ["MA", "Massachusetts", "马萨诸塞州"], ["MI", "Michigan", "密歇根州"], ["MN", "Minnesota", "明尼苏达州"], ["MS", "Mississippi", "密西西比州"],
+  ["MO", "Missouri", "密苏里州"], ["MT", "Montana", "蒙大拿州"], ["NE", "Nebraska", "内布拉斯加州"], ["NV", "Nevada", "内华达州"], ["NH", "New Hampshire", "新罕布什尔州"],
+  ["NJ", "New Jersey", "新泽西州"], ["NM", "New Mexico", "新墨西哥州"], ["NY", "New York", "纽约州"], ["NC", "North Carolina", "北卡罗来纳州"], ["ND", "North Dakota", "北达科他州"],
+  ["OH", "Ohio", "俄亥俄州"], ["OK", "Oklahoma", "俄克拉何马州"], ["OR", "Oregon", "俄勒冈州"], ["PA", "Pennsylvania", "宾夕法尼亚州"], ["RI", "Rhode Island", "罗得岛州"],
+  ["SC", "South Carolina", "南卡罗来纳州"], ["SD", "South Dakota", "南达科他州"], ["TN", "Tennessee", "田纳西州"], ["TX", "Texas", "得克萨斯州"], ["UT", "Utah", "犹他州"],
+  ["VT", "Vermont", "佛蒙特州"], ["VA", "Virginia", "弗吉尼亚州"], ["WA", "Washington", "华盛顿州"], ["WV", "West Virginia", "西弗吉尼亚州"], ["WI", "Wisconsin", "威斯康星州"], ["WY", "Wyoming", "怀俄明州"],
+] as [string, string, string][]);
+
+/** The time there now, and the money it's paid in: the time zone from GeoNames, the currency from the country's own. */
+function LocalLine({ city }: { city: MapCity }) {
+  const { lang } = useApp();
+  const zh = lang === "zh", loc = zh ? "zh-CN" : "en-US";
+  const zone = ZONES[city[6]], cur = city[1] === "US" ? "USD" : anyCountry(city[1])?.currency;
+  const [now] = useState(() => new Date());
+  let time = "", money = "";
+  try { if (zone) time = new Intl.DateTimeFormat(loc, { hour: "numeric", minute: "2-digit", weekday: "short", timeZone: zone }).format(now); } catch { /* an unknown zone: no time */ }
+  try { if (cur) money = `${new Intl.DisplayNames([loc], { type: "currency" }).of(cur) ?? cur} (${cur})`; } catch { money = cur ?? ""; }
+  if (!time && !money) return null;
+  return <p className="wm-d wm-local">{time && <span>{zh ? `当地时间 ${time}` : `${time} there`}</span>}{money && <span>{zh ? `使用${money}` : `Pays in ${money}`}</span>}</p>;
+}
+
+/** The line that follows a carried store over the map: the city it would land on, and what a store there takes. */
+function HoverLine({ city, left, top }: { city: MapCity; left: string; top: string }) {
+  const { ws, lang, b } = useApp();
+  const zh = lang === "zh";
+  const id = dragging(), src = (ws.stores ?? []).find(s => s.id === id) ?? (ws.stores ?? [])[0];
+  const out = OUT.has(city[1]) || EMBARGO.countries.some(c => c.cc === city[1]);
+  const plan = useMemo(() => (src && !out ? replicate(ws, src.id, [placeOfCity(city)], { today: daysFromNow(0) })?.targets[0] : undefined), [ws, src, city, out]);
+  return (
+    <span className="wm-hover" style={{ left, top }} aria-live="polite">
+      <b>{city[0]}{city[1] === "US" && city[2] ? `, ${city[2]}` : ""}</b>
+      <small>{out ? (zh ? "快哉不服务这个市场" : "Not a market Placetta serves") : plan ? (zh ? `${plan.counts.new} 项新申请${plan.opening ? `，${fmtDay(plan.opening.date, lang)} 前后许可齐全` : ""}` : `${plan.counts.new} new filing${plan.counts.new === 1 ? "" : "s"}${plan.opening ? `, licenses by ${fmtDay(plan.opening.date, lang)}` : ""}`) : (zh ? `复制 ${src ? b(src.name) : ""}` : `Copy ${src ? b(src.name) : "a store"} here`)}</small>
+    </span>
+  );
 }

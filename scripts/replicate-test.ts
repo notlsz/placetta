@@ -65,6 +65,7 @@ export function replicateTests(ok: Ok, eq: Eq) {
     ok(pasted.addresses["Dallas, TX"] === "123 Main St, Dallas, TX 75201" && pasted.addresses["台北, Taiwan"] === "台北市信义区松高路11号" && pasted.addresses["Calle de Serrano 41, Madrid, Spain"] === "Calle de Serrano 41, 28001 Madrid, Spain", "each pasted street address comes back as that location's address", pasted.addresses);
     ok(!pasted.addresses["Reykjavík, Iceland"] && !pasted.addresses["Paris, France"], "a city alone is no address");
     eq(parseTargets("Paris, France").places, ["Paris, France"], "\"Paris, France\" is Paris, not all of France");
+    eq(parseTargets("Washington, DC\nPortland, ME\nKansas City, MO 64105").places, ["Washington, DC", "Portland, ME", "Kansas City, MO"], "a city and its state's code is one place, even a city named for a state");
     eq(parseTargets("Dallas; Houston; Austin").places, ["Dallas, TX", "Houston, TX", "Austin, TX"], "a US city alone on its line reads as it always has (Houston, not all of Texas)");
     eq(parseTargets("Springfield\nFremont").unknown, ["Springfield", "Fremont"], "a US city with no state is still said, not guessed, in a paste");
     const rep = replicate(w, "sanjose", pasted.places, { today: "2026-12-19", facts: Object.fromEntries(Object.entries(pasted.addresses).map(([k, v]) => [k, { address: v }])) });

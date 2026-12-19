@@ -31,6 +31,7 @@ import { ChecksSheet, CheckList } from "./Checks";
 import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
+import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
 import { contactSaid, contactSet, type ContactWhat } from "./storeContact";
@@ -166,7 +167,9 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
   return (
     <button type="button" className={"store-row" + (CLASSIC_STORES ? "" : " plain")} onClick={onOpen}
       // a store can be carried onto the map below and dropped on any city to open one like it there (src/WorldMap.tsx)
-      draggable={!CLASSIC_STORES} onDragStart={e => { e.dataTransfer.setData("application/x-placetta-store", raw.id); e.dataTransfer.effectAllowed = "copy"; }}>
+      draggable={!CLASSIC_STORES} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, raw.id); e.dataTransfer.effectAllowed = "copy"; setDragging(raw.id); }} onDragEnd={() => setDragging(null)}
+      // with a finger: hold a third of a second and carry it (src/storeDrag.ts); a tap still opens it, a swipe still scrolls
+      onTouchStart={CLASSIC_STORES ? undefined : e => touchPick(e, raw.id, b(s.name))}>
       {CLASSIC_STORES
         ? <span className="sr-bot" aria-hidden="true"><StoreBot id={raw.id} size={28} label={b(s.name)} busy={bot.open.some(j => j.status === "running")} /></span>
         : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><I.store /></span>}
