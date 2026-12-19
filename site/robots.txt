@@ -146,6 +146,18 @@ User-agent: Daumoa
 Allow: /
 Disallow: /app/
 
+User-agent: YandexAdditional
+Allow: /
+Disallow: /app/
+
+User-agent: YandexAdditionalBot
+Allow: /
+Disallow: /app/
+
+User-agent: xAI-SearchBot
+Allow: /
+Disallow: /app/
+
 User-agent: *
 Allow: /
 Disallow: /app/
