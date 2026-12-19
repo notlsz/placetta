@@ -728,6 +728,280 @@ const dupState = new Map<StateGuide, StateGuide>(), alsoState = new Map<StateGui
   }
 }
 const bizHubsEn: { b: Biz }[] = [];
+/* ------------------------------------------------------------ ranked lists and head-to-head comparisons
+   The founder approved these on 2026-12-19 ("Put them live"), from the draft in seo/drafts/ranked-lists-and-comparisons.md.
+   Rules (docs/SEO-RULES.md): each page says it is Placetta's own, states how it ranks, gives sourced facts on every option
+   and says when another option fits better. Placetta ranks first only where the criteria support it; for liquor licenses,
+   Southeast Asia and work visas it does not. Options are named by kind, since no rival's current terms are sourced.
+   Placetta's prices are the site's own (/compare.html); the attorney rate and the expediter range are the sources the
+   city guides already cite. Every library figure comes from the forms registry, like the guides. */
+const SRC_RATE = B("Attorney rate: Clio Legal Trends Report 2025. Expediter range: PermitPlace, for a restaurant opening before agency fees.", "律师费率：Clio《法律趋势报告》2025。代办费用：PermitPlace，一家餐厅开业，不含政府规费。");
+const OPT = {
+  placetta: { name: B("Placetta", "快哉"), cost: B("$149 a license when it's approved ($999 for liquor, building plan review or an import permit); $149 a store a month with renewals", "每项执照获批后 149 美元（酒牌、建筑图纸审查或进口许可 999 美元）；含续期的门店套餐每店每月 149 美元") },
+  attorney: { name: B("An attorney", "律师"), cost: B("$378 an hour on average, billed again at each renewal", "平均每小时 378 美元，每次续期另行计费") },
+  expediter: { name: B("A permit expediter", "许可代办"), cost: B("Quoted by the expediter; $2,000 to $7,500 for a restaurant opening, before agency fees", "由代办报价；一家餐厅开业 2,000 至 7,500 美元，不含政府规费") },
+  expediterQ: { name: B("A permit expediter", "许可代办"), cost: B("Quoted by the expediter", "由代办报价") },
+  diy: { name: B("Doing it yourself", "自己办理"), cost: B("Government fees only, plus your time", "只需政府规费和您的时间") },
+};
+type Row = { o: { name: Bi; cost: Bi }; covers: Bi; fit: Bi };
+type Best = { slug: string; title: Bi; answer: Bi; criteria: Bi; rows: Row[]; dataHead?: Bi; data?: (l: L) => string; other: Bi[]; links: (l: L) => [string, string][]; faq: [Bi, Bi][]; forms?: OfficialForm[]; vs?: boolean };
+const cityRows = (biz: string, slugs: string[], l: L) => {
+  const gs = slugs.map(s => findGuide(s, biz)).filter((g): g is Guide => !!g && !g.place.partial);
+  return `<div class="tscroll"><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "城市" : "City"}</th><th scope="col">${l === "zh" ? "申请数" : "Filings"}</th><th scope="col">${l === "zh" ? "固定政府规费" : "Fixed government fees"}</th><th scope="col">${l === "zh" ? "视情况而定的费用" : "Fees that vary"}</th></tr></thead><tbody>
+${gs.map(g => { const c = costOf(g.forms); return `<tr><th scope="row"><a href="${guidePath(g, l)}">${esc(g.place.name[l])}</a></th><td>${g.forms.length}</td><td>${c.fixed.length ? (l === "zh" ? `约 ${money(c.total, c.cur)}` : `about ${money(c.total, c.cur)}`) : (l === "zh" ? "无固定规费" : "None fixed")}</td><td>${c.varies.length}</td></tr>`; }).join("\n")}
+</tbody></table></div><p class="fine">${l === "zh" ? "来自快哉各城市指南，数据取自各机构官网。装修、保险和顾问费用另计。" : "From Placetta's city guides, built from the agencies' own pages. Build-out, insurance and adviser costs are on top."}</p>`;
+};
+const formRows = (ids: string[], l: L, extra?: (f: OfficialForm) => string) => {
+  const fs = ids.map(id => formById(id)).filter((f): f is OfficialForm => !!f);
+  return `<div class="tscroll"><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "申请" : "Filing"}</th><th scope="col">${l === "zh" ? "机构" : "Agency"}</th><th scope="col">${l === "zh" ? "政府规费" : "Government fee"}</th>${extra ? `<th scope="col">${l === "zh" ? "续期" : "Renews"}</th>` : ""}</tr></thead><tbody>
+${fs.map(f => `<tr><th scope="row"><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></th><td>${esc(t(f.agency, l))}</td><td>${fee(f, l)}</td>${extra ? `<td>${extra(f)}</td>` : ""}</tr>`).join("\n")}
+</tbody></table></div>`;
+};
+const fset = (ids: string[]) => ids.map(id => formById(id)).filter((f): f is OfficialForm => !!f);
+const RESTO_CITIES = ["new-york-city", "los-angeles", "houston", "san-francisco", "chicago", "dallas", "seattle", "miami"];
+const restoRange = (() => { const ns = guides.filter(g => g.biz.slug === "restaurant").map(g => g.forms.length); return [Math.min(...ns), Math.max(...ns), guides.filter(g => g.biz.slug === "restaurant").length]; })();
+const renewCount = (place: string, biz: string) => (findGuide(place, biz)?.forms ?? []).filter(f => f.renews).length;
+const HEALTH = ["nyc-fse", "sf-dph-health-permit", "dal-plan-review", "dal-food-permit", "aus-food-plan-review", "dc-food", "arl-plan-review"];
+const SELLER = ["ca-cdtfa", "ny-dtf-17", "tx-ap201", "ga-tax", "wi-seller", "in-sales", "oh-vendor-state", "wy-sales-tax", "ct-drs-sales"];
+const LIQUOR = ["ca-abc", "ca-abc-217", "ca-abc-255", "ca-abc-257", "ca-abc-rbs", "la-alcohol-cup", "nyc-cb-notice", "tx-tabc", "pa-plcb", "fl-abt", "ttb-dealer"];
+const ansLinks = (slugs: string[], l: L): [string, string][] => slugs.map(s => ANSWERS.find(a => a.slug === s)).filter(Boolean).map(a => [answerPath(a!.slug, l), a!.q[l]]);
+const BEST: Best[] = [
+  { slug: "best-ways-to-license-a-restaurant-in-a-new-us-city",
+    title: B("The 4 ways to get every license to open a restaurant in a new US city, ranked", "在美国新城市开餐厅，办齐所有执照的 4 种方式排名"),
+    answer: B(`For a restaurant opening in a new US city, Placetta costs the least per license and covers every filing for the address, at $149 a license charged only when it's approved. A permit expediter suits owners who want someone at the counter, an attorney suits contested cases, and doing it yourself costs only the government fees.`, `在美国新城市开餐厅，快哉每项执照的成本最低，并覆盖该地址需要的每一项申请，每项执照获批后才收 149 美元。想要有人到窗口现场办理，适合许可代办；有争议的案件适合律师；自己办理只需支付政府规费。`),
+    criteria: B("Total cost for one opening, whether every filing for the address is covered, whether renewals are kept, and who fills and files the official forms.", "一次开业的总成本、是否覆盖该地址的每一项申请、是否跟踪续期，以及由谁填写并提交官方表格。"),
+    rows: [
+      { o: OPT.placetta, covers: B("Every filing, mapped from the address; renewals on the store plan", "按地址梳理每一项申请；门店套餐跟踪续期"), fit: B("One or many openings with routine permits", "一家或多家门店的常规许可") },
+      { o: OPT.expediter, covers: B("Usually the build-out and health permits in their city", "通常是所在城市的装修和卫生许可"), fit: B("A complex build-out where someone must stand at the counter", "需要有人到窗口现场办理的复杂装修") },
+      { o: OPT.attorney, covers: B("What you ask for", "您委托的事项"), fit: B("Contested cases, such as a liquor license protest or a zoning appeal", "有争议的案件，例如酒牌异议或分区申诉") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("One simple license in a city whose portal lists every step", "城市门户网站列出全部步骤的一项简单执照") }],
+    dataHead: B("How many filings does a restaurant make in each city?", "各城市开餐厅需要办理多少项申请？"),
+    data: l => cityRows("restaurant", RESTO_CITIES, l),
+    other: [B("Pick an attorney when a license is contested, such as a liquor license with a protest or a zoning appeal.", "执照有争议时选律师，例如有人对酒牌提出异议，或需要分区申诉。"), B("Pick an expediter when you want someone standing at the building department counter.", "希望有人到建筑部门窗口现场办理时，选许可代办。"), B("Do it yourself when you open one simple shop and have time to spare.", "只开一家简单的店、时间充裕时，可以自己办理。")],
+    links: l => [[bizPath(guides.find(g => g.biz.slug === "restaurant")!.biz, l), l === "zh" ? "各城市餐厅指南" : "Restaurant guides, city by city"], ...ansLinks(["nyc-restaurant-permit-cost", "los-angeles-restaurant-permit-cost", "houston-restaurant-permit-cost"], l)],
+    faq: [[B("What is the cheapest way to get restaurant permits?", "办理餐厅许可最省钱的方式是什么？"), B("Doing it yourself costs only the government fees. Of the paid options, Placetta charges $149 a license when it's approved, against $378 an hour on average for an attorney and $2,000 to $7,500 for an expediter on a restaurant opening.", "自己办理只需政府规费。付费方式中，快哉每项执照获批后收 149 美元；律师平均每小时 378 美元，许可代办一家餐厅开业 2,000 至 7,500 美元。")],
+      [B("When is an attorney worth it for a restaurant?", "开餐厅什么时候值得请律师？"), B("When a license is contested, such as a liquor license protest, a zoning appeal or a dispute with the landlord or the city.", "执照有争议时，例如酒牌异议、分区申诉，或与房东、市政府的纠纷。")]] },
+  { slug: "best-ways-for-a-chinese-food-brand-to-license-us-stores",
+    title: B("The best ways for a Chinese food and drink brand to get its US stores licensed", "中国餐饮品牌在美国门店办理执照的最佳方式"),
+    answer: B(`For a Chinese milk tea, hot pot or dessert brand opening US stores, Placetta fits best: it maps every filing for each address, fills the official forms in English from documents you give in Chinese, and files them on your approval, at $149 a license when approved. An attorney fits legal questions; an expediter fits one hard build-out.`, `对于在美国开店的中国奶茶、火锅或甜品品牌，快哉最合适：按每个门店地址梳理每一项申请，用您提供的中文资料填好英文官方表格，经您确认后提交，每项执照获批后收 149 美元。法律问题适合律师，复杂装修适合许可代办。`),
+    criteria: B("Covers every filing per address, works in Chinese and English, cost per store, and whether renewals are kept across stores.", "是否覆盖每个地址的每一项申请、能否用中英文沟通、每家门店的成本，以及是否跟踪所有门店的续期。"),
+    rows: [
+      { o: OPT.placetta, covers: B("Every filing per address, in Chinese and English; renewals on the store plan", "每个地址的每一项申请，中英文；门店套餐跟踪续期"), fit: B("Brands opening several US stores", "在美国开多家门店的品牌") },
+      { o: OPT.attorney, covers: B("What you ask for; Chinese depends on the firm", "您委托的事项；能否用中文视律所而定"), fit: B("Leases, disputes, trademarks for an owner outside the US", "租约、纠纷、美国境外业主的商标") },
+      { o: OPT.expediterQ, covers: B("Usually one city's building and health permits", "通常是一座城市的建筑和卫生许可"), fit: B("A complex build-out in one city", "某座城市的复杂装修") },
+      { o: OPT.diy, covers: B("Only what you find, in English", "只有您自己找到的，全英文"), fit: B("A US team with time to research", "有时间研究的美国团队") }],
+    dataHead: B("How many filings does a milk tea shop make in each city?", "各城市开奶茶店需要办理多少项申请？"),
+    data: l => cityRows("milk-tea-shop", ["new-york-city", "los-angeles", "san-francisco", "houston", "seattle"], l),
+    other: [B("Pick an attorney for the lease, a dispute or a US trademark for an owner outside the US, which needs a US attorney.", "租约、纠纷，或美国境外业主申请美国商标（必须由美国律师代理）时选律师。"), B("Pick an expediter for one complex build-out where someone must stand at the counter.", "某一处复杂装修需要有人到窗口现场办理时，选许可代办。")],
+    links: l => [...["milk-tea-shop", "hot-pot-restaurant", "dessert-shop"].map(s => [bizPath(guides.find(g => g.biz.slug === s)!.biz, l), guides.find(g => g.biz.slug === s)!.biz.plural[l]] as [string, string]), ...ansLinks(["us-trademark-for-chinese-companies", "is-china-an-e2-treaty-country"], l)],
+    faq: [[B("Can a company in China open a store in the US?", "中国公司可以在美国开门店吗？"), B("Yes. The usual route is a US company, then a federal tax number, state and city registrations and the store's own permits. Placetta's guides list each filing by city.", "可以。常见做法是先成立美国公司，再申请联邦税号、办理州和城市登记以及门店本身的许可。快哉的指南按城市列出每一项申请。")],
+      [B("Do the forms have to be in English?", "表格必须用英文填写吗？"), B("US agencies take their forms in English. Placetta fills them in English from the documents you give in Chinese.", "美国机构要求用英文填写表格。快哉根据您提供的中文资料，用英文填好。")]] },
+  { slug: "best-ways-to-keep-licenses-renewed-across-locations",
+    title: B("The best ways to keep business licenses renewed across many locations", "多家门店保持执照按时续期的最佳方式"),
+    answer: B(`For a business with several locations, Placetta keeps renewals on time at $149 a store a month, tracking each license's renewal date and filing it on your approval. A spreadsheet costs nothing but misses dates as stores grow, an attorney bills each renewal, and an expediter's work usually ends on opening day.`, `对于有多家门店的企业，快哉以每店每月 149 美元保证续期按时完成：跟踪每项执照的续期日期，经您确认后提交。表格免费，但门店一多就容易漏掉日期；律师每次续期都要计费；许可代办的工作通常在开业当天结束。`),
+    criteria: B("Tracks every renewal date per store, files the renewal, cost per store, and what happens when a store opens or closes.", "是否跟踪每家门店的每个续期日期、是否代为提交续期、每家门店的成本，以及开店或关店时怎么处理。"),
+    rows: [
+      { o: OPT.placetta, covers: B("Every renewal per store, filed on your approval", "每家门店的每项续期，经您确认后提交"), fit: B("Two or more stores", "两家及以上门店") },
+      { o: OPT.diy, covers: B("A shared calendar or spreadsheet you keep", "您自己维护的共享日历或表格"), fit: B("One store with a careful manager", "一家门店且有细心的店长") },
+      { o: OPT.attorney, covers: B("The renewals you hand over", "您交给律师的续期"), fit: B("A renewal with a hearing or a violation to answer", "需要听证或回应违规的续期") },
+      { o: OPT.expediterQ, covers: B("Usually ends on opening day", "通常在开业当天结束"), fit: B("Rarely renewals", "很少负责续期") }],
+    dataHead: B("How many filings renew in each city?", "各城市有多少项申请需要续期？"),
+    data: l => `<div class="tscroll"><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "城市（餐厅）" : "City (restaurant)"}</th><th scope="col">${l === "zh" ? "需要续期的申请" : "Filings that renew"}</th></tr></thead><tbody>${RESTO_CITIES.map(s => findGuide(s, "restaurant")).filter((g): g is Guide => !!g && !g.place.partial).map(g => `<tr><th scope="row"><a href="${guidePath(g, l)}">${esc(g.place.name[l])}</a></th><td>${renewCount(g.place.slug, "restaurant")} / ${g.forms.length}</td></tr>`).join("")}</tbody></table></div><p class="fine">${l === "zh" ? "来自快哉各城市指南的续期专题，续期规则取自各机构官网。" : "From the renewals pages of Placetta's city guides; each renewal rule comes from the agency's own page."}</p>`,
+    other: [B("Keep your own calendar when you run one store and the manager owns the dates.", "只有一家门店、店长负责日期时，自己维护日历即可。"), B("Pick an attorney when a renewal comes with a hearing or a violation to answer.", "续期涉及听证或需要回应违规时，选律师。")],
+    links: l => [[bizPath(guides.find(g => g.biz.slug === "restaurant")!.biz, l), l === "zh" ? "各城市餐厅指南" : "Restaurant guides, city by city"]],
+    faq: [[B("What happens if a business license lapses?", "营业执照过期会怎样？"), B("It depends on the agency: late fees, a reinstatement filing or, for health and liquor permits, having to stop operating until it is renewed. Each Placetta guide lists the renewal rule from the agency's page.", "视机构而定：滞纳金、恢复申请，卫生许可和酒牌过期则可能需要停业直到续期完成。快哉的每份指南都列出机构官网上的续期规则。")]] },
+  { slug: "best-ways-to-find-every-license-for-a-business-address",
+    title: B("How to find every license a business address needs: 4 ways, ranked", "如何找出一个营业地址需要的每一项执照：4 种方式排名"),
+    answer: B(`Placetta's free permit plan is the fastest way: enter the address and the business, and it lists every filing in order from the agencies' own pages, with no card needed. A city's own business portal is free but covers only that city's permits, and an attorney's research is billed by the hour.`, `最快的方式是快哉的免费申请清单：输入地址和业务类型，即按顺序列出每一项申请，全部取自各机构官网，无需绑卡。城市自己的营业门户免费，但只涵盖该城市的许可；律师的研究按小时计费。`),
+    criteria: B("Covers federal, state, county and city filings for the exact address, cost, and whether it says the order to file in.", "是否覆盖该地址的联邦、州、县和城市各级申请，成本，以及是否说明办理顺序。"),
+    rows: [
+      { o: { name: B("Placetta's free permit plan", "快哉免费申请清单"), cost: B("Free; $149 a license only if Placetta files it and it's approved", "免费；只有快哉代为提交并获批，每项执照才收 149 美元") }, covers: B("Federal, state, county and city, in filing order", "联邦、州、县、市各级，按办理顺序"), fit: B("Anyone opening at a known address", "已确定地址的任何开店者") },
+      { o: { name: B("The city's business portal", "城市营业门户网站"), cost: B("Free", "免费") }, covers: B("That city's permits; rarely state or federal ones", "该城市的许可；很少包含州和联邦申请"), fit: B("Checking one city's local permits", "核对某座城市的本地许可") },
+      { o: OPT.attorney, covers: B("What the attorney researches", "律师研究的范围"), fit: B("An unusual business or a zoning question", "不常见的业务或分区问题") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Time to call each agency", "有时间逐一致电各机构") }],
+    dataHead: B("How many filings does a restaurant need?", "一家餐厅需要办理多少项申请？"),
+    data: l => `<p>${l === "zh" ? `在快哉覆盖的 ${restoRange[2]} 座城市，一家餐厅需要办理 ${restoRange[0]} 到 ${restoRange[1]} 项申请，视城市而定。` : `Across the ${restoRange[2]} cities Placetta covers, a restaurant makes ${restoRange[0]} to ${restoRange[1]} filings, depending on the city.`}</p>${cityRows("restaurant", RESTO_CITIES.slice(0, 4), l)}`,
+    other: [B("Use the city's portal to double-check that city's local permits.", "用城市门户网站核对该城市的本地许可。"), B("Ask an attorney when the business is unusual or the zoning is in doubt.", "业务不常见或分区存疑时，请教律师。")],
+    links: l => [[base(l) + "/", l === "zh" ? "开店许可指南首页" : "All license guides"]],
+    faq: [[B("Does every address need a business license?", "每个地址都需要营业执照吗？"), B("Many US cities and counties require a business license or tax registration, and the name and the agency differ from place to place. The plan for your address shows which apply.", "美国很多城市和县要求营业执照或税务登记，名称和主管机构因地而异。您地址的申请清单会列出适用的项目。")]] },
+  { slug: "best-ways-to-get-a-health-permit-for-a-food-business",
+    title: B("The best ways to get a health permit for a restaurant, milk tea or dessert shop", "餐厅、奶茶店或甜品店办理卫生许可的最佳方式"),
+    answer: B(`For a food business, Placetta files the health permit together with the plan review and the other filings it depends on, at $149 a license when approved. Fees are set by each health department, from $99 for a DC food business license to $470 for a San Francisco health permit, and the inspection is always in person.`, `对于餐饮门店，快哉把卫生许可与图纸审查及其依赖的其他申请一起提交，每项执照获批后收 149 美元。规费由各卫生部门制定，从华盛顿特区餐饮营业执照的 99 美元到旧金山卫生许可的 470 美元不等，现场检查始终需要本人到场。`),
+    criteria: B("Files the plan review and permit in the right order, cost, and who is there for the inspection.", "是否按正确顺序提交图纸审查和许可、成本，以及检查时谁在场。"),
+    rows: [
+      { o: OPT.placetta, covers: B("Plan review, permit and the filings before them", "图纸审查、许可及其前置申请"), fit: B("Food businesses opening on a deadline", "有开业期限的餐饮门店") },
+      { o: OPT.expediterQ, covers: B("Plan review and permit in their city, often at the counter", "所在城市的图纸审查和许可，常常到窗口办理"), fit: B("A county that wants paper filed in person", "要求现场递交纸质材料的县") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("A simple menu in a county with an online portal", "菜单简单、所在县有在线门户") },
+      { o: OPT.attorney, covers: B("Appeals and violations", "申诉和违规"), fit: B("A failed inspection you want to contest", "想要申诉的检查不合格") }],
+    dataHead: B("What does a health permit cost?", "卫生许可要花多少钱？"),
+    data: l => formRows(HEALTH, l),
+    forms: fset(HEALTH),
+    other: [B("Pick an expediter where the county still wants plans dropped off in person.", "县里仍要求现场递交图纸时，选许可代办。"), B("Pick an attorney to contest a failed inspection or a violation.", "要申诉检查不合格或违规时，选律师。")],
+    links: l => [...ansLinks(["nyc-food-service-establishment-permit", "california-food-handler-card", "food-handler-vs-food-manager-california", "bpom-registration-fresh-milk-tea-vs-packaged"], l)],
+    faq: [[B("Do I need a health permit before I open?", "开业前必须拿到卫生许可吗？"), B("Yes. A food business can't serve the public until the health department issues its permit, usually after a final inspection.", "是的。餐饮门店必须在卫生部门签发许可后才能对外营业，通常在最终检查之后签发。")]] },
+  { slug: "best-ways-to-open-a-franchise-location-without-permit-delays",
+    title: B("The best ways to open a franchise location without permit delays", "开加盟店不被许可拖延的最佳方式"),
+    answer: B(`For a franchise location, Placetta files every permit for the store's address in order and keeps it renewed, at $149 a license when approved and $149 a store a month. The franchisor's opening team knows the brand's build-out but rarely files local permits; an expediter fits one hard build-out.`, `对于加盟店，快哉按门店地址依次提交每一项许可并跟踪续期，每项执照获批后 149 美元，门店套餐每店每月 149 美元。总部的开店团队熟悉品牌的装修标准，但很少办理当地许可；复杂装修适合许可代办。`),
+    criteria: B("Covers every filing for the store's address, works the same way for every location, cost per store and renewals.", "是否覆盖门店地址的每一项申请、每个门店是否用同一流程、每店成本和续期。"),
+    rows: [
+      { o: OPT.placetta, covers: B("Every filing per address, one process for every store", "每个地址的每一项申请，所有门店同一流程"), fit: B("Franchisees and franchisors opening several stores", "开多家门店的加盟商和总部") },
+      { o: { name: B("The franchisor's opening team", "总部开店团队"), cost: B("Set by the franchise agreement", "由加盟合同约定") }, covers: B("Brand standards and build-out; local permits vary", "品牌标准和装修；当地许可视情况而定"), fit: B("Brand design and layout", "品牌设计和布局") },
+      { o: OPT.expediterQ, covers: B("One city's building permits", "一座城市的建筑许可"), fit: B("A complex build-out", "复杂装修") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("One store with time to spare", "只开一家店且时间充裕") }],
+    dataHead: B("How many filings does a coffee shop make in each city?", "各城市开咖啡店需要办理多少项申请？"),
+    data: l => cityRows("coffee-shop", RESTO_CITIES.slice(0, 6), l),
+    other: [B("Lean on the franchisor's team for brand standards and the build-out plan.", "品牌标准和装修方案请依靠总部团队。"), B("Pick an expediter for a build-out where someone must stand at the counter.", "需要有人到窗口办理的装修，选许可代办。")],
+    links: l => [[bizPath(guides.find(g => g.biz.slug === "coffee-shop")!.biz, l), l === "zh" ? "各城市咖啡店指南" : "Coffee shop guides, city by city"]],
+    faq: [[B("Who files the permits for a franchise store, the franchisee or the franchisor?", "加盟店的许可由加盟商还是总部办理？"), B("Usually the franchisee, as the owner of the local business; the franchise agreement says who does what.", "通常由加盟商作为当地门店的经营者办理；具体分工以加盟合同为准。")]] },
+  { slug: "best-ways-for-a-chinese-company-to-get-licensed-in-southeast-asia",
+    title: B("The best ways for a Chinese company to get licensed in Southeast Asia", "中国企业在东南亚办理执照的最佳方式"),
+    answer: B(`For a Chinese company opening in Vietnam, Thailand, Indonesia or the Philippines, a licensed local service firm or law firm is the safest first choice, since the filings are in the local language. Placetta's free answers, sourced from each government's pages, help you plan and budget before you hire one.`, `对于进入越南、泰国、印尼或菲律宾的中国企业，持牌的当地服务机构或律师事务所是最稳妥的首选，因为申请用当地语言提交。快哉的免费问答取自各国政府官网，帮助您在委托之前做好规划和预算。`),
+    criteria: B("Can file in the country, works in Chinese, sources its facts, and cost.", "能否在当地提交申请、能否用中文沟通、事实是否有来源，以及成本。"),
+    rows: [
+      { o: { name: B("A licensed local service firm or law firm", "持牌的当地服务机构或律师事务所"), cost: B("Quoted by the firm", "由机构报价") }, covers: B("Company setup and licences in that country", "该国的公司设立和执照"), fit: B("Your first market in the region", "您在该地区的第一个市场") },
+      { o: { name: B("Placetta's free answers", "快哉免费问答"), cost: B("Free", "免费") }, covers: B("Ownership limits, costs and times, sourced from government pages", "持股限制、成本和时间，取自政府官网"), fit: B("Planning and budgeting before you hire", "委托之前的规划和预算") },
+      { o: OPT.diy, covers: B("The government's own portals, in the local language", "政府官方门户，使用当地语言"), fit: B("A team that reads the language", "懂当地语言的团队") }],
+    other: [B("Hire a local firm before filing anything in a new country; use Placetta's answers to check the plan and the budget.", "在新国家提交任何申请之前先委托当地机构；用快哉的问答核对方案和预算。")],
+    links: l => ansLinks(["chinese-company-100-percent-restaurant-vietnam", "vietnam-company-registration-cost-and-time", "foreign-owned-restaurant-thailand-business-licence", "thailand-company-registration-cost-and-time", "bpom-registration-fresh-milk-tea-vs-packaged", "indonesia-halal-certificate-cost-foreign-company", "philippines-minimum-capital-foreign-owned-company", "philippines-sec-registration-fee-foreign-company"], l),
+    faq: [[B("Can a Chinese company own all of a restaurant in Southeast Asia?", "中国企业能在东南亚全资开餐厅吗？"), B("It depends on the country and the business; each Placetta answer below states the rule for one country, from its government's own pages.", "视国家和业务而定；下方快哉的每篇问答都取自该国政府官网，说明一个国家的规定。")]] },
+  { slug: "best-ways-for-a-foreign-founder-to-set-up-a-us-business",
+    title: B("The best ways for a foreign founder to handle US company, license and visa paperwork", "外国创始人办理美国公司、执照和签证文件的最佳方式"),
+    answer: B(`For a founder outside the US, Placetta handles the company, the federal tax number and the store's licenses on your approval, at $149 a license when approved. A work or investor visa is a different job: an immigration attorney fits it. A formation service only forms the company.`, `对于美国境外的创始人，快哉经您确认后办理公司注册、联邦税号和门店执照，每项执照获批后收 149 美元。工作或投资签证是另一件事，适合找移民律师。公司注册服务只负责成立公司。`),
+    criteria: B("Covers the company, the tax number and the licenses, handles an owner with no US Social Security number, and cost.", "是否覆盖公司、税号和执照，能否为没有美国社安号的业主办理，以及成本。"),
+    rows: [
+      { o: OPT.placetta, covers: B("Company and tax registration and every license for the address", "公司和税务登记，以及该地址的每一项执照"), fit: B("Founders opening a store or office", "开门店或办公室的创始人") },
+      { o: { name: B("An immigration attorney", "移民律师"), cost: B("Quoted by the firm", "由律所报价") }, covers: B("Work and investor visas", "工作和投资签证"), fit: B("Anyone who will live or work in the US", "要在美国生活或工作的人") },
+      { o: { name: B("A company formation service", "公司注册服务"), cost: B("Quoted by the service", "由服务商报价") }, covers: B("The company only", "只有公司本身"), fit: B("A company with no store or office yet", "暂时没有门店或办公室的公司") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Founders with time and English", "有时间且英文流利的创始人") }],
+    other: [B("Hire an immigration attorney for any work or investor visa; Placetta's visa page covers travel visas only.", "工作或投资签证请找移民律师；快哉的签证页面只涵盖旅游签证。"), B("A formation service is enough if you only need the company for now.", "如果暂时只需要成立公司，注册服务就够了。")],
+    links: l => ansLinks(["get-an-ein-without-an-ssn", "how-to-get-an-itin", "form-5472-foreign-owned-llc", "can-a-foreigner-form-a-texas-llc", "is-china-an-e2-treaty-country"], l),
+    faq: [[B("Can a foreigner get a US federal tax number without a Social Security number?", "外国人没有社安号能申请美国联邦税号吗？"), B("Yes. A company owned by a foreign founder can get an EIN without a Social Security number; Placetta's answer on it gives the IRS route.", "可以。外国创始人拥有的公司可以在没有社安号的情况下申请 EIN；快哉的相关问答列出美国国税局的办理途径。")]] },
+  { slug: "best-ways-to-register-for-sales-tax-in-a-new-state",
+    title: B("The best ways to register for sales tax and a seller's permit in a new state", "在美国新州办理销售税登记和卖家许可的最佳方式"),
+    answer: B(`To sell in a new state, register with its tax agency before the first sale. Many states charge nothing: California, New York, Texas and Georgia are free, while Connecticut charges $100. Placetta files it with the store's other filings at $149 when approved; doing it yourself online is free.`, `在新州销售，须在第一笔销售之前向该州税务机构登记。很多州不收费：加州、纽约、得州和佐治亚州免费，康涅狄格州收 100 美元。快哉把它与门店的其他申请一起提交，获批后收 149 美元；自己在网上办理则免费。`),
+    criteria: B("Cost, whether it's filed before the first sale, and whether it's tied in with the store's other filings and returns.", "成本、是否在第一笔销售之前完成，以及是否与门店其他申请和申报衔接。"),
+    rows: [
+      { o: OPT.diy, covers: B("The state's online registration, usually free", "州的在线登记，通常免费"), fit: B("One state and a simple business", "只有一个州、业务简单") },
+      { o: OPT.placetta, covers: B("The registration with the store's other filings, in order", "与门店其他申请按顺序一起办理"), fit: B("Opening a store with many filings", "开店且申请较多") },
+      { o: { name: B("An accountant", "会计师"), cost: B("Quoted by the accountant", "由会计师报价") }, covers: B("Registration and the returns after it", "登记以及之后的申报"), fit: B("Filing the returns every month or quarter", "需要每月或每季度申报") }],
+    dataHead: B("What does it cost to register in each state?", "各州登记要多少钱？"),
+    data: l => formRows(SELLER, l),
+    forms: fset(SELLER),
+    other: [B("Do it yourself when it's one state and the registration is free.", "只有一个州且登记免费时，自己办理即可。"), B("Pick an accountant when you want the returns filed too.", "希望连申报也一起办时，选会计师。")],
+    links: l => ansLinks(["california-sellers-permit", "texas-sales-tax-permit", "new-york-certificate-of-authority"], l),
+    faq: [[B("Is a seller's permit the same as a business license?", "卖家许可和营业执照是一回事吗？"), B("No. The seller's permit is the state's sales tax registration; the business license usually comes from the city or county.", "不是。卖家许可是州的销售税登记；营业执照通常由市或县签发。")]] },
+  { slug: "best-ways-to-get-a-liquor-license-for-a-restaurant",
+    title: B("The best ways to get a liquor license for a restaurant", "餐厅办理酒牌的最佳方式"),
+    answer: B(`For a restaurant liquor license, an attorney ranks first when the application may be protested or needs a hearing; for an uncontested license, Placetta fills and files the state application, the local consent and the related forms at $999, charged when it's approved. California's application alone runs to several forms, a zoning affidavit and a premises diagram.`, `餐厅酒牌申请可能遭遇异议或需要听证时，律师排第一；没有争议的酒牌，快哉以 999 美元（获批后收费）填写并提交州申请、地方同意文件及相关表格。仅加州的申请就包括多份表格、分区声明和营业场所图。`),
+    criteria: B("Handles a protest or hearing, covers state and local filings, and cost.", "能否处理异议或听证、是否覆盖州和地方申请，以及成本。"),
+    rows: [
+      { o: OPT.attorney, covers: B("The application, protests and hearings", "申请、异议和听证"), fit: B("A license that may be protested or needs a hearing", "可能遭遇异议或需要听证的酒牌") },
+      { o: OPT.placetta, covers: B("State application, local consent and related forms, at $999 when approved", "州申请、地方同意文件及相关表格，获批后 999 美元"), fit: B("An uncontested beer and wine or restaurant license", "没有争议的啤酒葡萄酒或餐厅酒牌") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("Rarely; the forms are long and the order matters", "很少适合；表格繁多，顺序很重要") }],
+    dataHead: B("What does a liquor license involve?", "办理酒牌涉及哪些申请？"),
+    data: l => formRows(LIQUOR, l),
+    forms: fset(LIQUOR),
+    other: [B("Pick an attorney when neighbors, a community board or the police may object, or a hearing is likely.", "邻居、社区委员会或警方可能反对，或可能需要听证时，选律师。")],
+    links: l => ansLinks(["how-long-does-a-california-liquor-license-take", "how-much-does-a-liquor-license-cost-in-new-york", "washington-restaurant-liquor-license-cost", "texas-restaurant-alcohol-permit", "does-a-restaurant-register-with-ttb"], l),
+    faq: [[B("Does a restaurant register with the TTB to sell alcohol?", "餐厅卖酒需要在 TTB 登记吗？"), B("A retailer of alcohol registers as a dealer with the TTB; the registration is free. The state and local licenses come first.", "酒类零售商须在 TTB 登记为经销商，登记免费。先要办好州和地方的酒牌。")]] },
+];
+/* head-to-heads: Placetta beside one other way, and the four ways for one kind of business */
+const VS_ONE: { slug: string; other: { name: Bi; cost: Bi }; title: Bi; answer: Bi; rows: [Bi, Bi, Bi][]; better: Bi[] }[] = [
+  { slug: "placetta-vs-a-law-firm", other: OPT.attorney, title: B("Placetta or a law firm for business licenses?", "办理营业执照，选快哉还是律师事务所？"),
+    answer: B(`For routine licenses and permits, Placetta finds and files every one for the address at $149 a license when approved, while a law firm bills $378 an hour on average. A law firm is the better choice for legal advice, a dispute, a hearing or a US trademark for an owner outside the US.`, `对于常规的执照和许可，快哉按地址找出并提交每一项，每项执照获批后收 149 美元；律师事务所平均每小时收费 378 美元。需要法律意见、处理纠纷、听证，或美国境外业主申请美国商标时，律师事务所是更好的选择。`),
+    rows: [[B("Finds every filing for your address", "找出该地址的每一项申请"), B("Yes, from official sources", "是，依据官方来源"), B("Depends on the firm", "视律所而定")], [B("Fills and files the forms", "填写并提交表格"), B("Yes, on your approval", "是，经您确认后"), B("Yes", "是")], [B("Gives legal advice", "提供法律意见"), B("No", "否"), B("Yes", "是")], [B("Price", "价格"), OPT.placetta.cost, OPT.attorney.cost]],
+    better: [B("A law firm is better for legal advice, disputes, hearings and a US trademark for an owner outside the US.", "需要法律意见、处理纠纷、听证，或美国境外业主申请美国商标时，律师事务所更合适。")] },
+  { slug: "placetta-vs-a-permit-expediter", other: OPT.expediter, title: B("Placetta or a permit expediter?", "选快哉还是许可代办？"),
+    answer: B(`Placetta covers every filing for the address, from company registration to the health permit and renewals, at $149 a license when approved. A permit expediter works one city's building and health permits in person, $2,000 to $7,500 for a restaurant opening, and is the better choice when someone must stand at the counter.`, `快哉覆盖该地址的每一项申请，从公司注册到卫生许可和续期，每项执照获批后收 149 美元。许可代办在某座城市现场办理建筑和卫生许可，一家餐厅开业收费 2,000 至 7,500 美元；需要有人到窗口现场办理时，代办是更好的选择。`),
+    rows: [[B("Covers", "覆盖范围"), B("Every filing for the address, federal to city", "该地址从联邦到城市的每一项申请"), B("Usually one city's building and health permits", "通常是一座城市的建筑和卫生许可")], [B("In person at the counter", "到窗口现场办理"), B("No", "否"), B("Yes", "是")], [B("Renewals", "续期"), B("Yes, on the store plan", "是，门店套餐内"), B("Usually ends on opening day", "通常在开业当天结束")], [B("Price", "价格"), OPT.placetta.cost, OPT.expediter.cost]],
+    better: [B("An expediter is better for a complex build-out where someone must stand at the building department counter.", "需要有人到建筑部门窗口现场办理的复杂装修，许可代办更合适。")] },
+  { slug: "placetta-vs-doing-it-yourself", other: OPT.diy, title: B("Placetta or getting your business licenses yourself?", "选快哉，还是自己办理营业执照？"),
+    answer: B(`Doing it yourself costs only the government fees, but you find each filing, fill each form and track each renewal. Placetta does that work for $149 a license when it's approved. For one simple license in a city whose portal lists every step, doing it yourself is the better choice.`, `自己办理只需政府规费，但每一项申请要自己找、每张表格要自己填、每次续期要自己跟踪。快哉替您完成这些工作，每项执照获批后收 149 美元。如果只有一项简单执照，而且城市门户列出了全部步骤，自己办理更合适。`),
+    rows: [[B("Finds every filing", "找出每一项申请"), B("Yes, from official sources", "是，依据官方来源"), B("You research it", "自己研究")], [B("Fills and files the forms", "填写并提交表格"), B("Yes, on your approval", "是，经您确认后"), B("You", "自己")], [B("Renewals", "续期"), B("Tracked on the store plan", "门店套餐内跟踪"), B("You track the dates", "自己跟踪日期")], [B("Price", "价格"), OPT.placetta.cost, OPT.diy.cost]],
+    better: [B("Doing it yourself is better for one simple license with time to spare.", "只有一项简单执照且时间充裕时，自己办理更合适。")] },
+];
+const VS_BIZ = ["coffee-shop", "retail-store", "hair-salon", "nail-salon", "bakery", "importer-ecommerce", "warehouse-3pl"];
+const vsBizGuides = (s: string) => RESTO_CITIES.map(c => findGuide(c, s)).filter((g): g is Guide => !!g && !g.place.partial);
+const VS_BIZ_OK = VS_BIZ.filter(s => guides.some(g => g.biz.slug === s) && vsBizGuides(s).length >= 3);
+const bestPath = (s: string, l: L) => `${base(l)}/compare/${s}.html`;
+const COMPARE_HUB = B("Ways to get licensed, compared", "开店办证方式对比");
+const label = (l: L) => `<p class="fine">${l === "zh" ? "快哉指南。快哉是下列选项之一；下面说明我们如何排名。" : "A Placetta guide. Placetta is one of the options below, and here is how we ranked them."}</p>`;
+const rankTable = (rows: Row[], l: L) => `<div class="tscroll"><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "排名" : "Rank"}</th><th scope="col">${l === "zh" ? "方式" : "Option"}</th><th scope="col">${l === "zh" ? "成本" : "Cost"}</th><th scope="col">${l === "zh" ? "覆盖范围" : "Covers"}</th><th scope="col">${l === "zh" ? "最适合" : "Best for"}</th></tr></thead><tbody>
+${rows.map((r, i) => `<tr><td>${i + 1}</td><th scope="row">${esc(t(r.o.name, l))}</th><td>${esc(t(r.o.cost, l))}</td><td>${esc(t(r.covers, l))}</td><td>${esc(t(r.fit, l))}</td></tr>`).join("\n")}
+</tbody></table></div>`;
+const itemList = (title: string, rows: Row[], l: L) => ({ "@context": "https://schema.org", "@type": "ItemList", name: title, inLanguage: inLang(l), itemListOrder: "https://schema.org/ItemListOrderAscending", numberOfItems: rows.length, itemListElement: rows.map((r, i) => ({ "@type": "ListItem", position: i + 1, name: t(r.o.name, l) })) });
+const linkList = (xs: [string, string][], l: L) => xs.length ? `<section class="more"><h2>${l === "zh" ? "延伸阅读" : "Read next"}</h2><ul class="links">${xs.map(([h, n]) => `<li><a href="${h}">${esc(n)}</a></li>`).join("")}</ul></section>` : "";
+const compareLinks = (cur: string, l: L) => `<section class="more"><h2>${esc(COMPARE_HUB[l])}</h2><ul class="links">${[...BEST.map(b => [b.slug, b.title[l]]), ...VS_ONE.map(v => [v.slug, v.title[l]])].filter(([s]) => s !== cur).slice(0, 8).map(([s, n]) => `<li><a href="${bestPath(s, l)}">${esc(n)}</a></li>`).join("")}<li><a href="/compare.html">${l === "zh" ? "快哉、律师、代办和自己办理一览" : "Placetta, a law firm, an expediter or yourself at a glance"}</a></li></ul></section>`;
+function compareSection(l: L, o: L) {
+  for (const b of BEST) {
+    const title = b.title[l], qa: [string, string][] = b.faq.map(([q, a]) => [q[l], a[l]]);
+    const body = `${hero(title, b.answer[l], [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "快哉自己的排名" : "Placetta's own ranking", l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites"])}
+<div class="cols wrap"><div class="main">
+${label(l)}
+<section><h2>${l === "zh" ? "我们如何排名" : "How we ranked them"}</h2><p>${esc(b.criteria[l])}</p>
+${rankTable(b.rows, l)}
+<p class="fine">${esc(SRC_RATE[l])} ${l === "zh" ? "快哉的价格见" : "Placetta's prices are on"} <a href="/compare.html">${l === "zh" ? "对比页" : "the comparison page"}</a>${l === "zh" ? "。" : "."}</p></section>
+${b.data ? `<section><h2>${esc(b.dataHead![l])}</h2>${b.data(l)}</section>` : ""}
+<section><h2>${l === "zh" ? "什么时候选别的方式" : "When to pick another option"}</h2>${b.other.map(x => `<p>${esc(x[l])}</p>`).join("")}</section>
+${faqHtml(l, qa)}
+${linkList(b.links(l), l)}
+${compareLinks(b.slug, l)}
+${sourcing(l, true)}
+</div></div>`;
+    write(bestPath(b.slug, l), page({ l, path: bestPath(b.slug, l), alt: bestPath(b.slug, o), title, desc: b.answer[l].slice(0, 300), body, kind: "answer",
+      ld: [articleLd({ l, path: bestPath(b.slug, l), title, desc: b.answer[l], forms: b.forms }), itemList(title, b.rows, l), faqLd(l, qa)],
+      crumbs: [[UI.home[l], "/"], [UI.guides[l], base(l) + "/"], [COMPARE_HUB[l], base(l) + "/#compare"], [title, bestPath(b.slug, l)]] }));
+    urls.push({ path: bestPath(b.slug, l), alt: bestPath(b.slug, o), type: "answer" });
+  }
+  for (const v of VS_ONE) {
+    const title = v.title[l];
+    const body = `${hero(title, v.answer[l], [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "快哉自己的对比" : "Placetta's own comparison"])}
+<div class="cols wrap"><div class="main">
+${label(l)}
+<section><h2>${l === "zh" ? `快哉与${t(v.other.name, l)}逐项对比` : `Placetta and ${t(v.other.name, l).toLowerCase()}, point by point`}</h2>
+<div class="tscroll"><table class="lines"><thead><tr><th scope="col"></th><th scope="col">${l === "zh" ? "快哉" : "Placetta"}</th><th scope="col">${esc(t(v.other.name, l))}</th></tr></thead><tbody>
+${v.rows.map(([k, a, c]) => `<tr><th scope="row">${esc(k[l])}</th><td>${esc(t(a, l))}</td><td>${esc(t(c, l))}</td></tr>`).join("\n")}
+</tbody></table></div><p class="fine">${esc(SRC_RATE[l])}</p></section>
+<section><h2>${l === "zh" ? `什么时候${t(v.other.name, l)}更合适` : `When ${t(v.other.name, l).toLowerCase()} is the better choice`}</h2>${v.better.map(x => `<p>${esc(x[l])}</p>`).join("")}</section>
+<section><h2>${l === "zh" ? "以一家餐厅为例" : "A restaurant, for example"}</h2>${cityRows("restaurant", RESTO_CITIES.slice(0, 4), l)}</section>
+${compareLinks(v.slug, l)}
+${sourcing(l, true)}
+</div></div>`;
+    write(bestPath(v.slug, l), page({ l, path: bestPath(v.slug, l), alt: bestPath(v.slug, o), title, desc: v.answer[l].slice(0, 300), body, kind: "answer",
+      ld: [articleLd({ l, path: bestPath(v.slug, l), title, desc: v.answer[l] })],
+      crumbs: [[UI.home[l], "/"], [UI.guides[l], base(l) + "/"], [COMPARE_HUB[l], base(l) + "/#compare"], [title, bestPath(v.slug, l)]] }));
+    urls.push({ path: bestPath(v.slug, l), alt: bestPath(v.slug, o), type: "answer" });
+  }
+  for (const s of VS_BIZ_OK) {
+    const biz = guides.find(g => g.biz.slug === s)!.biz, slug = `ways-to-license-${an(s)}-${s}`;
+    const gs = vsBizGuides(s);
+    const ns = gs.map(g => g.forms.length), lo = Math.min(...ns), hi = Math.max(...ns);
+    const title = l === "zh" ? `开${biz.name.zh}办理执照：快哉、律师、代办还是自己办理` : `Licensing ${an(biz.name.en)} ${biz.name.en}: Placetta, an attorney, an expediter or yourself`;
+    const answer = l === "zh"
+      ? `在快哉覆盖的美国大城市，开${biz.name.zh}需要办理 ${lo} 到 ${hi} 项申请。快哉按地址找出并提交每一项，每项执照获批后收 149 美元；律师平均每小时 378 美元，适合法律问题；许可代办适合需要现场办理的装修；自己办理只需政府规费。`
+      : `${biz.plural.en} in the large US cities Placetta covers make ${lo} to ${hi} filings to open. Placetta finds and files each one for the address at $149 a license when approved; an attorney, at $378 an hour on average, fits legal questions; an expediter fits an in-person build-out; doing it yourself costs only the government fees.`;
+    const rows: Row[] = [
+      { o: OPT.placetta, covers: B("Every filing for the address; renewals on the store plan", "该地址的每一项申请；门店套餐跟踪续期"), fit: B("Opening one or more stores", "开一家或多家门店") },
+      { o: OPT.attorney, covers: B("What you ask for", "您委托的事项"), fit: B("Legal advice, leases and disputes", "法律意见、租约和纠纷") },
+      { o: OPT.expediterQ, covers: B("Usually one city's building permits", "通常是一座城市的建筑许可"), fit: B("An in-person build-out", "需要现场办理的装修") },
+      { o: OPT.diy, covers: B("Only what you find", "只有您自己找到的"), fit: B("One simple license with time to spare", "一项简单执照且时间充裕") }];
+    const body = `${hero(title, answer, [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "快哉自己的对比" : "Placetta's own comparison"])}
+<div class="cols wrap"><div class="main">
+${label(l)}
+<section><h2>${l === "zh" ? "四种方式对比" : "The four ways, compared"}</h2>${rankTable(rows, l)}<p class="fine">${esc(SRC_RATE[l])}</p></section>
+<section><h2>${l === "zh" ? `各城市开${biz.name.zh}需要多少项申请？` : `How many filings does ${an(biz.name.en)} ${biz.name.en} make in each city?`}</h2>${cityRows(s, RESTO_CITIES, l)}</section>
+<section><h2>${l === "zh" ? "什么时候选别的方式" : "When to pick another option"}</h2><p>${l === "zh" ? "需要法律意见或处理纠纷时选律师；需要有人到窗口现场办理装修时选许可代办；只有一项简单执照且时间充裕时，自己办理即可。" : "Pick an attorney for legal advice or a dispute, an expediter when someone must stand at the counter for the build-out, and do it yourself for one simple license with time to spare."}</p></section>
+${linkList([[bizPath(biz, l), l === "zh" ? `各城市${biz.name.zh}指南` : `Guides for ${biz.plural.en.toLowerCase()}, city by city`]], l)}
+${compareLinks(slug, l)}
+${sourcing(l, true)}
+</div></div>`;
+    write(bestPath(slug, l), page({ l, path: bestPath(slug, l), alt: bestPath(slug, o), title, desc: answer.slice(0, 300), body, kind: "answer", ctx: { biz },
+      ld: [articleLd({ l, path: bestPath(slug, l), title, desc: answer, forms: gs.flatMap(g => g.forms) }), itemList(title, rows, l)],
+      crumbs: [[UI.home[l], "/"], [UI.guides[l], base(l) + "/"], [COMPARE_HUB[l], base(l) + "/#compare"], [title, bestPath(slug, l)]] }));
+    urls.push({ path: bestPath(slug, l), alt: bestPath(slug, o), type: "answer" });
+  }
+}
+
 for (const l of ["en", "zh"] as L[]) {
   const o: L = l === "en" ? "zh" : "en";
 
@@ -1097,6 +1371,7 @@ ${regionPanels}</section>
 ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).filter(x => x.hs.length).map(({ sc, hs }) => `<div class="sector" id="sector-${sc.id}"><h3>${esc(sc.name[l])}</h3><ul class="qgrid">${hs.map(x => `<li><a href="${bizPath(x.b, l)}">${esc(x.b.plural[l])}</a></li>`).join("")}</ul></div>`).join("\n")}</section>
 <section class="wrap block" id="by-permit"><h2 class="sec">${l === "zh" ? "按许可类型" : "By kind of permit"}</h2><ul class="qgrid">${permitHubs.map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="by-state"><h2 class="sec">${l === "zh" ? "按美国州" : "By US state"}</h2><ul class="qgrid">${STATE_HUBS.map(c => `<li><a href="${statePath(c, l)}">${esc(US_STATES[c][l])}</a></li>`).join("")}</ul></section>
+<section class="wrap block" id="compare"><h2 class="sec">${esc(COMPARE_HUB[l])}</h2><ul class="qgrid">${[...BEST.map(b => [b.slug, b.title[l]]), ...VS_ONE.map(v => [v.slug, v.title[l]]), ...VS_BIZ_OK.map(s => { const bz = guides.find(g => g.biz.slug === s)!.biz; return [`ways-to-license-${an(s)}-${s}`, l === "zh" ? `开${bz.name.zh}办理执照的四种方式` : `${bz.plural.en}: four ways to get licensed`]; })].map(([s, n]) => `<li><a href="${bestPath(s, l)}">${esc(n)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="answers"><h2 class="sec">${UI.answers[l]}</h2><ul class="qgrid">${ANSWERS.map(a => `<li data-f="${esc((a.q.en + " " + a.q.zh).toLowerCase())}"><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="languages"><h2 class="sec">${l === "zh" ? "其他语言：企业进入美国" : "In other languages: entering the US"}</h2><ul class="qgrid">${WORLD_LANGS.map(x => `<li><a href="${worldHub(x.code)}" hreflang="${x.code}" lang="${x.code}">${esc(x.ui.name)}: ${esc(x.ui.hubTitle)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="forms"><h2 class="sec">${UI.forms[l]}</h2>
@@ -1107,6 +1382,8 @@ ${agencies.map(w => { const fs = FORMS.filter(f => where(f, l) === w); return `<
   write(base(l) + "/", page({ l, path: base(l) + "/", alt: base(o) + "/", title: hubTitle, desc: hubDek, body: hub, ld, kind: "hub", crumbs: [[UI.home[l], "/"], [UI.guides[l], base(l) + "/"]] }));
   urls.push({ path: base(l) + "/", alt: base(o) + "/", type: "hub" });
 }
+
+for (const l of ["en", "zh"] as L[]) compareSection(l, l === "en" ? "zh" : "en");
 
 /* ------------------------------------------------------------ the answers in five more languages (scripts/guides-world.mts)
    A hub and an answer per question in German, French, Greek, Italian and Spanish, for a business from those markets
