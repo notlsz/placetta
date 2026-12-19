@@ -944,3 +944,13 @@
    teas; Activity's four filters wrapped three and one inside their pill, so on a phone they sit two by two. */
 @media (max-width: 400px) { .settings .swatches .sw-item:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
 @media (max-width: 480px) { #set-activity .seg { display: grid; grid-template-columns: max-content max-content; justify-content: start; border-radius: 16px; } }
+
+/* Home's composer, Dec 19, 2026 (the founder: Home at 9.5, after Anthropic, OpenAI and OpenAI's Skydive). On Home the
+   box is the way in, as ChatGPT's and Claude's are: a little taller and rounder, lifted on a soft shadow, and voice first
+   (Skydive's "type or talk"): with nothing typed, the microphone is the one filled button where send will be; the arrow
+   comes back the moment there is something to send. */
+body:has(.page.home.simple-home) .dockbar .c-dock { border-radius: 28px; box-shadow: 0 1px 2px rgba(var(--e), .06), 0 10px 32px -10px rgba(var(--e), .22); }
+body:has(.page.home.simple-home) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown) .sendb { display: none; }
+body:has(.page.home.simple-home) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown) .mic { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; }
+body:has(.page.home.simple-home) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown) .mic:hover { background: #2A2926; }
+body:has(.page.home.simple-home) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown) .mic svg { color: #fff; }
