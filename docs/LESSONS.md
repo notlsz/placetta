@@ -1141,6 +1141,10 @@ check says nothing about CI.
 
 **Rules.**
 - The type check that decides a push is `npx tsc -b`, CI's own command. No other invocation counts.
+- Repeated on 2026-12-19, in one long session: its notes carried `npx tsc --noEmit -p .` forward from an earlier
+  context as "the type check", and two days of work passed it while `tsc -b` held four unused props and a field that
+  doesn't exist. `scripts/push.sh` stopped the push, as it should. A command copied from a summary is checked against
+  this rule before it's trusted; at this repo's root `tsc -p .` checks nothing (its tsconfig only references others).
 - Before a push that touches more than copy, run every command in `.github/workflows/ci.yml`'s app job, not the ones
   that seem related.
 - After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
@@ -14211,3 +14215,34 @@ Why: copy was changed and checked in a screenshot taken after the fonts had load
 Rule: a line in the first screen stays on one line at every width in both fonts, or its box reserves the height it
 will take. After changing first-screen copy, measure the line's height at 375, 768, 1024, 1280 and 1440 in each
 language before pushing; `test:site-links` measures the shift.
+## 2026-12-19: two store tiles side by side sat 2px apart, and the alignment check passed
+
+When Stores became a row of tiles, the second tile sat 2px lower than the first. An old rule written for a stacked list,
+`.store-row + .store-row { margin-top: 2px }`, still applied once the rows became grid cells. `fit-check --align`
+passed, because it compares the items inside one row, not the tops of sibling cards. Only the screenshot showed it.
+
+Rule: when a list becomes a grid, search the CSS for that list's sibling rules (`+`, `~`, `:nth-child`, `:last-child`)
+and reset them under the grid's selector in the same change. Then compare the first line of every card in the
+screenshot at 1280, not only the check's verdict.
+
+## 2026-12-19: Home's voice-first box hid the stop button, so a reply couldn't be stopped from Home
+
+Home's Ask box was made voice first: with nothing typed, the send button hides and the microphone takes its place. The
+rule hid `.sendb` whenever the box was empty, and while Odelia writes, the button in that place is `.sendb.stop`, the
+only way to stop her. The box is empty while she writes, so the stop button was hidden with it. It went live with
+the push of 2026-12-19 and was found the same evening, comparing asking from Home on main and on the branch.
+
+Why: the rule was written for the resting box and never looked at while she was busy. The screenshots and fit checks
+were all taken at rest.
+
+Rules:
+- A rule that hides a control by the box's state names every state that control has: `:not(:has(.sendb.stop))`.
+- A change to the Ask box is looked at three ways before it ships: at rest, typing, and while Odelia writes.
+
+## 2026-12-20: a logo fixed in place kept showing the old file
+What broke: Norrøna's logo on the Customers wall was cropped so it sat centred, under the same file name. The live
+site went on serving the old, off-centre file for a day: the edge caches `/logos/*` for a day and serves it stale for a
+week (`vercel.json`, `/logos/(.*)`), and the founder saw no change.
+Why: a picture's bytes changed and its address didn't.
+Rule: a picture that is already live is never changed in place. A changed logo or image gets a new file name (and its
+row in docs/BRAND-LOGOS.md follows it); the old name is left to expire or removed in the same change.

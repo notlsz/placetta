@@ -21,6 +21,15 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
 **types** from them (`import type`), never values. What the app needs at runtime lives in browser-safe modules such as
 `src/agentCore.ts` (the model loop over Placetta's server, reading one upload).
 
+## Outside hosts the app reaches
+
+The app's Content-Security-Policy (`vercel.json`, the `/app/(.*)` headers) names every host it may reach. Added
+2026-12-19 for the city photos on the Stores map (`src/cityPhoto.ts`): `connect-src https://en.wikipedia.org` (two
+read-only queries for a city's lead picture and its license, made only when that city's card opens, carrying the
+city's name and nothing of the business or the person) and `img-src https://thumb.wikimedia.org
+https://upload.wikimedia.org` (the picture itself). `npm run test:map` checks both are there. Anything new goes the same
+way: the narrowest host, a line here, and a check.
+
 ## The guards
 
 - `vite.config.ts` `serverOnly()` fails `vite build` when the app's module graph reaches a server-only module. Add any

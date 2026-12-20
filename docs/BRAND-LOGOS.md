@@ -138,7 +138,7 @@ header marks were cut out whole; the hash is of the file as kept.
 
 | File | Brand | Source | SHA-256 of the source | How |
 | --- | --- | --- | --- | --- |
-| `/logos/brands/norrona.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black) | `c19d052d6eb5481e525fe4a5eddbba6d6c09fe63c11ed652425598c8160e063c` | brand site |
+| `/logos/brands/norrona-mark.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black, cropped to the mark so it centres; a new name so the edge cache serves the new file) | `0ad990ffbc106eae0420c1af8dd4707b7bd403f3b74236743089a9b6f4ad4744` | brand site |
 | `/logos/brands/mammut.svg` | Mammut | https://www.mammut.com/us/en (header logo, symbol #svg-logo) | `66e720d9e56774a4309a4a21801364f97ff91ae1f76eaa33895c8f15e78be123` | brand site |
 | `/logos/brands/rab.svg` | Rab | https://rab.equipment/us/ (header, inline svg viewBox 0 0 289 77; size attributes removed) | `e011c94baf2a1566d147bae43323841df49cd758cafd32df1b71cc01a350a141` | brand site |
 | `/logos/brands/klattermusen.svg` | Klättermusen | https://www.klattermusen.com/en-us/ (header, inline svg viewBox 0 0 288 56) | `9f4b8f6756eb8a44c41d496fada363835038a736d64f8cd571bc1a739fdcd87d` | brand site |
@@ -155,6 +155,88 @@ header marks were cut out whole; the hash is of the file as kept.
 | `/logos/brands/blackcrows.svg` | Black Crows | https://www.black-crows.com/ (header, svg alt Blackcrows Logo) | `7a76ef6359f335a47f4a55e9b915e797c80c56e05f4f9eca1aab6cbd8d84b1c7` | brand site |
 | `/logos/brands/jottnar.png` | Jöttnar | https://www.jottnar.com/cdn/shop/files/Jottnar_Logo_-_Black_8ef44d7c-dd29-4ea6-891f-01091a504eca.png (width=800) | `ec00bc149ff033a392ece9c7d0b5a8104668238bdaf7a66620ca2b9868969f7e` | brand site |
 | `/logos/brands/filson.svg` | Filson | https://www.filson.com/ (header, inline svg viewBox 0 0 134 32) | `4fa5f3f724531934d4f210780d5d1fac55ba36fcee6a4d4676f9a7dd07d0e8f3` | brand site |
+| `/logos/brands/hilleberg.svg` | Hilleberg | https://hilleberg.com/_nuxt/HillebergLogo-Red-Grn.DIr8HtlL.svg | `cc5e4e31c31895fabd303953d072e8d7b7d4641dc63de395fb4e8dfc345d498e` | brand site |
+| `/logos/brands/msr.svg` | MSR | https://cascadedesigns.com/cdn/shop/files/logo-header-msr.svg (MSR's page on cascadedesigns.com) | `8153b482885b228f70f8081b22adade80a8dd9069d0bec2b6752794fb590f256` | brand site |
+| `/logos/brands/asnes.svg` | Åsnes | https://www.asnes.com/wp-content/uploads/2016/11/logo.svg | `809fb1a7666b4663b1be308deeebd09cd1aa831c3813369623ac18e98e1a3a81` | brand site |
+| `/logos/brands/mountainequipment.png` | Mountain Equipment | https://us.mountain-equipment.com/cdn/shop/files/logo-dark.png (width=600) | `1706de91a21491261a7f5d3aa8b4d3893fccd25d4a2f2678f978f882db8c182f` | brand site |
+| `/logos/brands/scarpa.png` | Scarpa | https://cdn.shopify.com/s/files/1/0900/8827/6350/files/trasparente_marta_bk_R_41912428-3a7b-47f9-abb0-b7ddeb14499b.png (scarpa.com header, width=560) | `3b6f7218417fd2bb162147675ff8f53956170021c9c7d21f42892c379b76c712` | brand site |
+| `/logos/brands/petzl.svg` | Petzl | https://www.petzl.com/on/demandware.static/Sites-Petzl_NA-Site/-/default/dwb365abff/images/logo-baseline.svg | `c493fa0663d49cf65b602fb0bd33b45a960138a4a3c22159b1c57b7fe631cbf2` | brand site |
+| `/logos/brands/grivel.svg` | Grivel | https://grivel.com/ (header, inline svg viewBox 0 0 159 33) | `9385280c54dadeccf0a5151a9c18c2cb3e27adc9f4de4c422bcff6f80ba9d897` | brand site |
+| `/logos/brands/blackdiamond.png` | Black Diamond | https://cdn.shopify.com/s/files/1/0880/2195/8973/files/bdlogo_200x60@2x.png (blackdiamondequipment.com header) | `8174e5998e51d5ce6961b857bb0dfdabadc0af0e077168361506eee7e871e773` | brand site |
+| `/logos/brands/bca.svg` | Backcountry Access | https://backcountryaccess.com/ (header, inline svg viewBox 0 0 455.79 159.79; its white fill removed) | `7b9bf542e80fd6a902eef7baae757e71d490058f99d6d2527c445b8d0e8ee6ca` | brand site |
+| `/logos/brands/ortovox.svg` | Ortovox | https://www.ortovox.com/media/ce/8e/65/1748586330/ortovox-logo.svg | `0460eaf4d2f7ef3a230af6c12988c771ee24da1638039f1a65d8e64f41b2de11` | brand site |
+| `/logos/brands/atomic.svg` | Atomic | https://www.atomic.com/en-us/ (inline svg aria-label Atomic) | `377a9b434c93f850453aa86ae56de687f92a3731aa07ae57272804686f20e2f5` | brand site |
+| `/logos/brands/rossignol.svg` | Rossignol | https://www.rossignol.com/on/demandware.static/Sites-ross-us-Site/-/default/dw95813b82/images/logo.svg | `bc7f647110db4cd4e77472cf222dc801a2597b4ac72ea46ea22da79e645bba55` | brand site |
+| `/logos/brands/fischer.svg` | Fischer | https://www.fischersports.com/ (header, inline svg viewBox 0 0 160 160; its yellow square left out, cropped to the mark) | `61f9f0a8c6ffececbd08b9949be5c8cbbe61aec2d7270f4dd7893a587e9a06c5` | brand site |
+| `/logos/brands/armada.svg` | Armada | https://www.armadasnow.com/cdn/shop/files/Logo.svg | `0821d95a6832220e48a4738128396cddfe9b99eb0df92f518df932c26c2f0421` | brand site |
+| `/logos/brands/k2.svg` | K2 | https://k2snow.com/en-us/ (header, inline svg viewBox 0 0 67 40) | `ce2a7b5741c6f266e1e85fceebb1f6960b6a1b1b1bcc84a362e1d12fdd799b76` | brand site |
+| `/logos/brands/dynastar.svg` | Dynastar | https://www.dynastar-lange.com/on/demandware.static/Sites-dyn-lang-us-Site/-/default/dw11f21282/images/dynastar.svg | `b63b22a5562d47bb135a5d75a8b24cd044d87a1562cda3ac15662ba6e03f8f7b` | brand site |
+| `/logos/brands/atk.png` | ATK | https://atkbindings.com/cdn/shop/files/logo-atk-pr.png (width=800) | `4f1c2a567d105985004b9a5534dd7dc224ef66290aa813980fff351e1d2c8ed2` | brand site |
+| `/logos/brands/dynafit.svg` | Dynafit | https://www.dynafit.com/en-us (header, inline svg viewBox 0 0 60 46; size attributes removed) | `a2523d84403eb877c760cfa092968669af5dbbc255f7cb54a31b92386ca38f40` | brand site |
+| `/logos/brands/unparallel.png` | Unparallel | https://www.unparallelsports.com/wp-content/themes/unparallel-sports/img/header/UP-logo.png (white, inverted on the wall) | `6a5b62bdfe671f100a8a9b89842231879e771a718b93d8d35269e3d1aa97bd8a` | brand site |
+| `/logos/brands/totem.png` | Totem | https://www.totemmt.com/wp-content/uploads/2018/05/TotemLogo.png (white, inverted on the wall) | `ff919743b165e456dab91b563b1034d1426f0a5ecdfeaac42743ed96a94c2f65` | brand site |
+| `/logos/brands/dmm.svg` | DMM | https://dmmwales.com/cdn/shop/files/DMM-Red-Logo-RTM_500x.svg (cropped to the mark) | `25a1c39f92a465953356acf0cec192437e04098c47b157f00e95c02d5a63f908` | brand site |
+| `/logos/brands/aerodyne.png` | Aerodyne Research | https://www.flyaerodyne.com/images/logo.png | `4ec43f5953cfb1db3ea6ba31e7a44a538600c095a363bd26c442176dc5cb397a` | brand site |
+| `/logos/brands/alfa.svg` | Alfa | https://www.alfaoutdoor.com/ (header, inline svg) | `55a5beedac905a8593a705c77025b8b3a918bfea7bfa06ba28f4fcde7a358775` | brand site |
+| `/logos/brands/arva.svg` | Arva | http://www.arva-equipment.com/themes/arva/assets/images/logo-arva-response.svg | `2cd5964d3f3d60f7d3edcb6272729cbfc6716063265697002979aeb050511d45` | brand site |
+| `/logos/brands/baffin.png` | Baffin | https://www.baffin.com/cdn/shop/files/Baffin_logo_DIGITAL-standard.svg?format=png&v=1723667638 | `91a99404878ff699af8ff3e5968d68699c48f436e4b39a29d4d0fa007aec88ea` | brand site |
+| `/logos/brands/blizzard.svg` | Blizzard Tecnica | https://www.blizzard-tecnica.com/assets/blizzard-tecnica/images/bt-logo.svg | `f2a0041fcad3a7318f8f25fc3f29b831faf0c7116a79db9bde50d09f6336f2ff` | brand site |
+| `/logos/brands/blueice.svg` | Blue Ice | https://www.blueice.com/cdn/shop/files/logo-blue-ice-white.svg?height=30&v=1712589042 | `3ee1e4b298a59a448e2801b5f77bcb3d79212432c031426a864a7d83a8c836e4` | brand site |
+| `/logos/brands/bomberski.svg` | Bomber Ski | https://bomberski.com/cdn/shop/files/bomber-logo_380x.svg?v=1703176079 | `140c672ac40327560057e9ffdff1ddbf283e3540c7a98bcf1aa225dfc1870e04` | brand site |
+| `/logos/brands/brynje.png` | Brynje | https://www.brynje.com/Files/Images/Brynje/Logos/Brynje logo_sort.png | `ffb697df366453449107f10e21b15cea9bd74ec28eefd1db4985b4dff471c460` | brand site |
+| `/logos/brands/coldcoldworld.jpg` | Cold Cold World | https://images.squarespace-cdn.com/content/v1/66e60ef7d93c93381f261dd3/3ff90bc7-b6e5-4299-bfa4-e022a8844c2e/logo11a.jpg?format=1500w | `af730d41ca7ee19af22505fd213c1470c8f9ece366553c8de7531834487320d0` | brand site |
+| `/logos/brands/crux.svg` | Crux | https://www.crux.uk.com/ (header, inline svg) | `aa50bfe9b6ee66696955243e08da3b80080ba7aa016a6c76628262f5eafe3d00` | brand site |
+| `/logos/brands/daleofnorway.svg` | Dale of Norway | https://www.daleofnorway.com/dale/logo.svg | `4f3c830c07fc94b8c9c67ed34d2ad23802f96329022660bb04ff7ed71b890a56` | brand site |
+| `/logos/brands/dps.svg` | DPS | https://www.dpsskis.com/cdn/shop/files/dps-logo-black.svg?v=1756502359&width=600 | `b0f0312939dd523ed5ed32d0eafafe4305ef6ade35b22eae33af575341ee0d05` | brand site |
+| `/logos/brands/edelrid.svg` | Edelrid | https://www.edelrid.com/bundles/rrooaarredelridtheme/images/logo-edelrid.svg | `0e25b45a70750711ae69f5ad0793955e3a3055809e19e196bab4696c3f348b15` | brand site |
+| `/logos/brands/featheredfriends.png` | Feathered Friends | https://featheredfriends.com/cdn/shop/files/feathered-friends-seattle-logo-warmth-wherever-you-are.png?v=1613672897&width=500 | `f98153604759bffa9d9b8af324332e61d8b69122692526907ed504e7be391cdc` | brand site |
+| `/logos/brands/ferrino.png` | Ferrino | https://cdn11.bigcommerce.com/s-qv0mwj07qf/images/stencil/original/ferrino-logo_1734355448__10568.original.png | `495a39cfb72dc7c95bf8a01dd89f25d155b84048e02af6495329b52d249db0e0` | brand site |
+| `/logos/brands/fixe.svg` | Fixe | https://www.fixeclimbing.com/img/logo-1780305876.svg | `759a13c5abbb9ea5d7dc99c29af2b441df2086b76e36cfd811dc9edb8fb912e7` | brand site |
+| `/logos/brands/fjellpulken.png` | Fjellpulken | https://fjellpulken.com/cdn/shop/files/Fjellpulken_logo_svart.png?v=1737622451&width=150 | `a1755b67b5b9218a1e567bcfd65e61f4ef8e9d8db2503d838a9694ed2e965695` | brand site |
+| `/logos/brands/holmenkol.png` | Holmenkol | https://b2b.eimermacher.de/media/a8/32/6d/1771333459/holmenkol-logo-weiss.png?ts=1771333461 | `234387db8129854065090cfa098acc6bdcbde6ac690336cf5d4329145906146b` | brand site |
+| `/logos/brands/lange.svg` | Lange | https://www.dynastar-lange.com/on/demandware.static/Sites-dyn-lang-us-Site/-/default/dw11f21282/images/lange.svg | `65852602c3885247b895d0f6debcf6b60f4e619b5ea61207e5f6652c8f589fcd` | brand site |
+| `/logos/brands/leki.svg` | Leki | https://res.cloudinary.com/leki-lenhart-gmbh/image/upload/s--CbelRcJV--/media/60/46/c9/1643711812/logo.svg?_a=BAAHWXH8 | `fc7f92f977309663f72b59dcef09855e11b9336800d89ff12669523127d1b520` | brand site |
+| `/logos/brands/lowa.png` | Lowa | https://d3c2yqbxx52o4l.cloudfront.net/logo/websites/1/266x72_LOWA_Wordmark_Fill_Sky_Blue_RGB.png | `a9b87bd86cc0d85aa65e7813c00c9ef542a8a7f5adf6a328308c86a5dfd4f085` | brand site |
+| `/logos/brands/madshus.svg` | Madshus | https://www.madshus.com/ (header, inline svg) | `6faca8b981e19c52b206414f77441a490d59185b427b3e6a8d673ea416036797` | brand site |
+| `/logos/brands/marker.svg` | Marker | https://www.marker.net/ (header, inline svg) | `5d5ed7a5660b3ec7f8777cdd378c84cdaf8b1c15e3e6a34ee8cbbfd0515f6080` | brand site |
+| `/logos/brands/metolius.svg` | Metolius | https://www.metoliusclimbing.com/cdn/shop/files/logo-metolious-inline-black.svg?v=1757632482 | `97474d870fc749921dddc5a0d49a6cc48e8c5d01e73b78dafd02b1b55ea43261` | brand site |
+| `/logos/brands/movement.png` | Movement | https://movementskis.com/cdn/shop/files/newlogo_horizontal_black.png?v=1780302683&width=600 | `d1faf4815c203bebb0885e80c77da756db19fce4a44f6e99337755ee1b9513fa` | brand site |
+| `/logos/brands/nordica.svg` | Nordica | https://www.nordica.com/assets/images/nordica-collapsed.svg | `ab422b8d55edce3581be8b1f2dcb5280cabfcb74ef5be4909f75b287b0902814` | brand site |
+| `/logos/brands/ocun.png` | Ocún | https://us.ocun.com/cdn/shop/files/ocun-logo.png?v=1746640608&width=284 | `757a0eb19bc6e385b24e2e208423a43711ecec0cb1e965aa7477b8a7d91a5b11` | brand site |
+| `/logos/brands/outdoorresearch.svg` | Outdoor Research | https://cdn.shopify.com/s/files/1/0741/3602/7457/files/footer.svg?v=1687257816 | `a6d58e519dc7969734d48e9c84d09ddb08f44a6590061383a4fd478295b1eaad` | brand site |
+| `/logos/brands/oxess.png` | Oxess | https://oxess.ch/cdn/shop/files/Oxess_Swiss_Snowsport_Logo.png?v=1795097765&width=600 | `27b49a25112c7652b001428e0611e6be7b2e586c459c8bcfaa84f9814270cdb3` | brand site |
+| `/logos/brands/pd.png` | Performance Designs | https://static.wixstatic.com/media/cc1125_eaf8b68b04cc4f1a853faa4b28d5e75e~mv2.png/v1/fill/w_260,h_55,al_c,q_85,usm_0.66_1.00_0.01,enc_avif,quality_auto/cc1125_eaf8b68b04cc4f1a853faa4b28d5e75e~mv2.png | `2d0e46b33ca446a6fff986bd5bc869cbe0abfccb6b9844902cb5f31f01417b17` | brand site |
+| `/logos/brands/phd.png` | PHD | https://www.phdesigns.co.uk/themes/phdesign/img/logo-2.png | `640fe0e6231e2a4eda7f12704b5a974823fffe3dfa187d4a7dd1b7f94163aaf8` | brand site |
+| `/logos/brands/shackleton.svg` | Shackleton | https://shackleton.com/ (header, inline svg) | `db35ca1fa783b80c62bdeac5b01f4880854c26080705998c50a75fce77e7250d` | brand site |
+| `/logos/brands/steger.png` | Steger Mukluks | https://mukluks.com/cdn/shop/files/stegerlogo5.png?v=1721237080&width=600 | `54262114782554cc7dcf800f9a3510f2960d64750af56af82f123a1be66d02dc` | brand site |
+| `/logos/brands/sterlingrope.svg` | Sterling Rope | https://cdn11.bigcommerce.com/s-do2e1jgf0v/stencil/7e8e8ec0-dae1-013f-4b29-2ab5959d1caf/img/sterling/sterling-logo-sprite.svg | `2e581d6bfe28d8436ccc9b49538538de5aafff853013732b49385cc2b2087469` | brand site |
+| `/logos/brands/swix.svg` | Swix | https://www.swixsport.com/ (header, inline svg) | `10baeac047d6dd63aad8a85d1d71dcead2cab942343316e77fd064e94337d7b0` | brand site |
+| `/logos/brands/tendon.svg` | Tendon | https://www.mytendon.com/ (header, inline svg) | `de8f9ba8f5957f9ea62220394611c4aa00fe7523eb076a4ee86eba51a276e014` | brand site |
+| `/logos/brands/toko.svg` | Toko | https://www.toko.ch/typo3conf/ext/toko/Resources/Public/Images/toko-logo.svg | `0842217e032acfb13ea2f09307b9ba8ab294a76f7969b8efd2e21db1690a9461` | brand site |
+| `/logos/brands/tonysuits.png` | TonySuits | https://tsuitprod.wpengine.com/wp-content/uploads/2018/07/tonysuits-logo-black.png | `19bb8a40e18fd52ec6cc1584428dea5c1028f2c42166f68dd672b8ec1c47a01a` | brand site |
+| `/logos/brands/trango.png` | Trango | https://trango.com/cdn/shop/files/Logo_TrangoTowers-ONLY_758e7403-bf14-420a-9ca4-f5ffb496cb4e.png?v=1754682733&width=600 | `561f6eab727328dedd3847d28a867d8e65711aa192004cfd4b56b5def527014f` | brand site |
+| `/logos/brands/volkl.svg` | Völkl | https://volkl.com/ (header, inline svg) | `c50bf37ebb898822f512caaa719fb54a82bde251174defb493d1fb85bc3f3c7d` | brand site |
+| `/logos/brands/westernmountaineering.png` | Western Mountaineering | https://i0.wp.com/www.westernmountaineering.com/wp-content/uploads/2024/02/wm_logo-350x100-1.png?fit=350%2C100&ssl=1 | `e94549dabedac9916f208f6ef402598ad5f6e35d5d2f3b12660d8164d3db80a8` | brand site |
+| `/logos/brands/zai.png` | Zai | https://cdn.prod.website-files.com/6294d94f37324e0a9465d125/6295127aa82f7e847939b5be_zai-logo_freigestellt.png | `bdacd9578a255e8b1622d1947468356a201493d08ba21d85532735bedf2f7c6b` | brand site |
+| `/logos/brands/beal.svg` | Beal | https://www.beal-planet.com/cdn/shop/files/logo-default.svg | `7106ab20d6eb8b23afa9287afb9a0d398363f184d30e0f44ad1946b84699671f` | brand site |
+| `/logos/brands/canadagoose.png` | Canada Goose | https://www.canadagoose.com/cdn/shop/files/logo.png (width=400) | `e841832fa9b386337722c3179e034b7a67eaf7f85564f419f7981d50bbe697f9` | brand site |
+| `/logos/brands/evolv.svg` | Evolv | https://www.evolvsports.com/en-us (header, inline svg viewBox 0 0 147 32) | `2c08adc57c54d02342d33440d9127f5014198c13289a8d199aacca4dc7b74da4` | brand site |
+| `/logos/brands/haglofs.svg` | Haglöfs | https://www.haglofs.com/en (header, inline svg viewBox 0 0 43 54) | `96c01df26a8e1eb2a8f480e98126ebef0990d8ea94d72be411fc779ae339276b` | brand site |
+| `/logos/brands/helsport.png` | Helsport | https://helsport.com/cdn/shop/files/logo-wordmark.png (width=600) | `d68ee2b291517b6492530e1f207eb2f1bd82fdcab39ff2a6e4ccd74366b4801a` | brand site |
+| `/logos/brands/himali.png` | Himali | https://www.himali.com/cdn/shop/files/HIMALI_LOGO_BLACK_a13f0b38-38df-4766-8b4d-7554790427bc.png (width=600) | `9c2691b6631bffea399d23d8174704dc4165b91f11732ee11e5bcb143d47e8b2` | brand site |
+| `/logos/brands/lacrosse.svg` | LaCrosse | https://i.lfi.media/is/content/LaCrosse/lacrosse-logo.svg (lacrossefootwear.com header) | `fc3210a64b41e16f8207c2a2604125e47fedb4ea5cd9e42f18bd703ae4a9b904` | brand site |
+| `/logos/brands/muckboot.svg` | Muck Boot Company | https://muckbootcompany.com/cdn/shop/files/muck_logo_with_padding.svg | `429bb4159b939f44cffebb0d50e759123307294c19b5451ac9b34a77d135207c` | brand site |
+| `/logos/brands/odlo.svg` | Odlo | https://www.odlo.com/images/logo.svg | `17013904e447f2678c6f953c9e9bd2bb459a5ea5b2fb741c058c8ec1a3e6ab07` | brand site |
+| `/logos/brands/primus.png` | Primus | https://primusequipment.com/cdn/shop/files/primus_neon_logo.png (width=800) | `a29cec5fc46e7a57b3dcb1f1486d957c9ed8478a55c4759185bd5d4f8ab999f7` | brand site |
+| `/logos/brands/salewa.svg` | Salewa | https://www.salewa.com/en-us (header, inline svg aria-label Salewa) | `8d3cdac7ad518b8200f1c2589eba82c983caaa646d7a34faa32248c42390e742` | brand site |
+| `/logos/brands/samaya.svg` | Samaya | https://us.samaya-equipment.com/cdn/shop/t/118/assets/samaya-logo.svg | `8e7d6273ac0be78199534e5c4f9d72daf72e498b8bee830da5dc20703154899c` | brand site |
+| `/logos/brands/shred.png` | Shred | https://shredoptics.com/cdn/shop/files/SHRED._0327_final_web_color_variations-02.png (width=800) | `295c40d1e4385f7744e4830219aca2d2c198f8eeb14140d6acd38ea2eb5317b0` | brand site |
+| `/logos/brands/smartwool.svg` | Smartwool | https://www.smartwool.com/cdn/shop/files/smartwool.svg | `2c60dc6c0364df24897318ce00c5a4ade72a820756afdeb9c692531279db9145` | brand site |
+| `/logos/brands/sunpath.png` | Sun Path Products | https://sunpath.com/wp-content/uploads/2024/08/SunPath-badge-logo.png | `8b054f51f9f1b653baf7a75d16d1f7347d2c890c741868ed4efc3f5a46ab9bf0` | brand site |
+| `/logos/brands/vigil.png` | Vigil | https://static.wixstatic.com/media/ac507a_09c12041917b47209d8bbc56b1e489f3~mv2.png (vigil.aero header) | `2a5ed4a7dd1e0fd6f47c93c5a90153dc81b32e19caac8c16b3da25f90cab3e6a` | brand site |
+| `/logos/brands/wildcountry.svg` | Wild Country | https://www.wildcountry.com/en-us (header, inline svg viewBox 0 0 62 60) | `9b047c99a2022611940d6e0ce28821df6cf7d30c07dc0403dc508acc49ed6026` | brand site |
+| `/logos/brands/wintergreen.png` | Wintergreen Northern Wear | https://www.wintergreennorthernwear.com/cdn/shop/files/Logo_website_mainlogo-01_30389320-f203-4b5d-83c9-adec444112b7.png (width=600) | `5ad0f4bc056872c46ced9d4946459690404580a2e70512b49c782a6635e04c00` | brand site |
+| `/logos/brands/goretex.png` | Gore-Tex | https://www.gore-tex.com/sites/default/files/logos/LOGO_GORE-TEX_FLAGSHIP_PRODUCT_BRAND_CONSUMER_COLOR_RGB_EN.png | `afec49a212d7f882e1eb5a3b67a82144c7fc7c35a747f16ce32c045b20daedfb` | brand site |
 
 ## On the wall before 2026-12-06, source not recorded
 

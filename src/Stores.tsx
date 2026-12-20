@@ -31,9 +31,10 @@ import { ChecksSheet, CheckList } from "./Checks";
 import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
+import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
-import { contactSaid, contactSet, type ContactWhat } from "./storeContact";
+import { contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -164,7 +165,11 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
   // the answer at the row's end (Chesky): the next date that matters, a renewal's days left or the opening day
   const when = cert ? (zh ? `证书 ${fmtDay(cert.expires, lang)} 到期` : `Certificate expires ${fmtDay(cert.expires, lang)}`) : s.stage === "opening" && s.projectedOpen ? (zh ? `${fmtDay(s.projectedOpen, lang)} 开业` : `Opens ${fmtDay(s.projectedOpen, lang)}`) : "";
   return (
-    <button type="button" className={"store-row" + (CLASSIC_STORES ? "" : " plain")} onClick={onOpen}>
+    <button type="button" className={"store-row" + (CLASSIC_STORES ? "" : " plain")} onClick={onOpen}
+      // a store can be carried onto the map below and dropped on any city to open one like it there (src/WorldMap.tsx)
+      draggable={!CLASSIC_STORES} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, raw.id); e.dataTransfer.effectAllowed = "copy"; setDragging(raw.id); }} onDragEnd={() => setDragging(null)}
+      // with a finger: hold a third of a second and carry it (src/storeDrag.ts); a tap still opens it, a swipe still scrolls
+      onTouchStart={CLASSIC_STORES ? undefined : e => touchPick(e, raw.id, b(s.name))}>
       {CLASSIC_STORES
         ? <span className="sr-bot" aria-hidden="true"><StoreBot id={raw.id} size={28} label={b(s.name)} busy={bot.open.some(j => j.status === "running")} /></span>
         : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><I.store /></span>}
@@ -326,7 +331,16 @@ function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
       <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
     </form>
   );
-  return (
+  // what a connected app says differently, settled in one tap where the owner looks (docs/AUTONOMY.md item 79)
+  const app = what === "phone" ? s.phoneApp : s.hoursApp;
+  const answer = (choice: "use" | "keep") => {
+    const r = contactAnswer(ws, s.id, what, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    const said = contactSaid(what, r.lines);
+    if (said) say(b(said));
+  };
+  return (<>
     <p className={"sd-line sd-" + what}>
       {on ? <span className="sd-val">{on}</span> : null}
       {on && from ? <small className="sd-from">{b(B(`From ${from}`, `来自 ${from}`))}</small> : null}
@@ -334,7 +348,14 @@ function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
         {on ? b(B("Change", "修改")) : what === "phone" ? b(B("Add the phone", "添加电话")) : b(B("Add opening hours", "添加营业时间"))}
       </button>
     </p>
-  );
+    {app ? (
+      <p className={"sd-line sd-app sd-" + what + "-app"}>
+        <span className="sd-says">{b(B(`${app.source} says ${app.value}`, `${app.source} 显示为 ${app.value}`))}</span>
+        <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("use")}>{b(B("Use this", "用这个"))}</button>
+        <button type="button" className="lnk sd-keep" disabled={busy} aria-label={b(B(`Keep ${on ?? ""}`, `保留 ${on ?? ""}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </p>
+    ) : null}
+  </>);
 }
 
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
@@ -642,6 +663,9 @@ export function Stores() {
   const [check, setCheck] = useState(false);
   const [report, setReport] = useState(false);
   const [sheet, setSheet] = useState<"checks" | "trust" | "q" | "replicate" | null>(null);
+  // a store dropped on the map, or "Open a store here" on a city's card: the copy sheet opens with both filled in
+  const [copy, setCopy] = useState<{ source?: string; place?: string }>({});
+  const copyTo = (source: string | undefined, place: string) => { setCopy({ source, place }); setSheet("replicate"); };
   // Store tools (src/StoreTools.tsx): one list, and every tool opens in the same sheet with the way back to it
   const [tools, setTools] = useState(false);
   const pick = (k: ToolKey) => {
@@ -681,7 +705,7 @@ export function Stores() {
       {sheet === "checks" && <ChecksSheet onClose={() => setSheet(null)} onBack={back} />}
       {sheet === "trust" && <TrustShare onClose={() => setSheet(null)} onBack={back} store={toolStore} />}
       {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} onBack={back} />}
-      {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} onBack={back} />}
+      {sheet === "replicate" && <ReplicateSheet key={`${copy.source}|${copy.place}`} source={copy.source} places={copy.place} onClose={() => { setSheet(null); setCopy({}); }} onBack={copy.place ? undefined : back} />}
       <ReplicaFacts />
       {/* the stores lead and the map follows them (Dec 4): the page opens on what each store needs, and the map, with its
           counts, layers and suppliers, is one scroll down at the size the founder asked for */}
@@ -689,14 +713,16 @@ export function Stores() {
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
-        {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
+        {/* a new location is a paste (the founder, Dec 19): the copy sheet opens on its address box, the store that runs best
+            already picked */}
+        {!CLASSIC_STORES && <button type="button" className="st-next" onClick={() => setSheet("replicate")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "再开一家店？粘贴地址，世界任何地方都行。" : "Opening another location? Paste the address, anywhere in the world."}</span><I.chevR /></button>}
         {/* where each country and city stands, then the map it points into (src/Standing.tsx) */}
         <Standing onOpen={setOpen} />
         {/* the map's own heading, in the same voice as "Where you stand", so its row of numbers opens a section instead of
             floating between two (Dec 7) */}
         <section className="st-map" aria-labelledby="st-map-h">
           <h2 className="sd-h" id="st-map-h">{lang === "zh" ? "地图" : "On the map"}</h2>
-          <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>
+          <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} onCopy={copyTo} /></Suspense></Guard>
         </section>
       </>) : stores.length === 1 ? (
         // one store: its card beside its permits, so the page is the store's own dashboard, not a card in an empty page

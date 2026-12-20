@@ -254,13 +254,32 @@ item in a row on one axis, one focus per screen).
     on that store and, the same moment, on every open form line of that store that held the old value Placetta put
     there (from the app or from Stores), and an empty line that asks for it fills; a line someone typed, another
     number, a filing and an owner's cell are never touched (src/storeContact.ts contactSet, Store.phoneFrom/hoursFrom).)
-78. A correction said to Odelia does the same: update_store (src/live.ts) takes no phone or hours, so "our number is
-    now (718) 555-0142" in the chat still ends in a question or a form-by-form fix. Give update_store phone and hours
-    that go through contactSet, so a chat correction reaches the store and every open line in one call, audited.
-79. The app and the record disagree, one tap on the store's page: a phone or hours that a connected app says
-    differently from the record is a question Odelia asks (factLines "Ask which is right"). Show it on the store's
-    page under that line instead ("Square says (718) 555-0100", Use this / Keep), so the owner answers in one tap
-    where they look and contactSet carries it to the forms; the chat question goes once it's shown there.
+78. (Done 2026-12-19 21:00 UTC: update_store takes phone and hours ("our number is now (718) 555-0142", "we open at 9
+    now"), cleaned and applied through contactSet, so the store and every open line that held the old value or asked
+    for it change in one call, audited as Odelia's, and the tool hands her which forms now carry it; a phone with a
+    move is refused, since the move waits for a confirmation. The app-versus-record question (factLines) now tells
+    her to settle it the same way.)
+79. (Done 2026-12-20 01:00 UTC: a phone or hours a connected app says differently from the store's record waits under
+    that line on the store's page, "Square says (408) 555-0199", with Use this and Keep (src/storeContact.ts
+    contactAnswer, src/connectorFacts.ts placeFills' shown); Use this reaches the store and its open forms through
+    contactSet, Keep remembers that value so it isn't raised again, and Odelia no longer asks it in the chat. Remainder,
+    now item 82: the address the same way.)
+80. (Done 2026-12-20 05:00 UTC: add_store takes phone and hours, checked by contactClean before anything is added (words
+    for a phone add no store), set through contactSet as Odelia's line with no app beside them, so the form made for the
+    store next takes them from Stores; the same store said again sets them on it as update_store would.)
+81. A phone remembered as a business fact: "remember our phone is ..." saves a Phone fact (remember) that no store
+    holds, so a one-store business's forms keep the app's old number. With one store, send a Phone or Hours remember
+    through contactSet as well; with several, ask which store in the one question.
+82. An address an app says differently, on the store's page too: a store_address "check" (connectorFacts placeFacts)
+    is still a chat question, and it matters more than a phone, since a license carries the premises. Show it under the
+    address the same way (Use this and Keep), but Use this must not move a filed or approved license's address: only
+    the store and its open forms' premises lines, with the filed ones named as needing an amendment.
+83. The app's own phone and hours with a new store it proposes: a connected location that matches no store is offered
+    as add_store with its name and address only (connectorFacts placeFacts, new_store), so its phone and hours wait for
+    the next read to fill them. Carry them in the proposal, kept with the app's name beside them (phoneFrom, hoursFrom),
+    not as the owner's words, so the store's page says "From Square" from its first moment.
+84. Seats with a new store: "add our Astoria store, it seats 60" is still two calls (add_store, then update_store
+    seats). Give add_store seats, checked the same way, so the place of assembly step (seatsStep) lands with the store.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -417,6 +436,43 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-20 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: a new store's phone and hours said with it go on
+  it in the same call (item 80; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page that opens).
+  Before, add_store took neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call
+  (update_store) or the number waited until a form asked the owner for it; now add_store takes phone and hours, checks
+  them before anything is added, sets them through contactSet as Odelia's (no app beside them, one audit line each),
+  and the form made for the store next takes them from Stores (2 calls to 1, and 1 form question to 0 when the model
+  skipped the second call). Tests: 6 in agent-test.ts, which fail without the change. Score 9.5: one create call that
+  checks before it writes and says what it saved, as the named agents' create tools do; added items 83 and 84 (the app's own values on a
+  store it proposes, and seats with a new store).
+- 2026-12-20 01:00 UTC (Dec 19 8pm, Eastern), autonomy builder: what a connected app says differently about a store's
+  phone or hours is answered in one tap on the store's page (item 79; no open owner asks, the feedback query read 0
+  rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens; 76 waits on a page that
+  opens). Before, Square's or Google's other number was a question Odelia asked in the chat, only when someone asked
+  her to read the apps; when an app connected by itself the disagreement was shown nowhere (1 chat question and
+  answer, then update_store). Now the read puts it under that line on the store's page, "Google Business Profile says
+  +1 408-555-0199", Use this and Keep: Use this sets it with the app beside it and fills every open form line that
+  held the old value or asked for it (in the test store, the empty phone line on the employer payroll registration),
+  Keep leaves the record and remembers that value so the same one is never raised again, a value the owner types
+  answers it too, and Odelia is told it's on the page and not to ask (0 chat questions, 1 tap). 15 new checks in
+  test:agent's connected apps part fail without it; two new fit-check states (store-detail-app-says, -answered,
+  skipped on the plain sample, run on a sample with both lines): 0 offenders at 375, 768 and 1280, --align 0. No
+  agency fact is involved. Score 9.5 against Sierra's and Decagon's in-place record conflicts and Lindy's one-tap
+  suggestions: the conflict is shown where the owner looks, with its source, settled in one tap, and remembered; the
+  address the same way is item 82.
+- 2026-12-19 21:00 UTC (Dec 19 4pm, Eastern), autonomy builder: a store's phone or hours said to Odelia reaches the
+  store and its open forms in one call (item 78; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16 and 17 still wait on the founder, a key or a page that opens; 35's San José part and 76 wait on a page that
+  opens). Before, update_store took no phone or hours, so "our number is now (718) 555-0142" in the chat ended in a
+  question or a fix on each open form's line (1 call per open form, plus the store's page by hand, 3 in the test
+  store), and the app-versus-record question had no tool to settle it. Now update_store takes phone and hours through
+  contactSet, the same correction as the store's page: the store, and every open line that held the old value
+  Placetta put there or asked for it, in one call, audited as Odelia's, and the tool hands her which forms carry it
+  (1 call). A line someone typed and anything filed stay; words for a phone and a phone with a move are refused.
+  6 new checks in test:agent fail without it; no screen touched, no agency fact involved. Score 9.5 against Sierra's
+  and Decagon's record updates from the conversation: one sentence from the owner changes the record and every draft
+  that used it, said back with what moved; a new store's phone in add_store is item 80, a remembered phone is 81.
 - 2026-12-19 17:00 UTC (Dec 19 noon, Eastern), autonomy builder: a store's phone and hours on its page, corrected in
   place and carried to its forms (item 77; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page
   that opens; 35's San José part and 76 wait on a page that opens). Before, the phone and hours an app filled (Square,

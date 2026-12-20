@@ -4,7 +4,7 @@
 import { B } from "../src/bi";
 import { addrKey, companyFacts, factLines, placeFacts, placeFills, samePlace, storeLines } from "../src/connectorFacts";
 import { placesDue, placesOnto } from "../src/placesOnConnect";
-import { contactClean, contactSaid, contactSet } from "../src/storeContact";
+import { contactAnswer, contactClean, contactSaid, contactSet } from "../src/storeContact";
 import type { Workspace } from "../src/model";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
@@ -93,6 +93,29 @@ function placeFillsTests(ok: Ok, eq: Eq) {
   eq([sjh[0].value, sjh[1].value], ["", "MON 09:00-21:00"], "San Jose: the disputed phone fills no line; the hours do");
   ok(factLines(facts).some(l => /San Jose/.test(l) && /408-555-0123/.test(l) && /\(408\) 555-0199/.test(l) && /Ask which/.test(l)), "and the disputed phone is the one question left", factLines(facts));
   eq(filled.filter(x => x.what === "line").length, 4, "four lines filled in all");
+  // what the app says differently waits on the store's page, under that line, for one tap (docs/AUTONOMY.md item 79)
+  eq(sj.phoneApp, { value: "+1 408-555-0123", source: "Square" }, "Square's other number is put beside San Jose's own, for the owner to settle on its page");
+  eq([fl.phoneApp, fl.hoursApp, sj.hoursApp], [undefined, undefined, undefined], "nothing waits where the app filled or agreed");
+  eq(placeFills(w, facts).shown, [{ store: "San Jose", what: "phone", value: "+1 408-555-0123", source: "Square" }], "and the read says what it put there");
+  const paged = factLines(facts, ws).find(l => /San Jose/.test(l))!;
+  ok(/already on the store's page/.test(paged) && /don't ask in the chat/.test(paged) && !/Ask which is right/.test(paged), "so Odelia doesn't ask it in the chat; she says it's waiting there", paged);
+  const used = contactAnswer(ws, "sj", "phone", "use"), usj = used.ws.stores!.find(s => s.id === "sj")!;
+  eq([used.ok, usj.phone, usj.phoneFrom, usj.phoneApp], [true, "+1 408-555-0123", "Square", undefined], "Use this: the store takes Square's number, says it came from Square, and the line goes");
+  eq([used.ws.apps.find(a => a.id === "sj-health")!.fields[0].value, used.lines.map(l => l.application)], ["+1 408-555-0123", ["sj-health"]], "and its open health permit's empty phone line takes it the same moment");
+  eq([used.ws.audit[0].actor, used.ws.audit[0].action.en], ["you", "Changed the phone"], "one line in the audit trail, as the owner's");
+  const kept = contactAnswer(ws, "sj", "phone", "keep"), ksj = kept.ws.stores!.find(s => s.id === "sj")!;
+  eq([kept.ok, ksj.phone, ksj.phoneApp, kept.ws.apps.find(a => a.id === "sj-health")!.fields[0].value], [true, "(408) 555-0199", undefined, ""], "Keep: the record stays, the line goes, no form changes");
+  eq([kept.ws.audit[0].action.en, kept.ws.audit[0].detail?.en], ["Kept the phone", "(408) 555-0199; Square says +1 408-555-0123"], "and the audit trail says what was kept over what");
+  const again = placeFills(kept.ws, placeFacts(kept.ws, places));
+  eq([again.ws.stores!.find(s => s.id === "sj")!.phoneApp, again.shown.length, factLines(placeFacts(kept.ws, places), kept.ws).some(l => /San Jose/.test(l) && /phone/.test(l))], [undefined, 0, false], "read again, the number they kept the record over isn't raised on the page or in the chat");
+  const newer = placeFills(kept.ws, placeFacts(kept.ws, [places[0], { ...places[1], phone: "+1 408-555-0177" }]));
+  eq(newer.ws.stores!.find(s => s.id === "sj")!.phoneApp, { value: "+1 408-555-0177", source: "Square" }, "a different number from Square later is raised again");
+  const agree = placeFills(ws, placeFacts(ws, [places[0], { ...places[1], phone: "(408) 555-0199" }]));
+  eq(agree.ws.stores!.find(s => s.id === "sj")!.phoneApp, undefined, "and when Square comes to agree with the record, the line goes by itself");
+  const typedOver = contactSet(ws, "sj", "phone", "(408) 555-0111");
+  eq(typedOver.ws.stores!.find(s => s.id === "sj")!.phoneApp, undefined, "a number the owner types answers it too");
+  eq([contactAnswer(ws, "fl", "phone", "use").ok, contactAnswer(ws, "fl", "phone", "use").ws === ws], [false, true], "with nothing waiting, a tap changes nothing");
+
   eq(placeFills(ws, placeFacts(ws, places)).filled.length, 0, "read again, nothing more to fill");
 
   // an application made later takes the store's phone and hours from the record

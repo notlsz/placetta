@@ -4081,7 +4081,61 @@ async function seatsArrive() {
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");
 }
+// A new store's phone and hours in the same breath (docs/AUTONOMY.md item 80, 2026-12-20): add_store takes them, so the
+// store holds them from its first moment and the form made for it next takes them from Stores, with no second call.
+async function contactOnAdd() {
+  console.log("\n# A new store's phone and hours in the same breath: add_store keeps them, its forms take them");
+  const r = await agent({ ws: workspace({ stores: [], apps: [] }), prompt: "Add our Astoria store at 31-01 Broadway, (718) 555-0199, open 11 to 10 every day.", script: [
+    () => ask(["add_store", { name: "Astoria, Broadway", address: "31-01 Broadway", city: "Astoria", state: "NY", phone: "call us", hours: "Daily 11:00-22:00" }],
+      ["add_store", { name: "Astoria, Broadway", address: "31-01 Broadway", city: "Astoria", state: "NY", phone: "(718) 555-0199", hours: "Daily 11:00-22:00" }]),
+    c => ask(["prepare_application", { name: "Sidewalk cafe license", agency: "NYC Department of Consumer and Worker Protection", level: "city", agency_url: "https://www.nyc.gov/dcwp", store_id: c.out("add_store").store_id }]),
+    () => ask(["add_store", { name: "Astoria, Broadway", address: "31-01 Broadway", city: "Astoria", state: "NY", hours: "Daily 10:00-22:00" }]),
+    () => say("Added the Astoria store with its number and hours."),
+  ] });
+  const [bad, good, again] = callNamed(r, "add_store");
+  ok(!bad.ok && /Nothing was added/.test(bad.out) && r.w.stores!.length === 1, "words for a phone add no store at all", bad.out);
+  const st = r.w.stores![0];
+  ok(good.ok && st.phone === "(718) 555-0199" && st.phoneFrom === undefined && st.hours === "Daily 10:00-22:00" && st.hoursFrom === undefined, "the phone and hours said with the store are on it, with no app beside them", { st, out: good.parsed });
+  ok(good.parsed?.phone === "(718) 555-0199" && good.parsed?.hours === "Daily 11:00-22:00", "the tool hands back what it saved", good.parsed);
+  const fse = r.w.apps.find(a => st.apps!.includes(a.id));
+  const phoneLine = fse?.fields.find(f => /phone/i.test(f.label.en) && f.value === "(718) 555-0199");
+  ok(!!phoneLine && phoneLine.from?.en === "From Stores", "the form made for it next takes the phone from Stores", fse?.fields.filter(f => /phone|hours/i.test(f.label.en)));
+  ok(again.ok && again.parsed?.already_there === true && r.w.stores!.length === 1, "the same store again with new hours: no second store, the hours change on it", again.parsed);
+  ok(r.w.audit.some(a => a.actor === "agent" && a.action.en === "Set the phone") && r.w.audit.some(a => a.actor === "agent" && a.action.en === "Changed the hours"), "each is a line in the audit trail, as Odelia's");
+}
+// A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
+// correction reaches the store and every open line that held the old one, in one call, as the store's page does.
+async function contactByChat() {
+  console.log("\n# A phone or hours said in the chat: update_store carries it to the store and its open forms");
+  const fl = { id: "fl", name: same("Flushing, Main St"), address: "136-20 Roosevelt Ave, Flushing, NY 11354", stage: "opening" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 },
+    apps: ["health", "sign", "filed"], phone: "+1 718-555-0100", phoneFrom: "Square", hours: "MON 10:00-22:00", hoursFrom: "Square" };
+  const ln = (id: string, en: string, value = "", from?: string) => ({ id, label: same(en), value, ...(from ? { from: B(from, from) } : {}) });
+  const one = workspace({ stores: [fl], apps: [
+    app("health", "draft", { fields: [ln("p", "Business telephone", "+1 718-555-0100", "From Square"), ln("h", "Days and hours of operation", "MON 10:00-22:00", "From Square")] }),
+    app("sign", "draft", { fields: [ln("p", "Business phone", "+1 718-555-0100")] }),
+    app("filed", "filing", { fields: [ln("p", "Telephone", "+1 718-555-0100", "From Square")] }),
+  ] });
+  const r = await agent({ ws: one, prompt: "Our number is now (718) 555-0142 and we open at 9 now.", script: [
+    () => ask(["update_store", { store_id: "fl", phone: "(718) 555-0142", hours: "MON 09:00-22:00" }]),
+    () => say("Changed, and the health permit has the new number and hours."),
+  ] });
+  const up = callNamed(r, "update_store")[0], st = r.w.stores!.find(s => s.id === "fl")!;
+  const v = (a: string, f = "p") => r.w.apps.find(x => x.id === a)!.fields.find(x => x.id === f)!.value;
+  ok(up.ok && st.phone === "(718) 555-0142" && st.phoneFrom === undefined && st.hours === "MON 09:00-22:00" && st.hoursFrom === undefined, "the chat's phone and hours go on the store, with no app beside them", { st, out: up.out });
+  ok(v("health") === "(718) 555-0142" && v("health", "h") === "MON 09:00-22:00", "the open form's lines that held Square's phone and hours now hold the new ones");
+  ok(v("sign") === "+1 718-555-0100" && v("filed") === "+1 718-555-0100", "a line someone typed and a filing stay as they were");
+  ok(/The new phone is on .+ too\./.test(String(up.parsed?.say)) && (up.parsed?.applications_changed as string[] | undefined)?.length === 1, "the tool says which forms carry it, for her to say", up.parsed);
+  ok(r.w.audit.filter(a => a.actor === "agent" && /^Changed the (phone|hours)$/.test(a.action.en)).length === 2, "two lines in the audit trail, as Odelia's");
+  const bad = await agent({ ws: one, prompt: "Our number is call us.", script: [
+    () => ask(["update_store", { store_id: "fl", phone: "call us" }], ["update_store", { store_id: "fl", phone: "(718) 555-0142", city: "Irvine", state: "CA" }]),
+    () => say("That isn't a number I can save."),
+  ] });
+  const [b1, b2] = callNamed(bad, "update_store");
+  ok(!b1.ok && !b2.ok && bad.w.stores![0].phone === "+1 718-555-0100" && !bad.w.approvals.some(a => a.kind === "change"), "words for a phone, and a phone with a move, change nothing", [b1.out, b2.out]);
+}
 await seatsArrive();
+await contactByChat();
+await contactOnAdd();
 await spending();
 await addresses();
 appealRules();

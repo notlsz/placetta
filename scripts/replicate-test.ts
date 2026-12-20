@@ -57,6 +57,22 @@ export function replicateTests(ok: Ok, eq: Eq) {
   eq(parseTargets("达拉斯、多伦多").places, ["Dallas, TX", "Toronto, Canada"], "Chinese place names too");
   ok(parseTargets("Fremont").unknown[0] === "Fremont", "a city the library can't place is said, not guessed");
 
+  // the places, as the owner pastes them (Dec 19: "as easy as copy and paste"): one a line, street addresses, anywhere
+  {
+    const pasted = parseTargets("123 Main St, Dallas, TX 75201\n88 Queen St W, Toronto, ON M5H 2N2\nCalle Gran Vía 1, 28013 Madrid, Spain\nCalle de Serrano 41, 28001 Madrid, Spain\n台北市信义区松高路11号\nNo. 5 Admiralty Way, Lekki, Lagos, Nigeria\nReykjavík\nParis, France");
+    eq(pasted.places, ["Dallas, TX", "Toronto, Canada", "Madrid, Spain", "Calle de Serrano 41, Madrid, Spain", "台北, Taiwan", "Lagos, Nigeria", "Reykjavík, Iceland", "Paris, France"], "a pasted list: one location a line, from five continents, a second Madrid address its own location");
+    eq(pasted.unknown, [], "nothing in the pasted list goes unplaced");
+    ok(pasted.addresses["Dallas, TX"] === "123 Main St, Dallas, TX 75201" && pasted.addresses["台北, Taiwan"] === "台北市信义区松高路11号" && pasted.addresses["Calle de Serrano 41, Madrid, Spain"] === "Calle de Serrano 41, 28001 Madrid, Spain", "each pasted street address comes back as that location's address", pasted.addresses);
+    ok(!pasted.addresses["Reykjavík, Iceland"] && !pasted.addresses["Paris, France"], "a city alone is no address");
+    eq(parseTargets("Paris, France").places, ["Paris, France"], "\"Paris, France\" is Paris, not all of France");
+    eq(parseTargets("Washington, DC\nPortland, ME\nKansas City, MO 64105").places, ["Washington, DC", "Portland, ME", "Kansas City, MO"], "a city and its state's code is one place, even a city named for a state");
+    eq(parseTargets("Dallas; Houston; Austin").places, ["Dallas, TX", "Houston, TX", "Austin, TX"], "a US city alone on its line reads as it always has (Houston, not all of Texas)");
+    eq(parseTargets("Springfield\nFremont").unknown, ["Springfield", "Fremont"], "a US city with no state is still said, not guessed, in a paste");
+    const rep = replicate(w, "sanjose", pasted.places, { today: "2026-12-19", facts: Object.fromEntries(Object.entries(pasted.addresses).map(([k, v]) => [k, { address: v }])) });
+    eq(rep.targets.length, 8, "every pasted location gets a plan");
+    ok(rep.targets.find(t => t.place === "Calle de Serrano 41, Madrid, Spain")?.label.en === "Calle de Serrano 41, Madrid, Spain", "the second Madrid location is known by its street");
+  }
+
   console.log("\n# Dallas: Texas's and Dallas's own steps, nothing Californian");
   const r = replicate(w, "sanjose", ["Dallas, TX", "Toronto, Canada", "Fremont, CA"], { today: TODAY })!;
   const [dal, tor, fre] = r.targets;

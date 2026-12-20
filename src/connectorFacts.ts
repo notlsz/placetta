@@ -147,9 +147,24 @@ export type Filled = { store: string; what: "phone" | "hours" | "live music" | "
  *  approval changes. A location that matches no store is left as a question too: a warehouse or a closed shop in the
  *  point of sale isn't a store that needs licenses. With one store, the business's applications that belong to no store
  *  (its company filings) are that store's too. Pure. */
-export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled: Filled[] } {
+export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled: Filled[]; shown: Shown[] } {
   const filled: Filled[] = [];
-  const stores = (w.stores ?? []).map(st => {
+  const shown: Shown[] = [];
+  const stores = (w.stores ?? []).map(st0 => {
+    // what the app says differently is put beside the store's own value, for the owner to settle on the store's page
+    // (item 79); what now matches, or is no longer said, takes it away
+    let st = st0;
+    for (const what of ["phone", "hours"] as const) {
+      const k = what === "phone" ? "store_phone" : "store_hours", slot = what === "phone" ? "phoneApp" : "hoursApp";
+      const said = facts.filter(f => f.kind === k && f.store?.id === st.id);
+      const chk = said.find(f => f.status === "check" && !(st.contactKept ?? []).includes(keptKey(what, f.source, f.value)));
+      const cur = st[slot];
+      if (chk) {
+        if (!cur || cur.value !== chk.value || cur.source !== chk.source) { st = { ...st, [slot]: { value: chk.value, source: chk.source } }; shown.push({ store: st.name.en, what, value: chk.value, source: chk.source }); }
+      } else if (cur && said.some(f => f.source === cur.source)) {
+        const { [slot]: _gone, ...rest } = st; st = rest as typeof st;
+      }
+    }
     const ph = facts.find(f => f.kind === "store_phone" && f.store?.id === st.id && f.status === "fill");
     const hr = facts.find(f => f.kind === "store_hours" && f.store?.id === st.id && f.status === "fill");
     if (ph) filled.push({ store: st.name.en, what: "phone", value: ph.value, source: ph.source });
@@ -159,7 +174,14 @@ export function placeFills(w: Workspace, facts: Fact[]): { ws: Workspace; filled
     return ph || hr || sh ? { ...st, ...(ph ? { phone: ph.value, phoneFrom: ph.source } : {}), ...(hr ? { hours: hr.value, hoursFrom: hr.source } : {}), ...(sh ? { liveMusic: sh.source } : {}) } : st;
   });
   const next = storeLines({ ...w, stores: w.stores ? stores : w.stores }, undefined, facts, true);
-  return { ws: next.ws, filled: [...filled, ...next.filled] };
+  return { ws: next.ws, filled: [...filled, ...next.filled], shown };
+}
+
+/** A phone or hours an app says differently, now shown on the store's page for the owner to settle (item 79). */
+export type Shown = { store: string; what: "phone" | "hours"; value: string; source: string };
+/** The key of an app value the owner kept the record over: the same number written two ways is one key. */
+export function keptKey(what: "phone" | "hours", source: string, value: string): string {
+  return `${what}:${source}:${what === "phone" ? value.replace(/\D/g, "").slice(-10) : value.trim().slice(0, 120)}`;
 }
 
 /** Each empty line on an open application that asks for its store's phone, hours or address, filled from the store
@@ -222,12 +244,19 @@ export function companyFacts(w: Pick<Workspace, "entities">, c: CompanyRecord): 
   return [{ kind: "legal_name", value: legal, quote, source: c.source, status: "check", record: ents.map(e => e.name).join("; ").slice(0, 200) }];
 }
 
-/** One line for Odelia per fact that needs a person: what the app says, what the record says, with the quote. */
-export function factLines(facts: Fact[]): string[] {
+/** One line for Odelia per fact that needs a person: what the app says, what the record says, with the quote. Given the
+ *  workspace, a phone or hours already on the store's page with Use this and Keep (placeFills, item 79) is said once as
+ *  there, not asked, and one the owner kept the record over is left out. */
+export function factLines(facts: Fact[], w?: Pick<Workspace, "stores">): string[] {
+  const storeOf = (f: Fact) => (w?.stores ?? []).find(s => s.id === f.store?.id);
+  const kept = (f: Fact) => (f.kind === "store_phone" || f.kind === "store_hours") && f.status === "check" && !!storeOf(f)?.contactKept?.includes(keptKey(f.kind === "store_phone" ? "phone" : "hours", f.source, f.value));
+  const onPage = (f: Fact) => { const p = f.kind === "store_phone" ? storeOf(f)?.phoneApp : f.kind === "store_hours" ? storeOf(f)?.hoursApp : undefined; return !!p && p.value === f.value && p.source === f.source; };
+  facts = facts.filter(f => !kept(f));
   // a phone or hours the record had no place for is filled by placeFills, not asked
   return facts.filter(f => f.status !== "matches" && !(f.status === "fill" && (f.kind === "store_phone" || f.kind === "store_hours" || f.kind === "store_shows"))).slice(0, 20).map(f => {
     const where = f.store ? ` (${f.store.name})` : "";
-    if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours")) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". Ask which is right; the record stays as it is until they say.`;
+    if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours") && onPage(f)) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". This is already on the store's page under its ${f.kind === "store_phone" ? "phone" : "hours"}, with Use this and Keep: don't ask in the chat. Say once, in a short clause, that it's waiting there; if they answer you anyway, set the one they choose with update_store's ${f.kind === "store_phone" ? "phone" : "hours"}.`;
+    if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours")) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". Ask which is right; the record stays as it is until they say, then set the one they choose with update_store's ${f.kind === "store_phone" ? "phone" : "hours"} (it reaches every open form's line too).`;
     if (f.kind === "new_store") return `${f.source} has a location Placetta doesn't: ${f.value}. Quote: "${f.quote}". Offer to add it as a store.`;
     if (f.status === "check" && f.kind === "store_address") return `${f.source} lists ${f.store?.name ?? "a store"} at ${f.value}${f.record ? `, the store record says ${f.record}` : ""}${f.affects?.length ? `; these application lines say something else: ${f.affects.map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}` : ""}. Quote: "${f.quote}". Ask which is right before anything is filed; a license must carry the store's real address.`;
     if (f.status === "check" && f.kind === "legal_name") return `${f.source} names the company ${f.value}; the entity on file is ${f.record}. Quote: "${f.quote}". Ask which is the legal name on the formation documents before filing under either.`;

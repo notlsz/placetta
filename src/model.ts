@@ -225,6 +225,13 @@ export type Store = {
    *  the owner typed it there (src/storeContact.ts contactSet). */
   phoneFrom?: string;
   hoursFrom?: string;
+  /** What a connected app says that differs from the phone or hours above (src/connectorFacts.ts placeFills, a "check"):
+   *  shown under that line on the store's page with Use this and Keep, so the owner settles it in one tap there
+   *  (src/storeContact.ts contactAnswer, docs/AUTONOMY.md item 79). Never put on the store's forms until they choose. */
+  phoneApp?: { value: string; source: string };
+  hoursApp?: { value: string; source: string };
+  /** The app values the owner kept the record over ("phone:Square:7185550100"), so the same one isn't raised again. */
+  contactKept?: string[];
   stage: "open" | "opening";
   /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
    *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */

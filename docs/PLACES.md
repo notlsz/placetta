@@ -30,6 +30,42 @@ does. Not used: `country-state-city` (GPL-3.0, would bind the code) and `@countr
 database). GeoNames' own download site (download.geonames.org) refused this environment, so the data came from the
 npm registry, where the same GeoNames files are published as packages.
 
+## The map's cities
+
+Added 2026-12-19, for the Stores map (the founder: "drag and drop store to a new city, country to replicate just as
+simply on the map. see insights, details for any city on earth"). `public/data/map-cities-v1.json` (641 KB, about
+260 KB gzipped), served at `/app/data/map-cities-v1.json`: 15,738 places, every one of 40,000 people or more and every
+capital and first-level seat, each with its country, its US state, its point to two decimals, its people in
+thousands and its time zone (for the card's local time; the currency is the country's own, from `allCountries.ts`). Built by `scripts/places/build-map-cities.mjs` from GeoNames' cities15000 (CC BY 4.0), downloaded from
+download.geonames.org on 2026-12-19 (it answered this time). The map fetches it the first time it is touched; it is in
+no bundle and not on Odelia's server. The map's own Sources line credits GeoNames.
+
+A tap on a country the map is showing, or a store dropped on the map, lands on the nearest of these cities within
+400 km (a big city a little farther wins over a village at the tap). Its card shows its people, how far the nearest
+store is, the time there and the money it's paid in, and what a store like the owner's would take there, planned the
+way a copy is (`src/replicate.ts`). Rent and foot traffic are not in it: no open source holds them for every city, so
+the card's Ask Odelia asks her to look them up with the source and date of every number, never to estimate them.
+
+## States and provinces on the map
+
+Added 2026-12-19 (the founder: "make each 50 state show clear borders in usa, province show in other countries like
+china when clicked"). `public/data/admin1/<ISO>.json`, one file per country (241 of them, 3.1 MB in all, the US 58 KB,
+China 51 KB), fetched only when that country is opened on the Stores map and drawn as thin ink lines over it. A tapped
+city's card names the state or province it is in. Built by `scripts/places/build-provinces.mjs` from Natural Earth's
+admin-1 states and provinces at 1:10m (public domain), simplified to about 1/800 of the country's span and rounded to
+0.01 degrees; the outer rings are wound clockwise for d3-geo. Natural Earth draws disputed lines one way; the map is for
+orientation, as its own footnote says.
+
+## A city's photo
+
+Added 2026-12-19 (the founder: "add photos for different cities too, high resolution ones"). The city card on the
+Stores map shows the lead picture of the city's English Wikipedia article (`src/cityPhoto.ts`), 960 pixels wide with
+1.5x and 2x versions for sharp screens. The founder asked for copyright-free photos with no credit under them, so only a
+file on Wikimedia Commons in the public domain or under CC0 is shown (neither asks for a credit); a CC BY or CC BY-SA
+photo, which would need its author named, is passed over, as are an article that isn't about the city, a drawing and a
+map. Many cities lead with a CC BY-SA photo and so have none: no photo is better than a wrong or uncredited one. Wikipedia can't be reached
+from mainland China, so the card has none there. Tests: `npm run test:map`, on Wikipedia's answers as given.
+
 ## How it is read
 
 `src/geo/gazetteer.ts` loads it and answers four questions for the place reader (`worldPlaces`, `src/forms/world.ts`),
