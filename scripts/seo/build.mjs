@@ -642,7 +642,7 @@ const ptBody = l => {
     lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
     cta: "申请加入", login: "已是合作伙伴？登录", gate: "仅限申请加入。合作伙伴团队会人工审核每一份申请。", withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。", more: "算算您能赚多少",
     formCta: "提交申请",
-    fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "3 家门店使用方案", "+89.40 美元"], ["湾区面馆", "4 项执照获批", "+119.20 美元"], ["流明健身", "1 家门店使用方案", "+29.80 美元"]], tot: "238.40 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +29.80 美元", alt: "示意图：合作伙伴后台显示三家推荐商家带来的本月佣金" },
+    fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "120 家门店使用方案", "+3,576.00 美元"], ["湾区面馆", "301 项执照获批", "+8,969.80 美元"], ["流明健身", "250 家门店使用方案", "+7,450.00 美元"]], tot: "19,995.80 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +29.80 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示三家推荐连锁品牌带来的本月佣金" },
     tH: "六种合作方式。", tM: "选一种，或全部。",
     tracks: [["marketing", "推荐", "商业地产经纪、业主、会计师、商会", "发送您的链接。三年内，每家商家付给快哉的费用您都获得 20%。"],
       ["strategy", "联合销售", "特许经营体系和跨国开店", "登记商机，我们和您一起完成销售。商机记在您名下，同样三年 20%。"],
@@ -677,7 +677,7 @@ const ptBody = l => {
     lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 20% of what it pays Placetta, for three years.",
     cta: "Apply to join", login: "Already a partner? Log in", gate: "By application only. The partner team reviews every application by hand.", withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.", more: "See what you'd earn",
     formCta: "Submit application",
-    fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "3 stores on the plan", "+$89.40"], ["Bay Noodle House", "4 licenses approved", "+$119.20"], ["Lumen Fitness", "1 store on the plan", "+$29.80"]], tot: "$238.40", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$29.80 commission", alt: "Illustration: a partner dashboard showing this month's commission from three referred businesses" },
+    fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "120 stores on the plan", "+$3,576.00"], ["Bay Noodle House", "301 licenses approved", "+$8,969.80"], ["Lumen Fitness", "250 stores on the plan", "+$7,450.00"]], tot: "$19,995.80", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$29.80 commission", alt: "Illustration: over a busy shopping street, a partner dashboard showing this month's commission from three referred chains" },
     tH: "Six ways to partner.", tM: "Pick one, or all six.",
     tracks: [["marketing", "Refer", "Brokers, landlords, accountants, chambers", "Send your link. Earn 20% of what each business pays Placetta, for three years."],
       ["strategy", "Co-sell", "Franchise systems and multi-country rollouts", "Register the deal and we sell it with you. It's recorded as yours, at the same 20% for three years."],
@@ -719,10 +719,7 @@ const ptBody = l => {
 </div>
 <div class="pt-with"><p>${t.withL}</p><ul>${PT_WITH.map(([n, f, w, h, ht]) => `<li><img src="/logos/${f}" alt="${n}" width="${w}" height="${h}" style="height:${ht}px" decoding="async" draggable="false"></li>`).join("")}</ul></div>
 <figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
-<img class="pt-i pt-i1" src="/img/services/open.webp" alt="" width="320" height="320" decoding="async">
-<img class="pt-i pt-i2" src="/img/services/marketing.webp" alt="" width="320" height="320" decoding="async">
-<img class="pt-i pt-i3" src="/img/services/payments.webp" alt="" width="320" height="320" decoding="async">
-<img class="pt-i pt-i4" src="/img/services/visas.webp" alt="" width="320" height="320" decoding="async">
+<picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" fetchpriority="high" decoding="async"></picture>
 <div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
 <figcaption>${t.fig.cap}</figcaption>
 </figure>
@@ -793,7 +790,7 @@ infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",
   en: ptBody("en"), zh: ptBody("zh"), wide: true,
-  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
 });
 /* Placetta for government (the founder, 2026-12-14: "make it look like devin.ai and openai.com ... copy anthropic and
    devin exactly for each component ... more visuals, less containers ... stop with the bentos ... for restaurant add a
