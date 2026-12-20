@@ -136,3 +136,6 @@ html[lang^="zh"] .co-mis span{letter-spacing:.12em;text-transform:none}
 .co-note{margin:32px 0 0;font-size:13px;color:var(--muted)}
 .co-note a{color:var(--gs-ink)}
 .co-nb{display:inline-block}
+/* Google's Preferred Sources deeplink (developers.google.com/search/docs/appearance/preferred-sources): the "G" and the words, quiet like the links beside it */
+.lf .ps{display:inline-flex;align-items:center;gap:7px}
+.lf .ps .psg{width:14px;height:14px;flex:none}
