@@ -2163,16 +2163,37 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "add_store",
-      description: "Add a store (location) to the workspace so Placetta tracks its licenses and, once open, its daily readiness. If a store is already at that address, returns it instead of adding a second.",
+      description: "Add a store (location) to the workspace so Placetta tracks its licenses and, once open, its daily readiness. Give its phone and opening hours in the same call when the person says them ('add our Astoria store, (718) 555-0199, open 11 to 10'): they go on the store, and every form made for it takes them. If a store is already at that address, returns it instead of adding a second (with the phone or hours given, set on it as update_store would).",
       inputSchema: { type: "object", properties: {
         name: { type: "string", description: "Short name, e.g. 'Flushing, Main St'" }, address: { type: "string" },
         city: { type: "string" }, state: { type: "string", description: "US state: two-letter code or name. Leave out abroad" },
         country: { type: "string", description: "Outside the US: the country, e.g. 'China', 'United Kingdom'" },
         stage: { type: "string", enum: ["opening", "open"] }, planned_open: { type: "string", description: "YYYY-MM-DD" },
+        phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0199'. Only when they said it" },
+        hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Daily 11:00-22:00'. Only when they said them" },
       }, required: ["name", "city"] },
       execute(i) {
         const city = cityName(str(i.city, 60)), name = str(i.name, 80) || city;
         if (!city) throw new Error("city is required");
+        // A new store's phone and hours in the same breath (docs/AUTONOMY.md item 80, 2026-12-20): before, add_store took
+        // neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call or the number waited for a
+        // form to ask. Checked before anything is added, then set through contactSet as the owner's words (no app beside
+        // them), so the forms made for the store take them from Stores (storeLines).
+        const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null && String(i[k]).trim() !== "").map(k => {
+          const v = contactClean(k, typeof i[k] === "string" ? (i[k] as string) : String(i[k]));
+          if (v === null) throw new Error(k === "phone" ? "phone must be a phone number with 7 digits or more, as the person gave it. Nothing was added." : "hours must be one line, up to 300 characters. Nothing was added.");
+          return [k, v] as const;
+        });
+        const contactOn = (storeId: string) => {
+          const out: { phone?: string; hours?: string } = {};
+          for (const [k, v] of contact) {
+            const now = get(), r = contactSet(now, storeId, k, v, "agent");
+            if (!r.ok) continue;
+            if (r.ws !== now) apply(w => contactSet(w, storeId, k, v, "agent").ws);
+            out[k] = v;
+          }
+          return out;
+        };
         const ctry = str(i.country, 60), land = ctry ? COUNTRIES.find(c => c.code === ctry.toUpperCase() || c.names.test(ctry)) : undefined;
         if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
         const abroad = !!land && land.code !== "US";
@@ -2193,7 +2214,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const ABBR: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", suite: "ste", drive: "dr", lane: "ln", parkway: "pkwy", highway: "hwy", court: "ct", place: "pl", square: "sq" };
         const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b[a-z]+\b/g, m => ABBR[m] ?? m).trim();
         const twin = (get().stores ?? []).find(s => norm(s.address) === norm(address) || (s.name.en.toLowerCase() === name.toLowerCase() && s.address.toLowerCase().includes(city.toLowerCase())));
-        if (twin) { mark(); return { store_id: twin.id, already_there: true }; }
+        if (twin) { const c = contactOn(twin.id); mark(); return { store_id: twin.id, already_there: true, ...c }; }
         const nyc = st === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);
         const id = freshId(get(), slug(name));
         S("connecting", L(`Adding ${name}`, `添加${name}`));
@@ -2204,8 +2225,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
             rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }],
           locations: w.locations.some(l => l.name.en.toLowerCase() === city.toLowerCase()) ? w.locations : [...w.locations, { id: slug(city), name: same(city), county, state: "active" }],
         }));
+        const contacted = contactOn(id);
         mark();
-        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: "Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one." };
+        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: "Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one." };
       },
     },
     {

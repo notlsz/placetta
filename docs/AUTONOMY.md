@@ -264,9 +264,9 @@ item in a row on one axis, one focus per screen).
     contactAnswer, src/connectorFacts.ts placeFills' shown); Use this reaches the store and its open forms through
     contactSet, Keep remembers that value so it isn't raised again, and Odelia no longer asks it in the chat. Remainder,
     now item 82: the address the same way.)
-80. A new store's phone and hours in the same breath: add_store takes no phone or hours, so "add our Astoria store,
-    (718) 555-0199, open 11 to 10" is two calls, or the number waits for a form to ask. Give add_store the same phone
-    and hours (contactClean), saved with no app beside them, so the forms made for it take them from Stores.
+80. (Done 2026-12-20 05:00 UTC: add_store takes phone and hours, checked by contactClean before anything is added (words
+    for a phone add no store), set through contactSet as Odelia's line with no app beside them, so the form made for the
+    store next takes them from Stores; the same store said again sets them on it as update_store would.)
 81. A phone remembered as a business fact: "remember our phone is ..." saves a Phone fact (remember) that no store
     holds, so a one-store business's forms keep the app's old number. With one store, send a Phone or Hours remember
     through contactSet as well; with several, ask which store in the one question.
@@ -274,6 +274,12 @@ item in a row on one axis, one focus per screen).
     is still a chat question, and it matters more than a phone, since a license carries the premises. Show it under the
     address the same way (Use this and Keep), but Use this must not move a filed or approved license's address: only
     the store and its open forms' premises lines, with the filed ones named as needing an amendment.
+83. The app's own phone and hours with a new store it proposes: a connected location that matches no store is offered
+    as add_store with its name and address only (connectorFacts placeFacts, new_store), so its phone and hours wait for
+    the next read to fill them. Carry them in the proposal, kept with the app's name beside them (phoneFrom, hoursFrom),
+    not as the owner's words, so the store's page says "From Square" from its first moment.
+84. Seats with a new store: "add our Astoria store, it seats 60" is still two calls (add_store, then update_store
+    seats). Give add_store seats, checked the same way, so the place of assembly step (seatsStep) lands with the store.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -431,6 +437,15 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-20 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: a new store's phone and hours said with it go on
+  it in the same call (item 80; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page that opens).
+  Before, add_store took neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call
+  (update_store) or the number waited until a form asked the owner for it; now add_store takes phone and hours, checks
+  them before anything is added, sets them through contactSet as Odelia's (no app beside them, one audit line each),
+  and the form made for the store next takes them from Stores (2 calls to 1, and 1 form question to 0 when the model
+  skipped the second call). Tests: 6 in agent-test.ts, which fail without the change. Score 9.5: one create call that
+  checks before it writes and says what it saved, as the named agents' create tools do; added items 83 and 84 (the app's own values on a
+  store it proposes, and seats with a new store).
 - 2026-12-20 01:00 UTC (Dec 19 8pm, Eastern), autonomy builder: what a connected app says differently about a store's
   phone or hours is answered in one tap on the store's page (item 79; no open owner asks, the feedback query read 0
   rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens; 76 waits on a page that
