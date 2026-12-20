@@ -1358,7 +1358,7 @@ const VISA = {
       ["Which countries can I go to?", `Every country. ${VISA_DATA.countries} are checked against the government's own page and read again every night. For the other ${VISA_DATA.more.length}, Odelia reads that government's rule for your passport when you order, and if you don't need a visa your fee comes back in full.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
       ["Can you promise I'll get the visa?", "No one can. The government decides every application. What we can do is get the right form filled correctly."],
-      ["What does it cost?", "Checking is free. Having Odelia prepare the application is $49, ready in 2 business days, or $89, ready the next business day. The government's fee is paid to the government, and we show it when its page states one. If Odelia can't prepare it, your fee comes back in full."],
+      ["What does it cost?", "Checking is free. Each destination has its own price, shown before you pay: $29 for a travel authorization, $49 for an eVisa, $99 for an embassy or consulate visa, ready in 2 business days; next business day for more. The government's fee is paid to the government, and we show it when its page states one. If Odelia can't prepare it, your fee comes back in full."],
       ["How do I pay?", "With one button. It opens Stripe's secure payment page, where Apple Pay, Google Pay, Link or any card pays. We ask for nothing but your trip: no account, no forms, and never your passport number. The page shows the day your application will be ready before you pay."],
       ["What happens to my passport details?", "You type your passport number on the government's site yourself. Placetta never asks for it."],
       ["Does it work for the UK, Canada, Australia, New Zealand and the United States?", "The first four restrict who may give immigration advice for pay, and in California, where Placetta is based, paid help with a US immigration form needs a bonded consultant. For these five we show you the government's own page and charge nothing."],
@@ -1389,7 +1389,7 @@ const VISA = {
       ["可以去哪些国家？", `所有国家。其中 ${VISA_DATA.countries} 个已按政府官方页面核对，并且每晚重新核对。其余 ${VISA_DATA.more.length} 个，Odelia 会在你下单时查阅该国政府针对你护照的规定；如果你不需要签证，服务费全额退还。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
       ["能保证我拿到签证吗？", "谁也不能保证。每份申请都由政府决定。我们能做的是把正确的表格填对。"],
-      ["费用是多少？", "查询免费。由 Odelia 准备申请：49 美元，2 个工作日内备好；或 89 美元，下一个工作日备好。政府收费直接付给政府，官方页面写明金额时我们会显示。如果 Odelia 无法准备，服务费全额退还。"],
+      ["费用是多少？", "查询免费。每个目的地有自己的价格，付款前即可看到：电子旅行许可 29 美元，电子签证 49 美元，使领馆签证 99 美元，2 个工作日内备好；加急下一个工作日备好，另计。政府收费直接付给政府，官方页面写明金额时我们会显示。如果 Odelia 无法准备，服务费全额退还。"],
       ["怎么付款？", "只需点一个按钮。它会打开 Stripe 的安全付款页面，可用 Apple Pay、Google Pay、Link 或任意银行卡支付。我们只需要知道你的行程：不用注册账号，不用填表，也从不索要护照号码。付款前，页面会显示申请备好的日期。"],
       ["我的护照信息怎么处理？", "护照号码由你自己在政府网站填写。快哉从不索要。"],
       ["英国、加拿大、澳大利亚、新西兰和美国可以办吗？", "前四个国家限制谁可以有偿提供移民咨询；快哉位于加利福尼亚州，在当地有偿协助美国移民表格须由缴纳保证金的顾问办理。对这五个国家，我们只为你指向政府的官方页面，不收任何费用。"],
@@ -1509,7 +1509,7 @@ function visaDestPage(p) {
 <h1>${l === "zh" ? `${esc(nm(l))}签证要求` : `${esc(nm(l))} visa requirements`}</h1>
 <p class="vd-answer">${esc(answer(l))}</p>
 <p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
-<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? `让 Odelia 准备${esc(nm(l))}签证` : `Have Odelia prepare my ${esc(nm(l))} visa`}</a><span>${l === "zh" ? "49 美元起。Odelia 无法准备时全额退款，从不索要护照号码。" : "From $49. Your fee back in full if Odelia can't prepare it. We never ask for your passport number."}</span></div>
+<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? `让 Odelia 准备${esc(nm(l))}签证` : `Have Odelia prepare my ${esc(nm(l))} visa`}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return l === "zh" ? `${lo} 美元起。Odelia 无法准备时全额退款，从不索要护照号码。` : `From $${lo}. Your fee back in full if Odelia can't prepare it. We never ask for your passport number.`; })()}</span></div>
 <h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(nm(l))}`}</h2>
 <div class="vd-scroll"><table class="vd-table"><thead><tr><th>${l === "zh" ? "签证" : "Visa"}</th><th>${l === "zh" ? "适用于" : "Who it's for"}</th><th>${l === "zh" ? "签发机构" : "Issued by"}</th><th>${l === "zh" ? "政府规费" : "Government fee"}</th><th>${l === "zh" ? "在线申请" : "Online"}</th><th>${l === "zh" ? "官方页面" : "Official page"}</th></tr></thead><tbody>
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}

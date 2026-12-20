@@ -484,3 +484,15 @@ passport go most this season, from the founder's research of Dec 20 (outbound ta
 the world, the United States and China); only the order is used, no number is shown. Typing searches the names in both
 languages. Each popular country has a Fluent 3D icon (site/img/visas/i-xx.webp, MIT); the rest show their flag. On a
 phone the panel is a sheet over the page. Checked in scripts/visas-page-test.mjs, section 5b.
+
+## A price for each destination (Dec 20, waiting for the founder's approval of the numbers)
+
+The founder asked for "custom pricing for each travel destination". Each sellable route is priced by the kind of visa
+it is (src/visas/sell.ts `VISA_PRICES`, `visaKind`): a travel authorization (ETA, K-ETA, EASE) $29 Standard and $49
+Express; an eVisa $49 and $89, as before; an embassy or consulate visa (Schengen, China, Brazil, Ireland) $99 and
+$179, since it takes a document list, a cover letter and the appointment prepared. A trip Odelia checks first stays
+$49 at Standard only. scripts/visa-site.mjs writes `price: [Standard, Express]` on each route and `check` at the top
+of site/data/visas.json; the page, the country pages ("From $29") and the checkout read it, and the checkout puts the
+kind in the Stripe metadata (`price_kind`), so a paid session is matched against its kind's price. A session from
+before has no kind and is checked against the eVisa's. Tests: order_test.ts ("each destination has its own price"),
+scripts/visas-page-test.mjs.

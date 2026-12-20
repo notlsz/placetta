@@ -2,10 +2,10 @@
 // the order checked against the published visa data (never the page's word for a price or a route), the Stripe
 // Checkout for it, the order as the database keeps it once Stripe says it's paid, and the two emails that follow.
 // visa/index.ts and the Stripe webhook do the calls. Tested in order_test.ts.
-import { CHECK_ROUTE, CHECK_TIER, VISA_TIERS, visaBlocked, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
+import { CHECK_ROUTE, CHECK_TIER, VISA_TIERS, visaBlocked, visaKind, visaKindOf, visaPrice, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
 import { prepareVisa, type Prepared, type Trip } from "../../../src/visas/prepare.ts";
 
-export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; portal?: string; business?: number; sell?: number; only?: string[]; notFor?: string[] };
+export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; price?: [number, number]; portal?: string; business?: number; sell?: number; only?: string[]; notFor?: string[] };
 export type Place = { code: string; name: string[]; routes: Route[]; advise?: unknown };
 export type Data = { places: Place[]; passports: [string, string, string][]; more?: string[][]; blocked?: Record<string, string[]> };
 /** The routes that fit a passport, as the page shows them (site/visas.js FITS). */
@@ -56,7 +56,7 @@ export function visaOrder(b: Record<string, unknown>, data: Data, today = new Da
  *  shows a local currency (Adaptive Pricing), amount_total and currency stay in dollars at this API version
  *  (_shared/stripe_catalog.ts VERSION, 2025-03-31), which visaFromSession relies on. */
 export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string, string> {
-  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE;
+  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE, kind = check ? "check" : visaKind(o.route), usd = visaPrice(kind, o.tier);
   const name = check ? `${o.place.name[0]} visa, checked and prepared by Odelia` : `${o.place.name[0]} visa, prepared by Odelia (${t.name.en})`;
   const gov = o.route.fee ? ` The government's fee (${o.route.fee[1]} ${o.route.fee[0].toLocaleString("en-US")}) is paid to the government, not here.` : " Any government fee is paid to the government, not here.";
   const what = check ? `Odelia reads ${o.place.name[0]}'s own rule for a ${o.fromName} passport and prepares what it asks for. If you don't need a visa, or she can't prepare it, your fee comes back in full.` : `${o.route.name[0]}. ${t.when.en}.`;
@@ -69,7 +69,7 @@ export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string,
     billing_address_collection: "auto",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "usd",
-    "line_items[0][price_data][unit_amount]": String(t.usd * 100),
+    "line_items[0][price_data][unit_amount]": String(usd * 100),
     "line_items[0][price_data][product_data][name]": name,
     "line_items[0][price_data][product_data][description]": `${what}${gov}${check ? "" : " Your fee back in full if Odelia can't prepare it."}`.slice(0, 500),
     "custom_text[submit][message]": (o.lang === "zh"
@@ -78,7 +78,7 @@ export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string,
     "invoice_creation[enabled]": "true",
     locale: o.lang === "zh" ? "zh" : "auto",
     "metadata[kind]": "visa", "metadata[route]": o.route.id, "metadata[to]": o.place.code, "metadata[from]": o.from,
-    "metadata[tier]": o.tier, "metadata[usd]": String(t.usd), "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
+    "metadata[tier]": o.tier, "metadata[usd]": String(usd), "metadata[price_kind]": kind, "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
     "payment_intent_data[metadata][kind]": "visa",
     "payment_intent_data[description]": name,
   };
@@ -99,7 +99,10 @@ export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amo
   const tier = visaTier(m.tier);
   if (m.kind !== "visa" || s.payment_status !== "paid" || typeof s.id !== "string" || !tier) return null;
   const cents = Number(s.amount_total);
-  if (cents !== VISA_TIERS[tier].usd * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
+  // the price of its kind (src/visas/sell.ts VISA_PRICES); a Checkout from before per-destination prices has no kind
+  // and was the eVisa's price
+  const kind = m.price_kind === undefined ? "evisa" : visaKindOf(m.price_kind);
+  if (!kind || cents !== visaPrice(kind, tier) * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
   const email = typeof s.customer_details?.email === "string" ? s.customer_details.email : typeof s.customer_email === "string" ? s.customer_email : null;
   return { session: s.id, cents, route: String(m.route ?? ""), to: String(m.to ?? ""), from: String(m.from ?? ""), tier,
     travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en" };
