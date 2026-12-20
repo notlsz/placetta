@@ -20,29 +20,12 @@
 import { B, type Bi } from "../bi";
 import type { FormField, OfficialForm } from "./registry";
 
-const F = (id: string, en: string, zh: string, options?: string[], hint?: Bi): FormField => ({ id, line: "Online", label: B(en, zh), ...(options ? { options } : {}), ...(hint ? { hint } : {}) });
+import { VISA_LINES } from "../visas/prepare";
 
-/** The lines an online visa application asks, the same on every portal here. */
-export const PORTAL_FIELDS: FormField[] = [
-  F("vp_surname", "Surname, as in the passport", "姓（与护照一致）"),
-  F("vp_given", "Given names, as in the passport", "名（与护照一致）"),
-  F("vp_sex", "Sex", "性别", ["Male", "Female"]),
-  F("vp_dob", "Date of birth (YYYY-MM-DD)", "出生日期（年-月-日）"),
-  F("vp_pob", "Place of birth", "出生地"),
-  F("vp_nationality", "Nationality (as in the passport)", "国籍（与护照一致）"),
-  F("vp_passport", "Passport number", "护照号码", undefined, B("Written by the applicant on the portal's own page, never typed here.", "由申请人在官方网站页面上亲自填写，不在此处输入。")),
-  F("vp_issued", "Passport issue date (YYYY-MM-DD)", "护照签发日期（年-月-日）"),
-  F("vp_expires", "Passport expiry date (YYYY-MM-DD)", "护照有效期至（年-月-日）"),
-  F("vp_purpose", "Purpose of the trip", "出行目的", ["Tourism", "Business", "Visiting family or friends", "Conference or event", "Transit"]),
-  F("vp_arrive", "Intended arrival date (YYYY-MM-DD)", "计划抵达日期（年-月-日）"),
-  F("vp_leave", "Intended departure date (YYYY-MM-DD)", "计划离开日期（年-月-日）"),
-  F("vp_entry", "Port of entry (airport, land or sea crossing)", "入境口岸（机场、陆路或海路口岸）"),
-  F("vp_stay", "Address during the stay (hotel or host)", "停留期间地址（酒店或接待方）"),
-  F("vp_job", "Occupation and employer", "职业及工作单位"),
-  F("vp_home", "Home address", "家庭住址"),
-  F("vp_email", "Email address", "电子邮箱"),
-  F("vp_phone", "Phone number", "电话号码"),
-];
+/** The lines an online visa application asks, the same on every portal here: the same list the signed-out order is
+ *  prepared from (src/visas/prepare.ts), so the app and /visas ask the same questions. */
+export const PORTAL_FIELDS: FormField[] = VISA_LINES.map((l) => ({ id: l.id, line: "Online", label: B(l.en, l.zh),
+  ...(l.options ? { options: [...l.options] } : {}), ...(l.hint ? { hint: B(...l.hint) } : {}) }));
 const ATTACH: Bi[] = [B("The applicant's passport biographic page (a clear scan)", "申请人护照资料页（清晰扫描件）"), B("A recent passport-style photo", "近期证件照")];
 const BUSINESS: Bi = B("For a business trip: the invitation letter from the company there", "商务出行：当地公司出具的邀请函");
 
@@ -150,6 +133,10 @@ const PROOF: Record<string, { quote: string; read: string; en?: string }> = {
   "td-evisa": { quote: "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères", read: "https://www.evisa.td/legal-notice", en: "The site's editorial, design and technical upkeep is by the Ministry of Foreign Affairs" },
   "md-evisa": { quote: "10 lucruri pe care trebuie sa le cunoşti despre serviciul eVisa", read: "https://www.evisa.gov.md/", en: "10 things to know about the eVisa service" },
 };
+
+/** Each portal's own address and whether it takes business trips, by route id: what /visas prepares a paid order on
+ *  (scripts/visa-site.mjs writes it into site/data/visas.json). */
+export const VISA_PORTAL_URL: Record<string, { portal: string; business: boolean }> = Object.fromEntries(ROWS.map(r => [r.route, { portal: r.portal, business: !!r.business }]));
 
 /** The route a portal form applies for, by route id. */
 export const VISA_PORTAL_OF: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.route, `visa-${r.route}`]));

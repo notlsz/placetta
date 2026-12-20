@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="/visas.css">
 <script src="/visas-thanks.js" defer></script>
 
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/visas-thanks#page","url":"https://www.placetta.com/visas-thanks","name":"Your visa order","description":"Your Placetta visa order: its number, the day it is ready, and what Odelia and the team do next, step by step.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-12-17","dateModified":"2026-12-19"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","@id":"https://www.placetta.com/visas-thanks#page","url":"https://www.placetta.com/visas-thanks","name":"Your visa order","description":"Your Placetta visa order: its number, the day it is ready, and what Odelia and the team do next, step by step.","inLanguage":"en","isPartOf":{"@id":"https://www.placetta.com/#website"},"publisher":{"@type":"Organization","@id":"https://www.placetta.com/#organization","name":"Placetta","url":"https://www.placetta.com/"},"about":{"@id":"https://www.placetta.com/#organization"},"datePublished":"2026-12-17","dateModified":"2026-12-20"}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Placetta","item":"https://www.placetta.com/"},{"@type":"ListItem","position":2,"name":"Your visa order","item":"https://www.placetta.com/visas-thanks"}]}</script>
 <!-- /seo:head -->
 <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" id="favicon" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
@@ -65,19 +65,38 @@
 </article>
 <form class="vt-form" id="trip" data-trip-form hidden novalidate>
 <h2 class="vt-h2">Tell us your trip</h2>
-<p class="vt-note">One minute. Odelia starts the moment you send it. We never ask for your passport number: you type it on the government's site yourself.</p>
-<label class="vt-f vt-f-wide"><span>Full name, as on your passport</span><input placeholder=" " name="name" autocomplete="name" required maxlength="120"></label>
+<p class="vt-note">Two minutes. Odelia prepares your application the moment you send it, right on this page and in your inbox, with no account. We never ask for your passport number: you type it on the government's site yourself.</p>
+<label class="vt-f"><span>Surname, as on your passport</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
+<label class="vt-f"><span>Given names, as on your passport</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
+<label class="vt-f"><span>Sex, as on your passport</span><select name="sex" required><option value="" disabled selected>Choose</option><option value="female">Female</option><option value="male">Male</option></select></label>
 <label class="vt-f"><span>Date of birth</span><input name="born" type="date" autocomplete="bday" required></label>
+<label class="vt-f"><span>Place of birth, a city</span><input placeholder=" " name="pob" maxlength="80"></label>
+<label class="vt-f"><span>Passport issued on</span><input name="issued" type="date"></label>
+<label class="vt-f"><span>Passport valid until</span><input name="expires" type="date"></label>
 <label class="vt-f"><span>Phone, WhatsApp or WeChat</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label class="vt-f"><span>Arriving</span><input name="arrive" type="date" required></label>
 <label class="vt-f"><span>Leaving</span><input name="leave" type="date"></label>
 <label class="vt-f"><span>Why you're going</span><select name="purpose" required><option value="tourism">Tourism</option><option value="business">Business</option><option value="family">Visiting family or friends</option><option value="transit">Transit</option><option value="study">Short study</option><option value="other">Other</option></select></label>
 <label class="vt-f"><span>Hotel or city you'll stay in</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f"><span>Arriving at, an airport (optional)</span><input placeholder=" " name="entry" maxlength="80"></label>
+<label class="vt-f"><span>Job and employer</span><input placeholder=" " name="job" autocomplete="organization-title" maxlength="120"></label>
+<label class="vt-f vt-f-wide"><span>Home address</span><input placeholder=" " name="home" autocomplete="street-address" maxlength="200"></label>
 <label class="vt-f vt-f-wide"><span>Anything else (optional)</span><input placeholder=" " name="note" maxlength="500"></label>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
 <button class="vt-go" type="submit">Start my visa</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>Got it. Odelia is preparing it now, and writes to you when it's ready.</p>
+<section class="vt-prep" data-prep hidden aria-labelledby="vt-prep-h">
+<h2 class="vt-h2" id="vt-prep-h">Your application is ready to send</h2>
+<p class="vt-note" data-prep-lead>Every line is answered, in the order the government's form asks. Copy them into its form, type your passport number yourself, accept the declaration, and pay there. It's in your inbox too.</p>
+<p class="vt-warn" data-prep-warn role="alert" hidden></p>
+<a class="vt-main" data-prep-go href="#" target="_blank" rel="noopener">Open the government's form</a>
+<dl class="vt-ans" data-prep-lines></dl>
+<h3 class="vt-h3">Have at hand</h3>
+<ul class="vt-have" data-prep-attach></ul>
+<h3 class="vt-h3">Steps</h3>
+<ol class="vt-steps" data-prep-steps></ol>
+</section>
 <section class="vt-next">
 <div class="vt-sec"><h2>Odelia is preparing it</h2><p>She fills the government's own form from your details, and checks every line against its official page.</p></div>
 <div class="vt-sec"><h2>Know what to expect</h2><p>By the ready date you have everything, with each step to submit it on the government's own site. If Odelia can't prepare it, every dollar comes back.</p></div>
@@ -101,19 +120,38 @@
 </article>
 <form class="vt-form" id="trip" data-trip-form hidden novalidate>
 <h2 class="vt-h2">告诉我们你的行程</h2>
-<p class="vt-note">填好后 Odelia 立刻开始，不用等我们写信。护照号码由你自己在政府网站填写，我们从不索要。</p>
-<label class="vt-f vt-f-wide"><span>姓名（与护照一致）</span><input placeholder=" " name="name" autocomplete="name" required maxlength="120"></label>
+<p class="vt-note">两分钟。发送后 Odelia 当场备好申请，就在本页，同时发到你的邮箱，无需注册。护照号码由你自己在政府网站填写，我们从不索要。</p>
+<label class="vt-f"><span>姓（与护照一致）</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
+<label class="vt-f"><span>名（与护照一致）</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
+<label class="vt-f"><span>性别（与护照一致）</span><select name="sex" required><option value="" disabled selected>请选择</option><option value="female">女</option><option value="male">男</option></select></label>
 <label class="vt-f"><span>出生日期</span><input name="born" type="date" autocomplete="bday" required></label>
+<label class="vt-f"><span>出生地（城市）</span><input placeholder=" " name="pob" maxlength="80"></label>
+<label class="vt-f"><span>护照签发日期</span><input name="issued" type="date"></label>
+<label class="vt-f"><span>护照有效期至</span><input name="expires" type="date"></label>
 <label class="vt-f"><span>电话（可用 WhatsApp 或微信）</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
 <label class="vt-f"><span>入境日期</span><input name="arrive" type="date" required></label>
 <label class="vt-f"><span>离境日期</span><input name="leave" type="date"></label>
 <label class="vt-f"><span>出行目的</span><select name="purpose" required><option value="tourism">旅游</option><option value="business">商务</option><option value="family">探亲访友</option><option value="transit">过境</option><option value="study">短期学习</option><option value="other">其他</option></select></label>
 <label class="vt-f"><span>住哪里（酒店或城市）</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f"><span>入境口岸（选填）</span><input placeholder=" " name="entry" maxlength="80"></label>
+<label class="vt-f"><span>职业及工作单位</span><input placeholder=" " name="job" autocomplete="organization-title" maxlength="120"></label>
+<label class="vt-f vt-f-wide"><span>家庭住址</span><input placeholder=" " name="home" autocomplete="street-address" maxlength="200"></label>
 <label class="vt-f vt-f-wide"><span>还有什么要说的（选填）</span><input placeholder=" " name="note" maxlength="500"></label>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
 <button class="vt-go" type="submit">开始办理</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>收到了。Odelia 已开始准备，备好后会写信给你。</p>
+<section class="vt-prep" data-prep hidden aria-labelledby="vt-prep-h">
+<h2 class="vt-h2" id="vt-prep-h">你的申请已备好</h2>
+<p class="vt-note" data-prep-lead>每一项都已按政府表格的顺序填好。复制到官方表格，亲自填写护照号码，确认声明，并在那里付费。我们也已发到你的邮箱。</p>
+<p class="vt-warn" data-prep-warn role="alert" hidden></p>
+<a class="vt-main" data-prep-go href="#" target="_blank" rel="noopener">打开政府官方表格</a>
+<dl class="vt-ans" data-prep-lines></dl>
+<h3 class="vt-h3">准备好</h3>
+<ul class="vt-have" data-prep-attach></ul>
+<h3 class="vt-h3">步骤</h3>
+<ol class="vt-steps" data-prep-steps></ol>
+</section>
 <section class="vt-next">
 <div class="vt-sec"><h2>Odelia 负责准备</h2><p>她用你的资料填写该国政府的官方表格，并对照官方页面核对每一行。</p></div>
 <div class="vt-sec"><h2>接下来会怎样</h2><p>备好日期前，你会拿到全部材料，以及在官方网站提交的每一步。如果 Odelia 无法准备，服务费全额退还。</p></div>

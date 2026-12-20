@@ -57,25 +57,57 @@
     if (!f || f.dataset.on) return;
     f.dataset.on = "1";
     var today = new Date().toISOString().slice(0, 10);
-    f.elements.arrive.min = today; f.elements.leave.min = today; f.elements.born.max = today;
+    f.elements.arrive.min = today; f.elements.leave.min = today; f.elements.born.max = today; f.elements.issued.max = today; f.elements.expires.min = today;
     f.elements.arrive.addEventListener("change", function () { f.elements.leave.min = f.elements.arrive.value || today; });
     try { if (localStorage.getItem("visaTrip:" + sid)) { done.hidden = false; return; } } catch (e) {}
     f.hidden = false;
     f.addEventListener("submit", function (e) {
       e.preventDefault();
-      var d = {}; ["name", "born", "phone", "arrive", "leave", "purpose", "stay", "note"].forEach(function (k) { d[k] = (f.elements[k].value || "").trim(); });
+      var d = {}; ["surname", "given", "sex", "born", "pob", "issued", "expires", "phone", "arrive", "leave", "purpose", "stay", "entry", "job", "home", "note"].forEach(function (k) { d[k] = (f.elements[k].value || "").trim(); });
       var btn = f.querySelector("button"); btn.disabled = true; err.hidden = true;
       fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "details", session_id: sid, details: d }) })
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (j && j.ok) {
-            f.hidden = true; done.hidden = false;
+            f.hidden = true;
+            if (j.prepared) prep(root, zh, j.prepared); else done.hidden = false;
             try { localStorage.setItem("visaTrip:" + sid, "1"); } catch (e) {}
             try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_trip_details" }); } catch (e) {}
           } else { err.textContent = (j && j.error && (zh ? j.error.message_zh : j.error.message)) || (zh ? "没有发送成功，请再试一次。" : "That didn't go through. Try again."); err.hidden = false; btn.disabled = false; }
         })
         .catch(function () { err.textContent = zh ? "没有发送成功，请再试一次。" : "That didn't go through. Try again."; err.hidden = false; btn.disabled = false; });
     });
+  };
+  // the application Odelia prepared from those details (src/visas/prepare.ts): the government's form to open, each line
+  // answered in its order with a copy button, what to have at hand, and the steps. It's in the traveler's inbox too.
+  var prep = function (root, zh, p) {
+    var l = zh ? 1 : 0, box = root.querySelector("[data-prep]"); if (!box) return;
+    var go = box.querySelector("[data-prep-go]"); go.href = p.where.url;
+    if (!p.where.online) { go.textContent = zh ? "阅读政府官方页面" : "Read the government's page"; box.querySelector("[data-prep-lead]").textContent = zh ? "每一项都已填好。官方页面说明在哪里申请，按栏目使用这些答案，亲自填写护照号码，并在那里付费。我们也已发到你的邮箱。" : "Every line is answered. The government's page says where this visa is applied for: use these answers line for line, write your passport number yourself, and pay there. It's in your inbox too."; }
+    var warn = box.querySelector("[data-prep-warn]"); if (p.warn && p.warn.length) { warn.textContent = p.warn.map(function (w) { return w[l]; }).join(" "); warn.hidden = false; }
+    var dl = box.querySelector("[data-prep-lines]"); dl.textContent = "";
+    p.lines.forEach(function (x) {
+      var row = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd");
+      dt.textContent = x.label[l].replace(/\s*[（(](YYYY-MM-DD|年-月-日)[)）]/, "");
+      if (x.value) {
+        var v = document.createElement("span"); v.textContent = x.value; dd.appendChild(v);
+        var b = document.createElement("button"); b.type = "button"; b.className = "vt-copy"; b.textContent = zh ? "复制" : "Copy";
+        b.setAttribute("aria-label", (zh ? "复制 " : "Copy ") + x.label[l]);
+        b.addEventListener("click", function () {
+          var ok = function () { b.textContent = zh ? "已复制" : "Copied"; setTimeout(function () { b.textContent = zh ? "复制" : "Copy"; }, 1400); };
+          try { navigator.clipboard.writeText(x.value).then(ok, function () { var r = document.createRange(); r.selectNodeContents(v); var s = getSelection(); s.removeAllRanges(); s.addRange(r); }); } catch (e) {}
+        });
+        dd.appendChild(b);
+      } else { dd.className = "vt-yours"; dd.textContent = x.yours[l]; }
+      row.appendChild(dt); row.appendChild(dd); dl.appendChild(row);
+    });
+    var fill = function (sel, arr) { var el = box.querySelector(sel); el.textContent = ""; arr.forEach(function (a) { var li = document.createElement("li"); li.textContent = a[l]; el.appendChild(li); }); };
+    fill("[data-prep-attach]", p.attach); fill("[data-prep-steps]", p.steps);
+    box.hidden = false;
+    // what the page said would happen by the ready date has happened: only the support links stay under it
+    [].forEach.call(root.querySelectorAll(".vt-next .vt-sec"), function (x, i) { if (i < 2) x.hidden = true; });
+    try { box.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) {}
+    try { (window.dataLayer = window.dataLayer || []).push({ event: "visa_prepared", online: !!p.where.online }); } catch (e) {}
   };
   var ask = function () {
     fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "receipt", session_id: sid }) })

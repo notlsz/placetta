@@ -397,3 +397,35 @@ If it can't be prepared, or no visa is needed, refund the fee in Stripe and mark
 **Not live until** the migration `20261217110000_visa_orders.sql` is applied and main deploys the `visa` function. Until
 the migration is applied, the function refuses to open Checkout ("Visa orders aren't open yet. Nothing was charged."),
 so no one can pay for an order that can't be recorded.
+
+## Prepared on the spot, with no account (2026-12-20)
+
+The founder: "make filing visas work without even logging in." Until today a paid order's trip details went to the
+team, who prepared the application by hand. Now Odelia prepares it the moment the details are in.
+
+**The thank-you page asks what the form asks**, in the form's order: surname and given names as on the passport, sex,
+date and place of birth, the passport's issue and expiry dates, a phone, arrival and departure, why, where they stay,
+the airport (optional), job and employer, home address. Never the passport number. `tripDetails`
+(supabase/functions/visa/order.ts) checks each: a passport already out of date is refused, an issue date can't be in
+the future.
+
+**Odelia prepares it at once** (`src/visas/prepare.ts`, `prepareVisa`). The `details` action answers with the
+application: the government's own online form where Placetta has its address (`portal` on the route in
+site/data/visas.json, written by `npm run site:visas` from src/forms/visaPortals.ts), or the page that says where to
+apply; all 18 lines of the form, answered in order, each with a copy button; what to have at hand (the passport page,
+a photo, and for business the invitation letter); and the steps. A line nobody gave is marked for the traveler, never
+guessed. A passport that runs out before the trip, or under six months after it, is flagged first. The same text goes
+to the traveler's inbox (the address Stripe took) and to the team, marked "prepared, check it".
+
+**Still the traveler's, by design.** The passport number, typed on the government's page; the declaration; the fee,
+paid to the government; a CAPTCHA. Placetta never presses submit on a government form for a traveler (the brief's
+rule, and each portal's terms on applying for someone else aren't read yet).
+
+**Still the team's.** A "check and prepare" order (no route checked for that passport: Odelia reads the rule first),
+and an order whose route has left the published data. The order stays `preparing` until the team marks it `ready`
+(`visa_order_set` is staff only); the traveler already has the application.
+
+One list of lines: the app's portal forms take theirs from `VISA_LINES` in the same file, so the app and /visas can't
+ask different questions. Tested in supabase/functions/visa/order_test.ts (every one of the 33 portal routes answered
+line for line, the passport number never filled) and `npm run test:visas` (the page, end to end, with the real
+function).

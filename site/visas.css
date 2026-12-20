@@ -409,3 +409,27 @@ html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
 .gv .vd-faq details { padding: 16px 0; box-shadow: inset 0 -1px 0 rgba(20, 20, 19, .1); }
 .gv .vd-faq summary { font-weight: 600; font-size: 16px; cursor: pointer; }
 .gv .vd-faq p { margin: 10px 0 0; font-size: 15px; line-height: 1.6; color: var(--fg2); overflow-wrap: anywhere; }
+/* The application Odelia prepared, right after the trip details (site/visas-thanks.js prep): the government's form to
+   open, then every line answered in its order with a copy button, what to have at hand, and the steps. The same rows as
+   the order above; the line the traveler writes themselves (the passport number) is said in grey, never left blank. */
+.gv .vt-prep { display: flex; flex-direction: column; margin: 40px 0 0; scroll-margin-top: 88px; }
+.gv .vt-prep[hidden], .gv .vt-warn[hidden] { display: none; }
+.gv .vt-prep .vt-note { margin: 4px 0 0; }
+.gv .vt-warn { margin: 16px 0 0; padding: 12px 14px; border-radius: 12px; background: #FDF0E1; font-size: 15px; line-height: 1.5; color: #7A3A06; }
+.gv .vt-prep .vt-main { margin: 20px 0 8px; }
+.gv .vt-ans { display: flex; flex-direction: column; margin: 0; padding: 0; box-shadow: inset 0 1px 0 var(--vt-rule); }
+.gv .vt-ans div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center; gap: 16px; margin: 0; padding: 12px 0; box-shadow: inset 0 -1px 0 var(--vt-rule); }
+.gv .vt-ans dt { margin: 0; font-size: 14px; line-height: 20px; color: var(--fg2); }
+.gv .vt-ans dd { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; margin: 0; font-size: 16px; line-height: 22px; color: var(--fg); text-align: right; }
+.gv .vt-ans dd span { min-width: 0; overflow-wrap: anywhere; }
+.gv .vt-ans dd.vt-yours { font-size: 14px; line-height: 20px; color: var(--fg2); }
+.gv .vt-copy { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 999px; background: rgba(20, 20, 19, .06); font: 600 13px/32px var(--sans); color: var(--fg); cursor: pointer; }
+.gv .vt-copy:hover { background: rgba(20, 20, 19, .1); }
+.gv .vt-copy:focus-visible { outline: 2px solid var(--sky); outline-offset: 2px; }
+.gv .vt-h3 { margin: 32px 0 8px; font: 600 17px/1.3 var(--sans); }
+.gv .vt-have, .gv .vt-steps { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--fg); }
+.gv .vt-have { list-style: none; padding: 0; }
+.gv .vt-steps { list-style: decimal; }
+.gv .vt-steps li::marker { color: var(--fg2); font-variant-numeric: tabular-nums; }
+.gv .vt-sec[hidden] { display: none; }
+@media (max-width: 560px) { .gv .vt-ans div { grid-template-columns: minmax(0, 1fr); gap: 4px; } .gv .vt-ans dd { justify-content: space-between; text-align: left; } }

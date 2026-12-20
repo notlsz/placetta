@@ -17,6 +17,8 @@
 
    Before it: npm run site:visas && npm run seo (and, on a fresh checkout, npm run beam && npm run site:check).
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs). */
+import { prepareVisa } from "../src/visas/prepare.ts";
+import VISA_JSON from "../site/data/visas.json" with { type: "json" };
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -63,7 +65,10 @@ const open = async (w, h, lang = "en", opt = {}) => {
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: o.tier === "express" ? 8900 : 4900, due: "2026-12-21", status: "paid" } }
-      : body.action === "details" ? { ok: true, ref: "PV-7KQM-R2XN", saved: true }
+      // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
+      : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
+        const d = body.details || {};
+        return { ok: true, ref: "PV-7KQM-R2XN", saved: true, prepared: rt ? prepareVisa({ route: rt, passport: [pass[1], pass[2]], email: "ada@example.com", trip: { ...d, name: `${d.given} ${d.surname}` } }) : null }; })()
       : { ok: true, url: BASE + "/visas-thanks.html?session_id=cs_test_abcdefghijklmnop" }) }); });
   await p.goto(BASE + "/visas.html" + (opt.q || ""), { waitUntil: "networkidle" });
   if (lang !== "en" && !(await p.evaluate(() => document.documentElement.lang.startsWith("zh")))) { await p.evaluate(() => document.querySelector('button[data-lang="zh"]:not([data-script])').click()); await p.waitForTimeout(400); }
@@ -143,14 +148,22 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
   const form = p.locator("[data-trip-form]:visible");
   ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
-  await form.locator("input[name=name]").fill("Ada Lovelace"); await form.locator("input[name=born]").fill("1990-05-04");
+  await form.locator("input[name=surname]").fill("LOVELACE"); await form.locator("input[name=given]").fill("ADA"); await form.locator("select[name=sex]").selectOption("female");
+  await form.locator("input[name=born]").fill("1990-05-04"); await form.locator("input[name=pob]").fill("London");
+  await form.locator("input[name=issued]").fill("2022-03-01"); await form.locator("input[name=expires]").fill("2032-02-28");
+  await form.locator("input[name=job]").fill("Mathematician, Analytical Engines Ltd"); await form.locator("input[name=home]").fill("12 St James's Square, London"); await form.locator("input[name=entry]").fill("Jomo Kenyatta International Airport");
   await form.locator("input[name=phone]").fill("+1 415 555 0100"); await form.locator("input[name=arrive]").fill("2027-02-10");
   await form.locator("input[name=leave]").fill("2027-02-20"); await form.locator("select[name=purpose]").selectOption("tourism");
   await form.locator("input[name=stay]").fill("Nairobi Serena Hotel");
   await form.locator("button[type=submit]").click(); await p.waitForTimeout(600);
   const sent = p.visa.find((x) => x.action === "details") || {};
-  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.name === "Ada Lovelace" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
-  ok(await p.locator("[data-trip-done]:visible").count() === 1 && await p.locator("[data-trip-form]:visible").count() === 0, "sent once, the page says Odelia started");
+  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.surname === "LOVELACE" && sent.details.given === "ADA" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
+  // prepared on the spot, no account: the government's own form, every line answered in its order, the passport number left to the traveler
+  const prep = await p.evaluate(() => { const b = [...document.querySelectorAll("[data-prep]")].find((x) => x.offsetParent); if (!b) return null; const rows = [...b.querySelectorAll(".vt-ans > div")];
+    return { go: b.querySelector("[data-prep-go]").href, target: b.querySelector("[data-prep-go]").target, rows: rows.length, copies: b.querySelectorAll(".vt-copy").length,
+      pass: (rows.find((r) => /Passport number/.test(r.querySelector("dt").textContent)) || {}).textContent, surname: rows[0].querySelector("dd span").textContent, steps: b.querySelectorAll("[data-prep-steps] li").length }; });
+  ok(prep && /etakenya\.go\.ke/.test(prep.go) && prep.target === "_blank" && prep.rows === 18 && prep.copies === 17 && /You type this/.test(prep.pass) && prep.surname === "LOVELACE" && prep.steps === 5 && await p.locator("[data-trip-form]:visible").count() === 0,
+    "sent once, the application is prepared right there: the government's form, 17 of 18 lines answered with copy buttons, the passport number left to the traveler", JSON.stringify(prep));
   const box = await form.evaluate((f) => { const r = [...f.querySelectorAll("input,select,button")].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect().height); return r; }).catch(() => []);
   ok(true, "form fields measured", box);
   ok(p.errs.length === 0, "no script error on paying or after", p.errs.join(" | "));

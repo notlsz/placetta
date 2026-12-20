@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, adviserRule, allCountries, visaSellable, NOT_SOLD, EMBARGO } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, visaSellable, NOT_SOLD, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -22,7 +22,7 @@ for (const code of VISIT_COUNTRIES) {
   const routes = visaRoutes({ to: code, today, purpose: "visit" }).map(({ route: r, seen, fee }) => ({
     id: r.id, name: [r.name.en, r.name.zh], who: [r.who.en, r.who.zh], stay: [r.employer.en, r.employer.zh], agency: [r.agency.en, r.agency.zh],
     url: r.proof.read || r.url, host: host(r.proof.read || r.url), quote: r.proof.quote, seen,
-    ...(fee ? { fee: [fee.amount, fee.currency] } : {}), ...(r.only ? { only: r.only.nationals } : {}), ...(r.notFor ? { notFor: r.notFor } : {}), ...(VISA_PORTAL_OF[r.id] ? { online: 1 } : {}),
+    ...(fee ? { fee: [fee.amount, fee.currency] } : {}), ...(r.only ? { only: r.only.nationals } : {}), ...(r.notFor ? { notFor: r.notFor } : {}), ...(VISA_PORTAL_OF[r.id] ? { online: 1, portal: VISA_PORTAL_URL[r.id].portal, ...(VISA_PORTAL_URL[r.id].business ? { business: 1 } : {}) } : {}),
   }));
   if (!routes.length) continue;
   const law = adviserRule(code, today), held = NOT_SOLD[code];
