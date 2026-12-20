@@ -532,6 +532,8 @@ const placesUsed = PLACES.filter(p => guides.some(g => g.place === p));
 const PRIMARY = ["restaurant", "retail-store", "grocery-store", "importer-ecommerce", "warehouse-3pl", "cosmetics-store", "toy-store", "milk-tea-shop", "coffee-shop", "hot-pot-restaurant", "bakery", "dessert-shop",
   "tech-office", "game-studio", "consumer-products-brand", "cosmetics-brand", "hair-salon", "nail-salon", "medical-device-importer", "auto-repair-shop", "light-manufacturing",
   "furniture-showroom", "furniture-importer", "furniture-maker", "food-truck"];
+/** Kinds searched for by their own name, indexed in every city (see the loop below). */
+const SEARCHED = new Set(["coffee-shop", "bakery", "nail-salon", "food-truck", "milk-tea-shop", "grocery-store", "dessert-shop"]);
 const sig = (forms: OfficialForm[]) => forms.map(f => f.id).join(",");
 /** What makes a guide the page it is: its filings, and what an official page says differs for its kind of business. */
 const sigG = (g: Guide) => sig(g.forms) + "|" + g.facts.map(k => k.id).join(",");
@@ -556,6 +558,14 @@ for (const p of placesUsed) {
     dupGuide.set(g, o); alsoGuide.set(o, [...(alsoGuide.get(o) ?? []), g, ...(alsoGuide.get(g) ?? [])]);
     for (const x of alsoGuide.get(g) ?? []) dupGuide.set(x, o);
     alsoGuide.delete(g);
+  }
+  // the kinds people search for by name are always their own indexed page, even when they file what a restaurant files:
+  // "coffee shop permits in {city}" is asked far more than "restaurant permits" and was hidden in 162 of 172 cities
+  // (the founder, 2026-12-20: "maximize high-intent visitors and buyers"). Each opens with what is particular to it.
+  for (const g of guides.filter(x => x.place === p && SEARCHED.has(x.biz.slug) && dupGuide.has(x))) {
+    const o = dupGuide.get(g)!; dupGuide.delete(g);
+    const left = (alsoGuide.get(o) ?? []).filter(x => x !== g);
+    if (left.length) alsoGuide.set(o, left); else alsoGuide.delete(o);
   }
   const indexedHere = guides.filter(x => x.place === p && !dupGuide.has(x)).sort(byPrimary);
   for (const g of indexedHere) { const o = indexedHere.find(x => x !== g && sig(x.forms) === sig(g.forms)); if (o && byPrimary(o, g) < 0) sameFilings.set(g, o); }
@@ -724,7 +734,8 @@ const dupState = new Map<StateGuide, StateGuide>(), alsoState = new Map<StateGui
   for (const x of [...stateGuides].sort((a, b) => PRIMARY.indexOf(a.biz.slug) - PRIMARY.indexOf(b.biz.slug))) {
     const k = `${x.code}|${x.shared.map(f => f.id).join(",")}|${x.facts.map(f => f.id).join(",")}|${x.cities.map(c => `${c.g.place.slug}:${c.local.map(f => f.id).join(",")}`).join(";")}`;
     const was = first.get(k);
-    if (was) { dupState.set(x, was); alsoState.set(was, [...(alsoState.get(was) ?? []), x]); } else first.set(k, x);
+    // a kind searched for by its own name ("coffee shop permits in California") is its own indexed page, as in the cities
+    if (was && !SEARCHED.has(x.biz.slug)) { dupState.set(x, was); alsoState.set(was, [...(alsoState.get(was) ?? []), x]); } else if (!was) first.set(k, x);
   }
 }
 const bizHubsEn: { b: Biz }[] = [];

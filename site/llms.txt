@@ -263,7 +263,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [West Virginia](https://www.placetta.com/guides/states/west-virginia)
 - [Wyoming](https://www.placetta.com/guides/states/wyoming)
 
-Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop). All 362 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
+Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop). All 512 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
 
 ## Answers
 - [How do I get an EIN without an SSN or ITIN?](https://www.placetta.com/guides/answers/get-an-ein-without-an-ssn)
