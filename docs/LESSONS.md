@@ -14224,3 +14224,17 @@ passed, because it compares the items inside one row, not the tops of sibling ca
 Rule: when a list becomes a grid, search the CSS for that list's sibling rules (`+`, `~`, `:nth-child`, `:last-child`)
 and reset them under the grid's selector in the same change. Then compare the first line of every card in the
 screenshot at 1280, not only the check's verdict.
+
+## 2026-12-19: Home's voice-first box hid the stop button, so a reply couldn't be stopped from Home
+
+Home's Ask box was made voice first: with nothing typed, the send button hides and the microphone takes its place. The
+rule hid `.sendb` whenever the box was empty, and while Odelia writes, the button in that place is `.sendb.stop`, the
+only way to stop her. The box is empty while she writes, so the stop button was hidden with it. It went live with
+the push of 2026-12-19 and was found the same evening, comparing asking from Home on main and on the branch.
+
+Why: the rule was written for the resting box and never looked at while she was busy. The screenshots and fit checks
+were all taken at rest.
+
+Rules:
+- A rule that hides a control by the box's state names every state that control has: `:not(:has(.sendb.stop))`.
+- A change to the Ask box is looked at three ways before it ships: at rest, typing, and while Odelia writes.

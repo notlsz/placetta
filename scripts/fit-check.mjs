@@ -559,8 +559,9 @@ function align(INDENT_OK) {
       }
     }
   }
-  // the chatbar over the end of the page, scrolled to the bottom (a sheet or modal over the page stands above the chatbar)
-  if (cw && content && shown(cw) && content.scrollHeight > content.clientHeight + 2) {
+  // the chatbar over the end of the page, scrolled to the bottom (a sheet or modal over the page stands above the chatbar);
+  // a chatbar set into the page's own flow (Home's, under the greeting on a wide screen, 2026-12-19) covers nothing
+  if (cw && content && shown(cw) && css(cw.closest(".dockbar") ?? cw).position !== "static" && content.scrollHeight > content.clientHeight + 2) {
     const was = content.scrollTop;
     content.scrollTop = content.scrollHeight;
     const top = Math.min(...kids(cw).map(k => R(k).top));
