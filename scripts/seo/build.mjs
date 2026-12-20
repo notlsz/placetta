@@ -1473,7 +1473,7 @@ infoPage({
   file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
   desc: `Placetta Visas: pick your passport and destination, see the visa that fits quoted from the government's own page, and have Odelia prepare the application. ${VISA_DATA.countries} countries checked at the source.`,
   en: visaBody("en"), zh: visaBody("zh"), wide: true, image: ORIGIN + "/media/og-visas.jpg",
-  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n`,
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
 });
 

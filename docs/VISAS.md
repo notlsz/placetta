@@ -474,3 +474,13 @@ refunded order, never moved back from ready, and only the visa function can call
 number and pays the government's fee. Filing for them would need three things the brief and the law leave to the
 founder: an approval for every live submission, each portal's terms on applying for someone else, and, for any US
 form, California's immigration consultant bond.
+
+## The search's two fields as dropdowns (Dec 20)
+
+Passport and Going to on /visas open a panel under the field, as Anthropic's and Airbnb's do (site/visas-pick.js, styles
+at the end of site/visas.css). The native selects stay as the source of truth: the script draws over them and sets them,
+so the page works without it and the build still writes them. Going to opens on the places travelers holding your
+passport go most this season, from the founder's research of Dec 20 (outbound tables for 18 markets, seasonal lists for
+the world, the United States and China); only the order is used, no number is shown. Typing searches the names in both
+languages. Each popular country has a Fluent 3D icon (site/img/visas/i-xx.webp, MIT); the rest show their flag. On a
+phone the panel is a sheet over the page. Checked in scripts/visas-page-test.mjs, section 5b.

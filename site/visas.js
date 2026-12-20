@@ -279,6 +279,7 @@
     const from = card.querySelector("[data-from]"), to = card.querySelector("[data-to]");
     from.value = picked.from; to.value = picked.to;
     for (const b of card.querySelectorAll(".vz-try [data-pick]")) b.setAttribute("aria-pressed", String(b.dataset.pick === picked.to));
+    if (window.vzPickSync) window.vzPickSync(card);   // site/visas-pick.js: the dropdowns show what the selects now hold
     if (!data) { later = true; if (failed) out.innerHTML = `<p class="vz-fail">${W.fail}</p>`; return; }
     const had = out.querySelector("input[name=email]"), typing = had && document.activeElement === had;
     out.innerHTML = PASS(view(card), W);
@@ -317,6 +318,7 @@
   }
   function askWhere(card) {
     const to = card.querySelector("[data-to]");
+    if (window.vzPickOpen && window.vzPickOpen(to)) return;   // site/visas-pick.js opens its own list
     to.focus();
     try { to.showPicker && to.showPicker(); } catch { /* the list opens on the next press */ }
   }
