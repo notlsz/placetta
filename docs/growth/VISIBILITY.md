@@ -150,6 +150,38 @@ for us: Search Console will show the old addresses as "Page with redirect" for a
 the old entries leaving, not a new fault. Internal links still carry `.html` (one hop for a click); moving them is the
 next technical step once the local test servers serve extensionless addresses.
 
+## The daily growth queue (from 2026-12-20)
+
+The founder: "scale this to the maximum, have this grow exponentially day after day. 10M+ visitors to site per month."
+A scheduled task takes the first open item here each day, does it to the proof rule (every value quoted from the
+government's own page, read that day), runs the suites, and asks the founder for the push. Tick an item when it is
+live; add new ones at the bottom. Two facts shape the order:
+
+- Being found is the bottleneck, not pages (above). The listings plan is the founder's Claude Doc "Placetta listings
+  and AI visibility plan"; each listing needs his sign-in.
+- The host takes 20,000 files and the build is at about 19,200. New pages need room: item 1 makes it.
+
+Visa answers by passport are the largest searches the site can answer truthfully ("do Indian citizens need a visa for
+Japan"). Most visit routes today apply to every passport and say "whether your passport needs this visa is on the
+source page" (France, Singapore, Peru and Hong Kong for a US or UK passport, checked 2026-12-20), so a traveller who
+needs no visa is still offered one. Each list below fixes that for its destinations and makes the answer citable.
+
+1. [ ] Room on the host: the near-duplicate guide pages (3,986 `noindex` files) link to their primary instead of
+   being written, or a paid host plan; the founder decides which.
+2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
+   The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
+   undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA
+   citizens' own route.
+3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
+4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
+5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
+6. [ ] Canada (eTA or visa, IRPR), Australia (ETA, eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore,
+   Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE, Indonesia, India: one a day.
+7. [ ] Once 2 to 6 are in: a page per destination and passport for the 20 passports in the founder's lists of
+   2026-12-20 (US, China, India, UK, Germany, France, Canada, Korea, Japan, Australia, Mexico, Brazil, the
+   Philippines and the European markets), only where the answer is verified, in English and in Chinese for Chinese
+   passports.
+
 ## What waits on the founder
 
 1. Google Search Console and Bing Webmaster Tools: add `https://www.placetta.com`, choose the HTML tag method, paste
