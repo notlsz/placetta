@@ -42,7 +42,7 @@
   });
   // the calculator: stores a year times one restaurant's first-year commission (data-per, written by the build)
   for (const c of document.querySelectorAll("[data-pt-calc]")) {
-    const per = Number(c.dataset.per), zh = c.dataset.zh === "1", parts = [1788 * 0.15, 3339 * 0.10];
+    const per = Number(c.dataset.per), zh = c.dataset.zh === "1", parts = [1490 * 0.15, 3339 * 0.10];
     const money = n => { const s = Math.round(n).toLocaleString("en-US"); return zh ? s + " 美元" : "$" + s; };
     const inp = c.querySelector("input"), big = c.querySelector("[data-pt-big]"), chips = [...c.querySelectorAll(".pt-chip")];
     const show = n => {

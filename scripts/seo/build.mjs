@@ -618,12 +618,12 @@ infoPage({
    numbers are the program's own terms (pa.DEFAULT_TERMS: 15% of the plan, 10% of license fees, 12 months; a business is
    the partner's when it first arrives through the link or code and signs up within 90 days) and Placetta's own price
    for a restaurant in San José (site/landing.js price.m.s2: 9 licenses at $149 and 2 plan reviews at $999, $3,339, and
-   a year on the store plan, $1,788). Shares the founder hasn't set (resale, visas, other services) say "in writing".
+   a year on the store plan, $1,490). Shares the founder hasn't set (resale, visas, other services) say "in writing".
    The dashboard in the hero is an illustration, its figures the terms applied to list prices. A request adds a row to
    public.plan_requests (source "partner"); site/partners.js sends it and runs the calculator. Styles: government.css,
    then partners.css. */
-const PT_STORE = { plan: 1788, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
-const PT_PER = Math.round((PT_STORE.plan * 0.15 + PT_STORE.fees * 0.10) * 100) / 100; // 602.1
+const PT_STORE = { plan: 1490, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
+const PT_PER = Math.round((PT_STORE.plan * 0.15 + PT_STORE.fees * 0.10) * 100) / 100; // 557.4
 const ptMoney = (n, zh) => zh ? `${n.toLocaleString("en-US", { maximumFractionDigits: 0 })} 美元` : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 const ptBody = l => {
   const zh = l === "zh", id = s => `${s}-${zh ? "zh" : "en"}`;
@@ -645,7 +645,7 @@ const ptBody = l => {
       ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。个人推荐每份 15 美元；机构条款书面约定。"]],
     eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
     eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，第一年约带来 602 美元佣金。", eOut: "第一年，您的佣金约为",
-    eRows: [["方案", "每家店第一年方案费用 1,788 美元的 15%"], ["执照", "每家店执照服务费 3,339 美元的 10%"]],
+    eRows: [["方案", "每家店第一年方案费用 1,490 美元的 15%"], ["执照", "每家店执照服务费 3,339 美元的 10%"]],
     eNote: "以餐厅估算：9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上一年的门店方案，取自快哉为圣何塞一家餐厅制定的计划。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
     sH: "怎么开始。", sM: "三步。",
     steps: [["申请", "填写贵机构的信息。快哉团队会人工审核每一位合作伙伴。"], ["分享", "获得推荐链接、推荐码、二维码和可放在网站上的开店计划框。商家首次通过您的链接或推荐码到达，并在 90 天内注册，即算作您的推荐。"], ["获得佣金", "商家每次付款，佣金都会记录在您的后台，并在每月结束后通过银行转账支付。"]],
@@ -680,7 +680,7 @@ const ptBody = l => {
       ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. People earn $15 a visa; organizations, terms in writing."]],
     eH: "What you'd earn.", eM: "From Placetta's own prices.",
     eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $602 in its first year.", eOut: "Your first-year commission, about",
-    eRows: [["Plan", "15% of $1,788 a store, its first year"], ["Licenses", "10% of $3,339 a store in license fees"]],
+    eRows: [["Plan", "15% of $1,490 a store, its first year"], ["Licenses", "10% of $3,339 a store in license fees"]],
     eNote: "An estimate for restaurants: 9 licenses at $149 and 2 plan reviews at $999, and a year on the store plan, from Placetta's own plan for a restaurant in San José. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
     sH: "How it works.", sM: "Three steps.",
     steps: [["Apply", "Tell us about your organization. The Placetta team reviews every partner by hand."], ["Share", "Get a link, a code, a QR code and a plan box for your site. A business is yours when it first arrives through your link or code and signs up within 90 days."], ["Earn", "Commission is recorded in your dashboard as each business pays, and paid by bank transfer after each month closes."]],
