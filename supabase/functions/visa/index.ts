@@ -62,15 +62,23 @@ Deno.serve(async (req) => {
     const o = order as { route: string; to: string; from: string } | null;
     const prepared = o ? preparedFor(o, d.details, data as unknown as Data, email) : null;
     const place = o ? ((data as unknown as Data).places.find((p) => p.code === o.to)?.name[l] ?? o.to) : "";
+    // ready on its own when Odelia answered every line of the government's online form and nothing needs fixing first;
+    // otherwise it stays preparing and the team finishes it (supabase/migrations/20261220100000_visa_ready.sql)
+    let status = "preparing";
+    if (r.saved && prepared) {
+      const { data: m } = await admin.rpc("visa_order_prepared", { p_session: sid, p_ready: prepared.ready,
+        p_note: prepared.ready ? "Prepared by Odelia: every line of the online form answered." : `Prepared by Odelia: ${prepared.of - prepared.filled} line(s) open, ${prepared.warn.length} to check.` });
+      status = (m as { status?: string } | null)?.status ?? status;
+    }
     if (r.saved && systemMailReady(env)) {
       await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("ORDERS_ALERT_TO") || env("INTENT_ALERT_TO") || "jim.lau@placetta.com"],
-        subject: `Trip details in: ${r.ref}${prepared ? " (prepared, check it)" : " (prepare it)"}`,
+        subject: `Trip details in: ${r.ref}${!prepared ? " (prepare it)" : status === "ready" ? " (ready, spot check)" : " (prepared, finish it)"}`,
         text: Object.entries(d.details).map(([k, v]) => `${k}: ${v}`).join("\n") + (prepared ? `\n\n${preparedText(prepared, 0, place, r.ref)}` : "") }).catch(() => null);
       if (prepared && email) await sendEmail(env, { from: env("MAIL_FROM")!, to: [email], ...(env("SUPPORT_REPLY_TO") ? { replyTo: env("SUPPORT_REPLY_TO") } : {}),
         subject: l ? `你的${place}签证申请已准备好（${r.ref}）` : `Your ${place} visa application is ready to send (${r.ref})`,
         text: preparedText(prepared, l as 0 | 1, place, r.ref) }).catch(() => null);
     }
-    return json(200, { ok: true, ref: r.ref, saved: r.saved, prepared });
+    return json(200, { ok: true, ref: r.ref, saved: r.saved, status, prepared });
   }
 
   if (b.action === "checkout") {

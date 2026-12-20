@@ -52,6 +52,9 @@ export type Prepared = {
   warn: Pair[];
   /** how many lines Odelia answered, of the lines that aren't the traveler's by design */
   filled: number; of: number;
+  /** every line of the government's own online form answered and nothing to fix first: the order is ready the moment
+   *  it is prepared (supabase/migrations/20261220100000_visa_ready.sql); otherwise the team finishes it */
+  ready: boolean;
 };
 
 const PURPOSE: Record<string, Pair> = {
@@ -59,6 +62,9 @@ const PURPOSE: Record<string, Pair> = {
   transit: ["Transit", "过境"], study: ["Study", "学习"], other: ["Other", "其他"],
 };
 const SEX: Record<string, Pair> = { male: ["Male", "男"], female: ["Female", "女"] };
+/** A name as the passport's machine-readable line writes it, the way every visa portal asks for it: Latin capitals,
+ *  accents dropped (José → JOSE), spaces, hyphens and apostrophes kept. */
+export const passportLetters = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "SS").replace(/[ØøÆæŒœŁł]/g, (c) => ({ Ø: "O", ø: "O", Æ: "AE", æ: "AE", Œ: "OE", œ: "OE", Ł: "L", ł: "L" } as Record<string, string>)[c]).toUpperCase().replace(/\s+/g, " ").trim();
 const months = (from: string, to: string) => {
   const a = new Date(from + "T00:00:00Z"), b = new Date(to + "T00:00:00Z");
   return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) - (b.getUTCDate() < a.getUTCDate() ? 1 : 0);
@@ -75,7 +81,7 @@ export function prepareVisa(o: {
   route: { name: Pair | string[]; url: string; agency: Pair | string[]; portal?: string; business?: boolean };
   passport: Pair | string[]; email: string | null; trip: Trip;
 }): Prepared {
-  const t = o.trip, [surname, given] = split(t), online = !!o.route.portal;
+  const t = o.trip, [s0, g0] = split(t), surname = passportLetters(s0), given = passportLetters(g0), online = !!o.route.portal;
   const NONE: Pair = ["Not given yet: write it on the form", "尚未提供：请在表格上填写"];
   const value: Record<string, string> = {
     vp_surname: surname, vp_given: given, vp_sex: t.sex ? (SEX[t.sex]?.[0] ?? "") : "", vp_dob: t.born, vp_pob: t.pob ?? "",
@@ -95,6 +101,11 @@ export function prepareVisa(o: {
     if (t.expires <= end) warn.push(["Your passport runs out before the trip ends. Renew it before applying: no visa is issued on it.", "护照在行程结束前到期。请先换发护照再申请：过期护照无法签发签证。"]);
     else if (months(end, t.expires) < 6) warn.push(["Your passport runs out less than six months after the trip. Many countries refuse entry on that: check the government's page, or renew first.", "护照在行程结束后不足六个月到期。许多国家会因此拒绝入境：请查看政府官方页面，或先换发护照。"]);
   }
+  // what the visa is for, checked against why they're going: a trip the route doesn't say it covers is the team's to look at
+  if (t.purpose === "business" && !o.route.business && !/business|商务/i.test(`${o.route.name[0]} ${o.route.name[1] ?? ""}`))
+    warn.push(["Odelia couldn't confirm this visa covers a business trip. The team checks the government's page before you apply, and writes if another visa fits.", "Odelia 无法确认此签证是否涵盖商务出行。团队会在你申请前核对政府官方页面，如有更合适的签证会写信告知。"]);
+  if (t.purpose === "study") warn.push(["A visitor visa covers a short course at most. The team checks the government's page before you apply.", "访客签证最多只涵盖短期课程。团队会在你申请前核对政府官方页面。"]);
+  if (t.purpose === "transit" && !/transit|过境/i.test(`${o.route.name[0]} ${o.route.name[1] ?? ""}`)) warn.push(["Many countries have a transit visa of their own, or none for a short connection. The team checks before you apply.", "许多国家有单独的过境签证，短暂转机则可能免签。团队会在你申请前核对。"]);
   const attach: Pair[] = [["Your passport's photo page, a clear scan", "护照资料页，清晰扫描件"], ["A recent passport-style photo", "近期证件照"]];
   if (o.route.business || t.purpose === "business") attach.push(["For business: the invitation letter from the company you're visiting", "商务出行：所拜访公司出具的邀请函"]);
   if (t.purpose === "family") attach.push(["For a family visit: your host's name, address and phone", "探亲访友：接待人的姓名、地址和电话"]);
@@ -113,6 +124,7 @@ export function prepareVisa(o: {
   return {
     where: { url: o.route.portal || o.route.url, online, agency: [o.route.agency[0], o.route.agency[1] ?? o.route.agency[0]] },
     lines, attach, steps, warn, filled: by.filter((l) => l.value).length, of: by.length,
+    ready: online && by.every((l) => l.value) && !warn.length,
   };
 }
 

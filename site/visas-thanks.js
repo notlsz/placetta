@@ -83,6 +83,8 @@
   var prep = function (root, zh, p) {
     var l = zh ? 1 : 0, box = root.querySelector("[data-prep]"); if (!box) return;
     var go = box.querySelector("[data-prep-go]"); go.href = p.where.url;
+    // not ready on its own (a line open, or the trip to check against the visa): said first, and the team finishes it
+    if (!p.ready) box.querySelector(".vt-h2").textContent = zh ? "已备好，团队再核对一处" : "Prepared. The team checks one thing first";
     if (!p.where.online) { go.textContent = zh ? "阅读政府官方页面" : "Read the government's page"; box.querySelector("[data-prep-lead]").textContent = zh ? "每一项都已填好。官方页面说明在哪里申请，按栏目使用这些答案，亲自填写护照号码，并在那里付费。我们也已发到你的邮箱。" : "Every line is answered. The government's page says where this visa is applied for: use these answers line for line, write your passport number yourself, and pay there. It's in your inbox too."; }
     var warn = box.querySelector("[data-prep-warn]"); if (p.warn && p.warn.length) { warn.textContent = p.warn.map(function (w) { return w[l]; }).join(" "); warn.hidden = false; }
     var dl = box.querySelector("[data-prep-lines]"); dl.textContent = "";

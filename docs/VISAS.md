@@ -450,3 +450,27 @@ The founder: "make it work for as many countries as possible." Six more destinat
 Read and not added: the UAE's visa on arrival. Its old u.ae address now answers 404 and the new one
 (…/Visa-information/…) draws the sentence in script, so the only read was a cached copy. Kazakhstan's 57-country
 sentence is from 2022 and the e-government page now says 54. Saudi Arabia's embassy page redirects to a start page.
+
+## Ready on its own, and checked for accuracy (2026-12-20)
+
+The founder: "make the flow super automated and make it high accuracy, super fast." Pay, give the trip, and the order
+is ready in the same minute when nothing needs a person.
+
+**Accuracy, before anything is prepared** (`tripDetails`, `prepareVisa`):
+- Names in the passport's own Latin letters. A name in another script (陈, Иванова, 김) is refused with "Write your name
+  in the Latin letters printed on your passport". Accents are dropped and letters capitalised the way the passport's
+  machine-readable lines and every portal write them: Núñez-O'Brien becomes NUNEZ-O'BRIEN.
+- A passport already out of date is refused; one ending before the trip ends, or under six months after it, is flagged.
+- The trip against the visa: a business trip on a visa not shown to cover business, a study trip, a transit on a visa
+  that isn't for transit, each goes to the team to check against the government's page before the traveler applies.
+
+**Ready on its own** (`supabase/migrations/20261220100000_visa_ready.sql`, `visa_order_prepared`): when Odelia answered
+every line of the government's own online form (all but the passport number), the traveler's email is on it and
+nothing was flagged, the order goes from preparing to ready at once and its team task becomes a spot check. Anything
+else stays preparing, the task says "finish", and the page says "Prepared. The team checks one thing first". Never a
+refunded order, never moved back from ready, and only the visa function can call it (supabase/tests/visa_ready.sql).
+
+**What stays the traveler's.** Placetta prepares; the traveler submits on the government's site, types the passport
+number and pays the government's fee. Filing for them would need three things the brief and the law leave to the
+founder: an approval for every live submission, each portal's terms on applying for someone else, and, for any US
+form, California's immigration consultant bond.

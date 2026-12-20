@@ -133,6 +133,8 @@ export function tripDetails(x: unknown, today = new Date().toISOString().slice(0
   // the passport's two name lines, as the form asks them; the whole name is kept for the team and the emails
   if (d.surname && d.given) d.name = `${d.given} ${d.surname}`;
   if (d.name.split(" ").filter(Boolean).length < 2) return { error: "Write your full name as it is on your passport.", zh: "请填写与护照一致的全名。" };
+  // the Latin letters printed on the passport, as every visa portal asks: a name in another script would be typed wrong
+  if (/[^\p{Script=Latin}\s'.\-]/u.test(`${d.surname} ${d.given} ${d.name}`)) return { error: "Write your name in the Latin letters printed on your passport, as in its bottom lines.", zh: "请按护照上印的拉丁字母（护照底部两行）填写姓名。" };
   if (d.sex && d.sex !== "male" && d.sex !== "female") return { error: "Pick the sex your passport shows.", zh: "请选择护照上的性别。" };
   if (d.issued && (!DAY.test(d.issued) || d.issued > today || d.issued < d.born)) return { error: "The passport's issue date isn't a real date.", zh: "护照签发日期无效。" };
   if (d.expires && (!DAY.test(d.expires) || d.expires < today)) return { error: "Your passport has run out. Renew it first: no visa is issued on it.", zh: "护照已过期。请先换发护照：过期护照无法签发签证。" };
