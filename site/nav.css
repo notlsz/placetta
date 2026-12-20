@@ -55,15 +55,15 @@ html[lang^="zh"] .snav .wm .wm-zh{display:block}
 @media (max-width:359px){.snav .cta{padding:0 10px;font-size:13px}}
 
 /* Visas, a menu in the header as Anthropic's are (the founder, 2026-12-20: "give it a dropdown like anthropic for visas
-   page"): the word and a small chevron; hovered or reached by keyboard, a white card below it with the one thing to do,
+   page"): the word and a small chevron; hovered, or opened from the keyboard with ArrowDown or Space, a white card below it with the one thing to do,
    "Get a visa", and the six countries asked for most. Tapping the word goes to /visas, so a phone or a touch screen
    loses nothing; the phone menu lists Visas with the rest. */
 .snav .dd{position:relative;display:flex;align-items:center}
 .snav .dd-t{display:inline-flex;align-items:center;gap:5px}
 .snav .dd-t::after{content:"";width:5px;height:5px;margin-top:-3px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(45deg);transition:transform .15s ease,margin .15s ease}
-.snav .dd:hover .dd-t::after,.snav .dd:focus-within .dd-t::after{transform:rotate(225deg);margin-top:3px}
+.snav .dd:hover .dd-t::after,.snav .dd.open .dd-t::after{transform:rotate(225deg);margin-top:3px}
 .snav .dd-p{position:absolute;top:100%;left:-24px;z-index:60;padding-top:14px;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s}
-.snav .dd:hover .dd-p,.snav .dd:focus-within .dd-p{visibility:visible;opacity:1;transform:none;transition:opacity .15s ease,transform .15s ease}
+.snav .dd:hover .dd-p,.snav .dd.open .dd-p{visibility:visible;opacity:1;transform:none;transition:opacity .15s ease,transform .15s ease}
 .snav .dd-in{display:grid;grid-template-columns:240px 150px;gap:36px;padding:22px 24px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(15,14,13,.07),0 18px 44px -16px rgba(15,14,13,.22)}
 .snw .snav .dd-p a{color:#0F0E0D;opacity:1;text-decoration:none}
 .snav .dd-big{display:flex;flex-direction:column;gap:6px;align-self:start;padding:12px;margin:-12px;border-radius:10px}

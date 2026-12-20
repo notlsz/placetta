@@ -5123,15 +5123,15 @@ footer .fbase a.fps{display:inline-flex;align-items:center;gap:8px;font-size:12.
 .fbase .fps .psg{width:14px;height:14px;flex:none}
 
 /* Visas, a menu in the header as Anthropic's are (the founder, 2026-12-20: "give it a dropdown like anthropic for visas
-   page"): the word and a small chevron; hovered or reached by keyboard, a white card below it with the one thing to do,
+   page"): the word and a small chevron; hovered, or opened from the keyboard with ArrowDown or Space, a white card below it with the one thing to do,
    "Get a visa", and the six countries asked for most. Tapping the word goes to /visas, so a phone or a touch screen
    loses nothing; the phone menu lists Visas with the rest. */
 html body #hdr nav .dd{position:relative;display:flex;align-items:center}
 html body #hdr nav .dd-t{display:inline-flex;align-items:center;gap:5px}
 html body #hdr nav .dd-t::after{content:"";width:5px;height:5px;margin-top:-3px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(45deg);transition:transform .15s ease,margin .15s ease}
-html body #hdr nav .dd:hover .dd-t::after,html body #hdr nav .dd:focus-within .dd-t::after{transform:rotate(225deg);margin-top:3px}
+html body #hdr nav .dd:hover .dd-t::after,html body #hdr nav .dd.open .dd-t::after{transform:rotate(225deg);margin-top:3px}
 html body #hdr nav .dd-p{position:absolute;top:100%;left:-24px;z-index:60;padding-top:14px;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s}
-html body #hdr nav .dd:hover .dd-p,html body #hdr nav .dd:focus-within .dd-p{visibility:visible;opacity:1;transform:none;transition:opacity .15s ease,transform .15s ease}
+html body #hdr nav .dd:hover .dd-p,html body #hdr nav .dd.open .dd-p{visibility:visible;opacity:1;transform:none;transition:opacity .15s ease,transform .15s ease}
 html body #hdr nav .dd-in{display:grid;grid-template-columns:240px 150px;gap:36px;padding:22px 24px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(15,14,13,.07),0 18px 44px -16px rgba(15,14,13,.22)}
 html body #hdr nav .dd-p a{color:#0F0E0D!important;opacity:1!important;text-decoration:none}
 html body #hdr nav .dd-big{display:flex;flex-direction:column;gap:6px;align-self:start;padding:12px;margin:-12px;border-radius:10px}

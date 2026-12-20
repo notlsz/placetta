@@ -3218,3 +3218,18 @@ addEventListener("popstate", () => { const sec = PATH_SEC[location.pathname.repl
 })();
 
 ;document.addEventListener("contextmenu",function(e){if(e.target.closest&&e.target.closest("img,picture,video,.za26p,.th"))e.preventDefault()});document.addEventListener("dragstart",function(e){if(e.target.closest&&e.target.closest("img"))e.preventDefault()});
+
+/* the Visas menu in the header (landing.css .dd), as on every other page (nav.js): opens on hover, or from the keyboard
+   with ArrowDown or Space on its word; closed, Tab walks past it. Escape or leaving it closes it. */
+(function () {
+  document.querySelectorAll("#hdr .dd").forEach(function (dd) {
+    var t = dd.querySelector(".dd-t"); if (!t) return;
+    t.setAttribute("aria-expanded", "false");
+    var set = function (o) { dd.classList.toggle("open", o); t.setAttribute("aria-expanded", String(o)); };
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === " ") { e.preventDefault(); set(true); var f = dd.querySelector(".dd-p a"); if (f) f.focus(); }
+    });
+    dd.addEventListener("keydown", function (e) { if (e.key === "Escape" && dd.classList.contains("open")) { set(false); t.focus(); } });
+    dd.addEventListener("focusout", function (e) { if (!dd.contains(e.relatedTarget)) set(false); });
+  });
+})();

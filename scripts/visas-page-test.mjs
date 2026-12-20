@@ -80,11 +80,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
 { // 1. the page as published, and the first answer
   const p = await open(1280, 800);
   const m = await p.evaluate((a) => ({ from: document.querySelector(a + " [data-from]").options.length, to: document.querySelector(a + " [data-to]").options.length, name: document.querySelector(a + " .vz-name").innerText, fromV: document.querySelector(a + " [data-from]").value,
-    h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: getComputedStyle(document.querySelector(".snav nav")).display }), p.art);
+    h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: [...document.querySelectorAll(".snav nav > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.className).join(",") }), p.art);
   ok(m.from === 218 && m.to === m.from, "the search lists every passport and every country on earth as a destination", JSON.stringify(m));
   ok(m.name === "Vietnam e-Visa" && /SEEN AT SOURCE \d+ [A-Z]{3} 20\d\d/i.test(m.stamp), "the page opens on an example with its stamp", m.name + " | " + m.stamp);
   ok(m.fromV === "US", "an English (United States) browser opens on that passport", m.fromV);
-  ok(m.h1 === 1 && m.nav === "none", "one heading, and the business links are out of the header");
+  ok(m.h1 === 1 && m.nav === "dd", "one heading, and the business links are out of the header: only the Visas menu stays", m.nav);
   ok(!(await p.locator(p.art + " [data-out] input[name=email]").count()), "the example asks for a trip, not an email");
   await p.click(p.art + ' .vz-try [data-pick="JP"]'); await p.waitForTimeout(500);
   ok((await txt(p, ".vz-name")) === "Temporary Visitor status" && (await p.getAttribute(p.art + ' .vz-try [data-pick="JP"]', "aria-pressed")) === "true" && (await p.inputValue(p.art + " [data-to]")) === "JP", "a popular place prints its visa and sets the search");
@@ -94,7 +94,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   // the pictures further down
   await p.click(p.art + ' .vz-places [data-pick="EG"]'); await p.waitForTimeout(900);
   const r = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]").getBoundingClientRect(); return { top: o.top, bottom: o.bottom, h: innerHeight, name: document.querySelector(a + " .vz-name").innerText }; }, p.art);
-  ok(r.name === "Egypt e-Visa" && r.top >= 60 && r.bottom <= r.h + 1, "a picture further down prints its visa and brings it into view", JSON.stringify(r));
+  // all of it when it fits; a pass taller than the screen under the header (Egypt's is 717px of 800) starts right under it
+  ok(r.name === "Egypt e-Visa" && r.top >= 60 && (r.bottom <= r.h + 1 || (r.bottom - r.top > r.h - 90 && r.top <= 100)), "a picture further down prints its visa and brings it into view", JSON.stringify(r));
   await p.evaluate((a) => { document.querySelector(a + " .vz-all").open = true; }, p.art);
   await p.click(p.art + ' .vz-all [data-pick="KE"]'); await p.waitForTimeout(900);
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
