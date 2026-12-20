@@ -9,7 +9,7 @@
   const cta = document.querySelector(".snav .cta");
   if (cta) {
     cta.removeAttribute("data-n");
-    const set = () => { const zh = (document.documentElement.lang || "").startsWith("zh"); cta.textContent = zh ? "成为合作伙伴" : "Become a partner"; cta.href = "#partner-" + (zh ? "zh" : "en"); };
+    const set = () => { const zh = (document.documentElement.lang || "").startsWith("zh"); cta.textContent = zh ? "申请加入" : "Apply to join"; cta.href = "#partner-" + (zh ? "zh" : "en"); };
     set(); new MutationObserver(set).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
   }
   const meta = () => ({ page_url: location.href.slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) });
@@ -32,17 +32,12 @@
   const val = (f, n) => String(f.elements[n] && f.elements[n].value || "").trim().slice(0, 300);
   for (const f of document.querySelectorAll("form[data-pt-form]")) wire(f, () => ({
     ...base(f), email: val(f, "email"), company: val(f, "company") || null, website: val(f, "website") || null,
-    answers: { first: val(f, "first"), last: val(f, "last"), way: val(f, "way"), clients: String(f.elements.note.value || "").trim().slice(0, 2000) || null },
+    answers: { first: val(f, "first"), last: val(f, "last"), role: val(f, "role"), way: val(f, "way"), volume: val(f, "volume"), markets: val(f, "markets"),
+      clients: String(f.elements.note.value || "").trim().slice(0, 2000) || null },
   }));
-  // the hero's one field: a work email alone is a request, marked quick; the long form below is filled with it
-  for (const f of document.querySelectorAll("form[data-pt-quick]")) wire(f, () => ({ ...base(f), email: val(f, "email"), answers: { quick: true } }), r => {
-    const art = f.closest("article"), full = art && art.querySelector("form[data-pt-form]"), more = art && art.querySelector("[data-pt-more]");
-    if (full && full.elements.email && !full.elements.email.value) full.elements.email.value = r.email;
-    if (more) more.hidden = false;
-  });
-  // the calculator: stores a year times one restaurant's first-year commission (data-per, written by the build)
+  // the calculator: stores a year times one restaurant's commission over three years (data-per, written by the build)
   for (const c of document.querySelectorAll("[data-pt-calc]")) {
-    const per = Number(c.dataset.per), zh = c.dataset.zh === "1", parts = [1788 * 0.15, 3339 * 0.10];
+    const per = Number(c.dataset.per), zh = c.dataset.zh === "1", parts = [1788 * 0.20 * 3, 3339 * 0.20];
     const money = n => { const s = Math.round(n).toLocaleString("en-US"); return zh ? s + " 美元" : "$" + s; };
     const inp = c.querySelector("input"), big = c.querySelector("[data-pt-big]"), chips = [...c.querySelectorAll(".pt-chip")];
     const show = n => {

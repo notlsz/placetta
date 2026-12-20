@@ -615,15 +615,22 @@ infoPage({
    anthropic has, stripe has ... maximize conversions". After OpenAI's Partner Network (co-sell, build and deploy, one
    enrol-enable path), Stripe's Partner Ecosystem (tracks you choose one or more of, deal registration for co-selling,
    revenue share for platforms) and Anthropic's Claude Partner Network (free to join, one apply button). The only
-   numbers are the program's own terms (pa.DEFAULT_TERMS: 15% of the plan, 10% of license fees, 12 months; a business is
+   numbers are the program's own terms (pa.DEFAULT_TERMS: 20% of the plan and 20% of license fees for 36 months, matched to HubSpot, Shopify and Gusto; a business is
    the partner's when it first arrives through the link or code and signs up within 90 days) and Placetta's own price
    for a restaurant in San José (site/landing.js price.m.s2: 9 licenses at $149 and 2 plan reviews at $999, $3,339, and
-   a year on the store plan, $1,788). Shares the founder hasn't set (resale, visas, other services) say "in writing".
+   a year on the store plan, $1,788). Resale is 20% off list (Gusto's firm billing); visas and other services earn the same 20%, added at payout by hand.
    The dashboard in the hero is an illustration, its figures the terms applied to list prices. A request adds a row to
    public.plan_requests (source "partner"); site/partners.js sends it and runs the calculator. Styles: government.css,
    then partners.css. */
 const PT_STORE = { plan: 1788, fees: 3339 }; // a restaurant's first year on Placetta, from its own price
-const PT_PER = Math.round((PT_STORE.plan * 0.15 + PT_STORE.fees * 0.10) * 100) / 100; // 602.1
+const PT_PART = [PT_STORE.plan * 0.20 * 3, PT_STORE.fees * 0.20]; // three years of the plan, one opening's license fees
+const PT_PER = Math.round((PT_PART[0] + PT_PART[1]) * 100) / 100; // 1740.6
+/* The partners the founder named (2026-12-20: "For partners add anthropic, google, microsoft, amazon, tor labs, nvidia,
+   tiktok, intuit"), Anthropic, NVIDIA and Google first as he asked on 2026-12-09. Each mark is the company's own
+   (docs/BRAND-LOGOS.md); the heights even out what each looks like at a glance. */
+const PT_WITH = [["Anthropic", "brands/anthropic-word.png", 484, 54, 17], ["NVIDIA", "brands/nvidia-word.png", 865, 160, 26], ["Google", "brands/google-word.svg", 272, 92, 28],
+  ["Microsoft", "brands/microsoft.svg", 338, 72, 26], ["Amazon", "brands/amazon-word.svg", 603, 182, 27], ["TikTok", "brands/tiktok-word.svg", 1000, 291, 27],
+  ["Intuit", "brands/intuit-word.svg", 24, 5, 21], ["Tor Labs", "ink/tor-labs.svg", 213, 40, 26]];
 const ptMoney = (n, zh) => zh ? `${n.toLocaleString("en-US", { maximumFractionDigits: 0 })} 美元` : "$" + n.toLocaleString("en-US", { maximumFractionDigits: 0 });
 const ptBody = l => {
   const zh = l === "zh", id = s => `${s}-${zh ? "zh" : "en"}`;
@@ -632,23 +639,23 @@ const ptBody = l => {
   const t = zh ? {
     eye: "快哉合作伙伴计划",
     h1: "您的客户开新店，<br>每一家您都有分成",
-    lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。前 12 个月，您获得它方案费用的 15% 和执照服务费的 10%。",
-    email: "工作邮箱", ph: "name@company.com", cta: "成为合作伙伴", more: "算算您能赚多少", add: "补充贵机构的情况",
-    proof: ["免费加入", "每月结算，银行转账", "经客户同意，查看每家推荐的进展"],
-    fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "3 家门店使用方案", "+67.05 美元"], ["湾区面馆", "4 项执照获批", "+59.60 美元"], ["流明健身", "1 家门店使用方案", "+22.35 美元"]], tot: "149.00 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +22.35 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示本月佣金，旁边是一条推荐和一条 Odelia 的消息" },
+    lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
+    cta: "申请加入", login: "已是合作伙伴？登录", gate: "仅限申请加入。合作伙伴团队会人工审核每一份申请。", withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。", more: "算算您能赚多少",
+    formCta: "提交申请",
+    fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "3 家门店使用方案", "+89.40 美元"], ["湾区面馆", "4 项执照获批", "+119.20 美元"], ["流明健身", "1 家门店使用方案", "+29.80 美元"]], tot: "238.40 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +29.80 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示本月佣金，旁边是一条推荐和一条 Odelia 的消息" },
     tH: "六种合作方式。", tM: "选一种，或全部。",
-    tracks: [["marketing", "推荐", "商业地产经纪、业主、会计师、商会", "发送您的链接。前 12 个月获得方案费用的 15% 和执照服务费的 10%。"],
-      ["strategy", "联合销售", "特许经营体系和跨国开店", "登记商机，我们和您一起完成销售，商机记在您名下。"],
-      ["wholesale", "转售", "出海咨询公司和代办机构", "以您自己的合同销售快哉，合作伙伴价格书面约定。"],
-      ["storefront", "集成", "收银、支付、租赁和加盟管理软件", "把开店计划框放到您的网站上，并通过合作伙伴 API 读取进展。"],
-      ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核并签署，费用由您直接收取。"],
-      ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。个人推荐每份 15 美元；机构条款书面约定。"]],
+    tracks: [["marketing", "推荐", "商业地产经纪、业主、会计师、商会", "发送您的链接。三年内，每家商家付给快哉的费用您都获得 20%。"],
+      ["strategy", "联合销售", "特许经营体系和跨国开店", "登记商机，我们和您一起完成销售。商机记在您名下，同样三年 20%。"],
+      ["wholesale", "转售", "出海咨询公司和代办机构", "以标价八折购买，自行定价，用您自己的合同向客户收费。"],
+      ["storefront", "集成", "收银、支付、租赁和加盟管理软件", "把开店计划框放进您的产品，或通过合作伙伴 API 读取进展。经由它来的商家，三年 20%。"],
+      ["certification", "签署", "律师、建筑师、报关行、行政书士", "Odelia 准备申请；法律要求持证人员的地方，由您审核签署并直接收费。您介绍的客户同样三年 20%。"],
+      ["visas", "出行", "旅行社、大学和雇主", "推荐需要签证的旅客，签证按政府官方表格准备。每份签证，您获得快哉服务费的 20%。"]],
     eH: "您能赚多少。", eM: "按快哉自己的价格计算。",
-    eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，第一年约带来 602 美元佣金。", eOut: "第一年，您的佣金约为",
-    eRows: [["方案", "每家店第一年方案费用 1,788 美元的 15%"], ["执照", "每家店执照服务费 3,339 美元的 10%"]],
-    eNote: "以餐厅估算：9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上一年的门店方案，取自快哉为圣何塞一家餐厅制定的计划。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
-    sH: "怎么开始。", sM: "三步。",
-    steps: [["申请", "填写贵机构的信息。快哉团队会人工审核每一位合作伙伴。"], ["分享", "获得推荐链接、推荐码、二维码和可放在网站上的开店计划框。商家首次通过您的链接或推荐码到达，并在 90 天内注册，即算作您的推荐。"], ["获得佣金", "商家每次付款，佣金都会记录在您的后台，并在每月结束后通过银行转账支付。"]],
+    eL: "您的客户一年开多少家店", eUnit: "家店", ePer: "您介绍的每家餐厅，三年约带来 1,741 美元佣金。", eOut: "三年内，您的佣金约为",
+    eRows: [["方案", "每家店每年方案费用 1,788 美元的 20%，共三年"], ["执照", "每家店开业执照服务费 3,339 美元的 20%"]],
+    eNote: "以餐厅估算：9 项执照每项 149 美元、2 次图纸审查每次 999 美元，加上三年的门店方案，价格取自快哉为圣何塞一家餐厅制定的计划；续期和其他服务另计。其他业态所需执照有多有少。政府规费按实际金额直接付给各机构，不计佣金。",
+    sH: "如何加入。", sM: "四步。",
+    steps: [["申请", "介绍贵机构、您的客户和您服务的市场。"], ["审核", "合作伙伴团队人工审核每一份申请，只接受客户要开店、扩张或出行的机构。获批后，条款书面确认。"], ["启用", "第一天就拿到推荐链接、推荐码、二维码、开店计划框、合作伙伴 API 和后台。"], ["获得佣金", "三年内每家商家付款，您都获得 20%，每月结束后银行转账支付。商家首次通过您的链接或推荐码到达并在 90 天内注册，即算作您的推荐。"]],
     gH: "每位合作伙伴都能得到。", gM: "加入即有。",
     gets: [["合作伙伴后台", "您带来的每家商家、它同意共享的开业进展，以及您的佣金。"], ["链接、推荐码和二维码", "发邮件、印在名片上，或贴在您的办公室。"], ["开店计划框", "访客选择业态和城市，就能看到需要的每项许可，并带上您的推荐码。"], ["合作伙伴 API", "以 JSON 读取客户进展，接入您自己的 CRM 或门户。"], ["商机登记", "大型开店项目成交前告诉我们，商机记在您名下。"], ["每家门店的状态页", "一个链接和一张二维码，显示每项执照、签发机构和到期日。"]],
     fH: "常见问题",
@@ -657,33 +664,33 @@ const ptBody = l => {
       ["哪些国家算？", "客户通过快哉在任何市场开店都算。佣金按客户付给快哉的金额计算，无论在哪里开店。"],
       ["我能看到什么？", "经每家商家同意（可随时撤回），您可以看到其阶段、已批准许可、开业日期，以及每家门店的执照状态和待办事项。看不到文件、地址、税号或任何人的姓名。"],
       ["政府规费算佣金吗？", "不算。政府规费由商家按实际金额直接付给各机构，快哉从不加价。"],
-      ["签证和其他服务呢？", "每家商家的方案费用和执照服务费按标准佣金计算。签证、招聘、商标等快哉其他服务的分成，我们会与您书面约定。"]],
-    formH: "成为合作伙伴", formP: "介绍一下贵机构和您的客户。合作伙伴团队会通过邮件回复。",
-    next: ["合作伙伴团队通过邮件回复", "获批后即得链接、推荐码和计划框", "开始赚取前，条款书面确认"],
-    f: { first: "名", last: "姓", org: "机构名称", em: "工作邮箱", web: "官网", way: "合作方式", note: "您的客户是谁？", opt: "选填" },
+      ["签证和其他服务呢？", "同样是 20%，为期三年。方案费用和执照服务费会随时记录在您的后台；签证、招聘、商标等其他服务，由团队在每月付款时一并计入。"]],
+    formH: "申请加入快哉合作伙伴计划", formP: "仅限申请加入。告诉我们贵机构是谁、服务哪些客户和市场。合作伙伴团队会人工审核，并通过邮件回复。",
+    next: ["每份申请都由合作伙伴团队人工审核", "获批后即得链接、推荐码、计划框和后台", "开始赚取前，条款书面确认"],
+    f: { first: "名", last: "姓", org: "机构名称", role: "职位", em: "工作邮箱", web: "官网", way: "合作方式", vol: "您一年能介绍多少家商家", mk: "您服务的市场", mkPh: "例如：美国加州、香港、新加坡", note: "您的客户是谁？", opt: "选填" },
     ways: [["refer", "推荐"], ["cosell", "联合销售"], ["resell", "转售"], ["build", "集成"], ["sign", "签署"], ["travel", "出行"]],
     consent: "我们只用这些信息回复合作事宜，绝不出售。", app: "已获批？打开您的后台", refer: "个人推荐一家企业",
     sending: "正在发送…", ok: "谢谢，合作伙伴团队会通过邮件联系您。", err: "没有发送成功，请发邮件至 support@placetta.com。", bad: "请填写上面的必填项。",
   } : {
     eye: "Placetta Partner Network",
     h1: "Your clients open stores.<br>You earn on every&nbsp;one.",
-    lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 15% of its plan and 10% of its license fees for its first 12 months.",
-    email: "Work email", ph: "you@company.com", cta: "Become a partner", more: "See what you'd earn", add: "Add your organization's details",
-    proof: ["Free to join", "Paid monthly, by bank transfer", "See each referral's progress, with their consent"],
-    fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "3 stores on the plan", "+$67.05"], ["Bay Noodle House", "4 licenses approved", "+$59.60"], ["Lumen Fitness", "1 store on the plan", "+$22.35"]], tot: "$149.00", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$22.35 commission", alt: "Illustration: over a busy shopping street, a partner dashboard shows this month's commission, beside a referral and a message from Odelia" },
+    lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 20% of what it pays Placetta, for three years.",
+    cta: "Apply to join", login: "Already a partner? Log in", gate: "By application only. The partner team reviews every application by hand.", withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.", more: "See what you'd earn",
+    formCta: "Submit application",
+    fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "3 stores on the plan", "+$89.40"], ["Bay Noodle House", "4 licenses approved", "+$119.20"], ["Lumen Fitness", "1 store on the plan", "+$29.80"]], tot: "$238.40", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$29.80 commission", alt: "Illustration: over a busy shopping street, a partner dashboard shows this month's commission, beside a referral and a message from Odelia" },
     tH: "Six ways to partner.", tM: "Pick one, or all six.",
-    tracks: [["marketing", "Refer", "Brokers, landlords, accountants, chambers", "Send your link. Earn 15% of the plan and 10% of license fees for 12 months."],
-      ["strategy", "Co-sell", "Franchise systems and multi-country rollouts", "Register the deal and we sell it with you. It's recorded as yours."],
-      ["wholesale", "Resell", "Market-entry consultancies and agencies", "Sell Placetta under your own contract, at a partner price agreed in writing."],
-      ["storefront", "Build", "POS, payments, lease and franchise software", "Put the plan box on your site and read progress through the Partner API."],
-      ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill your client directly."],
-      ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. People earn $15 a visa; organizations, terms in writing."]],
+    tracks: [["marketing", "Refer", "Brokers, landlords, accountants, chambers", "Send your link. Earn 20% of what each business pays Placetta, for three years."],
+      ["strategy", "Co-sell", "Franchise systems and multi-country rollouts", "Register the deal and we sell it with you. It's recorded as yours, at the same 20% for three years."],
+      ["wholesale", "Resell", "Market-entry consultancies and agencies", "Buy at 20% off list, set your own price, and bill your client under your own contract."],
+      ["storefront", "Build", "POS, payments, lease and franchise software", "Put the plan box in your product or read progress through the Partner API. Businesses that arrive through it earn you 20% for three years."],
+      ["certification", "Sign", "Attorneys, architects, customs brokers", "Odelia prepares the filing. Where the law asks for a licensed professional, you review, sign and bill directly, and earn 20% on clients you introduce."],
+      ["visas", "Travel", "Travel agencies, universities and employers", "Send travelers for visas prepared from the government's own form. Earn 20% of Placetta's fee on every visa."]],
     eH: "What you'd earn.", eM: "From Placetta's own prices.",
-    eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $602 in its first year.", eOut: "Your first-year commission, about",
-    eRows: [["Plan", "15% of $1,788 a store, its first year"], ["Licenses", "10% of $3,339 a store in license fees"]],
-    eNote: "An estimate for restaurants: 9 licenses at $149 and 2 plan reviews at $999, and a year on the store plan, from Placetta's own plan for a restaurant in San José. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
-    sH: "How it works.", sM: "Three steps.",
-    steps: [["Apply", "Tell us about your organization. The Placetta team reviews every partner by hand."], ["Share", "Get a link, a code, a QR code and a plan box for your site. A business is yours when it first arrives through your link or code and signs up within 90 days."], ["Earn", "Commission is recorded in your dashboard as each business pays, and paid by bank transfer after each month closes."]],
+    eL: "Stores your clients open in a year", eUnit: "stores", ePer: "Each restaurant you introduce earns you about $1,741 over three years.", eOut: "Your commission over three years, about",
+    eRows: [["Plan", "20% of $1,788 a store a year, for 3 years"], ["Licenses", "20% of $3,339 a store in opening license fees"]],
+    eNote: "An estimate for restaurants: 9 licenses at $149 and 2 plan reviews at $999, and three years on the store plan, priced from Placetta's own plan for a restaurant in San José; renewals and other services earn more. Other businesses need fewer or more licenses. Government fees go straight to each agency and earn nothing.",
+    sH: "How to join.", sM: "Four steps.",
+    steps: [["Apply", "Tell us about your organization, your clients and the markets you serve."], ["Get approved", "The partner team reviews every application by hand and accepts organizations whose clients open, expand or travel. Approved partners get terms in writing."], ["Enable", "Your link, code, QR code, plan box, Partner API and dashboard, ready on day one."], ["Earn", "Earn 20% for three years as each business pays, by bank transfer after each month closes. A business is yours when it first arrives through your link or code and signs up within 90 days."]],
     gH: "What every partner gets.", gM: "From day one.",
     gets: [["Partner dashboard", "Every business you bring, its opening progress when it shares it, and your commission."], ["Link, code and QR code", "For email, your business card or your office window."], ["Plan box for your site", "Visitors pick a business and a city and see every permit it needs, with your code."], ["Partner API", "Your referrals' progress as JSON, for your own CRM or portal."], ["Deal registration", "Tell us about a large rollout before it closes, and it's recorded as yours."], ["A status page for every store", "A link and a QR code showing each license, its agency and its expiry."]],
     fH: "FAQ",
@@ -692,10 +699,10 @@ const ptBody = l => {
       ["Which countries count?", "Any market your client opens in with Placetta. Commission is paid on what they pay Placetta, wherever they open."],
       ["What do I see?", "With each business's consent, which it can take back at any time: its stage, permits approved, opening date, and each store's licensing status and what's due. Never its documents, addresses, tax IDs or anyone's name."],
       ["Do government fees count?", "No. Each business pays government fees straight to the agency, at cost. Placetta never marks them up."],
-      ["What about visas and other services?", "Each business's plan and license fees earn the standard commission. For visas, hiring, trademarks and Placetta's other services, we agree a share with you in writing."]],
-    formH: "Become a partner", formP: "Tell us about your organization and your clients. The partner team replies by email.",
-    next: ["A reply from the partner team, by email", "Your link, code and plan box once approved", "Terms in writing before you earn"],
-    f: { first: "First name", last: "Last name", org: "Organization", em: "Work email", web: "Website", way: "How you'd partner", note: "Who are your clients?", opt: "optional" },
+      ["What about visas and other services?", "The same 20%, for three years. Your dashboard records plan and license fees as they're earned; the team adds visas, hiring, trademarks and Placetta's other services when it pays you each month."]],
+    formH: "Apply to the Placetta Partner Network", formP: "By application only. Tell us who you are, who your clients are and where they open. The partner team reviews every application by hand and replies by email.",
+    next: ["Every application reviewed by hand", "Link, code, plan box and dashboard once approved", "Terms in writing before you earn"],
+    f: { first: "First name", last: "Last name", org: "Organization", role: "Job title", em: "Work email", web: "Website", way: "How you'd partner", vol: "Businesses you could introduce a year", mk: "Markets you serve", mkPh: "e.g. California, Hong Kong, Singapore", note: "Who are your clients?", opt: "optional" },
     ways: [["refer", "Refer"], ["cosell", "Co-sell"], ["resell", "Resell"], ["build", "Build"], ["sign", "Sign"], ["travel", "Travel"]],
     consent: "We'll only use this to reply about partnering. We never sell it.", app: "Already approved? Open your dashboard", refer: "Refer one business yourself",
     sending: "Sending…", ok: "Thank you. The partner team will be in touch by email.", err: "That didn't go through. Please email support@placetta.com.", bad: "Please complete the fields above.",
@@ -707,10 +714,10 @@ const ptBody = l => {
 <p class="gv-eye">${t.eye}</p>
 <h1>${t.h1}</h1>
 <p class="gv-lead">${t.lead}</p>
-<form class="gv-quick" data-pt-quick novalidate ${st}><label><span class="gv-sr">${t.email}</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="${t.ph}" required></label><button class="gv-btn" type="submit">${t.cta}</button><p class="gv-status" role="status" aria-live="polite"></p></form>
-<p class="gv-also"><a class="gv-link" href="#${id("earn")}">${t.more}${chev}</a><a class="gv-link" href="#${id("partner")}" data-pt-more hidden>${t.add}${chev}</a></p>
-<ul class="gv-proof">${t.proof.map(x => `<li>${tick}<span>${x}</span></li>`).join("")}</ul>
+<p class="pt-ctas"><a class="gv-btn" href="#${id("partner")}">${t.cta}</a><a class="gv-link" href="/app/partner">${t.login}${chev}</a></p>
+<p class="pt-gate">${t.gate}</p>
 </div>
+<div class="pt-with"><p>${t.withL}</p><ul>${PT_WITH.map(([n, f, w, h, ht]) => `<li><img src="/logos/${f}" alt="${n}" width="${w}" height="${h}" style="height:${ht}px" decoding="async" draggable="false"></li>`).join("")}</ul></div>
 <figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
 <picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" fetchpriority="high" decoding="async"></picture>
 <div class="pt-float pt-ref" aria-hidden="true"><img src="/img/services/open.webp" alt="" width="320" height="320"><p><small>${t.fig.ref[0]}</small><b>${t.fig.ref[1]}</b><span>${t.fig.ref[2]}</span></p></div>
@@ -738,7 +745,7 @@ ${t.tracks.map(([ic, h, who, p]) => `<li><img src="/img/services/${ic}.webp" alt
 <div class="pt-out">
 <p class="pt-ol">${t.eOut}</p>
 <p class="pt-big" aria-live="polite" data-pt-big>${ptMoney(presets[0] * PT_PER, zh)}</p>
-<dl class="pt-br">${t.eRows.map(([k, v], i) => `<div><dt>${k}</dt><dd><span>${v}</span><b data-pt-r="${i}">${ptMoney(presets[0] * (i ? PT_STORE.fees * 0.10 : PT_STORE.plan * 0.15), zh)}</b></dd></div>`).join("")}</dl>
+<dl class="pt-br">${t.eRows.map(([k, v], i) => `<div><dt>${k}</dt><dd><span>${v}</span><b data-pt-r="${i}">${ptMoney(presets[0] * PT_PART[i], zh)}</b></dd></div>`).join("")}</dl>
 </div>
 </div>
 <p class="pt-note">${t.eNote}</p>
@@ -769,19 +776,22 @@ ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`
 <label><span>${t.f.first}</span><input name="first" type="text" autocomplete="given-name" required></label>
 <label><span>${t.f.last}</span><input name="last" type="text" autocomplete="family-name" required></label>
 <label><span>${t.f.org}</span><input name="company" type="text" autocomplete="organization" required></label>
+<label><span>${t.f.role}</span><input name="role" type="text" autocomplete="organization-title" required></label>
 <label><span>${t.f.em}</span><input name="email" type="email" autocomplete="email" required></label>
-<label class="gv-full"><span>${t.f.web} <small>(${t.f.opt})</small></span><input name="website" type="url" autocomplete="url" inputmode="url" placeholder="https://"></label>
+<label><span>${t.f.web}</span><input name="website" type="url" autocomplete="url" inputmode="url" placeholder="https://" required></label>
 </div>
 <fieldset><legend>${t.f.way}</legend><div class="gv-opts c3">${t.ways.map(([v, n], i) => `<label><input type="radio" name="way" value="${v}"${i ? "" : " checked"}><span>${n}</span></label>`).join("")}</div></fieldset>
+<fieldset><legend>${t.f.vol}</legend><div class="gv-opts c4">${["1–10", "11–50", "51–250", "250+"].map((v, i) => `<label><input type="radio" name="volume" value="${v}"${i ? "" : " checked"}><span>${v}</span></label>`).join("")}</div></fieldset>
+<label class="gv-full"><span>${t.f.mk}</span><input name="markets" type="text" maxlength="300" placeholder="${t.f.mkPh}" required></label>
 <label class="gv-full"><span>${t.f.note} <small>(${t.f.opt})</small></span><textarea name="note" rows="3" maxlength="2000"></textarea></label>
 <p class="gv-note">${t.consent}</p>
-<div class="gv-send"><button class="gv-btn" type="submit">${t.cta}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
+<div class="gv-send"><button class="gv-btn" type="submit">${t.formCta}</button><p class="gv-status" role="status" aria-live="polite"></p></div>
 </form>
 </div></section>`;
 };
 infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
-  desc: "Introduce businesses opening in a new city or country and earn 15% of their Placetta plan and 10% of their license fees for 12 months. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. Free to join.",
+  desc: "Introduce businesses opening in a new city or country and earn 20% of what they pay Placetta for three years. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. By application only.",
   en: ptBody("en"), zh: ptBody("zh"), wide: true,
   headExtra: `\n<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
 });

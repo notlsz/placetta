@@ -167,8 +167,9 @@ group("every sponsors strip asks the next sponsor in, and the page it opens take
    clients. Its only numbers are the program's own terms, which must match what the partner dashboard pays. */
 group("the partner page takes requests and states the program's own terms", () => {
   const pt = read("site/partners.html"), api = read("src/cloud/partnersApi.ts");
-  check("its form and hero box, in English and Chinese, kept as source partner", (pt.match(/data-pt-form/g) || []).length === 2 && (pt.match(/data-pt-quick/g) || []).length === 2 && read("site/partners.js").includes('source: "partner"'));
-  check("15% of the plan and 10% of license fees for 12 months, as the dashboard's default terms", /plan_pct: 15, fee_pct: 10, months: 12/.test(api) && pt.includes("15% of its plan and 10% of its license fees for its first 12 months") && pt.includes("15% 和执照服务费的 10%"));
+  check("by application only: one application form per language, kept as source partner, asking role, website, volume and markets", (pt.match(/data-pt-form/g) || []).length === 2 && !pt.includes("data-pt-quick") && /name="role"[^>]*required/.test(pt) && /name="website"[^>]*required/.test(pt) && /name="markets"[^>]*required/.test(pt) && pt.includes("By application only.") && read("site/partners.js").includes('source: "partner"'));
+  check("the founder's line over the partners' marks, in both languages", pt.includes("We partner with Fortune 500s and hyper-scaling companies across 100+ industries.") && pt.includes("我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。"));
+  check("20% for three years, as the dashboard's default terms and the database's", /plan_pct: 20, fee_pct: 20, months: 36/.test(api) && /plan_pct = 20, fee_pct = 20/.test(read("supabase/migrations/20261220120000_partner_terms_20.sql")) && pt.includes("You earn 20% of what it pays Placetta, for three years.") && pt.includes("三年内，它付给快哉的每一笔费用，您都获得 20%。"));
   check("six ways to partner, each with its icon, in both languages", (pt.match(/<li><img src="\/img\/services\//g) || []).length === 12);
   check("the hero's dashboard is labelled an illustration", pt.includes("Illustration: the standard terms applied to list prices") && pt.includes("示意图：按标准条款和公开价格计算"));
 });

@@ -138,6 +138,8 @@ header marks were cut out whole; the hash is of the file as kept.
 
 | File | Brand | Source | SHA-256 of the source | How |
 | --- | --- | --- | --- | --- |
+| `/logos/brands/amazon-word.svg` | Amazon | https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg (Amazon's wordmark, read 2026-12-20; a viewBox added so it scales) | `3e499eed099aec3b9c24c4e6eb8d076b2414cf43fd7f293b199eccd40e06162f` | Wikimedia Commons, partners page (founder named Amazon a partner, 2026-12-20) |
+| `/logos/brands/nvidia-word.png` | NVIDIA | `/logos/investors/nvidia.png`, its eye's 44% opacity raised to solid so it inks as one black mark | `c028ff326e3a8af03fe5adbec09cfbc288a5af81c81cac78a4fe2359c8d04cab` | derived from the file on record |
 | `/logos/brands/norrona-mark.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black, cropped to the mark so it centres; a new name so the edge cache serves the new file) | `0ad990ffbc106eae0420c1af8dd4707b7bd403f3b74236743089a9b6f4ad4744` | brand site |
 | `/logos/brands/mammut.svg` | Mammut | https://www.mammut.com/us/en (header logo, symbol #svg-logo) | `66e720d9e56774a4309a4a21801364f97ff91ae1f76eaa33895c8f15e78be123` | brand site |
 | `/logos/brands/rab.svg` | Rab | https://rab.equipment/us/ (header, inline svg viewBox 0 0 289 77; size attributes removed) | `e011c94baf2a1566d147bae43323841df49cd758cafd32df1b71cc01a350a141` | brand site |

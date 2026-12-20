@@ -8,11 +8,11 @@
 .pt-hero-tx{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:820px;margin:0 auto}
 .pt-hero h1{margin-top:20px}
 .pt-hero .gv-lead{margin-left:auto;margin-right:auto;max-width:36em}
-.pt-hero .gv-quick{margin-top:32px;width:100%;max-width:520px}
-.pt-hero .gv-also{justify-content:center}
-.pt-hero .gv-proof{flex-direction:column;align-items:center;gap:8px}
-@media (min-width:640px){.pt-hero .gv-proof{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:8px 24px}}
-.pt-stage{position:relative;margin:56px 0 0;border-radius:24px;overflow:hidden;min-height:560px;display:flex;align-items:center;justify-content:center;padding:48px 16px 64px;isolation:isolate}
+/* the hero's two ways in: apply (the gate), or log in */
+.gv .pt-ctas{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 28px}
+.gv .pt-ctas .gv-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.gv .pt-gate{margin-top:20px;font-size:14px;line-height:20px;color:var(--fg3)}
+.pt-stage{position:relative;margin:64px 0 0;border-radius:24px;overflow:hidden;min-height:560px;display:flex;align-items:center;justify-content:center;padding:48px 16px 64px;isolation:isolate}
 @media (min-width:1024px){.pt-stage{margin-top:72px;min-height:640px}}
 .pt-stage picture,.pt-stage>picture img{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .pt-stage>picture img{object-fit:cover;object-position:center 40%}
@@ -79,7 +79,8 @@
 
 /* how it works: the sponsor page's numbered steps */
 .pt-steps{list-style:none;padding:0;margin-top:0}
-@media (min-width:640px){.gv .pt-steps{margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:640px){.gv .pt-steps{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.gv .pt-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pt-steps li{display:flex;flex-direction:column}
 .gv .pt-steps .pt-sn{font-family:var(--serif);font-size:32px;line-height:36px;color:var(--fg);margin-bottom:16px;font-variant-numeric:tabular-nums}
 .gv .pt-steps p:not(.pt-sn){margin-top:8px;font-size:16px;line-height:24px;color:var(--fg2)}
@@ -95,3 +96,15 @@
 .pt-also{margin-top:24px}
 .pt-in{display:flex;flex-direction:column}
 .gv .pt-per{margin-top:auto;padding-top:32px;max-width:22em;font-family:var(--serif);font-size:24px;line-height:31px;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
+
+/* who Placetta partners with: under the hero's picture, every mark on the same centre line; two to a row on a phone,
+   four on a tablet, one row of eight on a desktop */
+.gv .pt-with{margin-top:64px;text-align:center}
+.gv .pt-with p{font-size:15px;line-height:22px;color:var(--fg2);text-wrap:balance}
+.gv .pt-with ul{list-style:none;margin:28px auto 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;max-width:1120px}
+@media (min-width:640px){.gv .pt-with ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1200px){.gv .pt-with ul{grid-template-columns:repeat(8,minmax(0,1fr));gap:0 32px}}
+.gv .pt-with li{display:flex;align-items:center;justify-content:center;height:32px;margin:0;padding:0}
+.gv .pt-with li::before{content:none}
+.gv .pt-with img{display:block;width:auto;max-width:100%;object-fit:contain;filter:brightness(0);opacity:.82;-webkit-user-drag:none;user-select:none}
+@media (max-width:639px){.gv .pt-with img{transform:scale(.8)}}
