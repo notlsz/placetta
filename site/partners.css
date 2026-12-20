@@ -1,0 +1,69 @@
+/* Partner with Placetta (site/partners.html): what the government page's stylesheet doesn't already draw. The hero's
+   picture is the partner dashboard, drawn as a white card on the page's paper; the six ways to partner use the
+   services page's soft 3D icons with no tile behind them; the calculator is one card, the number on the right. */
+.pt-art{display:flex;flex-direction:column;gap:14px}
+.pt-card{background:#fff;border:1px solid var(--rule);border-radius:16px;padding:28px 24px 12px;box-shadow:0 1px 2px rgba(20,20,19,.04),0 12px 32px -12px rgba(20,20,19,.12)}
+.pt-k{font-size:13px;line-height:20px;font-weight:500;color:var(--fg3)}
+.pt-m{margin-top:20px;font-size:14px;line-height:20px;color:var(--fg2)}
+.pt-tot{margin-top:4px;font-family:var(--serif);font-size:44px;line-height:48px;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+.pt-rows{list-style:none;margin:20px 0 0;padding:0}
+.pt-rows li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.pt-n{display:flex;flex-direction:column;font-size:15px;font-weight:500;line-height:21px;color:var(--fg);min-width:0}
+.pt-n small{font-size:13px;font-weight:400;line-height:19px;color:var(--fg3)}
+.pt-rows b{flex:none;font-size:15px;font-weight:500;line-height:21px;color:var(--ok);font-variant-numeric:tabular-nums}
+.pt-art figcaption{font-size:14px;line-height:20px;color:var(--fg3);text-align:center}
+@media (min-width:1024px){.pt-card{padding:36px 32px 16px}.pt-tot{font-size:56px;line-height:60px}}
+
+/* six ways to partner: three across on a desktop, rows that line up (subgrid) */
+.pt-tracks{list-style:none;margin:0 0 -40px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}
+.pt-tracks li{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start;padding-bottom:40px}
+@media (min-width:640px){.pt-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.pt-tracks{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px;margin-bottom:-56px}.pt-tracks li{padding-bottom:56px}}
+.pt-tracks img{display:block;width:104px;height:104px;margin:-8px 0 -6px -12px;-webkit-user-drag:none;user-select:none}
+.gv .pt-tracks h3{margin-top:12px;font-size:20px;line-height:26px}
+.gv .pt-tracks .pt-who{margin-top:4px;font-size:14px;line-height:20px;color:var(--fg3)}
+.gv .pt-tracks p:not(.pt-who){margin-top:10px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
+
+/* what you'd earn */
+.pt-calc{display:grid;grid-template-columns:minmax(0,1fr);background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+@media (min-width:1024px){.pt-calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pt-in,.pt-out{padding:28px 24px}
+@media (min-width:1024px){.pt-in,.pt-out{padding:48px}}
+.pt-out{background:var(--tile)}
+.pt-lab{display:block;font-size:15px;font-weight:500;line-height:22px;color:var(--fg)}
+.pt-pre{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gv .pt-chip{height:44px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCDAD2;font:500 15px/1 var(--sans);color:var(--fg);font-variant-numeric:tabular-nums;cursor:pointer;transition:box-shadow .15s,background-color .15s}
+.gv .pt-chip:hover{background:#F7F6F2}
+.gv .pt-chip[aria-pressed=true]{background:var(--fg);color:#fff;box-shadow:none}
+.gv .pt-chip:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.pt-num{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:15px;line-height:22px;color:var(--fg2)}
+.pt-num input{box-sizing:border-box;width:140px;height:46px;padding:0 14px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #DCDAD2;font:500 16px/22px var(--sans);color:var(--fg);font-variant-numeric:tabular-nums;outline:none}
+.pt-num input:focus-visible{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.pt-ol{font-size:15px;line-height:22px;color:var(--fg2)}
+.pt-big{margin-top:6px;font-family:var(--serif);font-size:48px;line-height:54px;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (min-width:1024px){.pt-big{font-size:64px;line-height:70px}}
+.pt-br{margin:24px 0 0}
+.pt-br div{padding:12px 0;border-top:1px solid rgba(20,20,19,.1)}
+.pt-br dt{font-size:14px;font-weight:500;line-height:20px;color:var(--fg)}
+.pt-br dd{margin:2px 0 0;display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:14px;line-height:20px;color:var(--fg2)}
+.pt-br dd b{flex:none;font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.gv .pt-note{margin-top:20px;max-width:52em;font-size:14px;line-height:21px;color:var(--fg3)}
+
+/* how it works: the sponsor page's numbered steps */
+.pt-steps{list-style:none;padding:0;margin-top:0}
+@media (min-width:640px){.gv .pt-steps{margin-top:0;grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pt-steps li{display:flex;flex-direction:column}
+.gv .pt-steps .pt-sn{font-family:var(--serif);font-size:32px;line-height:36px;color:var(--fg);margin-bottom:16px;font-variant-numeric:tabular-nums}
+.gv .pt-steps p:not(.pt-sn){margin-top:8px;font-size:16px;line-height:24px;color:var(--fg2)}
+
+/* what every partner gets: three across, a tick beside each name, centred on its line */
+.pt-gets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:640px){.pt-gets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.pt-gets{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px}}
+.gv .pt-gets h3{display:flex;align-items:center;gap:10px;font-size:17px;line-height:24px}
+.pt-gets h3 svg{flex:none;color:var(--ok)}
+.gv .pt-gets p{margin-top:6px;padding-left:24px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
+
+.pt-also{margin-top:24px}
+.pt-in{display:flex;flex-direction:column}
+.gv .pt-per{margin-top:auto;padding-top:32px;max-width:22em;font-family:var(--serif);font-size:24px;line-height:31px;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}

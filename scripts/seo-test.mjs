@@ -163,6 +163,15 @@ group("every sponsors strip asks the next sponsor in, and the page it opens take
   check("the sponsor page has its form, in English and Chinese, kept as source sponsor", (sp.match(/data-sp-form/g) || []).length === 2 && (sp.match(/data-sp-quick/g) || []).length === 2 && read("site/sponsor.js").includes('source: "sponsor"'));
   check("the sponsor page prints no price and no reader count", !/\$\d|visitors|readers a month|monthly readers/i.test(sp.replace(/<script[\s\S]*?<\/script>/g, "")));
 });
+/* The founder, 2026-12-20: a partner page like Anthropic's, OpenAI's and Stripe's, giving revenue share to whoever brings
+   clients. Its only numbers are the program's own terms, which must match what the partner dashboard pays. */
+group("the partner page takes requests and states the program's own terms", () => {
+  const pt = read("site/partners.html"), api = read("src/cloud/partnersApi.ts");
+  check("its form and hero box, in English and Chinese, kept as source partner", (pt.match(/data-pt-form/g) || []).length === 2 && (pt.match(/data-pt-quick/g) || []).length === 2 && read("site/partners.js").includes('source: "partner"'));
+  check("15% of the plan and 10% of license fees for 12 months, as the dashboard's default terms", /plan_pct: 15, fee_pct: 10, months: 12/.test(api) && pt.includes("15% of its plan and 10% of its license fees for its first 12 months") && pt.includes("15% 和执照服务费的 10%"));
+  check("six ways to partner, each with its icon, in both languages", (pt.match(/<li><img src="\/img\/services\//g) || []).length === 12);
+  check("the hero's dashboard is labelled an illustration", pt.includes("Illustration: the standard terms applied to list prices") && pt.includes("示意图：按标准条款和公开价格计算"));
+});
 group("every address the engines read is the page itself, not a redirect", () => {
   const SAME = new RegExp(ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[^\"'<>\\s)]*\\.html\\b");
   const off = [...pages].filter(([, h]) => SAME.test(h)).map(([f]) => f);
