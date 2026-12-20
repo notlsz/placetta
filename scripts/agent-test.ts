@@ -4104,6 +4104,31 @@ async function contactOnAdd() {
   ok(again.ok && again.parsed?.already_there === true && r.w.stores!.length === 1, "the same store again with new hours: no second store, the hours change on it", again.parsed);
   ok(r.w.audit.some(a => a.actor === "agent" && a.action.en === "Set the phone") && r.w.audit.some(a => a.actor === "agent" && a.action.en === "Changed the hours"), "each is a line in the audit trail, as Odelia's");
 }
+// A location a connected app proposed, added with its own phone and hours (docs/AUTONOMY.md item 83, 2026-12-20): the
+// store shows them as the app's from its first moment, a bad app value never stops the store, and a store already there
+// keeps its own number.
+async function contactFromApp() {
+  console.log("\n# A store a connected app proposed: its phone and hours come with the app beside them");
+  const prop = { name: "Moonleaf Irvine", address: "2 Spectrum Center Dr, Irvine, CA 92618", city: "Irvine", state: "CA", phone: "(949) 555-0110", hours: "Daily 10:00-21:00", from: "Square" };
+  const r = await agent({ ws: workspace({ stores: [], apps: [] }), prompt: "Yes, add the Irvine one Square has.", script: [
+    () => ask(["add_store", { ...prop, from: "My notes" }], ["add_store", prop]),
+    () => say("Added Irvine with Square's number and hours."),
+  ] });
+  const [bad, good] = callNamed(r, "add_store");
+  ok(!bad.ok && /Nothing was (added|done)/.test(bad.out) && r.w.stores!.length === 1, "a from that isn't a connected app adds nothing", bad.out);
+  const st = r.w.stores![0];
+  ok(good.ok && st.phone === "(949) 555-0110" && st.phoneFrom === "Square" && st.hours === "Daily 10:00-21:00" && st.hoursFrom === "Square" && st.addressFrom === "Square", "the store holds the app's phone, hours and address, each saying From Square", st);
+  ok(good.parsed?.from === "Square" && good.parsed?.phone === "(949) 555-0110", "the tool hands back what came from the app", good.parsed);
+  // an app's value that isn't a phone is left out, the store still added
+  const junk = await agent({ ws: workspace({ stores: [], apps: [] }), prompt: "Add it.", script: [() => ask(["add_store", { ...prop, phone: "ask at the counter" }]), () => say("Added.")] });
+  const j = callNamed(junk, "add_store")[0], js = junk.w.stores![0];
+  ok(j.ok && js && js.phone === undefined && js.hours === "Daily 10:00-21:00" && /didn't read as a phone number/.test(String(j.parsed?.left_out)), "an app's phone that isn't one is left out, and the store is still added", j.parsed);
+  // the same place already a store with its own number: the app fills only what's empty
+  const there = { id: "irv", name: same("Irvine"), address: "2 Spectrum Center Dr, Irvine, CA 92618", stage: "opening" as const, phone: "(949) 555-0999", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] };
+  const tw = await agent({ ws: workspace({ stores: [there], apps: [] }), prompt: "Add it.", script: [() => ask(["add_store", prop]), () => say("It was there.")] });
+  const ts = tw.w.stores![0];
+  ok(tw.w.stores!.length === 1 && ts.phone === "(949) 555-0999" && ts.phoneFrom === undefined && ts.hours === "Daily 10:00-21:00" && ts.hoursFrom === "Square", "a store already there keeps its own phone; only its empty hours take Square's", ts);
+}
 // A phone or hours remembered as a business fact (docs/AUTONOMY.md item 81, 2026-12-20): with one store it reaches the
 // store and its open forms through contactSet, as update_store does; with several no store changes and she asks which.
 // The address an app writes differently, answered in the chat instead of on the store's page (docs/AUTONOMY.md item 82):
@@ -4193,6 +4218,7 @@ async function contactByChat() {
 await seatsArrive();
 await contactByChat();
 await contactOnAdd();
+await contactFromApp();
 await contactByFact();
 await addressByChat();
 await spending();

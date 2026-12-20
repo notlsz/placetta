@@ -277,10 +277,11 @@ item in a row on one axis, one focus per screen).
     a filed or approved license (named as needing an amendment) nor one waiting for approval (named, to change before
     approving), and update_store's app_address answers it the same way from the chat. Another town stays a question.
     Remainder, now item 87: a form line that says a third address.)
-83. The app's own phone and hours with a new store it proposes: a connected location that matches no store is offered
-    as add_store with its name and address only (connectorFacts placeFacts, new_store), so its phone and hours wait for
-    the next read to fill them. Carry them in the proposal, kept with the app's name beside them (phoneFrom, hoursFrom),
-    not as the owner's words, so the store's page says "From Square" from its first moment.
+83. (Done 2026-12-20 17:00 UTC: a connected location that matches no store is proposed to add_store with its city and
+    state (or country abroad), the app's phone and hours, and from: the app's name (src/connectorFacts.ts placeFacts);
+    add_store's from puts them on the store with the app beside them (phoneFrom, hoursFrom, addressFrom), so its page
+    says "From Square" from its first moment; an app value that isn't a phone or hours is left out, never stopping the
+    store, and a store already at that address keeps its own number, only its empty lines taking the app's.)
 84. Seats with a new store: "add our Astoria store, it seats 60" is still two calls (add_store, then update_store
     seats). Give add_store seats, checked the same way, so the place of assembly step (seatsStep) lands with the store.
 85. Which store, in the same call: with several stores a remembered phone or hours still takes a question and then
@@ -297,6 +298,10 @@ item in a row on one axis, one focus per screen).
     named license's agency page that day for how a change of address is made (an amendment form, a portal's change
     screen, a letter), and when the library has that form, prepare it as a draft for the owner's approval, with the
     agency's sentence; never file it.
+89. A first store from the app: placesDue (src/placesOnConnect.ts) reads nothing while the workspace has no store, so a
+    business that connects Square or Google Business Profile before adding one waits until someone asks Odelia. Read
+    the locations once on connect when there is none, and put each up as one proposal on Stores (the add_store input
+    item 83 builds, From the app), one tap to add, never added by itself.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -454,6 +459,20 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-20 17:00 UTC (Dec 20 noon, Eastern), autonomy builder: a store a connected app proposes now arrives with
+  the app's own phone and hours (item 83; no open owner asks, items 1 to 5, 12, 16, 17 and 76 still wait on the founder,
+  a key or a page that opens). Before, a Square or Google location that matched no store was proposed as add_store with
+  its name and address only, so Odelia had to work out the city and state from one line, and the new store's phone and
+  hours stayed empty until a second read of the apps filled them (1 read waited on, and every form made in between
+  asked for them). Now the proposal carries city, state or country, phone, hours and from (the app), and add_store's
+  from saves them on the store with the app beside them, "From Square" on its page from the first moment (0 waits).
+  An app's phone that isn't one is left out instead of stopping the store; a store already at that address keeps its
+  own number and takes only what is empty, so a record is never overwritten on an app's say-so. Tests: 4 in
+  connector-facts-test.ts and 5 in agent-test.ts, all failing without the change; test:ci-local green but
+  test:extension (this machine's Playwright for worker/filer has no browser; untouched by the change), functions job
+  green with Deno (size, check, test). No screen changed (the page already shows From). No agency fact stated. Score
+  9.5: the record arrives whole, the way Sierra's and Decagon's account syncs carry the source beside each value;
+  added item 89 (a first store proposed from the app on connect).
 - 2026-12-20 13:00 UTC (Dec 20 8am, Eastern), autonomy builder: the street address an app spells differently is
   settled in one tap on the store's page (item 82; no open owner asks, the feedback query read 0 rows; items 1 to 5,
   12, 16, 17 and 76 still wait on the founder, a key or a page that opens). Before, Google's or Square's other spelling

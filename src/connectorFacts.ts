@@ -87,7 +87,13 @@ export function placeFacts(w: Pick<Workspace, "stores" | "apps">, places: PlaceR
     const quote = `${p.source}: ${name}, ${full}${p.phone ? `, ${p.phone}` : ""}`.slice(0, 300);
     const st = stores.find(s => s.address && samePlace(s.address, full));
     if (!st) {
-      out.push({ kind: "new_store", value: full, quote, source: p.source, status: "fill", propose: { tool: "add_store", input: { name, address: full } } });
+      // the app's own phone and hours go with the proposal, and the app beside them (docs/AUTONOMY.md item 83): the store
+      // holds them from its first moment, "From Square" on its page, not as the owner's words, and no second read waits
+      const abroad = !!p.address.country && !/^(us|usa|united states)$/i.test(p.address.country.trim());
+      const phone = p.phone?.trim().slice(0, 40), hours = p.hours?.length ? p.hours.join("; ").slice(0, 300) : "";
+      out.push({ kind: "new_store", value: full, quote, source: p.source, status: "fill", propose: { tool: "add_store", input: { name, address: full,
+        ...(p.address.city?.trim() ? { city: p.address.city.trim() } : {}), ...(abroad ? { country: p.address.country!.trim() } : p.address.state?.trim() ? { state: p.address.state.trim() } : {}),
+        ...(phone ? { phone } : {}), ...(hours ? { hours } : {}), ...(phone || hours ? { from: p.source } : {}) } } });
       continue;
     }
     const store = { id: st.id, name: st.name.en };
@@ -272,7 +278,7 @@ export function factLines(facts: Fact[], w?: Pick<Workspace, "stores">): string[
     if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours")) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". Ask which is right; the record stays as it is until they say, then set the one they choose with update_store's ${f.kind === "store_phone" ? "phone" : "hours"} (it reaches every open form's line too).`;
     if ((f as { keptRecord?: boolean }).keptRecord) return `These application lines for ${f.store?.name ?? "a store"} say a different address from the store record (${f.record ?? f.store?.name}), which the owner kept: ${(f.affects ?? []).map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}. Ask which is right before anything is filed; a license must carry the store's real address.`;
     if (f.status === "check" && f.kind === "store_address" && onPage(f)) return `${f.source} lists ${f.store?.name ?? "a store"} at ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". This is already on the store's page under its address, with Use this and Keep: don't ask in the chat. Say once, in a short clause, that it's waiting there; if they answer you anyway, call update_store with app_address 'use' or 'keep' (use changes the store and its open forms' premises lines, and names any filed license that needs an amendment).${f.affects?.length ? ` Separately, these application lines say something else again, so ask about them before anything is filed: ${f.affects.map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}.` : ""}`;
-    if (f.kind === "new_store") return `${f.source} has a location Placetta doesn't: ${f.value}. Quote: "${f.quote}". Offer to add it as a store.`;
+    if (f.kind === "new_store") return `${f.source} has a location Placetta doesn't: ${f.value}. Quote: "${f.quote}". Offer to add it as a store.${f.propose?.input.from ? ` If they say yes, call add_store with the proposal's input as it is: its phone and hours come with "from", so the store shows them as ${f.source}'s, not theirs.` : ""}`;
     if (f.status === "check" && f.kind === "store_address") return `${f.source} lists ${f.store?.name ?? "a store"} at ${f.value}${f.record ? `, the store record says ${f.record}` : ""}${f.affects?.length ? `; these application lines say something else: ${f.affects.map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}` : ""}. Quote: "${f.quote}". Ask which is right before anything is filed; a license must carry the store's real address.`;
     if (f.status === "check" && f.kind === "legal_name") return `${f.source} names the company ${f.value}; the entity on file is ${f.record}. Quote: "${f.quote}". Ask which is the legal name on the formation documents before filing under either.`;
     return `${f.source}${where}: ${f.kind.replace("store_", "")} ${f.value} isn't in Placetta's record yet. Quote: "${f.quote}". Offer to add it.`;

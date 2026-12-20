@@ -512,6 +512,8 @@ export type X = { model: Model; files: Map<string, File>; svc?: Services; signal
   shield?: Shield };
 
 const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square", "toast"];
+/** The apps that keep a business's locations, by the names their records carry (integrations places_read's source). */
+const STORE_APPS = ["Google Business Profile", "Clover", "Shopify", "Square", "Toast"] as const;
 const APP_NAMES: Record<string, string> = { gmail: "Gmail", outlook_mail: "Outlook mail", gcal: "Google Calendar", outlook_cal: "Outlook Calendar", gdrive: "Google Drive", dropbox: "Dropbox", quickbooks: "QuickBooks", slack: "Slack", square: "Square", toast: "Toast",
   gbp: "Google Business Profile", clover: "Clover", shopify: "Shopify", xero: "Xero", dropbox_sign: "Dropbox Sign", mailbox: "mailbox" };
 
@@ -2182,6 +2184,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         stage: { type: "string", enum: ["opening", "open"] }, planned_open: { type: "string", description: "YYYY-MM-DD" },
         phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0199'. Only when they said it" },
         hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Daily 11:00-22:00'. Only when they said them" },
+        from: { type: "string", enum: [...STORE_APPS], description: "Only when adding a location a connected app proposed (connected_locations' proposals): the app its address, phone and hours came from, as the proposal gives it. The store then shows them as that app's, not the person's" },
       }, required: ["name", "city"] },
       execute(i) {
         const city = cityName(str(i.city, 60)), name = str(i.name, 80) || city;
@@ -2190,21 +2193,33 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call or the number waited for a
         // form to ask. Checked before anything is added, then set through contactSet as the owner's words (no app beside
         // them), so the forms made for the store take them from Stores (storeLines).
-        const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null && String(i[k]).trim() !== "").map(k => {
+        // A location a connected app proposed (item 83, 2026-12-20): its phone and hours come with the app's name, so the
+        // store's page says "From Square" from its first moment. An app's value that isn't a phone or hours is left out
+        // rather than stopping the store, and on a store already there the app's value only fills what's empty: a record
+        // is never overwritten on an app's say-so (src/connectorFacts.ts).
+        const app = i.from === undefined || i.from === null || str(i.from) === "" ? undefined : STORE_APPS.find(a => a.toLowerCase() === str(i.from, 60).toLowerCase());
+        if (i.from !== undefined && i.from !== null && str(i.from) !== "" && !app) throw new Error(`from is the connected app a proposal names: ${STORE_APPS.join(", ")}. Leave it out when the person said the phone or hours. Nothing was added.`);
+        const leftOut: string[] = [];
+        const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null && String(i[k]).trim() !== "").flatMap(k => {
           const v = contactClean(k, typeof i[k] === "string" ? (i[k] as string) : String(i[k]));
+          if (v === null && app) { leftOut.push(k); return []; }
           if (v === null) throw new Error(k === "phone" ? "phone must be a phone number with 7 digits or more, as the person gave it. Nothing was added." : "hours must be one line, up to 300 characters. Nothing was added.");
-          return [k, v] as const;
+          return [[k, v] as const];
         });
         const contactOn = (storeId: string) => {
           const out: { phone?: string; hours?: string } = {};
           for (const [k, v] of contact) {
-            const now = get(), r = contactSet(now, storeId, k, v, "agent");
+            const now = get(), had = (now.stores ?? []).find(s => s.id === storeId)?.[k];
+            if (app && had?.trim()) continue;
+            const r = contactSet(now, storeId, k, v, "agent");
             if (!r.ok) continue;
             if (r.ws !== now) apply(w => contactSet(w, storeId, k, v, "agent").ws);
+            if (app) { const fromKey = k === "phone" ? "phoneFrom" : "hoursFrom"; apply(w => ({ ...w, stores: (w.stores ?? []).map(s => (s.id === storeId ? { ...s, [fromKey]: app } : s)) })); }
             out[k] = v;
           }
           return out;
         };
+        const fromApp = app ? { from: app, ...(leftOut.length ? { left_out: `${app}'s ${leftOut.join(" and ")} didn't read as ${leftOut.length > 1 ? "a store's phone and hours" : leftOut[0] === "phone" ? "a phone number" : "opening hours"}, so ${leftOut.length > 1 ? "they weren't" : "it wasn't"} put on the store.` } : {}) } : {};
         const ctry = str(i.country, 60), land = ctry ? COUNTRIES.find(c => c.code === ctry.toUpperCase() || c.names.test(ctry)) : undefined;
         if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
         const abroad = !!land && land.code !== "US";
@@ -2225,7 +2240,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const ABBR: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", suite: "ste", drive: "dr", lane: "ln", parkway: "pkwy", highway: "hwy", court: "ct", place: "pl", square: "sq" };
         const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b[a-z]+\b/g, m => ABBR[m] ?? m).trim();
         const twin = (get().stores ?? []).find(s => norm(s.address) === norm(address) || (s.name.en.toLowerCase() === name.toLowerCase() && s.address.toLowerCase().includes(city.toLowerCase())));
-        if (twin) { const c = contactOn(twin.id); mark(); return { store_id: twin.id, already_there: true, ...c }; }
+        if (twin) { const c = contactOn(twin.id); mark(); return { store_id: twin.id, already_there: true, ...c, ...fromApp }; }
         const nyc = st === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);
         const id = freshId(get(), slug(name));
         S("connecting", L(`Adding ${name}`, `添加${name}`));
@@ -2233,12 +2248,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const county = abroad ? { en: land!.en, zh: land!.zh } : countyOf(city, st);
         apply(w => audit("agent", L("Added a store", "添加门店"), same(name), same(address))({
           ...w, stores: [...(w.stores ?? []), { id, name: same(name), address, stage: i.stage === "open" ? "open" : "opening", plannedOpen: planned,
-            rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }],
+            rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], ...(app && street ? { addressFrom: app } : {}) }],
           locations: w.locations.some(l => l.name.en.toLowerCase() === city.toLowerCase()) ? w.locations : [...w.locations, { id: slug(city), name: same(city), county, state: "active" }],
         }));
         const contacted = contactOn(id);
         mark();
-        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: "Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one." };
+        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...fromApp, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: "Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one." };
       },
     },
     {
