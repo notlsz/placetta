@@ -14238,3 +14238,11 @@ were all taken at rest.
 Rules:
 - A rule that hides a control by the box's state names every state that control has: `:not(:has(.sendb.stop))`.
 - A change to the Ask box is looked at three ways before it ships: at rest, typing, and while Odelia writes.
+
+## 2026-12-20: a logo fixed in place kept showing the old file
+What broke: Norrøna's logo on the Customers wall was cropped so it sat centred, under the same file name. The live
+site went on serving the old, off-centre file for a day: the edge caches `/logos/*` for a day and serves it stale for a
+week (`vercel.json`, `/logos/(.*)`), and the founder saw no change.
+Why: a picture's bytes changed and its address didn't.
+Rule: a picture that is already live is never changed in place. A changed logo or image gets a new file name (and its
+row in docs/BRAND-LOGOS.md follows it); the old name is left to expire or removed in the same change.
