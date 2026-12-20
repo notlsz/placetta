@@ -22,6 +22,7 @@ import { momentsFor, type RunLog } from "../src/replay";
 import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
+import { factContactWhat, factToStore } from "../src/storeContact";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
 import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
 import { confirmRecall, forgetRecall, keepRecall, RECALL_MARK, recallFrom, restoreRecall } from "../src/recall";
@@ -4103,6 +4104,42 @@ async function contactOnAdd() {
   ok(again.ok && again.parsed?.already_there === true && r.w.stores!.length === 1, "the same store again with new hours: no second store, the hours change on it", again.parsed);
   ok(r.w.audit.some(a => a.actor === "agent" && a.action.en === "Set the phone") && r.w.audit.some(a => a.actor === "agent" && a.action.en === "Changed the hours"), "each is a line in the audit trail, as Odelia's");
 }
+// A phone or hours remembered as a business fact (docs/AUTONOMY.md item 81, 2026-12-20): with one store it reaches the
+// store and its open forms through contactSet, as update_store does; with several no store changes and she asks which.
+async function contactByFact() {
+  console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");
+  ok(factContactWhat("Phone") === "phone" && factContactWhat("Business phone number") === "phone" && factContactWhat("电话") === "phone" && factContactWhat("Hours") === "hours" && factContactWhat("Opening hours") === "hours" && factContactWhat("营业时间") === "hours", "the store's phone and hours by the labels a fact uses");
+  ok(factContactWhat("Owner's cell phone") === null && factContactWhat("Fax") === null && factContactWhat("Staff hours") === null && factContactWhat("Legal name") === null && factContactWhat("Number of phone lines") === null, "an owner's cell, a fax, staff hours and other facts are not the store's");
+  const fl = { id: "fl", name: same("Flushing, Main St"), address: "136-20 Roosevelt Ave, Flushing, NY 11354", stage: "opening" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 },
+    apps: ["health", "filed"], phone: "+1 718-555-0100", phoneFrom: "Square", hours: "MON 10:00-22:00", hoursFrom: "Square" };
+  const ln = (id: string, en: string, value = "", from?: string) => ({ id, label: same(en), value, ...(from ? { from: B(from, from) } : {}) });
+  const one = workspace({ stores: [fl], apps: [
+    app("health", "draft", { fields: [ln("p", "Business telephone", "+1 718-555-0100", "From Square"), ln("h", "Days and hours of operation", "MON 10:00-22:00", "From Square")] }),
+    app("filed", "filing", { fields: [ln("p", "Telephone", "+1 718-555-0100", "From Square")] }),
+  ] });
+  const r = await agent({ ws: one, prompt: "Remember our phone is (718) 555-0142.", script: [
+    () => ask(["remember", { label: "Phone", value: "(718) 555-0142", group: "business" }]),
+    () => say("Saved, and the health permit has the new number."),
+  ] });
+  const rem = callNamed(r, "remember")[0], st = r.w.stores![0];
+  const v = (a: string, f = "p") => r.w.apps.find(x => x.id === a)!.fields.find(x => x.id === f)!.value;
+  ok(rem.ok && r.w.facts.some(f => f.label.en === "Phone" && f.value.en === "(718) 555-0142"), "the fact is saved in Context", rem.out);
+  ok(st.phone === "(718) 555-0142" && st.phoneFrom === undefined, "with one store, the store holds the remembered phone, with no app beside it", st);
+  ok(v("health") === "(718) 555-0142" && v("filed") === "+1 718-555-0100", "the open form that held Square's number takes it; the filing stays", r.w.apps.map(a => a.fields));
+  ok(rem.parsed?.also_on_store === "Flushing, Main St" && /The new phone is on .+ too\./.test(String(rem.parsed?.say)), "the tool says the store and the form carry it, for her to say", rem.parsed);
+  ok(r.w.audit.some(a => a.actor === "agent" && a.action.en === "Changed the phone"), "a line in the audit trail, as Odelia's");
+  const hrs = await agent({ ws: one, prompt: "Note that our hours are Mon to Sun 9 to 10.", script: [() => ask(["remember", { label: "Hours", value: "MON-SUN 09:00-22:00" }]), () => say("Saved.")] });
+  ok(hrs.w.stores![0].hours === "MON-SUN 09:00-22:00" && hrs.w.apps.find(a => a.id === "health")!.fields.find(f => f.id === "h")!.value === "MON-SUN 09:00-22:00", "hours remembered go on the store and its open form too");
+  const legal = await agent({ ws: one, prompt: "Remember our legal name is Main St Foods LLC.", script: [() => ask(["remember", { label: "Legal name", value: "Main St Foods LLC" }]), () => say("Saved.")] });
+  const lp = callNamed(legal, "remember")[0];
+  ok(legal.w.stores![0].phone === "+1 718-555-0100" && lp.parsed?.also_on_store === undefined && lp.parsed?.ask === undefined, "another fact leaves the store as it was");
+  const two = { ...one, stores: [fl, { ...fl, id: "sj", name: same("San Jose, First St"), address: "1 N First St, San Jose, CA", apps: [] }] };
+  const many = await agent({ ws: two, prompt: "Remember our phone is (718) 555-0142.", script: [() => ask(["remember", { label: "Phone", value: "(718) 555-0142" }]), () => say("Which store is that number for?")] });
+  const mp = callNamed(many, "remember")[0];
+  ok(many.w.stores!.every(s => s.phone === "+1 718-555-0100") && /which store/i.test(String(mp.parsed?.ask)) && (mp.parsed?.stores_not_changed as string[] | undefined)?.length === 2, "with two stores, no store changes and she is told to ask which, in one question", mp.parsed);
+  const conf = factToStore({ ...one, facts: [] }, "Business phone", "(718) 555-0177", "you");
+  ok(conf.ws.stores![0].phone === "(718) 555-0177" && conf.ws.audit.some(a => a.actor === "you" && a.action.en === "Changed the phone"), "a change card confirmed in the app reaches the store the same way, as the owner's");
+}
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
 // correction reaches the store and every open line that held the old one, in one call, as the store's page does.
 async function contactByChat() {
@@ -4136,6 +4173,7 @@ async function contactByChat() {
 await seatsArrive();
 await contactByChat();
 await contactOnAdd();
+await contactByFact();
 await spending();
 await addresses();
 appealRules();

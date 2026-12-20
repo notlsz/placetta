@@ -112,7 +112,7 @@ import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
-import { contactClean, contactSaid, contactSet, type ContactWhat } from "./storeContact";
+import { contactClean, contactSaid, contactSet, factToStore, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -1817,9 +1817,20 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         apply(w => audit("agent", L("Committed to memory", "存入记忆"), L("Context", "资料"), text)(feedFact(existing?.value.en, value)(setFact({ id: existing?.id ?? freshId(w, "f-x"), group: existing?.group ?? group, label: existing?.label ?? same(label), value: same(value), source: L("You told me", "您告诉我的") })(w))));
         for (const id of fed) made.apps.add(id);
         made.memory.push(text);
+        // A phone or hours saved as a fact reaches the store too (docs/AUTONOMY.md item 81, 2026-12-20): with one store,
+        // through contactSet, so the store and every open line that held its old one carry it; with several, she asks which.
+        const toStore = (() => {
+          const now = get(), r = factToStore(now, label, value, "agent");
+          if (!r.what) return {};
+          if (r.stores.length) return { stores_not_changed: r.stores.map(n => n.en), ask: `The business has more than one store, so no store's ${r.what} changed. Ask the person which store it's for, in one question, then call update_store with that store's ${r.what}.` };
+          if (r.ws !== now) apply(w => factToStore(w, label, value, "agent").ws);
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = contactSaid(r.what, r.lines);
+          return { also_on_store: r.store!.name.en, ...(r.lines.length ? { store_applications_changed: [...new Set(r.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
+        })();
         const seated = seatsNow();
         mark();
-        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...seated };
+        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...toStore, ...seated };
       },
     },
     ...(x.svc?.network ? [{

@@ -267,9 +267,10 @@ item in a row on one axis, one focus per screen).
 80. (Done 2026-12-20 05:00 UTC: add_store takes phone and hours, checked by contactClean before anything is added (words
     for a phone add no store), set through contactSet as Odelia's line with no app beside them, so the form made for the
     store next takes them from Stores; the same store said again sets them on it as update_store would.)
-81. A phone remembered as a business fact: "remember our phone is ..." saves a Phone fact (remember) that no store
-    holds, so a one-store business's forms keep the app's old number. With one store, send a Phone or Hours remember
-    through contactSet as well; with several, ask which store in the one question.
+81. (Done 2026-12-20 09:00 UTC: a Phone or Hours fact, by remember or by a change card confirmed in the app, reaches a
+    one-store business's store and its open forms through contactSet (src/storeContact.ts factToStore,
+    factContactWhat); with several stores no store changes and the tool tells her to ask which in one question.
+    Remainder, now item 85: the store named in the same call.)
 82. An address an app says differently, on the store's page too: a store_address "check" (connectorFacts placeFacts)
     is still a chat question, and it matters more than a phone, since a license carries the premises. Show it under the
     address the same way (Use this and Keep), but Use this must not move a filed or approved license's address: only
@@ -280,6 +281,12 @@ item in a row on one axis, one focus per screen).
     not as the owner's words, so the store's page says "From Square" from its first moment.
 84. Seats with a new store: "add our Astoria store, it seats 60" is still two calls (add_store, then update_store
     seats). Give add_store seats, checked the same way, so the place of assembly step (seatsStep) lands with the store.
+85. Which store, in the same call: with several stores a remembered phone or hours still takes a question and then
+    update_store. Let remember take an optional store_id (or read the store's name in the label, "Flushing phone"), so
+    "remember the Flushing store's number is ..." lands on that store at once, and ask only when nothing names one.
+86. The address as a fact: "remember our address is ..." saves an Address fact that no store holds, the same gap as
+    item 81 for the premises. With one store, propose the move through update_store's confirm card (a license carries
+    the premises, so never set it straight), with filed licenses named as needing an amendment (item 82's rule).
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -437,6 +444,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-20 09:00 UTC (Dec 20 4am, Eastern), autonomy builder: a phone or hours remembered as a business fact now
+  reaches the store and its open forms (item 81; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember our phone is (718)
+  555-0142" saved a Phone fact in Context that no store held, so every form kept taking the store's old number from
+  Square, and fixing it took a second call (update_store) or a fix on each open line (2 calls, or 1 plus 1 per open
+  form). Now remember with a Phone or Hours label (the same store-line rules the forms use: an owner's cell, a fax or
+  staff hours stay out) goes through contactSet for a one-store business, so the store and every open line that held
+  the old value carry it in that one call, and a change card confirmed in the app does the same as the owner's
+  (2 calls to 1); with several stores nothing on a store changes and the tool tells her to ask which in one question.
+  Tests: 11 in agent-test.ts, 6 of which fail without the change. No screen and no agency fact touched. Score 9.5: a
+  fact said once lands everywhere it is used, as Sierra's and Decagon's record updates propagate, and it asks only when
+  the answer is truly ambiguous; added items 85 (which store, in the same call) and 86 (the address as a fact).
 - 2026-12-20 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: a new store's phone and hours said with it go on
   it in the same call (item 80; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page that opens).
   Before, add_store took neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call

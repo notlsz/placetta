@@ -108,3 +108,27 @@ export function contactAnswer(w: Workspace, storeId: string, what: ContactWhat, 
   const detail = B(`${s[what] ?? ""}; ${p.source} says ${p.value}`, `${s[what] ?? ""}；${p.source} 显示为 ${p.value}`);
   return { ws: audit("you", B(`Kept the ${WORD[what].en}`, `保留${WORD[what].zh}`), s.name, detail)({ ...w, stores }), ok: true, lines: [] };
 }
+
+/** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
+ *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
+ *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. */
+export function factContactWhat(label: string): ContactWhat | null {
+  const l = String(label ?? "").trim();
+  if (!l || l.length > 60) return null;
+  if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
+  if ((HOURS_LINE.test(l) || /^((store|shop|restaurant|our|business) )?(hours|opening times?|open hours)$/i.test(l)) && !NOT_STORE_HOURS.test(l)) return "hours";
+  return null;
+}
+
+/** A phone or hours saved as a business fact ("remember our phone is ...", remember, or a change card confirmed in the
+ *  app) reaches the store too. Before, the fact sat in Context while the store kept the app's old number, and every
+ *  form took the store's. With one store it goes through contactSet, the same correction as the store's page; with
+ *  several, no store changes and `stores` holds their names, so Odelia asks which in one question. Nothing for another
+ *  fact, a value that can't be a phone or hours, or a business with no store. */
+export function factToStore(w: Workspace, label: string, value: string, by: "you" | "agent" = "agent"): { ws: Workspace; what: ContactWhat | null; store?: Store; lines: ContactLine[]; stores: Bi[] } {
+  const what = factContactWhat(label), stores = w.stores ?? [];
+  if (!what || !stores.length || contactClean(what, value) === null || !contactClean(what, value)) return { ws: w, what: null, lines: [], stores: [] };
+  if (stores.length > 1) return { ws: w, what, lines: [], stores: stores.map(s => s.name) };
+  const r = contactSet(w, stores[0].id, what, value, by);
+  return r.ok ? { ws: r.ws, what, store: r.ws.stores?.[0] ?? stores[0], lines: r.lines, stores: [] } : { ws: w, what: null, lines: [], stores: [] };
+}
