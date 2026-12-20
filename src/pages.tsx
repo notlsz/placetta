@@ -521,9 +521,10 @@ export function Overview() {
   return (
     <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home") + (top ? " has-next" : "")}>
       {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
-      {/* the Ask Odelia box, under the greeting as Claude and ChatGPT set theirs (Dec 19): App.tsx puts the dock here on a
-          screen 700px wide or more; on a phone it stays at the bottom, in reach of the thumb */}
-      {!CLASSIC_HOME && <div id="hm-ask" className="hm-ask" />}
+      {/* Each page says one thing (Dec 19). With a task waiting, Home's one thing is that task, and the Ask box stays docked
+          at the bottom as on every other page. With nothing waiting, the box is the one thing: App.tsx brings it up here,
+          under the greeting as Claude and ChatGPT set theirs, on a screen 700px wide or more */}
+      {!CLASSIC_HOME && !top && <div id="hm-ask" className="hm-ask" />}
       <DoneScreen />
       {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
         <section className="hm-calm" aria-live="polite">

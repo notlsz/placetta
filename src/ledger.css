@@ -168,17 +168,26 @@ html[lang^="zh"] .page.permits .lg-sum-big { font-family: var(--zh); font-size: 
 .page.permits .lg-row::before { inset: 2px calc(-1 * var(--lg-in) + 6px) 2px; }
 @media (max-width: 640px) {
   .page.permits .lg-sum-big { font-size: 23px; line-height: 29px; }
-  .page.permits .lg-keys { gap: 8px; }
-  .page.permits .lg-key { min-height: 78px; height: auto; padding: 12px 12px; align-items: flex-start; justify-content: flex-end; font-size: 12px; line-height: 16px; }
-  .page.permits .lg-key b { font-size: 26px; line-height: 30px; }
   .page.permits .lg-t { padding: 2px var(--lg-in) 6px; border-radius: 20px; }
-}
-@media (max-width: 640px) {
-  .page.permits .lg-keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .page.permits .lg-key { min-height: 0; flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 8px; padding: 12px 14px; font-size: 13px; }
-  .page.permits .lg-key b { margin: 0; font-size: 24px; line-height: 28px; }
-  .page.permits .lg-key span { overflow: visible; text-overflow: clip; }
 }
 /* on a phone the count and the opening day each keep a line of their own, as before the tiles (Dec 19: the one line
    wrapped into three ragged ones at 375) */
 @media (max-width: 640px) { .page.permits .lg-sum-big > span { display: block; } .page.permits .lg-sum-big > .lg-sum-open::before { content: none; } }
+/* One thing per page (Dec 19, the founder: "have each page have a main focus, convey one thing"). Licenses says where the
+   opening stands, then shows the list. The four views were four large numbers competing with that line; now they are
+   one quiet row of pills, a count beside each name, so the eye goes headline, then rows. */
+.page.permits .lg-keys { display: flex; flex-wrap: wrap; gap: 8px; }
+.page.permits .lg-key, .page.permits .lg-key[aria-selected="true"] { flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 0; height: 36px; padding: 0 14px; border-radius: 999px; box-shadow: none; font: 500 13.5px/18px var(--sans); }
+.page.permits .lg-key b { order: 1; margin: 0; font: 500 13px/18px var(--sans); letter-spacing: 0; color: var(--ink3); }
+.page.permits .lg-key:nth-child(2):not(:disabled) b { color: #B4540A; }
+@media (max-width: 640px) {
+  .page.permits .lg-keys { display: flex; gap: 6px; }
+  .page.permits .lg-key, .page.permits .lg-key[aria-selected="true"] { height: 34px; padding: 0 12px; font-size: 13px; }
+  .page.permits .lg-key b { font-size: 12.5px; line-height: 18px; }
+}
+/* the chosen view is lifted on white, not filled: a row's next step keeps the page's only filled button */
+.page.permits .lg-key[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px rgba(var(--e), .14), 0 2px 8px -4px rgba(var(--e), .18); }
+.page.permits .lg-key[aria-selected="true"] b { color: var(--ink3); }
+.page.permits .lg-key:nth-child(2)[aria-selected="true"] b { color: #B4540A; }
+/* on a phone the four are two even rows of two, so none is left alone on a line */
+@media (max-width: 640px) { .page.permits .lg-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .page.permits .lg-key, .page.permits .lg-key[aria-selected="true"] { justify-content: center; } }
