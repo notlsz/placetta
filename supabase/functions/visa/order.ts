@@ -56,7 +56,7 @@ export function visaOrder(b: Record<string, unknown>, data: Data, today = new Da
  *  shows a local currency (Adaptive Pricing), amount_total and currency stay in dollars at this API version
  *  (_shared/stripe_catalog.ts VERSION, 2025-03-31), which visaFromSession relies on. */
 export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string, string> {
-  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE, kind = check ? "check" : visaKind(o.route), usd = visaPrice(kind, o.tier);
+  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE, kind = check ? "check" : visaKind(o.route), usd = visaPrice(kind, o.tier, o.place.code);
   const name = check ? `${o.place.name[0]} visa, checked and prepared by Odelia` : `${o.place.name[0]} visa, prepared by Odelia (${t.name.en})`;
   const gov = o.route.fee ? ` The government's fee (${o.route.fee[1]} ${o.route.fee[0].toLocaleString("en-US")}) is paid to the government, not here.` : " Any government fee is paid to the government, not here.";
   const what = check ? `Odelia reads ${o.place.name[0]}'s own rule for a ${o.fromName} passport and prepares what it asks for. If you don't need a visa, or she can't prepare it, your fee comes back in full.` : `${o.route.name[0]}. ${t.when.en}.`;
@@ -99,10 +99,11 @@ export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amo
   const tier = visaTier(m.tier);
   if (m.kind !== "visa" || s.payment_status !== "paid" || typeof s.id !== "string" || !tier) return null;
   const cents = Number(s.amount_total);
-  // the price of its kind (src/visas/sell.ts VISA_PRICES); a Checkout from before per-destination prices has no kind
-  // and was the eVisa's price
-  const kind = m.price_kind === undefined ? "evisa" : visaKindOf(m.price_kind);
-  if (!kind || cents !== visaPrice(kind, tier) * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
+  // the price of its kind and destination (src/visas/sell.ts); a Checkout from before per-destination prices has no
+  // kind and was the one price of its speed
+  const kind = m.price_kind === undefined ? null : visaKindOf(m.price_kind);
+  const due = m.price_kind === undefined ? VISA_TIERS[tier].usd : kind ? visaPrice(kind, tier, String(m.to ?? "").toUpperCase()) : 0;
+  if (!due || cents !== due * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
   const email = typeof s.customer_details?.email === "string" ? s.customer_details.email : typeof s.customer_email === "string" ? s.customer_email : null;
   return { session: s.id, cents, route: String(m.route ?? ""), to: String(m.to ?? ""), from: String(m.from ?? ""), tier,
     travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en" };

@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD, visaKind, VISA_PRICES } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, visaSellable, NOT_SOLD, visaKind, VISA_PRICES, EMBARGO } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -29,7 +29,7 @@ for (const code of VISIT_COUNTRIES) {
   const rule = law ? { text: law.text, url: law.url } : held ? { text: { en: held.en, zh: held.zh }, url: held.url } : null;
   // what Placetta prepares and charges for (src/visas/sell.ts); never where the law reserves paid advice
   // and its price, by the kind of visa (src/visas/sell.ts VISA_PRICES): [Standard, Express], in dollars
-  for (const r of routes) if (visaSellable(r, rule ? { advise: 1 } : undefined)) { r.sell = 1; const k = VISA_PRICES[visaKind(r)]; r.price = [k.standard, k.express]; }
+  for (const r of routes) if (visaSellable(r, rule ? { advise: 1 } : undefined)) { r.sell = 1; r.price = [visaPrice(visaKind(r), "standard", code), visaPrice(visaKind(r), "express", code)]; }
   places.push({ code, name: nameOf(code), routes, ...(rule ? { advise: [rule.text.en, rule.text.zh, rule.url] } : {}) });
 }
 places.sort((a, b) => a.name[0].localeCompare(b.name[0]));

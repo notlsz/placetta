@@ -496,3 +496,10 @@ of site/data/visas.json; the page, the country pages ("From $29") and the checko
 kind in the Stripe metadata (`price_kind`), so a paid session is matched against its kind's price. A session from
 before has no kind and is checked against the eVisa's. Tests: order_test.ts ("each destination has its own price"),
 scripts/visas-page-test.mjs.
+
+And by country (Dec 20, the founder: "have it alter based on the country"): `COUNTRY_PRICES` in src/visas/sell.ts gives
+a destination its own price where its visa is more or less work than its kind's usual. China's visit visa is $119 and
+$199 (an invitation or itinerary and more documents); India's, Vietnam's, Türkiye's, Egypt's and Indonesia's eVisas are
+$39 and $69 (short forms bought in volume). The checkout checks a paid session against its kind and destination; one
+from before per-destination prices is checked against the old flat price of its speed. The government's fee is never
+in Placetta's price and is named beside it.

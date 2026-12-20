@@ -36,8 +36,22 @@ export function visaKind(r: { id: string; name: string[] | { en: string }; onlin
   if (/authori[sz]ation|\beta\b|etas|\bease\b|k-eta|nzeta|esta\b/i.test(name + " " + r.id.replace(/-/g, " "))) return "authorization";
   return r.online || /\be-?visa\b/i.test(name + " " + r.id.replace(/-/g, " ")) ? "evisa" : "embassy";
 }
-/** Placetta's fee for one traveler, in whole dollars. */
-export const visaPrice = (kind: VisaKind, tier: VisaTier): number => VISA_PRICES[kind][kind === "check" ? "standard" : tier];
+/* And by country (the founder, 2026-12-20: "have it alter based on the country"): where a destination's visa is more or
+   less work than its kind's usual, or sells in volume, it has its own price. China's visit visa asks for an invitation
+   or itinerary and more documents than a Schengen file; India's, Vietnam's, Türkiye's, Egypt's and Indonesia's eVisas
+   are short forms bought in volume. Every other destination is its kind's price. The government's own fee is never in
+   it: the page names it beside ours, paid to the government. */
+export const COUNTRY_PRICES: Record<string, Record<VisaTier, number>> = {
+  CN: { standard: 119, express: 199 },
+  IN: { standard: 39, express: 69 },
+  VN: { standard: 39, express: 69 },
+  TR: { standard: 39, express: 69 },
+  EG: { standard: 39, express: 69 },
+  ID: { standard: 39, express: 69 },
+};
+/** Placetta's fee for one traveler to a destination (its code), in whole dollars. */
+export const visaPrice = (kind: VisaKind, tier: VisaTier, to?: string): number =>
+  kind === "check" ? VISA_PRICES.check.standard : (to && COUNTRY_PRICES[to] ? COUNTRY_PRICES[to][tier] : VISA_PRICES[kind][tier]);
 
 type Route = { id: string; name: string[] | { en: string }; online?: number };
 const en = (r: Route) => (Array.isArray(r.name) ? r.name[0] : r.name.en);

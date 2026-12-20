@@ -189,7 +189,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
 }
 { // 2. a link that carries the trip; a link with nonsense
   const p = await open(1280, 800, "en", { q: "?to=vn&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Vietnam e-Visa" && (await p.inputValue(p.art + " [data-from]")) === "CN" && (await txt(p, "[data-out] .vz-pay")) === "Pay $49", "a link can carry the trip (/visas?to=vn&from=cn), one press from paid");
+  ok((await txt(p, ".vz-name")) === "Vietnam e-Visa" && (await p.inputValue(p.art + " [data-from]")) === "CN" && (await txt(p, "[data-out] .vz-pay")) === "Pay $39", "a link can carry the trip (Vietnam's own price, $39) (/visas?to=vn&from=cn), one press from paid");
   await p.context().close();
   const p2 = await open(1280, 800, "en", { q: "?to=%3Cscript%3E&from=zz" });
   ok((await txt(p2, ".vz-name")) === "Vietnam e-Visa" && p2.errs.length === 0, "a link with nonsense opens the page as usual");
@@ -202,7 +202,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.selectOption(p.art + " [data-to]", "JP"); await p.waitForTimeout(300);
   ok(/在留资格/.test(await txt(p, ".vz-name")) && (await txt(p, ".vz-ask button")) === "替我准备", "a Chinese answer and its one button");
   await p.selectOption(p.art + " [data-to]", "VN"); await p.waitForTimeout(300);
-  ok((await txt(p, ".vz-ask .vz-pay")) === "支付 $49" && /^.+前备好$/.test(await txt(p, ".vz-get b")) && (await txt(p, ".vz-tier-n")) === "标准" && (await txt(p, ".vz-ask-t")) === "交给 Odelia 准备", "in Chinese, a route for sale: its two speeds and the pay button");
+  ok((await txt(p, ".vz-ask .vz-pay")) === "支付 $39" && /^.+前备好$/.test(await txt(p, ".vz-get b")) && (await txt(p, ".vz-tier-n")) === "标准" && (await txt(p, ".vz-ask-t")) === "交给 Odelia 准备", "in Chinese, a route for sale: its two speeds and the pay button");
   const latin = await p.evaluate((a) => [...document.querySelectorAll(a + " :is(h1,h2,h3,p,li,button,summary,label>span,dt,a)")].filter((e) => e.offsetParent && !e.closest("[translate=no]") && !e.querySelector("[translate=no]") && /^[A-Za-z][A-Za-z ,.'’]{14,}$/.test(e.innerText.trim())).map((e) => e.innerText.trim().slice(0, 50)), p.art);
   ok(latin.length === 0, "nothing on the Chinese page is left in English", latin.slice(0, 4).join(" | "));
   await p.context().close();
