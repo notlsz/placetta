@@ -282,8 +282,9 @@ item in a row on one axis, one focus per screen).
     add_store's from puts them on the store with the app beside them (phoneFrom, hoursFrom, addressFrom), so its page
     says "From Square" from its first moment; an app value that isn't a phone or hours is left out, never stopping the
     store, and a store already at that address keeps its own number, only its empty lines taking the app's.)
-84. Seats with a new store: "add our Astoria store, it seats 60" is still two calls (add_store, then update_store
-    seats). Give add_store seats, checked the same way, so the place of assembly step (seatsStep) lands with the store.
+84. (Done 2026-12-20 21:00 UTC: add_store takes seats, checked as update_store checks them before anything is added;
+    the store keeps them and, at the city's count, the place of assembly permit is a step of its plan in the same call
+    (seatsNow, fail closed), with the tool telling her not to prepare it again; a store already there takes them too.)
 85. Which store, in the same call: with several stores a remembered phone or hours still takes a question and then
     update_store. Let remember take an optional store_id (or read the store's name in the label, "Flushing phone"), so
     "remember the Flushing store's number is ..." lands on that store at once, and ask only when nothing names one.
@@ -302,6 +303,10 @@ item in a row on one axis, one focus per screen).
     business that connects Square or Google Business Profile before adding one waits until someone asks Odelia. Read
     the locations once on connect when there is none, and put each up as one proposal on Stores (the add_store input
     item 83 builds, From the app), one tap to add, never added by itself.
+90. Seats for the stores replicate_store opens: its one form asks each new location's address, square footage and
+    opening date, never how many it holds, so a copied restaurant in New York City or San Francisco gets its place of
+    assembly permit only when someone says the count later. Ask for seats on the same form (optional), put them on each
+    new store, and let seatsNow add the permit when the owner approves the card.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -459,6 +464,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-20 21:00 UTC (Dec 20 4pm, Eastern), autonomy builder: a new store's seats come with it (item 84; no open
+  owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page
+  that opens). Before, "add our Astoria store, it seats 90" took add_store and then update_store seats, and the city's
+  place of assembly permit waited on that second call or the next run (2 calls). Now add_store takes seats, refused
+  before anything is added when they aren't a whole count, keeps them on the store, and at the city's count (New York
+  City 75, San Francisco 50, each from its form's own proof) puts the permit in that store's plan in the same call with
+  why on it, telling her not to prepare it again (1 call); a store already at that address takes the seats as
+  update_store would. Tests: 6 in agent-test.ts, all failing without the change; test:ci-local green but test:extension
+  (this machine's worker/filer has no Playwright; untouched), and with Deno: every function's check, 975 deno tests,
+  agent-run 6 KB under its line. No screen changed. No agency fact stated. Score 9.5: one sentence sets up the store
+  whole, the way Sierra's and Decagon's intake takes every attribute said in one turn; added item 90 (seats on
+  replicate_store's form).
 - 2026-12-20 17:00 UTC (Dec 20 noon, Eastern), autonomy builder: a store a connected app proposes now arrives with
   the app's own phone and hours (item 83; no open owner asks, items 1 to 5, 12, 16, 17 and 76 still wait on the founder,
   a key or a page that opens). Before, a Square or Google location that matched no store was proposed as add_store with

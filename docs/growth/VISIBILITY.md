@@ -150,6 +150,38 @@ for us: Search Console will show the old addresses as "Page with redirect" for a
 the old entries leaving, not a new fault. Internal links still carry `.html` (one hop for a click); moving them is the
 next technical step once the local test servers serve extensionless addresses.
 
+## The daily growth queue (from 2026-12-20)
+
+The founder: "scale this to the maximum, have this grow exponentially day after day. 10M+ visitors to site per month."
+A scheduled task takes the first open item here each day, does it to the proof rule (every value quoted from the
+government's own page, read that day), runs the suites, and asks the founder for the push. Tick an item when it is
+live; add new ones at the bottom. Two facts shape the order:
+
+- Being found is the bottleneck, not pages (above). The listings plan is the founder's Claude Doc "Placetta listings
+  and AI visibility plan"; each listing needs his sign-in.
+- The host takes 20,000 files and the build is at about 19,200. New pages need room: item 1 makes it.
+
+Visa answers by passport are the largest searches the site can answer truthfully ("do Indian citizens need a visa for
+Japan"). Most visit routes today apply to every passport and say "whether your passport needs this visa is on the
+source page" (France, Singapore, Peru and Hong Kong for a US or UK passport, checked 2026-12-20), so a traveller who
+needs no visa is still offered one. Each list below fixes that for its destinations and makes the answer citable.
+
+1. [ ] Room on the host: the near-duplicate guide pages (3,986 `noindex` files) link to their primary instead of
+   being written, or a paid host plan; the founder decides which.
+2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
+   The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
+   undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA
+   citizens' own route.
+3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
+4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
+5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
+6. [ ] Canada (eTA or visa, IRPR), Australia (ETA, eVisitor), South Korea (K-ETA exemptions), Thailand, Singapore,
+   Malaysia, Türkiye, Mexico, Saudi Arabia, the UAE, Indonesia, India: one a day.
+7. [ ] Once 2 to 6 are in: a page per destination and passport for the 20 passports in the founder's lists of
+   2026-12-20 (US, China, India, UK, Germany, France, Canada, Korea, Japan, Australia, Mexico, Brazil, the
+   Philippines and the European markets), only where the answer is verified, in English and in Chinese for Chinese
+   passports.
+
 ## What waits on the founder
 
 1. Google Search Console and Bing Webmaster Tools: add `https://www.placetta.com`, choose the HTML tag method, paste
@@ -191,6 +223,8 @@ next technical step once the local test servers serve extensionless addresses.
 - 2026-12-07 (evening): Traditional Chinese pages shipped (above). Search Console verified by DNS; Bing Webmaster Tools being set up. Ranked list of 45 directories and listings with submission copy: /mnt/project-files/seo/listings.md (the project's shared folder, not the repo).
 - 2026-12-18: German, French, Greek, Italian and Spanish answers (50 pages) with reciprocal hreflang and their own sitemap; a trademark answer; Greek in the app; Inter's greek face served. Score: on the page 9.4, being found 2.
 - 2026-12-18 (later): every canonical, hreflang, sitemap and llms address now the page itself (no .html, which redirects on Cloudflare Pages); the guides' dead Markdown links removed. Score unchanged on the page; being found should no longer be held back by mixed signals.
+- 2026-12-20 (later): the kinds searched for by their own name (coffee shop, bakery, nail salon, food truck, milk tea shop, grocery store, dessert shop) are now their own indexed page in every city and state, each with its kind's note, though their filings are a restaurant's. Coffee shop pages had been hidden in 162 of 172 cities and "coffee shop permits in {city}" is one of the most asked permit questions. Near-duplicates kept out of search went from 3,986 files to about 1,470; test:seo allows these kinds and still refuses every other indexed duplicate. The founder: "maximize high-intent visitors and buyers ... let all necessary pages be indexed".
+- 2026-12-20: the founder asked for listings everywhere, US first by conversions, then China. Re-measured: no Placetta page for "Placetta licenses permits AI agent" or "placetta.com" (one search tool). Already in the official MCP Registry (com.placetta/placetta 1.4.0). Ranked plan (US review sites and restaurant marketplaces, the assistants' directories, China's outbound provider lists, Baidu, AI directories) and an English and Chinese copy kit in the founder's Claude Doc "Placetta listings and AI visibility plan"; every listing waits on an account he signs in to.
 - 2026-12-17: re-measured (above): still not found for the brand or a head query. On the page: a hub for every state,
   60 state pages where the state licenses the business, the fee total nobody owes removed, form titles rewritten.
   Decided against self-ranked "best of" pages, with the evidence. Score: on the page 9.3, being found 2.

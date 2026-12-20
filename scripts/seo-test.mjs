@@ -321,12 +321,17 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   }
   // no two indexed guides in a city with the same filings and the same official facts on what differs by kind of business
   // (src/forms/kinds.ts: a milk tea shop's guide with a fact of its own is its own page, not the restaurant's again)
+  // except the kinds searched for by their own name (scripts/build-guides.mts SEARCHED; the founder, 2026-12-20): "coffee
+  // shop permits in {city}" is its own question, so its page is indexed with the kind's own note even when its filings
+  // are a restaurant's
+  const SEARCHED = /^(coffee-shop|bakery|nail-salon|food-truck|milk-tea-shop|grocery-store|dessert-shop)\.html$/;
+  const kindKey = (f) => { const n = f.split("/").pop(); return SEARCHED.test(n) ? "|" + n : ""; };
   const seen = new Map();
   for (const f of guides) {
     const h = pages.get(f); if (/noindex/.test(metaOf(h, "name", "robots") ?? "")) continue;
     const facts = (h.match(/<section class="kinds"[^>]*data-facts="([^"]*)"/) ?? [, ""])[1];
     if (facts && [...h.matchAll(/<div class="kfact"><h3>[^<]+<\/h3><p>[^<]+<\/p><blockquote lang="en">“[^”]+”<\/blockquote><p class="src">[^<]*<a href="https?:\/\//g)].length !== facts.split(",").length) note("every fact on what differs is quoted, with its official link", f);
-    const k = f.split("/")[2] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + facts;
+    const k = f.split("/")[2] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + facts + kindKey(f);
     if (seen.has(k)) note("no indexed near-duplicates", `${f} = ${seen.get(k)}`); seen.set(k, f);
   }
   const zh = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/")).slice(0, 200);
@@ -365,7 +370,8 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     const noindex = /<meta name="robots" content="noindex/.test(h);
     if (noindex && !/The same filings as <a href="\/guides\/states\//.test(h)) sbNote("state guide: a noindexed one points to the one indexed", f);
     if (noindex) continue;
-    const k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    let k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    k += kindKey(f);
     if (sbSeen.has(k)) sbNote("state guide: no indexed near-duplicates", `${f} = ${sbSeen.get(k)}`); sbSeen.set(k, f);
   }
   for (const [k, fs] of Object.entries(sb)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
