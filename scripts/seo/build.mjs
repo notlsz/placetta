@@ -635,7 +635,7 @@ const ptBody = l => {
     lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。前 12 个月，您获得它方案费用的 15% 和执照服务费的 10%。",
     email: "工作邮箱", ph: "name@company.com", cta: "成为合作伙伴", more: "算算您能赚多少", add: "补充贵机构的情况",
     proof: ["免费加入", "每月结算，银行转账", "经客户同意，查看每家推荐的进展"],
-    fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "3 家门店使用方案", "+67.05 美元"], ["湾区面馆", "4 项执照获批", "+59.60 美元"], ["流明健身", "1 家门店使用方案", "+22.35 美元"]], tot: "149.00 美元", cap: "示意图：按标准条款和公开价格计算" },
+    fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "3 家门店使用方案", "+67.05 美元"], ["湾区面馆", "4 项执照获批", "+59.60 美元"], ["流明健身", "1 家门店使用方案", "+22.35 美元"]], tot: "149.00 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +22.35 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示本月佣金，旁边是一条推荐和一条 Odelia 的消息" },
     tH: "六种合作方式。", tM: "选一种，或全部。",
     tracks: [["marketing", "推荐", "商业地产经纪、业主、会计师、商会", "发送您的链接。前 12 个月获得方案费用的 15% 和执照服务费的 10%。"],
       ["strategy", "联合销售", "特许经营体系和跨国开店", "登记商机，我们和您一起完成销售，商机记在您名下。"],
@@ -670,7 +670,7 @@ const ptBody = l => {
     lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 15% of its plan and 10% of its license fees for its first 12 months.",
     email: "Work email", ph: "you@company.com", cta: "Become a partner", more: "See what you'd earn", add: "Add your organization's details",
     proof: ["Free to join", "Paid monthly, by bank transfer", "See each referral's progress, with their consent"],
-    fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "3 stores on the plan", "+$67.05"], ["Bay Noodle House", "4 licenses approved", "+$59.60"], ["Lumen Fitness", "1 store on the plan", "+$22.35"]], tot: "$149.00", cap: "Illustration: the standard terms applied to list prices" },
+    fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "3 stores on the plan", "+$67.05"], ["Bay Noodle House", "4 licenses approved", "+$59.60"], ["Lumen Fitness", "1 store on the plan", "+$22.35"]], tot: "$149.00", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$22.35 commission", alt: "Illustration: over a busy shopping street, a partner dashboard shows this month's commission, beside a referral and a message from Odelia" },
     tH: "Six ways to partner.", tM: "Pick one, or all six.",
     tracks: [["marketing", "Refer", "Brokers, landlords, accountants, chambers", "Send your link. Earn 15% of the plan and 10% of license fees for 12 months."],
       ["strategy", "Co-sell", "Franchise systems and multi-country rollouts", "Register the deal and we sell it with you. It's recorded as yours."],
@@ -702,8 +702,8 @@ const ptBody = l => {
   };
   const st = `data-sending="${esc(t.sending)}" data-ok="${esc(t.ok)}" data-err="${esc(t.err)}" data-bad="${esc(t.bad)}"`;
   const presets = [10, 50, 250, 1000];
-  return `<section class="gv-hero"><div class="gv-w gv-hero-in">
-<div class="gv-hero-tx">
+  return `<section class="gv-hero pt-hero"><div class="gv-w">
+<div class="pt-hero-tx">
 <p class="gv-eye">${t.eye}</p>
 <h1>${t.h1}</h1>
 <p class="gv-lead">${t.lead}</p>
@@ -711,7 +711,14 @@ const ptBody = l => {
 <p class="gv-also"><a class="gv-link" href="#${id("earn")}">${t.more}${chev}</a><a class="gv-link" href="#${id("partner")}" data-pt-more hidden>${t.add}${chev}</a></p>
 <ul class="gv-proof">${t.proof.map(x => `<li>${tick}<span>${x}</span></li>`).join("")}</ul>
 </div>
-<figure class="gv-art pt-art"><div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div><figcaption>${t.fig.cap}</figcaption></figure>
+<figure class="pt-stage" role="img" aria-label="${esc(t.fig.alt)}">
+<picture><source type="image/avif" srcset="/media/customers-street.avif"><img src="/media/customers-street.jpg" alt="" width="2000" height="833" fetchpriority="high" decoding="async"></picture>
+<div class="pt-float pt-ref" aria-hidden="true"><img src="/img/services/open.webp" alt="" width="320" height="320"><p><small>${t.fig.ref[0]}</small><b>${t.fig.ref[1]}</b><span>${t.fig.ref[2]}</span></p></div>
+<div class="pt-card" aria-hidden="true"><p class="pt-k">${t.fig.k}</p><p class="pt-m">${t.fig.m}</p><p class="pt-tot">${t.fig.tot}</p><ul class="pt-rows">${t.fig.rows.map(([n, d, v]) => `<li><span class="pt-n">${n}<small>${d}</small></span><b>${v}</b></li>`).join("")}</ul></div>
+<div class="pt-float pt-od" aria-hidden="true"><p><b class="gv-who"><i class="gv-orb" aria-hidden="true"></i>Odelia</b><span>${t.fig.od}</span></p></div>
+<p class="pt-chip-up" aria-hidden="true">${tick}<span>${t.fig.chip}</span></p>
+<figcaption>${t.fig.cap}</figcaption>
+</figure>
 </div></section>
 <section class="gv-sec"><div class="gv-w">
 <div class="gv-head"><h2>${t.tH} <span class="m">${t.tM}</span></h2></div>
@@ -776,7 +783,7 @@ infoPage({
   file: "site/partners.html", path: "/partners.html", title: "Partner with Placetta", titleZh: "成为快哉合作伙伴", type: "WebPage",
   desc: "Introduce businesses opening in a new city or country and earn 15% of their Placetta plan and 10% of their license fees for 12 months. Refer, co-sell, resell, build on the Partner API, or sign where the law asks for a licensed professional. Free to join.",
   en: ptBody("en"), zh: ptBody("zh"), wide: true,
-  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
+  headExtra: `\n<link rel="preload" as="image" href="/media/customers-street.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/partners.css">\n<script src="/partners.js" defer></script>\n`,
 });
 /* Placetta for government (the founder, 2026-12-14: "make it look like devin.ai and openai.com ... copy anthropic and
    devin exactly for each component ... more visuals, less containers ... stop with the bentos ... for restaurant add a
