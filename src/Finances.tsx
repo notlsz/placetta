@@ -221,7 +221,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         <div className="fin-c fin-c2"><small>{zh ? "本月预算" : "This month's budgets"}</small>
           {([[zh ? "食材" : "Ingredients", 62, "$209", ""], [zh ? "物资" : "Supplies", 96, "$12", "hot"], [zh ? "推广" : "Marketing", 84, "$72", "amber"]] as const).map(([n, w, left, c]) => (
             <div key={n} className="fin-bud"><span>{n}</span><em className={c}>{zh ? `剩 ${left}` : `${left} left`}</em><span className={"bar " + c}><i style={{ width: `${w}%` }} /></span></div>))}</div>
-        <div className="fin-c fin-c3">
+        <div className="fin-c fin-c3"><small className="fin-c-k">{zh ? "账户" : "Accounts"}</small>
           {([[1, "Larkhollow Trust", "4821", zh ? "经营账户" : "Operating", "$24,210.55"], [2, "Fenmere & Co", "0937", zh ? "储蓄" : "Savings", "$21,480.12"], [3, "Quillbay Bank", "7719", zh ? "工资账户" : "Payroll", "$4,331.63"]] as const).map(([n, bank, mask, what, amt]) => (
             <p key={n}><MadeUpBank n={n} /><span>{what}<small>{bank} {mask}</small></span><b>{amt}</b></p>))}
           <p className="tot"><span>{zh ? "合计" : "Total"}</span><b>$50,022.30</b></p></div>
@@ -238,7 +238,7 @@ function Intro({ onStart }: { onStart: () => void }) {
         <div className="fin-c fin-c6"><b>$28,901</b><em className="pill-good">{zh ? "比 11 月少 8%" : "8% less than November"}</em>
           <span className="fin-spark">{[12, 18, 9, 22, 14, 30, 11, 16, 25, 13, 8, 34, 15, 19, 10, 27, 12, 21, 17, 9, 24, 14, 31, 12, 18, 26, 15, 11, 20, 6].map((h, i) => <i key={i} className={i === 29 ? "now" : undefined} style={{ height: `${h * 2}px` }} />)}</span>
           <span className="fin-axis"><small>{zh ? "11 月 6 日" : "Nov 6"}</small><small>{zh ? "今天" : "Today"}</small></span></div>
-        <div className="fin-c fin-c7">
+        <div className="fin-c fin-c7"><small className="fin-c-k">{zh ? "每月固定" : "Every month"}</small>
           {([["DEC", "1", zh ? "收银系统" : "Point of sale", "$69"], ["DEC", "4", zh ? "保险" : "Insurance", "$212"], ["DEC", "14", zh ? "排班软件" : "Scheduling", "$40"], ["DEC", "26", zh ? "音乐版权" : "Music license", "$27"]] as const).map(([m, d, n, amt]) => (
             <p key={n}><em>{m}<b>{d}</b></em><span>{n}<small>{zh ? "每月" : "Monthly"}</small></span><b>{amt}</b></p>))}</div>
         <div className="fin-c fin-c8"><b>$4,210</b><em className="pill-warm">{zh ? "比上周多 12%" : "12% more than last week"}</em>
