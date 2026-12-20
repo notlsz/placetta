@@ -138,7 +138,7 @@ header marks were cut out whole; the hash is of the file as kept.
 
 | File | Brand | Source | SHA-256 of the source | How |
 | --- | --- | --- | --- | --- |
-| `/logos/brands/norrona.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black, cropped to the mark so it centres) | `0ad990ffbc106eae0420c1af8dd4707b7bd403f3b74236743089a9b6f4ad4744` | brand site |
+| `/logos/brands/norrona-mark.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black, cropped to the mark so it centres; a new name so the edge cache serves the new file) | `0ad990ffbc106eae0420c1af8dd4707b7bd403f3b74236743089a9b6f4ad4744` | brand site |
 | `/logos/brands/mammut.svg` | Mammut | https://www.mammut.com/us/en (header logo, symbol #svg-logo) | `66e720d9e56774a4309a4a21801364f97ff91ae1f76eaa33895c8f15e78be123` | brand site |
 | `/logos/brands/rab.svg` | Rab | https://rab.equipment/us/ (header, inline svg viewBox 0 0 289 77; size attributes removed) | `e011c94baf2a1566d147bae43323841df49cd758cafd32df1b71cc01a350a141` | brand site |
 | `/logos/brands/klattermusen.svg` | Klättermusen | https://www.klattermusen.com/en-us/ (header, inline svg viewBox 0 0 288 56) | `9f4b8f6756eb8a44c41d496fada363835038a736d64f8cd571bc1a739fdcd87d` | brand site |
@@ -236,6 +236,7 @@ header marks were cut out whole; the hash is of the file as kept.
 | `/logos/brands/vigil.png` | Vigil | https://static.wixstatic.com/media/ac507a_09c12041917b47209d8bbc56b1e489f3~mv2.png (vigil.aero header) | `2a5ed4a7dd1e0fd6f47c93c5a90153dc81b32e19caac8c16b3da25f90cab3e6a` | brand site |
 | `/logos/brands/wildcountry.svg` | Wild Country | https://www.wildcountry.com/en-us (header, inline svg viewBox 0 0 62 60) | `9b047c99a2022611940d6e0ce28821df6cf7d30c07dc0403dc508acc49ed6026` | brand site |
 | `/logos/brands/wintergreen.png` | Wintergreen Northern Wear | https://www.wintergreennorthernwear.com/cdn/shop/files/Logo_website_mainlogo-01_30389320-f203-4b5d-83c9-adec444112b7.png (width=600) | `5ad0f4bc056872c46ced9d4946459690404580a2e70512b49c782a6635e04c00` | brand site |
+| `/logos/brands/goretex.png` | Gore-Tex | https://www.gore-tex.com/sites/default/files/logos/LOGO_GORE-TEX_FLAGSHIP_PRODUCT_BRAND_CONSUMER_COLOR_RGB_EN.png | `afec49a212d7f882e1eb5a3b67a82144c7fc7c35a747f16ce32c045b20daedfb` | brand site |
 
 ## On the wall before 2026-12-06, source not recorded
 
