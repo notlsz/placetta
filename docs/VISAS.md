@@ -403,7 +403,11 @@ so no one can pay for an order that can't be recorded.
 The founder: "make filing visas work without even logging in." Until today a paid order's trip details went to the
 team, who prepared the application by hand. Now Odelia prepares it the moment the details are in.
 
-**The thank-you page asks what the form asks**, in the form's order: surname and given names as on the passport, sex,
+**The thank-you page asks what the form asks, in the fewest steps** (the founder, the same night: "make tell us your
+trip 9.5, as few steps as possible"). In sight: seven fields and two taps, in two groups, "As on your passport"
+(surname, given names, a Female/Male switch, date of birth) and "Your trip" (arriving, leaving, why as chips with
+Tourism chosen, where you stay, a phone), then "Prepare my application". Everything else the form asks is folded into
+one optional row, "Fill more of the form now". The full list, in the form's order: surname and given names as on the passport, sex,
 date and place of birth, the passport's issue and expiry dates, a phone, arrival and departure, why, where they stay,
 the airport (optional), job and employer, home address. Never the passport number. `tripDetails`
 (supabase/functions/visa/order.ts) checks each: a passport already out of date is refused, an issue date can't be in

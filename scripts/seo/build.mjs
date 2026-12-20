@@ -1536,25 +1536,33 @@ const visaThanks = l => {
 </article>
 <form class="vt-form" id="trip" data-trip-form hidden novalidate>
 <h2 class="vt-h2">${zh ? "告诉我们你的行程" : "Tell us your trip"}</h2>
-<p class="vt-note">${zh ? "两分钟。发送后 Odelia 当场备好申请，就在本页，同时发到你的邮箱，无需注册。护照号码由你自己在政府网站填写，我们从不索要。" : "Two minutes. Odelia prepares your application the moment you send it, right on this page and in your inbox, with no account. We never ask for your passport number: you type it on the government's site yourself."}</p>
-<label class="vt-f"><span>${zh ? "姓（与护照一致）" : "Surname, as on your passport"}</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
-<label class="vt-f"><span>${zh ? "名（与护照一致）" : "Given names, as on your passport"}</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
-<label class="vt-f"><span>${zh ? "性别（与护照一致）" : "Sex, as on your passport"}</span><select name="sex" required><option value="" disabled selected>${zh ? "请选择" : "Choose"}</option><option value="female">${zh ? "女" : "Female"}</option><option value="male">${zh ? "男" : "Male"}</option></select></label>
+<p class="vt-note">${zh ? "一分钟。发送后 Odelia 当场在本页备好申请，并发到你的邮箱，无需注册。我们从不索要护照号码。" : "One minute. Odelia prepares your application right here the moment you send it, and emails it to you. No account, and never your passport number."}</p>
+<fieldset class="vt-grp"><legend>${zh ? "与护照一致" : "As on your passport"}</legend>
+<label class="vt-f"><span>${zh ? "姓" : "Surname"}</span><input placeholder=" " name="surname" autocomplete="family-name" required maxlength="60"></label>
+<label class="vt-f"><span>${zh ? "名" : "Given names"}</span><input placeholder=" " name="given" autocomplete="given-name" required maxlength="80"></label>
+<div class="vt-seg" role="radiogroup" aria-label="${zh ? "性别" : "Sex"}"><label><input type="radio" name="sex" value="female" required><span>${zh ? "女" : "Female"}</span></label><label><input type="radio" name="sex" value="male"><span>${zh ? "男" : "Male"}</span></label></div>
 <label class="vt-f"><span>${zh ? "出生日期" : "Date of birth"}</span><input name="born" type="date" autocomplete="bday" required></label>
+</fieldset>
+<fieldset class="vt-grp"><legend>${zh ? "你的行程" : "Your trip"}</legend>
+<label class="vt-f"><span>${zh ? "入境" : "Arriving"}</span><input name="arrive" type="date" required></label>
+<label class="vt-f"><span>${zh ? "离境" : "Leaving"}</span><input name="leave" type="date"></label>
+<div class="vt-chips" role="radiogroup" aria-label="${zh ? "出行目的" : "Why you're going"}">${[["tourism", "Tourism", "旅游"], ["business", "Business", "商务"], ["family", "Family or friends", "探亲访友"], ["transit", "Transit", "过境"], ["study", "Short study", "短期学习"], ["other", "Other", "其他"]].map(([v, en, z], i) => `<label><input type="radio" name="purpose" value="${v}"${i ? "" : " checked"}><span>${zh ? z : en}</span></label>`).join("")}</div>
+<label class="vt-f vt-f-wide"><span>${zh ? "住哪里（酒店或城市）" : "Hotel or city you'll stay in"}</span><input placeholder=" " name="stay" required maxlength="200"></label>
+<label class="vt-f vt-f-wide"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone, WhatsApp or WeChat"}</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
+</fieldset>
+<details class="vt-more"><summary>${zh ? "现在多填几项" : "Fill more of the form now"}<small>${zh ? "选填，Odelia 会替你填进表格" : "Optional. Each one Odelia fills in for you"}</small></summary>
+<div class="vt-more-in">
 <label class="vt-f"><span>${zh ? "出生地（城市）" : "Place of birth, a city"}</span><input placeholder=" " name="pob" maxlength="80"></label>
+<label class="vt-f"><span>${zh ? "入境机场" : "Arriving at, an airport"}</span><input placeholder=" " name="entry" maxlength="80"></label>
 <label class="vt-f"><span>${zh ? "护照签发日期" : "Passport issued on"}</span><input name="issued" type="date"></label>
 <label class="vt-f"><span>${zh ? "护照有效期至" : "Passport valid until"}</span><input name="expires" type="date"></label>
-<label class="vt-f"><span>${zh ? "电话（可用 WhatsApp 或微信）" : "Phone, WhatsApp or WeChat"}</span><input placeholder=" " name="phone" type="tel" autocomplete="tel" required maxlength="40"></label>
-<label class="vt-f"><span>${zh ? "入境日期" : "Arriving"}</span><input name="arrive" type="date" required></label>
-<label class="vt-f"><span>${zh ? "离境日期" : "Leaving"}</span><input name="leave" type="date"></label>
-<label class="vt-f"><span>${zh ? "出行目的" : "Why you're going"}</span><select name="purpose" required><option value="tourism">${zh ? "旅游" : "Tourism"}</option><option value="business">${zh ? "商务" : "Business"}</option><option value="family">${zh ? "探亲访友" : "Visiting family or friends"}</option><option value="transit">${zh ? "过境" : "Transit"}</option><option value="study">${zh ? "短期学习" : "Short study"}</option><option value="other">${zh ? "其他" : "Other"}</option></select></label>
-<label class="vt-f"><span>${zh ? "住哪里（酒店或城市）" : "Hotel or city you'll stay in"}</span><input placeholder=" " name="stay" required maxlength="200"></label>
-<label class="vt-f"><span>${zh ? "入境口岸（选填）" : "Arriving at, an airport (optional)"}</span><input placeholder=" " name="entry" maxlength="80"></label>
-<label class="vt-f"><span>${zh ? "职业及工作单位" : "Job and employer"}</span><input placeholder=" " name="job" autocomplete="organization-title" maxlength="120"></label>
+<label class="vt-f vt-f-wide"><span>${zh ? "职业及工作单位" : "Job and employer"}</span><input placeholder=" " name="job" autocomplete="organization-title" maxlength="120"></label>
 <label class="vt-f vt-f-wide"><span>${zh ? "家庭住址" : "Home address"}</span><input placeholder=" " name="home" autocomplete="street-address" maxlength="200"></label>
-<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的（选填）" : "Anything else (optional)"}</span><input placeholder=" " name="note" maxlength="500"></label>
+<label class="vt-f vt-f-wide"><span>${zh ? "还有什么要说的" : "Anything else"}</span><input placeholder=" " name="note" maxlength="500"></label>
+</div>
+</details>
 <p class="vt-err" data-trip-err role="alert" hidden></p>
-<button class="vt-go" type="submit">${zh ? "开始办理" : "Start my visa"}</button>
+<button class="vt-go" type="submit">${zh ? "备好我的申请" : "Prepare my application"}</button>
 </form>
 <p class="vt-lead" data-trip-done role="status" hidden>${zh ? "收到了。Odelia 已开始准备，备好后会写信给你。" : "Got it. Odelia is preparing it now, and writes to you when it's ready."}</p>
 <section class="vt-prep" data-prep hidden aria-labelledby="vt-prep-h">

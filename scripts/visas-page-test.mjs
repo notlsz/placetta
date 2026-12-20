@@ -148,13 +148,18 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
   const form = p.locator("[data-trip-form]:visible");
   ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
-  await form.locator("input[name=surname]").fill("LOVELACE"); await form.locator("input[name=given]").fill("ADA"); await form.locator("select[name=sex]").selectOption("female");
-  await form.locator("input[name=born]").fill("1990-05-04"); await form.locator("input[name=pob]").fill("London");
+  // the fewest steps: eight answers and two taps in sight; the other lines folded away until asked for
+  const seen = await form.evaluate((f) => [...f.querySelectorAll("input:not([type=radio]),select")].filter((x) => x.checkVisibility()).length);
+  ok(seen === 7 && await form.locator("input[name=purpose]:checked").count() === 1 && !(await form.locator("details.vt-more").getAttribute("open")), "the trip in one short screen: 7 fields and two taps, why already chosen, the rest folded", String(seen));
+  await form.locator("input[name=surname]").fill("LOVELACE"); await form.locator("input[name=given]").fill("ADA"); await form.locator(".vt-seg label").first().click();
+  await form.locator("input[name=born]").fill("1990-05-04");
+  await form.locator("input[name=phone]").fill("+1 415 555 0100"); await form.locator("input[name=arrive]").fill("2027-02-10");
+  await form.locator("input[name=leave]").fill("2027-02-20");
+  await form.locator("input[name=stay]").fill("Nairobi Serena Hotel");
+  await form.locator("details.vt-more summary").click();
+  await form.locator("input[name=pob]").fill("London");
   await form.locator("input[name=issued]").fill("2022-03-01"); await form.locator("input[name=expires]").fill("2032-02-28");
   await form.locator("input[name=job]").fill("Mathematician, Analytical Engines Ltd"); await form.locator("input[name=home]").fill("12 St James's Square, London"); await form.locator("input[name=entry]").fill("Jomo Kenyatta International Airport");
-  await form.locator("input[name=phone]").fill("+1 415 555 0100"); await form.locator("input[name=arrive]").fill("2027-02-10");
-  await form.locator("input[name=leave]").fill("2027-02-20"); await form.locator("select[name=purpose]").selectOption("tourism");
-  await form.locator("input[name=stay]").fill("Nairobi Serena Hotel");
   await form.locator("button[type=submit]").click(); await p.waitForTimeout(600);
   const sent = p.visa.find((x) => x.action === "details") || {};
   ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.surname === "LOVELACE" && sent.details.given === "ADA" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
