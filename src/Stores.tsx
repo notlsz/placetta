@@ -34,7 +34,7 @@ import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
-import { contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
+import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -358,6 +358,31 @@ function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
   </>);
 }
 
+/** The store's address, with what a connected app writes differently for the same place (docs/AUTONOMY.md item 82):
+ *  Use this corrects the store and its open forms' premises lines and names any filed license that needs an amendment;
+ *  Keep leaves the record. A license carries the premises, so nothing filed is ever changed here (src/storeContact.ts). */
+function StoreAddress({ s }: { s: Store }) {
+  const { b, ws, editWs, say, busy } = useApp();
+  const app = s.addressApp;
+  const answer = (choice: "use" | "keep") => {
+    const r = addressAnswer(ws, s.id, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    const said = addressSaid(r);
+    if (said) say(b(said));
+  };
+  return (<>
+    <p className="sd-addr">{s.address}{s.addressFrom ? <small className="sd-from">{b(B(`From ${s.addressFrom}`, `来自 ${s.addressFrom}`))}</small> : null}</p>
+    {app ? (
+      <p className="sd-line sd-app sd-address-app">
+        <span className="sd-says">{b(B(`${app.source} says ${app.value}`, `${app.source} 显示为 ${app.value}`))}</span>
+        <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("use")}>{b(B("Use this", "用这个"))}</button>
+        <button type="button" className="lnk sd-keep" disabled={busy} aria-label={b(B(`Keep ${s.address}`, `保留 ${s.address}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </p>
+    ) : null}
+  </>);
+}
+
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const { b, t, lang, ws, ask, busy, updateStore, openApp } = useApp();
   const r = readiness(s, ws);
@@ -380,7 +405,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         <Ring score={r.score} band={r.band} size={92} />
         <div>
           <h1>{b(s.name)}</h1>
-          <p>{s.address}</p>
+          <StoreAddress s={s} />
           <StoreSeats s={s} />
           <StoreContact s={s} what="phone" />
           <StoreContact s={s} what="hours" />

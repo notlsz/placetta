@@ -14246,3 +14246,15 @@ week (`vercel.json`, `/logos/(.*)`), and the founder saw no change.
 Why: a picture's bytes changed and its address didn't.
 Rule: a picture that is already live is never changed in place. A changed logo or image gets a new file name (and its
 row in docs/BRAND-LOGOS.md follows it); the old name is left to expire or removed in the same change.
+
+## 2026-12-20: an app's address in another town read as the store's own record
+What was wrong: a connected app's location is matched to a store by its street number, street and ZIP, and then the
+store's record counts as "the same" when only the suite is written differently (`sameSuite`, src/connectorFacts.ts).
+A record with no ZIP ("41-28 Main St, Flushing, NY") and an app's "41-28 Main St, Jamaica, NY 11432" passed both
+checks, so the other town was reported as matching and nobody was asked. Found while building item 82 (an app's other
+spelling of the address, settled on the store's page), whose first test of another town came back "matches".
+Why: the comparison was written for two spellings of one place and leaned on the ZIP to tell towns apart, and a record
+typed without a ZIP has none.
+Rule: two addresses are the same record only in the same town: the same ZIP when both have one, otherwise the record
+names the app's city and state. Anything that corrects an address in one tap (Use this) is offered only in the same
+town; another town is a move, which waits for the owner to confirm.

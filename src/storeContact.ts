@@ -9,7 +9,7 @@
 import { B, type Bi } from "./bi";
 import { audit } from "./core";
 import type { Store, Workspace } from "./model";
-import { HOURS_LINE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, keptKey, samePhone } from "./connectorFacts";
+import { HOURS_LINE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, samePhone, samePlace } from "./connectorFacts";
 
 export type ContactWhat = "phone" | "hours";
 export type ContactLine = { application: string; name: Bi; line: string };
@@ -107,4 +107,105 @@ export function contactAnswer(w: Workspace, storeId: string, what: ContactWhat, 
   const stores = (w.stores ?? []).map(x => { if (x.id !== storeId) return x; const { [slot]: _g, ...rest } = x; return { ...rest, contactKept: [...(x.contactKept ?? []).filter(k => k !== key), key].slice(-40) } as Store; });
   const detail = B(`${s[what] ?? ""}; ${p.source} says ${p.value}`, `${s[what] ?? ""}；${p.source} 显示为 ${p.value}`);
   return { ws: audit("you", B(`Kept the ${WORD[what].en}`, `保留${WORD[what].zh}`), s.name, detail)({ ...w, stores }), ok: true, lines: [] };
+}
+
+/** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
+ *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
+ *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. */
+export function factContactWhat(label: string): ContactWhat | null {
+  const l = String(label ?? "").trim();
+  if (!l || l.length > 60) return null;
+  if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
+  if ((HOURS_LINE.test(l) || /^((store|shop|restaurant|our|business) )?(hours|opening times?|open hours)$/i.test(l)) && !NOT_STORE_HOURS.test(l)) return "hours";
+  return null;
+}
+
+/** A phone or hours saved as a business fact ("remember our phone is ...", remember, or a change card confirmed in the
+ *  app) reaches the store too. Before, the fact sat in Context while the store kept the app's old number, and every
+ *  form took the store's. With one store it goes through contactSet, the same correction as the store's page; with
+ *  several, no store changes and `stores` holds their names, so Odelia asks which in one question. Nothing for another
+ *  fact, a value that can't be a phone or hours, or a business with no store. */
+export function factToStore(w: Workspace, label: string, value: string, by: "you" | "agent" = "agent"): { ws: Workspace; what: ContactWhat | null; store?: Store; lines: ContactLine[]; stores: Bi[] } {
+  const what = factContactWhat(label), stores = w.stores ?? [];
+  if (!what || !stores.length || contactClean(what, value) === null || !contactClean(what, value)) return { ws: w, what: null, lines: [], stores: [] };
+  if (stores.length > 1) return { ws: w, what, lines: [], stores: stores.map(s => s.name) };
+  const r = contactSet(w, stores[0].id, what, value, by);
+  return r.ok ? { ws: r.ws, what, store: r.ws.stores?.[0] ?? stores[0], lines: r.lines, stores: [] } : { ws: w, what: null, lines: [], stores: [] };
+}
+
+/* ------------------------------ the address (item 82) ------------------------------ */
+
+/** The applications that are this store's: its own, and with one store the business's applications that belong to no
+ *  store (its company filings), as contactSet reads them. */
+function storeApps(w: Workspace, s: Store): Set<string> {
+  const stores = w.stores ?? [], one = stores.length === 1, owned = new Set(stores.flatMap(x => x.apps ?? []));
+  return new Set(w.apps.filter(a => (s.apps ?? []).includes(a.id) || (one && !owned.has(a.id))).map(a => a.id));
+}
+/** A line that asks for the store's own premises, not a mailing, home or agent's address. */
+const premisesLine = (f: { id: string; label: Bi }) => f.id === "premises" || (PLACE_LINE.test(f.label.en) && !NOT_PLACE.test(f.label.en));
+/** Filed, with the agency, or approved: a license that carries the address it was filed with until it is amended. */
+const FILED = new Set(["filing", "review", "approved"]);
+
+/** The owner's one tap on the street address a connected app writes differently for the same place (item 82; a "check"
+ *  in the same town, src/connectorFacts.ts placeFills). "use": the store takes the app's address, with the app beside
+ *  it, and each premises line on its open applications that held the old address (or was empty) takes the new one. A
+ *  license already filed, with the agency or approved is never changed: it is named in `amend`, since a license carries
+ *  the premises it was filed with and only an amendment changes that; one waiting for approval is named in `held`, to
+ *  change before it's approved. "keep": the record stays and that value is remembered, so it isn't raised again. Either
+ *  way the line under the address goes, with one line in the audit trail. ok: false, and nothing changes, when nothing
+ *  waits. Pure. */
+export function addressAnswer(w: Workspace, storeId: string, choice: "use" | "keep"): { ws: Workspace; ok: boolean; lines: ContactLine[]; amend: ContactLine[]; held: ContactLine[] } {
+  const s = (w.stores ?? []).find(x => x.id === storeId);
+  const p = s?.addressApp;
+  if (!s || !p) return { ws: w, ok: false, lines: [], amend: [], held: [] };
+  const { addressApp: _gone, ...rest } = s;
+  if (choice === "keep") {
+    const key = keptKey("address", p.source, p.value);
+    const stores = (w.stores ?? []).map(x => (x.id === storeId ? { ...rest, contactKept: [...(x.contactKept ?? []).filter(k => k !== key), key].slice(-40) } as Store : x));
+    const detail = B(`${s.address}; ${p.source} says ${p.value}`, `${s.address}；${p.source} 显示为 ${p.value}`);
+    return { ws: audit("you", B("Kept the address", "保留地址"), s.name, detail)({ ...w, stores }), ok: true, lines: [], amend: [], held: [] };
+  }
+  const old = s.address, v = p.value, from = s.addressFrom;
+  const ours = new Set(["From Stores", ...(from ? [`From ${from}`] : [])]);
+  const mine = storeApps(w, s);
+  const lines: ContactLine[] = [], amend: ContactLine[] = [], held: ContactLine[] = [];
+  const line = (a: Workspace["apps"][number], label: string): ContactLine => ({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });
+  const apps = w.apps.map(a => {
+    if (!mine.has(a.id) || a.yours) return a;
+    if (!OPEN.has(a.status)) {
+      const f = a.fields.find(x => premisesLine(x) && (addrKey(x.value) === addrKey(old) || (!!x.value.trim() && samePlace(x.value, old) && addrKey(x.value) !== addrKey(v))));
+      if (f && FILED.has(a.status)) amend.push(line(a, f.label.en));
+      else if (f && a.status === "ready") held.push(line(a, f.label.en));
+      return a;
+    }
+    let changed = false;
+    const fields = a.fields.map(f => {
+      if (!premisesLine(f)) return f;
+      // the old address: the record's own words, whoever wrote them, or the same place as Placetta filled it (from Stores
+      // or the app); a line that names another place, or already says the new one, is left alone
+      const held1 = !!f.value.trim() && addrKey(f.value) !== addrKey(v) && (addrKey(f.value) === addrKey(old) || (samePlace(f.value, old) && ours.has(f.from?.en ?? "")));
+      const empty = !f.value.trim();
+      if (!held1 && !empty) return f;
+      changed = true;
+      lines.push(line(a, f.label.en));
+      const { quote: _q, from: _f, ...bare } = f;
+      return { ...bare, value: v, from: B(`From ${p.source}`, `来自 ${p.source}`) };
+    });
+    return changed ? { ...a, fields } : a;
+  });
+  const stores = (w.stores ?? []).map(x => (x.id === storeId ? { ...rest, address: v, addressFrom: p.source } as Store : x));
+  const n = new Set(lines.map(l => l.application)).size;
+  const detail = B(`${v} (${p.source}; was ${old})${n ? `; changed on ${n === 1 ? "1 application" : `${n} applications`}` : ""}${amend.length ? `; ${amend.length === 1 ? "1 filed license needs" : `${amend.length} filed licenses need`} an amendment` : ""}`,
+    `${v}（${p.source}；原为 ${old}）${n ? `；已同步到 ${n} 份申请` : ""}${amend.length ? `；${amend.length} 份已提交的执照需要变更申请` : ""}`);
+  return { ws: audit("you", B("Changed the address", "修改地址"), s.name, detail)({ ...w, apps, stores }), ok: true, lines, amend, held };
+}
+
+/** What she says after the address changed: the forms that took it, and the licenses that still carry the old one. */
+export function addressSaid(r: { lines: ContactLine[]; amend: ContactLine[]; held: ContactLine[] }): Bi | null {
+  const list = (names: Bi[], k: "en" | "zh") => { const u = [...new Set(names.map(n => n[k]))]; return k === "zh" ? u.join("、") : u.length === 1 ? u[0] : `${u.slice(0, -1).join(", ")} and ${u[u.length - 1]}`; };
+  const parts: Bi[] = [];
+  if (r.lines.length) { const n = r.lines.map(l => l.name); parts.push(B(`The new address is on ${list(n, "en")} too.`, `新地址已同步到${list(n, "zh")}。`)); }
+  if (r.held.length) { const n = r.held.map(l => l.name); parts.push(B(`${list(n, "en")} ${r.held.length === 1 ? "is" : "are"} waiting for your approval with the old address: change it there before you approve.`, `${list(n, "zh")}仍是旧地址，正在等您批准：批准前请先在申请中修改。`)); }
+  if (r.amend.length) { const n = r.amend.map(l => l.name); parts.push(B(`${list(n, "en")} ${r.amend.length === 1 ? "was" : "were"} filed with the old address, so ${r.amend.length === 1 ? "it needs" : "they need"} an amendment; nothing was sent.`, `${list(n, "zh")}是用旧地址提交的，需要办理变更；尚未发送任何内容。`)); }
+  return parts.length ? B(parts.map(x => x.en).join(" "), parts.map(x => x.zh).join("")) : null;
 }

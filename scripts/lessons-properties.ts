@@ -569,7 +569,7 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
 // that day and was checked only by a size test that needs deno. The rows written in registry.ts are counted: the count
 // only falls (move rows out to a packed file), and a new form goes in a file on the build's MUST_PACK list.
 {
-  const rows = (readFileSync("src/forms/registry.ts", "utf8").match(/^    id: "/gm) ?? []).length, MOST = 38;
+  const rows = (readFileSync("src/forms/registry.ts", "utf8").match(/^    id: "/gm) ?? []).length, MOST = 16;
   forEvery("size: no new form is written in registry.ts, which is built as code; a new row goes in a file that packs", [rows], n =>
     n <= MOST || `${n} form rows in src/forms/registry.ts, ${MOST} allowed: write the new row in a data file on MUST_PACK (scripts/build-agent.mjs), src/forms/more-us.ts for a federal form`);
 }

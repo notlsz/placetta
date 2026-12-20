@@ -267,19 +267,41 @@ item in a row on one axis, one focus per screen).
 80. (Done 2026-12-20 05:00 UTC: add_store takes phone and hours, checked by contactClean before anything is added (words
     for a phone add no store), set through contactSet as Odelia's line with no app beside them, so the form made for the
     store next takes them from Stores; the same store said again sets them on it as update_store would.)
-81. A phone remembered as a business fact: "remember our phone is ..." saves a Phone fact (remember) that no store
-    holds, so a one-store business's forms keep the app's old number. With one store, send a Phone or Hours remember
-    through contactSet as well; with several, ask which store in the one question.
-82. An address an app says differently, on the store's page too: a store_address "check" (connectorFacts placeFacts)
-    is still a chat question, and it matters more than a phone, since a license carries the premises. Show it under the
-    address the same way (Use this and Keep), but Use this must not move a filed or approved license's address: only
-    the store and its open forms' premises lines, with the filed ones named as needing an amendment.
-83. The app's own phone and hours with a new store it proposes: a connected location that matches no store is offered
-    as add_store with its name and address only (connectorFacts placeFacts, new_store), so its phone and hours wait for
-    the next read to fill them. Carry them in the proposal, kept with the app's name beside them (phoneFrom, hoursFrom),
-    not as the owner's words, so the store's page says "From Square" from its first moment.
+81. (Done 2026-12-20 09:00 UTC: a Phone or Hours fact, by remember or by a change card confirmed in the app, reaches a
+    one-store business's store and its open forms through contactSet (src/storeContact.ts factToStore,
+    factContactWhat); with several stores no store changes and the tool tells her to ask which in one question.
+    Remainder, now item 85: the store named in the same call.)
+82. (Done 2026-12-20 13:00 UTC: the street address an app spells differently for the same place, in the same town,
+    waits under the address on the store's page with Use this and Keep (src/storeContact.ts addressAnswer,
+    src/connectorFacts.ts placeFills' addressApp); Use this corrects the store and its open forms' premises lines, never
+    a filed or approved license (named as needing an amendment) nor one waiting for approval (named, to change before
+    approving), and update_store's app_address answers it the same way from the chat. Another town stays a question.
+    Remainder, now item 87: a form line that says a third address.)
+83. (Done 2026-12-20 17:00 UTC: a connected location that matches no store is proposed to add_store with its city and
+    state (or country abroad), the app's phone and hours, and from: the app's name (src/connectorFacts.ts placeFacts);
+    add_store's from puts them on the store with the app beside them (phoneFrom, hoursFrom, addressFrom), so its page
+    says "From Square" from its first moment; an app value that isn't a phone or hours is left out, never stopping the
+    store, and a store already at that address keeps its own number, only its empty lines taking the app's.)
 84. Seats with a new store: "add our Astoria store, it seats 60" is still two calls (add_store, then update_store
     seats). Give add_store seats, checked the same way, so the place of assembly step (seatsStep) lands with the store.
+85. Which store, in the same call: with several stores a remembered phone or hours still takes a question and then
+    update_store. Let remember take an optional store_id (or read the store's name in the label, "Flushing phone"), so
+    "remember the Flushing store's number is ..." lands on that store at once, and ask only when nothing names one.
+86. The address as a fact: "remember our address is ..." saves an Address fact that no store holds, the same gap as
+    item 81 for the premises. With one store, propose the move through update_store's confirm card (a license carries
+    the premises, so never set it straight), with filed licenses named as needing an amendment (item 82's rule).
+87. A form line that says a third address: when an open application's premises line names a place that is neither the
+    store's record nor its app's (connectorFacts affects), it is still a chat question. Show it on the application's
+    own line ("The store's address is ...", Use the store's), so the form is fixed in one tap where the owner reads it,
+    and a filed one named as needing an amendment.
+88. The amendment itself: Use this names a filed license that carries the old address, and stops there. Read each
+    named license's agency page that day for how a change of address is made (an amendment form, a portal's change
+    screen, a letter), and when the library has that form, prepare it as a draft for the owner's approval, with the
+    agency's sentence; never file it.
+89. A first store from the app: placesDue (src/placesOnConnect.ts) reads nothing while the workspace has no store, so a
+    business that connects Square or Google Business Profile before adding one waits until someone asks Odelia. Read
+    the locations once on connect when there is none, and put each up as one proposal on Stores (the add_store input
+    item 83 builds, From the app), one tap to add, never added by itself.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -437,6 +459,50 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-20 17:00 UTC (Dec 20 noon, Eastern), autonomy builder: a store a connected app proposes now arrives with
+  the app's own phone and hours (item 83; no open owner asks, items 1 to 5, 12, 16, 17 and 76 still wait on the founder,
+  a key or a page that opens). Before, a Square or Google location that matched no store was proposed as add_store with
+  its name and address only, so Odelia had to work out the city and state from one line, and the new store's phone and
+  hours stayed empty until a second read of the apps filled them (1 read waited on, and every form made in between
+  asked for them). Now the proposal carries city, state or country, phone, hours and from (the app), and add_store's
+  from saves them on the store with the app beside them, "From Square" on its page from the first moment (0 waits).
+  An app's phone that isn't one is left out instead of stopping the store; a store already at that address keeps its
+  own number and takes only what is empty, so a record is never overwritten on an app's say-so. Tests: 4 in
+  connector-facts-test.ts and 5 in agent-test.ts, all failing without the change; test:ci-local green but
+  test:extension (this machine's Playwright for worker/filer has no browser; untouched by the change), functions job
+  green with Deno (size, check, test). No screen changed (the page already shows From). No agency fact stated. Score
+  9.5: the record arrives whole, the way Sierra's and Decagon's account syncs carry the source beside each value;
+  added item 89 (a first store proposed from the app on connect).
+- 2026-12-20 13:00 UTC (Dec 20 8am, Eastern), autonomy builder: the street address an app spells differently is
+  settled in one tap on the store's page (item 82; no open owner asks, the feedback query read 0 rows; items 1 to 5,
+  12, 16, 17 and 76 still wait on the founder, a key or a page that opens). Before, Google's or Square's other spelling
+  of the same place (a suite the record lacks, "Main Street" for "Main St") was a chat question Odelia asked only when
+  someone asked her to read the apps, then a move through update_store's confirm card that set the city's local
+  permits aside (1 chat question and answer, then 1 move to confirm, then each form's premises line by hand). Now it
+  waits under the address, "Google Business Profile says ...", Use this and Keep: Use this puts it on the store and on
+  every open form's premises line that held the old address or was empty (1 tap), names a license approved or with
+  the agency as needing an amendment and one waiting for approval as one to change before approving, and never changes
+  either; Keep remembers it so it isn't raised again; update_store's app_address does the same from the chat. Fixed on
+  the way: a record with no ZIP and an app's address in another town read as the same record (lesson added). The
+  change put agent-run over its 4.6 MB line (main stood 2 KB under), so New York's and California's 22 forms moved
+  unchanged from src/forms/registry.ts to src/forms/ny-ca.ts, which packs: 9 KB under, the library's JSON hashed the
+  same. Tests: 28 in connector-facts-test.ts and 6 in agent-test.ts, all failing without the change; fit-check and --align clean at
+  375, 768 and 1280 on the store page with an app's address and phone waiting and answered. No agency fact stated.
+  Score 9.5: the record updates where the owner reads it, as Sierra's and Decagon's account changes do, while a license
+  is never changed behind the agency's back; added items 87 (a form line that says a third address) and 88 (the
+  amendment drafted from the agency's own page).
+- 2026-12-20 09:00 UTC (Dec 20 4am, Eastern), autonomy builder: a phone or hours remembered as a business fact now
+  reaches the store and its open forms (item 81; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember our phone is (718)
+  555-0142" saved a Phone fact in Context that no store held, so every form kept taking the store's old number from
+  Square, and fixing it took a second call (update_store) or a fix on each open line (2 calls, or 1 plus 1 per open
+  form). Now remember with a Phone or Hours label (the same store-line rules the forms use: an owner's cell, a fax or
+  staff hours stay out) goes through contactSet for a one-store business, so the store and every open line that held
+  the old value carry it in that one call, and a change card confirmed in the app does the same as the owner's
+  (2 calls to 1); with several stores nothing on a store changes and the tool tells her to ask which in one question.
+  Tests: 11 in agent-test.ts, 6 of which fail without the change. No screen and no agency fact touched. Score 9.5: a
+  fact said once lands everywhere it is used, as Sierra's and Decagon's record updates propagate, and it asks only when
+  the answer is truly ambiguous; added items 85 (which store, in the same call) and 86 (the address as a fact).
 - 2026-12-20 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: a new store's phone and hours said with it go on
   it in the same call (item 80; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page that opens).
   Before, add_store took neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call

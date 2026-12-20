@@ -471,3 +471,49 @@ html[lang^="zh"] .gv .vd h2 { font-size: 22px; }
   .gv .vt-more-in:has(input[name=issued]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .gv .vt-more-in .vt-f:has(input[name=pob]), .gv .vt-more-in .vt-f:has(input[name=entry]) { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .gv .vt-seg span, .gv .vt-chips span, .gv .vt-more summary::after { transition: none; } }
+/* The two dropdowns of the visa search (site/visas-pick.js) */
+.vp-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+.vp-b{display:flex;align-items:center;gap:8px;width:100%;min-width:0;height:28px;margin:0;padding:0;border:0;background:none;font:400 16px/24px var(--sans);color:var(--fg);text-align:left;cursor:pointer}
+html[lang^="zh"] .vp-b{font-family:var(--zh)}
+.vp-b:focus{outline:0}
+.vp-v{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0}
+.vp-v .vp-i{width:24px;height:24px;flex:none}
+.vp-v .vp-fl img{width:20px;height:15px}
+.vp-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vp-ph{color:var(--fg2)}
+.vp-c{flex:none;color:var(--fg2);transition:transform .2s}
+.vz-seg.vp-on{background:#FFFFFF;box-shadow:0 0 0 2px var(--fg)}
+.vz-seg.vp-on::before,.vz-seg.vp-on+.vz-seg::before{opacity:0}
+.vz-seg.vp-on .vp-c{transform:rotate(180deg)}
+.vp-pop{position:absolute;z-index:60;top:0;left:0;box-sizing:border-box;font-family:var(--sans);width:min(400px,calc(100vw - 32px));display:flex;flex-direction:column;max-height:min(470px,calc(100vh - 160px));padding:10px;border-radius:24px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(20,20,19,.07),0 24px 56px -18px rgba(18,28,54,.36),0 4px 12px rgba(18,28,54,.07);text-align:left}
+.vp-pop[hidden]{display:none}
+.vp-top{display:flex;align-items:center;gap:8px;flex:none}
+.vp-s{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0;height:44px;padding:0 14px;border-radius:14px;background:#F3F2EE;color:var(--fg2);cursor:text}
+.vp-s:focus-within{box-shadow:inset 0 0 0 1px rgba(20,20,19,.4)}
+.vp-s input{flex:1 1 auto;min-width:0;height:100%;margin:0;padding:0;border:0;background:none;font:400 16px/24px var(--sans);color:var(--fg);outline:0;-webkit-appearance:none;appearance:none}
+.vp-s input::-webkit-search-cancel-button{-webkit-appearance:none}
+.vp-s input::placeholder{color:var(--fg2)}
+html[lang^="zh"] .vp-s input{font-family:var(--zh)}
+.vp-x{display:none;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:14px;background:none;color:var(--fg);cursor:pointer}
+.vp-x:hover{background:#F3F2EE}
+.vp-x:focus-visible{outline:2px solid var(--fg);outline-offset:-2px}
+.vp-l{flex:1 1 auto;min-height:0;margin:6px 0 0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.vp-l li{list-style:none}
+.vp-h{padding:14px 12px 6px;font-size:13px;font-weight:600;line-height:18px;color:var(--fg2)}
+.vp-h:first-child{padding-top:8px}
+.vp-l [role=option]{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 12px;border-radius:14px;font-size:15px;line-height:20px;color:var(--fg);cursor:pointer}
+html[lang^="zh"] .vp-l [role=option]{font-family:var(--zh)}
+.vp-l [role=option].vp-at{background:#F3F2EE}
+.vp-l [aria-selected=true]{font-weight:600}
+.vp-l .vp-i{width:32px;height:32px;flex:none}
+.vp-fl{display:flex;align-items:center;justify-content:center}
+.vp-fl img{display:block;width:24px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(20,20,19,.08)}
+.vp-n{flex:1 1 auto;min-width:0}
+.vp-ok{flex:none;color:var(--fg)}
+.vp-empty{padding:28px 12px;font-size:15px;line-height:22px;color:var(--fg2);text-align:center}
+@media (max-width:699px){
+  .vp-pop{position:fixed;inset:max(12px,env(safe-area-inset-top,0px)) 0 0 !important;width:auto;max-height:none;padding:12px max(12px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));border-radius:24px 24px 0 0;box-shadow:0 0 0 100vmax rgba(20,20,19,.32)}
+  .vp-x{display:flex}
+  html.vp-lock,html.vp-lock body{overflow:hidden}
+}
+@media (prefers-reduced-motion:reduce){.vp-c{transition:none}}

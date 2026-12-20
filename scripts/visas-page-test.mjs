@@ -225,7 +225,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.evaluate((a) => document.querySelector(a + " #places-en").scrollIntoView(), p.art); await p.waitForTimeout(700);
   const b1 = await bar(); ok(b1.on && b1.vis === "visible" && b1.top < b1.h, "scrolled past the search, the bar comes up at the thumb", JSON.stringify(b1));
   await p.click(p.art + " .vz-bar a"); await p.waitForTimeout(1300);
-  const back = await p.evaluate((a) => ({ y: Math.round(document.querySelector(a + " .vz-sky").getBoundingClientRect().top), focus: document.activeElement && document.activeElement.getAttribute("name") }), p.art);
+  const back = await p.evaluate((a) => ({ y: Math.round(document.querySelector(a + " .vz-sky").getBoundingClientRect().top), focus: document.activeElement && (document.activeElement.dataset.for || document.activeElement.getAttribute("name")) }), p.art);
   ok(back.y >= 0 && back.y < 200 && back.focus === "to", "its button brings the search back and puts the cursor on the destination", JSON.stringify(back));
   await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(700);
   ok(!(await bar()).on, "and it steps aside at the last call to action and the footer");
@@ -265,10 +265,46 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(m.tier[0] <= 0.5 && m.tier[1] <= 0.5 && m.tiles[0] <= 0.5 && m.tiles[1] <= 0.5 && m.tileRow <= 0.5 && m.cmp[0] <= 0.5 && m.cmp[1] <= 0.5 && m.steps <= 0.5 && m.stepIcons <= 0.5 && m.nums <= 0.5 && m.strip <= 0.5, "cards side by side are the same size and start on the same line, and the strip of official sites runs as a row", JSON.stringify(m));
   await p.context().close();
 }
+{ // 5b. the two fields as dropdowns (site/visas-pick.js, Dec 20): suggestions by passport and season, typed search, the keyboard, a sheet on a phone
+  const p = await open(1280, 860, "en", { q: "?from=US" });
+  await p.click(p.art + ' .vp-b[data-for="to"]'); await p.waitForTimeout(250);
+  const s = await p.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"); if (!pop) return null; const r = pop.getBoundingClientRect(), f = document.querySelector('article[data-block="en"] .vp-b[data-for="to"]').closest(".vz-seg").getBoundingClientRect();
+    const h = pop.querySelector(".vp-h"), opts = [...pop.querySelectorAll("[role=option]")], icons = opts.slice(0, 8).filter(o => o.querySelector("img.vp-i")).length;
+    return { head: h && h.textContent, first: opts.slice(0, 3).map(o => o.dataset.v).join(","), icons, all: opts.length, focus: document.activeElement.getAttribute("role"), under: Math.round(r.top - f.bottom), left: Math.round(r.left - f.left), inView: r.bottom <= innerHeight + 1 }; });
+  ok(s && /^Popular from United States this (winter|spring|summer|fall)$/.test(s.head) && s.icons === 8 && s.focus === "combobox" && s.under >= 8 && s.under <= 16 && Math.abs(s.left) <= 1 && s.inView, "Going to opens under its field on the places US passports go this season, each with its own icon, the search focused", JSON.stringify(s));
+  await p.keyboard.type("ger"); await p.waitForTimeout(100);
+  const g = await p.evaluate(() => [...document.querySelectorAll(".vp-pop:not([hidden]) [role=option]")].map(o => o.dataset.v).join(","));
+  ok(g.startsWith("DE,"), "typing finds the country by the start of its name first", g);
+  await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
+  const v = await p.evaluate((a) => ({ to: document.querySelector(a + " [data-to]").value, open: !!document.querySelector(".vp-pop:not([hidden])"), label: document.querySelector(a + ' .vp-b[data-for="to"]').getAttribute("aria-label"), focus: document.activeElement.dataset.for, pass: !!document.querySelector(a + " [data-out] .vz-name") }), p.art);
+  ok(v.to === g.split(",")[1] && !v.open && /^Going to: /.test(v.label) && v.focus === "to" && v.pass, "the arrow and Enter choose, the panel closes, the field reads the choice and the visa prints", JSON.stringify(v));
+  await p.click(p.art + ' .vp-b[data-for="from"]'); await p.waitForTimeout(200);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+  const e = await p.evaluate(() => ({ open: !!document.querySelector(".vp-pop:not([hidden])"), focus: document.activeElement.dataset.for }));
+  ok(!e.open && e.focus === "from", "Escape closes the panel and gives the field its focus back", JSON.stringify(e));
+  await p.click(p.art + ' .vp-b[data-for="to"]'); await p.waitForTimeout(200);
+  await p.mouse.click(20, 840); await p.waitForTimeout(150);
+  ok(!(await p.evaluate(() => !!document.querySelector(".vp-pop:not([hidden])"))), "a click outside closes it");
+  ok(!p.errs.length && !p.missing.some(m => /\/img\/visas\//.test(m)), "no errors, and every icon is there", JSON.stringify([p.errs, p.missing]));
+  await p.context().close();
+  const m = await open(375, 760, "en", { q: "?from=CN" });
+  await m.click(m.art + ' .vp-b[data-for="to"]'); await m.waitForTimeout(250);
+  const sh = await m.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"), r = pop.getBoundingClientRect(); return { left: r.left, right: Math.round(innerWidth - r.right), bottom: Math.round(innerHeight - r.bottom), close: getComputedStyle(pop.querySelector(".vp-x")).display, head: pop.querySelector(".vp-h").textContent, sx: document.documentElement.scrollWidth - innerWidth }; });
+  ok(sh.left === 0 && sh.right === 0 && sh.bottom === 0 && sh.close !== "none" && /^Popular from China this /.test(sh.head) && sh.sx <= 0, "on a phone it is a sheet over the page with a close button, on Chinese passports' places", JSON.stringify(sh));
+  await m.click(".vp-pop:not([hidden]) .vp-x"); await m.waitForTimeout(150);
+  ok(!(await m.evaluate(() => !!document.querySelector(".vp-pop:not([hidden])") || document.documentElement.classList.contains("vp-lock"))), "its close button closes it and the page scrolls again");
+  await m.context().close();
+  const z = await open(1280, 860, "zh", { q: "?from=CN" });
+  await z.click(z.art + ' .vp-b[data-for="to"]'); await z.waitForTimeout(250);
+  await z.keyboard.type("japan"); await z.waitForTimeout(100);
+  const zh = await z.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"); return { ph: pop.querySelector("input").placeholder, first: pop.querySelector("[role=option]").textContent }; });
+  ok(zh.ph === "搜索目的地" && zh.first === "日本", "in Chinese the panel speaks Chinese, and an English name still finds the country", JSON.stringify(zh));
+  await z.context().close();
+}
 { // 6. the keyboard, and a reader who asked for less motion
   const p = await open(1280, 800);
   const seen = [];
-  for (let i = 0; i < 14; i++) { await p.keyboard.press("Tab"); seen.push(await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return "body"; const s = getComputedStyle(e), host = e.closest(".vz-seg") || e; const hs = getComputedStyle(host); const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 || /rgb/.test(hs.boxShadow) && hs.boxShadow !== "none" || s.boxShadow !== "none"; return (e.getAttribute("name") || e.getAttribute("data-pick") || e.className || e.tagName).toString().slice(0, 18) + (ring ? "" : "!NORING"); })); }
+  for (let i = 0; i < 14; i++) { await p.keyboard.press("Tab"); seen.push(await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return "body"; const s = getComputedStyle(e), host = e.closest(".vz-seg") || e; const hs = getComputedStyle(host); const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 || /rgb/.test(hs.boxShadow) && hs.boxShadow !== "none" || s.boxShadow !== "none"; return (e.dataset.for || e.getAttribute("name") || e.getAttribute("data-pick") || e.className || e.tagName).toString().slice(0, 18) + (ring ? "" : "!NORING"); })); }
   const order = seen.join(" > ");
   ok(/from > to > vz-find > JP > VN/.test(order) && !/NORING/.test(order), "the keyboard walks passport, destination, button, then the shortcuts, each with a visible ring", order);
   await p.context().close();
