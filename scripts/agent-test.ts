@@ -4104,6 +4104,31 @@ async function contactOnAdd() {
   ok(again.ok && again.parsed?.already_there === true && r.w.stores!.length === 1, "the same store again with new hours: no second store, the hours change on it", again.parsed);
   ok(r.w.audit.some(a => a.actor === "agent" && a.action.en === "Set the phone") && r.w.audit.some(a => a.actor === "agent" && a.action.en === "Changed the hours"), "each is a line in the audit trail, as Odelia's");
 }
+// Seats with a new store (docs/AUTONOMY.md item 84, 2026-12-20): "add our Astoria store, it seats 90" is one call, the
+// store keeps its seats, and the city's place of assembly permit is a step of its plan from that call, with why on it.
+async function seatsOnAdd() {
+  console.log("\n# Seats with a new store: add_store keeps them and the place of assembly permit lands with it");
+  const base = workspace({ business: same("Pell Noodle House"), meta: { what: "Noodle restaurant" }, stores: [], apps: [] });
+  const r = await agent({ ws: base, prompt: "Add our Astoria store at 31-01 Broadway, it seats 90.", script: [
+    () => ask(["add_store", { name: "Astoria, Broadway", address: "31-01 Broadway", city: "Astoria", state: "NY", seats: 0 }],
+      ["add_store", { name: "Astoria, Broadway", address: "31-01 Broadway", city: "Astoria", state: "NY", seats: 90 }]),
+    () => say("Added the Astoria store, and its plan has the Place of Assembly certificate because it seats 90."),
+  ] });
+  const [bad, good] = callNamed(r, "add_store");
+  ok(!bad.ok && /Nothing was added/.test(bad.out) && r.w.stores!.length === 1, "seats that aren't a count add no store at all", bad.out);
+  const st = r.w.stores![0], paco = r.w.apps.find(a => a.official === "nyc-paco");
+  ok(good.ok && st.seats === 90 && good.parsed?.seats === 90, "the store keeps the seats said with it", { st, out: good.parsed });
+  ok(!!paco && st.apps!.includes(paco!.id) && /says 90/.test(paco!.next?.en ?? ""), "the place of assembly permit is a step of its plan in the same call, with why", paco?.next);
+  ok((good.parsed?.added_to_plan as { official_form_id: string }[] | undefined)?.[0]?.official_form_id === "nyc-paco" && /don't prepare it again/.test(String(good.parsed?.next)), "the tool says what was added, so she doesn't prepare it twice", good.parsed);
+  // under the city's count: the seats are kept, nothing is added
+  const few = await agent({ ws: base, prompt: "Add Astoria, it seats 40.", script: [() => ask(["add_store", { name: "Astoria", address: "31-01 Broadway", city: "Astoria", state: "NY", seats: 40 }]), () => say("Added.")] });
+  ok(few.w.stores![0].seats === 40 && !few.w.apps.some(a => a.official === "nyc-paco") && !callNamed(few, "add_store")[0].parsed?.added_to_plan, "40 seats in New York City: kept, and no permit added");
+  // the same store already there: the seats go on it, as update_store would, and the permit with them
+  const there = { id: "ast", name: same("Astoria, Broadway"), address: "31-01 Broadway, Astoria, NY", stage: "opening" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] as string[] };
+  const tw = await agent({ ws: { ...base, stores: [there] }, prompt: "Astoria seats 90.", script: [() => ask(["add_store", { name: "Astoria, Broadway", address: "31-01 Broadway", city: "Astoria", state: "NY", seats: 90 }]), () => say("Saved.")] });
+  const tc = callNamed(tw, "add_store")[0];
+  ok(tw.w.stores!.length === 1 && tw.w.stores![0].seats === 90 && tc.parsed?.already_there === true && tw.w.apps.some(a => a.official === "nyc-paco"), "the store already there takes the seats and the permit, no second store", tc.parsed);
+}
 // A location a connected app proposed, added with its own phone and hours (docs/AUTONOMY.md item 83, 2026-12-20): the
 // store shows them as the app's from its first moment, a bad app value never stops the store, and a store already there
 // keeps its own number.
@@ -4218,6 +4243,7 @@ async function contactByChat() {
 await seatsArrive();
 await contactByChat();
 await contactOnAdd();
+await seatsOnAdd();
 await contactFromApp();
 await contactByFact();
 await addressByChat();

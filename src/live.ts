@@ -2176,7 +2176,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "add_store",
-      description: "Add a store (location) to the workspace so Placetta tracks its licenses and, once open, its daily readiness. Give its phone and opening hours in the same call when the person says them ('add our Astoria store, (718) 555-0199, open 11 to 10'): they go on the store, and every form made for it takes them. If a store is already at that address, returns it instead of adding a second (with the phone or hours given, set on it as update_store would).",
+      description: "Add a store (location) to the workspace so Placetta tracks its licenses and, once open, its daily readiness. Give its phone and opening hours in the same call when the person says them ('add our Astoria store, (718) 555-0199, open 11 to 10'): they go on the store, and every form made for it takes them. Give seats too when they say how many it holds ('it seats 60'): the store keeps them, and when that reaches the city's count the place of assembly permit is added to its plan in the same call. If a store is already at that address, returns it instead of adding a second (with the phone, hours or seats given, set on it as update_store would).",
       inputSchema: { type: "object", properties: {
         name: { type: "string", description: "Short name, e.g. 'Flushing, Main St'" }, address: { type: "string" },
         city: { type: "string" }, state: { type: "string", description: "US state: two-letter code or name. Leave out abroad" },
@@ -2184,6 +2184,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         stage: { type: "string", enum: ["opening", "open"] }, planned_open: { type: "string", description: "YYYY-MM-DD" },
         phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0199'. Only when they said it" },
         hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Daily 11:00-22:00'. Only when they said them" },
+        seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says ('it seats 60'). Never a guess" },
         from: { type: "string", enum: [...STORE_APPS], description: "Only when adding a location a connected app proposed (connected_locations' proposals): the app its address, phone and hours came from, as the proposal gives it. The store then shows them as that app's, not the person's" },
       }, required: ["name", "city"] },
       execute(i) {
@@ -2197,6 +2198,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // store's page says "From Square" from its first moment. An app's value that isn't a phone or hours is left out
         // rather than stopping the store, and on a store already there the app's value only fills what's empty: a record
         // is never overwritten on an app's say-so (src/connectorFacts.ts).
+        // Seats with the store (item 84, 2026-12-20): before, "add our Astoria store, it seats 60" took add_store and then
+        // update_store seats, and the place of assembly permit waited on the second call (or the next run). Checked with the
+        // same rule as update_store before anything is added; the step lands through seatsNow, fail closed as always.
+        const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
+        if (i.seats !== undefined && i.seats !== null && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more, as the person or a floor plan said. Nothing was added.");
         const app = i.from === undefined || i.from === null || str(i.from) === "" ? undefined : STORE_APPS.find(a => a.toLowerCase() === str(i.from, 60).toLowerCase());
         if (i.from !== undefined && i.from !== null && str(i.from) !== "" && !app) throw new Error(`from is the connected app a proposal names: ${STORE_APPS.join(", ")}. Leave it out when the person said the phone or hours. Nothing was added.`);
         const leftOut: string[] = [];
@@ -2240,7 +2246,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const ABBR: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", suite: "ste", drive: "dr", lane: "ln", parkway: "pkwy", highway: "hwy", court: "ct", place: "pl", square: "sq" };
         const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b[a-z]+\b/g, m => ABBR[m] ?? m).trim();
         const twin = (get().stores ?? []).find(s => norm(s.address) === norm(address) || (s.name.en.toLowerCase() === name.toLowerCase() && s.address.toLowerCase().includes(city.toLowerCase())));
-        if (twin) { const c = contactOn(twin.id); mark(); return { store_id: twin.id, already_there: true, ...c, ...fromApp }; }
+        if (twin) {
+          const c = contactOn(twin.id);
+          if (seats !== undefined && twin.seats !== seats)
+            apply(w => audit("agent", L("Updated a store", "更新门店"), twin.name, same(`${seats} seats`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === twin.id ? { ...x, seats } : x)) }));
+          const seated = seats !== undefined ? seatsNow() : {};
+          mark(); return { store_id: twin.id, already_there: true, ...c, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp };
+        }
         const nyc = st === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);
         const id = freshId(get(), slug(name));
         S("connecting", L(`Adding ${name}`, `添加${name}`));
@@ -2248,12 +2260,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const county = abroad ? { en: land!.en, zh: land!.zh } : countyOf(city, st);
         apply(w => audit("agent", L("Added a store", "添加门店"), same(name), same(address))({
           ...w, stores: [...(w.stores ?? []), { id, name: same(name), address, stage: i.stage === "open" ? "open" : "opening", plannedOpen: planned,
-            rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], ...(app && street ? { addressFrom: app } : {}) }],
+            ...(seats !== undefined ? { seats } : {}), rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], ...(app && street ? { addressFrom: app } : {}) }],
           locations: w.locations.some(l => l.name.en.toLowerCase() === city.toLowerCase()) ? w.locations : [...w.locations, { id: slug(city), name: same(city), county, state: "active" }],
         }));
         const contacted = contactOn(id);
+        const seated = seats !== undefined ? seatsNow() : {};
         mark();
-        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...fromApp, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: "Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one." };
+        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: `Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one${"added_to_plan" in seated ? " (the place of assembly permit in added_to_plan is already a step: don't prepare it again)" : ""}.` };
       },
     },
     {
