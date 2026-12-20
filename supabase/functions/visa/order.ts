@@ -3,8 +3,9 @@
 // Checkout for it, the order as the database keeps it once Stripe says it's paid, and the two emails that follow.
 // visa/index.ts and the Stripe webhook do the calls. Tested in order_test.ts.
 import { CHECK_ROUTE, CHECK_TIER, VISA_TIERS, visaBlocked, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
+import { prepareVisa, type Prepared, type Trip } from "../../../src/visas/prepare.ts";
 
-export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; sell?: number; only?: string[]; notFor?: string[] };
+export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; portal?: string; business?: number; sell?: number; only?: string[]; notFor?: string[] };
 export type Place = { code: string; name: string[]; routes: Route[]; advise?: unknown };
 export type Data = { places: Place[]; passports: [string, string, string][]; more?: string[][]; blocked?: Record<string, string[]> };
 /** The routes that fit a passport, as the page shows them (site/visas.js FITS). */
@@ -121,13 +122,22 @@ export function visaEmails(v: PaidVisa, ref: string, names: { route: string; pla
 
 /** The trip details the thank-you page sends: every field a visa form asks first, each checked and cut to size. A
  *  passport number is refused wherever it shows up: the traveler types it on the government's own site. */
-export type TripDetails = { name: string; born: string; arrive: string; leave?: string; purpose: string; stay: string; phone: string; note?: string };
+export type TripDetails = Trip;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 export function tripDetails(x: unknown, today = new Date().toISOString().slice(0, 10)): { details: TripDetails } | { error: string; zh: string } {
   const o = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
   const s = (k: string, n: number) => (typeof o[k] === "string" ? (o[k] as string).replace(/\s+/g, " ").trim().slice(0, n) : "");
-  const d = { name: s("name", 120), born: s("born", 10), arrive: s("arrive", 10), leave: s("leave", 10), purpose: s("purpose", 20), stay: s("stay", 200), phone: s("phone", 40), note: s("note", 500) };
+  const d = { name: s("name", 120), born: s("born", 10), arrive: s("arrive", 10), leave: s("leave", 10), purpose: s("purpose", 20), stay: s("stay", 200), phone: s("phone", 40), note: s("note", 500),
+    surname: s("surname", 60), given: s("given", 80), sex: s("sex", 6).toLowerCase(), pob: s("pob", 80), issued: s("issued", 10), expires: s("expires", 10),
+    job: s("job", 120), home: s("home", 200), entry: s("entry", 80) };
+  // the passport's two name lines, as the form asks them; the whole name is kept for the team and the emails
+  if (d.surname && d.given) d.name = `${d.given} ${d.surname}`;
   if (d.name.split(" ").filter(Boolean).length < 2) return { error: "Write your full name as it is on your passport.", zh: "请填写与护照一致的全名。" };
+  // the Latin letters printed on the passport, as every visa portal asks: a name in another script would be typed wrong
+  if (/[^\p{Script=Latin}\s'.\-]/u.test(`${d.surname} ${d.given} ${d.name}`)) return { error: "Write your name in the Latin letters printed on your passport, as in its bottom lines.", zh: "请按护照上印的拉丁字母（护照底部两行）填写姓名。" };
+  if (d.sex && d.sex !== "male" && d.sex !== "female") return { error: "Pick the sex your passport shows.", zh: "请选择护照上的性别。" };
+  if (d.issued && (!DAY.test(d.issued) || d.issued > today || d.issued < d.born)) return { error: "The passport's issue date isn't a real date.", zh: "护照签发日期无效。" };
+  if (d.expires && (!DAY.test(d.expires) || d.expires < today)) return { error: "Your passport has run out. Renew it first: no visa is issued on it.", zh: "护照已过期。请先换发护照：过期护照无法签发签证。" };
   if (!DAY.test(d.born) || d.born > today || d.born < "1900-01-01") return { error: "Your date of birth isn't a real date.", zh: "出生日期无效。" };
   if (!DAY.test(d.arrive) || d.arrive < today) return { error: "The arrival date must be today or later.", zh: "入境日期须为今天或之后。" };
   if (d.leave && (!DAY.test(d.leave) || d.leave < d.arrive)) return { error: "The departure date must be after you arrive.", zh: "离境日期须晚于入境日期。" };
@@ -139,7 +149,18 @@ export function tripDetails(x: unknown, today = new Date().toISOString().slice(0
   if (/passport\s*(no|number|#)|护照号/i.test(all) || /\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{8,9}\b/.test(d.note.toUpperCase()))
     return { error: "Leave the passport number out: you'll type it on the government's site yourself.", zh: "请勿填写护照号码：它由你本人在政府网站填写。" };
   const out: TripDetails = { name: d.name, born: d.born, arrive: d.arrive, purpose: d.purpose, stay: d.stay, phone: d.phone };
-  if (d.leave) out.leave = d.leave;
-  if (d.note) out.note = d.note;
+  for (const k of ["leave", "note", "surname", "given", "sex", "pob", "issued", "expires", "job", "home", "entry"] as const) if (d[k]) out[k] = d[k];
   return { details: out };
+}
+
+/** The application Odelia prepares from the trip details, the moment they're in: the government's form and every line
+ *  of it answered (src/visas/prepare.ts). Null for a trip Odelia reads the rule for first (the check order), and for an
+ *  order whose route is no longer in the published data: the team prepares those. */
+export function preparedFor(o: { route: string; to: string; from: string }, trip: Trip, data: Data, email: string | null): Prepared | null {
+  if (o.route === CHECK_ROUTE) return null;
+  const route = data.places.find((p) => p.code === o.to)?.routes.find((r) => r.id === o.route);
+  const pass = data.passports.find((p) => p[0] === o.from);
+  if (!route || !pass) return null;
+  return prepareVisa({ route: { name: route.name, url: route.url, agency: route.agency, ...(route.portal ? { portal: route.portal } : {}), business: !!route.business },
+    passport: [pass[1], pass[2]], email, trip });
 }

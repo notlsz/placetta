@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { orderRef, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { orderRef, preparedFor, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { VISA_TIERS, visaSellable } from "../../../src/visas/sell.ts";
 import raw from "../../../site/data/visas.json" with { type: "json" };
@@ -161,4 +162,73 @@ Deno.test("trip details: every field checked, and a passport number never taken"
     [{ ...ok, leave: "2099-01-01" }, "leaving before arriving"], [{ ...ok, purpose: "spying" }, "an unknown purpose"], [{ ...ok, phone: "12" }, "no phone"],
     [{ ...ok, note: "my passport number is E12345678" }, "a passport number"]] as const)
     if (!("error" in tripDetails(bad, "2026-12-18"))) throw new Error(`refused: ${why}`);
+});
+
+Deno.test("prepared with no account: every portal route's form answered line for line, the passport number left to the traveler", () => {
+  const trip = { name: "Mei Chen", surname: "CHEN", given: "MEI", sex: "female", born: "1994-03-02", pob: "Shanghai", issued: "2020-01-05", expires: "2030-01-04",
+    arrive: "2099-05-01", leave: "2099-05-10", purpose: "business", stay: "Hotel Lotte, Hanoi", phone: "+86 138 0000 0000", job: "Buyer, Moonleaf Tea", home: "1 Main St, Shanghai", entry: "Noi Bai airport" };
+  const got = tripDetails(trip, "2026-12-20");
+  assert(!("error" in got), "the full form is accepted");
+  const t = (got as { details: typeof trip }).details;
+  assertEquals(t.name, "MEI CHEN");
+  const portals = data.places.flatMap((p) => p.routes.filter((r) => r.portal).map((r) => ({ p, r })));
+  assert(portals.length >= 30, "every portal route is in the published data with its address");
+  for (const { p, r } of portals) {
+    const pr = preparedFor({ route: r.id, to: p.code, from: "CN" }, t, data, "mei@example.com")!;
+    assert(pr && pr.where.online && pr.where.url === r.portal, `${r.id}: opens the government's own form`);
+    assertEquals(pr.lines.map((l) => l.id), VISA_LINES.map((l) => l.id), `${r.id}: the form's lines, in its order`);
+    assertEquals(pr.filled, pr.of, `${r.id}: every line but the passport number answered`);
+    const pass = pr.lines.find((l) => l.id === "vp_passport")!;
+    assert(!pass.value && pass.yours, `${r.id}: the passport number is the traveler's`);
+    assert(pr.attach.some((a) => /invitation/.test(a[0])), `${r.id}: a business trip lists the invitation letter`);
+  }
+  // a route with no online form still says where to apply and answers what it can
+  const consular = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.portal && !r.only).map((r) => ({ p, r })))[0];
+  const pc = preparedFor({ route: consular.r.id, to: consular.p.code, from: "CN" }, t, data, null)!;
+  assert(!pc.where.online && pc.where.url === consular.r.url && pc.lines.find((l) => l.id === "vp_email")!.yours, "no email given: that line is the traveler's, never guessed");
+  // a check order and an unknown route: the team prepares those
+  assertEquals(preparedFor({ route: "check", to: "AF", from: "CN" }, t, data, null), null);
+  assertEquals(preparedFor({ route: "nope", to: consular.p.code, from: "CN" }, t, data, null), null);
+  // the email: both languages, the form's address, never a passport number line with a value
+  const text = preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, "mei@example.com")!, 0, "Vietnam", "PV-AAAA-BBBB");
+  assert(text.includes(portals[0].r.portal!) && /Passport number: You type this/.test(text));
+  assert(/护照号码：由你在政府网站/.test(preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, null)!, 1, "越南", "PV-AAAA-BBBB")));
+});
+
+Deno.test("prepared: only the whole name given, it is split as the passport writes it, and a short passport is flagged", () => {
+  const got = tripDetails({ name: "Mei Ling Chen", born: "1994-03-02", arrive: "2099-05-01", leave: "2099-05-10", purpose: "tourism", stay: "Hanoi", phone: "+86 138 0000 0000", expires: "2099-08-01" }, "2026-12-20") as { details: Parameters<typeof preparedFor>[1] };
+  const r = data.places.flatMap((p) => p.routes.filter((x) => x.portal).map((x) => ({ p, x })))[0];
+  const pr = preparedFor({ route: r.x.id, to: r.p.code, from: "CN" }, got.details, data, null)!;
+  assertEquals(pr.lines.find((l) => l.id === "vp_surname")!.value, "CHEN");
+  assertEquals(pr.lines.find((l) => l.id === "vp_given")!.value, "MEI LING");
+  assert(pr.warn.length === 1 && /six months/.test(pr.warn[0][0]), "a passport ending under six months after the trip is flagged");
+  assert(pr.filled < pr.of && pr.lines.filter((l) => l.yours).length === pr.of - pr.filled + 1, "what wasn't given is marked, not guessed");
+  for (const [bad, why] of [[{ sex: "x" }, "an unknown sex"], [{ issued: "2099-01-01" }, "an issue date in the future"], [{ expires: "2020-01-01" }, "a passport that has run out"]] as const)
+    if (!("error" in tripDetails({ name: "Mei Chen", born: "1994-03-02", arrive: "2099-05-01", purpose: "tourism", stay: "Hanoi", phone: "+86 138 0000 0000", ...bad }, "2026-12-20"))) throw new Error(`refused: ${why}`);
+});
+
+Deno.test("accuracy: names in the passport's letters, the trip checked against the visa, ready only when nothing is left", () => {
+  const base = { born: "1990-05-04", arrive: "2027-05-01", leave: "2027-05-10", purpose: "tourism", stay: "Hanoi", phone: "+1 415 555 0100", sex: "female",
+    pob: "Seville", issued: "2022-03-01", expires: "2032-02-28", job: "Buyer", home: "1 Market St", entry: "Noi Bai" };
+  // a name in another script is refused, the passport's own Latin letters asked for
+  for (const [sn, gn] of [["陈", "美"], ["Иванова", "Анна"], ["김", "민지"]]) assert("error" in tripDetails({ ...base, surname: sn, given: gn, name: "" }, "2026-12-20"), `${sn}: refused`);
+  const t = (tripDetails({ ...base, surname: "Núñez-O'Brien", given: "José María", name: "" }, "2026-12-20") as { details: Parameters<typeof preparedFor>[1] }).details;
+  const portal = data.places.flatMap((p) => p.routes.filter((r) => r.portal).map((r) => ({ p, r })));
+  const vn = portal.find((x) => x.r.id === "vn-evisa") ?? portal[0];
+  const pr = preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, t, data, "jose@example.com")!;
+  assertEquals(pr.lines.find((l) => l.id === "vp_surname")!.value, "NUNEZ-O'BRIEN");
+  assertEquals(pr.lines.find((l) => l.id === "vp_given")!.value, "JOSE MARIA");
+  assert(pr.ready, "every line answered on the government's online form, nothing to fix: ready on its own");
+  // not ready: a line missing, a business trip the visa may not cover, a study trip, a consulate visa
+  const { home: _h, ...noHome } = t;
+  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, noHome, data, "jose@example.com")!.ready, "a line open: the team finishes it");
+  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, t, data, null)!.ready, "no email to put on the form: the team finishes it");
+  const tourist = portal.find((x) => !x.r.business && !/business/i.test(x.r.name[0]))!;
+  const biz = preparedFor({ route: tourist.r.id, to: tourist.p.code, from: "US" }, { ...t, purpose: "business" }, data, "jose@example.com")!;
+  assert(!biz.ready && /business trip/.test(biz.warn[0][0]), `${tourist.r.id}: a business trip on a visa not shown to cover it is checked by the team`);
+  const ph = portal.find((x) => x.r.business)!;
+  assert(preparedFor({ route: ph.r.id, to: ph.p.code, from: "US" }, { ...t, purpose: "business" }, data, "jose@example.com")!.ready, `${ph.r.id}: a visa that covers business, ready`);
+  assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, { ...t, purpose: "study" }, data, "jose@example.com")!.ready, "a study trip is checked by the team");
+  const consular = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.portal && !r.only).map((r) => ({ p, r })))[0];
+  assert(!preparedFor({ route: consular.r.id, to: consular.p.code, from: "US" }, t, data, "jose@example.com")!.ready, "no online form: the team finishes it");
 });

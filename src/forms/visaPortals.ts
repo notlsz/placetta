@@ -20,6 +20,9 @@
 import { B, type Bi } from "../bi";
 import type { FormField, OfficialForm } from "./registry";
 
+/* The lines an online visa application asks, the same on every portal here. The same lines, in the same order, as
+   src/visas/prepare.ts VISA_LINES, which /visas prepares a paid order from: scripts/visa-e2e.ts holds the two equal.
+   Kept as data here so this file packs into the agent (scripts/build-agent.mjs MUST_PACK). */
 const F = (id: string, en: string, zh: string, options?: string[], hint?: Bi): FormField => ({ id, line: "Online", label: B(en, zh), ...(options ? { options } : {}), ...(hint ? { hint } : {}) });
 
 /** The lines an online visa application asks, the same on every portal here. */
@@ -150,6 +153,10 @@ const PROOF: Record<string, { quote: string; read: string; en?: string }> = {
   "td-evisa": { quote: "Le suivi éditorial, graphique et technique est assuré par le Ministère des Affaires Etrangères", read: "https://www.evisa.td/legal-notice", en: "The site's editorial, design and technical upkeep is by the Ministry of Foreign Affairs" },
   "md-evisa": { quote: "10 lucruri pe care trebuie sa le cunoşti despre serviciul eVisa", read: "https://www.evisa.gov.md/", en: "10 things to know about the eVisa service" },
 };
+
+/** Each portal's own address and whether it takes business trips, by route id: what /visas prepares a paid order on
+ *  (scripts/visa-site.mjs writes it into site/data/visas.json). */
+export const VISA_PORTAL_URL: Record<string, { portal: string; business: boolean }> = Object.fromEntries(ROWS.map(r => [r.route, { portal: r.portal, business: !!r.business }]));
 
 /** The route a portal form applies for, by route id. */
 export const VISA_PORTAL_OF: Record<string, string> = Object.fromEntries(ROWS.map(r => [r.route, `visa-${r.route}`]));

@@ -1,0 +1,141 @@
+/* A visa application, prepared the moment the traveler's trip details are in, with no account (the founder,
+   2026-12-20: "make filing visas work without even logging in"). Pure: the visa function runs it on the thank-you
+   page's details and sends the result back to the page and to the traveler's inbox; the app's portal forms
+   (src/forms/visaPortals.ts) take their lines from VISA_LINES, so the two can't ask different questions.
+
+   What it gives: the government's own form to open, every line of it answered from what the traveler told us, in the
+   order the form asks, and what stays the traveler's own: the passport number (typed on the government's page, never
+   here), the declaration (theirs to read and accept), the fee (paid to the government) and a CAPTCHA if the portal has
+   one. A line we have no answer for is said plainly, never guessed. Nothing is submitted: Placetta never presses send
+   on a government form for a traveler.
+
+   No imports, so the Deno function and the app's bundle read the same file. */
+
+export type Pair = [string, string];
+/** The lines an online visa application asks, the same on every portal Placetta prepares for, in the order they ask. */
+export const VISA_LINES: { id: string; en: string; zh: string; options?: string[]; hint?: Pair }[] = [
+  { id: "vp_surname", en: "Surname, as in the passport", zh: "姓（与护照一致）" },
+  { id: "vp_given", en: "Given names, as in the passport", zh: "名（与护照一致）" },
+  { id: "vp_sex", en: "Sex", zh: "性别", options: ["Male", "Female"] },
+  { id: "vp_dob", en: "Date of birth (YYYY-MM-DD)", zh: "出生日期（年-月-日）" },
+  { id: "vp_pob", en: "Place of birth", zh: "出生地" },
+  { id: "vp_nationality", en: "Nationality (as in the passport)", zh: "国籍（与护照一致）" },
+  { id: "vp_passport", en: "Passport number", zh: "护照号码", hint: ["Written by the applicant on the portal's own page, never typed here.", "由申请人在官方网站页面上亲自填写，不在此处输入。"] },
+  { id: "vp_issued", en: "Passport issue date (YYYY-MM-DD)", zh: "护照签发日期（年-月-日）" },
+  { id: "vp_expires", en: "Passport expiry date (YYYY-MM-DD)", zh: "护照有效期至（年-月-日）" },
+  { id: "vp_purpose", en: "Purpose of the trip", zh: "出行目的", options: ["Tourism", "Business", "Visiting family or friends", "Conference or event", "Transit"] },
+  { id: "vp_arrive", en: "Intended arrival date (YYYY-MM-DD)", zh: "计划抵达日期（年-月-日）" },
+  { id: "vp_leave", en: "Intended departure date (YYYY-MM-DD)", zh: "计划离开日期（年-月-日）" },
+  { id: "vp_entry", en: "Port of entry (airport, land or sea crossing)", zh: "入境口岸（机场、陆路或海路口岸）" },
+  { id: "vp_stay", en: "Address during the stay (hotel or host)", zh: "停留期间地址（酒店或接待方）" },
+  { id: "vp_job", en: "Occupation and employer", zh: "职业及工作单位" },
+  { id: "vp_home", en: "Home address", zh: "家庭住址" },
+  { id: "vp_email", en: "Email address", zh: "电子邮箱" },
+  { id: "vp_phone", en: "Phone number", zh: "电话号码" },
+];
+
+/** What the thank-you page asks, checked by the visa function (supabase/functions/visa/order.ts tripDetails). */
+export type Trip = {
+  name: string; born: string; arrive: string; leave?: string; purpose: string; stay: string; phone: string; note?: string;
+  surname?: string; given?: string; sex?: string; pob?: string; issued?: string; expires?: string; job?: string; home?: string; entry?: string;
+};
+export type Prepared = {
+  /** where it goes in: the government's online form when Placetta has it, or the page that says how to apply */
+  where: { url: string; online: boolean; agency: Pair };
+  /** every line of the form, answered, in the form's order; `yours` marks a line the traveler writes themselves */
+  lines: { id: string; label: Pair; value: string; yours?: Pair }[];
+  /** what to have at hand while filling it in */
+  attach: Pair[];
+  /** the steps, in order, ending where Placetta stops: the traveler submits and pays on the government's page */
+  steps: Pair[];
+  /** something to fix before applying (a passport that runs out too soon) */
+  warn: Pair[];
+  /** how many lines Odelia answered, of the lines that aren't the traveler's by design */
+  filled: number; of: number;
+  /** every line of the government's own online form answered and nothing to fix first: the order is ready the moment
+   *  it is prepared (supabase/migrations/20261220100000_visa_ready.sql); otherwise the team finishes it */
+  ready: boolean;
+};
+
+const PURPOSE: Record<string, Pair> = {
+  tourism: ["Tourism", "旅游"], business: ["Business", "商务"], family: ["Visiting family or friends", "探亲访友"],
+  transit: ["Transit", "过境"], study: ["Study", "学习"], other: ["Other", "其他"],
+};
+const SEX: Record<string, Pair> = { male: ["Male", "男"], female: ["Female", "女"] };
+/** A name as the passport's machine-readable line writes it, the way every visa portal asks for it: Latin capitals,
+ *  accents dropped (José → JOSE), spaces, hyphens and apostrophes kept. */
+export const passportLetters = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "SS").replace(/[ØøÆæŒœŁł]/g, (c) => ({ Ø: "O", ø: "O", Æ: "AE", æ: "AE", Œ: "OE", œ: "OE", Ł: "L", ł: "L" } as Record<string, string>)[c]).toUpperCase().replace(/\s+/g, " ").trim();
+const months = (from: string, to: string) => {
+  const a = new Date(from + "T00:00:00Z"), b = new Date(to + "T00:00:00Z");
+  return (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth()) - (b.getUTCDate() < a.getUTCDate() ? 1 : 0);
+};
+/** "Mei Chen" as given and surname when the page sent only the whole name: the last word as the surname is the
+ *  passport's own order for most passports, and the traveler sees both and can correct them. */
+const split = (t: Trip): [string, string] => {
+  if (t.surname && t.given) return [t.surname, t.given];
+  const w = t.name.trim().split(/\s+/);
+  return w.length > 1 ? [w[w.length - 1], w.slice(0, -1).join(" ")] : [t.name, ""];
+};
+
+export function prepareVisa(o: {
+  route: { name: Pair | string[]; url: string; agency: Pair | string[]; portal?: string; business?: boolean };
+  passport: Pair | string[]; email: string | null; trip: Trip;
+}): Prepared {
+  const t = o.trip, [s0, g0] = split(t), surname = passportLetters(s0), given = passportLetters(g0), online = !!o.route.portal;
+  const NONE: Pair = ["Not given yet: write it on the form", "尚未提供：请在表格上填写"];
+  const value: Record<string, string> = {
+    vp_surname: surname, vp_given: given, vp_sex: t.sex ? (SEX[t.sex]?.[0] ?? "") : "", vp_dob: t.born, vp_pob: t.pob ?? "",
+    vp_nationality: o.passport[0], vp_issued: t.issued ?? "", vp_expires: t.expires ?? "",
+    vp_purpose: PURPOSE[t.purpose]?.[0] ?? "", vp_arrive: t.arrive, vp_leave: t.leave ?? "", vp_entry: t.entry ?? "",
+    vp_stay: t.stay, vp_job: t.job ?? "", vp_home: t.home ?? "", vp_email: o.email ?? "", vp_phone: t.phone,
+  };
+  const lines: Prepared["lines"] = VISA_LINES.map((l) => {
+    if (l.id === "vp_passport") return { id: l.id, label: [l.en, l.zh], value: "", yours: ["You type this on the government's page. Placetta never asks for it.", "由你在政府网站页面上填写，快哉从不索取。"] };
+    const v = value[l.id] ?? "";
+    return v ? { id: l.id, label: [l.en, l.zh], value: v } : { id: l.id, label: [l.en, l.zh], value: "", yours: NONE };
+  });
+  const by = lines.filter((l) => l.id !== "vp_passport");
+  const warn: Pair[] = [];
+  if (t.expires) {
+    const end = t.leave || t.arrive;
+    if (t.expires <= end) warn.push(["Your passport runs out before the trip ends. Renew it before applying: no visa is issued on it.", "护照在行程结束前到期。请先换发护照再申请：过期护照无法签发签证。"]);
+    else if (months(end, t.expires) < 6) warn.push(["Your passport runs out less than six months after the trip. Many countries refuse entry on that: check the government's page, or renew first.", "护照在行程结束后不足六个月到期。许多国家会因此拒绝入境：请查看政府官方页面，或先换发护照。"]);
+  }
+  // what the visa is for, checked against why they're going: a trip the route doesn't say it covers is the team's to look at
+  if (t.purpose === "business" && !o.route.business && !/business|商务/i.test(`${o.route.name[0]} ${o.route.name[1] ?? ""}`))
+    warn.push(["Odelia couldn't confirm this visa covers a business trip. The team checks the government's page before you apply, and writes if another visa fits.", "Odelia 无法确认此签证是否涵盖商务出行。团队会在你申请前核对政府官方页面，如有更合适的签证会写信告知。"]);
+  if (t.purpose === "study") warn.push(["A visitor visa covers a short course at most. The team checks the government's page before you apply.", "访客签证最多只涵盖短期课程。团队会在你申请前核对政府官方页面。"]);
+  if (t.purpose === "transit" && !/transit|过境/i.test(`${o.route.name[0]} ${o.route.name[1] ?? ""}`)) warn.push(["Many countries have a transit visa of their own, or none for a short connection. The team checks before you apply.", "许多国家有单独的过境签证，短暂转机则可能免签。团队会在你申请前核对。"]);
+  const attach: Pair[] = [["Your passport's photo page, a clear scan", "护照资料页，清晰扫描件"], ["A recent passport-style photo", "近期证件照"]];
+  if (o.route.business || t.purpose === "business") attach.push(["For business: the invitation letter from the company you're visiting", "商务出行：所拜访公司出具的邀请函"]);
+  if (t.purpose === "family") attach.push(["For a family visit: your host's name, address and phone", "探亲访友：接待人的姓名、地址和电话"]);
+  const steps: Pair[] = online ? [
+    ["Open the government's form from the button here.", "点击此处按钮，打开政府官方表格。"],
+    ["Copy each answer into the line with the same name, in the same order.", "将每一项答案复制到名称相同的栏目中，顺序一致。"],
+    ["Type your passport number yourself, and attach the passport page and photo.", "亲自填写护照号码，并上传护照资料页和照片。"],
+    ["Read the declaration, accept it if it's true, and pay the government's fee on its page.", "阅读声明，如属实则确认，并在政府页面支付官方费用。"],
+    ["Keep the receipt the portal gives you. Reply to Placetta's email with it and Odelia tracks the decision.", "保存网站给出的回执。回复快哉的邮件并附上回执，Odelia 会跟进审批结果。"],
+  ] : [
+    ["Read the government's page from the button here: it says where this visa is applied for.", "点击此处按钮阅读政府官方页面：页面说明在哪里申请此签证。"],
+    ["Use these answers on its form, line for line.", "按栏目逐项使用这些答案填写其表格。"],
+    ["Write your passport number yourself, and bring or attach the passport page and photo.", "亲自填写护照号码，并携带或上传护照资料页和照片。"],
+    ["Sign the declaration if it's true, and pay the government's fee where it says.", "如声明属实请签署，并按页面说明支付官方费用。"],
+  ];
+  return {
+    where: { url: o.route.portal || o.route.url, online, agency: [o.route.agency[0], o.route.agency[1] ?? o.route.agency[0]] },
+    lines, attach, steps, warn, filled: by.filter((l) => l.value).length, of: by.length,
+    ready: online && by.every((l) => l.value) && !warn.length,
+  };
+}
+
+/** The prepared application as plain text, for the traveler's email. */
+export function preparedText(p: Prepared, l: 0 | 1, place: string, ref: string): string {
+  const head = l ? `你的${place}签证申请已由 Odelia 准备好（订单 ${ref}）。` : `Odelia has prepared your ${place} visa application (order ${ref}).`;
+  const where = l ? `${p.where.online ? "政府在线表格" : "政府官方页面"}：${p.where.url}` : `${p.where.online ? "The government's online form" : "The government's page"}: ${p.where.url}`;
+  const rows = p.lines.map((x) => `${x.label[l]}${l ? "：" : ": "}${x.value || x.yours![l]}`).join("\n");
+  const steps = p.steps.map((s, i) => `${i + 1}. ${s[l]}`).join("\n");
+  const warn = p.warn.length ? `\n${p.warn.map((w) => w[l]).join("\n")}\n` : "";
+  const have = (l ? "准备好：\n" : "Have at hand:\n") + p.attach.map((a) => `- ${a[l]}`).join("\n");
+  const end = l ? "政府收费直接付给政府。快哉从不代你提交，也从不索取护照号码。直接回复本邮件即可联系我们。" : "The government's fee is paid to the government. Placetta never submits for you and never asks for your passport number. Reply to this email to reach us.";
+  return `${head}\n${warn}\n${where}\n\n${l ? "你的答案：" : "Your answers:"}\n${rows}\n\n${have}\n\n${l ? "步骤：" : "Steps:"}\n${steps}\n\n${end}`;
+}

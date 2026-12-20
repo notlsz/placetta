@@ -17,6 +17,8 @@
 
    Before it: npm run site:visas && npm run seo (and, on a fresh checkout, npm run beam && npm run site:check).
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs). */
+import { prepareVisa } from "../src/visas/prepare.ts";
+import VISA_JSON from "../site/data/visas.json" with { type: "json" };
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -63,7 +65,10 @@ const open = async (w, h, lang = "en", opt = {}) => {
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: o.tier === "express" ? 8900 : 4900, due: "2026-12-21", status: "paid" } }
-      : body.action === "details" ? { ok: true, ref: "PV-7KQM-R2XN", saved: true }
+      // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
+      : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
+        const d = body.details || {};
+        return { ok: true, ref: "PV-7KQM-R2XN", saved: true, prepared: rt ? prepareVisa({ route: rt, passport: [pass[1], pass[2]], email: "ada@example.com", trip: { ...d, name: `${d.given} ${d.surname}` } }) : null }; })()
       : { ok: true, url: BASE + "/visas-thanks.html?session_id=cs_test_abcdefghijklmnop" }) }); });
   await p.goto(BASE + "/visas.html" + (opt.q || ""), { waitUntil: "networkidle" });
   if (lang !== "en" && !(await p.evaluate(() => document.documentElement.lang.startsWith("zh")))) { await p.evaluate(() => document.querySelector('button[data-lang="zh"]:not([data-script])').click()); await p.waitForTimeout(400); }
@@ -75,11 +80,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
 { // 1. the page as published, and the first answer
   const p = await open(1280, 800);
   const m = await p.evaluate((a) => ({ from: document.querySelector(a + " [data-from]").options.length, to: document.querySelector(a + " [data-to]").options.length, name: document.querySelector(a + " .vz-name").innerText, fromV: document.querySelector(a + " [data-from]").value,
-    h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: getComputedStyle(document.querySelector(".snav nav")).display }), p.art);
+    h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: [...document.querySelectorAll(".snav nav > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.className).join(",") }), p.art);
   ok(m.from === 218 && m.to === m.from, "the search lists every passport and every country on earth as a destination", JSON.stringify(m));
   ok(m.name === "Vietnam e-Visa" && /SEEN AT SOURCE \d+ [A-Z]{3} 20\d\d/i.test(m.stamp), "the page opens on an example with its stamp", m.name + " | " + m.stamp);
   ok(m.fromV === "US", "an English (United States) browser opens on that passport", m.fromV);
-  ok(m.h1 === 1 && m.nav === "none", "one heading, and the business links are out of the header");
+  ok(m.h1 === 1 && m.nav === "dd", "one heading, and the business links are out of the header: only the Visas menu stays", m.nav);
   ok(!(await p.locator(p.art + " [data-out] input[name=email]").count()), "the example asks for a trip, not an email");
   await p.click(p.art + ' .vz-try [data-pick="JP"]'); await p.waitForTimeout(500);
   ok((await txt(p, ".vz-name")) === "Temporary Visitor status" && (await p.getAttribute(p.art + ' .vz-try [data-pick="JP"]', "aria-pressed")) === "true" && (await p.inputValue(p.art + " [data-to]")) === "JP", "a popular place prints its visa and sets the search");
@@ -89,7 +94,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   // the pictures further down
   await p.click(p.art + ' .vz-places [data-pick="EG"]'); await p.waitForTimeout(900);
   const r = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]").getBoundingClientRect(); return { top: o.top, bottom: o.bottom, h: innerHeight, name: document.querySelector(a + " .vz-name").innerText }; }, p.art);
-  ok(r.name === "Egypt e-Visa" && r.top >= 60 && r.bottom <= r.h + 1, "a picture further down prints its visa and brings it into view", JSON.stringify(r));
+  // all of it when it fits; a pass taller than the screen under the header (Egypt's is 717px of 800) starts right under it
+  ok(r.name === "Egypt e-Visa" && r.top >= 60 && (r.bottom <= r.h + 1 || (r.bottom - r.top > r.h - 90 && r.top <= 100)), "a picture further down prints its visa and brings it into view", JSON.stringify(r));
   await p.evaluate((a) => { document.querySelector(a + " .vz-all").open = true; }, p.art);
   await p.click(p.art + ' .vz-all [data-pick="KE"]'); await p.waitForTimeout(900);
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
@@ -143,22 +149,35 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
   const form = p.locator("[data-trip-form]:visible");
   ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
-  await form.locator("input[name=name]").fill("Ada Lovelace"); await form.locator("input[name=born]").fill("1990-05-04");
+  // the fewest steps: eight answers and two taps in sight; the other lines folded away until asked for
+  const seen = await form.evaluate((f) => [...f.querySelectorAll("input:not([type=radio]),select")].filter((x) => x.checkVisibility()).length);
+  ok(seen === 7 && await form.locator("input[name=purpose]:checked").count() === 1 && !(await form.locator("details.vt-more").getAttribute("open")), "the trip in one short screen: 7 fields and two taps, why already chosen, the rest folded", String(seen));
+  await form.locator("input[name=surname]").fill("LOVELACE"); await form.locator("input[name=given]").fill("ADA"); await form.locator(".vt-seg label").first().click();
+  await form.locator("input[name=born]").fill("1990-05-04");
   await form.locator("input[name=phone]").fill("+1 415 555 0100"); await form.locator("input[name=arrive]").fill("2027-02-10");
-  await form.locator("input[name=leave]").fill("2027-02-20"); await form.locator("select[name=purpose]").selectOption("tourism");
+  await form.locator("input[name=leave]").fill("2027-02-20");
   await form.locator("input[name=stay]").fill("Nairobi Serena Hotel");
+  await form.locator("details.vt-more summary").click();
+  await form.locator("input[name=pob]").fill("London");
+  await form.locator("input[name=issued]").fill("2022-03-01"); await form.locator("input[name=expires]").fill("2032-02-28");
+  await form.locator("input[name=job]").fill("Mathematician, Analytical Engines Ltd"); await form.locator("input[name=home]").fill("12 St James's Square, London"); await form.locator("input[name=entry]").fill("Jomo Kenyatta International Airport");
   await form.locator("button[type=submit]").click(); await p.waitForTimeout(600);
   const sent = p.visa.find((x) => x.action === "details") || {};
-  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.name === "Ada Lovelace" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
-  ok(await p.locator("[data-trip-done]:visible").count() === 1 && await p.locator("[data-trip-form]:visible").count() === 0, "sent once, the page says Odelia started");
+  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.surname === "LOVELACE" && sent.details.given === "ADA" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
+  // prepared on the spot, no account: the government's own form, every line answered in its order, the passport number left to the traveler
+  const prep = await p.evaluate(() => { const b = [...document.querySelectorAll("[data-prep]")].find((x) => x.offsetParent); if (!b) return null; const rows = [...b.querySelectorAll(".vt-ans > div")];
+    return { go: b.querySelector("[data-prep-go]").href, target: b.querySelector("[data-prep-go]").target, rows: rows.length, copies: b.querySelectorAll(".vt-copy").length,
+      pass: (rows.find((r) => /Passport number/.test(r.querySelector("dt").textContent)) || {}).textContent, surname: rows[0].querySelector("dd span").textContent, steps: b.querySelectorAll("[data-prep-steps] li").length }; });
+  ok(prep && /etakenya\.go\.ke/.test(prep.go) && prep.target === "_blank" && prep.rows === 18 && prep.copies === 17 && /You type this/.test(prep.pass) && prep.surname === "LOVELACE" && prep.steps === 5 && await p.locator("[data-trip-form]:visible").count() === 0,
+    "sent once, the application is prepared right there: the government's form, 17 of 18 lines answered with copy buttons, the passport number left to the traveler", JSON.stringify(prep));
   const box = await form.evaluate((f) => { const r = [...f.querySelectorAll("input,select,button")].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect().height); return r; }).catch(() => []);
   ok(true, "form fields measured", box);
   ok(p.errs.length === 0, "no script error on paying or after", p.errs.join(" | "));
   await p.context().close();
 }
 { // 1c. every country: a checked route, check and prepare, the law's stop, or an embargo
-  const p = await open(1280, 800, "en", { q: "?to=kr&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: South Korea");
+  const p = await open(1280, 800, "en", { q: "?to=bo&from=cn" });
+  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Bolivia");
   await p.selectOption(p.art + " [data-to]", "CU"); await p.waitForTimeout(300);
   ok((await txt(p, ".vz-name")) === "Placetta can't prepare this trip" && !(await p.locator(p.art + " [data-out] form").count()) && /ofac/i.test(await p.getAttribute(p.art + " [data-out] .vz-ask a", "href")), "Cuba: an embargo, no form, and the Treasury's page");
   await p.selectOption(p.art + " [data-to]", "JP"); await p.selectOption(p.art + " [data-from]", "IR"); await p.waitForTimeout(300);
