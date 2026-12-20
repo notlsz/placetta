@@ -170,8 +170,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.context().close();
 }
 { // 1c. every country: a checked route, check and prepare, the law's stop, or an embargo
-  const p = await open(1280, 800, "en", { q: "?to=kr&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: South Korea");
+  const p = await open(1280, 800, "en", { q: "?to=bo&from=cn" });
+  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Bolivia");
   await p.selectOption(p.art + " [data-to]", "CU"); await p.waitForTimeout(300);
   ok((await txt(p, ".vz-name")) === "Placetta can't prepare this trip" && !(await p.locator(p.art + " [data-out] form").count()) && /ofac/i.test(await p.getAttribute(p.art + " [data-out] .vz-ask a", "href")), "Cuba: an embargo, no form, and the Treasury's page");
   await p.selectOption(p.art + " [data-to]", "JP"); await p.selectOption(p.art + " [data-from]", "IR"); await p.waitForTimeout(300);

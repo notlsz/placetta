@@ -429,3 +429,20 @@ One list of lines: the app's portal forms take theirs from `VISA_LINES` in the s
 ask different questions. Tested in supabase/functions/visa/order_test.ts (every one of the 33 portal routes answered
 line for line, the passport number never filled) and `npm run test:visas` (the page, end to end, with the real
 function).
+
+## More countries checked (2026-12-20)
+
+The founder: "make it work for as many countries as possible." Six more destinations have a checked visit route, so
+/visas answers them at once instead of "check and prepare": 130 countries, from 124.
+- Iceland and Liechtenstein: the Schengen visa. They were always in the EU glossary's sentence the route quotes (the
+  four EFTA states in Schengen); `SCHENGEN_STATES` had left them out.
+- Cyprus: its own short-stay visa (Category C), 90 days in six months (mfa.gov.cy, read with WebFetch).
+- Ireland: the Short Stay 'C' visa, tourist or business, applied for online on AVATS (ireland.ie).
+- Costa Rica: tourist entry by nationality group, up to 180 days for the first (the Tourism Board's entry page,
+  quoting the immigration directorate's groups).
+- South Korea: K-ETA for visa-free nationals before flying (the foreign ministry's page, read with WebFetch). The
+  page shows it to every passport with its "who" sentence; which passports are visa-free isn't in the library yet.
+
+Read and not added: the UAE's visa on arrival. Its old u.ae address now answers 404 and the new one
+(…/Visa-information/…) draws the sentence in script, so the only read was a cached copy. Kazakhstan's 57-country
+sentence is from 2022 and the e-government page now says 54. Saudi Arabia's embassy page redirects to a start page.
