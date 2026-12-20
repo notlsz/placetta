@@ -5,8 +5,9 @@
    strip that moves. The pictures are Microsoft's Fluent emoji (site/img/visas/LICENSE), the flags flag-icons'
    (site/img/flags/LICENSE), the sky the site's own (site/media/customers-sky). */
 
-/* a traveller has one thing to do here: the business links step aside (the menu on a phone keeps them) */
-.snw .snav nav{display:none}
+/* a traveller has one thing to do here: the business links step aside (the menu on a phone keeps them), and the Visas
+   menu stays, the way to another country (site/nav.css, 2026-12-20) */
+.snw .snav nav > :not(.dd){display:none}
 
 .gv .vz-flag{display:block;flex:none;border-radius:4px;box-shadow:0 0 0 1px rgba(20,20,19,.1);object-fit:cover}
 .vz-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
