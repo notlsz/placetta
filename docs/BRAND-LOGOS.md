@@ -138,7 +138,7 @@ header marks were cut out whole; the hash is of the file as kept.
 
 | File | Brand | Source | SHA-256 of the source | How |
 | --- | --- | --- | --- | --- |
-| `/logos/brands/norrona.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black) | `c19d052d6eb5481e525fe4a5eddbba6d6c09fe63c11ed652425598c8160e063c` | brand site |
+| `/logos/brands/norrona.svg` | Norrøna | https://www.norrona.com/ (header, svg.brand-logo-desktop; fill set to black, cropped to the mark so it centres) | `0ad990ffbc106eae0420c1af8dd4707b7bd403f3b74236743089a9b6f4ad4744` | brand site |
 | `/logos/brands/mammut.svg` | Mammut | https://www.mammut.com/us/en (header logo, symbol #svg-logo) | `66e720d9e56774a4309a4a21801364f97ff91ae1f76eaa33895c8f15e78be123` | brand site |
 | `/logos/brands/rab.svg` | Rab | https://rab.equipment/us/ (header, inline svg viewBox 0 0 289 77; size attributes removed) | `e011c94baf2a1566d147bae43323841df49cd758cafd32df1b71cc01a350a141` | brand site |
 | `/logos/brands/klattermusen.svg` | Klättermusen | https://www.klattermusen.com/en-us/ (header, inline svg viewBox 0 0 288 56) | `9f4b8f6756eb8a44c41d496fada363835038a736d64f8cd571bc1a739fdcd87d` | brand site |
