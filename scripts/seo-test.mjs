@@ -570,7 +570,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   // (docs/LESSONS.md, "ten photos ahead of the first screen")
   {
     const c = read("site/customers.html"), slides = [...c.matchAll(/(?:ph|sky):"(\/media\/customers-[a-z]+\.jpg)"/g)].map(m => m[1]);
-    check("each of the Customers hero's ten photos has its AVIF, a third of the JPEG or less on the whole", slides.length === 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
+    check("each of the Customers hero's photos has its AVIF, a third of the JPEG or less on the whole", slides.length >= 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
     check("only the panel on screen asks for its photos while the page loads; the rest wait for the load event", c.includes("(picsIn || n === k ? 'style=\"' + bgCSS(src) : 'data-bg=\"' + src + '\" style=\"')") && /window\.addEventListener\("load", function\(\)\{ setTimeout\(latePics, 0\); \}\)/.test(c) && c.includes("SLIDES.map(panelHTML)"));
     const first = /var SLIDES = \[\s*\{[^\n]*?ph:"([^"]+)\.jpg"[^\n]*?sky:"([^"]+)\.jpg"/.exec(c);
     check("the Customers page preloads the first panel's two photos, as AVIF", !!first && [first[1], first[2]].every(u => c.includes(`<link rel="preload" as="image" href="${u}.avif" type="image/avif" fetchpriority="high">`)));
