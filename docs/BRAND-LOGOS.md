@@ -218,6 +218,24 @@ header marks were cut out whole; the hash is of the file as kept.
 | `/logos/brands/volkl.svg` | Völkl | https://volkl.com/ (header, inline svg) | `c50bf37ebb898822f512caaa719fb54a82bde251174defb493d1fb85bc3f3c7d` | brand site |
 | `/logos/brands/westernmountaineering.png` | Western Mountaineering | https://i0.wp.com/www.westernmountaineering.com/wp-content/uploads/2024/02/wm_logo-350x100-1.png?fit=350%2C100&ssl=1 | `e94549dabedac9916f208f6ef402598ad5f6e35d5d2f3b12660d8164d3db80a8` | brand site |
 | `/logos/brands/zai.png` | Zai | https://cdn.prod.website-files.com/6294d94f37324e0a9465d125/6295127aa82f7e847939b5be_zai-logo_freigestellt.png | `bdacd9578a255e8b1622d1947468356a201493d08ba21d85532735bedf2f7c6b` | brand site |
+| `/logos/brands/beal.svg` | Beal | https://www.beal-planet.com/cdn/shop/files/logo-default.svg | `7106ab20d6eb8b23afa9287afb9a0d398363f184d30e0f44ad1946b84699671f` | brand site |
+| `/logos/brands/canadagoose.png` | Canada Goose | https://www.canadagoose.com/cdn/shop/files/logo.png (width=400) | `e841832fa9b386337722c3179e034b7a67eaf7f85564f419f7981d50bbe697f9` | brand site |
+| `/logos/brands/evolv.svg` | Evolv | https://www.evolvsports.com/en-us (header, inline svg viewBox 0 0 147 32) | `2c08adc57c54d02342d33440d9127f5014198c13289a8d199aacca4dc7b74da4` | brand site |
+| `/logos/brands/haglofs.svg` | Haglöfs | https://www.haglofs.com/en (header, inline svg viewBox 0 0 43 54) | `96c01df26a8e1eb2a8f480e98126ebef0990d8ea94d72be411fc779ae339276b` | brand site |
+| `/logos/brands/helsport.png` | Helsport | https://helsport.com/cdn/shop/files/logo-wordmark.png (width=600) | `d68ee2b291517b6492530e1f207eb2f1bd82fdcab39ff2a6e4ccd74366b4801a` | brand site |
+| `/logos/brands/himali.png` | Himali | https://www.himali.com/cdn/shop/files/HIMALI_LOGO_BLACK_a13f0b38-38df-4766-8b4d-7554790427bc.png (width=600) | `9c2691b6631bffea399d23d8174704dc4165b91f11732ee11e5bcb143d47e8b2` | brand site |
+| `/logos/brands/lacrosse.svg` | LaCrosse | https://i.lfi.media/is/content/LaCrosse/lacrosse-logo.svg (lacrossefootwear.com header) | `fc3210a64b41e16f8207c2a2604125e47fedb4ea5cd9e42f18bd703ae4a9b904` | brand site |
+| `/logos/brands/muckboot.svg` | Muck Boot Company | https://muckbootcompany.com/cdn/shop/files/muck_logo_with_padding.svg | `429bb4159b939f44cffebb0d50e759123307294c19b5451ac9b34a77d135207c` | brand site |
+| `/logos/brands/odlo.svg` | Odlo | https://www.odlo.com/images/logo.svg | `17013904e447f2678c6f953c9e9bd2bb459a5ea5b2fb741c058c8ec1a3e6ab07` | brand site |
+| `/logos/brands/primus.png` | Primus | https://primusequipment.com/cdn/shop/files/primus_neon_logo.png (width=800) | `a29cec5fc46e7a57b3dcb1f1486d957c9ed8478a55c4759185bd5d4f8ab999f7` | brand site |
+| `/logos/brands/salewa.svg` | Salewa | https://www.salewa.com/en-us (header, inline svg aria-label Salewa) | `8d3cdac7ad518b8200f1c2589eba82c983caaa646d7a34faa32248c42390e742` | brand site |
+| `/logos/brands/samaya.svg` | Samaya | https://us.samaya-equipment.com/cdn/shop/t/118/assets/samaya-logo.svg | `8e7d6273ac0be78199534e5c4f9d72daf72e498b8bee830da5dc20703154899c` | brand site |
+| `/logos/brands/shred.png` | Shred | https://shredoptics.com/cdn/shop/files/SHRED._0327_final_web_color_variations-02.png (width=800) | `295c40d1e4385f7744e4830219aca2d2c198f8eeb14140d6acd38ea2eb5317b0` | brand site |
+| `/logos/brands/smartwool.svg` | Smartwool | https://www.smartwool.com/cdn/shop/files/smartwool.svg | `2c60dc6c0364df24897318ce00c5a4ade72a820756afdeb9c692531279db9145` | brand site |
+| `/logos/brands/sunpath.png` | Sun Path Products | https://sunpath.com/wp-content/uploads/2024/08/SunPath-badge-logo.png | `8b054f51f9f1b653baf7a75d16d1f7347d2c890c741868ed4efc3f5a46ab9bf0` | brand site |
+| `/logos/brands/vigil.png` | Vigil | https://static.wixstatic.com/media/ac507a_09c12041917b47209d8bbc56b1e489f3~mv2.png (vigil.aero header) | `2a5ed4a7dd1e0fd6f47c93c5a90153dc81b32e19caac8c16b3da25f90cab3e6a` | brand site |
+| `/logos/brands/wildcountry.svg` | Wild Country | https://www.wildcountry.com/en-us (header, inline svg viewBox 0 0 62 60) | `9b047c99a2022611940d6e0ce28821df6cf7d30c07dc0403dc508acc49ed6026` | brand site |
+| `/logos/brands/wintergreen.png` | Wintergreen Northern Wear | https://www.wintergreennorthernwear.com/cdn/shop/files/Logo_website_mainlogo-01_30389320-f203-4b5d-83c9-adec444112b7.png (width=600) | `5ad0f4bc056872c46ced9d4946459690404580a2e70512b49c782a6635e04c00` | brand site |
 
 ## On the wall before 2026-12-06, source not recorded
 
