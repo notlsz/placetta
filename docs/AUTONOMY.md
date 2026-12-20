@@ -271,10 +271,12 @@ item in a row on one axis, one focus per screen).
     one-store business's store and its open forms through contactSet (src/storeContact.ts factToStore,
     factContactWhat); with several stores no store changes and the tool tells her to ask which in one question.
     Remainder, now item 85: the store named in the same call.)
-82. An address an app says differently, on the store's page too: a store_address "check" (connectorFacts placeFacts)
-    is still a chat question, and it matters more than a phone, since a license carries the premises. Show it under the
-    address the same way (Use this and Keep), but Use this must not move a filed or approved license's address: only
-    the store and its open forms' premises lines, with the filed ones named as needing an amendment.
+82. (Done 2026-12-20 13:00 UTC: the street address an app spells differently for the same place, in the same town,
+    waits under the address on the store's page with Use this and Keep (src/storeContact.ts addressAnswer,
+    src/connectorFacts.ts placeFills' addressApp); Use this corrects the store and its open forms' premises lines, never
+    a filed or approved license (named as needing an amendment) nor one waiting for approval (named, to change before
+    approving), and update_store's app_address answers it the same way from the chat. Another town stays a question.
+    Remainder, now item 87: a form line that says a third address.)
 83. The app's own phone and hours with a new store it proposes: a connected location that matches no store is offered
     as add_store with its name and address only (connectorFacts placeFacts, new_store), so its phone and hours wait for
     the next read to fill them. Carry them in the proposal, kept with the app's name beside them (phoneFrom, hoursFrom),
@@ -287,6 +289,14 @@ item in a row on one axis, one focus per screen).
 86. The address as a fact: "remember our address is ..." saves an Address fact that no store holds, the same gap as
     item 81 for the premises. With one store, propose the move through update_store's confirm card (a license carries
     the premises, so never set it straight), with filed licenses named as needing an amendment (item 82's rule).
+87. A form line that says a third address: when an open application's premises line names a place that is neither the
+    store's record nor its app's (connectorFacts affects), it is still a chat question. Show it on the application's
+    own line ("The store's address is ...", Use the store's), so the form is fixed in one tap where the owner reads it,
+    and a filed one named as needing an amendment.
+88. The amendment itself: Use this names a filed license that carries the old address, and stops there. Read each
+    named license's agency page that day for how a change of address is made (an amendment form, a portal's change
+    screen, a letter), and when the library has that form, prepare it as a draft for the owner's approval, with the
+    agency's sentence; never file it.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -444,6 +454,24 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-20 13:00 UTC (Dec 20 8am, Eastern), autonomy builder: the street address an app spells differently is
+  settled in one tap on the store's page (item 82; no open owner asks, the feedback query read 0 rows; items 1 to 5,
+  12, 16, 17 and 76 still wait on the founder, a key or a page that opens). Before, Google's or Square's other spelling
+  of the same place (a suite the record lacks, "Main Street" for "Main St") was a chat question Odelia asked only when
+  someone asked her to read the apps, then a move through update_store's confirm card that set the city's local
+  permits aside (1 chat question and answer, then 1 move to confirm, then each form's premises line by hand). Now it
+  waits under the address, "Google Business Profile says ...", Use this and Keep: Use this puts it on the store and on
+  every open form's premises line that held the old address or was empty (1 tap), names a license approved or with
+  the agency as needing an amendment and one waiting for approval as one to change before approving, and never changes
+  either; Keep remembers it so it isn't raised again; update_store's app_address does the same from the chat. Fixed on
+  the way: a record with no ZIP and an app's address in another town read as the same record (lesson added). The
+  change put agent-run over its 4.6 MB line (main stood 2 KB under), so New York's and California's 22 forms moved
+  unchanged from src/forms/registry.ts to src/forms/ny-ca.ts, which packs: 9 KB under, the library's JSON hashed the
+  same. Tests: 28 in connector-facts-test.ts and 6 in agent-test.ts, all failing without the change; fit-check and --align clean at
+  375, 768 and 1280 on the store page with an app's address and phone waiting and answered. No agency fact stated.
+  Score 9.5: the record updates where the owner reads it, as Sierra's and Decagon's account changes do, while a license
+  is never changed behind the agency's back; added items 87 (a form line that says a third address) and 88 (the
+  amendment drafted from the agency's own page).
 - 2026-12-20 09:00 UTC (Dec 20 4am, Eastern), autonomy builder: a phone or hours remembered as a business fact now
   reaches the store and its open forms (item 81; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
   16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember our phone is (718)

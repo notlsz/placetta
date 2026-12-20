@@ -230,6 +230,13 @@ export type Store = {
    *  (src/storeContact.ts contactAnswer, docs/AUTONOMY.md item 79). Never put on the store's forms until they choose. */
   phoneApp?: { value: string; source: string };
   hoursApp?: { value: string; source: string };
+  /** The street address a connected app writes differently for this same place, in the same town (a suite, a street's
+   *  spelling, the city's name): shown under the address on the store's page with Use this and Keep (src/storeContact.ts
+   *  addressAnswer, docs/AUTONOMY.md item 82). Use this never touches a filed or approved license: those are named as
+   *  needing an amendment. */
+  addressApp?: { value: string; source: string };
+  /** The app the store's address last came from, when the owner chose an app's (Use this). */
+  addressFrom?: string;
   /** The app values the owner kept the record over ("phone:Square:7185550100"), so the same one isn't raised again. */
   contactKept?: string[];
   stage: "open" | "opening";

@@ -112,7 +112,7 @@ import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
-import { contactClean, contactSaid, contactSet, factToStore, type ContactWhat } from "./storeContact";
+import { addressAnswer, addressSaid, contactClean, contactSaid, contactSet, factToStore, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -2244,7 +2244,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, reason: { type: "string" } }, required: ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
@@ -2283,6 +2283,20 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
         if (city && contact.length) throw new Error("A move waits for the person to confirm, and a phone or hours change at once: move the store first, then give its phone or hours in their own update_store call.");
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
+        // the address an app writes differently for the same place, answered in the chat instead of on the page (item 82)
+        if (i.app_address !== undefined && i.app_address !== null) {
+          const choice = str(i.app_address);
+          if (choice !== "use" && choice !== "keep") throw new Error("app_address is 'use' or 'keep'.");
+          if (city) throw new Error("app_address settles the app's spelling of the same place; a move is its own update_store call.");
+          if (!st.addressApp) throw new Error("No address from a connected app is waiting on this store's page. To correct the street address, give it with the city and state.");
+          const r = addressAnswer(get(), st.id, choice);
+          if (!r.ok) throw new Error("Nothing waits on this store's address.");
+          apply(w => addressAnswer(w, st.id, choice).ws);
+          const said = addressSaid(r);
+          mark();
+          return { ok: true, changed_now: true, address: choice === "use" ? r.ws.stores!.find(x => x.id === st.id)!.address : st.address, applications_changed: [...new Set(r.lines.map(l => l.name.en))],
+            ...(r.amend.length ? { needs_amendment: [...new Set(r.amend.map(l => l.name.en))] } : {}), ...(r.held.length ? { waiting_for_approval_with_old_address: [...new Set(r.held.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
+        }
         if (!city) {
           if (!str(i.name) && !planned && seats === undefined && !contact.length) throw new Error("Nothing to change: give a new name, planned_open, seats, phone, hours, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));

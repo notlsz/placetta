@@ -4106,6 +4106,26 @@ async function contactOnAdd() {
 }
 // A phone or hours remembered as a business fact (docs/AUTONOMY.md item 81, 2026-12-20): with one store it reaches the
 // store and its open forms through contactSet, as update_store does; with several no store changes and she asks which.
+// The address an app writes differently, answered in the chat instead of on the store's page (docs/AUTONOMY.md item 82):
+// update_store's app_address settles it the same way as the page's Use this and Keep.
+async function addressByChat() {
+  console.log("\n# The app's other spelling of the address, answered in the chat");
+  const OLD = "136-20 Roosevelt Ave, Flushing, NY 11354", NEW = "136-20 Roosevelt Ave, Ste 2, Flushing, NY 11354";
+  const fl = { id: "fl", name: same("Flushing"), address: OLD, stage: "opening" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 },
+    apps: ["health", "filed"], addressApp: { value: NEW, source: "Google Business Profile" } };
+  const ln = (id: string, en: string, value = "") => ({ id, label: same(en), value });
+  const ws = workspace({ stores: [fl], apps: [app("health", "draft", { fields: [ln("a", "Premises address", OLD)] }), app("filed", "approved", { fields: [ln("a", "Business address", OLD)] })] });
+  const r = await agent({ ws, prompt: "Use Google's address, it has our suite.", script: [() => ask(["update_store", { store_id: "fl", app_address: "use" }]), () => say("Done.")] });
+  const c = callNamed(r, "update_store")[0], st = r.w.stores![0];
+  ok(c.ok && st.address === NEW && st.addressFrom === "Google Business Profile" && st.addressApp === undefined, "the store takes Google's address and the line on its page goes", c.out);
+  ok(r.w.apps.find(a => a.id === "health")!.fields[0].value === NEW && r.w.apps.find(a => a.id === "filed")!.fields[0].value === OLD, "the open form takes it; the approved license keeps what it was filed with", r.w.apps.map(a => a.fields));
+  ok(Array.isArray(c.parsed?.needs_amendment) && (c.parsed!.needs_amendment as string[]).length === 1 && /needs an amendment/.test(String(c.parsed?.say)), "and the tool names the license that needs an amendment, for her to say", c.parsed);
+  ok(r.w.approvals.length === ws.approvals.length, "no move to confirm: the same place, spelled the app's way");
+  const k = await agent({ ws, prompt: "Keep ours.", script: [() => ask(["update_store", { store_id: "fl", app_address: "keep" }]), () => say("Kept.")] });
+  ok(k.w.stores![0].address === OLD && k.w.stores![0].addressApp === undefined && (k.w.stores![0].contactKept ?? []).some(x => x.startsWith("address:")), "keep: the record stays and the app's spelling isn't raised again", k.w.stores![0]);
+  const none = await agent({ ws: workspace({ stores: [{ ...fl, addressApp: undefined }], apps: [] }), prompt: "Use Google's address.", script: [() => ask(["update_store", { store_id: "fl", app_address: "use" }]), () => say("Nothing waits.")] });
+  ok(!callNamed(none, "update_store")[0].ok && none.w.stores![0].address === OLD, "with nothing waiting it changes nothing and says so");
+}
 async function contactByFact() {
   console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");
   ok(factContactWhat("Phone") === "phone" && factContactWhat("Business phone number") === "phone" && factContactWhat("电话") === "phone" && factContactWhat("Hours") === "hours" && factContactWhat("Opening hours") === "hours" && factContactWhat("营业时间") === "hours", "the store's phone and hours by the labels a fact uses");
@@ -4174,6 +4194,7 @@ await seatsArrive();
 await contactByChat();
 await contactOnAdd();
 await contactByFact();
+await addressByChat();
 await spending();
 await addresses();
 appealRules();
