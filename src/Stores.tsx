@@ -34,7 +34,7 @@ import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
-import { contactSaid, contactSet, type ContactWhat } from "./storeContact";
+import { contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -331,7 +331,16 @@ function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
       <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
     </form>
   );
-  return (
+  // what a connected app says differently, settled in one tap where the owner looks (docs/AUTONOMY.md item 79)
+  const app = what === "phone" ? s.phoneApp : s.hoursApp;
+  const answer = (choice: "use" | "keep") => {
+    const r = contactAnswer(ws, s.id, what, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    const said = contactSaid(what, r.lines);
+    if (said) say(b(said));
+  };
+  return (<>
     <p className={"sd-line sd-" + what}>
       {on ? <span className="sd-val">{on}</span> : null}
       {on && from ? <small className="sd-from">{b(B(`From ${from}`, `来自 ${from}`))}</small> : null}
@@ -339,7 +348,14 @@ function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
         {on ? b(B("Change", "修改")) : what === "phone" ? b(B("Add the phone", "添加电话")) : b(B("Add opening hours", "添加营业时间"))}
       </button>
     </p>
-  );
+    {app ? (
+      <p className={"sd-line sd-app sd-" + what + "-app"}>
+        <span className="sd-says">{b(B(`${app.source} says ${app.value}`, `${app.source} 显示为 ${app.value}`))}</span>
+        <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("use")}>{b(B("Use this", "用这个"))}</button>
+        <button type="button" className="lnk sd-keep" disabled={busy} aria-label={b(B(`Keep ${on ?? ""}`, `保留 ${on ?? ""}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </p>
+    ) : null}
+  </>);
 }
 
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {

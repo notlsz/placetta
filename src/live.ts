@@ -4049,7 +4049,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const facts = placeFacts(get(), clean);
           // what fills an empty place goes there now, no question (the store's phone and hours, the empty lines that ask
           // for them); what disagrees with the record, or a location that's no store yet, is still asked
-          const { filled } = placeFills(get(), facts);
+          const { filled, shown: waiting } = placeFills(get(), facts);
+          // what an app says differently goes on the store's page with Use this and Keep, not into the chat (item 79)
+          if (!filled.length && waiting.length) { apply(w => placeFills(w, placeFacts(w, clean)).ws); mark(); }
           if (filled.length) {
             apply(w => { const f = placeFills(w, placeFacts(w, clean)); return audit("agent", L(`Filled ${f.filled.length} from ${[...new Set(f.filled.map(x => x.source))].join(", ")}`, `从 ${[...new Set(f.filled.map(x => x.source))].join("、")} 填写 ${f.filled.length} 项`), L("Stores", "门店"), same(fillWords(f.filled)))(f.ws); });
             for (const a of get().apps) if (filled.some(x => x.application === a.name.en)) made.apps.add(a.id);
@@ -4058,7 +4060,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // live music the app lists for an opening store: the city's entertainment permit is a step of its plan (src/plan/showsStep.ts)
           const shown = showsApplied(get(), daysFromNow(0)).added;
           if (shown.length) { apply(w => showsApplied(w, daysFromNow(0)).ws); for (const a of shown) made.apps.add(a.app); }
-          const lines = factLines(facts);
+          const lines = factLines(facts, get());
           const done = { ...(filled.length ? { filled: [fillWords(filled)] } : {}),
             ...(shown.length ? { added_to_plan: shown.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, why: a.why[lang] })), say: "Tell the person in one sentence that this step was added to the plan and why (the app lists live music, with the agency's words). Nothing was filed." } : {}) };
           return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),

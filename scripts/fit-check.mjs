@@ -873,6 +873,18 @@ const STATES = [
       if (!(await click(p, `.sd-${k} .lnk`))) return false; await p.locator(`.sd-${k} input`).fill(v); await p.locator(`form.sd-${k}`).evaluate(f => f.requestSubmit()); await settle(p);
     }
     return true; } },
+  // what a connected app says differently, under the store's own phone, with Use this and Keep (docs/AUTONOMY.md item 79):
+  // the first store that has one (the sample has none unless an app disagrees, so this state is skipped there)
+  { name: "store-detail-app-says", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
+    for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-app").count()) return true; await open(p, "stores"); }
+    return false; } },
+  // and answered: Use this on the phone, Keep on the hours; the lines go and the phone says the app it came from
+  { name: "store-detail-app-answered", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
+    for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-app").count()) break; await open(p, "stores"); }
+    if (!(await p.locator(".sd-app").count())) return false;
+    if (await p.locator(".sd-phone-app .sd-use").count()) await click(p, ".sd-phone-app .sd-use");
+    if (await p.locator(".sd-hours-app .sd-keep").count()) await click(p, ".sd-hours-app .sd-keep");
+    return true; } },
   { name: "store-detail-2", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true }); if (await l.count() < 2) return false; await l.nth(1).click(); await settle(p); return true; } },
   // The world map on Stores (src/WorldMap.tsx, Dec 12): the world, every war and embargo shown, and a war opened, which
   // glides the map to it and opens its card (the waits are the glide's .9s)
