@@ -29,6 +29,9 @@
       "online": "Online, on the government's site",
       "fee": "Government fee",
       "depends": "Whether your passport needs this visa is on the source page. Odelia checks it for you.",
+      "ngo": "I work for a nonprofit, NGO or humanitarian organization: {p}% off",
+      "ngo_org": "Your organization's name",
+      "ngo_n": "We confirm it with your organization before Odelia prepares anything. If we can't, your fee comes back in full.",
       "also": "Also for this trip:",
       "src": "From the government's own page",
       "read": "Read it on",
@@ -87,6 +90,9 @@
       "online": "在该国政府官网在线申请",
       "fee": "政府收费",
       "depends": "你的护照是否需要这张签证，以来源页面为准。Odelia 会替你核对。",
+      "ngo": "我在非营利组织、NGO 或人道援助机构工作：优惠 {p}%",
+      "ngo_org": "所在机构名称",
+      "ngo_n": "Odelia 开始准备前，我们会向您的机构核实。如无法核实，服务费全额退还。",
       "also": "这趟行程还可以：",
       "src": "摘自该国政府官网",
       "read": "原文见",
@@ -148,7 +154,10 @@
   const usd = n => "$" + n;
   /* Each destination has its own price, by the kind of visa (src/visas/sell.ts VISA_PRICES): the route carries it in
      the data ([Standard, Express]); a trip Odelia checks first is the data's `check` price. TIERS is the eVisa's. */
-  const priceOf = (r, k) => { if (r && r.price) return r.price[k === "express" ? 1 : 0]; try { return data && data.check || TIERS.standard; } catch { return TIERS.standard; } };
+  const listOf = (r, k) => { if (r && r.price) return r.price[k === "express" ? 1 : 0]; try { return data && data.check || TIERS.standard; } catch { return TIERS.standard; } };
+  // the nonprofit rate (src/visas/sell.ts ngoPrice): a quarter off Placetta's fee, the same rounding as the checkout
+  const ngo = { on: false, org: "" };
+  const priceOf = (r, k) => { const n = listOf(r, k), off = data && data.ngo; return ngo.on && off ? Math.round(n * (100 - off) / 100) : n; };
   /* The day it is ready, as the order's email will name it (supabase/functions/visa/order.ts visaEmails): business
      days from today, counted in UTC on both sides so the page and the email promise the same day. */
   function readyBy(today, n) {
@@ -180,6 +189,8 @@
       + `<p class="vz-ask-n">${check ? W.chk_n : W.pay_n}</p></div>`
       + `<div class="vz-buy-b"><p class="vz-sum-h">${flag(v.to.code)}<span><b>${esc(check ? v.to.name : r.name[l])}</b><small>${check ? W.chk_us : W.by_o}</small></span></p>`
       + `<p class="vz-sum-k">${W.p_k}</p><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
+      + (data && data.ngo ? `<label class="vz-ngo"><input type="checkbox" name="ngo"${ngo.on ? " checked" : ""}> <span>${esc(W.ngo.replace("{p}", data.ngo))}</span></label>`
+        + (ngo.on ? `<input class="vz-ngo-org" name="org" autocomplete="organization" maxlength="120" placeholder="${esc(W.ngo_org)}" aria-label="${esc(W.ngo_org)}" value="${esc(ngo.org)}"><p class="vz-ngo-n">${esc(W.ngo_n)}</p>` : "") : "")
       + `<div class="vz-xp" data-wallets hidden></div>`
       + `<button class="gv-btn vz-pay" type="submit" ${both("pay")}>${esc(now.pay)}</button>`
       + `<p class="vz-wal">${W.wal}</p></div>`
@@ -195,7 +206,7 @@
       const facts = [[W.stay, r.stay[l]]];
       if (r.online) facts.push([W.how, W.online]);
       if (r.fee) facts.push([W.fee, r.fee[1] + " " + r.fee[0].toLocaleString(l ? "zh-CN" : "en-US")]);
-      main = `<div class="vz-main"><h2 class="vz-name">${esc(r.name[l])}</h2><p class="vz-who">${esc(r.who[l])}</p>`
+      main = `<div class="vz-main"><h2 class="vz-name">${esc(r.name[l])}</h2>${v.via ? `<p class="vz-who"><a href="${esc(v.via[1])}" target="_blank" rel="noopener">${esc(v.via[0])}</a></p>` : ""}<p class="vz-who">${esc(r.who[l])}</p>`
         + `<dl class="vz-facts">${facts.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`
         + (v.depends && !v.example && !v.advise ? `<p class="vz-dep">${W.depends}</p>` : "")
         + (v.also ? `<p class="vz-also">${W.also} <a href="${esc(v.also.url)}" target="_blank" rel="noopener">${esc(v.also.name[l])}</a></p>` : "") + `</div>`;
@@ -267,7 +278,7 @@
     const p = example ? [card.dataset.example, "VN", "KE", "ID"].map(place).find(x => x && FITS(x, who).length) || data.places[0] : place(picked.to);
     const fits = FITS(p, who), from = who && passport(who);
     return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, r: fits[0] || null, also: fits[1] || null,
-      depends: !!fits[0] && !fits[0].only, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
+      depends: !!fits[0] && !fits[0].only, via: p.via ? [p.via[6 + l], p.via[3]] : null, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
       blocked: example ? null : blockedOf(p, who, l),
       today: new Date().toISOString().slice(0, 10) };
   }
@@ -327,12 +338,13 @@
     try { to.showPicker && to.showPicker(); } catch { /* the list opens on the next press */ }
   }
   for (const card of cards) {
-    card.querySelector("[data-from]").addEventListener("change", e => { picked.from = e.target.value; drawAll(!!picked.to); if (picked.to) track("visa_pick", { to: picked.to, from: picked.from || null, how: "passport" }); });
+    card.querySelector("[data-from]").addEventListener("change", e => { picked.from = e.target.value; try { localStorage.setItem("pl-passport", picked.from); } catch { /* remembered next time only where storage works */ } drawAll(!!picked.to); if (picked.to) track("visa_pick", { to: picked.to, from: picked.from || null, how: "passport" }); });
     card.querySelector("[data-to]").addEventListener("change", e => { const c = e.target.value; if (!c) { picked.to = ""; drawAll(); return; } choose(c, "search"); show(card); });
     card.querySelector("[data-pill]").addEventListener("submit", e => { e.preventDefault(); if (picked.to) show(card, true); else askWhere(card); });
     const out = card.querySelector("[data-out]");
-    out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; });
+    out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; if (e.target.name === "org") ngo.org = e.target.value; });
     out.addEventListener("change", e => {
+      if (e.target.name === "ngo") { ngo.on = e.target.checked; track("visa_ngo", { on: ngo.on }); drawAll(); const x = card.querySelector("[data-out] input[name=org]"); if (x) x.focus({ preventScroll: true }); return; }
       if (e.target.name !== "tier") return;
       tier = e.target.value;
       for (const c of cards) {
@@ -395,9 +407,10 @@
     if (!v.from) { say(W.need_from, true); card.querySelector("[data-from]").focus({ preventScroll: true }); return false; }
     busy(true); say(W.paying);
     const k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
+    if (ngo.on && ngo.org.trim().length < 2) { say(W.ngo_org, true); const x = f.querySelector("input[name=org]"); if (x) x.focus(); busy(false); return false; }
     try {
       const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en" }) });
+        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org: ngo.org.trim() } : {}) }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k) }); location.assign(j.url); return true; }
       say((+card.dataset.l && j.error && j.error.message_zh) || (j.error && j.error.message) || W.err, true);
@@ -435,6 +448,8 @@
     if (!box || !VISA_API || typeof fetch !== "function") return;
     const v = view(card);
     if (!v.from || v.blocked) return;
+    // the nonprofit rate goes through the button to Stripe's page, where the organization named is on the order
+    if (ngo.on) { box.hidden = true; return; }
     const lang = +card.dataset.l ? "zh" : "en", k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
     const body = { to: v.to.code, route, from: v.from.code, tier: k, lang }, key = [v.to.code, v.from.code, route, k, lang].join(" ");
     const mine = card.dataset.xp = key;
@@ -482,7 +497,9 @@
     const q = new URLSearchParams(location.search), up = s => String(s || "").toUpperCase();
     const has = (sel, code) => !!code && [...cards[0].querySelector(sel).options].some(o => o.value === code);
     const guess = zhNow() ? "CN" : up((navigator.language || "").split("-")[1]);
-    picked.from = has("[data-from]", up(q.get("from"))) ? up(q.get("from")) : has("[data-from]", guess) ? guess : "";
+    // the passport chosen on an earlier visit comes before the browser's guess (one tap less for a returning traveller)
+    let kept = ""; try { kept = up(localStorage.getItem("pl-passport")); } catch { /* private window: the guess */ }
+    picked.from = has("[data-from]", up(q.get("from"))) ? up(q.get("from")) : has("[data-from]", kept) ? kept : has("[data-from]", guess) ? guess : "";
     const linked = has("[data-to]", up(q.get("to"))) ? up(q.get("to")) : "";
     for (const c of cards) c.querySelector("[data-from]").value = picked.from;
     fetch("/data/visas.json").then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(d => {

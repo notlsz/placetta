@@ -519,3 +519,9 @@ html[lang^="zh"] .vp-l [role=option]{font-family:var(--zh)}
   html.vp-lock,html.vp-lock body{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.vp-c{transition:none}}
+
+/* the nonprofit rate (site/visas.js BUY): a quiet line above the pay button, the organization's name when ticked */
+.gv .vz-ngo { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--fg2); cursor: pointer; }
+.gv .vz-ngo input { margin: 2px 0 0; flex: none; width: 16px; height: 16px; accent-color: currentColor; }
+.gv .vz-ngo-org { display: block; width: 100%; box-sizing: border-box; min-height: 44px; margin: 0 0 6px; padding: 0 12px; border: 1px solid rgba(0,0,0,.18); border-radius: 10px; font: inherit; font-size: 15px; background: transparent; color: inherit; }
+.gv .vz-ngo-n { margin: 0 0 10px; font-size: 12px; line-height: 17px; color: var(--fg2); }

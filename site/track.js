@@ -1,0 +1,85 @@
+/* Where visitors engage and where they leave (the founder, 2026-12-21: "track and know exactly where users are clicking
+   off, engaging with, drop off"). First-party: every page sends its own events to Placetta's database
+   (supabase/functions/events, table site_events), so the funnel can be read without any outside analytics account.
+
+   What is sent, in batches, never more than every few seconds: the page view (path, referrer's host, utm tags, language,
+   screen width), each click on a link or button (its data-track name, else its link path or its first words), how far
+   the page was read (25, 50, 75 and 100 percent), the page's own events (everything the page puts on window.dataLayer,
+   the visa picks, the plan form's steps and abandons, the price clicks), and on leaving: the time on the page, the
+   deepest scroll and the last thing done. No cookie, no IP address, no form contents: a random id kept for the tab's
+   session only. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on. */
+(function () {
+  try { if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return; } catch (e) { return; }
+  if (window.__plTrack) return; window.__plTrack = 1;
+  var URL_ = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/events";
+  var sid = "", n = 0, q = [], t0 = Date.now(), deep = 0, last = "view", timer = 0, left = false;
+  try { sid = sessionStorage.getItem("pl-sid") || ""; } catch (e) {}
+  if (!sid) { sid = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2)).replace(/[^a-z0-9-]/gi, "").slice(0, 36); try { sessionStorage.setItem("pl-sid", sid); } catch (e) {} }
+  var cut = function (s, k) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim().slice(0, k); };
+  var lang = function () { return (document.documentElement.lang || "").slice(0, 8); };
+  function flush(beacon) {
+    clearTimeout(timer); timer = 0;
+    if (!q.length) return;
+    var body = JSON.stringify({ s: sid, p: location.pathname.slice(0, 200), e: q.splice(0, 40) });
+    try {
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: "text/plain" }))) return;
+      fetch(URL_, { method: "POST", keepalive: true, headers: { "content-type": "text/plain" }, body: body }).catch(function () {});
+    } catch (e) {}
+    if (q.length) flush(beacon);
+  }
+  // one event: a name, a short label and a few plain fields; at most 300 a page
+  function add(name, label, data) {
+    if (n++ > 300) return;
+    var e = { n: cut(name, 48), t: Date.now() - t0 };
+    if (label) e.l = cut(label, 120);
+    if (data) { var d = {}, k = 0; for (var key in data) { if (k++ > 8) break; var v = data[key]; if (v == null || typeof v === "object") continue; d[cut(key, 24)] = typeof v === "number" || typeof v === "boolean" ? v : cut(v, 80); } e.d = d; }
+    q.push(e); if (name !== "scroll") last = name + (label ? ":" + cut(label, 40) : "");
+    if (!timer) timer = setTimeout(flush, 4000);
+  }
+  window.plTrack = add;
+
+  // the visit
+  var ref = ""; try { ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, "") : ""; } catch (e) {}
+  if (ref === location.hostname.replace(/^www\./, "")) ref = "";
+  var qs = new URLSearchParams(location.search), utm = {};
+  ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "ref"].forEach(function (k) { if (qs.get(k)) utm[k.replace("utm_", "")] = qs.get(k); });
+  utm.ref_host = ref; utm.lang = lang(); utm.w = Math.round(innerWidth / 100) * 100; utm.title = document.title;
+  add("view", "", utm);
+
+  // the page's own events: whatever it puts on dataLayer, as it does now and from here on
+  var dl = window.dataLayer = window.dataLayer || [];
+  var take = function (x) { if (x && typeof x === "object" && !Array.isArray(x) && typeof x.event === "string" && !/^gtm\./.test(x.event)) { var c = {}; for (var k in x) if (k !== "event" && k !== "ts") c[k] = x[k]; add(x.event, "", c); } };
+  for (var i = 0; i < dl.length; i++) take(dl[i]);
+  var push = dl.push; dl.push = function () { for (var j = 0; j < arguments.length; j++) take(arguments[j]); return push.apply(dl, arguments); };
+
+  // every click on something clickable: its tracking name, else where it goes, else its words
+  document.addEventListener("click", function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest("a,button,[role=button],[data-track],summary,label,select") : null;
+    if (!el) return;
+    var name = el.getAttribute("data-track") || el.getAttribute("data-sec") || "";
+    var href = el.tagName === "A" ? el.getAttribute("href") || "" : "";
+    var words = cut(el.getAttribute("aria-label") || el.textContent, 60);
+    var out = /^https?:/.test(href) && href.indexOf(location.host) < 0;
+    add(out ? "click_out" : "click", name || href || words, { tag: el.tagName.toLowerCase(), words: words, sec: (el.closest("section[id],[data-block],main,footer,header,nav") || {}).id || "" });
+  }, { capture: true, passive: true });
+
+  // how far it was read
+  var marks = [25, 50, 75, 100], sTick = 0;
+  addEventListener("scroll", function () {
+    if (sTick) return; sTick = requestAnimationFrame(function () {
+      sTick = 0;
+      var h = document.documentElement.scrollHeight - innerHeight, pct = h > 0 ? Math.round(scrollY / h * 100) : 100;
+      if (pct > deep) deep = pct;
+      while (marks.length && deep >= marks[0]) add("scroll", "", { pct: marks.shift() });
+    });
+  }, { passive: true });
+
+  // the fields a visitor starts and leaves (the field's name only, never what was typed)
+  var touched = {};
+  document.addEventListener("focusin", function (ev) { var f = ev.target; if (f && /^(INPUT|SELECT|TEXTAREA)$/.test(f.tagName) && f.type !== "hidden") { var k = cut(f.name || f.id || f.type, 40); if (!touched[k]) { touched[k] = 1; add("field", k); } } }, true);
+
+  // leaving: how long, how deep, and the last thing done before going
+  function bye() { if (left) return; left = true; add("leave", last, { secs: Math.round((Date.now() - t0) / 1000), deep: deep, fields: Object.keys(touched).length }); flush(true); }
+  addEventListener("pagehide", bye);
+  document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") { add("hidden", last, { secs: Math.round((Date.now() - t0) / 1000), deep: deep }); flush(true); } });
+})();

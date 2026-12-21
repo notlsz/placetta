@@ -530,3 +530,13 @@ $199 (an invitation or itinerary and more documents); India's, Vietnam's, Türki
 $39 and $69 (short forms bought in volume). The checkout checks a paid session against its kind and destination; one
 from before per-destination prices is checked against the old flat price of its speed. The government's fee is never
 in Placetta's price and is named beside it.
+
+## Every country and territory, and the nonprofit rate (2026-12-21)
+
+- Destinations are every ISO 3166 place and Kosovo (251): the passports' countries plus `src/visas/territories.ts`.
+  A territory names whose rule applies (`of`) and is checked when ordered; Guam, Puerto Rico, the Virgin Islands, the
+  Northern Marianas and the Minor Outlying Islands are held like the United States (federal entry). Vatican City is
+  entered only through Rome, so it offers Italy's routes, with Bulgaria's foreign ministry page as the source (`VIA`).
+- The nonprofit rate: 25% off Placetta's fee (`NGO_OFF`, never the government's) for staff of a nonprofit, NGO or
+  humanitarian organization, named at checkout. The team confirms it before preparing; refund in full when it can't.
+  The checkout charges the discounted amount and the webhook refuses any other.

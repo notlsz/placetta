@@ -81,7 +81,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const p = await open(1280, 800);
   const m = await p.evaluate((a) => ({ from: document.querySelector(a + " [data-from]").options.length, to: document.querySelector(a + " [data-to]").options.length, name: document.querySelector(a + " .vz-name").innerText, fromV: document.querySelector(a + " [data-from]").value,
     h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: [...document.querySelectorAll(".snav nav > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.className).join(",") }), p.art);
-  ok(m.from === 218 && m.to === m.from, "the search lists every passport and every country on earth as a destination", JSON.stringify(m));
+  // destinations: every passport's country and the territories no passport list has (src/visas/territories.ts), 249 ISO places and Kosovo
+  ok(m.from === 218 && m.to === 251, "the search lists every passport, and every country and territory on earth as a destination", JSON.stringify(m));
   ok(m.name === "Vietnam e-Visa" && /SEEN AT SOURCE \d+ [A-Z]{3} 20\d\d/i.test(m.stamp), "the page opens on an example with its stamp", m.name + " | " + m.stamp);
   ok(m.fromV === "US", "an English (United States) browser opens on that passport", m.fromV);
   ok(m.h1 === 1 && m.nav === "dd", "one heading, and the business links are out of the header: only the Visas menu stays", m.nav);
@@ -100,7 +101,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.click(p.art + ' .vz-all [data-pick="KE"]'); await p.waitForTimeout(900);
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
   // a route Odelia prepares for a fee: two speeds, the day it is ready, the price itemized, one button, nothing to type
-  const ke = await p.evaluate((a) => { const f = document.querySelector(a + " [data-out] form[data-visa-buy]"); return f && { tiers: f.querySelectorAll("input[name=tier]").length, typed: f.querySelectorAll("input:not([type=radio]),select,textarea").length, us: f.querySelector(".vz-price dd").textContent, due: f.querySelector("[data-p-due]").textContent, btn: f.querySelector(".vz-pay").textContent, ready: f.querySelector(".vz-get b").textContent, by: [...f.querySelectorAll(".vz-tier-w")].map((x) => x.textContent) }; }, p.art);
+  const ke = await p.evaluate((a) => { const f = document.querySelector(a + " [data-out] form[data-visa-buy]"); return f && { tiers: f.querySelectorAll("input[name=tier]").length, typed: f.querySelectorAll("input:not([type=radio]):not([name=ngo]),select,textarea").length, us: f.querySelector(".vz-price dd").textContent, due: f.querySelector("[data-p-due]").textContent, btn: f.querySelector(".vz-pay").textContent, ready: f.querySelector(".vz-get b").textContent, by: [...f.querySelectorAll(".vz-tier-w")].map((x) => x.textContent) }; }, p.art);
   ok(ke && ke.tiers === 2 && ke.us === "$29" && ke.due === "$29" && ke.btn === "Pay $29", "a route Odelia prepares (Kenya's ETA, a travel authorization: $29) shows two speeds, the price itemized and one button that says the amount", JSON.stringify(ke));
   ok(ke && ke.typed === 0, "paying asks for nothing typed: no email, no date, no account", JSON.stringify(ke));
   ok(ke && /^Ready by (Mon|Tues|Wednes|Thurs|Fri)day, [A-Z][a-z]+ \d{1,2}$/.test(ke.ready) && ke.by.every((x) => /^Ready (Mon|Tue|Wed|Thu|Fri), [A-Z][a-z]{2} \d{1,2}$/.test(x)) && ke.by[0] !== ke.by[1], "it names the business day it will be ready, at each speed", JSON.stringify(ke));
@@ -127,7 +128,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(/China–Thailand/.test(await txt(p, ".vz-name")), "the same place with a Chinese passport: the route written for it", await txt(p, ".vz-name"));
   await p.selectOption(p.art + " [data-from]", "MO").catch(() => {}); 
   ok(p.errs.length === 0, "no script error, and nothing the Content-Security-Policy refuses", p.errs.join(" | "));
-  const mine = p.missing.filter((u) => !/^\/(_vercel|i18n|i18n-api|app\/region\.json|locale)/.test(u));
+  const mine = p.missing.filter((u) => !/^\/(_vercel|i18n|i18n-api|app\/region\.json|locale|functions\/v1\/events)/.test(u));
   ok(mine.length === 0, "every file the page asks for is there (but the host's own)", [...new Set(p.missing)].join(" "));
   await p.context().close();
 }
