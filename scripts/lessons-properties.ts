@@ -9,7 +9,8 @@
    A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
-import { confirmFact, factToStore } from "../src/storeContact";
+import { confirmFact, factToStore, lineAnswer } from "../src/storeContact";
+import { autopilotCheck } from "../src/autopilot";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
 import { keptOut, redact, redactValue, scrub, secretNumber } from "../src/guard";
@@ -5950,6 +5951,26 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("a fact's phone or hours: a label with a store's name or street reaches that store of several",
     [["Flushing phone", "fl"], ["Roosevelt Avenue phone number", "fl"], ["San José phone", "sj"], ["First Street store phone", "sj"], ["Phone for the San Jose location", "sj"]] as [string, string][],
     ([l, id]) => factToStore(ws([fl, sj]), l, "(718) 555-0142").store?.id === id || `${l}: not ${id}`);
+}
+
+/* 2026-12-21: Autopilot stopped only on the line check's errors, and a premises line naming another street is a warning,
+   so that filing could go alone. Whatever the premises line is called and however the address is written, Autopilot waits
+   exactly when it names another place than the store's, until the owner keeps it or takes the store's. */
+{
+  const B2 = (x: string) => ({ en: x, zh: x }), HOME = "9750 Bellaire Blvd, Ste 2, Houston, TX 77036";
+  const here = [HOME, "9750 Bellaire Boulevard, Houston, TX", "Suite 2, 9750 Bellaire Blvd, Houston 77036", "", "Houston, TX"], away = ["1200 Westheimer Rd, Houston, TX 77006", "9750 Westheimer Rd, Houston, TX 77036", "9750 Main St, Bellaire, TX 77036", "9752 Bellaire Blvd, Houston, TX 77036", "9750 Bellaire Blvd, Houston, TX 77099"];
+  const make = (label: string, value: string) => {
+    const app = { id: "a", name: B2("A"), agency: B2("City"), level: "city", status: "ready", official: "hou-food-dealer", fees: [], est: B2("1 week"), source: { label: "", url: "" }, checklist: [], fields: [{ id: "x", label: B2(label), value }] };
+    const card = { id: "c", kind: "file", app: "a", title: B2("File"), does: [], action: B2("File") };
+    return { business: B2("Tea"), facts: [], locations: [], deadlines: [], docs: [], closed: [], audit: [], approvals: [card], apps: [app], stores: [{ id: "h", name: B2("Bellaire"), address: HOME, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["a"] }] } as never as Workspace;
+  };
+  const waits = (w: Workspace) => autopilotCheck(w, w.approvals[0], { now: "2026-12-21T12:00:00.000Z" }).needs.some(n => /Choose which on the form/.test(n.why.en));
+  const cases = ["Business address", "Premises address (street number and name, city, ZIP code)", "Line 4: Establishment address, city, ZIP and county", "Mailing address", "Principal office street address"].flatMap(l => [...here.map(v => [l, v, false]), ...away.map(v => [l, v, !/Mailing|Principal/.test(l)])] as [string, string, boolean][]);
+  forEvery("a premises line that names another place: Autopilot waits, and only then", cases, ([l, v, want]) => {
+    const w = make(l, v);
+    if (waits(w) !== want) return `${l}: ${v}: ${want ? "went alone" : "waited"}`;
+    return !want || (["use", "keep"] as const).every(c => { const r = lineAnswer(w, "a", "x", c); return r.ok && !waits(r.ws); }) || `${l}: ${v}: still waits after an answer`;
+  });
 }
 
 /* 2026-12-21: a confirmed move changed the store and left its open state and federal applications on the old address, and

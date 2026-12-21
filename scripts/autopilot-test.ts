@@ -9,6 +9,7 @@ import SIGN from "../src/forms/filingSign.json";
 import { proofSeen } from "../src/plan/ask";
 import { BILLED_LATER, billLaterNote } from "../src/forms/billLater";
 import { controlsBrief, runMode, setAutonomy, withControls, AUTONOMY, DIAL, handsOff } from "../src/autonomy";
+import { lineAnswer } from "../src/storeContact";
 import { weekDone, weekDoneUpdate, weekLines } from "../src/weekDone";
 import { formById } from "../src/forms/registry";
 import { SAMPLE_WS } from "../src/sample";
@@ -85,6 +86,15 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
   ok(c0.team.length === 1, "and the team's first-filings check is the team's touch, not the owner's");
   const again = ws([food({ renewalOf: "food-1" })]), cAgain = autopilotCheck(again, again.approvals[0], { now: NOW });
   ok(!cAgain.ok && cAgain.needs.some(n => n.kind === "check" && /nothing on file shows .* takes a renewal/.test(n.why.en)), "a renewal on a form that isn't shown to take one waits for the owner: sent alone, it would be a second licence", cAgain.needs);
+  // a premises line that names another place than the store (docs/AUTONOMY.md item 87): only a warning before, so it went alone
+  {
+    const at = (address: string, more = {}): Workspace => ({ ...ws([food()], grant({ scope: { stores: ["hou"], agencies: [FOOD.agency.en], forms: ["hou-food-dealer"] } })), stores: [{ id: "hou", name: same("Bellaire"), address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["food"], ...more }] as unknown as Workspace["stores"] });
+    const run = (w: Workspace) => autopilotCheck(w, w.approvals[0], { now: NOW });
+    const same0 = run(at("9750 Bellaire Blvd, Houston, TX 77036")), far = at("1200 Westheimer Rd, Houston, TX 77006"), c = run(far);
+    ok(same0.ok, "the store's own address on the form: it goes alone", same0.needs);
+    ok(!c.ok && c.needs.some(n => n.kind === "check" && /says 9750 Bellaire Blvd.*Bellaire is at 1200 Westheimer Rd/.test(n.why.en) && /Choose which on the form/.test(n.why.en)), "another place on it: it waits for the owner to choose on the form", c.needs);
+    ok(run(lineAnswer(far, "food", "core-address", "keep").ws).ok && run(lineAnswer(far, "food", "core-address", "use").ws).ok, "and either answer, Keep or Use the store's address, lets it go alone");
+  }
   const dial = (w: Workspace) => ({ ...w, controls: { ...(w.controls ?? {}), autonomy: "usual" as const } });
   ok(!autopilotCheck(dial(w0), w0.approvals[0], { now: NOW }).ok, "with the dial on Ask me each time, nothing goes alone");
   const wrongAgency = ws([food({ agency: B("California Secretary of State", "加州州务卿") })]);

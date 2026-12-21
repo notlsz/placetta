@@ -1,4 +1,5 @@
 import { cleanPlaceName } from "./appWords";
+import type { Bi } from "./bi";
 import type { Workspace } from "./model";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
@@ -99,7 +100,7 @@ export function placeFacts(w: Pick<Workspace, "stores" | "apps">, places: PlaceR
     const store = { id: st.id, name: st.name.en };
     // the address: the store record, then each address line on its applications
     const affects = (w.apps ?? []).filter(a => (st.apps ?? []).includes(a.id)).flatMap(a => (a.fields ?? [])
-      .filter(f => (ADDRESS_LINE.test(f.label.en) || ADDRESS_LINE.test(f.id)) && /\d/.test(f.value) && samePlace(f.value, full) === false && !!addrCore(f.value).num)
+      .filter(f => (ADDRESS_LINE.test(f.label.en) || ADDRESS_LINE.test(f.id)) && !NOT_PLACE.test(f.label.en) && !NOT_THIS_STORE.test(f.label.en) && /\d/.test(f.value) && samePlace(f.value, full) === false && !!addrCore(f.value).num)
       .map(f => ({ application: a.id, name: a.name.en, line: f.label.en, says: f.value.slice(0, 160) })));
     // the same town: the app's ZIP is the record's, or (with no ZIP on one side) the record names the app's city and state
     const recZip = addrCore(st.address).zip, rk = ` ${addrKey(st.address)} `;
@@ -146,9 +147,52 @@ export const HOURS_LINE = /hours of operation|operating hours|business hours|ope
 export const NOT_STORE_HOURS = /\b(employee|staff|work(ing)? hours|delivery|construction|loading)\b/i;
 /** A line that asks where the store is (the business's own premises), not a mailing, home or agent's address. */
 export const PLACE_LINE = /\b(business|physical|street|premises|location|store|site|establishment|facility)\b.*\baddress\b|\baddress\b.*\b(business|physical|premises|location|store|site|establishment|facility)\b|^(line [\w.-]+:\s*)?address$|经营地址|营业地址/i;
-export const NOT_PLACE = /mailing|agent|registered office|home|residen|books|records|owner|billing|previous|prior/i;
+export const NOT_PLACE = new RegExp("mailing|agent|registered office|home|residen|books|records|owner|billing|previous|prior"
+  // people, banks and other places the agencies' forms ask about ("Managers, one per line: 'name, business address'"), a
+  // question about an address, and an email, web or phone line (2026-12-21, read across the library's own lines)
+  + "|attorney|\\bmanagers?\\b|\\bpersons?\\b|\\bbank\\b|transferor|assessor|secondary|one per line|\\beach\\b|\\bother\\b|\\bproof\\b|floor plan|\\?|^[^,;]*\\b(e-?mail|web ?site|phone)\\b", "i");
+/** A premises line that asks for more than the address (a name, a phone, a legal description beside it): the address
+ *  alone would leave the rest out, so it's never put there for the owner. "Street number and name" is only an address. */
+export const MORE_THAN_PLACE = (label: string) => /\bname\b|phone|e-?mail|signed|legal description/i.test(label.replace(/\bnumbers? (and|&) (street )?name\b/gi, ""));
 /** Applications still being put together: a line is filled there, never on one filed, approved or waiting for approval. */
 export const OPEN = new Set(["draft", "needs", "todo", "waiting"]);
+
+/** A premises line that names an office, a kitchen or a plant of its own, which needn't be the store's. */
+const NOT_THIS_STORE = /principal|\boffice\b|head ?quarters?|corporate|commissary|warehouse|storage|supplier|manufactur|landlord|contractor/i;
+/** A line that asks where this store is, and nothing else's place. */
+export const storeLine = (f: { id: string; label: { en: string } }) => (f.id === "premises" || PLACE_LINE.test(f.label.en)) && !NOT_PLACE.test(f.label.en) && !NOT_THIS_STORE.test(f.label.en);
+export type AwayLine = { application: string; field: string; line: string; says: string; store: { id: string; name: Bi; address: string };
+  /** the line asks for the address and nothing more, so the store's can take its place in one tap */
+  whole: boolean;
+  /** open: still being put together; ready: waiting for the owner's approval; filed: with the agency, or approved */
+  at: "open" | "ready" | "filed" };
+/** The key of a form line the owner kept as it is: this application, the place it says, against this store address, so a
+ *  new address on either side is raised again. */
+export const awayKey = (app: string, says: string, address: string) => `line:${app}:${addrKey(says).slice(0, 80)}:${addrKey(address).slice(0, 80)}`;
+/** Each line of a store's application that asks where the store is and names another place than the store's record
+ *  (docs/AUTONOMY.md item 87, 2026-12-21), one per place. Only a full reading counts: a street number and a street on
+ *  both sides, and the store's own number and street nowhere in the line; "4128 Main St" for "41-28 Main St",
+ *  or a suite written first, is the same place. A mailing, home, landlord's or head office line is never one. Pure. */
+export function awayLines(w: Pick<Workspace, "stores" | "apps">, only?: string): AwayLine[] {
+  const out: AwayLine[] = [];
+  for (const s of w.stores ?? []) {
+    const home = addrCore(s.address), flat = (t: string) => t.replace(/-/g, "");
+    if (!home.num || !home.street) continue;
+    for (const a of w.apps ?? []) {
+      if (a.yours || (only && a.id !== only) || !(s.apps ?? []).includes(a.id)) continue;
+      const seen = new Set<string>();
+      for (const f of a.fields ?? []) {
+        const label = f.label.en, v = f.value ?? "", c = addrCore(v), key = awayKey(a.id, v, s.address);
+        if (!storeLine(f) || !c.num || !/[a-z]{2}|^[a-z]$/.test(c.street)) continue;   // "718 555 0100" is a phone
+        const here = new RegExp(`(^| )${flat(home.num)} ([nsew] )?${flat(home.street)}( |$)`).test(flat(addrKey(v))) && (!home.zip || !c.zip || home.zip === c.zip);
+        if (here || seen.has(key) || (s.addressApp && samePlace(v, s.addressApp.value)) || (s.contactKept ?? []).includes(key)) continue;
+        seen.add(key);
+        out.push({ application: a.id, field: f.id, line: label.replace(/^line [\w.-]+:\s*/i, ""), says: v, store: { id: s.id, name: s.name, address: s.address }, whole: !MORE_THAN_PLACE(label), at: OPEN.has(a.status) ? "open" : a.status === "ready" ? "ready" : "filed" });
+      }
+    }
+  }
+  return out;
+}
 
 export type Filled = { store: string; what: "phone" | "hours" | "live music" | "line"; application?: string; line?: string; value: string; source: string };
 
@@ -225,7 +269,7 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
       };
       if (PHONE_LINE.test(label) && !NOT_STORE_PHONE.test(label)) return take("store_phone", st.phone) ?? f;
       if (HOURS_LINE.test(label) && !NOT_STORE_HOURS.test(label)) return take("store_hours", st.hours) ?? f;
-      if (PLACE_LINE.test(label) && !NOT_PLACE.test(label)) return take("store_address", st.address) ?? f;
+      if (PLACE_LINE.test(label) && !NOT_PLACE.test(label) && !MORE_THAN_PLACE(label)) return take("store_address", st.address) ?? f;
       return f;
     });
     return changed ? { ...a, fields } : a;
@@ -262,7 +306,17 @@ export function companyFacts(w: Pick<Workspace, "entities">, c: CompanyRecord): 
 /** One line for Odelia per fact that needs a person: what the app says, what the record says, with the quote. Given the
  *  workspace, a phone or hours already on the store's page with Use this and Keep (placeFills, item 79) is said once as
  *  there, not asked, and one the owner kept the record over is left out. */
-export function factLines(facts: Fact[], w?: Pick<Workspace, "stores">): string[] {
+export function factLines(facts: Fact[], w?: Pick<Workspace, "stores"> & Partial<Pick<Workspace, "apps">>): string[] {
+  // a form line that names another place is on the form itself, with Use the store's address and Keep (awayLines, item
+  // 87): said once as there, never asked. That one reading decides, so one kept, or the same place, isn't said at all
+  const away = w?.apps ? awayLines({ stores: w.stores, apps: w.apps }) : [];
+  if (w?.apps) facts = facts.map(f => {
+    if (f.kind !== "store_address" || !f.affects?.length) return f;
+    const { affects, ...rest } = f, left = affects.filter(x => !storeLine({ id: "", label: { en: x.line } }));
+    return left.length ? { ...rest, affects: left } : f.record ? rest : { ...rest, status: "matches" as const };
+  });
+  const read = new Set(facts.map(f => f.store?.id)), named = (id: string) => w?.apps?.find(a => a.id === id)?.name.en ?? id;
+  const onForm = away.filter(l => read.has(l.store.id)).map(l => `${named(l.application)}, "${l.line}": ${l.says.slice(0, 160)}`);
   const storeOf = (f: Fact) => (w?.stores ?? []).find(s => s.id === f.store?.id);
   const what = (f: Fact) => (f.kind === "store_phone" ? "phone" : f.kind === "store_hours" ? "hours" : f.kind === "store_address" ? "address" : null);
   // an address the owner kept the record over is left out only when no form line says a third thing (those stay asked)
@@ -272,7 +326,8 @@ export function factLines(facts: Fact[], w?: Pick<Workspace, "stores">): string[
   const onPage = (f: Fact) => { const p = f.kind === "store_phone" ? storeOf(f)?.phoneApp : f.kind === "store_hours" ? storeOf(f)?.hoursApp : f.kind === "store_address" ? storeOf(f)?.addressApp : undefined; return !!p && p.value === f.value && p.source === f.source; };
   facts = facts.filter(f => (f as { keptRecord?: boolean }).keptRecord || !kept(f));
   // a phone or hours the record had no place for is filled by placeFills, not asked
-  return facts.filter(f => f.status !== "matches" && !(f.status === "fill" && (f.kind === "store_phone" || f.kind === "store_hours" || f.kind === "store_shows"))).slice(0, 20).map(f => {
+  const tail = onForm.length ? [`These application lines name another place than their store: ${onForm.slice(0, 10).join("; ")}. Each is already marked on its form, with the store's address and Keep: don't ask in the chat. Say once, in a short clause, that it's waiting there. If they answer you anyway and want the store's, put it on with fill_fields; if the form is right, they tap Keep there.`] : [];
+  return [...facts.filter(f => f.status !== "matches" && !(f.status === "fill" && (f.kind === "store_phone" || f.kind === "store_hours" || f.kind === "store_shows"))).slice(0, 20).map(f => {
     const where = f.store ? ` (${f.store.name})` : "";
     if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours") && onPage(f)) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". This is already on the store's page under its ${f.kind === "store_phone" ? "phone" : "hours"}, with Use this and Keep: don't ask in the chat. Say once, in a short clause, that it's waiting there; if they answer you anyway, set the one they choose with update_store's ${f.kind === "store_phone" ? "phone" : "hours"}.`;
     if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours")) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". Ask which is right; the record stays as it is until they say, then set the one they choose with update_store's ${f.kind === "store_phone" ? "phone" : "hours"} (it reaches every open form's line too).`;
@@ -282,5 +337,5 @@ export function factLines(facts: Fact[], w?: Pick<Workspace, "stores">): string[
     if (f.status === "check" && f.kind === "store_address") return `${f.source} lists ${f.store?.name ?? "a store"} at ${f.value}${f.record ? `, the store record says ${f.record}` : ""}${f.affects?.length ? `; these application lines say something else: ${f.affects.map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}` : ""}. Quote: "${f.quote}". Ask which is right before anything is filed; a license must carry the store's real address.`;
     if (f.status === "check" && f.kind === "legal_name") return `${f.source} names the company ${f.value}; the entity on file is ${f.record}. Quote: "${f.quote}". Ask which is the legal name on the formation documents before filing under either.`;
     return `${f.source}${where}: ${f.kind.replace("store_", "")} ${f.value} isn't in Placetta's record yet. Quote: "${f.quote}". Offer to add it.`;
-  });
+  }), ...tail];
 }
