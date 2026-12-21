@@ -309,10 +309,10 @@ item in a row on one axis, one focus per screen).
     only where a permit or a form counts them (src/replicate.ts asksSeats); the city's place of assembly permit shows in
     the plan as the count is typed and is a step when the store opens or the form is saved, every form line that asks
     for seats takes the count, and replicate_store takes "90 seats each". Remainder, now items 100 to 102.)
-91. A store named by a place its address doesn't spell: "Queens phone" for a store in Flushing, or "法拉盛电话" for one
-    recorded in English, is kept as a fact with a hint to use update_store (factStores, src/storeContact.ts). Read the
-    borough or city through the places the library already knows in both languages (src/geo, placesOf), so it lands on
-    that store when only one store is there.
+91. (Done 2026-12-21 21:00 UTC: a phone or hours remembered by the borough, city or state the store is in, in English or
+    Chinese ("Queens phone", "NYC hours", "Texas phone", 法拉盛电话, 皇后區營業時間), lands on that store when it is the
+    only one there, and asks which of those when two are (src/geo/storePlace.ts, factStores); a Never on "the Queens
+    store" covers the Flushing one. Remainder, now items 103 and 104.)
 92. The store a job is for: when Odelia splits work by store (x.child.store in src/live.ts), a phone, hours or seats
     learned in one store's job still needs its store said. Take the job's own store when nothing names another, so a
     job for one store never hands back "which store?".
@@ -353,6 +353,14 @@ item in a row on one axis, one focus per screen).
 102. Phone and hours on the same one form: a copied store's phone is always its own and its hours often are, and both
     are asked by most health permits. Take them on the Details form where a form of that store asks, optional as seats
     are, through contactSet, unless a connected app has that location already.
+103. A Never on a store by place beyond changing it: "Never file anything for the Queens store" is read against the
+    application's and agency's words (targetsOf, src/autonomy.ts), not the store the application is for, so a borough or
+    a Chinese name stops nothing there. Read the application's store through factStores for every deny rule that names a
+    place, so the Never is as wide as the owner meant (it only ever stops more).
+104. A neighborhood the address doesn't spell, and other languages: "Tribeca phone" for "88 Mott St, New York, NY 10013"
+    needs a ZIP to neighborhood table the library doesn't hold (hoods.ts lists names, not ZIPs), and "teléfono de Queens"
+    or "Queens 전화" isn't read as a phone at all (factContactWhat reads English and Chinese). Add the words for phone and
+    hours in the languages Placetta speaks (site/locale.js), and a neighborhood only where a public ZIP list says it.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -510,6 +518,21 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-21 21:00 UTC (Dec 21 4pm, Eastern), autonomy builder: a store named by a place its address doesn't spell
+  (item 91; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the
+  founder, a key or a page that opens). Before, "remember the Queens store's number is ..." for a store recorded as
+  Flushing, NY, or 法拉盛电话 for one recorded in English, was saved as a fact no store held, with a hint to call
+  update_store, and with several stores she asked which (1 question and 2 calls, the number typed again on each form
+  that asks). Now the borough (by the city written, or the ZIP code, and neither where the two disagree), New York City,
+  the state and the city's Chinese name read from the address put it on that store and its open forms in the same call
+  (0 questions, 1 call); two stores there are the only ones she asks between; "Queens landlord", "Queens Blvd", "Queens
+  Village", "West Virginia", "New York State" and a person's name (Virginia, Georgia) name no store. Traditional
+  characters are read too (電話, 營業時間 were not read as a phone or hours at all). Fixed on the way: a Never on "the
+  Queens store" didn't stop a change to the Flushing one (lesson added). Tests: 15 in agent-test.ts and 2 properties
+  (96 and 30 cases) in test:lessons; the property caught 纽约市 read as the state, so a Buffalo store was named too,
+  fixed before shipping. No screen changed. No agency fact stated. agent-run 4.50 MB. Score 9.5: the account settles
+  itself from what the caller already said, as Sierra's and Decagon's agents do, and asks only between the ones that fit;
+  added items 103 and 104.
 - 2026-12-21 17:00 UTC (Dec 21 12pm, Eastern), autonomy builder: a store copied to a new place takes its seats on the one
   form it already asks (item 90; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88
   still wait on the founder, a key or a page that opens). Before, copying a restaurant to New York City or San Francisco

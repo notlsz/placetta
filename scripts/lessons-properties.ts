@@ -10,7 +10,7 @@
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
 import { PLACE_APPS, placesDue, placesOnto } from "../src/placesOnConnect";
-import { confirmFact, factToStore, lineAnswer } from "../src/storeContact";
+import { confirmFact, factStores, factToStore, lineAnswer } from "../src/storeContact";
 import { autopilotCheck } from "../src/autopilot";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
@@ -5952,6 +5952,27 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("a fact's phone or hours: a label with a store's name or street reaches that store of several",
     [["Flushing phone", "fl"], ["Roosevelt Avenue phone number", "fl"], ["San José phone", "sj"], ["First Street store phone", "sj"], ["Phone for the San Jose location", "sj"]] as [string, string][],
     ([l, id]) => factToStore(ws([fl, sj]), l, "(718) 555-0142").store?.id === id || `${l}: not ${id}`);
+}
+
+/* AUTONOMY item 91 (2026-12-21): a store is also named by the borough, city or state it is in, in English or Chinese. For
+   stores in many places: a place's name reaches exactly the stores there, never one elsewhere, and never when the words
+   go on to somebody or something else ("Queens landlord", "Queens Blvd", "West Virginia"). */
+{
+  const T = (x: string) => ({ en: x, zh: x });
+  const at: [string, string, string[]][] = [
+    ["fl", "136-20 Roosevelt Ave, Flushing, NY 11354", ["Queens", "NYC", "New York City", "法拉盛", "皇后区", "皇后區", "紐約市"]], ["bk", "5 5th Ave, Brooklyn, NY 11215", ["Brooklyn", "NYC", "New York City", "布鲁克林", "布魯克林", "紐約市"]],
+    ["mn", "88 Mott St, New York, NY 10013", ["Manhattan", "NYC", "New York City", "曼哈顿", "紐約市"]], ["bf", "1 Main St, Buffalo, NY 14201", ["Buffalo"]], ["sj", "1 N First St, San Jose, CA 95113", ["California", "加州", "圣何塞", "San Jose"]],
+    ["dl", "1200 Elm St, Dallas, TX 75202", ["Texas", "德州", "达拉斯", "達拉斯"]], ["rv", "1 West St, Richmond, VA 23220", ["Richmond"]], ["tk", "2-1-1 Dogenzaka, Shibuya, Tokyo, Japan", ["Tokyo", "东京", "東京"]],
+  ];
+  const stores = at.map(([id, address]) => ({ id, name: T(id.toUpperCase()), address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], phone: "+1 718-555-0100" }));
+  const w = { business: T("Lucky Leaf"), facts: [], apps: [], locations: [], deadlines: [], docs: [], approvals: [], closed: [], audit: [], stores } as never as Workspace;
+  const names = [...new Set(at.flatMap(x => x[2]))], zh = (n: string) => /[\u3400-\u9fff]/.test(n);
+  forEvery("a store named by the place it is in: exactly the stores there", names.flatMap(n => (zh(n) ? [`${n}电话`, `${n}店電話`] : [`${n} phone`, `the ${n} store's phone number`]).map(l => [n, l] as [string, string])), ([n, l]) => {
+    const got = factStores(w, l).stores.map(s => s.id).join(), want = at.filter(x => x[2].includes(n)).map(x => x[0]).join();
+    return got === want || `${l}: ${got || "none"}, not ${want}`;
+  });
+  forEvery("a place's name that goes on to something else names no store", [...names.flatMap(n => (zh(n) ? [`${n}房东电话`, `${n}大道电话`] : [`${n} landlord phone`, `${n} Blvd phone`, `${n} County phone`, `${n} Heights phone`])), "West Virginia phone", "Virginia phone", "Kansas City phone", "Bronx phone", "New York State phone", "布朗克斯电话"],
+    l => !factStores(w, l).stores.length || `${l}: ${factStores(w, l).stores.map(s => s.id)}`);
 }
 
 /* 2026-12-21: Autopilot stopped only on the line check's errors, and a premises line naming another street is a warning,

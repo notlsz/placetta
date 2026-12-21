@@ -4309,6 +4309,18 @@ async function contactByFactForStore() {
   }
   for (const label of ["Main phone", "Lucky Leaf phone", "Flushing store phone", "Main Street phone number"]) ok(factToStore(one, label, NEW).ws.stores![0].phone === NEW, `"${label}" is the one store's`);
   ok(factStores(two, "Astoria phone").stores.length === 0 && factStores(two, "First Street phone").stores[0]?.id === "sj" && !factStores(two, "Phone").names, "a street or a place names its store; a place with none names nobody");
+  // item 91: a store named by a place its address is in and doesn't spell, in English or Chinese
+  for (const label of ["Queens phone", "NYC store phone", "法拉盛电话", "法拉盛電話", "皇后区店电话", "纽约法拉盛店电话"]) {
+    const r = await go({ label, value: NEW }), c = callNamed(r, "remember")[0];
+    ok(c.ok && c.parsed?.on_store === "Flushing, Main St" && c.parsed?.ask === undefined && r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW && r.w.stores![1].phone === OLD && line(r.w, "sj-health") === OLD && r.w.facts.length === 1, `"${label}" is the Flushing store's, in one call`, c.parsed);
+  }
+  const hz = await go({ label: "皇后區營業時間", value: "MON-SUN 09:00-22:00" });
+  ok(hz.w.stores![0].hours === "MON-SUN 09:00-22:00" && hz.w.stores![1].hours === undefined, "and its hours, in Traditional characters");
+  const el = st("el", "Elmhurst", "82-10 Broadway, Elmhurst, NY 11373", [], OLD), q2 = await go({ label: "Queens phone", value: NEW }, { ...two, stores: [fl, sj, el] });
+  ok(q2.w.stores!.every(s => s.phone === OLD) && JSON.stringify(callNamed(q2, "remember")[0].parsed?.stores_not_changed) === JSON.stringify(["Flushing, Main St", "Elmhurst"]), "two stores in Queens: neither changes and she asks which of those two", callNamed(q2, "remember")[0].parsed);
+  for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);
+  ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "fl", phone: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "sj", phone: NEW }, two)
+    && ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "法拉盛" } as never, "remember", { label: "Queens phone", value: NEW }, two), "a Never on the Queens store covers the Flushing one, and no other");
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "Flushing phone", value: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "San Jose phone", value: NEW }, two),
     "a Never on changing the Flushing store stops this way in too, and only for that store");
 }

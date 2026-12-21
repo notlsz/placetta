@@ -3,7 +3,7 @@ import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
 import type { Approval, Workspace } from "./model";
-import { addressFact, factStore } from "./storeContact";
+import { addressFact, factStore, factStores } from "./storeContact";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
@@ -179,6 +179,9 @@ export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, un
   if (r.action !== actionOf(tool, input)) return false;
   const t = lc(r.target ?? "");
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
+  // a Never on "the Queens store" is on the Flushing one too: a store is named by a place it's in, as remember reads it (item 91)
+  const store = r.kind === "deny" && r.action === "stores" && t ? str(input.store_id) : "";
+  if (store && factStores(w, t).stores.some(s => s.id === store)) return true;
   if (r.kind === "deny") return !t || [...targetsOf(tool, input, w), ...about.map(lc)].some(x => x.includes(t) || x.replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));
   if (!ACTIONS[r.action].allowable) return false;
   if (r.action === "contact") {

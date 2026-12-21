@@ -14320,3 +14320,13 @@ narrow lines and the corners cut the first and last. Seen in the screenshots of 
 Why: a box placed at left 50% shrinks to the half of the screen beside it, and a pill's corner grows with its height.
 Rule: a box that holds a sentence takes a fixed corner smaller than a line and `width: max-content` under its max-width,
 and a screenshot check includes the message a tap brings up, not only the page behind it.
+
+## 2026-12-21: a Never on "the Queens store" didn't cover the store in Flushing
+What was wrong: an owner's Never rule on changing stores is matched against the store's name and address as written
+(targetsOf, src/autonomy.ts). A store recorded as "136-20 Roosevelt Ave, Flushing, NY 11354" never spells Queens, so
+"Never change the Queens store" let Odelia change it. Found while building AUTONOMY item 91, which teaches remember to
+read "Queens phone" as that store; the Never had to read it the same way. No rule in production was checked here.
+Why: the words a store is named by were read in two places, and only one of them learned the borough.
+Rule: whatever reads a label as a store (factStores) also reads the Never that names a store, so a stop is never
+narrower than the change it stops.
+

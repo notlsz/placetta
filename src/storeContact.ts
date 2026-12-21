@@ -9,6 +9,8 @@
 import { B, type Bi } from "./bi";
 import { audit, confirmChange } from "./core";
 import { cityName, stateCode } from "./counties";
+import { placesOut } from "./geo/storePlace";
+import { simpPlace } from "./zhFold";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine } from "./connectorFacts";
 
@@ -110,12 +112,15 @@ export function contactAnswer(w: Workspace, storeId: string, what: ContactWhat, 
   return { ws: audit("you", B(`Kept the ${WORD[what].en}`, `保留${WORD[what].zh}`), s.name, detail)({ ...w, stores }), ok: true, lines: [] };
 }
 
+/** A label's Chinese read as Simplified: 法拉盛電話, 營業時間. */
+const foldLabel = (l: string) => simpPlace(l).replace(/电話/g, "电话").replace(/营业時[間间]/g, "营业时间").replace(/號[碼码]/g, "号码");
+
 /** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
  *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
  *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. A
  *  label can still name whose it is ("Flushing phone", "Landlord phone"): factStores reads that. */
 export function factContactWhat(label: string): ContactWhat | null {
-  const l = String(label ?? "").trim();
+  const l = foldLabel(String(label ?? "")).trim();
   if (!l || l.length > 60) return null;
   if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
   if ((HOURS_LINE.test(l) || /\b(hours|opening times?)\b|营业时间/i.test(l)) && !NOT_STORE_HOURS.test(l) && !/\b(number|total)\b/i.test(l)) return "hours";
@@ -131,14 +136,15 @@ const wordsOf = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300
 /** Whose phone or hours a label is (docs/AUTONOMY.md item 85, 2026-12-21). names: false, the label says only "phone" or
  *  "business hours". names: true, it says whose, and `stores` are the ones whose name or address holds every word of
  *  it: "Flushing phone" the Flushing store's, "Landlord phone" or "Sign contractor telephone" nobody's here, so a number
- *  that belongs to someone else never lands on a store. */
+ *  that belongs to someone else never lands on a store. A store is also named by a place its address is in and doesn't
+ *  spell (item 91): "Queens phone" or 法拉盛电话 for a store recorded as "Flushing, NY 11354"; two there, both fit. */
 export function factStores(w: Workspace, label: string): { names: boolean; stores: Store[] } {
-  const zh = label.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [];
-  const words = wordsOf(label).filter(x => !PLAIN.has(x));
+  const zhOf = (t: string) => t.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [], enOf = (t: string) => wordsOf(t).filter(x => !PLAIN.has(x));
+  const said = foldLabel(label), zh = zhOf(said), words = enOf(said);
   // "Main phone" is the business's own; "Main St phone" a street's
   if (!zh.length && (!words.length || (words.length === 1 && words[0] === "main"))) return { names: false, stores: [] };
-  const holds = (text: string) => { const on = new Set(wordsOf(text)); return words.every(x => on.has(x)) && zh.every(x => x.length > 1 && text.includes(x)); };
-  const stores = (w.stores ?? []).filter(s => holds(`${s.name.en} ${s.name.zh} ${s.address}`));
+  const holds = (text: string, rest = said) => { const on = new Set(wordsOf(text)), t = simpPlace(text); return enOf(rest).every(x => on.has(x)) && zhOf(rest).every(x => x.length > 1 && t.includes(x)); };
+  const stores = (w.stores ?? []).filter(s => { const text = `${s.name.en} ${s.name.zh} ${s.address}`; return holds(text) || holds(text, placesOut(said, s.address)); });
   // the business's own name says no more than "our": "Lucky Leaf phone"
   if (!stores.length && holds(`${w.business.en} ${w.business.zh}`)) return { names: false, stores: [] };
   return { names: true, stores };
