@@ -16,7 +16,7 @@ import { GUARDRAIL } from "../../src/economics";
 import { speedSources } from "../../src/forms/speed";
 import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
-import CHECKS from "../../src/forms/proofChecks.json";
+import { proofSeen } from "../../src/plan/ask";
 import PROOF_LOG from "../eval/proof-log.json";
 
 const arg = (k: string) => process.argv.includes(k);
@@ -45,8 +45,7 @@ async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await f(items[i++]); }));
 }
 
-const SEEN = CHECKS as Record<string, string>;
-const lastSeen = (url: string, quote: string) => SEEN[`${url.replace(/^https:\/\//, "")}\n${quote}`] ?? today;
+const lastSeen = (url: string, quote: string) => proofSeen(url, quote) ?? today;
 // a sentence the proof log saw only in a browser is judged by that day, never read as changed, and one the re-read's own
 // reader found is judged by its day when this reader gets only a page drawn by script (src/qa/sweep.ts)
 const byBrowser = browserSeen(PROOF_LOG as Parameters<typeof browserSeen>[0]);

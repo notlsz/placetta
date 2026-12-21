@@ -17,6 +17,24 @@ row claims a requirement only while its quote was seen within the last 90 days (
 re-read no longer finds it, the row abstains and names who to ask. Run this at least monthly."""
 import datetime, hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.parse
 
+
+def proof_key(read, quote):
+    """cyrb53 of the page and the quote over UTF-16 code units, base 36: src/plan/ask.ts proofKey, the same keys."""
+    M = 0xFFFFFFFF
+    imul = lambda a, b: (a * b) & M
+    b = (read + "\n" + quote).encode("utf-16-le")
+    h1, h2 = 0xdeadbeef, 0x41c6ce57
+    for i in range(0, len(b), 2):
+        c = b[i] | (b[i + 1] << 8)
+        h1 = imul(h1 ^ c, 2654435761); h2 = imul(h2 ^ c, 1597334677)
+    h1 = imul(h1 ^ (h1 >> 16), 2246822507); h1 ^= imul(h2 ^ (h2 >> 13), 3266489909)
+    h2 = imul(h2 ^ (h2 >> 16), 2246822507); h2 ^= imul(h1 ^ (h1 >> 13), 3266489909)
+    n = 4294967296 * (2097151 & h2) + (h1 & M)
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"; out = ""
+    while True:
+        n, r = divmod(n, 36); out = d[r] + out
+        if not n: return out
+
 WEBFETCH = set("""sj-business-tax sj-building-ti sj-fire-systems sj-sign sj-building-final scc-plan-check
 ac-health-permit oak-zoning oak-business-tax ma-dua ma-food-manager ma-allergen ma-tax nyc-cb-notice ny-dos-1336 ny-dos-pub
 cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-plan-review chi-limited wa-sos hen-license
@@ -555,7 +573,7 @@ def main():
     checks = {}
     for e in log:
         if e["found"]:
-            k = re.sub(r"^https://", "", e["read"]) + "\n" + e["quote"]   # without https:// (src/plan/ask.ts proofSeen)
+            k = proof_key(e["read"], e["quote"])
             checks[k] = max(checks.get(k, ""), e["checked"])
     json.dump(dict(sorted(checks.items())), open(checks_path, "w"), indent=0, ensure_ascii=False)
     carried = [e["id"] for e in log if "last seen" in e.get("note", "")]
