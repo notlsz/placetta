@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { orderRef, preparedFor, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
@@ -140,6 +140,23 @@ Deno.test("one press: an order with nothing typed is an order, and Stripe's page
   // the email Stripe collected is the one the order keeps
   const v = visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: 8900, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier: "express", lang: "en" }, customer_details: { email: "paid@example.com" } });
   assertEquals(v?.email, "paid@example.com");
+});
+
+Deno.test("one tap: the wallet session charges exactly what the hosted one does, and is recorded the same way", () => {
+  for (const tier of ["standard", "express"] as const) {
+    const o = visaOrder({ to: P.code, route: R.id, from: "CN", tier }, data);
+    if ("error" in o) throw new Error(o.error);
+    const h = visaCheckoutParams(o, "https://www.placetta.com"), e = visaExpressParams(o, "https://www.placetta.com");
+    for (const k of Object.keys(h).filter((k) => /^(mode|line_items|metadata|payment_intent_data|invoice_creation)/.test(k))) assertEquals(e[k], h[k], k);
+    assertEquals([e.ui_mode, e["metadata[via]"]], ["elements", "express"]);
+    assertEquals(e.return_url, "https://www.placetta.com/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}");
+    for (const k of ["success_url", "cancel_url", "submit_type", "locale", "custom_text[submit][message]"]) assert(!(k in e), k);
+    for (const k of Object.keys(e)) assert(!/^(payment_method_types|phone_number_collection|shipping_address_collection)/.test(k), k);
+    const v = visaFromSession({ id: "cs_live_abcdefghijkl", payment_status: "paid", amount_total: visaPrice(visaKind(R), tier, P.code) * 100, currency: "usd",
+      metadata: Object.fromEntries(Object.entries(e).filter(([k]) => k.startsWith("metadata[")).map(([k, x]) => [k.slice(9, -1), x])), customer_details: { email: "tap@example.com" } });
+    assertEquals([v?.tier, v?.email], [tier, "tap@example.com"]);
+  }
+  assert(/^\d{4}-\d{2}-\d{2}\.[a-z]+$/.test(EXPRESS_VERSION));
 });
 
 Deno.test("the day the page promises is the day the email names, every day of the week, at both speeds", async () => {

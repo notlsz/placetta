@@ -84,6 +84,19 @@ export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string,
   };
 }
 
+/** The same order as visaCheckoutParams, for the wallet buttons on /visas itself (Stripe's Express Checkout Element:
+ *  Apple Pay, Google Pay, Link): one tap, no page in between, as Amazon's Buy Now. Same line, same price, same metadata,
+ *  so the webhook and the receipt record it exactly as a hosted Checkout; only what the hosted page draws is left out
+ *  (its URLs, its text, its button word, its language), and Stripe brings the traveller back to return_url. Created
+ *  with EXPRESS_VERSION, the API version whose ui_mode is "elements" (Stripe changelog, 2026-03-25 and Endive). */
+export const EXPRESS_VERSION = "2026-10-28.endive";
+const HOSTED_ONLY = ["success_url", "cancel_url", "submit_type", "locale", "custom_text[submit][message]"];
+export function visaExpressParams(o: VisaOrder, origin: string): Record<string, string> {
+  const p = visaCheckoutParams(o, origin);
+  for (const k of HOSTED_ONLY) delete p[k];
+  return { ...p, ui_mode: "elements", return_url: `${origin}/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}`, "metadata[via]": "express" };
+}
+
 /** Readable order numbers: PV-XXXX-XXXX, from the gift card's alphabet (no 0, O, 1, I or L). */
 const ALPHA = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 export function orderRef(rand: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string {

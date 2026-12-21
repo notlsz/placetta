@@ -368,9 +368,21 @@ ready ("Ready by Monday, December 21", the same day the order's email names: cou
 itemized, and one button that says the amount. On a phone a bar at the thumb carries the same button once a trip is
 chosen. Stripe's page takes the email with the payment; no payment method is named in the session, so that page shows
 every one the account has on (cards, Apple Pay and Google Pay where the device has them, Link, and the local ones
-Stripe picks by country), and a wallet there is one tap. What isn't built: a wallet button on /visas itself. That
-needs Stripe's script on the page (the site's policy allows only its own scripts, docs/SECURITY.md) and the domain
-registered with Stripe for Apple Pay; it waits for the founder's yes.
+Stripe picks by country), and a wallet there is one tap.
+
+**One tap on /visas itself (2026-12-21, the founder: "add one-click checkout like amazon").** Above the button to
+Stripe's page, Apple Pay, Google Pay or Link pay right on /visas, as Amazon's Buy Now: Stripe's Express Checkout
+Element on a Checkout Session the `visa` function's `express` action makes (`visaExpressParams`: the hosted session's
+line, price and metadata, `ui_mode: elements`, made with Stripe API version `EXPRESS_VERSION` on that one call, plus
+`metadata[via]=express`). The wallet gives the email; Stripe brings the traveller to /visas-thanks with the session id,
+and the webhook or the receipt records it exactly as a hosted Checkout (order_test.ts: same amount, same metadata,
+recorded the same way). The session is made only once the trip and passport are chosen, once per trip and speed;
+Stripe.js loads only then, from js.stripe.com (never bundled). The site's policy allows js.stripe.com in script-src,
+js.stripe.com and hooks.stripe.com in frame-src, api.stripe.com in connect-src, and Permissions-Policy
+`payment=(self "https://js.stripe.com")` (vercel.json, carried to Cloudflare). The function registers both placetta.com
+domains with Stripe for wallets once (`payment_method_domains`, remembered as `wallet_domains` in `stripe_config`).
+It needs `STRIPE_PUBLISHABLE_KEY` in the function's secrets: without it, or with no wallet on the device, it answers
+`express: false` and the page keeps the one button to Stripe's page, as before.
 
 The page sends the trip (passport, destination, route, speed) to the
 `visa` function, which checks it against the same `site/data/visas.json` the page draws (never the page's word for a
@@ -433,6 +445,18 @@ One list of lines: the app's portal forms take theirs from `VISA_LINES` in the s
 ask different questions. Tested in supabase/functions/visa/order_test.ts (every one of the 33 portal routes answered
 line for line, the passport number never filled) and `npm run test:visas` (the page, end to end, with the real
 function).
+
+## 28 more checked (2026-12-21)
+
+The founder: "check against 217+ countries and territories and make it work". 158 destinations now have a checked
+route, from 130, each quoted from the government's own page and read (scripts/eval/proof-log.json): Israel (ETA-IL),
+Kazakhstan, Saudi Arabia, the UAE (its visa-free table, by passport), Bahrain, Aruba, Curaçao, Sint Maarten and the
+Caribbean Netherlands (the Dutch Caribbean visa), Montenegro, North Macedonia, Bosnia and Herzegovina, Albania, Kosovo
+(by passport), Monaco (Schengen), Ecuador, Bolivia, Paraguay (visa on arrival, by passport), Botswana, Namibia, Jersey
+and Guernsey (the UK visa), the Faroe Islands and Greenland (Denmark's visa for them), French Polynesia and New
+Caledonia (France's), the Cayman Islands and Bermuda. 59 are still "check and prepare" (Cuba, Iran and North Korea are
+blocked, not unchecked); their governments' pages refused our reader or weren't found: Kuwait, Guatemala, Ukraine,
+Tunisia, Kyrgyzstan, Tajikistan, Madagascar, the Isle of Man and the Falklands among them. They are next.
 
 ## More countries checked (2026-12-20)
 

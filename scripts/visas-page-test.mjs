@@ -63,7 +63,7 @@ const open = async (w, h, lang = "en", opt = {}) => {
   // the visa function (supabase/functions/visa): a checkout opens the thank-you page; a receipt is the order just paid
   p.visa = [];
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
-    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "express" ? { ok: true, express: false } : body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: ((VISA_JSON.places.find((x) => x.code === o.to)?.routes.find((x) => x.id === o.route)?.price || [49, 89])[o.tier === "express" ? 1 : 0]) * 100, due: "2026-12-21", status: "paid" } }
       // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
       : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
@@ -135,7 +135,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const p = await open(1280, 800, "en", { q: "?to=ke&from=us" });
   await p.selectOption(p.art + " [data-from]", ""); await p.waitForTimeout(200);
   await p.click(p.art + " [data-out] .vz-pay"); await p.waitForTimeout(300);
-  ok(p.visa.length === 0 && (await txt(p, ".vz-buy .gv-status")) === "Choose your passport first, at the top.", "with no passport chosen nothing is opened, and the page says the one thing missing");
+  // the wallet buttons ask for their session once the trip and passport are chosen: the trip only, never a price
+  const xp = p.visa.filter((x) => x.action === "express");
+  ok(xp.length >= 1 && xp.every((x) => x.to && x.from && x.route && x.tier && !("usd" in x) && !("amount" in x) && !("email" in x)) && await p.locator(p.art + " [data-out] [data-wallets]").isHidden(),
+    "one tap: the wallet session is asked with the trip alone, and with no wallet the page keeps its one button", JSON.stringify(xp));
+  ok(p.visa.filter((x) => x.action !== "express").length === 0 && (await txt(p, ".vz-buy .gv-status")) === "Choose your passport first, at the top.", "with no passport chosen nothing is opened, and the page says the one thing missing");
   await p.selectOption(p.art + " [data-from]", "US"); await p.waitForTimeout(200);
   const before = await txt(p, ".vz-get b");
   await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.waitForTimeout(150);
@@ -176,8 +180,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.context().close();
 }
 { // 1c. every country: a checked route, check and prepare, the law's stop, or an embargo
-  const p = await open(1280, 800, "en", { q: "?to=bo&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Bolivia");
+  const p = await open(1280, 800, "en", { q: "?to=kw&from=cn" });
+  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Kuwait");
   await p.selectOption(p.art + " [data-to]", "CU"); await p.waitForTimeout(300);
   ok((await txt(p, ".vz-name")) === "Placetta can't prepare this trip" && !(await p.locator(p.art + " [data-out] form").count()) && /ofac/i.test(await p.getAttribute(p.art + " [data-out] .vz-ask a", "href")), "Cuba: an embargo, no form, and the Treasury's page");
   await p.selectOption(p.art + " [data-to]", "JP"); await p.selectOption(p.art + " [data-from]", "IR"); await p.waitForTimeout(300);

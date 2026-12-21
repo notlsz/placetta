@@ -282,6 +282,8 @@ html[lang^="zh"] .vz-stamp{font-family:var(--zh);font-size:12px;letter-spacing:.
 .gv .vz-price .vz-price-due dt, .gv .vz-price .vz-price-due dd { font-size: 16px; font-weight: 600; color: var(--fg); }
 .gv .vz-buy .vz-pay { width: 100%; height: 52px; margin-top: 4px; border-radius: 12px; font-size: 17px; font-weight: 600; }
 .gv .vz-buy .vz-pay:disabled, .gv .vz-bar .gv-btn:disabled { opacity: .6; cursor: progress; }
+.gv .vz-xp { margin-top: 4px; min-height: 52px; }
+.gv .vz-xp[hidden] { display: none; }
 .gv .vz-wal { margin: -2px 0 0; font-size: 13px; line-height: 18px; color: var(--fg2); text-align: center; }
 .gv .vz-buy .gv-status:empty { display: none; }
 .gv .vz-buy .gv-status.bad { color: #B42318; }

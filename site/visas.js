@@ -180,6 +180,7 @@
       + `<p class="vz-ask-n">${check ? W.chk_n : W.pay_n}</p></div>`
       + `<div class="vz-buy-b"><p class="vz-sum-h">${flag(v.to.code)}<span><b>${esc(check ? v.to.name : r.name[l])}</b><small>${check ? W.chk_us : W.by_o}</small></span></p>`
       + `<p class="vz-sum-k">${W.p_k}</p><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
+      + `<div class="vz-xp" data-wallets hidden></div>`
       + `<button class="gv-btn vz-pay" type="submit" ${both("pay")}>${esc(now.pay)}</button>`
       + `<p class="vz-wal">${W.wal}</p></div>`
       + `<p class="gv-status" role="status" aria-live="polite"></p></form>`;
@@ -288,7 +289,7 @@
     out.innerHTML = PASS(view(card), W);
     if (typing) { const x = out.querySelector("input[name=email]"); if (x) x.focus(); }
     if (stamped && !calm) { out.firstElementChild.classList.add("vz-print"); const s = out.querySelector(".vz-stamp"); if (s) s.classList.add("vz-thump"); }
-    bar(card);
+    bar(card); wallets(card);
   }
   /* On a phone the pay button is a long scroll below the visa, so the bar at the thumb carries it, as Airbnb's does:
      the trip, the day it is ready and the same button. With nothing to pay for, the bar is the way back to the search. */
@@ -337,7 +338,7 @@
       for (const c of cards) {
         for (const x of c.querySelectorAll("[data-t-standard]")) x.textContent = x.dataset[tier === "express" ? "tExpress" : "tStandard"];
         for (const x of c.querySelectorAll("input[name=tier]")) x.checked = x.value === tier;
-        bar(c);
+        bar(c); wallets(c);
       }
     });
     out.addEventListener("click", e => { if (e.target.closest("[data-choose]")) askWhere(card); });
@@ -404,6 +405,59 @@
     busy(false);
     return false;
   }
+  /* One tap, as Amazon's Buy Now: Apple Pay, Google Pay or Link right on the page, above the button to Stripe's page
+     (Stripe's Express Checkout Element on a Checkout Session the visa function prices, supabase/functions/visa
+     "express"). The session is made only once the trip and passport are chosen, once per trip and speed; Stripe.js
+     loads only then, from js.stripe.com. With no wallet on the device, or the function saying express:false, nothing
+     shows and the one button to Stripe's page stays, as before. */
+  const XP = new Map();   // trip and speed -> Promise<{ checkout, actions } | null>
+  let stripeJs = null;
+  const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, no) => {
+    if (window.Stripe) return ok(window.Stripe);
+    const s = document.createElement("script"); s.src = "https://js.stripe.com/endive/stripe.js"; s.async = true;
+    s.onload = () => window.Stripe ? ok(window.Stripe) : no(new Error("Stripe.js")); s.onerror = () => { stripeJs = null; no(new Error("Stripe.js")); };
+    document.head.appendChild(s);
+  }));
+  function session(key, body) {
+    if (!XP.has(key)) XP.set(key, (async () => {
+      const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, action: "express" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.express || !j.client_secret || !j.pk) return null;
+      const Stripe = await loadStripe(), stripe = Stripe(j.pk);
+      const checkout = stripe.initCheckoutElementsSdk({ clientSecret: j.client_secret, elementsOptions: { appearance: { variables: { borderRadius: "12px" } } } });
+      const a = await checkout.loadActions();
+      return a.type === "success" ? { checkout, actions: a.actions } : null;
+    })().catch(() => { XP.delete(key); return null; }));
+    return XP.get(key);
+  }
+  async function wallets(card) {
+    const box = card.querySelector("[data-out] [data-wallets]");
+    if (!box || !VISA_API || typeof fetch !== "function") return;
+    const v = view(card);
+    if (!v.from || v.blocked) return;
+    const lang = +card.dataset.l ? "zh" : "en", k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
+    const body = { to: v.to.code, route, from: v.from.code, tier: k, lang }, key = [v.to.code, v.from.code, route, k, lang].join(" ");
+    const mine = card.dataset.xp = key;
+    const s = await session(key, body);
+    if (!s || card.dataset.xp !== mine || !box.isConnected) return;
+    let el;
+    try {
+      el = s.checkout.createExpressCheckoutElement({ buttonHeight: 52, buttonType: { applePay: "buy", googlePay: "buy" },
+        layout: { maxColumns: 1, maxRows: 3, overflow: "never" } });
+      el.mount(box);
+    } catch { return; }
+    el.on("availablepaymentmethodschange", e => { box.hidden = !(e && e.paymentMethods); });
+    el.on("confirm", async e => {
+      const f = box.closest("form"), st = f && f.querySelector(".gv-status");
+      track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k), via: "wallet" });
+      const r = await s.actions.confirm({ expressCheckoutConfirmEvent: e }).catch(err => ({ type: "error", error: err }));
+      if (r && r.type === "error") {
+        XP.delete(key);   // a session that failed to pay is made again for the next try
+        if (st) { st.textContent = (r.error && r.error.message) || WORDS[lang].err; st.classList.add("bad"); }
+      }
+    });
+  }
+
   // a traveller who comes back from Stripe with the Back button finds the button ready again
   addEventListener("pageshow", e => { if (e.persisted) for (const b of document.querySelectorAll(".vz-pay,[data-bar-pay]")) b.disabled = false; });
 

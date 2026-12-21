@@ -6,7 +6,8 @@
 // once (visa_order_record says which call made it).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { client } from "../_shared/stripe_catalog.ts";
-import { preparedFor, tripDetails, visaCheckoutParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { configStore } from "../_shared/stripe_db.ts";
 import { preparedText } from "../../../src/visas/prepare.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { recordVisa } from "./record.ts";
@@ -81,6 +82,25 @@ Deno.serve(async (req) => {
     return json(200, { ok: true, ref: r.ref, saved: r.saved, status, prepared });
   }
 
+  // one tap on /visas (Apple Pay, Google Pay, Link): a session the wallet buttons on the page pay, priced here exactly as
+  // the hosted one. Without a publishable key it answers express:false, and the page keeps its one button to Stripe.
+  if (b.action === "express") {
+    const pk = env("STRIPE_PUBLISHABLE_KEY") ?? "";
+    if (!/^pk_(live|test)_[A-Za-z0-9]+$/.test(pk)) return json(200, { ok: true, express: false });
+    const o = visaOrder(b, data as unknown as Data);
+    if ("error" in o) return fail(400, o.error, o.zh);
+    const { error: notReady } = await admin.rpc("visa_order_by_session", { p_session: "cs_test_readinessprobe0" });
+    if (notReady) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
+    try {
+      await walletDomains(stripe);
+      const s = await stripe.post("checkout/sessions", visaExpressParams(o, SITE), undefined, EXPRESS_VERSION);
+      return json(200, { ok: true, express: true, pk, client_secret: s.client_secret });
+    } catch (e) {
+      console.error("visa express:", (e as Error).message.slice(0, 200));
+      return json(200, { ok: true, express: false });
+    }
+  }
+
   if (b.action === "checkout") {
     const o = visaOrder(b, data as unknown as Data);
     if ("error" in o) return fail(400, o.error, o.zh);
@@ -97,3 +117,16 @@ Deno.serve(async (req) => {
   }
   return fail(400, "Unknown action.", "未知操作。");
 });
+
+/** Apple Pay, Google Pay and Link show only on a domain registered with Stripe: both of ours, once, remembered in
+ *  stripe_config so it isn't asked again. A domain already there is not an error. */
+async function walletDomains(stripe: ReturnType<typeof client>) {
+  const store = configStore(admin);
+  if (await store.get("wallet_domains") === "1") return;
+  for (const d of ["www.placetta.com", "placetta.com"]) {
+    await stripe.post("payment_method_domains", { domain_name: d }, `placetta-pmd-${d}`).catch((e) => {
+      if (!/already|exists/i.test((e as Error).message)) throw e;
+    });
+  }
+  await store.set("wallet_domains", "1");
+}

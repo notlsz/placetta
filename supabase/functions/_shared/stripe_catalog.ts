@@ -49,8 +49,8 @@ export function client(env: Env, f: Fetch = fetch) {
     if (!r.ok) throw Object.assign(new Error(d?.error?.message ?? "Stripe error"), { status: r.status });
     return d;
   }
-  async function post(path: string, params: Record<string, string>, idem?: string) {
-    const r = await f(`https://api.stripe.com/v1/${path}`, { method: "POST", headers: headers({ "Content-Type": "application/x-www-form-urlencoded", ...(idem ? { "Idempotency-Key": idem } : {}) }), body: new URLSearchParams(params) });
+  async function post(path: string, params: Record<string, string>, idem?: string, version?: string) {
+    const r = await f(`https://api.stripe.com/v1/${path}`, { method: "POST", headers: headers({ "Content-Type": "application/x-www-form-urlencoded", ...(idem ? { "Idempotency-Key": idem } : {}), ...(version ? { "Stripe-Version": version } : {}) }), body: new URLSearchParams(params) });
     const d = await r.json();
     if (!r.ok) throw Object.assign(new Error(d?.error?.message ?? "Stripe error"), { status: r.status });
     return d;
