@@ -19,11 +19,11 @@ import { aalOf, accessRpc, WORKS } from "../_shared/access.ts";
 import { billingHealth, ensureWebhook, itemOf, priceId, verifiedSimplePrice, type Item } from "../_shared/stripe_catalog.ts";
 import { applyCheckoutSession, applySubscription } from "../_shared/stripe_apply.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
-import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, prorationCents,
+import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, planSubscriptionParams, prorationCents,
   returnOrigins, safeReturn, simpleApproval, simpleQuote, type Store, storesFrom, STRIPE_FAILED, LIVE_SUB, packCheckoutParams, SIMPLE_PACK_CREDIT_USD, syncStep } from "./logic.ts";
 import { moduleById } from "../../../src/modules.ts";
 import { giftCreditParams, normalizeCode } from "./gift.ts";
-import { chargedOnApproval, MODULE_PRICES, OWNER_PRICE_ENV, priceModelOf, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
+import { chargedOnApproval, MODULE_PRICES, planTerms, OWNER_PRICE_ENV, priceModelOf, SIMPLE, SIMPLE_PRICE_ENV, storePlanItemOf, type SimpleItem } from "../../../src/pricing.ts";
 import { OUTCOME_NOTICE, stripeRaw, sweep, type Claimed, type Notice } from "../_shared/outcome.ts";
 // The simple model (src/pricing.ts SIMPLE, docs/PRICING.md), for every workspace that wasn't a customer before it shipped
 // (billing.price_model = 'simple'). Customers from before ('legacy') keep the plans above, and the old checkouts stay
@@ -516,19 +516,21 @@ Deno.serve(async (req) => {
       const audit = (en: string, zh: string) => admin.from("audit_log").insert({ workspace_id: ws, actor: "you", actor_id: user.id, action: { en, zh }, object: { en: facts.name, zh: facts.name }, detail: q.line });
       if (o.paid) { if (q.tier === "free") await audit("Approved a free filing", "批准了免费申报"); return json(200, { ok: true, paid: true }); }
       const meta = { "metadata[workspace_id]": ws, "metadata[kind]": "license", "metadata[charge_id]": o.id!, "metadata[ref]": ref, "metadata[tier]": q.tier, "metadata[approved_by]": user.id };
-      // A renewal with a card saved at an earlier checkout: one tap, charged now, nothing else to do.
-      if (q.tier === "renewal" && customer) {
+      // A card saved at an earlier checkout: one tap, charged now, nothing else to do. Renewals first; since 2026-12-21
+      // every license paid at the price shown (the founder: "one click checkout ... as few steps as possible"). The
+      // owner approved that exact price (simpleApproval above); a refused card falls through to Checkout.
+      if (customer) {
         const pm = await savedCard(customer).catch(() => null);
         if (pm) {
           let inv: { id?: string; status?: string } | null = null;
           try {
             await stripe("invoiceitems", { customer, "pricing[price]": pid!, quantity: "1", ...meta }, `license-item-${o.id}`);
-            inv = await stripe("invoices", { customer, collection_method: "charge_automatically", auto_advance: "false", pending_invoice_items_behavior: "include", default_payment_method: pm, description: `Renewal: ${facts.name}`, ...meta }, `license-inv-${o.id}`);
+            inv = await stripe("invoices", { customer, collection_method: "charge_automatically", auto_advance: "false", pending_invoice_items_behavior: "include", default_payment_method: pm, description: `${q.tier === "renewal" ? "Renewal" : "License"}: ${facts.name}`.slice(0, 200), ...meta }, `license-inv-${o.id}`);
             await stripe(`invoices/${inv!.id}/finalize`, {}, `license-fin-${o.id}`);
             const paid = await stripe(`invoices/${inv!.id}/pay`, { off_session: "true" }, `license-pay-${o.id}`);
             if (paid?.status !== "paid") throw new Error("not paid");
             await admin.rpc("license_charge_settle", { p_id: o.id, p_ok: true, p_stripe: inv!.id });
-            await audit("Approved and paid a renewal", "批准并支付了续期");
+            await audit(q.tier === "renewal" ? "Approved and paid a renewal" : "Approved and paid a filing", q.tier === "renewal" ? "批准并支付了续期" : "批准并支付了申报");
             return json(200, { ok: true, paid: true, cents: q.cents });
           } catch (e) {
             // the card was refused: let the charge go and fall through to Checkout, where the owner pays by hand
@@ -575,7 +577,23 @@ Deno.serve(async (req) => {
       }
       const notReady = await webhookReady();
       if (notReady) return notReady;
-      const p = planCheckoutParams({ ws, back, price: chain, qty, interval, consentAt: new Date().toISOString(), lang: body.lang === "zh" ? "zh" : "en" });
+      const consentAt = new Date().toISOString();
+      // a card saved at an earlier checkout: the plan starts on it now, one tap, and the person lands where Checkout
+      // would have sent them. The same metadata as the Checkout's subscription; a card that needs the bank's check or
+      // is refused (error_if_incomplete: nothing is left open) falls through to Checkout.
+      const pm = customer ? await savedCard(customer).catch(() => null) : null;
+      if (pm) {
+        try {
+          const sub = await stripe("subscriptions", { ...planSubscriptionParams({ price: chain, qty, interval, consentAt, ws }), customer: customer!, default_payment_method: pm },
+            `plan-sub-${ws}-${interval}-${qty}-${consentAt.slice(0, 16)}`);
+          if (sub?.status === "active" || sub?.status === "trialing") {
+            await applySubscription(stripeDb(admin), sub, "customer.subscription.created", new Date().toISOString(), env);
+            await admin.from("audit_log").insert({ workspace_id: ws, actor: "you", actor_id: user.id, action: { en: "Started the store plan with the saved card", zh: "用已保存的银行卡开通了门店方案" }, object: interval === "month" ? { en: "Store plan, monthly", zh: "门店方案（按月）" } : { en: "Store plan, billed yearly", zh: "门店方案（按年计费）" }, detail: planTerms(interval, qty) });
+            return json(200, { ok: true, paid: true, url: `${back}?billing=success`, stores: qty });
+          }
+        } catch (e) { console.error("billing plan saved card:", (e as Error).message.slice(0, 200)); }
+      }
+      const p = planCheckoutParams({ ws, back, price: chain, qty, interval, consentAt, lang: body.lang === "zh" ? "zh" : "en" });
       if (customer) p.customer = customer; else if (user.email) p.customer_email = user.email;
       const s = await stripe("checkout/sessions", p);
       await admin.from("billing").update({ checkout_store_ids: all.map((x) => x.id) }).eq("workspace_id", ws);
