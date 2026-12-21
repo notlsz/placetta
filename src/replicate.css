@@ -47,3 +47,66 @@
   .rep-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .rep-row b, .rep-row input:first-of-type, .rep-row .rep-have:first-of-type { grid-column: 1 / -1; }
 }
+/* the counts' columns are as wide as their names, so "Licenses" never breaks inside the word (Dec 19) */
+@media (min-width: 641px) {
+  .rep-tr { grid-template-columns: minmax(0, 1.5fr) repeat(2, max-content) minmax(0, 1.5fr) minmax(0, 1fr) max-content; column-gap: 16px; }
+  .rep-th span { overflow-wrap: normal; word-break: keep-all; }
+}
+
+/* Open a new location, Dec 19, 2026 (the founder: "breathe naturally like anthropic and openai ... as simple as drinking
+   water"). Three things, top to bottom, with air between: the store being copied and what comes with it, the paste box,
+   and one card per new location. No drawn rules; the cards lift like Home's; the fine print sits last, in grey. */
+.rep2 { display: flex; flex-direction: column; gap: 24px; padding-bottom: 8px; }
+.rep2-k { display: block; margin-bottom: 8px; font: 500 13px/18px var(--sans); color: var(--ink3); }
+.rep2-from select { width: 100%; padding: 12px 14px; border: 0; border-radius: 14px; background: rgba(var(--e), .04); font: 500 16px/22px var(--sans); color: var(--ink); }
+.rep2-carry { margin: 10px 2px 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.rep2-paste { display: block; }
+.rep2-paste textarea { display: block; width: 100%; box-sizing: border-box; min-height: 112px; padding: 16px 18px; border: 0; border-radius: 20px; resize: vertical; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .06), 0 10px 28px -16px rgba(var(--e), .24); font: 400 16px/26px var(--sans); color: var(--ink); }
+.rep2-paste textarea::placeholder { color: var(--ink3); }
+.rep2-paste textarea:focus { outline: 2px solid var(--blue-ink); outline-offset: 2px; }
+.rep2-next > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.rep2-chip { height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: rgba(var(--e), .05); font: 500 14px/36px var(--sans); color: var(--ink); cursor: pointer; transition: background .15s; }
+.rep2-chip:hover { background: rgba(var(--e), .09); }
+.rep2-chip::before { content: "+ "; color: var(--ink3); }
+.rep2-locs { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rep2-loc { padding: 18px 20px 14px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22); animation: rep2-in .28s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes rep2-in { from { opacity: 0; translate: 0 6px; } }
+.rep2-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rep2-name { min-width: 0; font: 400 21px/28px var(--serif, Georgia, serif); letter-spacing: -.01em; color: var(--ink); }
+.rep2-cov { flex: none; font-size: 12.5px; color: var(--ink3); }
+.rep2-addr { margin: 2px 0 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); overflow-wrap: anywhere; }
+.rep2-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
+.rep2-stats > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.rep2-stats b { font: 500 17px/22px var(--sans); color: var(--ink); font-variant-numeric: tabular-nums; }
+.rep2-stats b.rep2-fee { font-size: 14px; line-height: 22px; }
+.rep2-stats small { font-size: 12.5px; line-height: 17px; color: var(--ink3); }
+.rep2-more { margin-top: 12px; }
+.rep2-more > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; list-style: none; cursor: pointer; font-size: 13.5px; color: var(--ink2); }
+.rep2-more > summary::-webkit-details-marker { display: none; }
+.rep2-more > summary::after { content: ""; width: 7px; height: 7px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; rotate: 45deg; transition: rotate .2s; }
+.rep2-more[open] > summary::after { rotate: 225deg; margin-top: 3px; }
+.rep2-more > summary:hover { color: var(--ink); }
+.rep2-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 8px 0 12px; }
+.rep2-fields input { width: 100%; box-sizing: border-box; min-width: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(var(--e), .04); font: 400 14px/20px var(--sans); color: var(--ink); }
+.rep2-fields input:focus { outline: 2px solid var(--blue-ink); outline-offset: 1px; }
+.rep2-more .rep-t { padding: 0; background: none; }
+.rep2-more .rep-t > summary { display: none; }
+.rep2-fine { margin: 0; font-size: 12.5px; line-height: 19px; color: var(--ink3); }
+@media (max-width: 600px) {
+  .rep2 { gap: 20px; }
+  .rep2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 14px; }
+  .rep2-fields { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rep2-fields input:first-child { grid-column: 1 / -1; }
+  .rep2-loc { padding: 16px 16px 12px; border-radius: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .rep2-loc { animation: none; } }
+/* each number's name sits above it, so the four names share one line however the values wrap */
+.rep2-stats small { order: -1; }
+.rep2-stats > span { justify-content: flex-start; }
+@media (max-width: 600px) { .rep2-top { flex-wrap: wrap; row-gap: 0; } .rep2-cov { flex-basis: 100%; order: 2; } .rep2-addr { margin-top: 0; } }
+.rep2-note { font-style: normal; font-size: 12px; line-height: 16px; color: var(--ink3); }
+@media (min-width: 601px) { .rep2-stats { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.3fr) minmax(0, 1.1fr); } }
+.rep2-stats b, .rep2-stats b.rep2-fee { font-size: 16px; line-height: 22px; }
+.rep2-cov { flex: 0 1 auto; min-width: 0; text-align: right; } .rep2-name { flex: none; max-width: 60%; }
+.rep2-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 8px 6px; text-align: center; }
+.rep2-empty p { max-width: 36ch; margin: 0; font-size: 13.5px; line-height: 20px; color: var(--ink3); }

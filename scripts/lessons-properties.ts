@@ -9,6 +9,7 @@
    A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
+import { confirmFact, factToStore } from "../src/storeContact";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
 import { keptOut, redact, redactValue, scrub, secretNumber } from "../src/guard";
@@ -569,7 +570,7 @@ forEvery("status list: a new account's \"what's left\" answer draws as a list wh
 // that day and was checked only by a size test that needs deno. The rows written in registry.ts are counted: the count
 // only falls (move rows out to a packed file), and a new form goes in a file on the build's MUST_PACK list.
 {
-  const rows = (readFileSync("src/forms/registry.ts", "utf8").match(/^    id: "/gm) ?? []).length, MOST = 38;
+  const rows = (readFileSync("src/forms/registry.ts", "utf8").match(/^    id: "/gm) ?? []).length, MOST = 16;
   forEvery("size: no new form is written in registry.ts, which is built as code; a new row goes in a file that packs", [rows], n =>
     n <= MOST || `${n} form rows in src/forms/registry.ts, ${MOST} allowed: write the new row in a data file on MUST_PACK (scripts/build-agent.mjs), src/forms/more-us.ts for a federal form`);
 }
@@ -5934,6 +5935,42 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("permit names: two different permits in any script are never one",
     [["Licença Ambiental de Operação", "Licença Ambiental de Instalação"], ["食品经营许可证", "食品生产许可证"], ["酒类零售许可证", "酒类批发许可证"], ["Liquor license", "Tobacco license"], ["許可證", "许可证"]] as [string, string][],
     ([a, b]) => !sameName(a, b) || `${a} / ${b}: read as one permit`);
+}
+
+/* 2026-12-21: "Landlord phone" remembered as a fact put the landlord's number on the store and its open forms, because
+   the label was read by the word "phone" alone. Every word of a label is the store's own or it isn't the store's. */
+{
+  const st = (id: string, name: string, address: string) => ({ id, name: { en: name, zh: name }, address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], phone: "(718) 555-0100" });
+  const ws = (stores: unknown[]) => ({ business: { en: "Lucky Leaf Tea", zh: "Lucky Leaf Tea" }, facts: [], apps: [], audit: [], approvals: [], stores }) as never;
+  const fl = st("fl", "Flushing, Main St", "136-20 Roosevelt Ave, Flushing, NY 11354"), sj = st("sj", "San Jose, First St", "1 N First St, San Jose, CA 95113");
+  const others = ["Landlord", "Sign contractor", "Accountant's", "Insurance broker", "Supplier", "Architect", "Inspector", "Health department", "Plumber", "Bank", "Lawyer", "Flushing landlord", "房东", "会计", "供应商"];
+  forEvery("a fact's phone or hours: somebody else's number never lands on a store",
+    others.flatMap(o => (/[\u3400-\u9fff]/.test(o) ? [`${o}电话`, `${o}营业时间`] : [`${o} phone`, `${o} telephone number`, `${o} business hours`]).flatMap(l => [[l, [fl]], [l, [fl, sj]]] as [string, unknown[]][])),
+    ([l, stores]) => !factToStore(ws(stores), l, /hours|时间/.test(l) ? "MON 09:00-17:00" : "(718) 555-0142").what || `${l}: landed on a store or asked which`);
+  forEvery("a fact's phone or hours: a label with a store's name or street reaches that store of several",
+    [["Flushing phone", "fl"], ["Roosevelt Avenue phone number", "fl"], ["San José phone", "sj"], ["First Street store phone", "sj"], ["Phone for the San Jose location", "sj"]] as [string, string][],
+    ([l, id]) => factToStore(ws([fl, sj]), l, "(718) 555-0142").store?.id === id || `${l}: not ${id}`);
+}
+
+/* 2026-12-21: a confirmed move changed the store and left its open state and federal applications on the old address, and
+   dropped the new one's ZIP. After a confirmed move no open line of the store names the place it left, but for a mailing
+   address, a filed license, and the local permits the move sets aside. */
+{
+  const OLD = "136-20 Roosevelt Ave, Flushing, NY 11354";
+  const B2 = (x: string) => ({ en: x, zh: x });
+  const st = { id: "fl", name: B2("Flushing"), address: OLD, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["a"] };
+  const run = (level: string, status: string, label: string, zip: string) => {
+    const card = { id: "ap", kind: "change", title: B2("Move"), action: B2("Confirm"), change: { op: "move_store", store: "fl", address: "1 N First St", city: "San Jose", state: "CA", ...(zip ? { zip } : {}) } };
+    const w = { business: B2("Lucky Leaf Tea"), facts: [], locations: [], deadlines: [], closed: [], audit: [], approvals: [card], stores: [st], apps: [{ id: "a", name: B2("A"), level, status, fields: [{ id: "x", label: B2(label), value: OLD }], docs: [] }] };
+    const y = confirmFact(w as never, card as never);
+    return { line: y.apps[0].fields[0].value, store: y.stores![0].address };
+  };
+  const cases = ["federal", "state", "county", "city"].flatMap(l => ["draft", "needs", "todo", "waiting", "ready", "filing", "review", "approved"].flatMap(s => ["Business address", "Premises address", "Mailing address", "Registered office address"].flatMap(f => ["", "95113"].map(z => [l, s, f, z] as [string, string, string, string]))));
+  forEvery("a confirmed move: every open state and federal line about the premises follows, nothing else does", cases, ([l, s, f, z]) => {
+    const r = run(l, s, f, z), want = `1 N First St, San Jose, CA${z ? ` ${z}` : ""}`;
+    const follows = (l === "federal" || l === "state") && ["draft", "needs", "todo", "waiting"].includes(s) && /^(Business|Premises)/.test(f);
+    return (r.store === want && r.line === (follows ? want : OLD)) || `${l} ${s} ${f}: ${r.line}; store ${r.store}`;
+  });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

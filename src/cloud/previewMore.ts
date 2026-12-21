@@ -67,9 +67,9 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
   const partners = () => k.t("partners"), refs = () => k.t("workspace_referrals");
   const mine = () => partners().find(p => p.user_id === c.sub);
   const meOf = (p: Row | undefined) => (p ? { id: p.id, org_name: p.org_name, kind: p.kind, contact_name: p.contact_name ?? null, website: p.website ?? null, status: p.status,
-    code: p.status === "approved" ? p.code : null, share_pct: p.share_pct ?? null, share_months: p.share_months ?? 12, created_at: p.created_at, approved_at: p.approved_at ?? null,
-    terms: { plan_pct: p.share_pct ?? terms().plan_pct, fee_pct: p.fee_pct ?? terms().fee_pct, months: p.share_months ?? 12, plan_default: p.share_pct == null, fee_default: p.fee_pct == null } } : null);
-  const terms = () => { const t = k.t("partner_terms"); if (!t.length) t.push({ id: "default", plan_pct: 15, fee_pct: 10, updated_at: k.now() }); return t[0] as { plan_pct: number; fee_pct: number; updated_at: string }; };
+    code: p.status === "approved" ? p.code : null, share_pct: p.share_pct ?? null, share_months: p.share_months ?? 36, created_at: p.created_at, approved_at: p.approved_at ?? null,
+    terms: { plan_pct: p.share_pct ?? terms().plan_pct, fee_pct: p.fee_pct ?? terms().fee_pct, months: p.share_months ?? 36, plan_default: p.share_pct == null, fee_default: p.fee_pct == null } } : null);
+  const terms = () => { const t = k.t("partner_terms"); if (!t.length) t.push({ id: "default", plan_pct: 20, fee_pct: 20, updated_at: k.now() }); return t[0] as { plan_pct: number; fee_pct: number; updated_at: string }; };
   const referralFor = (w: string) => { const r = refs().find(x => x.workspace_id === w); const p = r && partners().find(x => x.id === r.partner_id); return r && p ? { org_name: p.org_name, kind: p.kind, consent: r.consent, consent_at: r.consent_at, attributed_at: r.attributed_at, scope: r.consent_scope ?? 2 } : null; };
   const snapshot = (r: Row) => {
     const w = k.t("workspaces").find(x => x.id === r.workspace_id);
@@ -112,7 +112,7 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
       if (p && (p.status === "approved" || p.status === "paused")) return k.pgErr("This account is already a Placetta partner.");
       let site = String(body.p_website ?? "").trim(); if (site && !/^https?:\/\//i.test(site)) site = "https://" + site;
       const f = { org_name: org.slice(0, 120), kind, contact_name: String(body.p_contact ?? "").trim() || null, website: site || null, note: String(body.p_note ?? "").trim() || null, status: "pending" };
-      if (p) Object.assign(p, f); else partners().push(p = { id: k.uuid(), user_id: c.sub, ...f, code: null, share_pct: null, share_months: 12, created_at: k.now() });
+      if (p) Object.assign(p, f); else partners().push(p = { id: k.uuid(), user_id: c.sub, ...f, code: null, share_pct: null, share_months: 36, created_at: k.now() });
       k.save(); return k.json(meOf(p));
     }
     case "partner_lookup": {
@@ -180,7 +180,7 @@ export async function moreRpc(fn: string, body: Record<string, unknown>, c: Clai
       if (pct != null && pct !== -1 && !(pct >= 0 && pct <= 50)) return k.pgErr("The share is a percentage from 0 to 50.");
       if (fee != null && fee !== -1 && !(fee >= 0 && fee <= 50)) return k.pgErr("The share is a percentage from 0 to 50.");
       if (months != null && !(months >= 1 && months <= 60)) return k.pgErr("The share runs 1 to 60 months.");
-      Object.assign(p, { status: body.p_status, share_pct: pct === -1 ? null : pct ?? p.share_pct ?? null, fee_pct: fee === -1 ? null : fee ?? p.fee_pct ?? null, share_months: months ?? p.share_months ?? 12 });
+      Object.assign(p, { status: body.p_status, share_pct: pct === -1 ? null : pct ?? p.share_pct ?? null, fee_pct: fee === -1 ? null : fee ?? p.fee_pct ?? null, share_months: months ?? p.share_months ?? 36 });
       if (p.status === "approved") { p.code ??= code8(); p.approved_at ??= k.now(); }
       k.save(); return k.json({ id: p.id, status: p.status, code: p.code ?? null, share_pct: p.share_pct, fee_pct: p.fee_pct ?? null, share_months: p.share_months });
     }

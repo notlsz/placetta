@@ -78,3 +78,21 @@ export function seatsApplied(w: Workspace, today: string): { ws: Workspace; adde
   const r = seatsSteps(w, today);
   return { added: r.added, ws: r.added.reduce((acc, a) => audit("agent", B("Added to the plan", "加入计划"), acc.apps.find(y => y.id === a.app)!.name, a.why)(acc), r.ws) };
 }
+
+/** The owner's own count for one store, typed on the store's page (docs/AUTONOMY.md item 36, 2026-12-19): saved on that
+ *  store alone, a line in the audit trail ("you"), and, when the count now reaches the city's, the place of assembly
+ *  permit added to that store's plan the same moment, with why on it. Before, a store's seats (from update_store or a
+ *  floor plan Odelia read) showed nowhere, so an owner with several stores could neither see nor correct what decides
+ *  the permit without asking Odelia. undefined clears the count; anything but a whole number from 1 to 99,999 changes
+ *  nothing (ok: false). A lower count never removes a step already in the plan: the owner declines it, as any step. */
+export function seatsSet(w: Workspace, storeId: string, n: number | undefined, today: string): { ws: Workspace; added: SeatsAdded[]; ok: boolean } {
+  const s = (w.stores ?? []).find(x => x.id === storeId);
+  const valid = n === undefined || (Number.isInteger(n) && n > 0 && n < 100000);
+  if (!s || !valid || s.seats === n) return { ws: w, added: [], ok: !!s && valid };
+  const { seats: _old, ...rest } = s;
+  const next: Store = n === undefined ? rest : { ...rest, seats: n };
+  const saved = audit("you", n === undefined ? B("Cleared how many it holds", "清除容纳人数") : B("Set how many it holds", "设定容纳人数"), s.name,
+    n === undefined ? B("No count on file", "未登记人数") : B(`${n} people`, `${n} 人`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === storeId ? next : x)) });
+  const r = seatsApplied(saved, today);
+  return { ws: r.ws, added: r.added, ok: true };
+}

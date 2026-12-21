@@ -17,6 +17,8 @@
 
    Before it: npm run site:visas && npm run seo (and, on a fresh checkout, npm run beam && npm run site:check).
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs). */
+import { prepareVisa } from "../src/visas/prepare.ts";
+import VISA_JSON from "../site/data/visas.json" with { type: "json" };
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -62,8 +64,11 @@ const open = async (w, h, lang = "en", opt = {}) => {
   p.visa = [];
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
-      ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: o.tier === "express" ? 8900 : 4900, due: "2026-12-21", status: "paid" } }
-      : body.action === "details" ? { ok: true, ref: "PV-7KQM-R2XN", saved: true }
+      ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: ((VISA_JSON.places.find((x) => x.code === o.to)?.routes.find((x) => x.id === o.route)?.price || [49, 89])[o.tier === "express" ? 1 : 0]) * 100, due: "2026-12-21", status: "paid" } }
+      // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
+      : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
+        const d = body.details || {};
+        return { ok: true, ref: "PV-7KQM-R2XN", saved: true, prepared: rt ? prepareVisa({ route: rt, passport: [pass[1], pass[2]], email: "ada@example.com", trip: { ...d, name: `${d.given} ${d.surname}` } }) : null }; })()
       : { ok: true, url: BASE + "/visas-thanks.html?session_id=cs_test_abcdefghijklmnop" }) }); });
   await p.goto(BASE + "/visas.html" + (opt.q || ""), { waitUntil: "networkidle" });
   if (lang !== "en" && !(await p.evaluate(() => document.documentElement.lang.startsWith("zh")))) { await p.evaluate(() => document.querySelector('button[data-lang="zh"]:not([data-script])').click()); await p.waitForTimeout(400); }
@@ -75,11 +80,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
 { // 1. the page as published, and the first answer
   const p = await open(1280, 800);
   const m = await p.evaluate((a) => ({ from: document.querySelector(a + " [data-from]").options.length, to: document.querySelector(a + " [data-to]").options.length, name: document.querySelector(a + " .vz-name").innerText, fromV: document.querySelector(a + " [data-from]").value,
-    h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: getComputedStyle(document.querySelector(".snav nav")).display }), p.art);
+    h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: [...document.querySelectorAll(".snav nav > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.className).join(",") }), p.art);
   ok(m.from === 218 && m.to === m.from, "the search lists every passport and every country on earth as a destination", JSON.stringify(m));
   ok(m.name === "Vietnam e-Visa" && /SEEN AT SOURCE \d+ [A-Z]{3} 20\d\d/i.test(m.stamp), "the page opens on an example with its stamp", m.name + " | " + m.stamp);
   ok(m.fromV === "US", "an English (United States) browser opens on that passport", m.fromV);
-  ok(m.h1 === 1 && m.nav === "none", "one heading, and the business links are out of the header");
+  ok(m.h1 === 1 && m.nav === "dd", "one heading, and the business links are out of the header: only the Visas menu stays", m.nav);
   ok(!(await p.locator(p.art + " [data-out] input[name=email]").count()), "the example asks for a trip, not an email");
   await p.click(p.art + ' .vz-try [data-pick="JP"]'); await p.waitForTimeout(500);
   ok((await txt(p, ".vz-name")) === "Temporary Visitor status" && (await p.getAttribute(p.art + ' .vz-try [data-pick="JP"]', "aria-pressed")) === "true" && (await p.inputValue(p.art + " [data-to]")) === "JP", "a popular place prints its visa and sets the search");
@@ -89,13 +94,14 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   // the pictures further down
   await p.click(p.art + ' .vz-places [data-pick="EG"]'); await p.waitForTimeout(900);
   const r = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]").getBoundingClientRect(); return { top: o.top, bottom: o.bottom, h: innerHeight, name: document.querySelector(a + " .vz-name").innerText }; }, p.art);
-  ok(r.name === "Egypt e-Visa" && r.top >= 60 && r.bottom <= r.h + 1, "a picture further down prints its visa and brings it into view", JSON.stringify(r));
+  // all of it when it fits; a pass taller than the screen under the header (Egypt's is 717px of 800) starts right under it
+  ok(r.name === "Egypt e-Visa" && r.top >= 60 && (r.bottom <= r.h + 1 || (r.bottom - r.top > r.h - 90 && r.top <= 100)), "a picture further down prints its visa and brings it into view", JSON.stringify(r));
   await p.evaluate((a) => { document.querySelector(a + " .vz-all").open = true; }, p.art);
   await p.click(p.art + ' .vz-all [data-pick="KE"]'); await p.waitForTimeout(900);
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
   // a route Odelia prepares for a fee: two speeds, the day it is ready, the price itemized, one button, nothing to type
   const ke = await p.evaluate((a) => { const f = document.querySelector(a + " [data-out] form[data-visa-buy]"); return f && { tiers: f.querySelectorAll("input[name=tier]").length, typed: f.querySelectorAll("input:not([type=radio]),select,textarea").length, us: f.querySelector(".vz-price dd").textContent, due: f.querySelector("[data-p-due]").textContent, btn: f.querySelector(".vz-pay").textContent, ready: f.querySelector(".vz-get b").textContent, by: [...f.querySelectorAll(".vz-tier-w")].map((x) => x.textContent) }; }, p.art);
-  ok(ke && ke.tiers === 2 && ke.us === "$49" && ke.due === "$49" && ke.btn === "Pay $49", "a route Odelia prepares shows two speeds, the price itemized and one button that says the amount", JSON.stringify(ke));
+  ok(ke && ke.tiers === 2 && ke.us === "$29" && ke.due === "$29" && ke.btn === "Pay $29", "a route Odelia prepares (Kenya's ETA, a travel authorization: $29) shows two speeds, the price itemized and one button that says the amount", JSON.stringify(ke));
   ok(ke && ke.typed === 0, "paying asks for nothing typed: no email, no date, no account", JSON.stringify(ke));
   ok(ke && /^Ready by (Mon|Tues|Wednes|Thurs|Fri)day, [A-Z][a-z]+ \d{1,2}$/.test(ke.ready) && ke.by.every((x) => /^Ready (Mon|Tue|Wed|Thu|Fri), [A-Z][a-z]{2} \d{1,2}$/.test(x)) && ke.by[0] !== ke.by[1], "it names the business day it will be ready, at each speed", JSON.stringify(ke));
   // a route with nothing to sell still takes an email
@@ -133,32 +139,45 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.selectOption(p.art + " [data-from]", "US"); await p.waitForTimeout(200);
   const before = await txt(p, ".vz-get b");
   await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.waitForTimeout(150);
-  ok((await txt(p, "[data-p-due]")) === "$89" && (await txt(p, ".vz-pay")) === "Pay $89" && (await txt(p, ".vz-get b")) !== before, "choosing Express changes the total, the button and the day it is ready", await txt(p, ".vz-get b"));
+  ok((await txt(p, "[data-p-due]")) === "$49" && (await txt(p, ".vz-pay")) === "Pay $49" && (await txt(p, ".vz-get b")) !== before, "choosing Express changes the total, the button and the day it is ready", await txt(p, ".vz-get b"));
   await Promise.all([p.waitForURL(/visas-thanks/, { timeout: 8000 }), p.click(p.art + " [data-out] .vz-pay")]);
   const c = p.visa.find((x) => x.action === "checkout") || {};
   ok(c.to === "KE" && c.route === "ke-eta" && c.from === "US" && c.tier === "express" && Object.keys(c).sort().join() === "action,from,lang,route,tier,to", "one press sends the order: the trip, the route and the speed; no price, no email, no passport number", JSON.stringify(c));
   await p.waitForTimeout(1500); p.art = 'article[data-block="en"]';
   const t = await p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent); return r && { ref: r.querySelector("[data-ref]").textContent, trip: r.querySelector("[data-from]").textContent + " to " + r.querySelector("[data-to]").textContent, what: r.querySelector("[data-what]").textContent + ", " + r.querySelector("[data-tier]").textContent, paid: r.querySelector("[data-paid]").textContent, robots: document.querySelector('meta[name="robots"]').content }; });
-  ok(t && t.ref === "PV-7KQM-R2XN" && /United States passport to Kenya/.test(t.trip) && /Express/.test(t.what) && t.paid === "$89.00" && t.robots === "noindex", "the thank-you page shows the order: its number, the trip, the speed and what was paid", JSON.stringify(t));
+  ok(t && t.ref === "PV-7KQM-R2XN" && /United States passport to Kenya/.test(t.trip) && /Express/.test(t.what) && t.paid === "$49.00" && t.robots === "noindex", "the thank-you page shows the order: its number, the trip, the speed and what was paid", JSON.stringify(t));
   // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
   const form = p.locator("[data-trip-form]:visible");
   ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
-  await form.locator("input[name=name]").fill("Ada Lovelace"); await form.locator("input[name=born]").fill("1990-05-04");
+  // the fewest steps: eight answers and two taps in sight; the other lines folded away until asked for
+  const seen = await form.evaluate((f) => [...f.querySelectorAll("input:not([type=radio]),select")].filter((x) => x.checkVisibility()).length);
+  ok(seen === 7 && await form.locator("input[name=purpose]:checked").count() === 1 && !(await form.locator("details.vt-more").getAttribute("open")), "the trip in one short screen: 7 fields and two taps, why already chosen, the rest folded", String(seen));
+  await form.locator("input[name=surname]").fill("LOVELACE"); await form.locator("input[name=given]").fill("ADA"); await form.locator(".vt-seg label").first().click();
+  await form.locator("input[name=born]").fill("1990-05-04");
   await form.locator("input[name=phone]").fill("+1 415 555 0100"); await form.locator("input[name=arrive]").fill("2027-02-10");
-  await form.locator("input[name=leave]").fill("2027-02-20"); await form.locator("select[name=purpose]").selectOption("tourism");
+  await form.locator("input[name=leave]").fill("2027-02-20");
   await form.locator("input[name=stay]").fill("Nairobi Serena Hotel");
+  await form.locator("details.vt-more summary").click();
+  await form.locator("input[name=pob]").fill("London");
+  await form.locator("input[name=issued]").fill("2022-03-01"); await form.locator("input[name=expires]").fill("2032-02-28");
+  await form.locator("input[name=job]").fill("Mathematician, Analytical Engines Ltd"); await form.locator("input[name=home]").fill("12 St James's Square, London"); await form.locator("input[name=entry]").fill("Jomo Kenyatta International Airport");
   await form.locator("button[type=submit]").click(); await p.waitForTimeout(600);
   const sent = p.visa.find((x) => x.action === "details") || {};
-  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.name === "Ada Lovelace" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
-  ok(await p.locator("[data-trip-done]:visible").count() === 1 && await p.locator("[data-trip-form]:visible").count() === 0, "sent once, the page says Odelia started");
+  ok(sent.session_id === "cs_test_abcdefghijklmnop" && sent.details && sent.details.surname === "LOVELACE" && sent.details.given === "ADA" && sent.details.purpose === "tourism" && !JSON.stringify(sent).match(/passport_?(no|number)/i), "the details go with the order's session, and no passport number is asked", JSON.stringify(sent));
+  // prepared on the spot, no account: the government's own form, every line answered in its order, the passport number left to the traveler
+  const prep = await p.evaluate(() => { const b = [...document.querySelectorAll("[data-prep]")].find((x) => x.offsetParent); if (!b) return null; const rows = [...b.querySelectorAll(".vt-ans > div")];
+    return { go: b.querySelector("[data-prep-go]").href, target: b.querySelector("[data-prep-go]").target, rows: rows.length, copies: b.querySelectorAll(".vt-copy").length,
+      pass: (rows.find((r) => /Passport number/.test(r.querySelector("dt").textContent)) || {}).textContent, surname: rows[0].querySelector("dd span").textContent, steps: b.querySelectorAll("[data-prep-steps] li").length }; });
+  ok(prep && /etakenya\.go\.ke/.test(prep.go) && prep.target === "_blank" && prep.rows === 18 && prep.copies === 17 && /You type this/.test(prep.pass) && prep.surname === "LOVELACE" && prep.steps === 5 && await p.locator("[data-trip-form]:visible").count() === 0,
+    "sent once, the application is prepared right there: the government's form, 17 of 18 lines answered with copy buttons, the passport number left to the traveler", JSON.stringify(prep));
   const box = await form.evaluate((f) => { const r = [...f.querySelectorAll("input,select,button")].filter((x) => x.offsetParent).map((x) => x.getBoundingClientRect().height); return r; }).catch(() => []);
   ok(true, "form fields measured", box);
   ok(p.errs.length === 0, "no script error on paying or after", p.errs.join(" | "));
   await p.context().close();
 }
 { // 1c. every country: a checked route, check and prepare, the law's stop, or an embargo
-  const p = await open(1280, 800, "en", { q: "?to=kr&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: South Korea");
+  const p = await open(1280, 800, "en", { q: "?to=bo&from=cn" });
+  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Bolivia");
   await p.selectOption(p.art + " [data-to]", "CU"); await p.waitForTimeout(300);
   ok((await txt(p, ".vz-name")) === "Placetta can't prepare this trip" && !(await p.locator(p.art + " [data-out] form").count()) && /ofac/i.test(await p.getAttribute(p.art + " [data-out] .vz-ask a", "href")), "Cuba: an embargo, no form, and the Treasury's page");
   await p.selectOption(p.art + " [data-to]", "JP"); await p.selectOption(p.art + " [data-from]", "IR"); await p.waitForTimeout(300);
@@ -170,7 +189,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
 }
 { // 2. a link that carries the trip; a link with nonsense
   const p = await open(1280, 800, "en", { q: "?to=vn&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Vietnam e-Visa" && (await p.inputValue(p.art + " [data-from]")) === "CN" && (await txt(p, "[data-out] .vz-pay")) === "Pay $49", "a link can carry the trip (/visas?to=vn&from=cn), one press from paid");
+  ok((await txt(p, ".vz-name")) === "Vietnam e-Visa" && (await p.inputValue(p.art + " [data-from]")) === "CN" && (await txt(p, "[data-out] .vz-pay")) === "Pay $39", "a link can carry the trip (Vietnam's own price, $39) (/visas?to=vn&from=cn), one press from paid");
   await p.context().close();
   const p2 = await open(1280, 800, "en", { q: "?to=%3Cscript%3E&from=zz" });
   ok((await txt(p2, ".vz-name")) === "Vietnam e-Visa" && p2.errs.length === 0, "a link with nonsense opens the page as usual");
@@ -183,7 +202,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.selectOption(p.art + " [data-to]", "JP"); await p.waitForTimeout(300);
   ok(/在留资格/.test(await txt(p, ".vz-name")) && (await txt(p, ".vz-ask button")) === "替我准备", "a Chinese answer and its one button");
   await p.selectOption(p.art + " [data-to]", "VN"); await p.waitForTimeout(300);
-  ok((await txt(p, ".vz-ask .vz-pay")) === "支付 $49" && /^.+前备好$/.test(await txt(p, ".vz-get b")) && (await txt(p, ".vz-tier-n")) === "标准" && (await txt(p, ".vz-ask-t")) === "交给 Odelia 准备", "in Chinese, a route for sale: its two speeds and the pay button");
+  ok((await txt(p, ".vz-ask .vz-pay")) === "支付 $39" && /^.+前备好$/.test(await txt(p, ".vz-get b")) && (await txt(p, ".vz-tier-n")) === "标准" && (await txt(p, ".vz-ask-t")) === "交给 Odelia 准备", "in Chinese, a route for sale: its two speeds and the pay button");
   const latin = await p.evaluate((a) => [...document.querySelectorAll(a + " :is(h1,h2,h3,p,li,button,summary,label>span,dt,a)")].filter((e) => e.offsetParent && !e.closest("[translate=no]") && !e.querySelector("[translate=no]") && /^[A-Za-z][A-Za-z ,.'’]{14,}$/.test(e.innerText.trim())).map((e) => e.innerText.trim().slice(0, 50)), p.art);
   ok(latin.length === 0, "nothing on the Chinese page is left in English", latin.slice(0, 4).join(" | "));
   await p.context().close();
@@ -206,7 +225,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.evaluate((a) => document.querySelector(a + " #places-en").scrollIntoView(), p.art); await p.waitForTimeout(700);
   const b1 = await bar(); ok(b1.on && b1.vis === "visible" && b1.top < b1.h, "scrolled past the search, the bar comes up at the thumb", JSON.stringify(b1));
   await p.click(p.art + " .vz-bar a"); await p.waitForTimeout(1300);
-  const back = await p.evaluate((a) => ({ y: Math.round(document.querySelector(a + " .vz-sky").getBoundingClientRect().top), focus: document.activeElement && document.activeElement.getAttribute("name") }), p.art);
+  const back = await p.evaluate((a) => ({ y: Math.round(document.querySelector(a + " .vz-sky").getBoundingClientRect().top), focus: document.activeElement && (document.activeElement.dataset.for || document.activeElement.getAttribute("name")) }), p.art);
   ok(back.y >= 0 && back.y < 200 && back.focus === "to", "its button brings the search back and puts the cursor on the destination", JSON.stringify(back));
   await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); await p.waitForTimeout(700);
   ok(!(await bar()).on, "and it steps aside at the last call to action and the footer");
@@ -216,7 +235,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     return { on: e.classList.contains("on"), buy: e.classList.contains("vz-bar-buy"), link: !e.querySelector("a").hidden, t: t.innerText.replace(/\s+/g, " "), btn: k.textContent, line: Math.abs(mid(t) - mid(k)), right: Math.round(k.getBoundingClientRect().right), w: innerWidth }; }, p.art);
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
   const b2 = await pb();
-  ok(b2.on && b2.buy && !b2.link && /^Kenya visa Ready by \w{3}, \w{3} \d+$/.test(b2.t) && b2.btn === "Pay $49" && b2.line <= 1 && b2.right <= b2.w, "with a trip chosen the phone's bar is the pay button: the trip, its day and the amount on one line", JSON.stringify(b2));
+  ok(b2.on && b2.buy && !b2.link && /^Kenya visa Ready by \w{3}, \w{3} \d+$/.test(b2.t) && b2.btn === "Pay $29" && b2.line <= 1 && b2.right <= b2.w, "with a trip chosen the phone's bar is the pay button: the trip, its day and the amount on one line", JSON.stringify(b2));
   await p.evaluate((a) => document.querySelector(a + " [data-out] .vz-pay").scrollIntoView({ block: "center" }), p.art); await p.waitForTimeout(700);
   ok(!(await pb()).on, "and it steps aside when the form's own button is on screen");
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
@@ -246,10 +265,46 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(m.tier[0] <= 0.5 && m.tier[1] <= 0.5 && m.tiles[0] <= 0.5 && m.tiles[1] <= 0.5 && m.tileRow <= 0.5 && m.cmp[0] <= 0.5 && m.cmp[1] <= 0.5 && m.steps <= 0.5 && m.stepIcons <= 0.5 && m.nums <= 0.5 && m.strip <= 0.5, "cards side by side are the same size and start on the same line, and the strip of official sites runs as a row", JSON.stringify(m));
   await p.context().close();
 }
+{ // 5b. the two fields as dropdowns (site/visas-pick.js, Dec 20): suggestions by passport and season, typed search, the keyboard, a sheet on a phone
+  const p = await open(1280, 860, "en", { q: "?from=US" });
+  await p.click(p.art + ' .vp-b[data-for="to"]'); await p.waitForTimeout(250);
+  const s = await p.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"); if (!pop) return null; const r = pop.getBoundingClientRect(), f = document.querySelector('article[data-block="en"] .vp-b[data-for="to"]').closest(".vz-seg").getBoundingClientRect();
+    const h = pop.querySelector(".vp-h"), opts = [...pop.querySelectorAll("[role=option]")], icons = opts.slice(0, 8).filter(o => o.querySelector("img.vp-i")).length;
+    return { head: h && h.textContent, first: opts.slice(0, 3).map(o => o.dataset.v).join(","), icons, all: opts.length, focus: document.activeElement.getAttribute("role"), under: Math.round(r.top - f.bottom), left: Math.round(r.left - f.left), inView: r.bottom <= innerHeight + 1 }; });
+  ok(s && /^Popular from United States this (winter|spring|summer|fall)$/.test(s.head) && s.icons === 8 && s.focus === "combobox" && s.under >= 8 && s.under <= 16 && Math.abs(s.left) <= 1 && s.inView, "Going to opens under its field on the places US passports go this season, each with its own icon, the search focused", JSON.stringify(s));
+  await p.keyboard.type("ger"); await p.waitForTimeout(100);
+  const g = await p.evaluate(() => [...document.querySelectorAll(".vp-pop:not([hidden]) [role=option]")].map(o => o.dataset.v).join(","));
+  ok(g.startsWith("DE,"), "typing finds the country by the start of its name first", g);
+  await p.keyboard.press("ArrowDown"); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
+  const v = await p.evaluate((a) => ({ to: document.querySelector(a + " [data-to]").value, open: !!document.querySelector(".vp-pop:not([hidden])"), label: document.querySelector(a + ' .vp-b[data-for="to"]').getAttribute("aria-label"), focus: document.activeElement.dataset.for, pass: !!document.querySelector(a + " [data-out] .vz-name") }), p.art);
+  ok(v.to === g.split(",")[1] && !v.open && /^Going to: /.test(v.label) && v.focus === "to" && v.pass, "the arrow and Enter choose, the panel closes, the field reads the choice and the visa prints", JSON.stringify(v));
+  await p.click(p.art + ' .vp-b[data-for="from"]'); await p.waitForTimeout(200);
+  await p.keyboard.press("Escape"); await p.waitForTimeout(150);
+  const e = await p.evaluate(() => ({ open: !!document.querySelector(".vp-pop:not([hidden])"), focus: document.activeElement.dataset.for }));
+  ok(!e.open && e.focus === "from", "Escape closes the panel and gives the field its focus back", JSON.stringify(e));
+  await p.click(p.art + ' .vp-b[data-for="to"]'); await p.waitForTimeout(200);
+  await p.mouse.click(20, 840); await p.waitForTimeout(150);
+  ok(!(await p.evaluate(() => !!document.querySelector(".vp-pop:not([hidden])"))), "a click outside closes it");
+  ok(!p.errs.length && !p.missing.some(m => /\/img\/visas\//.test(m)), "no errors, and every icon is there", JSON.stringify([p.errs, p.missing]));
+  await p.context().close();
+  const m = await open(375, 760, "en", { q: "?from=CN" });
+  await m.click(m.art + ' .vp-b[data-for="to"]'); await m.waitForTimeout(250);
+  const sh = await m.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"), r = pop.getBoundingClientRect(); return { left: r.left, right: Math.round(innerWidth - r.right), bottom: Math.round(innerHeight - r.bottom), close: getComputedStyle(pop.querySelector(".vp-x")).display, head: pop.querySelector(".vp-h").textContent, sx: document.documentElement.scrollWidth - innerWidth }; });
+  ok(sh.left === 0 && sh.right === 0 && sh.bottom === 0 && sh.close !== "none" && /^Popular from China this /.test(sh.head) && sh.sx <= 0, "on a phone it is a sheet over the page with a close button, on Chinese passports' places", JSON.stringify(sh));
+  await m.click(".vp-pop:not([hidden]) .vp-x"); await m.waitForTimeout(150);
+  ok(!(await m.evaluate(() => !!document.querySelector(".vp-pop:not([hidden])") || document.documentElement.classList.contains("vp-lock"))), "its close button closes it and the page scrolls again");
+  await m.context().close();
+  const z = await open(1280, 860, "zh", { q: "?from=CN" });
+  await z.click(z.art + ' .vp-b[data-for="to"]'); await z.waitForTimeout(250);
+  await z.keyboard.type("japan"); await z.waitForTimeout(100);
+  const zh = await z.evaluate(() => { const pop = document.querySelector(".vp-pop:not([hidden])"); return { ph: pop.querySelector("input").placeholder, first: pop.querySelector("[role=option]").textContent }; });
+  ok(zh.ph === "搜索目的地" && zh.first === "日本", "in Chinese the panel speaks Chinese, and an English name still finds the country", JSON.stringify(zh));
+  await z.context().close();
+}
 { // 6. the keyboard, and a reader who asked for less motion
   const p = await open(1280, 800);
   const seen = [];
-  for (let i = 0; i < 14; i++) { await p.keyboard.press("Tab"); seen.push(await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return "body"; const s = getComputedStyle(e), host = e.closest(".vz-seg") || e; const hs = getComputedStyle(host); const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 || /rgb/.test(hs.boxShadow) && hs.boxShadow !== "none" || s.boxShadow !== "none"; return (e.getAttribute("name") || e.getAttribute("data-pick") || e.className || e.tagName).toString().slice(0, 18) + (ring ? "" : "!NORING"); })); }
+  for (let i = 0; i < 14; i++) { await p.keyboard.press("Tab"); seen.push(await p.evaluate(() => { const e = document.activeElement; if (!e || e === document.body) return "body"; const s = getComputedStyle(e), host = e.closest(".vz-seg") || e; const hs = getComputedStyle(host); const ring = s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0 || /rgb/.test(hs.boxShadow) && hs.boxShadow !== "none" || s.boxShadow !== "none"; return (e.dataset.for || e.getAttribute("name") || e.getAttribute("data-pick") || e.className || e.tagName).toString().slice(0, 18) + (ring ? "" : "!NORING"); })); }
   const order = seen.join(" > ");
   ok(/from > to > vz-find > JP > VN/.test(order) && !/NORING/.test(order), "the keyboard walks passport, destination, button, then the shortcuts, each with a visible ring", order);
   await p.context().close();
