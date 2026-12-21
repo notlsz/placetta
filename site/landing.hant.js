@@ -494,7 +494,7 @@ function track(event, data){ window.dataLayer.push(Object.assign({event, lang, t
 
 function applyStatic(){
   if (PG_MORE) document.title = t("more.title");
-  else document.title = lang === "zh" ? "快哉：品牌出海開店，執照、許可和登記一次辦好" : "Placetta: licenses and permits to open in a new market";
+  else document.title = lang === "zh" ? "快哉 Placetta｜中國品牌出海美國開店：執照、許可、商標、簽證一次辦好" : "Placetta | US Licenses, Permits & Trademarks for Chinese Brands Opening in America";
   // Only what differs is written (2026-12-10). The page arrives with its own language's words already in it, so
   // writing all of them again was a few hundred DOM changes for nothing on every load, and on /zh-hant, whose <html>
   // says zh-Hant, setting zh-CN and having hant.js set it back restyled the whole page twice.
@@ -2700,6 +2700,11 @@ Object.assign(T.en, {"hero.h1": "Your brand, open<br><em>in every city you dream
 Object.assign(T.en, {"final.h": "<span class=\"l1\">Your next city is waiting.</span><span class=\"l2\">Hire Odelia.</span>"});
 Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。</span><span class=\"l2\">讓 Odelia 加入您的團隊。</span>"});
 Object.assign(T.zh, {"hero.h1": "把品牌開到<br><em>您想去的每一座城市。</em>", "hero.sub": "選好城市，快哉的 AI 代理 Odelia 梳理在當地開店所需的每一項執照，用當地語言逐項準備，經您確認後提交。中英文均可。", "hero.subm": "選好城市，Odelia 辦好在當地開店所需的每一項執照。您只需確認。", "lp99.demo": "看一家門店從想法走到開業。"});
+Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
+Object.assign(T.zh, {"foot.store": "美國開店", "foot.tm": "美國商標註冊", "foot.l1": "L1簽證", "foot.pricing": "價格"});
+/* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
+Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy. Paste. Open."});
+Object.assign(T.zh, {"hero.sub": "專為中國品牌出海美國而建：簽證、執照、許可、商標，一次建成，處處開業。", "hero.subm": "專為中國品牌出海美國而建，一次建成，處處開業。"});
 applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".

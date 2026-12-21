@@ -2701,7 +2701,7 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   /* seven rows, not six: a thirteenth link ("For government") opened a third column and squeezed the first to 70px,
      so "Customers" ran out of its box (fit check, 2026-12-16). test:seo counts the links against twice the rows.
      Eight since the fifteenth ("Flights and hotels", 2026-12-17): the rows are raised with the link, never after. */
-  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(8,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(9,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}

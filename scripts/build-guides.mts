@@ -312,13 +312,19 @@ ${convert(l, o.ctx ?? {}, o.kind)}
   ${sponsors(l)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <p>${l === "zh" ? "快哉为进入新市场的企业办理执照、许可和登记，并保持有效。" : "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current."}</p>
-  <nav><a href="/">${UI.home[l]}</a><a href="${base(l)}/">${UI.guides[l]}</a><a href="/about.html">${l === "zh" ? "关于快哉" : "About Placetta"}</a><a href="/help/">${l === "zh" ? "帮助中心" : "Help Center"}</a><a href="/privacy.html">${UI.privacy[l]}</a><a href="/terms.html">${UI.terms[l]}</a></nav>
+  <nav><a href="/">${UI.home[l]}</a><a href="${base(l)}/">${UI.guides[l]}</a>${moneyLinks(l)}<a href="/about">${l === "zh" ? "关于快哉" : "About Placetta"}</a><a href="/help/">${l === "zh" ? "帮助中心" : "Help Center"}</a><a href="/privacy">${UI.privacy[l]}</a><a href="/terms">${UI.terms[l]}</a></nav>
   <small>Placetta © 2016–2026</small>
 </div></footer>
 </body>
 </html>
 `;
 }
+
+/** Every guide's footer links to the prices and the two pages that sell (the founder, 2026-12-21: /pricing had no
+    internal links, and Google kept it out of the index). Clean URLs, as the pages' own canonicals give them. */
+const moneyLinks = (l: L) => l === "zh"
+  ? `<a href="/zh/pricing">价格：美国执照与商标固定价</a><a href="/zh/open-store-usa">美国开店</a><a href="/zh/us-trademark">美国商标注册</a>`
+  : `<a href="/pricing">Pricing for US licenses and trademarks</a><a href="/open-a-store-in-the-usa">Open a store in the USA</a><a href="/us-trademark-for-chinese-companies">US trademark for Chinese companies</a>`;
 
 /** The one conversion on every page: the plan for your exact address, prefilled from the page. */
 function convert(l: L, c: Ctx, kind = "") {
@@ -1476,7 +1482,7 @@ ${o.body}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
   <p>${esc(ui.foot)}</p>
   <nav class="langs" aria-label="${esc(ui.otherLangs)}">${o.langs.map(([code, name, href]) => `<a href="${href}" hreflang="${code}" lang="${code}">${esc(name)}</a>`).join("")}</nav>
-  <nav class="site"><a href="/">${esc(ui.home)}</a><a href="/about.html">${esc(ui.about)}</a><a href="/privacy.html">${esc(ui.privacy)}</a><a href="/terms.html">${esc(ui.terms)}</a></nav>
+  <nav class="site"><a href="/">${esc(ui.home)}</a><a href="/pricing" hreflang="en">Pricing</a><a href="/about">${esc(ui.about)}</a><a href="/privacy">${esc(ui.privacy)}</a><a href="/terms">${esc(ui.terms)}</a></nav>
   <small>Placetta © 2016–2026</small>
 </div></footer>
 </body>
