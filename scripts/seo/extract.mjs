@@ -42,6 +42,15 @@ export function landingData(html) {
     for (; i < html.length; i++) { const c = html[i]; if (c === '"' || c === "'" || c === "`") { i = skipString(html, i); continue; } if (c === "{") depth++; else if (c === "}") { depth--; if (!depth) break; } }
     Object.assign(ctx.T[m[1]], run("(" + html.slice(s, i + 1) + ")"));
   }
+  // the furniture section's own words (fu.*), set only on the furniture variant with T["en"] / T["zh"]: the section is in
+  // every landing's markup (hidden by CSS elsewhere), so /zh carried it in English for crawlers until they were read here
+  const fre = /Object\.assign\(T\["(en|zh)"\],\s*/g;
+  while ((m = fre.exec(html))) {
+    let i = m.index + m[0].length, depth = 0, s = i;
+    for (; i < html.length; i++) { const c = html[i]; if (c === '"' || c === "'" || c === "`") { i = skipString(html, i); continue; } if (c === "{") depth++; else if (c === "}") { depth--; if (!depth) break; } }
+    const o = run("(" + html.slice(s, i + 1) + ")");
+    for (const k in o) if (k.startsWith("fu.")) ctx.T[m[1]][k] = o[k];
+  }
   const PROOF = run("(" + cutDecl(html, "PROOF").code + ")"), CLAIMS = run("(" + cutDecl(html, "CLAIMS").code + ")");
   for (const f in CLAIMS) if (PROOF[f]) for (const l of ["en", "zh"]) Object.assign(ctx.T[l], CLAIMS[f][l]);
   const FAQ = run("(" + cutDecl(html, "FAQ").code + ")"), TIERS = run("(" + cutDecl(html, "TIERS").code + ")");

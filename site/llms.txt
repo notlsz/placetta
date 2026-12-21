@@ -53,7 +53,9 @@ Each page gives the visa route for that destination, who issues it, the governme
 - [Chile visa requirements](https://www.placetta.com/visas/chile)
 - [China visa requirements](https://www.placetta.com/visas/china)
 - [Colombia visa requirements](https://www.placetta.com/visas/colombia)
+- [Costa Rica visa requirements](https://www.placetta.com/visas/costa-rica)
 - [Croatia visa requirements](https://www.placetta.com/visas/croatia)
+- [Cyprus visa requirements](https://www.placetta.com/visas/cyprus)
 - [Czechia visa requirements](https://www.placetta.com/visas/czechia)
 - [Denmark visa requirements](https://www.placetta.com/visas/denmark)
 - [Dominica visa requirements](https://www.placetta.com/visas/dominica)
@@ -73,9 +75,11 @@ Each page gives the visa route for that destination, who issues it, the governme
 - [Guyana visa requirements](https://www.placetta.com/visas/guyana)
 - [Hong Kong visa requirements](https://www.placetta.com/visas/hong-kong)
 - [Hungary visa requirements](https://www.placetta.com/visas/hungary)
+- [Iceland visa requirements](https://www.placetta.com/visas/iceland)
 - [India visa requirements](https://www.placetta.com/visas/india)
 - [Indonesia visa requirements](https://www.placetta.com/visas/indonesia)
 - [Iraq visa requirements](https://www.placetta.com/visas/iraq)
+- [Ireland visa requirements](https://www.placetta.com/visas/ireland)
 - [Italy visa requirements](https://www.placetta.com/visas/italy)
 - [Jamaica visa requirements](https://www.placetta.com/visas/jamaica)
 - [Japan visa requirements](https://www.placetta.com/visas/japan)
@@ -86,6 +90,7 @@ Each page gives the visa route for that destination, who issues it, the governme
 - [Lebanon visa requirements](https://www.placetta.com/visas/lebanon)
 - [Lesotho visa requirements](https://www.placetta.com/visas/lesotho)
 - [Liberia visa requirements](https://www.placetta.com/visas/liberia)
+- [Liechtenstein visa requirements](https://www.placetta.com/visas/liechtenstein)
 - [Lithuania visa requirements](https://www.placetta.com/visas/lithuania)
 - [Luxembourg visa requirements](https://www.placetta.com/visas/luxembourg)
 - [Macau visa requirements](https://www.placetta.com/visas/macau)
@@ -127,6 +132,7 @@ Each page gives the visa route for that destination, who issues it, the governme
 - [Solomon Islands visa requirements](https://www.placetta.com/visas/solomon-islands)
 - [Somalia visa requirements](https://www.placetta.com/visas/somalia)
 - [South Africa visa requirements](https://www.placetta.com/visas/south-africa)
+- [South Korea visa requirements](https://www.placetta.com/visas/south-korea)
 - [South Sudan visa requirements](https://www.placetta.com/visas/south-sudan)
 - [Spain visa requirements](https://www.placetta.com/visas/spain)
 - [Sri Lanka visa requirements](https://www.placetta.com/visas/sri-lanka)
@@ -257,7 +263,7 @@ Every page of the website and the Help Center has a Markdown copy beside it, the
 - [West Virginia](https://www.placetta.com/guides/states/west-virginia)
 - [Wyoming](https://www.placetta.com/guides/states/wyoming)
 
-Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop). All 362 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
+Each state also has a guide per kind of business: the federal and state filings every city there shares, in order, then what each city adds. [Restaurant in California](https://www.placetta.com/guides/states/california/restaurant), [Restaurant in Texas](https://www.placetta.com/guides/states/texas/restaurant), [Retail store in New York State](https://www.placetta.com/guides/states/new-york-state/retail-store), [Coffee shop in Florida](https://www.placetta.com/guides/states/florida/coffee-shop). All 512 are in [data.json](https://www.placetta.com/guides/data.json) under hubs.state_business.
 
 ## Answers
 - [How do I get an EIN without an SSN or ITIN?](https://www.placetta.com/guides/answers/get-an-ein-without-an-ssn)

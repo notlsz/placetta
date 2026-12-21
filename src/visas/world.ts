@@ -150,6 +150,13 @@ const UG_TOURIST = "https://www.immigration.go.ug/services/tourist-visa";
 const BB_LIST = "https://www.foreign.gov.bb/wp-content/uploads/2025/11/Updated-visa-list-May-09-2025-002.pdf";
 const MV_TOURIST = "https://immigration.gov.mv/visa/tourist-visa/";
 
+/* 2026-12-20 (the founder: "make it work for as many countries as possible"): each sentence read on the government's
+   own page; Cyprus's refuses this reader and was read word for word with WebFetch (scripts/eval/proof-read.py WEBFETCH_SEEN) */
+const CY_TYPES = "https://mfa.gov.cy/types-of-visa";
+const IE_VISAS = "https://api.ireland.ie/en/dfa/visas-for-ireland/";
+const CR_ENTRY = "https://www.visitcostarica.com/en/costa-rica/planning-your-trip/entry-requirements";
+const KR_KETA = "https://mofa.go.kr/il-en/wpge/m_11422/contents.do";
+
 export const WORLD_VISAS: VisaRoute[] = [
   /* ---------------------------------------------------------------- Southeast Asia */
   visit({ id: "th-cn-visa-free", country: "TH", cn: true, short: "Visa-free (China–Thailand agreement)", name: ["Visa-free entry under the China–Thailand agreement", "中泰互免签证协定免签入境"],
@@ -746,6 +753,34 @@ export const WORLD_VISAS: VisaRoute[] = [
     more: [more("The embassy's full visa list says the same (updated February 2021).", "大使馆完整签证名单内容相同（2021 年 2 月更新）。", "China No Visa required (30 days)", GD_LIST),
       more("It goes by citizenship, not residence: permanent residents of China who aren't Chinese citizens follow their own nationality's rule.", "以国籍而非居住地为准：非中国公民的中国永久居民按其本国国籍规定办理。", "Visa requirements for travel to Grenada are determined by your country of citizenship, not by your country of residence.", GD_CONSULAR),
       more("Cruise passengers under 24 hours need no visa.", "邮轮乘客停留不足 24 小时无需签证。", "Cruise ship passengers of any nationality who intend to remain on the island of Grenada for less than twenty–four (24) hours do not require a visa to enter Grenada.", GD_WHO)] }),
+  // 2026-12-20: Cyprus, Ireland and Costa Rica, the three the "read when you order" list had that their own governments state plainly
+  visit({ id: "cy-short-stay", country: "CY", short: "Short-stay visa (Category C), 90 days in 6 months", name: ["Cyprus short-stay visa (Category C)", "塞浦路斯短期签证（C 类）"],
+    who: ["A foreign national who needs a visa for Cyprus, travelling for tourism, business or a visit, not to settle.", "需要签证前往塞浦路斯、以旅游、商务或探访为目的而非移民的外国人。"],
+    employer: ["At most 90 days within six months. Cyprus isn't in Schengen yet, so it issues its own visa: a Schengen visa doesn't stand in for it unless the ministry's list says so.", "六个月内最多 90 天。塞浦路斯尚未加入申根，自行签发签证：除非外交部名单另有说明，申根签证不能替代。"],
+    agency: ["Ministry of Foreign Affairs of the Republic of Cyprus (its embassies and consulates)", "塞浦路斯共和国外交部（驻外使领馆）"], url: CY_TYPES,
+    proof: { quote: "This visa entitles foreign nationals to enter the territory of the Republic of Cyprus, for reasons other than immigration, for a max period of 90 days within 6 months.", read: CY_TYPES },
+    more: [more("Frequent visitors can be given a multiple-entry visa for up to five years.", "经常往来者可获最长五年的多次入境签证。", "Multiple entry Visas (up to 5 years) are granted to third country nationals who provide proof of frequent visits", CY_TYPES)] }),
+  visit({ id: "ie-short-stay-c", country: "IE", short: "Short Stay 'C' visa, 90 days or less", name: ["Ireland Short Stay 'C' visa (tourist or business)", "爱尔兰短期 C 类签证（旅游或商务）"],
+    who: ["A visa-required national visiting Ireland for 90 days or less, for a holiday, a visit or business.", "需签证国家的公民，赴爱尔兰旅游、探访或商务，停留 90 天或以内。"],
+    employer: ["Applied for online, then the documents go to the embassy or visa office. Ireland keeps its own visa: a UK or Schengen visa doesn't cover it.", "在线申请，再将材料递交使馆或签证中心。爱尔兰实行本国签证：英国或申根签证不适用。"],
+    agency: ["Department of Foreign Affairs and the Irish Immigration Service", "爱尔兰外交部及爱尔兰移民局"], url: IE_VISAS,
+    proof: { quote: "If you are a Visa-required national and you would like to visit Ireland for 90 days or less, you will need to apply for a Short Stay ‘C’ Tourist Visa.", read: IE_VISAS },
+    more: [more("A business trip of 14 days or less, for meetings or contracts, takes the Short Stay 'C' Business visa.", "14 天或以内的商务出行（会议、签约）办理短期 C 类商务签证。", "If you are a visa-required national and coming to Ireland to attend meetings, negotiate or sign agreements or contracts", IE_VISAS),
+      more("Applied for online, on AVATS.", "通过 AVATS 在线申请。", "Use the Automated Visa Application and Tracking System (AVATS) to apply for your visa online.", IE_VISAS)] }),
+  visit({ id: "cr-tourist-entry", country: "CR", short: "Tourist entry by group: up to 180 days for the first", name: ["Costa Rica tourist entry, by nationality group", "哥斯达黎加旅游入境（按国籍分组）"],
+    who: ["Every tourist, under the General Immigration and Aliens Act: how long you may stay depends on your nationality's group.", "所有游客，依据《移民与外国人法》：可停留时长取决于国籍所在分组。"],
+    employer: ["First group up to 180 days, not extendable; second group up to 30 days; third and fourth groups up to 30 days, extendable. Which group a passport is in is on the immigration directorate's list.", "第一组最长 180 天，不可延期；第二组最长 30 天；第三、四组最长 30 天，可延期。护照所属分组见移民局名单。"],
+    agency: ["Dirección General de Migración y Extranjería (as published by the Costa Rica Tourism Board)", "哥斯达黎加移民与外国人管理总局（哥斯达黎加旅游局公布）"], url: CR_ENTRY,
+    proof: { quote: "Countries in the first group: up to 180 calendar days, non-extendable", read: CR_ENTRY },
+    more: [more("Second group: up to 30 days.", "第二组：最长 30 天。", "Countries in the second group: up to 30 calendar days", CR_ENTRY),
+      more("Third group: up to 30 days, extendable.", "第三组：最长 30 天，可延期。", "Countries in the third group: up to 30 calendar days, extendable", CR_ENTRY),
+      more("Every tourist goes through the immigration process of the General Immigration and Aliens Act.", "所有游客均须按《移民与外国人法》办理入境手续。", "All tourists must comply with the immigration processes established in the General Immigration and Aliens Act", CR_ENTRY)] }),
+  visit({ id: "kr-k-eta", country: "KR", short: "K-ETA travel authorization, before flying", name: ["Korea Electronic Travel Authorization (K-ETA)", "韩国电子旅行许可（K-ETA）"],
+    who: ["A national of a visa waiver or designated visa-free country, visiting South Korea for tourism or a temporary visit of up to 90 days.", "免签协定国家或指定免签国家的公民，赴韩旅游或临时访问不超过 90 天。"],
+    employer: ["Obtained online before boarding (k-eta.go.kr is the government's only site). Some visa-free nationalities are temporarily exempt: the K-ETA site lists them. Everyone else applies for a visa at a Korean mission.", "登机前在线取得（k-eta.go.kr 为政府唯一官网）。部分免签国家暂时豁免，名单见 K-ETA 官网。其他人须向韩国使领馆申请签证。"],
+    agency: ["Ministry of Justice, Korea Immigration Service (as stated by the Ministry of Foreign Affairs)", "韩国法务部出入境管理局（据外交部）"], url: KR_KETA,
+    proof: { quote: "Nationals of visa waiver countries and designated visa-free countries must obtain K-ETA (Electronic Travel Authorization) before entering The Republic of Korea as long as the purpose of their visit is tourism or temporary visit up to 90 days", read: KR_KETA },
+    more: [more("Some of those countries are temporarily exempt.", "其中部分国家暂时豁免。", "There are [temporary] K-ETA exempt countries among the visa waiver countries and visa-free countries mentioned above.", KR_KETA)] }),
 ];
 
 /** Work routes where Chinese companies send staff (2026-12-04), each from the government's own page or law. */
