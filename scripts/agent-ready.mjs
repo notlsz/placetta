@@ -106,7 +106,10 @@ export function run(dist = "dist") {
     const canonical = canonicalOf(html);
     if (!canonical || !canonical.startsWith(ORIGIN) || /<meta name="robots" content="[^"]*noindex/i.test(html)) continue;
     const rel = file.slice(dist.length);                       // /guides/x/y.html, /help/a/b/index.html, /index.html
-    const copy = !rel.startsWith("/guides/"), mdPath = copy ? rel.replace(/\.html$/, ".md") : null;
+    // no copy for the guides, nor for the visa destination pages (one per country, 165 and growing): the host takes
+    // 20,000 files, and on 2026-12-21 their copies took the build to 20,073, so nothing deployed (docs/LESSONS.md).
+    // Their words are in the page itself and their data in /data/visas.json.
+    const copy = !rel.startsWith("/guides/") && !rel.startsWith("/visas/"), mdPath = copy ? rel.replace(/\.html$/, ".md") : null;
     const title = decode((html.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? "").trim();
     const desc = meta(html, "name", "description");
     const d = dates(html);

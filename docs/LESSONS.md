@@ -14289,3 +14289,18 @@ Found while building AUTONOMY item 87. No production row was checked here.
 Why: a warning means "the person approving should look", and under Autopilot there is no person approving.
 Rule: a warning whose answer only the owner has is a reason to wait under Autopilot, named with where to answer it. A
 premises line that names another place waits until the owner chooses on the form (`awayLines`, src/connectorFacts.ts).
+
+## 2026-12-21: the site stopped deploying at 20,073 files while every suite passed
+
+**What happened.** Pushes went to main all morning, CI was green and "Deploy site" said success, but placetta.com kept
+the version from before dawn: /track.js, /visas/vatican-city and the day's new visa pages answered 404. Cloudflare
+Pages refuses a build over 20,000 files on the free plan, and `npm run build:cloudflare` counted 20,073: the day's visa
+destination pages, each with a Markdown copy beside it, crossed the line.
+
+**Why it got through.** The cap was checked only by `scripts/cloudflare-pages.mjs`, which runs on the host, not in CI
+or push.sh; "Deploy site" is the Vercel hook, unset, so its success meant nothing about the live host.
+
+**The guards.** No Markdown copies of the visa destination pages (`scripts/agent-ready.mjs`), 19,908 files. `npm run
+test:seo` "the build stays under the host's 20,000 files" fails with room to spare.
+Rule: a push isn't shipped until the live site serves it. After a push, fetch a file the push added before saying it's
+live; and when the test above fails, cut files or move to a host plan with a higher cap, never add past it.
