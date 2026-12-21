@@ -112,7 +112,7 @@ import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
-import { addressAnswer, addressSaid, contactClean, contactSaid, contactSet, factToStore, type ContactWhat } from "./storeContact";
+import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -691,6 +691,22 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     })(w)));
     made.approvals.push(id); mark();
     return { waiting_for_owner_approval: true, approval_id: id, changed_now: false, note: tell };
+  };
+  /** A store's move, put up for the person to confirm (update_store, and an address remembered as a fact): nothing moves
+   *  before then, and the card names the licenses that keep the old address. */
+  const askMove = (st: Store, change: Extract<Change, { op: "move_store" }>, to: string, reason = "") => {
+    const twin = pendingChange(c => c.op === "move_store" && c.store === st.id);
+    if (twin) { made.approvals.push(twin.id); mark(); return { confirmation_requested: true, approval_id: twin.id, note: `A move for this store is already waiting for the person to confirm: ${twin.data?.find(d => d.id === "to")?.value ?? twin.title.en}.` }; }
+    const place = change.country?.en ?? change.state, leaves = moveLeaves(get(), st, to);
+    const title = L(`Move ${st.name.en} to ${change.city}, ${place}`, `将${st.name.zh}迁至${change.city}, ${change.country?.zh ?? change.state}`);
+    const does = [L(`Change the store's location from ${st.address} to ${to}`, `将门店地址从 ${st.address} 改为 ${to}`), L("Set aside the old city's local permits that aren't approved yet", "暂停旧城市尚未获批的地方许可"), L(`Map the permits ${change.city} needs`, `梳理${change.city}所需的许可`), ...(leaves ? [leaves] : [])];
+    const data: Field[] = [{ id: "from", label: L("From", "原地址"), value: st.address }, { id: "to", label: L("To", "新地址"), value: to }, ...(reason ? [{ id: "why", label: L("Why", "原因"), value: reason }] : [])];
+    if (x.asked) return proposeChange({ ...change, via: x.asked.via }, title, does, data, () => false);
+    const id = freshId(get(), "ap-chg");
+    S("composing", L(`Asking you to confirm moving ${st.name[lang]}`, `请您确认迁移${st.name[lang]}`));
+    apply(w => audit("agent", L("Asked to confirm a change", "请求确认更改"), st.name, same(to))(addApproval({ id, kind: "change", change, title, action: B("Confirm the move", "确认迁移"), does, data })(w)));
+    made.approvals.push(id); mark();
+    return { confirmation_requested: true, approval_id: id, note: "Nothing changes until the person confirms in the app." };
   };
   /** "Legal name" reads "legal name" mid-sentence; "EIN" stays as it is. */
   const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
@@ -1791,26 +1807,78 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "remember",
-      description: "Save a fact about the business that the person told you or a document states (legal name, address, owners, hours, square footage) to the workspace facts (Context in the app), so every application fills from it. A label that's already there gets the new value. When the request came from outside the app (a text, call, email or chat), it instead asks an owner to confirm the change in the app. Facts about the person themselves go to memory_save when it's available.",
-      inputSchema: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, group: { type: "string", enum: ["business", "location", "operations"] } }, required: ["label", "value"] },
+      description: "Save a fact about the business that the person told you or a document states (legal name, address, owners, hours, square footage) to the workspace facts (Context in the app), so every application fills from it. A label that's already there gets the new value. When the request came from outside the app (a text, call, email or chat), it instead asks an owner to confirm the change in the app. One store's phone or hours, when the business has several: say which store with store_id, or in the label ('Flushing phone'); it goes on that store and its open forms at once. The store's own address ('Address', 'Flushing address') goes on the store when it is the same place written more fully, and asks the person to confirm a move when it is another place; label any other address by what it is ('Mailing address', 'Office address'). Facts about the person themselves go to memory_save when it's available.",
+      inputSchema: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, group: { type: "string", enum: ["business", "location", "operations"] }, store_id: { type: "string", description: "Only for a phone, hours or address that are one store's: that store" } }, required: ["label", "value"] },
       execute(i) {
         const label = str(i.label, 80), value = str(i.value, 200);
         if (!label || !value) throw new Error("label and value are required");
         if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
+        // One store's phone or hours among several (docs/AUTONOMY.md item 85, 2026-12-21): the store the label or store_id
+        // names takes it in this call. It isn't saved as the business's fact, which every other store's forms would take.
+        const forStore = str(i.store_id) ? findStore(i.store_id) : undefined;
+        const several = (get().stores ?? []).length > 1;
+        const onStore = factStore(get(), label, value, forStore?.id);
+        // The store's address said as a fact (item 86, 2026-12-21): the same place written more fully goes on the store and its
+        // open forms; another place is a move, which only a confirmation changes, so no fact is saved for forms to fill from.
+        const at = addressFact(get(), label, value, forStore?.id);
+        if (at.kind === "clash") throw new Error(`"${label}" names another store than store_id, ${forStore!.name.en}. Nothing was saved: check which store it is.`);
+        if (forStore && onStore.what && !onStore.store) throw new Error(`"${label}" names ${onStore.stores.map(s => s.name.en).join(" and ")}, and store_id is ${forStore.name.en}. Nothing was saved: check which store it is.`);
+        if (onStore.what && onStore.store && several && (forStore || factStores(get(), label).names)) {
+          const st = onStore.store, what = onStore.what, was = st[what], clean = contactClean(what, value)!;
+          const onLabel = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
+          if (onLabel?.locked && factStores(get(), label).names && onLabel.value.en !== clean) throw new Error(`"${onLabel.label.en}" is locked at "${onLabel.value.en}". Only the person can change it, in Context.`);
+          if (was === clean) { mark(); return { ok: true, unchanged: true, on_store: st.name.en, note: "That store already has it; nothing to change." }; }
+          if (x.asked) {
+            const word = what === "phone" ? L("phone", "电话") : L("hours", "营业时间");
+            const lab = L(`${st.name.en} ${word.en}`, `${st.name.zh}${word.zh}`);
+            const change: Change = { op: "set_fact", label: word, value: clean, group: "location", store: st.id, ...(was ? { was } : {}), via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
+            return proposeChange(change, was ? L(`Change ${lab.en}`, `更改${lab.zh}`) : L(`Add ${lab.en}`, `添加${lab.zh}`),
+              [was ? L(`Change ${lab.en} from "${was}" to "${clean}"`, `将${lab.zh}从“${was}”改为“${clean}”`) : L(`Set ${lab.en} to "${clean}"`, `将${lab.zh}设为“${clean}”`),
+                L("That store's open applications take it too; your other stores keep theirs", "该门店未提交的申请会同步更新；其他门店不变")],
+              [{ id: "was", label: L("Now", "当前"), value: was ?? "" }, { id: "new", label: L("Change to", "改为"), value: clean }],
+              c => c.op === "set_fact" && c.store === st.id && c.label.en === word.en && c.value === clean);
+          }
+          S("weaving", L(`Updating ${st.name.en}`, `更新${st.name.zh}`));
+          const r = contactSet(get(), st.id, what, clean, "agent");
+          // a fact already kept under this store's own label ("Flushing phone") follows; it feeds no other store's forms
+          const kept = onLabel && factStores(get(), label).names ? onLabel : undefined;
+          apply(w => { const y = contactSet(w, st.id, what, clean, "agent").ws; return kept ? setFact({ ...kept, value: same(clean), source: L("You told me", "您告诉我的") })(y) : y; });
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = contactSaid(what, r.lines);
+          mark();
+          return { ok: true, on_store: st.name.en, [what]: clean, ...(was ? { replaced: was } : {}), ...(r.lines.length ? { store_applications_changed: [...new Set(r.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}),
+            note: "Saved on that store only; the other stores keep their own." };
+        }
         const group = (["business", "location", "operations"].includes(String(i.group)) ? i.group : "operations") as FactGroup;
         const existing = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
         if (existing?.locked && existing.value.en !== value) throw new Error(`"${existing.label.en}" is locked at "${existing.value.en}". Only the person can change it, in Context.`);
+        if (at.kind === "move") {
+          const st = at.store!, to = at.to!;
+          const r = askMove(st, { op: "move_store", store: st.id, address: to.street, city: to.city, state: to.state, ...(to.zip ? { zip: to.zip } : {}) }, at.value);
+          return { ...r, not_saved: `The store record says ${st.address}, so ${at.value} is a move of ${st.name.en}: nothing changed and no fact was saved. If it isn't the store's own premises (an office, a mailing address), tell the person to dismiss the card and call remember with that label.` };
+        }
+        // several stores: that store alone, never the business's own address, which every other store's forms would take
+        const oneOf = several && at.kind === "fix" ? at.store : undefined;
+        const fixNow = () => {
+          const r = addressFix(get(), label, value, "agent", at.store!.id);
+          apply(w => addressFix(w, label, value, "agent", at.store!.id).ws);
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = addressSaid(r), names = (ls: typeof r.lines) => [...new Set(ls.map(l => l.name.en))];
+          return { also_on_store: at.store!.name.en, address: at.value, ...(r.lines.length ? { store_applications_changed: names(r.lines) } : {}), ...(r.amend.length ? { needs_amendment: names(r.amend) } : {}), ...(r.held.length ? { waiting_for_approval_with_old_address: names(r.held) } : {}), ...(said ? { say: said[lang] } : {}) };
+        };
+        if (several && at.kind === "same") { mark(); return { ok: true, unchanged: true, on_store: at.store!.name.en, note: "That store already has it; nothing to change." }; }
+        if (oneOf && !x.asked) { S("weaving", L(`Updating ${oneOf.name.en}`, `更新${oneOf.name.zh}`)); const r = fixNow(); mark(); return { ok: true, ...r }; }
         // from outside the app a business fact never saves directly: an owner confirms it in the app first
         if (x.asked) {
           if (existing && existing.value.en === value) { mark(); return { ok: true, unchanged: true, note: "That's already the value on file; nothing to change." }; }
-          const lab = existing?.label ?? same(label), was = existing?.value.en;
-          const change: Change = { op: "set_fact", label: lab, value, group: existing?.group ?? group, ...(was ? { was } : {}), via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
+          const lab = existing?.label ?? same(label), was = oneOf ? oneOf.address : existing?.value.en;
+          const change: Change = { op: "set_fact", label: lab, value, group: existing?.group ?? group, ...(was ? { was } : {}), ...(oneOf ? { store: oneOf.id } : {}), via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
           return proposeChange(change,
-            existing ? L(`Change the business's ${lower(lab.en)}`, `更改企业的${lab.zh}`) : L(`Add the business's ${lower(lab.en)}`, `添加企业的${lab.zh}`),
-            [existing ? L(`Change ${lower(lab.en)} in Context from "${was}" to "${value}"`, `将资料中的${lab.zh}从“${was}”改为“${value}”`) : L(`Add ${lower(lab.en)} "${value}" to Context`, `在资料中添加${lab.zh}“${value}”`),
+            oneOf ? L(`Change ${oneOf.name.en}'s address`, `更改${oneOf.name.zh}的地址`) : existing ? L(`Change the business's ${lower(lab.en)}`, `更改企业的${lab.zh}`) : L(`Add the business's ${lower(lab.en)}`, `添加企业的${lab.zh}`),
+            oneOf ? [L(`Change the store's address from "${was}" to "${at.value}"`, `将门店地址从“${was}”改为“${at.value}”`), L("That store's open applications take it too; your other stores keep theirs", "该门店未提交的申请会同步更新；其他门店不变")] : [existing ? L(`Change ${lower(lab.en)} in Context from "${was}" to "${value}"`, `将资料中的${lab.zh}从“${was}”改为“${value}”`) : L(`Add ${lower(lab.en)} "${value}" to Context`, `在资料中添加${lab.zh}“${value}”`),
               L("Every application fills from it after that", "之后每份申请都按它填写")],
             [{ id: "was", label: L("Now", "当前"), value: was ?? "" }, { id: "new", label: L("Change to", "改为"), value }],
-            c => c.op === "set_fact" && c.label.en.toLowerCase() === lab.en.toLowerCase() && c.value === value);
+            c => c.op === "set_fact" && c.store === oneOf?.id && c.label.en.toLowerCase() === lab.en.toLowerCase() && c.value === value);
         }
         S("weaving", L(`Committing to memory: ${label}`, `存入记忆：${label}`));
         const text = same(`${label}: ${value}`);
@@ -1820,11 +1888,15 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         for (const id of fed) made.apps.add(id);
         made.memory.push(text);
         // A phone or hours saved as a fact reaches the store too (docs/AUTONOMY.md item 81, 2026-12-20): with one store,
-        // through contactSet, so the store and every open line that held its old one carry it; with several, she asks which.
+        // through contactSet, so the store and every open line that held its old one carry it; with several and none named,
+        // she asks which.
         const toStore = (() => {
+          if (at.kind === "fix") return fixNow();
+          if (at.kind === "other") return { store_unchanged: "No store's address changed. If a store is now at this address, call update_store with that store, the street address, the city and the state (or the country abroad)." };
           const now = get(), r = factToStore(now, label, value, "agent");
-          if (!r.what) return {};
-          if (r.stores.length) return { stores_not_changed: r.stores.map(n => n.en), ask: `The business has more than one store, so no store's ${r.what} changed. Ask the person which store it's for, in one question, then call update_store with that store's ${r.what}.` };
+          // a phone or hours whose label names nobody's store here (the landlord's, a contractor's) stays a fact
+          if (!r.what) return onStore.other ? { store_unchanged: `"${label}" isn't one of the business's stores by its name or address, so no store's ${factContactWhat(label)} changed. If it is a store's own, call update_store with that store.` } : {};
+          if (r.stores.length) return { stores_not_changed: r.stores.map(n => n.en), ask: `The business has more than one store, so no store's ${r.what} changed. If this conversation already says which store it is, call remember again with its store_id; otherwise ask the person which, in one question.` };
           if (r.ws !== now) apply(w => factToStore(w, label, value, "agent").ws);
           for (const l of r.lines) made.apps.add(l.application);
           const said = contactSaid(r.what, r.lines);
@@ -2338,18 +2410,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
         const to = [str(i.address, 120), city, place].filter(Boolean).join(", ");
-        const twin = pendingChange(c => c.op === "move_store" && c.store === st.id);
-        if (twin) { made.approvals.push(twin.id); mark(); return { confirmation_requested: true, approval_id: twin.id, note: "A move for this store is already waiting for the person to confirm." }; }
-        const change: Change = { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), planned_open: planned };
-        const id = freshId(get(), "ap-chg");
-        S("composing", L(`Asking you to confirm moving ${st.name[lang]}`, `请您确认迁移${st.name[lang]}`));
-        apply(w => audit("agent", L("Asked to confirm a change", "请求确认更改"), st.name, same(to))(addApproval({
-          id, kind: "change", change, title: L(`Move ${st.name.en} to ${city}, ${place}`, `将${st.name.zh}迁至${city}, ${abroad ? land!.zh : state}`), action: B("Confirm the move", "确认迁移"),
-          does: [L(`Change the store's location from ${st.address} to ${to}`, `将门店地址从 ${st.address} 改为 ${to}`), L("Set aside the old city's local permits that aren't approved yet", "暂停旧城市尚未获批的地方许可"), L(`Map the permits ${city} needs`, `梳理${city}所需的许可`)],
-          data: [{ id: "from", label: L("From", "原地址"), value: st.address }, { id: "to", label: L("To", "新地址"), value: to }, ...(str(i.reason) ? [{ id: "why", label: L("Why", "原因"), value: str(i.reason, 200) }] : [])],
-        })(w)));
-        made.approvals.push(id); mark();
-        return { confirmation_requested: true, approval_id: id, note: "Nothing changes until the person confirms in the app." };
+        return askMove(st, { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), planned_open: planned }, to, str(i.reason, 200));
       },
     },
     {

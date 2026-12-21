@@ -22,7 +22,7 @@ import { momentsFor, type RunLog } from "../src/replay";
 import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
-import { factContactWhat, factToStore } from "../src/storeContact";
+import { addressFact, confirmFact, factContactWhat, factStores, factToStore } from "../src/storeContact";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
 import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
 import { confirmRecall, forgetRecall, keepRecall, RECALL_MARK, recallFrom, restoreRecall } from "../src/recall";
@@ -76,7 +76,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { econTests } from "./econ-test";
 import { edgeTests } from "./edge-test";
 import type { Actor } from "../src/security/policy";
-import { addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
+import { ruleMatches as ownerRuleMatches, addRule, allowOptions, allowRule, autoOk, denyRule, untilFor, HOUSE_MAX, houseBrief, houseCheck, jobsDone, markSecond, planApprovalId, runMode, secondStep, workPrompt } from "../src/autonomy";
 import { addUndo, undoRun } from "../src/rewind";
 import { deadlineEvents, fire, matches as ruleMatches, noticeText, validRule, type Notice } from "../src/businessRules";
 import { commandsFor, expandCommand, matchCommands } from "../src/commands";
@@ -4176,6 +4176,65 @@ async function addressByChat() {
   const none = await agent({ ws: workspace({ stores: [{ ...fl, addressApp: undefined }], apps: [] }), prompt: "Use Google's address.", script: [() => ask(["update_store", { store_id: "fl", app_address: "use" }]), () => say("Nothing waits.")] });
   ok(!callNamed(none, "update_store")[0].ok && none.w.stores![0].address === OLD, "with nothing waiting it changes nothing and says so");
 }
+// The store's address remembered as a fact (docs/AUTONOMY.md item 86, 2026-12-21): the same place written more fully goes
+// on the store and its open forms in that call; another place is a move, which waits on its card with no fact saved; an
+// address that isn't the store's own stays a fact.
+async function addressByFact() {
+  console.log("\n# The store's address remembered as a fact");
+  const OLD = "136-20 Roosevelt Ave, Flushing, NY 11354", SUITE = "136-20 Roosevelt Ave, Ste 2, Flushing, NY 11354", NEW = "41-28 Main St, Flushing, NY 11355";
+  const st = (id: string, name: string, address: string, apps: string[]) => ({ id, name: same(name), address, stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps });
+  const ln = (id: string, en: string, value = "") => ({ id, label: same(en), value });
+  const forms = [app("tax", "draft", { level: "state", fields: [ln("a", "Business address", OLD), ln("m", "Mailing address", OLD)] }), app("health", "draft", { level: "city", fields: [ln("a", "Premises address", OLD)] }), app("filed", "approved", { level: "state", name: same("Seller's permit"), fields: [ln("a", "Business address", OLD)] })];
+  const fact = (label: string, value: string) => ({ id: "f-" + label, group: "business" as const, label: same(label), value: same(value), source: same("You told me") });
+  const one = workspace({ business: same("Lucky Leaf Tea"), stores: [st("fl", "Flushing", OLD, ["tax", "health", "filed"])], apps: forms, approvals: [], facts: [fact("Address", OLD)] });
+  const go = (input: Record<string, unknown>, ws = one, o: Record<string, unknown> = {}) => agent({ ws, prompt: "Remember our address.", script: [() => ask(["remember", input]), () => say("Done.")], ...o } as Parameters<typeof agent>[0]);
+  const line = (w: Workspace, a: string, f = "a") => w.apps.find(x => x.id === a)!.fields.find(x => x.id === f)!.value;
+
+  const fix = await go({ label: "Address", value: SUITE }), fp = callNamed(fix, "remember")[0];
+  ok(fp.ok && fix.w.stores![0].address === SUITE && line(fix.w, "health") === SUITE && line(fix.w, "tax") === SUITE && !fix.w.approvals.length && fix.w.facts[0].value.en === SUITE, "a suite added: the store, its open forms and the fact take it in one call, nothing to confirm", [fp.out, fix.w.apps.map(a => a.fields)]);
+  ok(line(fix.w, "filed") === OLD && (fp.parsed?.needs_amendment as string[])?.[0] === "Seller's permit", "the approved license keeps what it was filed with and is named", fp.parsed);
+
+  const mv = await go({ label: "Address", value: NEW }), mp = callNamed(mv, "remember")[0], card = mv.w.approvals.find(a => a.change?.op === "move_store");
+  ok(mp.ok && !!card && mp.parsed?.confirmation_requested === true && mv.w.stores![0].address === OLD && mv.w.facts[0].value.en === OLD && line(mv.w, "tax") === OLD, "another place: a move to confirm, and until then the store, the fact and the forms stay", [mp.parsed, mv.w.facts]);
+  ok(!!card?.does?.some(d => /Seller's permit was filed with the old address, so it needs an amendment/.test(d.en)), "the card names the license that keeps the old address", card?.does);
+  const done = confirmFact(mv.w, card!);
+  ok(done.stores![0].address === NEW && line(done, "tax") === NEW && done.facts[0].value.en === NEW && line(done, "filed") === OLD && line(done, "tax", "m") === OLD, "confirmed: the store with its ZIP, the open state form and the fact take the new place; the filed license and the mailing address stay", [done.stores![0].address, done.apps.map(a => a.fields), done.facts]);
+  ok(line(done, "health") === OLD && done.apps.find(a => a.id === "health")!.status === "waiting", "the old place's local permit is set aside, not refilled");
+  const twice = await go({ label: "Address", value: NEW }, mv.w);
+  ok(twice.w.approvals.length === 1, "said again, no second card");
+
+  for (const label of ["Mailing address", "Registered address", "Landlord's address", "Home address", "Office address", "Email address", "Warehouse address", "注册地址", "房东地址", "家庭地址"]) {
+    const r = await go({ label, value: NEW });
+    ok(r.w.stores![0].address === OLD && !r.w.approvals.length && r.w.facts.some(f => f.label.en === label && f.value.en === NEW), `"${label}" stays a fact: no store changes and no move is asked`, r.w.approvals.map(a => a.title.en));
+  }
+  for (const label of ["Address", "Business address", "Our store address", "Storefront", "Flushing address", "门店地址", "经营地址", "Lucky Leaf address"]) ok(addressFact(one, label, NEW).kind === "move", `"${label}" is the store's own`, addressFact(one, label, NEW));
+  const read = (address: string, value: string) => addressFact({ ...one, stores: [st("fl", "Store", address, [])] }, "Address", value).kind;
+  eq([read("Flushing, NY", NEW), read("Flushing, NY", "1 N First St, San Jose, CA 95113"), read(SUITE, OLD), read(OLD, "136-20 Roosevelt Avenue, Flushing, New York 11354, USA"), read("41-28 Main St, Flushing, NY", "41-28 Main St, Jamaica, NY 11432"), read(OLD, "41-28 Main St"), read("Shibuya, Tokyo, Japan", NEW), read(OLD, "１３６－２０ Roosevelt Ave， Flushing， NY １１３５４")],
+    ["fix", "move", "same", "same", "move", "other", "other", "same"], "a store with only its city takes the street; a shorter spelling never drops the suite; the same street in another town is a move; a street alone or a store abroad is asked for in full");
+
+  const two = { ...one, stores: [st("fl", "Flushing", OLD, ["tax", "health", "filed"]), st("sj", "San Jose", "1 N First St, San Jose, CA 95113", [])] };
+  const named = await go({ label: "Flushing address", value: SUITE }, two);
+  ok(named.w.stores![0].address === SUITE && named.w.stores![1].address === two.stores[1].address && named.w.facts.length === 1 && named.w.facts[0].value.en === OLD, "one store of several: that store alone, and the business's own address stays", named.w.facts);
+  const vague = await go({ label: "Address", value: NEW }, two), vp = callNamed(vague, "remember")[0];
+  ok(!vague.w.approvals.length && vague.w.stores![0].address === OLD && /No store's address changed/.test(String(vp.parsed?.store_unchanged)), "several stores and none named: no store moves on a guess", vp.parsed);
+  const clash = await go({ label: "Flushing address", value: NEW, store_id: "sj" }, two);
+  ok(!callNamed(clash, "remember")[0].ok && !clash.w.approvals.length && clash.w.facts.length === 1, "a label and a store_id that disagree save nothing");
+
+  const out = { svc: account().svc, channel: "slack", sender: "mei@luckyleaf.com" };
+  const far = await go({ label: "Address", value: NEW }, one, out), fc = far.w.approvals[0];
+  ok(fc?.change?.op === "move_store" && !!fc.change.via && far.w.stores![0].address === OLD && fc.data?.find(d => d.id === "asked")?.value === "mei@luckyleaf.com", "from outside the app: a move card that says who asked, for an owner only", far.w.approvals);
+  const farFix = await go({ label: "Flushing address", value: SUITE }, two, out), fx = farFix.w.approvals[0];
+  ok(fx?.change?.op === "set_fact" && farFix.w.stores![0].address === OLD && confirmFact(farFix.w, fx).stores![0].address === SUITE && confirmFact(farFix.w, fx).facts[0].value.en === OLD, "and a suite waits on a card too, then goes on that store alone", farFix.w.approvals);
+
+  const first = { ...one, controls: { autonomy: "ask" as const } };
+  const askMv = await go({ label: "Address", value: NEW }, first), askFix = await go({ label: "Address", value: SUITE }, first);
+  eq([askMv.w.approvals.map(a => a.change?.op), askFix.w.approvals.map(a => a.change?.op), askFix.w.stores![0].address], [["move_store"], ["held"], OLD], "Ask me first: a move asks once, on its own card; the fuller spelling waits on the changes card");
+  const never = { id: "r", kind: "deny", action: "stores", target: "Flushing" } as never;
+  ok(ownerRuleMatches(never, "remember", { label: "Address", value: NEW }, one) && ownerRuleMatches(never, "remember", { label: "Address", value: SUITE }, one) && !ownerRuleMatches(never, "remember", { label: "Mailing address", value: NEW }, one), "a Never on changing the store stops this way in too");
+  const up = await agent({ ws: one, prompt: "We moved.", script: [() => ask(["update_store", { store_id: "fl", address: "1 N First St", city: "San Jose", state: "CA" }]), () => say("Confirm it.")] });
+  const upd = confirmFact(up.w, up.w.approvals[0]);
+  ok(line(upd, "tax") === upd.stores![0].address && /San Jose, CA/.test(upd.stores![0].address), "a move asked through update_store reaches the open state form the same way", upd.apps.map(a => a.fields));
+}
 async function contactByFact() {
   console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");
   ok(factContactWhat("Phone") === "phone" && factContactWhat("Business phone number") === "phone" && factContactWhat("电话") === "phone" && factContactWhat("Hours") === "hours" && factContactWhat("Opening hours") === "hours" && factContactWhat("营业时间") === "hours", "the store's phone and hours by the labels a fact uses");
@@ -4209,6 +4268,41 @@ async function contactByFact() {
   ok(many.w.stores!.every(s => s.phone === "+1 718-555-0100") && /which store/i.test(String(mp.parsed?.ask)) && (mp.parsed?.stores_not_changed as string[] | undefined)?.length === 2, "with two stores, no store changes and she is told to ask which, in one question", mp.parsed);
   const conf = factToStore({ ...one, facts: [] }, "Business phone", "(718) 555-0177", "you");
   ok(conf.ws.stores![0].phone === "(718) 555-0177" && conf.ws.audit.some(a => a.actor === "you" && a.action.en === "Changed the phone"), "a change card confirmed in the app reaches the store the same way, as the owner's");
+}
+// Which store, in the same call (docs/AUTONOMY.md item 85, 2026-12-21): a phone or hours remembered for one of several
+// stores, named in the label or by store_id, lands on that store alone; a number that is somebody else's lands on none.
+async function contactByFactForStore() {
+  console.log("\n# A phone or hours remembered for one store of several, and one that is nobody's store");
+  const st = (id: string, name: string, address: string, apps: string[], phone: string) => ({ id, name: same(name), address, stage: "open" as const, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps, phone, phoneFrom: "Square" });
+  const OLD = "+1 718-555-0100", NEW = "(718) 555-0142";
+  const fl = st("fl", "Flushing, Main St", "136-20 Roosevelt Ave, Flushing, NY 11354", ["fl-health"], OLD), sj = st("sj", "San Jose, First St", "1 N First St, San Jose, CA 95113", ["sj-health"], OLD);
+  const form = (id: string) => app(id, "draft", { fields: [{ id: "p", label: same("Business telephone"), value: OLD, from: B("From Square", "来自 Square") }] });
+  const two = workspace({ business: same("Lucky Leaf Tea"), stores: [fl, sj], apps: [form("fl-health"), form("sj-health")], facts: [{ id: "ph", group: "business", label: same("Phone"), value: same(OLD), source: same("You told me") }] });
+  const line = (w: Workspace, a: string) => w.apps.find(x => x.id === a)!.fields[0].value;
+  const go = (input: Record<string, unknown>, ws = two, o: Record<string, unknown> = {}) => agent({ ws, prompt: "Remember the Flushing store's number is (718) 555-0142.", script: [() => ask(["remember", input]), () => say("Saved on the Flushing store.")], ...o } as Parameters<typeof agent>[0]);
+  for (const [how, input] of [["named in the label", { label: "Flushing phone", value: NEW }], ["given by store_id", { label: "Phone", value: NEW, store_id: "fl" }]] as const) {
+    const r = await go(input), c = callNamed(r, "remember")[0];
+    ok(c.ok && r.w.stores![0].phone === NEW && r.w.stores![0].phoneFrom === undefined && line(r.w, "fl-health") === NEW && c.parsed?.ask === undefined && c.parsed?.on_store === "Flushing, Main St", `${how}: the store and its open form take it in one call, nothing to ask`, c.parsed);
+    ok(r.w.stores![1].phone === OLD && line(r.w, "sj-health") === OLD && r.w.facts.length === 1 && r.w.facts[0].value.en === OLD, `${how}: the other store, its form and the business's own phone stay`, r.w.facts);
+  }
+  const hrs = await go({ label: "Flushing hours", value: "MON-SUN 09:00-22:00" });
+  ok(hrs.w.stores![0].hours === "MON-SUN 09:00-22:00" && hrs.w.stores![1].hours === undefined, "hours named for a store go on that store");
+  const clash = await go({ label: "Flushing phone", value: NEW, store_id: "sj" });
+  ok(!callNamed(clash, "remember")[0].ok && clash.w.stores!.every(s => s.phone === OLD) && clash.w.facts.length === 1, "a label that names one store and a store_id that names another save nothing", callNamed(clash, "remember")[0].out);
+  const slack = await go({ label: "Flushing phone", value: NEW }, two, { svc: account().svc, channel: "slack", sender: "mei@luckyleaf.com" });
+  const card = slack.w.approvals.find(a => a.change?.op === "set_fact");
+  ok(!!card && slack.w.stores!.every(s => s.phone === OLD) && card.data?.find(d => d.id === "was")?.value === OLD, "from outside the app it waits on a card with that store's old number", slack.w.approvals.map(a => a.title.en));
+  const conf = confirmFact(slack.w, card!);
+  ok(conf.stores![0].phone === NEW && conf.stores![1].phone === OLD && line(conf, "fl-health") === NEW && line(conf, "sj-health") === OLD && conf.facts[0].value.en === OLD && !conf.approvals.length, "confirming it changes that store and its form only", conf.stores!.map(s => s.phone));
+  const one = { ...two, stores: [fl] };
+  for (const label of ["Landlord phone", "Sign contractor telephone", "Accountant's phone number", "房东电话", "Astoria phone", "Landlord business hours"]) {
+    const r = await go({ label, value: /hours/.test(label) ? "MON-FRI 09:00-17:00" : NEW }, one), c = callNamed(r, "remember")[0];
+    ok(c.ok && r.w.stores![0].phone === OLD && r.w.stores![0].hours === undefined && line(r.w, "fl-health") === OLD && r.w.facts.some(f => f.label.en === label) && /isn't one of the business's stores/.test(String(c.parsed?.store_unchanged)), `"${label}" is kept as a fact and never lands on the store`, [c.parsed, r.w.stores![0].phone]);
+  }
+  for (const label of ["Main phone", "Lucky Leaf phone", "Flushing store phone", "Main Street phone number"]) ok(factToStore(one, label, NEW).ws.stores![0].phone === NEW, `"${label}" is the one store's`);
+  ok(factStores(two, "Astoria phone").stores.length === 0 && factStores(two, "First Street phone").stores[0]?.id === "sj" && !factStores(two, "Phone").names, "a street or a place names its store; a place with none names nobody");
+  ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "Flushing phone", value: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "San Jose phone", value: NEW }, two),
+    "a Never on changing the Flushing store stops this way in too, and only for that store");
 }
 // A store's phone or hours said to Odelia (docs/AUTONOMY.md item 78, 2026-12-19): update_store takes them and the
 // correction reaches the store and every open line that held the old one, in one call, as the store's page does.
@@ -4246,7 +4340,9 @@ await contactOnAdd();
 await seatsOnAdd();
 await contactFromApp();
 await contactByFact();
+await contactByFactForStore();
 await addressByChat();
+await addressByFact();
 await spending();
 await addresses();
 appealRules();

@@ -229,3 +229,10 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   60 state pages where the state licenses the business, the fee total nobody owes removed, form titles rewritten.
   Decided against self-ranked "best of" pages, with the evidence. Score: on the page 9.3, being found 2.
 
+
+- 2026-12-21: the money pages (the founder's spec). /pricing is a real page (it was rewritten to the homepage, so its
+  canonical pointed at /); /zh/pricing, /zh/services, /open-a-store-in-the-usa and /zh/open-store-usa,
+  /us-trademark-for-chinese-companies and /zh/us-trademark, each with /zh-hant twins, hreflang en/zh-Hans/zh-Hant/x-default,
+  in pages.xml, linked from the homepage footer and every guide footer (scripts/seo/money.mjs). Homepage titles and
+  descriptions lead with Chinese brands opening in the USA; 170+/216 became 180+; the help center's license price $149.
+  The trademark price is attorney-dependent: no partner firm has signed, so no page calls it guaranteed.

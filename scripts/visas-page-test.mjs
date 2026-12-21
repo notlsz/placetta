@@ -64,7 +64,7 @@ const open = async (w, h, lang = "en", opt = {}) => {
   p.visa = [];
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
-      ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: o.tier === "express" ? 8900 : 4900, due: "2026-12-21", status: "paid" } }
+      ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: ((VISA_JSON.places.find((x) => x.code === o.to)?.routes.find((x) => x.id === o.route)?.price || [49, 89])[o.tier === "express" ? 1 : 0]) * 100, due: "2026-12-21", status: "paid" } }
       // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
       : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
         const d = body.details || {};
@@ -101,7 +101,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
   // a route Odelia prepares for a fee: two speeds, the day it is ready, the price itemized, one button, nothing to type
   const ke = await p.evaluate((a) => { const f = document.querySelector(a + " [data-out] form[data-visa-buy]"); return f && { tiers: f.querySelectorAll("input[name=tier]").length, typed: f.querySelectorAll("input:not([type=radio]),select,textarea").length, us: f.querySelector(".vz-price dd").textContent, due: f.querySelector("[data-p-due]").textContent, btn: f.querySelector(".vz-pay").textContent, ready: f.querySelector(".vz-get b").textContent, by: [...f.querySelectorAll(".vz-tier-w")].map((x) => x.textContent) }; }, p.art);
-  ok(ke && ke.tiers === 2 && ke.us === "$49" && ke.due === "$49" && ke.btn === "Pay $49", "a route Odelia prepares shows two speeds, the price itemized and one button that says the amount", JSON.stringify(ke));
+  ok(ke && ke.tiers === 2 && ke.us === "$29" && ke.due === "$29" && ke.btn === "Pay $29", "a route Odelia prepares (Kenya's ETA, a travel authorization: $29) shows two speeds, the price itemized and one button that says the amount", JSON.stringify(ke));
   ok(ke && ke.typed === 0, "paying asks for nothing typed: no email, no date, no account", JSON.stringify(ke));
   ok(ke && /^Ready by (Mon|Tues|Wednes|Thurs|Fri)day, [A-Z][a-z]+ \d{1,2}$/.test(ke.ready) && ke.by.every((x) => /^Ready (Mon|Tue|Wed|Thu|Fri), [A-Z][a-z]{2} \d{1,2}$/.test(x)) && ke.by[0] !== ke.by[1], "it names the business day it will be ready, at each speed", JSON.stringify(ke));
   // a route with nothing to sell still takes an email
@@ -139,13 +139,13 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.selectOption(p.art + " [data-from]", "US"); await p.waitForTimeout(200);
   const before = await txt(p, ".vz-get b");
   await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.waitForTimeout(150);
-  ok((await txt(p, "[data-p-due]")) === "$89" && (await txt(p, ".vz-pay")) === "Pay $89" && (await txt(p, ".vz-get b")) !== before, "choosing Express changes the total, the button and the day it is ready", await txt(p, ".vz-get b"));
+  ok((await txt(p, "[data-p-due]")) === "$49" && (await txt(p, ".vz-pay")) === "Pay $49" && (await txt(p, ".vz-get b")) !== before, "choosing Express changes the total, the button and the day it is ready", await txt(p, ".vz-get b"));
   await Promise.all([p.waitForURL(/visas-thanks/, { timeout: 8000 }), p.click(p.art + " [data-out] .vz-pay")]);
   const c = p.visa.find((x) => x.action === "checkout") || {};
   ok(c.to === "KE" && c.route === "ke-eta" && c.from === "US" && c.tier === "express" && Object.keys(c).sort().join() === "action,from,lang,route,tier,to", "one press sends the order: the trip, the route and the speed; no price, no email, no passport number", JSON.stringify(c));
   await p.waitForTimeout(1500); p.art = 'article[data-block="en"]';
   const t = await p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent); return r && { ref: r.querySelector("[data-ref]").textContent, trip: r.querySelector("[data-from]").textContent + " to " + r.querySelector("[data-to]").textContent, what: r.querySelector("[data-what]").textContent + ", " + r.querySelector("[data-tier]").textContent, paid: r.querySelector("[data-paid]").textContent, robots: document.querySelector('meta[name="robots"]').content }; });
-  ok(t && t.ref === "PV-7KQM-R2XN" && /United States passport to Kenya/.test(t.trip) && /Express/.test(t.what) && t.paid === "$89.00" && t.robots === "noindex", "the thank-you page shows the order: its number, the trip, the speed and what was paid", JSON.stringify(t));
+  ok(t && t.ref === "PV-7KQM-R2XN" && /United States passport to Kenya/.test(t.trip) && /Express/.test(t.what) && t.paid === "$49.00" && t.robots === "noindex", "the thank-you page shows the order: its number, the trip, the speed and what was paid", JSON.stringify(t));
   // the trip, right there: one short form, sent once, and Odelia starts without an email back and forth
   const form = p.locator("[data-trip-form]:visible");
   ok(await form.count() === 1, "the trip form shows as soon as the order is confirmed");
@@ -189,7 +189,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
 }
 { // 2. a link that carries the trip; a link with nonsense
   const p = await open(1280, 800, "en", { q: "?to=vn&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Vietnam e-Visa" && (await p.inputValue(p.art + " [data-from]")) === "CN" && (await txt(p, "[data-out] .vz-pay")) === "Pay $49", "a link can carry the trip (/visas?to=vn&from=cn), one press from paid");
+  ok((await txt(p, ".vz-name")) === "Vietnam e-Visa" && (await p.inputValue(p.art + " [data-from]")) === "CN" && (await txt(p, "[data-out] .vz-pay")) === "Pay $39", "a link can carry the trip (Vietnam's own price, $39) (/visas?to=vn&from=cn), one press from paid");
   await p.context().close();
   const p2 = await open(1280, 800, "en", { q: "?to=%3Cscript%3E&from=zz" });
   ok((await txt(p2, ".vz-name")) === "Vietnam e-Visa" && p2.errs.length === 0, "a link with nonsense opens the page as usual");
@@ -202,7 +202,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.selectOption(p.art + " [data-to]", "JP"); await p.waitForTimeout(300);
   ok(/在留资格/.test(await txt(p, ".vz-name")) && (await txt(p, ".vz-ask button")) === "替我准备", "a Chinese answer and its one button");
   await p.selectOption(p.art + " [data-to]", "VN"); await p.waitForTimeout(300);
-  ok((await txt(p, ".vz-ask .vz-pay")) === "支付 $49" && /^.+前备好$/.test(await txt(p, ".vz-get b")) && (await txt(p, ".vz-tier-n")) === "标准" && (await txt(p, ".vz-ask-t")) === "交给 Odelia 准备", "in Chinese, a route for sale: its two speeds and the pay button");
+  ok((await txt(p, ".vz-ask .vz-pay")) === "支付 $39" && /^.+前备好$/.test(await txt(p, ".vz-get b")) && (await txt(p, ".vz-tier-n")) === "标准" && (await txt(p, ".vz-ask-t")) === "交给 Odelia 准备", "in Chinese, a route for sale: its two speeds and the pay button");
   const latin = await p.evaluate((a) => [...document.querySelectorAll(a + " :is(h1,h2,h3,p,li,button,summary,label>span,dt,a)")].filter((e) => e.offsetParent && !e.closest("[translate=no]") && !e.querySelector("[translate=no]") && /^[A-Za-z][A-Za-z ,.'’]{14,}$/.test(e.innerText.trim())).map((e) => e.innerText.trim().slice(0, 50)), p.art);
   ok(latin.length === 0, "nothing on the Chinese page is left in English", latin.slice(0, 4).join(" | "));
   await p.context().close();
@@ -235,7 +235,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     return { on: e.classList.contains("on"), buy: e.classList.contains("vz-bar-buy"), link: !e.querySelector("a").hidden, t: t.innerText.replace(/\s+/g, " "), btn: k.textContent, line: Math.abs(mid(t) - mid(k)), right: Math.round(k.getBoundingClientRect().right), w: innerWidth }; }, p.art);
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
   const b2 = await pb();
-  ok(b2.on && b2.buy && !b2.link && /^Kenya visa Ready by \w{3}, \w{3} \d+$/.test(b2.t) && b2.btn === "Pay $49" && b2.line <= 1 && b2.right <= b2.w, "with a trip chosen the phone's bar is the pay button: the trip, its day and the amount on one line", JSON.stringify(b2));
+  ok(b2.on && b2.buy && !b2.link && /^Kenya visa Ready by \w{3}, \w{3} \d+$/.test(b2.t) && b2.btn === "Pay $29" && b2.line <= 1 && b2.right <= b2.w, "with a trip chosen the phone's bar is the pay button: the trip, its day and the amount on one line", JSON.stringify(b2));
   await p.evaluate((a) => document.querySelector(a + " [data-out] .vz-pay").scrollIntoView({ block: "center" }), p.art); await p.waitForTimeout(700);
   ok(!(await pb()).on, "and it steps aside when the form's own button is on screen");
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);

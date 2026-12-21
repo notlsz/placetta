@@ -149,14 +149,15 @@ export type Approval = {
 };
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
-  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; planned_open?: string }
+  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; /** the new place's ZIP, kept on the address */ zip?: string; /** asked for from outside the app: only an owner confirms it */ via?: string; planned_open?: string }
   | { op: "remove_store"; store: string }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }
   /** A business fact (legal name, EIN, address, owners) asked for from outside the app: an owner confirms it in the app
    *  before it fills any form. was: the value it had when asked. via: the channel it came by (email, sms, voice, slack,
-   *  lark). from: who sent it (their number or address). */
-  | { op: "set_fact"; label: Bi; value: string; group: FactGroup; was?: string; via: string; from?: string }
+   *  lark). from: who sent it (their number or address). store: one store's phone or hours when there are several; that
+   *  store changes and the business's own fact doesn't (src/storeContact.ts confirmFact). */
+  | { op: "set_fact"; label: Bi; value: string; group: FactGroup; was?: string; via: string; from?: string; store?: string }
   /** A new name for the business (or a new goal) asked for from outside the app, confirmed the same way. */
   | { op: "rename_business"; name?: string; goal?: string; was: Bi; wasGoal?: Bi; via: string; from?: string }
   /** A connected app's tool that changes something (src/mcp.ts): it runs once, on Placetta's server, after an owner

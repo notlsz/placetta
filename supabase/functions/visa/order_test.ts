@@ -2,7 +2,7 @@ import { assert, assertEquals } from "jsr:@std/assert@1";
 import { orderRef, preparedFor, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
-import { VISA_TIERS, visaSellable } from "../../../src/visas/sell.ts";
+import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
 import raw from "../../../site/data/visas.json" with { type: "json" };
 
 const data = raw as unknown as Data;
@@ -39,7 +39,8 @@ Deno.test("its Checkout: Placetta's fee for the tier only, the government's fee 
     assert(!("error" in o));
     const p = visaCheckoutParams(o, "https://www.placetta.com");
     assertEquals([p.mode, p["line_items[0][price_data][unit_amount]"], p["line_items[0][price_data][currency]"], p["metadata[kind]"], p["metadata[tier]"], p.customer_email],
-      ["payment", String(VISA_TIERS[tier].usd * 100), "usd", "visa", tier, "mei@example.com"]);
+      ["payment", String(visaPrice(visaKind(R), tier, P.code) * 100), "usd", "visa", tier, "mei@example.com"]);
+    assertEquals(p["metadata[price_kind]"], visaKind(R));
     assert(!Object.keys(p).some((k) => k.startsWith("line_items[1]")), "one line: the government's fee is never added");
     assert(p["line_items[0][price_data][product_data][description]"].includes(`${R.fee![1]} ${R.fee![0].toLocaleString("en-US")}`), "the government's fee is named");
     assert(p.success_url === "https://www.placetta.com/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}");
@@ -133,7 +134,7 @@ Deno.test("one press: an order with nothing typed is an order, and Stripe's page
   assertEquals([o.email, o.travel], [null, null]);
   const p = visaCheckoutParams(o, "https://www.placetta.com");
   assert(!("customer_email" in p), "no email is sent to Stripe when none was typed");
-  assertEquals([p.submit_type, p["line_items[0][price_data][unit_amount]"]], ["pay", "8900"]);
+  assertEquals([p.submit_type, p["line_items[0][price_data][unit_amount]"]], ["pay", String(visaPrice(visaKind(R), "express", P.code) * 100)]);
   // nothing that adds a field to Stripe's page: no phone, no shipping, no named payment methods (so wallets and Link show)
   for (const k of Object.keys(p)) assert(!/^(phone_number_collection|shipping_address_collection|payment_method_types|custom_fields)/.test(k), k);
   // the email Stripe collected is the one the order keeps
@@ -231,4 +232,25 @@ Deno.test("accuracy: names in the passport's letters, the trip checked against t
   assert(!preparedFor({ route: vn.r.id, to: vn.p.code, from: "US" }, { ...t, purpose: "study" }, data, "jose@example.com")!.ready, "a study trip is checked by the team");
   const consular = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.portal && !r.only).map((r) => ({ p, r })))[0];
   assert(!preparedFor({ route: consular.r.id, to: consular.p.code, from: "US" }, t, data, "jose@example.com")!.ready, "no online form: the team finishes it");
+});
+
+Deno.test("each destination has its own price, by the kind of visa, and a paid Checkout must match its kind's price", () => {
+  const kinds = new Set<string>();
+  for (const { p, r } of sellable) { const k = visaKind(r); kinds.add(k); assertEquals(r.price, [visaPrice(k, "standard", p.code), visaPrice(k, "express", p.code)], `${p.code} ${r.id}: the data's price is its kind's or its country's`); }
+  // a country's own price (COUNTRY_PRICES) and its kind's elsewhere
+  const at = (c: string) => data.places.find((x) => x.code === c)!.routes.find((x) => x.sell)?.price;
+  assertEquals([at("CN"), at("IN"), at("FR")], [[COUNTRY_PRICES.CN.standard, COUNTRY_PRICES.CN.express], [COUNTRY_PRICES.IN.standard, COUNTRY_PRICES.IN.express], [VISA_PRICES.embassy.standard, VISA_PRICES.embassy.express]]);
+  assertEquals([...kinds].sort(), ["authorization", "embassy", "evisa"], "all three kinds are on sale");
+  assertEquals([VISA_PRICES.authorization.standard < VISA_PRICES.evisa.standard, VISA_PRICES.evisa.standard < VISA_PRICES.embassy.standard], [true, true]);
+  assertEquals(visaKind({ id: "eu-schengen-visa", name: ["Short-stay Schengen visa"] }), "embassy");
+  assertEquals(visaKind({ id: "vn-evisa", name: ["Vietnam e-Visa"], online: 1 }), "evisa");
+  assertEquals(visaKind({ id: "ke-eta", name: ["Kenya Electronic Travel Authorisation"], online: 1 }), "authorization");
+  const s = (cents: number, price_kind?: string) => visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: cents, currency: "usd", metadata: { kind: "visa", route: "eu-schengen-visa", to: "FR", from: "CN", tier: "standard", ...(price_kind ? { price_kind } : {}) }, customer_details: { email: "a@b.co" } });
+  assertEquals(s(9900, "embassy")?.cents, 9900);
+  assertEquals(s(4900, "embassy"), null, "an embassy visa paid at the eVisa's price is refused");
+  assertEquals(s(9900, "nonsense"), null);
+  assertEquals(s(4900)?.cents, 4900, "a Checkout from before the change, with no kind, was the eVisa's price");
+  const cn = (cents: number) => visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: cents, currency: "usd", metadata: { kind: "visa", route: "cn-visit", to: "CN", from: "US", tier: "standard", price_kind: "embassy" }, customer_details: { email: "a@b.co" } });
+  assertEquals([cn(11900)?.cents, cn(9900)], [11900, null], "China is paid at its own price, not the kind's");
+  assertEquals(s(2900, "authorization")?.cents, 2900);
 });

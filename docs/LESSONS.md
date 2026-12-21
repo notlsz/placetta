@@ -14258,3 +14258,24 @@ typed without a ZIP has none.
 Rule: two addresses are the same record only in the same town: the same ZIP when both have one, otherwise the record
 names the app's city and state. Anything that corrects an address in one tap (Use this) is offered only in the same
 town; another town is a move, which waits for the owner to confirm.
+
+## 2026-12-21: a landlord's number remembered as a fact became the store's phone
+What was wrong: since 2026-12-20 (AUTONOMY item 81) a phone or hours saved as a business fact goes on the store of a
+one-store business and on its open forms. The label was read by the word "phone" alone, so "Landlord phone",
+"Sign contractor telephone", "Accountant phone" and "房东电话" each put somebody else's number on the store and on every
+open application that held the store's own. Found while building item 85, by listing labels a fact really uses. Nothing
+filed was changed by it (a filed or waiting application is never touched), and no production row was checked here.
+Why: the excluded words (owner, agent, cell, fax) were a list of who it isn't, and nobody can list everyone it isn't.
+Rule: a value goes on a store's record only when every word of its label is accounted for: a plain word for a store's
+own phone or hours, or a word of that store's name or address (`factStores`, src/storeContact.ts). Anything left over
+means it is somebody else's, and it stays a fact.
+
+## 2026-12-21: a confirmed move left the store's other open forms at the old address
+What was wrong: confirming "Move the store" changed the store and set its old local permits aside, and nothing else. The
+store's open state and federal applications kept the old premises, a business address in Context went on filling the old
+one, and the card had no place for the new ZIP, so the store's address lost it. Found while building AUTONOMY item 86
+(an address remembered as a fact). No production row was checked here.
+Why: `applyChange` (src/core.ts) was written for the city's permits, the part of a move that shows, and the correction
+for an app's spelling (item 82) that carries an address to the forms was built later beside it, not under it.
+Rule: every way a store's phone, hours or address changes ends in the same carry (`contactSet`, `addressCarry`,
+src/storeContact.ts), confirmed or not; a card is confirmed through `confirmFact`, never `confirmChange` alone.

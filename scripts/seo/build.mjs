@@ -17,7 +17,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { runInNewContext } from "node:vm";
 import { BAIDU_META, GA4_ID, CLARITY_ID, BAIDU_TONGJI_ID, YANDEX_METRICA_ID, AHREFS_ANALYTICS_KEY, DESCRIPTION, DESCRIPTION_ZH, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, verifyTags, websiteLd } from "./config.mjs";
 import { cutDecl, helpData, landingData, landingDemo } from "./extract.mjs";
-import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch } from "../hant.mjs";
+import { hantAlternates, hantPage, hantScript, hantSwitches, hantUnswitch, toHant } from "../hant.mjs";
+import { MONEY, TM } from "./money.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
 
@@ -217,7 +218,9 @@ const HERO_FONT = JSON.parse(readFileSync("site/fonts/hero/hero.json", "utf8"));
 const HERO_PRELOAD = `<link rel="preload" as="font" type="font/woff2" href="/fonts/${HERO_FONT.file}" crossorigin>`;
 const FONT_PRELOAD = ["normal", "italic"].map(k => `<link rel="preload" as="font" type="font/woff2" href="/fonts/files/newsreader-latin-opsz-${k}.woff2" crossorigin media="(min-width:768px)">`).join("\n");
 const HREFLANG = `<link rel="alternate" hreflang="en" href="${ORIGIN}/">\n<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}/zh">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}/">\n${hantAlternates(ORIGIN + "/zh-hant")}`;
-const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new market", zh: "快哉：品牌出海开店，执照、许可和登记一次办好" };
+const LANDING_TITLE = { en: "Placetta | US Licenses, Permits & Trademarks for Chinese Brands Opening in America", zh: "快哉 Placetta｜中国品牌出海美国开店：执照、许可、商标、签证一次办好" };
+// the homepage's own descriptions (the founder, 2026-12-21); other pages keep DESCRIPTION
+const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every license, permit, trademark and visa filing done with its AI agent Odelia, at a fixed price, in Chinese and English, and you approve every filing. Free plan preview.", zh: "中国品牌出海美国开店，快哉 AI 代理 Odelia 一次办好全部执照、许可、商标与签证申报：固定价、中英文服务、每份申报经您确认。免费获取开店许可清单。" };
 {
   // dated as written: with the versions of its script and stylesheet this run sets, so one run settles the date
   // (dated before them, a changed landing.css took two runs, and seo --check on a later day failed in between)
@@ -226,8 +229,8 @@ const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new mar
   const service = { "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + "/#service", name: "Placetta", alternateName: "快哉", serviceType: "Business licenses, permits and registrations", description: DESCRIPTION,
     provider: { "@id": ORG_ID }, availableLanguage: ["English", "Chinese"], url: ORIGIN + "/",
     hasOfferCatalog: { "@type": "OfferCatalog", name: "Placetta plans", itemListElement: offers() } };
-  const page = webPageLd({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } });
-  landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: DESCRIPTION, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
+  const page = webPageLd({ path: "/", title: LANDING_TITLE.en, desc: HOME_DESC.en, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } });
+  landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: HOME_DESC.en, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
     extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
@@ -254,10 +257,20 @@ const LANDING_TITLE = { en: "Placetta: licenses and permits to open in a new mar
   const faqHtml = FAQ.map((f, k) => `<div class="fq ${k === 0 ? "on" : ""}"><button type="button" data-f="${k}" aria-expanded="${k === 0}"><span class="fqt">${f[0][1]}</span><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button><div class="tg"><div><p>${f[1][1]}</p></div></div></div>`).join("");
   const fs = page.indexOf('<div class="faq" id="faqList">') + '<div class="faq" id="faqList">'.length;
   page = page.slice(0, fs) + faqHtml + page.slice(closeOf(page, "div", fs));
+  // the stat row and the price note are written by the page's script, so their markup held English for crawlers
+  // (the founder, 2026-12-21: no English blocks on the Chinese pages but proper nouns)
+  for (const k of ["pf.ag", "pf.s3", "pf.lang", "pf.appr"]) {
+    const re = new RegExp("<span>" + T.en[k].replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("\\{r\\}", "(\\d+)") + "</span>", "g");
+    page = page.replace(re, (_, r) => `<span>${T.zh[k].replace("{r}", r ?? "")}</span>`);
+  }
+  page = page.replace('<p class="prps" id="prPs">Billed yearly</p>', '<p class="prps" id="prPs">按年计费</p>');
+  // the footer's money links go to the Chinese pages on /zh (the founder, 2026-12-21: 美国开店 / 美国商标注册 / 价格 / L1签证)
+  page = page.replace('href="/open-a-store-in-the-usa"', 'href="/zh/open-store-usa"').replace('href="/us-trademark-for-chinese-companies"', 'href="/zh/us-trademark"')
+    .replace(/<a href="\/pricing" data-sec="pricing" data-i18n="foot.pricing">/g, '<a href="/zh/pricing" data-sec="pricing" data-i18n="foot.pricing">');
   const d = dated("/zh", versioned(page));
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
-  const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
-  page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: DESCRIPTION_ZH, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
+  const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
+  page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
     extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -482,15 +495,15 @@ const COMPANY = {
 </section>`,
 };
 const PRESS = {
-  en: "Placetta is the market-entry company. Its AI agent, Odelia, finds every license a business needs in a new city, files each one only when the owner says yes, and keeps it current. The team behind it has worked with more than 31,000 businesses since 2016, in all 50 US states and more than 170 countries.",
-  zh: "快哉是一家帮助企业进入新市场的公司。它的智能代理 Odelia 找出企业在一座新城市所需的每一项执照，只在老板点头后逐项提交，并持续保持有效。团队自 2016 年以来已服务超过 31,000 家企业，覆盖美国全部 50 个州和全球 170 多个国家和地区。",
+  en: "Placetta is the market-entry company. Its AI agent, Odelia, finds every license a business needs in a new city, files each one only when the owner says yes, and keeps it current. The team behind it has worked with more than 31,000 businesses since 2016, in all 50 US states and more than 180 countries.",
+  zh: "快哉是一家帮助企业进入新市场的公司。它的智能代理 Odelia 找出企业在一座新城市所需的每一项执照，只在老板点头后逐项提交，并持续保持有效。团队自 2016 年以来已服务超过 31,000 家企业，覆盖美国全部 50 个州和全球 180 多个国家和地区。",
 };
 const tierRows = l => TIERS.map(x => `<tr><th scope="row">${x.l[l]}</th><td>${x.v[l]}${x.u[l]}</td><td>${x.ps[l]}</td></tr>`).join("");
 infoPage({
   file: "site/about.html", path: "/about.html", title: "About Placetta", titleZh: "关于快哉", type: "AboutPage", desc: DESCRIPTION,
   extraLd: [orgLd()],
   // the founder's words for the company (Dec 4): the tagline, the mission and the manifesto lead the page; every claim
-  // in them is one the site already makes (31,000+ since 2016, 50 states and 170+ countries, the wagyu restaurant and
+  // in them is one the site already makes (31,000+ since 2016, 50 states and 180+ countries, the wagyu restaurant and
   // the 27 warehouses on /customers, "our mistake, our cost"), and the share of small companies is the World Bank's
   en: `${COMPANY.en}
 <h2>For partners and press</h2>
@@ -1358,7 +1371,7 @@ const VISA = {
       ["Which countries can I go to?", `Every country. ${VISA_DATA.countries} are checked against the government's own page and read again every night. For the other ${VISA_DATA.more.length}, Odelia reads that government's rule for your passport when you order, and if you don't need a visa your fee comes back in full.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
       ["Can you promise I'll get the visa?", "No one can. The government decides every application. What we can do is get the right form filled correctly."],
-      ["What does it cost?", "Checking is free. Having Odelia prepare the application is $49, ready in 2 business days, or $89, ready the next business day. The government's fee is paid to the government, and we show it when its page states one. If Odelia can't prepare it, your fee comes back in full."],
+      ["What does it cost?", "Checking is free. Each destination has its own price, shown before you pay: $29 for a travel authorization, $39 to $49 for an eVisa, $99 to $119 for an embassy or consulate visa, ready in 2 business days; next business day for more. The government's fee is paid to the government, and we show it when its page states one. If Odelia can't prepare it, your fee comes back in full."],
       ["How do I pay?", "With one button. It opens Stripe's secure payment page, where Apple Pay, Google Pay, Link or any card pays. We ask for nothing but your trip: no account, no forms, and never your passport number. The page shows the day your application will be ready before you pay."],
       ["What happens to my passport details?", "You type your passport number on the government's site yourself. Placetta never asks for it."],
       ["Does it work for the UK, Canada, Australia, New Zealand and the United States?", "The first four restrict who may give immigration advice for pay, and in California, where Placetta is based, paid help with a US immigration form needs a bonded consultant. For these five we show you the government's own page and charge nothing."],
@@ -1389,7 +1402,7 @@ const VISA = {
       ["可以去哪些国家？", `所有国家。其中 ${VISA_DATA.countries} 个已按政府官方页面核对，并且每晚重新核对。其余 ${VISA_DATA.more.length} 个，Odelia 会在你下单时查阅该国政府针对你护照的规定；如果你不需要签证，服务费全额退还。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
       ["能保证我拿到签证吗？", "谁也不能保证。每份申请都由政府决定。我们能做的是把正确的表格填对。"],
-      ["费用是多少？", "查询免费。由 Odelia 准备申请：49 美元，2 个工作日内备好；或 89 美元，下一个工作日备好。政府收费直接付给政府，官方页面写明金额时我们会显示。如果 Odelia 无法准备，服务费全额退还。"],
+      ["费用是多少？", "查询免费。每个目的地有自己的价格，付款前即可看到：电子旅行许可 29 美元，电子签证 39 至 49 美元，使领馆签证 99 至 119 美元，2 个工作日内备好；加急下一个工作日备好，另计。政府收费直接付给政府，官方页面写明金额时我们会显示。如果 Odelia 无法准备，服务费全额退还。"],
       ["怎么付款？", "只需点一个按钮。它会打开 Stripe 的安全付款页面，可用 Apple Pay、Google Pay、Link 或任意银行卡支付。我们只需要知道你的行程：不用注册账号，不用填表，也从不索要护照号码。付款前，页面会显示申请备好的日期。"],
       ["我的护照信息怎么处理？", "护照号码由你自己在政府网站填写。快哉从不索要。"],
       ["英国、加拿大、澳大利亚、新西兰和美国可以办吗？", "前四个国家限制谁可以有偿提供移民咨询；快哉位于加利福尼亚州，在当地有偿协助美国移民表格须由缴纳保证金的顾问办理。对这五个国家，我们只为你指向政府的官方页面，不收任何费用。"],
@@ -1509,7 +1522,7 @@ function visaDestPage(p) {
 <h1>${l === "zh" ? `${esc(nm(l))}签证要求` : `${esc(nm(l))} visa requirements`}</h1>
 <p class="vd-answer">${esc(answer(l))}</p>
 <p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
-<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? `让 Odelia 准备${esc(nm(l))}签证` : `Have Odelia prepare my ${esc(nm(l))} visa`}</a><span>${l === "zh" ? "49 美元起。Odelia 无法准备时全额退款，从不索要护照号码。" : "From $49. Your fee back in full if Odelia can't prepare it. We never ask for your passport number."}</span></div>
+<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? `让 Odelia 准备${esc(nm(l))}签证` : `Have Odelia prepare my ${esc(nm(l))} visa`}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return l === "zh" ? `${lo} 美元起。Odelia 无法准备时全额退款，从不索要护照号码。` : `From $${lo}. Your fee back in full if Odelia can't prepare it. We never ask for your passport number.`; })()}</span></div>
 <h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(nm(l))}`}</h2>
 <div class="vd-scroll"><table class="vd-table"><thead><tr><th>${l === "zh" ? "签证" : "Visa"}</th><th>${l === "zh" ? "适用于" : "Who it's for"}</th><th>${l === "zh" ? "签发机构" : "Issued by"}</th><th>${l === "zh" ? "政府规费" : "Government fee"}</th><th>${l === "zh" ? "在线申请" : "Online"}</th><th>${l === "zh" ? "官方页面" : "Official page"}</th></tr></thead><tbody>
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}
@@ -1708,7 +1721,7 @@ infoPage({
   file: "site/services.html", path: "/services.html", title: "Services for selling in the United States", titleZh: "在美国做生意的 16 项服务", type: "WebPage",
   desc: "Sixteen services for merchants doing business in the United States: licenses and compliance, payments, marketplaces, supply chain, marketing, brand, company formation, trademarks, visas, hiring and more. Ordinary licenses from $149.",
   en: svcBody("en"), zh: svcBody("zh"), wide: true,
-  headExtra: `\n<link rel="stylesheet" href="/government.css">\n`,
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n${moneyAlts(MONEY.find(m => m.key === "services"))}\n`,
 });
 
 /* ------------------------------------------------------------ measured results (site/stats.js fills them in) */
@@ -1746,8 +1759,48 @@ infoPage({
 </div>`,
 });
 
+
+/* ------------------------------------------------------------ the pages that sell (scripts/seo/money.mjs)
+   One page per language, each its own canonical, with hreflang to the others (en, zh-Hans, zh-Hant, x-default). They use
+   the info pages' shell (site/trust.html), with every relative link made absolute (they live under /zh/ and /zh-hant/),
+   no data-block (legal.js would hide a single-language article), the page's language stored before legal.js reads it,
+   and the language buttons taking the reader to the twin page. */
+function moneyAlts(m) {
+  return [`<link rel="alternate" hreflang="en" href="${ORIGIN}${m.en}">`, `<link rel="alternate" hreflang="zh-Hans" href="${ORIGIN}${m.zh}">`,
+    `<link rel="alternate" hreflang="zh-Hant" href="${ORIGIN}${m.hant}">`, `<link rel="alternate" hreflang="x-default" href="${ORIGIN}${m.en}">`].join("\n");
+}
+const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.mcta .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}.mcta .b-ink{background:#1f2a37;color:#fff}.mcta .b-out{border:1px solid currentColor;color:inherit}.moffers{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}@media(min-width:600px){.moffers{grid-template-columns:1fr 1fr}}.moff{border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.moff h2{margin:0;font-size:1rem;font-weight:500}.moff p{margin:0}.moff .mp{font-size:1.6rem;font-weight:600}.moff .mp small{font-size:.9rem;font-weight:400}.moff a{margin-top:auto}.mtw{overflow-x:auto}.mtw table{width:100%;border-collapse:collapse}.mtw th,.mtw td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid rgba(0,0,0,.08)}</style>`;
+function moneyPage(m, lang) {
+  const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
+  const conv = x => lang === "hant" ? toHant(x) : x;
+  const title = conv(m.title[L]), desc = conv(m.desc[L]), h1 = conv(m.h1[L]), body = conv(m.body[L].join("\n"));
+  const htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], store = L;
+  let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">\n?/, "").replace(/<!-- seo:head -->[\s\S]*?<!-- \/seo:head -->\n?/, "<!-- seo:head --><!-- /seo:head -->\n")
+    + `<main class="lw">\n<article lang="${htmlLang}" class="trust">\n<h1>${esc(h1)}</h1>\n${body}\n</article>\n` + shellFoot;
+  html = html.replace(/(href|src)="(?!mailto:|https?:|\/|#|data:)([^"]+)"/g, '$1="/$2"').replace(/ data-home="[^"]*"/g, "").replace(/data-legal="(?!\/)([^"]+)"/g, 'data-legal="/$1"')
+    .replace("</head>", `<script>try{localStorage.setItem("placetta-lang","${store}")}catch(e){}</script>\n${MONEY_CSS}\n</head>`)
+    .replace("</body>", `<script>(function(){var to={en:${JSON.stringify(m.en)},zh:${JSON.stringify(m.zh)},hant:${JSON.stringify(m.hant)}};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.stopImmediatePropagation();location.href=to[k];}},true);});})();</script>\n</body>`);
+  const d = dated(path, html);
+  const crumbs = crumbsLd([[zhish ? "快哉" : "Placetta", zhish ? "/zh" : "/"], [title.replace(/[｜|].*$/, "").trim(), path]]);
+  const wp = { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang };
+  const ld = [wp, crumbs];
+  if (m.service) {
+    const tm = m.service === "trademark";
+    const offer = (name, price, unit) => ({ "@type": "Offer", name, price, priceCurrency: "USD", ...(unit ? { priceSpecification: { "@type": "UnitPriceSpecification", price, priceCurrency: "USD", unitText: unit } } : {}), seller: { "@id": ORG_ID } });
+    ld.push({ "@context": "https://schema.org", "@type": "Service", "@id": ORIGIN + path + "#service", name: tm ? "US trademark registration" : "US licenses, permits and trademarks",
+      serviceType: tm ? "Trademark registration" : "Business licenses, permits and registrations", provider: { "@id": ORG_ID }, areaServed: "US", availableLanguage: ["English", "Chinese"], url: ORIGIN + path,
+      offers: tm ? [offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)]
+        : [offer("Store plan, month to month", 149, "store a month"), offer("Store plan, billed yearly", 1490, "store a year"), offer("New license, permit or registration", 149, "license"),
+          offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] });
+  }
+  html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(m), ld }), "</title>");
+  put(`site${path}.html`, html);
+}
+for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
+const MONEY_PATHS = MONEY.flatMap(m => [...(m.enExists ? [] : [m.en]), m.zh, m.hant]);
 /* ------------------------------------------------------------ sitemaps, robots, llms.txt */
-const PAGES = ["/", "/zh", "/zh-hant", "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
+const PAGES = ["/", "/zh", "/zh-hant", ...MONEY_PATHS, "/customers", ...STORY_PATHS, "/more.html", "/about.html", "/editorial.html", "/compare.html", "/stats.html", "/partners.html", "/government.html", "/sponsor.html", "/visas.html", ...VISA_DATA.places.map(p => "/visas/" + visaSlug(p)), "/refer.html", "/giftcards.html", "/services.html", "/help/", ...[...out.keys()].filter(f => /^site\/help\/.+\/index\.html$/.test(f)).map(f => f.slice(4).replace(/index\.html$/, "")), "/trust", "/ai.html", "/privacy.html", "/terms.html", "/authorization.html", "/dpa.html"];
 // every page in the sitemap is dated by its content, like the rest: a page left undated took today's date on every
 // run, so the sitemap went stale at each midnight UTC and test:seo failed on any push the next day (/customers, Dec 2026)
 for (const p of PAGES.filter(p => !NEXT[p])) {

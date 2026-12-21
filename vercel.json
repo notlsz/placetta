@@ -106,10 +106,6 @@
       "destination": "/customers/:slug/index.html"
     },
     {
-      "source": "/pricing",
-      "destination": "/index.html"
-    },
-    {
       "source": "/faq",
       "destination": "/index.html"
     },
