@@ -273,7 +273,7 @@ export function guardPatch(o: { channel?: Channel; plainSms?: boolean }, p: Patc
 
 /** The change cards for a business fact or the business's name that this run put up: what the reply must say is
  *  waiting for an owner, not saved. */
-const factCards = (w: Workspace, ids: string[]) => ids.map(id => w.approvals.find(a => a.id === id)).filter(a => a?.change?.op === "set_fact" || a?.change?.op === "rename_business");
+const factCards = (w: Workspace, ids: string[]) => ids.map(id => w.approvals.find(a => a.id === id)).filter(a => a?.change?.op === "set_fact" || a?.change?.op === "rename_business" || (a?.change?.op === "move_store" && !!a.change.via));
 /** The line a reply gets when it put a business fact up for an owner's approval but doesn't say so. */
 export function waitingLine(lang: Lang): string {
   return lang === "zh" ? "企业资料的更改正在等待所有者在快哉应用中确认，确认前不会保存。" : "The change to the business facts is waiting for an owner to confirm it in the Placetta app. Nothing is saved until then.";

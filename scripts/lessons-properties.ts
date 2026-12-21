@@ -9,7 +9,7 @@
    A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
-import { factToStore } from "../src/storeContact";
+import { confirmFact, factToStore } from "../src/storeContact";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
 import { keptOut, redact, redactValue, scrub, secretNumber } from "../src/guard";
@@ -5950,6 +5950,27 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   forEvery("a fact's phone or hours: a label with a store's name or street reaches that store of several",
     [["Flushing phone", "fl"], ["Roosevelt Avenue phone number", "fl"], ["San José phone", "sj"], ["First Street store phone", "sj"], ["Phone for the San Jose location", "sj"]] as [string, string][],
     ([l, id]) => factToStore(ws([fl, sj]), l, "(718) 555-0142").store?.id === id || `${l}: not ${id}`);
+}
+
+/* 2026-12-21: a confirmed move changed the store and left its open state and federal applications on the old address, and
+   dropped the new one's ZIP. After a confirmed move no open line of the store names the place it left, but for a mailing
+   address, a filed license, and the local permits the move sets aside. */
+{
+  const OLD = "136-20 Roosevelt Ave, Flushing, NY 11354";
+  const B2 = (x: string) => ({ en: x, zh: x });
+  const st = { id: "fl", name: B2("Flushing"), address: OLD, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["a"] };
+  const run = (level: string, status: string, label: string, zip: string) => {
+    const card = { id: "ap", kind: "change", title: B2("Move"), action: B2("Confirm"), change: { op: "move_store", store: "fl", address: "1 N First St", city: "San Jose", state: "CA", ...(zip ? { zip } : {}) } };
+    const w = { business: B2("Lucky Leaf Tea"), facts: [], locations: [], deadlines: [], closed: [], audit: [], approvals: [card], stores: [st], apps: [{ id: "a", name: B2("A"), level, status, fields: [{ id: "x", label: B2(label), value: OLD }], docs: [] }] };
+    const y = confirmFact(w as never, card as never);
+    return { line: y.apps[0].fields[0].value, store: y.stores![0].address };
+  };
+  const cases = ["federal", "state", "county", "city"].flatMap(l => ["draft", "needs", "todo", "waiting", "ready", "filing", "review", "approved"].flatMap(s => ["Business address", "Premises address", "Mailing address", "Registered office address"].flatMap(f => ["", "95113"].map(z => [l, s, f, z] as [string, string, string, string]))));
+  forEvery("a confirmed move: every open state and federal line about the premises follows, nothing else does", cases, ([l, s, f, z]) => {
+    const r = run(l, s, f, z), want = `1 N First St, San Jose, CA${z ? ` ${z}` : ""}`;
+    const follows = (l === "federal" || l === "state") && ["draft", "needs", "todo", "waiting"].includes(s) && /^(Business|Premises)/.test(f);
+    return (r.store === want && r.line === (follows ? want : OLD)) || `${l} ${s} ${f}: ${r.line}; store ${r.store}`;
+  });
 }
 
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));

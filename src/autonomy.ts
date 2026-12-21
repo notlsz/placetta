@@ -3,7 +3,7 @@ import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
 import type { Approval, Workspace } from "./model";
-import { factStore } from "./storeContact";
+import { addressFact, factStore } from "./storeContact";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
@@ -170,10 +170,11 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
 /** Whether a rule covers a call. Never rules match broadly (the words anywhere in what the call is about); Always allow
  *  rules match narrowly (every recipient on the rule's list, or the exact application or store it names). */
 export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, unknown>, w: Workspace, about: string[] = []): boolean {
-  // a phone or hours remembered for a store changes that store: a Never on changing stores stops it as it stops update_store
+  // a phone, hours or address remembered for a store changes that store: a Never on changing stores stops it as it stops update_store
   if (r.kind === "deny" && r.action === "stores" && tool === "remember") {
     const f = factStore(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined);
-    return !!f.store && ruleMatches(r, "update_store", { store_id: f.store.id, value: str(input.value, 200) }, w, about);
+    const st = f.store ?? addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).store;
+    return !!st && ruleMatches(r, "update_store", { store_id: st.id, value: str(input.value, 200) }, w, about);
   }
   if (r.action !== actionOf(tool, input)) return false;
   const t = lc(r.target ?? "");
@@ -577,7 +578,9 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
         return t.execute(input);
       }
       // Ask me first: a change waits on the run's approval card, unless an Always allow rule covers it
-      if (c.mode.mode === "ask" && changes(name, input)) {
+      // a remembered address that is a move puts its own card up, as update_store's does: one confirmation, not two
+      const asksAlready = name === "remember" && addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).kind === "move";
+      if (c.mode.mode === "ask" && !asksAlready && changes(name, input)) {
         const yes = allowRule(w, name, input, { remote: c.remote });
         if (!yes) return hold(name, input);
         c.apply(w2 => audit("agent", B("Used your rule", "使用了您的规则"), yes.label, describeCall(name, input, w2))(usedRule(yes.id, now())(w2)));

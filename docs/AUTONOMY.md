@@ -289,9 +289,11 @@ item in a row on one axis, one focus per screen).
     ("Flushing phone") or its store_id gives, and asks only when nothing says which; from outside the app it's a card for
     that store alone. A label that names somebody else, the landlord or a contractor, never reaches a store. Remainder,
     now item 91.)
-86. The address as a fact: "remember our address is ..." saves an Address fact that no store holds, the same gap as
-    item 81 for the premises. With one store, propose the move through update_store's confirm card (a license carries
-    the premises, so never set it straight), with filed licenses named as needing an amendment (item 82's rule).
+86. (Done 2026-12-21 05:00 UTC: an Address fact is read against the store it is for (src/storeContact.ts addressFact): the
+    same place written more fully, or the street of a store that had only its city, goes on the store and its open forms
+    in the same call; another place puts up the move card with the licenses that need an amendment named, and no fact is
+    saved until it's confirmed; a mailing, registered, office or landlord's address stays a fact. A confirmed move now
+    reaches the store's open state and federal forms and keeps its ZIP. Remainder, now items 93 and 94.)
 87. A form line that says a third address: when an open application's premises line names a place that is neither the
     store's record nor its app's (connectorFacts affects), it is still a chat question. Show it on the application's
     own line ("The store's address is ...", Use the store's), so the form is fixed in one tap where the owner reads it,
@@ -315,6 +317,13 @@ item in a row on one axis, one focus per screen).
 92. The store a job is for: when Odelia splits work by store (x.child.store in src/live.ts), a phone, hours or seats
     learned in one store's job still needs its store said. Take the job's own store when nothing names another, so a
     job for one store never hands back "which store?".
+93. The fuller spelling through update_store: "add Suite 2 to our Flushing store" said as update_store's address, city and
+    state still puts up a move card that sets the local permits aside, though addressFact reads it as the same place. Let
+    update_store take that reading too (addressFix), and count it as a change under Ask me first (autonomy.ts changes()
+    lets every update_store with a city through, because a move has its own card).
+94. An address abroad remembered as a fact: addressFact reads a US city and state only, so "our address is 2-1-1 Dogenzaka,
+    Shibuya, Tokyo" is kept as a fact with a hint to call update_store. Read it with the places the library knows
+    (src/plan/line.ts farPlace), so a store abroad takes its fuller address or gets its move card in the same call.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -472,6 +481,23 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-21 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: an address remembered as a fact reaches the store
+  (item 86; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the
+  founder, a key or a page that opens). Before, "remember our address is 136-20 Roosevelt Ave, Ste 2, Flushing, NY 11354"
+  saved a fact no store held, and correcting the store took a second call and a move card that set its local permits
+  aside (2 calls, 1 confirmation). Now the same place written more fully, or the street of a store that had only its
+  city, goes on the store, its open forms and the fact at once (1 call, 0 confirmations), with a filed license named as
+  needing an amendment; another place puts up the one move card, names those licenses on it, and saves no fact until it's
+  confirmed (2 calls to 1); a mailing, registered, office, home or landlord's address stays a fact, and several stores
+  with none named move nothing. Under Ask me first a move asks once, not twice; from outside the app only an owner
+  confirms it; a Never on changing stores stops this way in too. Fixed on the way: a confirmed move left the store's open
+  state and federal forms at the old address and dropped the new ZIP (lesson added). The change put agent-run over its
+  4.6 MB line, so world.ts's countries and forms moved unchanged to src/forms/world-forms.ts, which packs: 12 KB under,
+  the library's 1,482 forms hashed the same. Tests: 34 in agent-test.ts and 1 property (256 cases) in test:lessons.
+  test:ci-local green but test:extension (this machine's worker/filer has no Playwright; untouched). No screen's layout
+  changed (the move card can hold one more line). No agency fact stated. Score 9.5: a small correction needs nobody and a
+  move is one tap, the way Sierra's and Decagon's agents treat an account change; US addresses only so far; added items
+  93 and 94.
 - 2026-12-21 01:00 UTC (Dec 20 8pm, Eastern), autonomy builder: a phone or hours remembered for one store of several
   lands on that store in the same call (item 85; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
   16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember the Flushing store's number is

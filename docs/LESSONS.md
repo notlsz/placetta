@@ -14269,3 +14269,13 @@ Why: the excluded words (owner, agent, cell, fax) were a list of who it isn't, a
 Rule: a value goes on a store's record only when every word of its label is accounted for: a plain word for a store's
 own phone or hours, or a word of that store's name or address (`factStores`, src/storeContact.ts). Anything left over
 means it is somebody else's, and it stays a fact.
+
+## 2026-12-21: a confirmed move left the store's other open forms at the old address
+What was wrong: confirming "Move the store" changed the store and set its old local permits aside, and nothing else. The
+store's open state and federal applications kept the old premises, a business address in Context went on filling the old
+one, and the card had no place for the new ZIP, so the store's address lost it. Found while building AUTONOMY item 86
+(an address remembered as a fact). No production row was checked here.
+Why: `applyChange` (src/core.ts) was written for the city's permits, the part of a move that shows, and the correction
+for an app's spelling (item 82) that carries an address to the forms was built later beside it, not under it.
+Rule: every way a store's phone, hours or address changes ends in the same carry (`contactSet`, `addressCarry`,
+src/storeContact.ts), confirmed or not; a card is confirmed through `confirmFact`, never `confirmChange` alone.

@@ -8,6 +8,7 @@
 // approval are never touched. Pure: the store's page applies it and says what changed.
 import { B, type Bi } from "./bi";
 import { audit, confirmChange } from "./core";
+import { cityName, stateCode } from "./counties";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, samePhone, samePlace } from "./connectorFacts";
 
@@ -173,7 +174,10 @@ export function factToStore(w: Workspace, label: string, value: string, by: "you
  *  store of several (change.store) changes that store alone, never the business's own fact. */
 export function confirmFact(w: Workspace, a: Approval): Workspace {
   const y = confirmChange(a)(w), c = a.change;
-  return c?.op === "set_fact" ? factToStore(y, c.label.en, c.value, "you", c.store).ws : y;
+  if (c?.op === "move_store") return moved(w, y, c.store);
+  if (c?.op !== "set_fact") return y;
+  const r = addressFix(y, c.label.en, c.value, "you", c.store);
+  return r.ok ? r.ws : factToStore(y, c.label.en, c.value, "you", c.store).ws;
 }
 
 /* ------------------------------ the address (item 82) ------------------------------ */
@@ -208,13 +212,22 @@ export function addressAnswer(w: Workspace, storeId: string, choice: "use" | "ke
     const detail = B(`${s.address}; ${p.source} says ${p.value}`, `${s.address}；${p.source} 显示为 ${p.value}`);
     return { ws: audit("you", B("Kept the address", "保留地址"), s.name, detail)({ ...w, stores }), ok: true, lines: [], amend: [], held: [] };
   }
-  const old = s.address, v = p.value, from = s.addressFrom;
-  const ours = new Set(["From Stores", ...(from ? [`From ${from}`] : [])]);
+  const r = addressCarry(w, s, p.value, B(`From ${p.source}`, `来自 ${p.source}`));
+  const stores = (w.stores ?? []).map(x => (x.id === storeId ? { ...rest, address: p.value, addressFrom: p.source } as Store : x));
+  return { ws: audit("you", B("Changed the address", "修改地址"), s.name, carryDetail(r, `${p.value} (${p.source}; was ${s.address})`, `${p.value}（${p.source}；原为 ${s.address}）`))({ ...w, apps: r.apps, stores }), ok: true, lines: r.lines, amend: r.amend, held: r.held };
+}
+
+type Carried = { apps: Workspace["apps"]; lines: ContactLine[]; amend: ContactLine[]; held: ContactLine[] };
+/** A store's applications with its new address: each premises line still being put together that held the old one, or was
+ *  empty, takes it; a filed or approved license is only named in `amend`, one waiting for approval in `held`. skip: the
+ *  applications a move sets aside, left as they are. */
+function addressCarry(w: Workspace, s: Store, v: string, from: Bi, skip: (a: Workspace["apps"][number]) => boolean = () => false): Carried {
+  const old = s.address, ours = new Set(["From Stores", ...(s.addressFrom ? [`From ${s.addressFrom}`] : [])]);
   const mine = storeApps(w, s);
   const lines: ContactLine[] = [], amend: ContactLine[] = [], held: ContactLine[] = [];
   const line = (a: Workspace["apps"][number], label: string): ContactLine => ({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });
   const apps = w.apps.map(a => {
-    if (!mine.has(a.id) || a.yours) return a;
+    if (!mine.has(a.id) || a.yours || skip(a)) return a;
     if (!OPEN.has(a.status)) {
       const f = a.fields.find(x => premisesLine(x) && (addrKey(x.value) === addrKey(old) || (!!x.value.trim() && samePlace(x.value, old) && addrKey(x.value) !== addrKey(v))));
       if (f && FILED.has(a.status)) amend.push(line(a, f.label.en));
@@ -232,16 +245,17 @@ export function addressAnswer(w: Workspace, storeId: string, choice: "use" | "ke
       changed = true;
       lines.push(line(a, f.label.en));
       const { quote: _q, from: _f, ...bare } = f;
-      return { ...bare, value: v, from: B(`From ${p.source}`, `来自 ${p.source}`) };
+      return { ...bare, value: v, from };
     });
     return changed ? { ...a, fields } : a;
   });
-  const stores = (w.stores ?? []).map(x => (x.id === storeId ? { ...rest, address: v, addressFrom: p.source } as Store : x));
-  const n = new Set(lines.map(l => l.application)).size;
-  const detail = B(`${v} (${p.source}; was ${old})${n ? `; changed on ${n === 1 ? "1 application" : `${n} applications`}` : ""}${amend.length ? `; ${amend.length === 1 ? "1 filed license needs" : `${amend.length} filed licenses need`} an amendment` : ""}`,
-    `${v}（${p.source}；原为 ${old}）${n ? `；已同步到 ${n} 份申请` : ""}${amend.length ? `；${amend.length} 份已提交的执照需要变更申请` : ""}`);
-  return { ws: audit("you", B("Changed the address", "修改地址"), s.name, detail)({ ...w, apps, stores }), ok: true, lines, amend, held };
+  return { apps, lines, amend, held };
 }
+const carryDetail = (r: Carried, en: string, zh: string): Bi => {
+  const n = new Set(r.lines.map(l => l.application)).size, m = r.amend.length;
+  return B(`${en}${n ? `; changed on ${n === 1 ? "1 application" : `${n} applications`}` : ""}${m ? `; ${m === 1 ? "1 filed license needs" : `${m} filed licenses need`} an amendment` : ""}`,
+    `${zh}${n ? `；已同步到 ${n} 份申请` : ""}${m ? `；${m} 份已提交的执照需要变更申请` : ""}`);
+};
 
 /** What she says after the address changed: the forms that took it, and the licenses that still carry the old one. */
 export function addressSaid(r: { lines: ContactLine[]; amend: ContactLine[]; held: ContactLine[] }): Bi | null {
@@ -251,4 +265,69 @@ export function addressSaid(r: { lines: ContactLine[]; amend: ContactLine[]; hel
   if (r.held.length) { const n = r.held.map(l => l.name); parts.push(B(`${list(n, "en")} ${r.held.length === 1 ? "is" : "are"} waiting for your approval with the old address: change it there before you approve.`, `${list(n, "zh")}仍是旧地址，正在等您批准：批准前请先在申请中修改。`)); }
   if (r.amend.length) { const n = r.amend.map(l => l.name); parts.push(B(`${list(n, "en")} ${r.amend.length === 1 ? "was" : "were"} filed with the old address, so ${r.amend.length === 1 ? "it needs" : "they need"} an amendment; nothing was sent.`, `${list(n, "zh")}是用旧地址提交的，需要办理变更；尚未发送任何内容。`)); }
   return parts.length ? B(parts.map(x => x.en).join(" "), parts.map(x => x.zh).join("")) : null;
+}
+
+/* ------------------------------ the address, remembered as a fact (item 86) ------------------------------ */
+
+type UsAddress = { street: string; city: string; state: string; zip: string };
+/** "136-20 Roosevelt Ave, Ste 2, Flushing, NY 11354" into its parts; street "" for "Flushing, NY". Null when it doesn't
+ *  end in a city and a US state: an address abroad, or a street alone. */
+function usRead(t: string): UsAddress | null {
+  const parts = String(t ?? "").normalize("NFKC").replace(/\s*\([^)]*\)\s*$/, "").replace(/,\s*(usa|u\.s\.a?\.?|us|united states)\s*$/i, "").split(",").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const m = /^(.*?)\s*(\d{5}(?:-\d{4})?)?$/.exec(parts.pop() ?? ""), state = stateCode(m?.[1] ?? ""), city = parts.pop() ?? "";
+  return state && city && !/\d/.test(city) ? { street: parts.join(", "), city: cityName(city), state, zip: m?.[2] ?? "" } : null;
+}
+
+export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "clash"; store?: Store; value: string; to?: UsAddress };
+/** What an address remembered as a fact ("our address is ...") means for a store (docs/AUTONOMY.md item 86, 2026-12-21).
+ *  The label must be the store's own, every word of it accounted for as a phone's is (factStores): a mailing, registered,
+ *  home or landlord's address is a fact and nothing more. same: the record already says it. fix: the same place written
+ *  more fully (a suite, a ZIP), or the street of a store that had only its city. move: another place, which only a
+ *  confirmation changes. other: a store's address by its label, but no one store or place could be read from it. clash:
+ *  the label names one store and storeId another. */
+export function addressFact(w: Workspace, label: string, value: string, storeId?: string): AddressFact {
+  const none: AddressFact = { kind: "none", value }, all = w.stores ?? [];
+  if (!all.length || !/\baddress\b|\bpremises\b|\bstorefront\b|地址/i.test(label) || /\be-?mail\b|\bweb\b/i.test(label) || NOT_PLACE.test(label)) return none;
+  const said = factStores(w, label.replace(/\b(street |physical |premises )?address\b|\bpremises\b|\bstorefront\b|地址|经营/gi, " "));
+  if (said.names && !said.stores.length) return none;
+  const to = usRead(value);
+  if (!to || !/\d/.test(to.street)) return { kind: "other", value };
+  const v = `${to.street}, ${to.city}, ${to.state}${to.zip ? ` ${to.zip}` : ""}`;
+  const town = (s: Store) => { const r = usRead(s.address); return !!r && (r.zip && to.zip ? r.zip.slice(0, 5) === to.zip.slice(0, 5) : r.city.toLowerCase() === to.city.toLowerCase()) && r.state === to.state; };
+  const here = (s: Store) => town(s) && samePlace(s.address, v);
+  const fits = said.names ? said.stores : all;
+  if (storeId && !fits.some(s => s.id === storeId)) return { kind: "clash", value: v };
+  const at = fits.filter(here), store = storeId ? fits.find(s => s.id === storeId) : fits.length === 1 ? fits[0] : at.length === 1 ? at[0] : undefined;
+  if (!store) return { kind: "other", value: v };
+  const rec = usRead(store.address);
+  // a store abroad, or a record nobody can read: its move is update_store's, with the city and country
+  if (!rec) return { kind: "other", value: v };
+  const on = new Set(addrKey(store.address).split(" "));
+  if (here(store)) return { kind: addrKey(v).split(" ").every(x => on.has(x)) ? "same" : "fix", store, value: v, to };
+  return { kind: !rec.street && town(store) ? "fix" : "move", store, value: v, to };
+}
+
+/** The address of a "fix" put on its store and that store's open applications. Pure; anything else changes nothing. */
+export function addressFix(w: Workspace, label: string, value: string, by: "you" | "agent" = "agent", storeId?: string): Carried & { ws: Workspace; ok: boolean } {
+  const f = addressFact(w, label, value, storeId), s = f.store;
+  if (f.kind !== "fix" || !s) return { ws: w, ok: false, apps: w.apps, lines: [], amend: [], held: [] };
+  const r = addressCarry(w, s, f.value, B("From Stores", "来自门店"));
+  const { addressApp: _a, addressFrom: _f, ...rest } = s;
+  const stores = (w.stores ?? []).map(x => (x.id === s.id ? { ...rest, address: f.value } as Store : x));
+  return { ...r, ok: true, ws: audit(by, B("Changed the address", "修改地址"), s.name, carryDetail(r, `${f.value} (was ${s.address})`, `${f.value}（原为 ${s.address}）`))({ ...w, apps: r.apps, stores }) };
+}
+
+/** A move sets the store's local permits aside until the new city's are mapped (applyChange, src/core.ts). */
+const setAside = (a: Workspace["apps"][number]) => a.level === "city" || a.level === "county";
+/** What a move would leave behind on the store's other licenses, for its card to say before anyone confirms it. */
+export const moveLeaves = (w: Workspace, s: Store, to: string): Bi | null => { const r = addressCarry(w, s, to, B("", ""), setAside); return addressSaid({ ...r, lines: [] }); };
+/** A confirmed move carried to the store's open state and federal applications, and to a business address in Context that
+ *  held the old place, so nothing goes on filling the address the store left. */
+function moved(before: Workspace, after: Workspace, storeId: string): Workspace {
+  const s = before.stores?.find(x => x.id === storeId), v = after.stores?.find(x => x.id === storeId)?.address;
+  if (!s || !v || addrKey(v) === addrKey(s.address)) return after;
+  const r = addressCarry({ ...after, stores: before.stores }, s, v, B("From Stores", "来自门店"), setAside);
+  const facts = after.facts.map(f => (!f.locked && addressFact(before, f.label.en, f.value.en).store?.id === storeId && samePlace(f.value.en, s.address) ? { ...f, value: B(v, v), source: B("The store's move, confirmed in the app", "门店搬迁，已在应用中确认") } : f));
+  const stores = after.stores!.map(x => { if (x.id !== storeId) return x; const { addressApp: _a, addressFrom: _f, ...rest } = x; return rest as Store; });
+  return { ...after, apps: r.apps, facts, stores };
 }
