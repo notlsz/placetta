@@ -555,7 +555,7 @@ def main():
     checks = {}
     for e in log:
         if e["found"]:
-            k = e["read"] + "\n" + e["quote"]
+            k = re.sub(r"^https://", "", e["read"]) + "\n" + e["quote"]   # without https:// (src/plan/ask.ts proofSeen)
             checks[k] = max(checks.get(k, ""), e["checked"])
     json.dump(dict(sorted(checks.items())), open(checks_path, "w"), indent=0, ensure_ascii=False)
     carried = [e["id"] for e in log if "last seen" in e.get("note", "")]

@@ -15,7 +15,7 @@ import { cleanJob, cleanJobs, cleanPlaceName, staffForModel } from "../src/appWo
 import { cleanName, listsToStart, needsCredential, realDay, rosterLines, servesAlcohol, teamLists, teamOnto, withHireDates, withRoster, type RosterPerson } from "../src/staffRoster";
 import { FORMS } from "../src/forms/registry";
 import { HIRE_REPORT, SOONER, hireReportLine, hireReports, hireReportsForModel, reportDays, workState } from "../src/newHireReport";
-import CHECKS from "../src/forms/proofChecks.json";
+import { proofSeen } from "../src/plan/ask";
 import { LIFECYCLE } from "../src/forms/lifecycle";
 import { langOf as langOfText } from "../src/staff";
 
@@ -526,9 +526,9 @@ export function initiativeTests(ok: Ok, eq: Eq) {
       console.log("\n# New hire reports, each on its own date (src/newHireReport.ts)");
       for (const [st, r] of Object.entries(HIRE_REPORT)) {
         eq(reportDays(r.quote), 20, `${st}: the count is read out of the state's own sentence`);
-        ok(!!(CHECKS as Record<string, string>)[r.read + "\n" + r.quote], `${st}: the sentence is in the fail-closed proof (proofChecks.json)`);
+        ok(!!proofSeen(r.read, r.quote), `${st}: the sentence is in the fail-closed proof (proofChecks.json)`);
       }
-      ok(!!(CHECKS as Record<string, string>)[SOONER.read + "\n" + SOONER.quote], "the federal page's 'may be shorter' sentence is in the proof too");
+      ok(!!proofSeen(SOONER.read, SOONER.quote), "the federal page's 'may be shorter' sentence is in the proof too");
       eq([reportDays("within 20 days of hire"), reportDays("report within 20 calendar days to the registry")], [null, null], "a sentence with no count from the start gives none");
       eq(LIFECYCLE.find(x => x.id === "new-hire-report")!.when.en, "within 20 days of each hire, or sooner where the state sets it", "the plan's federal step no longer gives every state 20 days");
       const sj = store(), nyc = store({ id: "st9", address: "41-01 Main St, Flushing, NY 11355" });

@@ -6,7 +6,7 @@ import { autopilotCheck, autopilotPlan, defaultScope, grantState, markAutopilot,
 import { autofile, autofileAll, dbWhy, type AutofileIO, type AutofileRow } from "../src/autopilotFile";
 import { DECLARES, DECLARE_WHY, ownerOnly, signPath, signRule, SILENT } from "../src/forms/esign";
 import SIGN from "../src/forms/filingSign.json";
-import CHECKS from "../src/forms/proofChecks.json";
+import { proofSeen } from "../src/plan/ask";
 import { BILLED_LATER, billLaterNote } from "../src/forms/billLater";
 import { controlsBrief, runMode, setAutonomy, withControls, AUTONOMY, DIAL, handsOff } from "../src/autonomy";
 import { weekDone, weekDoneUpdate, weekLines } from "../src/weekDone";
@@ -119,7 +119,7 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
   const tbdSeller = ws([seller({ fees: [{ label: same("Fee"), amount: 0, tbd: true }] })], grant({ scope: { stores: ["business"], agencies: [formById("ca-cdtfa")!.agency.en], forms: ["ca-cdtfa"] } }));
   ok(autopilotCheck(tbdSeller, tbdSeller.approvals[0], { now: NOW }).needs.some(n => n.kind === "cap" && /isn't known/.test(n.why.en)), "an unknown fee with no agency sentence waits: a cap can't hold it");
   for (const [id, r] of Object.entries(BILLED_LATER)) {
-    ok((CHECKS as Record<string, string>)[r.read + "\n" + r.quote] >= r.checked, `${id}: the bill-later sentence is in the proof checks, seen on or after the day it was read`);
+    ok((proofSeen(r.read, r.quote) ?? "") >= r.checked, `${id}: the bill-later sentence is in the proof checks, seen on or after the day it was read`);
     ok(billLaterNote(id, "2026-12-14")!.en.includes(`"${r.quote}"`) && billLaterNote(id, "2026-12-14")!.zh.includes(r.quote), `${id}: the card's note quotes the agency`);
   }
   ok(!billLaterNote("ca-cdtfa", "2026-12-14") && !billLaterNote("hou-food-dealer", "2027-06-01") && !billLaterNote(undefined, "2026-12-14"), "no note for a form with no sentence, a stale one, or no form");

@@ -20,9 +20,13 @@ const dayMs = 86_400_000;
 const age = (from: string, to: string) => Math.floor((Date.parse(to + "T12:00:00Z") - Date.parse(from + "T12:00:00Z")) / dayMs);
 
 /** The day the quote was last seen on the page, when that's recent enough to claim on; undefined otherwise. */
+/** The day a quote was last seen on its page (src/forms/proofChecks.json), or undefined. The file keys each reading
+ *  by its page without "https://" and the quote: 2,600 readings, 20 KB less in agent-run, which stands at its size
+ *  line (scripts/function-size.mjs, 2026-12-21). */
+export const proofSeen = (read: string, quote: string): string | undefined => checks[read.replace(/^https:\/\//, "") + "\n" + quote];
 export function proofCurrent(p: { read: string; quote: string } | undefined, today: string): string | undefined {
   if (!p?.quote || !p.read) return undefined;
-  const seen = checks[p.read + "\n" + p.quote];
+  const seen = proofSeen(p.read, p.quote);
   if (!seen) return undefined;
   return age(seen, today) <= MAX_PROOF_AGE ? seen : undefined;
 }
