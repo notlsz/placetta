@@ -85,7 +85,9 @@ Deno.serve(async (req) => {
   // one tap on /visas (Apple Pay, Google Pay, Link): a session the wallet buttons on the page pay, priced here exactly as
   // the hosted one. Without a publishable key it answers express:false, and the page keeps its one button to Stripe.
   if (b.action === "express") {
-    const pk = env("STRIPE_PUBLISHABLE_KEY") ?? "";
+    // Stripe's publishable key is public by design (every browser that pays gets it); the account's, read from its own
+    // Checkout link on 2026-12-21. The function's setting, when there is one, wins.
+    const pk = env("STRIPE_PUBLISHABLE_KEY") ?? PLACETTA_PK;
     if (!/^pk_(live|test)_[A-Za-z0-9]+$/.test(pk)) return json(200, { ok: true, express: false });
     const o = visaOrder(b, data as unknown as Data);
     if ("error" in o) return fail(400, o.error, o.zh);
@@ -117,6 +119,8 @@ Deno.serve(async (req) => {
   }
   return fail(400, "Unknown action.", "未知操作。");
 });
+
+const PLACETTA_PK = "pk_live_51UPv07PBvzo7Z3OoLx3E3eKoBZE5H5hGtKeqaBs3pU7pqTNlloIYfu2XJNg6Go5KmmSUnYEvFZpf99481qRJlnx100HYtrmw1d";
 
 /** Apple Pay, Google Pay and Link show only on a domain registered with Stripe: both of ours, once, remembered in
  *  stripe_config so it isn't asked again. A domain already there is not an error. */
