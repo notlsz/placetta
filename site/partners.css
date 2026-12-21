@@ -94,3 +94,20 @@
 .gv .pt-with li::before{content:none}
 .gv .pt-with img{display:block;width:auto;max-width:100%;object-fit:contain;filter:brightness(0);opacity:.82;-webkit-user-drag:none;user-select:none}
 @media (max-width:639px){.gv .pt-with img{transform:scale(.8)}}
+
+/* one page, tighter: the government page's sections breathe for long reading; this one is a pitch */
+@media (min-width:1024px){.gv-sec{padding-block:88px}}
+
+/* the closing band: Anthropic's dark card, one line and two ways in */
+.gv .pt-join-s{padding-top:0}
+.pt-join{display:flex;flex-direction:column;gap:28px;background:#141413;color:#fff;border-radius:24px;padding:40px 28px}
+@media (min-width:1024px){.pt-join{flex-direction:row;align-items:center;justify-content:space-between;gap:48px;padding:64px}}
+.gv .pt-join h2{color:#fff;font-size:32px;line-height:38px}
+@media (min-width:1024px){.gv .pt-join h2{font-size:40px;line-height:46px}}
+.gv .pt-join-tx p{margin-top:12px;max-width:34em;font-size:16px;line-height:24px;color:rgba(255,255,255,.72)}
+.gv .pt-join-cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;flex:none}
+.gv .pt-wbtn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;background:#fff;color:#141413;font-size:16px;font-weight:500;line-height:1;text-decoration:none;transition:background-color .15s}
+.gv .pt-wbtn:hover{background:#ECEAE4}
+.gv .pt-wbtn:focus-visible,.gv .pt-wlink:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gv .pt-wlink{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:16px;font-weight:500;line-height:24px;text-decoration:none}
+.gv .pt-wlink:hover{text-decoration:underline;text-underline-offset:4px}

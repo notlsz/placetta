@@ -640,7 +640,7 @@ const ptBody = l => {
     eye: "快哉合作伙伴计划",
     h1: "您的客户开新店，<br>每一家您都有分成",
     lead: "把要去新城市、新国家开店的企业介绍给我们。快哉的 AI 代理 Odelia 会列出、提交并续期它需要的每一项执照。三年内，它付给快哉的每一笔费用，您都获得 20%。",
-    cta: "申请加入", login: "已是合作伙伴？登录", gate: "仅限申请加入。合作伙伴团队会人工审核每一份申请。", withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。", more: "算算您能赚多少",
+    jH: "加入快哉合作伙伴计划。", jP: "仅限申请加入。您带来的每家商家付给快哉的费用，三年内您都获得 20%。", cta: "申请加入", login: "已是合作伙伴？登录", gate: "仅限申请加入。合作伙伴团队会人工审核每一份申请。", withL: "我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。", more: "算算您能赚多少",
     formCta: "提交申请",
     fig: { k: "合作伙伴后台", m: "本月佣金", rows: [["樱花茶屋", "120 家门店使用方案", "+3,576.00 美元"], ["湾区面馆", "301 项执照获批", "+8,969.80 美元"], ["流明健身", "250 家门店使用方案", "+7,450.00 美元"]], tot: "19,995.80 美元", cap: "示意图：按标准条款和公开价格计算", ref: ["您推荐的商家", "樱花茶屋", "在加州弗里蒙特签下租约"], od: "樱花茶屋的卫生许可已获批。9 项执照已完成 7 项。", chip: "佣金 +29.80 美元", alt: "示意图：一条热闹的商业街上，合作伙伴后台显示三家推荐连锁品牌带来的本月佣金" },
     tH: "六种合作方式。", tM: "选一种，或全部。",
@@ -675,7 +675,7 @@ const ptBody = l => {
     eye: "Placetta Partner Network",
     h1: "Your clients open stores.<br>You earn on every&nbsp;one.",
     lead: "Introduce a business opening in a new city or country. Odelia, Placetta's AI agent, maps, files and renews every license it needs. You earn 20% of what it pays Placetta, for three years.",
-    cta: "Apply to join", login: "Already a partner? Log in", gate: "By application only. The partner team reviews every application by hand.", withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.", more: "See what you'd earn",
+    jH: "Join the Placetta Partner Network.", jP: "By application only. Earn 20% of what every business you bring pays Placetta, for three years.", cta: "Apply to join", login: "Already a partner? Log in", gate: "By application only. The partner team reviews every application by hand.", withL: "We partner with Fortune 500s and hyper-scaling companies across 100+ industries.", more: "See what you'd earn",
     formCta: "Submit application",
     fig: { k: "Partner dashboard", m: "Commission this month", rows: [["Sakura Tea House", "120 stores on the plan", "+$3,576.00"], ["Bay Noodle House", "301 licenses approved", "+$8,969.80"], ["Lumen Fitness", "250 stores on the plan", "+$7,450.00"]], tot: "$19,995.80", cap: "Illustration: the standard terms applied to list prices", ref: ["Referred by you", "Sakura Tea House", "Signed a lease in Fremont, California"], od: "Health permit approved for Sakura Tea House. 7 of 9 licenses done.", chip: "+$29.80 commission", alt: "Illustration: over a busy shopping street, a partner dashboard showing this month's commission from three referred chains" },
     tH: "Six ways to partner.", tM: "Pick one, or all six.",
@@ -759,6 +759,7 @@ ${t.steps.map(([h, p], i) => `<li><p class="pt-sn">${i + 1}</p><h3>${h}</h3><p>$
 ${t.gets.map(([h, p]) => `<li><h3>${tick}<span>${h}</span></h3><p>${p}</p></li>`).join("\n")}
 </ul>
 </div></section>
+<section class="gv-sec pt-join-s"><div class="gv-w"><div class="pt-join"><div class="pt-join-tx"><h2>${t.jH}</h2><p>${t.jP}</p></div><p class="pt-join-cta"><a class="pt-wbtn" href="#${id("partner")}">${t.cta}</a><a class="pt-wlink" href="/app/partner">${t.login}${chev}</a></p></div></div></section>
 <section class="gv-sec" id="${id("faq")}"><div class="gv-w gv-split">
 <div class="gv-split-h"><h2>${t.fH}</h2></div>
 <div>
