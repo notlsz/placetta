@@ -25751,5 +25751,75 @@
   "found": true,
   "sha256": "a5af51a4ac3f2c92",
   "context": "d and the uk and therefore maintains the same standard of immigration controls. if you have a uk visit visa, then this will also allow you to visit the bailiwick of guernsey and the other crown dependencies (jersey and the isle of man). you do not need a separate visa*. please check this guidance on any visa requir"
+ },
+ {
+  "id": "visa:ad-no-visa",
+  "read": "https://www.govern.ad/en/travel-to-andorra",
+  "quote": "The Principality of Andorra does not require any type of visa.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "890af1d129d02435",
+  "context": "veling in andorra by visiting the official portal of the government of andorra. the principality of andorra does not require any type of visa. the principality of andorra is not a member of the schengen area. access to the"
+ },
+ {
+  "id": "visa:ad-no-visa:more1",
+  "read": "https://www.govern.ad/en/travel-to-andorra",
+  "quote": "When the Schengen visa is required, third-country nationals shall apply for a double-entry or a multiple entry Schengen visa depending on how many times you will enter the Schengen area from Andorra.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "890af1d129d02435",
+  "context": " schengen visa, and when deemed necessary, about the visa obtaining procedures. when the schengen visa is required, third-country nationals shall apply for a double-entry or a multiple entry schengen visa depending on how many times you will enter the schengen area from andorra. travelling with children travelling with animals information about the entry of"
+ },
+ {
+  "id": "visa:gi-schengen",
+  "read": "https://www.gibraltar.gov.gi/press-releases/technical-notice-reminder-concerning-visa-arrangements-5582026-12201",
+  "quote": "Gibraltar will recognise, as valid for entry into Gibraltar, Schengen short-stay visas issued by any of the Schengen States.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "24c4f73298b7f628",
+  "context": "erate any other exemption that is not consistent with schengen policy on visas. gibraltar will recognise, as valid for entry into gibraltar, schengen short-stay visas issued by any of the schengen states. the schengen states will no longer require a schengen short-stay visa from any "
+ },
+ {
+  "id": "visa:tc-visitor-visa",
+  "read": "https://borderforce.gov.tc/visas-permits",
+  "quote": "A person wanting to visit the Turks and Caicos Islands who is from a country requiring a visa, must apply for a visa before arrival in TCI.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "7323bb154fa0bd25",
+  "context": "tions outlined in the permit, such as refraining from gainful occupation. visas a person wanting to visit the turks and caicos islands who is from a country requiring a visa, must apply for a visa before arrival in tci. to apply for a visa, the person has to furnish the relevant tci authority with "
+ },
+ {
+  "id": "visa:lc-non-immigrant",
+  "read": "https://legalaffairs.govt.lc/services/apply-for-saint-lucia-non-immigrant-visa",
+  "quote": "Foreign nationals from some countries intending to visit Saint Lucia for business, pleasure or study are required to have a valid passport from their country and to obtain a valid Saint Lucian visa.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "4e42e2a68665e32d",
+  "context": "opes and supplies more... apply for saint lucia non-immigrant visa description: foreign nationals from some countries intending to visit saint lucia for business, pleasure or study are required to have a valid passport from their country and to obtain a valid saint lucian visa. category: tourism services office: royal saint lucia police force deadline date"
+ },
+ {
+  "id": "visa:sn-entry-visa",
+  "read": "https://consulsen-paris.gouv.sn/demande-de-visa/",
+  "quote": "Le système de délivrance des visas d’entrée mis en place par le Sénégal varie selon le pays d’origine du voyageur.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "90b9228295ae2fb2",
+  "context": " préalable du ministre de l'intérieur, dans les conditions fixées par celui-ci. le système de délivrance des visas d'entrée mis en place par le sénégal varie selon le pays d'origine du voyageur. le régime des visas la délivrance des visas est tributaire du pays d'origine du"
+ },
+ {
+  "id": "visa:kg-evisa",
+  "read": "https://www.evisa.e-gov.kg/",
+  "quote": "Ministry of Foreign Affairs of Kyrgyzstan has launched e-Visa portal to facilitate visa issuance process for genuine travellers.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "9e080caef283252a",
+  "context": "sa application review your browser does not support the video tag. about e-visa ministry of foreign affairs of kyrgyzstan has launched e-visa portal to facilitate visa issuance process for genuine travellers. electronic visa application does not require more information than traditional "
  }
 ]

@@ -448,15 +448,18 @@ function).
 
 ## 28 more checked (2026-12-21)
 
-The founder: "check against 217+ countries and territories and make it work". 158 destinations now have a checked
+The founder: "check against 217+ countries and territories and make it work". 164 destinations now have a checked
 route, from 130, each quoted from the government's own page and read (scripts/eval/proof-log.json): Israel (ETA-IL),
 Kazakhstan, Saudi Arabia, the UAE (its visa-free table, by passport), Bahrain, Aruba, Curaçao, Sint Maarten and the
 Caribbean Netherlands (the Dutch Caribbean visa), Montenegro, North Macedonia, Bosnia and Herzegovina, Albania, Kosovo
 (by passport), Monaco (Schengen), Ecuador, Bolivia, Paraguay (visa on arrival, by passport), Botswana, Namibia, Jersey
 and Guernsey (the UK visa), the Faroe Islands and Greenland (Denmark's visa for them), French Polynesia and New
-Caledonia (France's), the Cayman Islands and Bermuda. 59 are still "check and prepare" (Cuba, Iran and North Korea are
+Caledonia (France's), the Cayman Islands and Bermuda; then Andorra (no visa of its own; a two-entry Schengen visa to
+reach it), Gibraltar (a Schengen visa, since the 2026 treaty), the Turks and Caicos Islands, Saint Lucia, Senegal and
+Kyrgyzstan (its e-Visa). The territories among them joined the visa library's country list (`src/visas/countries.ts`),
+so a person can name them. 53 are still "check and prepare" (Cuba, Iran and North Korea are
 blocked, not unchecked); their governments' pages refused our reader or weren't found: Kuwait, Guatemala, Ukraine,
-Tunisia, Kyrgyzstan, Tajikistan, Madagascar, the Isle of Man and the Falklands among them. They are next.
+Tunisia, Tajikistan, Madagascar, the Isle of Man and the Falklands among them. They are next.
 
 ## More countries checked (2026-12-20)
 
