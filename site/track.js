@@ -10,6 +10,8 @@
    session only. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on. */
 (function () {
   try { if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return; } catch (e) { return; }
+  // only the live site counts: a local copy, a preview or a test run is never sent
+  if (!/(^|\.)placetta\.com$/.test(location.hostname)) return;
   if (window.__plTrack) return; window.__plTrack = 1;
   var URL_ = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/events";
   var sid = "", n = 0, q = [], t0 = Date.now(), deep = 0, last = "view", timer = 0, left = false;

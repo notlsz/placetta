@@ -21,6 +21,10 @@ Deno.serve(async (req) => {
   const device = /iPad|Tablet/i.test(ua) ? "tablet" : /Mobi|Android|iPhone/i.test(ua) ? "phone" : "desktop";
   if (/bot|crawl|spider|headless|lighthouse|preview/i.test(ua)) return done(204);
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
+  // one tab's session keeps at most 2,000 events a day: a script replaying the beacon fills nothing
+  const day = new Date(Date.now() - 864e5).toISOString();
+  const { count } = await db.from("site_events").select("id", { count: "exact", head: true }).eq("session", b.session).gte("at", day);
+  if ((count ?? 0) >= 2000) return done(429);
   await db.from("site_events").insert(b.events.map((e) => ({ session: b.session, path: b.path, name: e.name, label: e.label, ms: e.ms, data: e.data, country, device })));
   return done(204);
 });
