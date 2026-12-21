@@ -294,10 +294,10 @@ item in a row on one axis, one focus per screen).
     in the same call; another place puts up the move card with the licenses that need an amendment named, and no fact is
     saved until it's confirmed; a mailing, registered, office or landlord's address stays a fact. A confirmed move now
     reaches the store's open state and federal forms and keeps its ZIP. Remainder, now items 93 and 94.)
-87. A form line that says a third address: when an open application's premises line names a place that is neither the
-    store's record nor its app's (connectorFacts affects), it is still a chat question. Show it on the application's
-    own line ("The store's address is ...", Use the store's), so the form is fixed in one tap where the owner reads it,
-    and a filed one named as needing an amendment.
+87. (Done 2026-12-21 09:00 UTC: a premises line that names another place than its store is marked on the application's own
+    form, "The store's address is ...", with Use the store's address and Keep (src/connectorFacts.ts awayLines,
+    src/storeContact.ts lineAnswer, src/Drawer.tsx AwayRow); a filed one is only said to need an amendment, Odelia no
+    longer asks it in the chat, and Autopilot waits for that choice. Remainder, now items 95 and 96.)
 88. The amendment itself: Use this names a filed license that carries the old address, and stops there. Read each
     named license's agency page that day for how a change of address is made (an amendment form, a portal's change
     screen, a letter), and when the library has that form, prepare it as a draft for the owner's approval, with the
@@ -324,6 +324,13 @@ item in a row on one axis, one focus per screen).
 94. An address abroad remembered as a fact: addressFact reads a US city and state only, so "our address is 2-1-1 Dogenzaka,
     Shibuya, Tokyo" is kept as a fact with a hint to call update_store. Read it with the places the library knows
     (src/plan/line.ts farPlace), so a store abroad takes its fuller address or gets its move card in the same call.
+95. The other warnings under Autopilot: autopilotCheck stops on the line check's errors only, so a legal name that differs
+    from the one on file, a start date that has passed or a form "already filed" for the same store (src/smart.ts, all
+    warnings) doesn't hold a filing that goes alone. Go through each warning: fix the ones the workspace answers
+    (autoFixes, src/risk.ts), hold the ones only the owner can judge, naming where to answer, and leave the rest.
+96. A premises line that holds more than the address ("Establishment name, street address, city + zip, phone"): it is shown
+    with Keep only, and an empty one is no longer filled with the address alone, so both are still typed. Put each part
+    from the record (the store's name, address and phone) in the order the line asks, only when every part is on file.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -481,6 +488,22 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-21 09:00 UTC (Dec 21 4am, Eastern), autonomy builder: a form that names another address than its store's is
+  settled on the form in one tap (item 87; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17
+  and 76 still wait on the founder, a key or a page that opens). Before, each read of a connected app asked in the chat
+  which address was right, and answering took a reply and a fix of the line (1 question, asked again at every read); a
+  mailing or head office address was asked about too. Now the line itself says "The store's address is ..." with Use the
+  store's address and Keep (0 questions, 1 tap, never raised again for those two addresses); Use changes every line of
+  that form with the same place, one waiting for approval too, never a filed one, which is said to need an amendment. Fixed on
+  the way: Autopilot stops only on errors and this was a warning, so such a form could have gone with no tap; it now
+  waits for that choice (lesson added). And an empty line about somebody else ("Managers, one per line: 'name, business
+  address'") or with more than an address in it was filled with the store's address alone; no more. Tests: 29 more in
+  agent-test.ts and 1 property (50 cases) in test:lessons. The new row measured at 375, 768 and 1280 with fit-check and
+  --align, 0 offenders, on a copy of the sample given a full address (the sample's own has no street number, so its
+  state is skipped there). The landing's picture of a filled form is drawn from the same file: retaken from both, it is
+  the same byte for byte, so only its stamp moved. test:ci-local green but test:extension (this machine's worker/filer
+  has no Playwright; untouched). No agency fact stated. Score 9.5: an extraction conflict shown on the line itself with both
+  values, as Harvey's and Legora's review tables do; added items 95 and 96.
 - 2026-12-21 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: an address remembered as a fact reaches the store
   (item 86; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the
   founder, a key or a page that opens). Before, "remember our address is 136-20 Roosevelt Ave, Ste 2, Flushing, NY 11354"

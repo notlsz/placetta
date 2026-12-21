@@ -29,6 +29,9 @@
       "online": "Online, on the government's site",
       "fee": "Government fee",
       "depends": "Whether your passport needs this visa is on the source page. Odelia checks it for you.",
+      "ngo": "I work for a nonprofit, NGO or humanitarian organization: {p}% off",
+      "ngo_org": "Your organization's name",
+      "ngo_n": "We confirm it with your organization before Odelia prepares anything. If we can't, your fee comes back in full.",
       "also": "Also for this trip:",
       "src": "From the government's own page",
       "read": "Read it on",
@@ -87,6 +90,9 @@
       "online": "在该国政府官网在线申请",
       "fee": "政府收费",
       "depends": "你的护照是否需要这张签证，以来源页面为准。Odelia 会替你核对。",
+      "ngo": "我在非营利组织、NGO 或人道援助机构工作：优惠 {p}%",
+      "ngo_org": "所在机构名称",
+      "ngo_n": "Odelia 开始准备前，我们会向您的机构核实。如无法核实，服务费全额退还。",
       "also": "这趟行程还可以：",
       "src": "摘自该国政府官网",
       "read": "原文见",
@@ -148,7 +154,10 @@
   const usd = n => "$" + n;
   /* Each destination has its own price, by the kind of visa (src/visas/sell.ts VISA_PRICES): the route carries it in
      the data ([Standard, Express]); a trip Odelia checks first is the data's `check` price. TIERS is the eVisa's. */
-  const priceOf = (r, k) => { if (r && r.price) return r.price[k === "express" ? 1 : 0]; try { return data && data.check || TIERS.standard; } catch { return TIERS.standard; } };
+  const listOf = (r, k) => { if (r && r.price) return r.price[k === "express" ? 1 : 0]; try { return data && data.check || TIERS.standard; } catch { return TIERS.standard; } };
+  // the nonprofit rate (src/visas/sell.ts ngoPrice): a quarter off Placetta's fee, the same rounding as the checkout
+  const ngo = { on: false, org: "" };
+  const priceOf = (r, k) => { const n = listOf(r, k), off = data && data.ngo; return ngo.on && off ? Math.round(n * (100 - off) / 100) : n; };
   /* The day it is ready, as the order's email will name it (supabase/functions/visa/order.ts visaEmails): business
      days from today, counted in UTC on both sides so the page and the email promise the same day. */
   function readyBy(today, n) {
@@ -180,6 +189,9 @@
       + `<p class="vz-ask-n">${check ? W.chk_n : W.pay_n}</p></div>`
       + `<div class="vz-buy-b"><p class="vz-sum-h">${flag(v.to.code)}<span><b>${esc(check ? v.to.name : r.name[l])}</b><small>${check ? W.chk_us : W.by_o}</small></span></p>`
       + `<p class="vz-sum-k">${W.p_k}</p><dl class="vz-price"><div><dt>${check ? W.chk_us : W.p_us}</dt><dd ${both("usd")}>${now.usd}</dd></div><div><dt>${W.p_gov}</dt><dd>${esc(gov)}</dd></div><div class="vz-price-due"><dt>${W.p_due}</dt><dd data-p-due ${both("usd")}>${now.usd}</dd></div></dl>`
+      + (data && data.ngo ? `<label class="vz-ngo"><input type="checkbox" name="ngo"${ngo.on ? " checked" : ""}> <span>${esc(W.ngo.replace("{p}", data.ngo))}</span></label>`
+        + (ngo.on ? `<input class="vz-ngo-org" name="org" autocomplete="organization" maxlength="120" placeholder="${esc(W.ngo_org)}" aria-label="${esc(W.ngo_org)}" value="${esc(ngo.org)}"><p class="vz-ngo-n">${esc(W.ngo_n)}</p>` : "") : "")
+      + `<div class="vz-xp" data-wallets hidden></div>`
       + `<button class="gv-btn vz-pay" type="submit" ${both("pay")}>${esc(now.pay)}</button>`
       + `<p class="vz-wal">${W.wal}</p></div>`
       + `<p class="gv-status" role="status" aria-live="polite"></p></form>`;
@@ -194,7 +206,7 @@
       const facts = [[W.stay, r.stay[l]]];
       if (r.online) facts.push([W.how, W.online]);
       if (r.fee) facts.push([W.fee, r.fee[1] + " " + r.fee[0].toLocaleString(l ? "zh-CN" : "en-US")]);
-      main = `<div class="vz-main"><h2 class="vz-name">${esc(r.name[l])}</h2><p class="vz-who">${esc(r.who[l])}</p>`
+      main = `<div class="vz-main"><h2 class="vz-name">${esc(r.name[l])}</h2>${v.via ? `<p class="vz-who"><a href="${esc(v.via[1])}" target="_blank" rel="noopener">${esc(v.via[0])}</a></p>` : ""}<p class="vz-who">${esc(r.who[l])}</p>`
         + `<dl class="vz-facts">${facts.map(([k, x]) => `<div><dt>${k}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>`
         + (v.depends && !v.example && !v.advise ? `<p class="vz-dep">${W.depends}</p>` : "")
         + (v.also ? `<p class="vz-also">${W.also} <a href="${esc(v.also.url)}" target="_blank" rel="noopener">${esc(v.also.name[l])}</a></p>` : "") + `</div>`;
@@ -266,7 +278,7 @@
     const p = example ? [card.dataset.example, "VN", "KE", "ID"].map(place).find(x => x && FITS(x, who).length) || data.places[0] : place(picked.to);
     const fits = FITS(p, who), from = who && passport(who);
     return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, r: fits[0] || null, also: fits[1] || null,
-      depends: !!fits[0] && !fits[0].only, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
+      depends: !!fits[0] && !fits[0].only, via: p.via ? [p.via[6 + l], p.via[3]] : null, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
       blocked: example ? null : blockedOf(p, who, l),
       today: new Date().toISOString().slice(0, 10) };
   }
@@ -288,7 +300,7 @@
     out.innerHTML = PASS(view(card), W);
     if (typing) { const x = out.querySelector("input[name=email]"); if (x) x.focus(); }
     if (stamped && !calm) { out.firstElementChild.classList.add("vz-print"); const s = out.querySelector(".vz-stamp"); if (s) s.classList.add("vz-thump"); }
-    bar(card);
+    bar(card); wallets(card);
   }
   /* On a phone the pay button is a long scroll below the visa, so the bar at the thumb carries it, as Airbnb's does:
      the trip, the day it is ready and the same button. With nothing to pay for, the bar is the way back to the search. */
@@ -326,18 +338,19 @@
     try { to.showPicker && to.showPicker(); } catch { /* the list opens on the next press */ }
   }
   for (const card of cards) {
-    card.querySelector("[data-from]").addEventListener("change", e => { picked.from = e.target.value; drawAll(!!picked.to); if (picked.to) track("visa_pick", { to: picked.to, from: picked.from || null, how: "passport" }); });
+    card.querySelector("[data-from]").addEventListener("change", e => { picked.from = e.target.value; try { localStorage.setItem("pl-passport", picked.from); } catch { /* remembered next time only where storage works */ } drawAll(!!picked.to); if (picked.to) track("visa_pick", { to: picked.to, from: picked.from || null, how: "passport" }); });
     card.querySelector("[data-to]").addEventListener("change", e => { const c = e.target.value; if (!c) { picked.to = ""; drawAll(); return; } choose(c, "search"); show(card); });
     card.querySelector("[data-pill]").addEventListener("submit", e => { e.preventDefault(); if (picked.to) show(card, true); else askWhere(card); });
     const out = card.querySelector("[data-out]");
-    out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; });
+    out.addEventListener("input", e => { if (e.target.name === "email") email = e.target.value; if (e.target.name === "org") ngo.org = e.target.value; });
     out.addEventListener("change", e => {
+      if (e.target.name === "ngo") { ngo.on = e.target.checked; track("visa_ngo", { on: ngo.on }); drawAll(); const x = card.querySelector("[data-out] input[name=org]"); if (x) x.focus({ preventScroll: true }); return; }
       if (e.target.name !== "tier") return;
       tier = e.target.value;
       for (const c of cards) {
         for (const x of c.querySelectorAll("[data-t-standard]")) x.textContent = x.dataset[tier === "express" ? "tExpress" : "tStandard"];
         for (const x of c.querySelectorAll("input[name=tier]")) x.checked = x.value === tier;
-        bar(c);
+        bar(c); wallets(c);
       }
     });
     out.addEventListener("click", e => { if (e.target.closest("[data-choose]")) askWhere(card); });
@@ -394,9 +407,10 @@
     if (!v.from) { say(W.need_from, true); card.querySelector("[data-from]").focus({ preventScroll: true }); return false; }
     busy(true); say(W.paying);
     const k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
+    if (ngo.on && ngo.org.trim().length < 2) { say(W.ngo_org, true); const x = f.querySelector("input[name=org]"); if (x) x.focus(); busy(false); return false; }
     try {
       const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en" }) });
+        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org: ngo.org.trim() } : {}) }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k) }); location.assign(j.url); return true; }
       say((+card.dataset.l && j.error && j.error.message_zh) || (j.error && j.error.message) || W.err, true);
@@ -404,6 +418,61 @@
     busy(false);
     return false;
   }
+  /* One tap, as Amazon's Buy Now: Apple Pay, Google Pay or Link right on the page, above the button to Stripe's page
+     (Stripe's Express Checkout Element on a Checkout Session the visa function prices, supabase/functions/visa
+     "express"). The session is made only once the trip and passport are chosen, once per trip and speed; Stripe.js
+     loads only then, from js.stripe.com. With no wallet on the device, or the function saying express:false, nothing
+     shows and the one button to Stripe's page stays, as before. */
+  const XP = new Map();   // trip and speed -> Promise<{ checkout, actions } | null>
+  let stripeJs = null;
+  const loadStripe = () => stripeJs || (stripeJs = new Promise((ok, no) => {
+    if (window.Stripe) return ok(window.Stripe);
+    const s = document.createElement("script"); s.src = "https://js.stripe.com/endive/stripe.js"; s.async = true;
+    s.onload = () => window.Stripe ? ok(window.Stripe) : no(new Error("Stripe.js")); s.onerror = () => { stripeJs = null; no(new Error("Stripe.js")); };
+    document.head.appendChild(s);
+  }));
+  function session(key, body) {
+    if (!XP.has(key)) XP.set(key, (async () => {
+      const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, action: "express" }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.express || !j.client_secret || !j.pk) return null;
+      const Stripe = await loadStripe(), stripe = Stripe(j.pk);
+      const checkout = stripe.initCheckoutElementsSdk({ clientSecret: j.client_secret, elementsOptions: { appearance: { variables: { borderRadius: "12px" } } } });
+      const a = await checkout.loadActions();
+      return a.type === "success" ? { checkout, actions: a.actions } : null;
+    })().catch(() => { XP.delete(key); return null; }));
+    return XP.get(key);
+  }
+  async function wallets(card) {
+    const box = card.querySelector("[data-out] [data-wallets]");
+    if (!box || !VISA_API || typeof fetch !== "function") return;
+    const v = view(card);
+    if (!v.from || v.blocked) return;
+    // the nonprofit rate goes through the button to Stripe's page, where the organization named is on the order
+    if (ngo.on) { box.hidden = true; return; }
+    const lang = +card.dataset.l ? "zh" : "en", k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
+    const body = { to: v.to.code, route, from: v.from.code, tier: k, lang }, key = [v.to.code, v.from.code, route, k, lang].join(" ");
+    const mine = card.dataset.xp = key;
+    const s = await session(key, body);
+    if (!s || card.dataset.xp !== mine || !box.isConnected) return;
+    let el;
+    try {
+      el = s.checkout.createExpressCheckoutElement({ buttonHeight: 52, buttonType: { applePay: "buy", googlePay: "buy" },
+        layout: { maxColumns: 1, maxRows: 3, overflow: "never" } });
+      el.mount(box);
+    } catch { return; }
+    el.on("availablepaymentmethodschange", e => { box.hidden = !(e && e.paymentMethods); });
+    el.on("confirm", async e => {
+      const f = box.closest("form"), st = f && f.querySelector(".gv-status");
+      track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k), via: "wallet" });
+      const r = await s.actions.confirm({ expressCheckoutConfirmEvent: e }).catch(err => ({ type: "error", error: err }));
+      if (r && r.type === "error") {
+        XP.delete(key);   // a session that failed to pay is made again for the next try
+        if (st) { st.textContent = (r.error && r.error.message) || WORDS[lang].err; st.classList.add("bad"); }
+      }
+    });
+  }
+
   // a traveller who comes back from Stripe with the Back button finds the button ready again
   addEventListener("pageshow", e => { if (e.persisted) for (const b of document.querySelectorAll(".vz-pay,[data-bar-pay]")) b.disabled = false; });
 
@@ -428,7 +497,9 @@
     const q = new URLSearchParams(location.search), up = s => String(s || "").toUpperCase();
     const has = (sel, code) => !!code && [...cards[0].querySelector(sel).options].some(o => o.value === code);
     const guess = zhNow() ? "CN" : up((navigator.language || "").split("-")[1]);
-    picked.from = has("[data-from]", up(q.get("from"))) ? up(q.get("from")) : has("[data-from]", guess) ? guess : "";
+    // the passport chosen on an earlier visit comes before the browser's guess (one tap less for a returning traveller)
+    let kept = ""; try { kept = up(localStorage.getItem("pl-passport")); } catch { /* private window: the guess */ }
+    picked.from = has("[data-from]", up(q.get("from"))) ? up(q.get("from")) : has("[data-from]", kept) ? kept : has("[data-from]", guess) ? guess : "";
     const linked = has("[data-to]", up(q.get("to"))) ? up(q.get("to")) : "";
     for (const c of cards) c.querySelector("[data-from]").value = picked.from;
     fetch("/data/visas.json").then(r => { if (!r.ok) throw new Error(String(r.status)); return r.json(); }).then(d => {

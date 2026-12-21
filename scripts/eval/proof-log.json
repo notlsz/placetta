@@ -25348,5 +25348,478 @@
   "method": "webfetch",
   "found": true,
   "note": "curl got 000; read with WebFetch on 2026-12-20"
+ },
+ {
+  "id": "visa:il-eta",
+  "read": "https://new.embassies.gov.il/houston/en/node/6067",
+  "quote": "Starting from January 1, 2025, visitors from visa-exempt countries are required to obtain an ETA-IL(Electronic Travel Authorization) to enter the state of Israel.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "a631f805b88ef720",
+  "context": " of countries that require a visa. the rules for travel to israel have changed. starting from january 1, 2025, visitors from visa-exempt countries are required to obtain an eta-il(electronic travel authorization) to enter the state of israel. an approved eta-il, indicates that you are allowed to travel to israel and stay"
+ },
+ {
+  "id": "visa:il-eta:more1",
+  "read": "https://new.embassies.gov.il/houston/en/node/6067",
+  "quote": "An approved ETA-IL, indicates that you are allowed to travel to Israel and stay for up to 90 days per visit.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "a631f805b88ef720",
+  "context": "obtain an eta-il(electronic travel authorization) to enter the state of israel. an approved eta-il, indicates that you are allowed to travel to israel and stay for up to 90 days per visit. all travelers to israel must have a valid visa or eta-il approval before they s"
+ },
+ {
+  "id": "visa:kz-qazeta",
+  "read": "https://www.gov.kz/org/mfa-amman/press/article/details/254014?lang=en",
+  "quote": "The electronic prior entry permit to the Republic of Kazakhstan applies to foreign citizens from countries with a visa-free entry regime to Kazakhstan (85 countries).",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "4a157bfcc36df932",
+  "context": "update: 04 november 2026 number of views: 66 persons subject to the requirement the electronic prior entry permit to the republic of kazakhstan applies to foreign citizens from countries with a visa-free entry regime to kazakhstan (85 countries). stage of launching from 1 november 2026 – aktau international airport and the r"
+ },
+ {
+  "id": "visa:sa-evisa",
+  "read": "https://visa.visitsaudi.com/",
+  "quote": "The eVisa will be a one-year, multiple entry visa, allowing tourists to spend up to 90 days in the country.",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:ae-visa-free",
+  "read": "https://mofa.gov.ae/en/visa-exemptions-for-non-citizen",
+  "quote": "Peoples Republic of China Visa Free",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "54a35512cee17aaf",
+  "context": "l african republic visa required republic of chad visa required chile visa free peoples republic of china visa free the republic of colombia visa free the union of the comoros visa required democ"
+ },
+ {
+  "id": "visa:bh-voa-evisa",
+  "read": "https://www.bahrain.com/en/visa",
+  "quote": "Bahrain offers a seamless travel experience, with visa-on-arrival and eVisa options available to many nationalities.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bba813e3a54b612",
+  "context": "scover ancient wonders. experience tranquil beaches. enjoy arabian hospitality. bahrain offers a seamless travel experience, with visa-on-arrival and evisa options available to many nationalities. plan your perfect vacation with our essential guide, which simplifies your trip"
+ },
+ {
+  "id": "visa:bh-voa-evisa:more1",
+  "read": "https://www.bahrain.com/en/visa",
+  "quote": "Visitors from almost 70 countries can receive visas upon arrival at the Bahrain International Airport.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "6bba813e3a54b612",
+  "context": "as, and more. find the perfect category for your next journey. on-arrival visas visitors from almost 70 countries can receive visas upon arrival at the bahrain international airport. the eligibility of obtaining on-arrival visa can be checked here. check eligibi"
+ },
+ {
+  "id": "visa:aw-caribbean-c",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa lets you stay in the Caribbean parts of the Kingdom for a maximum of 90 days within a 180-day period.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": "f the netherlands (aruba, bonaire, curaçao, saba, st eustatius and st maarten). a short-stay caribbean visa lets you stay in the caribbean parts of the kingdom for a maximum of 90 days within a 180-day period. if you wish to stay longer than 90 days, you must apply for a residence permit."
+ },
+ {
+  "id": "visa:aw-caribbean-c:more1",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa is not valid for travel to the European part of the Netherlands or to any other Schengen area country.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": " to stay longer than 90 days, you must apply for a residence permit. attention: a short-stay caribbean visa is not valid for travel to the european part of the netherlands or to any other schengen area country. do i need a caribbean visa? not everyone needs a visa to visit the caribbean pa"
+ },
+ {
+  "id": "visa:cw-caribbean-c",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa lets you stay in the Caribbean parts of the Kingdom for a maximum of 90 days within a 180-day period.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": "f the netherlands (aruba, bonaire, curaçao, saba, st eustatius and st maarten). a short-stay caribbean visa lets you stay in the caribbean parts of the kingdom for a maximum of 90 days within a 180-day period. if you wish to stay longer than 90 days, you must apply for a residence permit."
+ },
+ {
+  "id": "visa:cw-caribbean-c:more1",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa is not valid for travel to the European part of the Netherlands or to any other Schengen area country.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": " to stay longer than 90 days, you must apply for a residence permit. attention: a short-stay caribbean visa is not valid for travel to the european part of the netherlands or to any other schengen area country. do i need a caribbean visa? not everyone needs a visa to visit the caribbean pa"
+ },
+ {
+  "id": "visa:sx-caribbean-c",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa lets you stay in the Caribbean parts of the Kingdom for a maximum of 90 days within a 180-day period.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": "f the netherlands (aruba, bonaire, curaçao, saba, st eustatius and st maarten). a short-stay caribbean visa lets you stay in the caribbean parts of the kingdom for a maximum of 90 days within a 180-day period. if you wish to stay longer than 90 days, you must apply for a residence permit."
+ },
+ {
+  "id": "visa:sx-caribbean-c:more1",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa is not valid for travel to the European part of the Netherlands or to any other Schengen area country.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": " to stay longer than 90 days, you must apply for a residence permit. attention: a short-stay caribbean visa is not valid for travel to the european part of the netherlands or to any other schengen area country. do i need a caribbean visa? not everyone needs a visa to visit the caribbean pa"
+ },
+ {
+  "id": "visa:bq-caribbean-c",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa lets you stay in the Caribbean parts of the Kingdom for a maximum of 90 days within a 180-day period.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": "f the netherlands (aruba, bonaire, curaçao, saba, st eustatius and st maarten). a short-stay caribbean visa lets you stay in the caribbean parts of the kingdom for a maximum of 90 days within a 180-day period. if you wish to stay longer than 90 days, you must apply for a residence permit."
+ },
+ {
+  "id": "visa:bq-caribbean-c:more1",
+  "read": "https://www.netherlandsworldwide.nl/caribbean-visa/short-stay",
+  "quote": "A short-stay Caribbean visa is not valid for travel to the European part of the Netherlands or to any other Schengen area country.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "99a4db2e9de84100",
+  "context": " to stay longer than 90 days, you must apply for a residence permit. attention: a short-stay caribbean visa is not valid for travel to the european part of the netherlands or to any other schengen area country. do i need a caribbean visa? not everyone needs a visa to visit the caribbean pa"
+ },
+ {
+  "id": "visa:me-short-stay",
+  "read": "https://www.gov.me/en/article/visas",
+  "quote": "Citizens of the European Union do not need a visa to travel to Montenegro.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "1be6d3686c6776dc",
+  "context": "ion reasons for not issuing a montenegrin visa do i need a visa for montenegro? citizens of the european union do not need a visa to travel to montenegro. with a valid id card, they can stay in montenegro for up to 30 days, while with"
+ },
+ {
+  "id": "visa:me-short-stay:more1",
+  "read": "https://www.gov.me/en/article/visas",
+  "quote": "A foreigner submits a visa application in person, on a special form.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "1be6d3686c6776dc",
+  "context": "he competent authority. conditions and procedure for issuing a montenegrin visa a foreigner submits a visa application in person, on a special form. for a foreigner who is a minor, the application is submitted by a parent or his"
+ },
+ {
+  "id": "visa:mk-short-stay-c",
+  "read": "https://mfa.gov.mk/en-GB/konzularni-uslugi/vidovi-vizi-za-vlez-vo-rsm",
+  "quote": "for short-stay and transit visa is – 60 euros or 35 euros for children aged 6-12",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "cd6e83015fc809b7",
+  "context": "egibly filled out visa application the fee pursuant to the laf – tariff no. 135 for short-stay and transit visa is – 60 euros or 35 euros for children aged 6-12 long-stay visa for the republic of north macedonia in order to receive a long-s"
+ },
+ {
+  "id": "visa:ba-visa-free",
+  "read": "https://sps.gov.ba/en/information-for-foreigners/stay-of-aliens-in-bih/",
+  "quote": "Decision on Visas determines the list of countries whose citizens do not need visas to enter and stay in Bosnia and Herzegovina (Article 2 of the Decision on Visas).",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "201ccb26ca5e4918",
+  "context": "f ministers. (article 21 of the law on movement and stay of aliens and asylum). decision on visas determines the list of countries whose citizens do not need visas to enter and stay in bosnia and herzegovina (article 2 of the decision on visas). temporary residence permit may be issued for a period of up to one year, unless"
+ },
+ {
+  "id": "visa:al-type-c",
+  "read": "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/",
+  "quote": "TYPE “C” VISA is a short-stay visa.",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got the page without the sentence; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:xk-visa-free",
+  "read": "https://arkivi.mfa-ks.net/en/sherbimet_konsullore/503/kush-ka-nevoj-pr-viza-t-kosovs/503.html",
+  "quote": "You may visit or transit Kosovo without a visa for up to 90 days within 6 months with a valid travel document, or biometric identification card.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "7161f1be519c8096",
+  "context": "as holders of valid travel documents for foreigners (max. 15 days stay) andorra you may visit or transit kosovo without a visa for up to 90 days within 6 months with a valid travel document, or biometric identification card. angola you need a visa to visit or transit kosovo. visas may be obtained from d"
+ },
+ {
+  "id": "visa:mc-schengen",
+  "read": "https://ambassade-en-france.gouv.mc/en/information-and-services/visiting-monaco",
+  "quote": "Once a Schengen visa has been obtained, a visit to the Principality can be made with no additional formalities.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "cd4888e4211cd02d",
+  "context": "country of the schengen area that will be the entry point for a stay in europe. once a schengen visa has been obtained, a visit to the principality can be made with no additional formalities. for stays of less than 90 days, some nationalities are exempt from the requirem"
+ },
+ {
+  "id": "visa:mc-schengen:more1",
+  "read": "https://ambassade-en-france.gouv.mc/en/information-and-services/visiting-monaco",
+  "quote": "Consequently, requests for visas to enter Monegasque territory must be made to the Embassy of the country of the Schengen Area that will be the entry point for a stay in Europe.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "cd4888e4211cd02d",
+  "context": "aco must be in possession of a valid passport and a visa for the schengen area. consequently, requests for visas to enter monegasque territory must be made to the embassy of the country of the schengen area that will be the entry point for a stay in europe. once a schengen visa has been obtained, a visit to the principality can be made"
+ },
+ {
+  "id": "visa:ec-tourist",
+  "read": "https://www.gob.ec/mdi/tramites/emision-prorroga-autorizacion-permanencia-territorio-extranjeros",
+  "quote": "El plazo de permanencia como turista será de hasta 90 días en el período de un año contado a partir de su primer ingreso",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "a377f16bafd19dd3",
+  "context": "os en la constitución. ley orgánica de movilidad humana 2025 - art(s). 56 (...) el plazo de permanencia como turista será de hasta 90 días en el período de un año contado a partir de su primer ingreso, prorrogable por una sola vez hasta por 90 días continuos adicionales, previa s"
+ },
+ {
+  "id": "visa:bo-tourist",
+  "read": "https://consulados.cancilleria.gob.bo/base/visas/",
+  "quote": "GRUPO II Las personas nacionales de países comprendidos en el Grupo II REQUIEREN Visa de ingreso por turismo para ingresar al territorio boliviano.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "fc05999d9d217504",
+  "context": "a de ingreso por turismo para ingresar y permanecer en el territorio boliviano. grupo ii las personas nacionales de países comprendidos en el grupo ii requieren visa de ingreso por turismo para ingresar al territorio boliviano. grupo iii las personas nacionales de países comprendidos en el grupo iii requie"
+ },
+ {
+  "id": "visa:bo-tourist:more1",
+  "read": "https://consulados.cancilleria.gob.bo/base/visas/",
+  "quote": "Las personas nacionales de países comprendidos en el Grupo I NO REQUIEREN Visa de ingreso por turismo para ingresar y permanecer en el territorio boliviano.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "fc05999d9d217504",
+  "context": " territorio boliviano se clasifica a los países de la siguiente manera: grupo i las personas nacionales de países comprendidos en el grupo i no requieren visa de ingreso por turismo para ingresar y permanecer en el territorio boliviano. grupo ii las personas nacionales de países comprendidos en el grupo ii requiere"
+ },
+ {
+  "id": "visa:py-arribo",
+  "read": "https://www.mre.gov.py/visas-de-arribo-new/",
+  "quote": "Los nacionales de Australia, Canadá, Estados Unidos de América, Indonesia, Nueva Zelanda, Omán, Qatar, Tailandia",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:bw-tourism-evisa",
+  "read": "https://www.gov.bw/visa-applications/visa-application-tourism-visa",
+  "quote": "All non-citizens from countries that require visa to enter Botswana as tourists are eligible for this service.",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:na-voa",
+  "read": "https://eservices.mhaiss.gov.na/visaonarrival",
+  "quote": "Apply up to 90 days of Visa on Arrival.",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:je-uk-visa",
+  "read": "https://www.gov.je/Travel/InformationAdvice/Visitors/Pages/ApplyVisa.aspx",
+  "quote": "If you need a visa, you must apply and receive it before you travel.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "ba40b358bd22a90c",
+  "context": "ly (settle) in jersey. the type of visa you need depends on your circumstances. if you need a visa, you must apply and receive it before you travel. you must apply through the uk visa application process. your application will t"
+ },
+ {
+  "id": "visa:je-uk-visa:more1",
+  "read": "https://www.gov.je/Travel/InformationAdvice/Visitors/Pages/ApplyVisa.aspx",
+  "quote": "You must apply through the UK visa application process.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "ba40b358bd22a90c",
+  "context": "umstances. if you need a visa, you must apply and receive it before you travel. you must apply through the uk visa application process. your application will then be sent to jersey for us to make a decision. you don"
+ },
+ {
+  "id": "visa:fo-dk-visa",
+  "read": "https://um.dk/nigeria/en/travel-and-residence/practical-information/visa",
+  "quote": "If you are travelling to these destinations, you will need a special visa issued at the Danish Embassy.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "65b4d4eb53aa9b98",
+  "context": "oe islands are not members of schengen. denmark represents these two countries. if you are travelling to these destinations, you will need a special visa issued at the danish embassy. should your main stay in schengen not be in denmark, you will first need to app"
+ },
+ {
+  "id": "visa:fo-dk-visa:more1",
+  "read": "https://um.dk/nigeria/en/travel-and-residence/practical-information/visa",
+  "quote": "Greenland and the Faroe Islands are not members of Schengen.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "65b4d4eb53aa9b98",
+  "context": "ntext hosts are considered third party. visa to greenland and the faroe islands greenland and the faroe islands are not members of schengen. denmark represents these two countries. if you are travelling to these destinat"
+ },
+ {
+  "id": "visa:gl-dk-visa",
+  "read": "https://um.dk/nigeria/en/travel-and-residence/practical-information/visa",
+  "quote": "If you are travelling to these destinations, you will need a special visa issued at the Danish Embassy.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "65b4d4eb53aa9b98",
+  "context": "oe islands are not members of schengen. denmark represents these two countries. if you are travelling to these destinations, you will need a special visa issued at the danish embassy. should your main stay in schengen not be in denmark, you will first need to app"
+ },
+ {
+  "id": "visa:gl-dk-visa:more1",
+  "read": "https://um.dk/nigeria/en/travel-and-residence/practical-information/visa",
+  "quote": "Greenland and the Faroe Islands are not members of Schengen.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "65b4d4eb53aa9b98",
+  "context": "ntext hosts are considered third party. visa to greenland and the faroe islands greenland and the faroe islands are not members of schengen. denmark represents these two countries. if you are travelling to these destinat"
+ },
+ {
+  "id": "visa:pf-fr-national",
+  "read": "https://france-visas.gouv.fr/en/web/france-visas/ghana",
+  "quote": "are not part of the Schengen area, the embassy of the French Republic is the only competent authority to issue long stay as",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:nc-fr-national",
+  "read": "https://france-visas.gouv.fr/en/web/france-visas/ghana",
+  "quote": "are not part of the Schengen area, the embassy of the French Republic is the only competent authority to issue long stay as",
+  "checked": "2026-12-21",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 403; read with WebFetch on 2026-12-21"
+ },
+ {
+  "id": "visa:ky-visitor-visa",
+  "read": "https://gov.ky/web/cbc/travel/visas-extensions/visitors-visas/visitor-visa-application",
+  "quote": "Persons requiring a visa for entry into or transit through the Cayman Islands must apply online by clicking on the link provided above to access the Visitor Visa Online Application Form.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "cba50f165118c3c0",
+  "context": "for a visa is 3 months before the intended date of travel. how to obtain a visa persons requiring a visa for entry into or transit through the cayman islands must apply online by clicking on the link provided above to access the visitor visa online application form. the below list of documents (not exhaustive) should be ready for upload before "
+ },
+ {
+  "id": "visa:ky-visitor-visa:more1",
+  "read": "https://gov.ky/web/cbc/travel/visas-extensions/visitors-visas/visitor-visa-application",
+  "quote": "Seven to ten working days after the application has been submitted to the Cayman Islands Visa Office.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "cba50f165118c3c0",
+  "context": "ingle-entry visa. how long does it take for a visa application to be processed? seven to ten working days after the application has been submitted to the cayman islands visa office. processing times may vary during peak travel periods. visa nationals who do not"
+ },
+ {
+  "id": "visa:bm-mrv",
+  "read": "https://www2.gov.bm/articles/bermuda-entry-visas",
+  "quote": "Travelers whose country is listed in the Order must present a multi re-entry visa (MRV) for the UK, US or Canada to enter Bermuda",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "1b31859f62763103",
+  "context": "muda immigration and protection act 1956. the order can be found at: gn07542023 travelers whose country is listed in the order must present a multi re-entry visa (mrv) for the uk, us or canada to enter bermuda: tourist visitors standard work permit holders with a visa condition on their w"
+ },
+ {
+  "id": "visa:gg-uk-visa",
+  "read": "https://www.gov.gg/index.aspx?articleid=120185",
+  "quote": "If you have a UK visit visa, then this will also allow you to visit the Bailiwick of Guernsey and the other Crown Dependencies (Jersey and the Isle of Man).",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "a5af51a4ac3f2c92",
+  "context": "d and the uk and therefore maintains the same standard of immigration controls. if you have a uk visit visa, then this will also allow you to visit the bailiwick of guernsey and the other crown dependencies (jersey and the isle of man). you do not need a separate visa*. please check this guidance on any visa requir"
+ },
+ {
+  "id": "visa:ad-no-visa",
+  "read": "https://www.govern.ad/en/travel-to-andorra",
+  "quote": "The Principality of Andorra does not require any type of visa.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "890af1d129d02435",
+  "context": "veling in andorra by visiting the official portal of the government of andorra. the principality of andorra does not require any type of visa. the principality of andorra is not a member of the schengen area. access to the"
+ },
+ {
+  "id": "visa:ad-no-visa:more1",
+  "read": "https://www.govern.ad/en/travel-to-andorra",
+  "quote": "When the Schengen visa is required, third-country nationals shall apply for a double-entry or a multiple entry Schengen visa depending on how many times you will enter the Schengen area from Andorra.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "890af1d129d02435",
+  "context": " schengen visa, and when deemed necessary, about the visa obtaining procedures. when the schengen visa is required, third-country nationals shall apply for a double-entry or a multiple entry schengen visa depending on how many times you will enter the schengen area from andorra. travelling with children travelling with animals information about the entry of"
+ },
+ {
+  "id": "visa:gi-schengen",
+  "read": "https://www.gibraltar.gov.gi/press-releases/technical-notice-reminder-concerning-visa-arrangements-5582026-12201",
+  "quote": "Gibraltar will recognise, as valid for entry into Gibraltar, Schengen short-stay visas issued by any of the Schengen States.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "24c4f73298b7f628",
+  "context": "erate any other exemption that is not consistent with schengen policy on visas. gibraltar will recognise, as valid for entry into gibraltar, schengen short-stay visas issued by any of the schengen states. the schengen states will no longer require a schengen short-stay visa from any "
+ },
+ {
+  "id": "visa:tc-visitor-visa",
+  "read": "https://borderforce.gov.tc/visas-permits",
+  "quote": "A person wanting to visit the Turks and Caicos Islands who is from a country requiring a visa, must apply for a visa before arrival in TCI.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "7323bb154fa0bd25",
+  "context": "tions outlined in the permit, such as refraining from gainful occupation. visas a person wanting to visit the turks and caicos islands who is from a country requiring a visa, must apply for a visa before arrival in tci. to apply for a visa, the person has to furnish the relevant tci authority with "
+ },
+ {
+  "id": "visa:lc-non-immigrant",
+  "read": "https://legalaffairs.govt.lc/services/apply-for-saint-lucia-non-immigrant-visa",
+  "quote": "Foreign nationals from some countries intending to visit Saint Lucia for business, pleasure or study are required to have a valid passport from their country and to obtain a valid Saint Lucian visa.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "4e42e2a68665e32d",
+  "context": "opes and supplies more... apply for saint lucia non-immigrant visa description: foreign nationals from some countries intending to visit saint lucia for business, pleasure or study are required to have a valid passport from their country and to obtain a valid saint lucian visa. category: tourism services office: royal saint lucia police force deadline date"
+ },
+ {
+  "id": "visa:sn-entry-visa",
+  "read": "https://consulsen-paris.gouv.sn/demande-de-visa/",
+  "quote": "Le système de délivrance des visas d’entrée mis en place par le Sénégal varie selon le pays d’origine du voyageur.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "90b9228295ae2fb2",
+  "context": " préalable du ministre de l'intérieur, dans les conditions fixées par celui-ci. le système de délivrance des visas d'entrée mis en place par le sénégal varie selon le pays d'origine du voyageur. le régime des visas la délivrance des visas est tributaire du pays d'origine du"
+ },
+ {
+  "id": "visa:kg-evisa",
+  "read": "https://www.evisa.e-gov.kg/",
+  "quote": "Ministry of Foreign Affairs of Kyrgyzstan has launched e-Visa portal to facilitate visa issuance process for genuine travellers.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "9e080caef283252a",
+  "context": "sa application review your browser does not support the video tag. about e-visa ministry of foreign affairs of kyrgyzstan has launched e-visa portal to facilitate visa issuance process for genuine travellers. electronic visa application does not require more information than traditional "
  }
 ]

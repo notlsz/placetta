@@ -2,7 +2,7 @@
 // the order checked against the published visa data (never the page's word for a price or a route), the Stripe
 // Checkout for it, the order as the database keeps it once Stripe says it's paid, and the two emails that follow.
 // visa/index.ts and the Stripe webhook do the calls. Tested in order_test.ts.
-import { CHECK_ROUTE, CHECK_TIER, VISA_TIERS, visaBlocked, visaKind, visaKindOf, visaPrice, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
+import { CHECK_ROUTE, CHECK_TIER, NGO_OFF, VISA_TIERS, ngoPrice, visaBlocked, visaKind, visaKindOf, visaPrice, visaTier, type VisaTier } from "../../../src/visas/sell.ts";
 import { prepareVisa, type Prepared, type Trip } from "../../../src/visas/prepare.ts";
 
 export type Route = { id: string; name: string[]; agency: string[]; url: string; fee?: [number, string]; online?: number; price?: [number, number]; portal?: string; business?: number; sell?: number; only?: string[]; notFor?: string[] };
@@ -11,7 +11,7 @@ export type Data = { places: Place[]; passports: [string, string, string][]; mor
 /** The routes that fit a passport, as the page shows them (site/visas.js FITS). */
 export const fits = (p: Place, from: string) => p.routes.filter((r) => !r.notFor?.includes(from) && (!r.only || r.only.includes(from)));
 const CHECK = (): Route => ({ id: CHECK_ROUTE, name: ["Visa check and preparation", "签证核查与准备"], agency: ["", ""], url: "" });
-export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh" };
+export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh"; ngo?: string | null };
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** The order from the page's request, checked against the published data, or why not. */
@@ -46,7 +46,13 @@ export function visaOrder(b: Record<string, unknown>, data: Data, today = new Da
   const t = String(b.travel ?? "");
   const travel = ISO_DAY.test(t) ? t : null;
   if (travel && travel < today) return { error: "Your travel date is in the past.", zh: "出行日期已经过去。" };
-  return { route, place, from, fromName: pass[1], tier, email, travel, lang: b.lang === "zh" ? "zh" : "en" };
+  // the nonprofit rate: the organization is named with the order, and confirmed by the team before anything is prepared
+  let ngo: string | null = null;
+  if (b.ngo) {
+    ngo = String(b.org ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
+    if (ngo.length < 2) return { error: "Name the nonprofit, NGO or humanitarian organization you work for.", zh: "请填写您任职的非营利组织、NGO 或人道援助机构名称。" };
+  }
+  return { route, place, from, fromName: pass[1], tier, email, travel, lang: b.lang === "zh" ? "zh" : "en", ngo };
 }
 
 /** The Stripe Checkout for one order: one line, Placetta's fee for this tier, paid now. The government's fee is not
@@ -56,8 +62,8 @@ export function visaOrder(b: Record<string, unknown>, data: Data, today = new Da
  *  shows a local currency (Adaptive Pricing), amount_total and currency stay in dollars at this API version
  *  (_shared/stripe_catalog.ts VERSION, 2025-03-31), which visaFromSession relies on. */
 export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string, string> {
-  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE, kind = check ? "check" : visaKind(o.route), usd = visaPrice(kind, o.tier, o.place.code);
-  const name = check ? `${o.place.name[0]} visa, checked and prepared by Odelia` : `${o.place.name[0]} visa, prepared by Odelia (${t.name.en})`;
+  const t = VISA_TIERS[o.tier], check = o.route.id === CHECK_ROUTE, kind = check ? "check" : visaKind(o.route), full = visaPrice(kind, o.tier, o.place.code), usd = o.ngo ? ngoPrice(full) : full;
+  const name = (check ? `${o.place.name[0]} visa, checked and prepared by Odelia` : `${o.place.name[0]} visa, prepared by Odelia (${t.name.en})`) + (o.ngo ? `, nonprofit rate (${NGO_OFF}% off)` : "");
   const gov = o.route.fee ? ` The government's fee (${o.route.fee[1]} ${o.route.fee[0].toLocaleString("en-US")}) is paid to the government, not here.` : " Any government fee is paid to the government, not here.";
   const what = check ? `Odelia reads ${o.place.name[0]}'s own rule for a ${o.fromName} passport and prepares what it asks for. If you don't need a visa, or she can't prepare it, your fee comes back in full.` : `${o.route.name[0]}. ${t.when.en}.`;
   return {
@@ -78,10 +84,23 @@ export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string,
     "invoice_creation[enabled]": "true",
     locale: o.lang === "zh" ? "zh" : "auto",
     "metadata[kind]": "visa", "metadata[route]": o.route.id, "metadata[to]": o.place.code, "metadata[from]": o.from,
-    "metadata[tier]": o.tier, "metadata[usd]": String(usd), "metadata[price_kind]": kind, "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
+    "metadata[tier]": o.tier, "metadata[usd]": String(usd), "metadata[price_kind]": kind, ...(o.ngo ? { "metadata[ngo]": o.ngo } : {}), "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
     "payment_intent_data[metadata][kind]": "visa",
     "payment_intent_data[description]": name,
   };
+}
+
+/** The same order as visaCheckoutParams, for the wallet buttons on /visas itself (Stripe's Express Checkout Element:
+ *  Apple Pay, Google Pay, Link): one tap, no page in between, as Amazon's Buy Now. Same line, same price, same metadata,
+ *  so the webhook and the receipt record it exactly as a hosted Checkout; only what the hosted page draws is left out
+ *  (its URLs, its text, its button word, its language), and Stripe brings the traveller back to return_url. Created
+ *  with EXPRESS_VERSION, the API version whose ui_mode is "elements" (Stripe changelog, 2026-03-25 and Endive). */
+export const EXPRESS_VERSION = "2026-10-28.endive";
+const HOSTED_ONLY = ["success_url", "cancel_url", "submit_type", "locale", "custom_text[submit][message]"];
+export function visaExpressParams(o: VisaOrder, origin: string): Record<string, string> {
+  const p = visaCheckoutParams(o, origin);
+  for (const k of HOSTED_ONLY) delete p[k];
+  return { ...p, ui_mode: "elements", return_url: `${origin}/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}`, "metadata[via]": "express" };
 }
 
 /** Readable order numbers: PV-XXXX-XXXX, from the gift card's alphabet (no 0, O, 1, I or L). */
@@ -92,7 +111,7 @@ export function orderRef(rand: (n: number) => Uint8Array = (n) => crypto.getRand
   return `PV-${out.slice(0, 4).join("")}-${out.slice(4).join("")}`;
 }
 
-export type PaidVisa = { session: string; cents: number; route: string; to: string; from: string; tier: VisaTier; travel: string | null; email: string | null; lang: "en" | "zh" };
+export type PaidVisa = { session: string; cents: number; route: string; to: string; from: string; tier: VisaTier; travel: string | null; email: string | null; lang: "en" | "zh"; ngo?: string | null };
 /** A paid visa Checkout, as the row the database keeps; null when it isn't one, isn't paid, or doesn't match its price. */
 export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amount_total?: unknown; currency?: unknown; metadata?: Record<string, unknown> | null; customer_details?: { email?: unknown } | null; customer_email?: unknown }): PaidVisa | null {
   const m = s.metadata ?? {};
@@ -102,11 +121,12 @@ export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amo
   // the price of its kind and destination (src/visas/sell.ts); a Checkout from before per-destination prices has no
   // kind and was the one price of its speed
   const kind = m.price_kind === undefined ? null : visaKindOf(m.price_kind);
-  const due = m.price_kind === undefined ? VISA_TIERS[tier].usd : kind ? visaPrice(kind, tier, String(m.to ?? "").toUpperCase()) : 0;
+  const list = m.price_kind === undefined ? VISA_TIERS[tier].usd : kind ? visaPrice(kind, tier, String(m.to ?? "").toUpperCase()) : 0;
+  const ngo = typeof m.ngo === "string" && m.ngo.trim() ? m.ngo.trim().slice(0, 120) : null, due = ngo && list ? ngoPrice(list) : list;
   if (!due || cents !== due * 100 || String(s.currency ?? "").toLowerCase() !== "usd") return null;
   const email = typeof s.customer_details?.email === "string" ? s.customer_details.email : typeof s.customer_email === "string" ? s.customer_email : null;
   return { session: s.id, cents, route: String(m.route ?? ""), to: String(m.to ?? ""), from: String(m.from ?? ""), tier,
-    travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en" };
+    travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en", ...(ngo ? { ngo } : {}) };
 }
 
 /** The two emails a paid order sends: the traveler's (what happens next) and the team's (what to prepare, by when). */
@@ -120,7 +140,7 @@ export function visaEmails(v: PaidVisa, ref: string, names: { route: string; pla
     ? { subject: `你的${names.place}签证订单 ${ref}`, text: `已收到你的订单 ${ref}：${names.route}，${t.name.zh}，${usd}。\n\n${v.route === "check" ? "Odelia 正在查阅政府针对你护照的官方规定。" : ""}${dueDay} 前，你会拿到申请所需的一切，使用政府官方表格，并附上在官方网站提交的每一步。一个工作日内，团队会写信向你了解表格所需的行程信息。我们从不索要护照号码：护照号码由你自己在政府网站填写。\n\n政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。\n\n直接回复本邮件即可联系我们。` }
     : { subject: `Your ${names.place} visa order ${ref}`, text: `We have your order ${ref}: ${names.route}, ${t.name.en}, ${usd}.\n\n${v.route === "check" ? "Odelia is reading the government's own rule for your passport now. " : ""}By ${dueDay} you'll have everything the application needs, on the government's own form, with each step to submit it there. Within one business day the team writes to you for the trip details that form asks for. Never your passport number: you type that on the government's site yourself.\n\nThe government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.\n\nReply to this email to reach us.` };
   const team = { subject: `Paid visa order ${ref}: ${names.place}, ${t.name.en}, due ${dueDay}`,
-    text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\nTravel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nPrepare it on the government's own form (docs/VISAS.md, "Paid orders"). If it can't be prepared, refund the fee in Stripe and mark it refunded.` };
+    text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\n${v.ngo ? `Nonprofit rate: confirm ${v.ngo} employs the traveler before preparing; refund in full if not.\n` : ""}Travel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nPrepare it on the government's own form (docs/VISAS.md, "Paid orders"). If it can't be prepared, refund the fee in Stripe and mark it refunded.` };
   return { traveler, team, due: dueDay };
 }
 

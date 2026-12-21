@@ -10,7 +10,7 @@ import { B, type Bi } from "./bi";
 import { audit, confirmChange } from "./core";
 import { cityName, stateCode } from "./counties";
 import type { Approval, Store, Workspace } from "./model";
-import { HOURS_LINE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, samePhone, samePlace } from "./connectorFacts";
+import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine } from "./connectorFacts";
 
 export type ContactWhat = "phone" | "hours";
 export type ContactLine = { application: string; name: Bi; line: string };
@@ -189,7 +189,7 @@ function storeApps(w: Workspace, s: Store): Set<string> {
   return new Set(w.apps.filter(a => (s.apps ?? []).includes(a.id) || (one && !owned.has(a.id))).map(a => a.id));
 }
 /** A line that asks for the store's own premises, not a mailing, home or agent's address. */
-const premisesLine = (f: { id: string; label: Bi }) => f.id === "premises" || (PLACE_LINE.test(f.label.en) && !NOT_PLACE.test(f.label.en));
+const premisesLine = (f: { id: string; label: Bi }) => f.id === "premises" || (PLACE_LINE.test(f.label.en) && !NOT_PLACE.test(f.label.en) && !MORE_THAN_PLACE(f.label.en));
 /** Filed, with the agency, or approved: a license that carries the address it was filed with until it is amended. */
 const FILED = new Set(["filing", "review", "approved"]);
 
@@ -265,6 +265,26 @@ export function addressSaid(r: { lines: ContactLine[]; amend: ContactLine[]; hel
   if (r.held.length) { const n = r.held.map(l => l.name); parts.push(B(`${list(n, "en")} ${r.held.length === 1 ? "is" : "are"} waiting for your approval with the old address: change it there before you approve.`, `${list(n, "zh")}仍是旧地址，正在等您批准：批准前请先在申请中修改。`)); }
   if (r.amend.length) { const n = r.amend.map(l => l.name); parts.push(B(`${list(n, "en")} ${r.amend.length === 1 ? "was" : "were"} filed with the old address, so ${r.amend.length === 1 ? "it needs" : "they need"} an amendment; nothing was sent.`, `${list(n, "zh")}是用旧地址提交的，需要办理变更；尚未发送任何内容。`)); }
   return parts.length ? B(parts.map(x => x.en).join(" "), parts.map(x => x.zh).join("")) : null;
+}
+
+/** The owner's one tap on a form line that names another place than its store (item 87, awayLines). "use": every line of
+ *  that application saying the same place takes the store's address, from Stores; on one waiting for approval too, as the
+ *  owner's own edit there does; never on one filed, which only an amendment changes. "keep": the line stays and isn't
+ *  raised again for these two addresses. One line in the audit trail. ok: false, and nothing changes, otherwise. Pure. */
+export function lineAnswer(w: Workspace, appId: string, fieldId: string, choice: "use" | "keep"): { ws: Workspace; ok: boolean } {
+  const l = awayLines(w, appId).find(x => x.field === fieldId), a = w.apps.find(x => x.id === appId);
+  if (!l || !a || (choice === "use" && (l.at === "filed" || !l.whole))) return { ws: w, ok: false };
+  if (choice === "keep") {
+    const key = awayKey(appId, l.says, l.store.address);
+    const stores = (w.stores ?? []).map(x => (x.id === l.store.id ? { ...x, contactKept: [...(x.contactKept ?? []), key].slice(-40) } : x));
+    return { ws: audit("you", B("Kept the address on the form", "保留表格上的地址"), a.name, B(`${l.says}; the store's is ${l.store.address}`, `${l.says}；门店地址为 ${l.store.address}`))({ ...w, stores }), ok: true };
+  }
+  const fields = a.fields.map(f => {
+    if (!storeLine(f) || MORE_THAN_PLACE(f.label.en) || addrKey(f.value) !== addrKey(l.says)) return f;
+    const { quote: _q, confirm: _c, ...bare } = f;
+    return { ...bare, value: l.store.address, from: B("From Stores", "来自门店") };
+  });
+  return { ws: audit("you", B("Changed the address on the form", "修改表格上的地址"), a.name, B(`${l.store.address} (was ${l.says})`, `${l.store.address}（原为 ${l.says}）`))({ ...w, apps: w.apps.map(x => (x.id === appId ? { ...x, fields } : x)) }), ok: true };
 }
 
 /* ------------------------------ the address, remembered as a fact (item 86) ------------------------------ */

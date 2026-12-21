@@ -14279,3 +14279,13 @@ Why: `applyChange` (src/core.ts) was written for the city's permits, the part of
 for an app's spelling (item 82) that carries an address to the forms was built later beside it, not under it.
 Rule: every way a store's phone, hours or address changes ends in the same carry (`contactSet`, `addressCarry`,
 src/storeContact.ts), confirmed or not; a card is confirmed through `confirmFact`, never `confirmChange` alone.
+
+## 2026-12-21: a form naming another address than the store's could go alone under Autopilot
+What was wrong: the line check before a filing says "Doesn't match the store's address on file" as a warning, and
+Autopilot (`autopilotCheck`, src/autopilot.ts) stops only on errors. So a health permit whose premises line named
+another street than the store's, with nothing else wrong, passed every check and could have been filed with no tap.
+Only the approval card showed it, which Autopilot skips, and a question in the chat when a connected app was read.
+Found while building AUTONOMY item 87. No production row was checked here.
+Why: a warning means "the person approving should look", and under Autopilot there is no person approving.
+Rule: a warning whose answer only the owner has is a reason to wait under Autopilot, named with where to answer it. A
+premises line that names another place waits until the owner chooses on the form (`awayLines`, src/connectorFacts.ts).

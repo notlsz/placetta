@@ -679,6 +679,21 @@ const click = async (p, loc) => {
 };
 const clickText = async (p, text) => { const l = p.getByRole("button", { name: text }).filter({ visible: true }).first(); if (!(await l.count())) return false; await l.click(); await settle(p); return true; };
 
+/** Opens the ledger's applications until one's form has a line naming another place than its store (src/Drawer.tsx
+ *  AwayRow). The sample's stores have no street number, so there is none to compare and the state is skipped there. */
+async function awayRow(p) {
+  await open(p, "permits");
+  const n = Math.min(await p.locator(".lg-open").filter({ visible: true }).count(), 14);
+  for (let i = 0; i < n; i++) {
+    await open(p, "permits");
+    await p.locator(".lg-open").filter({ visible: true }).nth(i).click().catch(() => {}); await settle(p);
+    if (!(await click(p, ".sh-tabs [role=tab]:nth-child(3)"))) continue;
+    const row = p.locator(".fl-away").first();
+    if (await row.count()) { await row.scrollIntoViewIfNeeded(); await settle(p); return true; }
+  }
+  return false;
+}
+
 /** Opens approval cards until one shows the Ask me / Allow / Never choices; never: pick Never too; never === "allow":
  *  pick Allow, which opens how long it lasts (24 hours, 7 days, Always). */
 async function permCard(p, never) {
@@ -924,6 +939,10 @@ const STATES = [
   } },
   // Licenses is one list (Dec 9, round 2): a row of each group opens its drawer
   { name: "app-drawer", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-open"); } },
+  // a premises line that names another place than the store (docs/AUTONOMY.md item 87): the row under it with Use the
+  // store's address and Keep, and the form once the store's is used
+  { name: "app-form-away", go: p => awayRow(p) },
+  { name: "app-form-away-used", go: async p => (await awayRow(p)) && click(p, ".fl-away .fl-use") },
   { name: "app-drawer-crit", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-agency, .lg-r-waiting"); } },
   { name: "app-drawer-done", tabs: true, go: async p => { await open(p, "permits"); return click(p, ".lg-r-done"); } },
   ...[0, 1, 2].map(step => ({ name: "tour" + (step ? "-step" + (step + 1) : ""), go: async p => {

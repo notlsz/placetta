@@ -2976,7 +2976,7 @@ async function addresses() {
     const rv = await agent({
       ws: wsV, prompt: "We want to bring our head chef from China to the San Jose store, and a manager to a new shop in Brazil. What visas?",
       script: [
-        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Bolivia" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Saudi Arabia", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Mongolia"] }]),
+        () => ask(["visa_options", { country: "San Jose, CA", nationality: "China" }], ["visa_options", { country: "Bolivia" }], ["visa_options", { country: "London", nationality: "Canadian" }], ["visa_options", { country: "Tokyo", purpose: "visit" }], ["visa_options", { country: "Kuwait", purpose: "visit" }], ["visa_options", { countries: ["Germany", "Japan", "Mongolia"] }]),
         () => say("For San Jose I've listed the verified routes with their sources. Bolivia's routes aren't verified yet; I can look them up on the government's own pages."),
       ],
     });
@@ -2994,7 +2994,7 @@ async function addresses() {
     ok((gb.parsed.routes as C[]).every(x => x.case?.handled_by === "partner" && /no firm named yet/.test(String(x.case.partner)) && x.case.steps.some(st => /licensed immigration partner/.test(st))), "the UK restricts who may advise: each case goes to a licensed immigration partner, and no firm is claimed");
     ok((us.parsed.routes as C[]).every(x => x.case?.handled_by === "prepare" && !x.case.partner && x.case.steps.length >= 4), "where no restriction is on record she prepares, and the employer or the worker files after approval");
     ok(jpVisit.ok && jpVisit.parsed?.covered === true && jpVisit.parsed.purpose === "visit" && (jpVisit.parsed.routes as (R & C)[]).every(x => x.id === "jp-temporary-visitor" && !x.case), "a short visit gets the visitor route, not the work routes, and no employee case", jpVisit.out?.slice(0, 200));
-    ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified says so, though its work route is");
+    ok(keVisit.ok && keVisit.parsed?.covered === false && keVisit.parsed.purpose === "visit", "a country whose visitor visa isn't verified yet says so (Kuwait; Saudi Arabia's was checked 2026-12-21)");
     ok(rv.w.apps.length === 0, "looking up visa routes changes nothing in the workspace");
   }
 
