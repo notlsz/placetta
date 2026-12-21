@@ -218,9 +218,9 @@ console.log(`data in .ts packed like .json: ${[...tsPacked].sort().join(", ") ||
 // pushed the next table's rows into its own, so each imported the next and was built as code (they join in entityStates.ts).
 // skillsBuiltin.ts joined it on Dec 16: the built-in playbooks, written out as code in src/skills.ts, put agent-run 238
 // bytes over its line when six were added; as data in their own file they pack, and it stands 11 KB under again.
-const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data.ts", "src/forms/entity-data-2.ts", "src/forms/entity-data-3.ts", "src/forms/europe.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/kindFacts.ts", "src/forms/la-tx.ts", "src/forms/lifecycle.ts",
+const MUST_PACK = ["src/forms/beachhead.ts", "src/forms/citySites.ts", "src/forms/entity-data.ts", "src/forms/entity-data-2.ts", "src/forms/entity-data-3.ts", "src/forms/europe.ts", "src/forms/finish.ts", "src/forms/foreignStanding.ts", "src/forms/kindFacts.ts", "src/forms/la-tx.ts", "src/forms/ny-ca.ts", "src/forms/lifecycle.ts",
   "src/forms/local-us.ts", "src/forms/markets-us.ts", "src/forms/more-us.ts", "src/forms/plain.ts", "src/forms/proof.ts", "src/forms/sectorForms.ts", "src/forms/tradeData.ts", "src/forms/visaPortals.ts",
-  "src/licenses/major.ts", "src/skillsBuiltin.ts", "src/visas/routeTable.ts", "src/visas/world.ts"];
+  "src/licenses/major.ts", "src/skillsBuiltin.ts", "src/forms/world-forms.ts", "src/visas/routeTable.ts", "src/visas/world.ts"];
 const asCode = MUST_PACK.filter(f => !tsPacked.has(f));
 if (asCode.length) {
   console.error(`${asCode.map(f => `${f} (${tsWhy.get(f) ?? "no longer a data table: under 16 KB, a run-time import other than ../bi, or an exported function"})`).join("; ")}: built as code, not packed, which adds tens of KB to agent-run. Write the value as data (leave out a field a row doesn't have, never undefined), or take the file off MUST_PACK in scripts/build-agent.mjs and say what it adds.`);

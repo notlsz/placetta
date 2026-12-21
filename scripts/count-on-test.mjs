@@ -112,24 +112,31 @@ for (const [w, h] of [[1280, 800], [375, 812]]) for (const lang of ["en", "zh"])
   const n = await p.evaluate(() => document.querySelectorAll("#band .panel").length);
   await p.waitForTimeout(3700);   // the first panel's arrival
   await p.mouse.move(w / 2, h / 2);
-  let k = 0, y = 0;
+  // the first push brings the hero up to fill the window under the header and turns no panel (the founder, 2026-12-19:
+  // "center the section fully and lock the users here until they scroll past each")
+  await p.mouse.wheel(0, 120);
+  await p.waitForTimeout(1200);
+  const L = await p.evaluate(() => { const b = document.getElementById("band").getBoundingClientRect(), hd = (document.querySelector(".snw") || document.querySelector("header")).getBoundingClientRect(); return { y: Math.round(scrollY), k: document.getElementById("band").coh.k, top: Math.round(b.top), hdr: Math.round(hd.bottom), bottom: Math.round(b.bottom), h: innerHeight }; });
+  check(L.y > 0 && L.k === 0 && Math.abs(L.top - L.hdr) <= 2 && Math.abs(L.bottom - L.h) <= 2, `${tag}: the first push brings the hero up to fill the window under the header, on its first panel`, JSON.stringify(L));
+  await p.waitForTimeout(1000);
+  let k = 0, y = L.y;
   for (let i = 1; i < n; i++) {
     await p.mouse.wheel(0, 120);
     await p.waitForTimeout(1500);
-    ({ k, y } = await p.evaluate(() => ({ k: document.getElementById("band").coh.k, y: scrollY })));
-    if (k !== i || y !== 0) break;
+    ({ k, y } = await p.evaluate(() => ({ k: document.getElementById("band").coh.k, y: Math.round(scrollY) })));
+    if (k !== i || y !== L.y) break;
     if (i < n - 1) await p.waitForTimeout(2600);   // its arrival
   }
-  check(k === n - 1 && y === 0, `${tag}: each flick at the top turns one panel and the page stays put`, `panel ${k} of ${n - 1}, scrollY ${y}`);
+  check(k === n - 1 && y === L.y, `${tag}: from there each flick turns one panel and the page stays put`, `panel ${k} of ${n - 1}, scrollY ${y}`);
   // a flick while the last sentence is still arriving plays the rest of it first (theirs too); the next one lets go
   await p.mouse.wheel(0, 300);
   await p.waitForTimeout(1200);
-  const y1 = await p.evaluate(() => ({ y: scrollY, done: !document.getElementById("band").coh.can(1) }));
-  check(y1.y === 0 && y1.done, `${tag}: a flick during the last arrival finishes the sentence first`, JSON.stringify(y1));
+  const y1 = await p.evaluate(() => ({ y: Math.round(scrollY), done: !document.getElementById("band").coh.can(1) }));
+  check(y1.y === L.y && y1.done, `${tag}: a flick during the last arrival finishes the sentence first`, JSON.stringify(y1));
   await p.mouse.wheel(0, 300);
   await p.waitForTimeout(700);
   const y2 = await p.evaluate(() => scrollY);
-  check(y2 > 0, `${tag}: the next flick scrolls the page`, `scrollY ${y2}`);
+  check(y2 > L.y, `${tag}: the next flick scrolls the page`, `scrollY ${y2}`);
   // 3. the closing band
   const geo = await p.evaluate(() => {
     const s = document.getElementById("count-on"), h2 = s.querySelector("h2"), f = document.querySelector("footer");
@@ -198,7 +205,10 @@ try {
   check(s3.y > s2.y, "short window: after the last panel the page scrolls on", JSON.stringify(s3));
   await p.mouse.wheel(0, -100); await p.waitForTimeout(400); await p.mouse.wheel(0, -100); await p.waitForTimeout(700);
   const s4 = await where(p);
-  check(s4.y < s2.y && s4.k === s2.n - 1, "short window: the wheel up is the page's, above the line too", JSON.stringify(s4));
+  check(Math.abs(s4.y - s2.y) <= 2 && s4.k >= s2.n - 2, "short window: on the way back up the page stops on the line, with the panels to see again", JSON.stringify(s4));
+  await p.waitForTimeout(3000); await p.mouse.wheel(0, -100); await p.waitForTimeout(1500);
+  const s5 = await where(p);
+  check(Math.abs(s5.y - s2.y) <= 2 && s5.k === s4.k - 1, "short window: from there the wheel up turns the panels back, one a push", JSON.stringify(s5));
   check(!errs.length, "short window: no error in the console", errs.join(" | "));
   await ctx.close();
 } catch (e) { fail("short window: the page could be read", e.message.split("\n")[0]); }
@@ -209,10 +219,13 @@ try {
   // the delta the page is handed: the test is only a test if it is under 70
   await p.evaluate(() => { window.__dy = null; addEventListener("wheel", e => { window.__dy = e.deltaY; }, { once: true, capture: true }); });
   await p.mouse.wheel(0, 100); await p.waitForTimeout(1500);
+  const a0 = await where(p);
+  await p.mouse.wheel(0, 100); await p.waitForTimeout(1500);
   const a = await where(p);
   const dy = await p.evaluate(() => window.__dy);
   check(dy > 30 && dy < 70, "150% zoom: the page is handed less than 70px for a notch", String(dy));
-  check(a.k === 1 && a.y === 0, "150% zoom: one notch of a mouse wheel turns one panel", JSON.stringify(a));
+  check(a0.k === 0 && a0.y > 0, "150% zoom: the first notch brings the hero up under the header", JSON.stringify(a0));
+  check(a.k === 1 && a.y === a0.y, "150% zoom: the next notch turns one panel", JSON.stringify(a));
   await ctx.close();
 } catch (e) { fail("150% zoom: the page could be read", e.message.split("\n")[0]); }
 try {

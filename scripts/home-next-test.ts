@@ -194,6 +194,15 @@ homeNextTests(ok);
 licensesTests(ok);
 cssNameTests(ok);
 stepsTests(ok);
+// the Ask box's buttons on Home (2026-12-19): the voice-first rule hides send while the box is empty, and once hid the
+// stop button with it, so a reply couldn't be stopped from Home. Every rule that hides .sendb leaves .sendb.stop alone.
+{
+  const css = readdirSync("src").filter(f => f.endsWith(".css")).map(f => readFileSync(`src/${f}`, "utf8")).join("\n");
+  const hiding = [...css.matchAll(/([^{}]*\.sendb[^{}]*)\{[^}]*display:\s*none/g)].map(m => m[1].trim()).filter(sel => !/\.sendb\.stop|here-only/.test(sel));
+  ok(hiding.every(sel => /:not\(:has\(\.sendb\.stop\)\)/.test(sel)), "no rule hides the stop button while Odelia is writing", hiding.filter(sel => !/:not\(:has\(\.sendb\.stop\)\)/.test(sel)));
+  // Home's box sits in the page under the greeting on a wide screen: Overview draws the slot App.tsx puts it in
+  ok(readFileSync("src/pages.tsx", "utf8").includes('<div id="hm-ask" className="hm-ask" />') && /getElementById\("hm-ask"\)/.test(readFileSync("src/App.tsx", "utf8")), "Home has the slot for its Ask box, and App fills it");
+}
 intakeParseTests(ok);
 firstRunTests(ok);
 nowTests(ok, render);

@@ -20,6 +20,7 @@ import { B, type Bi } from "./bi";
 import type { Application, CheckItem, Field, Level, Store, Workspace } from "./model";
 import { FORMS, formById, formsEntity, placeInfo, placesOf } from "./forms/registry";
 import { CITIES, COUNTRIES } from "./forms/world";
+import { anyCountry, isCountryName } from "./geo/allCountries";
 import { previewPlan, stateName, stateOf, ownedAbroadFact } from "./plan/preview";
 import { prefill } from "./plan/prefill";
 import { openingPath, type Hinge } from "./smart";
@@ -157,10 +158,74 @@ export function resolvePlace(token: string, hintState?: string): string | null {
   return hintState ? `${titleCase(t)}, ${hintState}` : null;
 }
 
-/** The places in what the owner wrote: "Dallas, Houston, Austin, and Toronto", "达拉斯、休斯顿和多伦多",
- *  "Austin, TX; Toronto". A state or country right after a city goes with it ("Dallas, TX"). */
-export function parseTargets(text: string, hintState?: string): { places: string[]; unknown: string[] } {
-  const parts = text.replace(/\band\b|以及|和|及|与/gi, ",").split(/[,;，；、\n]+/).map(s => s.trim()).filter(Boolean);
+/** One pasted line read as one place, anywhere in the world: a street address ("88 Queen St W, Toronto, ON M5H 2N2",
+ *  "Calle Gran Vía 1, 28013 Madrid, Spain"), a city and its country ("Lagos, Nigeria", "Reykjavík"), or a US city and
+ *  its state. The place as plans name it, or null when the line can't be placed (a US city with no state: "Fremont"). */
+export function placeOfLine(line: string, hintState?: string): string | null {
+  const t = line.trim().replace(/[.。]+$/, "");
+  if (!t) return null;
+  const info = placeInfo(t);
+  if (!info.country) return resolvePlace(t, hintState);
+  if (info.country === "US") {
+    if (info.city?.state) return `${info.city.en}, ${info.city.state}`;
+    // one name with no commas ("Houston", "Texas") reads as it always has
+    if (!/[,，]/.test(t)) return resolvePlace(t, hintState);
+    const st = (info.town?.state && usState(info.town.state) ? info.town.state : undefined) ?? placesOf(t).find(usState);
+    if (!st) return resolvePlace(t, hintState);
+    // the city is the part before the state's, less any street number or ZIP
+    const parts = t.split(/,|，/).map(x => x.trim()).filter(Boolean);
+    const at = parts.findIndex(x => stateCodeOf(x.replace(/\s*\d{5}(-\d{4})?$/, "")) === st || stateCodeOf(x.replace(/\s*\d{5}(-\d{4})?$/, "").split(/\s+/)[0]) === st);
+    const city = at > 0 ? parts[at - 1] : parts.length > 1 ? parts[parts.length - 2] : "";
+    return city && !/\d/.test(city) ? `${titleCase(city)}, ${st}` : stateName(st)?.en ?? null;
+  }
+  const ctry = COUNTRIES.find(c => c.code === info.country)?.en ?? anyCountry(info.country)?.en ?? info.country;
+  if (info.city) return `${info.city.en}, ${ctry}`;
+  // a city the library doesn't list yet, in a country it reads: the part that names it, as written
+  const parts = t.split(/,|，/).map(x => x.trim()).filter(Boolean);
+  const named = parts.filter(x => !/\d/.test(x) && !isCountryName(x) && !countryOf(x)).pop()
+    // an address written in Chinese or Japanese has no commas: its city is the name before 市 ("台北市信义区松高路11号")
+    ?? /^(?:\p{Script=Han}{2,3}(?:省|县|縣))?(\p{Script=Han}{2,4}?)市/u.exec(t.replace(/\s+/g, ""))?.[1];
+  return named ? `${named}, ${ctry}` : ctry;
+}
+
+/** The places in what the owner wrote or pasted: "Dallas, Houston, Austin, and Toronto", "达拉斯、休斯顿和多伦多",
+ *  "Austin, TX; Toronto", or one place a line, street addresses and all, from anywhere (a column out of a sheet, a
+ *  list from an email). A state or country right after a city goes with it ("Dallas, TX"); a line that is one address
+ *  is one place, and the address itself comes back with it, so the new location's address is filled by the paste. */
+export function parseTargets(text: string, hintState?: string): { places: string[]; unknown: string[]; addresses: Record<string, string> } {
+  const places: string[] = [], unknown: string[] = [], addresses: Record<string, string> = {};
+  const add = (p: string | null, said: string, address?: string) => {
+    if (!p) { unknown.push(said); return; }
+    // a second address in a city already named is a second location there, known by its street ("Gran Vía 1, Madrid,
+    // Spain"), not the same one twice
+    if (address && places.includes(p) && addresses[p] && addresses[p] !== address) p = `${address.split(/[,，]/)[0].trim()}, ${p}`;
+    if (!places.includes(p)) places.push(p);
+    if (address && !addresses[p]) addresses[p] = address;
+  };
+  // a street address: a number and a street, with commas ("88 Queen St W, Toronto") or written in Chinese (松高路11号)
+  const isAddress = (line: string) => /\d/.test(line) && (/[,，]/.test(line) || /[路街道巷号號丁目番]/.test(line));
+  // a row copied out of a spreadsheet arrives with tabs between its cells: they're the address's commas
+  const lines = text.replace(/\t+/g, ", ").split(/[;；\n\r]+/).map(s => s.trim().replace(/^,\s*|,\s*$/g, "")).filter(Boolean);
+  for (const line of lines) {
+    const list = listOf(line, hintState);
+    // a line is a list of places only when every part placed and it named more than one, with no street number in it
+    // ("Dallas, Houston, Austin"); otherwise it's one place ("Paris, France", "123 Main St, Dallas, TX 75201")
+    // "Washington, DC", "Portland, ME": a city and a US state's code is one place, even when the city is a state's name too
+    const cityState = /^([^,，]+)[,，]\s*([A-Za-z]{2})(?:\s+\d{5}(?:-\d{4})?)?$/.exec(line);
+    if (cityState && usState(cityState[2].toUpperCase())) { add(`${titleCase(cityState[1].trim())}, ${cityState[2].toUpperCase()}`, line); continue; }
+    if (list.places.length > 1 && !list.unknown.length && !/\d/.test(line)) { list.places.forEach(p => add(p, p)); continue; }
+    const one = placeOfLine(line, hintState);
+    if (one) { add(one, line, isAddress(line) ? line : undefined); continue; }
+    list.places.forEach(p => add(p, p));
+    list.unknown.forEach(u => unknown.push(u));
+    if (!list.places.length && !list.unknown.length) unknown.push(line);
+  }
+  return { places: places.slice(0, 12), unknown, addresses };
+}
+
+/** A line split at its commas and "and"s, a state or country after a city kept with it. */
+function listOf(text: string, hintState?: string): { places: string[]; unknown: string[] } {
+  const parts = text.replace(/\band\b|以及|和|及|与/gi, ",").split(/[,，、]+/).map(s => s.trim()).filter(Boolean);
   const joined: string[] = [];
   for (const p of parts) {
     const prev = joined[joined.length - 1];
@@ -173,7 +238,7 @@ export function parseTargets(text: string, hintState?: string): { places: string
   }
   const places: string[] = [], unknown: string[] = [];
   for (const j of joined) { const r = resolvePlace(j, hintState); if (r && !places.includes(r)) places.push(r); else if (!r) unknown.push(j); }
-  return { places: places.slice(0, 12), unknown };
+  return { places, unknown };
 }
 
 /** A request to copy a store, as the owner says it: "open 3 more like our San Jose store in Texas", "replicate Flushing
@@ -259,6 +324,9 @@ const W = {
 };
 
 const placeLabel = (place: string): Bi => {
+  // a second location in one city is known by its street, written before the city ("Calle de Serrano 41, Madrid, Spain")
+  const street = /^([^,，]*\d[^,，]*)[,，]\s*(.+,.+)$/.exec(place);
+  if (street) { const rest = placeLabel(street[2]); return B(`${street[1]}, ${rest.en}`, `${rest.zh}，${street[1]}`); }
   const info = placeInfo(place);
   if (info.city) {
     const st = info.city.state && info.city.country === "US" ? `, ${info.city.state}` : "";
@@ -444,10 +512,14 @@ export function replicate(w: Workspace, storeId: string, places: string[], o: { 
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 export const feesSay = (f: TargetPlan["fees"]): Bi => {
   const amt = f.currency === "USD" ? usd(f.published) : `${f.published.toLocaleString("en-US")} ${f.currency}`;
+  // nothing published at all reads as what it is, not as "0 EUR": the fees Odelia confirms with the agency
+  if (f.unknown && !f.published) return B(`${f.unknown} to confirm with the agency`, `${f.unknown} 项待向机构确认`);
   return f.unknown ? B(`${amt} + ${f.unknown} not published`, `${amt} + ${f.unknown} 项未公布`) : B(amt, amt);
 };
 export const daysSay = (t: TargetPlan): Bi => {
   if (!t.opening) return B("Not estimated", "暂无估算");
+  // where no agency on the path publishes a time, the days are our planning figure, and the table says so
+  if (t.opening.hinge.length && t.opening.hinge.every(h => h.timing?.kind === "default")) return B(`About ${t.opening.days} days, no published times`, `约 ${t.opening.days} 天，机构未公布时限`);
   const r = t.opening.daysRange;
   return r && (r.fast !== t.opening.days || r.slow !== t.opening.days)
     ? B(`${t.opening.days} days (${r.fast} to ${r.slow})`, `${t.opening.days} 天（${r.fast} 至 ${r.slow} 天）`)

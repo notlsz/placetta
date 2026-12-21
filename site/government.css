@@ -306,3 +306,8 @@ html[lang^="zh"] .gv-big b{font-family:"Newsreader","Newsreader Georgia","Newsre
 .gv-trio li>p{margin-top:8px;max-width:26em;font-size:15px;line-height:23px;color:var(--fg2)}
 .gv-why-more{margin-top:40px}
 
+
+/* ways to buy: the price leads each option */
+.gv-buy .gv-st p.gv-price{margin:0 0 6px;font:500 clamp(32px,3.4vw,44px)/1.1 var(--serif,Georgia,serif);font-variant-numeric:tabular-nums;color:var(--fg,#141413)}
+.gv-buy+.gv-ctas{margin-top:40px}
+.gv-sec .gv-w+.gv-buyw{margin-top:112px}

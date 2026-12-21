@@ -1,0 +1,113 @@
+/* Partner with Placetta (site/partners.html): what the government page's stylesheet doesn't already draw. The hero's
+   picture is the partner dashboard, a white card over a street; the six ways to partner use the
+   services page's soft 3D icons with no tile behind them; the calculator is one card, the number on the right. */
+/* the hero: Anthropic's and OpenAI's partner pages. Centred words, then one calm picture: the
+   dashboard alone in the middle of a real street, nothing floating around it. */
+.pt-hero{padding-block:48px 72px}
+@media (min-width:1024px){.pt-hero{padding-block:72px 96px}}
+.pt-hero-tx{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:820px;margin:0 auto}
+.pt-hero h1{margin-top:20px}
+.pt-hero .gv-lead{margin-left:auto;margin-right:auto;max-width:36em}
+/* the hero's two ways in: apply (the gate), or log in */
+.gv .pt-ctas{margin-top:32px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 28px}
+.gv .pt-ctas .gv-btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.gv .pt-gate{margin-top:20px;font-size:14px;line-height:20px;color:var(--fg3)}
+.pt-stage{position:relative;margin:72px 0 0;border-radius:24px;overflow:hidden;min-height:540px;display:flex;align-items:center;justify-content:center;padding:56px 16px 72px;isolation:isolate}
+@media (min-width:1024px){.pt-stage{margin-top:80px;min-height:640px}}
+.pt-stage picture,.pt-stage>picture img{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.pt-stage>picture img{object-fit:cover;object-position:center 40%}
+.pt-stage::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(20,20,19,.18)}
+.pt-card{position:relative;width:100%;max-width:420px;background:#fff;border-radius:20px;padding:28px 24px 12px;box-shadow:0 1px 2px rgba(20,20,19,.05),0 24px 48px -20px rgba(20,20,19,.22)}
+.pt-k{font-size:13px;line-height:20px;font-weight:500;color:var(--fg3)}
+.pt-m{margin-top:20px;font-size:14px;line-height:20px;color:var(--fg2)}
+.pt-tot{margin-top:4px;font-family:var(--serif);font-size:48px;line-height:52px;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums}
+.pt-rows{list-style:none;margin:20px 0 0;padding:0}
+.pt-rows li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.pt-n{display:flex;flex-direction:column;font-size:15px;font-weight:500;line-height:21px;color:var(--fg);min-width:0;text-align:left}
+.pt-n small{font-size:13px;font-weight:400;line-height:19px;color:var(--fg3)}
+.pt-rows b{flex:none;font-size:15px;font-weight:500;line-height:21px;color:var(--ok);font-variant-numeric:tabular-nums}
+.pt-stage figcaption{position:absolute;left:0;right:0;bottom:16px;font-size:13px;line-height:18px;color:#fff;text-align:center;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+@media (min-width:1024px){.pt-card{padding:36px 32px 16px}.pt-tot{font-size:56px;line-height:60px}}
+/* six ways to partner: three across on a desktop, rows that line up (subgrid) */
+.pt-tracks{list-style:none;margin:0 0 -40px;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:0 32px}
+.pt-tracks li{display:grid;grid-template-rows:subgrid;grid-row:span 4;align-content:start;padding-bottom:40px}
+@media (min-width:640px){.pt-tracks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.pt-tracks{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 48px;margin-bottom:-56px}.pt-tracks li{padding-bottom:56px}}
+.pt-tracks img{display:block;width:104px;height:104px;margin:-8px 0 -6px -12px;-webkit-user-drag:none;user-select:none}
+.gv .pt-tracks h3{margin-top:12px;font-size:20px;line-height:26px}
+.gv .pt-tracks .pt-who{margin-top:4px;font-size:14px;line-height:20px;color:var(--fg3)}
+.gv .pt-tracks p:not(.pt-who){margin-top:10px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
+
+/* what you'd earn */
+.pt-calc{display:grid;grid-template-columns:minmax(0,1fr);background:#fff;border:1px solid var(--rule);border-radius:16px;overflow:hidden}
+@media (min-width:1024px){.pt-calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pt-in,.pt-out{padding:28px 24px}
+@media (min-width:1024px){.pt-in,.pt-out{padding:48px}}
+.pt-out{background:var(--tile)}
+.pt-lab{display:block;font-size:15px;font-weight:500;line-height:22px;color:var(--fg)}
+.pt-pre{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.gv .pt-chip{height:44px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCDAD2;font:500 15px/1 var(--sans);color:var(--fg);font-variant-numeric:tabular-nums;cursor:pointer;transition:box-shadow .15s,background-color .15s}
+.gv .pt-chip:hover{background:#F7F6F2}
+.gv .pt-chip[aria-pressed=true]{background:var(--fg);color:#fff;box-shadow:none}
+.gv .pt-chip:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.pt-num{margin-top:16px;display:flex;align-items:center;gap:12px;font-size:15px;line-height:22px;color:var(--fg2)}
+.pt-num input{box-sizing:border-box;width:140px;height:46px;padding:0 14px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px #DCDAD2;font:500 16px/22px var(--sans);color:var(--fg);font-variant-numeric:tabular-nums;outline:none}
+.pt-num input:focus-visible{box-shadow:inset 0 0 0 1.5px var(--fg)}
+.pt-ol{font-size:15px;line-height:22px;color:var(--fg2)}
+.pt-big{margin-top:6px;font-family:var(--serif);font-size:48px;line-height:54px;letter-spacing:-.02em;color:var(--fg);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media (min-width:1024px){.pt-big{font-size:64px;line-height:70px}}
+.pt-br{margin:24px 0 0}
+.pt-br div{padding:12px 0;border-top:1px solid rgba(20,20,19,.1)}
+.pt-br dt{font-size:14px;font-weight:500;line-height:20px;color:var(--fg)}
+.pt-br dd{margin:2px 0 0;display:flex;align-items:baseline;justify-content:space-between;gap:16px;font-size:14px;line-height:20px;color:var(--fg2)}
+.pt-br dd b{flex:none;font-weight:500;color:var(--fg);font-variant-numeric:tabular-nums}
+.gv .pt-note{margin-top:20px;max-width:52em;font-size:14px;line-height:21px;color:var(--fg3)}
+
+/* how it works: the sponsor page's numbered steps */
+.pt-steps{list-style:none;padding:0;margin-top:0}
+@media (min-width:640px){.gv .pt-steps{margin-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.gv .pt-steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pt-steps li{display:flex;flex-direction:column}
+.gv .pt-steps .pt-sn{font-family:var(--serif);font-size:32px;line-height:36px;color:var(--fg);margin-bottom:16px;font-variant-numeric:tabular-nums}
+.gv .pt-steps p:not(.pt-sn){margin-top:8px;font-size:16px;line-height:24px;color:var(--fg2)}
+
+/* what every partner gets: three across, a tick beside each name, centred on its line */
+.pt-gets{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+@media (min-width:640px){.pt-gets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.pt-gets{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 48px}}
+.gv .pt-gets h3{display:flex;align-items:center;gap:10px;font-size:17px;line-height:24px}
+.pt-gets h3 svg{flex:none;color:var(--ok)}
+.gv .pt-gets p{margin-top:6px;padding-left:24px;max-width:24em;font-size:15px;line-height:23px;color:var(--fg2)}
+
+.pt-also{margin-top:24px}
+.pt-in{display:flex;flex-direction:column}
+.gv .pt-per{margin-top:auto;padding-top:32px;max-width:22em;font-family:var(--serif);font-size:24px;line-height:31px;letter-spacing:-.01em;color:var(--fg);text-wrap:balance}
+
+/* who Placetta partners with: under the hero's picture, every mark on the same centre line; two to a row on a phone,
+   four on a tablet, one row of eight on a desktop */
+.gv .pt-with{margin-top:64px;text-align:center}
+.gv .pt-with p{font-size:15px;line-height:22px;color:var(--fg2);text-wrap:balance}
+.gv .pt-with ul{list-style:none;margin:28px auto 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px;max-width:1120px}
+@media (min-width:640px){.gv .pt-with ul{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:1200px){.gv .pt-with ul{grid-template-columns:repeat(8,minmax(0,1fr));gap:0 32px}}
+.gv .pt-with li{display:flex;align-items:center;justify-content:center;height:32px;margin:0;padding:0}
+.gv .pt-with li::before{content:none}
+.gv .pt-with img{display:block;width:auto;max-width:100%;object-fit:contain;filter:brightness(0);opacity:.82;-webkit-user-drag:none;user-select:none}
+@media (max-width:639px){.gv .pt-with img{transform:scale(.8)}}
+
+/* one page, tighter: the government page's sections breathe for long reading; this one is a pitch */
+@media (min-width:1024px){.gv-sec{padding-block:88px}}
+
+/* the closing band: Anthropic's dark card, one line and two ways in */
+.gv .pt-join-s{padding-top:0}
+.pt-join{display:flex;flex-direction:column;gap:28px;background:#141413;color:#fff;border-radius:24px;padding:40px 28px}
+@media (min-width:1024px){.pt-join{flex-direction:row;align-items:center;justify-content:space-between;gap:48px;padding:64px}}
+.gv .pt-join h2{color:#fff;font-size:32px;line-height:38px}
+@media (min-width:1024px){.gv .pt-join h2{font-size:40px;line-height:46px}}
+.gv .pt-join-tx p{margin-top:12px;max-width:34em;font-size:16px;line-height:24px;color:rgba(255,255,255,.72)}
+.gv .pt-join-cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;flex:none}
+.gv .pt-wbtn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border-radius:999px;background:#fff;color:#141413;font-size:16px;font-weight:500;line-height:1;text-decoration:none;transition:background-color .15s}
+.gv .pt-wbtn:hover{background:#ECEAE4}
+.gv .pt-wbtn:focus-visible,.gv .pt-wlink:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.gv .pt-wlink{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:16px;font-weight:500;line-height:24px;text-decoration:none}
+.gv .pt-wlink:hover{text-decoration:underline;text-underline-offset:4px}
