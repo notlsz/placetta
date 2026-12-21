@@ -482,15 +482,15 @@ const COMPANY = {
 </section>`,
 };
 const PRESS = {
-  en: "Placetta is the market-entry company. Its AI agent, Odelia, finds every license a business needs in a new city, files each one only when the owner says yes, and keeps it current. The team behind it has worked with more than 31,000 businesses since 2016, in all 50 US states and more than 170 countries.",
-  zh: "快哉是一家帮助企业进入新市场的公司。它的智能代理 Odelia 找出企业在一座新城市所需的每一项执照，只在老板点头后逐项提交，并持续保持有效。团队自 2016 年以来已服务超过 31,000 家企业，覆盖美国全部 50 个州和全球 170 多个国家和地区。",
+  en: "Placetta is the market-entry company. Its AI agent, Odelia, finds every license a business needs in a new city, files each one only when the owner says yes, and keeps it current. The team behind it has worked with more than 31,000 businesses since 2016, in all 50 US states and more than 180 countries.",
+  zh: "快哉是一家帮助企业进入新市场的公司。它的智能代理 Odelia 找出企业在一座新城市所需的每一项执照，只在老板点头后逐项提交，并持续保持有效。团队自 2016 年以来已服务超过 31,000 家企业，覆盖美国全部 50 个州和全球 180 多个国家和地区。",
 };
 const tierRows = l => TIERS.map(x => `<tr><th scope="row">${x.l[l]}</th><td>${x.v[l]}${x.u[l]}</td><td>${x.ps[l]}</td></tr>`).join("");
 infoPage({
   file: "site/about.html", path: "/about.html", title: "About Placetta", titleZh: "关于快哉", type: "AboutPage", desc: DESCRIPTION,
   extraLd: [orgLd()],
   // the founder's words for the company (Dec 4): the tagline, the mission and the manifesto lead the page; every claim
-  // in them is one the site already makes (31,000+ since 2016, 50 states and 170+ countries, the wagyu restaurant and
+  // in them is one the site already makes (31,000+ since 2016, 50 states and 180+ countries, the wagyu restaurant and
   // the 27 warehouses on /customers, "our mistake, our cost"), and the share of small companies is the World Bank's
   en: `${COMPANY.en}
 <h2>For partners and press</h2>
