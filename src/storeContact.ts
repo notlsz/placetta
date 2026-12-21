@@ -7,8 +7,8 @@
 // app or from Stores). A line someone typed, a line that says something else, and anything filed or waiting for
 // approval are never touched. Pure: the store's page applies it and says what changed.
 import { B, type Bi } from "./bi";
-import { audit } from "./core";
-import type { Store, Workspace } from "./model";
+import { audit, confirmChange } from "./core";
+import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, samePhone, samePlace } from "./connectorFacts";
 
 export type ContactWhat = "phone" | "hours";
@@ -111,26 +111,69 @@ export function contactAnswer(w: Workspace, storeId: string, what: ContactWhat, 
 
 /** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
  *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
- *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. */
+ *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. A
+ *  label can still name whose it is ("Flushing phone", "Landlord phone"): factStores reads that. */
 export function factContactWhat(label: string): ContactWhat | null {
   const l = String(label ?? "").trim();
   if (!l || l.length > 60) return null;
   if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
-  if ((HOURS_LINE.test(l) || /^((store|shop|restaurant|our|business) )?(hours|opening times?|open hours)$/i.test(l)) && !NOT_STORE_HOURS.test(l)) return "hours";
+  if ((HOURS_LINE.test(l) || /\b(hours|opening times?)\b|营业时间/i.test(l)) && !NOT_STORE_HOURS.test(l) && !/\b(number|total)\b/i.test(l)) return "hours";
   return null;
+}
+
+/** The words a label uses for any store's phone or hours, which say nothing about whose it is. */
+const PLAIN = new Set("phone telephone tel number no hours opening open operating operation times time days business store stores shop restaurant cafe location branch company our the of and for at in is s contact customer customers public general new current regular daily".split(" "));
+const PLAIN_ZH = /电话|号码|营业|时间|门店|分店|店铺|商店|餐厅|公司|企业|联系|我们|的|店|新/g;
+const WAYS: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", drive: "dr", saint: "st" };
+const wordsOf = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\u3400-\u9fff]+/g, " ").split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(x => WAYS[x] ?? x);
+
+/** Whose phone or hours a label is (docs/AUTONOMY.md item 85, 2026-12-21). names: false, the label says only "phone" or
+ *  "business hours". names: true, it says whose, and `stores` are the ones whose name or address holds every word of
+ *  it: "Flushing phone" the Flushing store's, "Landlord phone" or "Sign contractor telephone" nobody's here, so a number
+ *  that belongs to someone else never lands on a store. */
+export function factStores(w: Workspace, label: string): { names: boolean; stores: Store[] } {
+  const zh = label.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [];
+  const words = wordsOf(label).filter(x => !PLAIN.has(x));
+  // "Main phone" is the business's own; "Main St phone" a street's
+  if (!zh.length && (!words.length || (words.length === 1 && words[0] === "main"))) return { names: false, stores: [] };
+  const holds = (text: string) => { const on = new Set(wordsOf(text)); return words.every(x => on.has(x)) && zh.every(x => x.length > 1 && text.includes(x)); };
+  const stores = (w.stores ?? []).filter(s => holds(`${s.name.en} ${s.name.zh} ${s.address}`));
+  // the business's own name says no more than "our": "Lucky Leaf phone"
+  if (!stores.length && holds(`${w.business.en} ${w.business.zh}`)) return { names: false, stores: [] };
+  return { names: true, stores };
+}
+
+export type FactOnStore = { what: ContactWhat | null; store?: Store; stores: Store[]; other?: boolean };
+/** Which store a phone or hours remembered as a fact is for: the one its label names or storeId gives, else the only
+ *  one. stores: more than one fits, so she asks which. other: the label names somebody who is no store here, so it is
+ *  a fact and nothing more, whatever storeId says. */
+export function factStore(w: Workspace, label: string, value: string, storeId?: string): FactOnStore {
+  const what = factContactWhat(label), all = w.stores ?? [];
+  if (!what || !all.length || !contactClean(what, value)) return { what: null, stores: [] };
+  const said = factStores(w, label);
+  if (said.names && !said.stores.length) return { what: null, stores: [], other: true };
+  const fits = said.names ? said.stores : all;
+  const store = storeId ? fits.find(s => s.id === storeId) : fits.length === 1 ? fits[0] : undefined;
+  return store ? { what, store, stores: [] } : { what, stores: fits };
 }
 
 /** A phone or hours saved as a business fact ("remember our phone is ...", remember, or a change card confirmed in the
  *  app) reaches the store too. Before, the fact sat in Context while the store kept the app's old number, and every
- *  form took the store's. With one store it goes through contactSet, the same correction as the store's page; with
- *  several, no store changes and `stores` holds their names, so Odelia asks which in one question. Nothing for another
- *  fact, a value that can't be a phone or hours, or a business with no store. */
-export function factToStore(w: Workspace, label: string, value: string, by: "you" | "agent" = "agent"): { ws: Workspace; what: ContactWhat | null; store?: Store; lines: ContactLine[]; stores: Bi[] } {
-  const what = factContactWhat(label), stores = w.stores ?? [];
-  if (!what || !stores.length || contactClean(what, value) === null || !contactClean(what, value)) return { ws: w, what: null, lines: [], stores: [] };
-  if (stores.length > 1) return { ws: w, what, lines: [], stores: stores.map(s => s.name) };
-  const r = contactSet(w, stores[0].id, what, value, by);
-  return r.ok ? { ws: r.ws, what, store: r.ws.stores?.[0] ?? stores[0], lines: r.lines, stores: [] } : { ws: w, what: null, lines: [], stores: [] };
+ *  form took the store's. The store factStore finds goes through contactSet, the same correction as the store's page;
+ *  when more than one fits, no store changes and `stores` holds their names, so Odelia asks which in one question.
+ *  Nothing for another fact, a value that can't be a phone or hours, or a business with no store. */
+export function factToStore(w: Workspace, label: string, value: string, by: "you" | "agent" = "agent", storeId?: string): { ws: Workspace; what: ContactWhat | null; store?: Store; lines: ContactLine[]; stores: Bi[] } {
+  const f = factStore(w, label, value, storeId);
+  if (!f.what || !f.store) return { ws: w, what: f.what, lines: [], stores: f.stores.map(s => s.name) };
+  const r = contactSet(w, f.store.id, f.what, value, by);
+  return r.ok ? { ws: r.ws, what: f.what, store: r.ws.stores?.find(s => s.id === f.store!.id) ?? f.store, lines: r.lines, stores: [] } : { ws: w, what: null, lines: [], stores: [] };
+}
+
+/** An owner confirming a business fact asked for from outside the app: the fact, and the store it is for. A card for one
+ *  store of several (change.store) changes that store alone, never the business's own fact. */
+export function confirmFact(w: Workspace, a: Approval): Workspace {
+  const y = confirmChange(a)(w), c = a.change;
+  return c?.op === "set_fact" ? factToStore(y, c.label.en, c.value, "you", c.store).ws : y;
 }
 
 /* ------------------------------ the address (item 82) ------------------------------ */

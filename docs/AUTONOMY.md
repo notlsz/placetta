@@ -285,9 +285,10 @@ item in a row on one axis, one focus per screen).
 84. (Done 2026-12-20 21:00 UTC: add_store takes seats, checked as update_store checks them before anything is added;
     the store keeps them and, at the city's count, the place of assembly permit is a step of its plan in the same call
     (seatsNow, fail closed), with the tool telling her not to prepare it again; a store already there takes them too.)
-85. Which store, in the same call: with several stores a remembered phone or hours still takes a question and then
-    update_store. Let remember take an optional store_id (or read the store's name in the label, "Flushing phone"), so
-    "remember the Flushing store's number is ..." lands on that store at once, and ask only when nothing names one.
+85. (Done 2026-12-21 01:00 UTC: remember puts a phone or hours on the one store of several that its label names
+    ("Flushing phone") or its store_id gives, and asks only when nothing says which; from outside the app it's a card for
+    that store alone. A label that names somebody else, the landlord or a contractor, never reaches a store. Remainder,
+    now item 91.)
 86. The address as a fact: "remember our address is ..." saves an Address fact that no store holds, the same gap as
     item 81 for the premises. With one store, propose the move through update_store's confirm card (a license carries
     the premises, so never set it straight), with filed licenses named as needing an amendment (item 82's rule).
@@ -307,6 +308,13 @@ item in a row on one axis, one focus per screen).
     opening date, never how many it holds, so a copied restaurant in New York City or San Francisco gets its place of
     assembly permit only when someone says the count later. Ask for seats on the same form (optional), put them on each
     new store, and let seatsNow add the permit when the owner approves the card.
+91. A store named by a place its address doesn't spell: "Queens phone" for a store in Flushing, or "法拉盛电话" for one
+    recorded in English, is kept as a fact with a hint to use update_store (factStores, src/storeContact.ts). Read the
+    borough or city through the places the library already knows in both languages (src/geo, placesOf), so it lands on
+    that store when only one store is there.
+92. The store a job is for: when Odelia splits work by store (x.child.store in src/live.ts), a phone, hours or seats
+    learned in one store's job still needs its store said. Take the job's own store when nothing names another, so a
+    job for one store never hands back "which store?".
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -464,6 +472,19 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-21 01:00 UTC (Dec 20 8pm, Eastern), autonomy builder: a phone or hours remembered for one store of several
+  lands on that store in the same call (item 85; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember the Flushing store's number is
+  (718) 555-0142" with two stores saved a fact, changed no store, and told her to ask which store it was for and then
+  call update_store (1 question and 2 calls). Now the store the label names, by its name or street, or the one store_id
+  gives takes it with its open forms (0 questions, 1 call); the business's own phone and the other stores stay, a label
+  and a store_id that disagree save nothing, and from outside the app it waits on a card for that store alone. Fixed on
+  the way, a fault of item 81's: "Landlord phone" or "Sign contractor telephone" remembered as a fact put that number
+  on a one-store business's store and its open forms (lesson added); now every word of a label must be the store's own.
+  A Never on changing stores stops this way in too. Tests: 20 in agent-test.ts and 2 properties in test:lessons.
+  test:ci-local green (70 of 71) but test:extension (this machine's worker/filer has no Playwright; untouched). No screen
+  changed. No agency fact stated. Score 9.5: it asks only when nothing said which, the way
+  Sierra's and Decagon's agents settle an account from the caller's own words; added items 91 and 92.
 - 2026-12-20 21:00 UTC (Dec 20 4pm, Eastern), autonomy builder: a new store's seats come with it (item 84; no open
   owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page
   that opens). Before, "add our Astoria store, it seats 90" took add_store and then update_store seats, and the city's

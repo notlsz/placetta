@@ -10,8 +10,8 @@ import { expediteStep } from "./expedite";
 import { expediteOptions, extraFee } from "./forms/expedite";
 import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
-import { blockersSay, confirmChange, readyToFile, takenBack } from "./core";
-import { factToStore } from "./storeContact";
+import { blockersSay, readyToFile, takenBack } from "./core";
+import { confirmFact } from "./storeContact";
 import { openLocations } from "./replicate";
 import { emptyBook, keepChat } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
@@ -1281,8 +1281,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const c = a.change;
       // a business fact or the business's name, asked for from outside the app: only an owner saves it
       if ((c.op === "set_fact" || c.op === "rename_business") && cloud && !ownerOk()) return;
-      // a phone or hours confirmed as a business fact reaches a one-store business's store and its open forms (item 81)
-      setWs(x => { const y = confirmChange(a)(x); return c.op === "set_fact" ? factToStore(y, c.label.en, c.value, "you").ws : y; });
+      // a phone or hours confirmed as a business fact reaches the store it is for and its open forms (items 81 and 85)
+      setWs(x => confirmFact(x, a));
       say(lang === "zh" ? "已更改。" : "Done. It's changed.");
       return;
     }

@@ -238,6 +238,7 @@ export const confirmChange = (a: Approval): P => w => (a.change ? audit("you", B
  *  business fact or a new name that was asked for from outside the app. */
 export const applyChange = (c: Change): P => w => {
   if (c.op === "set_fact") {
+    if (c.store) return w;   // one store's phone or hours: src/storeContact.ts confirmFact puts it there
     // matched by its label again now, in case the fact was added or renamed while the card waited
     const had = w.facts.find(f => f.label.en.toLowerCase() === c.label.en.toLowerCase() || f.label.zh === c.label.zh);
     if (had?.locked) return w;   // a locked rule ("needs your approval") never changes this way
