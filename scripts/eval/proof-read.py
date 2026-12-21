@@ -23,6 +23,14 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # 217 countries (src/visas/world.ts, 2026-12-21): refuse curl from here; each sentence read word for word with WebFetch
+    "https://eservices.mhaiss.gov.na/visaonarrival": "2026-12-21",
+    "https://france-visas.gouv.fr/en/web/france-visas/ghana": "2026-12-21",
+    "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/": "2026-12-21",
+    "https://visa.visitsaudi.com/": "2026-12-21",
+    "https://www.gov.bw/visa-applications/visa-application-tourism-visa": "2026-12-21",
+    "https://www.gov.kz/org/mfa-amman/press/article/details/254014?lang=en": "2026-12-21",
+    "https://www.mre.gov.py/visas-de-arribo-new/": "2026-12-21",
     # Cyprus's short-stay visa (src/visas/world.ts, 2026-12-20): refuses curl; each sentence read word for word with WebFetch
     "https://mfa.gov.cy/types-of-visa": "2026-12-20",
     # South Korea's K-ETA (the foreign ministry's page, which this session's shell can't reach): read word for word with WebFetch
