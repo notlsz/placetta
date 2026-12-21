@@ -451,7 +451,7 @@ function).
 The founder: "then read from competitor sites that does visas". Competitors' visa pages (visaatlas.org links each
 country's official pages) were used only to find the government's or embassy's own page; every route is quoted from
 that page and read (proof-log.json), never from the competitor, because /visas says "checked at the source". Eleven
-more, 175 in all: Algeria, Cameroon, Guinea, Libya, Mali (its Washington embassy, for US citizens), the Marshall
+more, 176 with the Vatican added on main the same day: Algeria, Cameroon, Guinea, Libya, Mali (its Washington embassy, for US citizens), the Marshall
 Islands, Mauritania, Niger, Palau, Sierra Leone and Yemen. Afghanistan has an official e-visa page (its consulate in
 Dubai) but is left out until the founder decides: the fee goes to the Taliban-run authority, a US sanctions question.
 42 are left; most official pages refused our reader or didn't answer (Kuwait, Ukraine, Tunisia, Guatemala, Honduras,
