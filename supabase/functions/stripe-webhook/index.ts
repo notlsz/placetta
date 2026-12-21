@@ -36,6 +36,15 @@ Deno.serve((req) => handle(req, {
   secret: () => webhookSecret(env, configStore(admin)),
   // a paid visa order from /visas: recorded once, with its task and its two emails (../visa/record.ts)
   visaPaid: async (o) => { const v = visaFromSession(o); if (v) await recordVisa(admin, env, v, visaData as unknown as Data); },
+  // every paid checkout, into the website's event log: what was bought, for how much, and, when the page sent them, the
+  // visitor and the source that first brought them (site/track.js), so revenue is credited to its channel
+  sold: async (o) => {
+    const m = (o.metadata ?? {}) as Record<string, string>, ok = (x?: string) => typeof x === "string" && /^[a-z0-9-]{8,36}$/i.test(x);
+    const usd = Math.round(Number(o.amount_total ?? 0)) / 100, kind = String(m.kind ?? (o.mode === "subscription" ? "plan" : "payment")).slice(0, 24);
+    await admin.from("site_events").insert({ session: ok(m.pl_sid) ? m.pl_sid : `stripe-${String(o.id ?? "").slice(-24)}`, visitor: ok(m.pl_vid) ? m.pl_vid : null,
+      first_source: typeof m.pl_src === "string" ? m.pl_src.slice(0, 80) : null, path: `/paid/${kind}`, name: "purchase", label: kind,
+      data: { usd, kind, mode: String(o.mode ?? ""), ...(m.to ? { to: String(m.to).slice(0, 8) } : {}), ...(m.tier ? { tier: String(m.tier).slice(0, 16) } : {}), ...(m.ngo ? { ngo: true } : {}) }, country: null, device: null });
+  },
   paymentIntentMeta: async (id) => env("STRIPE_SECRET_KEY") ? ((await client(env).get(`payment_intents/${encodeURIComponent(id)}`))?.metadata ?? null) : null,
   issuing: {
     // the purchase a single-use card was made for, and whether the authority behind it is still live: the Autopilot

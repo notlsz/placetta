@@ -316,3 +316,15 @@ Deno.test("single-use cards: an approved authorization freezes the card; a settl
   const failing: Deps = { ...on, issuing: { ...issuing, settled: async () => { throw new Error("db down"); } } };
   assertEquals((await post(failing, event("issuing_transaction.created", { id: "ipi_3", amount: -100, card: "ic_x" }))).status, 500);
 });
+
+Deno.test("every paid checkout reaches the website's event log, and a failure there never holds up the payment", async () => {
+  const db = fakeDb(), sold: string[] = [];
+  const cs = { id: "cs_test_sold", object: "checkout.session", mode: "subscription", status: "complete", payment_status: "paid", customer: "cus_QStore", subscription: "sub_1QStore", client_reference_id: WS,
+    metadata: { workspace_id: WS, plan: "store", interval: "year", renewal_consent: "2026-10-27T17:59:00Z" } };
+  assertEquals((await post({ ...deps(db), sold: async (o) => { sold.push(String(o.id)); throw new Error("log down"); } }, event("checkout.session.completed", cs))).status, 200);
+  assertEquals(sold, ["cs_test_sold"]);
+  assertEquals(db.billing.get(WS)!.stripe_customer_id, "cus_QStore", "the plan is still applied");
+  const unpaid = { ...cs, id: "cs_test_unpaid", payment_status: "unpaid" };
+  await post({ ...deps(fakeDb()), sold: async (o) => { sold.push(String(o.id)); } }, event("checkout.session.completed", unpaid));
+  assertEquals(sold, ["cs_test_sold"], "an unpaid checkout isn't a sale");
+});

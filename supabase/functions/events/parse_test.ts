@@ -13,3 +13,9 @@ Deno.test("anything else is refused", () => {
   assertEquals(parseBatch(JSON.stringify({ s: "abc12345", p: "nopath", e: [{ n: "view" }] })), null);
   assertEquals(parseBatch(JSON.stringify({ s: "abc12345", p: "/", e: [] })), null);
 });
+
+Deno.test("the visitor and the first source are kept when well formed", () => {
+  const b = parseBatch(JSON.stringify({ s: "abc12345", v: "vis-12345678", f: "google/cpc/brand", p: "/", e: [{ n: "view" }] }))!;
+  assertEquals([b.visitor, b.first], ["vis-12345678", "google/cpc/brand"]);
+  assertEquals(parseBatch(JSON.stringify({ s: "abc12345", v: "<x>", p: "/", e: [{ n: "view" }] }))!.visitor, null);
+});

@@ -154,6 +154,8 @@
   const usd = n => "$" + n;
   /* Each destination has its own price, by the kind of visa (src/visas/sell.ts VISA_PRICES): the route carries it in
      the data ([Standard, Express]); a trip Odelia checks first is the data's `check` price. TIERS is the eVisa's. */
+  // the visitor, the session and the first source (site/track.js), so a payment is credited to what brought it
+  const trackIds = () => { try { const x = window.plIds && window.plIds(); if (!x) return {}; let src = ""; try { src = localStorage.getItem("pl-first") || ""; } catch { /* none kept */ } return { sid: x.sid, vid: x.vid, src }; } catch { return {}; } };
   const listOf = (r, k) => { if (r && r.price) return r.price[k === "express" ? 1 : 0]; try { return data && data.check || TIERS.standard; } catch { return TIERS.standard; } };
   // the nonprofit rate (src/visas/sell.ts ngoPrice): a quarter off Placetta's fee, the same rounding as the checkout
   const ngo = { on: false, org: "" };
@@ -410,7 +412,7 @@
     if (ngo.on && ngo.org.trim().length < 2) { say(W.ngo_org, true); const x = f.querySelector("input[name=org]"); if (x) x.focus(); busy(false); return false; }
     try {
       const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org: ngo.org.trim() } : {}) }) });
+        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org: ngo.org.trim() } : {}), ...trackIds() }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k) }); location.assign(j.url); return true; }
       say((+card.dataset.l && j.error && j.error.message_zh) || (j.error && j.error.message) || W.err, true);
@@ -433,7 +435,7 @@
   }));
   function session(key, body) {
     if (!XP.has(key)) XP.set(key, (async () => {
-      const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, action: "express" }) });
+      const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, ...trackIds(), action: "express" }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.express || !j.client_secret || !j.pk) return null;
       const Stripe = await loadStripe(), stripe = Stripe(j.pk);

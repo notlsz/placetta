@@ -1,6 +1,6 @@
 // The events a page of placetta.com sends (site/track.js), checked and cut to size before they are kept.
 export type SiteEvent = { name: string; label: string | null; ms: number; data: Record<string, string | number | boolean> | null };
-export type Batch = { session: string; path: string; events: SiteEvent[] };
+export type Batch = { session: string; visitor: string | null; first: string | null; path: string; events: SiteEvent[] };
 
 const NAME = /^[a-z][a-z0-9_:.-]{0,47}$/i;
 const clip = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -31,5 +31,6 @@ export function parseBatch(raw: string): Batch | null {
     const ms = Number(e.t);
     events.push({ name, label: e.l == null ? null : clip(e.l, 120) || null, ms: Number.isFinite(ms) && ms >= 0 ? Math.min(Math.round(ms), 864e5) : 0, data });
   }
-  return events.length ? { session, path, events } : null;
+  const visitor = clip(o.v, 36), first = clip(o.f, 80);
+  return events.length ? { session, visitor: /^[a-z0-9-]{8,36}$/i.test(visitor) ? visitor : null, first: first || null, path, events } : null;
 }
