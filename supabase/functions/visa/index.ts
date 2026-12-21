@@ -5,7 +5,7 @@
 // asking Stripe, when the traveler arrives first. Either way it's recorded once, and the team and the traveler are told
 // once (visa_order_record says which call made it).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
-import { client } from "../_shared/stripe_catalog.ts";
+import { ensurePaymentMethodsDaily, client } from "../_shared/stripe_catalog.ts";
 import { EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
 import { configStore } from "../_shared/stripe_db.ts";
 import { preparedText } from "../../../src/visas/prepare.ts";
@@ -109,8 +109,16 @@ Deno.serve(async (req) => {
     // never take a payment the database can't record: until the visa orders migration is applied, nothing is sold
     const { error: notReady } = await admin.rpc("visa_order_by_session", { p_session: "cs_test_readinessprobe0" });
     if (notReady) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
+    // the ways to pay are switched on in Stripe once a day (Alipay, WeChat Pay, bank debits: _shared/stripe_catalog.ts),
+    // after the answer so it never slows a checkout
+    const methods = ensurePaymentMethodsDaily(env, configStore(admin)).catch(() => null);
+    (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(methods);
     try {
-      const s = await stripe.post("checkout/sessions", visaCheckoutParams(o, SITE));
+      // WeChat Pay on Stripe's page needs its web client named; if Stripe refuses that (WeChat Pay not on yet), the
+      // checkout goes ahead without it
+      const p = visaCheckoutParams(o, SITE);
+      const s = await stripe.post("checkout/sessions", { ...p, "payment_method_options[wechat_pay][client]": "web" })
+        .catch((e) => /wechat/i.test((e as Error).message) ? stripe.post("checkout/sessions", p) : Promise.reject(e));
       return json(200, { ok: true, url: s.url });
     } catch (e) {
       console.error("visa checkout:", (e as Error).message.slice(0, 200));

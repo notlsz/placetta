@@ -16,7 +16,7 @@
 // Scale is quoted by the team, so it has no checkout. Actions: prices (any member), checkout, portal, sync_locations (owners).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { aalOf, accessRpc, WORKS } from "../_shared/access.ts";
-import { billingHealth, ensureWebhook, itemOf, priceId, verifiedSimplePrice, type Item } from "../_shared/stripe_catalog.ts";
+import { billingHealth, ensureWebhook, ensurePaymentMethodsDaily, itemOf, priceId, verifiedSimplePrice, type Item } from "../_shared/stripe_catalog.ts";
 import { applyCheckoutSession, applySubscription } from "../_shared/stripe_apply.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, planSubscriptionParams, prorationCents,
@@ -136,6 +136,7 @@ const WEBHOOK_URL = () => `${Deno.env.get("SUPABASE_URL")}/functions/v1/stripe-w
 /** Before anyone pays: Stripe must be able to tell us, or the payment would never reach the workspace. */
 async function webhookReady(): Promise<Response | null> {
   const how = await ensureWebhook(env, config, WEBHOOK_URL());
+  await ensurePaymentMethodsDaily(env, config);
   if (how === "manual") return fail(503, "not_configured", "A Stripe webhook to Placetta was made by hand. Set STRIPE_WEBHOOK_SECRET to its signing secret.");
   return null;
 }
