@@ -14312,3 +14312,11 @@ AUTONOMY item 89. No filing or fact was touched by it, and no production row was
 Why: the cut kept the saved workspace small, and nobody asked what a missing mark means: do it again.
 Rule: a list that says what was already done is never cut by length. It is kept to what still exists (the stores there
 are now), which bounds it by itself (`placesOnto`, src/placesOnConnect.ts).
+
+## 2026-12-21: a message of several lines lost its first letter to its round corner
+What was wrong: the message at the foot of the screen (`.toast`, src/styles.css) had a corner of 999px, right for one
+line. On a phone it was also held to half the screen's width, so "The new locations are open in Stores..." ran to seven
+narrow lines and the corners cut the first and last. Seen in the screenshots of AUTONOMY item 90.
+Why: a box placed at left 50% shrinks to the half of the screen beside it, and a pill's corner grows with its height.
+Rule: a box that holds a sentence takes a fixed corner smaller than a line and `width: max-content` under its max-width,
+and a screenshot check includes the message a tap brings up, not only the page behind it.

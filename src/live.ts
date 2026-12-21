@@ -165,7 +165,7 @@ import { licensesFor } from "./plan/find";
 import { PLACES as APP_PLACES, placeById, placeList } from "./appPlaces";
 import { alsoText, heading } from "./plan/also";
 import { entryPacket, packetForModel } from "./plan/packet";
-import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel } from "./replicate";
+import { compareTable, coveredCities, daysSay, feesSay, openDoes, parseTargets, replicate, replicationForModel, seatsTyped, type LocationFacts } from "./replicate";
 import { PLAYBOOKS, playbookById } from "./filingPlaybooks";
 import { SELLER_TEMPLATES, fillTemplate, templateById } from "./sellerTemplates";
 import { proofCurrent } from "./plan/ask";
@@ -872,12 +872,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "replicate_store",
-      description: "Replicate a store that works to new places: 'open 3 more like our San Jose store in Texas', 'copy Flushing to Dallas, Houston and Toronto'. For each place it plans the same business from Placetta's registry with the source store's facts (what it sells, the company, where it was formed, foreign ownership): what carries over, what the company already covers, what's new there and what isn't needed, with agency fees, the opening estimate, Placetta's price and the owner's touches, shown to the person as a comparison table. It then puts up ONE approval card, 'Open all N locations': once an owner approves it in the app, the new stores and their applications are created, prefilled from the source's approved facts; the app asks for each location's address, square footage and opening date in one form. Nothing is filed: each filing still needs its own approval (or Autopilot within its caps). Use it instead of add_store plus find_official_forms when a request copies an existing store.",
+      description: "Replicate a store that works to new places: 'open 3 more like our San Jose store in Texas', 'copy Flushing to Dallas, Houston and Toronto'. For each place it plans the same business from Placetta's registry with the source store's facts (what it sells, the company, where it was formed, foreign ownership): what carries over, what the company already covers, what's new there and what isn't needed, with agency fees, the opening estimate, Placetta's price and the owner's touches, shown to the person as a comparison table. It then puts up ONE approval card, 'Open all N locations': once an owner approves it in the app, the new stores and their applications are created, prefilled from the source's approved facts; the app asks for each location's address, square footage, opening date and, where a permit or a form counts them, seats in one form, so don't ask for those yourself. Nothing is filed: each filing still needs its own approval (or Autopilot within its caps). Use it instead of add_store plus find_official_forms when a request copies an existing store.",
       inputSchema: { type: "object", properties: {
         store_id: { type: "string", description: "The store to copy (from the workspace's stores). Leave out when there's only one, or the one open store" },
         places: { type: "array", items: { type: "string" }, maxItems: 12, description: "Each new place, anywhere in the world: a street address as the person pasted it ('88 Queen St W, Toronto, ON M5H 2N2', 'Calle Gran Vía 1, 28013 Madrid'), a city ('Dallas', 'Austin, TX', 'Lagos, Nigeria'), a state or a country. One item per location; a street address fills that location's address" },
         region: { type: "string", description: "A US state when the person gives a count but no cities ('3 more in Texas'): the places become the state's cities Placetta's registry covers, which you name and offer to swap" },
         count: { type: "number", description: "With region: how many locations" },
+        seats: { type: "array", items: { type: "number" }, maxItems: 12, description: "People each new location seats inside, only when the person said it: one number for all of them ('90 seats each'), or one a place in the same order as places" },
       } },
       execute(i) {
         const all = get().stores ?? [];
@@ -890,16 +891,23 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const n = Math.max(1, Math.min(12, Math.floor(Number(i.count) || 0)));
         if (!places.length && regionState) { places = coveredCities(regionState).slice(0, Number(i.count) ? n : 3); picked = true; }
         if (!places.length) throw new Error(parsed.unknown.length ? `Couldn't tell where ${parsed.unknown.map(u => `"${u}"`).join(", ")} ${parsed.unknown.length === 1 ? "is" : "are"}: give the city with its state or country ("Fremont, CA", "Lagos, Nigeria").` : "Give the places (cities, a state or a country), or a region and a count.");
+        const said = arr(i.seats).map(v => (typeof v === "number" ? seatsTyped(String(v)) : undefined));
+        if (said.some(n => n === undefined)) throw new Error("seats must be whole numbers of people, 1 or more, as the person said. Nothing was planned.");
+        // one a place only when every place was read and none was split, so a count never lands on the wrong one
+        if (said.length > 1 && (picked || said.length !== places.length || arr(i.places).length !== places.length || parsed.unknown.length)) throw new Error("Give one seats number for all the places, or exactly one for each place, one place per item. Nothing was planned.");
+        const factsAt = (place: string, k: number): LocationFacts => ({ ...(parsed.addresses[place] ? { address: parsed.addresses[place].slice(0, 160) } : {}), ...(said.length ? { seats: String(said[said.length === 1 ? 0 : k]) } : {}) });
         S("searching", L(`Planning ${places.length} location${places.length === 1 ? "" : "s"} like ${src.name.en}`, `按${src.name.zh}规划 ${places.length} 家新门店`));
-        const r = replicate(get(), src.id, places, { today: daysFromNow(0), facts: Object.fromEntries(Object.entries(parsed.addresses).map(([k, v]) => [k, { address: v }])) });
+        const r = replicate(get(), src.id, places, { today: daysFromNow(0), facts: Object.fromEntries(places.map((p, k) => [p, factsAt(p, k)])) });
         if (!r) throw new Error(`No store "${src.id}".`);
         r.unknown = parsed.unknown;
         const t = compareTable(r);
         made.table = { title: t.title, columns: t.columns, rows: t.rows[lang] };
-        const change: Change = { op: "replicate", source: src.id, targets: places.map(place => ({ place, ...(parsed.addresses[place] ? { address: parsed.addresses[place].slice(0, 160) } : {}) })) };
+        const change: Change = { op: "replicate", source: src.id, targets: places.map((place, k) => ({ place, ...factsAt(place, k) })) };
         const key = (c: Change) => c.op === "replicate" && c.source === src.id && JSON.stringify(c.targets.map(x => x.place)) === JSON.stringify(places);
         const twin = pendingChange(key);
         let id = twin?.id;
+        // the same places again, now with their seats: the card already up takes them, never a second card
+        if (twin && said.length) { const does = openDoes(r); apply(w => ({ ...w, approvals: w.approvals.map(a => (a.id === twin.id ? { ...a, change, does } : a)) })); }
         if (!id) {
           id = freshId(get(), "ap-rep");
           const ap = { id, kind: "change" as const, change, title: L(`Open all ${places.length} location${places.length === 1 ? "" : "s"} like ${src.name.en}`, `按${src.name.zh}开设全部 ${places.length} 家新门店`),

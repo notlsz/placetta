@@ -6009,6 +6009,18 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+/* 2026-12-21: a message at the foot of the screen was a pill of any height, half the phone wide, so one of several lines
+   lost its first letter to the round corner. Its corner fits inside its own padding, and it may be as wide as the screen. */
+{
+  const css = readFileSync("src/styles.css", "utf8"), rule = /^\.toast \{([^}]*)\}/m.exec(css)?.[1] ?? "";
+  const px = (re: RegExp) => Number(re.exec(rule)?.[1] ?? NaN), r = px(/border-radius: (\d+)px/), x = px(/padding: \d+px (\d+)px/), y = px(/padding: (\d+)px/);
+  forEvery("a message of any number of lines: its corner never cuts its words", [1, 2, 3, 5, 9, 14], lines => {
+    const rad = Math.min(r, (lines * 18 + 2 * y) / 2);
+    // the first letter's corner (x, y in from the box's) is inside the quarter circle
+    return (/width: max-content/.test(rule) && (x >= rad || y >= rad || Math.hypot(rad - x, rad - y) <= rad)) || `${lines} lines: a ${rad}px corner over ${x}px by ${y}px of padding`;
+  });
+}
+
 console.log(`\nPROVED on every member of its domain: ${proved.length}\n  ` + proved.join("\n  "));
 console.log(`\nSEARCHED with generated inputs (seed ${SEED}): ${searched.length}\n  ` + searched.join("\n  "));
 if (broken.length) console.log(`\nBROKEN: ${broken.length}\n  ` + broken.join("\n  "));

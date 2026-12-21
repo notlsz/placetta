@@ -1278,7 +1278,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const c = a.change, today = daysFromNow(0);
       setWs(x => audit("you", B("Opened new locations like a store", "按现有门店开设新门店"), a.title, same(c.targets.map(t => t.place).join("; ")))(dropApproval(a.id)(openLocations(x, c.source, c.targets, today))));
       if (cloud) void api.recordReplication(cloud.wsId, c.source, c.targets.map(t => t.place)).catch(() => {});
-      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性填写各店的地址、面积和开业日期。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. Add each one's address, square footage and opening date there in one form. Nothing is filed until each filing is approved.");
+      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性补齐各店还缺的信息。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. What they still need from you is one form there. Nothing is filed until each filing is approved.");
       return;
     }
     if (a.kind === "change" && a.change) {

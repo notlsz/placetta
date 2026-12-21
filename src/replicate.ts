@@ -31,6 +31,7 @@ import { isBlank } from "./core";
 import { answersOnFile, conceptOfLabel } from "./forms/draft";
 import { businessKey } from "./forms/businessKeys";
 import type { Concept } from "./forms/meaning";
+import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
 export type ReplicaRow = {
@@ -77,9 +78,22 @@ export type TargetPlan = {
   touchWhy: Bi;
   apps: Application[];             // the new location's own applications, prefilled, ready to be added
   reused: string[];                // the source's applications this location relies on (same and covered), by reference
+  asksSeats: boolean;              // its seats decide a permit here, or one of its forms asks for them
 };
 /** The facts asked for each new location, in one batched form. Anything left blank stays blank. */
-export type LocationFacts = { address?: string; sqft?: string; opening?: string };
+export type LocationFacts = { address?: string; sqft?: string; opening?: string; seats?: string };
+
+/** The seats typed for one location ("90", "1,200", "９０"): a whole number from 1 to 99,999, or nothing. */
+export const seatsTyped = (v: string | undefined): number | undefined => {
+  const m = /^(\d{1,5}|\d{1,2},\d{3})$/.exec((v ?? "").normalize("NFKC").trim()), n = m ? Number(m[1].replace(",", "")) : 0;
+  return n > 0 ? n : undefined;
+};
+/** A line that asks only for the seats inside ("Number of seats", "Seating capacity", "Number of dining seats inside"),
+ *  never one that asks for them with something else ("Seats and hours") or for the tables outside. */
+const seatsLine = (f: Field) => !/hours|outside|outdoor/i.test(f.label.en)
+  && (conceptOfLabel(f.id, f.label.en) === "seats" || /\bseats inside\b|\bindoor seats\b|^seating capacity\b/i.test(f.label.en));
+/** Whether to ask how many a location seats: only where the count decides a permit there or one of its forms asks. */
+const asksSeats = (what: string, address: string, apps: Application[]) => !!assemblyAt(what, address) || apps.some(a => a.fields.some(seatsLine));
 export type ReplicaTarget = { place: string } & LocationFacts;
 
 /* ------------------------------------------------------------------ the source */
@@ -352,7 +366,8 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   const storeId = o.storeId ?? `new-${slug(place)}`;
   // the company as it stands: it exists when its name is on record (else it's the one being formed for the source store)
   const entity = src.legal ?? (w.apps.some(a => role(a) === "formation") ? "the company formed for the first store" : "");
-  const p = previewPlan(src.what, place, o.facts?.opening, { today, entity, formedIn: entity ? src.formedIn : undefined, corp: src.corp, foreignOwned: src.foreignOwned, storeId });
+  const seats = seatsTyped(o.facts?.seats);
+  const p = previewPlan(src.what, place, o.facts?.opening, { today, entity, formedIn: entity ? src.formedIn : undefined, corp: src.corp, foreignOwned: src.foreignOwned, storeId, ...(seats ? { seats } : {}) });
   const srcApps = w.apps.filter(a => (src.store.apps ?? []).includes(a.id) || a.level === "federal");
   const used = new Set<string>();
   const rows: ReplicaRow[] = [];
@@ -398,7 +413,11 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   const apps = keep.map(t => ownApp(t, storeId, remap, w, src));
   const ids = new Map(keep.map((t, k) => [t.id, apps[k].id]));
   for (const a of apps) a.checklist = a.checklist.map(c => (c.dep && ids.has(c.dep) ? { ...c, dep: ids.get(c.dep) } : c));
-  const filled = fillFrom(apps, src, place, o.facts, srcApps);
+  // the city's place of assembly permit, there because of this location's own seats: why, on the step (seatsStep.ts)
+  const at = seats ? assemblyAt(src.what, place, seats) : undefined;
+  const seated = at ? apps.map(a => (a.official === at.form && !a.abstain && a.source.quote
+    ? { ...a, next: assemblyWhy(B("this location's own count", "本门店填写的座位数"), seats!, at.people, a.agency, a.source.quote) } : a)) : apps;
+  const filled = fillFrom(seated, src, place, o.facts, srcApps);
 
   // the opening estimate: the same critical path as every store's, on a copy of the workspace with this store in it
   const store: Store = { id: storeId, name: placeLabel(place), address: o.facts?.address || place, stage: "opening", plannedOpen: o.facts?.opening, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: filled.map(a => a.id) };
@@ -429,6 +448,7 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
     touchWhy: B(`One form for the location's details, one approval to open it${own ? `, ${own} step${own === 1 ? "" : "s"} your team completes (certificates, insurance)` : ""}${auto ? ", and Autopilot files the rest within its caps" : `, and ${filings} filing approval${filings === 1 ? "" : "s"}`}.`,
       `填写一次门店信息，批准一次开店${own ? `，${own} 项由您的团队完成（证书、保险）` : ""}${auto ? "，其余由自动驾驶在限额内提交" : `，以及 ${filings} 次提交批准`}。`),
     apps: filled,
+    asksSeats: asksSeats(src.what, o.facts?.address || place, filled),
     reused: rows.filter(r => (r.kind === "same" || r.kind === "covered") && r.ref && !r.ref.startsWith("fact:")).map(r => r.ref!),
   };
 }
@@ -471,6 +491,7 @@ function fillFrom(apps: Application[], src: SourceFacts, place: string, facts?: 
   const from = B(`From ${src.store.name.en}'s approved facts`, `来自${src.store.name.zh}已确认的资料`);
   const tpl = B(`Template: the same form at ${src.store.name.en}`, `模板：${src.store.name.zh}的同一份表格`);
   const here = B("From this location's details", "来自本门店信息");
+  const seats = seatsTyped(facts?.seats);
   const AREA = /square f|sq\.? ?ft|floor area|gross area|area of (the )?(premises|space|establishment)|面积/i;
   return out.map((a, k) => {
     const twin = a.official ? prior.find(p => p.official === a.official) : undefined;
@@ -480,6 +501,7 @@ function fillFrom(apps: Application[], src: SourceFacts, place: string, facts?: 
         const was = apps[k].fields[j]?.value ?? "";
         if (f.value && f.value !== was) return { ...f, from: /address|street|city|zip|county|premises|location/i.test(f.label.en) ? here : from };
         if (!f.value && facts?.sqft && AREA.test(f.label.en)) return { ...f, value: facts.sqft, from: here };
+        if (!f.value && seats && seatsLine(f)) return { ...f, value: String(seats), from: here };
         if (!f.value && twin && !LOCAL_LINE.test(f.label.en)) {
           const t = twin.fields.find(x => x.id === f.id);
           if (t?.value && !t.confirm) return { ...f, value: t.value, from: tpl, ...(t.quote ? { quote: t.quote } : {}) };
@@ -551,7 +573,8 @@ export function priceSay(r: Replication): Bi {
 
 /* ------------------------------------------------------------------ opening them */
 
-/** What the batched form still needs for a location the owner opened: its address, square footage and opening date. */
+/** What the batched form still needs for a location the owner opened: its address, square footage and opening date. Its
+ *  seats are asked beside them (seatsAsked) but never hold the form open: left blank, the store's page takes them. */
 export function missingFacts(s: Store): (keyof LocationFacts)[] {
   if (!s.replica) return [];
   const out: (keyof LocationFacts)[] = [];
@@ -559,6 +582,13 @@ export function missingFacts(s: Store): (keyof LocationFacts)[] {
   if (!s.replica.sqft) out.push("sqft");
   if (!s.plannedOpen) out.push("opening");
   return out;
+}
+
+/** Whether the batched form asks this store's seats: not on file yet, and they decide a permit there or a form asks. */
+export function seatsAsked(w: Workspace, s: Store): boolean {
+  if (!s.replica || s.seats) return false;
+  const src = sourceFacts(w, s.replica.source);
+  return !!src && asksSeats(src.what, s.address, w.apps.filter(a => (s.apps ?? []).includes(a.id)));
 }
 
 /** Open every location after the owner's one approval: each a new store with its own applications (in the normal
@@ -611,19 +641,19 @@ export function fillByMeaning(apps: Application[], w: Workspace, here?: Location
 }
 
 export function openLocations(w: Workspace, source: string, targets: ReplicaTarget[], today: string): Workspace {
-  const facts = Object.fromEntries(targets.map(t => [t.place, { address: t.address, sqft: t.sqft, opening: t.opening }]));
+  const facts = Object.fromEntries(targets.map(t => [t.place, { address: t.address, sqft: t.sqft, opening: t.opening, seats: t.seats }]));
   const r = replicate(w, source, targets.map(t => t.place), { today, facts });
   if (!r) return w;
   const ids = new Set(w.apps.map(a => a.id));
   let stores = [...(w.stores ?? [])], apps = [...w.apps], locations = [...w.locations];
   for (const t of r.targets) {
     const f = facts[t.place] ?? {};
-    const storeId = t.storeId;
+    const storeId = t.storeId, seats = seatsTyped(f.seats);
     // every line the business already answered on any filing, filled by what it means
     const own = fillByMeaning(t.apps.filter(a => !ids.has(a.id)), w, f).apps;
     apps = [...apps, ...own];
     stores = [...stores, {
-      id: storeId, name: t.label, address: f.address?.trim() || t.place, stage: "opening", ...(f.opening ? { plannedOpen: f.opening } : {}),
+      id: storeId, name: t.label, address: f.address?.trim() || t.place, stage: "opening", ...(f.opening ? { plannedOpen: f.opening } : {}), ...(seats ? { seats } : {}),
       rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: own.map(a => a.id),
       replica: { source, at: today, reused: t.reused, ...(f.sqft ? { sqft: f.sqft } : {}) },
     }];
@@ -633,18 +663,24 @@ export function openLocations(w: Workspace, source: string, targets: ReplicaTarg
   return { ...w, stores, apps, locations };
 }
 
-/** The batched form's answers for stores already opened: each store's address, square footage and opening date, and
- *  every one of its applications filled again from them (lines already answered stay as they are). */
-export function setLocationFacts(w: Workspace, byStore: Record<string, LocationFacts>): Workspace {
+/** The batched form's answers for stores already opened: each store's address, square footage, opening
+ *  date and seats, and every one of its applications filled again from them (lines already answered stay as they are).
+ *  Seats that reach the city's count put its place of assembly permit in that store's plan first (seatsSet). */
+export function setLocationFacts(w: Workspace, byStore: Record<string, LocationFacts>, today: string): Workspace {
   let out = w;
   for (const [id, f] of Object.entries(byStore)) {
-    const s = (out.stores ?? []).find(x => x.id === id);
-    if (!s?.replica) continue;
+    if (!(out.stores ?? []).find(x => x.id === id)?.replica) continue;
+    // the address first: it says which city's count the seats are held to
+    if (f.address?.trim()) out = { ...out, stores: out.stores!.map(x => (x.id === id ? { ...x, address: f.address!.trim() } : x)) };
+    const seats = seatsTyped(f.seats);
+    if (seats) out = seatsSet(out, id, seats, today).ws;
+    const s = out.stores!.find(x => x.id === id)!;
+    if (!s.replica) continue;
     const src = sourceFacts(out, s.replica.source);
     const address = f.address?.trim() || s.address, sqft = f.sqft?.trim() || s.replica.sqft, opening = f.opening?.trim() || s.plannedOpen;
     const mine = out.apps.filter(a => (s.apps ?? []).includes(a.id));
     const prior = out.apps.filter(a => (src?.store.apps ?? []).includes(a.id));
-    const filled = src ? fillFrom(mine, src, address, { address: /\d/.test(address) ? address : undefined, sqft }, prior) : mine;
+    const filled = src ? fillFrom(mine, src, address, { address: /\d/.test(address) ? address : undefined, sqft, seats: s.seats ? String(s.seats) : undefined }, prior) : mine;
     const by = new Map(filled.map(a => [a.id, a]));
     out = {
       ...out,
@@ -662,7 +698,9 @@ export function openDoes(r: Replication): Bi[] {
     B(`Add ${n} new store${n === 1 ? "" : "s"}: ${r.targets.map(t => t.label.en).join(", ")}`, `新增 ${n} 家门店：${r.targets.map(t => t.label.zh).join("、")}`),
     B(`Create their ${apps} applications, prefilled from ${r.source.store.name.en}'s approved facts`, `创建 ${apps} 项申请，按${r.source.store.name.zh}已确认的资料预填`),
     B("Reuse the company's filings and documents by reference; nothing is filed again", "以引用方式沿用公司已有的申请和文件，不重复提交"),
-    B("Ask you once for each location's address, square footage and opening date", "一次性请您填写每家门店的地址、面积和开业日期"),
+    r.targets.some(t => t.asksSeats)
+      ? B("Ask you once for each location's address, square footage, guests seated and opening date", "一次性请您填写每家门店的地址、面积、座位数和开业日期")
+      : B("Ask you once for each location's address, square footage and opening date", "一次性请您填写每家门店的地址、面积和开业日期"),
     B("File nothing until each filing has its normal approval (or Autopilot within its caps)", "每项申请须经正常批准（或在自动驾驶限额内）后才提交"),
   ];
 }

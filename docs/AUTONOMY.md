@@ -305,10 +305,10 @@ item in a row on one axis, one focus per screen).
 89. (Done 2026-12-21 13:00 UTC: a location Square, Google Business Profile, Clover, Shopify or Toast has and Placetta
     doesn't is a row on Stores, with It's open, Opening soon and Not a store, read on connect even with no store yet
     (src/placesFound.ts, src/FoundPlaces.tsx); Odelia no longer asks about it in the chat. Remainder, now items 97 to 99.)
-90. Seats for the stores replicate_store opens: its one form asks each new location's address, square footage and
-    opening date, never how many it holds, so a copied restaurant in New York City or San Francisco gets its place of
-    assembly permit only when someone says the count later. Ask for seats on the same form (optional), put them on each
-    new store, and let seatsNow add the permit when the owner approves the card.
+90. (Done 2026-12-21 17:00 UTC: a copied store's seats are on the same one form as its address, size and opening date,
+    only where a permit or a form counts them (src/replicate.ts asksSeats); the city's place of assembly permit shows in
+    the plan as the count is typed and is a step when the store opens or the form is saved, every form line that asks
+    for seats takes the count, and replicate_store takes "90 seats each". Remainder, now items 100 to 102.)
 91. A store named by a place its address doesn't spell: "Queens phone" for a store in Flushing, or "法拉盛电话" for one
     recorded in English, is kept as a fact with a hint to use update_store (factStores, src/storeContact.ts). Read the
     borough or city through the places the library already knows in both languages (src/geo, placesOf), so it lands on
@@ -341,6 +341,18 @@ item in a row on one axis, one focus per screen).
 99. An open store's licenses: It's open adds the store with no license on file, and its page asks for each. When the
     store is open, look in Documents and the connected drive and mailbox for its licenses by its address (the inbox
     sweep's own read, integrations inbox_docs.ts) and put each on the store with its expiry, saying what wasn't found.
+100. Seats said later reach the forms too: a copied store's count fills every open line that asks for seats
+    (src/replicate.ts seatsLine), but a count typed on a store's page (seatsSet), given to update_store or add_store, or
+    read off a floor plan only decides the permit; "Number of seats" on that store's health permit is still typed. Give
+    seats the same carry as phone and hours (contactSet, src/storeContact.ts): empty lines, and lines holding the old
+    count Placetta put there, never one someone typed or a filed form.
+101. A copy that starts from the original's words: "120-seat restaurant" as what the business does puts New York City's
+    place of assembly permit in every copy's plan there until that location's own count is given, and a lower count given
+    after it opens leaves the step in. When the step came from the copied words alone and the store's own count is under
+    the city's, take it back with why (never one the owner added or started).
+102. Phone and hours on the same one form: a copied store's phone is always its own and its hours often are, and both
+    are asked by most health permits. Take them on the Details form where a form of that store asks, optional as seats
+    are, through contactSet, unless a connected app has that location already.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -498,6 +510,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-21 17:00 UTC (Dec 21 12pm, Eastern), autonomy builder: a store copied to a new place takes its seats on the one
+  form it already asks (item 90; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88
+  still wait on the founder, a key or a page that opens). Before, copying a restaurant to New York City or San Francisco
+  asked for the address, size and opening date and never how many it holds, so the place of assembly permit was missing
+  from the plan, its fee and its date until someone brought the count up (1 more visit to each store's page, and the
+  count typed again on each form that asks). Now: 0 more visits, one box beside the others, shown only where a permit or
+  a form counts seats (New York City and Chicago, not a Dallas bakery) and never holding the form open; typing 90 adds
+  the permit to the plan before anything opens (9 new filings to 10 on the sample), the step says why in the agency's
+  words, and every line that asks only for seats is filled. "Copy it to Dallas and Austin, 90 seats each" puts the count
+  on the one approval card, and saying it afterwards updates that card, never a second one; a list that doesn't match
+  the places is refused, not guessed. The original's count is offered as a hint, never copied. Nothing is filed by any of it.
+  Fixed on the way: a message of several lines on a phone lost letters to its round corner (lesson added). Score 9.5.
 - 2026-12-21 13:00 UTC (Dec 21 8am, Eastern), autonomy builder: a business's first store comes from the app it connected
   (item 89; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the
   founder, a key or a page that opens; 88, the amendment itself, stays open: it needs each agency's own page and a form

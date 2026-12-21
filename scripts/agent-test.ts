@@ -4920,6 +4920,16 @@ replicateTests(ok, eq);
   ok(!callNamed(bad, "replicate_store")[0]?.ok && /Couldn't tell where "Fremont"/.test(callNamed(bad, "replicate_store")[0]?.out ?? ""), "a place it can't tell isn't guessed");
   const sms = await agent({ ws: base, prompt: "open 2 more like our San Jose store in Toronto and Dallas", channel: "sms", sender: "+14085550100", script: [() => ask(["replicate_store", { places: ["Toronto", "Dallas"] }]), () => say("Approve it in the app.")] });
   ok(callNamed(sms, "replicate_store")[0]?.ok && sms.w.approvals.some(a => a.change?.op === "replicate"), "from a text, the card goes up the same way", callNamed(sms, "replicate_store")[0]?.out);
+  // seats said with the request (AUTONOMY item 90): on the card's own locations, never a second card, never a guess
+  const one = await agent({ ws: base, prompt: "Copy San Jose to Dallas and Austin, 90 seats each", script: [() => ask(["replicate_store", { places: ["Dallas", "Austin"], seats: [90] }]), () => say("Approve the card.")] });
+  const seatsOn = (w: Workspace) => w.approvals.flatMap(a => (a.change?.op === "replicate" ? a.change.targets.map(t => t.seats) : []));
+  eq(seatsOn(one.w), ["90", "90"], "\"90 seats each\" is on both locations of the one card");
+  const each = await agent({ ws: one.w, prompt: "x", script: [() => ask(["replicate_store", { places: ["Dallas", "Austin"], seats: [90, 40] }]), () => say("Same card.")] });
+  eq(seatsOn(each.w), ["90", "40"], "one a place, in order, and the card already up takes them");
+  for (const seats of [[90, 40, 30], [0], [2.5]]) {
+    const no = await agent({ ws: base, prompt: "x", script: [() => ask(["replicate_store", { places: ["Dallas", "Austin"], seats }]), () => say("How many each?")] });
+    ok(!callNamed(no, "replicate_store")[0]?.ok && !seatsOn(no.w).length, `seats ${JSON.stringify(seats)} for two places: refused, nothing planned`, callNamed(no, "replicate_store")[0]?.out);
+  }
   // approved: the locations open, and Odelia carries every answer the source store gave, line by line, by meaning
   const opened = openLocations(r.w, card!.change!.op === "replicate" ? card!.change!.source : "", card!.change!.op === "replicate" ? card!.change!.targets : [], "2026-12-18");
   const fresh = (opened.stores ?? []).find(x => x.replica)!;

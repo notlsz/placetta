@@ -168,7 +168,7 @@ export type Change =
   | { op: "held"; calls: HeldCall[] }
   | { op: "plan"; job: string }
   /** Replicate a store (src/replicate.ts): open a new location like `source` in each place, on one approval. */
-  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] }
+  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string; seats?: string }[] }
   /** A store's status page (src/trust.ts), got ready by Odelia (share_status_link): the app makes the link when an owner
    *  approves, since only an owner shares (the database's own rule). show: what the page shows (src/trust.ts TrustShow). */
   | { op: "share_status"; store: string; label: string; days: number; show: { name: boolean; address: boolean; agency: boolean; expiry: boolean; verified: boolean; numbers: boolean; docs: boolean } }
