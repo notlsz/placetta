@@ -1,6 +1,6 @@
 -- Status pages and partners, finished (20261105091300_trust_partners.sql): "Fully licensed" only when every license is
 -- active, worked out from the expiry even when it's hidden; a link with no end date; a password; a revoked or wrong
--- token gets nothing; the footer's sign-up link (first touch, 90 days); the commission terms (15% of the plan and 10% of
+-- token gets nothing; the footer's sign-up link (first touch, 90 days); the commission terms (20% of the plan and 20% of
 -- license fees by default) and their ledger; a partner sees only consenting referrals, and each store's licensing
 -- status only under the consent that covers it; revoking empties it; the first valid referral wins and expires after
 -- 90 days. Run with scripts/test-db.sh.
@@ -162,7 +162,7 @@ begin
   res := res || jsonb_build_object('a partner can''t change the terms', ok);
 
   perform set_config('request.jwt.claims', jsonb_build_object('sub', st, 'role', 'authenticated', 'aal', 'aal2')::text, true);
-  res := res || jsonb_build_object('the default terms are 15% of the plan and 10% of license fees', public.partner_terms_get() @> '{"plan_pct": 15, "fee_pct": 10}');
+  res := res || jsonb_build_object('the default terms are 20% of the plan and 20% of license fees', public.partner_terms_get() @> '{"plan_pct": 20, "fee_pct": 20}');
   p_code := public.partner_admin_set(pid, 'approved')->>'code';
   j := public.partner_admin_set(qid, 'approved', 12, 12, 8);
   q_code := j->>'code';
@@ -171,7 +171,7 @@ begin
   res := res || jsonb_build_object('a default share over 50% is refused', ok);
 
   perform set_config('request.jwt.claims', jsonb_build_object('sub', pu, 'role', 'authenticated', 'aal', 'aal1')::text, true);
-  res := res || jsonb_build_object('a partner with no terms of their own sees the default', public.partner_me()->'terms' @> '{"plan_pct": 15, "fee_pct": 10, "plan_default": true}');
+  res := res || jsonb_build_object('a partner with no terms of their own sees the default', public.partner_me()->'terms' @> '{"plan_pct": 20, "fee_pct": 20, "months": 36, "plan_default": true}');
 
   -- attribution: the first valid referral wins and expires after 90 days
   perform set_config('request.jwt.claims', jsonb_build_object('sub', a, 'role', 'authenticated', 'aal', 'aal1')::text, true);
@@ -230,13 +230,13 @@ begin
     (w1, 'bl', 'license', 20000, 'paid', now()), (w1, 'hp', 'license', 0, 'paid', now()), (w1, 'old', 'license', 50000, 'void', now()),
     (w3, 'bl', 'license', 10000, 'used', now());
   insert into public.license_charges (workspace_id, ref, tier, cents, status, paid_at, created_at) values (w2, 'bl', 'license', 30000, 'paid', now(), now());
-  update public.workspace_referrals set attributed_at = now() - interval '13 months' where workspace_id = w2;
+  update public.workspace_referrals set attributed_at = now() - interval '37 months' where workspace_id = w2;
   perform public.partner_revenue_sweep();
-  res := res || jsonb_build_object('the plan at the default 15%', (select share_pct = 15 and share_usd = round(revenue_usd * 0.15, 2) from public.partner_revenue where workspace_id = w1 and month = mo),
-    'a paid license fee at the default 10%', (select amount_usd = 20 and pct = 10 from public.partner_fee_commissions fc join public.license_charges c on c.id = fc.charge_id where c.workspace_id = w1 and c.ref = 'bl'),
+  res := res || jsonb_build_object('the plan at the default 20%', (select share_pct = 20 and share_usd = round(revenue_usd * 0.20, 2) from public.partner_revenue where workspace_id = w1 and month = mo),
+    'a paid license fee at the default 20%', (select amount_usd = 40 and pct = 20 from public.partner_fee_commissions fc join public.license_charges c on c.id = fc.charge_id where c.workspace_id = w1 and c.ref = 'bl'),
     'free and void charges earn nothing', (select count(*) from public.partner_fee_commissions where workspace_id = w1) = 1,
     'a partner''s own fee share wins', (select amount_usd = 8 from public.partner_fee_commissions where workspace_id = w3),
-    'past the first year, nothing accrues', not exists (select 1 from public.partner_fee_commissions where workspace_id = w2),
+    'past the third year, nothing accrues', not exists (select 1 from public.partner_fee_commissions where workspace_id = w2),
     'running it again adds nothing', public.partner_revenue_sweep() >= 0 and (select count(*) from public.partner_fee_commissions) = 2);
   update public.license_charges set status = 'void' where workspace_id = w1 and ref = 'bl';
   perform public.partner_revenue_sweep();
@@ -248,8 +248,8 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', jsonb_build_object('sub', pu, 'role', 'authenticated', 'aal', 'aal1')::text, true);
   j := public.partner_dashboard();
-  res := res || jsonb_build_object('the statement adds plan and fees', (j->>'earned_usd')::numeric = plan_p + 20
-    and (select (x->>'fee_usd')::numeric = 20 and (x->>'total_usd')::numeric = (x->>'share_usd')::numeric + 20 from jsonb_array_elements(j->'months') x where (x->>'month')::date = mo),
+  res := res || jsonb_build_object('the statement adds plan and fees', (j->>'earned_usd')::numeric = plan_p + 40
+    and (select (x->>'fee_usd')::numeric = 40 and (x->>'total_usd')::numeric = (x->>'share_usd')::numeric + 40 from jsonb_array_elements(j->'months') x where (x->>'month')::date = mo),
     'this month isn''t owed yet', (j->>'owed_usd')::numeric = 0);
   begin perform 1 from public.partner_fee_commissions; ok := false; exception when insufficient_privilege then ok := true; end;
   res := res || jsonb_build_object('a partner can''t read the ledger''s rows', ok);

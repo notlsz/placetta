@@ -1,5 +1,6 @@
 import { nOf } from "./count.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { instantLane } from "./instantLane";
 import { ZhButtons } from "./hant";
 import { filingKindOf, IN_PLAN } from "./overage.ts";
@@ -9,7 +10,8 @@ import { expediteStep } from "./expedite";
 import { expediteOptions, extraFee } from "./forms/expedite";
 import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
-import { blockersSay, confirmChange, readyToFile, takenBack } from "./core";
+import { blockersSay, readyToFile, takenBack } from "./core";
+import { confirmFact } from "./storeContact";
 import { openLocations } from "./replicate";
 import { emptyBook, keepChat } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
@@ -227,6 +229,21 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const [slimPref, setSlimPref] = useState(() => readFlag("placetta-side-slim"));
   useEffect(() => writeFlag("placetta-side-slim", slimPref), [slimPref]);
   const [view, setView] = useState<View>(() => readRoute().view);
+  /* On Home, on a screen 700px wide or more, the Ask Odelia box stands under the greeting (src/pages.tsx, #hm-ask), as
+     Claude's and ChatGPT's do (the founder, Dec 19: "make it 9.5 like anthropic and openai"); everywhere else, and on a
+     phone, it's the dock at the bottom. The slot is found once Home has drawn it. */
+  const [homeSlot, setHomeSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const wide = window.matchMedia("(min-width: 700px)");
+    const find = () => setHomeSlot(wide.matches ? document.getElementById("hm-ask") : null);
+    find();
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(find) : null;
+    const root = document.querySelector(".content") ?? document.body;
+    mo?.observe(root, { childList: true, subtree: true });
+    wide.addEventListener?.("change", find);
+    return () => { mo?.disconnect(); wide.removeEventListener?.("change", find); };
+  }, [view]);
   // the tab open on Permits or Odelia (and the category asked of Settings), from the address
   const [sub, setSub] = useState<string | undefined>(() => readRoute().sub);
   // the reply's first sentence shows as a toast only when no chat is on screen (the panel or the Odelia chat page)
@@ -1263,8 +1280,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (a.kind === "change" && a.change) {
       const c = a.change;
       // a business fact or the business's name, asked for from outside the app: only an owner saves it
-      if ((c.op === "set_fact" || c.op === "rename_business") && cloud && !ownerOk()) return;
-      setWs(confirmChange(a));
+      if ((c.op === "set_fact" || c.op === "rename_business" || (c.op === "move_store" && c.via)) && cloud && !ownerOk()) return;
+      // a phone, hours or address confirmed reaches the store it is for and its open forms (items 81, 85 and 86)
+      setWs(x => confirmFact(x, a));
       say(lang === "zh" ? "已更改。" : "Done. It's changed.");
       return;
     }
@@ -1959,7 +1977,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
           {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className={"pn-never dock-never" + (grace ? " grace" : "")}><I.lock /><span>{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}{grace && <> {lang === "zh" ? `Odelia 免费用到 ${grace}。` : `Odelia is free here until ${grace}.`} <button type="button" className="lnk" onClick={() => go("settings", "billing")}>{lang === "zh" ? "开通门店方案" : "Start the store plan"}</button></>}</span></p>}</div>}
+          {!panelOpen && !chatPage && view !== "settings" && ((dock: React.ReactElement) => (homeSlot ? createPortal(dock, homeSlot) : dock))(<div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className={"pn-never dock-never" + (grace ? " grace" : "")}><I.lock /><span>{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}{grace && <> {lang === "zh" ? `Odelia 免费用到 ${grace}。` : `Odelia is free here until ${grace}.`} <button type="button" className="lnk" onClick={() => go("settings", "billing")}>{lang === "zh" ? "开通门店方案" : "Start the store plan"}</button></>}</span></p>}</div>)}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>

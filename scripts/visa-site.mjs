@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, adviserRule, allCountries, visaSellable, NOT_SOLD, EMBARGO } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -22,13 +22,14 @@ for (const code of VISIT_COUNTRIES) {
   const routes = visaRoutes({ to: code, today, purpose: "visit" }).map(({ route: r, seen, fee }) => ({
     id: r.id, name: [r.name.en, r.name.zh], who: [r.who.en, r.who.zh], stay: [r.employer.en, r.employer.zh], agency: [r.agency.en, r.agency.zh],
     url: r.proof.read || r.url, host: host(r.proof.read || r.url), quote: r.proof.quote, seen,
-    ...(fee ? { fee: [fee.amount, fee.currency] } : {}), ...(r.only ? { only: r.only.nationals } : {}), ...(r.notFor ? { notFor: r.notFor } : {}), ...(VISA_PORTAL_OF[r.id] ? { online: 1 } : {}),
+    ...(fee ? { fee: [fee.amount, fee.currency] } : {}), ...(r.only ? { only: r.only.nationals } : {}), ...(r.notFor ? { notFor: r.notFor } : {}), ...(VISA_PORTAL_OF[r.id] ? { online: 1, portal: VISA_PORTAL_URL[r.id].portal, ...(VISA_PORTAL_URL[r.id].business ? { business: 1 } : {}) } : {}),
   }));
   if (!routes.length) continue;
   const law = adviserRule(code, today), held = NOT_SOLD[code];
   const rule = law ? { text: law.text, url: law.url } : held ? { text: { en: held.en, zh: held.zh }, url: held.url } : null;
   // what Placetta prepares and charges for (src/visas/sell.ts); never where the law reserves paid advice
-  for (const r of routes) if (visaSellable(r, rule ? { advise: 1 } : undefined)) r.sell = 1;
+  // and its price, by the kind of visa (src/visas/sell.ts VISA_PRICES): [Standard, Express], in dollars
+  for (const r of routes) if (visaSellable(r, rule ? { advise: 1 } : undefined)) { r.sell = 1; r.price = [visaPrice(visaKind(r), "standard", code), visaPrice(visaKind(r), "express", code)]; }
   places.push({ code, name: nameOf(code), routes, ...(rule ? { advise: [rule.text.en, rule.text.zh, rule.url] } : {}) });
 }
 places.sort((a, b) => a.name[0].localeCompare(b.name[0]));
@@ -41,7 +42,7 @@ const checked = new Set(places.map((p) => p.code));
 const more = passports.filter(([code]) => !checked.has(code)).map(([code, en, zh]) => [code, en, zh, ...(NOT_SOLD[code] ? [NOT_SOLD[code].en, NOT_SOLD[code].zh, NOT_SOLD[code].url] : [])]);
 // a whole-country United States embargo, as the OFAC page read today says (src/geo/world.ts): no order from or to it
 const blocked = Object.fromEntries(EMBARGO.countries.map((e) => [e.cc, [e.program.en, e.program.zh, e.url]]));
-const data = { countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, sell: places.flatMap((p) => p.routes).filter((r) => r.sell).length, places, more, blocked, passports };
+const data = { check: VISA_PRICES.check.standard, countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, sell: places.flatMap((p) => p.routes).filter((r) => r.sell).length, places, more, blocked, passports };
 const file = "site/data/visas.json", text = JSON.stringify(data) + "\n";
 if (process.argv.includes("--check")) {
   const had = JSON.parse(readFileSync(file, "utf8")), now = new Set(places.flatMap((p) => p.routes.map((r) => r.id)));

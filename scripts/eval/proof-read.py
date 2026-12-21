@@ -23,6 +23,10 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # Cyprus's short-stay visa (src/visas/world.ts, 2026-12-20): refuses curl; each sentence read word for word with WebFetch
+    "https://mfa.gov.cy/types-of-visa": "2026-12-20",
+    # South Korea's K-ETA (the foreign ministry's page, which this session's shell can't reach): read word for word with WebFetch
+    "https://mofa.go.kr/il-en/wpge/m_11422/contents.do": "2026-12-20",
     # food trucks (src/forms/mobileFood.ts): each sentence read word for word with WebFetch on 2026-12-18
     "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm": "2026-12-18",
     "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license": "2026-12-18",

@@ -149,14 +149,15 @@ export type Approval = {
 };
 /** A change to something that already exists, which the agent only makes after you confirm it. */
 export type Change =
-  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; planned_open?: string }
+  | { op: "move_store"; store: string; name?: string; address?: string; city: string; state: string; /** a move outside the US: the country, and state is "" */ country?: { en: string; zh: string }; /** the new place's ZIP, kept on the address */ zip?: string; /** asked for from outside the app: only an owner confirms it */ via?: string; planned_open?: string }
   | { op: "remove_store"; store: string }
   | { op: "remove_app"; app: string; reason?: string }
   | { op: "set_budgets"; budgets: Budget[] }
   /** A business fact (legal name, EIN, address, owners) asked for from outside the app: an owner confirms it in the app
    *  before it fills any form. was: the value it had when asked. via: the channel it came by (email, sms, voice, slack,
-   *  lark). from: who sent it (their number or address). */
-  | { op: "set_fact"; label: Bi; value: string; group: FactGroup; was?: string; via: string; from?: string }
+   *  lark). from: who sent it (their number or address). store: one store's phone or hours when there are several; that
+   *  store changes and the business's own fact doesn't (src/storeContact.ts confirmFact). */
+  | { op: "set_fact"; label: Bi; value: string; group: FactGroup; was?: string; via: string; from?: string; store?: string }
   /** A new name for the business (or a new goal) asked for from outside the app, confirmed the same way. */
   | { op: "rename_business"; name?: string; goal?: string; was: Bi; wasGoal?: Bi; via: string; from?: string }
   /** A connected app's tool that changes something (src/mcp.ts): it runs once, on Placetta's server, after an owner
@@ -221,6 +222,24 @@ export type Store = {
    *  a form's phone and hours lines take for this store. */
   phone?: string;
   hours?: string;
+  /** The app each came from (Square, Toast, Google Business Profile...), shown beside it on the store's page; none when
+   *  the owner typed it there (src/storeContact.ts contactSet). */
+  phoneFrom?: string;
+  hoursFrom?: string;
+  /** What a connected app says that differs from the phone or hours above (src/connectorFacts.ts placeFills, a "check"):
+   *  shown under that line on the store's page with Use this and Keep, so the owner settles it in one tap there
+   *  (src/storeContact.ts contactAnswer, docs/AUTONOMY.md item 79). Never put on the store's forms until they choose. */
+  phoneApp?: { value: string; source: string };
+  hoursApp?: { value: string; source: string };
+  /** The street address a connected app writes differently for this same place, in the same town (a suite, a street's
+   *  spelling, the city's name): shown under the address on the store's page with Use this and Keep (src/storeContact.ts
+   *  addressAnswer, docs/AUTONOMY.md item 82). Use this never touches a filed or approved license: those are named as
+   *  needing an amendment. */
+  addressApp?: { value: string; source: string };
+  /** The app the store's address last came from, when the owner chose an app's (Use this). */
+  addressFrom?: string;
+  /** The app values the owner kept the record over ("phone:Square:7185550100"), so the same one isn't raised again. */
+  contactKept?: string[];
   stage: "open" | "opening";
   /** The seats or people inside at once, for this store only (the owner's answer or its floor plan): what decides its
    *  place of assembly permit when the business has several stores (src/plan/seatsStep.ts). */

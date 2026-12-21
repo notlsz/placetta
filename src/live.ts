@@ -112,6 +112,7 @@ import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
+import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -511,6 +512,8 @@ export type X = { model: Model; files: Map<string, File>; svc?: Services; signal
   shield?: Shield };
 
 const MAIL = ["gmail", "outlook_mail", "mailbox"], CAL = ["gcal", "outlook_cal"], DRIVES = ["gdrive", "dropbox"], POS = ["square", "toast"], PLACES = ["gbp", "clover", "shopify", "square", "toast"];
+/** The apps that keep a business's locations, by the names their records carry (integrations places_read's source). */
+const STORE_APPS = ["Google Business Profile", "Clover", "Shopify", "Square", "Toast"] as const;
 const APP_NAMES: Record<string, string> = { gmail: "Gmail", outlook_mail: "Outlook mail", gcal: "Google Calendar", outlook_cal: "Outlook Calendar", gdrive: "Google Drive", dropbox: "Dropbox", quickbooks: "QuickBooks", slack: "Slack", square: "Square", toast: "Toast",
   gbp: "Google Business Profile", clover: "Clover", shopify: "Shopify", xero: "Xero", dropbox_sign: "Dropbox Sign", mailbox: "mailbox" };
 
@@ -689,6 +692,22 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     made.approvals.push(id); mark();
     return { waiting_for_owner_approval: true, approval_id: id, changed_now: false, note: tell };
   };
+  /** A store's move, put up for the person to confirm (update_store, and an address remembered as a fact): nothing moves
+   *  before then, and the card names the licenses that keep the old address. */
+  const askMove = (st: Store, change: Extract<Change, { op: "move_store" }>, to: string, reason = "") => {
+    const twin = pendingChange(c => c.op === "move_store" && c.store === st.id);
+    if (twin) { made.approvals.push(twin.id); mark(); return { confirmation_requested: true, approval_id: twin.id, note: `A move for this store is already waiting for the person to confirm: ${twin.data?.find(d => d.id === "to")?.value ?? twin.title.en}.` }; }
+    const place = change.country?.en ?? change.state, leaves = moveLeaves(get(), st, to);
+    const title = L(`Move ${st.name.en} to ${change.city}, ${place}`, `将${st.name.zh}迁至${change.city}, ${change.country?.zh ?? change.state}`);
+    const does = [L(`Change the store's location from ${st.address} to ${to}`, `将门店地址从 ${st.address} 改为 ${to}`), L("Set aside the old city's local permits that aren't approved yet", "暂停旧城市尚未获批的地方许可"), L(`Map the permits ${change.city} needs`, `梳理${change.city}所需的许可`), ...(leaves ? [leaves] : [])];
+    const data: Field[] = [{ id: "from", label: L("From", "原地址"), value: st.address }, { id: "to", label: L("To", "新地址"), value: to }, ...(reason ? [{ id: "why", label: L("Why", "原因"), value: reason }] : [])];
+    if (x.asked) return proposeChange({ ...change, via: x.asked.via }, title, does, data, () => false);
+    const id = freshId(get(), "ap-chg");
+    S("composing", L(`Asking you to confirm moving ${st.name[lang]}`, `请您确认迁移${st.name[lang]}`));
+    apply(w => audit("agent", L("Asked to confirm a change", "请求确认更改"), st.name, same(to))(addApproval({ id, kind: "change", change, title, action: B("Confirm the move", "确认迁移"), does, data })(w)));
+    made.approvals.push(id); mark();
+    return { confirmation_requested: true, approval_id: id, note: "Nothing changes until the person confirms in the app." };
+  };
   /** "Legal name" reads "legal name" mid-sentence; "EIN" stays as it is. */
   const lower = (s: string) => (/^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
@@ -854,7 +873,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "Replicate a store that works to new places: 'open 3 more like our San Jose store in Texas', 'copy Flushing to Dallas, Houston and Toronto'. For each place it plans the same business from Placetta's registry with the source store's facts (what it sells, the company, where it was formed, foreign ownership): what carries over, what the company already covers, what's new there and what isn't needed, with agency fees, the opening estimate, Placetta's price and the owner's touches, shown to the person as a comparison table. It then puts up ONE approval card, 'Open all N locations': once an owner approves it in the app, the new stores and their applications are created, prefilled from the source's approved facts; the app asks for each location's address, square footage and opening date in one form. Nothing is filed: each filing still needs its own approval (or Autopilot within its caps). Use it instead of add_store plus find_official_forms when a request copies an existing store.",
       inputSchema: { type: "object", properties: {
         store_id: { type: "string", description: "The store to copy (from the workspace's stores). Leave out when there's only one, or the one open store" },
-        places: { type: "array", items: { type: "string" }, maxItems: 12, description: "Each new place: a city ('Dallas', 'Austin, TX', 'Toronto'), a state or a country" },
+        places: { type: "array", items: { type: "string" }, maxItems: 12, description: "Each new place, anywhere in the world: a street address as the person pasted it ('88 Queen St W, Toronto, ON M5H 2N2', 'Calle Gran Vía 1, 28013 Madrid'), a city ('Dallas', 'Austin, TX', 'Lagos, Nigeria'), a state or a country. One item per location; a street address fills that location's address" },
         region: { type: "string", description: "A US state when the person gives a count but no cities ('3 more in Texas'): the places become the state's cities Placetta's registry covers, which you name and offer to swap" },
         count: { type: "number", description: "With region: how many locations" },
       } },
@@ -870,12 +889,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!places.length && regionState) { places = coveredCities(regionState).slice(0, Number(i.count) ? n : 3); picked = true; }
         if (!places.length) throw new Error(parsed.unknown.length ? `Couldn't tell where ${parsed.unknown.map(u => `"${u}"`).join(", ")} ${parsed.unknown.length === 1 ? "is" : "are"}: give the city with its state or country ("Fremont, CA", "Lagos, Nigeria").` : "Give the places (cities, a state or a country), or a region and a count.");
         S("searching", L(`Planning ${places.length} location${places.length === 1 ? "" : "s"} like ${src.name.en}`, `按${src.name.zh}规划 ${places.length} 家新门店`));
-        const r = replicate(get(), src.id, places, { today: daysFromNow(0) });
+        const r = replicate(get(), src.id, places, { today: daysFromNow(0), facts: Object.fromEntries(Object.entries(parsed.addresses).map(([k, v]) => [k, { address: v }])) });
         if (!r) throw new Error(`No store "${src.id}".`);
         r.unknown = parsed.unknown;
         const t = compareTable(r);
         made.table = { title: t.title, columns: t.columns, rows: t.rows[lang] };
-        const change: Change = { op: "replicate", source: src.id, targets: places.map(place => ({ place })) };
+        const change: Change = { op: "replicate", source: src.id, targets: places.map(place => ({ place, ...(parsed.addresses[place] ? { address: parsed.addresses[place].slice(0, 160) } : {}) })) };
         const key = (c: Change) => c.op === "replicate" && c.source === src.id && JSON.stringify(c.targets.map(x => x.place)) === JSON.stringify(places);
         const twin = pendingChange(key);
         let id = twin?.id;
@@ -1788,26 +1807,78 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "remember",
-      description: "Save a fact about the business that the person told you or a document states (legal name, address, owners, hours, square footage) to the workspace facts (Context in the app), so every application fills from it. A label that's already there gets the new value. When the request came from outside the app (a text, call, email or chat), it instead asks an owner to confirm the change in the app. Facts about the person themselves go to memory_save when it's available.",
-      inputSchema: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, group: { type: "string", enum: ["business", "location", "operations"] } }, required: ["label", "value"] },
+      description: "Save a fact about the business that the person told you or a document states (legal name, address, owners, hours, square footage) to the workspace facts (Context in the app), so every application fills from it. A label that's already there gets the new value. When the request came from outside the app (a text, call, email or chat), it instead asks an owner to confirm the change in the app. One store's phone or hours, when the business has several: say which store with store_id, or in the label ('Flushing phone'); it goes on that store and its open forms at once. The store's own address ('Address', 'Flushing address') goes on the store when it is the same place written more fully, and asks the person to confirm a move when it is another place; label any other address by what it is ('Mailing address', 'Office address'). Facts about the person themselves go to memory_save when it's available.",
+      inputSchema: { type: "object", properties: { label: { type: "string" }, value: { type: "string" }, group: { type: "string", enum: ["business", "location", "operations"] }, store_id: { type: "string", description: "Only for a phone, hours or address that are one store's: that store" } }, required: ["label", "value"] },
       execute(i) {
         const label = str(i.label, 80), value = str(i.value, 200);
         if (!label || !value) throw new Error("label and value are required");
         if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
+        // One store's phone or hours among several (docs/AUTONOMY.md item 85, 2026-12-21): the store the label or store_id
+        // names takes it in this call. It isn't saved as the business's fact, which every other store's forms would take.
+        const forStore = str(i.store_id) ? findStore(i.store_id) : undefined;
+        const several = (get().stores ?? []).length > 1;
+        const onStore = factStore(get(), label, value, forStore?.id);
+        // The store's address said as a fact (item 86, 2026-12-21): the same place written more fully goes on the store and its
+        // open forms; another place is a move, which only a confirmation changes, so no fact is saved for forms to fill from.
+        const at = addressFact(get(), label, value, forStore?.id);
+        if (at.kind === "clash") throw new Error(`"${label}" names another store than store_id, ${forStore!.name.en}. Nothing was saved: check which store it is.`);
+        if (forStore && onStore.what && !onStore.store) throw new Error(`"${label}" names ${onStore.stores.map(s => s.name.en).join(" and ")}, and store_id is ${forStore.name.en}. Nothing was saved: check which store it is.`);
+        if (onStore.what && onStore.store && several && (forStore || factStores(get(), label).names)) {
+          const st = onStore.store, what = onStore.what, was = st[what], clean = contactClean(what, value)!;
+          const onLabel = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
+          if (onLabel?.locked && factStores(get(), label).names && onLabel.value.en !== clean) throw new Error(`"${onLabel.label.en}" is locked at "${onLabel.value.en}". Only the person can change it, in Context.`);
+          if (was === clean) { mark(); return { ok: true, unchanged: true, on_store: st.name.en, note: "That store already has it; nothing to change." }; }
+          if (x.asked) {
+            const word = what === "phone" ? L("phone", "电话") : L("hours", "营业时间");
+            const lab = L(`${st.name.en} ${word.en}`, `${st.name.zh}${word.zh}`);
+            const change: Change = { op: "set_fact", label: word, value: clean, group: "location", store: st.id, ...(was ? { was } : {}), via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
+            return proposeChange(change, was ? L(`Change ${lab.en}`, `更改${lab.zh}`) : L(`Add ${lab.en}`, `添加${lab.zh}`),
+              [was ? L(`Change ${lab.en} from "${was}" to "${clean}"`, `将${lab.zh}从“${was}”改为“${clean}”`) : L(`Set ${lab.en} to "${clean}"`, `将${lab.zh}设为“${clean}”`),
+                L("That store's open applications take it too; your other stores keep theirs", "该门店未提交的申请会同步更新；其他门店不变")],
+              [{ id: "was", label: L("Now", "当前"), value: was ?? "" }, { id: "new", label: L("Change to", "改为"), value: clean }],
+              c => c.op === "set_fact" && c.store === st.id && c.label.en === word.en && c.value === clean);
+          }
+          S("weaving", L(`Updating ${st.name.en}`, `更新${st.name.zh}`));
+          const r = contactSet(get(), st.id, what, clean, "agent");
+          // a fact already kept under this store's own label ("Flushing phone") follows; it feeds no other store's forms
+          const kept = onLabel && factStores(get(), label).names ? onLabel : undefined;
+          apply(w => { const y = contactSet(w, st.id, what, clean, "agent").ws; return kept ? setFact({ ...kept, value: same(clean), source: L("You told me", "您告诉我的") })(y) : y; });
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = contactSaid(what, r.lines);
+          mark();
+          return { ok: true, on_store: st.name.en, [what]: clean, ...(was ? { replaced: was } : {}), ...(r.lines.length ? { store_applications_changed: [...new Set(r.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}),
+            note: "Saved on that store only; the other stores keep their own." };
+        }
         const group = (["business", "location", "operations"].includes(String(i.group)) ? i.group : "operations") as FactGroup;
         const existing = get().facts.find(f => f.label.en.toLowerCase() === label.toLowerCase() || f.label.zh === label);
         if (existing?.locked && existing.value.en !== value) throw new Error(`"${existing.label.en}" is locked at "${existing.value.en}". Only the person can change it, in Context.`);
+        if (at.kind === "move") {
+          const st = at.store!, to = at.to!;
+          const r = askMove(st, { op: "move_store", store: st.id, address: to.street, city: to.city, state: to.state, ...(to.zip ? { zip: to.zip } : {}) }, at.value);
+          return { ...r, not_saved: `The store record says ${st.address}, so ${at.value} is a move of ${st.name.en}: nothing changed and no fact was saved. If it isn't the store's own premises (an office, a mailing address), tell the person to dismiss the card and call remember with that label.` };
+        }
+        // several stores: that store alone, never the business's own address, which every other store's forms would take
+        const oneOf = several && at.kind === "fix" ? at.store : undefined;
+        const fixNow = () => {
+          const r = addressFix(get(), label, value, "agent", at.store!.id);
+          apply(w => addressFix(w, label, value, "agent", at.store!.id).ws);
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = addressSaid(r), names = (ls: typeof r.lines) => [...new Set(ls.map(l => l.name.en))];
+          return { also_on_store: at.store!.name.en, address: at.value, ...(r.lines.length ? { store_applications_changed: names(r.lines) } : {}), ...(r.amend.length ? { needs_amendment: names(r.amend) } : {}), ...(r.held.length ? { waiting_for_approval_with_old_address: names(r.held) } : {}), ...(said ? { say: said[lang] } : {}) };
+        };
+        if (several && at.kind === "same") { mark(); return { ok: true, unchanged: true, on_store: at.store!.name.en, note: "That store already has it; nothing to change." }; }
+        if (oneOf && !x.asked) { S("weaving", L(`Updating ${oneOf.name.en}`, `更新${oneOf.name.zh}`)); const r = fixNow(); mark(); return { ok: true, ...r }; }
         // from outside the app a business fact never saves directly: an owner confirms it in the app first
         if (x.asked) {
           if (existing && existing.value.en === value) { mark(); return { ok: true, unchanged: true, note: "That's already the value on file; nothing to change." }; }
-          const lab = existing?.label ?? same(label), was = existing?.value.en;
-          const change: Change = { op: "set_fact", label: lab, value, group: existing?.group ?? group, ...(was ? { was } : {}), via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
+          const lab = existing?.label ?? same(label), was = oneOf ? oneOf.address : existing?.value.en;
+          const change: Change = { op: "set_fact", label: lab, value, group: existing?.group ?? group, ...(was ? { was } : {}), ...(oneOf ? { store: oneOf.id } : {}), via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
           return proposeChange(change,
-            existing ? L(`Change the business's ${lower(lab.en)}`, `更改企业的${lab.zh}`) : L(`Add the business's ${lower(lab.en)}`, `添加企业的${lab.zh}`),
-            [existing ? L(`Change ${lower(lab.en)} in Context from "${was}" to "${value}"`, `将资料中的${lab.zh}从“${was}”改为“${value}”`) : L(`Add ${lower(lab.en)} "${value}" to Context`, `在资料中添加${lab.zh}“${value}”`),
+            oneOf ? L(`Change ${oneOf.name.en}'s address`, `更改${oneOf.name.zh}的地址`) : existing ? L(`Change the business's ${lower(lab.en)}`, `更改企业的${lab.zh}`) : L(`Add the business's ${lower(lab.en)}`, `添加企业的${lab.zh}`),
+            oneOf ? [L(`Change the store's address from "${was}" to "${at.value}"`, `将门店地址从“${was}”改为“${at.value}”`), L("That store's open applications take it too; your other stores keep theirs", "该门店未提交的申请会同步更新；其他门店不变")] : [existing ? L(`Change ${lower(lab.en)} in Context from "${was}" to "${value}"`, `将资料中的${lab.zh}从“${was}”改为“${value}”`) : L(`Add ${lower(lab.en)} "${value}" to Context`, `在资料中添加${lab.zh}“${value}”`),
               L("Every application fills from it after that", "之后每份申请都按它填写")],
             [{ id: "was", label: L("Now", "当前"), value: was ?? "" }, { id: "new", label: L("Change to", "改为"), value }],
-            c => c.op === "set_fact" && c.label.en.toLowerCase() === lab.en.toLowerCase() && c.value === value);
+            c => c.op === "set_fact" && c.store === oneOf?.id && c.label.en.toLowerCase() === lab.en.toLowerCase() && c.value === value);
         }
         S("weaving", L(`Committing to memory: ${label}`, `存入记忆：${label}`));
         const text = same(`${label}: ${value}`);
@@ -1816,9 +1887,24 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         apply(w => audit("agent", L("Committed to memory", "存入记忆"), L("Context", "资料"), text)(feedFact(existing?.value.en, value)(setFact({ id: existing?.id ?? freshId(w, "f-x"), group: existing?.group ?? group, label: existing?.label ?? same(label), value: same(value), source: L("You told me", "您告诉我的") })(w))));
         for (const id of fed) made.apps.add(id);
         made.memory.push(text);
+        // A phone or hours saved as a fact reaches the store too (docs/AUTONOMY.md item 81, 2026-12-20): with one store,
+        // through contactSet, so the store and every open line that held its old one carry it; with several and none named,
+        // she asks which.
+        const toStore = (() => {
+          if (at.kind === "fix") return fixNow();
+          if (at.kind === "other") return { store_unchanged: "No store's address changed. If a store is now at this address, call update_store with that store, the street address, the city and the state (or the country abroad)." };
+          const now = get(), r = factToStore(now, label, value, "agent");
+          // a phone or hours whose label names nobody's store here (the landlord's, a contractor's) stays a fact
+          if (!r.what) return onStore.other ? { store_unchanged: `"${label}" isn't one of the business's stores by its name or address, so no store's ${factContactWhat(label)} changed. If it is a store's own, call update_store with that store.` } : {};
+          if (r.stores.length) return { stores_not_changed: r.stores.map(n => n.en), ask: `The business has more than one store, so no store's ${r.what} changed. If this conversation already says which store it is, call remember again with its store_id; otherwise ask the person which, in one question.` };
+          if (r.ws !== now) apply(w => factToStore(w, label, value, "agent").ws);
+          for (const l of r.lines) made.apps.add(l.application);
+          const said = contactSaid(r.what, r.lines);
+          return { also_on_store: r.store!.name.en, ...(r.lines.length ? { store_applications_changed: [...new Set(r.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
+        })();
         const seated = seatsNow();
         mark();
-        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...seated };
+        return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...toStore, ...seated };
       },
     },
     ...(x.svc?.network ? [{
@@ -2162,16 +2248,56 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "add_store",
-      description: "Add a store (location) to the workspace so Placetta tracks its licenses and, once open, its daily readiness. If a store is already at that address, returns it instead of adding a second.",
+      description: "Add a store (location) to the workspace so Placetta tracks its licenses and, once open, its daily readiness. Give its phone and opening hours in the same call when the person says them ('add our Astoria store, (718) 555-0199, open 11 to 10'): they go on the store, and every form made for it takes them. Give seats too when they say how many it holds ('it seats 60'): the store keeps them, and when that reaches the city's count the place of assembly permit is added to its plan in the same call. If a store is already at that address, returns it instead of adding a second (with the phone, hours or seats given, set on it as update_store would).",
       inputSchema: { type: "object", properties: {
         name: { type: "string", description: "Short name, e.g. 'Flushing, Main St'" }, address: { type: "string" },
         city: { type: "string" }, state: { type: "string", description: "US state: two-letter code or name. Leave out abroad" },
         country: { type: "string", description: "Outside the US: the country, e.g. 'China', 'United Kingdom'" },
         stage: { type: "string", enum: ["opening", "open"] }, planned_open: { type: "string", description: "YYYY-MM-DD" },
+        phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0199'. Only when they said it" },
+        hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Daily 11:00-22:00'. Only when they said them" },
+        seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says ('it seats 60'). Never a guess" },
+        from: { type: "string", enum: [...STORE_APPS], description: "Only when adding a location a connected app proposed (connected_locations' proposals): the app its address, phone and hours came from, as the proposal gives it. The store then shows them as that app's, not the person's" },
       }, required: ["name", "city"] },
       execute(i) {
         const city = cityName(str(i.city, 60)), name = str(i.name, 80) || city;
         if (!city) throw new Error("city is required");
+        // A new store's phone and hours in the same breath (docs/AUTONOMY.md item 80, 2026-12-20): before, add_store took
+        // neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call or the number waited for a
+        // form to ask. Checked before anything is added, then set through contactSet as the owner's words (no app beside
+        // them), so the forms made for the store take them from Stores (storeLines).
+        // A location a connected app proposed (item 83, 2026-12-20): its phone and hours come with the app's name, so the
+        // store's page says "From Square" from its first moment. An app's value that isn't a phone or hours is left out
+        // rather than stopping the store, and on a store already there the app's value only fills what's empty: a record
+        // is never overwritten on an app's say-so (src/connectorFacts.ts).
+        // Seats with the store (item 84, 2026-12-20): before, "add our Astoria store, it seats 60" took add_store and then
+        // update_store seats, and the place of assembly permit waited on the second call (or the next run). Checked with the
+        // same rule as update_store before anything is added; the step lands through seatsNow, fail closed as always.
+        const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
+        if (i.seats !== undefined && i.seats !== null && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more, as the person or a floor plan said. Nothing was added.");
+        const app = i.from === undefined || i.from === null || str(i.from) === "" ? undefined : STORE_APPS.find(a => a.toLowerCase() === str(i.from, 60).toLowerCase());
+        if (i.from !== undefined && i.from !== null && str(i.from) !== "" && !app) throw new Error(`from is the connected app a proposal names: ${STORE_APPS.join(", ")}. Leave it out when the person said the phone or hours. Nothing was added.`);
+        const leftOut: string[] = [];
+        const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null && String(i[k]).trim() !== "").flatMap(k => {
+          const v = contactClean(k, typeof i[k] === "string" ? (i[k] as string) : String(i[k]));
+          if (v === null && app) { leftOut.push(k); return []; }
+          if (v === null) throw new Error(k === "phone" ? "phone must be a phone number with 7 digits or more, as the person gave it. Nothing was added." : "hours must be one line, up to 300 characters. Nothing was added.");
+          return [[k, v] as const];
+        });
+        const contactOn = (storeId: string) => {
+          const out: { phone?: string; hours?: string } = {};
+          for (const [k, v] of contact) {
+            const now = get(), had = (now.stores ?? []).find(s => s.id === storeId)?.[k];
+            if (app && had?.trim()) continue;
+            const r = contactSet(now, storeId, k, v, "agent");
+            if (!r.ok) continue;
+            if (r.ws !== now) apply(w => contactSet(w, storeId, k, v, "agent").ws);
+            if (app) { const fromKey = k === "phone" ? "phoneFrom" : "hoursFrom"; apply(w => ({ ...w, stores: (w.stores ?? []).map(s => (s.id === storeId ? { ...s, [fromKey]: app } : s)) })); }
+            out[k] = v;
+          }
+          return out;
+        };
+        const fromApp = app ? { from: app, ...(leftOut.length ? { left_out: `${app}'s ${leftOut.join(" and ")} didn't read as ${leftOut.length > 1 ? "a store's phone and hours" : leftOut[0] === "phone" ? "a phone number" : "opening hours"}, so ${leftOut.length > 1 ? "they weren't" : "it wasn't"} put on the store.` } : {}) } : {};
         const ctry = str(i.country, 60), land = ctry ? COUNTRIES.find(c => c.code === ctry.toUpperCase() || c.names.test(ctry)) : undefined;
         if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
         const abroad = !!land && land.code !== "US";
@@ -2192,7 +2318,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const ABBR: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", suite: "ste", drive: "dr", lane: "ln", parkway: "pkwy", highway: "hwy", court: "ct", place: "pl", square: "sq" };
         const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b[a-z]+\b/g, m => ABBR[m] ?? m).trim();
         const twin = (get().stores ?? []).find(s => norm(s.address) === norm(address) || (s.name.en.toLowerCase() === name.toLowerCase() && s.address.toLowerCase().includes(city.toLowerCase())));
-        if (twin) { mark(); return { store_id: twin.id, already_there: true }; }
+        if (twin) {
+          const c = contactOn(twin.id);
+          if (seats !== undefined && twin.seats !== seats)
+            apply(w => audit("agent", L("Updated a store", "更新门店"), twin.name, same(`${seats} seats`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === twin.id ? { ...x, seats } : x)) }));
+          const seated = seats !== undefined ? seatsNow() : {};
+          mark(); return { store_id: twin.id, already_there: true, ...c, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp };
+        }
         const nyc = st === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);
         const id = freshId(get(), slug(name));
         S("connecting", L(`Adding ${name}`, `添加${name}`));
@@ -2200,17 +2332,19 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const county = abroad ? { en: land!.en, zh: land!.zh } : countyOf(city, st);
         apply(w => audit("agent", L("Added a store", "添加门店"), same(name), same(address))({
           ...w, stores: [...(w.stores ?? []), { id, name: same(name), address, stage: i.stage === "open" ? "open" : "opening", plannedOpen: planned,
-            rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] }],
+            ...(seats !== undefined ? { seats } : {}), rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], ...(app && street ? { addressFrom: app } : {}) }],
           locations: w.locations.some(l => l.name.en.toLowerCase() === city.toLowerCase()) ? w.locations : [...w.locations, { id: slug(city), name: same(city), county, state: "active" }],
         }));
+        const contacted = contactOn(id);
+        const seated = seats !== undefined ? seatsNow() : {};
         mark();
-        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: "Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one." };
+        return { store_id: id, address, county: county.en, nyc_rules: nyc, ...contacted, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp, ...(planned && planned < daysFromNow(0) && i.stage !== "open" ? { note: "That opening date has passed. Ask whether it's open already or the date moved." } : {}), next: `Map its permits: find_official_forms for this place, then prepare_application with this store_id for each city and county one${"added_to_plan" in seated ? " (the place of assembly permit in added_to_plan is already a step: don't prepare it again)" : ""}.` };
       },
     },
     {
       name: "update_store",
-      description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, reason: { type: "string" } }, required: ["store_id"] },
+      description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: ["store_id"] },
       execute(i) {
         const st = findStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
@@ -2218,6 +2352,28 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
         const seats = typeof i.seats === "number" && Number.isInteger(i.seats) && i.seats > 0 && i.seats < 100000 ? i.seats : undefined;
         if (i.seats !== undefined && seats === undefined) throw new Error("seats must be a whole number of people, 1 or more");
+        // A phone or hours said in the chat (docs/AUTONOMY.md item 78, 2026-12-19): the same correction as the store's
+        // page, through contactSet, so it lands on the store and every open line that held the old one in one call.
+        const contact = (["phone", "hours"] as ContactWhat[]).filter(k => i[k] !== undefined && i[k] !== null).map(k => {
+          const v = contactClean(k, typeof i[k] === "string" ? (i[k] as string) : String(i[k]));
+          if (v === null) throw new Error(k === "phone" ? "phone must be a phone number with 7 digits or more, as the person gave it" : "hours must be one line, up to 300 characters");
+          return [k, v] as const;
+        });
+        const contactNow = () => {
+          if (!contact.length) return {};
+          const out: { phone?: string; hours?: string; applications_changed: string[]; say?: string } = { applications_changed: [] };
+          const said: string[] = [];
+          for (const [k, v] of contact) {
+            const now = get(), r = contactSet(now, st.id, k, v, "agent");
+            if (!r.ok) continue;
+            if (r.ws !== now) apply(w => contactSet(w, st.id, k, v, "agent").ws);
+            out[k] = v || "(cleared)";
+            for (const l of r.lines) if (!out.applications_changed.includes(l.name.en)) out.applications_changed.push(l.name.en);
+            const s1 = contactSaid(k, r.lines); if (s1) said.push(s1[lang]);
+          }
+          if (said.length) out.say = said.join(" ");
+          return out;
+        };
         // A move abroad (2026-12-04): nine calls in production were refused with "state must be a US state" for Buenos
         // Aires, Lima, São Paulo and Santiago, because a move could only name a US state. It names the country now, the
         // way add_store does.
@@ -2225,29 +2381,36 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
         const abroad = !!land && land.code !== "US";
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
+        if (city && contact.length) throw new Error("A move waits for the person to confirm, and a phone or hours change at once: move the store first, then give its phone or hours in their own update_store call.");
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");
+        // the address an app writes differently for the same place, answered in the chat instead of on the page (item 82)
+        if (i.app_address !== undefined && i.app_address !== null) {
+          const choice = str(i.app_address);
+          if (choice !== "use" && choice !== "keep") throw new Error("app_address is 'use' or 'keep'.");
+          if (city) throw new Error("app_address settles the app's spelling of the same place; a move is its own update_store call.");
+          if (!st.addressApp) throw new Error("No address from a connected app is waiting on this store's page. To correct the street address, give it with the city and state.");
+          const r = addressAnswer(get(), st.id, choice);
+          if (!r.ok) throw new Error("Nothing waits on this store's address.");
+          apply(w => addressAnswer(w, st.id, choice).ws);
+          const said = addressSaid(r);
+          mark();
+          return { ok: true, changed_now: true, address: choice === "use" ? r.ws.stores!.find(x => x.id === st.id)!.address : st.address, applications_changed: [...new Set(r.lines.map(l => l.name.en))],
+            ...(r.amend.length ? { needs_amendment: [...new Set(r.amend.map(l => l.name.en))] } : {}), ...(r.held.length ? { waiting_for_approval_with_old_address: [...new Set(r.held.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
+        }
         if (!city) {
-          if (!str(i.name) && !planned && seats === undefined) throw new Error("Nothing to change: give a new name, planned_open, seats, or a new city and state.");
+          if (!str(i.name) && !planned && seats === undefined && !contact.length) throw new Error("Nothing to change: give a new name, planned_open, seats, phone, hours, or a new city and state.");
           S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
-          apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
+          const contacted = contactNow();
+          if (str(i.name) || planned || seats !== undefined)
+            apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
           const seated = seatsNow();
-          mark(); return { ok: true, changed_now: true, ...seated };
+          const both = [(contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
+          mark(); return { ok: true, changed_now: true, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}) };
         }
         if (!abroad && !state) throw new Error(`For a US move, state must be a two-letter code, with the new city (got "${str(i.state, 40)}"). For a move outside the US, pass country (its English name, e.g. 'Argentina') with the city and leave state out.`);
         const place = abroad ? land!.en : state;
         const to = [str(i.address, 120), city, place].filter(Boolean).join(", ");
-        const twin = pendingChange(c => c.op === "move_store" && c.store === st.id);
-        if (twin) { made.approvals.push(twin.id); mark(); return { confirmation_requested: true, approval_id: twin.id, note: "A move for this store is already waiting for the person to confirm." }; }
-        const change: Change = { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), planned_open: planned };
-        const id = freshId(get(), "ap-chg");
-        S("composing", L(`Asking you to confirm moving ${st.name[lang]}`, `请您确认迁移${st.name[lang]}`));
-        apply(w => audit("agent", L("Asked to confirm a change", "请求确认更改"), st.name, same(to))(addApproval({
-          id, kind: "change", change, title: L(`Move ${st.name.en} to ${city}, ${place}`, `将${st.name.zh}迁至${city}, ${abroad ? land!.zh : state}`), action: B("Confirm the move", "确认迁移"),
-          does: [L(`Change the store's location from ${st.address} to ${to}`, `将门店地址从 ${st.address} 改为 ${to}`), L("Set aside the old city's local permits that aren't approved yet", "暂停旧城市尚未获批的地方许可"), L(`Map the permits ${city} needs`, `梳理${city}所需的许可`)],
-          data: [{ id: "from", label: L("From", "原地址"), value: st.address }, { id: "to", label: L("To", "新地址"), value: to }, ...(str(i.reason) ? [{ id: "why", label: L("Why", "原因"), value: str(i.reason, 200) }] : [])],
-        })(w)));
-        made.approvals.push(id); mark();
-        return { confirmation_requested: true, approval_id: id, note: "Nothing changes until the person confirms in the app." };
+        return askMove(st, { op: "move_store", store: st.id, name: str(i.name, 80) || undefined, address: str(i.address, 120) || undefined, city, state: abroad ? "" : state, ...(abroad ? { country: { en: land!.en, zh: land!.zh } } : {}), planned_open: planned }, to, str(i.reason, 200));
       },
     },
     {
@@ -4022,7 +4185,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const facts = placeFacts(get(), clean);
           // what fills an empty place goes there now, no question (the store's phone and hours, the empty lines that ask
           // for them); what disagrees with the record, or a location that's no store yet, is still asked
-          const { filled } = placeFills(get(), facts);
+          const { filled, shown: waiting } = placeFills(get(), facts);
+          // what an app says differently goes on the store's page with Use this and Keep, not into the chat (item 79)
+          if (!filled.length && waiting.length) { apply(w => placeFills(w, placeFacts(w, clean)).ws); mark(); }
           if (filled.length) {
             apply(w => { const f = placeFills(w, placeFacts(w, clean)); return audit("agent", L(`Filled ${f.filled.length} from ${[...new Set(f.filled.map(x => x.source))].join(", ")}`, `从 ${[...new Set(f.filled.map(x => x.source))].join("、")} 填写 ${f.filled.length} 项`), L("Stores", "门店"), same(fillWords(f.filled)))(f.ws); });
             for (const a of get().apps) if (filled.some(x => x.application === a.name.en)) made.apps.add(a.id);
@@ -4031,7 +4196,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           // live music the app lists for an opening store: the city's entertainment permit is a step of its plan (src/plan/showsStep.ts)
           const shown = showsApplied(get(), daysFromNow(0)).added;
           if (shown.length) { apply(w => showsApplied(w, daysFromNow(0)).ws); for (const a of shown) made.apps.add(a.app); }
-          const lines = factLines(facts);
+          const lines = factLines(facts, get());
           const done = { ...(filled.length ? { filled: [fillWords(filled)] } : {}),
             ...(shown.length ? { added_to_plan: shown.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, why: a.why[lang] })), say: "Tell the person in one sentence that this step was added to the plan and why (the app lists live music, with the agency's words). Nothing was filed." } : {}) };
           return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),
