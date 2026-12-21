@@ -104,6 +104,7 @@ import { TrustSync } from "./TrustShare";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
 import { placesDue, placesOnto } from "./placesOnConnect";
+import { placesWaiting } from "./connectorFacts";
 import type { PlaceRecord } from "./connectorFacts";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
@@ -438,7 +439,10 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
       }
       if (!read.length || serverRun.current) return;
+      // locations that are no store here yet wait on Stores (src/FoundPlaces.tsx): said once, when they're found
+      const n = placesWaiting(placesOnto(wsRef.current, got, read, nowIso()).ws).length;
       setWs(w => placesOnto(w, got, read, nowIso()).ws);
+      if (n > placesWaiting(wsRef.current).length) say(lang === "zh" ? `找到 ${n} 个尚未添加的地点，已放在“门店”页。` : `Found ${n === 1 ? "a location" : `${n} locations`} you haven't added. ${n === 1 ? "It's" : "They're"} on Stores.`);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cloud, integrations, placesKey]);

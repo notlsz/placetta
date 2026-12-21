@@ -9,6 +9,7 @@
    A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
+import { PLACE_APPS, placesDue, placesOnto } from "../src/placesOnConnect";
 import { confirmFact, factToStore, lineAnswer } from "../src/storeContact";
 import { autopilotCheck } from "../src/autopilot";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
@@ -5991,6 +5992,20 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     const r = run(l, s, f, z), want = `1 N First St, San Jose, CA${z ? ` ${z}` : ""}`;
     const follows = (l === "federal" || l === "state") && ["draft", "needs", "todo", "waiting"].includes(s) && /^(Business|Premises)/.test(f);
     return (r.store === want && r.line === (follows ? want : OLD)) || `${l} ${s} ${f}: ${r.line}; store ${r.store}`;
+  });
+}
+
+/* 2026-12-21: the list of what was read is cut short, so it's read again at every load. The marks of the apps already
+   read were kept to the last 200, one per app and store, so a chain past that had its Square or Google read each time
+   the app opened. Once read, no app is due for any number of stores, and the marks of stores that are gone go. */
+{
+  const store = (i: number) => ({ id: "s" + i, name: { en: "S" + i, zh: "S" + i }, address: `${i + 1} Main St, Austin, TX 78701`, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] });
+  const cases = [0, 1, 2, 67, 100, 199, 200, 201, 500].flatMap(n => [1, 2, 3, 4, 5].map(k => [n, k] as const));
+  forEvery("apps read for a business's locations: none is due again, at any number of stores", cases, ([n, k]) => {
+    const kinds = [...PLACE_APPS].slice(0, k);
+    const w = { apps: [], audit: [], facts: [], locations: [], deadlines: [], business: { en: "Tea", zh: "茶" }, stores: Array.from({ length: n }, (_, i) => store(i)), meta: { placesRead: ["square:gone"] } };
+    const y = placesOnto(w as never, [], kinds, "2026-12-21T12:00:00Z").ws, due = placesDue(y, kinds);
+    return (!due.length && !(y.meta?.placesRead ?? []).includes("square:gone")) || `${n} stores, ${k} apps: due again ${due.join(", ")}; ${(y.meta?.placesRead ?? []).length} marks`;
   });
 }
 

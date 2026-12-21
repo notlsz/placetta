@@ -14304,3 +14304,11 @@ or push.sh; "Deploy site" is the Vercel hook, unset, so its success meant nothin
 test:seo` "the build stays under the host's 20,000 files" fails with room to spare.
 Rule: a push isn't shipped until the live site serves it. After a push, fetch a file the push added before saying it's
 live; and when the test above fails, cut files or move to a host plan with a higher cap, never add past it.
+## 2026-12-21: a chain's apps were read again at every load
+What was wrong: the app reads each connected location app once per store and keeps a mark for each ("square:<store>"),
+and the list was cut to its last 200. Past that (67 stores with three apps, 200 with one) the first marks fell off, so
+those stores counted as never read and Square or Google was read again every time the app opened. Found while building
+AUTONOMY item 89. No filing or fact was touched by it, and no production row was checked here.
+Why: the cut kept the saved workspace small, and nobody asked what a missing mark means: do it again.
+Rule: a list that says what was already done is never cut by length. It is kept to what still exists (the stores there
+are now), which bounds it by itself (`placesOnto`, src/placesOnConnect.ts).

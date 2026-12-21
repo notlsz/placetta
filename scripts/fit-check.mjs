@@ -877,6 +877,10 @@ const STATES = [
   { name: "tasks-suggested", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(2)"))) return false; await click(p, ".tk-idea .tk-main"); return true; } },
   { name: "tasks-scheduled", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-views button:nth-child(3)"))) return false; await click(p, ".tk-routine .tk-main"); return true; } },
   { name: "tasks-search", go: async p => { await open(p, "odelia/work"); if (!(await click(p, ".tk-tools > button.tk-ic"))) return false; await p.locator(".tk-add.find input").fill("plan").catch(() => {}); await settle(p); return true; } },
+  // locations a connected app has that aren't stores yet (docs/AUTONOMY.md item 89), waiting, then two answered; the
+  // sample has none unless its meta.placesFound is given some, so these are skipped there
+  { name: "stores-found", go: async p => { await open(p, "stores"); return (await p.locator(".found-row").count()) > 0; } },
+  { name: "stores-found-answered", go: async p => { await open(p, "stores"); if (!(await click(p, ".found-act .pill"))) return false; await click(p, ".found-no"); return true; } },
   { name: "store-detail", go: async p => { await open(p, "stores"); return click(p, "button.store-row"); } },
   // the store's seats corrected in place (docs/AUTONOMY.md item 36): the line under the address opens to one field
   { name: "store-detail-seats", go: async p => { await open(p, "stores"); if (!(await click(p, "button.store-row"))) return false; return click(p, ".sd-seats .lnk"); } },

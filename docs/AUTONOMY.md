@@ -302,10 +302,9 @@ item in a row on one axis, one focus per screen).
     named license's agency page that day for how a change of address is made (an amendment form, a portal's change
     screen, a letter), and when the library has that form, prepare it as a draft for the owner's approval, with the
     agency's sentence; never file it.
-89. A first store from the app: placesDue (src/placesOnConnect.ts) reads nothing while the workspace has no store, so a
-    business that connects Square or Google Business Profile before adding one waits until someone asks Odelia. Read
-    the locations once on connect when there is none, and put each up as one proposal on Stores (the add_store input
-    item 83 builds, From the app), one tap to add, never added by itself.
+89. (Done 2026-12-21 13:00 UTC: a location Square, Google Business Profile, Clover, Shopify or Toast has and Placetta
+    doesn't is a row on Stores, with It's open, Opening soon and Not a store, read on connect even with no store yet
+    (src/placesFound.ts, src/FoundPlaces.tsx); Odelia no longer asks about it in the chat. Remainder, now items 97 to 99.)
 90. Seats for the stores replicate_store opens: its one form asks each new location's address, square footage and
     opening date, never how many it holds, so a copied restaurant in New York City or San Francisco gets its place of
     assembly permit only when someone says the count later. Ask for seats on the same form (optional), put them on each
@@ -331,6 +330,17 @@ item in a row on one axis, one focus per screen).
 96. A premises line that holds more than the address ("Establishment name, street address, city + zip, phone"): it is shown
     with Keep only, and an empty one is no longer filled with the address alone, so both are still typed. Put each part
     from the record (the store's name, address and phone) in the order the line asks, only when every part is on file.
+97. A location opened after the read: each app is read once, and again only when a store is added, so a fourth Square
+    location made next spring waits until someone asks. Read the connected apps' locations again once a week with the
+    team read (monitor team.ts, integrations team_read is the pattern: owner-connected only), put what's new on Stores
+    through withFound (src/placesFound.ts), and say it in one quiet line in the timeline.
+98. A location the app marks closed: Square's Location has a status and Google's openInfo says a place closed for good,
+    and neither is read (supabase/functions/integrations/places.ts), so a closed shop is a row to answer Not a store. Read
+    each field on its own docs that day, leave out what the app says is closed, and when a store Placetta tracks is
+    marked closed there, raise it on the store's page (its renewals may no longer be needed), never closing it alone.
+99. An open store's licenses: It's open adds the store with no license on file, and its page asks for each. When the
+    store is open, look in Documents and the connected drive and mailbox for its licenses by its address (the inbox
+    sweep's own read, integrations inbox_docs.ts) and put each on the store with its expiry, saying what wasn't found.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -488,6 +498,25 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-21 13:00 UTC (Dec 21 8am, Eastern), autonomy builder: a business's first store comes from the app it connected
+  (item 89; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the
+  founder, a key or a page that opens; 88, the amendment itself, stays open: it needs each agency's own page and a form
+  the library doesn't hold yet, and nyc.gov answered the reader 403). Before, connecting Square or Google Business
+  Profile with no store read nothing: the owner told Odelia the name, address, phone and hours of each store (1 request
+  and up to 5 details typed a store), and with stores a location she found was a question in the chat. Now each location
+  waits on Stores with It's open, Opening soon and Not a store (0 typed, 0 questions, 1 tap a store), with the app's
+  address, phone and hours and its name beside them; when the last is settled she maps the permits of those opening in
+  one job. Nothing is added by itself, one said not to be a store is never raised by any app, and a location with no
+  street, or whose words read as instructions, is left off. add_store and the tap make a store through one function
+  (src/newStore.ts). Fixed on the way: a chain past 200 marks had its apps read again at every load (lesson added), and
+  a third store stood alone on half a line on Stores. Tests: 21 in connector-facts-test.ts, 3 in agent-test.ts and 1
+  property (45 cases) in test:lessons. Stores measured at 375, 414, 768, 1024, 1280 and 1440 on copies of the sample
+  given locations, tapped through to the job starting: the rows and their answers have 0 offenders. Two reports are left on
+  a phone or tablet, neither from the rows: the map zoomed to one city is clipped by its frame, as it is drawn, and the
+  short notice after a tap floats over the page for a moment, as every notice does. test:ci-local green but
+  test:extension (this machine's worker/filer has no Playwright; untouched). No agency fact stated. Score 9.5: a
+  connected account fills the list and the person only confirms, as Sierra's and Lindy's setup does; a location opened
+  later waits for item 97; added items 97 to 99.
 - 2026-12-21 09:00 UTC (Dec 21 4am, Eastern), autonomy builder: a form that names another address than its store's is
   settled on the form in one tap (item 87; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17
   and 76 still wait on the founder, a key or a page that opens). Before, each read of a connected app asked in the chat

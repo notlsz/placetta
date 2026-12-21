@@ -1549,6 +1549,14 @@ async function placesAndCompany() {
   eq([f2.find(f => f.id === "biz-phone")!.value, f2.find(f => f.id === "biz-hours")!.value], ["+1 718-555-0100", "MONDAY 09:00-21:00"], "and on the store's empty phone and hours lines");
   ok(!((l2.parsed?.proposals ?? []) as { tool: string }[]).some(p => p.tool === "remember") && /phone \+1 718-555-0100/.test(String((l2.parsed?.filled as string[])?.[0])), "with nothing left to propose about them: Odelia is told what was filled", l2.parsed);
   ok(r2.w.audit.some(x => /^Filled 4 from Google Business Profile/.test(x.action.en)), "and the timeline says so", r2.w.audit.slice(0, 3).map(x => x.action.en));
+  // a location that's no store yet waits on Stores, not in the chat (item 89); one the owner said isn't a store is gone
+  const r3 = await agent({ ws: workspace({ stores: [], apps: [] }), svc, prompt: "Read our locations", script: [() => ask(["connected_locations", { source: "gbp" }]), () => say("One is waiting on Stores.")] });
+  const l3 = callNamed(r3, "connected_locations")[0], said3 = ((l3.parsed?.for_licenses ?? []) as string[]).join(" ");
+  eq([r3.w.meta?.placesFound?.map(p => [p.name, p.source]), r3.w.stores], [[["Golden Ox Tea Flushing", "Google Business Profile"]], []], "a location that's no store yet is put on Stores, and nothing is added");
+  ok(/already on Stores/.test(said3) && !/Offer to add/.test(said3) && (l3.parsed?.proposals as unknown[]).length === 1, "and she's told not to ask, with the input ready if they say yes", l3.parsed);
+  const r4 = await agent({ ws: workspace({ stores: [], apps: [], meta: { placesNot: ["136-20 Roosevelt Avenue, Flushing, NY 11354"] } }), svc, prompt: "Read our locations", script: [() => ask(["connected_locations", { source: "gbp" }]), () => say("Nothing new.")] });
+  const l4 = callNamed(r4, "connected_locations")[0];
+  ok(l4.ok && !/Roosevelt/.test(JSON.stringify([l4.parsed?.for_licenses, l4.parsed?.proposals])), "one the owner said isn't a store is neither asked about nor proposed", l4.parsed);
   // Toast keeps locations too now (places.ts toastInfoPlace), so "no location app" is an account with Toast off as well
   const none = await agent({ ws: workspace(), svc: { ...account().svc, connected: () => ["gmail", "gcal", "gdrive", "quickbooks"] }, prompt: "Add our stores from Clover", script: [() => ask(["connected_locations", {}]), () => say("Clover isn't connected.")] });
   ok(!callNamed(none, "connected_locations")[0].ok && /isn't connected/.test(callNamed(none, "connected_locations")[0].out), "without a location app it says to connect one in Settings");

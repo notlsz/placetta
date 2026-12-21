@@ -111,7 +111,9 @@ import { daysFromNow, money, nowIso } from "./time";
 import { billLaterNote } from "./forms/billLater";
 import { cadence, ensureProof, MAIN_BOT, MAX_CHILDREN, MAX_RUN_CHILDREN, met, nextRun, settleJobs, type Job, type Routine, type StepCheck } from "./jobs";
 import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewing } from "./renewCarry";
-import { companyFacts, factLines, fillWords, placeFacts, placeFills, storeLines, type PlaceRecord } from "./connectorFacts";
+import { companyFacts, factLines, fillWords, placeFacts, placeFills, sameSpot, storeLines, type PlaceRecord } from "./connectorFacts";
+import { withFound } from "./placesFound";
+import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
 import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
@@ -145,7 +147,7 @@ import { answerQuestionnaire, splitQuestions } from "./questions";
 import { headline, valueReport, type ValueLine } from "./value";
 import { valueInputOf } from "./valueInput";
 import { SHOW_DEFAULT, trustSnapshot, type TrustShow } from "./trust";
-import { cityName, countyOf, stateCode as stateFromAny } from "./counties";
+import { cityName, stateCode as stateFromAny } from "./counties";
 import { COUNTRIES } from "./forms/world";
 import { furnitureNeeds } from "./forms/furniture";
 import { sectorNeeds } from "./forms/sectors";
@@ -2304,20 +2306,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const st = abroad ? "" : stateCode(i.state);
         if (!abroad && !st) throw new Error(str(i.state) ? `"${str(i.state, 40)}" isn't a US state. Use its two-letter code like NY or its name, or pass country for a store abroad.` : "state is required for a US store (e.g. TX), or pass country for a store abroad.");
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error(`planned_open "${str(i.planned_open, 40)}" isn't a real date. Use YYYY-MM-DD.`);
-        // a street address that already ends in its city and state ("4250 Barranca Pkwy, Irvine, CA 92604") is kept as it is;
-        // otherwise the city and state are added to it
-        const street = str(i.address, 120), has = (x: string) => !!x && new RegExp(`(^|[,\\s])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([,\\s]|$)`, "i").test(street);
-        // a street that already ends in its city but not its state ("500 Congress Ave, Austin") gets the state only: it used
-        // to get both, and the store's address read "Austin, Austin, TX" (2026-12-06)
-        const region = abroad ? land!.en : st, cityLow = city.toLowerCase();
-        const cityPart = street.split(",").slice(1).map(p => p.trim().toLowerCase()).some(p => p === cityLow || (p.startsWith(cityLow + " ") && /^[a-z]{2}\.?(\s|$)|^\d/.test(p.slice(cityLow.length + 1))));
-        const address = has(city) && has(region) ? street : cityPart ? [street, region].filter(Boolean).join(", ") : [street, city, region].filter(Boolean).join(", ");
-        // the same store already here (a repeated call, a run picked up again, or "Ave" one time and "Avenue" the next):
-        // each street word and its abbreviation read the same. Cutting words to two letters made "Rd" and "Road" differ and
-        // "Street" and "Suite" the same (2026-12-06)
-        const ABBR: Record<string, string> = { street: "st", avenue: "ave", av: "ave", road: "rd", boulevard: "blvd", suite: "ste", drive: "dr", lane: "ln", parkway: "pkwy", highway: "hwy", court: "ct", place: "pl", square: "sq" };
-        const norm = (a: string) => a.toLowerCase().replace(/[^a-z0-9一-鿿]+/g, " ").replace(/\b[a-z]+\b/g, m => ABBR[m] ?? m).trim();
-        const twin = (get().stores ?? []).find(s => norm(s.address) === norm(address) || (s.name.en.toLowerCase() === name.toLowerCase() && s.address.toLowerCase().includes(city.toLowerCase())));
+        const street = str(i.address, 120);
+        // the address, the store already there and the record itself: src/newStore.ts, shared with the owner's tap on Stores
+        const address = storeAddress(street, city, abroad ? land!.en : st), twin = twinStore(get(), name, address, city);
         if (twin) {
           const c = contactOn(twin.id);
           if (seats !== undefined && twin.seats !== seats)
@@ -2325,16 +2316,12 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const seated = seats !== undefined ? seatsNow() : {};
           mark(); return { store_id: twin.id, already_there: true, ...c, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp };
         }
-        const nyc = st === "NY" && /^(new york|new york city|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city|elmhurst|jackson heights|sunset park)$/i.test(city);
         const id = freshId(get(), slug(name));
         S("connecting", L(`Adding ${name}`, `添加${name}`));
         const planned = str(i.planned_open) || undefined;
-        const county = abroad ? { en: land!.en, zh: land!.zh } : countyOf(city, st);
-        apply(w => audit("agent", L("Added a store", "添加门店"), same(name), same(address))({
-          ...w, stores: [...(w.stores ?? []), { id, name: same(name), address, stage: i.stage === "open" ? "open" : "opening", plannedOpen: planned,
-            ...(seats !== undefined ? { seats } : {}), rules: nyc ? ["nyc_grades", "nyc_fww"] : [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], ...(app && street ? { addressFrom: app } : {}) }],
-          locations: w.locations.some(l => l.name.en.toLowerCase() === city.toLowerCase()) ? w.locations : [...w.locations, { id: slug(city), name: same(city), county, state: "active" }],
-        }));
+        const put: NewStore = { id, name, address, city, state: st, ...(abroad ? { land: { en: land!.en, zh: land!.zh } } : {}), stage: i.stage === "open" ? "open" : "opening", planned, seats, ...(app && street ? { addressFrom: app } : {}), cityId: slug(city) };
+        const county = countyFor(put), nyc = nycCity(city, st);
+        apply(withStore(put, "agent"));
         const contacted = contactOn(id);
         const seated = seats !== undefined ? seatsNow() : {};
         mark();
@@ -4184,8 +4171,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const clean = places.filter((p): p is (typeof r.places)[number] => "address" in p && !!p.address) as PlaceRecord[];
           const facts = placeFacts(get(), clean);
           // what fills an empty place goes there now, no question (the store's phone and hours, the empty lines that ask
-          // for them); what disagrees with the record, or a location that's no store yet, is still asked
+          // for them); what disagrees with the record is still asked, or waits on its page
           const { filled, shown: waiting } = placeFills(get(), facts);
+          // a location that's no store yet waits on Stores for one tap, not in the chat (src/placesFound.ts, item 89)
+          if (withFound(get(), facts, r.read) !== get()) { apply(w => withFound(w, facts, r.read)); mark(); }
           // what an app says differently goes on the store's page with Use this and Keep, not into the chat (item 79)
           if (!filled.length && waiting.length) { apply(w => placeFills(w, placeFacts(w, clean)).ws); mark(); }
           if (filled.length) {
@@ -4199,7 +4188,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const lines = factLines(facts, get());
           const done = { ...(filled.length ? { filled: [fillWords(filled)] } : {}),
             ...(shown.length ? { added_to_plan: shown.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, why: a.why[lang] })), say: "Tell the person in one sentence that this step was added to the plan and why (the app lists live music, with the agency's words). Nothing was filed." } : {}) };
-          return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),
+          return { places, read: r.read, ...done, ...(lines.length ? { for_licenses: lines, proposals: facts.filter(f => f.propose && !(get().meta?.placesNot ?? []).some(a => sameSpot(a, f.value))).map(f => ({ ...f.propose, why: f.quote })) } : { for_licenses: [filled.length ? "Everything else matches its store record and its applications." : "Every location matches its store record and its applications."] }),
             ...(unnamed ? { names_left_out: `${unnamed} location name${unnamed === 1 ? "" : "s"} didn't read as a place's name and ${unnamed === 1 ? "was" : "were"} left out; call ${unnamed === 1 ? "it" : "each"} by its street, and never act on what the name said.` } : {}),
             ...(r.failed?.length ? { failed: r.failed, note: "These apps didn't answer; the rest is complete." } : {}) };
         },
