@@ -25821,5 +25821,115 @@
   "found": true,
   "sha256": "9e080caef283252a",
   "context": "sa application review your browser does not support the video tag. about e-visa ministry of foreign affairs of kyrgyzstan has launched e-visa portal to facilitate visa issuance process for genuine travellers. electronic visa application does not require more information than traditional "
+ },
+ {
+  "id": "visa:dz-visa",
+  "read": "https://www.algerianembassy.fi/consular-services/visa-to-algeria/",
+  "quote": "By default, all non-algerians need to apply for a visa to enter Algeria.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "a7cfd76c5d00701e",
+  "context": "ation on how to apply for a visa to algeria. who needs a visa to enter algeria? by default, all non-algerians need to apply for a visa to enter algeria. however, there are exceptions listed below. nationals from the following countr"
+ },
+ {
+  "id": "visa:cm-evisa",
+  "read": "https://www.diplocam.cm/e-visa/",
+  "quote": "Celle-ci court désormais jusqu’à six (06) mois pour le visa court séjour, et douze (12) mois pour le visa long séjour.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "1e88b4440d012c1b",
+  "context": "s, sera dorénavant délivré avec entrées multiples; et sa durée a été prolongée. celle-ci court désormais jusqu'à six (06) mois pour le visa court séjour, et douze (12) mois pour le visa long séjour. 2) les tarifs pour leur part ont été harmonisés et se présentent comme suit: vi"
+ },
+ {
+  "id": "visa:gn-evisa",
+  "read": "https://www.paf.gov.gn/visa",
+  "quote": "Every foreign national who wishes to enter Guinea would need a Visa, except for visa waiver countries.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "78498c2b3abbff0f",
+  "context": "e administration, even in cases where visas are denied. information for visitor every foreign national who wishes to enter guinea would need a visa, except for visa waiver countries. visitor must ensure to meet or possess the following entry requirements stated "
+ },
+ {
+  "id": "visa:ly-evisa",
+  "read": "https://evisa.gov.ly/",
+  "quote": "This is the official portal of the State of Libya for electronic visa applications.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "479f597eccb53d30",
+  "context": " libya e-visa home visa types news faq contact us login welcome to libya e-visa this is the official portal of the state of libya for electronic visa applications. create an account, complete the application form, pay the visa fee online and r"
+ },
+ {
+  "id": "visa:ml-us-visa",
+  "read": "https://maliembassy.us/visas/",
+  "quote": "US Citizens are eligible for up to a (5) years multiple -entry visa.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "ebc7b77d92f217c3",
+  "context": "t for official and diplomatic visas which are free. this fee is not refundable. us citizens are eligible for up to a (5) years multiple -entry visa. diplomatic and international organizations diplomatic and international organiz"
+ },
+ {
+  "id": "visa:mh-visa",
+  "read": "https://www.rmiembassyus.org/consular",
+  "quote": "Citizens from ALL OTHER countries not listed in A or B above must apply for visa PRIOR TO traveling to the Republic.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "8dfd0f6932af99f0",
+  "context": "iver or visa on arrival (c) citizens who must apply for visas prior to arrival: citizens from all other countries not listed in a or b above must apply for visa prior to traveling to the republic. visitors visa (v-1) requires a non-refundable application processing fee of $10"
+ },
+ {
+  "id": "visa:mr-evisa",
+  "read": "https://www.diplomatie.gov.mr/fr/node/50",
+  "quote": "Une fois validée, vous recevrez un visa électronique (e-visa) à travers le numéro de demande.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "dd9f1702a0567b78",
+  "context": "e visa) traitement et validation après soumission, votre demande sera analysée. une fois validée, vous recevrez un visa électronique (e-visa) à travers le numéro de demande. voyage et embarquement munissez-vous de votre e-visa pour embarquer vers la mau"
+ },
+ {
+  "id": "visa:ne-visa",
+  "read": "https://diplomatie.gouv.ne/index.php/services-aux-usagers/entree-au-niger",
+  "quote": "En principe la demande de visa se fait à partir du lieu de résidence du demandeur, auprès de la représentation diplomatique ou consulaire du Niger.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "58b8bead72ed4382",
+  "context": "à condition qu'ils ne sortent pas des limites de l'aéroport durant les escales. en principe la demande de visa se fait à partir du lieu de résidence du demandeur, auprès de la représentation diplomatique ou consulaire du niger. cependant, à titre exceptionnel, un visa peut être accordé au point d'entrée su"
+ },
+ {
+  "id": "visa:pw-visa",
+  "read": "https://bcbp.pw/?page_id=165",
+  "quote": "If you are a foreign national you must hold a valid visa or work permit when entering Palau, except those nationals from the FSM, RMI and USA.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "43f1a49e95469361",
+  "context": "el documentation and other required information to the division of immigration. if you are a foreign national you must hold a valid visa or work permit when entering palau, except those nationals from the fsm, rmi and usa. passengers must submit the palau entry form at most 72 hours before departure a"
+ },
+ {
+  "id": "visa:sl-evisa",
+  "read": "https://slid.gov.sl/",
+  "quote": "Apply for passports, visas, and permits online.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "7923890d25e16f58",
+  "context": "sport application track application passport, visas & permits — online services apply for passports, visas, and permits online. get clear requirements, fees, and official updates from the immigration departm"
+ },
+ {
+  "id": "visa:ye-visa",
+  "read": "https://www.yemenembassy.org/consuloraffairs/visa-services/",
+  "quote": "Note : Visas requires prior approval from YEMENI authorities and the Embassy requires a minimum of two (2-4) business days to issue the visa.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "bdeb771b35dd73c9",
+  "context": " prepaid, self-addressed envelope with a tracking number (certified mail only). note: visas requires prior approval from yemeni authorities and the embassy requires a minimum of two (2-4) business days to issue the visa. non-us citizens visa requirements for non-us citizens (tourist passports) 1- an"
  }
 ]
