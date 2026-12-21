@@ -460,7 +460,7 @@
     let el;
     try {
       el = s.checkout.createExpressCheckoutElement({ buttonHeight: 52, buttonType: { applePay: "buy", googlePay: "buy" },
-        layout: { maxColumns: 1, maxRows: 3, overflow: "never" } });
+        layout: { maxColumns: 1, maxRows: 0, overflow: "never" } });
       el.mount(box);
     } catch { return; }
     el.on("availablepaymentmethodschange", e => { box.hidden = !(e && e.paymentMethods); });
