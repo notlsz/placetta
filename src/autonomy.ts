@@ -3,6 +3,7 @@ import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
 import type { Approval, Workspace } from "./model";
+import { addressFact, factStore } from "./storeContact";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
@@ -169,6 +170,12 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
 /** Whether a rule covers a call. Never rules match broadly (the words anywhere in what the call is about); Always allow
  *  rules match narrowly (every recipient on the rule's list, or the exact application or store it names). */
 export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, unknown>, w: Workspace, about: string[] = []): boolean {
+  // a phone, hours or address remembered for a store changes that store: a Never on changing stores stops it as it stops update_store
+  if (r.kind === "deny" && r.action === "stores" && tool === "remember") {
+    const f = factStore(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined);
+    const st = f.store ?? addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).store;
+    return !!st && ruleMatches(r, "update_store", { store_id: st.id, value: str(input.value, 200) }, w, about);
+  }
   if (r.action !== actionOf(tool, input)) return false;
   const t = lc(r.target ?? "");
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
@@ -260,7 +267,11 @@ export function describeCall(tool: string, input: Record<string, unknown>, w: Wo
     case "update_lead": { const l = (w.leads ?? []).find(x => x.id === str(input.lead_id)); const nm = l?.name ?? str(input.lead_id, 40); return str(input.stage) === "won" ? B(`Record a sale from ${nm}`, `记录来自 ${nm} 的成交`) : B(`Update the lead ${nm}${str(input.stage) ? ` to ${str(input.stage)}` : ""}`, `更新线索 ${nm}`); }
     case "add_deadline": return B(`Add a deadline: ${str(input.title, 120)}, ${str(input.date, 10)}`, `添加截止日期：${str(input.title, 120)}，${str(input.date, 10)}`);
     case "edit_deadline": { const d = w.deadlines.find(x => x.id === str(input.deadline_id)); const t = d?.title ?? same(str(input.deadline_id)); return input.remove === true ? B(`Remove the deadline: ${t.en}`, `删除截止日期：${t.zh}`) : B(`Change the deadline: ${t.en}`, `修改截止日期：${t.zh}`); }
-    case "remember": return B(`Save to business facts: ${str(input.label, 80)}: ${str(input.value, 120)}`, `存入企业资料：${str(input.label, 80)}：${str(input.value, 120)}`);
+    case "remember": {
+      const f = factStore(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined);
+      if (f.store && (w.stores ?? []).length > 1) return B(`Change ${f.store.name.en}: ${str(input.label, 80)}: ${str(input.value, 120)}`, `修改${f.store.name.zh}：${str(input.label, 80)}：${str(input.value, 120)}`);
+      return B(`Save to business facts: ${str(input.label, 80)}: ${str(input.value, 120)}`, `存入企业资料：${str(input.label, 80)}：${str(input.value, 120)}`);
+    }
     case "edit_workspace": return str(input.business_name) ? B(`Rename the business to ${str(input.business_name, 80)}`, `将企业更名为 ${str(input.business_name, 80)}`) : B("Change the business's goal", "更改企业目标");
     case "add_store": return B(`Add a store: ${str(input.name, 80) || str(input.city, 60)}`, `添加门店：${str(input.name, 80) || str(input.city, 60)}`);
     case "update_store": { const s = (w.stores ?? []).find(x => x.id === str(input.store_id)); return B(`Update the store ${s?.name.en ?? ""}`.trim(), `更新门店${s?.name.zh ?? ""}`); }
@@ -567,7 +578,9 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
         return t.execute(input);
       }
       // Ask me first: a change waits on the run's approval card, unless an Always allow rule covers it
-      if (c.mode.mode === "ask" && changes(name, input)) {
+      // a remembered address that is a move puts its own card up, as update_store's does: one confirmation, not two
+      const asksAlready = name === "remember" && addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).kind === "move";
+      if (c.mode.mode === "ask" && !asksAlready && changes(name, input)) {
         const yes = allowRule(w, name, input, { remote: c.remote });
         if (!yes) return hold(name, input);
         c.apply(w2 => audit("agent", B("Used your rule", "使用了您的规则"), yes.label, describeCall(name, input, w2))(usedRule(yes.id, now())(w2)));

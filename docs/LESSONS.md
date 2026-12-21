@@ -1141,6 +1141,10 @@ check says nothing about CI.
 
 **Rules.**
 - The type check that decides a push is `npx tsc -b`, CI's own command. No other invocation counts.
+- Repeated on 2026-12-19, in one long session: its notes carried `npx tsc --noEmit -p .` forward from an earlier
+  context as "the type check", and two days of work passed it while `tsc -b` held four unused props and a field that
+  doesn't exist. `scripts/push.sh` stopped the push, as it should. A command copied from a summary is checked against
+  this rule before it's trusted; at this repo's root `tsc -p .` checks nothing (its tsconfig only references others).
 - Before a push that touches more than copy, run every command in `.github/workflows/ci.yml`'s app job, not the ones
   that seem related.
 - After a push, read `gh run list` until CI is green and "Deploy server functions" says success; a failed CI means
@@ -14202,3 +14206,76 @@ pages a change touched; no run had touched a Houston guide since the step's word
 - Text that quotes an agency (an address, a link, a form number) may hold a word longer than a phone's line: a step's
   text and a card's text wrap anywhere (`overflow-wrap:anywhere`, `scripts/guides.css`).
 - A change to a guide's words runs the fit check on a page of each city it reaches, at 375, 768 and 1280.
+
+## 2026-12-19: a longer line under the hero's box moved the landing as it loaded
+What broke: twice in one day the push stopped on `test:site-links`: the note under the hero's box was lengthened ("Free
+to start, no card. Nothing filed or paid without your approval"), it fit on one line in the fallback font and wrapped
+to two when the webfont arrived, pushing the logo row and the demo down 21px at 1280.
+Why: copy was changed and checked in a screenshot taken after the fonts had loaded, where the second line looks fine.
+Rule: a line in the first screen stays on one line at every width in both fonts, or its box reserves the height it
+will take. After changing first-screen copy, measure the line's height at 375, 768, 1024, 1280 and 1440 in each
+language before pushing; `test:site-links` measures the shift.
+## 2026-12-19: two store tiles side by side sat 2px apart, and the alignment check passed
+
+When Stores became a row of tiles, the second tile sat 2px lower than the first. An old rule written for a stacked list,
+`.store-row + .store-row { margin-top: 2px }`, still applied once the rows became grid cells. `fit-check --align`
+passed, because it compares the items inside one row, not the tops of sibling cards. Only the screenshot showed it.
+
+Rule: when a list becomes a grid, search the CSS for that list's sibling rules (`+`, `~`, `:nth-child`, `:last-child`)
+and reset them under the grid's selector in the same change. Then compare the first line of every card in the
+screenshot at 1280, not only the check's verdict.
+
+## 2026-12-19: Home's voice-first box hid the stop button, so a reply couldn't be stopped from Home
+
+Home's Ask box was made voice first: with nothing typed, the send button hides and the microphone takes its place. The
+rule hid `.sendb` whenever the box was empty, and while Odelia writes, the button in that place is `.sendb.stop`, the
+only way to stop her. The box is empty while she writes, so the stop button was hidden with it. It went live with
+the push of 2026-12-19 and was found the same evening, comparing asking from Home on main and on the branch.
+
+Why: the rule was written for the resting box and never looked at while she was busy. The screenshots and fit checks
+were all taken at rest.
+
+Rules:
+- A rule that hides a control by the box's state names every state that control has: `:not(:has(.sendb.stop))`.
+- A change to the Ask box is looked at three ways before it ships: at rest, typing, and while Odelia writes.
+
+## 2026-12-20: a logo fixed in place kept showing the old file
+What broke: Norrøna's logo on the Customers wall was cropped so it sat centred, under the same file name. The live
+site went on serving the old, off-centre file for a day: the edge caches `/logos/*` for a day and serves it stale for a
+week (`vercel.json`, `/logos/(.*)`), and the founder saw no change.
+Why: a picture's bytes changed and its address didn't.
+Rule: a picture that is already live is never changed in place. A changed logo or image gets a new file name (and its
+row in docs/BRAND-LOGOS.md follows it); the old name is left to expire or removed in the same change.
+
+## 2026-12-20: an app's address in another town read as the store's own record
+What was wrong: a connected app's location is matched to a store by its street number, street and ZIP, and then the
+store's record counts as "the same" when only the suite is written differently (`sameSuite`, src/connectorFacts.ts).
+A record with no ZIP ("41-28 Main St, Flushing, NY") and an app's "41-28 Main St, Jamaica, NY 11432" passed both
+checks, so the other town was reported as matching and nobody was asked. Found while building item 82 (an app's other
+spelling of the address, settled on the store's page), whose first test of another town came back "matches".
+Why: the comparison was written for two spellings of one place and leaned on the ZIP to tell towns apart, and a record
+typed without a ZIP has none.
+Rule: two addresses are the same record only in the same town: the same ZIP when both have one, otherwise the record
+names the app's city and state. Anything that corrects an address in one tap (Use this) is offered only in the same
+town; another town is a move, which waits for the owner to confirm.
+
+## 2026-12-21: a landlord's number remembered as a fact became the store's phone
+What was wrong: since 2026-12-20 (AUTONOMY item 81) a phone or hours saved as a business fact goes on the store of a
+one-store business and on its open forms. The label was read by the word "phone" alone, so "Landlord phone",
+"Sign contractor telephone", "Accountant phone" and "房东电话" each put somebody else's number on the store and on every
+open application that held the store's own. Found while building item 85, by listing labels a fact really uses. Nothing
+filed was changed by it (a filed or waiting application is never touched), and no production row was checked here.
+Why: the excluded words (owner, agent, cell, fax) were a list of who it isn't, and nobody can list everyone it isn't.
+Rule: a value goes on a store's record only when every word of its label is accounted for: a plain word for a store's
+own phone or hours, or a word of that store's name or address (`factStores`, src/storeContact.ts). Anything left over
+means it is somebody else's, and it stays a fact.
+
+## 2026-12-21: a confirmed move left the store's other open forms at the old address
+What was wrong: confirming "Move the store" changed the store and set its old local permits aside, and nothing else. The
+store's open state and federal applications kept the old premises, a business address in Context went on filling the old
+one, and the card had no place for the new ZIP, so the store's address lost it. Found while building AUTONOMY item 86
+(an address remembered as a fact). No production row was checked here.
+Why: `applyChange` (src/core.ts) was written for the city's permits, the part of a move that shows, and the correction
+for an app's spelling (item 82) that carries an address to the forms was built later beside it, not under it.
+Rule: every way a store's phone, hours or address changes ends in the same carry (`contactSet`, `addressCarry`,
+src/storeContact.ts), confirmed or not; a card is confirmed through `confirmFact`, never `confirmChange` alone.

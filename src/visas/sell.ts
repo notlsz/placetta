@@ -15,6 +15,44 @@ export const VISA_TIERS: Record<VisaTier, { usd: number; days: number; name: { e
 };
 export const visaTier = (t: unknown): VisaTier | null => (t === "standard" || t === "express" ? t : null);
 
+/* The price of each destination, by how much work its visa takes (the founder, 2026-12-20: "custom pricing for each
+   travel destination"; docs/VISAS.md, "A price for each destination"). VISA_TIERS above keeps the days and names; the
+   dollars are here. A travel authorization is a short form; an eVisa a longer one with a photo and documents; an
+   embassy or consulate visa a document list, a cover letter and the appointment prepared. A trip no one has checked
+   yet is the eVisa's Standard price, at Standard speed only (CHECK_TIER). The page, the data (scripts/visa-site.mjs
+   writes `price` on each sellable route) and the checkout read these. */
+export type VisaKind = "authorization" | "evisa" | "embassy" | "check";
+export const VISA_PRICES: Record<VisaKind, Record<VisaTier, number>> = {
+  authorization: { standard: 29, express: 49 },
+  evisa: { standard: 49, express: 89 },
+  embassy: { standard: 99, express: 179 },
+  check: { standard: 49, express: 49 },
+};
+export const visaKindOf = (k: unknown): VisaKind | null => (k === "authorization" || k === "evisa" || k === "embassy" || k === "check" ? k : null);
+/** The kind of a route, for its price. `check` is the route of a trip Odelia reads first. */
+export function visaKind(r: { id: string; name: string[] | { en: string }; online?: number }): VisaKind {
+  if (r.id === "check") return "check";
+  const name = Array.isArray(r.name) ? r.name[0] : r.name.en;
+  if (/authori[sz]ation|\beta\b|etas|\bease\b|k-eta|nzeta|esta\b/i.test(name + " " + r.id.replace(/-/g, " "))) return "authorization";
+  return r.online || /\be-?visa\b/i.test(name + " " + r.id.replace(/-/g, " ")) ? "evisa" : "embassy";
+}
+/* And by country (the founder, 2026-12-20: "have it alter based on the country"): where a destination's visa is more or
+   less work than its kind's usual, or sells in volume, it has its own price. China's visit visa asks for an invitation
+   or itinerary and more documents than a Schengen file; India's, Vietnam's, Türkiye's, Egypt's and Indonesia's eVisas
+   are short forms bought in volume. Every other destination is its kind's price. The government's own fee is never in
+   it: the page names it beside ours, paid to the government. */
+export const COUNTRY_PRICES: Record<string, Record<VisaTier, number>> = {
+  CN: { standard: 119, express: 199 },
+  IN: { standard: 39, express: 69 },
+  VN: { standard: 39, express: 69 },
+  TR: { standard: 39, express: 69 },
+  EG: { standard: 39, express: 69 },
+  ID: { standard: 39, express: 69 },
+};
+/** Placetta's fee for one traveler to a destination (its code), in whole dollars. */
+export const visaPrice = (kind: VisaKind, tier: VisaTier, to?: string): number =>
+  kind === "check" ? VISA_PRICES.check.standard : (to && COUNTRY_PRICES[to] ? COUNTRY_PRICES[to][tier] : VISA_PRICES[kind][tier]);
+
 type Route = { id: string; name: string[] | { en: string }; online?: number };
 const en = (r: Route) => (Array.isArray(r.name) ? r.name[0] : r.name.en);
 /** Entry that needs nothing applied for. An electronic travel authorization is still something to prepare. */

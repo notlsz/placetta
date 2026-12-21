@@ -12,6 +12,7 @@ import type { Store, TradeItem } from "../src/model";
 import { BOX, COUNTRIES, cluster, locate } from "../src/geo/places";
 import { CONFLICTS, EMBARGO } from "../src/geo/world";
 import { SAMPLE } from "../src/model";
+import { cityPhoto } from "../src/cityPhoto";
 
 let fails = 0;
 const ok = (c: unknown, m: string, d?: unknown) => { if (c) console.log("ok  ", m); else { console.error("FAIL", m, d === undefined ? "" : JSON.stringify(d)); fails++; } };
@@ -91,6 +92,49 @@ console.log("\n# World map: the sample");
 ok((SAMPLE.stores ?? []).length > 0 && (SAMPLE.stores ?? []).every(s => locate(s.address)), "every sample store is on the map", (SAMPLE.stores ?? []).filter(s => !locate(s.address)).map(s => s.address));
 ok((SAMPLE.trade ?? []).length > 0 && (SAMPLE.trade ?? []).every(t => locate(t.place) && (!t.to || locate(t.to))), "every sample supplier and shipment is on the map");
 ok((SAMPLE.trade ?? []).every(t => /\(sample\)/.test(t.place)), "the sample's supply chain is marked as sample data");
+
+console.log("\n# World map: every state, every province, every city (Dec 19)");
+{
+  const cities = (JSON.parse(readFileSync("public/data/map-cities-v1.json", "utf8")) as { zones: string[]; cities: [string, string, string, number, number, number, number][] });
+  const states = new Set(cities.cities.filter(c => c[1] === "US").map(c => c[2]));
+  ok(states.size >= 51 && "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" ").every(st => states.has(st)), "the map's cities hold a city in all 50 states and DC", [...states].length);
+  ok(cities.cities.every(c => c[6] >= 0 && c[6] < cities.zones.length) && cities.zones.includes("Asia/Shanghai"), "every city has its time zone");
+  const us = JSON.parse(readFileSync("public/data/admin1/US.json", "utf8")) as { regions: { code: string; rings: number[][][] }[] };
+  const cn = JSON.parse(readFileSync("public/data/admin1/CN.json", "utf8")) as { regions: { en: string; zh: string; rings: number[][][] }[] };
+  ok(new Set(us.regions.map(r => r.code)).size === 51 && us.regions.some(r => r.code === "US-TX") && us.regions.some(r => r.code === "US-DC"), "the US outlines: 50 states and DC", us.regions.length);
+  ok(cn.regions.some(r => r.en === "Sichuan" && /四川/.test(r.zh)) && cn.regions.length >= 30, "China's provinces, named in both languages", cn.regions.length);
+  // d3-geo reads an outer ring clockwise; a ring wound the other way fills the whole world instead of the state
+  const cw = (r: number[][]) => { let a = 0; for (let i = 0; i < r.length - 1; i++) a += r[i][0] * r[i + 1][1] - r[i + 1][0] * r[i][1]; return a <= 0; };
+  ok([...us.regions, ...cn.regions].every(r => r.rings.every(cw)), "every outline is wound the way d3-geo draws it");
+  const vercel = readFileSync("vercel.json", "utf8"), appCsp = /"source": "\/app\/\(\.\*\)"[\s\S]*?"Content-Security-Policy",\s*"value": "([^"]+)"/.exec(vercel)?.[1] ?? "";
+  ok(/img-src[^;]*https:\/\/thumb\.wikimedia\.org/.test(appCsp) && /connect-src[^;]*https:\/\/en\.wikipedia\.org/.test(appCsp), "the app may ask Wikipedia for a city's photo and show it", appCsp.slice(0, 120));
+}
+
+console.log("\n# World map: a city's photo, from Wikipedia's answers as given (src/cityPhoto.ts)");
+{
+  // Wikipedia's own answers, as read on 2026-12-19: a search (with a decoy, the university, ranked lower), then the file
+  const search = (title: string, file: string) => ({ query: { pages: [{ title: "Sichuan University", index: 3, pageimage: "Gate_of_scu.jpg" }, { title, index: 1, pageimage: file, fullurl: `https://en.wikipedia.org/wiki/${title}` }] } });
+  const info = (o: { license?: string; repo?: string; mime?: string; cats?: string } = {}) => ({ query: { pages: [{ imagerepository: o.repo ?? "shared", imageinfo: [{
+    thumburl: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Austin.jpg/960px-Austin.jpg", thumbwidth: 960, thumbheight: 640, mime: o.mime ?? "image/jpeg",
+    responsiveUrls: { "1.5": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Austin.jpg/1440px-Austin.jpg", "2": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Austin.jpg/1920px-Austin.jpg" },
+    descriptionurl: "https://commons.wikimedia.org/wiki/File:Austin.jpg",
+    extmetadata: { Artist: { value: "<a href=\"//commons.wikimedia.org/wiki/User:Someone\">Someone</a>" }, LicenseShortName: { value: o.license ?? "CC0" }, LicenseUrl: { value: "https://creativecommons.org/licenses/by-sa/4.0" }, Categories: { value: o.cats ?? "Skylines of Austin, Texas|Lady Bird Lake" } },
+  }] }] } });
+  const run = async (city: string, s: unknown, i: unknown) => {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (u: string) => ({ ok: true, json: async () => (/generator=search/.test(String(u)) ? s : i) })) as never;
+    try { return await cityPhoto(city, "Testland"); } finally { globalThis.fetch = real; }
+  };
+  const good = await run("Austin", search("Austin, Texas", "Austin.jpg"), info());
+  ok(!!good && good.src.startsWith("https://thumb.wikimedia.org/") && /1\.5x/.test(good.srcSet) && /2x$/.test(good.srcSet), "a photo: Wikimedia's standard width, with sharper ones for high-density screens", good);
+  ok(good?.license === "CC0" && !!(await run("Boise", search("Boise, Idaho", "Boise.jpg"), info({ license: "Public domain" }))), "a CC0 or public-domain photo is shown: neither asks for a credit, and the card shows none", good);
+  ok(await run("Houston", search("Houston", "Houston.jpg"), info({ license: "CC BY-SA 4.0" })) === null && await run("Dallas", search("Dallas", "Dallas.jpg"), info({ license: "CC BY 2.0" })) === null, "a photo whose license asks for its author's name (CC BY, CC BY-SA) isn't shown, since the card carries no credit");
+  ok(await run("Chengdu", search("Sichuan University", "Gate_of_scu.jpg"), info()) === null, "an article about something else (the university) brings no photo");
+  ok(await run("Lagos", search("Lagos", "Lagos.jpg"), info({ license: "Fair use" })) === null, "a file that isn't freely licensed brings no photo");
+  ok(await run("Reykjavik", search("Reykjavík", "Reykjavik.jpg"), info({ repo: "local" })) === null, "a file kept only on English Wikipedia (not Commons) brings no photo");
+  ok(await run("Lyon", search("Lyon", "Lyon.svg"), info()) === null && await run("Nice", search("Nice", "Nice.jpg"), info({ cats: "Maps of Nice|Locator maps" })) === null, "a drawing or a map isn't a photo of the city");
+  ok((await run("Accra", search("Accra", "Accra.jpg"), info()))?.page === "https://en.wikipedia.org/wiki/Accra", "the article's own page, for whoever wants to read on");
+}
 
 console.log(fails ? `\n${fails} failed` : "\nall passed");
 process.exit(fails ? 1 : 0);

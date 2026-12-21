@@ -57,6 +57,7 @@ export function ApprovedMoment() {
         <small>{day}</small>
       </span>
       <div className="win-tx">
+        <p className="win-k">{zh ? "刚获批" : "Just approved"}</p>
         <h2 id="win-h">{zh ? `您的${name}已办好。` : `Your ${name.charAt(0).toLowerCase() + name.slice(1)} is in.`}</h2>
         <p className="win-sub">
           {left > 0 ? (nextName

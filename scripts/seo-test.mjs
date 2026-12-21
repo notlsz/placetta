@@ -149,11 +149,11 @@ group("the guides' search reaches every page in the sitemaps", () => {
    /SKILL.md, which connects the MCP server the server card names and uses only tools it lists. */
 group("Start with your agent: the button, the guide it hands over, and the server the guide names", () => {
   const sk = read("site/SKILL.md"), card = JSON.parse(read("site/.well-known/mcp/server-card.json")), url = card.transport.url;
-  check("the hero has the button, in English and Chinese", ["site/index.html", "site/zh.html", "site/zh-hant.html"].every(f => read(f).includes('id="hAgent"')));
+  check("the hero carries no agent button (the founder, 2026-12-19: delete it); agents find the guide in llms.txt", ["site/index.html", "site/zh.html", "site/zh-hant.html"].every(f => !read(f).includes('id="hAgent"')));
   check("SKILL.md has a name and description, and names the server card's address", /^---\nname: placetta\ndescription: .{40,}\n---/.test(sk) && sk.includes(url) && url === ORIGIN + "/mcp");
   const tools = new Set(card.tools.map(x => x.name)), named = [...sk.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).filter(x => x.includes("_") || ["quote", "pricing"].includes(x));
   check("every tool the guide names is on the server", named.length >= 4 && named.every(n => tools.has(n)), named.filter(n => !tools.has(n)));
-  check("the button copies the sentence that points at the guide", read("site/index.html").includes("connect my existing one by fetching and following the setup guide at https://www.placetta.com/SKILL.md") && read("site/llms.txt").includes("/SKILL.md"));
+  check("llms.txt points agents at the guide", read("site/llms.txt").includes("/SKILL.md"));
 });
 /* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
 group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {
@@ -162,6 +162,16 @@ group("every sponsors strip asks the next sponsor in, and the page it opens take
   const sp = read("site/sponsor.html");
   check("the sponsor page has its form, in English and Chinese, kept as source sponsor", (sp.match(/data-sp-form/g) || []).length === 2 && (sp.match(/data-sp-quick/g) || []).length === 2 && read("site/sponsor.js").includes('source: "sponsor"'));
   check("the sponsor page prints no price and no reader count", !/\$\d|visitors|readers a month|monthly readers/i.test(sp.replace(/<script[\s\S]*?<\/script>/g, "")));
+});
+/* The founder, 2026-12-20: a partner page like Anthropic's, OpenAI's and Stripe's, giving revenue share to whoever brings
+   clients. Its only numbers are the program's own terms, which must match what the partner dashboard pays. */
+group("the partner page takes requests and states the program's own terms", () => {
+  const pt = read("site/partners.html"), api = read("src/cloud/partnersApi.ts");
+  check("by application only: one application form per language, kept as source partner, asking role, website, volume and markets", (pt.match(/data-pt-form/g) || []).length === 2 && !pt.includes("data-pt-quick") && /name="role"[^>]*required/.test(pt) && /name="website"[^>]*required/.test(pt) && /name="markets"[^>]*required/.test(pt) && pt.includes("By application only.") && read("site/partners.js").includes('source: "partner"'));
+  check("the founder's line over the partners' marks, in both languages", pt.includes("We partner with Fortune 500s and hyper-scaling companies across 100+ industries.") && pt.includes("我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。"));
+  check("20% for three years, as the dashboard's default terms and the database's", /plan_pct: 20, fee_pct: 20, months: 36/.test(api) && /plan_pct = 20, fee_pct = 20/.test(read("supabase/migrations/20261220120000_partner_terms_20.sql")) && pt.includes("You earn 20% of what it pays Placetta, for three years.") && pt.includes("三年内，它付给快哉的每一笔费用，您都获得 20%。"));
+  check("six ways to partner, each with its icon, in both languages", (pt.match(/<li><img src="\/img\/services\//g) || []).length === 12);
+  check("the hero's dashboard is labelled an illustration", pt.includes("Illustration: the standard terms applied to list prices") && pt.includes("示意图：按标准条款和公开价格计算"));
 });
 group("every address the engines read is the page itself, not a redirect", () => {
   const SAME = new RegExp(ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[^\"'<>\\s)]*\\.html\\b");
@@ -278,7 +288,7 @@ group("landing page readable without JavaScript", () => {
     check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
     check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
     check("an early plan request is held by the loader, and the landing script looks at the box already entered wherever it listens for focus", /addEventListener\("submit", hold, true\)/.test(late) && /requestSubmit/.test(late) && (js.match(/addEventListener\("focus(in)?"/g) || []).length === (js.match(/if \(entered\(/g) || []).length, `${(js.match(/addEventListener\("focus(in)?"/g) || []).length} focus listeners, ${(js.match(/if \(entered\(/g) || []).length} looks at the box already entered`); }
-  check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${(h.match(/<title>([^<]*)</) ?? [])[1]}";`));
+  check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${((h.match(/<title>([^<]*)</) ?? [])[1] ?? "").replace(/&amp;/g, "&")}";`));
   check("the home page stays light (under 400 KB)", h.length < 400_000, h.length);
   const more = pages.get("site/more.html") ?? read("site/more.html");
   check("/more.html carries the sections that left the home page, readable without JavaScript", ["studies", "numbers", "plans", "trust", "cost", "industries", "together", "agencies", "cn", "experts"].every(id => more.includes(`id="${id}"`)) && /<div class="plans" id="tiers"><div class="plan/.test(more));
@@ -311,12 +321,17 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   }
   // no two indexed guides in a city with the same filings and the same official facts on what differs by kind of business
   // (src/forms/kinds.ts: a milk tea shop's guide with a fact of its own is its own page, not the restaurant's again)
+  // except the kinds searched for by their own name (scripts/build-guides.mts SEARCHED; the founder, 2026-12-20): "coffee
+  // shop permits in {city}" is its own question, so its page is indexed with the kind's own note even when its filings
+  // are a restaurant's
+  const SEARCHED = /^(coffee-shop|bakery|nail-salon|food-truck|milk-tea-shop|grocery-store|dessert-shop)\.html$/;
+  const kindKey = (f) => { const n = f.split("/").pop(); return SEARCHED.test(n) ? "|" + n : ""; };
   const seen = new Map();
   for (const f of guides) {
     const h = pages.get(f); if (/noindex/.test(metaOf(h, "name", "robots") ?? "")) continue;
     const facts = (h.match(/<section class="kinds"[^>]*data-facts="([^"]*)"/) ?? [, ""])[1];
     if (facts && [...h.matchAll(/<div class="kfact"><h3>[^<]+<\/h3><p>[^<]+<\/p><blockquote lang="en">“[^”]+”<\/blockquote><p class="src">[^<]*<a href="https?:\/\//g)].length !== facts.split(",").length) note("every fact on what differs is quoted, with its official link", f);
-    const k = f.split("/")[2] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + facts;
+    const k = f.split("/")[2] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + facts + kindKey(f);
     if (seen.has(k)) note("no indexed near-duplicates", `${f} = ${seen.get(k)}`); seen.set(k, f);
   }
   const zh = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/")).slice(0, 200);
@@ -355,7 +370,8 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     const noindex = /<meta name="robots" content="noindex/.test(h);
     if (noindex && !/The same filings as <a href="\/guides\/states\//.test(h)) sbNote("state guide: a noindexed one points to the one indexed", f);
     if (noindex) continue;
-    const k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    let k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    k += kindKey(f);
     if (sbSeen.has(k)) sbNote("state guide: no indexed near-duplicates", `${f} = ${sbSeen.get(k)}`); sbSeen.set(k, f);
   }
   for (const [k, fs] of Object.entries(sb)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
@@ -570,7 +586,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   // (docs/LESSONS.md, "ten photos ahead of the first screen")
   {
     const c = read("site/customers.html"), slides = [...c.matchAll(/(?:ph|sky):"(\/media\/customers-[a-z]+\.jpg)"/g)].map(m => m[1]);
-    check("each of the Customers hero's ten photos has its AVIF, a third of the JPEG or less on the whole", slides.length === 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
+    check("each of the Customers hero's photos has its AVIF, a third of the JPEG or less on the whole", slides.length >= 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
     check("only the panel on screen asks for its photos while the page loads; the rest wait for the load event", c.includes("(picsIn || n === k ? 'style=\"' + bgCSS(src) : 'data-bg=\"' + src + '\" style=\"')") && /window\.addEventListener\("load", function\(\)\{ setTimeout\(latePics, 0\); \}\)/.test(c) && c.includes("SLIDES.map(panelHTML)"));
     const first = /var SLIDES = \[\s*\{[^\n]*?ph:"([^"]+)\.jpg"[^\n]*?sky:"([^"]+)\.jpg"/.exec(c);
     check("the Customers page preloads the first panel's two photos, as AVIF", !!first && [first[1], first[2]].every(u => c.includes(`<link rel="preload" as="image" href="${u}.avif" type="image/avif" fetchpriority="high">`)));

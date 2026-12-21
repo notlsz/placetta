@@ -23,6 +23,9 @@ import { extname, join, resolve } from "node:path";
 const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, "site/img/feat"), LOG = join(OUT, "shots.json");
 /** What each picture is drawn from: when one of these changes, the picture is old. */
 export const SHOTS = {
+  // Home, the whole window with its sidebar: the greeting, the one task, the tiles (added 2026-12-20, when the landing
+  // still showed Home as it was on 2026-12-07)
+  home: ["src/pages.tsx", "src/home-simple.css", "src/Approved.tsx"],
   licenses: ["src/LicenseLedger.tsx", "src/ledger.css"],
   report: ["src/LicenseReport.tsx", "src/report.css"],
   // "The agency's own form, filled": the Application tab's sheet, its answers open to change (written as visa-*.webp,
@@ -77,8 +80,14 @@ for (const lang of ["en", "zh"]) {
     if (lang === "zh") await c.addInitScript(() => { try { localStorage.setItem("placetta-lang", "zh"); } catch { /* storage blocked */ } });
     return c;
   };
-  let ctx = await open(1400, 900, PX[0] / W);
+  // Home: the window at 1280 x 800, drawn at 1200 x 750
+  let ctx = await open(1280, 800, 1.25);
   let p = await ctx.newPage(), blank = await ctx.newPage();
+  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home"); await p.waitForTimeout(1200);
+  writeFileSync(join(OUT, `home-${lang}.webp`), await webp(blank, await p.screenshot()));
+  await ctx.close();
+  ctx = await open(1400, 900, PX[0] / W);
+  p = await ctx.newPage(); blank = await ctx.newPage();
   await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(800);
   // the Licenses page: its own column, from the heading down, with the page's margin around it
   const r = await p.evaluate(() => { const x = document.querySelector(".page.permits").getBoundingClientRect(); return { x: x.left, y: x.top, w: x.width }; });

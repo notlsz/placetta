@@ -521,8 +521,11 @@ export function Overview() {
   return (
     <div className={"page home" + (CLASSIC_HOME ? "" : " simple-home") + (top ? " has-next" : "")}>
       {CLASSIC_HOME ? firstRun && <FirstRunHead /> : <HomeHello need={ordered.length} firstRun={firstRun} landing={landing} n={n} approved={approved} agency={agency} now={now} />}
+      {/* Each page says one thing (Dec 19). With a task waiting, Home's one thing is that task, and the Ask box stays docked
+          at the bottom as on every other page. With nothing waiting, the box is the one thing: App.tsx brings it up here,
+          under the greeting as Claude and ChatGPT set theirs, on a screen 700px wide or more */}
+      {!CLASSIC_HOME && !top && <div id="hm-ask" className="hm-ask" />}
       <DoneScreen />
-      {!CLASSIC_HOME && <ApprovedMoment />}
       {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
         <section className="hm-calm" aria-live="polite">
           <h1 className="vh">{biz}</h1>
@@ -565,8 +568,15 @@ export function Overview() {
         </p>
       )}
 
-      {/* what Odelia is doing right now: one quiet line under the one step, never above it */}
-      {!CLASSIC_HOME && <HomeNow hi="" now={now} part="now" />}
+      {/* under the one step, a bento of three (Dec 19, the founder: "bring back bento for home"): where the licenses
+          stand, the latest approval, and what Odelia is doing now. One size each, quieter than the step above them. */}
+      {!CLASSIC_HOME && (n > 0 || now.state !== "idle") && (
+        <div className="hm-bento">
+          {n > 0 && <GoalTile n={n} approved={approved} agency={agency} landing={landing} />}
+          <ApprovedMoment />
+          <HomeNow hi="" now={now} part="now" />
+        </div>
+      )}
 
       {/* under the one thing to do: the four things an owner comes here to start */}
       {!CLASSIC_HOME && <HomeStart />}
@@ -690,7 +700,24 @@ export function Overview() {
 
 /** The top of the simple Home, said the way Muse and Instinct talk: a greeting, how many things need you (or, in the
  *  first run, how many licenses there are and who does them), and the goal with its progress in one quiet line. */
-function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need: number; firstRun: boolean; landing: string | null; n: number; approved: number; agency: number; now: Now }) {
+/** The first tile of Home's bento: how many licenses are approved, one mark per license, and the opening day. */
+function GoalTile({ n, approved, agency, landing }: { n: number; approved: number; agency: number; landing: string | null }) {
+  const { lang, go } = useApp();
+  const zh = lang === "zh";
+  const yr = !!landing && daysUntil(landing) > 300;
+  return (
+    <button type="button" className="hm-tile hm-tile-goal" onClick={() => go("permits")}>
+      <span className="hm-tile-k">{zh ? "执照" : "Licenses"}</span>
+      {n <= 24 ? (
+        <span className="hm-segs" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < approved ? "done" : i < approved + agency ? "agency" : ""} />)}</span>
+      ) : <span className="hm-goal-bar" aria-hidden="true"><i style={{ width: `${(approved / n) * 100}%` }} /><i className="b2" style={{ width: `${(agency / n) * 100}%` }} /></span>}
+      <span className="hm-tile-big">{zh ? <>已批准 {approved}<small> / {n}</small></> : <>{approved}<small> of {n} approved</small></>}</span>
+      <span className="hm-tile-sub">{landing ? (zh ? `预计 ${fmtDay(landing, lang, yr)}前后开业` : `Opening around ${fmtDay(landing, lang, yr)}`) : agency > 0 ? (zh ? `${agency} 项在机构审批中` : `${agency} with the agency`) : (zh ? "查看全部执照" : "See every license")}</span>
+    </button>
+  );
+}
+
+function HomeHello({ need, firstRun, now }: { need: number; firstRun: boolean; landing?: string | null; n?: number; approved?: number; agency?: number; now: Now }) {
   const { b, lang, ws } = useApp();
   const f = useFirstRun();
   const zh = lang === "zh";
@@ -702,23 +729,11 @@ function HomeHello({ need, firstRun, landing, n, approved, agency, now }: { need
   const hi = zh ? `${hr < 12 ? "早上好" : hr < 18 ? "下午好" : "晚上好"}${biz ? `，${biz}` : ""}。` : `${hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening"}${biz ? `, ${biz}` : ""}.`;
   const head = firstRun ? b(headLine(f)) : need ? (zh ? (need === 1 ? "有 1 件事需要您。" : `有 ${need} 件事需要您，先做这一件。`) : need === 1 ? "1 thing needs you." : `${need} things need you. Start with this one.`) : zh ? "今天没有需要您处理的事。" : "Nothing needs you today.";
   const split = firstRun ? splitLine(f) : null;
-  /* one line at every width (Dec 4): the count first, then the day; "with the agency" is the breathing marks above it,
-     so a phone drops those words rather than wrap */
-  const yr = !!landing && daysUntil(landing) > 300;   // "Mar 14" in December is plainly next March
-  const sub = <>{zh ? <>{n} 项<span className="hm-goal-x">执照</span>已办好 {approved} 项</> : <>{approved} of {n}<span className="hm-goal-x"> license{n === 1 ? "" : "s"}</span> approved</>}
-    {agency > 0 && <span className="hm-goal-x">{zh ? `，${agency} 项在机构审批中` : `, ${agency} with the agency`}</span>}
-    {landing ? (zh ? `，预计 ${fmtDay(landing, lang, yr)}前后开业` : `. Opening around ${fmtDay(landing, lang, yr)}`) : ""}{zh ? "。" : "."}</>;
   return (
     <header className="hm-hello">
       {/* her greeting, and beside it what she is doing right now (src/HomeNow.tsx) */}
       <HomeNow hi={hi} now={now} part="hi" />
       <h1>{head}{split && <em>{b(split)}</em>}</h1>
-      {/* one mark per license (Paul Smith): approved ones in her color, the ones with the agency breathing, the rest
-          waiting; "2 of 11" becomes something you can see. Many licenses fall back to the single bar. The marks lead
-          the sentence they count (Dec 7), one line where there were two */}
-      <p className="hm-goal">{n > 0 && n <= 24 ? (
-        <span className="hm-segs" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} className={i < approved ? "done" : i < approved + agency ? "agency" : ""} />)}</span>
-      ) : <span className="hm-goal-bar" aria-hidden="true"><i style={{ width: `${n ? (approved / n) * 100 : 0}%` }} /><i className="b2" style={{ width: `${n ? (agency / n) * 100 : 0}%` }} /></span>}<span className="hm-goal-t">{sub}</span></p>
     </header>
   );
 }
@@ -757,7 +772,7 @@ function HomeStart() {
   return (
     <section className="sec hm-start" aria-label={zh ? "开始办理" : "Start something"}>
       {/* four and three: one line where all seven fit, two even lines where they don't (src/home-simple.css) */}
-      <div className="hm-start-g">
+      <div className="hm-start-g" data-hscroll="">
         {[items.slice(0, 4), items.slice(4)].filter(row => row.length).map((row, r) => (
           <div key={r} className="hm-start-r">
             {row.map(x => <button key={x.k} type="button" onClick={x.run} title={b(x.sub)}>{x.icon}<span>{b(x.label)}</span></button>)}

@@ -25242,5 +25242,111 @@
   "found": true,
   "sha256": "aca984aff3bb9996",
   "context": "saturday) commercial establishment permit - a 12-month permit; renews annually. required for any commercial establishment within 300 feet of a residence that plays amplified sound that can be heard or appreciated outside. valid from 8:00 am – 10:00 pm (sunday – thursday), 8:00 am – 11:00 pm (friday –"
+ },
+ {
+  "id": "visa:cy-short-stay",
+  "read": "https://mfa.gov.cy/types-of-visa",
+  "quote": "This visa entitles foreign nationals to enter the territory of the Republic of Cyprus, for reasons other than immigration, for a max period of 90 days within 6 months.",
+  "checked": "2026-12-20",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got the page without the sentence; read with WebFetch on 2026-12-20"
+ },
+ {
+  "id": "visa:cy-short-stay:more1",
+  "read": "https://mfa.gov.cy/types-of-visa",
+  "quote": "Multiple entry Visas (up to 5 years) are granted to third country nationals who provide proof of frequent visits",
+  "checked": "2026-12-20",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got the page without the sentence; read with WebFetch on 2026-12-20"
+ },
+ {
+  "id": "visa:ie-short-stay-c",
+  "read": "https://api.ireland.ie/en/dfa/visas-for-ireland/",
+  "quote": "If you are a Visa-required national and you would like to visit Ireland for 90 days or less, you will need to apply for a Short Stay ‘C’ Tourist Visa.",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "e6f1ddad3332e313",
+  "context": "ration.ie. please see the most common visa types below. coming to visit ireland if you are a visa-required national and you would like to visit ireland for 90 days or less, you will need to apply for a short stay 'c' tourist visa. visit irishimmigration.ie for full details on what you need to apply. coming to"
+ },
+ {
+  "id": "visa:ie-short-stay-c:more1",
+  "read": "https://api.ireland.ie/en/dfa/visas-for-ireland/",
+  "quote": "If you are a visa-required national and coming to Ireland to attend meetings, negotiate or sign agreements or contracts",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "e6f1ddad3332e313",
+  "context": " apply. coming to ireland to work business (including meetings and conferences) if you are a visa-required national and coming to ireland to attend meetings, negotiate or sign agreements or contracts and work for 14 days or less, you will need a short stay 'c' business visa. vis"
+ },
+ {
+  "id": "visa:ie-short-stay-c:more2",
+  "read": "https://api.ireland.ie/en/dfa/visas-for-ireland/",
+  "quote": "Use the Automated Visa Application and Tracking System (AVATS) to apply for your visa online.",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "e6f1ddad3332e313",
+  "context": " apply for any visa for ireland, you will need to: create an online application use the automated visa application and tracking system (avats) to apply for your visa online. answer all questions fully and honestly. follow the instructions on the avats s"
+ },
+ {
+  "id": "visa:cr-tourist-entry",
+  "read": "https://www.visitcostarica.com/en/costa-rica/planning-your-trip/entry-requirements",
+  "quote": "Countries in the first group: up to 180 calendar days, non-extendable",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "5c21b9314520c33f",
+  "context": " will be determined by the immigration agent upon their entry into the country. countries in the first group: up to 180 calendar days, non-extendable countries in the second group: up to 30 calendar days countries in the third gr"
+ },
+ {
+  "id": "visa:cr-tourist-entry:more1",
+  "read": "https://www.visitcostarica.com/en/costa-rica/planning-your-trip/entry-requirements",
+  "quote": "Countries in the second group: up to 30 calendar days",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "5c21b9314520c33f",
+  "context": " country. countries in the first group: up to 180 calendar days, non-extendable countries in the second group: up to 30 calendar days countries in the third group: up to 30 calendar days, extendable countries in t"
+ },
+ {
+  "id": "visa:cr-tourist-entry:more2",
+  "read": "https://www.visitcostarica.com/en/costa-rica/planning-your-trip/entry-requirements",
+  "quote": "Countries in the third group: up to 30 calendar days, extendable",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "5c21b9314520c33f",
+  "context": "ndar days, non-extendable countries in the second group: up to 30 calendar days countries in the third group: up to 30 calendar days, extendable countries in the fourth group: up to 30 calendar days, extendable please rememb"
+ },
+ {
+  "id": "visa:cr-tourist-entry:more3",
+  "read": "https://www.visitcostarica.com/en/costa-rica/planning-your-trip/entry-requirements",
+  "quote": "All tourists must comply with the immigration processes established in the General Immigration and Aliens Act",
+  "checked": "2026-12-20",
+  "method": "curl",
+  "found": true,
+  "sha256": "5c21b9314520c33f",
+  "context": "the country entry to costa rica has been opened to tourists from all countries. all tourists must comply with the immigration processes established in the general immigration and aliens act (ley general de migración y extrangería). during your visit in costa rica, you "
+ },
+ {
+  "id": "visa:kr-k-eta",
+  "read": "https://mofa.go.kr/il-en/wpge/m_11422/contents.do",
+  "quote": "Nationals of visa waiver countries and designated visa-free countries must obtain K-ETA (Electronic Travel Authorization) before entering The Republic of Korea as long as the purpose of their visit is tourism or temporary visit up to 90 days",
+  "checked": "2026-12-20",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-20"
+ },
+ {
+  "id": "visa:kr-k-eta:more1",
+  "read": "https://mofa.go.kr/il-en/wpge/m_11422/contents.do",
+  "quote": "There are [temporary] K-ETA exempt countries among the visa waiver countries and visa-free countries mentioned above.",
+  "checked": "2026-12-20",
+  "method": "webfetch",
+  "found": true,
+  "note": "curl got 000; read with WebFetch on 2026-12-20"
  }
 ]

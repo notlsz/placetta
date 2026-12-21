@@ -57,7 +57,8 @@ export const BLUE_CARD_STATES = ["AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FI",
 /** Where the short-stay Schengen visa applies, among the countries here: the EU states but Ireland and Cyprus (the EU's
  *  own glossary: Ireland keeps its own visa policy, and border controls with Cyprus are not yet abolished), and
  *  Denmark, Norway and Switzerland. */
-export const SCHENGEN_STATES = [...BLUE_CARD_STATES.filter(c => c !== "CY"), "DK", "NO", "CH"];
+// the four EFTA states in Schengen are on the EU glossary's own list (the eu-schengen-visa route's first `more` line): Iceland and Liechtenstein were left off until 2026-12-20
+export const SCHENGEN_STATES = [...BLUE_CARD_STATES.filter(c => c !== "CY"), "DK", "NO", "CH", "IS", "LI"];
 
 
 export const OWN_VISAS: VisaRoute[] = [

@@ -146,6 +146,9 @@
      (scripts/visas-page-test.mjs checks). */
   const TIERS = { standard: 49, express: 89 }, DAYS = { standard: 2, express: 1 };
   const usd = n => "$" + n;
+  /* Each destination has its own price, by the kind of visa (src/visas/sell.ts VISA_PRICES): the route carries it in
+     the data ([Standard, Express]); a trip Odelia checks first is the data's `check` price. TIERS is the eVisa's. */
+  const priceOf = (r, k) => { if (r && r.price) return r.price[k === "express" ? 1 : 0]; try { return data && data.check || TIERS.standard; } catch { return TIERS.standard; } };
   /* The day it is ready, as the order's email will name it (supabase/functions/visa/order.ts visaEmails): business
      days from today, counted in UTC on both sides so the page and the email promise the same day. */
   function readyBy(today, n) {
@@ -157,7 +160,7 @@
   /* What the pay form says for a trip, at each speed: the button, the day, the total. The phone's bar reads it too. */
   function OFFER(v, W) {
     const check = !v.r, l = v.l, t = check ? "standard" : v.tier === "express" ? "express" : "standard";
-    const at = k => { const d = readyBy(v.today, DAYS[k]); return { usd: usd(TIERS[k]), pay: W.pay.replace("{p}", usd(TIERS[k])), by: W.by.replace("{d}", dueDay(d, l)), on: W.on.replace("{d}", dueDay(d, l)), ready: W.by.replace("{d}", dueDay(d, l, true)) }; };
+    const at = k => { const d = readyBy(v.today, DAYS[k]), n = priceOf(v.r, k); return { n, usd: usd(n), pay: W.pay.replace("{p}", usd(n)), by: W.by.replace("{d}", dueDay(d, l)), on: W.on.replace("{d}", dueDay(d, l)), ready: W.by.replace("{d}", dueDay(d, l, true)) }; };
     return { check, t, standard: at("standard"), express: at("express") };
   }
   /* Paying for it, as Airbnb closes a stay and Amazon names the day: nothing to type. The trip is already chosen, so
@@ -279,6 +282,7 @@
     const from = card.querySelector("[data-from]"), to = card.querySelector("[data-to]");
     from.value = picked.from; to.value = picked.to;
     for (const b of card.querySelectorAll(".vz-try [data-pick]")) b.setAttribute("aria-pressed", String(b.dataset.pick === picked.to));
+    if (window.vzPickSync) window.vzPickSync(card);   // site/visas-pick.js: the dropdowns show what the selects now hold
     if (!data) { later = true; if (failed) out.innerHTML = `<p class="vz-fail">${W.fail}</p>`; return; }
     const had = out.querySelector("input[name=email]"), typing = had && document.activeElement === had;
     out.innerHTML = PASS(view(card), W);
@@ -317,6 +321,7 @@
   }
   function askWhere(card) {
     const to = card.querySelector("[data-to]");
+    if (window.vzPickOpen && window.vzPickOpen(to)) return;   // site/visas-pick.js opens its own list
     to.focus();
     try { to.showPicker && to.showPicker(); } catch { /* the list opens on the next press */ }
   }
@@ -393,7 +398,7 @@
       const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
         action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en" }) });
       const j = await r.json().catch(() => ({}));
-      if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: TIERS[k] }); location.assign(j.url); return true; }
+      if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k) }); location.assign(j.url); return true; }
       say((+card.dataset.l && j.error && j.error.message_zh) || (j.error && j.error.message) || W.err, true);
     } catch { say(W.err, true); }
     busy(false);

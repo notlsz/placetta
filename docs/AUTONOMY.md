@@ -242,10 +242,88 @@ item in a row on one axis, one focus per screen).
     capacity under 100, no admission, cover or minimum), but the plan keeps the step whatever the store holds. When the
     occupancy placard or a floor plan on file gives the capacity, and the owner's words or the profile say no cover,
     mark the step not needed with why, citing the Code read that day, so a small café with a guitarist isn't sent to apply.
-36. A store's seats where the owner sees the store: seats are now kept per store (Store.seats, set by update_store or
-    Odelia's read of a floor plan), but the store drawer shows no seats line, so an owner with several stores can't see
-    or correct what decides the permit. Add one line to the drawer (one focus, no new screen), saved through the same
-    patch, and check it at 375, 768 and 1280 with fit-check and --align.
+    Waits for a Code page that opens (2026-12-19): codelibrary.amlegal.com answers curl 403, WebFetch served only a
+    stored copy of 4-156-305 (retrieved 2026-12-16), and BACP's PPA page, read with curl that day, doesn't state the
+    exception.
+36. (Done 2026-12-19 13:00 UTC: the store's page shows its seats under the address ("Holds 120 people", Change; "Add how
+    many it holds" when none is on file), corrected in place in one field; a count that now reaches the city's puts the place of assembly
+    permit in that store's plan the same moment, with why, audited as the owner's (src/plan/seatsStep.ts seatsSet,
+    src/Stores.tsx StoreSeats). Remainder, item 77: the store's phone and hours.)
+77. (Done 2026-12-19 17:00 UTC: the store's page shows its phone and opening hours under the seats line, each with the
+    app it came from ("From Square"; none when the owner typed it), corrected in place in one field; the correction goes
+    on that store and, the same moment, on every open form line of that store that held the old value Placetta put
+    there (from the app or from Stores), and an empty line that asks for it fills; a line someone typed, another
+    number, a filing and an owner's cell are never touched (src/storeContact.ts contactSet, Store.phoneFrom/hoursFrom).)
+78. (Done 2026-12-19 21:00 UTC: update_store takes phone and hours ("our number is now (718) 555-0142", "we open at 9
+    now"), cleaned and applied through contactSet, so the store and every open line that held the old value or asked
+    for it change in one call, audited as Odelia's, and the tool hands her which forms now carry it; a phone with a
+    move is refused, since the move waits for a confirmation. The app-versus-record question (factLines) now tells
+    her to settle it the same way.)
+79. (Done 2026-12-20 01:00 UTC: a phone or hours a connected app says differently from the store's record waits under
+    that line on the store's page, "Square says (408) 555-0199", with Use this and Keep (src/storeContact.ts
+    contactAnswer, src/connectorFacts.ts placeFills' shown); Use this reaches the store and its open forms through
+    contactSet, Keep remembers that value so it isn't raised again, and Odelia no longer asks it in the chat. Remainder,
+    now item 82: the address the same way.)
+80. (Done 2026-12-20 05:00 UTC: add_store takes phone and hours, checked by contactClean before anything is added (words
+    for a phone add no store), set through contactSet as Odelia's line with no app beside them, so the form made for the
+    store next takes them from Stores; the same store said again sets them on it as update_store would.)
+81. (Done 2026-12-20 09:00 UTC: a Phone or Hours fact, by remember or by a change card confirmed in the app, reaches a
+    one-store business's store and its open forms through contactSet (src/storeContact.ts factToStore,
+    factContactWhat); with several stores no store changes and the tool tells her to ask which in one question.
+    Remainder, now item 85: the store named in the same call.)
+82. (Done 2026-12-20 13:00 UTC: the street address an app spells differently for the same place, in the same town,
+    waits under the address on the store's page with Use this and Keep (src/storeContact.ts addressAnswer,
+    src/connectorFacts.ts placeFills' addressApp); Use this corrects the store and its open forms' premises lines, never
+    a filed or approved license (named as needing an amendment) nor one waiting for approval (named, to change before
+    approving), and update_store's app_address answers it the same way from the chat. Another town stays a question.
+    Remainder, now item 87: a form line that says a third address.)
+83. (Done 2026-12-20 17:00 UTC: a connected location that matches no store is proposed to add_store with its city and
+    state (or country abroad), the app's phone and hours, and from: the app's name (src/connectorFacts.ts placeFacts);
+    add_store's from puts them on the store with the app beside them (phoneFrom, hoursFrom, addressFrom), so its page
+    says "From Square" from its first moment; an app value that isn't a phone or hours is left out, never stopping the
+    store, and a store already at that address keeps its own number, only its empty lines taking the app's.)
+84. (Done 2026-12-20 21:00 UTC: add_store takes seats, checked as update_store checks them before anything is added;
+    the store keeps them and, at the city's count, the place of assembly permit is a step of its plan in the same call
+    (seatsNow, fail closed), with the tool telling her not to prepare it again; a store already there takes them too.)
+85. (Done 2026-12-21 01:00 UTC: remember puts a phone or hours on the one store of several that its label names
+    ("Flushing phone") or its store_id gives, and asks only when nothing says which; from outside the app it's a card for
+    that store alone. A label that names somebody else, the landlord or a contractor, never reaches a store. Remainder,
+    now item 91.)
+86. (Done 2026-12-21 05:00 UTC: an Address fact is read against the store it is for (src/storeContact.ts addressFact): the
+    same place written more fully, or the street of a store that had only its city, goes on the store and its open forms
+    in the same call; another place puts up the move card with the licenses that need an amendment named, and no fact is
+    saved until it's confirmed; a mailing, registered, office or landlord's address stays a fact. A confirmed move now
+    reaches the store's open state and federal forms and keeps its ZIP. Remainder, now items 93 and 94.)
+87. A form line that says a third address: when an open application's premises line names a place that is neither the
+    store's record nor its app's (connectorFacts affects), it is still a chat question. Show it on the application's
+    own line ("The store's address is ...", Use the store's), so the form is fixed in one tap where the owner reads it,
+    and a filed one named as needing an amendment.
+88. The amendment itself: Use this names a filed license that carries the old address, and stops there. Read each
+    named license's agency page that day for how a change of address is made (an amendment form, a portal's change
+    screen, a letter), and when the library has that form, prepare it as a draft for the owner's approval, with the
+    agency's sentence; never file it.
+89. A first store from the app: placesDue (src/placesOnConnect.ts) reads nothing while the workspace has no store, so a
+    business that connects Square or Google Business Profile before adding one waits until someone asks Odelia. Read
+    the locations once on connect when there is none, and put each up as one proposal on Stores (the add_store input
+    item 83 builds, From the app), one tap to add, never added by itself.
+90. Seats for the stores replicate_store opens: its one form asks each new location's address, square footage and
+    opening date, never how many it holds, so a copied restaurant in New York City or San Francisco gets its place of
+    assembly permit only when someone says the count later. Ask for seats on the same form (optional), put them on each
+    new store, and let seatsNow add the permit when the owner approves the card.
+91. A store named by a place its address doesn't spell: "Queens phone" for a store in Flushing, or "法拉盛电话" for one
+    recorded in English, is kept as a fact with a hint to use update_store (factStores, src/storeContact.ts). Read the
+    borough or city through the places the library already knows in both languages (src/geo, placesOf), so it lands on
+    that store when only one store is there.
+92. The store a job is for: when Odelia splits work by store (x.child.store in src/live.ts), a phone, hours or seats
+    learned in one store's job still needs its store said. Take the job's own store when nothing names another, so a
+    job for one store never hands back "which store?".
+93. The fuller spelling through update_store: "add Suite 2 to our Flushing store" said as update_store's address, city and
+    state still puts up a move card that sets the local permits aside, though addressFact reads it as the same place. Let
+    update_store take that reading too (addressFix), and count it as a change under Ask me first (autonomy.ts changes()
+    lets every update_store with a city through, because a move has its own card).
+94. An address abroad remembered as a fact: addressFact reads a US city and state only, so "our address is 2-1-1 Dogenzaka,
+    Shibuya, Tokyo" is kept as a fact with a hint to call update_store. Read it with the places the library knows
+    (src/plan/line.ts farPlace), so a store abroad takes its fuller address or gets its move card in the same call.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -402,6 +480,156 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-21 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: an address remembered as a fact reaches the store
+  (item 86; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the
+  founder, a key or a page that opens). Before, "remember our address is 136-20 Roosevelt Ave, Ste 2, Flushing, NY 11354"
+  saved a fact no store held, and correcting the store took a second call and a move card that set its local permits
+  aside (2 calls, 1 confirmation). Now the same place written more fully, or the street of a store that had only its
+  city, goes on the store, its open forms and the fact at once (1 call, 0 confirmations), with a filed license named as
+  needing an amendment; another place puts up the one move card, names those licenses on it, and saves no fact until it's
+  confirmed (2 calls to 1); a mailing, registered, office, home or landlord's address stays a fact, and several stores
+  with none named move nothing. Under Ask me first a move asks once, not twice; from outside the app only an owner
+  confirms it; a Never on changing stores stops this way in too. Fixed on the way: a confirmed move left the store's open
+  state and federal forms at the old address and dropped the new ZIP (lesson added). The change put agent-run over its
+  4.6 MB line, so world.ts's countries and forms moved unchanged to src/forms/world-forms.ts, which packs: 12 KB under,
+  the library's 1,482 forms hashed the same. Tests: 34 in agent-test.ts and 1 property (256 cases) in test:lessons.
+  test:ci-local green but test:extension (this machine's worker/filer has no Playwright; untouched). No screen's layout
+  changed (the move card can hold one more line). No agency fact stated. Score 9.5: a small correction needs nobody and a
+  move is one tap, the way Sierra's and Decagon's agents treat an account change; US addresses only so far; added items
+  93 and 94.
+- 2026-12-21 01:00 UTC (Dec 20 8pm, Eastern), autonomy builder: a phone or hours remembered for one store of several
+  lands on that store in the same call (item 85; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember the Flushing store's number is
+  (718) 555-0142" with two stores saved a fact, changed no store, and told her to ask which store it was for and then
+  call update_store (1 question and 2 calls). Now the store the label names, by its name or street, or the one store_id
+  gives takes it with its open forms (0 questions, 1 call); the business's own phone and the other stores stay, a label
+  and a store_id that disagree save nothing, and from outside the app it waits on a card for that store alone. Fixed on
+  the way, a fault of item 81's: "Landlord phone" or "Sign contractor telephone" remembered as a fact put that number
+  on a one-store business's store and its open forms (lesson added); now every word of a label must be the store's own.
+  A Never on changing stores stops this way in too. Tests: 20 in agent-test.ts and 2 properties in test:lessons.
+  test:ci-local green (70 of 71) but test:extension (this machine's worker/filer has no Playwright; untouched). No screen
+  changed. No agency fact stated. Score 9.5: it asks only when nothing said which, the way
+  Sierra's and Decagon's agents settle an account from the caller's own words; added items 91 and 92.
+- 2026-12-20 21:00 UTC (Dec 20 4pm, Eastern), autonomy builder: a new store's seats come with it (item 84; no open
+  owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page
+  that opens). Before, "add our Astoria store, it seats 90" took add_store and then update_store seats, and the city's
+  place of assembly permit waited on that second call or the next run (2 calls). Now add_store takes seats, refused
+  before anything is added when they aren't a whole count, keeps them on the store, and at the city's count (New York
+  City 75, San Francisco 50, each from its form's own proof) puts the permit in that store's plan in the same call with
+  why on it, telling her not to prepare it again (1 call); a store already at that address takes the seats as
+  update_store would. Tests: 6 in agent-test.ts, all failing without the change; test:ci-local green but test:extension
+  (this machine's worker/filer has no Playwright; untouched), and with Deno: every function's check, 975 deno tests,
+  agent-run 6 KB under its line. No screen changed. No agency fact stated. Score 9.5: one sentence sets up the store
+  whole, the way Sierra's and Decagon's intake takes every attribute said in one turn; added item 90 (seats on
+  replicate_store's form).
+- 2026-12-20 17:00 UTC (Dec 20 noon, Eastern), autonomy builder: a store a connected app proposes now arrives with
+  the app's own phone and hours (item 83; no open owner asks, items 1 to 5, 12, 16, 17 and 76 still wait on the founder,
+  a key or a page that opens). Before, a Square or Google location that matched no store was proposed as add_store with
+  its name and address only, so Odelia had to work out the city and state from one line, and the new store's phone and
+  hours stayed empty until a second read of the apps filled them (1 read waited on, and every form made in between
+  asked for them). Now the proposal carries city, state or country, phone, hours and from (the app), and add_store's
+  from saves them on the store with the app beside them, "From Square" on its page from the first moment (0 waits).
+  An app's phone that isn't one is left out instead of stopping the store; a store already at that address keeps its
+  own number and takes only what is empty, so a record is never overwritten on an app's say-so. Tests: 4 in
+  connector-facts-test.ts and 5 in agent-test.ts, all failing without the change; test:ci-local green but
+  test:extension (this machine's Playwright for worker/filer has no browser; untouched by the change), functions job
+  green with Deno (size, check, test). No screen changed (the page already shows From). No agency fact stated. Score
+  9.5: the record arrives whole, the way Sierra's and Decagon's account syncs carry the source beside each value;
+  added item 89 (a first store proposed from the app on connect).
+- 2026-12-20 13:00 UTC (Dec 20 8am, Eastern), autonomy builder: the street address an app spells differently is
+  settled in one tap on the store's page (item 82; no open owner asks, the feedback query read 0 rows; items 1 to 5,
+  12, 16, 17 and 76 still wait on the founder, a key or a page that opens). Before, Google's or Square's other spelling
+  of the same place (a suite the record lacks, "Main Street" for "Main St") was a chat question Odelia asked only when
+  someone asked her to read the apps, then a move through update_store's confirm card that set the city's local
+  permits aside (1 chat question and answer, then 1 move to confirm, then each form's premises line by hand). Now it
+  waits under the address, "Google Business Profile says ...", Use this and Keep: Use this puts it on the store and on
+  every open form's premises line that held the old address or was empty (1 tap), names a license approved or with
+  the agency as needing an amendment and one waiting for approval as one to change before approving, and never changes
+  either; Keep remembers it so it isn't raised again; update_store's app_address does the same from the chat. Fixed on
+  the way: a record with no ZIP and an app's address in another town read as the same record (lesson added). The
+  change put agent-run over its 4.6 MB line (main stood 2 KB under), so New York's and California's 22 forms moved
+  unchanged from src/forms/registry.ts to src/forms/ny-ca.ts, which packs: 9 KB under, the library's JSON hashed the
+  same. Tests: 28 in connector-facts-test.ts and 6 in agent-test.ts, all failing without the change; fit-check and --align clean at
+  375, 768 and 1280 on the store page with an app's address and phone waiting and answered. No agency fact stated.
+  Score 9.5: the record updates where the owner reads it, as Sierra's and Decagon's account changes do, while a license
+  is never changed behind the agency's back; added items 87 (a form line that says a third address) and 88 (the
+  amendment drafted from the agency's own page).
+- 2026-12-20 09:00 UTC (Dec 20 4am, Eastern), autonomy builder: a phone or hours remembered as a business fact now
+  reaches the store and its open forms (item 81; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16, 17 and 76 still wait on the founder, a key or a page that opens). Before, "remember our phone is (718)
+  555-0142" saved a Phone fact in Context that no store held, so every form kept taking the store's old number from
+  Square, and fixing it took a second call (update_store) or a fix on each open line (2 calls, or 1 plus 1 per open
+  form). Now remember with a Phone or Hours label (the same store-line rules the forms use: an owner's cell, a fax or
+  staff hours stay out) goes through contactSet for a one-store business, so the store and every open line that held
+  the old value carry it in that one call, and a change card confirmed in the app does the same as the owner's
+  (2 calls to 1); with several stores nothing on a store changes and the tool tells her to ask which in one question.
+  Tests: 11 in agent-test.ts, 6 of which fail without the change. No screen and no agency fact touched. Score 9.5: a
+  fact said once lands everywhere it is used, as Sierra's and Decagon's record updates propagate, and it asks only when
+  the answer is truly ambiguous; added items 85 (which store, in the same call) and 86 (the address as a fact).
+- 2026-12-20 05:00 UTC (Dec 20 midnight, Eastern), autonomy builder: a new store's phone and hours said with it go on
+  it in the same call (item 80; items 1 to 5, 12, 16, 17 and 76 still wait on the founder, a key or a page that opens).
+  Before, add_store took neither, so "add our Astoria store, (718) 555-0199, open 11 to 10" took a second call
+  (update_store) or the number waited until a form asked the owner for it; now add_store takes phone and hours, checks
+  them before anything is added, sets them through contactSet as Odelia's (no app beside them, one audit line each),
+  and the form made for the store next takes them from Stores (2 calls to 1, and 1 form question to 0 when the model
+  skipped the second call). Tests: 6 in agent-test.ts, which fail without the change. Score 9.5: one create call that
+  checks before it writes and says what it saved, as the named agents' create tools do; added items 83 and 84 (the app's own values on a
+  store it proposes, and seats with a new store).
+- 2026-12-20 01:00 UTC (Dec 19 8pm, Eastern), autonomy builder: what a connected app says differently about a store's
+  phone or hours is answered in one tap on the store's page (item 79; no open owner asks, the feedback query read 0
+  rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens; 76 waits on a page that
+  opens). Before, Square's or Google's other number was a question Odelia asked in the chat, only when someone asked
+  her to read the apps; when an app connected by itself the disagreement was shown nowhere (1 chat question and
+  answer, then update_store). Now the read puts it under that line on the store's page, "Google Business Profile says
+  +1 408-555-0199", Use this and Keep: Use this sets it with the app beside it and fills every open form line that
+  held the old value or asked for it (in the test store, the empty phone line on the employer payroll registration),
+  Keep leaves the record and remembers that value so the same one is never raised again, a value the owner types
+  answers it too, and Odelia is told it's on the page and not to ask (0 chat questions, 1 tap). 15 new checks in
+  test:agent's connected apps part fail without it; two new fit-check states (store-detail-app-says, -answered,
+  skipped on the plain sample, run on a sample with both lines): 0 offenders at 375, 768 and 1280, --align 0. No
+  agency fact is involved. Score 9.5 against Sierra's and Decagon's in-place record conflicts and Lindy's one-tap
+  suggestions: the conflict is shown where the owner looks, with its source, settled in one tap, and remembered; the
+  address the same way is item 82.
+- 2026-12-19 21:00 UTC (Dec 19 4pm, Eastern), autonomy builder: a store's phone or hours said to Odelia reaches the
+  store and its open forms in one call (item 78; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12,
+  16 and 17 still wait on the founder, a key or a page that opens; 35's San José part and 76 wait on a page that
+  opens). Before, update_store took no phone or hours, so "our number is now (718) 555-0142" in the chat ended in a
+  question or a fix on each open form's line (1 call per open form, plus the store's page by hand, 3 in the test
+  store), and the app-versus-record question had no tool to settle it. Now update_store takes phone and hours through
+  contactSet, the same correction as the store's page: the store, and every open line that held the old value
+  Placetta put there or asked for it, in one call, audited as Odelia's, and the tool hands her which forms carry it
+  (1 call). A line someone typed and anything filed stay; words for a phone and a phone with a move are refused.
+  6 new checks in test:agent fail without it; no screen touched, no agency fact involved. Score 9.5 against Sierra's
+  and Decagon's record updates from the conversation: one sentence from the owner changes the record and every draft
+  that used it, said back with what moved; a new store's phone in add_store is item 80, a remembered phone is 81.
+- 2026-12-19 17:00 UTC (Dec 19 noon, Eastern), autonomy builder: a store's phone and hours on its page, corrected in
+  place and carried to its forms (item 77; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page
+  that opens; 35's San José part and 76 wait on a page that opens). Before, the phone and hours an app filled (Square,
+  Clover, Shopify, Toast, Google Business Profile) showed nowhere, so a wrong number went onto every open form unseen,
+  and fixing it took asking Odelia plus a fix on each form's line (1 ask and 1 edit per open form, 3 in the test
+  store). Now the store's page shows both with "From Square" beside each, one field to change, and the change lands on
+  the store and every open line that held the old value the same moment, audited as the owner's, and she says which
+  forms (src/storeContact.ts, src/Stores.tsx StoreContact; 0 asks, 1 edit). 13 new checks in test:agent's connected
+  apps part fail without it; three new fit-check states (store-detail-phone, -hours, -contact-saved): 0 offenders at
+  375, 768 and 1280, --align 0. No agency fact is involved. Score 9.5 against Sierra's and Decagon's in-place record
+  edits and Harvey's cited drafts: the value a filing uses is shown where the owner looks, with its source, editable
+  in one field, and every draft that used it follows; the same correction by chat is item 78, the app-versus-record
+  question on the page is 79.
+- 2026-12-19 13:00 UTC (Dec 19 8am, Eastern), autonomy builder: a store's seats are on its page, corrected in place
+  (item 36; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder,
+  a key or a page that opens; 35's San José part and 76 wait on a page that opens: amlegal.com answered curl 403 and
+  WebFetch served only a stored copy of the Chicago Code from 2026-12-16, and BACP's page doesn't state the exception).
+  Before, the seats that decide a store's place of assembly permit (Store.seats, from update_store or a floor plan
+  Odelia read) showed nowhere: an owner with several stores had to ask Odelia what she held and ask her to change it
+  (2 asks). Now the store's page says "Holds 120 people" under the address with Change ("Add how many it holds" when
+  none; "seats" is a banned word on screens, scripts/plain-words.mjs), one field,
+  Save; a count that reaches the city's (San Francisco 50, New York City 75) puts the permit in that store's plan the
+  same moment with why, audited as the owner's, and she says which (src/plan/seatsStep.ts seatsSet, src/Stores.tsx
+  StoreSeats; 0 asks). 8 new plan-test checks fail without it; a new fit-check state (store-detail-seats): 0 offenders
+  at 375, 768 and 1280, --align 0. No agency fact is new: the counts and quotes are the ones already proved. Score 9.5
+  against Sierra's and Decagon's in-place record edits: the value that decides a step is shown where the owner looks,
+  editable in one field, and the consequence applied at once; phone and hours, the same kind of value, are item 77.
 - 2026-12-19 05:00 UTC (Dec 19 midnight, Eastern), autonomy builder: a New York City or Houston restaurant, café or
   tea shop is told what live music takes there (item 35, its New York and Houston part; no open owner asks, the feedback
   query read 0 rows; items 1 to 5, 12, 16 and 17 still wait on the founder, a key or a page that opens). Before, both
