@@ -4901,7 +4901,7 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 /* four partners behind "See more" (Dec 11, Intuit joined TikTok, bp and Siemens): four across where they fit, two by two
    below that, so no row ends with one card on its own */
 @media (min-width:1024px) and (max-width:1199px){.pt97more{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
-@media (min-width:1200px){.pt97more{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}.pt97more .pt97c{padding:30px 22px 24px}.pt97more .pt97c h3{font-size:24px!important}.pt97more .pt97c{padding:36px 30px 30px}.pt97more .pt97c h3{font-size:30px}html[lang^="zh"] .pt97more .pt97c h3{font-size:27px}}
+@media (min-width:1200px){.pt97more{grid-template-columns:repeat(5,minmax(0,1fr))}.pt97more .pt97c{padding:30px 22px 24px}.pt97more .pt97c h3{font-size:24px!important}.pt97more .pt97c{padding:36px 30px 30px}.pt97more .pt97c h3{font-size:30px}html[lang^="zh"] .pt97more .pt97c h3{font-size:27px}}
 @media (max-width:767px){.pt97more{margin-top:14px}.pt97l img.pt97tt{height:28px}.pt97l img.pt97bp{height:28px}.pt97l img.pt97sm{height:18px}.pt97l img.pt97it{height:17px}}
 .pt97x{display:flex;justify-content:center;margin-top:32px}
 .pt97b{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border:0;border-radius:999px;background:rgba(15,14,13,.06);color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
@@ -5150,3 +5150,7 @@ html body #hdr nav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offse
 .pt97l img.pt97aw{height:34px}
 @media (min-width:1024px){.pt97l img.pt97aw{height:32px}}
 @media (max-width:767px){.pt97l img.pt97aw{height:26px}}
+/* AWS joins Anthropic, NVIDIA and Google up top (2026-12-22): four featured cards, one row of four from 1200px, two by
+   two from 1024px, the subgrid's rows doubled for the second row */
+@media (min-width:1024px) and (max-width:1199px){#ptG{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
+@media (min-width:1200px){#ptG{grid-template-columns:repeat(4,minmax(0,1fr))}#ptG .pt97c{padding:36px 30px 30px}#ptG .pt97c h3{font-size:30px}html[lang^="zh"] #ptG .pt97c h3{font-size:27px}}
