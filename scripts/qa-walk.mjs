@@ -721,7 +721,7 @@ flow("take-control", ["sample"], async w => {
   const field = p.locator(".obr-in input").first();
   await field.fill("Register for a New Employer Account Number");
   await w.expect(!(await field.getAttribute("readonly")), "the page's fields can't be typed in while it's the person's");
-  await w.tap(p.locator(".obr-bar").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
+  await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");

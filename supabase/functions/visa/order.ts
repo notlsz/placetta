@@ -11,7 +11,7 @@ export type Data = { places: Place[]; passports: [string, string, string][]; mor
 /** The routes that fit a passport, as the page shows them (site/visas.js FITS). */
 export const fits = (p: Place, from: string) => p.routes.filter((r) => !r.notFor?.includes(from) && (!r.only || r.only.includes(from)));
 const CHECK = (): Route => ({ id: CHECK_ROUTE, name: ["Visa check and preparation", "签证核查与准备"], agency: ["", ""], url: "" });
-export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh"; ngo?: string | null };
+export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh"; ngo?: string | null; track?: Record<string, string> };
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** The order from the page's request, checked against the published data, or why not. */
@@ -52,7 +52,13 @@ export function visaOrder(b: Record<string, unknown>, data: Data, today = new Da
     ngo = String(b.org ?? "").replace(/\s+/g, " ").trim().slice(0, 120);
     if (ngo.length < 2) return { error: "Name the nonprofit, NGO or humanitarian organization you work for.", zh: "请填写您任职的非营利组织、NGO 或人道援助机构名称。" };
   }
-  return { route, place, from, fromName: pass[1], tier, email, travel, lang: b.lang === "zh" ? "zh" : "en", ngo };
+  // the website's visitor, session and first source (site/track.js), carried to the payment so revenue is credited
+  const id = (x: unknown) => typeof x === "string" && /^[a-z0-9-]{8,36}$/i.test(x) ? x : "";
+  const track: Record<string, string> = {};
+  if (id(b.sid)) track.pl_sid = id(b.sid);
+  if (id(b.vid)) track.pl_vid = id(b.vid);
+  if (typeof b.src === "string" && b.src.trim()) track.pl_src = b.src.replace(/[^\w./:-]/g, "").slice(0, 80);
+  return { route, place, from, fromName: pass[1], tier, email, travel, lang: b.lang === "zh" ? "zh" : "en", ngo, track };
 }
 
 /** The Stripe Checkout for one order: one line, Placetta's fee for this tier, paid now. The government's fee is not
@@ -84,7 +90,7 @@ export function visaCheckoutParams(o: VisaOrder, origin: string): Record<string,
     "invoice_creation[enabled]": "true",
     locale: o.lang === "zh" ? "zh" : "auto",
     "metadata[kind]": "visa", "metadata[route]": o.route.id, "metadata[to]": o.place.code, "metadata[from]": o.from,
-    "metadata[tier]": o.tier, "metadata[usd]": String(usd), "metadata[price_kind]": kind, ...(o.ngo ? { "metadata[ngo]": o.ngo } : {}), "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
+    "metadata[tier]": o.tier, "metadata[usd]": String(usd), "metadata[price_kind]": kind, ...(o.ngo ? { "metadata[ngo]": o.ngo } : {}), ...Object.fromEntries(Object.entries(o.track ?? {}).map(([k, v]) => [`metadata[${k}]`, v])), "metadata[travel]": o.travel ?? "", "metadata[lang]": o.lang,
     "payment_intent_data[metadata][kind]": "visa",
     "payment_intent_data[description]": name,
   };

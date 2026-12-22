@@ -446,6 +446,17 @@ ask different questions. Tested in supabase/functions/visa/order_test.ts (every 
 line for line, the passport number never filled) and `npm run test:visas` (the page, end to end, with the real
 function).
 
+## Competitors as leads, governments as the source (2026-12-21)
+
+The founder: "then read from competitor sites that does visas". Competitors' visa pages (visaatlas.org links each
+country's official pages) were used only to find the government's or embassy's own page; every route is quoted from
+that page and read (proof-log.json), never from the competitor, because /visas says "checked at the source". Eleven
+more, 176 with the Vatican added on main the same day: Algeria, Cameroon, Guinea, Libya, Mali (its Washington embassy, for US citizens), the Marshall
+Islands, Mauritania, Niger, Palau, Sierra Leone and Yemen. Afghanistan has an official e-visa page (its consulate in
+Dubai) but is left out until the founder decides: the fee goes to the Taliban-run authority, a US sanctions question.
+42 are left; most official pages refused our reader or didn't answer (Kuwait, Ukraine, Tunisia, Guatemala, Honduras,
+Nicaragua, Djibouti, the DR Congo, Tajikistan, Togo, Gambia, Equatorial Guinea, Madagascar, the Isle of Man).
+
 ## 28 more checked (2026-12-21)
 
 The founder: "check against 217+ countries and territories and make it work". 164 destinations now have a checked
