@@ -25931,5 +25931,165 @@
   "found": true,
   "sha256": "bdeb771b35dd73c9",
   "context": " prepaid, self-addressed envelope with a tracking number (certified mail only). note: visas requires prior approval from yemeni authorities and the embassy requires a minimum of two (2-4) business days to issue the visa. non-us citizens visa requirements for non-us citizens (tourist passports) 1- an"
+ },
+ {
+  "id": "visa:eu-schengen-visa:more4",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Nationals of third countries listed in Annex I shall be required to be in possession of a visa when crossing the external borders of the Member States.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "c) no 810/2009 of the european parliament and of the council ( 1). article 3 1. nationals of third countries listed in annex i shall be required to be in possession of a visa when crossing the external borders of the member states. 2. without prejudice to the requirements stemming from the european agreement o"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Nationals of third countries listed in Annex II shall be exempt from the requirement set out in Article 3(1) for stays of no more than 90 days in any 180-day period.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": " document is a third country listed in annex i to this regulation. article 4 1. nationals of third countries listed in annex ii shall be exempt from the requirement set out in article 3(1) for stays of no more than 90 days in any 180-day period. 2. the following persons shall also be exempt from the visa requirement: (a) th"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more1",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "LIST OF THIRD COUNTRIES WHOSE NATIONALS ARE EXEMPT FROM THE REQUIREMENT TO BE IN POSSESSION OF A VISA",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": " by at least one member state ▼m3 ————— ▼b — the palestinian authority annex ii list of third countries whose nationals are exempt from the requirement to be in possession of a visa when crossing the external borders of the member states for stays of no more th"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more2",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Canada Chile Colombia Costa Rica",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": ") argentina australia bosnia and herzegovina (6) barbados brunei brazil bahamas canada chile colombia costa rica dominica (7) micronesia (7) grenada (7) georgia ( 8) guatemala honduras israel "
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more3",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Israel Japan",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "ta rica dominica (7) micronesia (7) grenada (7) georgia ( 8) guatemala honduras israel japan kiribati (7) saint kitts and nevis south korea saint lucia (7) monaco moldova ("
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more4",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Saint Kitts and Nevis South Korea",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "nesia (7) grenada (7) georgia ( 8) guatemala honduras israel japan kiribati (7) saint kitts and nevis south korea saint lucia (7) monaco moldova ( 9) montenegro ( 10) marshall islands ( 11) mau"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more5",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "Mauritius Mexico Malaysia Nicaragua",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "rea saint lucia (7) monaco moldova ( 9) montenegro ( 10) marshall islands ( 11) mauritius mexico malaysia nicaragua nauru (11) new zealand panama peru (11) palau (11) paraguay ▼m5 serbia (includi"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more6",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "United Kingdom (excluding British nationals as referred to in Part 3)",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "r timor-leste (11) tonga (11) trinidad and tobago tuvalu (11) ukraine ( 13) ▼m1 united kingdom (excluding british nationals as referred to in part 3) ▼b united states uruguay holy see saint vincent and the grenadines (11) venezue"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more7",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "United States Uruguay Holy See",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "3) ▼m1 united kingdom (excluding british nationals as referred to in part 3) ▼b united states uruguay holy see saint vincent and the grenadines (11) venezuela ▼m6 ————— ▼b samoa 2. special a"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more8",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "The exemption from the visa requirement shall only apply to holders of biometric passports.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": " l 135, 24.5.2016, p. 53, eli: http://data.europa.eu/eli/reg/2016/794/oj). ( 6) the exemption from the visa requirement shall only apply to holders of biometric passports. ( 7) the exemption from the visa requirement shall apply from the date of entry"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more9",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "The exemption from the visa requirement shall only apply to holders of a 'Hong Kong Special Administrative Region' passport.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "e with standards of the international civil aviation organisation (icao). ( 14) the exemption from the visa requirement shall only apply to holders of a 'hong kong special administrative region' passport. ( 15) the exemption from the visa requirement shall only apply to holders of a "
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more10",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "The exemption from the visa requirement shall only apply to holders of passports issued by Taiwan which include an identity card number.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": "esolutions and decisions of the general assembly of the united nations. ◄ ( 17) the exemption from the visa requirement shall only apply to holders of passports issued by taiwan which include an identity card number. ( 18) this designation is without prejudice to positions on status, and is in l"
+ },
+ {
+  "id": "visa:eu-schengen-visa-free:more11",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230",
+  "quote": "starts operations or from 1 January 2024, whichever date comes first.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "d04834429869fe58",
+  "context": ", (eu) 2016/399, (eu) 2016/1624 and (eu) 2017/2226 (oj l 236, 19.9.2018, p. 1), starts operations or from 1 january 2024, whichever date comes first."
+ },
+ {
+  "id": "visa:eu-citizens-free-movement",
+  "read": "https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/index_en.htm",
+  "quote": "As an EU national, you have the right to travel freely in the 27 EU member countries as well as in Iceland, Liechtenstein, Norway and Switzerland",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "9ca8a72df09995ac",
+  "context": "als on this page documents you need for travel in the eu and schengen countries as an eu national, you have the right to travel freely in the 27 eu member countries as well as in iceland, liechtenstein, norway and switzerland (non-eu countries but members of the schengen area) carrying either a valid pas"
+ },
+ {
+  "id": "visa:eu-citizens-free-movement:more1",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02004L0038-20110616",
+  "quote": "No entry visa or equivalent formality may be imposed on Union citizens.",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "22eecae7781e2004",
+  "context": "tionals of a member state leave to enter their territory with a valid passport. no entry visa or equivalent formality may be imposed on union citizens. 2. family members who are not nationals of a member state shall only be require"
+ },
+ {
+  "id": "visa:eu-swiss-free-movement",
+  "read": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:22002A0430(01)",
+  "quote": "to enter their territory simply upon production of a valid identity card or passport. No entry visa or equivalent requirement may be demanded save in respect of members of the family",
+  "checked": "2026-12-21",
+  "method": "curl",
+  "found": true,
+  "sha256": "7d128925603c8363",
+  "context": "of this annex and posted persons within the meaning of article 17 of this annex to enter their territory simply upon production of a valid identity card or passport. no entry visa or equivalent requirement may be demanded save in respect of members of the family and posted workers within the meaning of article 17 of this annex who do not ha"
  }
 ]

@@ -14330,3 +14330,16 @@ Why: the words a store is named by were read in two places, and only one of them
 Rule: whatever reads a label as a store (factStores) also reads the Never that names a store, so a stop is never
 narrower than the change it stops.
 
+
+## 2026-12-21: a traveller who needs no Schengen visa was offered one to buy
+What was wrong: every Schengen visit route (the EU one, and Germany's, the Netherlands' and Norway's own) applied to
+every passport and said "whether you need it depends on your passport", so a US, UK, Japanese or Korean traveller to
+France or Germany was shown a visa, with a price, that the EU's own list says they don't need. When Annex II went in
+as its own visa-free route, the first check showed the national routes for Germany, the Netherlands and Norway still
+selling the visa to those passports: only the EU route had been given `notFor`.
+Why: a visa-free route and the visa routes to the same place were written separately, and nothing compared them.
+The day before, the run also called EUR-Lex unreadable: it answers 202 (a challenge page) to curl's own agent and 200
+with the full text to the browser agent proof-read.py sends, so the "rate limit" was the agent, not the page.
+Rule: a route that says no visa names its passports, and every visa to the same destination leaves them out
+(`notFor`); test:visa-e2e checks every passport and destination pair. A page that answers 202 is read again with
+proof-read.py's own agent before it is called unreadable.

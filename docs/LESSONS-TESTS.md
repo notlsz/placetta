@@ -762,3 +762,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-21: a chain's apps were read again at every load | Property | `npm run test:lessons` "apps read for a business's locations: none is due again, at any number of stores", and `npm run test:agent` "260 stores: read once, not at every load" |
 | 2026-12-21: a message of several lines lost its first letter to its round corner | Property | `npm run test:lessons` "a message of any number of lines: its corner never cuts its words" |
 | 2026-12-21: a Never on "the Queens store" didn't cover the store in Flushing | Suite | `npm run test:agent` "a Never on the Queens store covers the Flushing one, and no other" |
+| 2026-12-21: a traveller who needs no Schengen visa was offered one to buy | Suite | `npm run test:visa-e2e` "no visa sold to a passport that needs none": every passport on a visa-free route in the Schengen area, to each of its 29 destinations, is offered no visa to buy |

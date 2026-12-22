@@ -169,9 +169,9 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 1. [ ] Room on the host: the near-duplicate guide pages (3,986 `noindex` files) link to their primary instead of
    being written, or a paid host plan; the founder decides which.
 2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
-   The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
-   undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA
-   citizens' own route.
+   Done on branch `growth/2026-12-21-schengen` (2026-12-21), waiting for the push: 50 Annex II passports, EU citizens
+   and Swiss citizens (docs/VISAS.md, "Who needs no Schengen visa"). Still open: the 14 Annex II states whose
+   exemption waits on an EU agreement (footnotes 7 and 11), and Norway, Iceland and Liechtenstein citizens.
 3. [ ] United Kingdom: the visa national list (Immigration Rules, Appendix Visitor: Visa national list) and the ETA.
 4. [ ] Japan: the Ministry of Foreign Affairs' visa exemption list.
 5. [ ] China: the unilateral visa-free list and the 240-hour transit list (the National Immigration Administration).
@@ -236,3 +236,10 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   in pages.xml, linked from the homepage footer and every guide footer (scripts/seo/money.mjs). Homepage titles and
   descriptions lead with Chinese brands opening in the USA; 170+/216 became 180+; the help center's license price $149.
   The trademark price is attorney-dependent: no partner firm has signed, so no page calls it guaranteed.
+- 2026-12-21 (evening, the daily growth queue): Schengen by passport. 50 passports (Annex II of Regulation (EU)
+  2018/1806, consolidated 30.12.2025, EUR-Lex) now get "no visa, 90 days in any 180" for all 29 Schengen destinations,
+  EU citizens and Swiss citizens get their own free-movement route (Your Europe, Directive 2004/38, the EU-Swiss
+  agreement), and the EU, German, Dutch and Norwegian Schengen visas are no longer offered to any of them. 16 sentences,
+  all read with curl today. test:visa-e2e now fails if a passport on a visa-free route is offered a visa to buy. Not
+  in: 14 Annex II states that wait on an EU agreement, and Norway, Iceland and Liechtenstein citizens. Score against
+  iVisa and VisaHQ, who answer every pair: 8.5 (every answer quoted from the law, but 17 passports still unanswered).

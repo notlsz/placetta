@@ -22,6 +22,7 @@ import { routeOf } from "../src/approvalRoute";
 import { VISAS } from "../src/visas/routes";
 import { PORTAL_FIELDS, VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
 import { VISA_LINES } from "../src/visas/prepare";
+import { visaSellable } from "../src/visas/sell";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, type Purpose } from "../src/visas";
 import { VISA_DEST } from "../supabase/functions/file/dest/visas";
 import LIVE from "./eval/visa-live.json";
@@ -206,6 +207,24 @@ for (const pb of VISA_PLAYBOOKS) {
     ok(/dry run/.test(d?.notReady ?? "") && /own id in FILER_AGENCIES/.test(d?.notReady ?? ""), "worker", `${id}: its dry run is on record, and only its own id switches it on`);
     ok(pb.guides.length > 0 && pb.guides.every((g) => /^https:\/\//.test(g)), "worker", `${id}: written from the portal's published guide`);
   }
+}
+
+/* -------------------------------------------------- no visa sold to a passport that needs none */
+// a visa-free route names the passports that need nothing; every visa to the same place must leave them out (notFor),
+// or a traveller who needs no visa is offered one to buy (docs/LESSONS.md, 2026-12-21: the Schengen visas of Germany,
+// the Netherlands and Norway, after Annex II went in)
+{
+  // only where the free entry covers every stay the visa does: Schengen's short-stay visa is for 90 days in any 180,
+  // the same as Annex II's exemption. Mozambique's (30 days free, eVisa to 90) and Antigua's (30 days free, a visa
+  // beyond) still offer their visa to Chinese passports, for the longer stay.
+  const free = VISAS.filter((v) => v.kind === "visit" && v.country === "EU" && v.only && !visaSellable({ id: v.id, name: v.name }) && /visa-free|visa-exempt|free-movement|no-visa/.test(v.id));
+  let pairs = 0;
+  for (const v of free) for (const to of v.countries ?? [v.country]) for (const from of v.only!.nationals) {
+    pairs++;
+    const sold = visaRoutes({ to, from, today: TODAY, purpose: "visit" }).filter((o) => visaSellable({ id: o.route.id, name: o.route.name }));
+    ok(sold.length === 0, "contradiction", `${from} passport to ${to}: ${v.id} says no visa, and no visa is offered to buy`, sold.map((o) => o.route.id));
+  }
+  ok(pairs > 1000, "contradiction", "the visa-free routes cover the Schengen pairs", pairs);
 }
 
 /* -------------------------------------------------- the score */

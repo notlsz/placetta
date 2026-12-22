@@ -54,6 +54,19 @@ const HK_VISIT = "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit
 /** The member states that apply the EU Blue Card directive: every member but Denmark and Ireland (the directive's own recitals). */
 export const BLUE_CARD_STATES = ["AT", "BE", "BG", "HR", "CY", "CZ", "EE", "FI", "FR", "DE", "GR", "HU", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
 
+const EU_VISA_LIST = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230";
+const EU_FREE_MOVE = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02004L0038-20110616";
+const EU_TRAVEL_EU = "https://europa.eu/youreurope/citizens/travel/entry-exit/eu-citizen/index_en.htm";
+const EU_CH_AFMP = "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:22002A0430(01)";
+/** The 27 EU member states. */
+export const EU_STATES = [...BLUE_CARD_STATES, "DK", "IE"];
+/** Annex II of Regulation (EU) 2018/1806 (consolidated 30.12.2025, read 2026-12-21): no visa for 90 days in any 180.
+ *  Left out until their EU visa-waiver agreement is read in force (the Annex's footnotes 7 and 11): AE, DM, FM, GD, KI,
+ *  LC, MH, NR, PE, PW, TL, TO, TV, VC. Macao is MAC here, as everywhere in the library. */
+export const SCHENGEN_FREE = ["MK", "AD", "AG", "AL", "AR", "AU", "BA", "BB", "BN", "BR", "BS", "CA", "CL", "CO", "CR", "GE", "GT", "HN", "IL", "JP",
+  "KN", "KR", "MC", "MD", "ME", "MU", "MX", "MY", "NI", "NZ", "PA", "PY", "RS", "SB", "SC", "SG", "SM", "SV", "TT", "UA", "GB", "US", "UY", "VA",
+  "VE", "WS", "HK", "MAC", "TW", "XK"];
+
 /** Where the short-stay Schengen visa applies, among the countries here: the EU states but Ireland and Cyprus (the EU's
  *  own glossary: Ireland keeps its own visa policy, and border controls with Cyprus are not yet abolished), and
  *  Denmark, Norway and Switzerland. */
@@ -330,17 +343,20 @@ export const OWN_VISAS: VisaRoute[] = [
     who: B("A visit to Germany and the Schengen states of up to 90 days.", "赴德国及申根国家不超过 90 天的访问。"),
     employer: B("The Federal Foreign Office's page says who needs the visa, by nationality.", "是否需要签证因国籍而异，以德国联邦外交部页面为准。"),
     agency: B("Federal Foreign Office, Germany", "德国联邦外交部"), url: DE_VISIT,
-    proof: { quote: "On the Federal Foreign Office webpage you can find out whether you need a visa for visits to Germany and the Schengen states of up to 90 days.", read: DE_VISIT } },
+    proof: { quote: "On the Federal Foreign Office webpage you can find out whether you need a visa for visits to Germany and the Schengen states of up to 90 days.", read: DE_VISIT },
+    notFor: [...SCHENGEN_FREE, ...EU_STATES, "CH"] },   // no Schengen visa for them (eu-schengen-visa-free and the free-movement routes)
   { id: "nl-schengen-visit", country: "NL", short: "Schengen visa (Netherlands)", name: B("Short-stay Schengen visa for the Netherlands", "荷兰短期申根签证"), kind: "visit",
     who: B("A visit to the Netherlands of up to 90 days.", "赴荷兰不超过 90 天的访问。"),
     employer: B("The application is made in the country where the traveller lives.", "须在申请人居住国提出申请。"),
     agency: B("Government of the Netherlands (Netherlands Worldwide)", "荷兰政府（Netherlands Worldwide）"), url: NL_VISIT,
-    proof: { quote: "If you will be visiting the Netherlands for a maximum of 90 days, find out how to apply for a short-stay Schengen visa in your country of residence.", read: NL_VISIT } },
+    proof: { quote: "If you will be visiting the Netherlands for a maximum of 90 days, find out how to apply for a short-stay Schengen visa in your country of residence.", read: NL_VISIT },
+    notFor: [...SCHENGEN_FREE, ...EU_STATES, "CH"] },   // no Schengen visa for them (eu-schengen-visa-free and the free-movement routes)
   { id: "no-visitor", country: "NO", short: "Visitor visa", name: B("Visitor visa", "访客签证"), kind: "visit",
     who: B("A visitor from outside the EU/EEA: most must apply for a visitor visa.", "来自欧盟/欧洲经济区以外的访客：多数须申请访客签证。"),
     employer: B("Some nationalities can visit without one.", "部分国籍可免签来访。"),
     agency: B("Norwegian Directorate of Immigration (UDI)", "挪威移民局（UDI）"), url: NO_VISIT,
-    proof: { quote: "Some people can visit Norway without a visa, but most people from countries outside the EU/EEA must apply for a visitor visa.", read: NO_VISIT } },
+    proof: { quote: "Some people can visit Norway without a visa, but most people from countries outside the EU/EEA must apply for a visitor visa.", read: NO_VISIT },
+    notFor: [...SCHENGEN_FREE, ...EU_STATES, "CH"] },   // no Schengen visa for them (eu-schengen-visa-free and the free-movement routes)
   { id: "sg-entry-visa", country: "SG", short: "Entry visa", name: B("Singapore entry visa", "新加坡入境签证"), kind: "visit",
     who: B("A traveller whose travel document needs an entry visa for Singapore.", "所持旅行证件须办理新加坡入境签证的旅客。"),
     employer: B("It is permission to travel to Singapore and seek entry, not an immigration pass.", "该签证为赴新加坡并申请入境的事先许可，并非居留准证。"),
@@ -391,8 +407,49 @@ export const OWN_VISAS: VisaRoute[] = [
       { text: B("Thirty European countries are part of Schengen: 26 of the 27 EU states, and Iceland, Liechtenstein, Norway and Switzerland.", "申根区共 30 个欧洲国家：27 个欧盟成员国中的 26 个，以及冰岛、列支敦士登、挪威和瑞士。"), proof: { quote: "Today 30 European countries, including 26 of the 27 Member States and the four European Free Trade", read: EU_SCHENGEN } },
       { text: B("Ireland keeps its own visa and border policies.", "爱尔兰实行本国的签证和边境政策。"), proof: { quote: "It therefore maintains its own visa and border policies.", read: EU_SCHENGEN } },
       { text: B("Border controls with Cyprus have not yet been abolished.", "与塞浦路斯之间的边境管制尚未取消。"), proof: { quote: "has not yet abolished border controls with Cyprus", read: EU_SCHENGEN } },
+      { text: B("The visa is required of the nationals of the countries on Annex I of the EU's visa list.", "欧盟签证清单附件一所列国家的国民须办理签证。"), proof: { quote: "Nationals of third countries listed in Annex I shall be required to be in possession of a visa when crossing the external borders of the Member States.", read: EU_VISA_LIST } },
     ],
+    // Annex II nationals, EU and Swiss citizens need none (eu-schengen-visa-free, eu-citizens-free-movement, eu-swiss-free-movement)
+    notFor: [...SCHENGEN_FREE, ...EU_STATES, "CH"],
     fee: { amount: 90, currency: "EUR", note: B("Children from 6 to under 12 pay EUR 45.", "6 岁至未满 12 岁儿童为 45 欧元。"), proof: { quote: "Applicants shall pay a visa fee of EUR 90.", read: EU_VISA_CODE } } },
+  /* Who needs no Schengen visa (2026-12-21): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read on
+     EUR-Lex. Fourteen Annex II states (footnotes 7 and 11: the UAE, Dominica, Micronesia, Grenada, Kiribati, Saint
+     Lucia, the Marshall Islands, Nauru, Peru, Palau, Timor-Leste, Tonga, Tuvalu, Saint Vincent) are exempt only from
+     the day their visa-waiver agreement with the EU is in force; none of those agreements was read here, so they are
+     left out of both lists until one is. EU citizens (Directive 2004/38 and Your Europe) and Swiss citizens (the
+     free-movement agreement) have their own route. Norway, Iceland and Liechtenstein citizens are not answered yet. */
+  { id: "eu-schengen-visa-free", country: "EU", countries: SCHENGEN_STATES, short: "No visa (90 days in any 180)", name: B("Visa-free short stay in the Schengen area", "免签短期停留申根区"), kind: "visit",
+    who: B("Nationals of the countries on Annex II of the EU's visa list, for stays of no more than 90 days in any 180-day period.", "欧盟签证清单附件二所列国家的国民，任何 180 天内停留不超过 90 天。"),
+    employer: B("No visa for stays of no more than 90 days in any 180-day period. Longer stays are not covered by this exemption.", "任何 180 天内停留不超过 90 天无需签证。更长停留不在此豁免范围内。"),
+    agency: B("The EU's visa list, Regulation (EU) 2018/1806 (Annex II)", "欧盟签证清单，第 2018/1806 号条例（附件二）"), url: EU_VISA_LIST,
+    only: { nationals: [...SCHENGEN_FREE], text: B("Passports of the countries and places on Annex II of Regulation (EU) 2018/1806. North Macedonia, Albania, Bosnia and Herzegovina, Georgia, Moldova, Montenegro, Serbia, Ukraine and Kosovo: biometric passports only. Taiwan: passports that include an identity card number. Hong Kong and Macao: the SAR passport.", "欧盟第 2018/1806 号条例附件二所列国家和地区的护照。北马其顿、阿尔巴尼亚、波黑、格鲁吉亚、摩尔多瓦、黑山、塞尔维亚、乌克兰和科索沃：仅限生物识别护照。台湾：载有身份证号码的护照。香港和澳门：特区护照。") },
+    proof: { quote: "Nationals of third countries listed in Annex II shall be exempt from the requirement set out in Article 3(1) for stays of no more than 90 days in any 180-day period.", read: EU_VISA_LIST },
+    more: [
+      { text: B("Annex II is the list of countries whose nationals need no visa.", "附件二为国民免签的国家清单。"), proof: { quote: "LIST OF THIRD COUNTRIES WHOSE NATIONALS ARE EXEMPT FROM THE REQUIREMENT TO BE IN POSSESSION OF A VISA", read: EU_VISA_LIST } },
+      { text: B("Canada, Chile, Colombia and Costa Rica are on it.", "加拿大、智利、哥伦比亚和哥斯达黎加在名单内。"), proof: { quote: "Canada Chile Colombia Costa Rica", read: EU_VISA_LIST } },
+      { text: B("Israel and Japan are on it.", "以色列和日本在名单内。"), proof: { quote: "Israel Japan", read: EU_VISA_LIST } },
+      { text: B("Saint Kitts and Nevis and South Korea are on it.", "圣基茨和尼维斯、韩国在名单内。"), proof: { quote: "Saint Kitts and Nevis South Korea", read: EU_VISA_LIST } },
+      { text: B("Mauritius, Mexico, Malaysia and Nicaragua are on it.", "毛里求斯、墨西哥、马来西亚和尼加拉瓜在名单内。"), proof: { quote: "Mauritius Mexico Malaysia Nicaragua", read: EU_VISA_LIST } },
+      { text: B("British citizens are on it.", "英国公民在名单内。"), proof: { quote: "United Kingdom (excluding British nationals as referred to in Part 3)", read: EU_VISA_LIST } },
+      { text: B("The United States, Uruguay and the Holy See are on it.", "美国、乌拉圭和梵蒂冈在名单内。"), proof: { quote: "United States Uruguay Holy See", read: EU_VISA_LIST } },
+      { text: B("For North Macedonia, Albania, Bosnia and Herzegovina and Montenegro, only biometric passports.", "北马其顿、阿尔巴尼亚、波黑和黑山仅限生物识别护照。"), proof: { quote: "The exemption from the visa requirement shall only apply to holders of biometric passports.", read: EU_VISA_LIST } },
+      { text: B("Hong Kong: the SAR passport.", "香港：特区护照。"), proof: { quote: "The exemption from the visa requirement shall only apply to holders of a 'Hong Kong Special Administrative Region' passport.", read: EU_VISA_LIST } },
+      { text: B("Taiwan: passports that include an identity card number.", "台湾：载有身份证号码的护照。"), proof: { quote: "The exemption from the visa requirement shall only apply to holders of passports issued by Taiwan which include an identity card number.", read: EU_VISA_LIST } },
+      { text: B("Kosovo: in force since 1 January 2024 at the latest.", "科索沃：最迟自 2024 年 1 月 1 日起生效。"), proof: { quote: "starts operations or from 1 January 2024, whichever date comes first.", read: EU_VISA_LIST } },
+    ] },
+  { id: "eu-citizens-free-movement", country: "EU", countries: SCHENGEN_STATES, short: "No visa (EU citizens)", name: B("Free movement for EU citizens", "欧盟公民自由流动"), kind: "visit",
+    who: B("Citizens of the 27 EU member states, with a valid passport or national identity card.", "27 个欧盟成员国的公民，持有效护照或国民身份证。"),
+    employer: B("No entry visa or equivalent formality; a valid passport or national identity card is enough.", "无需入境签证或同等手续；持有效护照或国民身份证即可。"),
+    agency: B("The European Union (Directive 2004/38/EC; Your Europe)", "欧盟（第 2004/38/EC 号指令；Your Europe）"), url: EU_TRAVEL_EU,
+    only: { nationals: [...EU_STATES], text: B("Citizens of an EU member state.", "欧盟成员国公民。") },
+    proof: { quote: "As an EU national, you have the right to travel freely in the 27 EU member countries as well as in Iceland, Liechtenstein, Norway and Switzerland", read: EU_TRAVEL_EU },
+    more: [{ text: B("No entry visa may be imposed on EU citizens.", "不得要求欧盟公民办理入境签证。"), proof: { quote: "No entry visa or equivalent formality may be imposed on Union citizens.", read: EU_FREE_MOVE } }] },
+  { id: "eu-swiss-free-movement", country: "EU", countries: SCHENGEN_STATES.filter(c => !["CH", "NO", "IS", "LI"].includes(c)), short: "No visa (Swiss citizens)", name: B("Free movement for Swiss citizens in the EU", "瑞士公民在欧盟的自由流动"), kind: "visit",
+    who: B("Swiss citizens entering an EU member state, with a valid passport or identity card.", "进入欧盟成员国的瑞士公民，持有效护照或身份证。"),
+    employer: B("No entry visa or equivalent requirement; a valid identity card or passport is enough.", "无需入境签证或同等要求；持有效身份证或护照即可。"),
+    agency: B("The EU-Switzerland Agreement on the Free Movement of Persons (Annex I, Article 1)", "欧盟与瑞士《人员自由流动协议》（附件一第 1 条）"), url: EU_CH_AFMP,
+    only: { nationals: ["CH"], text: B("Swiss citizens.", "瑞士公民。") },
+    proof: { quote: "to enter their territory simply upon production of a valid identity card or passport. No entry visa or equivalent requirement may be demanded save in respect of members of the family", read: EU_CH_AFMP } },
   { id: "ca-visitor", country: "CA", short: "Temporary resident visa", name: B("Temporary resident visa (visitor visa)", "临时居民签证（访客签证）"), kind: "visit",
     who: B("A foreign national visiting Canada temporarily.", "临时访问加拿大的外国人。"),
     employer: B("An officer issues it after an examination, when the regulation's conditions are met.", "经审查符合条例规定的条件后，由官员签发。"),

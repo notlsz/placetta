@@ -551,3 +551,23 @@ in Placetta's price and is named beside it.
 - The nonprofit rate: 25% off Placetta's fee (`NGO_OFF`, never the government's) for staff of a nonprofit, NGO or
   humanitarian organization, named at checkout. The team confirms it before preparing; refund in full when it can't.
   The checkout charges the discounted amount and the webhook refuses any other.
+
+## Who needs no Schengen visa (2026-12-21)
+
+The daily growth queue's first visa item (docs/growth/VISIBILITY.md). Until today every Schengen route applied to every
+passport, so a US or Japanese traveller to France was offered a visa they don't need.
+
+- `eu-schengen-visa-free`: Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read on EUR-Lex: no visa
+  for 90 days in any 180, for 50 passports (`SCHENGEN_FREE` in `src/visas/routeTable.ts`): the US, the UK, Canada,
+  Mexico, Brazil, Argentina, Japan, South Korea, Singapore, Malaysia, Australia, New Zealand, Israel, Ukraine, the
+  Western Balkans, Hong Kong, Macao, Taiwan, Kosovo and the rest of the list. Biometric passports only for North
+  Macedonia, Albania, Bosnia and Herzegovina, Georgia, Moldova, Montenegro, Serbia, Ukraine and Kosovo; Taiwan's
+  passports with an identity card number; the SAR passports for Hong Kong and Macao.
+- `eu-citizens-free-movement`: EU citizens to all 29 (Your Europe; Directive 2004/38, Article 5(1)).
+  `eu-swiss-free-movement`: Swiss citizens to the 25 EU states in Schengen (the free movement agreement, Annex I).
+- The EU Schengen visa and Germany's, the Netherlands' and Norway's own leave all of them out (`notFor`), with
+  Article 3(1) quoted: the visa is for Annex I nationals.
+- Not in yet: the 14 Annex II states exempt only once their visa-waiver agreement with the EU is in force (footnotes 7
+  and 11: the UAE, Peru, Dominica, Grenada, Saint Lucia, Saint Vincent, Micronesia, Kiribati, the Marshall Islands,
+  Nauru, Palau, Timor-Leste, Tonga, Tuvalu): each agreement is to be read before they are listed. Norway, Iceland and
+  Liechtenstein citizens: no page read yet. Cyprus and Ireland keep their own routes.
