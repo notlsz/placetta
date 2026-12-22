@@ -122,6 +122,27 @@ function fromFiling(f: Filing, app: Application): Run {
 const PAGES = [B("About the business", "企业信息"), B("Application details", "申请详情"), B("Owners and contacts", "负责人与联系方式")];
 const seed = (s: string) => [...s].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 1_000_000, 7);
 
+/** What she is doing this second, from the step just logged, in the present tense for her pill (src/OdeliaBrowser.tsx). */
+function doingOf(e: Ev | undefined, b: (x: Bi) => string): string | undefined {
+  if (!e) return undefined;
+  // a field's name, not the agency's whole question: up to its first colon or question mark, at most 40 characters
+  const short = (x: string) => {
+    let c = x.split(/[:?？：(（]/)[0].trim() || x;
+    if (!/[a-z]/.test(c) && /[A-Z]/.test(c)) c = c.charAt(0) + c.slice(1).toLowerCase();   // the agency's CAPITALS, in sentence case
+    return c.length > 40 ? c.slice(0, 39).trimEnd() + "…" : c;
+  };
+  const zh = b(B("en", "zh")) === "zh", lab = e.label ? short(b(e.label)) : "";
+  switch (e.kind) {
+    case "fill": return lab ? (zh ? `正在填写 ${lab}` : `Typing ${lab}`) : undefined;
+    case "upload": return zh ? `正在上传 ${e.value ?? lab}` : `Attaching ${e.value ?? lab}`;
+    case "click": return zh ? "正在点击下一步" : "Pressing Next";
+    case "submit": return zh ? "正在点击提交" : "Pressing Submit";
+    case "review": return zh ? "正在核对提交页" : "Checking the review page";
+    case "pay": return zh ? "正在支付机构费用" : "Paying the agency fee";
+    default: return b(e.text);
+  }
+}
+
 /** The sample workspace's filings, drawn from the application itself: its answers, page by page, and its documents. */
 function sampleRun(w: Workspace, app: Application): Run | null {
   if (!["review", "approved", "filing"].includes(app.status) || !app.receipt) return null;
@@ -391,7 +412,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
       </footer>
 
       {open !== null && <Replay run={run} start={open} onClose={() => setOpen(null)} />}
-      {pane && <OdeliaBrowser host={run.host} title={b(run.app.name)} mode={paneMode} page={panePage} sample={run.sample}
+      {pane && <OdeliaBrowser host={run.host} title={b(run.app.name)} mode={paneMode} page={panePage} sample={run.sample} doing={state === "running" ? doingOf(evs.at(-1), b) : undefined}
         ask={lastAsk ? b({ en: lastAsk.en, zh: lastAsk.zh }) : undefined} consentText={b(RECORDING_KINDS.find(k => k.kind === "screen")!.text)}
         owner={run.sample || !!cloud?.owner} busy={taking || (busy && !run.sample)}
         onTake={canControl ? () => void takeIt() : undefined}
