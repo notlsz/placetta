@@ -1799,7 +1799,7 @@ function moneyPage(m, lang) {
         : [offer("Store plan, billed yearly", 149, "store a month"), offer("Store plan, month to month", 179, "store a month"), offer("New license, permit or registration", 149, "license"),
           offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] });
   }
-  html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD.replace(" crossorigin>", ' crossorigin media="(min-width:768px)">') + "\n" + moneyAlts(m), ld }), "</title>");
+  html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(m), ld }), "</title>");
   put(`site${path}.html`, html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
