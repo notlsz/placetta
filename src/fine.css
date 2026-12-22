@@ -877,7 +877,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-win { position: relative; overflow: visible; margin-top: 14px; }
 .obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-win { margin-bottom: 0; }
 .obr-bar { border-radius: 16px 16px 0 0; padding-top: 10px; }
-.obr-view { border-radius: 0 0 16px 16px; }
+.obr-view, .obr-grab { border-radius: 0 0 16px 16px; }
 .obr-who { position: absolute; z-index: 3; top: 0; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px;
   max-width: calc(100% - 24px); height: 42px; padding: 0 5px 0 7px; border-radius: 999px; background: #15171C; color: #fff;
   box-shadow: 0 6px 20px rgba(15, 27, 51, .22), 0 0 0 1px rgba(255, 255, 255, .06); white-space: nowrap; }
@@ -889,6 +889,21 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-who .pill { height: 32px; padding: 0 14px; margin-left: 2px; border: 0; background: #fff; color: #15171C; font-weight: 500; }
 .obr-who .pill:hover:not(:disabled) { background: #EEF0F3; }
 .obr-who .pill:disabled { opacity: .6; }
+.obr-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.obr-stage > .obr-view { flex: 1; }
+.obr-grab { position: absolute; inset: 0; z-index: 2; display: grid; place-items: end center; padding: 0 0 20px; border: 0; background: transparent; cursor: pointer; }
+.obr-grab span { padding: 8px 14px; border-radius: 999px; background: #15171C; color: #fff; font-size: 13px; line-height: 1; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.obr-grab:hover span, .obr-grab:focus-visible span { opacity: 1; transform: none; }
+.obr-grab:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
+.obr-grab:active span { transform: scale(.97); }
+.obr-who:not(:has(button)) { padding-right: 16px; }
+.obr-stop { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; transition: background .15s, transform .1s; }
+.obr-stop:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
+.obr-stop:active:not(:disabled) { transform: scale(.94); }
+.obr-stop:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.obr-stop:disabled { opacity: .5; cursor: default; }
+.obr-stop svg { width: 12px; height: 12px; }
+.obr.m-stopped .obr-st { color: #fff; }
 .obr-dots::after { content: "..."; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; animation: obr-dots 1.2s steps(4) infinite; }
 @keyframes obr-dots { from { width: 0; } to { width: 1.2em; } }
 /* yours: a paper pill, the ink button */

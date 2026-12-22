@@ -28,7 +28,7 @@ import { AgentBot } from "./Bot";
  *                address, as in a browser.
  */
 
-export type PaneMode = "watch" | "asked" | "consent" | "mine" | "step" | "done";
+export type PaneMode = "watch" | "asked" | "consent" | "mine" | "step" | "done" | "stopped";
 
 /** The sample's page: one page of the agency's form, as far as Odelia has filled it. */
 export type SamplePage = { kind: "page" | "review" | "done"; title: Bi; rows: { label: Bi; value: string }[] };
@@ -50,7 +50,9 @@ export function embedUrl(url: string): string {
 /** The same view on its own, with its own Done (the worker's view out of embed mode). */
 const tabUrl = (url: string) => { try { const u = new URL(url); u.searchParams.delete("embed"); return u.toString(); } catch { return url; } };
 
-export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner, busy, onTake, onHandBack, onAgree, onDecline, onClose, sample, doing }: {
+export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner, busy, onTake, onHandBack, onAgree, onDecline, onClose, sample, doing, onStop, stopping }: {
+  /** Stop the filing from her pill (an owner's); nothing she hasn't submitted goes in. */
+  onStop?: () => void; stopping?: boolean;
   host: string; title: string; mode: PaneMode; page: PanePage | null;
   /** What she is doing this second, in the present tense ("Typing Legal name"), shown in her pill while she drives. */
   doing?: string;
@@ -79,7 +81,8 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
     consent: L("Your OK first", "请先确认"),
     mine: L("You're in control", "您已接管"),
     step: L("Odelia needs you for one step", "Odelia 需要您完成一步"),
-    done: L("Odelia finished", "Odelia 已完成"),
+    done: L("Finished", "已完成"),
+    stopped: L("Stopped. Nothing was submitted.", "已停止，未提交任何内容。"),
   };
   const action = mode === "watch" && owner && onTake ? <button type="button" className="pill quiet sm" onClick={onTake}>{L("Take control", "接管")}</button>
     : mode === "asked" ? <button type="button" className="pill quiet sm" disabled>{L("Taking control", "正在接管")}</button>
@@ -90,7 +93,8 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
     : mode === "step" ? L("Odelia filled everything else. She carries on by herself when the page moves on.", "其余内容 Odelia 都已填好。页面一往下走，她就会自动继续。")
     : mode === "asked" ? L("She stops at the end of the step she's on, then the page is yours.", "她会在完成当前这一步后停下，然后页面交给您。")
     : mode === "done" ? L("Nothing more to do on the agency's site.", "机构网站上已无需再做任何事。")
-    : L("She enters only what you approved. Take control any time.", "她只填写您批准的内容。您可随时接管。");
+    : mode === "stopped" ? L("She stopped where she was. Ask her to file again when you're ready.", "她已在当前位置停下。准备好后可再让她提交。")
+    : L("She enters only what you approved. Click the page to take control.", "她只填写您批准的内容。点击页面即可接管。");
   return (
     <Modal label={L(`Odelia's browser, ${title}`, `Odelia 的浏览器：${title}`)} onClose={onClose} wide>
       <div className={"obr m-" + mode}>
@@ -106,12 +110,16 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
               <span className="obr-st">{status[mode]}{mode === "watch" && !doing && <i className="obr-dots" aria-hidden="true" />}</span>
               {prog && <span className="obr-prog">{prog}</span>}
               {action}
+              {(mode === "watch" || mode === "asked") && owner && onStop && <button type="button" className="obr-stop" disabled={stopping} onClick={onStop} aria-label={L("Stop the filing", "停止提交")} title={L("Stop", "停止")}><I.stopSq /></button>}
             </div>
           )}
           <div className="obr-bar">
             <span className="obr-addr"><I.lock />{host || L("the agency's site", "机构网站")}</span>
           </div>
           {mode === "step" && ask && <p className="obr-ask">{ask}</p>}
+          <div className="obr-stage">
+          {/* Muse's take-over: click anywhere on the page while she works and it's yours (she stops at her next step) */}
+          {mode === "watch" && owner && onTake && <button type="button" className="obr-grab" onClick={onTake} aria-label={L("Take control of the page", "接管页面")}><span>{L("Click to take control", "点击接管")}</span></button>}
           <div className="obr-view">
             {mode === "consent" ? (
               <div className="obr-consent" role="group" aria-label={L("Your OK to be recorded", "同意录制")}>
@@ -132,6 +140,7 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
             ) : (
               <div className="obr-blank"><i aria-hidden="true" /><span>{L("Opening the agency's site", "正在打开机构网站")}</span></div>
             )}
+          </div>
           </div>
         </div>
         {/* if the agency's page won't show here, the same live page in a tab of its own */}

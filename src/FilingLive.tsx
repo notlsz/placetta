@@ -204,7 +204,7 @@ export function useRun(appId: string): Run | null {
 const played = new Map<string, number>();
 // the sample's Take control, by app: every card showing the same filing (the dock's, the chat's, the licence's own)
 // shows the same thing, as an account's do from the one filing row
-type Demo = "asked" | "mine";
+type Demo = "asked" | "mine" | "stopped";
 const demos = new Map<string, Demo>();
 const demoSubs = new Set<() => void>();
 const setDemoFor = (id: string, d: Demo | null) => { if (d) demos.set(id, d); else demos.delete(id); demoSubs.forEach(f => f()); };
@@ -253,7 +253,8 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
 
   const evs = run.events.slice(0, shown);
   const playing = shown !== Infinity;
-  const state: State = playing ? "running" : run.state;
+  // the sample stopped from her pill shows stopped, as a real filing would
+  const state: State = run.sample && demo === "stopped" ? "stopped" : playing ? "running" : run.state;
   const groups = groupOf(evs);
   const long = groups.length > 7 && !all && !playing;
   const visible = long ? [...groups.slice(0, 2), ...groups.slice(-4)] : groups;
@@ -306,8 +307,12 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const nowFrame = reached.at(-1);
   // her browser: what it shows and which button it has
   const lastAsk = [...(f?.agent_log ?? [])].reverse().find(e => ["need_person", "needs_you", "wet_signature"].includes(e.kind));
-  const paneMode: PaneMode = consent ? "consent" : mine ? "mine" : asked ? "asked"
+  const paneMode: PaneMode = consent ? "consent" : demo === "stopped" || state === "stopped" ? "stopped" : mine ? "mine" : asked ? "asked"
     : state === "needs_you" && !!f?.handoff_url ? "step" : state === "done" ? "done" : "watch";
+  // Stop, from her pill as from the card (Muse's close, Claude's Stop): the sample stops where it is, a real filing is
+  // stopped by the server before anything is submitted (an owner's, as on the card)
+  const stopNow = run.sample ? (state === "running" && !demo ? () => setDemoFor(appId, "stopped") : undefined)
+    : canStop ? () => { setStopping(true); void cloud!.stopFiling(f!.id).finally(() => setStopping(false)); } : undefined;
   const lastPage = evs.map(e => e.kind === "page" || e.kind === "review").lastIndexOf(true);
   const fills = evs.slice(lastPage + 1).filter(e => e.kind === "fill");
   const paneFrame = state === "done" ? run.frames.find(x => x.kind === "done") ?? nowFrame : nowFrame;
@@ -315,9 +320,9 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const nowAt = [...evs].reverse().find(e => e.spot && e.frame !== undefined && run.frames[e.frame] === nowFrame);
   const paneAt = paneFrame === nowFrame && state !== "done" ? nowAt : undefined;
   const panePage: PanePage | null = run.sample
-    ? { kind: "sample", page: paneFrame ?? null, filled: playing ? fills.length : Infinity, focus: playing && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
+    ? { kind: "sample", page: paneFrame ?? null, filled: playing ? fills.length : Infinity, focus: playing && state === "running" && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
       // the button she's pressing as the step shows, so her cursor presses it on the page (src/presence.ts)
-      pressing: playing ? (evs.at(-1)?.kind === "click" ? "next" : evs.at(-1)?.kind === "submit" ? "submit" : null) : null }
+      pressing: playing && state === "running" ? (evs.at(-1)?.kind === "click" ? "next" : evs.at(-1)?.kind === "submit" ? "submit" : null) : null }
     : (paneMode === "mine" || paneMode === "step") && f?.handoff_url ? { kind: "live", url: embedUrl(f.handoff_url) }
     : paneFrame ? { kind: "picture", node: <Shot frame={paneFrame} host={run.host} spot={paneAt?.spot} press={paneAt?.kind === "click"} /> } : null;
 
@@ -415,7 +420,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
       {pane && <OdeliaBrowser host={run.host} title={b(run.app.name)} mode={paneMode} page={panePage} sample={run.sample} doing={state === "running" ? doingOf(evs.at(-1), b) : undefined}
         ask={lastAsk ? b({ en: lastAsk.en, zh: lastAsk.zh }) : undefined} consentText={b(RECORDING_KINDS.find(k => k.kind === "screen")!.text)}
         owner={run.sample || !!cloud?.owner} busy={taking || (busy && !run.sample)}
-        onTake={canControl ? () => void takeIt() : undefined}
+        onTake={canControl ? () => void takeIt() : undefined} onStop={stopNow} stopping={stopping}
         onHandBack={paneMode === "step" ? () => { if (f) void cloud?.resumeFiling(f.id); } : handBack}
         onAgree={() => void agree()} onDecline={() => setConsent(false)}
         onClose={() => { setPane(false); setConsent(false); }} />}
