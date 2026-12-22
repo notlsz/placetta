@@ -1785,6 +1785,9 @@ function moneyPage(m, lang) {
     .replace("</body>", `<script>(function(){var to={en:${JSON.stringify(m.en)},zh:${JSON.stringify(m.zh)},hant:${JSON.stringify(m.hant)}};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.stopImmediatePropagation();location.href=to[k];}},true);});})();</script>\n</body>`);
   const d = dated(path, html);
   const crumbs = crumbsLd([[zhish ? "快哉" : "Placetta", zhish ? "/zh" : "/"], [title.replace(/[｜|].*$/, "").trim(), path]]);
+  // as fast as the landing (the founder, 2026-12-22): Newsreader preloaded from 768px only, as the landing does (its
+  // stand-in keeps a phone's headline still), and no Vercel analytics script, which the live host answers with a 404
+  html = html.replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
   const wp = { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang };
   const ld = [wp, crumbs];
   if (m.service) {
@@ -1796,7 +1799,7 @@ function moneyPage(m, lang) {
         : [offer("Store plan, billed yearly", 149, "store a month"), offer("Store plan, month to month", 179, "store a month"), offer("New license, permit or registration", 149, "license"),
           offer("Complex license", 999, "license"), offer("Renewal outside the plan", 99, "renewal"), offer("US trademark, one class, all in", TM.class, "class"), offer("US trademark and DBA", TM.dba)] });
   }
-  html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD + "\n" + moneyAlts(m), ld }), "</title>");
+  html = block(html, "head", head({ path, title, desc, zh: zhish, locale: zhish ? "zh_CN" : "en_US", extra: SERIF_PRELOAD.replace(" crossorigin>", ' crossorigin media="(min-width:768px)">') + "\n" + moneyAlts(m), ld }), "</title>");
   put(`site${path}.html`, html);
 }
 for (const m of MONEY) for (const lang of ["en", "zh", "hant"]) if (!(lang === "en" && m.enExists)) moneyPage(m, lang);
@@ -1936,6 +1939,11 @@ const GA_TAG = '<script defer src="/ga.js"></script>';
 const GA_FILE = "site/ga.js";
 /* Where visitors click, read and leave, kept in Placetta's own database (site/track.js, supabase/functions/events). */
 const TRACK_TAG = '<script defer src="/track.js"></script>';
+/* A page a visitor is about to open is fetched as their pointer rests on its link or their finger touches it
+   (speculation rules, "moderate"): the next page's HTML is already here when the click lands, so it opens at once.
+   Only prefetch, never prerender, so no page runs its scripts (or counts a visit) before it's really opened; the app
+   and the API are left out. The site's CSP allows it with 'inline-speculation-rules' (vercel.json). */
+const SPECULATION_TAG = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}]},"eagerness":"moderate"}]}</script>';
 const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
 if (CLARITY_ID && !/^[a-z0-9]{8,12}$/.test(CLARITY_ID)) { console.error(`seo: CLARITY_ID "${CLARITY_ID}" isn't a Clarity project ID (lowercase letters and digits)`); process.exit(1); }
 if (BAIDU_TONGJI_ID && !/^[0-9a-f]{32}$/.test(BAIDU_TONGJI_ID)) { console.error(`seo: BAIDU_TONGJI_ID "${BAIDU_TONGJI_ID}" isn't a Baidu Tongji code (32 hex characters)`); process.exit(1); }
@@ -1985,7 +1993,8 @@ for (const f of readdirSync("site", { recursive: true }).map(String).filter(f =>
   let next = cur.replace("\n" + GA_TAG, "").replace(GA_TAG, "").replace("\n" + TRACK_TAG, "").replace(TRACK_TAG, "");
   if (ANALYTICS_ON && next.includes("</head>")) next = next.replace("</head>", GA_TAG + "\n</head>");
   // Placetta's own event log (site/track.js): on every page, whatever outside analytics are set up
-  if (next.includes("</head>")) next = next.replace("</head>", TRACK_TAG + "\n</head>");
+  next = next.replace("\n" + SPECULATION_TAG, "").replace(SPECULATION_TAG, "");
+  if (next.includes("</head>")) next = next.replace("</head>", TRACK_TAG + "\n" + SPECULATION_TAG + "\n</head>");
   if (next === cur) continue;
   // the guides aren't in git (the build writes them), so a guide page is rewritten in place and never counted stale
   if (f.startsWith("site/guides/")) { if (!CHECK) writeFileSync(f, next); } else put(f, next);
