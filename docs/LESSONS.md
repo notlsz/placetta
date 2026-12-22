@@ -14418,3 +14418,11 @@ whether the line asks for anything else.
 Rule: a line that names several parts is answered whole or not at all (src/premisesLine.ts premisesParts, before any
 one-part rule): every part from the record in the line's own order, or the line stays for a person. A rule that fills
 by one word of a label is tested on the library's lines that hold that word beside others.
+## 2026-12-22: a column named ws hid the function's own ws, and each side's asks came out swapped
+What was wrong: odelia_net_peers_of(ws) named the other business `ws` in a lateral join (`... as ws) o`). In a SQL
+function a column wins over an argument of the same name, so every subquery under it that said `a.from_ws = ws` read
+the other business: what you asked showed as what they asked, and the other way round. Found by the new database test
+before it shipped. No rule in production was checked here.
+Why: the name was chosen for what it held, without asking what else in scope already had it.
+Rule: in a SQL function, no column or alias takes an argument's name (ws, p_*): call the other side `peer`, and test
+each direction of anything two workspaces share from both sides.

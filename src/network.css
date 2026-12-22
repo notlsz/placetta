@@ -1,0 +1,30 @@
+/* Odelia Network (src/OdeliaNetwork.tsx): Muse Network's page. The picture is two scenes side by side with a hairline
+   between, the two Odelias at the bottom of each, one dotted line from one to the other and a license riding it. */
+.net-art { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 4px 0 12px; border-radius: 16px; overflow: hidden; aspect-ratio: 16 / 10; max-width: 100%; background: rgba(var(--e), .08); }
+.net-pane { position: relative; min-width: 0; overflow: hidden; }
+.net-pane > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.net-od { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); width: clamp(70px, 34%, 124px); aspect-ratio: 1; }
+.net-od .cloud-svg { width: 100%; height: 100%; }
+.net-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.net-card { position: absolute; left: 50%; bottom: 3%; transform: translateX(-50%) rotate(-6deg); width: clamp(24px, 5%, 34px); line-height: 0; }
+.net-card svg { width: 100%; height: auto; }
+.net-fine { margin: 0 0 12px; font-size: 12.5px; line-height: 1.5; color: var(--ink3); text-align: center; }
+.net-fine.left { text-align: left; margin: 10px 0 0; }
+.net-more { padding: 0; font: inherit; color: var(--accent); background: none; text-decoration: none; cursor: pointer; }
+.net-more:hover { text-decoration: underline; }
+.net-go { display: flex; align-items: center; justify-content: center; width: 100%; height: 44px; padding: 0 16px; border-radius: 999px; font-size: 14.5px; font-weight: 600; color: #FFFFFF; background: var(--accent); transition: filter .15s; }
+.net-go:hover:not(:disabled) { filter: brightness(1.08); }
+.net-go:disabled { opacity: .55; }
+:root[data-theme="dark"] .net-go { color: #0F1B2D; }
+.net-invite { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--accent-soft); }
+.net-invite > span:first-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+.net-invite b { font-weight: 600; font-size: 14px; }
+.net-invite small { font-size: 13px; color: var(--ink3); }
+.net-acts { display: flex; align-items: center; gap: 8px; }
+.net-list { margin-top: 14px; }
+.net-list .sg-row { grid-template-columns: minmax(0, 1fr) auto; }
+.net-list .sg-row:has(> .net-face) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.net-face { display: flex; align-items: center; justify-content: center; width: 30px; height: 30px; }
+.net-learn p { margin: 0 0 12px; font-size: 14px; line-height: 1.5; }
+.net-learn b { font-weight: 600; }
+@media (max-width: 520px) { .net-art { aspect-ratio: 4 / 3; } }

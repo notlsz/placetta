@@ -173,7 +173,10 @@ export type Change =
    *  approves, since only an owner shares (the database's own rule). show: what the page shows (src/trust.ts TrustShow). */
   | { op: "share_status"; store: string; label: string; days: number; show: { name: boolean; address: boolean; agency: boolean; expiry: boolean; verified: boolean; numbers: boolean; docs: boolean } }
   /** Every store's status shared with a brand's headquarters (Settings, Headquarters), got ready by Odelia. */
-  | { op: "share_hq"; email: string; brand?: string };
+  | { op: "share_hq"; email: string; brand?: string }
+  /** An ask to a connected business's Odelia (src/OdeliaNetwork.tsx), drafted by Odelia (ask_connected_odelia): it goes
+   *  when someone here approves it, and only an owner there answers. link: the connection's id; to: their name. */
+  | { op: "odelia_ask"; link: string; to: string; body: string };
 
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;

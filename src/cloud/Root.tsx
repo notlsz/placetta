@@ -1,4 +1,5 @@
 import { nOf } from "../count.ts";
+import { takeNetInvite } from "./networkApi";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ZhButtons } from "../hant";
 import App from "../App";
@@ -65,6 +66,8 @@ function awsLinkCode(): string | null {
   } catch { return m?.[1] ?? null; }
 }
 if (typeof location !== "undefined") awsLinkCode();
+// Odelia Network's link to connect (#odelia=…): kept across sign-in for Settings, Odelia Network (src/OdeliaNetwork.tsx)
+if (typeof location !== "undefined") takeNetInvite();
 
 function Frame({ lang, setLang, children }: { lang: Lang; setLang: (l: Lang) => void; children: React.ReactNode }) {
   const [doc, setDoc] = useState<string | null>(null);
@@ -1002,6 +1005,8 @@ export function CloudRoot() {
       if (params.get("billing") === "cancel" || params.get("billing") === "canceled") notice = lang === "zh" ? "已取消付款。" : "Checkout canceled.";
       // a brand's invite link (src/hqPlan.ts inviteLink): kept for Settings, Team, Headquarters, where an owner joins
       if (params.get("hq")) { try { sessionStorage.setItem("placetta-hq-invite", params.get("hq")!); } catch { /* storage off */ } notice = lang === "zh" ? "品牌邀请：在“设置 > 团队 > 总部”中点“加入品牌”。" : "A brand invited you: choose Join the brand in Settings, Team, Headquarters."; }
+      // a link to connect from another business (Odelia Network): an owner connects in Settings, Odelia Network
+      if (takeNetInvite()) notice = lang === "zh" ? "有企业邀请您的 Odelia 连接：在“设置 > Odelia > Odelia 网络”中点“连接”。" : "A business invited your Odelia to connect: choose Connect in Settings, Odelia, Odelia Network.";
       // AWS Marketplace: the fulfillment URL sends a buyer here with a one-time code in the fragment (kept across
       // sign-in in sessionStorage, by awsLinkCode below). An owner links that AWS license to this workspace.
       const awsCode = awsLinkCode();

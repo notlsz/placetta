@@ -12,6 +12,7 @@ import { cleanName } from "../upload";
 import { UPDATED } from "../legal.ts";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
+import { networkRpc } from "./previewNetwork";
 import { chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
 import { masked } from "../fieldMask";
 
@@ -405,7 +406,7 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
         .map(r => ({ id: r.id, created_at: r.created_at, actor: r.actor, actor_email: r.actor_id ? userOf(String(r.actor_id))?.email ?? null : null,
           action_en: bi(r.action, "en") ?? "", action_zh: bi(r.action, "zh"), object_en: bi(r.object, "en"), object_zh: bi(r.object, "zh"), detail_en: bi(r.detail, "en"), detail_zh: bi(r.detail, "zh") })));
     }
-    default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
+    default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? (await networkRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
   }
 }
 

@@ -101,6 +101,8 @@ import { ownerApprove } from "./cloud/owners";
 /* Team review: comments, @mentions, Assigned to and the Mine filter (src/Comments.tsx, src/collab.ts) */
 import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
+import { NetworkSync } from "./OdeliaNetwork";
+import * as net from "./cloud/networkApi";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
 import { placesDue, placesOnto } from "./placesOnConnect";
@@ -567,6 +569,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,
+    // Odelia Network: the businesses connected with this one, read fresh at each call
+    peers: async () => (await net.netList(cloud.wsId)).peers,
     setting: (key, value) => {
       const v = value.trim().toLowerCase();
       if (key === "theme" && (v === "light" || v === "dark" || v === "system")) { saveTheme(v); return v; }
@@ -1272,6 +1276,18 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       } catch (e) { const er = e as api.ApiError; say((lang === "zh" && er.message_zh) || er.message); }
       return;
     }
+    if (a.kind === "change" && a.change?.op === "odelia_ask") {
+      // an ask to a connected business's Odelia, drafted by Odelia: anyone on the team but a viewer sends it
+      if (!cloud) { setWs(dropApproval(id)); say(lang === "zh" ? "Odelia 网络需要账户。" : "Odelia Network needs an account."); return; }
+      if (cloud.role === "viewer") { say(lang === "zh" ? "查看者不能发送请求。" : "Viewers can't send asks."); return; }
+      const c = a.change;
+      try {
+        await net.netAsk(cloud.wsId, c.link, c.body);
+        setWs(x => audit("you", B("Asked a connected Odelia", "向已连接的 Odelia 提出请求"), a.title)(dropApproval(id)(x)));
+        say(lang === "zh" ? `已发送给${c.to}的 Odelia。对方所有者回复后，答复会出现在动态中。` : `Sent to ${c.to}'s Odelia. Their answer shows in Updates once their owner replies.`);
+      } catch (e) { say((e as Error).message); }
+      return;
+    }
     if (a.kind === "change" && a.change?.op === "replicate") {
       // one approval opens every new location (src/replicate.ts); an account records it, and only an owner may
       if (cloud && !ownerOk()) return;
@@ -1953,6 +1969,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   return (
     <AppCtx.Provider value={ctx}><CollabCtx.Provider value={collab}>
       {cloud && <TrustSync />}
+      {cloud && <NetworkSync />}
       <div className={"shell" + (dock ? " docked" : "") + (phone ? " phone" : "") + (slim ? " slim" : "")}>
         {side}
         {phone && navOpen && <div className="navscrim" onClick={() => setNavOpen(false)} />}

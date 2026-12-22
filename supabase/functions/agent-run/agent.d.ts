@@ -42,6 +42,9 @@ export type Services = {
   /** A tutorial video the person sent (src/live.ts study_tutorial): a YouTube link, or a stored recording's path in this
    *  workspace, watched by Gemini (../_shared/video.ts). available false, with why, when it can't be watched. */
   watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
+  /** Odelia Network: the businesses connected with this one (src/live.ts OdeliaPeer). */
+  peers?(): Promise<{ link_id: string; name: string; since: string; sharing: boolean; plan: { stores: unknown[] } | null; plan_at: string | null;
+    asked: { body: string; status: string; reply: string; at: string }[]; asks_in: { body: string; status: string; reply: string; at: string }[] }[]>;
 };
 /** What a store's bot came back with, for the run that split the work. */
 export type ChildResult = { job: string; store: string; status: string; reply: string };
