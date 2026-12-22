@@ -318,10 +318,11 @@ item in a row on one axis, one focus per screen).
     labelSaysWhose), update_store and inspection_guide take the job's store with no store_id, and prepare_application puts a
     city or county filing with no store named under it; the bot's instructions say so (src/harness.ts storeRules). A label
     naming another store or somebody else still goes where it says. Remainder, now item 105.)
-93. The fuller spelling through update_store: "add Suite 2 to our Flushing store" said as update_store's address, city and
-    state still puts up a move card that sets the local permits aside, though addressFact reads it as the same place. Let
-    update_store take that reading too (addressFix), and count it as a change under Ask me first (autonomy.ts changes()
-    lets every update_store with a city through, because a move has its own card).
+93. (Done 2026-12-22 05:00 UTC: update_store given the same street written more fully (a suite, unit or ZIP added, as
+    street, city and state or the whole address) reads it as remember does (src/storeContact.ts updateAddress, addressFact):
+    the store and its open forms take it in the same call, the record's ZIP kept, filed licenses named for an amendment,
+    no local permit set aside; the same address changes nothing; under Ask me first it waits on the changes card
+    (src/autonomy.ts). Remainder, now item 106.)
 94. An address abroad remembered as a fact: addressFact reads a US city and state only, so "our address is 2-1-1 Dogenzaka,
     Shibuya, Tokyo" is kept as a fact with a hint to call update_store. Read it with the places the library knows
     (src/plan/line.ts farPlace), so a store abroad takes its fuller address or gets its move card in the same call.
@@ -366,6 +367,10 @@ item in a row on one axis, one focus per screen).
 105. The rest of a store's bot's tools: check_stores, store_checks, where_we_stand and the other reads whose store_id is
     optional read every store when none is given, so a store's bot sees the other stores' gaps and may report them as its
     own. In a store's job, read its store when none is given, and leave the main Odelia's reads as they are.
+106. Which store an update_store with no store_id is, under Ask me first: in a store's job the tool takes the job's store
+    (item 92), but the Ask me first check reads a suite as a fix only when store_id is given or the business has one
+    store, so a store's bot adding a suite with no store_id among several stores changes it without the changes card. Give
+    the controls the job's store (ControlCtx), so the check reads the same store the tool will change.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -523,6 +528,17 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-22 05:00 UTC (Dec 22 12am, Eastern), autonomy builder: a suite added through update_store is not a move (item
+  93; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a
+  key or a page that opens). Before, "add Suite 2 to our Flushing store" said as update_store's street, city and state put
+  up a move card that, confirmed, set the store's city and county permits aside until they were mapped again (1 card to
+  confirm and every local permit to restart; 2 calls if she tried remember after). Now the store, its open forms and the
+  record's ZIP take it in that one call (0 cards, 0 permits set aside), a filed license is named as needing an amendment,
+  the same address spelled out changes nothing, another street is still a move on its own card, and under Ask me first the
+  suite waits on the changes card like any change. Tests: 11 in agent-test.ts (7 fail without the
+  change). No screen changed, so no fit-check. No agency fact stated. Score 9.5: the record is corrected by meaning, not
+  by which tool was called, as Sierra's and Decagon's agents normalize an account's address before deciding it changed;
+  added item 106.
 - 2026-12-22 01:00 UTC (Dec 21 8pm, Eastern), autonomy builder: the store a job is for (item 92; no open owner asks;
   items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a page that opens). Before, a store's bot (one
   store's part of a job split across stores) told "our phone is ..." or "we open at 9 now" saved it with no store changed

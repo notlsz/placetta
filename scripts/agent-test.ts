@@ -4242,6 +4242,24 @@ async function addressByFact() {
   const up = await agent({ ws: one, prompt: "We moved.", script: [() => ask(["update_store", { store_id: "fl", address: "1 N First St", city: "San Jose", state: "CA" }]), () => say("Confirm it.")] });
   const upd = confirmFact(up.w, up.w.approvals[0]);
   ok(line(upd, "tax") === upd.stores![0].address && /San Jose, CA/.test(upd.stores![0].address), "a move asked through update_store reaches the open state form the same way", upd.apps.map(a => a.fields));
+
+  // item 93: the fuller spelling said through update_store is a fix, as remember reads it, not a move card
+  const viaUp = (input: Record<string, unknown>, ws = one, o: Record<string, unknown> = {}) => agent({ ws, prompt: "Add Suite 2 to our Flushing store.", script: [() => ask(["update_store", { store_id: "fl", ...input }]), () => say("Done.")], ...o } as Parameters<typeof agent>[0]);
+  for (const [how, input] of [["street, city and state", { address: "136-20 Roosevelt Ave, Ste 2", city: "Flushing", state: "NY" }], ["the whole address in the street", { address: SUITE, city: "Flushing", state: "New York" }]] as const) {
+    const u = await viaUp(input), uc = callNamed(u, "update_store")[0];
+    ok(uc.ok && !u.w.approvals.length && u.w.stores![0].address === SUITE && line(u.w, "health") === SUITE && line(u.w, "tax") === SUITE && u.w.apps.find(a => a.id === "health")!.status === "draft", `update_store with ${how}: a suite goes on the store and its open forms now, keeping the ZIP, and the city permit isn't set aside`, [uc.parsed, u.w.stores![0].address, u.w.approvals.map(a => a.title.en)]);
+    ok(uc.parsed?.not_a_move === true && (uc.parsed?.needs_amendment as string[])?.[0] === "Seller's permit" && line(u.w, "filed") === OLD, `${how}: the filed license is named, not changed`, uc.parsed);
+  }
+  const sameUp = await viaUp({ address: "136-20 Roosevelt Avenue", city: "Flushing", state: "NY" }), sc = callNamed(sameUp, "update_store")[0];
+  ok(sc.parsed?.unchanged === true && !sameUp.w.approvals.length && sameUp.w.stores![0].address === OLD, "the same address spelled out changes nothing and asks nothing", sc.parsed);
+  const realMove = await viaUp({ address: "41-28 Main St", city: "Flushing", state: "NY" });
+  ok(realMove.w.approvals[0]?.change?.op === "move_store" && realMove.w.stores![0].address === OLD, "another street in the same town is still a move, on its card");
+  const upAsk = await viaUp({ address: "136-20 Roosevelt Ave, Ste 2", city: "Flushing", state: "NY" }, first), upAskMv = await viaUp({ address: "41-28 Main St", city: "Flushing", state: "NY" }, first);
+  eq([upAsk.w.approvals.map(a => a.change?.op), upAsk.w.stores![0].address, upAskMv.w.approvals.map(a => a.change?.op)], [["held"], OLD, ["move_store"]], "Ask me first: the suite through update_store waits on the changes card; a move still asks once, on its own");
+  const farUp = await viaUp({ address: "136-20 Roosevelt Ave, Ste 2", city: "Flushing", state: "NY" }, one, out);
+  ok(!callNamed(farUp, "update_store")[0].ok && !farUp.w.approvals.length && farUp.w.stores![0].address === OLD, "from Slack, stores still change only in the app: the suite is refused there as any store change is");
+  const withPhone = await viaUp({ address: "136-20 Roosevelt Ave, Ste 2", city: "Flushing", state: "NY", phone: "(718) 555-0142" });
+  ok(callNamed(withPhone, "update_store")[0].ok && withPhone.w.stores![0].address === SUITE && withPhone.w.stores![0].phone === "(718) 555-0142", "a suite and a phone in the same call both change, since neither is a move");
 }
 async function contactByFact() {
   console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");

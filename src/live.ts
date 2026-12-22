@@ -114,7 +114,7 @@ import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewin
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, sameSpot, storeLines, type PlaceRecord } from "./connectorFacts";
 import { withFound } from "./placesFound";
 import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
-import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
+import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, updateAddress, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -2347,7 +2347,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     },
     {
       name: "update_store",
-      description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
+      description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. The same street written more fully (a suite, unit or ZIP added: 'add Suite 2 to our Flushing store'), given as address, city and state, isn't a move: it changes right away on the store and its open applications, and its local permits stay. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
       inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: x.child ? [] : ["store_id"] },
       execute(i) {
         const st = findOwnStore(i.store_id);
@@ -2384,6 +2384,34 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const ctry = str(i.country, 60), land = ctry ? COUNTRIES.find(c => c.code === ctry.toUpperCase() || c.names.test(ctry)) : undefined;
         if (ctry && !land && !/^(us|usa|united states)$/i.test(ctry)) throw new Error(`"${ctry}" isn't a country Placetta knows yet. Use its English name, e.g. 'China' or 'United Kingdom'.`);
         const abroad = !!land && land.code !== "US";
+        // The same place written more fully (docs/AUTONOMY.md item 93, 2026-12-22): "add Suite 2 to our Flushing store" said
+        // as a street, city and state used to put up a move card that sets the local permits aside. Read as remember reads
+        // it (addressFact), a suite or a ZIP goes on the store and its open forms now, and the same address changes nothing.
+        const fixed = city && !abroad && state && i.app_address == null ? updateAddress(get(), st.id, str(i.address, 120), city, state) : null;
+        if (fixed?.kind === "same" && !str(i.name) && !planned && seats === undefined && !contact.length) { mark(); return { ok: true, unchanged: true, address: st.address, note: "That's the address the store already has; nothing to change and no move." }; }
+        if (fixed?.kind === "fix" || fixed?.kind === "same") {
+          if (x.asked && fixed.kind === "fix") {
+            const change: Change = { op: "set_fact", label: same("Address"), value: fixed.value, group: "location", was: st.address, store: st.id, via: x.asked.via, ...(x.asked.sender ? { from: x.asked.sender } : {}) };
+            return proposeChange(change, L(`Change ${st.name.en}'s address`, `更改${st.name.zh}的地址`),
+              [L(`Change the store's address from "${st.address}" to "${fixed.value}"`, `将门店地址从“${st.address}”改为“${fixed.value}”`), L("That store's open applications take it too; it isn't a move, so its local permits stay", "该门店未提交的申请会同步更新；这不是搬迁，地方许可不受影响")],
+              [{ id: "was", label: L("Now", "当前"), value: st.address }, { id: "new", label: L("Change to", "改为"), value: fixed.value }],
+              c => c.op === "set_fact" && c.store === st.id && c.value === fixed.value);
+          }
+          S("connecting", L(`Updating ${st.name[lang]}`, `更新${st.name[lang]}`));
+          let out: Record<string, unknown> = {};
+          if (fixed.kind === "fix") {
+            const r = addressFix(get(), "Address", fixed.value, "agent", st.id);
+            apply(w => addressFix(w, "Address", fixed.value, "agent", st.id).ws);
+            for (const l of r.lines) made.apps.add(l.application);
+            const said = addressSaid(r), names = (ls: typeof r.lines) => [...new Set(ls.map(l => l.name.en))];
+            out = { address: fixed.value, was: st.address, not_a_move: true, ...(r.lines.length ? { applications_changed: names(r.lines) } : {}), ...(r.amend.length ? { needs_amendment: names(r.amend) } : {}), ...(r.held.length ? { waiting_for_approval_with_old_address: names(r.held) } : {}), ...(said ? { say: said[lang] } : {}) };
+          }
+          if (str(i.name) || planned || seats !== undefined)
+            apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
+          const contacted = contactNow(), seated = seatsNow();
+          const both = [out.say as string | undefined, (contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
+          mark(); return { ok: true, changed_now: true, ...out, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}), note: "The same place written more fully: changed now, not a move, so the store's local permits stay as they were." };
+        }
         // a new street address, state or country without the city used to be dropped while the tool said it had changed
         if (city && contact.length) throw new Error("A move waits for the person to confirm, and a phone or hours change at once: move the store first, then give its phone or hours in their own update_store call.");
         if (!city && (str(i.address) || str(i.state) || ctry)) throw new Error("To move a store, give the new city and state too (and the street address if known); for a move outside the US, the new city and country.");

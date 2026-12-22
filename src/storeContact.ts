@@ -343,6 +343,21 @@ export function addressFact(w: Workspace, label: string, value: string, storeId?
   return { kind: !rec.street && town(store) ? "fix" : "move", store, value: v, to };
 }
 
+/** The address update_store was given (street, city and state, or the whole address in the street) read as one line for
+ *  addressFact (docs/AUTONOMY.md item 93, 2026-12-22): the same place written more fully is a "fix", not a move. A ZIP
+ *  left out of the call is taken from the record when the city and state are the record's, so a suite added never drops
+ *  the ZIP on file. Null for a move abroad or a call with no street. */
+export function updateAddress(w: Workspace, storeId: string, address: string, city: string, state: string): AddressFact | null {
+  const s = (w.stores ?? []).find(x => x.id === storeId), street = String(address ?? "").trim();
+  if (!s || !street || !city || !state) return null;
+  const whole = usRead(street), rec = usRead(s.address);
+  let v = whole && whole.street && whole.state === state && whole.city.toLowerCase() === cityName(city).toLowerCase() ? street : `${street}, ${cityName(city)}, ${state}`;
+  const to = usRead(v);
+  if (!to) return null;
+  if (!to.zip && rec?.zip && rec.state === to.state && rec.city.toLowerCase() === to.city.toLowerCase()) v = `${to.street}, ${to.city}, ${to.state} ${rec.zip}`;
+  return addressFact(w, "Address", v, storeId);
+}
+
 /** The address of a "fix" put on its store and that store's open applications. Pure; anything else changes nothing. */
 export function addressFix(w: Workspace, label: string, value: string, by: "you" | "agent" = "agent", storeId?: string): Carried & { ws: Workspace; ok: boolean } {
   const f = addressFact(w, label, value, storeId), s = f.store;

@@ -3,7 +3,8 @@ import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
 import type { Approval, Workspace } from "./model";
-import { addressFact, factStore, factStores } from "./storeContact";
+import { addressFact, factStore, factStores, updateAddress } from "./storeContact";
+import { cityName, stateCode } from "./counties";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
@@ -583,7 +584,11 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
       // Ask me first: a change waits on the run's approval card, unless an Always allow rule covers it
       // a remembered address that is a move puts its own card up, as update_store's does: one confirmation, not two
       const asksAlready = name === "remember" && addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).kind === "move";
-      if (c.mode.mode === "ask" && !asksAlready && changes(name, input)) {
+      // update_store with a city is a move, which puts its own card up; the same place written more fully is changed at
+      // once (item 93), so under Ask me first it waits on the changes card like any other change
+      const ust = name === "update_store" && str(input.city) ? (str(input.store_id) || ((w.stores ?? []).length === 1 ? w.stores![0].id : "")) : "";
+      const fixes = !!ust && updateAddress(w, ust, str(input.address, 120), cityName(str(input.city, 60)), stateCode(str(input.state, 40)))?.kind === "fix";
+      if (c.mode.mode === "ask" && !asksAlready && (changes(name, input) || fixes)) {
         const yes = allowRule(w, name, input, { remote: c.remote });
         if (!yes) return hold(name, input);
         c.apply(w2 => audit("agent", B("Used your rule", "使用了您的规则"), yes.label, describeCall(name, input, w2))(usedRule(yes.id, now())(w2)));
