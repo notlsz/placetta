@@ -2702,6 +2702,8 @@ Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。<
 Object.assign(T.zh, {"hero.h1": "把品牌开到<br><em>您想去的每一座城市。</em>", "hero.sub": "选好城市，快哉的 AI 代理 Odelia 梳理在当地开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。", "lp99.demo": "看一家门店从想法走到开业。"});
 Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
 Object.assign(T.zh, {"foot.store": "美国开店", "foot.tm": "美国商标注册", "foot.l1": "L1签证", "foot.pricing": "价格"});
+Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
+Object.assign(T.zh, {"pt97.wh": "携手 AWS。", "pt97.wp": "亚马逊云科技（AWS）是全球数以百万计企业所依托的云平台。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
 Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy. Paste. Open."});
 Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，一次建成，处处开业。", "hero.subm": "专为中国品牌出海美国而建，一次建成，处处开业。"});
