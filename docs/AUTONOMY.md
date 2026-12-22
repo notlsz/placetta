@@ -313,9 +313,11 @@ item in a row on one axis, one focus per screen).
     Chinese ("Queens phone", "NYC hours", "Texas phone", 法拉盛电话, 皇后區營業時間), lands on that store when it is the
     only one there, and asks which of those when two are (src/geo/storePlace.ts, factStores); a Never on "the Queens
     store" covers the Flushing one. Remainder, now items 103 and 104.)
-92. The store a job is for: when Odelia splits work by store (x.child.store in src/live.ts), a phone, hours or seats
-    learned in one store's job still needs its store said. Take the job's own store when nothing names another, so a
-    job for one store never hands back "which store?".
+92. (Done 2026-12-22 01:00 UTC: in a store's job (a store's bot, x.child), remember takes a phone, hours or the store's
+    address whose label says nobody's ("Phone", "营业时间", "Address") as the job's store's (src/storeContact.ts
+    labelSaysWhose), update_store and inspection_guide take the job's store with no store_id, and prepare_application puts a
+    city or county filing with no store named under it; the bot's instructions say so (src/harness.ts storeRules). A label
+    naming another store or somebody else still goes where it says. Remainder, now item 105.)
 93. The fuller spelling through update_store: "add Suite 2 to our Flushing store" said as update_store's address, city and
     state still puts up a move card that sets the local permits aside, though addressFact reads it as the same place. Let
     update_store take that reading too (addressFix), and count it as a change under Ask me first (autonomy.ts changes()
@@ -361,6 +363,9 @@ item in a row on one axis, one focus per screen).
     needs a ZIP to neighborhood table the library doesn't hold (hoods.ts lists names, not ZIPs), and "teléfono de Queens"
     or "Queens 전화" isn't read as a phone at all (factContactWhat reads English and Chinese). Add the words for phone and
     hours in the languages Placetta speaks (site/locale.js), and a neighborhood only where a public ZIP list says it.
+105. The rest of a store's bot's tools: check_stores, store_checks, where_we_stand and the other reads whose store_id is
+    optional read every store when none is given, so a store's bot sees the other stores' gaps and may report them as its
+    own. In a store's job, read its store when none is given, and leave the main Odelia's reads as they are.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -518,6 +523,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-22 01:00 UTC (Dec 21 8pm, Eastern), autonomy builder: the store a job is for (item 92; no open owner asks;
+  items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a page that opens). Before, a store's bot (one
+  store's part of a job split across stores) told "our phone is ..." or "we open at 9 now" saved it with no store changed
+  and was told to ask the person which store (1 question and 2 calls, the number typed again on its form), update_store
+  with no store_id was refused, and a city permit added with no store named stopped with "This business has 2 stores".
+  Now each is the job's own store's in the same call (0 questions, 1 call), and its open forms take the phone; a label
+  that names another store, a landlord's phone or a business fact like the legal name go where they did. Tests: 17 in
+  agent-test.ts (10 fail without the change; the one that asks without a store's job stays asking). No screen changed, so
+  no fit-check. No agency fact stated. Local: 69 of 70 CI suites and the functions job (deno) green; test:extension can't
+  launch its Chromium in this container (worker's Playwright build is absent), left to CI. Score 9.5: a worker scoped to
+  one account acts on that account by default, as Sierra's and Decagon's agents do once the caller is known, and asks
+  only when the words name someone else; added item 105.
 - 2026-12-21 21:00 UTC (Dec 21 4pm, Eastern), autonomy builder: a store named by a place its address doesn't spell
   (item 91; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the
   founder, a key or a page that opens). Before, "remember the Queens store's number is ..." for a store recorded as

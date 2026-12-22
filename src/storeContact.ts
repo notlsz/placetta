@@ -150,6 +150,16 @@ export function factStores(w: Workspace, label: string): { names: boolean; store
   return { names: true, stores };
 }
 
+/** The words that make a label a store's own address ("Address", "Street address", 地址), taken out to read whose it is. */
+const STORE_ADDRESS_WORDS = /\b(street |physical |premises )?address\b|\bpremises\b|\bstorefront\b|地址|经营/gi;
+/** Whether a fact's label says whose it is (docs/AUTONOMY.md item 92, 2026-12-22): "Flushing phone", "Landlord phone",
+ *  "Mailing address" and "Legal name" do; "Phone", "Business hours", "营业时间", "Address" and "地址" don't, so in a job for
+ *  one store (a store's bot, x.child in src/live.ts) they are that store's and nobody is asked which. */
+export function labelSaysWhose(w: Workspace, label: string): boolean {
+  if (!factStores(w, label).names) return false;
+  return !/\baddress\b|\bpremises\b|\bstorefront\b|地址/i.test(label) || factStores(w, label.replace(STORE_ADDRESS_WORDS, " ")).names;
+}
+
 export type FactOnStore = { what: ContactWhat | null; store?: Store; stores: Store[]; other?: boolean };
 /** Which store a phone or hours remembered as a fact is for: the one its label names or storeId gives, else the only
  *  one. stores: more than one fits, so she asks which. other: the label names somebody who is no store here, so it is
@@ -314,7 +324,7 @@ export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "
 export function addressFact(w: Workspace, label: string, value: string, storeId?: string): AddressFact {
   const none: AddressFact = { kind: "none", value }, all = w.stores ?? [];
   if (!all.length || !/\baddress\b|\bpremises\b|\bstorefront\b|地址/i.test(label) || /\be-?mail\b|\bweb\b/i.test(label) || NOT_PLACE.test(label)) return none;
-  const said = factStores(w, label.replace(/\b(street |physical |premises )?address\b|\bpremises\b|\bstorefront\b|地址|经营/gi, " "));
+  const said = factStores(w, label.replace(STORE_ADDRESS_WORDS, " "));
   if (said.names && !said.stores.length) return none;
   const to = usRead(value);
   if (!to || !/\d/.test(to.street)) return { kind: "other", value };

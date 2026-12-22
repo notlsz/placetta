@@ -114,7 +114,7 @@ import { carryDocs, carryForward, openRenewal, renewalName, renewalNext, renewin
 import { companyFacts, factLines, fillWords, placeFacts, placeFills, sameSpot, storeLines, type PlaceRecord } from "./connectorFacts";
 import { withFound } from "./placesFound";
 import { countyFor, nycCity, storeAddress, twinStore, withStore, type NewStore } from "./newStore";
-import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, type ContactWhat } from "./storeContact";
+import { addressAnswer, addressFact, addressFix, addressSaid, moveLeaves, contactClean, contactSaid, contactSet, factContactWhat, factStore, factStores, factToStore, labelSaysWhose, type ContactWhat } from "./storeContact";
 import { staffForModel, cleanPlaceName } from "./appWords";
 import { cleanName, listsToStart, rosterLines, withHireDates, withRoster, type RosterPerson } from "./staffRoster";
 import { hireReports, hireReportsForModel } from "./newHireReport";
@@ -671,7 +671,13 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   const hasAny = (kinds: string[]) => !!x.svc?.connected().some(k => kinds.includes(k));
   const FILED: Status[] = ["filing", "review", "approved"];
   const notFiled = (a: Application) => { if (FILED.includes(a.status)) throw new Error(`The ${a.name.en} is already ${a.status === "filing" ? "with Placetta's filing team" : a.status === "review" ? "filed and with the agency" : "approved"}; it can't be changed here.`); };
+  /** A store's bot (x.child): the store its job is for. What the job learns with no store named (a phone, hours, seats,
+   *  the store's address, a city permit) is that store's, so a job for one store never hands back "which store?"
+   *  (docs/AUTONOMY.md item 92, 2026-12-22). */
+  const ownStore = () => (x.child ? (get().stores ?? []).find(s => s.id === x.child!.store) : undefined);
   const findStore = (id: unknown) => { const all = get().stores ?? [], st = all.find(s => s.id === str(id)); if (!st) throw new Error(`No store "${str(id)}". ${all.length ? `Stores: ${all.map(x => `"${x.id}" (${x.name.en})`).join(", ")}.` : "There are no stores yet: add_store first."}`); return st; };
+  /** The store a tool names, or in a store's job with none named, the job's own (never for removing one). */
+  const findOwnStore = (id: unknown) => findStore(str(id) || ownStore()?.id);
   /** A change waiting for the person's confirmation already: asking twice puts two cards in front of them. */
   const pendingChange = (match: (c: Change) => boolean) => get().approvals.find(a => a.kind === "change" && a.change && match(a.change));
   /** A business fact or the business's name, asked for from outside the app: a forwarded or forged message could
@@ -1211,7 +1217,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // the store it's for: the one named, or the only one
         const stores = get().stores ?? [];
         // a store's own filing goes under it; a business-wide one (a state or federal filing) does only when asked
-        const target = str(i.store_id) ? findStore(i.store_id) : stores.length === 1 && (!off || off.level === "city" || off.level === "county") ? stores[0] : undefined;
+        // in a store's job, a local filing is the job's store's (item 92)
+        const local = !off || off.level === "city" || off.level === "county";
+        const target = str(i.store_id) ? findStore(i.store_id) : local && ownStore() ? ownStore() : stores.length === 1 && local ? stores[0] : undefined;
         // the same filing for the same store is already here (a repeated call, or a run picked up again): don't add it twice
         const inStore = (id: string) => stores.some(s => (s.apps ?? []).includes(id));
         const level = off ? off.level : (LEVELS.includes(i.level as Level) ? i.level : "state") as Level;
@@ -1825,7 +1833,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (keptOut(label, value)) throw new Error(SECRET_WHY + " Nothing was saved.");
         // One store's phone or hours among several (docs/AUTONOMY.md item 85, 2026-12-21): the store the label or store_id
         // names takes it in this call. It isn't saved as the business's fact, which every other store's forms would take.
-        const forStore = str(i.store_id) ? findStore(i.store_id) : undefined;
+        // in a store's job, a label that says nobody's ("Phone", "Hours", "Address") is the job's own store's (item 92)
+        const forStore = str(i.store_id) ? findStore(i.store_id) : x.child && !labelSaysWhose(get(), label) ? ownStore() : undefined;
         const several = (get().stores ?? []).length > 1;
         const onStore = factStore(get(), label, value, forStore?.id);
         // The store's address said as a fact (item 86, 2026-12-21): the same place written more fully goes on the store and its
@@ -2339,9 +2348,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     {
       name: "update_store",
       description: "Change a store. A new name or planned opening date changes right away. A new place (city and state, with the street address if known) asks the person to confirm first, then moves the store and sets its old local permits aside. Use for 'switch this store to another location'. A new phone or opening hours for the store ('our number is now ...', 'we close at 10 now') change right away on the store and on every open application line that held the old one or asked for it, so don't fix those lines one by one. It can't record inspections, logs or service dates: use add_deadline, remember or draft_document for those.",
-      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: ["store_id"] },
+      inputSchema: { type: "object", properties: { store_id: { type: "string" }, name: { type: "string" }, planned_open: { type: "string", description: "YYYY-MM-DD" }, city: { type: "string", description: "Only when the store moves" }, state: { type: "string", description: "A US move: the two-letter state code, with city. Leave out abroad" }, country: { type: "string", description: "A move outside the US: the country in English, e.g. 'Argentina', 'China', with city. Leave state out" }, address: { type: "string", description: "Street address, with city and state" }, seats: { type: "number", description: "The seats or people inside this store at once, when the person or its floor plan says. Never a guess" }, phone: { type: "string", description: "The store's phone as the person gave it, e.g. '(718) 555-0142'. An empty string clears it" }, hours: { type: "string", description: "The store's opening hours on one line, as the person gave them, e.g. 'Mon to Sat 09:00-23:00'. An empty string clears them" }, app_address: { type: "string", enum: ["use", "keep"], description: "Only when the person answers, in the chat, the address a connected app writes differently that waits on the store's page: 'use' takes the app's address (the store and its open forms' premises lines; filed licenses are named as needing an amendment, never changed), 'keep' keeps the store's own" }, reason: { type: "string" } }, required: x.child ? [] : ["store_id"] },
       execute(i) {
-        const st = findStore(i.store_id);
+        const st = findOwnStore(i.store_id);
         if (str(i.planned_open) && !isDate(str(i.planned_open))) throw new Error("planned_open must be a real date as YYYY-MM-DD");
         const planned = str(i.planned_open) || undefined;
         const city = cityName(str(i.city, 60)), state = stateCode(i.state);
@@ -3183,7 +3192,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
       description: "The inspections a store has to pass in its city (health, building, fire, and the routine health inspection after opening), how to book each one, its fee and scoring, and the inspector's own checklist with what this store has ticked as ready. From the agencies' own pages. Use it to walk the person through passing, item by item, starting with what's still open.",
       inputSchema: { type: "object", properties: { store_id: { type: "string" } }, required: ["store_id"] },
       execute(i) {
-        const st = findStore(i.store_id);
+        const st = findOwnStore(i.store_id);
         const g = inspectionsFor(st.address);
         mark();
         if (!g) return { covered: false, why: `Placetta's inspection guides don't cover ${st.address} yet. Use the city's and county's own pages (search) and say where each item comes from.` };

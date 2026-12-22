@@ -22,7 +22,7 @@ import { momentsFor, type RunLog } from "../src/replay";
 import { applyVerdict } from "../src/harness";
 import { family, proven } from "../src/jobs";
 import { applyChange, confirmChange, normalizeState, type Step } from "../src/core";
-import { addressFact, confirmFact, factContactWhat, factStores, factToStore } from "../src/storeContact";
+import { addressFact, confirmFact, factContactWhat, factStores, factToStore, labelSaysWhose } from "../src/storeContact";
 import { apiModel, DOCS_PER_RUN, factFor, liveAgent, makeTools, messagesModel, pdfPages, READ_ONLY, rules, runAll, runTool, type Block, type Made, type Role, type Services } from "../src/live";
 import { MAX_TOOLS, tokenLimit, TOKEN_LIMIT_DEFAULT } from "../supabase/functions/agent-run/limits";
 import { confirmRecall, forgetRecall, keepRecall, RECALL_MARK, recallFrom, restoreRecall } from "../src/recall";
@@ -4321,6 +4321,31 @@ async function contactByFactForStore() {
   for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "fl", phone: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "sj", phone: NEW }, two)
     && ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "法拉盛" } as never, "remember", { label: "Queens phone", value: NEW }, two), "a Never on the Queens store covers the Flushing one, and no other");
+  // item 92: in a store's job (a store's bot), a phone, hours, address, seats or city permit with no store named is the job's store's
+  const kid = { id: "job-sj", title: same("San Jose's part"), status: "working" as const, steps: [], started: "2026-12-22T00:00:00Z", updated: "2026-12-22T00:00:00Z", store: "sj", parent: "job-all" };
+  const twoJob = { ...two, jobs: [kid] } as Workspace, child = { child: { job: "job-sj", store: "sj" } };
+  for (const [label, value] of [["Phone", NEW], ["Business phone", NEW], ["电话", NEW], ["Hours", "MON-SUN 09:00-22:00"], ["营业时间", "MON-SUN 09:00-22:00"]] as const) {
+    const r = await go({ label, value }, twoJob, child), c = callNamed(r, "remember")[0], k = /hours|营业/i.test(label) ? "hours" : "phone";
+    ok(c.ok && c.parsed?.on_store === "San Jose, First St" && c.parsed?.ask === undefined && c.parsed?.stores_not_changed === undefined && r.w.stores![1][k] === value && r.w.stores![0][k] === (k === "phone" ? OLD : undefined) && r.w.facts.length === 1 && r.w.facts[0].value.en === OLD,
+      `a store's job: "${label}" goes on its store alone, nobody asked which`, c.parsed);
+    if (k === "phone") ok(line(r.w, "sj-health") === NEW && line(r.w, "fl-health") === OLD, `a store's job: "${label}" reaches its store's open form only`);
+  }
+  const named = await go({ label: "Flushing phone", value: NEW }, twoJob, child);
+  ok(callNamed(named, "remember")[0].parsed?.on_store === "Flushing, Main St" && named.w.stores![1].phone === OLD, "a store's job: a label that names another store still goes on that one", callNamed(named, "remember")[0].parsed);
+  const lord = await go({ label: "Landlord phone", value: NEW }, twoJob, child);
+  ok(lord.w.stores!.every(s => s.phone === OLD) && lord.w.facts.some(f => f.label.en === "Landlord phone"), "a store's job: somebody else's phone is a fact, never the store's");
+  const legal = await go({ label: "Legal name", value: "Lucky Leaf Tea LLC" }, twoJob, child);
+  ok(legal.w.facts.some(f => f.label.en === "Legal name" && f.value.en === "Lucky Leaf Tea LLC") && legal.w.stores!.every(s => s.phone === OLD), "a store's job: a business fact is still the business's");
+  const main = await go({ label: "Phone", value: NEW }, twoJob);
+  ok(main.w.stores!.every(s => s.phone === OLD) && (callNamed(main, "remember")[0].parsed?.stores_not_changed as unknown[] | undefined)?.length === 2, "without a store's job, a plain phone among two stores still asks which (the test would pass without item 92 only here)");
+  const sjAddr = await go({ label: "Address", value: "1 N First St Ste 200, San Jose, CA 95113" }, twoJob, child);
+  ok(sjAddr.w.stores![1].address === "1 N First St Ste 200, San Jose, CA 95113" && sjAddr.w.stores![0].address === fl.address, "a store's job: the store's address written more fully goes on its store", [callNamed(sjAddr, "remember")[0].parsed, sjAddr.w.stores!.map(s => s.address)]);
+  const seat = await agent({ ws: twoJob, prompt: "We seat 40 here.", child: child.child, script: [() => ask(["update_store", { seats: 40 }]), () => say("Saved.")] } as Parameters<typeof agent>[0]);
+  ok(callNamed(seat, "update_store")[0].ok && seat.w.stores![1].seats === 40 && seat.w.stores![0].seats === undefined, "a store's job: seats with no store id are its store's", callNamed(seat, "update_store")[0].out);
+  const permit = await agent({ ws: twoJob, prompt: "Add the city's sign permit.", child: child.child, script: [() => ask(["prepare_application", { name: "Sign permit", agency: "City of San José Planning", level: "city" }]), () => say("Added.")] } as Parameters<typeof agent>[0]);
+  const added = permit.w.apps.find(a => a.name.en === "Sign permit");
+  ok(!!added && (permit.w.stores![1].apps ?? []).includes(added.id) && !(permit.w.stores![0].apps ?? []).includes(added.id), "a store's job: a city permit with no store named goes under its store", callNamed(permit, "prepare_application")[0].out);
+  ok(!labelSaysWhose(two, "Phone") && !labelSaysWhose(two, "Address") && !labelSaysWhose(two, "地址") && !labelSaysWhose(two, "营业时间") && labelSaysWhose(two, "Mailing address") && labelSaysWhose(two, "Flushing address") && labelSaysWhose(two, "Landlord phone") && labelSaysWhose(two, "Legal name"), "which labels say whose they are");
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "Flushing phone", value: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "Flushing" } as never, "remember", { label: "San Jose phone", value: NEW }, two),
     "a Never on changing the Flushing store stops this way in too, and only for that store");
 }
