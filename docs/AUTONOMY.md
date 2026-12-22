@@ -323,9 +323,11 @@ item in a row on one axis, one focus per screen).
     the store and its open forms take it in the same call, the record's ZIP kept, filed licenses named for an amendment,
     no local permit set aside; the same address changes nothing; under Ask me first it waits on the changes card
     (src/autonomy.ts). Remainder, now item 106.)
-94. An address abroad remembered as a fact: addressFact reads a US city and state only, so "our address is 2-1-1 Dogenzaka,
-    Shibuya, Tokyo" is kept as a fact with a hint to call update_store. Read it with the places the library knows
-    (src/plan/line.ts farPlace), so a store abroad takes its fuller address or gets its move card in the same call.
+94. (Done 2026-12-22 09:00 UTC: an address abroad said as the store's ("our address is 2-1-1 Dogenzaka, Shibuya, Tokyo")
+    is read with the places the library knows (src/storeContact.ts farRead, farFact, through farPlace): a store abroad takes
+    the fuller address and its open forms do in the same call, another street, city or country is a move card with the
+    country, and update_store given a city and country reads it the same way; a US store moves abroad only on a country
+    written. Remainder, now items 107 and 108.)
 95. The other warnings under Autopilot: autopilotCheck stops on the line check's errors only, so a legal name that differs
     from the one on file, a start date that has passed or a form "already filed" for the same store (src/smart.ts, all
     warnings) doesn't hold a filing that goes alone. Go through each warning: fix the ones the workspace answers
@@ -371,6 +373,12 @@ item in a row on one axis, one focus per screen).
     (item 92), but the Ask me first check reads a suite as a fix only when store_id is given or the business has one
     store, so a store's bot adding a suite with no store_id among several stores changes it without the changes card. Give
     the controls the job's store (ControlCtx), so the check reads the same store the tool will change.
+107. An address abroad written in its own script on one line: "东京都渋谷区道玄坂2-1-1" or "서울특별시 강남구 테헤란로 152" has
+    no commas, so farRead finds no city in it and it stays a fact with a hint to call update_store. Read the prefecture,
+    city and ward from the line's own order (zhFold, ZH_CITIES and the registry's city names), so a store there takes it too.
+108. The postal code and province on a confirmed move abroad: move_store writes street, city and country, so "1 Rue de
+    Rivoli, 75001 Paris, France" confirmed is stored without 75001, and a form that asks for the postal code is typed. Carry
+    the whole address the owner gave through the card (a zip or postal field on the change), as a US move keeps its ZIP.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -528,6 +536,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-22 09:00 UTC (Dec 22 4am, Eastern), autonomy builder: an address abroad remembered as a fact (item 94; no open
+  owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a
+  page that opens). Before, "our address is 2-1-1 Dogenzaka, Shibuya, Tokyo" for a store recorded as "Tokyo, Japan" was
+  saved as a fact no store held, with a hint to call update_store (2 calls, the address typed again on each open form), and
+  update_store given a floor added abroad put up a move card that set the Tokyo permits aside (1 card, every local permit
+  restarted). Now the store and its open forms take it in the one call (0 cards), a ward or postal code added is a fix,
+  the same address changes nothing, another street, city or country is a move card with its country, a store abroad told
+  a US address gets its move card, and a US store moves abroad only when the country is written. Under Ask me first the
+  fix waits on the changes card, as in the US. Tests: 19 in agent-test.ts (6 fail without the change, the run stops at
+  the 7th). No screen changed, so no fit-check. No agency fact stated. Score 9.5: the record is corrected by meaning in
+  any country the plan engine reads, as Sierra's and Decagon's agents normalize an address before deciding it changed;
+  added items 107 and 108.
 - 2026-12-22 05:00 UTC (Dec 22 12am, Eastern), autonomy builder: a suite added through update_store is not a move (item
   93; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a
   key or a page that opens). Before, "add Suite 2 to our Flushing store" said as update_store's street, city and state put

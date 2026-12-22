@@ -4218,7 +4218,7 @@ async function addressByFact() {
   for (const label of ["Address", "Business address", "Our store address", "Storefront", "Flushing address", "门店地址", "经营地址", "Lucky Leaf address"]) ok(addressFact(one, label, NEW).kind === "move", `"${label}" is the store's own`, addressFact(one, label, NEW));
   const read = (address: string, value: string) => addressFact({ ...one, stores: [st("fl", "Store", address, [])] }, "Address", value).kind;
   eq([read("Flushing, NY", NEW), read("Flushing, NY", "1 N First St, San Jose, CA 95113"), read(SUITE, OLD), read(OLD, "136-20 Roosevelt Avenue, Flushing, New York 11354, USA"), read("41-28 Main St, Flushing, NY", "41-28 Main St, Jamaica, NY 11432"), read(OLD, "41-28 Main St"), read("Shibuya, Tokyo, Japan", NEW), read(OLD, "１３６－２０ Roosevelt Ave， Flushing， NY １１３５４")],
-    ["fix", "move", "same", "same", "move", "other", "other", "same"], "a store with only its city takes the street; a shorter spelling never drops the suite; the same street in another town is a move; a street alone or a store abroad is asked for in full");
+    ["fix", "move", "same", "same", "move", "other", "move", "same"], "a store with only its city takes the street; a shorter spelling never drops the suite; the same street in another town is a move; a street alone is asked for in full; a store abroad given a US street gets its move card (item 94)");
 
   const two = { ...one, stores: [st("fl", "Flushing", OLD, ["tax", "health", "filed"]), st("sj", "San Jose", "1 N First St, San Jose, CA 95113", [])] };
   const named = await go({ label: "Flushing address", value: SUITE }, two);
@@ -4260,6 +4260,43 @@ async function addressByFact() {
   ok(!callNamed(farUp, "update_store")[0].ok && !farUp.w.approvals.length && farUp.w.stores![0].address === OLD, "from Slack, stores still change only in the app: the suite is refused there as any store change is");
   const withPhone = await viaUp({ address: "136-20 Roosevelt Ave, Ste 2", city: "Flushing", state: "NY", phone: "(718) 555-0142" });
   ok(callNamed(withPhone, "update_store")[0].ok && withPhone.w.stores![0].address === SUITE && withPhone.w.stores![0].phone === "(718) 555-0142", "a suite and a phone in the same call both change, since neither is a move");
+
+  // item 94: a store abroad, read as a US one is: the fuller address goes on it, another one is a move with its country
+  const TK = "2-1-1 Dogenzaka, Shibuya, Tokyo, Japan", TKF = "2-1-1 Dogenzaka, Shibuya-ku, Tokyo 150-0043, Japan";
+  const tokyo = workspace({ business: same("Lucky Leaf Tea"), stores: [st("tk", "Tokyo", "Tokyo, Japan", ["tax", "health"])], approvals: [], facts: [],
+    apps: [app("tax", "draft", { level: "state", fields: [ln("a", "Business address", "")] }), app("health", "draft", { level: "city", fields: [ln("a", "Premises address", "Tokyo, Japan")] })] });
+  const tk = await go({ label: "Address", value: TK }, tokyo), tp = callNamed(tk, "remember")[0];
+  ok(tp.ok && tk.w.stores![0].address === TK && line(tk.w, "tax") === TK && line(tk.w, "health") === TK && !tk.w.approvals.length && tp.parsed?.also_on_store === "Tokyo" && !tp.parsed?.store_unchanged, "abroad: a store with only its city takes its street from the fact, and its open forms, in one call", [tp.parsed, tk.w.stores![0].address]);
+  const noLand = await go({ label: "Address", value: "2-1-1 Dogenzaka, Shibuya, Tokyo" }, tokyo);
+  ok(noLand.w.stores![0].address === TK, "the country left unsaid is the store's own, written as a store's address ends", noLand.w.stores![0].address);
+  const tkFull = await go({ label: "Address", value: TKF }, tk.w);
+  ok(tkFull.w.stores![0].address === TKF && !tkFull.w.approvals.length && tkFull.w.apps.find(a => a.id === "health")!.status === "draft", "the ward and postal code added are a fix, not a move: the city permit stays", tkFull.w.stores![0].address);
+  const tkSame = await go({ label: "Address", value: "2-1-1 Dogenzaka, Shibuya, Tokyo" }, tk.w);
+  ok(tkSame.w.stores![0].address === TK && !tkSame.w.approvals.length && tkSame.w.audit.length === tk.w.audit.length + 1, "the same address said again changes nothing on the store", tkSame.w.audit.slice(-2).map(a => a.action.en));
+  const ginza = await go({ label: "Address", value: "5-1 Ginza, Chuo, Tokyo, Japan" }, tk.w), gc = ginza.w.approvals[0];
+  ok(gc?.change?.op === "move_store" && gc.change.country?.en === "Japan" && gc.change.state === "" && gc.change.city === "Tokyo" && ginza.w.stores![0].address === TK, "another street there is a move card with the country, and nothing changes before it", gc?.change);
+  ok(confirmFact(ginza.w, gc!).stores![0].address === "5-1 Ginza, Chuo, Tokyo, Japan", "confirmed, the store is at the new street", confirmFact(ginza.w, gc!).stores![0].address);
+  const paris = await go({ label: "Address", value: "1 Rue de Rivoli, 75001 Paris, France" }, tk.w), pc = paris.w.approvals[0];
+  ok(pc?.change?.op === "move_store" && pc.change.country?.en === "France" && pc.change.city === "Paris", "another country is a move card with that country", pc?.change);
+  const toUs = await go({ label: "Address", value: NEW }, tk.w), uc = toUs.w.approvals[0];
+  ok(uc?.change?.op === "move_store" && uc.change.state === "NY" && !uc.change.country && toUs.w.stores![0].address === TK, "a store abroad given a US address: a move card to that state", uc?.change);
+  const usNoLand = await go({ label: "Address", value: "2-1-1 Dogenzaka, Shibuya, Tokyo" }, one), un = callNamed(usNoLand, "remember")[0];
+  ok(!usNoLand.w.approvals.length && usNoLand.w.stores![0].address === OLD && /No store's address changed/.test(String(un.parsed?.store_unchanged)), "a US store never moves abroad on a city alone: the country must be written", un.parsed);
+  const usAbroad = await go({ label: "Address", value: TK }, one);
+  ok(usAbroad.w.approvals[0]?.change?.op === "move_store" && usAbroad.w.approvals[0].change.country?.en === "Japan" && usAbroad.w.stores![0].address === OLD, "with the country written, a move card abroad", usAbroad.w.approvals[0]?.change);
+  for (const label of ["Mailing address", "Office address", "注册地址"]) { const r = await go({ label, value: "5-1 Ginza, Chuo, Tokyo, Japan" }, tk.w); ok(!r.w.approvals.length && r.w.stores![0].address === TK, `abroad, "${label}" stays a fact`); }
+  const twoJp = workspace({ ...tokyo, stores: [st("tk", "Tokyo", TK, ["tax", "health"]), st("os", "Osaka", "1-1 Umeda, Kita, Osaka, Japan", [])] });
+  const pick = await go({ label: "Address", value: TKF }, twoJp);
+  ok(pick.w.stores![0].address === TKF && pick.w.stores![1].address === "1-1 Umeda, Kita, Osaka, Japan", "two stores abroad: the one at that street takes it", pick.w.stores!.map(s => s.address));
+  // and through update_store with the country, as with a state
+  const upTk = await agent({ ws: tk.w, prompt: "Our Tokyo shop is on the 3rd floor.", script: [() => ask(["update_store", { store_id: "tk", address: "2-1-1 Dogenzaka 3F, Shibuya", city: "Tokyo", country: "Japan" }]), () => say("Done.")] }), utc = callNamed(upTk, "update_store")[0];
+  ok(utc.ok && utc.parsed?.not_a_move === true && !upTk.w.approvals.length && upTk.w.stores![0].address === "2-1-1 Dogenzaka 3F, Shibuya, Tokyo, Japan" && upTk.w.apps.find(a => a.id === "health")!.status === "draft", "update_store abroad: a floor added is changed now, not a move", [utc.parsed, upTk.w.approvals.map(a => a.title.en)]);
+  const upSame = await agent({ ws: tk.w, prompt: "Our Tokyo shop.", script: [() => ask(["update_store", { store_id: "tk", address: "2-1-1 Dogenzaka, Shibuya", city: "Tokyo", country: "Japan" }]), () => say("Done.")] });
+  ok(callNamed(upSame, "update_store")[0].parsed?.unchanged === true && !upSame.w.approvals.length, "update_store abroad: the same address changes nothing and asks nothing");
+  const upMv = await agent({ ws: tk.w, prompt: "We moved to Ginza.", script: [() => ask(["update_store", { store_id: "tk", address: "5-1 Ginza, Chuo", city: "Tokyo", country: "Japan" }]), () => say("Confirm it.")] });
+  ok(upMv.w.approvals[0]?.change?.op === "move_store" && upMv.w.stores![0].address === TK, "update_store abroad: another street is still a move on its card");
+  const upAskTk = await agent({ ws: { ...tk.w, controls: { autonomy: "ask" as const } }, prompt: "3rd floor.", script: [() => ask(["update_store", { store_id: "tk", address: "2-1-1 Dogenzaka 3F, Shibuya", city: "Tokyo", country: "Japan" }]), () => say("Done.")] });
+  eq([upAskTk.w.approvals.map(a => a.change?.op), upAskTk.w.stores![0].address], [["held"], TK], "Ask me first: the floor added abroad waits on the changes card");
 }
 async function contactByFact() {
   console.log("\n# A phone or hours remembered as a fact: one store takes it, several are asked about");
