@@ -747,6 +747,24 @@ Deno.serve(async (req) => {
       const notReady = await webhookReady();
       if (notReady) return notReady;
       const packs = Math.max(1, Math.min(10, Math.floor(Number(body.packs) || 1)));
+      // a card saved at an earlier checkout: one tap, charged now and the allowance added now (2026-12-21, the founder:
+      // "all payments one click"). A PaymentIntent with the Checkout's metadata, so a refund takes the credit back
+      // (stripe_apply applyRefund reads kind and credit_usd from it); a card that needs the bank's check goes to Checkout.
+      const pm = customer ? await savedCard(customer).catch(() => null) : null;
+      const unit = pm ? Number((await stripeGet(`prices/${encodeURIComponent(pack)}`).catch(() => ({}))).unit_amount) || 0 : 0;
+      if (pm && unit > 0) {
+        const credit = SIMPLE_PACK_CREDIT_USD * packs, tag = `${Math.floor(Date.now() / 60000)}`;
+        try {
+          const pi = await stripe("payment_intents", { amount: String(unit * packs), currency: "usd", customer: customer!, payment_method: pm, off_session: "true", confirm: "true",
+            description: `Odelia pack x${packs}`, ...(user.email ? { receipt_email: user.email } : {}),
+            "metadata[workspace_id]": ws, "metadata[kind]": "pack", "metadata[packs]": String(packs), "metadata[credit_usd]": String(credit), "metadata[approved_by]": user.id }, `pack-pi-${ws}-${packs}-${tag}`);
+          if (pi?.status === "succeeded") {
+            const { data: added } = await admin.rpc("ai_credit_once", { p_ws: ws, p_usd: credit, p_key: `pack:${pi.id}` });
+            if (added === true) await admin.from("audit_log").insert({ workspace_id: ws, actor: "you", actor_id: user.id, action: { en: "Added an Odelia pack", zh: "购买 Odelia 加量包" }, object: { en: `$${credit} of Odelia allowance`, zh: `$${credit} Odelia 额度` }, detail: { en: `$${(unit * packs / 100).toFixed(2)} on the saved card`, zh: `已保存的银行卡 $${(unit * packs / 100).toFixed(2)}` } });
+            return json(200, { ok: true, paid: true, url: `${back}?billing=success` });
+          }
+        } catch (e) { console.error("billing pack saved card:", (e as Error).message.slice(0, 200)); }
+      }
       const p = packCheckoutParams({ ws, back, price: pack, packs, creditUsd: SIMPLE_PACK_CREDIT_USD });
       if (customer) p.customer = customer; else if (user.email) p.customer_email = user.email;
       const s = await stripe("checkout/sessions", p);
