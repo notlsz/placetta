@@ -30,6 +30,7 @@
    Exits 1 when anything is found. */
 
 import { spawn, spawnSync } from "node:child_process";
+import { besideApp } from "./beside-app.mjs";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -64,7 +65,9 @@ if (flag("serve-sample") && !SAMPLE) {
   // what production serves beside the app (vite.config.ts serves the same in dev): the fonts, hant.js and its
   // dictionary, and locale.js and its catalog (2026-12-09: the 35 languages load /locale.js on every page, and the nightly
   // walk counted its 404 on every Chinese flow)
-  for (const f of ["fonts", "hant.js", "vendor", "locale.js", "i18n"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
+  // 2026-12-22: and /track.js, which index.html had loaded for a day while this list, kept by hand, did not hold it:
+  // the list is now read from the page (scripts/beside-app.mjs)
+  for (const f of besideApp(ROOT)) symlinkSync(join(ROOT, "site", f), join(dir, f));
   const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
   process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
@@ -725,13 +728,22 @@ flow("take-control", ["sample"], async w => {
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  // Escape while she works takes control and leaves the window open (since 2026-12-22, as in Muse); once the page is
+  // the person's, Escape closes it
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser");
+  await w.expect(await p.locator(".obr.m-asked, .obr.m-mine").count(), "Escape while she works didn't take control");
+  await p.waitForTimeout(1500);
+  if (!(await w.expect(await p.locator(".obr.m-mine").count(), "after Escape the page never became the person's"))) return;
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser once the page was the person's");
   // Escape closes the top window only: a replay over a licence's drawer closes, the drawer stays (the sample's EIN was
   // filed online before the walk starts, so its drawer has the steps to replay)
   await w.go("permits");
   if (!(await w.tap(p.locator("main").getByText("Employer Identification Number", { exact: true }).first(), { what: "the EIN's drawer" }))) return;
-  await w.tap(p.getByRole("tab", { name: "Progress" }).first(), { optional: true, what: "Progress" });
+  // the drawer's own Progress tab, by its whole name, and a step that must be there (2026-12-22: "Progress" as part of a
+  // name also matched the Licenses page's "In progress" key under the drawer, which came first on a wide screen; the tap
+  // was optional, so it failed without a word and the drawer stayed on Checklist, four nights)
+  if (!(await w.tap(p.locator(".sheet").getByRole("tab", { name: /^Progress(\s*\d.*)?$/ }).first(), { what: "the drawer's Progress tab" }))) return;
   const thumb = p.locator(".sheet .fl-thumb").first();
   if (await w.expect(await thumb.count(), "the filed licence's drawer shows no step to replay")) {
     await thumb.click(); await p.waitForTimeout(400);

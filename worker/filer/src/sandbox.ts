@@ -6,7 +6,9 @@
 //   schemes      file:, data:, javascript:, chrome: and anything else that isn't http(s) is refused, as a request, a
 //                navigation or a link the model asks to click
 //   downloads    refused (the context doesn't accept them, and any that starts is cancelled)
-//   dialogs      alert, confirm, prompt and beforeunload are dismissed; popups and new tabs are closed
+//   dialogs      alert, prompt and beforeunload are dismissed, and confirm too unless it is a plain "Are you sure?" about
+//                the press in progress (hands.ts mayConfirm); popups and new tabs are closed, and a step of the agency's
+//                own that a press opened in one is gone to in the run's window
 //   time         the whole run has a hard limit; past it the browser is closed, whatever it was waiting on
 //   storage      cookies, permissions, local and session storage and IndexedDB are wiped before the browser closes
 //   user         the worker refuses to start as root (the image runs as pwuser: worker/filer/Dockerfile)
@@ -14,6 +16,7 @@
 //                itself writes (escaped words, \s*, then one group of letters, digits and escaped characters)
 //
 // Tests: worker/filer/test/sandbox.test.ts (real Chromium).
+import { mayConfirm, pressingOn } from "./hands.ts";
 import type { BrowserContext, Frame, Page } from "playwright-core";
 import { onPortal } from "./guards.ts";
 
@@ -48,7 +51,12 @@ export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked
     // event closes it (Playwright may never report a window that loaded nothing, so it is logged here).
     let frame: Frame | undefined; try { frame = req.frame(); } catch { frame = undefined; }
     if (req.isNavigationRequest() && (!frame || frame.page() !== page)) {
-      caught++; onBlocked({ kind: "popup", detail: url.slice(0, 120) || "a new window" });
+      caught++;
+      // a step of the agency's own that opens in a new window, from the press in progress: the run goes there in its one
+      // window (run.ts, hands.ts during). Anything else that opens a window is refused as before.
+      const p = pressingOn(page);
+      if (p && !p.next && req.method() === "GET" && navAllowed(url, hosts, true) && url !== page.url()) { p.next = url; return route.fulfill({ status: 204, body: "" }); }
+      onBlocked({ kind: "popup", detail: url.slice(0, 120) || "a new window" });
       return route.fulfill({ status: 204, body: "" });
     }
     const main = !frame || frame === page.mainFrame() || !frame.parentFrame();
@@ -59,7 +67,10 @@ export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked
     }
     return route.continue();
   });
-  page.on("dialog", (d) => { onBlocked({ kind: "dialog", detail: `${d.type()}: ${d.message().slice(0, 80)}` }); d.dismiss().catch(() => undefined); });
+  page.on("dialog", (d) => {
+    if (mayConfirm(pressingOn(page), d.type(), d.message())) { d.accept().catch(() => undefined); return; }
+    onBlocked({ kind: "dialog", detail: `${d.type()}: ${d.message().slice(0, 80)}` }); d.dismiss().catch(() => undefined);
+  });
   page.on("download", (d) => { onBlocked({ kind: "download", detail: d.suggestedFilename().slice(0, 80) }); d.cancel().catch(() => undefined); });
   ctx.on("page", (p) => {
     if (p === page) return;

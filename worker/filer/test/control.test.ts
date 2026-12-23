@@ -97,3 +97,26 @@ test("take control mid-run: the browser goes to the owner with the live view, no
   assert.equal(r?.kind, "submitted", "and the filing still went through");
   assert.equal(p.submissions, 1);
 });
+
+// Skydive's pause before a step that can't be undone (2026-12-23): Submit is counted down in her pill; Stop in it keeps
+// the filing from going in, and nothing is marked submitted until the countdown ends untouched.
+test("the countdown before Submit: Stop during it sends nothing; untouched, it submits", async () => {
+  const p = await startPortal(); portals.push(p);
+  const run = (id: string, stopIt: boolean) => {
+    const store = new One(filing(id));
+    const watch = setInterval(() => {
+      if (stopIt && store.f.agent_log.some((e) => e.kind === "submit_soon") && store.f.status !== "canceled") store.f.status = "canceled" as never;
+    }, 50);
+    return new Worker({ store, model: new Scripted(), open: openBrowser, portalOf: () => "127.0.0.1", startUrl: () => p.url + "/", dryRun: false, twoKey: 10, maxSteps: 80, maxMs: 120000,
+      holdMs: 30_000, pollMs: 100, submitGraceMs: 1200 }).run(store.f).then((r) => { clearInterval(watch); return { r, store }; });
+  };
+  const before = p.submissions;
+  const stopped = await run("g1", true);
+  assert.ok(stopped.store.f.agent_log.some((e) => e.kind === "submit_soon" && /Submitting in 1 seconds/.test(e.en)), "the countdown was shown");
+  assert.equal(stopped.r?.kind, "stopped");
+  assert.equal(stopped.store.f.submit_clicked_at, null, "nothing marked submitted");
+  assert.equal(p.submissions, before, "and nothing reached the agency");
+  const sent = await run("g2", false);
+  assert.equal(sent.r?.kind, "submitted");
+  assert.equal(p.submissions, before + 1);
+});

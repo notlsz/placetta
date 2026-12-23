@@ -114,10 +114,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   government pages a run and add its steps, each value quoted from its page.
   A region written without a city the reader knows is read as the US ("Palermo, Sicily", "Funchal, Madeira"): a
   region's name places a text only in Canada and Australia (`REGIONS`, src/geo/allCountries.ts). A big city abroad
-  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. Seven big
-  cities abroad aren't in `ABROAD_CITIES` only because no one has checked the US's towns for their names yet ("Linz",
-  "Salzburg", "Basel", "Lausanne", "Cork", "Adelaide", "Puebla"): check each against the Census Bureau's list of
-  places and add those no US town goes by. The visa
+  that a US town also goes by ("Moscow", "Lima", "Delhi") is read as the US unless its country is named. The seven
+  big cities that waited on the Census Bureau's list were checked against it on 2026-12-23 (the 2025 Gazetteer's
+  places and county subdivisions): "Linz", "Salzburg" and "Basel" are in `ABROAD_CITIES` now; "Lausanne" (a township
+  in Pennsylvania), "Adelaide" (a township in North Dakota) and "Puebla" (La Puebla, New Mexico) wait for their
+  country as "Moscow" does, and "Cork" is a word. The visa
   reader asks which country for "Inner Mongolia" (China) rather than answer for it.
 - Services and sales tax (2026-12-09): a business that sells only a professional service keeps the library's sales tax
   permit outside California (New York's Certificate of Authority, Texas's AP-201 and the rest). New York's page
@@ -264,9 +265,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   site's robots.txt answers not-found, and both sentences were read there by curl. Still to do: point the library's
   citations of the old CDPH addresses (src/forms/proof.ts, kindFacts.ts, local-us.ts, filingSign.json,
   src/plan/preview.ts, two eval files) at the new ones, each read first. Seychelles's visitor's permit page (`visa-sc-visitor-permit`
-  and its two `visa:` rows, last seen 2026-12-13) hasn't moved: on 2026-12-15 every page under ics.gov.sc answered
-  "ERROR 404 - Not Found!" while the home page still linked them; re-read it at its own address when the site is
-  back. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
+  and its two `visa:` rows, last seen 2026-12-13) answered not found from 2026-12-15, and on 2026-12-22 it served
+  another site's pages (a betting site's) at the department's own address. Nothing links to it now: the entry and
+  its portal say what the department's home page says (every traveller completes the border formalities on the
+  Seychelles Electronic Border System before entering), and "no visa, a visitor's permit on arrival" is no longer
+  claimed. To restore it: the border system's own FAQ (seychelles.govtas.com/en/faq) says "There are no visa
+  requirements for any traveller visiting Seychelles", in a page drawn by script that the reader can't read; read it
+  in a browser, or re-read the department's page once it is its own again. On the list since 2026-12-23: Maryland's
+  Articles of Organization (`md-llc`, last seen 2026-12-16): the department rebuilt its site, the form is at
+  dat.maryland.gov/media/155 and "FEES: (1) Certificate of Organization $100.00" is not on it in those words, so
+  re-read the form's fee line there and check the copy the app fills against it (src/forms/maps/md-llc.json,
+  src/forms/proof.ts, markets-us.ts); the other dat.maryland.gov addresses the library cites (the fee list, stock.pdf,
+  forcp.pdf, sdatforms.aspx) still answered and are to be moved the same way before they stop. And China's
+  Trademark Law on gov.cn (`major:cn-trademark`, last seen 2026-12-16): the 2013 page answers not found; find the
+  law's Article 18 on gov.cn, cnipa.gov.cn or the National People's Congress's law database and re-read it there. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
   Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
@@ -373,6 +385,33 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (00:48 UTC): the nightly walk's four red nights were the walk's own two faults, both
+  fixed; nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue, the sweep and its
+  coverage check held before and after (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main at the
+  start (ddad1faaf). 2 of 14 schedules late (the heartbeat 3.2 h, the sentinel 4 h); the watch's two checks were run
+  here. The walk: "Nightly flow walk failing" (#281) open since Dec 19 on `test:qa:sample`. One: 66 of Dec 22's 67
+  findings were /track.js answering 404 on the walk's own server; index.html has loaded it since Dec 21 and the
+  walk's and the dev server's hand-kept lists did not hold it. Both now read one list from the page
+  (`scripts/beside-app.mjs`; `npm run test:agent` holds it). Two: the finding under them since Dec 19, "the filed
+  licence's drawer shows no step to replay" at 1280: the walk's optional tap on a tab named "Progress" met the
+  Licenses page's "In progress" key first and pressed nothing; the tap is now the drawer's own tab, by its whole name,
+  and required. The same flow then met a change pushed during this run (96ead0e: Esc while she works takes control
+  and no longer closes her browser); its step now checks that, then that Esc closes the window once the page is the
+  person's. Re-walked on CI's Chromium (141.0.7390.37): English and Chinese, 1280 and 390, no finding (in parts:
+  this machine walks slower than the walk's own time allows in one go). Two lessons with their rows. Every Step 1
+  suite, `test:registry`, `test:accuracy`, 986 deno tests, the build and `test:leak` passed. Widened: Linz, Salzburg
+  and Basel read as Austria and Switzerland (they read as the US, with an IRS EIN), after each of the seven waiting
+  names was checked against the Census Bureau's 2025 Gazetteer; Lausanne, Adelaide and Puebla are US places too and
+  wait for their country, Cork is a word. The re-read (dated 2026-12-22, the day on the reader's clock): 2,609
+  sources, 2,447 found with curl, 49 by WebFetch and 12 in a browser on their listed days, 101 not read this run
+  and carried on their last-seen day. Six sentences rewritten from their pages, each found by the reader: San
+  Antonio's Certificate of Occupancy (the page now writes "(COO)"), the Solomon Islands' tourist permit, Maryland's
+  foreign LLC registration and Chicago's mobile food page at their new addresses, and Seychelles: its department's
+  page on visiting, not found since Dec 15, served a betting site's pages on Dec 22, so nothing links to it and "no
+  visa, a visitor's permit on arrival" is no longer claimed (the entry says what the department's home page says;
+  a lesson). Named as moved, with their open work: Maryland's Articles of Organization (the form is at a new address
+  and its fee line reads differently) and China's Trademark Law on gov.cn. The site's read dates follow the re-read.
+  The log had no line since Dec 17: the runs between did not finish.
 - 2026-12-17, the fixing task (00:48 UTC): a site going into maintenance was read as 31 moved pages, and the reader
   now looks again before it says so; nothing in the walk stopped. No watch or walk issue open; CI was green on main
   at the start (8f3cc78fe, the newest run). The sweep and its coverage check held before and after the change (484

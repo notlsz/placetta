@@ -12,15 +12,16 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { Browser, Page } from "playwright-core";
+import type { Browser, Locator, Page } from "playwright-core";
 import { APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
-import { composedFields, composedValue, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
+import { composedFields, composedValue, dateOf, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
 import { type Model, TOOLS } from "./model.ts";
 import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type Why } from "./cascade.ts";
 import type { CallCost } from "./llm.ts";
 import { assertOnly, capture, expiresAt, restore, SIGN_IN_FAILED } from "./session.ts";
 import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion, CHANNEL_DAYS, isChoice, midRunAction } from "../../../supabase/functions/file/captcha.ts";
 import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from "./page.ts";
+import { chooseDrawn, during, pickDay, pickOption } from "./hands.ts";
 import { spotOf, type Spot } from "./spot.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
 import { analogLines, type Analog, type Want } from "./nearest.ts";
@@ -123,6 +124,9 @@ export type Config = {
   startUrl?(host: string): string;
   dryRun: boolean; twoKey: number; maxSteps: number; maxMs: number; holdMs: number; pollMs: number;
   beforeSubmitClick?(f: Filing): Promise<void>;        // tests: kill the run right after submit_clicked_at
+  /** The countdown before the final Submit, in which Stop or Take control keeps it from going in (default none;
+   *  main.ts sets FILER_SUBMIT_GRACE_S, 5 seconds). */
+  submitGraceMs?: number;
   tmpRoot?: string;                                    // where each run's own folder is made (the system's temp folder)
   runMs?: number;                                      // the whole run's hard limit (default maxMs + holdMs + staffHoldMs + 5 minutes)
   /** How long a visible CAPTCHA waits with the Placetta team at most before it goes to the owner (default 20 minutes;
@@ -240,19 +244,6 @@ export async function press(loc: import("playwright-core").Locator): Promise<voi
     await loc.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => undefined);
     await loc.dispatchEvent("click", undefined, { timeout: 5000 });
   }
-}
-
-export async function pickOption(page: Page, value: string): Promise<boolean> {
-  const want = value.trim().toLowerCase().replace(/\s+/g, " ");
-  const opts = page.locator('[role="option"], .usa-combo-box__list-option');
-  await opts.first().waitFor({ state: "visible", timeout: 4000 }).catch(() => undefined);
-  const n = Math.min(await opts.count().catch(() => 0), 300);
-  for (let i = 0; i < n; i++) {
-    const o = opts.nth(i);
-    const t = ((await o.textContent().catch(() => "")) ?? "").trim().toLowerCase().replace(/\s+/g, " ");
-    if (t === want && await o.isVisible().catch(() => false)) { await o.click({ timeout: 5000 }); return true; }
-  }
-  return false;
 }
 
 export async function assertFresh(session: Session): Promise<void> {
@@ -728,6 +719,15 @@ export class Worker {
     return r;
   }
 
+  /** What a kept value leaves behind: the recorded step, what was typed for the review page, and the line in the log. */
+  private async filled(ctx: Ctx, selector: string, action: "fill" | "select", from: From, value: string, loc: Locator, optOut = false): Promise<Exec> {
+    const st = await pageState(ctx.page).catch(() => null);
+    ctx.trace.push({ action, selector, ...fromTrace(from), url: urlKey(st?.url ?? ctx.page.url()), heading: st ? headingOf(st) : "", at: Date.now() });
+    keepTyped(ctx, from, value);
+    ctx.f = await this.c.store.step(ctx.f, optOut ? log(OPT_OUT_LOG.en, OPT_OUT_LOG.zh, "fill", "opt_out") : { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value), ...(await this.spot(ctx, loc)) });
+    return { ok: true };
+  }
+
   private async exec(ctx: Ctx, a: Act, valueOverride?: string): Promise<Exec> {
     const { page } = ctx;
     if (ctx.f.status === "canceled") return { end: { ...STOPPED, trace: ctx.trace } };
@@ -784,6 +784,18 @@ export class Worker {
       }
       // A line that won't take typing (disabled or hidden until another answer is chosen, as FinCEN's TIN is until its
       // type and country are) goes back to the model as this step's error, not as the site failing (30 s, then a retry).
+      // a dropdown drawn from plain elements takes its choice, not typing
+      if (control?.drawn && control.tag === "select") {
+        const r = await chooseDrawn(loc, value);
+        if (!r.ok) return r;
+        return await this.filled(ctx, a.selector, "fill", from, value, loc);
+      }
+      // a date box only its calendar fills: the approved day is walked to and pressed, then read back
+      const day = dateOf(p.fields?.find((x) => x.label.en === fromTrace(from).field)?.value ?? value) ?? dateOf(value);
+      if (day && await loc.evaluate((el) => (el as HTMLInputElement).readOnly === true && !(el as HTMLInputElement).disabled).catch(() => false)) {
+        if (!(await pickDay(loc, day).catch(() => false))) return { ok: false, error: "That date is chosen on the page's own calendar, and the approved day couldn't be reached on it. Call need_person." };
+        return await this.filled(ctx, a.selector, "fill", from, value, loc);
+      }
       try { await loc.fill(value, { timeout: 10_000 }); }
       catch (e) {
         const why = await loc.isEditable({ timeout: 2000 }).then((ed) => (ed ? "it didn't respond" : "it's disabled or read-only right now"), () => "it isn't visible right now");
@@ -793,13 +805,20 @@ export class Worker {
       // A type-ahead box (USWDS combo box, FinCEN's tax ID type and country): typing alone chooses nothing, so pick the
       // list's option whose text is exactly the approved value; none exact goes back to the model as this step's error.
       if (await loc.evaluate((el) => el.getAttribute("role") === "combobox" || ["list", "both"].includes(el.getAttribute("aria-autocomplete") ?? "")).catch(() => false)) {
-        const picked = await pickOption(ctx.page, value);
+        const picked = await pickOption((await (await loc.elementHandle())?.ownerFrame()) ?? ctx.page, value);
         if (!picked) return { ok: false, error: `That box suggests choices, and none of them is exactly "${value}". Call need_person with the choices it shows.` };
       } else {
         // read the box back: a value the page cleared or cut short is this step's error now, not a mismatch found on the
         // review page at the end (heal.ts keptAfterTyping). What it kept is never repeated, only how much.
-        const now = await loc.inputValue({ timeout: 2000 }).catch(() => null);
-        const kept = now === null ? { ok: true as const } : keptAfterTyping(value, now);
+        let now = await loc.inputValue({ timeout: 2000 }).catch(() => null);
+        let kept = now === null ? { ok: true as const } : keptAfterTyping(value, now);
+        // some boxes only hear keys: once more, typed a key at a time as a person would
+        if (!kept.ok) {
+          await loc.fill("", { timeout: 3000 }).catch(() => undefined);
+          await loc.pressSequentially(value, { delay: 12, timeout: 15_000 }).catch(() => undefined);
+          now = await loc.inputValue({ timeout: 2000 }).catch(() => null);
+          kept = now === null ? kept : keptAfterTyping(value, now);
+        }
         if (!kept.ok) return { ok: false, error: kept.why === "empty"
           ? "That box didn't keep what was typed: it's empty now. The page may want another answer chosen first, or a different format; look at its hint, and if it stays empty call need_person."
           : `That box kept only the first ${kept.kept} characters of the approved value: it takes no more. Don't shorten or reword the value; call need_person and say the box is too short for it.` };
@@ -815,6 +834,11 @@ export class Worker {
       const fixed = !valueOverride && !!a.option && !!ctx.taught && !a.fact;
       const from: From | null = optionFor(opt, p, control, st.controls, st.url) ?? (fixed ? { label: "the agency's fixed choice" } : null) ?? (a.optOut && !valueOverride && /^no\.?$/i.test(opt.trim()) ? { label: "an optional-information question" } : null);
       if (!from) return { ok: false, error: "Refused: that option isn't one of the approved values." };
+      if (control?.drawn) {
+        const r = await chooseDrawn(loc, opt.trim());
+        if (!r.ok) return r;
+        return await this.filled(ctx, a.selector, "select", from, opt.trim(), loc, !!a.optOut);
+      }
       const options = await loc.locator("option").allTextContents();
       const match = options.find((o) => o.trim().toLowerCase() === opt.trim().toLowerCase());
       if (!match) return { ok: false, error: "No such option." };
@@ -869,13 +893,18 @@ export class Worker {
     }
     // click. The words on what's clicked decide whether it sends the application, whatever kind of selector picked it:
     // a "Submit" link or an element chosen by its id gets the same final-submit guard as a "Submit" button.
-    const text = a.selector.startsWith("button:") ? a.selector.slice(7) : a.selector.startsWith("link:") ? a.selector.slice(5)
+    const text = a.selector.startsWith("button:") && !a.selector.includes("@@") ? a.selector.slice(7) : a.selector.startsWith("link:") && !a.selector.includes("@@") ? a.selector.slice(5)
       : await loc.evaluate((el) => (el.textContent || (el as HTMLInputElement).value || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim()).catch(() => "");
     // a button the guide shows only opening the next form ("Schedule Inspection" on AB+C's list) isn't a send; the
     // guide's own send button always is
     // The nav exception is decided from the browser's own page (pageState), never from what the model says the page is.
     // Never after a submit was pressed (a second send is the fee or its confirmation: the person's), and only if the
     // page read again just before the click is still the same page with the same answer: fail closed.
+    // greyed out: a moment for the page to check what was typed, then said plainly instead of pressed for nothing
+    if (await loc.isDisabled({ timeout: 1000 }).catch(() => false)) {
+      for (let i = 0; i < 12 && await loc.isDisabled({ timeout: 1000 }).catch(() => false); i++) await sleep(250);
+      if (await loc.isDisabled({ timeout: 1000 }).catch(() => false)) return { ok: false, error: `"${text.slice(0, 60)}" is greyed out: the page still wants something first. Look for a required box that's empty or a choice not made.` };
+    }
     // where it is on the page, read before the press (the page may be another one after it)
     const pressed = await this.spot(ctx, loc);
     let nav = !!text && !ctx.f.submit_clicked_at && navOn(ctx.pb?.playbook, st, text);
@@ -912,6 +941,8 @@ export class Worker {
     // the application already went in (its review page was checked then): this press only pays its fee
     if (final && !(paying && ctx.f.submit_clicked_at)) {
       const end = await this.beforeSubmit(ctx, st);
+      // the owner took the browser during the countdown and handed it back: the page is looked at again before any send
+      if (end === "again") return { ok: false, error: "The owner took control during the countdown before Submit and handed the page back. Look at the page again before pressing Submit." };
       if (end) return { end };
       if (this.c.beforeSubmitClick) await this.c.beforeSubmitClick(ctx.f);
     }
@@ -919,7 +950,10 @@ export class Worker {
       ctx.cardClicked = true;
       if (final) { ctx.paid = true; ctx.f = await this.c.store.step(ctx.f, log(`Paying the agency's fee: pressed ${text}`, `正在支付机构费用：点击 ${text}`, "fee", "pay")); }
     }
-    await Promise.all([page.waitForLoadState("domcontentloaded").catch(() => undefined), press(loc)]);
+    // "Are you sure?" about this very press gets a yes (hands.ts mayConfirm; never about money, and never while a card is
+    // in), and a step it opens in a new window on the agency's site is gone to in this one
+    const next = paying ? (await press(loc), undefined) : await during(page, final ? "final" : "on", () => press(loc));
+    if (next) await page.goto(next, { waitUntil: "domcontentloaded", timeout: 30_000, referer: st.url }).catch(() => undefined);
     await page.waitForLoadState("domcontentloaded").catch(() => undefined);
     rec({ action: "click", selector: a.selector, ...(final ? { submit: true } : {}) });
     // after the saved password went in: past the sign-in page (signed in), or still on it with words of a refusal (a
@@ -966,7 +1000,7 @@ export class Worker {
   }
 
   /** The final-submit guard: screenshot, compare with the payload, dry run and two-key, then write submit_clicked_at. */
-  private async beforeSubmit(ctx: Ctx, st: PageState): Promise<Result | null> {
+  private async beforeSubmit(ctx: Ctx, st: PageState): Promise<Result | null | "again"> {
     const shot = await this.shot(ctx, { fullPage: true });
     const path = await this.c.store.saveDoc(ctx.f, "review-page.png", shot, "image/png");
     const missing = this.unconfirmed(ctx, st);
@@ -982,6 +1016,29 @@ export class Worker {
       ctx.f = await this.c.store.step(ctx.f, log(this.c.dryRun ? "Dry run: stopped at the final submit" : "Placetta checks the agency's review page for the first filings of each form before Odelia submits on her own, and this one is in that check. Nothing for you to do: it goes once checked. If it takes longer than a day, Odelia gives it to you to send.",
         this.c.dryRun ? "演练：停在最终提交前" : "Odelia 自动提交每种表格的前几份时，快哉会先核对机构的核对页面，这一份正在核对中。您无需操作：核对后即提交。若超过一天，Odelia 会把材料交给您自行提交。", "review_page", path ?? undefined));
       return { kind: "review", trace: ctx.trace, message: { en: "Ready to submit once Placetta checks the agency's review page.", zh: "快哉核对机构的核对页面后即可提交。" } };
+    }
+    // Skydive's pause before a step that can't be undone (2026-12-23, the founder: "make it 9.5 like muse.ai grokbot
+    // openai skydive"): a few seconds, counted down in her pill, in which Stop or Take control keeps it from going in.
+    // Nothing is marked submitted until the countdown ends untouched.
+    const grace = this.c.submitGraceMs ?? 0;
+    if (grace > 0) {
+      const at = new Date(Date.now() + grace).toISOString(), secs = Math.round(grace / 1000);
+      ctx.f = await this.c.store.step(ctx.f, log(`Checked the review page against what you approved. Submitting in ${secs} seconds: Stop or take control to keep it.`,
+        `已核对页面与您批准的内容一致，${secs} 秒后提交：可停止或接管。`, "submit_soon", at));
+      while (Date.now() < Date.parse(at)) {
+        await sleep(Math.min(this.c.pollMs, 1000, Math.max(0, Date.parse(at) - Date.now())));
+        const now = await this.c.store.reload(ctx.f.id).catch(() => ctx.f);
+        if (now.status === "canceled") { ctx.f = now; return { ...STOPPED, trace: ctx.trace }; }
+        if (controlPending(now)) {
+          ctx.f = now;
+          if (ctx.session.recorded && !screenOk(ctx.privacy ?? STRICT)) {
+            ctx.f = await this.c.store.step(ctx.f, log(`Taking control of this browser needs your OK to be recorded first. ${SCREEN_CONSENT_MSG.en}`, `接管这个浏览器需要您先同意录制。${SCREEN_CONSENT_MSG.zh}`, "control_refused", "recording_consent"));
+            continue;
+          }
+          const r = await this.handBack(ctx, "control", CONTROL_MSG);
+          return r.kind === "needs_you" && r.reason === "resumed" ? "again" : r;
+        }
+      }
     }
     ctx.f = await this.c.store.step(ctx.f, log("Checked the review page against what you approved. Submitting.", "已核对页面与您批准的内容一致，正在提交。", "submit", path ?? undefined),
       { submit_clicked_at: new Date().toISOString() });
