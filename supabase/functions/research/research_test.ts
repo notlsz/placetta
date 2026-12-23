@@ -58,11 +58,11 @@ function world(pages: Record<string, string>, held: Held[], answers: { pick?: (u
   const asked: string[] = [], saved: { seen: number[]; gone: number[]; facts: Fact[] }[] = [];
   const net: Net = { guard: () => Promise.resolve("ok" as const), fetch: ((u: string | URL | Request) => { const url = String(u instanceof Request ? u.url : u); if (url.endsWith("/robots.txt")) return Promise.resolve(new Response("", { status: 404 })); const b = pages[url]; return Promise.resolve(b ? new Response(b, { headers: { "content-type": "text/html" } }) : new Response("no", { status: 404 })); }) as typeof fetch };
   const it: IO = { now: () => Date.now(), reader: () => new Reader(net, { perSite: 3, ms: 2000 }), held: () => Promise.resolve(held),
-    ask: (_s, user, tool) => { asked.push(tool.name); return Promise.resolve({ input: tool.name === "keep" ? answers.pick?.(user) ?? { facts: [] } : answers.check ?? { yes: [] }, usd: 0.01 }); },
+    ask: (_s, user, tool) => { asked.push(tool.name); return tool.name === "agree" && answers.check === null ? Promise.resolve(null) : Promise.resolve({ input: tool.name === "keep" ? answers.pick?.(user) ?? { facts: [] } : answers.check ?? { yes: [] }, usd: 0.01 }); },
     search: () => { asked.push("search"); return Promise.resolve(answers.search === undefined ? null : { text: answers.search, usd: 0.02 }); }, save: (r) => { saved.push(r); return Promise.resolve(r.facts.length); } };
   return { it, asked, saved };
 }
-const JOB = { cc: "GH", country: "Ghana", topic: "company" as const, starts: ["https://orc.gov.gh/"], known: KNOWN };
+const JOB = { cc: "GH", country: "Ghana", topic: "company" as const, starts: ["https://orc.gov.gh/"], known: KNOWN, ask: true };
 const FEE = "Pay the incorporation and filing fee of GHS 585 at the in-house bank to register a company.";
 
 Deno.test("what still stands costs nothing: no model is asked", async () => {
@@ -79,10 +79,24 @@ Deno.test("a sentence that left its page goes, one whose page didn't open waits"
   eq([r.gone, r.unread, r.outcome, r.kept], [1, 1, "learned", 1]); eq(w.saved.at(-1)!.gone, [1]); eq(w.saved.at(-1)!.facts[0].quote, FEE); ok(w.saved.at(-1)!.facts[0].url.startsWith("https://orc.gov.gh/"), "from the registry's own site");
 });
 
+Deno.test("between two askings a look only reads its pages again, and a sentence that left its page is reason enough to ask", async () => {
+  const one = [{ id: 1, quote: FEE, url: "https://orc.gov.gh/" }], calm = { ...JOB, ask: false };
+  const w = world({ "https://orc.gov.gh/": page(`<p>${FEE}</p>`) }, one, {}), r = await research(w.it, calm);
+  eq([r.outcome, r.held, r.usd, r.asked, w.asked], ["stood", 1, 0, false, []]);
+  const none = world({}, [], {}), n = await research(none.it, calm); eq([n.outcome, n.asked, none.asked], ["thin", false, []], "nothing held, and asked lately: nothing to do");
+  const moved = world({ "https://orc.gov.gh/": page("<p>The registry's fees have changed. See the new schedule of fees for company registration.</p>") }, one, { search: "" }), m = await research(moved.it, calm);
+  eq([m.gone, moved.asked.length > 0], [1, true]);
+});
+
 Deno.test("when the known pages say nothing it searches, and reads only what the government publishes", async () => {
   const w = world({ "https://orc.gov.gh/": page("<p>Welcome to our website. Read the latest news about our staff football match.</p>"), "https://rgd.gov.gh/incorporate": page(`<p>${FEE}</p>`), "https://agent.example.com/": page("<p>Company registration costs GHS 9,000.</p>") }, [],
     { search: "https://agent.example.com/\nhttps://rgd.gov.gh/incorporate", pick: (u) => ({ facts: u.includes("585") ? [pick({ line: Number(/n="(\d+)"[^>]*>\n[^<]*585/.exec(u)?.[1]), quote: FEE })] : [] }), check: { yes: [1] } });
   const r = await research(w.it, JOB); ok(r.searched, "it searched"); eq([r.outcome, r.kept], ["learned", 1]); eq(w.saved.at(-1)!.facts[0].url, "https://rgd.gov.gh/incorporate");
+});
+
+Deno.test("a second reading that never answers is a failed look, taken again tomorrow, and never a country with nothing to say", async () => {
+  const w = world({ "https://orc.gov.gh/": page(`<p>${FEE}</p>`) }, [], { pick: (u) => ({ facts: [pick({ line: Number(/n="(\d+)"[^>]*>\n[^<]*585/.exec(u)?.[1]), quote: FEE })] }), check: null, search: "" });
+  const r = await research(w.it, JOB); eq([r.picked > 0, r.kept, r.outcome, r.note], [true, 0, "failed", "the second reading didn't answer"]);
 });
 
 Deno.test("a second reading that disagrees keeps nothing, and an unreadable country says so", async () => {

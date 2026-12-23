@@ -14606,3 +14606,24 @@ date, so on production it would have run last and taken the visa sweep off the c
 Git saw no conflict, since the two copies are in two files. Seen while rebasing, by looking for it.
 Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
 `npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.
+
+## 2026-12-23: Odelia in Chrome answered nothing, and the researcher's second reading never ran
+What was wrong: `browser-step` (each step Odelia in Chrome takes) and the new researcher ask a question that has to come
+back through one tool, with tool_choice "tool". Claude Sonnet 5.5 refuses that with a 400, so every step in Chrome ended in
+"Odelia didn't answer", from the day the server moved to that model until today. The portal worker had met the same 400 and
+worked around it in its own file, with a comment saying why; the server's shared file never got it. Found by running the
+researcher once on production and reading its log: it had picked 12 facts and kept none.
+Rule: what a model refuses is handled where every call goes out (`_shared/llm.ts` asAuto, and in the worker's llm.ts), not
+at one caller. When the default model changes, its "What's new" page is read against every shape of request we send, and
+each function that calls a model is run once on production. A model that doesn't answer is a failure in the record, never
+"nothing found".
+
+## 2026-12-23: the portal worker ran code from before December 3 for three weeks behind a green deploy
+What was wrong: "Deploy filer" calls Render's deploy hook when the secret is set and prints a line when it isn't. The secret
+was never set, so 72 commits to the worker, among them the ones that let an owner take her page with a touch and hide an
+identifying number in the live log, went to main with a green tick beside them and never reached the worker. They were
+reported as live. Seen when the new `/browse` door answered 404, then read off the worker itself: its heartbeat lacks the
+field added on December 3, and its /live.js is, byte for byte, the file as it stood before December 5.
+Rule: a deploy is done when the thing deployed says which commit it runs. The worker says it (/healthz `commit`), the job
+waits for it and is red until then, and "live" is said of the worker only after reading it there. `npm run test:edges`
+(idle-deploy) fails a deploy workflow that can end green without a secret it needs.

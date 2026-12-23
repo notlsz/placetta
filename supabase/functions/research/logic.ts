@@ -16,7 +16,7 @@
 import { bestLines, governmentName, type Opened, type Reader } from "../_shared/web/open.ts";
 import { quoteOn } from "../_shared/web/read.ts";
 
-export const TOPICS = ["company", "license", "tax", "foreign", "visit", "work"] as const;
+export const TOPICS = ["company", "license", "food", "tax", "hire", "foreign", "visit", "work"] as const;
 export type Topic = typeof TOPICS[number];
 export const isTopic = (t: unknown): t is Topic => (TOPICS as readonly string[]).includes(String(t));
 
@@ -25,10 +25,14 @@ export const isTopic = (t: unknown): t is Topic => (TOPICS as readonly string[])
 export const ASK: Record<Topic, { find: string[]; want: string; search: string; start: "company" | "visa" }> = {
   company: { start: "company", find: ["company registration", "fee", "time", "documents"], search: "company registration official fee processing time registry",
     want: "registering a company or a business name: what it costs, how long it takes, what is filed, with whom, and what falls due every year" },
-  license: { start: "company", find: ["business license", "food business licence", "fee", "time", "documents"], search: "business licence shop restaurant food licence official fee time",
-    want: "the licence or permit a shop, a restaurant or an office needs before it opens (a trade or business licence, a food licence, permission for the premises): which office gives it, what it costs, how long it takes, when it is renewed" },
+  license: { start: "company", find: ["business license", "fee", "time", "documents"], search: "business licence shop premises permit official fee time",
+    want: "the licence or permit a shop or an office needs before it opens (a trade or business licence, permission for the premises, a sign): which office gives it, what it costs, how long it takes, when it is renewed" },
+  food: { start: "company", find: ["food business licence", "fee", "time", "documents"], search: "food business licence restaurant cafe hygiene registration official health authority fee",
+    want: "the licence, registration or inspection a restaurant, a cafe or a food shop needs before it opens: which office gives it, what it costs, how long it takes, the training or health card its staff need, when it is renewed" },
   tax: { start: "company", find: ["tax registration", "VAT", "fee", "time"], search: "tax registration VAT rate threshold business official",
     want: "registering a business for tax: the tax number, sales tax or VAT (its rate, and the turnover at which registration is required), the corporate tax rate, and the deadlines" },
+  hire: { start: "company", find: ["employer registration", "fee", "time", "documents"], search: "register as employer social security contribution rate minimum wage official",
+    want: "what an employer does when it hires: registering as an employer and by when, social security or pension contributions (the rates each side pays), the minimum wage, and what falls due every month" },
   foreign: { start: "company", find: ["foreign investors", "company registration", "minimum capital", "documents"], search: "foreign investor company ownership minimum capital requirements official investment agency",
     want: "what a foreign owner needs that a local one doesn't: a minimum investment or capital, a limit on foreign ownership, a resident director or agent, an approval or certificate, and what foreigners may not do" },
   visit: { start: "visa", find: ["visitor visa", "visa", "fee", "time", "documents"], search: "visa requirements visitors business tourist fee days official immigration",
@@ -46,7 +50,7 @@ type Picked = { line?: unknown; tells?: unknown; quote?: unknown; en?: unknown; 
 /** How many facts a topic is kept at: with these standing, nothing new is looked for until one goes. */
 export const ENOUGH = 3, MOST = 6;
 /** When the next look is due, in days, by how this one ended. */
-export const AGAIN: Record<string, number> = { stood: 14, learned: 14, thin: 21, unreadable: 7, failed: 1 };
+export const AGAIN: Record<string, number> = { stood: 14, learned: 14, thin: 60, unreadable: 14, failed: 1 };
 
 /* ------------------------------------------------------------------ numbers */
 const WORDS: Record<string, string> = { one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12", fifteen: "15", twenty: "20", thirty: "30", forty: "40", "forty-five": "45", sixty: "60", ninety: "90" };
@@ -166,14 +170,14 @@ export interface IO {
   search(prompt: string): Promise<{ text: string; usd: number } | null>;
   save(r: { seen: number[]; gone: number[]; facts: Fact[] }): Promise<number>;
 }
-export interface Report { cc: string; topic: Topic; outcome: keyof typeof AGAIN; held: number; gone: number; unread: number; read: number; lines: number; picked: number; kept: number; usd: number; ms: number; searched: boolean; note?: string }
+export interface Report { cc: string; topic: Topic; outcome: keyof typeof AGAIN; held: number; gone: number; unread: number; read: number; lines: number; picked: number; kept: number; usd: number; ms: number; searched: boolean; /** models were asked, and answered */ asked: boolean; note?: string }
 
 const readable = (p: Opened) => p.status === "ok" && !!p.doc && (p.doc.text.length + (p.doc.folded?.length ?? 0)) > 80;
 const wordsOf = (p: Opened) => `${p.doc?.text ?? ""}\n${p.doc?.folded ?? ""}`;
 
-export async function research(io: IO, job: { cc: string; country: string; topic: Topic; starts: string[]; known: ReadonlySet<string> }): Promise<Report> {
+export async function research(io: IO, job: { cc: string; country: string; topic: Topic; starts: string[]; known: ReadonlySet<string>; /** may models be asked: a first look, one 60 days on, or by hand (world_next) */ ask: boolean }): Promise<Report> {
   const { cc, country, topic, known } = job, t0 = io.now(), r = io.reader(), A = ASK[topic];
-  const rep: Report = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false };
+  const rep: Report = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false };
   const end = (outcome: Report["outcome"], note?: string) => { rep.outcome = outcome; rep.ms = io.now() - t0; if (note) rep.note = note; return rep; };
 
   // what is held is looked for again, each page once. A page that can't be read today says nothing either way.
@@ -186,9 +190,10 @@ export async function research(io: IO, job: { cc: string; country: string; topic
     else rep.unread += facts.length;
   }));
   rep.held = seen.length; rep.gone = gone.length;
-  if (held.length - gone.length >= ENOUGH) { await io.save({ seen, gone, facts: [] }); return end(seen.length ? "stood" : "unreadable"); }
+  // enough still stands, or it was asked about lately and nothing has left its page: nothing to ask a model
+  if (held.length - gone.length >= ENOUGH || (!job.ask && !gone.length)) { await io.save({ seen, gone, facts: [] }); return end(seen.length ? "stood" : held.length ? "unreadable" : "thin"); }
 
-  const at: Line[] = [], tried = new Set<string>();
+  const at: Line[] = [], tried = new Set<string>(); let silent = "", refused = "";
   const look = async (urls: string[], pagesToRead: number, ms: number) => {
     const fresh = urls.filter((u) => !tried.has(u)); fresh.forEach((u) => tried.add(u)); if (!fresh.length) return [];
     const got = await r.follow(fresh, A.find, { pages: pagesToRead, depth: 2, ms }).catch(() => [] as Opened[]);
@@ -199,10 +204,10 @@ export async function research(io: IO, job: { cc: string; country: string; topic
   };
   const choose = async (lines: Line[]): Promise<Fact[]> => {
     if (!lines.length) return [];
-    const a = await io.ask(pickSystem(country, topic), pickUser(lines), PICK_TOOL, "extract"); if (!a) return [];
+    const a = await io.ask(pickSystem(country, topic), pickUser(lines), PICK_TOOL, "extract"); if (!a) { silent = "the model that picks didn't answer"; return []; }
     rep.usd += a.usd; const v = verified(a.input, lines, cc, topic, known); rep.picked += v.length; if (!v.length) return [];
-    const c = await io.ask(checkSystem, checkUser(v, country), CHECK_TOOL, "review"); if (!c) return [];
-    rep.usd += c.usd; return agreed(c.input, v);
+    const c = await io.ask(checkSystem, checkUser(v, country), CHECK_TOOL, "review"); if (!c) { silent = "the second reading didn't answer"; return []; }
+    rep.usd += c.usd; const ok = agreed(c.input, v); refused ||= v.find((f) => !ok.includes(f))?.say_en ?? ""; return ok;
   };
 
   let facts = await choose(await look([...new Set([...job.starts, ...held.map((h) => h.url)])], 10, 34_000));
@@ -214,5 +219,9 @@ export async function research(io: IO, job: { cc: string; country: string; topic
   rep.lines = at.length;
   const old = new Set(held.map((h) => h.quote)); facts = facts.filter((f) => !old.has(f.quote));
   rep.kept = await io.save({ seen, gone, facts });
-  return end(rep.kept ? "learned" : rep.read ? "thin" : "unreadable");
+  // a model that didn't answer says nothing about the country: the look failed, and is taken again tomorrow
+  if (!rep.kept && silent) return end("failed", silent);
+  rep.asked = true;
+  // what the second reading wouldn't sign, the first of them, for whoever looks at why a country stays thin
+  return end(rep.kept ? "learned" : rep.read ? "thin" : "unreadable", refused ? `not agreed: ${refused}`.slice(0, 290) : undefined);
 }

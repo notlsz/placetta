@@ -4,7 +4,8 @@
 //   POST {}                     the next one due
 //   POST {cc, topic}            this one now (topic optional: the one of that country's looked at longest ago)
 //   POST {..., wait: true}      answer when it is done, not when it has started
-// WORLD_DAILY_USD (default 3) is the most it spends on models in a day; past it, nothing runs until midnight UTC.
+// WORLD_DAILY_USD (default 5) is the most it spends on models in a day; past it, nothing runs until midnight UTC. A first
+// look at every country costs about $45 in all; after it, only pages that changed and topics 60 days old ask a model.
 // WORLD_RESEARCH=off stops it. No workspace, no customer and no person is in any of it: only public pages.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { costOf, type Usage } from "../_shared/ai_cost.ts";
@@ -17,7 +18,7 @@ import STARTS from "./starts.json" with { type: "json" };
 const env = (k: string) => Deno.env.get(k);
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
-const cap = () => { const v = Number(env("WORLD_DAILY_USD") ?? "3"); return Number.isFinite(v) && v >= 0 ? Math.min(v, 20) : 3; };
+const cap = () => { const v = Number(env("WORLD_DAILY_USD") ?? "5"); return Number.isFinite(v) && v >= 0 ? Math.min(v, 20) : 5; };
 const NAMES = new Intl.DisplayNames(["en"], { type: "region" });
 /** Longer PDFs are left out here: a statute takes more of the function's processor time than a run may use. */
 const PDF_MAX = 1_600_000;
@@ -64,17 +65,17 @@ function io(): IO {
   };
 }
 
-async function run(cc: string, topic: Topic, id: number) {
+async function run(cc: string, topic: Topic, id: number, ask: boolean) {
   const s = starts[cc] ?? {}, urls = s[ASK[topic].start] ?? [];
   let country = cc; try { country = NAMES.of(cc) ?? cc; } catch { /* a code Intl doesn't know keeps its letters */ }
   let rep: Report, broke = false;
-  try { rep = await research(io(), { cc, country, topic, starts: urls, known: KNOWN }); }
-  catch (e) { broke = true; console.error("research", cc, topic, String(e).slice(0, 300)); rep = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, note: String(e).slice(0, 200) }; }
+  try { rep = await research(io(), { cc, country, topic, starts: urls, known: KNOWN, ask }); }
+  catch (e) { broke = true; console.error("research", cc, topic, String(e).slice(0, 300)); rep = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false, note: String(e).slice(0, 200) }; }
   // the run was opened at what one usually costs (world_next): one that broke keeps that, since what it spent isn't known
   const { usd, ...rest } = rep;
   const { error } = await admin.from("world_runs").update({ outcome: rest.outcome, held: rest.held, gone: rest.gone, unread: rest.unread, read: rest.read, lines: rest.lines, picked: rest.picked, kept: rest.kept, ms: rest.ms, searched: rest.searched, note: rest.note ?? null, ...(broke ? {} : { usd }) }).eq("id", id);
   if (error) console.error("research: run", error.message);
-  await admin.from("world_jobs").update({ last_at: new Date().toISOString(), outcome: rep.outcome, next_at: new Date(Date.now() + (AGAIN[rep.outcome] ?? 1) * 864e5).toISOString() }).eq("cc", cc).eq("topic", topic);
+  await admin.from("world_jobs").update({ last_at: new Date().toISOString(), outcome: rep.outcome, next_at: new Date(Date.now() + (AGAIN[rep.outcome] ?? 1) * 864e5).toISOString(), ...(rep.asked ? { asked_at: new Date().toISOString() } : {}) }).eq("cc", cc).eq("topic", topic);
   return rep;
 }
 
@@ -87,9 +88,9 @@ Deno.serve(async (req) => {
   const cc = /^[A-Z]{2,3}$/.test(String(body.cc ?? "")) ? String(body.cc) : null, topic = isTopic(body.topic) ? body.topic : null;
   const { data, error } = await admin.rpc("world_next", { p_cap: cap(), p_cc: cc, p_topic: topic });
   if (error) { console.error("world_next", error.message); return json(500, { error: "Couldn't take the next one." }); }
-  const job = (data as { cc: string; topic: string; run: number }[] | null)?.[0];
+  const job = (data as { cc: string; topic: string; run: number; ask: boolean }[] | null)?.[0];
   if (!job || !isTopic(job.topic)) return json(200, { idle: "nothing is due, or today's budget is spent" });
-  const work = run(job.cc, job.topic, job.run);
+  const work = run(job.cc, job.topic, job.run, job.ask !== false);
   if (body.wait === true) return json(200, await work);
   (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(work);
   return json(202, { started: job });

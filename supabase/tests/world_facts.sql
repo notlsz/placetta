@@ -5,7 +5,7 @@ declare
   res jsonb := '{}'::jsonb; ok boolean; n int; j record; k record;
 begin
   res := res || jsonb_build_object('the facts read by hand are there', (select count(*) from public.world_facts) >= 100);
-  res := res || jsonb_build_object('every country has its six topics', (select bool_and(c = 6) and count(*) > 200 from (select count(*) c from public.world_jobs group by cc) t));
+  res := res || jsonb_build_object('every country has its eight topics', (select bool_and(c = 8) and count(*) > 200 from (select count(*) c from public.world_jobs group by cc) t));
   res := res || jsonb_build_object('no country under a full embargo is looked at', not exists (select 1 from public.world_jobs where cc in ('RU', 'BY', 'IR', 'KP', 'SY', 'CU')));
 
   -- what stands is public, a country at a time; what is gone, or not seen for 60 days, is not
@@ -35,6 +35,19 @@ begin
   res := res || jsonb_build_object('one cut short waits a day', (select next_at > now() + interval '23 hours' and last_at is not null from public.world_jobs where cc = j.cc and topic = j.topic));
   select * into k from public.world_next(1, 'GH', 'visit');
   res := res || jsonb_build_object('one asked for by name is the one taken', k.cc = 'GH' and k.topic = 'visit');
+  res := res || jsonb_build_object('a first look may ask its models', j.ask and k.ask);
+  -- asked about lately: the next look only reads its pages again, and costs nothing from the start
+  update public.world_jobs set asked_at = now() - interval '14 days', last_at = now() - interval '14 days', next_at = now() - interval '1 minute', priority = 0 where cc = 'ZM' and topic = 'tax';
+  update public.world_jobs set last_at = coalesce(last_at, now()) where not (cc = 'ZM' and topic = 'tax');
+  select * into k from public.world_next(1);
+  res := res || jsonb_build_object('one asked about lately asks nothing', k.cc = 'ZM' and k.topic = 'tax' and not k.ask and (select usd = 0 from public.world_runs where id = k.run));
+  update public.world_jobs set asked_at = now() - interval '61 days', next_at = now() - interval '1 minute' where cc = 'ZM' and topic = 'tax';
+  select * into k from public.world_next(1);
+  res := res || jsonb_build_object('after 60 days it may ask again', k.cc = 'ZM' and k.topic = 'tax' and k.ask);
+  update public.world_jobs set asked_at = now(), next_at = now() + interval '9 days' where cc = 'ZM' and topic = 'tax';
+  select * into k from public.world_next(1, 'ZM', 'tax');
+  res := res || jsonb_build_object('one asked for by hand may always ask', k.ask);
+  update public.world_jobs set last_at = null where cc <> 'ZM';
   res := res || jsonb_build_object('there is work to do', public.world_due());
   perform public.world_asked('TV');
   select * into k from public.world_next(1);

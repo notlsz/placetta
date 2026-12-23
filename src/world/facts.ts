@@ -15,14 +15,14 @@ import type { WorldRow } from "./columns";
 import ROWS from "./facts.json";
 export type { WorldRow } from "./columns";
 
-export type WorldTopic = "company" | "license" | "tax" | "foreign" | "visit" | "work";
+export type WorldTopic = "company" | "license" | "food" | "tax" | "hire" | "foreign" | "visit" | "work";
 /** What a fact tells: what the step costs, how long the office takes, both, a rule (who, what is needed, a minimum, a
  *  deadline), or what comes later (a renewal, an annual return, a late fee, an appeal). A plan's fee and time come only
  *  from the first three, so a late fee is never shown as the fee, nor a deadline as how long it takes. */
 export type WorldKind = "fee" | "time" | "both" | "rule" | "later";
 export interface WorldFact { cc: string; topic: WorldTopic; kind: WorldKind; say: Bi; quote: string; url: string; agency: Bi; /** YYYY-MM-DD */ read: string }
 export const WORLD_DAYS = 60;
-const TOPICS: WorldTopic[] = ["company", "license", "tax", "foreign", "visit", "work"];
+const TOPICS: WorldTopic[] = ["company", "license", "food", "tax", "hire", "foreign", "visit", "work"];
 const KINDS: Record<string, number> = { both: 4, fee: 3, time: 2, rule: 1, later: 0 };
 const kindOf = (k: unknown): WorldKind => (typeof k === "string" && k in KINDS ? k as WorldKind : "rule");
 

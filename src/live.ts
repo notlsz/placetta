@@ -3220,7 +3220,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         return rules();
         function rules(): Record<string, unknown> | Promise<Record<string, unknown>> {
         const today = daysFromNow(0), hits = majorIn(q).filter(m => proofCurrent(m.proof, today));
-        const g = worldSays(cc, ["company", "license", "tax", "foreign"], today), gov = g.length ? { government_says: g, government_says_note: WORLD_NOTE } : {};
+        const g = worldSays(cc, ["company", "license", "food", "tax", "hire", "foreign"], today), gov = g.length ? { government_says: g, government_says_note: WORLD_NOTE } : {};
         const old = (d: string) => Date.parse(today) - Date.parse(d) > 90 * 864e5;
         const saved = savedLicenses(get(), q).map(sk => ({ skill_id: sk.id, name: sk.name.en, place: sk.place, steps: sk.body, done: sk.done, saved_on: sk.updated.slice(0, 10),
           sources: (sk.sources ?? []).map(x => ({ url: x.url, says: x.quote, read: x.read, reread_first: old(x.read) })) }));

@@ -99,6 +99,8 @@ export async function statusOnce(store: StatusStore, open: (host?: string) => Pr
 }
 
 export const VERSION = "2026-11-05";
+/** The commit this container was built from, as Render gives it: what deploy-filer.yml waits to see. */
+export const COMMIT = /^[0-9a-f]{40}$/.test(process.env.RENDER_GIT_COMMIT ?? "") ? process.env.RENDER_GIT_COMMIT!.slice(0, 9) : null;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -108,7 +110,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const w of env.warnings) console.warn("filer:", w);
   const signer = signerFrom(process.env, env.publicUrl);
   const live = new LiveViews(env.publicUrl, Date.now, ancestorsOf(process.env.FILER_APP_ORIGINS));
-  const health: Health = { env, started: new Date().toISOString(), version: VERSION, playbooks: PLAYBOOKS.length, probes: probesOf().length,
+  const health: Health = { env, started: new Date().toISOString(), version: VERSION, commit: COMMIT, playbooks: PLAYBOOKS.length, probes: probesOf().length,
     lastHeartbeat: null, lastHeartbeatError: null, lastClaim: null, lastProbe: null, probeDrift: null, running: 0 };
   // A wake (POST /wake) cuts the slots' idle wait short and beats at once, so the app sees the worker live within seconds.
   let nudges: (() => void)[] = [];
@@ -127,7 +129,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const store0 = new SupabaseStore(process.env.SUPABASE_URL!, dbKey(process.env));
   const beat = async () => {
     try {
-      await store0.heartbeat({ version: VERSION, browser: env.browser, live_view: live.on || env.remote || env.browser === "browserbase", slots: slots(process.env),
+      await store0.heartbeat({ version: VERSION, commit: COMMIT, browser: env.browser, live_view: live.on || env.remote || env.browser === "browserbase", slots: slots(process.env),
         playbooks: PLAYBOOKS.length, running: health.running, nightly_check: health.lastProbe, nightly_drift: health.probeDrift,
         // whether every filing stops at the agency's final submit, so the team can see from the database that a dry run is on
         dry_run: process.env.FILER_DRY_RUN === "1", two_key: Number(process.env.FILER_TWO_KEY ?? "10") });
