@@ -114,7 +114,21 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
       return "";
     };
     /** What a box is called and how it was found: "label" is what getByLabel finds too. */
-    const labelOf = (el: HTMLElement): { text: string; by: "label" | "placeholder" | "beside" | "" } => {
+    const labelOf = (el: HTMLElement): { text: string; by: "label" | "named" | "placeholder" | "beside" | "" } => {
+      const x = wordsOf(el);
+      return x.by === "label" && !byLabel(el).includes(x.text) ? { ...x, by: "named" } : x;
+    };
+    /** What getByLabel matches a box by: each element aria-labelledby names, alone; else aria-label; else its labels. A box
+     *  whose shown label and aria-label differ (San Francisco's registration: "...this business? *" and "...this
+     *  business?"), or that several elements name together (California's tax calculator), isn't found by the words on the
+     *  page, so it goes by its id (src/road.ts, 2026-12-23). */
+    const byLabel = (el: HTMLElement): string[] => {
+      const named = (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((x) => (x ? byId(el, x) : null)).filter((x) => !!x);
+      if (named.length) return named.map((x) => clean(x!.textContent));
+      const aria = clean(el.getAttribute("aria-label")); if (aria) return [aria];
+      return Array.from((el as HTMLInputElement).labels ?? []).map((l) => clean(l.textContent));
+    };
+    const wordsOf = (el: HTMLElement): { text: string; by: "label" | "placeholder" | "beside" | "" } => {
       const id = el.getAttribute("id");
       if (id) { const l = rootOf(el).querySelector(`label[for="${CSS.escape(id)}"]`); if (l && clean(l.textContent)) return { text: clean(l.textContent), by: "label" }; }
       const wrap = el.closest("label"); if (wrap && clean(wrap.textContent)) return { text: clean(wrap.textContent), by: "label" };
@@ -161,7 +175,7 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
       if (tag === "textarea" && !native && el.parentElement?.closest("[contenteditable='true'], [contenteditable='']")) continue;
       let { text: label, by } = labelOf(el);
       const own = !native ? clean(el.textContent) : "";
-      if (!native && tag === "input" && by !== "label" && own) { label = own; by = ""; }
+      if (!native && tag === "input" && by !== "label" && by !== "named" && own) { label = own; by = ""; }
       const nth = label && by !== "" ? up(labels, `${by} ${label}`) : 0;
       const name = el.getAttribute("name") ?? "", id = el.getAttribute("id") ?? "";
       if (name) up(names, name); if (id) up(ids, id);
@@ -178,6 +192,8 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
         autocomplete: (el.getAttribute("autocomplete") ?? "").toLowerCase(),
         value: !native ? (tag === "input" ? "" : own.slice(0, 200)) : type === "password" ? (el.value ? "(filled)" : "") : type === "file" ? "" : String(el.value ?? "").slice(0, 200),
         options: opts?.length ? opts.map((o) => clean(o.textContent)).slice(0, 400) : undefined,
+        // a list's value is the site's own code ("4: 4", "5"); what it shows is the choice a person made
+        ...(native && el.tagName === "SELECT" ? { shown: clean((el as unknown as HTMLSelectElement).selectedOptions[0]?.textContent).slice(0, 200) } : {}),
         checked: type === "checkbox" || type === "radio" ? (native ? el.checked : el.getAttribute("aria-checked") === "true") : undefined,
         // how the field wants its value: its own hint ("dd.mm.yyyy", "10-digit, for example 999-999-9999"), a placeholder
         // that isn't its label, its title; and how many characters it takes (a 2-digit day, a 3-digit area code)
@@ -255,6 +271,7 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
       // what a person typed on an SSN, card, bank or code line is never read back: the model and the logs see only that
       // the line has something in it
       value: c.value && secretControl(c) ? "(filled)" : c.value,
+      ...(rest.shown && secretControl(c) ? { shown: "(filled)" } : {}),
       selector: at + pick(c),
     };
   });

@@ -43,6 +43,11 @@ const CASES: Case[] = [
   { name: "\"Are you sure?\" on Submit", body: form(legal), sure: true, want: L },
   { name: "a page that loads slowly behind a spinner", body: `<div id="r"><div role="progressbar">Loading...</div></div><script>setTimeout(()=>{document.getElementById("r").innerHTML=${JSON.stringify(form(legal))}},3500)</script>`, want: L },
   { name: "a next step that opens in a new window", body: `<h1>Start</h1><a href="/p/two" target="_blank">Start application</a>`, pages: { two: form(legal) }, want: L },
+  // three real agencies' own HTML, each of which stopped her on 2026-12-23 (src/road.ts)
+  { name: "a label that differs from the aria-label by an asterisk (San Francisco's registration)", body: form(`<label for="st1">Legal name <span> * </span></label><input id="st1" name="legal" aria-label="Legal name">`), want: L },
+  { name: "a box several elements name together (California's tax calculator)", body: form(`<span id="l1">Legal</span> <b id="l2">name</b><input id="tx" name="legal" aria-labelledby="l1 l2">`), want: L },
+  { name: "a date box with a calendar beside it, marked as a combobox (Austria's trade register)", body: form(`<p><label for="fd2">Formation date</label><input id="fd2" name="formed" role="combobox" aria-haspopup="dialog" aria-autocomplete="none" aria-expanded="false" aria-controls="dlg" maxlength="10"></p>`), want: { formed: "03/15/2024" } },
+  { name: "a dropdown whose shown label differs from its aria-label, and its empty line has a value (Angular)", body: form(`<label for="o1">State of formation <span>*</span></label><select id="o1" name="state" aria-label="State of formation"><option value="0: null"></option><option value="Alabama"> Alabama </option><option value="California"> California </option></select>`), want: { state: "California" } },
   { name: "a hidden twin of the button in front of the real one", body: `<div style="display:none"><button type="submit">Continue</button></div>${form(legal)}`, want: L },
 ];
 

@@ -1,0 +1,78 @@
+{
+  "about": "Real government pages Odelia fills with a made-up business (src/road.ts). Nothing is sent: every request that isn't a plain read is refused in the browser, and the run stops at the agency's own submit. Labels are each page's own questions; values are invented.",
+  "forms": [
+    {
+      "id": "sf-registration",
+      "agency": "San Francisco Treasurer & Tax Collector",
+      "what": "new business registration",
+      "url": "https://etaxstatement.sfgov.org/NewBusinessRegistration/application",
+      "values": {
+        "What is the organization type of this business?": "Limited Liability Company",
+        "Is this business a non-profit?": "No"
+      }
+    },
+    {
+      "id": "lewisham-food",
+      "agency": "London Borough of Lewisham (GOV.UK)",
+      "what": "food business registration",
+      "url": "https://www.gov.uk/apply-for-a-licence/food-premises-registration/lewisham/apply-1/form",
+      "values": {
+        "Email address": "hello@lotustea.example",
+        "Confirm email address": "hello@lotustea.example"
+      }
+    },
+    {
+      "id": "watford-alcohol",
+      "agency": "Watford Borough Council (GOV.UK)",
+      "what": "personal licence to sell alcohol",
+      "url": "https://www.gov.uk/apply-for-a-licence/personal-licence-to-sell-alcohol/watford/apply-1/form",
+      "values": {
+        "Email address": "hello@lotustea.example",
+        "Confirm email address": "hello@lotustea.example"
+      }
+    },
+    {
+      "id": "canada-visa",
+      "agency": "Immigration, Refugees and Citizenship Canada",
+      "what": "visa and eTA checker",
+      "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/check-visa-eta.html",
+      "values": {
+        "How do you plan to travel to Canada?": "By air, arriving at a Canadian airport"
+      }
+    },
+    {
+      "id": "uk-visa",
+      "agency": "UK Home Office (GOV.UK)",
+      "what": "visa checker",
+      "url": "https://www.gov.uk/check-uk-visa/y",
+      "values": {
+        "What’s your nationality as shown on your passport or travel document?": "Vietnam"
+      },
+      "leads": {
+        "What’s your nationality as shown on your passport or travel document?": "/vietnam"
+      }
+    },
+    {
+      "id": "ca-tax",
+      "agency": "California Franchise Tax Board",
+      "what": "tax calculator",
+      "url": "https://webapp.ftb.ca.gov/taxcalc",
+      "values": {
+        "Filing status": "Single",
+        "California taxable income": "85000"
+      }
+    },
+    {
+      "id": "at-gisa",
+      "agency": "GISA, Austria's trade register",
+      "what": "register query, in German",
+      "url": "https://www.gisa.gv.at/abfrage",
+      "values": {
+        "Familienname": "Rivera",
+        "Vorname": "Jordan",
+        "Geburtsdatum": "23.07.1988",
+        "Bundesland": "Salzburg"
+      }
+    }
+  ]
+}

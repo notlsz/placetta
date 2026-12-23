@@ -107,6 +107,7 @@ import { chatCommand } from "../src/odeliaMemory/observe";
 import { ledger, stepRow, type FocusStep } from "../src/turn";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
+import { worldFacts } from "../src/world/facts";
 import { proofCurrent, proofSeen } from "../src/plan/ask";
 import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
@@ -1216,11 +1217,15 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         const there = worldPlaces(`${p.city}, ${p.state}`).country?.code;
         return (apps.length >= 2 && us.length === 0 && (there === c.code || (c.code === "MO" && there === "MAC")) && (!notHeld(c.code) || apps.some(a => /food|restaurant|食|餐/i.test(a.name.en + a.name.zh))))
           || `${c.code} ${c.en}: ${apps.length} rows, read as ${there}, US rows: ${us.map(a => a.official ?? a.name.en).join(", ")}`; });
-      forEvery("world: a country the registry holds nothing for gets steps that claim nothing: no form, no fee, no time, each naming who Odelia confirms with there", WORLD.filter(c => notHeld(c.code) && c.code !== "MO" && !EU_MEMBERS.includes(c.code)), c => {
+      forEvery("world: a country the registry holds nothing for gets steps that claim nothing (no form, no fee, no time, each naming who Odelia confirms with there) or say what that country's own government page says, with its sentence, its link and no sum", WORLD.filter(c => notHeld(c.code) && c.code !== "MO" && !EU_MEMBERS.includes(c.code)), c => {
         const p = c.code === "GE" ? parsePlace("Tbilisi, Georgia")! : parsePlace(`Old Town, ${c.en}`)!;
         const apps = firstWorkspace({ what: "Restaurant", city: p.city, state: p.state, lang: "en", notFormed: true, months: 3 }).state.apps;
-        const bad = apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount || !f.tbd) || !!a.source.quote || !/We'll confirm with/.test(a.name.en) || !a.name.zh || (a.currency ?? "USD") !== c.currency && c.currency !== "USD");
-        return (apps.length === 4 && bad.length === 0 && apps.filter(a => a.name.en.includes(c.en)).length >= 2) || `${c.code}: ${apps.length} rows; claimed: ${bad.map(a => a.name.en).join(" | ")}`; });
+        const theirs = worldFacts(c.code, ["company", "license", "food", "tax", "foreign"], today), told = apps.filter(a => a.told);
+        const claims = (a: (typeof apps)[number]) => !!a.official || a.fees.some(f => f.amount || !f.tbd) || (a.currency ?? "USD") !== c.currency && c.currency !== "USD";
+        const bad = apps.filter(a => claims(a) || (a.told
+          ? !!a.abstain || !/^https:\/\//.test(a.source.url) || !theirs.some(f => f.quote === a.source.quote) || !a.plain!.en.split(/(?<=\.) (?=[A-Z])/).every(x => theirs.some(f => f.say.en.includes(x)))
+          : !a.abstain || !!a.source.quote || !/We'll confirm with/.test(a.name.en) || !a.name.zh));
+        return (apps.length === 4 && bad.length === 0 && apps.filter(a => a.name.en.includes(c.en)).length >= Math.max(0, 2 - told.length)) || `${c.code}: ${apps.length} rows; claimed: ${bad.map(a => a.name.en).join(" | ")}`; });
       forEvery("world: a visa in any country is answered from its verified routes or taken as a research job on that government's own pages, never from another country's", WORLD, c => {
         // Macau is MAC in the visa and forms libraries (MO is Missouri in the registry)
         const to = countryOf(c.code === "GE" ? "Tbilisi, Georgia" : c.en), me = c.code === "MO" ? "MAC" : c.code;

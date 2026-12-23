@@ -12,6 +12,7 @@ import { humanToken, isCaptchaError } from "./human";
 import { planLink, withoutLink } from "./link";
 import type { Pushed } from "./runFeed";
 import { NO_EARS, SERVER_EARS, type Ear, type Ears } from "../speech";
+import type { WorldRow } from "../world/columns";
 
 /* ------------------------------------------------------------------ *
  * Placetta's backend (Supabase): accounts, saved workspaces, private
@@ -732,6 +733,23 @@ export async function listDocs(ws: string): Promise<DocRow[]> {
   if (error) throw fromPg(error);
   return (data ?? []) as DocRow[];
 }
+/** The open web for the agent in this browser (src/webTools.ts), and for the person watching her page: read, follow,
+ *  check, use, and take the page or hand it back (supabase/functions/browse). */
+export const browse = <T = Record<string, unknown>>(ws: string, body: Record<string, unknown>) => fn<T>("browse", { ...body, workspace_id: ws });
+let woken = 0;
+/** The chat is open: her browser, asleep when nobody needs it, is woken while the person types (a minute the first time).
+ *  Asked again only after nine minutes, and nothing waits for it. */
+export function wakeHerBrowser(ws: string): void {
+  if (PREVIEW || Date.now() - woken < 9 * 60_000) return;
+  woken = Date.now(); void browse(ws, { action: "warm" }).catch(() => undefined);
+}
+/** What a country's own government says (world_facts, src/world/facts.ts): the sentences that stand on its pages today. */
+export async function worldFacts(cc: string): Promise<WorldRow[]> {
+  const { data, error } = await supabase().rpc("world_says", { p_cc: cc });
+  if (error) throw error;
+  return (data ?? []) as WorldRow[];
+}
+
 /** The agency's own PDF of an official form (only .gov hosts), passed through Placetta's server. */
 export async function officialForm(url: string): Promise<Blob> {
   const { data, error } = await supabase().functions.invoke("forms", { body: { url } });

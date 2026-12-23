@@ -17,7 +17,7 @@ import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 
 const src = (p: string) => readFileSync(p, "utf8");   // run from the repo root
 /** Odelia's tools, as live.ts and her memory declare them (the model sees exactly these names). */
-const TOOLS = [...new Set([...["src/live.ts", "src/odeliaMemory/context.ts"].flatMap(f => [...src(f).matchAll(/^\s{4,8}name: "([a-z_]+)",$/gm)].map(m => m[1])), LOAD_TOOLS])];
+const TOOLS = [...new Set([...["src/live.ts", "src/odeliaMemory/context.ts", "src/webTools.ts"].flatMap(f => [...src(f).matchAll(/^\s{4,8}name: "([a-z_]+)",$/gm)].map(m => m[1])), LOAD_TOOLS])];
 const ROLES = Object.keys(ROLE_SCOPES) as Role[];
 const SIDE: Scope[] = ["pay", "file", "delete", "settings", "app_write"];
 let failed = 0, cases = 0;

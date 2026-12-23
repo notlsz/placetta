@@ -108,6 +108,8 @@ code, 32^8 combinations), `text_start_peek` (needs a signed, expiring token; ret
 started it). `sso_for_email` (whether an email domain requires SSO) is also anon and needed by sign-in.
 `license_charge_use` was open to anon and authenticated: it's a trigger function; revoked, with every other trigger
 function.
+Added 2026-12-23: `world_says` (one country's facts from its government's public pages, each with its sentence and link;
+the table itself, the researcher's jobs and its costs stay on the server).
 
 **Server functions: pass.** All 22 checked. Each proves the caller (session plus `requireAccess`/`accessFor`/
 `accessRpc`, or its own credential: the monitor key, a hashed MCP, SCIM or partner token, a signed webhook, signed
