@@ -4188,6 +4188,22 @@ async function seatsArrive() {
     "update_store seats 90: its empty seats line takes 90 From Stores, the line someone typed and the other store's form stay, and the tool says where", { out: fo.parsed, nyh: seatOf("nyh"), nyt: seatOf("nyt"), sfh: seatOf("sfh") });
   const f2 = await agent({ ws: f.w, prompt: "Actually 60.", script: [() => ask(["update_store", { store_id: "ny", seats: 60 }]), () => say("Changed to 60.")] });
   ok(f2.w.apps.find(a => a.id === "nyh")!.fields[0].value === "60", "corrected to 60: the 90 Placetta wrote follows it");
+  // a floor plan of the second store (item 118): read with review_documents, its seats go on the store it names
+  const planText = "FLOOR PLAN. 9 Pell St, New York, NY. Dining room seating: 90";
+  const planDoc = (id: string, name: string, appId?: string) => ({ id, name, kind: "pdf" as const, size: 100, by: "you" as const, at: "2026-12-20T00:00:00Z", tag: same("Uploaded"), ...(appId ? { app: appId } : {}) });
+  const planWs = { ...formed, docs: [planDoc("p1", "pell-plan.txt", "nyh"), planDoc("p2", "other-plan.txt")] };
+  const pr = await agent({ ws: planWs, files: new Map([["pell-plan.txt", fileOf("pell-plan.txt", planText)], ["other-plan.txt", fileOf("other-plan.txt", "FLOOR PLAN. Seating: 120")]]), prompt: "Read the floor plans.",
+    json: p => /pell-plan/.test(p) ? { document_type: "Floor plan", facts: [{ label: "Seats", value: "90", quote: "Dining room seating: 90" }, { label: "Address", value: "9 Pell St, New York, NY", quote: "9 Pell St, New York, NY" }], quotes: {} }
+      : { document_type: "Floor plan", facts: [{ label: "Seats", value: "120", quote: "Seating: 120" }], quotes: {} },
+    script: [() => ask(["review_documents", {}]), () => say("The Pell St plan's 90 seats are on the New York store; which store is the other plan for?")] });
+  const prv = callNamed(pr, "review_documents")[0].parsed as { seats_on_stores?: Record<string, unknown>[]; reviewed: { name: string; business_facts?: unknown[] }[] };
+  const prNy = pr.w.stores!.find(s => s.id === "ny")!, prPaco = pr.w.apps.find(a => a.official === "nyc-paco");
+  ok(prNy.seats === 90 && !pr.w.stores!.find(s => s.id === "sf")!.seats && pr.w.apps.find(a => a.id === "nyh")!.fields[0].value === "90" && pr.w.apps.find(a => a.id === "sfh")!.fields[0].value === "" && !!prPaco && prNy.apps!.includes(prPaco!.id),
+    "a floor plan uploaded to the New York store's form: its 90 seats go on that store, its seats line and its Place of Assembly certificate, never the other store's", { seats: prNy.seats, out: prv?.seats_on_stores });
+  const whose = prv?.seats_on_stores?.find(s => s.document === "other-plan.txt");
+  ok(!!whose && whose.store === null && /which store/.test(String(whose.ask)) && !pr.w.stores!.some(s => s.seats === 120) && !prv.reviewed.some(d => ((d.business_facts ?? []) as { label: string }[]).some(f => f.label === "Seats")),
+    "a plan that names no store: the count lands nowhere, she asks whose, and neither plan's seats is left to save as a business fact", whose);
+  ok(pr.w.audit.some(a => a.action.en === "Set how many it holds" && a.actor === "agent" && /from pell-plan\.txt: "Dining room seating: 90"/.test(a.detail?.en ?? "")), "the audit trail says the count came from the plan, with its words");
   // seats put on file outside a run (Context, a confirmed change card): the next run adds the permit before Odelia reads
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");

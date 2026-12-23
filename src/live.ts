@@ -162,6 +162,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
 import { seatsApplied, storeSeats } from "./plan/seatsStep";
+import { docSeats } from "./plan/seatsDoc";
 import { seatsCarried, seatsCarry, type SeatsLine } from "./plan/seatsLines";
 import { showsApplied } from "./plan/showsStep";
 import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
@@ -3130,6 +3131,25 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           apply(addDeadline({ id: "dl-renew-" + slug(name), date: exp, kind: "renewal", title: B(`${what} expires`, `${what}到期`), agency: str(o.issuer) ? same(str(o.issuer, 120)) : undefined,
             ask: B(`Renew the ${what}`, `续办${what}`), prompt: B(`Start the renewal of the ${what} (${name}), expiring ${exp}.`, `开始续办${what}（${name}），到期日 ${exp}。`) }));
         }
+        // A floor plan's seats on the store it is for (docs/AUTONOMY.md item 118, src/plan/seatsDoc.ts): with several stores,
+        // the store its application belongs to or its printed address names takes the count, which decides the place of
+        // assembly permit and fills that store's open seats lines (seatsNow), so the owner no longer types it on the page.
+        const seatsDocs: Record<string, unknown>[] = [];
+        for (const [name, o] of rows) {
+          const d = picked.find(p => p.name === name);
+          if (!d || !o?.business_facts?.length) continue;
+          const r = docSeats(get(), d, o.business_facts, x.child?.store);
+          if (r.kind === "none") continue;
+          o.business_facts = o.business_facts.filter(f => !/^(number of )?seats$/i.test(f.label.trim()));
+          if (!o.business_facts.length) delete o.business_facts;
+          if (r.kind === "whose") { seatsDocs.push({ document: name, seats: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store it is for (no application of one store, no store's address printed on it). Ask the person which store, in one question, then call update_store with that store_id and seats." }); continue; }
+          if (r.kind === "same") { seatsDocs.push({ document: name, store: r.store.name.en, seats: r.n, quote: r.quote, already_on_file: true }); continue; }
+          if (r.kind === "differs") { seatsDocs.push({ document: name, store: r.store.name.en, seats_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${r.store.name.en} has ${r.had} seats on file and ${name} says ${r.n} ("${r.quote}"). Change it with update_store seats only if they say so.` }); continue; }
+          const st = r.store, was = st.seats;
+          apply(w => audit("agent", L("Set how many it holds", "设定容纳人数"), st.name, L(`Holds ${r.n}, from ${name}: "${r.quote}"`, `容纳 ${r.n} 人，来自 ${name}：“${r.quote}”`))({ ...w, stores: (w.stores ?? []).map(s => (s.id === st.id ? { ...s, seats: r.n } : s)) }));
+          const seated = seatsNow(st.id, was);
+          seatsDocs.push({ document: name, store: st.name.en, store_id: st.id, seats: r.n, quote: r.quote, because: r.by === "application" ? "it was uploaded to that store's application" : r.by === "address" ? "the address printed on it is that store's" : "this is that store's job", ...seated });
+        }
         apply(audit("agent", B("Reviewed documents", "审阅文件"), same(`${rows.length}`), same(rows.map(r => r[0]).join(", "))));
         made.table = {
           title: B("Your documents", "您的文件"),
@@ -3142,6 +3162,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const stated = rows.some(([, o]) => o?.business_facts?.length);
         return { reviewed: rows.map(([name, o]) => ({ name, ...(o ?? { unreadable: true }) })), renewal_reminders_added: rows.filter(([, o]) => dated(o?.expires)).length,
           ...(stated ? { do_next: "business_facts is what each document states about the business, with the words it came from. Save each one that differs from the workspace's facts with remember (its label, its value), and tell the person each change with its quote. Leave alone what the workspace already has." } : {}),
+          ...(seatsDocs.length ? { seats_on_stores: seatsDocs, seats_note: "A plan's seats are on the store it names (seats_on_stores): tell the person in one sentence which store took which count, with the plan's words. Never save them with remember." } : {}),
           ...(found.length ? { instructions_found: found, note: FLAG_NOTE } : {}) };
       },
     },

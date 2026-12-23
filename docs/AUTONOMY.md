@@ -420,13 +420,23 @@ item in a row on one axis, one focus per screen).
     `closed` list (supabase/functions/integrations/places.ts).
 117. The closed mark with nobody in the app: item 113's unattended weekly read should carry `closed` through closedOnto as
     the app's own load does, so a store closed in Square is marked even when nobody opens Placetta that week.
-118. Seats read off a floor plan with several stores: review_documents saves "Seats" as a business fact, which counts
-    only for a one-store business (seatsFact), so a floor plan of the second store decides nothing and fills no form.
-    Put a floor plan's count on the store the plan is for (the document's app or store, or the address printed on it)
-    through seatsSet, never on a store it doesn't name.
+118. (Done 2026-12-23 21:00 UTC: a floor plan review_documents reads, with several stores, puts its Seats on the store it
+    names: the store whose application it was uploaded to, the store whose address is printed on it (addressFact's same
+    place), or in a store's own job the job's store when it names no other; the count is audited as the plan's with its
+    words, decides the place of assembly permit and fills that store's open seats lines (seatsNow). Two stores named, an
+    address that is no store's, two counts in one plan, or a count the store already holds otherwise: nothing changes and
+    she asks whose, or puts both counts to the person (src/plan/seatsDoc.ts). Remainder: items 120 to 122.)
 119. Square footage the same way: "Square footage" on a store's health and building forms is filled for a copied store
     (replicate's sqft) but not from a count typed later or a floor plan's area. Keep it on the store (as seats) and carry
     it to empty lines and to the old value Placetta wrote, through the same rule (src/plan/seatsLines.ts).
+120. A floor plan whose file name says whose: "astoria-floor-plan.pdf" uploaded to Documents (no application) with no
+    address printed on it waits on "which store?" today (item 118). Read the store's name or neighborhood in the file
+    name with factStores' rule (every word accounted for, a borough read through placesOut), and only when one store fits.
+121. The plan's other counts on the same store: a floor plan states hand sinks and floor area beside the seats, and
+    with several stores they stay business facts that fill no store's form. After item 119, carry "Floor area" through
+    docSeats' rule onto the store's square footage, and hand sinks onto the store's health forms' sink line.
+122. A plan's count the owner already answered: docSeats "differs" puts both counts to the person each time the plan is
+    read again. Keep the owner's answer for that document (as item 110 keeps a kept line), so a re-read asks nothing.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -584,6 +594,18 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-23 21:00 UTC (Dec 23 4pm, Eastern), autonomy builder: a floor plan's seats reach the store it is for (item 118;
+  the owners' asks were not read this run, no database read here; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait as before).
+  Before, with several stores, review_documents handed a floor plan's "Seats" back as a business fact that counts for no
+  store (seatsFact), so the second store's plan decided no permit and filled no form: the owner read the count off the
+  plan and typed it on the store's page (1 typed count a plan, plus each seats line). Now the store the plan names (its
+  application's store, the address printed on it, or the store's own job) takes it, audited with the plan's words,
+  and the place of assembly permit and the store's seats lines follow through seatsNow (0 typed). A plan naming no store,
+  two stores, an address no store has, or a count that differs from the one on file changes nothing and says why
+  (src/plan/seatsDoc.ts). Tests: 11 in test:plan and 3 in test:agent (fail without the change; one of mine first
+  expected the plan's address to be dropped too, which was wrong: only the Seats leaves business_facts). No screen
+  changed, so no screenshots. Score 9.5: Harvey and Legora file a document's facts on the matter it belongs to and ask
+  only when it names none; it reaches 10 when the file name says whose (item 120). Next: items 119 to 122, then 101 to 117.
 - 2026-12-23 17:00 UTC (Dec 23 noon, Eastern), autonomy builder: seats said later reach the forms (item 100; no open
   owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a
   page that opens; item 99 read and not built: nothing reads a stored file's premises or expiry yet, so it waits on item
