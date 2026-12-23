@@ -122,6 +122,7 @@ services:
       #                                    agency fees with a single-use card. Steel records sessions, so it never pays
       #                                    there: use local or browserbase
       # FILER_PROBE=1                      the nightly re-check with a remote browser too (spends the provider's minutes)
+      # FILER_SIGNING_KEY=...              an Ed25519 private key (openssl genpkey -algorithm ed25519): signs what Odelia asks agency sites for (src/signed.ts)
       # FILER_KEEP_AWAKE=0                 don't ask for its own /healthz while a filing runs (only for a plan that never sleeps)
       # FILER_STATUS_CHECKS=0              no portal status checks (signing in with the saved login to read a filing's status)
       # ODELIA_NUMBER                      Odelia's Telnyx number (the same as odelia-sms's): when an agency texts the owner a

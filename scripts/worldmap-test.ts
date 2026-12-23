@@ -46,6 +46,13 @@ ok(programs.length === 36 && programs.every(p => /^https:\/\/ofac\.treasury\.gov
 ok(["Cuba Sanctions", "Iran Sanctions", "North Korea Sanctions"].every(n => programs.some(p => p.name === n)), "the three whole-country programs are on it by the names the map keeps");
 ok(civil.length === 4 && inter.length === 5 && listed.length === 9 && new Set(listed.map(c => c.name)).size === 9, "the tracker's two war pages: four civil wars and five interstate wars, nine in all", [civil.length, inter.length]);
 ok(listed.find(c => c.name === "Conflict in Ethiopia")?.status === "Worsening" && listed.find(c => c.name === "Conflict in Yemen and the Red Sea")?.types.join() === "Civil War,Terrorism", "each with the tracker's own types and status, word for word");
+// after 2026-12-18 OFAC's page came minified (href=/..., no hreflang, <time class=datetime datetime=...>) and the reader,
+// written against the quoted form, saw no row until 2026-12-23: the same table is read in either form
+const small = programsOn(fx("ofac-minified.html"));
+ok(small.length === 36 && small.every(p => /^https:\/\/ofac\.treasury\.gov\/sanctions-programs-and-country-information\/[a-z0-9-]+$/.test(p.url) && /^\d{4}-\d{2}-\d{2}$/.test(p.updated)), "OFAC's page as served minified on 2026-12-23: the same 36 programs, each address whole and each day read", small.length);
+ok(small.map(p => p.name + p.url).join() === programs.map(p => p.name + p.url).join() && small.find(p => p.name === "Cuba Sanctions")?.updated === "2026-12-18", "the same names and addresses in the same order as the quoted page, with the days this page gives");
+const requote = (h: string) => h.replace(/ (href|class|datetime|headers)=([^\s"'>]+)/g, ' $1="$2"');
+ok(JSON.stringify(programsOn(requote(fx("ofac-minified.html")))) === JSON.stringify(small), "and with its quotes put back it reads the same: the reading does not depend on how the tags are written");
 const throws = (f: () => unknown) => { try { f(); return false; } catch { return true; } };
 ok(throws(() => programsOn("<html>Access denied</html>")) && throws(() => conflictsOn("<html>Just a moment</html>")), "a page that isn't the page is an error, never an empty world");
 ok(throws(() => conflictsOn(fx("tracker-civil.html").replace(">Worsening<", ">Frozen<"))) && throws(() => conflictsOn(fx("tracker-civil.html").replace(/>Type<\/dt>/, ">Kind</dt>"))), "a status the map doesn't know, or an entry with no type, stops the reading");

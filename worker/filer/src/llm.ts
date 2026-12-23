@@ -40,7 +40,10 @@ export type Ask = { prompt: string; system?: string; tools: ToolDef[]; only?: st
   /** Anthropic only: output_config.effort (low, medium, high; the model's default when unset). */
   effort?: "low" | "medium" | "high";
   /** Anthropic only: the cached prefix's lifetime ("1h" where calls are more than 5 minutes apart: status checks). */
-  cacheTtl?: "5m" | "1h" };
+  cacheTtl?: "5m" | "1h";
+  /** A picture beside the prompt (sight.ts), for the vendors here that read one: Anthropic and Gemini. The others get
+   *  the text alone, which says a picture was meant. */
+  image?: { data: string; type: string } };
 /** The cascade's tiers (cascade.ts): fast for routine steps (FILER_MODEL_FAST), strong for the pages that decide
  *  something (FILER_MODEL_STRONG). A question with no tier goes down FILER_MODELS as before (teach mode's labels). */
 export type ModelTier = "fast" | "strong";
@@ -239,7 +242,7 @@ export function anthropicBody(model: string, a: Ask): Record<string, unknown> {
   return { model, max_tokens: Math.max(a.maxTokens, 4000), tools, tool_choice: { type: "auto" },
     ...(system ? { system: [{ type: "text", text: system, cache_control: cc }] } : {}),
     ...(a.effort ? { output_config: { effort: a.effort } } : {}),
-    messages: [{ role: "user", content: a.prompt + mustUse(a) }] };
+    messages: [{ role: "user", content: a.image ? [{ type: "image", source: { type: "base64", media_type: a.image.type, data: a.image.data } }, { type: "text", text: a.prompt + mustUse(a) }] : a.prompt + mustUse(a) }] };
 }
 
 /** Everything a vendor without a separate cached system block gets: the static part first, so a vendor's own prefix
@@ -296,7 +299,7 @@ async function gemini(f: Fetch, key: string, model: string, a: Ask, env: Env): P
     method: "POST",
     headers: { "content-type": "application/json", "x-goog-api-key": key },
     body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text: whole(a) }] }],
+      contents: [{ role: "user", parts: [...(a.image ? [{ inlineData: { mimeType: a.image.type, data: a.image.data } }] : []), { text: whole(a) }] }],
       tools: [{ functionDeclarations: a.tools.map((t) => ({ name: t.name, description: t.description, parameters: geminiSchema(t.input_schema) })) }],
       // ANY: the model must answer with a function call, limited to the one tool when there is one
       toolConfig: { functionCallingConfig: { mode: "ANY", ...(a.only ? { allowedFunctionNames: [a.only] } : {}) } },
@@ -430,7 +433,7 @@ export class Router {
     const order = ready.length ? [...ready, ...ok.filter((s) => !ready.includes(s))] : ok;
     const a: Ask = { prompt: typeof q.prompt === "function" ? q.prompt() : q.prompt, tools: q.tools, maxTokens: q.maxTokens,
       ...(q.only ? { only: q.only } : {}), ...(q.system ? { system: typeof q.system === "function" ? q.system() : q.system } : {}),
-      ...(q.effort ? { effort: q.effort } : {}), ...(q.cacheTtl ? { cacheTtl: q.cacheTtl } : {}) };
+      ...(q.effort ? { effort: q.effort } : {}), ...(q.image ? { image: q.image } : {}), ...(q.cacheTtl ? { cacheTtl: q.cacheTtl } : {}) };
     const failed: string[] = [];
     const down = new Set<Vendor>();   // vendors whose whole account refused during this question: their other seats are skipped
     for (const s of order) {

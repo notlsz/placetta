@@ -19,6 +19,7 @@
 import { mayConfirm, pressingOn } from "./hands.ts";
 import type { BrowserContext, Frame, Page } from "playwright-core";
 import { onPortal } from "./guards.ts";
+import type { Signer } from "./signed.ts";
 
 /** Where a CAPTCHA or an identity check loads from: allowed in a sub-frame, never as the page itself. */
 export const CHALLENGE_HOSTS = ["google.com", "gstatic.com", "recaptcha.net", "hcaptcha.com", "challenges.cloudflare.com", "arkoselabs.com", "funcaptcha.com"];
@@ -37,7 +38,7 @@ export const schemeAllowed = (url: string) => /^(https?:|data:|blob:)/i.test(url
 export type Blocked = { kind: "navigation" | "scheme" | "download" | "dialog" | "popup"; detail: string };
 
 /** Lock the run's browser down. onBlocked hears each thing refused, for the filing's log. */
-export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked) => void): Promise<void> {
+export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked) => void, signer?: Signer | null): Promise<void> {
   const ctx: BrowserContext = page.context();
   // new windows refused at their first navigation and not yet seen as pages, so each is logged once
   let caught = 0;
@@ -65,6 +66,8 @@ export async function harden(page: Page, hosts: string[], onBlocked: (b: Blocked
       // a 204 leaves the frame where it was (an aborted navigation would put Chromium's error page in its place)
       return route.fulfill({ status: 204, body: "" });
     }
+    // who is asking, signed (signed.ts): on what the agency's own hosts are asked for, and nowhere else
+    if (signer && /^https:/i.test(url) && hosts.some((h) => onPortal(url, h))) return route.continue({ headers: { ...req.headers(), ...signer.headers(url) } });
     return route.continue();
   });
   page.on("dialog", (d) => {

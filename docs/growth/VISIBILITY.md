@@ -236,3 +236,4 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   in pages.xml, linked from the homepage footer and every guide footer (scripts/seo/money.mjs). Homepage titles and
   descriptions lead with Chinese brands opening in the USA; 170+/216 became 180+; the help center's license price $149.
   The trademark price is attorney-dependent: no partner firm has signed, so no page calls it guaranteed.
+- 2026-12-23: Search Console read (report of Dec 17): 4,960 pages indexed, 8,220 found and not yet read, 0 links from other sites. Every internal link now names the page itself (docs/LESSONS.md). Score: on the page 9.5, being found 3; links from other sites are now the limit.

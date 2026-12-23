@@ -239,6 +239,15 @@ header marks were cut out whole; the hash is of the file as kept.
 | `/logos/brands/wildcountry.svg` | Wild Country | https://www.wildcountry.com/en-us (header, inline svg viewBox 0 0 62 60) | `9b047c99a2022611940d6e0ce28821df6cf7d30c07dc0403dc508acc49ed6026` | brand site |
 | `/logos/brands/wintergreen.png` | Wintergreen Northern Wear | https://www.wintergreennorthernwear.com/cdn/shop/files/Logo_website_mainlogo-01_30389320-f203-4b5d-83c9-adec444112b7.png (width=600) | `5ad0f4bc056872c46ced9d4946459690404580a2e70512b49c782a6635e04c00` | brand site |
 | `/logos/brands/goretex.png` | Gore-Tex | https://www.gore-tex.com/sites/default/files/logos/LOGO_GORE-TEX_FLAGSHIP_PRODUCT_BRAND_CONSUMER_COLOR_RGB_EN.png | `afec49a212d7f882e1eb5a3b67a82144c7fc7c35a747f16ce32c045b20daedfb` | brand site |
+| `/logos/brands/whiteclaw.png` | White Claw | https://www.whiteclaw.com/wp-content/uploads/2025/04/logo-blk.png | `282ff3a7ca5a44e55f90235311382dda6ecb72d1e9dcf5720f663290c8baa9b5` | brand site, one ink derived (the white ground dropped) |
+| `/logos/brands/olukai.svg` | OluKai | https://olukai.com/ (header, inline svg) | `b45128c7b0e0bcfab081eb344c31717e2afdb11ae98424066e44fb2852ae0c48` | brand site |
+| `/logos/brands/hurley.svg` | Hurley | https://www.hurley.com/cdn/shop/files/Hurley_logo_basic_white.svg?v=1779195027 | `13184452e0907ef03213c078e981ef5ef11d06b4466d877f284340789c5ac048` | brand site |
+| `/logos/brands/billabong.png` | Billabong | https://www.billabong.com/cdn/shop/files/Billabong_Logo_1.png?v=1742441212 | `96f04d752f1c6b8a5d79607f7241bb6f13ff49cc25c695b792fbdae5761bed6c` | brand site, trimmed and scaled |
+| `/logos/brands/quiksilver.png` | Quiksilver | https://www.quiksilver.com/cdn/shop/files/Quiksilver_Main_Omni_Logo_Black_8c466a51-719c-4a9d-9b09-3e3daedb6755.png?v=1742439802 | `889527d8142e9b2f01f22b9428240115cac48e1988254e5154f3a8d395f89632` | brand site, trimmed and scaled |
+| `/logos/brands/oneill.svg` | O'Neill | https://us.oneill.com/cdn/shop/files/logo-black.svg?v=1753903513 | `fc3eb05f8662f3f7eb4793de22d958c07361a8756e26b26f678dd1b1150bdac0` | brand site |
+| `/logos/brands/channelislands.png` | Channel Islands Surfboards | https://cdn.shopify.com/s/files/1/1442/7982/files/Channel-Islands-Surfboards-By-Al-Merrick-red-yellow-orange-logo-1200x628_3be7d66e-e627-4827-878a-28565642e5e7.jpg?v=1631551092 (cisurfboards.com) | `60342df28585ccef8f0696ab53d4e45ec71e24752c29fc11f86786d4e9dd5668` | brand site, white ground dropped, trimmed and scaled |
+| `/logos/brands/ripcurl.svg` | Rip Curl | https://www.ripcurl.com/cdn/shop/files/logo_black.svg?v=1759376684 | `0d9ad2a19e7d90957a5509cc88fb81978c734f69d95c72499490aa636f16028a` | brand site |
+| `/logos/brands/florencemarinex.png` | Florence Marine X | https://www.florencemarinex.com/cdn/shop/files/FlorenceLockup_800_Final_Black.png?v=1681320629 (header) | `2a2ac9af905fe54198a5671382596b6b26b18c1f2ceeddf266516db6b12d2253` | brand site, trimmed and scaled |
 
 ## On the wall before 2026-12-06, source not recorded
 
@@ -485,3 +494,5 @@ Re-source these from the brand's own site when touched, and move each to the tab
 Government logos: the national emblem (国徽) and US federal seals are never on the wall; where a header sets the emblem beside a name, the view or the derived file keeps the name only. Not on the wall: Guangdong's outbound service system (a policy, no logo of its own) and Hangzhou Shangcheng's alliance (hzsc.gov.cn didn't answer on 2026-12-06).
 
 Not on the wall yet: Lao Gan Ma (laoganma.com.cn answered 403 to every request on 2026-12-06) and Wuqiong (its site answers with a verification page, which isn't worked around). Stanley, Hydro Flask and Juewei (绝味) were already on the wall.
+
+Not on the wall yet: AG1 (drinkag1.com answered 429 to an automated read on 2026-12-22, which isn't worked around, and Commons has no file found).

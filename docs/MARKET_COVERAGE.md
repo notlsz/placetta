@@ -358,7 +358,7 @@ Read at 1066 Rockville Pike, Rockville, MD 20852. Jurisdictions: US, MD, ROC, MO
 
 | Filing | Official form or portal | Agency PDF filled | Route | Gap |
 |---|---|---|---|---|
-| LLC formation (Articles of Organization) | `md-llc` Articles of Organization (Revised August 2024) · [PDF](https://dat.maryland.gov/sdat%20forms/artorgan.pdf) · portal egov.maryland.gov | yes | portal (egov.maryland.gov) (an agency fee keeps email, fax and mail with the team) |  |
+| LLC formation (Articles of Organization) | `md-llc` Articles of Organization (Charter Legal I Rev. 05/2026) · [PDF](https://dat.maryland.gov/media/155) · portal egov.maryland.gov | yes | portal (egov.maryland.gov) (an agency fee keeps email, fax and mail with the team) |  |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Maryland sales and use tax, withholding and unemployment insurance registration | `md-cra` Form CRA, Combined Registration Application · [PDF](https://www.marylandtaxes.gov/forms/current_forms/cra.pdf) · portal interactive.marylandtaxes.gov | yes | portal (interactive.marylandtaxes.gov), fax, mail |  |
 | Certified food service manager | `moco-cfsm` Certified Food Service Manager (Montgomery County Code 15-8) | no | Owner packet: "Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant": it's the manager's own photo card. | The owner (or the person certified) does it: "Application and Certified Food Manager Certification print-out MUST be presented in person by the applicant": it's the manager's own photo card. |
@@ -647,7 +647,7 @@ Read at 1066 Rockville Pike, Rockville, MD 20852. Jurisdictions: US, MD.
 
 | Filing | Official form or portal | Agency PDF filled | Route | Gap |
 |---|---|---|---|---|
-| LLC formation (Articles of Organization) | `md-llc` Articles of Organization (Revised August 2024) · [PDF](https://dat.maryland.gov/sdat%20forms/artorgan.pdf) · portal egov.maryland.gov | yes | portal (egov.maryland.gov) (an agency fee keeps email, fax and mail with the team) |  |
+| LLC formation (Articles of Organization) | `md-llc` Articles of Organization (Charter Legal I Rev. 05/2026) · [PDF](https://dat.maryland.gov/media/155) · portal egov.maryland.gov | yes | portal (egov.maryland.gov) (an agency fee keeps email, fax and mail with the team) |  |
 | Application for Employer Identification Number (EIN) | `irs-ss4` Form SS-4 (Rev. December 2025) · [PDF](https://www.irs.gov/pub/irs-pdf/fss4.pdf) | no | fax, mail | Filed online by most owners (the IRS's EIN assistant); the paper SS-4 goes to the team, which fills it with the owner's ITIN or SSN line left for them. |
 | Maryland sales and use tax, withholding and unemployment insurance registration | `md-cra` Form CRA, Combined Registration Application · [PDF](https://www.marylandtaxes.gov/forms/current_forms/cra.pdf) · portal interactive.marylandtaxes.gov | yes | portal (interactive.marylandtaxes.gov), fax, mail |  |
 | Workers' compensation insurance | `md-workers-comp` Workers' compensation policy | no | Placetta team: not researched | Nothing to fill: Bought from an insurer licensed in the state (or the state fund) before the first employee starts; the insurer reports the policy to the state. |

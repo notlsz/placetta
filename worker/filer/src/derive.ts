@@ -3099,6 +3099,10 @@ const ALSO: Partial<Record<Kind, Kind[]>> = { country: ["address"] };
 /** Whether the box names the kinds of value it takes and this approved value is of none of them. */
 function kindMisfits(f: { label: { en: string }; value: string }, c: FieldText, site?: string): boolean {
   if (c.tag === "select" || /^(radio|checkbox)$/i.test(c.type ?? "")) return false;
+  // one part of an address approved on its own goes in the box for that part: "94607" approved as "ZIP code" was read as a
+  // bare number and refused in "ZIP code" (the gym, 2026-12-23)
+  const part = addressBox({ label: f.label.en });
+  if (part && ONE_PART.has(part) && addressBox(c) === part) return false;
   const v = valueKinds(f);
   if (!v.size) return false;
   const b = boxKinds(c, site);

@@ -73,6 +73,9 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   // The two that share only put up one approval card: only an owner makes a status link or shares with headquarters
   plan_stores: "write", check_stores: "write", store_checks: "read", where_we_stand: "read", answer_questionnaire: "write", value_report: "write",
   share_status_link: "send", share_with_headquarters: "send",
+  // Odelia Network (src/OdeliaNetwork.tsx): reading what connected businesses share is a read; an ask to one only puts up
+  // a card, and the app sends it on approval
+  connected_odelias: "read", ask_connected_odelia: "send",
   // src/escalate.ts: a question for Placetta's own specialists; it changes nothing but the job's wait
   ask_specialist: "draft",
   // src/AskFields.tsx: questions for the owner, shown as fields under the reply; it changes nothing in the workspace
