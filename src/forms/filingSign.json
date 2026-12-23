@@ -507,7 +507,7 @@
 "visa-pk-business-voa": {"s":"typed","f":"esign","p":"portal","site":"visa.nadra.gov.pk","src":"https://visa.nadra.gov.pk/","chk":"2026-12-04"},
 "visa-ru-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.kdmid.ru","src":"https://evisa.kdmid.ru/Home/Instruction","chk":"2026-12-04"},
 "visa-sb-visitor": {"s":"typed","f":"esign","p":"portal","site":"immigration.sig.gov.sb","src":"https://immigration.gov.sb/visiting/","chk":"2026-12-04"},
-"visa-sc-visitor-permit": {"s":"typed","f":"esign","p":"portal","site":"seychelles.govtas.com","open":true,"src":"https://www.ics.gov.sc/visa-and-travel/visiting-seychelles","chk":"2026-12-04"},
+"visa-sc-visitor-permit": {"s":"typed","f":"esign","p":"portal","site":"seychelles.govtas.com","open":true,"src":"https://www.ics.gov.sc/","chk":"2026-12-22"},
 "visa-ss-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.ss","src":"https://evisa.gov.ss/","chk":"2026-12-04"},
 "visa-sz-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.gov.sz","src":"https://evisa.gov.sz/","chk":"2026-12-04"},
 "visa-td-evisa": {"s":"typed","f":"esign","p":"portal","site":"www.evisa.td","src":"https://www.evisa.td/legal-notice","chk":"2026-12-04"},

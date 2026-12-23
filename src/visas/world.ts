@@ -143,7 +143,12 @@ const AZ_CN = "https://migration.gov.az/en/news_detail/16613";
 const MU_LIST = "https://passport.govmu.org/passport/wp-content/uploads/2021/03/Visa-Requirement-Country-22062022.pdf";
 const BN_CN = "https://www.mfa.gov.bn/china-beijing/SitePages/consularservices.aspx";
 const KH_LABOUR = "https://cdc.gov.kh/laws-and-regulations/employment-and-labor/";
-const SC_VISIT = "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles";
+// Seychelles (2026-12-23): the department's own page on visiting, https://www.ics.gov.sc/visa-and-travel/visiting-seychelles,
+// answered not found from Dec 15 and on Dec 22 served another site's pages (a betting site's), so nothing links to it
+// and the two sentences read there ("A visitor's permit is issued on arrival", "a visa is not required") are no longer
+// claimed. What is claimed is what the department's home page says today; the visa-free line comes back when a page
+// the reader can read says it (the border system's own FAQ says it, in a page drawn by script).
+const SC_HOME = "https://www.ics.gov.sc/", SC_BORDER = "https://seychelles.govtas.com/";
 const NG_TOURIST = "https://immigration.gov.ng/info-center/tourism-visa-f5a/", NG_VISAS = "https://immigration.gov.ng/nigerian-visa/";
 const RW_VOA = "https://www.rwandainturkey.gov.rw/services/service-details/visa-upon-arrival-1";
 const UG_TOURIST = "https://www.immigration.go.ug/services/tourist-visa";
@@ -342,12 +347,11 @@ export const WORLD_VISAS: VisaRoute[] = [
     employer: ["Up to 14 days, through a designated border point.", "经指定口岸入境，停留不超过 14 天。"],
     agency: ["Ministry of Foreign Affairs of Brunei Darussalam (its embassy in Beijing)", "文莱外交部（驻华使馆）"], url: BN_CN,
     proof: { quote: "may enter through any designated border points and stay in Brunei Darussalam without requiring a visa for a period not exceeding fourteen (14) days.", read: BN_CN } }),
-  visit({ id: "sc-visitor-permit", country: "SC", short: "No visa; visitor's permit on arrival", name: ["No visa needed: a visitor's permit on arrival", "无需签证：入境时获发访客许可"],
-    who: ["Any traveller coming for a holiday, business, or to visit friends or family, with a valid passport and a return ticket.", "以度假、商务或探亲访友为目的、持有效护照和回程机票的旅客。"],
-    employer: ["Issued on arrival; a Travel Authorisation is filed online before travelling.", "入境时签发；出行前须在线提交旅行授权（TA）。"],
-    agency: ["Immigration and Civil Status Department, Seychelles", "塞舌尔移民与民事登记局"], url: SC_VISIT,
-    proof: { quote: "A visitor’s permit is issued on arrival in Seychelles to travelers visiting for the purposes of holiday, business, visiting friends or family", read: SC_VISIT },
-    more: [more("No visa is required.", "无需签证。", "Although a visa is not required to enter Seychelles by other passport holders", SC_VISIT)] }),
+  visit({ id: "sc-visitor-permit", country: "SC", short: "Travel Authorisation before travel", name: ["Travel Authorisation, filed online before travelling", "旅行授权：出行前在线提交"],
+    who: ["Every traveller entering Seychelles.", "所有入境塞舌尔的旅客。"],
+    employer: ["Filed online on the Seychelles Electronic Border System before travelling.", "出行前在塞舌尔电子边境系统在线提交。"],
+    agency: ["Immigration and Civil Status Department, Seychelles", "塞舌尔移民与民事登记局"], url: SC_BORDER,
+    proof: { quote: "All of Seychelles’ border formalities have been digitised and must be completed by all travellers before entering Seychelles", read: SC_HOME } }),
   visit({ id: "ng-tourism-f5a", country: "NG", short: "Tourism visa F5A (e-Visa)", name: ["Tourism visa (F5A), online", "旅游签证（F5A），在线申请"],
     who: ["A tourist applying online, by e-Visa or through an embassy.", "通过电子签证或使馆在线申请的游客。"],
     employer: ["30 days, single entry; no employment. Business trips use the business visa (F4A/F4B, up to 30 days a stay).", "停留 30 天，单次入境；不得工作。商务出行使用商务签证（F4A/F4B，每次最长 30 天）。"],
@@ -557,7 +561,7 @@ export const WORLD_VISAS: VisaRoute[] = [
     who: ["A visitor or tourist, applying online on the Immigration Division's eVisa system where their nationality needs it.", "访客或游客；所持国籍需要签证者通过移民局电子签证系统在线申请。"],
     employer: ["Single entry, a stay of up to three months; the visa is valid three months.", "单次入境，最长停留三个月；签证有效期三个月。"],
     agency: ["Immigration Division, Solomon Islands", "所罗门群岛移民局"], url: SB_VISIT,
-    proof: { quote: "Visitor Tourist Entry permit for 3 months stay, visa valid for 3 months.", read: SB_VISIT },
+    proof: { quote: "Tourist Entry permit for 3 months stay, visa valid for 3 months.", read: SB_VISIT },
     more: [more("Single entry.", "单次入境。", "3 months (single entry) – visa valid for 3 months.", SB_VISIT)] }),
   visit({ id: "bi-entry-visa", country: "BI", short: "Entry visa (online, 1 to 3 months)", name: ["Burundi entry visa, applied for online", "布隆迪入境签证（在线申请）"],
     who: ["A traveller to Burundi. EAC and CEPGL citizens get theirs free; others apply online.", "前往布隆迪的旅客。东非共同体（EAC）和大湖国家经济共同体（CEPGL）公民免费；其他人在线申请。"],

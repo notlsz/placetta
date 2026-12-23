@@ -57,7 +57,6 @@ WEBFETCH_SEEN = {
     "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm": "2026-12-18",
     "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license": "2026-12-18",
     "https://nyc-business.nyc.gov/nycbusiness/description/restricted-area-permit": "2026-12-18",
-    "https://www.chicago.gov/city/en/depts/bacp/supp_info/mobile_food_vendorlicenses.html": "2026-12-18",
     "https://cd.kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/mobile-food-business-permit": "2026-12-18",
     "https://media.southernnevadahealthdistrict.org/download/eh/2021/plan-review/applications/snhd-application-packet-food-non-permanent.pdf": "2026-12-18",
     "https://www.maricopa.gov/3977/Mobile-Food-Establishments": "2026-12-18",

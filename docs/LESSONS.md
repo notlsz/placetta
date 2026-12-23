@@ -14372,3 +14372,15 @@ Why: a control was named by part of its label and looked for on the whole page, 
 optional.
 Rule: the walk names a control inside the thing it belongs to (`.sheet`) and by its whole name, and a tap the next
 check depends on is not optional. A finding that shows at one width only is read at that width first.
+
+## 2026-12-22: a page named as moved served a betting site a week later, and the app still linked it
+What was wrong: Seychelles's immigration department's page on visiting answered not found from Dec 15. It was named
+on the list of moved pages (KNOWN_MOVED), its sentences kept on their last-seen day, and its address stayed the link
+on the visa page, the portal's source and the filing route. On Dec 22 the same address served another site's pages
+(a betting site's). The re-read said "sentence not on the fetched page" and the lessons suite stopped the commit; a
+visitor who followed "Official page" that day landed there.
+Why: the list of moved pages kept the claim honest and said nothing about the link. A page that is gone at a
+government's own address can come back as anything.
+Rule: the run that names a page as moved also takes its address out of every link a person can follow (the agency's
+home page or its portal stands in), and the claim is cut to what a page read that day says. When the page is found
+again, both come back with its sentence.
