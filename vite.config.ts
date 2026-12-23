@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { minifySite } from "./scripts/minify-site.mjs";
+import { besideApp } from "./scripts/beside-app.mjs";
 import { defineConfig, type Plugin } from "vite";
 import type { Plugin as PostcssPlugin } from "postcss";
 import react from "@vitejs/plugin-react";
@@ -44,6 +45,7 @@ export function noGoogleFonts(root: string) {
   if (bad.length) throw new Error(`These files load fonts from Google, which sees every visitor's address; link /fonts/fonts.css instead (npm run fonts):\n  ${bad.slice(0, 10).join("\n  ")}`);
   if (!existsSync(join(root, "fonts", "fonts.css"))) throw new Error(`${root}/fonts/fonts.css is missing: run npm run fonts`);
 }
+const BESIDE = besideApp(process.cwd());
 /** In dev (npm run dev, the app at /app/), /fonts/ is served from site/fonts, as the site serves it in production. */
 const devFonts = (): Plugin => ({
   name: "placetta-dev-fonts",
@@ -53,9 +55,10 @@ const devFonts = (): Plugin => ({
     // (src/hant.tsx, src/locale.ts)
     server.middlewares.use((req, res, next) => {
       const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
-      if (path !== "/hant.js" && path !== "/locale.js" && !path.startsWith("/vendor/") && !path.startsWith("/i18n/")) return next();
+      // which names: the ones the app's page asks for (scripts/beside-app.mjs; 2026-12-22, /track.js was in neither list)
+      if (path.startsWith("/fonts/") || !BESIDE.includes(path.split("/")[1])) return next();
       const file = join("site", path);
-      if (path.includes("..") || !existsSync(file) || !statSync(file).isFile()) return next();
+      if (path.includes("..") || !/\.(js|json)$/.test(file) || !existsSync(file) || !statSync(file).isFile()) return next();
       res.setHeader("Content-Type", file.endsWith(".json") ? "application/json; charset=utf-8" : "text/javascript; charset=utf-8");
       res.end(readFileSync(file));
     });

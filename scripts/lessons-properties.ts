@@ -1277,7 +1277,13 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // which hasn't moved: every page under ics.gov.sc's home page answered 404 that day.)
         // (2026-12-17: California's two came off. Its old addresses now forward to the rebuilt site's pages, its
         // robots.txt answers not-found (no rule against a reader), and both sentences were read there by curl.)
-        const KNOWN_MOVED = ["visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
+        // (2026-12-23: Seychelles's three came off: the page stopped answering 404 and served another site's pages, so
+        // its two sentences left the library and the entry says only what the department's home page says. On:
+        // Maryland's Articles of Organization (`md-llc`): the department's site was rebuilt, the form is now at
+        // dat.maryland.gov/media/155, and its fee line is not worded as before, so the form and its map are re-read
+        // together; and China's Trademark Law on gov.cn (`major:cn-trademark`), whose 2013 page answers not found.
+        // Maryland's foreign LLC registration and Chicago's mobile food page were found at their new addresses.)
+        const KNOWN_MOVED = ["md-llc", "major:cn-trademark"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>

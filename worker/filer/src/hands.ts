@@ -1,0 +1,144 @@
+// What a person's hands do on a web form beyond typing in a box and pressing a button: open a drawn dropdown, search it or
+// scroll it to the line, walk a calendar that won't take typing, type key by key where a page only hears keys, and answer
+// the page's own "Are you sure?". Nothing here decides a value: each is given the approved one and picks exactly that, or
+// says it couldn't (test/hands.test.ts).
+import type { Frame, Locator, Page } from "playwright-core";
+import { dateOf, type Ymd } from "./derive.ts";
+
+const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+const OPTION = '[role="option"], .usa-combo-box__list-option, [role="listbox"] li, [role="menuitemradio"]';
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The document a control is in: the page, or the frame that holds it. */
+async function docOf(loc: Locator): Promise<Page | Frame> {
+  const h = await loc.elementHandle({ timeout: 2000 }).catch(() => null);
+  return (await h?.ownerFrame().catch(() => null)) ?? loc.page();
+}
+
+/** The shown list's option whose words are exactly the value, pressed. False when none is (or nothing opened). */
+export async function pickOption(at: Page | Frame, value: string, waitMs = 4000): Promise<boolean> {
+  const want = norm(value), opts = at.locator(OPTION);
+  await opts.first().waitFor({ state: "visible", timeout: waitMs }).catch(() => undefined);
+  const texts = (await opts.allTextContents().catch(() => [] as string[])).slice(0, 1000);
+  for (let i = 0; i < texts.length; i++) {
+    if (norm(texts[i]) !== want) continue;
+    const o = opts.nth(i);
+    if (await o.isVisible().catch(() => false)) { await o.click({ timeout: 5000 }); return true; }
+  }
+  return false;
+}
+
+/** A dropdown drawn from plain elements: opened, then its exact option pressed; not there, its own search box is typed
+ *  in; still not there, the list is scrolled to its end (some draw only the lines in view). */
+export async function chooseDrawn(loc: Locator, value: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const at = await docOf(loc);
+  const none = { ok: false as const, error: `That dropdown has no choice that is exactly "${value}". Call need_person with the choices it shows.` };
+  await loc.click({ timeout: 10_000 });
+  let done = await pickOption(at, value);
+  if (!done) {
+    const search = at.locator('[role="listbox"], [role="dialog"], [role="presentation"], [aria-expanded="true"]').first();
+    // the box that took the focus, or a search box beside the open list
+    const box = at.locator('input[type="search"]:visible, input[placeholder*="earch"]:visible, input[aria-label*="earch"]:visible, input[aria-autocomplete="list"]:visible').first();
+    if (await search.count().catch(() => 0) && await box.count().catch(() => 0)) {
+      await box.fill(value, { timeout: 3000 }).catch(() => undefined);
+      await sleep(250);
+      done = await pickOption(at, value);
+    }
+  }
+  if (!done) {
+    const list = at.locator('[role="listbox"]:visible').first();
+    for (let i = 0, last = -1; i < 200 && !done && await list.count().catch(() => 0); i++) {
+      const top = await list.evaluate((el) => { el.scrollTop += Math.max(20, el.clientHeight * 0.8); return el.scrollTop; }).catch(() => last);
+      if (top === last) break;
+      last = top; await sleep(40);
+      done = await pickOption(at, value, 200);
+    }
+  }
+  if (!done) { await loc.page().keyboard.press("Escape").catch(() => undefined); return none; }
+  // read it back: the control says the choice, or (where its words are its label) its list closed on it
+  const says = norm(await loc.textContent({ timeout: 2000 }).catch(() => ""));
+  const open = await loc.getAttribute("aria-expanded", { timeout: 1000 }).catch(() => null);
+  return says.includes(norm(value)) || open === "false" ? { ok: true } : { ok: false, error: "That dropdown didn't keep the choice. Look at the page again." };
+}
+
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** "March 2024", "Mar 2024", "2024 March" at the head of a calendar, as year * 12 + month. */
+export function monthShown(text: string): number | null {
+  const y = /\b(1[89]\d\d|20\d\d)\b/.exec(text), w = text.toLowerCase().match(/[a-z]{3,}/g) ?? [];
+  const m = w.map((x) => MONTHS.findIndex((n) => n === x || n.slice(0, 3) === x)).find((i) => i >= 0);
+  return y && m !== undefined ? Number(y[1]) * 12 + m : null;
+}
+
+/** Whether a box's words are this day, in any order of its parts ("03/15/2024", "15 Mar 2024", "2024-03-15"). A day of
+ *  12 or less could be read either way round, so both of its numbers must be there and the order is the page's own. */
+export function saysDay(text: string, t: Ymd): boolean {
+  const same = dateOf(text);
+  if (same) return (same.y === t.y && same.m === t.m && same.d === t.d) || (same.y === t.y && same.m === t.d && same.d === t.m);
+  const n = (text.match(/\d+/g) ?? []).map(Number);
+  return n.includes(t.y) && n.includes(t.d) && (n.includes(t.m) || new RegExp(`\\b${MONTHS[t.m - 1].slice(0, 3)}`, "i").test(text));
+}
+
+/** A date box that only its calendar fills: opened, walked to the month, the day pressed, and the box read back. */
+export async function pickDay(loc: Locator, t: Ymd): Promise<boolean> {
+  const at = await docOf(loc);
+  await loc.click({ timeout: 5000 });
+  const cal = at.locator('[role="grid"]:visible, table:visible, [class*="calendar"]:visible, [class*="datepicker"]:visible');
+  await cal.first().waitFor({ state: "visible", timeout: 3000 }).catch(() => undefined);
+  const want = t.y * 12 + t.m - 1;
+  /** The calendar's head: the shortest shown words that are only a month and a year. */
+  const head = () => at.evaluate(() => {
+    const M = /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(1[89]|20)\d\d$/i;
+    for (const e of Array.from(document.querySelectorAll("body *")) as HTMLElement[]) {
+      const x = (e.innerText ?? "").replace(/\s+/g, " ").trim();
+      if (x.length < 24 && M.test(x) && e.getClientRects().length) return x;
+    }
+    return "";
+  }).catch(() => "");
+  const step = (dir: "prev" | "next") => at.getByRole("button", { name: dir === "prev" ? /^(prev(ious)?( month)?|‹|<|←|«)$/i : /^(next( month)?|›|>|→|»)$/i }).locator("visible=true").first();
+  for (let i = 0; i < 1500; i++) {
+    const now = monthShown(await head());
+    if (now === null) return false;
+    if (now === want) break;
+    const b = step(now > want ? "prev" : "next");
+    if (!(await b.count()) || await b.isDisabled().catch(() => true)) return false;
+    await b.click({ timeout: 3000 });
+    if (monthShown(await head()) === now) { await sleep(200); if (monthShown(await head()) === now) return false; }
+  }
+  const days = at.locator('[role="gridcell"]:visible, td:visible, [role="grid"] button:visible');
+  const texts = await days.allTextContents().catch(() => [] as string[]);
+  // the month's own days run 1, 2, 3...: the last week of the month before it, and the first of the next, share numbers
+  const first = texts.findIndex((x) => x.trim() === "1");
+  const i = first < 0 ? -1 : texts.findIndex((x, k) => k >= first && x.trim() === String(t.d));
+  if (i < 0) return false;
+  await days.nth(i).click({ timeout: 3000 });
+  await sleep(100);
+  return saysDay(await loc.inputValue({ timeout: 2000 }).catch(() => ""), t);
+}
+
+// ------------------------------------------------------------------ the page's own questions while she presses
+
+/** What the press in progress may answer: on = moving on (never sending), final = the Submit already checked against the
+ *  approval (run.ts beforeSubmit). pay: this press pays a fee the owner authorized. */
+export type Pressing = { kind: "on" | "final"; next?: string };
+const pressing = new WeakMap<Page, Pressing>();
+export const pressingOn = (page: Page): Pressing | undefined => pressing.get(page);
+
+/** Runs a press with the page's questions answered for it (sandbox.ts asks mayConfirm). What it opened in a new window on
+ *  the agency's own site is returned, for the run to go to in its one window. */
+export async function during(page: Page, kind: Pressing["kind"], press: () => Promise<void>): Promise<string | undefined> {
+  const p: Pressing = { kind };
+  pressing.set(page, p);
+  try { await press(); await sleep(p.next ? 0 : 60); return p.next; }
+  finally { pressing.delete(page); }
+}
+
+const SENDS = /\b(submit|file|filing|send|sign|certif\w*|book|schedule)\b/i;
+const NEVER = /\b(pay|payment|paid|charge\w*|purchase|buy|fee|cost|delete|remove|erase|cancel|withdraw|void|discard|lose|lost|leave|log ?out|sign ?out|perjury|swear|oath|declare|attest|agree|consent|authori[sz]e|terms)\b|[$€£¥]\s?\d/i;
+const ASKS = /\b(continue|proceed|next|sure|save|correct|ready|submit|send|file|ok)\b/i;
+/** Whether "Are you sure?" gets a yes. Only a plain question about the very press she made: moving on gets one unless it
+ *  would send anything, and Submit gets one because its page was already checked. Money, deleting, leaving, agreeing and
+ *  declaring never do, nor do words this doesn't know: those are dismissed, as every dialog was before. */
+export function mayConfirm(p: Pressing | undefined, type: string, message: string): boolean {
+  if (!p || type !== "confirm" || !message.trim() || message.length > 200 || NEVER.test(message) || !ASKS.test(message)) return false;
+  return p.kind === "final" || !SENDS.test(message);
+}

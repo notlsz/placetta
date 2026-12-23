@@ -58,10 +58,12 @@ export const VISA_DEST: Record<string, Dest> = {
   // read in a browser 2026-12-04: Google reCAPTCHA loads on the start page; a person passes it
   "visa-ug-tourist": { ...base, captcha: true, portal: "www.visas.immigration.go.ug", portalUrl: "https://www.visas.immigration.go.ug/#/apply", account: "unknown",
     source: "https://www.immigration.go.ug/services/tourist-visa" },
-  // "Please click https://seychelles.govtas.com/ to complete your immigration forms" (Immigration and Civil Status)
+  // "must be completed by all travellers before entering Seychelles ... via the Seychelles Electronic Border System"
+  // (Immigration and Civil Status's home page, which links the portal; read 2026-12-22, when its page on visiting,
+  // the source until then, served another site's pages)
   // reCAPTCHA in the portal's own markup (2026-12-04): a person passes it, never Odelia (captcha.ts).
   "visa-sc-visitor-permit": { ...base, captcha: true, portal: "seychelles.govtas.com", portalUrl: "https://seychelles.govtas.com/", noLogin: true,
-    source: "https://www.ics.gov.sc/visa-and-travel/visiting-seychelles" },
+    source: "https://www.ics.gov.sc/", checked: "2026-12-22" },
   "visa-in-evisa": { ...base, portal: "indianvisaonline.gov.in", portalUrl: "https://indianvisaonline.gov.in/evisa/tvoa.html", account: "unknown",
     source: "https://indianvisaonline.gov.in/evisa/tvoa.html" },
   // Seen past the start page (2026-12-04): the application form's own data lists the 65 nationalities, the visa kinds,
