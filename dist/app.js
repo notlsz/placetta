@@ -1,0 +1,53 @@
+/* Days Without: what the sales page and the buyers' page share */
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const keep={get(k,d){try{const v=localStorage.getItem("dw."+k);return v===null?d:JSON.parse(v)}catch(_){return d}},set(k,v){try{localStorage.setItem("dw."+k,JSON.stringify(v))}catch(_){}}};
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+const big=n=>n>=1e6?"$"+(n/1e6).toFixed(n>=1e7?0:1).replace(/\.0$/,"")+" million":usd(Math.round(n/1000)*1000);
+const DESKS={eng:"software engineers",ai:"data and AI people",sec:"security and infrastructure engineers",hw:"hardware and robotics engineers",product:"product managers and designers",sales:"salespeople",mkt:"marketers",fin:"finance and accounting people",legal:"lawyers and compliance people",people:"HR people and recruiters",ops:"operations people",bio:"scientists",exec:"executives"};
+const PLACES={us:"anywhere in the US",sf:"in the Bay Area",nyc:"in New York",la:"in Los Angeles",boston:"in Boston",seattle:"in Seattle",austin:"in Austin",texas:"in Dallas and Houston",denver:"in Denver",chicago:"in Chicago",dc:"in Washington, DC",atlanta:"in Atlanta",miami:"in Florida",sd:"in San Diego",phx:"in Phoenix",nc:"in North Carolina",slc:"in Salt Lake City",phila:"in Philadelphia",pdx:"in Portland",mn:"in Minneapolis",det:"in Detroit",pit:"in Pittsburgh",nash:"in Nashville",remote:"in remote jobs"};
+const FIELDS={space:"in space and defense",robot:"in robotics",health:"in health",bio:"in biotech",fin:"in finance and crypto",energy:"in energy",ai:"in AI",chip:"in chips and quantum",sec:"in security",media:"in media and retail"};
+const ASK={eng:["the VP of Engineering","the CTO","VP Engineering"],ai:["the head of data or AI","the CTO","Head of AI"],sec:["the head of infrastructure or security","the CTO","Head of Infrastructure"],hw:["the VP of Hardware or Engineering","the CTO","VP Hardware Engineering"],product:["the head of product or design","the CEO","Head of Product"],sales:["the VP of Sales","the CRO","VP Sales"],mkt:["the VP of Marketing","the CEO","VP Marketing"],fin:["the CFO","the controller","CFO"],legal:["the general counsel","the CEO","General Counsel"],people:["the head of people","the COO","Head of People"],ops:["the COO","the CEO","COO"],bio:["the head of research","the chief scientific officer","Head of Research"],exec:["the CEO","a founder","CEO"]};
+const an=t=>{const w=t.split(/[\s,/-]/)[0];return/^(HR|ML|MLOps|SDR|FP&A|SRE|RF|FPGA|NLP|LLM|SQL|SME|FCM|MEP|HVAC|M&A|RN|SEO|SOC|R&D|MRI|NPI|XR|MTS)$/.test(w)?"an":/^(UX|UI|US\b|UK|EU|Uni|User|Europ|One|Once|Ut)/i.test(w)?"a":/^[aeiou]/i.test(w)?"an":"a"};
+const DAY=864e5,at=d=>Date.parse(d+"T12:00:00Z"),days=d=>Math.max(0,Math.floor((Date.now()-at(d))/DAY+.5));
+const nice=d=>new Date(at(d)).toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"});
+const TOWN={sf:"the Bay Area",nyc:"New York",la:"Los Angeles",boston:"Boston",seattle:"Seattle",austin:"Austin",texas:"Texas",denver:"Denver",chicago:"Chicago",dc:"Washington, DC",atlanta:"Atlanta",miami:"Florida",sd:"San Diego",phx:"Phoenix",nc:"North Carolina",slc:"Salt Lake City",phila:"Philadelphia",pdx:"Portland",mn:"Minneapolis",det:"Detroit",pit:"Pittsburgh",nash:"Nashville"};
+/* a job in several cities is named by the one the recruiter works */
+const town=(r,a)=>a&&TOWN[a]&&r.pa!==a?TOWN[a]:r.p;
+const mid=r=>r.lo?(r.lo+r.hi)/2:0;
+const range=r=>!r.lo?"":r.lo===r.hi?usd(r.lo):usd(r.lo)+" to "+usd(r.hi);
+const TICK='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10.500l4.700 4.700L17 5.600" fill="none" stroke="currentColor" stroke-width="3.200"/></svg>',PLUS='<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg>';
+/* asks the company's own hiring system, right now: true, false, or null if it didn't answer */
+const boards={};
+async function open(r){const go=async(u,o)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);try{return await fetch(u,{signal:c.signal,...o})}finally{clearTimeout(t)}};
+  try{
+    if(r.a==="greenhouse"){const x=await go(`https://boards-api.greenhouse.io/v1/boards/${r.s}/jobs/${r.id}`);return x.ok?true:x.status===404?false:null}
+    if(r.a==="lever"){const x=await go(`https://api.lever.co/v0/postings/${r.s}/${r.id}?mode=json`);return x.ok?true:x.status===404?false:null}
+    const b=boards[r.s]??=(async()=>{const x=await go(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(r.s)}`);if(!x.ok)throw 0;return new Set((await x.json()).jobs.filter(j=>j.isListed!==false).map(j=>j.id))})();
+    return (await b).has(r.id)}catch(_){return null}}
+const plates=n=>`<span class="plates" role="img" aria-label="${n}">${String(n).split("").map(c=>`<span class="plate" aria-hidden="true"><i>${c}</i></span>`).join("")}</span>`;
+const sign=(r,cut,extra="")=>`<div class="hang" data-id="${esc(r.id)}"><button type="button" class="sign" aria-pressed="false" ${extra}><span class="band"${r.co.length>18?` style="font-size:${(9.8*27/(r.co.length+9)).toFixed(2)}cqw"`:""}><b>${esc(r.co)} has gone</b></span><span class="face"><span class="count">${plates(days(r.f))}<span class="wo">days<br>without ${an(r.ts)}</span></span><span class="job">${esc(r.ts)}</span><span class="fee">${r.lo?`Your fee: ${usd(Math.round(mid(r)*cut/100/100)*100)}`:"Pay isn’t posted"}</span></span></button><span class="live" role="status">Checking their careers page</span></div>`;
+function turn(box){$$(".plate",box).forEach((p,i)=>{p.classList.remove("turn");void p.offsetWidth;p.style.animationDelay=i*70+"ms";p.classList.add("turn")})}
+async function live(box,r,shut){const l=$(".live",box),v=await open(r);if(!box.isConnected)return;
+  if(v===false&&shut&&shut())return;
+  l.innerHTML=v?TICK+"<span>Still open, checked now</span>":v===false?"<span>This one just closed</span>":`<span>First posted ${nice(r.f)}</span>`;if(v===false)box.classList.add("gone")}
+/* what to say */
+const soon=()=>{const d=new Date(),n=d.getDay(),m=d.getMonth(),t=d.getDate();if(m===11&&t>18||m===0&&t<3)return"by January 8";return n>=1&&n<=3?"by Friday":"by the end of next week"};
+function words(r,me,a){const t=r.ts,A=an(t),d=days(r.f),m=new Date(at(r.f)).toLocaleDateString("en-US",{month:"long",timeZone:"UTC"}),by=[me.name||"[your name]",me.firm||"[your agency]"].join("\n");
+  const w=town(r,a),where=w&&!/^(Remote|United States)$/.test(w)?" in "+w:"";
+  return[["Email 1",`${r.co}: ${d} days without ${A} ${t}`,`Hi [name],\n\nYour ${t} job${where} has been open since ${nice(r.f)}. I fill this kind of job for a living, and I’d rather send you one good person than a stack of résumés.\n\nIf I bring you someone worth meeting ${soon()}, will you give them 20 minutes? You pay nothing unless you hire.\n\n${by}`],
+  ["Email 2",`The ${t} you’ve wanted since ${m}`,`Hi [name],\n\n${d} days is a long time to go without ${A} ${t}. What’s been missing in the people you’ve met so far?\n\nYour answer tells me whether I can help. If I can’t, I’ll say so.\n\n${by}`],
+  ["Phone","",`“Hi [name], this is ${me.name||"[your name]"}. I saw your ${t} job has been open since ${m}. I’m not calling to send you résumés. I just want to know what’s been missing in the people you’ve met.”\n\nThen stop talking. Whatever they say next is the search.`]]}
+function call(r,cut,me,a){const k=ASK[r.d]||ASK.exec,W=words(r,me,a),li="https://www.linkedin.com/search/results/people/?keywords="+encodeURIComponent((r.rep||k[2])+" "+r.co);
+  const el=document.createElement("div");el.className="call";
+  el.innerHTML=`<div class="facts"><h3>${esc(r.t)} at ${esc(r.co)}</h3><p>First posted ${nice(r.f)}${/^(Remote|United States)$/.test(town(r,a))?r.p==="Remote"?", remote":"":" in "+esc(town(r,a))}. ${r.lo?`Pays ${range(r)}, so a ${cut}% fee is about ${usd(Math.round(mid(r)*cut/100/100)*100)}.${/sales|revenue|account exec|account manag|business develop|partnership|gtm/i.test(r.t)||r.d==="sales"?" That range may include commission, so if you charge on base pay, expect less.":""}`:"The posting doesn’t say what it pays."}</p><p>${r.rep?`The posting says this job reports to the ${esc(r.rep)}. Start there.`:`Ask for ${k[0]}, or ${k[1]} at a smaller company.`}${r.own?` They’re also hiring a recruiter of their own, so the team is short of hands.`:""}${r.more?` They list this same job ${r.more+1} times.`:""}</p><div class="do"><a class="btn small" href="${esc(li)}" target="_blank" rel="noopener">Find them on LinkedIn</a><a class="btn small green" href="${esc(r.u)}" target="_blank" rel="noopener">See the posting</a></div></div><div class="note"><div class="tabs" role="group" aria-label="What to say">${W.map((w,i)=>`<button type="button" data-w="${i}" aria-pressed="${!i}">${w[0]}</button>`).join("")}</div><pre></pre><button type="button" class="btn small copy">Copy it</button></div>`;
+  let i=0;const show=()=>{const w=W[i];$("pre",el).innerHTML=(w[1]?`<b>${esc(w[1])}</b>`:"")+esc(w[2]);$$(".tabs button",el).forEach((b,j)=>b.setAttribute("aria-pressed",j===i))};show();
+  el.addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(b){i=+b.dataset.w;show()}if(e.target.closest(".copy"))copy((W[i][1]?W[i][1]+"\n\n":"")+W[i][2])});return el}
+let tt;function toast(m){let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.append(t)}t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+async function copy(s){try{await navigator.clipboard.writeText(s)}catch(_){const a=document.createElement("textarea");a.value=s;document.body.append(a);a.select();document.execCommand("copy");a.remove()}toast("Copied")}
+const rowsOf=(F,L)=>L.map(v=>Object.fromEntries(F.map((k,i)=>[k,v[i]])));
+const opts=(o,v,ok=()=>true)=>Object.entries(o).filter(([k])=>ok(k)).map(([k,n])=>`<option value="${k}"${k===v?" selected":""}>${n}</option>`).join("");
+const cuts=v=>[15,18,20,22,25,30].map(n=>`<option value="${n}"${n===+v?" selected":""}>${n}%</option>`).join("");
+/* a dropdown as wide as the words in it, so the sentence reads as a sentence */
+const snug=()=>$$(".pick select").forEach(e=>{const m=document.createElement("span");m.style.cssText="position:absolute;visibility:hidden;white-space:pre;font:"+getComputedStyle(e).font;m.textContent=e.selectedOptions[0]?.textContent||"";document.body.append(m);e.style.width=innerWidth<641?"":Math.ceil(m.getBoundingClientRect().width)+66+"px";m.remove()});
+document.fonts?.ready.then(()=>snug());addEventListener("resize",()=>snug());

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Your desk, Days Without</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="wall" id="top">
+  <div class="in">
+    <div class="top"><a class="logo" href="/"><span>Days Without</span></a><button type="button" class="btn small" id="link" hidden>Copy your link</button></div>
+    <div class="say"><h1 id="h">Opening your desk</h1><p class="sub" id="sub"></p>
+      <div class="blank" id="blank" hidden><span>I place</span><span class="pick"><select id="desk" aria-label="Who you place"></select></span><span class="pick"><select id="area" aria-label="Where"></select></span><span class="pick"><select id="field" aria-label="Industry"></select></span><span class="both"><span>for</span><span class="pick"><select id="cut" aria-label="Your fee"></select></span></span></div></div>
+    <div class="signs ten" id="signs"></div>
+  </div>
+</header>
+<main id="main" hidden>
+  <section class="pad"><div class="in">
+    <h2>Sign your emails</h2>
+    <div class="me"><label>Your name<input id="name" autocomplete="name"></label><label>Your agency<input id="firm" autocomplete="organization"></label></div>
+  </div></section>
+  <section class="pad" style="padding-top:0"><div class="in">
+    <h2 id="allh"></h2>
+    <div class="tools"><label class="find">Find a company or a job<input id="find" type="search"></label><button type="button" class="btn small" id="csv">Download for Excel</button></div>
+    <div style="overflow-x:auto"><table><thead><tr><th aria-sort="descending"><button type="button" data-s="f">Days</button></th><th><button type="button" data-s="ts">Job</button></th><th><button type="button" data-s="co">Company</button></th><th class="hide-s">Where</th><th class="hide-s">Pays</th><th><button type="button" data-s="fee">Your fee</button></th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p style="margin-top:24px"><button type="button" class="btn small" id="more" hidden>Show more</button></p>
+  </div></section>
+</main>
+<dialog id="dlg" aria-label="What to say"><button type="button" class="x" aria-label="Close"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></button><div id="in"></div></dialog>
+<footer><div class="in"><span>Days Without, 1881 Page Mill Road, Palo Alto, CA 94304</span><nav><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="mailto:jim.lau@placetta.com">Write to us</a></nav></div></footer>
+<script src="/app.js"></script>
+<script>
+const GATE="https://esquxzcfsylffuijvzec.supabase.co/functions/v1/days-without-open"; // the function that says whether a subscription is still going
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const sorry=(h,p,b)=>{$(".wall").classList.add("lone");$("#signs").remove();$("#h").textContent=h;$("#sub").innerHTML=p;if(b)$("#sub").insertAdjacentHTML("afterend",`<p><a class="btn" href="${b[1]}">${b[0]}</a></p>`)};
+(async()=>{
+  const q=new URLSearchParams(location.search),m=/[#&?]k=([A-Za-z0-9_-]{43})/.exec(location.hash+location.search),paid=/^cs_(live|test)_[A-Za-z0-9]{10,}$/.test(q.get("s"))?q.get("s"):m?"":keep.get("s","");let k=m?m[1]:keep.get("key","");
+  if(m||q.get("s")){if(m)keep.set("key",k);keep.set("s",paid);try{history.replaceState(null,"","/desk/")}catch(_){}}
+  /* people who pay get a link that asks, each time, whether their subscription is still going */
+  if(paid&&GATE){$("#sub").textContent="Checking your subscription.";let v=null;for(let i=0;i<3&&!v;i++){if(i)await new Promise(r=>setTimeout(r,1200*i));try{const r=await fetch(GATE+"?s="+encodeURIComponent(paid));v=r.status<500?await r.json():null}catch(_){}}
+    if(v&&v.k){k=v.k;keep.set("key",k)}
+    else if(v&&v.ended){keep.set("key","");return sorry("Your subscription has ended","Your list is still here if you want it back.",["Start again for $99 a month","/#price"])}
+    else if(v)return sorry("We can’t find that payment","If you’ve just paid, wait a minute and open the link again. If it still won’t open, write to <a href='mailto:jim.lau@placetta.com'>jim.lau@placetta.com</a> and we’ll fix it today.")}
+  if(!k&&paid&&GATE)return sorry("We couldn’t open your list just now","The check on your subscription isn’t answering. Open this page again in a minute, or write to <a href='mailto:jim.lau@placetta.com'>jim.lau@placetta.com</a>.",["Try again","/desk/"]);
+  if(!k)return sorry("This page is for customers","Paid already? Open the page that came up when you paid. If you’ve lost it, write to <a href='mailto:jim.lau@placetta.com'>jim.lau@placetta.com</a> and we’ll send your link again.",["See what’s stuck this week","/"]);
+  let D;try{const r=await fetch("/d/all.bin");if(!r.ok)throw 0;const B=new Uint8Array(await r.arrayBuffer()),key=await crypto.subtle.importKey("raw",b64(k),"AES-GCM",false,["decrypt"]),
+    z=await crypto.subtle.decrypt({name:"AES-GCM",iv:B.slice(0,12),additionalData:new TextEncoder().encode("days-without")},key,B.slice(12));
+    D=JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream("gzip"))).text())}
+  catch(e){return navigator.onLine===false?sorry("You’re offline","Connect and open this page again."):sorry("This link doesn’t open anymore","Write to <a href='mailto:jim.lau@placetta.com'>jim.lau@placetta.com</a> and we’ll send you a new one today.")}
+  const all=rowsOf(D.F,D.rows).filter(r=>days(r.f)<=200);
+  let d=DESKS[q.get("place")]?q.get("place"):keep.get("d","eng"),a=PLACES[q.get("in")]?q.get("in"):keep.get("a","us"),c=keep.get("c",20),k2=FIELDS[q.get("at")]?q.get("at"):keep.get("k",""),run=0,fresh=!!(m||q.get("s")),sort="f",up=false,shown=60,mine=[];
+  const me=()=>({name:$("#name").value.trim(),firm:$("#firm").value.trim()});$("#name").value=keep.get("name","");$("#firm").value=keep.get("firm","");$("#name").oninput=$("#firm").oninput=()=>{keep.set("name",$("#name").value);keep.set("firm",$("#firm").value)};
+  $("#link").hidden=$("#blank").hidden=$("#main").hidden=false;$("#link").onclick=()=>copy(location.origin+(paid?"/desk/?s="+paid:"/desk/#k="+k));
+  const mon=new Date();mon.setHours(12,0,0,0);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);const week=mon.toISOString().slice(0,10);
+  const fee=r=>mid(r)*c/100,uid=r=>r.a+r.s+r.id,ok=(r,x)=>x==="us"||r.ar.includes(x),has=x=>all.some(r=>r.d===d&&ok(r,x)&&days(r.f)>=45),hasK=x=>all.some(r=>r.d===d&&ok(r,a)&&r.k.includes(x)&&days(r.f)>=45);
+  const dlg=$("#dlg"),pick=r=>{$("#in").replaceChildren(call(r,c,me(),a));dlg.showModal();dlg.scrollTop=0};$(".x",dlg).onclick=()=>dlg.close();dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+  /* the ten for this week: best first, one per company, never one from an earlier week; a job that closes gives up its place */
+  const ten=()=>{const H=keep.get("weeks",{}),key=d+"|"+a+(k2?"|"+k2:""),old=new Set(Object.entries(H).filter(([w])=>w<week).flatMap(([,v])=>v[key]||[])),cos=new Set(),pool=mine.filter(r=>!old.has(uid(r))).sort((x,y)=>y.sc-x.sc);let R=[];
+    const had=(H[week]||{})[key];if(had)R=had.map(u=>pool.find(r=>uid(r)===u)).filter(Boolean);R.forEach(r=>cos.add(r.co));
+    const next=()=>{const r=pool.find(r=>!cos.has(r.co)&&!R.includes(r));if(r)cos.add(r.co);return r};while(R.length<10){const r=next();if(!r)break;R.push(r)}
+    const save=()=>{const H=keep.get("weeks",{});(H[week]??={})[key]=R.map(uid);keep.set("weeks",H)};save();return{R,next,save}};
+  const draw=()=>{const t=++run;if(!has(a))a="us";if(k2&&!hasK(k2))k2="";$("#field").innerHTML='<option value="">in any industry</option>'+opts(FIELDS,k2,hasK);keep.set("k",k2);$("#desk").innerHTML=opts(DESKS,d,x=>all.some(r=>r.d===x));$("#area").innerHTML=opts(PLACES,a,has);$("#cut").innerHTML=cuts(c);keep.set("d",d);keep.set("a",a);keep.set("c",c);snug();
+    mine=all.filter(r=>r.d===d&&ok(r,a)&&(!k2||r.k.includes(k2))&&days(r.f)>=45);const T=ten(),box=$("#signs");if(!T.R.length){$("#h").textContent="Nothing stuck here this week";$("#sub").textContent="Try a wider area or any industry, and your ten will fill up.";box.innerHTML="";list();return}
+    $("#h").textContent=T.R.length===10?"Ten to call this week":T.R.length===1?"One to call this week":T.R.length+" to call this week";$("#sub").textContent=`Week of ${mon.toLocaleDateString("en-US",{month:"long",day:"numeric"})}. Press a sign for who to ask for and what to say. A new ten waits here every Monday.${fresh?" Copy your link, at the top, to open this on your other devices.":""}`;
+    const put=(r,i,old)=>{const w=document.createElement("div");w.innerHTML=sign(r,c);const b=w.firstChild;old?old.replaceWith(b):box.append(b);turn(b);$(".sign",b).onclick=()=>pick(r);
+      live(b,r,()=>{if(t!==run)return true;const n=T.next();if(!n)return false;T.R[i]=n;T.save();put(n,i,b);return true})};
+    box.innerHTML="";T.R.forEach((r,i)=>put(r,i));shown=60;list()};
+  const view=()=>{const s=$("#find").value.trim().toLowerCase(),v=r=>sort==="fee"?mid(r):sort==="f"?-at(r.f):r[sort].toLowerCase();return mine.filter(r=>!s||(r.co+" "+r.t+" "+r.p).toLowerCase().includes(s)).sort((x,y)=>(v(x)>v(y)?1:v(x)<v(y)?-1:0)*(up?1:-1))};
+  const list=()=>{const V=view();$("#allh").textContent=`All ${mine.length.toLocaleString("en-US")} on your desk`;
+    $("#rows").innerHTML=V.slice(0,shown).map(r=>`<tr><td class="n">${days(r.f)}</td><td><button type="button" class="open" data-u="${esc(uid(r))}">${esc(r.t)}</button></td><td>${esc(r.co)}</td><td class="hide-s">${esc(town(r,a))}</td><td class="hide-s">${range(r)||"Not posted"}</td><td>${r.lo?usd(Math.round(fee(r)/100)*100):""}</td></tr>`).join("")||`<tr><td colspan="6">Nothing matches. Try a shorter word.</td></tr>`;$("#more").hidden=V.length<=shown};
+  $("#rows").onclick=e=>{const b=e.target.closest(".open");if(b)pick(mine.find(r=>uid(r)===b.dataset.u))};$("#more").onclick=()=>{shown+=120;list()};$("#find").oninput=()=>{shown=60;list()};
+  $("thead").onclick=e=>{const b=e.target.closest("[data-s]");if(!b)return;const s=b.dataset.s;up=s===sort?!up:s==="ts"||s==="co";sort=s;$$("th").forEach(t=>t.removeAttribute("aria-sort"));b.parentNode.setAttribute("aria-sort",up?"ascending":"descending");list()};
+  $("#csv").onclick=()=>{const x=v=>{v=String(v??"");if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'},L=[["Days open","First posted","Job","Company","Where","Pay from","Pay to",`Fee at ${c}%`,"Reports to","Posting"]].concat(view().map(r=>[days(r.f),r.f,r.t,r.co,r.p,r.lo||"",r.hi||"",r.lo?Math.round(fee(r)):"",r.rep||"",r.u]));
+    const u=URL.createObjectURL(new Blob(["\ufeff"+L.map(r=>r.map(x).join(",")).join("\r\n")],{type:"text/csv"})),l=document.createElement("a");l.href=u;l.download=`Days Without ${new Date().toISOString().slice(0,10)}.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(u),4e3)};
+  $("#desk").onchange=e=>{d=e.target.value;draw()};$("#area").onchange=e=>{a=e.target.value;draw()};$("#cut").onchange=e=>{c=+e.target.value;draw()};$("#field").onchange=e=>{k2=e.target.value;draw()};draw();
+  const wall=$(".wall"),fit=()=>{const s=$("#signs").getBoundingClientRect(),w=wall.getBoundingClientRect();wall.style.setProperty("--dado-h",Math.round(w.bottom-s.top-s.height*.5)+"px")};fit();new ResizeObserver(fit).observe(wall);
+})();
+</script>
+</body>
+</html>
