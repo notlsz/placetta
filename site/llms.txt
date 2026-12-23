@@ -21,6 +21,8 @@ Free license guides: 171 cities in 29 countries (55 in the US), 25 kinds of busi
 - [How the guides are sourced and checked](https://www.placetta.com/editorial): the official-source rule
 - [Measured results](https://www.placetta.com/stats): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](https://www.placetta.com/guides/): every city, business and official form
+- [License renewal deadlines](https://www.placetta.com/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: https://www.placetta.com/guides/renewal-deadlines.ics)
+- [FDA food facility registration renewal](https://www.placetta.com/guides/answers/renew-fda-food-facility-registration): due December 31 of every even-numbered year, how to do it, and what a missed one means
 - [Full text of the answers and city guides](https://www.placetta.com/llms-full.txt)
 - [Structured data for all guides](https://www.placetta.com/guides/data.json)
 
@@ -318,6 +320,9 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Do I still need to file a beneficial ownership report (BOIR)?](https://www.placetta.com/guides/answers/do-i-need-to-file-a-boir)
 - [How do I become an importer of record in the US?](https://www.placetta.com/guides/answers/become-an-importer-of-record)
 - [Does my business need FDA food facility registration?](https://www.placetta.com/guides/answers/fda-food-facility-registration)
+- [How do I renew an FDA food facility registration in 2026?](https://www.placetta.com/guides/answers/renew-fda-food-facility-registration)
+- [What happens if I miss the FDA food facility registration renewal?](https://www.placetta.com/guides/answers/missed-fda-food-facility-registration-renewal)
+- [Who can be the U.S. agent for a foreign food facility?](https://www.placetta.com/guides/answers/us-agent-for-fda-food-facility)
 - [Do I need to register cosmetics with the FDA?](https://www.placetta.com/guides/answers/register-cosmetics-with-the-fda)
 - [Do imported consumer products need a certificate of conformity?](https://www.placetta.com/guides/answers/certificate-of-conformity-for-imports)
 - [How much do permits cost to open a restaurant in New York City?](https://www.placetta.com/guides/answers/nyc-restaurant-permit-cost)

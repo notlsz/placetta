@@ -18,8 +18,8 @@ export const ANSWERS: Answer[] = [
   {
     slug: "get-an-ein-without-an-ssn",
     q: { en: "How do I get an EIN without an SSN or ITIN?", zh: "没有 SSN 或 ITIN 怎么申请 EIN？" },
-    a: { en: "File Form SS-4 by fax or mail, or call the IRS international line; applying online needs an SSN or ITIN. On line 7b, a responsible party with neither writes \"Foreign\". By fax it takes about 4 business days, by mail about 4 to 5 weeks. The IRS charges nothing; sites that charge for an EIN are resellers.",
-         zh: "通过传真或邮寄提交 SS-4 表，或致电 IRS 国际专线；在线申请需要 SSN 或 ITIN。负责人两者都没有时，第 7b 行填写 \"Foreign\"。传真约 4 个工作日，邮寄约 4 至 5 周。IRS 不收费，收费办理 EIN 的网站都是中介。" },
+    a: { en: "File Form SS-4 by fax or mail, or call the IRS international line; applying online needs an SSN or ITIN. On line 7b, a responsible party with neither writes \"Foreign\". By fax it takes about 4 business days, by mail about 4 to 5 weeks. The IRS charges nothing; a service that files it for you charges for the work.",
+         zh: "通过传真或邮寄提交 SS-4 表，或致电 IRS 国际专线；在线申请需要 SSN 或 ITIN。负责人两者都没有时，第 7b 行填写 \"Foreign\"。传真约 4 个工作日，邮寄约 4 至 5 周。IRS 不收费，代办机构收取的是服务费。" },
     forms: ["irs-ss4"], plan: [{ place: "new-york-city", seg: "restaurant" }, { place: "los-angeles", seg: "seller" }],
   },
   {
@@ -55,7 +55,42 @@ export const ANSWERS: Answer[] = [
     q: { en: "Does my business need FDA food facility registration?", zh: "我的企业需要 FDA 食品设施注册吗？" },
     a: { en: "Yes if it makes, packs or holds food for US consumption, including facilities abroad. Restaurants and retail food stores are exempt. It's free, filed online, and renewed between October 1 and December 31 of every even-numbered year.",
          zh: "生产、包装或储存供美国消费食品的设施（包括境外设施）需要注册；餐厅和零售食品店豁免。在线免费办理，每逢偶数年 10 月 1 日至 12 月 31 日续期。" },
-    forms: ["fda-ffr"], plan: [{ place: "los-angeles", seg: "warehouse" }],
+    forms: ["fda-ffr"],
+  },
+  /* The renewal year (2026-12-23): every registration falls due on December 31, 2026, and the question after that day is
+     what a missed one means. Read that day on FDA's own pages and in 21 CFR part 1, subpart H and section 1.285. */
+  {
+    slug: "renew-fda-food-facility-registration",
+    q: { en: "How do I renew an FDA food facility registration in 2026?", zh: "2026 年怎么续期 FDA 食品设施注册？" },
+    a: { en: "Between October 1 and December 31, 2026, log in to FDA Industry Systems, choose biennial renewal, pick the registration number, check every section and submit. FDA charges nothing. You need a unique facility identifier, such as a DUNS number, and a facility abroad needs a U.S. agent who agrees to act. A registration not renewed by 11:59 PM on December 31 expires.",
+         zh: "2026 年 10 月 1 日至 12 月 31 日之间，登录 FDA 工业系统，选择两年一次的续期，选中注册号，逐项核对后提交。FDA 不收费。需要唯一设施标识（如邓白氏编码 DUNS），境外设施还须有一位同意担任的美国代理人。12 月 31 日晚 11:59 前没有续期，注册即失效。" },
+    forms: ["fda-ffr"],
+    sources: [
+      { url: "https://www.fda.gov/food/hfp-constituent-updates/fda-reminds-food-facilities-biennial-renewal-requirements", checked: "2026-12-23", name: { en: "FDA: reminder of the 2026 renewal", zh: "FDA：2026 年续期提醒" } },
+      { url: "https://www.fda.gov/food/online-registration-food-facilities/food-facility-registration-user-guide-biennial-registration-renewal", checked: "2026-12-23", name: { en: "FDA: the renewal, step by step", zh: "FDA：续期操作指南" } },
+    ],
+  },
+  {
+    slug: "missed-fda-food-facility-registration-renewal",
+    q: { en: "What happens if I miss the FDA food facility registration renewal?", zh: "错过 FDA 食品设施注册续期会怎样？" },
+    a: { en: "The registration expires, and FDA treats the facility as one that failed to register. It cancels the old registration, so the facility has to register again, which is free and done online. Until a facility abroad has a registration number, its food can be held at the port of entry and can't be delivered to the importer.",
+         zh: "注册失效，FDA 视该设施为未注册，并取消原注册，设施须重新注册，在线办理，不收费。境外设施在取得注册号之前，其食品可能在入境口岸被扣留，不得交付给进口商。" },
+    forms: ["fda-ffr"],
+    sources: [
+      { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-part1-subpartH.pdf", checked: "2026-12-23", name: { en: "21 CFR 1.241: a registration that isn't renewed", zh: "21 CFR 1.241：未续期的注册" } },
+      { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-sec1-285.pdf", checked: "2026-12-23", name: { en: "21 CFR 1.285: food from an unregistered facility", zh: "21 CFR 1.285：未注册设施的食品" } },
+    ],
+  },
+  {
+    slug: "us-agent-for-fda-food-facility",
+    q: { en: "Who can be the U.S. agent for a foreign food facility?", zh: "境外食品设施的 FDA 美国代理人可以由谁担任？" },
+    a: { en: "Anyone who lives or has a place of business in the United States and is physically present there: a person, a company or the importer. A mailbox, an answering machine or an answering service doesn't count. FDA asks the agent to confirm, and the agent has 30 calendar days to agree.",
+         zh: "在美国居住或设有营业场所、并实际身处美国的人都可以担任：个人、公司或进口商均可。信箱、答录机或代接电话服务不算。FDA 会请代理人确认，代理人有 30 个日历日答复。" },
+    forms: ["fda-ffr"],
+    sources: [
+      { url: "https://www.fda.gov/media/85043/download", checked: "2026-12-23", name: { en: "FDA: what a U.S. agent is and does", zh: "FDA：美国代理人的职责" } },
+      { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-part1-subpartH.pdf", checked: "2026-12-23", name: { en: "21 CFR part 1, subpart H: registration of food facilities", zh: "21 CFR 第 1 部分 H 子部分：食品设施注册" } },
+    ],
   },
   {
     slug: "register-cosmetics-with-the-fda",
