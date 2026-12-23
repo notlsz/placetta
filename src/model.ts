@@ -298,7 +298,7 @@ export type Workspace = {
   running: Task[];
   connections: Connection[];
   stores?: Store[];
-  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[]; /** locations a connected app has that are no store yet, waiting on Stores (src/placesFound.ts) */ placesFound?: FoundPlace[]; /** the addresses the owner said aren't stores */ placesNot?: string[] };   // account workspaces only
+  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[]; /** the day each location app was last read (gbp, square...), so it is read again a week on (src/placesOnConnect.ts placesDue) */ placesReadOn?: Record<string, string>; /** locations a connected app has that are no store yet, waiting on Stores (src/placesFound.ts) */ placesFound?: FoundPlace[]; /** the addresses the owner said aren't stores */ placesNot?: string[] };   // account workspaces only
   memories?: Record<string, MemoryBook>;   // each person's memory, by user id
   chats?: Record<string, ChatLine[]>;      // each person's past chats with the agent, by user id, for "search past chats"
   skills?: Skill[];                        // how Placetta gets things done here: learned as it works, or written by you

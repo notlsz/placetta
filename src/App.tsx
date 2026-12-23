@@ -431,7 +431,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
   useEffect(() => {
     if (!cloud || cloud.role === "viewer" || api.PREVIEW) return;
-    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind));
+    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind), nowIso().slice(0, 10));
     const key = due.join(",") + "|" + placesKey;
     if (!due.length || placesReading.current === key) return;
     placesReading.current = key;

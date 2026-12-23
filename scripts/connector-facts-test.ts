@@ -385,6 +385,24 @@ function foundTests(ok: Ok, eq: Eq) {
   eq(placesOnto(old, [flushing], ["square"], at).ws.meta?.placesRead, ["square:" + st.id, "square:"], "and the mark of a store that's gone is dropped");
   const many = { ...empty, stores: Array.from({ length: 260 }, (_, k) => ({ ...st, id: "s" + k, address: `${k + 1} Main St, Austin, TX 78701` })) } as unknown as Workspace;
   eq(placesDue(placesOnto(many, [], ["square"], at).ws, ["square"]), [], "260 stores: read once, not at every load");
+
+  // a location opened after the read (docs/AUTONOMY.md item 97): each app is read again a week on, and what's new waits
+  eq(on.ws.meta?.placesReadOn, { square: "2026-12-21", shopify: "2026-12-21" }, "the day each app was read is kept");
+  eq([placesDue(on.ws, ["square", "shopify"], "2026-12-21"), placesDue(on.ws, ["square", "shopify"], "2026-12-27")], [[], []], "not again the same day, nor six days on");
+  eq(placesDue(on.ws, ["square", "shopify"], "2026-12-28"), ["shopify", "square"], "a week on, each is read again");
+  eq(placesDue({ ...on.ws, meta: { ...on.ws.meta, placesReadOn: { square: "2026-12-26" } } }, ["square", "shopify"], "2026-12-28"), ["shopify"], "each app by its own day");
+  eq([placesDue(old, ["square"], "2026-12-28"), placesDue({ ...old, meta: { placesRead: ["square:", "square:" + st.id] } }, ["square"], "2026-12-28"), placesDue({ ...old, meta: { placesRead: ["square:", "square:" + st.id] } }, ["square"])], [["square"], ["square"], []], "an account read before the day was kept is read once more; with no day given, as before");
+  const tribeca = { source: "Square", name: "Moonleaf Tribeca", address: { line1: "88 Mott St", city: "New York", state: "NY", zip: "10013", country: "US" } };
+  const week = placesOnto(on.ws, [flushing, irvine, tribeca], ["square"], "2026-12-28T09:00:00Z").ws;
+  eq(placesWaiting(week).map(p => p.name), ["Moonleaf Flushing", "Moonleaf Irvine", "月叶南京西路", "Moonleaf Tribeca"], "a fourth location opened since waits on Stores with the rest");
+  eq([week.audit[0].action.en, week.audit[0].detail?.en, week.audit[0].actor, week.audit.length - on.ws.audit.length], ["Found a location you haven't added", "Moonleaf Tribeca (Square)", "agent", 1], "one quiet line in the timeline names it and its app");
+  eq(week.stores, [], "and nothing is added by itself");
+  eq([week.meta?.placesReadOn, placesDue(week, ["square", "shopify"], "2026-12-28")], [{ square: "2026-12-28", shopify: "2026-12-21" }, ["shopify"]], "Square is dated anew; Shopify, read a week ago and not this time, stays due until it answers");
+  const quiet = placesOnto(week, [flushing, irvine, tribeca], ["square"], "2027-01-04T09:00:00Z").ws;
+  eq([quiet.audit.length, placesWaiting(quiet).length], [week.audit.length, 4], "a read that finds nothing new says nothing");
+  eq(placesOnto(notAStore(week, placesWaiting(week)[3]), [flushing, irvine, tribeca], ["square"], "2027-01-04T09:00:00Z").ws.audit.length, week.audit.length, "one the owner said isn't a store is never found again");
+  const two = placesOnto(on.ws, [flushing, irvine, tribeca, { ...tribeca, name: "Moonleaf Soho", address: { ...tribeca.address, line1: "120 Prince St", zip: "10012" } }], ["square"], "2026-12-28T09:00:00Z").ws;
+  eq([two.audit[0].action.en, two.audit[0].action.zh], ["Found 2 locations you haven't added", "找到 2 个尚未添加的地点"], "two found: one line, in English and Chinese");
 }
 
 /* A premises line that holds more than the address (docs/AUTONOMY.md item 96, 2026-12-23). */

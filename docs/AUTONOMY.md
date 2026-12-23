@@ -339,10 +339,9 @@ item in a row on one axis, one focus per screen).
     where empty, redone when the phone changes on the store's page, offered as "Use the store's record" where the line
     names another place, and at signup. A person's name, a legal description, a contact or an email leaves it to a
     person. Remainder, now item 111.)
-97. A location opened after the read: each app is read once, and again only when a store is added, so a fourth Square
-    location made next spring waits until someone asks. Read the connected apps' locations again once a week with the
-    team read (monitor team.ts, integrations team_read is the pattern: owner-connected only), put what's new on Stores
-    through withFound (src/placesFound.ts), and say it in one quiet line in the timeline.
+97. (Done 2026-12-23 09:00 UTC for the app's own load: each location app is read again a week after its last read
+    (src/placesOnConnect.ts placesDue, meta.placesReadOn), what was opened there since waits on Stores through withFound
+    with one quiet line in the timeline naming it and its app; the read with nobody in the app is item 113.)
 98. A location the app marks closed: Square's Location has a status and Google's openInfo says a place closed for good,
     and neither is read (supabase/functions/integrations/places.ts), so a closed shop is a row to answer Not a store. Read
     each field on its own docs that day, leave out what the app says is closed, and when a store Placetta tracks is
@@ -400,6 +399,14 @@ item in a row on one axis, one focus per screen).
 112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
     (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
     hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
+113. The week's location read with nobody in the app: item 97's read runs when someone opens Placetta, so a business
+    whose owner doesn't open it for a month learns of a new location only then. Run it from the monitor with the team
+    read (monitor team.ts teamDue, routine_runs "places"), through an integrations action that reads only an account an
+    owner connected (access.ts mayReadUnattended), saved with saveOnto as agent-run's team does, and the Update quiet.
+114. A location's phone or hours changed in the app after the first read: the weekly read (item 97) now sees it, and
+    placeFills fills only what's empty, so a changed number waits on the store's page. Where the store's value came from
+    that same app (phoneFrom/hoursFrom) and no person typed it, follow the app as contactSet does, with the line in the
+    timeline, so a number the owner changed in Square isn't a question on Placetta too.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -556,6 +563,19 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-23 09:00 UTC (Dec 23 4am, Eastern), autonomy builder: a location opened after the first read is found by
+  itself (item 97; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on
+  the founder, a key or a page that opens). Before, Square, Clover, Shopify, Toast and Google Business Profile were read
+  for locations once per store, so a fourth location opened later was found only when someone asked Odelia (1 ask, the
+  address typed or connected_locations called). Now each app is read again a week after its own last read when the app
+  is opened (the day kept per app; one that didn't answer stays due), a location new there waits on Stores with It's
+  open, Opening soon and Not a store, and one line in the timeline names it and its app, in English and Chinese (0
+  asks); a read that finds nothing new says nothing, one the owner said isn't a store is never found again, nothing is
+  added by itself. Tests: 13 in connector-facts-test.ts (4 fail without the change, the run then stops). No screen
+  changed (Stores already shows the rows), so no fit-check. No agency fact stated. No lesson: nothing was wrong. Score
+  9: the same weekly re-sync Sierra's and Decagon's connectors run, but it waits for the app to be opened; the
+  unattended read from the monitor is item 113, added with item 114.
 
 - 2026-12-23 05:00 UTC (Dec 23 12am, Eastern), autonomy builder: a premises line that holds more than the address is
   filled from the record (item 96; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a page that opens).
