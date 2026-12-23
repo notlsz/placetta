@@ -14674,3 +14674,43 @@ announcements, not on the page that published it.
 Rule: for a rule that isn't in force yet, or that a court is hearing, look for what the agency has said since, in the same
 sitting and again right before the push. Say "plans" for what isn't published, name both documents, and put the day to
 re-read it in the growth queue.
+## 2026-12-23: a plan with one step read from a government's page said when the shop would open
+What was wrong: the day plans abroad gained steps told from a government's own page (Iceland's company registration,
+South Korea's), Home in those two countries said "Opening around" a date. The date was counted from the plan's other
+three steps, which nobody has read: the rule that keeps a date off such a plan asked whether every step abstains, and a
+told step doesn't. The nightly walk caught it in a browser (`npm run test:abroad`, 6 of 38), and its own drawer check
+was a day behind too: it called the link to the government's page, opened at the sentence, a claim.
+Why: a new kind of row was added to the plan and each place that asks "is anything here confirmed?" had its own way of
+asking. The walk's cases were named for what the registry held on the day they were written.
+Rule: a told step says what a page says; it is not a form Placetta holds, and no date is counted from it or beside it
+(`workspaceEstimate`). When a row gains a new kind, every reader of the old kinds is read again, and the browser walk
+of that place is run before the push, not the night after. In a plan with nothing confirmed, the only outside link is
+a page read for that country, opened at its sentence.
+The same day, a second place: the fix above stopped the date on the screens (`workspaceEstimate`), and the plan made
+at sign-up still carried it (`projectedOpen`, src/plan/preview.ts, asking "does some step not abstain?"), from where
+the store, Odelia's own context, her quote and the report read it: she could still have said January 29. It is empty
+at its source now. Rule, added: fix a value where it is made, then where it is shown; grep every reader of the field.
+
+## 2026-12-23: four in ten of the researcher's looks opened no page, and the run said only "unreadable"
+What was wrong: of 24 dry looks at big countries (France, Germany, Japan, Colombia and six more among them), ten read no page
+at all. Each had paid 3.4 cents for a search first. The search named eight addresses, often three from one site; that site
+refused or asked for a person, and the look was over, though the same search had been shown other offices' pages. The run
+kept one word, "unreadable", so nothing said which door had been shut.
+Why: the first pages were listed for the small countries a person had read by hand, and the big ones had none. Failure was
+counted and never described.
+Rule: a job that finds nothing writes down what it tried and what each place answered (`world_runs.note`). What has been paid
+for is used up before the job gives in: every official page a search was shown, not only the ones a model chose to name. An
+office that is known and opens goes on the list first (`starts.json`, 210 countries, each page opened before it was listed),
+because reading it costs half a cent and searching for it costs four.
+
+## 2026-12-23: the landing's new pictures were live and some visitors still saw the old ones
+What was wrong: the four product pictures were retaken as close-ups under the same file names. Fourteen hours after the
+deploy, Cloudflare still handed out the old "Today's one thing" (the whole app, too small to read) and the old Chinese report
+in the new frames made for the close-ups. The deploy, CI and a look at the page that morning had all been fine. Found by
+opening the live page again before reporting it done, and comparing each picture's bytes with the repo's.
+Why: a picture's bytes changed and its address didn't, which the lesson of 2026-12-20 already forbids. That lesson was
+marked "no check can tell", so nothing stopped it from happening again three days later.
+Rule: the build names every picture by its bytes (`?v=`, `scripts/fast-site.mjs` `picturesNamed`), wherever a page or a
+sheet names one: src, srcset, preload, poster, a style. A picture changed in place is then a new address for everybody at
+once. One named only by a script (`site/landing.js`, the app) still gets a new file name. A lesson marked "neither" is asked
+once more whether the build could make the mistake impossible, not only whether a test could see it.

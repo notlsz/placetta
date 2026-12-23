@@ -347,14 +347,17 @@ item in a row on one axis, one focus per screen).
     tracks at that address says so on its page, "Google Business Profile says this location closed. Its renewals may not
     be needed.", with Still open (that app never raises it again) and Remove it (remove_store's own confirmation card,
     opened at once); one quiet line in the timeline, never closed alone (src/placesClosed.ts). Remainder: items 115 to 117.)
-99. An open store's licenses: It's open adds the store with no license on file, and its page asks for each. When the
-    store is open, look in Documents and the connected drive and mailbox for its licenses by its address (the inbox
-    sweep's own read, integrations inbox_docs.ts) and put each on the store with its expiry, saying what wasn't found.
-100. Seats said later reach the forms too: a copied store's count fills every open line that asks for seats
-    (src/replicate.ts seatsLine), but a count typed on a store's page (seatsSet), given to update_store or add_store, or
-    read off a floor plan only decides the permit; "Number of seats" on that store's health permit is still typed. Give
-    seats the same carry as phone and hours (contactSet, src/storeContact.ts): empty lines, and lines holding the old
-    count Placetta put there, never one someone typed or a filed form.
+99. An open store's licenses: It's open adds the store with no license on file. Looking in Documents, the drive and the
+    mailbox for its licenses by its address needs each file's own words (its premises and its expiry), and nothing reads
+    a stored file's text yet: Documents keeps a name and a kind ("license" from the inbox sweep), no address and no
+    date, so a license can't be tied to one of several stores or dated. It waits on item 38 (the document reader that
+    reads the printed expiry); build both together (2026-12-23 17:00 UTC run: read, not built).
+100. (Done 2026-12-23 17:00 UTC: a store's count, typed on its page (seatsSet), given to update_store or add_store for a
+    store already there, or on file as the Seats fact with one store, goes on every open line of that store's own
+    applications that asks for seats alone, "From Stores": an empty one, or one holding the old count Placetta wrote
+    (from Stores or a copy's own form); a corrected count follows, a cleared one empties it; a form prepared later takes
+    it (prepare_application); a line someone typed, "Seats and hours", the tables outside, another store's form and
+    anything ready, filed or approved are never touched (src/plan/seatsLines.ts). Remainder: item 118.)
 101. A copy that starts from the original's words: "120-seat restaurant" as what the business does puts New York City's
     place of assembly permit in every copy's plan there until that location's own count is given, and a lower count given
     after it opens leaves the step in. When the step came from the copied words alone and the store's own count is under
@@ -417,6 +420,13 @@ item in a row on one axis, one focus per screen).
     `closed` list (supabase/functions/integrations/places.ts).
 117. The closed mark with nobody in the app: item 113's unattended weekly read should carry `closed` through closedOnto as
     the app's own load does, so a store closed in Square is marked even when nobody opens Placetta that week.
+118. Seats read off a floor plan with several stores: review_documents saves "Seats" as a business fact, which counts
+    only for a one-store business (seatsFact), so a floor plan of the second store decides nothing and fills no form.
+    Put a floor plan's count on the store the plan is for (the document's app or store, or the address printed on it)
+    through seatsSet, never on a store it doesn't name.
+119. Square footage the same way: "Square footage" on a store's health and building forms is filled for a copied store
+    (replicate's sqft) but not from a count typed later or a floor plan's area. Keep it on the store (as seats) and carry
+    it to empty lines and to the old value Placetta wrote, through the same rule (src/plan/seatsLines.ts).
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -574,6 +584,21 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-23 17:00 UTC (Dec 23 noon, Eastern), autonomy builder: seats said later reach the forms (item 100; no open
+  owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a
+  page that opens; item 99 read and not built: nothing reads a stored file's premises or expiry yet, so it waits on item
+  38 and is noted there). Before, a store's count typed on its page, given to update_store or add_store, or on file as
+  the Seats fact only decided the place of assembly permit: each open form of that store asking "Number of seats" was one
+  more line to type (1 typed line a form), and a count corrected later left the old one on the form. Now the count goes
+  on every empty seats line of that store's own open applications, From Stores, follows a correction, empties on a
+  clear, and fills a form prepared later (0 typed lines); a line someone typed, "Seats and hours", the tables outside,
+  another store's form and anything ready, filed or approved are never touched, and she says which forms took it
+  (src/plan/seatsLines.ts; replicate's line rule moved there unchanged). Tests: 15 in test:plan (the carry, the
+  correction, the clear, typed and copied lines, every closed status, another store, a later form, the one-store Seats
+  fact; all fail without the change) and 2 in test:agent (update_store 90, then 60). No screen's layout changed (the
+  store page only says one more sentence), so no screenshots. Score 9.5: Harvey and Legora carry a matter's fact once into
+  every draft that asks it, and so does this; it reaches 10 when a floor plan of the second store counts too (item 118).
+  Next: items 118 and 119, then 101 to 117.
 - 2026-12-23 13:00 UTC (Dec 23 8am, Eastern), autonomy builder: a store its own app says closed is raised on its page
   (item 98; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the
   founder, a key or a page that opens). Before, Square's inactive and Shopify's deactivated locations were dropped with

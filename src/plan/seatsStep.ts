@@ -12,6 +12,7 @@ import type { Application, Store, Workspace } from "../model";
 import { formById, placesOf, segmentOf } from "../forms/registry";
 import { atHome, eventStall, fromForm, mobileFood } from "./preview";
 import { ASSEMBLY_AT, seatsFact } from "./seats";
+import { seatsCarry, seatsOnFile, type SeatsLine } from "./seatsLines";
 
 const SEATS_LABEL = /^(number of )?seats$/i;
 
@@ -94,14 +95,17 @@ export function seatsApplied(w: Workspace, today: string): { ws: Workspace; adde
  *  floor plan Odelia read) showed nowhere, so an owner with several stores could neither see nor correct what decides
  *  the permit without asking Odelia. undefined clears the count; anything but a whole number from 1 to 99,999 changes
  *  nothing (ok: false). A lower count never removes a step already in the plan: the owner declines it, as any step. */
-export function seatsSet(w: Workspace, storeId: string, n: number | undefined, today: string): { ws: Workspace; added: SeatsAdded[]; ok: boolean } {
+export function seatsSet(w: Workspace, storeId: string, n: number | undefined, today: string, carry = true): { ws: Workspace; added: SeatsAdded[]; ok: boolean; lines: SeatsLine[] } {
   const s = (w.stores ?? []).find(x => x.id === storeId);
   const valid = n === undefined || (Number.isInteger(n) && n > 0 && n < 100000);
-  if (!s || !valid || s.seats === n) return { ws: w, added: [], ok: !!s && valid };
+  if (!s || !valid || s.seats === n) return { ws: w, added: [], ok: !!s && valid, lines: [] };
   const { seats: _old, ...rest } = s;
   const next: Store = n === undefined ? rest : { ...rest, seats: n };
   const saved = audit("you", n === undefined ? B("Cleared how many it holds", "清除容纳人数") : B("Set how many it holds", "设定容纳人数"), s.name,
     n === undefined ? B("No count on file", "未登记人数") : B(`${n} people`, `${n} 人`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === storeId ? next : x)) });
-  const r = seatsApplied(saved, today);
-  return { ws: r.ws, added: r.added, ok: true };
+  // the count on the store's own open forms too (item 100): empty lines, and the old count Placetta wrote; the copy's own
+  // form (src/replicate.ts setLocationFacts) fills its lines itself, so it passes carry false
+  const c = carry ? seatsCarry(saved, storeId, s.seats ?? seatsOnFile(w, s)) : { ws: saved, lines: [] };
+  const r = seatsApplied(c.ws, today);
+  return { ws: r.ws, added: r.added, ok: true, lines: c.lines };
 }

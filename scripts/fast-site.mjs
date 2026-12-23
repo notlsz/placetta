@@ -11,7 +11,10 @@ import postcss from "postcss";
  *       landing.css right after that screen. A stylesheet there holds back only what follows it, so the first screen
  *       paints at once and nothing below it is ever seen undressed. The page's own <style> follows it, in the order it
  *       had, so the cascade ends the same.
- *    3. Every script and stylesheet a page names carries its content's hash (?v=), so vercel.json can keep it for good.
+ *    3. Every script and stylesheet a page names carries its content's hash (?v=), so vercel.json can keep it for good. So
+ *       does every picture a page or a sheet names (site/img, logos, media): the edge keeps a picture for a day and serves
+ *       it stale for a week, so one changed in place is asked for at a new address and nobody is shown the old one
+ *       (docs/LESSONS.md, 2026-12-20 and 2026-12-23). A picture named only by a script is not: it still gets a new name.
  *    4. A photo with an AVIF copy beside it (a third to a fifth of the JPEG) is offered as that copy; the one a page opens
  *       with is asked for from the head.
  *    5. The page a visitor points at is built ahead, whole, in the background (speculation rules, "prerender"), so the
@@ -61,11 +64,33 @@ export function firstScreen(css, names) {
 /** Addresses inside a sheet are relative to the sheet; inside a page they'd be relative to the page. */
 const absolute = (css, sheet) => css.replace(/url\(\s*(['"]?)(?!data:|https?:|\/|#)([^'")]+)\1\s*\)/g, (_, q, u) => `url(${q}${posix.join(posix.dirname(sheet), u)}${q})`);
 
+const PICTURE = /^\/(?:img|logos|media)\/[^?#]+\.(?:webp|avif|png|jpe?g|svg|gif)$/i;
+/** A piece of page or a sheet with every picture it names asked for by `name(address)`, which answers with the address to
+ *  use, or null to leave it as it stands. Scripts are left alone: what they hold is data. */
+export function picturesNamed(text, name) {
+  const one = (u) => name(u.trim()) ?? u, set = (v) => v.split(",").map((x) => x.replace(/^(\s*)(\S+)/, (_, sp, u) => sp + one(u))).join(",");
+  const kept = [], t = text.replace(/<script\b[\s\S]*?<\/script>/gi, (m) => { kept.push(m); return `\u0000${kept.length - 1}\u0000`; });
+  return t.replace(/<(?:img|source|image|link|video|input)\b[^>]*>/gi, (tag) => tag.replace(/(\s(?:src|href|poster)=")([^"]+)(")/gi, (_, a, u, z) => a + one(u) + z).replace(/(\s(?:image)?srcset=")([^"]+)(")/gi, (_, a, v, z) => a + set(v) + z))
+    .replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g, (m, q, u) => { const to = name(u.trim()); return to ? `url(${q}${to}${q})` : m; })
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => kept[i]);
+}
+
 export function fastSite(root) {
   const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => { const p = join(dir, d.name); return d.isDirectory() ? (p === join(root, "app") || p === join(root, "trip") ? [] : walk(p)) : p.endsWith(".html") ? [p] : []; });
   const files = new Map(), guides = join(root, "guides") + "/", stats = { pages: 0, inlined: 0, split: 0, first: 0 };
   const load = (abs) => { if (!files.has(abs)) { const f = join(root, abs); files.set(abs, existsSync(f) && statSync(f).isFile() ? readFileSync(f, "utf8") : null); } return files.get(abs); };
   const hash = new Map(), versioned = (abs) => { if (!hash.has(abs)) { const c = load(abs); hash.set(abs, c === null ? "" : createHash("sha256").update(c).digest("hex").slice(0, 10)); } return hash.get(abs) ? `${abs}?v=${hash.get(abs)}` : abs; };
+  // a picture's address with its bytes' hash; null for what isn't one of the site's own pictures, or isn't there
+  const bytes = new Map(), picture = (at) => (u) => {
+    if (/^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(u)) return null;
+    const abs = at(u.replace(/\?v=[\w.]*$/, "")); if (!abs || !PICTURE.test(abs)) return null;
+    if (!bytes.has(abs)) { let f = join(root, abs); try { f = join(root, decodeURI(abs)); } catch { /* as written */ } bytes.set(abs, existsSync(f) && statSync(f).isFile() ? createHash("sha256").update(readFileSync(f)).digest("hex").slice(0, 10) : ""); }
+    return bytes.get(abs) ? `${abs}?v=${bytes.get(abs)}` : null;
+  };
+  for (const d of readdirSync(root, { withFileTypes: true })) if (d.isFile() && d.name.endsWith(".css")) {
+    const css = load("/" + d.name), named = picturesNamed(css, picture((u) => (u.startsWith("/") ? u : "/" + posix.join("", u))));
+    if (named !== css) { files.set("/" + d.name, named); writeFileSync(join(root, d.name), named); }
+  }
   const shell = join(root, "app", "index.html"), ahead = existsSync(shell) ? [...readFileSync(shell, "utf8").matchAll(/(?:src|href)="(\/app\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]) : [];
   if (ahead.length) { files.set("/warm.js", warm(ahead)); writeFileSync(join(root, "warm.js"), warm(ahead)); }
   if (existsSync(shell)) writeFileSync(shell, appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
@@ -80,7 +105,7 @@ export function fastSite(root) {
       const big = sheets.find((s) => s.abs === "/landing.css");
       if (big) html = splitLanding(html, big.tag, `<link rel="stylesheet" href="${versioned(big.abs)}" fetchpriority="low">`, load(big.abs), stats);
     }
-    html = photos(html, (abs) => load(abs) !== null);
+    html = picturesNamed(photos(html, (abs) => load(abs) !== null), picture(at));
     // what's left is asked for by its content's name
     html = html.replace(/(<(?:script|link)\b[^>]*\b(?:src|href)=")([^"]+\.(?:js|css)(?:\?v=[\w.]*)?)(")/gi, (m, a, href, z) => { const abs = at(href); return !abs || abs.startsWith("/js/inline/") || load(abs) === null ? m : a + versioned(abs) + z; });
     if (file.startsWith(join(root, "email") + "/")) { /* a message, not a page */ } else if (html.includes('<script type="speculationrules">')) html = html.replace(/<script type="speculationrules">[\s\S]*?<\/script>/, () => AHEAD); else html = html.replace("</head>", () => AHEAD + "</head>");

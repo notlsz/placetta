@@ -387,6 +387,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (16:48 UTC): Home in Iceland and South Korea said when the shop would open, from steps
+  nobody had read; it says no date now. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage
+  check held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself,
+  6.2 h); its two checks were run here. "Nightly flow walk failing" (#281) was open with tonight's walk (15:42 UTC, on
+  69b20f177): the snow's 18 findings, fixed by the 12:48 run, and `npm run test:abroad` at 32 of 38, Iceland and South
+  Korea at every width. Cause: since this morning a plan abroad may hold a step told from the government's own page
+  (src/world/facts.json: both countries' company registration). The rule that keeps an opening date off a plan with
+  nothing confirmed asked whether every step abstains; a told step doesn't, so Home said "Opening around" a date
+  counted from the three steps beside it. `workspaceEstimate` now gives no date to a plan of told and unread steps
+  (a property over every country the registry doesn't hold; a lesson with its row). The walk's other complaint was
+  the walk's: it called the link to the page read, opened at its sentence, a claim. It now allows that link and no
+  other in such a plan. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38, `test:qa:sample` 0
+  findings over 17 flows and 1,676 screens (the Settings sweep the last run saw once did not recur). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: 2,456 sources already carry today's
+  date. Not widened: today's widening was done. #281 and its sentinel (#282) close on the walk's next pass.
 - 2026-12-23, the fixing task (12:48 UTC): tonight's walk would have gone red on Home's new snow; the walk's server
   serves it now. Nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue; the sweep and
   its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main (74035f65). 4 of 14
@@ -403,7 +418,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and Chinese, has none, and the first walk had none; this machine is slower than the step's 220 ms allows with
   four browsers at once. If the nightly walk reports it, the wait is the thing to look at. The walk: every Step 1
   suite, `test:registry` and `test:accuracy` passed. No re-read this run: the last one finished four hours earlier,
-  on the same day by the reader's clock. Not widened: today's widening was done.
+  on the same day by the reader's clock. Not widened: today's widening was done. This run was still checking its
+  push when tonight's walk stopped on Iceland and South Korea; it found the same cause as the 16:48 run, which
+  pushed first, and kept only what that fix left: the plan made at sign-up still carried the date (`projectedOpen`,
+  src/plan/preview.ts), which the store, Odelia's context, her quote and the report read. Empty at its source now
+  (`npm run test:sectors` holds it, failing on main before). On this machine a push took five tries: `test:site-links`
+  failed twice inside the whole run ("/guides/zh/#compare ... opened -13,313px from the part", 375px) and passed
+  alone and on CI each time; its 700 ms wait after load is the thing to look at if CI ever reports it.
 - 2026-12-23, the fixing task (08:48 UTC): Maryland's LLC form is the agency's new revision; CI was red on main and
   another session fixed it first. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check
   held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself, 6.2
