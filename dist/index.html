@@ -28,6 +28,9 @@
 </header>
 <main>
   <section class="pad" id="call"><div class="in"><h2>These three are free. Call one today.</h2><div id="sheet"></div></div></section>
+  <section class="pad" id="rest" style="padding-top:0"><div class="in"><h2 id="resth"></h2><p class="lead" id="restp"></p>
+    <table class="rest"><thead><tr><th>Days</th><th>Job</th><th class="hide-s">Where</th><th>Your fee</th><th class="hide-s">Company</th></tr></thead><tbody id="restb"></tbody></table>
+    <p class="after"><a class="btn buy" href="#price">See who they are for $99 a month</a></p></div></section>
   <section class="price" id="price"><div class="in pad"><div class="row">
     <span class="plates" role="img" aria-label="$99"><span class="plate" aria-hidden="true"><i>$</i></span><span class="plate" aria-hidden="true"><i>9</i></span><span class="plate" aria-hidden="true"><i>9</i></span></span>
     <div><h2>a month. One placement pays for about <span data-n="years">30</span> years of it.</h2>
@@ -60,10 +63,13 @@ const PAY="https://buy.stripe.com/bJe7sN9XcgoA5c7fuM0x200"; // the Stripe paymen
   const pick=r=>{cur=r;$("#sheet").replaceChildren(call(r,c,{name:keep.get("name",""),firm:keep.get("firm","")},a));$$("#signs .hang").forEach(b=>$(".sign",b).setAttribute("aria-pressed",b.dataset.id===r.id))};
   const draw=first=>{const me=++run;if(!D.combo[d][a])a="us";$("#area").innerHTML=opts(PLACES,a,k=>D.combo[d][k]);keep.set("d",d);keep.set("a",a);keep.set("c",c);keep.set("k",k);
     if(!at())k="";$("#fieldbox").hidden=!Object.keys(D.at).some(x=>had&&x.startsWith(d+"|"+a+"|"));$("#field").innerHTML='<option value="">in any industry</option>'+opts(FIELDS,k,x=>D.at[d+"|"+a+"|"+x]);
-    const[m,f,ix]=at()||D.combo[d][a],R=(first&&see?see[3]:ix).map(i=>P[i]),box=$("#signs");box.innerHTML=R.map(r=>sign(r,c)).join("");box.scrollLeft=0;
+    const[m,f,ix,px,nw]=at()||D.combo[d][a],R=(first&&see?see[3]:ix).map(i=>P[i]),box=$("#signs");box.innerHTML=R.map(r=>sign(r,c)).join("");box.scrollLeft=0;
     $$(".hang",box).forEach((b,i)=>{turn(b);live(b,R[i]);$(".sign",b).addEventListener("click",()=>{pick(R[i]);if(innerWidth<941||$("#call").getBoundingClientRect().top>innerHeight*.72)$("#call").scrollIntoView()})});
     $("#sum").textContent=`${m.toLocaleString("en-US")} ${k?FIELDS[k].slice(3).replace("chips","chip")+" ":""}jobs like these are stuck ${PLACES[a]} right now. Filling the ones that post their pay would earn you ${big(f*c/20)}.`;
-    $("#all").textContent=`Get all ${m.toLocaleString("en-US")} for $99 a month`;pick(R[0]);snug()};
+    $("#all").textContent=`Get all ${m.toLocaleString("en-US")} for $99 a month`;
+    $("#resth").textContent=`${(m-3).toLocaleString("en-US")} more on your desk`;$("#restp").textContent=(nw>2?`${nw} of them passed 45 days this week. `:"")+"Here’s what comes next.";
+    const shown=new Set(R.map(r=>r.ts+r.f)),rest=px.map(i=>D.pre[i]).filter(x=>!shown.has(x[0]+x[3])).slice(0,8);
+    $("#restb").innerHTML=rest.map(([ts,p,pa,fd,lo,hi],j)=>{const r={f:fd,lo,hi,p,pa};return`<tr><td class="n">${days(fd)}</td><td>${esc(ts)}</td><td class="hide-s">${esc(town(r,a))}</td><td>${usd(Math.round(mid(r)*c/100/100)*100)}</td><td class="hide-s"><span class="cover" style="width:${[74,96,62,110,84,70,102,90][j]}px" role="img" aria-label="Shown to subscribers"></span></td></tr>`}).join("");$("#rest").hidden=rest.length<4;pick(R[0]);snug()};
   $("#desk").onchange=e=>{d=e.target.value;draw()};$("#area").onchange=e=>{a=e.target.value;draw()};$("#cut").onchange=e=>{c=+e.target.value;draw()};$("#field").onchange=e=>{k=e.target.value;draw()};draw(true);
   $$(".buy").forEach(b=>{if(PAY){b.href=PAY+(PAY.includes("?")?"&":"?")+"client_reference_id="+d+"_"+a;const now=()=>b.href=PAY+(PAY.includes("?")?"&":"?")+"client_reference_id="+d+"_"+a+(k?"_"+k:"");["pointerdown","focus","touchstart"].forEach(x=>b.addEventListener(x,now,{passive:true}));now()}else if(b.closest(".price"))b.addEventListener("click",e=>{e.preventDefault();toast("Checkout opens the moment this goes live")})});
   const wall=$(".wall"),fit=()=>{const s=$("#signs").getBoundingClientRect(),w=wall.getBoundingClientRect();wall.style.setProperty("--dado-h",Math.round(w.bottom-s.top-s.height*.46)+"px")};fit();new ResizeObserver(fit).observe(wall);

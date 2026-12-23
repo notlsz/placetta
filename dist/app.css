@@ -73,6 +73,11 @@ button,select,input{font:inherit;color:inherit}
 .note .btn{margin-top:24px}
 .why{display:grid;gap:26px;max-width:940px;margin-top:clamp(26px,3vw,40px);font-size:clamp(21px,2.300vw,27px);line-height:1.42}
 
+.lead{margin-top:14px;font-size:clamp(18px,1.7vw,21px)}
+.cover{display:inline-block;height:20px;border-radius:5px;background:var(--safe);vertical-align:middle}
+.rest td{padding-block:9px}
+.after{margin-top:28px}
+
 /* price */
 .price{background:var(--safe);color:#fff}
 .price .row{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
