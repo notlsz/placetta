@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Red Page: find your luckiest day of 2027</title>
+<meta name="description" content="Chinese calendars print the lucky days in red. Type your birthday to find yours in 2027, or pick the right day to open a shop, get married or move in.">
+<meta name="theme-color" content="#c3efd2">
+<meta property="og:type" content="website"><meta property="og:title" content="What’s your luckiest day of 2027?"><meta property="og:description" content="Type your birthday. The Chinese almanac does the rest."><meta property="og:image" content="https://redpage.placetta.pages.dev/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="f/dela.woff2?v=8a73dd37" as="font" type="font/woff2" crossorigin><link rel="preload" href="f/anek.woff2?v=9c874e54" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero" id="top">
+  <div class="flood" id="flood"></div>
+  <div class="bar">
+    <a class="brand" href="./">Red Page <span lang="zh">红页</span></a>
+    <div class="langs" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="zh" lang="zh-Hans">简</button><button data-l="hant" lang="zh-Hant">繁</button></div>
+  </div>
+  <div class="row" id="row">
+    <div class="say">
+      <div id="ask">
+        <h1 data-t="h1">Some days are printed in red.</h1>
+        <p class="sub" data-t="sub">Chinese calendars mark the lucky ones. Type your birthday to find yours in 2027.</p>
+        <form id="born" novalidate>
+          <div class="date" data-date></div>
+          <p class="err" id="bornErr" role="alert"></p>
+          <button class="btn" type="submit" data-t="find">Find my red page</button>
+          <p class="fine" data-t="stays">Your birthday stays on this device.</p>
+        </form>
+        <a class="link jump" href="#big" data-t="orBig">Or pick a date for a shop, a wedding or a move</a>
+      </div>
+      <div id="found" hidden aria-live="polite">
+        <h1 id="foundH" tabindex="-1"></h1>
+        <div class="why" id="foundWhy"></div>
+        <p class="hours" id="foundHours"></p>
+        <div class="acts"><button class="btn" id="share" data-t="share">Share my page</button><button class="btn two" id="save" data-t="save">Save the picture</button></div>
+        <button class="link" id="again" data-t="again">Try another birthday</button>
+      </div>
+    </div>
+    <div class="cal" id="cal" aria-hidden="true"><div class="board"><i></i><i></i></div><div class="stack"></div><canvas id="leaf" width="1000" height="1400"></canvas></div>
+  </div>
+</header>
+
+<main id="shop">
+  <section class="year" id="year">
+    <div class="wrap">
+      <h2 id="yearH" data-t="yearH0">A year of red pages.</h2>
+      <p class="sub" id="yearP" data-t="yearP0">Every good day of your 2027 in your phone’s calendar, with what each one is good for, and the days to sit out.</p>
+      <div class="ribbon" id="ribbon" aria-hidden="true"></div>
+      <div class="buy"><button class="btn" data-buy="year"><span data-t="yearB">Open my whole year</span><b>$18</b></button><p class="fine" data-t="yearS">One payment. Add your whole family.</p></div>
+    </div>
+  </section>
+
+  <section class="big" id="big">
+    <div class="wrap two-col">
+      <div class="lead"><h2 data-t="bigH">Pick the day for something big.</h2><p class="sub" data-t="bigP">Date masters often charge $98 or more. Red Page checks every day against everyone’s birthday while you watch.</p></div>
+      <div class="sheet" id="tool"></div>
+    </div>
+  </section>
+
+  <section class="get" id="get">
+    <div class="wrap"><h2 data-t="getH">What you get</h2><div class="three" id="three"></div></div>
+  </section>
+
+  <section class="faq" id="faq">
+    <div class="wrap two-col"><h2 data-t="faqH">Fair questions</h2><div id="qs"></div></div>
+  </section>
+</main>
+
+<main id="yours" hidden></main>
+
+<footer><div class="wrap foot"><span class="brand">Red Page <span lang="zh">红页</span></span><nav><a href="terms.html" data-t="terms">Terms</a><a href="privacy.html" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></nav><p class="fine" data-t="stripe">You pay on Stripe’s page, which shows the name Faramir. Your card statement will start with JIMMY L.</p></div></footer>
+<div class="over" id="over" hidden role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>window.RP={"year":"https://buy.stripe.com/6oUdRb3yOc8kgUP3M40x201","date":"https://buy.stripe.com/28EdRb7P47S46gb5Uc0x202"}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
