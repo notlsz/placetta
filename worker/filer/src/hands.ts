@@ -15,6 +15,29 @@ async function docOf(loc: Locator): Promise<Page | Frame> {
   return (await h?.ownerFrame().catch(() => null)) ?? loc.page();
 }
 
+/** The caret in the box at this point of the window (parts of its width and height), as a click there would put it. Only a
+ *  box: a button, a link or a tick there is left alone. */
+export async function focusAt(page: Page, x: number, y: number): Promise<boolean> {
+  if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return false;
+  return await page.evaluate(([fx, fy]) => {
+    let el = document.elementFromPoint(fx * innerWidth, fy * innerHeight);
+    while (el?.shadowRoot) { const in_ = el.shadowRoot.elementFromPoint(fx * innerWidth, fy * innerHeight); if (!in_ || in_ === el) break; el = in_; }
+    const named = el?.closest("label") as HTMLLabelElement | null;
+    const box = (named?.control ?? el?.closest("input, select, textarea, [contenteditable='true']")) as HTMLElement | null;
+    if (!box || /^(submit|button|image|reset|file|checkbox|radio|hidden)$/.test((box as HTMLInputElement).type ?? "")) return false;
+    box.focus({ preventScroll: true });
+    return true;
+  }, [x, y] as const).catch(() => false);
+}
+
+/** Where a control is in the window, for her cursor in the live view: its left third, as a person's pointer would sit. */
+export async function whereOn(page: Page, loc: Locator): Promise<{ x: number; y: number } | null> {
+  const box = await loc.boundingBox({ timeout: 500 }).catch(() => null), v = page.viewportSize() ?? { width: 1280, height: 900 };
+  if (!box) return null;
+  const x = (box.x + Math.min(box.width / 2, 40)) / v.width, y = (box.y + box.height * 0.6) / v.height;
+  return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
+}
+
 /** Until the page has finished answering what was just done: nothing on it changed for a moment, or time's up. A page that
  *  does nothing costs that moment, not a fixed wait. */
 export async function quiet(at: Page | Frame, still = 90, most = 900): Promise<void> {

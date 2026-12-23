@@ -1714,7 +1714,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       cancelFiling: async id => { if (!ownerOk()) return; try { await api.cancelFiling(id); await refresh(); } catch (e) { fail(e); } },
       stopFiling: id => takeBack(id, "stop"),
       // Odelia's browser (src/OdeliaBrowser.tsx) opens with it and says where it stands, so no toast repeats it
-      takeControl: async id => { try { await api.takeControl(cloud.wsId, id); await refresh(); } catch (e) { fail(e); } },
+      takeControl: async (id, at) => { try { await api.takeControl(cloud.wsId, id, at); await refresh(); } catch (e) { fail(e); } },
       // the undo window (src/hold.ts, supabase/functions/file): Undo while it's held, or Send now
       undoFiling: id => takeBack(id, "undo"),
       sendFilingNow: async id => { if (!ownerOk()) return; try { await api.sendFilingNow(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的，现在发送。" : "Sending it now."); } catch (e) { fail(e); } },

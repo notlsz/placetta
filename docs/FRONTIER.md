@@ -120,3 +120,12 @@ The scores are on local forms with a stand-in model that reads only what she rea
 
 Measured 2026-12-23 on 200 forms neither version had seen (GYM_SEED=70000): the version before filed 79 exactly and 9 wrong; this
 one filed 200 exactly and none wrong, in 3.1 s each with the stand-in model.
+
+## Whose hands are on the page (2026-12-23)
+
+| Who | What they do | Odelia |
+| --- | --- | --- |
+| Muse | A tab joined to a lit frame, "Click to take control" under the pointer | The same in navy; the press isn't lost: the box you pressed has the caret |
+| Claude's browser | A colored frame, and a cursor labelled with what it is doing | Her cursor says it ("Typing Legal name"), and so does her tab |
+| Skydive | Sees the screen as live video | You see hers live while she works (live.ts, to watch; private lines covered) |
+| None of them, that was found | | What you change by hand is named back to you and never written over |

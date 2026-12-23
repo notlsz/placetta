@@ -666,7 +666,7 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         const steps = (f.preview_steps ?? []) as Step[], base = Date.now();
         f.preview_rest = steps.filter(x => x.at > now()).map(x => ({ ...x, wait: Date.parse(x.at) - base }));
         f.agent_log = [...steps.filter(x => x.at <= now()),
-          { at: now(), en: "You asked for the browser. Odelia hands it to you at her next step.", zh: "您要求接管浏览器，Odelia 会在下一步交给您。", kind: "take_control" },
+          { at: now(), en: "You took control of the browser. Odelia stops where she is.", zh: "您已接管浏览器，Odelia 停在当前位置。", kind: "take_control" },
           { at: now(), en: "You have control of Odelia's browser. Do what you need on the agency's page, then tap Hand back: she carries on from the page as you leave it.", zh: "您已接管 Odelia 的浏览器。在机构页面上完成您要做的事，然后点“交还”：她会从您停下的页面继续。", kind: "need_person", ref: "control" }];
         f.preview_steps = []; f.agent_state = "needs_you";
         save(); return view();

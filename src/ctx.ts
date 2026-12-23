@@ -87,7 +87,7 @@ export type CloudCtx = {
   /** Stop a filing that's on its way, before anything reaches the agency; it comes back to you to approve again. */
   stopFiling(filingId: string): Promise<unknown>;
   /** Ask for Odelia's browser while she files; she hands it over at her next step (Hand back is resumeFiling). */
-  takeControl(filingId: string): Promise<void>;
+  takeControl(filingId: string, at?: [number, number]): Promise<void>;
   /** Undo a filing during its undo window (it's held, nothing has left); it comes back to you to approve again. */
   undoFiling(filingId: string): Promise<unknown>;
   /** End a filing's undo window early: it goes now. */

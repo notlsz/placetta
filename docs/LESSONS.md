@@ -14493,3 +14493,12 @@ only, so a restored database had the function and nothing calling it. The migrat
 The fix: scripts/restore-auth-triggers.sql, run by the drill and named in the runbook.
 Rule: anything a migration makes outside public goes in that file in the same commit, and such a migration is pushed only
 after `scripts/restore-selftest.sh` passes on a local Postgres, not after `scripts/test-db.sh` alone.
+## 2026-12-23: Take control was slow, and in a replay it wasn't heard at all
+What was wrong: the owner's press on her page asked for the browser and nothing more. She heard it only between steps, after
+the model had answered; while replaying steps she knows, only at the countdown before Submit; the press itself was thrown
+away; and the page they pressed was the last picture, not the live one.
+Why: the ask was read at the top of the drive loop, the one place that was tested. Replay is another loop.
+Rule: what a person may do at any time is heard by the run's own ear (run.ts `ear`, `unlessWanted`), checked in every loop
+that acts and before each press, and tested in each (control.test.ts: thinking, replaying, counting down). A press lands in
+the box it was on, and never presses a button for them. What they change by hand is never written over.
+
