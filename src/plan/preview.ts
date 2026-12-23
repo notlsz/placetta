@@ -17,6 +17,7 @@ import { sectorNeeds, alcoholMaker, notAMaker } from "../forms/sectors";
 import { LAW_FIRM_NAMED, TRADES, firmNamed, namedTrades, tradesOf } from "../forms/trades";
 import { productNeeds, sellsCleaning } from "../forms/states/products";
 import { FOOD_PERMITTER, MUNICIPAL_BUILDING, proofCurrent, whoToAsk, type Src } from "./ask";
+import { type WorldFact, worldFacts, worldLink, type WorldTopic } from "../world/facts";
 import type { Application, CheckItem, Deadline, Field, Level, Store, Workspace } from "../model";
 import { publishedDays } from "../plan";
 import { openingPath } from "../smart";
@@ -625,6 +626,23 @@ function generic(g: GenericRow, today: string): Application {
   return seen ? { ...a, source: { ...g.source, checked: seen } } : abstain(a, theAgency(g.agency));
 }
 
+/** A step the library has no form for, told by the country's own government pages (src/world/facts.ts): their words, the
+ *  page and the day. The row claims the step and what those sentences say, and no more: the fee stays unsummed, in the
+ *  page's own words, and what the pages leave out is what Odelia confirms. */
+function told(g: GenericRow, facts: WorldFact[]): Application {
+  const lead = facts.find(f => f.kind !== "later") ?? facts[0], fee = facts.find(f => f.kind === "fee" || f.kind === "both"), takes = facts.find(f => f.kind === "time" || f.kind === "both");
+  // what to do now first; what comes after opening (the annual return, a late fee) only when there is room for it
+  const rest = [...facts.filter(f => f.kind !== "later"), ...facts.filter(f => f.kind === "later")].slice(0, 3);
+  return {
+    id: "pv-g-" + g.id, name: g.name, agency: lead.agency, level: g.level, status: "todo", preview: true, told: true,
+    plain: B(rest.map(f => f.say.en).join(" "), rest.map(f => f.say.zh).join("")),
+    fees: [{ label: B("Government fee", "政府规费"), amount: 0, tbd: true }],
+    ...(g.currency && g.currency !== "USD" ? { currency: g.currency } : {}),
+    feeNote: fee ? fee.say : B("The government's pages Placetta has read don't state this fee. Odelia confirms it with the office before you pay anything.", "快哉读到的政府页面没有写明这项费用。付款之前，Odelia 会先向主管机关核实。"),
+    est: takes ? takes.say : CONFIRMS, source: { label: host(lead.url), url: worldLink(lead), quote: lead.quote, checked: lead.read }, fields: [], checklist: [],
+  };
+}
+
 /* --------------------------------------------------------------- the plan */
 
 /** Whether the business makes, serves, sells or imports food. An importer or seller of tea, coffee or drinks deals in
@@ -1017,16 +1035,22 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       const local = town && town !== kn.en ? { en: `the local government for ${town}`, zh: `${townZh}当地政府` } : { en: `the local government where the business opens in ${kn.en}`, zh: `${kn.zh}营业所在地的地方政府` };
       const NOT_READ = B("Not in Placetta's registry yet for this country. Odelia reads the government's own page and confirms what it asks for and what it costs.", "快哉的登记库尚未收录这个国家。Odelia 会查阅政府官方页面，确认所需材料和费用。");
       const NONE: Src = { label: "", url: "" };
-      const row = (order: number, id: string, level: Level, name: Bi, agency: Bi, plain: Bi) => rows.push({ order, f: null, a: generic({ id, level, name, agency, plain, source: NONE, ask: agency, feeNote: NOT_READ, currency: cur }, today) });
+      // where the country's own pages have been read (src/world/facts.ts), the row says what they say, with the sentence and
+      // its link; where they haven't, it names who Odelia confirms with and claims nothing, as before
+      const says = (topics: WorldTopic[]) => worldFacts(k?.code, topics, today);
+      const row = (order: number, id: string, level: Level, name: Bi, agency: Bi, plain: Bi, topics: WorldTopic[] = []) => {
+        const g: GenericRow = { id, level, name, agency, plain, source: NONE, ask: agency, feeNote: NOT_READ, currency: cur }, facts = says(topics);
+        rows.push({ order, f: null, a: facts.length ? told(g, facts) : generic(g, today) });
+      };
       if (thin && needs.newEntity && !has.has("entity")) row(10, "company", "federal", B("Company or business registration", "公司或商业登记"), B(`${kn.en}'s company registry`, `${kn.zh}的公司登记机关`),
-        B(`Registers the business in ${kn.en} so it can trade, hire and sign a lease. Which register, and whether a local agent or notary must file, is what Odelia confirms first.`, `在${kn.zh}登记企业，之后才能经营、雇人和签租约。Odelia 会先确认向哪个机关登记，以及是否须由当地代理人或公证人办理。`));
+        B(`Registers the business in ${kn.en} so it can trade, hire and sign a lease. Which register, and whether a local agent or notary must file, is what Odelia confirms first.`, `在${kn.zh}登记企业，之后才能经营、雇人和签租约。Odelia 会先确认向哪个机关登记，以及是否须由当地代理人或公证人办理。`), needs.foreignOwned === false ? ["company"] : ["company", "foreign"]);
       if (thin && !has.has("tax")) row(25, "tax", "federal", B("Tax registration", "税务登记"), B(`${kn.en}'s tax authority`, `${kn.zh}的税务机关`),
-        B(`Registers the business with the tax authority in ${kn.en}, for its tax number and any sales tax or VAT.`, `向${kn.zh}税务机关登记，取得税号并办理销售税或增值税事项。`));
+        B(`Registers the business with the tax authority in ${kn.en}, for its tax number and any sales tax or VAT.`, `向${kn.zh}税务机关登记，取得税号并办理销售税或增值税事项。`), ["tax"]);
       // a food truck or cart gets its own row for where it may trade instead (below)
       if (thin && !has.has("license") && !mobile) row(ORDER.license, "local-license", "city", B("Local business licence or premises permit", "当地营业执照或经营场所许可"), B(local.en, local.zh),
-        B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"));
+        B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"), ["license"]);
       if (food && !has.has("food")) row(ORDER.food, "food", "city", B("Food business licence or registration", "食品经营许可或登记"), B(`the food safety authority for ${town && town !== kn.en ? town : kn.en}`, `${town && town !== kn.en ? townZh : kn.zh}的食品安全监管机构`),
-        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"));
+        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"), ["food"]);
     }
     if (food && !roles().has("food") && (eu || c === "GB")) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business registration", "食品企业登记"), agency: B("Local food safety authority", "当地食品安全监管机构"), source: SRC_EU, currency: cur,
       plain: B("Food businesses in the EU register with the local authority before opening, which then inspects.", "欧盟的食品企业在开业前向当地监管机构登记，之后接受检查。") }, today) });
@@ -1043,9 +1067,12 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       // a city's own licence for the premises (Riyadh's Balady licence, Doha's municipal trade licence) is where a food
       // place is licensed there, so no second row is listed beside it
       const premises = rows.some(r => r.a.level !== "federal" && rolesAll(r.f, r.a).includes("license"));
-      if (food && !roles().has("food") && !premises) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
-        ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
-        plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, today) });
+      if (food && !roles().has("food") && !premises) {
+        const g: GenericRow = { id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
+          ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
+          plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, says = worldFacts(k?.code, ["food"], today);
+        rows.push({ order: ORDER.food, f: null, a: says.length ? told(g, says) : generic(g, today) });
+      }
       // a food truck or cart trades from a vehicle: the premises' own permits are left out (FIXED_PREMISES), and where and
       // when it may trade is permitted on its own. Where the library holds no such permit, the row names who to ask.
       if (mobile && food && !rows.some(r => VEHICLE_STEP.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: ORDER.license, f: null, a: generic({ id: "mobile-trading", level: "city", name: B("Permit to sell from a food truck or cart (street vending, market or pitch)", "餐车或食品推车的流动经营许可（街头摆卖、市集或摊位）"),

@@ -67,6 +67,7 @@ if (flag("serve-sample") && !SAMPLE) {
   // walk counted its 404 on every Chinese flow)
   // 2026-12-22: and /track.js, which index.html had loaded for a day while this list, kept by hand, did not hold it:
   // the list is now read from the page (scripts/beside-app.mjs)
+  // 2026-12-23: and /snow.js, which Home adds at run time in season (src/Snow.tsx): the list reads the app's code too
   for (const f of besideApp(ROOT)) symlinkSync(join(ROOT, "site", f), join(dir, f));
   const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });

@@ -60,8 +60,10 @@ const devFonts = (): Plugin => ({
       // which names: the ones the app's page asks for (scripts/beside-app.mjs; 2026-12-22, /track.js was in neither list)
       if (path.startsWith("/fonts/") || !BESIDE.includes(path.split("/")[1])) return next();
       const file = join("site", path);
-      if (path.includes("..") || !/\.(js|json)$/.test(file) || !existsSync(file) || !statSync(file).isFile()) return next();
-      res.setHeader("Content-Type", file.endsWith(".json") ? "application/json; charset=utf-8" : "text/javascript; charset=utf-8");
+      // and the pictures those scripts draw (2026-12-23: snow.js, added by Home at run time, asks for /img/snow/)
+      const kind = ({ js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8", webp: "image/webp", png: "image/png", svg: "image/svg+xml" } as Record<string, string>)[file.split(".").pop() ?? ""];
+      if (path.includes("..") || !kind || !existsSync(file) || !statSync(file).isFile()) return next();
+      res.setHeader("Content-Type", kind);
       res.end(readFileSync(file));
     });
     server.middlewares.use("/fonts", (req, res, next) => {
@@ -108,8 +110,9 @@ const serverOnly = (local: boolean): Plugin => ({
     const hits = [...this.getModuleIds()].map(id => id.split("?")[0].replace(/\\/g, "/")).filter(id => !id.includes("/node_modules/") && SERVER_ONLY.some(r => r.test(id)));
     // shared on purpose, with no secret, prompt or model choice in them: the stream parser, the injection scorer, the
     // address check, the public price list, the connected-apps catalog, the credential patterns and cache pricing
-    // shares, and dictation's put-back of the business's words with its sound keys (wordsnap, phonetic)
-    const bad = hits.filter(id => !/\/supabase\/functions\/_shared\/(stream|injection|mail_secrets|reach|stripe_catalog|mcp_catalog|secrets|cache_rates|wordsnap|phonetic)\.ts$/.test(id));
+    // shares, dictation's put-back of the business's words with its sound keys (wordsnap, phonetic), and the link that
+    // opens a page at its sentence (web/link)
+    const bad = hits.filter(id => !/\/supabase\/functions\/_shared\/(stream|injection|mail_secrets|reach|stripe_catalog|mcp_catalog|secrets|cache_rates|wordsnap|phonetic|web\/link)\.ts$/.test(id));
     if (bad.length) {
       const who = bad.map(id => { const by = this.getModuleInfo(id)?.importers ?? []; return `  ${id.replace(process.cwd(), "")}  (imported by ${by.map(b => b.replace(process.cwd(), "")).join(", ") || "?"})`; });
       this.error(`Server-only code in the browser build. These hold Odelia's instructions, tools or playbooks and must never ship (docs/SECURITY.md):\n${who.join("\n")}\nImport only types from them (import type), or move what the app needs into a browser-safe module such as src/agentCore.ts.`);

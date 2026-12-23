@@ -7,6 +7,7 @@ import { headingOf, shortText } from "./page.ts";
 import type { LabelIn, LabelOut } from "./teach.ts";
 import type { Picture, SpotRead } from "./sight.ts";
 import type { Filing } from "./types.ts";
+import { heldBy } from "./guards.ts";
 
 export type { ToolCall };
 /** account: while the worker makes the business's account on the site (account.ts accountNote): what to do, with no
@@ -104,7 +105,7 @@ export function optionLine(options: string[], fields?: { value?: string }[]): st
 /** The step prompt's changing part: this page, the last steps, the note and the guide. */
 export function stepPage(i: StepInput): string {
   const s = i.state;
-  const controls = s.controls.map((c) => `- ${c.selector} | ${c.type}${c.group ? ` | question: "${c.group}"` : ""}${c.label ? ` | "${c.label}"` : ""}${c.hint ? ` | hint: "${c.hint}"` : ""}${c.max ? ` | max ${c.max}` : ""}${c.value ? ` | now: ${c.value}` : ""}${c.options ? ` | options: ${optionLine(c.options, i.filing.payload.fields)}` : c.drawn && c.tag === "select" ? " | dropdown: use select with the approved value" : ""}${c.required && !c.value && !c.checked ? " | required" : ""}${c.off ? " | greyed out" : ""}${c.checked !== undefined ? ` | ${c.checked ? "checked" : "unchecked"}` : ""}`).join("\n");
+  const controls = s.controls.map((c) => `- ${c.selector} | ${c.type}${c.group ? ` | question: "${c.group}"` : ""}${c.label ? ` | "${c.label}"` : ""}${c.hint ? ` | hint: "${c.hint}"` : ""}${c.max ? ` | max ${c.max}` : ""}${heldBy(c) ? ` | now: ${heldBy(c)}` : ""}${c.options ? ` | options: ${optionLine(c.options, i.filing.payload.fields)}` : c.drawn && c.tag === "select" ? " | dropdown: use select with the approved value" : ""}${c.required && !heldBy(c) && !c.checked ? " | required" : ""}${c.off ? " | greyed out" : ""}${c.checked !== undefined ? ` | ${c.checked ? "checked" : "unchecked"}` : ""}`).join("\n");
   return [
     todayLine(), `Page: ${s.url}`, `Title: ${s.title}`, `Heading: ${headingOf(s)}`,
     "", "Form controls (selector | type | label | hint | most characters | current):", controls || "(none)",

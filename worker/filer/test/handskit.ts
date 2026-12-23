@@ -71,7 +71,7 @@ export class Eyes implements Model {
       if (!f) continue;
       const [, v] = f;
       if (c.type === "checkbox" || c.type === "radio") { if (!c.checked && said.endsWith(low(v)) && go(c.selector)) return { name: "check", input: { selector: c.selector, on: true } }; continue; }
-      if (low(c.value) === low(v) || (c.type === "date" && c.value) || !go(c.selector)) continue;
+      if (low(c.shown ?? c.value) === low(v) || (c.type === "date" && c.value) || !go(c.selector)) continue;
       return c.type === "select" ? { name: "select", input: { selector: c.selector, option: v } } : { name: "fill", input: { selector: c.selector, value: v } };
     }
     const next = [...s.buttons.map((x) => ({ ...x })), ...s.links].find((x) => /submit|continue|start application/i.test(x.text) && go(x.selector, 3));

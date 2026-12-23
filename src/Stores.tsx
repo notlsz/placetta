@@ -36,6 +36,7 @@ import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
 import { placesWaiting } from "./connectorFacts";
+import { closedAnswer } from "./placesClosed";
 import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
@@ -385,6 +386,28 @@ function StoreAddress({ s }: { s: Store }) {
   </>);
 }
 
+/** A connected app marks this store's location closed (docs/AUTONOMY.md item 98): Still open keeps it, and that app never
+ *  says so again; Remove it puts up the same confirmation card Odelia's remove_store does. Nothing changes by itself. */
+function StoreClosed({ s }: { s: Store }) {
+  const { b, ws, editWs, busy, openApproval } = useApp();
+  const c = s.closedApp;
+  if (!c) return null;
+  const answer = (choice: "open" | "remove") => {
+    const r = closedAnswer(ws, s.id, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    // the card opens at once: the store stays until the owner confirms there
+    if (choice === "remove" && r.approval) openApproval(r.approval);
+  };
+  return (
+    <p className="sd-line sd-app sd-closed-app">
+      <span className="sd-says">{b(B(`${c.source} says this location closed. Its renewals may not be needed.`, `${c.source} 显示此门店已关闭，续期可能不再需要。`))}</span>
+      <button type="button" className="lnk sd-keep" disabled={busy} onClick={() => answer("open")}>{b(B("Still open", "仍在营业"))}</button>
+      <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("remove")}>{b(B("Remove it", "移除"))}</button>
+    </p>
+  );
+}
+
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const { b, t, lang, ws, ask, busy, updateStore, openApp } = useApp();
   const r = readiness(s, ws);
@@ -408,6 +431,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         <div>
           <h1>{b(s.name)}</h1>
           <StoreAddress s={s} />
+          <StoreClosed s={s} />
           <StoreSeats s={s} />
           <StoreContact s={s} what="phone" />
           <StoreContact s={s} what="hours" />

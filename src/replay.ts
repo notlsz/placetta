@@ -118,6 +118,8 @@ const WORDS: Record<string, Bi> = {
   read_comments: B("Read the comments", "阅读评论"),
   web_search: B("Searched official sites", "搜索官方网站"),
   web_fetch: B("Read an official page", "阅读官方网页"),
+  read_web: B("Read web pages", "阅读网页"),
+  use_browser: B("Used her own browser", "使用自己的浏览器"),
 };
 export function toolWords(name: string): Bi {
   if (WORDS[name]) return WORDS[name];

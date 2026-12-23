@@ -33,6 +33,13 @@ services:
         - worker/filer/**
         - src/renewal.ts
         - src/fieldMask.ts
+        - src/banking.ts
+        - supabase/functions/_shared/public_host.ts
+        - supabase/functions/_shared/web/link.ts
+        - supabase/functions/_shared/web/open.ts
+        - supabase/functions/_shared/web/read.ts
+        - supabase/functions/_shared/web/words.ts
+        - supabase/functions/browser-step/policy.ts
         - supabase/functions/_shared/agent_inbox.ts
         - supabase/functions/_shared/ai_cost.ts
         - supabase/functions/_shared/cache_rates.ts

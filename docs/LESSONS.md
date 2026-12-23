@@ -14184,7 +14184,7 @@ they show. A screen changed; its picture didn't; no check said so.
 
 **Rules.**
 - A picture of the product on the website is taken from the product by a script (`scripts/feat-shots.mjs`), never by
-  hand, and the script records what the screen was drawn from (`site/img/feat/shots.json`).
+  hand, and the script records what the screen was drawn from (`scripts/feat-shots.json`, since 2026-12-23).
 - A check fails when a screen's files have changed since its picture (`node scripts/feat-shots.mjs --check`, in
   `npm run test:seo`). Redrawing a screen ends with taking its picture again.
 - The filled-form picture (`visa-*.webp`) is taken the same way since the same evening. Still by hand: the Home
@@ -14501,6 +14501,18 @@ Why: the ask was read at the top of the drive loop, the one place that was teste
 Rule: what a person may do at any time is heard by the run's own ear (run.ts `ear`, `unlessWanted`), checked in every loop
 that acts and before each press, and tested in each (control.test.ts: thinking, replaying, counting down). A press lands in
 the box it was on, and never presses a button for them. What they change by hand is never written over.
+## 2026-12-23: the pages that answer one filing never offered it, and a request from them told no one
+What was wrong: 4,446 pages about one official form (1,482 in three scripts) offered "the plan for your exact address" and
+asked for a store address. The FDA food facility page offered a factory abroad "my plan for Los Angeles", because the one
+sample guide its answer cites is Los Angeles's. Nobody was told that Placetta does that filing or what it costs. A request
+from any guide went into plan_requests and stopped there: the home page calls the alert (functions/intent), the guides'
+script never did.
+Why: each page was measured by what it explains, never walked as a buyer. The alert was tested from the page that calls it.
+Rule: a page about something Placetta sells names it and its price from src/pricing.ts, or nothing (`offerOf`), says that
+Placetta is a private company and that the reader can file it alone, and a new
+form that takes a request is not done until the request has reached a person (`test:seo`, "a page about one filing").
+On the way in: a city's "Do I need a business license?" first said yes for Beijing and named the food licence. "Yes" is
+only for a licence every kind of business there files.
 
 
 ## 2026-12-23: six in ten of the site's own links sent Google to a redirect
@@ -14519,3 +14531,146 @@ stops a whole validation: /backers, the home page under another name, failed the
 redirect now, and the menu's links name the home page's sections instead of /faq, /how-it-works and /sample-plan.
 Rule: links, canonicals and sitemaps name the same address, the one that answers 200. A choice a page remembers is never
 a query in a link. A known fault in what crawlers read is fixed in the push that finds it.
+## 2026-12-23: real agency pages broke three things that 200 made-up forms hadn't
+
+**What happened.** Odelia's gym stood at 200 of 200. The first time her worker typed on seven real government pages
+(worker/filer/src/road.ts, every write refused in the browser) she got 10 of 14 answers right. She couldn't find San
+Francisco's business type (its shown label ends in " *", its aria-label doesn't), nor California's income box (four
+elements name it together), and she refused Austria's date box because it is marked as a combobox and only opens a
+calendar. A dropdown's current choice was also read as the site's code ("5", "4: 4") and not its words.
+
+**Why.** She named a box by the words on the page and then looked it up by a rule that reads different words. The gym's
+forms were written by the same hands as her rules, so their labels always agreed.
+
+**The guards.** page.ts names a box "label:" only when getByLabel would find those words, else by its id; a combobox that
+opens a dialog takes typing; `heldBy` reads the shown choice. Each is pinned in test/hands.test.ts with the agency's own
+HTML. The road runs nightly with the form bench.
+
+**The rules.** A score on forms we wrote says what we thought of. After it, drive real pages. A real agency page is
+filled only with every request but GET and HEAD refused, and is never submitted: a filing is a legal act, and a made-up
+one is a false one.
+
+## 2026-12-23: a paid visa order could wait for ever
+
+**What happened.** Nothing yet: found before the first sale. The application was made and mailed inside the request the
+traveler's page made. A mail provider's bad minute, a function that stopped half way, or a traveler who closed the page
+left the order "preparing" or "paid" with nobody told, and a webhook that never came was a payment with no order.
+
+**The guards.** visa_orders_due and visa_tick (20261223120000_visa_sweep.sql), sweep.ts: an order is due until its
+application is mailed, claimed by one sweep at a time, tried twelve times; two reminders for a missing trip; Stripe's
+list compared with ours each hour.
+
+**The rule.** Work that follows a payment is done by the server until it is finished, never only by the page that paid.
+## 2026-12-23: a type check that checked nothing
+What was wrong: three type errors in Odelia's web tools, one of them a page object passed to a card with its session
+missing, sat in a commit whose type check had passed. `npx tsc --noEmit` at the root reads tsconfig.json, which only
+points at other projects, so it reads no file at all and exits 0.
+Rule: check types with `npx tsc -p tsconfig.app.json --noEmit` and `tsconfig.node.json` (or `npm run build`), never a bare
+`tsc --noEmit`. A check that comes back at once and clean is first shown to fail on a mistake put there for it.
+
+## 2026-12-23: one server function called another and the gateway turned it away
+What was wrong: in production, making up a form (agent-run to `forms`) and carrying a document (monitor to
+`integrations`) answered 401. Both sent the monitor key, which the function itself checks; Supabase's gateway stands in
+front of it and lets nothing in without a project key, unless config.toml says verify_jwt = false. Found while wiring
+`browse`.
+Rule: a call from one function to another carries `Authorization: Bearer <anon key>` as well as its own proof, or the
+function it calls has verify_jwt = false. `scripts/paid-doors-test.mjs` reads every such call against config.toml.
+
+## 2026-12-23: two blocks took the same class name, twice in a day
+What was wrong: the new tea house on the landing was named .th, and an old section's .th rules bent it. The same day the
+card with Odelia's live page in the chat was named .wl, which the Work page had: her page came out as a stamp beside its
+own caption, and on a phone the button that takes control was cut off. No test opened that card. Both were seen only by
+looking at them.
+Rule: before naming a block, search the stylesheets for the name. `npm run test:edges` (class-clash) now fails when two
+components style two different blocks under one name. A new card is drawn on its own, at 390 and 768, before it's committed.
+
+## 2026-12-23: a product screen shrunk to a third can't be read
+What was wrong: the landing showed whole windows of the app at a third of their size. Nothing in them could be read, so
+they said "a screen" and nothing else; the founder's word for it was worse.
+Rule: a product picture shows the one part that makes its point, taken from the real app at the size it is read at
+(`scripts/feat-shots.mjs`), with everything beside it hidden and the clock on an ordinary day: the first ones caught a
+drawer's page behind it and a holiday hat.
+
+## 2026-12-23: our sentence said a number its source didn't
+What was wrong: 17 of the first 106 facts read by hand for the world's rules carried a number that wasn't in the sentence
+quoted beside it: it stood elsewhere on the page, so nobody could check it from the quote.
+Rule: every number in our words is in the quoted sentence, or the fact is split in two. The same check runs on what the
+researcher writes (`numbersStand`, supabase/functions/research/logic.ts).
+
+## 2026-12-23: an address that looks official isn't proof
+What was wrong: anie-tchad.com was the site of Chad's investment agency and is still named as that in lists of official
+pages. It now sells flats. The reader opened it and would have taken its words for the agency's.
+Rule: a host is official when its name is one only a government can hold (gov.xx and the like) or when it is in
+`starts.json`, added after its page was read. A name that sounds right, and a list that says so, are leads.
+
+## 2026-12-23: a new job went on the clock by itself, and new functions skipped the lists that guard them
+What was wrong: the world researcher was written with its own ten-minute pg_cron job, its table readable by visitors, no
+line in the test that asks every function how it knows its caller, and nine words in other alphabets beside a \b that
+never matches there. Each breaks a rule already in this file. The suites caught every one before a push; none was
+remembered while writing.
+Rule: a new server function runs `npm run test:edges`, `scripts/test-db-local.sh` and `_shared/tenancy_test.ts` on the day
+it is written, not on the day it is pushed. Visitors read through a function that returns what is public, never a table.
+
+## 2026-12-23: two sessions each rewrote tick(), and the later copy would have dropped the other's line
+What was wrong: the visa sweep and the world researcher were written the same night by two sessions. Each replaces the
+whole of public.tick() with a copy of the last one it knew plus its own line. The researcher's migration has the later
+date, so on production it would have run last and taken the visa sweep off the clock: paid orders with nobody looking.
+Git saw no conflict, since the two copies are in two files. Seen while rebasing, by looking for it.
+Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
+`npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.
+
+## 2026-12-23: Odelia in Chrome answered nothing, and the researcher's second reading never ran
+What was wrong: `browser-step` (each step Odelia in Chrome takes) and the new researcher ask a question that has to come
+back through one tool, with tool_choice "tool". Claude Sonnet 5.5 refuses that with a 400, so every step in Chrome ended in
+"Odelia didn't answer", from the day the server moved to that model until today. The portal worker had met the same 400 and
+worked around it in its own file, with a comment saying why; the server's shared file never got it. Found by running the
+researcher once on production and reading its log: it had picked 12 facts and kept none.
+Rule: what a model refuses is handled where every call goes out (`_shared/llm.ts` asAuto, and in the worker's llm.ts), not
+at one caller. When the default model changes, its "What's new" page is read against every shape of request we send, and
+each function that calls a model is run once on production. A model that doesn't answer is a failure in the record, never
+"nothing found".
+
+## 2026-12-23: the portal worker ran code from before December 3 for three weeks behind a green deploy
+What was wrong: "Deploy filer" calls Render's deploy hook when the secret is set and prints a line when it isn't. The secret
+was never set, so 72 commits to the worker, among them the ones that let an owner take her page with a touch and hide an
+identifying number in the live log, went to main with a green tick beside them and never reached the worker. They were
+reported as live. Seen when the new `/browse` door answered 404, then read off the worker itself: its heartbeat lacks the
+field added on December 3, and its /live.js is, byte for byte, the file as it stood before December 5.
+Rule: a deploy is done when the thing deployed says which commit it runs. The worker says it (/healthz `commit`), the job
+waits for it and is red until then, and "live" is said of the worker only after reading it there. `npm run test:edges`
+(idle-deploy) fails a deploy workflow that can end green without a secret it needs.
+## 2026-12-23: Home added /snow.js at run time and the walk's server did not serve it
+What was wrong: Home began adding the website's snow in season (src/Snow.tsx: a script tag made in code, `/snow.js`,
+which draws `/img/snow/`). Production serves both. The nightly walk's own server and the dev server serve what
+scripts/beside-app.mjs lists, and that list read the page's tags plus four names kept by hand for scripts added at run
+time. `/snow.js` was in neither, so every flow that opens Home counted a 404 and a console error: 18 findings in a
+re-walk of the commit, hours before the nightly walk would have gone red on it. No visitor saw it.
+Why: the fix of Dec 22 moved the list to the page but kept a second, shorter list by hand beside it, for scripts the
+code adds. The third file of the same kind fell through that one. Snow.tsx's own comment said the sample "has no
+website beside it", which was true only because nothing had asked.
+Rule: the list is read from every place the app can ask for a file of the site: the page's tags, each root path the
+app's code gives a script (`.src = "/name"`), and each folder of the site those scripts name in turn. A name is kept
+by hand only where no scan can read it (a path built from two strings), with the reason beside it. A new script the
+app adds needs no edit anywhere, and `npm run test:agent` fails if one is added that the list does not hold.
+
+## 2026-12-23: half of what the world researcher first wrote wasn't fit to show
+What was wrong: with every check passing (word for word on the page, the numbers in the quote, a second model agreeing), 16
+of its first 30 facts on production weren't good enough: a register extract's "Immediate" told as how long registering a
+company takes, one Malaysian town's seven days told as Malaysia's, a factory's licence offered to a restaurant, an
+e-visa rule replaced in 2023, "the first listed rate". Each was on its page. The second reading had been asked one thing
+(does the quote say it) and said yes. They were taken down within the hour.
+Rule: before anything a model writes is opened to customers, a person reads at least 20 of its outputs on production and
+counts the ones they would show. A second reading answers one question for each way of being wrong (does it stand alone, is
+it for this reader, how far does it reach, has it changed), and one no is a no. What code can see (`unfit`) it refuses
+before a model is asked, and each mistake found becomes a fixture (research_test.ts). A dry run (`dry: true`) shows what
+would be written and keeps nothing.
+## 2026-12-23: a new rule was written up from the rule itself, and the government had already said it would delay it
+What nearly went out: "from January 5, 2027, a foreign importer can enter goods only with CTPAT, its own or its broker's", in
+twelve languages and on 495 guides. The Federal Register says so. Seven days before, the government had told the court that
+is hearing the case that any licensed broker may file at first, and that the broker part comes in stages to July 2028. The
+re-read before the push found it.
+Why: one official page was read and taken as the state of the law. A rule under challenge changes in filings and
+announcements, not on the page that published it.
+Rule: for a rule that isn't in force yet, or that a court is hearing, look for what the agency has said since, in the same
+sitting and again right before the push. Say "plans" for what isn't published, name both documents, and put the day to
+re-read it in the growth queue.

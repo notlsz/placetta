@@ -2,7 +2,7 @@
 // Store locations from Google Business Profile, Clover, Shopify, Square and Toast, and the company's profile from Xero, read
 // against recorded answers shaped like each API's documented response: what is asked, and what comes back.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { cloverPlaces, GBP_ATTR_READS, GBP_READ_MASK, gbpLiveMusic, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastInfoPlace, toastLocations, xeroProfile } from "./places.ts";
+import { cloverPlaces, gbpClosed, GBP_ATTR_READS, GBP_READ_MASK, gbpLiveMusic, gbpPlace, gbpPlaces, placeLine, SHOPIFY_LOCATIONS, shopifyPlaces, squarePlaces, squareHours, toastInfoPlace, toastLocations, type Place, xeroProfile } from "./places.ts";
 import { type Call, PosError, type ToastCtx } from "./pos.ts";
 
 type Seen = { url: string; method: string; headers: Headers; body: Record<string, unknown> | null };
@@ -42,6 +42,33 @@ Deno.test("Google Business Profile: every managed location, paged, with address,
   ]);
   assertEquals(gbpPlace({ title: "x" }), null);
   assertEquals(placeLine(places[0]), "Golden Ox Tea Flushing: 136-20 Roosevelt Ave, Suite 2, Flushing, NY 11354 (Google Business Profile)");
+});
+
+Deno.test("A location the app marks closed is never a place, and goes to the closed list (item 98)", async () => {
+  const at = (n: string) => ({ regionCode: "US", postalCode: "11354", administrativeArea: "NY", locality: "Flushing", addressLines: [`${n} Main St`] });
+  const g = api([[(s) => s.url.startsWith(GBP), () => ({ locations: [
+    { name: "locations/1", title: "Open", storefrontAddress: at("1"), openInfo: { status: "OPEN" } },
+    { name: "locations/2", title: "Gone", storefrontAddress: at("2"), openInfo: { status: "CLOSED_PERMANENTLY" } },
+    { name: "locations/3", title: "Renovating", storefrontAddress: at("3"), openInfo: { status: "CLOSED_TEMPORARILY" } },
+  ] })]]);
+  const gc: Place[] = [];
+  assertEquals((await gbpPlaces(g.call, 3, gc)).map((p) => p.name), ["Open", "Renovating"]);
+  assertEquals(gc.map((p) => [p.name, p.address.line1]), [["Gone", "2 Main St"]]);
+  assert(new URL(g.seen[0].url).searchParams.get("readMask")!.split(",").includes("openInfo"), "openInfo is asked for");
+  assertEquals([gbpClosed({ openInfo: { status: "CLOSED_PERMANENTLY" } }), gbpClosed({ openInfo: { status: "CLOSED_TEMPORARILY" } }), gbpClosed({})], [true, false, false]);
+  const q = api([[() => true, () => ({ locations: [
+    { id: "L1", name: "Flushing", status: "ACTIVE", address: { address_line_1: "1 Main St", locality: "Flushing", administrative_district_level_1: "NY", postal_code: "11354" } },
+    { id: "L2", name: "Old", status: "INACTIVE", address: { address_line_1: "2 Main St", locality: "Flushing", administrative_district_level_1: "NY", postal_code: "11354" } },
+  ] })]]);
+  const qc: Place[] = [];
+  assertEquals((await squarePlaces(q.call, "https://connect.squareup.com", "2026-09-16", qc)).map((p) => p.id), ["L1"]);
+  assertEquals(qc.map((p) => [p.source, p.id, p.address.line1]), [["Square", "L2", "2 Main St"]]);
+  const sh = api([[() => true, () => ({ data: { locations: { nodes: [
+    { id: "gid://shopify/Location/2", name: "Closed pop-up", isActive: false, address: { address1: "1 Main St", city: "Queens", provinceCode: "NY", zip: "11101", countryCode: "US" } },
+  ], pageInfo: { hasNextPage: false } } } })]]);
+  const sc: Place[] = [];
+  assertEquals(await shopifyPlaces(sh.call, "x.myshopify.com", "2026-10", 2, sc), []);
+  assertEquals(sc.map((p) => p.name), ["Closed pop-up"]);
 });
 
 Deno.test("Google Business Profile: live music from each location's own attributes, and only a true BOOL says so", async () => {
