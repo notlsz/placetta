@@ -4179,6 +4179,15 @@ async function seatsArrive() {
   const ny = t.w.stores!.find(s => s.id === "ny")!, paco = t.w.apps.find(a => a.official === "nyc-paco");
   ok(ny.seats === 90 && !!paco && ny.apps!.includes(paco!.id) && !t.w.stores!.find(s => s.id === "sf")!.apps!.length, "update_store seats on one of two stores: its own permit, on its own plan", { seats: ny.seats, apps: ny.apps });
   ok(!callNamed(t, "update_store")[1].ok, "seats that aren't a count are refused");
+  // the count reaches the store's own open forms too (item 100): an empty seats line, never another store's or one typed
+  const hp = (id: string, value = "") => app(id, "draft", { name: same("Food service establishment permit"), official: "x", fields: [{ id: "seats", label: same("Number of seats"), value }] });
+  const formed = { ...two, apps: [hp("nyh"), hp("nyt", "70"), hp("sfh")], stores: two.stores!.map(s => ({ ...s, apps: s.id === "ny" ? ["nyh", "nyt"] : ["sfh"] })) };
+  const f = await agent({ ws: formed, prompt: "Pell St seats 90.", script: [() => ask(["update_store", { store_id: "ny", seats: 90 }]), () => say("Saved; the seats are on its health permit too.")] });
+  const fo = callNamed(f, "update_store")[0], seatOf = (id: string) => f.w.apps.find(a => a.id === id)!.fields[0];
+  ok(seatOf("nyh").value === "90" && seatOf("nyh").from?.en === "From Stores" && seatOf("nyt").value === "70" && seatOf("sfh").value === "" && (fo.parsed?.seats_on_forms as string[] | undefined)?.length === 1 && /seats are on/.test(String(fo.parsed?.say)),
+    "update_store seats 90: its empty seats line takes 90 From Stores, the line someone typed and the other store's form stay, and the tool says where", { out: fo.parsed, nyh: seatOf("nyh"), nyt: seatOf("nyt"), sfh: seatOf("sfh") });
+  const f2 = await agent({ ws: f.w, prompt: "Actually 60.", script: [() => ask(["update_store", { store_id: "ny", seats: 60 }]), () => say("Changed to 60.")] });
+  ok(f2.w.apps.find(a => a.id === "nyh")!.fields[0].value === "60", "corrected to 60: the 90 Placetta wrote follows it");
   // seats put on file outside a run (Context, a confirmed change card): the next run adds the permit before Odelia reads
   const later = await agent({ ws: { ...one, facts: [...one.facts, { id: "f-seats", group: "operations", label: same("Seats"), value: same("80"), source: same("You told me") }] }, prompt: "What's next?", script: [() => say("Next is the business registration.")] });
   ok(later.w.apps.some(a => a.official === "sf-fire-assembly") && /Added to the plan by itself/.test(String(later.bodies[0].system)), "seats already on file at the start of a run: added, and Odelia is told to say so");
