@@ -111,7 +111,7 @@ function driveIO(admin: SupabaseClient): CarryIO["drive"] {
   const call = async <T>(body: Record<string, unknown>): Promise<T | null> => {
     if (!key) { const { data } = await admin.rpc("monitor_key"); key = typeof data === "string" ? data : ""; }
     if (!key) return null;
-    const res = await fetch(`${url}/functions/v1/integrations`, { method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    const res = await fetch(`${url}/functions/v1/integrations`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY") ?? ""}`, apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "", "x-monitor-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) }).catch(() => null);
     if (!res?.ok) { await res?.body?.cancel(); console.error("carry drive", body.action, res?.status ?? "unreachable"); return null; }
     return (await res.json().catch(() => null)) as T | null;
   };

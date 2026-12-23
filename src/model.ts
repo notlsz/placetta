@@ -78,6 +78,9 @@ export type Application = {
   // Odelia doesn't claim this step: no current quote from an official page says it's required here (none on record, the
   // last re-read is too old, the page no longer says it, or two sources disagree), so the row names who to ask instead
   abstain?: boolean;
+  /** What the row says comes from the country's own government pages (src/world/facts.ts), not from a form Placetta
+   *  holds: `plain` is their sentences in our words, `source` the page opened at the first of them. */
+  told?: true;
   // what an official page says differs for this kind of business here (a milk tea shop, a coffee shop, a bakery), each
   // with the page's own words and the day they were last seen there (src/forms/kinds.ts)
   notes?: { id: string; title: Bi; text: Bi; source: { label: string; url: string; quote: string; checked: string } }[];
@@ -239,6 +242,10 @@ export type Store = {
    *  addressAnswer, docs/AUTONOMY.md item 82). Use this never touches a filed or approved license: those are named as
    *  needing an amendment. */
   addressApp?: { value: string; source: string };
+  /** A connected app marks this store's location closed (Square's INACTIVE, Shopify deactivated, Google's "permanently
+   *  closed"), and the day it was read: shown on the store's page with Still open and Remove it, never acted on alone
+   *  (src/placesClosed.ts, docs/AUTONOMY.md item 98). */
+  closedApp?: { source: string; on: string };
   /** The app the store's address last came from, when the owner chose an app's (Use this). */
   addressFrom?: string;
   /** The app values the owner kept the record over ("phone:Square:7185550100"), so the same one isn't raised again. */

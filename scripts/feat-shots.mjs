@@ -10,34 +10,41 @@
      npx vite build --mode sample --outDir /tmp/fit-sample/app && ln -sfn "$PWD/site/fonts" /tmp/fit-sample/fonts
      node scripts/feat-shots.mjs --serve /tmp/fit-sample
    Check them (npm run test:seo does): node scripts/feat-shots.mjs --check
-     fails when a file a screen is drawn from has changed since its picture was taken (site/img/feat/shots.json).
+     fails when a file a screen is drawn from has changed since its picture was taken (scripts/feat-shots.json).
 
-   Each picture is 1200 x 750, the size the landing page asks for, taken at 1.25 so the words are large enough to
-   read at the size the page shows it. English and Chinese. Playwright: set PLAYWRIGHT to its index.mjs if
-   `import("playwright")` can't find it. */
+   Each picture is the part of the screen the sentence beside it is about, close enough to read, with the app's ground
+   cut away so it stands on the landing page's own color (Dec 23, 2026; until then a whole window was shrunk to fit and
+   its words came out at 8 px). Taken at two widths, so a phone gets the phone's screen and not a small desktop, and in
+   English, Simplified and Traditional. Playwright: set PLAYWRIGHT to its index.mjs if `import("playwright")` can't
+   find it, CHROMIUM to a browser's path if its own isn't installed. */
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 
-const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, "site/img/feat"), LOG = join(OUT, "shots.json");
+const ROOT = resolve(new URL("..", import.meta.url).pathname), OUT = join(ROOT, "site/img/feat"), LOG = join(ROOT, "scripts/feat-shots.json");
 /** What each picture is drawn from: when one of these changes, the picture is old. */
 export const SHOTS = {
-  // Home, the whole window with its sidebar: the greeting, the one task, the tiles (added 2026-12-20, when the landing
-  // still showed Home as it was on 2026-12-07)
-  home: ["src/pages.tsx", "src/home-simple.css", "src/Approved.tsx"],
+  // Home: the greeting and today's one task, then the two that follow it (home-next: the two cards alone, one above the other in one file, laid over the first)
+  home: ["src/pages.tsx", "src/home-simple.css"],
   licenses: ["src/LicenseLedger.tsx", "src/ledger.css"],
   report: ["src/LicenseReport.tsx", "src/report.css"],
-  // "The agency's own form, filled": the Application tab's sheet, its answers open to change (written as visa-*.webp,
-  // the name the landing page has always asked for)
-  visa: ["src/Drawer.tsx", "src/formsheet.css"],
+  // "The agency's own form, filled": the Application tab's sheet, each answer with where it came from
+  form: ["src/Drawer.tsx", "src/formsheet.css"],
 };
+export const FILES = k => (k === "home" ? ["home", "home-next"] : [k]).flatMap(n => ["en", "zh", "hant"].flatMap(l => [`${n}-${l}.webp`, `${n}-${l}-m.webp`]));
 const stamp = files => createHash("sha256").update(files.map(f => readFileSync(join(ROOT, f), "utf8")).join("\n")).digest("hex").slice(0, 16);
+/** The landing page names each picture's own size, so nothing moves while it loads. The Chinese pages are built from it (npm run seo). */
+export function sizes() {
+  const { size } = JSON.parse(readFileSync(LOG, "utf8")), page = join(ROOT, "site/index.html");
+  writeFileSync(page, readFileSync(page, "utf8").replace(/((?:src|srcset)="img\/feat\/([a-z0-9-]+\.webp)"[^>]*? width=")\d+(" height=")\d+/g, (all, a, f, b) => size[f] ? `${a}${size[f][0]}${b}${size[f][1]}` : all));
+}
 const args = process.argv.slice(2), opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] || ""; };
 
+if (args.includes("--sizes")) { sizes(); process.exit(0); }
 if (args.includes("--check")) {
   const log = existsSync(LOG) ? JSON.parse(readFileSync(LOG, "utf8")) : {};
-  const old = Object.keys(SHOTS).filter(k => log[k] !== stamp(SHOTS[k]) || ["en", "zh"].some(l => !existsSync(join(OUT, `${k}-${l}.webp`))));
+  const old = Object.keys(SHOTS).filter(k => log[k] !== stamp(SHOTS[k]) || FILES(k).some(f => !existsSync(join(OUT, f))));
   if (old.length) { console.error(`feat-shots: the landing page's picture of ${old.join(" and ")} is older than the screen. Take it again: see the top of scripts/feat-shots.mjs`); process.exit(1); }
   console.log(`feat-shots: ${Object.keys(SHOTS).length} product pictures match their screens`);
   process.exit(0);
@@ -52,7 +59,8 @@ if (!url) {
   const T = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".wasm": "application/wasm" };
   server = createServer((req, res) => {
     const u = decodeURIComponent(new URL(req.url, "http://x").pathname); let f = join(dir, u);
-    if (!f.startsWith(dir) || !existsSync(f) || statSync(f).isDirectory()) f = u.startsWith("/app") && !extname(u) ? join(dir, "app/index.html") : "";
+    const file = x => existsSync(x) && !statSync(x).isDirectory();
+    if (!f.startsWith(dir) || !file(f)) f = file(join(ROOT, "site", u)) ? join(ROOT, "site", u) : u.startsWith("/app") && !extname(u) ? join(dir, "app/index.html") : "";   // the site's own files (fonts, hant.js) beside the app
     if (!f) { res.writeHead(404); res.end(); return; }
     res.writeHead(200, { "content-type": T[extname(f)] || "application/octet-stream" }); res.end(readFileSync(f));
   });
@@ -60,63 +68,105 @@ if (!url) {
   url = `http://127.0.0.1:${server.address().port}/app/`;
 }
 
-const PX = [1200, 750];   // what the landing page asks for
-const W = 960, H = 600;   // the Licenses page, taken at 1.25
-const RW = 1120, RH = 700;   // the report, a little wider: its bar is one line from 1024 up, and the whole cover shows
-const b = await chromium.launch();
-/** A PNG as WebP, through the browser's own encoder (no image library is a dependency of the site), drawn to fill
- *  1200 x 750 from its middle when its shape differs. */
-const webp = async (page, png) => Buffer.from(await page.evaluate(async ([data, w, h]) => {
-  const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode();
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const k = Math.max(w / img.width, h / img.height), dw = img.width * k, dh = img.height * k;
-  c.getContext("2d").drawImage(img, (w - dw) / 2, 0, dw, dh);
-  return c.toDataURL("image/webp", 0.9).split(",")[1];
-}, [png.toString("base64"), ...PX]), "base64");
+const b = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM, args: ["--no-sandbox"] } : {});
+/** A PNG as WebP, transparency kept, through the browser's own encoder (no image library is a dependency of the site).
+ *  `cut` [from, to]: end the picture between two lines of the screen, in the middle of the tallest blank band in there,
+ *  so no word is cut in half where the picture runs off its color. */
+const webp = async (page, png, cut) => {
+  const [data, w, h] = await page.evaluate(async ([data, cut]) => {
+    const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode();
+    const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(img, 0, 0);
+    let h = img.height;
+    if (cut) {
+      const l = Math.round(img.width * .12), n = Math.round(img.width * .76), blank = y => { const d = x.getImageData(l, y, n, 1).data; for (let i = 4; i < d.length; i++) if (Math.abs(d[i] - d[i % 4]) > 3) return false; return true; };
+      let best = 0, run = 0;
+      for (let y = Math.round(cut[0]); y <= Math.min(img.height, Math.round(cut[1])); y++) { if (y < img.height && blank(y)) { run++; continue; } if (run > best) { best = run; h = y - Math.round(run / 2); } run = 0; }
+    }
+    const o = document.createElement("canvas"); o.width = img.width; o.height = h; o.getContext("2d").drawImage(img, 0, 0);
+    return [o.toDataURL("image/webp", 0.9).split(",")[1], o.width, h];
+  }, [png.toString("base64"), cut]);
+  return [Buffer.from(data, "base64"), w, h];
+};
 
-for (const lang of ["en", "zh"]) {
-  const open = async (w, h, scale) => {
-    const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale, locale: lang === "zh" ? "zh-CN" : "en-US" });
-    if (lang === "zh") await c.addInitScript(() => { try { localStorage.setItem("placetta-lang", "zh"); } catch { /* storage blocked */ } });
-    return c;
+const size = {};
+for (const lang of ["en", "zh", "hant"]) for (const [m, width, scale] of [["", 640, 2], ["-m", 384, 2.5]]) {
+  const open = async w => {
+    const c = await b.newContext({ viewport: { width: w, height: 1600 }, deviceScaleFactor: scale, locale: lang === "en" ? "en-US" : lang === "zh" ? "zh-CN" : "zh-TW", reducedMotion: "reduce" });
+    // an ordinary Thursday morning: no holiday hat on Odelia, so the picture doesn't go out of season
+    await c.addInitScript(() => { const D = Date, by = new D(2026, 10, 12, 9, 10).getTime() - D.now(); globalThis.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + by); } static now() { return D.now() + by; } }; });
+    if (lang !== "en") await c.addInitScript(l => { try { localStorage.setItem("placetta-lang", "zh"); localStorage.setItem("placetta-zh-script", l === "hant" ? "hant" : "hans"); } catch { /* storage blocked */ } }, lang);
+    return [c, await c.newPage()];
   };
-  // Home: the window at 1280 x 800, drawn at 1200 x 750
-  let ctx = await open(1280, 800, 1.25);
-  let p = await ctx.newPage(), blank = await ctx.newPage();
-  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home"); await p.waitForTimeout(1200);
-  writeFileSync(join(OUT, `home-${lang}.webp`), await webp(blank, await p.screenshot()));
-  await ctx.close();
-  ctx = await open(1400, 900, PX[0] / W);
-  p = await ctx.newPage(); blank = await ctx.newPage();
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(800);
-  // the Licenses page: its own column, from the heading down, with the page's margin around it
-  const r = await p.evaluate(() => { const x = document.querySelector(".page.permits").getBoundingClientRect(); return { x: x.left, y: x.top, w: x.width }; });
-  const png = await p.screenshot({ clip: { x: Math.max(0, r.x - (W - r.w) / 2), y: Math.max(0, r.y - 36), width: W, height: H } });
-  writeFileSync(join(OUT, `licenses-${lang}.webp`), await webp(blank, png));
-  // the report: its bar, then the cover right under it
-  await ctx.close(); ctx = await open(RW, RH, PX[0] / RW); p = await ctx.newPage(); blank = await ctx.newPage();
+  /** `sel` with nothing around it: everything beside it and behind it goes, every ground under it turns clear. */
+  const bare = (p, sel, css = "") => p.evaluate(([sel, css]) => {
+    const st = document.createElement("style"); st.textContent = "*{caret-color:transparent!important}" + css; document.head.append(st);
+    for (let e = document.querySelector(sel); e.parentElement; e = e.parentElement) {
+      for (const x of e.parentElement.children) if (x !== e && !/^(SCRIPT|STYLE|LINK|HEAD)$/.test(x.tagName)) x.style.setProperty("visibility", "hidden", "important");
+      e.parentElement.style.setProperty("background", "transparent", "important"); e.parentElement.style.setProperty("box-shadow", "none", "important");
+    }
+  }, [sel, css]);
+  const shoot = (p, clip) => p.screenshot({ omitBackground: true, clip: Object.fromEntries(Object.entries(clip).map(([k, v]) => [k, Math.max(0, Math.round(v))])) });
+  const take = async (p, name, clip, cut) => {
+    const png = Buffer.isBuffer(clip) ? clip : await shoot(p, clip);
+    const f = `${name}-${lang}${m}.webp`, [data, w, h] = await webp(p, png, cut && cut.map(y => y * scale));
+    writeFileSync(join(OUT, f), data); size[f] = [w, h];
+  };
+  const settle = p => p.mouse.move(1, 1).then(() => p.waitForTimeout(700));
+
+  // Home: the greeting and the one task; then the next two cards of the same shape, alone
+  let [c, p] = await open(width);
+  await p.goto(url, { waitUntil: "networkidle" }); await p.waitForSelector(".page.home .dtn"); await p.waitForTimeout(1200);
+  await bare(p, ".page.home", ".page.home{background:transparent!important}.hm-bento{display:none!important}");
+  const plain = () => p.locator(".dtn").getAttribute("data-do-next").then(x => /^a:/.test(x || ""));   // an approval: a title, a line and its button, no count of steps
+  const next = async () => { await p.locator(".dtn-act .lnk.quiet").last().click(); await settle(p); };
+  // the tallest of the three sets the height of all three, so each covers the one before it
+  let tall = 0; const cards = [];
+  for (let k = 0; k < 5; k++) { if (await plain()) { cards.push(k); tall = Math.max(tall, Math.ceil((await p.locator(".dtn").boundingBox()).height)); } await next(); }
+  if (cards.length < 3) throw new Error(`home (${lang}${m}): only ${cards.length} plain cards in the sample`);
+  await p.addStyleTag({ content: `.page.home > .dtn{min-height:${tall}px!important;display:flex!important;flex-direction:column;justify-content:center}` });
+  const top = await p.locator(".hm-hi.part-hi").boundingBox(), end = await p.locator(".hm-after").boundingBox();
+  const clip = { x: 0, y: top.y - 12, width, height: end.y + end.height - top.y + 28 };
+  await settle(p); await take(p, "home", clip);   // five cards on, the first is back
+  await p.addStyleTag({ content: ".page.home *{visibility:hidden}.page.home > .dtn,.page.home > .dtn *{visibility:visible}" });
+  const two = [];
+  for (let k = 1; k < 5 && two.length < 2; k++) { await next(); if (cards.includes(k)) two.push((await shoot(p, clip)).toString("base64")); }
+  // one file for both: the host counts files (docs/LESSONS.md, 2026-12-21)
+  await take(p, "home-next", Buffer.from(await p.evaluate(async two => {
+    const im = await Promise.all(two.map(async d => { const i = new Image(); i.src = "data:image/png;base64," + d; await i.decode(); return i; }));
+    const c = document.createElement("canvas"); c.width = im[0].width; c.height = im[0].height * 2; const x = c.getContext("2d"); im.forEach((i, k) => x.drawImage(i, 0, k * im[0].height));
+    return c.toDataURL("image/png").split(",")[1];
+  }, two), "base64"));
+
+  // the Licenses page: its first rows
+  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(700);
+  await bare(p, ".page.permits .lg-t"); await settle(p);
+  let r = await p.locator(".lg-t").boundingBox(); const edge = (width - r.width) / 2;
+  await take(p, "licenses", { x: r.x - edge, y: r.y - 24, width, height: 560 }, m ? [390, 450] : [380, 460]);
+
+  // the agency's form: the license whose Application tab has the most lines
   await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
-  await p.locator(".page.permits .pm-foot button").filter({ hasText: /License report|许可报告/ }).click(); await p.waitForSelector(".lr-root .lr-row"); await p.waitForTimeout(600);
-  await p.evaluate(() => { const root = document.querySelector(".lr-root"), bar = root.querySelector(".lr-bar").getBoundingClientRect().height, c = root.querySelector(".lr-cover").getBoundingClientRect(); root.scrollTop += c.top - bar - 4; });
-  await p.waitForTimeout(300);
-  writeFileSync(join(OUT, `report-${lang}.webp`), await webp(blank, await p.screenshot()));
-  await ctx.close();
-  // the filled form: the license whose Application tab has the most lines, opened to change, cut at the sheet
-  ctx = await open(1280, 1000, 2.5); p = await ctx.newPage(); blank = await ctx.newPage();
-  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
-  const rows = p.locator(".lg-open"), n = await rows.count();
-  for (let i = 0; i < n; i++) {
+  const rows = p.locator(".lg-open"), count = await rows.count();
+  for (let i = 0; i < count; i++) {
     await rows.nth(i).click(); await p.waitForTimeout(600);
-    const tab = p.getByRole("tab", { name: /^(Application|申请)/ }).first();
+    const tab = p.getByRole("tab", { name: /^(Application|申请|申請)/ }).first();
     if (await tab.count()) { await tab.click(); await p.waitForTimeout(500); if (await p.locator(".paper dl > div").count() > 5) break; }
     await p.keyboard.press("Escape"); await p.waitForTimeout(300);
   }
-  await p.locator(".form-act button").filter({ hasText: /Edit|编辑/ }).first().click(); await p.waitForTimeout(400);
-  await p.locator(".paper").first().evaluate(e => e.scrollIntoView({ block: "start" })); await p.waitForTimeout(300);
-  const box = await p.locator(".paper").first().boundingBox(), cw = box.width + 48;
-  writeFileSync(join(OUT, `visa-${lang}.webp`), await webp(blank, await p.screenshot({ clip: { x: box.x - 24, y: Math.max(0, box.y - 10), width: cw, height: cw / 1.6 } })));
-  await ctx.close();
+  await p.locator(".paper").first().evaluate(e => e.scrollIntoView({ block: "start" })); await bare(p, ".paper"); await settle(p);
+  r = await p.locator(".paper").first().boundingBox();
+  await take(p, "form", { x: r.x - (width - r.width) / 2, y: r.y - 24, width, height: 560 }, m ? [390, 450] : [380, 460]);
+  await c.close();
+
+  // the report: its cover
+  [c, p] = await open(m ? width : 760);
+  await p.goto(url + "permits", { waitUntil: "networkidle" }); await p.waitForSelector(".page.permits .lg-row"); await p.waitForTimeout(600);
+  await p.locator(".page.permits .pm-foot button").filter({ hasText: /License report|许可报告|許可報告/ }).click(); await p.waitForSelector(".lr-root .lr-row"); await p.waitForTimeout(600);
+  await bare(p, ".lr-paper"); await settle(p);
+  r = await p.locator(".lr-paper").boundingBox(); const W = m ? width : 760;
+  await take(p, "report", { x: r.x - (W - r.width) / 2, y: r.y - 20, width: W, height: 640 }, m ? [390, 450] : [505, 590]);
+  await c.close();
 }
 await b.close(); if (server) server.close();
-writeFileSync(LOG, JSON.stringify(Object.fromEntries(Object.keys(SHOTS).map(k => [k, stamp(SHOTS[k])])), null, 2) + "\n");
-console.log(`feat-shots: ${Object.keys(SHOTS).length * 2} pictures written to site/img/feat`);
+writeFileSync(LOG, JSON.stringify({ ...Object.fromEntries(Object.keys(SHOTS).map(k => [k, stamp(SHOTS[k])])), size }, null, 2) + "\n");
+sizes();
+console.log(`feat-shots: ${Object.keys(size).length} pictures written to site/img/feat`);

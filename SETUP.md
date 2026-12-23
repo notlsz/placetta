@@ -28,7 +28,9 @@ within 3 minutes (`FILER_WAKE_SECONDS`), the filing goes another way the agency 
 
    So every worker change goes live by itself once CI passes: placetta-filer, **Settings**, **Deploy Hook**, copy the
    URL. In GitHub, **Settings**, **Secrets and variables**, **Actions**, **New repository secret**, name
-   `RENDER_FILER_DEPLOY_HOOK`, paste it. `.github/workflows/deploy-filer.yml` calls it.
+   `RENDER_FILER_DEPLOY_HOOK`, paste it. `.github/workflows/deploy-filer.yml` calls it, and is green only once the worker
+   itself says it runs that commit (`commit` in its /healthz). Until the secret is there, press **Manual Deploy**,
+   **Deploy latest commit** in Render after a change to the worker: nothing else deploys it.
 3. **Supabase**: Edge Functions, Secrets (https://supabase.com/dashboard/project/esquxzcfsylffuijvzec/functions/secrets).
    Add:
    - `FILER_URL` = the Render address from step 2

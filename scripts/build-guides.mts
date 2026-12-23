@@ -18,10 +18,12 @@ import { fixedFoodStep } from "../src/plan/preview.ts";
 import { ASSEMBLY_AT } from "../src/plan/seats.ts";
 import { B } from "../src/bi.ts";
 import { ANSWERS } from "./guides-answers.mts";
-import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL } from "./guides-world.mts";
+import { WORLD_AGENCY, WORLD_FORMS, WORLD_LANGS, WORLD_TOPICS, worldHub, worldOf, worldPath, type WL, type WorldOffer } from "./guides-world.mts";
 // the site's address and the company entity: one place for every canonical, sitemap and JSON-LD (scripts/seo/config.mjs)
 import { BAIDU_META, ORG_ID, ORIGIN, SEARCH_PATH, SITE_ID, ldTag, orgLd, prettyUrls, websiteLd } from "./seo/config.mjs";
 import { hantAlternates, hantData, hantPath } from "./hant.mjs";
+// what a page may offer its reader (one filing at its published price, a visa, or nothing) and when a licence falls due
+import { DUE, RENEWAL_USD, daysTo, dueOf, offerOf, type Offer } from "./guides-offer.mts";
 
 // The day the pages are written for. `npm run guides` uses today, and that is the run to commit (it re-dates the pages
 // that changed in scripts/guides-dates.json). The deploy and CI build the pages too (site/guides isn't committed), and
@@ -40,7 +42,13 @@ const clean = (s: string) => s.replace(/\s*\u2014\s*/g, ", ").replace(/ \u00b7 /
 const t = (b: Bi, l: L) => clean(b[l]);
 const day = (l: L) => (l === "zh" ? TODAY.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, "$1 年 $2 月 $3 日") : new Date(TODAY + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
 // "Seller's permit" reads "the seller's permit" mid-sentence; titles with other capitalized words keep their case
-const lower1 = (s: string) => (/^[A-Z][a-z]/.test(s) && !s.split(/\s+/).slice(1).some(w => /^[A-Z][a-z]/.test(w)) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
+/* A filing's name inside a sentence. Until 2026-12-23 a name that began with its place lost its capital: "the atlanta
+   business license", "seattle business license tax certificate $65". A place's first word stays as it is written. */
+let placeWords: Set<string> | null = null;
+const lower1 = (s: string) => {
+  placeWords ??= new Set([...PLACES.map(p => p.name.en), ...Object.values(US_STATES).map(x => x.en), ...Object.values(COUNTIES).map(x => x.en), ...COUNTRIES.map(x => x.en)].map(x => x.split(/[\s,-]/)[0]).filter(x => x.length > 2 && !/^(New|The)$/.test(x)));
+  return /^[A-Z][a-z]/.test(s) && !placeWords.has(s.split(/[\s,'’-]/)[0]) && !s.split(/\s+/).slice(1).some(w => /^[A-Z][a-z]/.test(w)) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
+};
 const an = (s: string) => (/^[aeiou]/i.test(s) ? "an" : "a");
 
 /* ------------------------------------------------------------ businesses, topics and places */
@@ -250,7 +258,9 @@ const sponsors = (l: L | WL, label?: string) => `<aside class="sponsors" aria-la
 
 /** Titles stay under search engines' cutoff (the page keeps the full name in its h1): cut at a word, with an ellipsis. */
 const clipTitle = (t: string, max = 118) => { if (t.length <= max) return t; const cut = t.slice(0, max - 1); const at = cut.lastIndexOf(" "); return (at > 60 ? cut.slice(0, at) : cut).replace(/[\s,:;(]+$/, "") + "…"; };
-type Ctx = { place?: Place; biz?: Biz };
+/** sale: the filing this page is about, offered at its price. renewals: the page about renewals, for any licence. */
+type Sale = { offer: Offer; forms: OfficialForm[] };
+type Ctx = { place?: Place; biz?: Biz; sale?: Sale; renewals?: boolean };
 function page(o: { l: L; path: string; alt: string; title: string; seoTitle?: string; desc: string; crumbs: ([string, string] | [string, string, string])[]; body: string; ld: unknown[]; kind: string; ctx?: Ctx; noindex?: boolean; alts?: [string, string][] }) {
   const url = ORIGIN + o.path, altUrl = ORIGIN + o.alt, l = o.l;
   if (o.noindex) NOINDEX.add(o.path);
@@ -268,7 +278,7 @@ ${l === "zh" ? BAIDU_META + "\n" : ""}<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="${l === "zh" ? "zh-CN" : "en"}" href="${url}">
 <link rel="alternate" hreflang="${l === "zh" ? "en" : "zh-CN"}" href="${altUrl}">
 <link rel="alternate" hreflang="x-default" href="${l === "en" ? url : altUrl}">
-${hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}${(o.alts ?? []).map(([h, p]) => `\n<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("")}
+${o.noindex ? "" : hantAlternates(ORIGIN + hantPath(l === "zh" ? o.path : o.alt))}${(o.alts ?? []).map(([h, p]) => `\n<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("")}
 <meta property="og:type" content="article">
 <meta property="og:title" content="${esc(o.title)}">
 <meta property="og:description" content="${esc(o.desc)}">
@@ -298,7 +308,7 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
     <a href="${base(l)}/" data-to="answers">${UI.answers[l]}</a>
     <a href="${base(l)}/" data-to="forms">${UI.forms[l]}</a>
   </nav>
-  <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
+  <a class="lang" href="${o.alt}" hreflang="${l === "zh" ? "en" : "zh-CN"}">${UI.other[l]}</a>${l === "zh" ? `<a class="lang" href="?script=hans" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="?script=hant" lang="zh-Hant" data-no-hant>繁體</a>` : `<a class="lang" href="${o.noindex ? o.alt + "?script=hant" : hantPath(o.alt)}" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a>`}
   <a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="nav_cta">${UI.plan[l]}</a>
 </div></header>
 <main id="main">
@@ -307,7 +317,7 @@ ${o.body}
 <section class="wrap helpful" data-helpful hidden><p>${l === "zh" ? "这一页对您有帮助吗？" : "Was this page helpful?"}</p><button type="button" class="hbtn">${l === "zh" ? "有帮助" : "Yes, it helped"}</button><span class="hcount" aria-live="polite"></span></section>
 ${convert(l, o.ctx ?? {}, o.kind)}
 </main>
-<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>
+${o.ctx?.sale ? saleLink(o.ctx.sale, l, "dock", "dock_sale") : `<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(o.ctx?.renewals ? RENEW_CTA[l] : cityName ? (l === "zh" ? `获取${cityName}的开店方案` : `Get my plan for ${cityName}`) : UI.plan[l])}</a>`}
 <footer class="foot"><div class="wrap">
   ${sponsors(l)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -323,11 +333,99 @@ ${convert(l, o.ctx ?? {}, o.kind)}
 /** Every guide's footer links to the prices and the two pages that sell (the founder, 2026-12-21: /pricing had no
     internal links, and Google kept it out of the index). Clean URLs, as the pages' own canonicals give them. */
 const moneyLinks = (l: L) => l === "zh"
-  ? `<a href="/zh/pricing">价格：美国执照与商标固定价</a><a href="/zh/open-store-usa">美国开店</a><a href="/zh/us-trademark">美国商标注册</a>`
-  : `<a href="/pricing">Pricing for US licenses and trademarks</a><a href="/open-a-store-in-the-usa">Open a store in the USA</a><a href="/us-trademark-for-chinese-companies">US trademark for Chinese companies</a>`;
+  ? `<a href="/zh/pricing">价格：美国执照与商标固定价</a><a href="/zh/open-store-usa">美国开店</a><a href="/zh/us-trademark">美国商标注册</a><a href="${renewalsPath(l)}">执照续期截止日期</a>`
+  : `<a href="/pricing">Pricing for US licenses and trademarks</a><a href="/open-a-store-in-the-usa">Open a store in the USA</a><a href="/us-trademark-for-chinese-companies">US trademark for Chinese companies</a><a href="${renewalsPath(l)}">License renewal deadlines</a>`;
 
-/** The one conversion on every page: the plan for your exact address, prefilled from the page. */
+/* ------------------------------------------------------------ the filing a page is about, offered at its price
+   A reader who searched for one filing is offered that filing: its published price, when it's charged, and a request
+   that names it (2026-12-23; until then these pages asked for a store address and never said Placetta does it). The
+   request goes to the team at once (scripts/guides.js, supabase/functions/intent) and the page says what happens next:
+   no account, no card. A visa's page sends its reader to the page where that visa is sold. */
+const renewalsPath = (l: L) => `${base(l)}/renewal-deadlines.html`;
+const RENEW_CTA = B(`Renew it for $${RENEWAL_USD}`, `${RENEWAL_USD} 美元，代办续期`);
+const usdOf = (n: number, l: L) => (l === "zh" ? `${n} 美元` : `$${n}`);
+const renewable = (f: OfficialForm) => !!f.renews && !/does not expire|doesn't expire|never expires|no renewal|not renewed|one[- ]time/i.test(f.renews.en);
+/** The renewal is what most readers of this page came for: one filing that renews, due within two months. */
+const renewFirst = (s: Sale) => { const f = s.forms[0], d = s.forms.length === 1 && s.offer.kind === "file" && renewable(f) ? dueOf(f, TODAY) : null; return d && daysTo(d.iso, TODAY) <= 60 ? d : null; };
+function saleWords(s: Sale, l: L) {
+  const zh = l === "zh", o = s.offer;
+  if (renewFirst(s)) return { btn: RENEW_CTA[l], href: "" };
+  if (o.kind === "visa") return { btn: zh ? `${o.usd} 美元起，办理${o.place.zh}签证` : `Get it prepared from $${o.usd}`, href: o.path + (zh ? "?lang=zh" : "") };
+  const many = s.forms.length > 1, mixed = s.forms.some(f => { const x = offerOf(f); return x?.kind === "file" && x.usd !== o.usd; });
+  const low = Math.min(...s.forms.map(f => { const x = offerOf(f); return x?.kind === "file" ? x.usd : Infinity; }));
+  return { btn: many ? (zh ? `每项 ${mixed ? `${low} 美元起` : usdOf(o.usd, l)}，快哉代办` : `Get them done ${mixed ? `from $${low}` : `for $${o.usd} each`}`) : zh ? `${o.usd} 美元，快哉代办` : `Get it done for $${o.usd}`, href: "" };
+}
+const saleLink = (s: Sale, l: L, cls: string, track: string) => {
+  const w = saleWords(s, l);
+  return w.href ? `<a class="${cls}" href="${w.href}" data-track="${track}">${esc(w.btn)}</a>` : `<a class="${cls}" role="link" tabindex="0" data-to="get-plan" data-track="${track}">${esc(w.btn)}</a>`;
+};
+/** Under a form page's headline: the offer, the three promises that are true today, and the next renewal date when it's close. */
+function salePromise(s: Sale, l: L) {
+  const zh = l === "zh", f = s.forms[0], due = s.forms.length === 1 ? dueOf(f, TODAY) : null, first = renewFirst(s);
+  const pts = first ? (zh ? ["经您批准后才收费", "未经您批准，绝不提交", "开始无需绑卡"] : ["Charged when you approve it", "Nothing filed without your approval", "No card needed to start"])
+    : s.offer.kind === "visa"
+    ? (zh ? ["无需注册账户", "政府收费直接付给政府", "办不成，服务费全额退还"] : ["No account needed", "Government fee paid to the government", "Your fee back in full if Odelia can't prepare it"])
+    : (zh ? ["获批后收费", "未经您批准，绝不提交或付款", "开始无需绑卡"] : ["Charged when it's approved", "Nothing filed or paid without your approval", "No card needed to start"]);
+  // the day is hidden by the page's script once it has passed (data-due), so a page built before it never misstates it
+  const soon = due && s.offer.kind === "file" && daysTo(due.iso, TODAY) <= 130
+    ? `<p class="due" data-due="${due.iso}">${zh ? `续期截止日期：<b>${fmtDay(due.iso, l)}</b>。${first ? `新办为 ${s.offer.usd} 美元，获批后收费。` : `快哉代办续期，${RENEWAL_USD} 美元。`}` : `Renewal due <b>${fmtDay(due.iso, l)}</b>. ${first ? `A new one is $${s.offer.usd}, charged when it's approved.` : `Placetta files the renewal for $${RENEWAL_USD}.`}`} <a href="${renewalsPath(l)}">${zh ? "查看全部续期日期" : "All renewal deadlines"}</a></p>` : "";
+  return `<section class="promise wrap">${saleLink(s, l, "btn big", "hero_sale")}
+<ul class="pr-points">${pts.map(x => `<li>${x}</li>`).join("")}</ul>${soon}</section>`;
+}
+/** How it goes in, by the way the agency takes it. */
+const HOW_IN: Record<string, Bi> = {
+  online: B("You approve it, and it goes in on the agency's site.", "经您批准后，在机构网站提交。"), portal: B("You approve it, and it goes in on the agency's site.", "经您批准后，在机构网站提交。"),
+  pdf_mail: B("You approve it, and it goes to the agency by mail.", "经您批准后，邮寄给机构。"), pdf_fax: B("You approve it, and it goes to the agency by fax.", "经您批准后，传真给机构。"),
+  in_person: B("The agency takes it in person, so it comes to you ready to hand in, with a list of what to bring.", "该机构只收现场递交的申请，我们为您备齐材料，并列出需要携带的物品。"),
+};
+const saleLine = (s: Sale, l: L) => {
+  const f = s.forms[0], one = s.forms.length === 1, names = s.forms.map(x => t(x.title, l));
+  return l === "zh"
+    ? `${one ? names[0] : names.join("、")}：快哉的 AI 助手 Odelia 用您的资料填好官方表格。${one ? t(HOW_IN[f.method] ?? HOW_IN.online, l) : "每一项都由您批准后才提交。"}她会一直跟进，直到机构作出决定。`
+    : `${one ? names[0] : listEn(names)}: Odelia, Placetta's AI agent, fills the official ${one ? "form" : "forms"} from your details. ${one ? t(HOW_IN[f.method] ?? HOW_IN.online, l) : "Each one goes in after you approve it."} She follows ${one ? "it" : "each one"} until the agency decides.`;
+};
+/** Under every offer: who is selling, and that nobody has to buy it. FDA asks this of services that register for others
+ *  (fda.gov, "Private Businesses Claiming or Suggesting an Affiliation with FDA"), and it is true of every filing here. */
+const PRIVATE = B("Placetta is a private company, not a government agency. You can also file this yourself with the agency.", "快哉是私营公司，不是政府机构。您也可以自行向机构提交。");
+function saleBox(l: L, c: Ctx) {
+  const zh = l === "zh", s = c.sale, f = s?.forms[0];
+  if (s?.offer.kind === "visa") return `<section class="convert" id="get-plan"><div class="wrap"><div class="cv-copy">
+<h2>${esc(zh ? `让 Odelia 准备您的${s.offer.place.zh}签证` : `Have Odelia prepare your ${s.offer.place.en} visa`)}</h2>
+<p>${zh ? "选好行程并付款，Odelia 立即开始准备。政府收费直接付给政府；如果她办不成，服务费全额退还。" : "Choose your trip and pay, and Odelia starts at once. The government's fee is paid to the government, and if she can't prepare it your fee comes back in full."}</p></div>
+<div class="cv-form cv-go">${saleLink(s, l, "btn big", "box_visa")}<p class="cv-fine">${PRIVATE[l]}</p></div></div></section>`;
+  const usd = s?.offer.kind === "file" ? s.offer.usd : RENEWAL_USD, many = (s?.forms.length ?? 0) > 1, both = !!f && !many && renewable(f);
+  // a filing whose renewal is due soon opens on the renewal: that is what most of its readers came for this month
+  const renewing = !!s && !!renewFirst(s);
+  const name = !f ? (zh ? "执照续期" : "License renewal") : many ? s!.forms.map(x => t(x.title, l)).join(zh ? "、" : ", ") : t(f.title, l);
+  const pick = both ? `<fieldset class="cv-pick"><legend>${zh ? "您需要" : "You need"}</legend><label><input type="radio" name="need" value="new"${renewing ? "" : " checked"}><span>${zh ? `新办，${usd} 美元` : `A new one, $${usd}`}</span></label><label><input type="radio" name="need" value="renewal"${renewing ? " checked" : ""}><span>${zh ? `续期，${RENEWAL_USD} 美元` : `A renewal, $${RENEWAL_USD}`}</span></label></fieldset>\n` : "";
+  const head = !f ? (zh ? "让快哉为您办理续期" : "Have Placetta file your renewal") : many ? (zh ? "让快哉为您办理" : "Have Placetta file them for you") : zh ? "让快哉为您办理" : "Have Placetta file it for you";
+  const line = s ? saleLine(s, l) : zh ? "告诉我们是哪一项执照、在哪里。Odelia 用您的资料填好续期申请，经您批准后按时提交。" : "Tell us which license and where. Odelia fills the renewal from your details and files it on time, once you approve it.";
+  const pts = !f ? (zh ? [`每次续期 ${RENEWAL_USD} 美元，经您批准后才收费`, "提交前每一行都由您过目", "门店方案内的续期全部包含"] : [`$${RENEWAL_USD} a renewal, charged when you approve it`, "You see every line before it goes in", "Included for stores on the store plan"])
+    : renewing ? (zh ? [`续期 ${RENEWAL_USD} 美元，经您批准后才收费`, `新办 ${usd} 美元，获批后收费`, "提交前每一行都由您过目"] : [`$${RENEWAL_USD} for the renewal, charged when you approve it`, `$${usd} for a new one, charged when it's approved`, "You see every line before it goes in"])
+    : zh ? [`${many ? "每项 " : ""}${usd} 美元，获批后收费`, "提交前每一行都由您过目", "如因我们的失误被退回，您无需付费"] : [`$${usd}${many ? " each" : ""}, charged when it's approved`, "You see every line before it goes in", "Turned down because of our mistake? You pay nothing"];
+  return `<section class="convert" id="get-plan"><div class="wrap">
+<div class="cv-copy">
+<h2>${esc(head)}</h2>
+<p>${esc(line)}</p>
+<ul class="cv-points">${pts.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+</div>
+<form class="cv-form" data-lead data-file="${esc(s ? s.forms.map(x => x.id).join(",").slice(0, 200) : "renewal")}" data-name="${esc(name.slice(0, 160))}" data-done-h="${zh ? "已收到您的申请" : "We have your request"}" data-done-p="${esc(zh ? `${name.slice(0, 160)}：我们会写信到 {email}，告诉您还需要哪些资料。今天不收取任何费用。` : `${name.slice(0, 160)}: we'll write to {email} with what we need from you. Nothing is charged today.`)}" data-done-a="${zh ? "免费查看您需要的全部执照" : "See every license you need, free"}" method="post" novalidate>
+<input type="hidden" name="sell" value=""><input type="hidden" name="business" value=""><input type="hidden" name="city" value="">
+${pick}<label><span>${zh ? "品牌或公司名称" : "Brand or company name"}</span><input name="company" autocomplete="organization" required maxlength="120"></label>
+<label><span>${!f ? (zh ? "哪一项执照，在哪里" : "Which license, and where") : zh ? "城市或地址（选填）" : "City or address (optional)"}</span><input name="address"${f ? ' autocomplete="street-address"' : ""} maxlength="200"></label>
+<label><span>${zh ? "工作邮箱" : "Work email"}</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<button class="btn big" type="submit">${zh ? "开始办理" : f ? "Start my filing" : "Start my renewal"}</button>
+<p class="cv-fine">${zh ? "现在不收取任何费用，无需绑卡。我们只用邮箱联系您。" : "Nothing is charged now, no card needed. We only use your email to reach you."}</p>
+<p class="cv-fine">${PRIVATE[l]}</p>
+<p class="cv-err" role="alert" hidden></p>
+</form>
+</div></section>`;
+}
+
+/** The one conversion on every page: the plan for your exact address, prefilled from the page; on a page about a filing
+ *  Placetta sells, that filing (saleBox). */
 function convert(l: L, c: Ctx, kind = "") {
+  if (c.sale || c.renewals) return saleBox(l, c);
   const city = c.place?.name[l] ?? "", biz = c.biz;
   const head = city ? (l === "zh" ? `获取您在${city}的门店专属方案` : `Get the plan for your ${biz ? biz.name.en : "business"} in ${city}`) : (l === "zh" ? "获取您的门店专属方案" : "Get the plan for your exact address");
   return `<section class="convert" id="get-plan"><div class="wrap">
@@ -689,6 +787,10 @@ ${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(
 </section>
 `;
 }
+/** On every page that tells a reader to register as an importer (CBP Form 5106): the rule of January 5, 2027, which a
+ *  foreign brand's US company doesn't escape by being formed in the US (guides-answers.mts, foreign-importer-of-record-rule-2027). */
+const importNote = (forms: OfficialForm[], l: L) => !forms.some(f => f.id === "cbp-5106") ? "" : `<section><div class="kfact"><h3>${l === "zh" ? "2027 年 1 月 5 日起，报关须申报是否为外国进口商" : "From January 5, 2027, each entry says if its importer is foreign"}</h3><p>${l === "zh" ? "实际受益人多数不是美国公民或永久居民的美国公司，通常也算外国进口商（Importer of Record）。外国进口商须自身通过 CTPAT 验证，或委托通过验证的报关行；CBP 计划把报关行的要求分阶段执行到 2028 年 7 月。" : "A US company owned mostly by people who aren't US citizens or permanent residents usually counts as a foreign importer of record. A foreign importer needs its own CTPAT validation or a customs broker who has it, and CBP plans to phase the broker part in through July 2028."}</p><p class="src">${l === "zh" ? "《联邦公报》2026 年 11 月 6 日" : "Federal Register, November 6, 2026"}<a href="${answerPath("foreign-importer-of-record-rule-2027", l)}">${l === "zh" ? "有什么变化，谁算外国进口商" : "What changes, and who counts as foreign"}</a></p></div></section>
+`;
 /** "Sources checked": the latest day any of the guide's sources was read, its facts' pages included. */
 const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
@@ -745,6 +847,176 @@ const dupState = new Map<StateGuide, StateGuide>(), alsoState = new Map<StateGui
   }
 }
 const bizHubsEn: { b: Biz }[] = [];
+/* ------------------------------------------------------------ renewal deadlines (2026-12-23)
+   The dates every owner has to keep and no one page listed: each US licence, registration and annual report in the library
+   that falls due on a fixed day, by month, from its agency's own rule (guides-offer.mts drops one whose rule stops naming
+   its day), and the same dates as a calendar file. */
+const RENEWALS = FORMS.map(f => ({ f, due: dueOf(f, TODAY) })).filter((x): x is { f: OfficialForm; due: NonNullable<ReturnType<typeof dueOf>> } => !!x.due).sort((a, b) => a.due.iso.localeCompare(b.due.iso) || a.f.order - b.f.order || a.f.id.localeCompare(b.f.id));
+const RENEWAL_YEAR = +new Date(Date.parse(TODAY + "T12:00:00Z") + 45 * 864e5).toISOString().slice(0, 4);
+const renewalName = (x: (typeof RENEWALS)[number], l: L) => x.due.name?.[l] ?? t(x.f.title, l);
+const monthOf = (iso: string, l: L) => new Date(iso + "T12:00:00Z").toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long", timeZone: "UTC" });
+/** RFC 5545: text escaped, lines folded at 75 bytes, all-day events. */
+function renewalsIcs(l: L) {
+  const te = (x: string) => x.replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n"), enc = new TextEncoder();
+  const fold = (line: string) => { const out: string[] = []; let cur = ""; for (const ch of line) { if (enc.encode(cur + ch).length > 74) { out.push(cur); cur = " " + ch; } else cur += ch; } return [...out, cur].join("\r\n"); };
+  const day8 = (iso: string, add = 0) => new Date(Date.parse(iso + "T12:00:00Z") + add * 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Placetta//Renewal deadlines//EN", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${l === "zh" ? "美国执照续期截止日期" : "US license renewal deadlines"}`,
+    ...RENEWALS.flatMap(x => ["BEGIN:VEVENT", `UID:${x.f.id}-${x.due.iso}@placetta.com`, `DTSTAMP:${day8(TODAY)}T000000Z`, `DTSTART;VALUE=DATE:${day8(x.due.iso)}`, `DTEND;VALUE=DATE:${day8(x.due.iso, 1)}`,
+      `SUMMARY:${te(l === "zh" ? `${renewalName(x, l)}：截止` : `${renewalName(x, l)} due`)}`, `DESCRIPTION:${te(`${t(x.f.renews!, l)} ${ORIGIN}${formPath(x.f, l).replace(/\.html$/, "")}`)}`, `URL:${ORIGIN}${formPath(x.f, l).replace(/\.html$/, "")}`, "TRANSP:TRANSPARENT", "END:VEVENT"]),
+    "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+}
+function renewalsPage(l: L, o: L) {
+  const zh = l === "zh", path = renewalsPath(l), Y = RENEWAL_YEAR, n = RENEWALS.length, forms = RENEWALS.map(x => x.f), ics = `/guides/renewal-deadlines${zh ? "-zh" : ""}.ics`;
+  const next = RENEWALS.filter(x => x.due.iso === RENEWALS[0].due.iso), nextDay = fmtDay(RENEWALS[0].due.iso, l);
+  const title = zh ? `${Y} 年美国执照与年报续期截止日期` : `Business license renewal deadlines for ${Y}`;
+  const dek = zh ? `美国 ${n} 项有固定截止日的执照、登记和公司年报，按月份排列，规则均取自各机构官网。最近的截止日是 ${nextDay}：${next.slice(0, 3).map(x => renewalName(x, l)).join("、")}等 ${next.length} 项。`
+    : `${n} US licenses, registrations and annual reports that fall due on a fixed day, by month, each from its agency's own rule. The next day is ${nextDay}, for ${next.length} of them, ${listEn(next.slice(0, 2).map(x => renewalName(x, l)))} included.`;
+  const months = [...RENEWALS.reduce((m, x) => m.set(x.due.iso.slice(0, 7), [...(m.get(x.due.iso.slice(0, 7)) ?? []), x]), new Map<string, typeof RENEWALS>()).entries()];
+  const th = (x: string) => `<th scope="col">${x}</th>`;
+  const table = (xs: typeof RENEWALS) => `<div class="tscroll"><table class="lines gl"><thead><tr>${th(zh ? "截止日" : "Due")}${th(zh ? "执照或年报" : "License or report")}${th(zh ? "地点" : "Where")}${th(zh ? "机构规则" : "The agency's rule")}</tr></thead><tbody>
+${xs.map(x => `<tr id="${x.f.id}"><td><time datetime="${x.due.iso}">${fmtDay(x.due.iso, l)}</time></td><th scope="row"><a href="${formPath(x.f, l)}">${esc(renewalName(x, l))}</a></th><td>${esc(where(x.f, l))}</td><td>${esc(t(x.f.renews!, l))}</td></tr>`).join("\n")}
+</tbody></table></div>`;
+  const ffr = RENEWALS.find(x => x.f.id === "fda-ffr"), dec = RENEWALS.filter(x => x.due.iso.endsWith("-12-31")), reports = RENEWALS.filter(x => /annual report|annual tax|biennial report|annual registration|franchise tax/i.test(x.due.name?.en ?? ""));
+  const usCodes = new Set(["US", ...Object.keys(US_STATES), ...Object.keys(COUNTIES), ...PLACES.filter(p => p.country === "US").flatMap(p => placesOf(p.where))]);
+  const all = FORMS.filter(f => usCodes.has(f.where) && !f.id.startsWith("visa-") && !/, national$|全国$/.test(where(f, "en")) && renewable(f)).length;
+  const qa: [string, string][] = [
+    [zh ? "哪些执照在 12 月 31 日到期？" : "Which business licenses are due on December 31?", zh ? `本页中有 ${dec.length} 项：${dec.map(x => renewalName(x, l)).join("、")}。` : `${dec.length} on this page: ${listEn(dec.map(x => renewalName(x, l)))}.`],
+    ...(ffr ? [[zh ? "FDA 食品设施注册什么时候到期？" : "When does an FDA food facility registration expire?", zh ? `${fmtDay(ffr.due.iso, l)}。每逢偶数年的 10 月 1 日至 12 月 31 日续期，逾期未续的注册，FDA 视为失效。` : `On ${fmtDay(ffr.due.iso, l)}. It's renewed between October 1 and December 31 of every even-numbered year, and FDA considers one that isn't renewed by then expired.`] as [string, string]] : []),
+    [zh ? "各州的公司年报什么时候截止？" : "When are state annual reports due?", reports.map(x => `${renewalName(x, l)}${zh ? "：" : ": "}${fmtDay(x.due.iso, l)}`).join(zh ? "；" : "; ") + (zh ? "。" : ".")],
+    [zh ? "所有执照都有固定的续期日吗？" : "Do all business licenses renew on a fixed day?", zh ? `不是。快哉资料库中有 ${all} 项美国申请需要续期，其中 ${n} 项写明了固定日期。其余的只说明多久续一次，或从发证日起算，请以您执照上印的日期为准。` : `No. ${all} of the US filings in Placetta's library renew, and ${n} of them name a fixed day. The rest say only how often, or count from the day the license was issued: go by the date printed on yours.`],
+    [zh ? "快哉代办续期怎么收费？" : "What does Placetta charge to file a renewal?", zh ? `每次续期 ${RENEWAL_USD} 美元，经您批准后才收费，机构规费另付。使用门店方案的门店，续期全部包含。` : `$${RENEWAL_USD} a renewal, charged when you approve it. The agency's own fee is separate. Stores on the store plan have their renewals included.`]];
+  const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(forms, l)])}
+<section class="promise wrap"><a class="btn big" role="link" tabindex="0" data-to="get-plan" data-track="hero_sale">${RENEW_CTA[l]}</a>
+<ul class="pr-points">${(zh ? ["经您批准后才收费", "未经您批准，绝不提交", "开始无需绑卡"] : ["Charged when you approve it", "Nothing filed without your approval", "No card needed to start"]).map(x => `<li>${x}</li>`).join("")}</ul>
+<p class="due"><a href="${ics}" download data-track="renewals_ics">${zh ? `把这 ${n} 个日期加入日历` : `Add all ${n} dates to your calendar`}</a></p></section>
+<div class="wrap dates">
+${months.map(([m, xs]) => `<section id="m-${m}"><h2>${monthOf(m + "-15", l)}</h2>
+${table(xs)}</section>`).join("\n")}
+${faqHtml(l, qa)}
+${sourcing(l)}
+</div>`;
+  write(path, page({ l, path, alt: renewalsPath(o), title, seoTitle: zh ? `${title}：${n} 项，按月份` : `Business license renewal deadlines ${Y}: ${n} dates by month`, desc: dek, body, kind: "topic", ctx: { renewals: true },
+    ld: [articleLd({ l, path, title, desc: dek, forms }), { "@context": "https://schema.org", "@type": "ItemList", name: title, numberOfItems: n, itemListElement: RENEWALS.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: `${renewalName(x, l)}${zh ? "：" : ": "}${fmtDay(x.due.iso, l)}`, url: ORIGIN + formPath(x.f, l) })) }, faqLd(l, qa)],
+    crumbs: [[UI.guides[l], base(l) + "/"], [zh ? "续期截止日期" : "Renewal deadlines", path]] }));
+  writeFileSync("site" + ics, renewalsIcs(l));
+  urls.push({ path, alt: renewalsPath(o), type: "hub" });
+}
+/* ------------------------------------------------------------ the four things people ask of a state (2026-12-23)
+   What an LLC costs there, how to get its sales tax permit, whether the state has a licence of its own, and when the
+   yearly report is due: each answered from that state's own filing in the library, with its fee and its rule. */
+const LLC_NEW = /^(?:\S+ )?LLC formation\b(?!.*out-of-state)|^(?:Articles of Organization|Certificate of Formation) \(.*LLC\)/, SALES_TAX = /sales|seller's permit|privilege tax|gross receipts|general excise/i;
+// the states whose own agency says every business there holds the state's licence (Washington's says "if you meet one or more of the following criteria", so it isn't here)
+const STATE_LICENSE: Record<string, string> = { AK: "ak-business-license", DE: "de-cra", NV: "nv-sbl", WV: "wv-tax" };
+function stateFaq(code: string, sf: OfficialForm[], l: L): [string, string][] {
+  const zh = l === "zh", st = US_STATES[code][l], qa: [string, string][] = [], join = (xs: string[]) => xs.filter(Boolean).join(zh ? "" : " ");
+  const feeSays = (f: OfficialForm, what: string) => {
+    const raw = f.feeNote ? endDot(t(f.feeNote, l), l).replace(/^(?:Free|It's free|No fee|Varies|免费|不收费|视情况而定)[.。]\s*(?=.)/i, "") : "", note = f.fee === 0 && /^(?:Free|It's free|No fee|免费|不收费)[.。]$/i.test(raw) ? "" : raw, free = f.fee === 0 && /^(?:Free|It's free|No fee|免费|不收费)/i.test(note);
+    if (f.fee && note.startsWith(money(f.fee))) return zh ? `${what}：${note}` : `${what}: ${note}`;   // "$15 for each location." says it already
+    return join([f.fee === null || f.fee === undefined ? (zh ? `${what}视情况而定。` : `${what} varies.`) : f.fee === 0 ? (free ? "" : zh ? "政府不收费。" : "There's no government fee.") : zh ? `${what}为 ${money(f.fee)}。` : `${what} is ${money(f.fee)}.`, note]);
+  };
+  const ours = (f: OfficialForm) => { const o = offerOf(f); return o?.kind === "file" ? (zh ? `快哉代办收 ${o.usd} 美元，获批后收费。` : `Placetta files it for $${o.usd}, charged when it's approved.`) : ""; };
+  const lic = formById(STATE_LICENSE[code] ?? "");
+  if (lic) qa.push([zh ? `在${st}经营需要州级营业执照吗？` : `Do I need a state business license in ${st}?`, join([zh ? `需要，由${t(lic.agency, l)}办理：${t(lic.title, l)}。` : `Yes. It's the ${lower1(t(lic.title, l))}, from the ${t(lic.agency, l).replace(/^The /, "")}.`, endDot(t(lic.how, l), l), feeSays(lic, zh ? "规费" : "The fee"), lic.renews ? endDot(t(lic.renews, l), l) : ""])]);
+  const llc = sf.find(f => LLC_NEW.test(f.title.en));
+  // no fee on file, no answer to "how much": Alaska's page has none in the library
+  if (llc && (typeof llc.fee === "number" || llc.feeNote)) qa.push([zh ? `在${st}设立 LLC 要多少钱？` : `How much does it cost to form an LLC in ${st}?`, join([feeSays(llc, zh ? "州政府的申请规费" : "The state's filing fee"), endDot(t(llc.how, l), l), llc.takes ? (zh ? `办理时间：${endDot(t(llc.takes, l), l)}` : `Time: ${lower1(endDot(t(llc.takes, l), l))}`) : "", llc.renews ? (zh ? `设立之后：${endDot(t(llc.renews, l), l)}` : `Afterwards: ${lower1(endDot(t(llc.renews, l), l))}`) : "", ours(llc)])]);
+  const tax = sf.find(f => SALES_TAX.test(f.title.en) && f !== lic);
+  if (tax) qa.push([zh ? `在${st}怎么办理销售税登记？` : `How do I register for sales tax in ${st}?`, join([zh ? `向${t(tax.agency, l)}办理${t(tax.title, l)}。` : /^Application/.test(tax.title.en) ? `File the ${t(tax.title, l)} with the ${t(tax.agency, l).replace(/^The /, "")}.` : `Get the ${lower1(t(tax.title, l).replace(/ Application$/, ""))} from the ${t(tax.agency, l).replace(/^The /, "")}.`, endDot(t(tax.how, l), l), feeSays(tax, zh ? "规费" : "The fee"), tax.takes ? (zh ? `办理时间：${endDot(t(tax.takes, l), l)}` : `Time: ${lower1(endDot(t(tax.takes, l), l))}`) : "", ours(tax)])]);
+  const rep = sf.map(f => ({ f, due: dueOf(f, TODAY) })).find(x => x.due?.name && /annual report|annual tax|biennial report|annual registration|franchise tax/i.test(x.due.name.en));
+  if (rep?.due) qa.push([zh ? `${rep.due.name!.zh}什么时候截止？` : `When is the ${rep.due.name!.en} due?`, join([zh ? `下一个截止日期是 ${fmtDay(rep.due.iso, l)}。` : `The next one is due ${fmtDay(rep.due.iso, l)}.`, endDot(t(rep.f.renews!, l), l), /tax/i.test(rep.due.name!.en) ? "" : zh ? `快哉代办，每次 ${RENEWAL_USD} 美元。` : `Placetta files it for $${RENEWAL_USD}.`])]);
+  return qa;
+}
+/* ------------------------------------------------------------ a city's own page (2026-12-23)
+   "{city} business license" is what people type first, and the page that should answer it held 133 words: two lists of
+   links. It now says what every business there files, what the fees come to for each kind, which licences renew and when,
+   and answers the four questions asked of a city, all from its guides' own filings. */
+const GENERAL = /business (licen[sc]e|tax|registration|registry|privilege|occupational)|occupational (licen[sc]e|tax)|trade licen[sc]e|commercial (activity )?licen[sc]e|(licen[sc]e|registration) (for|of) (the |your )?business/i, NOT_GENERAL = /food|liquor|alcohol|health|restaurant|retail/i;
+const cityTitle = (p: Place, l: L, range: string) => {
+  if (l === "zh") return undefined;
+  const long = `${p.name.en} business license and permits: ${range} filings`;
+  return p.partial ? undefined : long.length <= 64 ? long : `${p.name.en} business license and permits`;
+};
+function cityMore(p: Place, gs: Guide[], l: L): { html: string; qa: [string, string][]; desc: string; all: OfficialForm[] } {
+  const zh = l === "zh", city = p.name[l], all = [...new Map(gs.flatMap(g => g.forms).map(f => [f.id, f])).values()].sort((a, b) => a.order - b.order);
+  // filed by every kind of business here (a food truck, which has no premises, aside)
+  const fixed = gs.filter(g => !g.biz.needs.truck), every = all.filter(f => fixed.length > 1 && fixed.every(g => g.forms.some(x => x.id === f.id)));
+  const own = gs.filter(g => !dupGuide.has(g)), // "Yes" only for a licence every kind of business here files: Chicago's is for shops, Beijing's is for food
+    general = every.find(f => (f.level === "city" || f.level === "county") && GENERAL.test(f.title.en) && !NOT_GENERAL.test(f.title.en)), llc = every.some(f => /\bLLC\b/.test(f.title.en));
+  const bySize = own.map(g => ({ g, c: costOf(g.forms) })), priced = bySize.filter(x => x.c.fixed.length).sort((a, b) => a.c.total - b.c.total), lo = priced[0], hi = priced[priced.length - 1];
+  const renews = every.filter(f => f.renews && renewable(f)), timed = every.filter(f => f.takes);
+  const list = every.length ? `<section><h2 class="sec">${zh ? `在${esc(city)}，每一类业务都要办理的申请` : `What every kind of business in ${esc(city)} files`}</h2>
+<div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${zh ? "申请" : "Filing"}</th><th scope="col">${zh ? "机构" : "Agency"}</th><th scope="col">${zh ? "政府规费" : "Government fee"}</th><th scope="col">${zh ? "续期" : "Renews"}</th></tr></thead><tbody>
+${every.map(f => `<tr><th scope="row"><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></th><td>${esc(t(f.agency, l))}</td><td>${fee(f, l)}</td><td>${f.renews ? esc(t(f.renews, l)) : zh ? "机构未说明" : "Not stated"}</td></tr>`).join("\n")}
+</tbody></table></div>${llc ? `<p class="fine">${zh ? "以 LLC 形式设立的公司为例，这些指南均按此编写。" : "For a business set up as an LLC, as these guides are written."}</p>` : ""}</section>` : "";
+  // one row a total: most kinds of business in a city pay the same fixed fees, so a row each repeated one number 18 times
+  const byTotal = [...priced.reduce((m, x) => m.set(x.c.total, [...(m.get(x.c.total) ?? []), x]), new Map<number, typeof priced>()).entries()].sort((a, b) => a[0] - b[0]);
+  const costs = priced.length > 1 ? `<section><h2 class="sec">${zh ? `在${esc(city)}办齐许可，政府规费是多少？` : `What do permits cost in ${esc(city)}?`}</h2>
+<div class="tscroll"><table class="lines gl"><thead><tr><th scope="col">${zh ? "固定政府规费" : "Fixed government fees"}</th><th scope="col">${zh ? "业务" : "Kinds of business"}</th></tr></thead><tbody>
+${byTotal.map(([n, xs]) => `<tr><th scope="row">${money(n, xs[0].c.cur)}</th><td>${xs.map(x => `<a href="${guidePath(x.g, l)}">${esc(x.g.biz.plural[l])}</a>`).join(zh ? "、" : ", ")}</td></tr>`).join("\n")}
+</tbody></table></div><p class="fine">${zh ? "取自各机构官网。按场所或业务计算的规费、装修、保险和顾问费用另计。" : "From the agencies' own pages. Fees set by the space or the business, build-out, insurance and advisers are on top."}</p></section>` : "";
+  const qa: [string, string][] = [];
+  if (general) qa.push([zh ? `在${city}开店需要营业执照吗？` : `Do I need a business license in ${city}?`, zh
+    ? `需要。${city}的${t(general.title, l)}由${t(general.agency, l)}办理。${endDot(t(general.how, l), l)}政府规费：${fee(general, l)}。${general.renews ? endDot(t(general.renews, l), l) : ""}`
+    : `Yes. The filing is the ${lower1(t(general.title, l))}, from ${t(general.agency, l).replace(/^(?:The |(?=City of |County of |Office of ))/, "the ")}. ${endDot(t(general.how, l), l)} Government fee: ${fee(general, l).toLowerCase()}.${general.renews ? " " + endDot(t(general.renews, l), l) : ""}`]);
+  // what everyone files, then what a restaurant and a shop add: the first thing asked of a city, answered from its guides
+  const adds = ["restaurant", "retail-store"].map(slug => gs.find(g => g.biz.slug === slug)).filter((g): g is Guide => !!g).map(g => ({ g, more: g.forms.filter(f => !every.includes(f)) })).filter(x => x.more.length);
+  if (every.length && adds.length) qa.push([zh ? `在${city}开店需要哪些执照？` : `What licenses do I need to start a business in ${city}?`, zh
+    ? `每一类业务${llc ? "（以 LLC 形式设立）" : ""}都要办 ${every.length} 项：${every.map(f => t(f.title, l)).join("、")}。${adds.map(x => `${x.g.biz.name.zh}另加 ${x.more.length} 项：${x.more.map(f => t(f.title, l)).join("、")}`).join("；")}。`
+    : `Every kind of business${llc ? ", set up as an LLC," : ""} files ${every.length}: ${listEn(every.map(f => t(f.title, l)))}. ${adds.map(x => `${an(x.g.biz.name.en) === "an" ? "An" : "A"} ${x.g.biz.name.en} adds ${x.more.length}: ${listEn(x.more.map(f => t(f.title, l)))}.`).join(" ")}`]);
+  if (lo && hi) qa.push([zh ? `在${city}办齐许可要花多少钱？` : `How much do business permits cost in ${city}?`, lo === hi || lo.c.total === hi.c.total
+    ? (zh ? `固定政府规费约 ${money(hi.c.total, hi.c.cur)}，另有按场所或业务计算的规费。${t(ON_TOP, l)}` : `The fixed government fees come to about ${money(hi.c.total, hi.c.cur)}, with others set by the space or the business. ${t(ON_TOP, l)}`)
+    : zh ? `固定政府规费从约 ${money(lo.c.total, lo.c.cur)}（${lo.g.biz.name.zh}）到约 ${money(hi.c.total, hi.c.cur)}（${hi.g.biz.name.zh}）不等，另有按场所或业务计算的规费。${t(ON_TOP, l)}`
+    : `The fixed government fees run from about ${money(lo.c.total, lo.c.cur)} for ${an(lo.g.biz.name.en)} ${lo.g.biz.name.en} to about ${money(hi.c.total, hi.c.cur)} for ${an(hi.g.biz.name.en)} ${hi.g.biz.name.en}, with other fees set by the space or the business. ${t(ON_TOP, l)}`]);
+  if (timed.length) qa.push([zh ? `在${city}办许可需要多长时间？` : `How long do business permits take in ${city}?`, `${zh ? "各机构公布的办理时间。" : "The times the agencies give. "}${timed.map(f => `${t(f.title, l)}${zh ? "：" : ": "}${endDot(t(f.takes!, l), l)}`).join(zh ? "" : " ")}`]);
+  if (renews.length) qa.push([zh ? `在${city}，哪些执照需要续期？` : `Which licenses renew in ${city}?`, renews.map(f => `${t(f.title, l)}${zh ? "：" : ": "}${endDot(t(f.renews!, l), l)}`).join(zh ? "" : " ")]);
+  const near = placesUsed.filter(x => x !== p && x.country === p.country && (p.country !== "US" || stateOf(x) === stateOf(p))).slice(0, 14);
+  const html = `${costs}
+${list}
+${qa.length ? faqHtml(l, qa) : ""}
+${near.length ? `<section class="more"><h2>${zh ? "附近城市" : p.country === "US" && US_STATES[stateOf(p)] ? `More cities in ${esc(US_STATES[stateOf(p)].en)}` : `More cities in ${esc(countryName(p.country).en)}`}</h2><ul class="links">${near.map(x => `<li><a href="${cityPath(x, l)}">${esc(x.name[l])}</a></li>`).join("")}</ul></section>` : ""}
+${sourcing(l)}`;
+  const desc = p.partial || !general ? "" : zh ? `${city}营业执照与许可：${t(general.title, l)}（${fee(general, l)}），以及 ${gs.length} 类业务的完整申请清单、政府规费和续期日期，均附机构官方链接。`
+    : `${city} business license and permits: the ${lower1(t(general.title, l))} (${fee(general, l).toLowerCase()}), then every filing, fee and renewal date for ${gs.length} kinds of business, with the agencies' own links.`;
+  return { html, qa, desc, all };
+}
+/* ------------------------------------------------------------ what a form's page says beyond its sheet (2026-12-23)
+   1,414 of the 1,482 forms carry the agency's own sentence, 835 a plain explanation, 98 a paid rush service; none of it
+   was on their pages, whose middle one ran 181 words. Everything here is the library's, with the day it was read. */
+function agencySays(f: OfficialForm, l: L) {
+  const seen = f.proof && proofCurrent(f.proof, TODAY); if (!f.proof || !seen) return "";
+  const q = f.proof.quote.trim(), said = `${/^[a-z]/.test(q) ? "… " : ""}${q}${/[.!?。]$/.test(q) ? "" : " …"}`;
+  // a list the agency set with bullets reads as a list, a line each (the site's copy carries no dot separators)
+  return `<section><h2>${l === "zh" ? "机构原文" : "In the agency's own words"}</h2><div class="kfact"><blockquote${/[^\x00-\x7F]/.test(q) && f.proof.en ? "" : ' lang="en"'}>“${said.split(/\s*[•·]\s*/).filter(Boolean).map(esc).join("<br>")}”</blockquote>${f.proof.en ? `<p>${l === "zh" ? "英文译文：" : "In English: "}${esc(f.proof.en)}</p>` : ""}<p class="src">${esc(t(f.agency, l))}<a href="${esc(f.proof.link ?? f.info)}" rel="noopener">${l === "zh" ? `官方页面，读取于 ${seenDay(seen, l)}` : `The official page, read ${seenDay(seen, l)}`}</a></p></div></section>
+`;
+}
+function rushTable(f: OfficialForm, l: L) {
+  if (!f.expedite?.length) return "";
+  return `<section><h2>${l === "zh" ? "加急服务" : "How to get it faster"}</h2><div class="tscroll"><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "服务" : "Service"}</th><th scope="col">${l === "zh" ? "额外政府费用" : "Extra government fee"}</th><th scope="col">${l === "zh" ? "办结时间" : "Done"}</th></tr></thead><tbody>${f.expedite.map(x => `<tr><th scope="row">${esc(t(x.label, l))}</th><td>${money(x.feeUsd)}</td><td>${esc(t(x.turnaround, l))}</td></tr>`).join("")}</tbody></table></div><p class="fine"><a href="${esc(f.expedite[0].source.url)}" rel="noopener">${l === "zh" ? "机构公布的加急服务" : "The agency's page on faster service"}</a></p></section>
+`;
+}
+/** The four things a reader asks of one filing, each answered in a sentence that stands alone. */
+function formFaq(f: OfficialForm, l: L, name: string, place: string): [string, string][] {
+  const zh = l === "zh", offer = offerOf(f), core = place.replace(/^City of /, ""), has = name.toLowerCase().includes(core.replace(/ State$| County$/, "").toLowerCase());
+  const it = has ? name : zh ? `${core}${name}` : `${name} in ${core === "US" ? "the US" : core}`, note = f.feeNote ? " " + endDot(t(f.feeNote, l), l).replace(/^(?:Free|It's free|Varies|免费|视情况而定)[.。]\s*(?=.)/i, "") : "";
+  const ours = offer?.kind === "file" ? (zh ? `快哉代办这项申请收 ${offer.usd} 美元，获批后收费。` : ` Placetta files it for $${offer.usd}, charged when it's approved.`) : "";
+  const qa: [string, string][] = [];
+  const gov = f.fee === 0 ? (zh ? "政府不收费。" : "The filing is free.") : f.fee ? (zh ? `政府规费为 ${money(f.fee, f.currency ?? "USD")}。` : `The government fee is ${money(f.fee, f.currency ?? "USD")}.`) : (zh ? "政府规费视情况而定。" : "The government fee varies.");
+  qa.push([zh ? `${it}要多少钱？` : `${it}: what does it cost?`, `${gov}${zh ? note.trim() : note}${ours}`]);
+  const time = f.takes ? t(f.takes, l) : f.processing ? t(f.processing.standard, l) : "";
+  if (time) qa.push([zh ? `${it}需要多长时间？` : `${it}: how long does it take?`, endDot(time, l) + (f.expedite?.length ? (zh ? `机构提供付费加急：${f.expedite.map(x => `${t(x.label, l)} ${money(x.feeUsd)}`).join("，")}。` : ` The agency sells faster service: ${listEn(f.expedite.map(x => `${t(x.label, l)} for ${money(x.feeUsd)}`))}.`) : "")]);
+  const due = dueOf(f, TODAY);
+  if (f.renews) qa.push([zh ? `${it}需要续期吗？` : `${it}: does it need renewing?`, endDot(t(f.renews, l), l) + (due ? (zh ? `下一个截止日期是 ${fmtDay(due.iso, l)}。` : ` The next deadline is ${fmtDay(due.iso, l)}.`) : "") + (offer?.kind === "file" && renewable(f) ? (zh ? `快哉代办续期，每次 ${RENEWAL_USD} 美元。` : ` Placetta files a renewal for $${RENEWAL_USD}.`) : "")]);
+  if (offer?.kind === "file") qa.push([zh ? `快哉可以代办${it}吗？` : `${it}: can Placetta file it for me?`, `${zh ? "可以。" : "Yes. "}${saleLine({ offer, forms: [f] }, l)} ${zh ? `费用 ${offer.usd} 美元，获批后收取。您也可以自行向机构提交。` : `It costs $${offer.usd}, charged when it's approved. You can also file it yourself with the agency.`}`]);
+  if (f.specialist) qa.push([zh ? `谁可以提交${it}？` : `${it}: who may file it?`, endDot(t(f.specialist, l), l)]);
+  return qa;
+}
+/** The other filings of the same place, nearest in the order they're filed: a way on, for readers and crawlers. */
+const byWhere = new Map<string, OfficialForm[]>();   // by the place's name: California and Canada share the code CA
+for (const f of FORMS) byWhere.set(where(f, "en"), [...(byWhere.get(where(f, "en")) ?? []), f]);
+function nearForms(f: OfficialForm, l: L) {
+  const near = (byWhere.get(where(f, "en")) ?? []).filter(x => x !== f && !x.id.startsWith("visa-")).sort((a, b) => Math.abs(a.order - f.order) - Math.abs(b.order - f.order) || a.id.localeCompare(b.id)).slice(0, 8);
+  return near.length < 2 || f.id.startsWith("visa-") ? "" : `<section class="more"><h2>${l === "zh" ? `${esc(where(f, l))}的其他申请` : `More filings: ${esc(where(f, l))}`}</h2><ul class="links">${near.map(x => `<li><a href="${formPath(x, l)}">${esc(t(x.title, l))}</a></li>`).join("")}</ul></section>`;
+}
 /* ------------------------------------------------------------ ranked lists and head-to-head comparisons
    The founder approved these on 2026-12-19 ("Put them live"), from the draft in seo/drafts/ranked-lists-and-comparisons.md.
    Rules (docs/SEO-RULES.md): each page says it is Placetta's own, states how it ranks, gives sourced facts on every option
@@ -1040,7 +1312,7 @@ ${promise(l, city)}
 ${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
-${factsSection(g, l)}${steps(g.forms, l)}
+${factsSection(g, l)}${importNote(g.forms, l)}${steps(g.forms, l)}
 ${faqHtml(l, qa)}
 ${embed(title, g.forms, ORIGIN + guidePath(g, l), l)}
 ${tps.length ? `<section class="more"><h2>${l === "zh" ? `${city}专题` : `More on opening in ${city}`}</h2><ul class="links">${tps.map(x => `<li><a href="${topicPath(x.place, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}</ul></section>` : ""}
@@ -1070,7 +1342,7 @@ ${sourcing(l)}
     const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(tp.forms, l, dupLink(tp, l))}
-${steps(tp.forms, l)}
+${tp.topic.slug === "importing-goods" ? importNote(tp.forms, l) : ""}${steps(tp.forms, l)}
 <section class="more"><h2>${l === "zh" ? `按业务查看${city}指南` : `Guides for each business in ${city}`}</h2><ul class="links">${guides.filter(x => x.place === tp.place).map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}<li><a href="${permitPath(tp.topic, l)}">${l === "zh" ? "其他城市的同一专题" : "The same topic in other cities"}</a></li></ul></section>
 ${sourcing(l)}
 </div>${rail(tp.forms, l)}</div>`;
@@ -1091,17 +1363,22 @@ ${sourcing(l)}
       ? (l === "zh" ? `在${city}开店，我们已核实 ${range} 项申请，视业务而定。这里有 ${gs.length} 类业务的申请清单和 ${tps.length} 个专题。${MORE(city, l)}` : `For ${city} we have verified ${range} filings, depending on the business. Here are the filing lists for ${gs.length} kinds of business and ${tps.length} topics. ${MORE(city, l)}`)
       : l === "zh" ? `在${city}开店需要办理 ${range} 项申请，视业务而定。这里有 ${gs.length} 类业务的完整申请清单，以及费用、时长、外资、雇佣和续期等 ${tps.length} 个专题。` : `Opening in ${city} takes ${range} filings, depending on the business. Here are the filing lists for ${gs.length} kinds of business, and ${tps.length} topics on costs, timing, foreign owners, hiring and renewals.`;
     const st = stateOf(p);
-    const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, esc(countryName(p.country)[l])])}
+    const more = cityMore(p, gs, l);
+    const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...(checkedBit(more.all, l).length ? checkedBit(more.all, l) : [esc(countryName(p.country)[l])])])}
+${promise(l, city)}
 <div class="wrap city-page">
 <section><h2 class="sec">${l === "zh" ? "按业务" : "By business"}</h2><ul class="tiles">${gs.map(x => `<li><a href="${guidePath(x, l)}"><b>${esc(x.biz.plural[l])}</b><span>${l === "zh" ? `${x.forms.length} 项申请` : `${x.forms.length} filings`}</span></a></li>`).join("")}</ul></section>
 <section><h2 class="sec">${l === "zh" ? "按专题" : "By topic"}</h2><ul class="qgrid">${tps.map(x => `<li><a href="${topicPath(p, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}${STATE_HUBS.includes(st) ? `<li><a href="${statePath(st, l)}">${l === "zh" ? `${US_STATES[st].zh}的州级申请` : `State filings in ${US_STATES[st].en}`}</a></li>` : ""}</ul></section>
+${more.html}
 </div>`;
     const ld = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": ORIGIN + cityPath(p, l) + "#page", name: title, description: dek, inLanguage: inLang(l), url: ORIGIN + cityPath(p, l), isPartOf: { "@id": SITE_ID }, publisher: PUB, about: placeLd(p, l), dateModified: TODAY,
       hasPart: gs.map(x => ({ "@type": "Article", name: x.biz.plural[l], url: ORIGIN + guidePath(x, l) })) };
-    write(cityPath(p, l), page({ l, path: cityPath(p, l), alt: cityPath(p, o), title, desc: dek, body, ld: [ld], kind: "city", ctx: { place: p },
+    write(cityPath(p, l), page({ l, path: cityPath(p, l), alt: cityPath(p, o), title, seoTitle: cityTitle(p, l, range), desc: more.desc || dek, body, ld: [ld, ...(more.qa.length ? [faqLd(l, more.qa)] : [])], kind: "city", ctx: { place: p },
       crumbs: placeCrumbs(p, l) }));
     urls.push({ path: cityPath(p, l), alt: cityPath(p, o), type: "hub" });
   }
+
+  renewalsPage(l, o);
 
   /* a page per official form */
   /* The title is what a person types, then where, then what the page does (Dec 18). Until then it led with the form's
@@ -1167,9 +1444,10 @@ ${sourcing(l)}
     const plainDesc = formDesc(f, l), desc = (formDescs[l]!.get(plainDesc) ?? 0) > 1 ? (l === "zh" ? `${where(f, l)}：${plainDesc}` : `${where(f, l)}: ${plainDesc}`) : plainDesc;
     const users = usedBy.get(f.id) ?? [];
     const qs = ANSWERS.filter(a => a.forms.includes(f.id));
+    const offer = offerOf(f), sale: Sale | undefined = offer ? { offer, forms: [f] } : undefined, qa = formFaq(f, l, name, at);
     const body = `${hero(title, t(f.how, l), [esc(t(f.agency, l)), esc(where(f, l)), `${UI.updated[l]} ${day(l)}`, ...checkedBit([f], l)])}
-<div class="cols wrap"><div class="main">
-<dl class="sheet">
+${sale ? salePromise(sale, l) + "\n" : ""}<div class="cols wrap"><div class="main">
+${f.plain ? `<section><h2>${l === "zh" ? "这是什么" : "What it is"}</h2><p>${esc(t(f.plain, l))}</p></section>\n` : ""}<dl class="sheet">
 <div><dt>${l === "zh" ? "机构" : "Agency"}</dt><dd>${esc(t(f.agency, l))}</dd></div>
 <div><dt>${l === "zh" ? "适用地区" : "Where it applies"}</dt><dd>${esc(where(f, l))}</dd></div>
 <div><dt>${l === "zh" ? "办理方式" : "How it's filed"}</dt><dd>${esc(t(METHOD[f.method], l))}</dd></div>
@@ -1177,22 +1455,28 @@ ${sourcing(l)}
 ${f.takes ? `<div><dt>${l === "zh" ? "所需时间" : "How long it takes"}</dt><dd>${esc(t(f.takes, l))}</dd></div>` : ""}
 ${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renewal"}</dt><dd>${esc(t(f.renews, l))}</dd></div>` : ""}
 </dl>
+${agencySays(f, l)}${rushTable(f, l)}${f.after?.length ? `<section><h2>${l === "zh" ? "先办这一项" : "File this one first"}</h2><ul class="links">${f.after.map(x => formById(x.form)).filter((x): x is OfficialForm => !!x).map(x => `<li><a href="${formPath(x, l)}">${esc(t(x.title, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${f.foreign ? `<section class="note"><h2>${l === "zh" ? "股东在境外时" : "When the owner is abroad"}</h2><p>${esc(t(f.foreign, l))}</p></section>` : ""}
 ${f.fields.length ? `<section><h2>${l === "zh" ? "表格逐行说明" : "The form, line by line"}</h2><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "行" : "Line"}</th><th scope="col">${l === "zh" ? "填写内容" : "What goes there"}</th></tr></thead><tbody>${f.fields.map(x => `<tr><th scope="row">${esc(x.line)}</th><td>${esc(t(x.label, l))}${x.options ? `<small>${esc(x.options.join(" / "))}</small>` : ""}${x.hint ? `<small>${esc(t(x.hint, l))}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>` : ""}
 ${f.attach?.length ? `<section><h2>${l === "zh" ? "需要附上" : "What to attach"}</h2><ul class="plain">${f.attach.map(a => `<li>${esc(t(a, l))}</li>`).join("")}</ul></section>` : ""}
 <section><h2>${l === "zh" ? "官方链接" : "Official links"}</h2><ul class="links"><li><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "办理入口" : "Where it's filed"}</a></li>${f.info !== f.url ? `<li><a href="${esc(f.info)}" rel="noopener">${l === "zh" ? "机构说明页" : "The agency's page about it"}</a></li>` : ""}${f.pdf && f.pdf !== f.url ? `<li><a href="${esc(f.pdf)}" rel="noopener">${l === "zh" ? "官方 PDF" : "The official PDF"}</a></li>` : ""}</ul><p class="fine">${sourceNote(f, l)}</p></section>
+${faqHtml(l, qa)}
 ${qs.length ? `<section class="more"><h2>${l === "zh" ? "相关问答" : "Questions people ask"}</h2><ul class="qlist">${qs.map(a => `<li><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>` : ""}
+${nearForms(f, l)}
 ${sourcing(l)}
 </div>
-${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "哪些企业需要" : "Who files it"}</p><ul>${users.slice(0, 14).map(u => `<li><a href="${guidePath(u, l)}">${esc(guideLabel(u, l))}</a></li>`).join("")}</ul><div class="sum"><p>${f.fill ? (l === "zh" ? `快哉会逐行填好 ${f.form}` : `Placetta fills ${f.form} line by line`) : (l === "zh" ? "快哉帮您准备并跟进" : "Placetta prepares and tracks it")}</p><a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="rail_cta">${UI.plan[l]}</a></div></div></aside>` : ""}
+${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "哪些企业需要" : "Who files it"}</p><ul>${users.slice(0, 14).map(u => `<li><a href="${guidePath(u, l)}">${esc(guideLabel(u, l))}</a></li>`).join("")}</ul><div class="sum"><p>${f.fill ? (l === "zh" ? `快哉会逐行填好 ${f.form}` : `Placetta fills ${f.form} line by line`) : (l === "zh" ? "快哉帮您准备并跟进" : "Placetta prepares and tracks it")}</p>${sale ? saleLink(sale, l, "btn", "rail_sale") : `<a class="btn" role="link" tabindex="0" data-to="get-plan" data-track="rail_cta">${UI.plan[l]}</a>`}</div></div></aside>` : ""}
 </div>`;
     const svc = { "@context": "https://schema.org", "@type": "GovernmentService", name: name, alternateName: f.form, description: t(f.how, l), url: f.info,
       provider: { "@type": "GovernmentOrganization", name: t(f.agency, l) }, areaServed: where(f, l), availableChannel: { "@type": "ServiceChannel", serviceUrl: f.url },
       ...(typeof f.fee === "number" ? { offers: { "@type": "Offer", price: f.fee, priceCurrency: f.currency ?? "USD", description: l === "zh" ? "政府规费" : "Government fee" } } : {}) };
     const ld = { "@context": "https://schema.org", "@type": "HowTo", name: title, description: desc, inLanguage: inLang(l), dateModified: TODAY, publisher: PUB,
       step: [{ "@type": "HowToStep", text: t(f.how, l) }, ...(f.fields.length ? [{ "@type": "HowToStep", text: (l === "zh" ? "填写：" : "Fill in: ") + f.fields.map(x => t(x.label, l)).join(l === "zh" ? "；" : "; ") }] : []), { "@type": "HowToStep", text: (l === "zh" ? "提交至：" : "File at: ") + f.url }] };
-    write(formPath(f, l), page({ l, path: formPath(f, l), alt: formPath(f, o), title, desc, body, kind: "form",
-      ld: [articleLd({ l, path: formPath(f, l), title, desc, forms: [f], about: { "@type": "GovernmentService", name, url: f.info } }), svc, ld],
+    // Placetta's own service on this page, at the price the page shows
+    const ours = offer?.kind === "file" ? [{ "@context": "https://schema.org", "@type": "Service", name: l === "zh" ? `快哉代办：${name}` : `${name}, filed by Placetta`, serviceType: name, provider: { "@id": ORG_ID }, areaServed: where(f, l), url: ORIGIN + formPath(f, l),
+      offers: { "@type": "Offer", price: offer.usd, priceCurrency: "USD", description: l === "zh" ? "机构批准后收费" : "Charged when the agency approves it" } }] : [];
+    write(formPath(f, l), page({ l, path: formPath(f, l), alt: formPath(f, o), title, desc, body, kind: "form", ctx: sale ? { sale } : {},
+      ld: [articleLd({ l, path: formPath(f, l), title, desc, forms: [f], about: { "@type": "GovernmentService", name, url: f.info } }), svc, ld, faqLd(l, qa), ...ours],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.forms[l], `${base(l)}/`, "forms"], [f.form, formPath(f, l)]] }));
     urls.push({ path: formPath(f, l), alt: formPath(f, o), type: "form" });
   }
@@ -1209,7 +1493,9 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     let short = a.a[l], forms = a.forms.map(id => formById(id)!).filter(Boolean);
     const rel = (a.plan ?? []).map(x => findGuide(x.place, x.seg)).filter((x): x is Guide => !!x);
     // the sign-up box names a city only when the answer is about one city; a state or federal question gets the generic box
-    let place: Place | undefined = rel.length && rel.every(g => g.place === rel[0].place) ? rel[0].place : undefined;
+    // (until 2026-12-23 a federal question whose one sample guide was Los Angeles's read "Get my plan for Los Angeles":
+    // a food factory abroad asking about FDA registration was offered a plan for a city it has nothing to do with)
+    let place: Place | undefined = rel.length && rel.every(g => g.place === rel[0].place) && forms.some(f => f.level === "city" || f.level === "county") ? rel[0].place : undefined;
     if (a.cost) {
       const g = findGuide(a.cost.place, "restaurant")!; const c = costOf(g.forms); forms = g.forms; rel.unshift(g); place = g.place;
       short = l === "zh"
@@ -1226,9 +1512,13 @@ ${sourcing(l, true)}
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "更多问答" : "More answers"}</p><ul>${related(a).map(x => `<li><a href="${answerPath(x.slug, l)}">${esc(x.q[l])}</a></li>`).join("")}</ul></div></aside>
 </div>`;
+    // the filings this answer is about, when Placetta sells them: one or a few, never a whole opening (a.cost adds up a guide)
+    // (only when its own form, the first one listed, is one of them: "How do I get an ITIN?" isn't a page to sell an EIN on)
+    const sold = a.cost || a.offer === false || !forms[0] || offerOf(forms[0])?.kind !== "file" ? [] : forms.filter(f => offerOf(f)?.kind === "file"), first = sold.length ? offerOf(sold[0]) : null;
+    const sale: Sale | undefined = first && sold.length <= 4 ? { offer: first, forms: sold } : undefined;
     const ld = faqLd(l, [[q, clean(short)]]);
     const wv = worldOf(a.slug), alts = wv ? WORLD_LANGS.map(x => [x.code, worldPath(x.code, wv.t[x.code].slug)] as [string, string]) : undefined;
-    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body, kind: "answer", ctx: { place }, alts,
+    write(answerPath(a.slug, l), page({ l, path: answerPath(a.slug, l), alt: answerPath(a.slug, o), title: q, desc: clean(short).slice(0, 155), body: sale ? body.replace('<div class="cols wrap">', () => salePromise(sale, l) + '\n<div class="cols wrap">') : body, kind: "answer", ctx: sale ? { sale } : { place }, alts,
       ld: [articleLd({ l, path: answerPath(a.slug, l), title: q, desc: clean(short), forms, ...(place ? { about: placeLd(place, l) } : {}) }), ld],
       crumbs: [[UI.guides[l], base(l) + "/"], [UI.answers[l], `${base(l)}/`, "answers"], [q, answerPath(a.slug, l)]] }));
     urls.push({ path: answerPath(a.slug, l), alt: answerPath(a.slug, o), type: "answer" });
@@ -1295,7 +1585,7 @@ ${sourcing(l)}
   const whichApply = (l: L) => (l === "zh" ? "具体要办哪些，取决于公司类型和经营内容。" : "Which of them apply depends on the company and what it does.");
   const fullCities = (ps: Place[]) => ps.some(p => !p.partial);
   for (const code of STATE_HUBS) {
-    const st = US_STATES[code][l], sf = stateForms(code), ps = stateCities(code);
+    const st = US_STATES[code][l], sf = stateForms(code), ps = stateCities(code), sqa = stateFaq(code, sf, l);
     const title = l === "zh" ? `在${st}开店：州级执照、许可与登记` : `Opening a business in ${st}: state licenses, permits and registrations`;
     const dek = !ps.length
       ? (l === "zh" ? `${st}的 ${sf.length} 项州级申请：各自的机构、办理方式、费用和官方链接。${whichApply(l)}地方一级的申请因地址而异，另行办理。` : `The ${sf.length} state-level filings in ${st}: the agency, how each is filed, the fee and the official link. ${whichApply(l)} Local filings depend on the address and come on top.`)
@@ -1303,13 +1593,17 @@ ${sourcing(l)}
     const body = `${hero(title, dek, [`${UI.updated[l]} ${day(l)}`, ...checkedBit(sf, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(sf, l, "", false)}
+${sqa.length ? faqHtml(l, sqa) : ""}
 ${stateGuides.some(x => x.code === code) ? `<section class="more"><h2>${l === "zh" ? `${st}：按业务` : `By business in ${st}`}</h2><ul class="links">${stateGuides.filter(x => x.code === code).map(x => `<li><a href="${stateGuidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}</ul></section>` : ""}
 ${ps.length ? `<section class="more"><h2>${l === "zh" ? `${st}的城市指南` : `City guides in ${st}`}</h2><ul class="links">${ps.map(p => `<li><a href="${cityPath(p, l)}">${esc(p.name[l])}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l)}
 </div></div>`;
     const ldc = { "@context": "https://schema.org", "@type": "CollectionPage", "@id": ORIGIN + statePath(code, l) + "#page", name: title, description: dek, inLanguage: inLang(l), url: ORIGIN + statePath(code, l), isPartOf: { "@id": SITE_ID }, publisher: PUB, dateModified: TODAY,
       about: { "@type": "State", name: st }, citation: [...new Set(sf.map(f => f.url))].map(u => ({ "@type": "CreativeWork", url: u })), ...(ps.length ? { hasPart: ps.map(p => ({ "@type": "CollectionPage", name: p.name[l], url: ORIGIN + cityPath(p, l) })) } : {}) };
-    write(statePath(code, l), page({ l, path: statePath(code, l), alt: statePath(code, o), title, desc: dek.slice(0, 300), body, ld: [ldc], kind: "topic",
+    // the words a person types for a state, then the count, where the result shows them whole
+    const has = (re: RegExp) => sqa.some(([q]) => re.test(q)), seo = l === "zh" || !has(/form an LLC/) ? undefined
+      : [`${st} business licenses, LLC fee and sales tax: ${sf.length} state filings`, `${st} business licenses and LLC fee: ${sf.length} state filings`, `${st} business licenses and LLC fee`].find(x => x.length <= 64 && (!/sales tax/.test(x) || has(/sales tax/)));
+    write(statePath(code, l), page({ l, path: statePath(code, l), alt: statePath(code, o), title, ...(seo ? { seoTitle: seo } : {}), desc: dek.slice(0, 300), body, ld: [ldc, ...(sqa.length ? [faqLd(l, sqa)] : [])], kind: "topic",
       crumbs: [[UI.guides[l], base(l) + "/"], [st, statePath(code, l)]] }));
     urls.push({ path: statePath(code, l), alt: statePath(code, o), type: "hub" });
   }
@@ -1386,7 +1680,7 @@ ${sourcing(l)}
 ${regionPanels}</section>
 <section class="wrap block" id="by-business"><h2 class="sec">${l === "zh" ? "按行业" : "By sector"}</h2>
 ${SECTORS.map(sc => ({ sc, hs: bizHubs.filter(x => x.b.sector === sc.id) })).filter(x => x.hs.length).map(({ sc, hs }) => `<div class="sector" id="sector-${sc.id}"><h3>${esc(sc.name[l])}</h3><ul class="qgrid">${hs.map(x => `<li><a href="${bizPath(x.b, l)}">${esc(x.b.plural[l])}</a></li>`).join("")}</ul></div>`).join("\n")}</section>
-<section class="wrap block" id="by-permit"><h2 class="sec">${l === "zh" ? "按许可类型" : "By kind of permit"}</h2><ul class="qgrid">${permitHubs.map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
+<section class="wrap block" id="by-permit"><h2 class="sec">${l === "zh" ? "按许可类型" : "By kind of permit"}</h2><ul class="qgrid"><li><a href="${renewalsPath(l)}">${l === "zh" ? `${RENEWAL_YEAR} 年续期截止日期` : `Renewal deadlines for ${RENEWAL_YEAR}`}</a></li>${permitHubs.map(x => `<li><a href="${permitPath(x.tp, l)}">${esc(x.tp.title(l === "zh" ? "各城市" : "each city", l))}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="by-state"><h2 class="sec">${l === "zh" ? "按美国州" : "By US state"}</h2><ul class="qgrid">${STATE_HUBS.map(c => `<li><a href="${statePath(c, l)}">${esc(US_STATES[c][l])}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="compare"><h2 class="sec">${esc(COMPARE_HUB[l])}</h2><ul class="qgrid">${[...BEST.map(b => [b.slug, b.title[l]]), ...VS_ONE.map(v => [v.slug, v.title[l]]), ...VS_BIZ_OK.map(s => { const bz = guides.find(g => g.biz.slug === s)!.biz; return [`ways-to-license-${an(s)}-${s}`, l === "zh" ? `开${bz.name.zh}办理执照的四种方式` : `${bz.plural.en}: four ways to get licensed`]; })].map(([s, n]) => `<li><a href="${bestPath(s, l)}">${esc(n)}</a></li>`).join("")}</ul></section>
 <section class="wrap block" id="answers"><h2 class="sec">${UI.answers[l]}</h2><ul class="qgrid">${ANSWERS.map(a => `<li data-f="${esc((a.q.en + " " + a.q.zh).toLowerCase())}"><a href="${answerPath(a.slug, l)}">${esc(a.q[l])}</a></li>`).join("")}</ul></section>
@@ -1410,6 +1704,20 @@ for (const l of ["en", "zh"] as L[]) compareSection(l, l === "en" ? "zh" : "en")
 const W_CRUMBS: Record<WL, string> = { de: "Navigationspfad", fr: "Fil d'Ariane", el: "Διαδρομή πλοήγησης", it: "Percorso", es: "Ruta de navegación", ja: "パンくずリスト", ko: "탐색 경로", vi: "Đường dẫn điều hướng", cs: "Drobečková navigace", ru: "Навигационная цепочка" };
 const W_CHECKED: Record<WL, string> = { de: "Quellen geprüft am", fr: "Sources vérifiées le", el: "Έλεγχος πηγών στις", it: "Fonti verificate il", es: "Fuentes verificadas el", ja: "出典確認日", ko: "출처 확인일", vi: "Nguồn được kiểm tra ngày", cs: "Zdroje ověřeny", ru: "Источники проверены" };
 const W_SOURCE: Record<WL, string> = { de: "Quelle", fr: "Source", el: "Πηγή", it: "Fonte", es: "Fuente", ja: "出典", ko: "출처", vi: "Nguồn", cs: "Zdroj", ru: "Источник" };
+const W_FAIL: Record<WL, string> = {
+  de: "Das wurde nicht gespeichert. Versuchen Sie es noch einmal oder schreiben Sie an support@placetta.com.", fr: "L'envoi n'a pas abouti. Réessayez ou écrivez à support@placetta.com.",
+  el: "Δεν αποθηκεύτηκε. Δοκιμάστε ξανά ή γράψτε στο support@placetta.com.", it: "Il salvataggio non è riuscito. Riprova o scrivi a support@placetta.com.",
+  es: "No se ha guardado. Inténtalo de nuevo o escribe a support@placetta.com.", ja: "保存できませんでした。もう一度お試しいただくか、support@placetta.comまでご連絡ください。",
+  ko: "저장되지 않았습니다. 다시 시도하시거나 support@placetta.com으로 문의해 주십시오.", vi: "Chưa lưu được. Vui lòng thử lại hoặc viết tới support@placetta.com.",
+  cs: "Uložení se nezdařilo. Zkuste to znovu nebo napište na support@placetta.com.", ru: "Не удалось сохранить. Попробуйте еще раз или напишите на support@placetta.com.",
+};
+const W_PRIVATE: Record<WL, string> = {
+  de: "Placetta ist ein privates Unternehmen, keine Behörde. Sie können die Registrierung auch selbst und kostenlos bei der FDA erneuern.", fr: "Placetta est une entreprise privée, pas une administration. Vous pouvez aussi renouveler vous-même, gratuitement, auprès de la FDA.",
+  el: "Το Placetta είναι ιδιωτική εταιρεία, όχι κρατική υπηρεσία. Μπορείτε να ανανεώσετε και μόνοι σας, δωρεάν, στην FDA.", it: "Placetta è una società privata, non un ente pubblico. Puoi anche rinnovare da solo, gratis, presso la FDA.",
+  es: "Placetta es una empresa privada, no un organismo público. También puedes renovar por tu cuenta, gratis, ante la FDA.", ja: "Placettaは民間企業であり、政府機関ではありません。FDAのサイトで、ご自身で無料で更新することもできます。",
+  ko: "Placetta는 정부 기관이 아닌 민간 기업입니다. FDA 사이트에서 직접 무료로 갱신하실 수도 있습니다.", vi: "Placetta là công ty tư nhân, không phải cơ quan nhà nước. Bạn cũng có thể tự gia hạn miễn phí với FDA.",
+  cs: "Placetta je soukromá firma, ne úřad. Registraci můžete u FDA obnovit i sami a zdarma.", ru: "Placetta является частной компанией, а не государственным органом. Вы также можете продлить регистрацию в FDA самостоятельно и бесплатно.",
+};
 const W_MONEY = (n: number, code: string) => new Intl.NumberFormat(code, { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
 // Japanese has no spaces between words, so a description cut at the last space came out as "Form…" (2026-12-18):
 // it is cut at the last full stop that fits instead, and only past that at a word.
@@ -1417,8 +1725,9 @@ const clipDesc = (t: string) => { if (t.length <= 155) return t; const cut = t.s
 const wui = (l: WL) => WORLD_LANGS.find(x => x.code === l)!;
 /** A world page's alternates: itself and its other-language versions, all named on each, with x-default for the English page. */
 const altTags = (alts: [string, string][]) => alts.map(([h, p]) => `<link rel="alternate" hreflang="${h}" href="${ORIGIN}${p}">`).join("\n");
-function worldPage(o: { l: WL; path: string; title: string; desc: string; body: string; ld: unknown[]; crumbs: [string, string][]; alts: [string, string][]; hant?: string; english: string; kind: string; langs: [string, string, string][] }) {
-  const { ui, og } = wui(o.l), url = ORIGIN + o.path;
+function worldPage(o: { l: WL; path: string; title: string; desc: string; body: string; ld: unknown[]; crumbs: [string, string][]; alts: [string, string][]; hant?: string; english: string; kind: string; langs: [string, string, string][]; offer?: { w: WorldOffer; form: string; name: string } }) {
+  const { ui, og } = wui(o.l), url = ORIGIN + o.path, w = o.offer?.w, form = o.offer && formById(o.offer.form), sold = form && offerOf(form);
+  const priced = (x: string) => x.replace("{r}", W_MONEY(RENEWAL_USD, o.l)).replace("{n}", W_MONEY(sold?.kind === "file" ? sold.usd : 0, o.l));
   const crumbs = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: o.crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: ORIGIN + path })) };
   return `<!doctype html>
 <html lang="${o.l}">
@@ -1461,22 +1770,22 @@ ${[crumbs, ...o.ld].map(ldTag).join("\n")}
 ${o.body}
 <section class="convert" id="get-plan"><div class="wrap">
 <div class="cv-copy">
-<h2>${esc(ui.cvHead)}</h2>
-<p>${esc(ui.cvBody)}</p>
+<h2>${esc(w ? w.head : ui.cvHead)}</h2>
+<p>${esc(w ? priced(w.body) : ui.cvBody)}</p>
 <ul class="cv-points">${ui.points.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
 </div>
-<form class="cv-form" data-lead data-err-company="${esc(ui.errCompany)}" data-err-email="${esc(ui.errEmail)}" method="post" novalidate>
-<input type="hidden" name="sell" value=""><input type="hidden" name="business" value=""><input type="hidden" name="city" value="">
+<form class="cv-form" data-lead data-err-company="${esc(ui.errCompany)}" data-err-email="${esc(ui.errEmail)}"${w ? ` data-file="${o.offer!.form}" data-name="${esc(o.offer!.name)}" data-done-h="${esc(w.doneH)}" data-done-p="${esc(w.doneP)}" data-done-a="${esc(w.doneA)}" data-err-save="${esc(W_FAIL[o.l])}"` : ""} method="post" novalidate>
+${w ? '<input type="hidden" name="need" value="renewal">' : ""}<input type="hidden" name="sell" value=""><input type="hidden" name="business" value=""><input type="hidden" name="city" value="">
 <label><span>${esc(ui.company)}</span><input name="company" autocomplete="organization" required maxlength="120"></label>
-<label><span>${esc(ui.where)}</span><input name="address" autocomplete="address-level1" maxlength="200"></label>
+${w ? "" : `<label><span>${esc(ui.where)}</span><input name="address" autocomplete="address-level1" maxlength="200"></label>`}
 <label><span>${esc(ui.email)}</span><input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-<button class="btn big" type="submit">${esc(ui.plan)}</button>
-<p class="cv-fine">${esc(ui.cvFine)}</p>
+<button class="btn big" type="submit">${esc(w ? w.btn : ui.plan)}</button>
+<p class="cv-fine">${esc(ui.cvFine)}</p>${w ? `\n<p class="cv-fine">${esc(W_PRIVATE[o.l])}</p>` : ""}
 <p class="cv-err" role="alert" hidden></p>
 </form>
 </div></section>
 </main>
-<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(ui.plan)}</a>
+<a class="dock" role="link" tabindex="0" data-to="get-plan" data-track="dock_cta">${esc(w ? w.btn : ui.plan)}</a>
 <footer class="foot"><div class="wrap">
   ${sponsors(o.l, ui.sponsored)}
   <a class="brand" href="/" aria-label="Placetta">${BRAND}</a>
@@ -1517,14 +1826,14 @@ for (const { code: l, ui } of WORLD_LANGS) {
     const body = `${hero(said.q, said.a, bits)}
 <div class="cols wrap"><div class="main">
 <section><h2>${esc(ui.formsH)}</h2><ol class="cards">${items}</ol></section>
-${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)}" rel="noopener">${esc(new URL(en.source.url).hostname.replace(/^www\./, ""))}</a></p>` : ""}
+${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].filter(x => new URL(x.url).hostname.endsWith(".gov")).map(x => `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(x.url)}" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ""))}</a></p>`).join("\n")}
 <p class="fine">${esc(ui.fine)} <a href="/editorial.html" hreflang="en">${esc(ui.howWeSource)}</a></p>
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${esc(ui.more)}</p><ul>${WORLD_TOPICS.filter(x => x !== tp).map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></div></aside>
 </div>`;
     const alts: [string, string][] = [["en", enPath], ["zh-CN", zhPath], ...WORLD_LANGS.map(x => [x.code, worldPath(x.code, tp.t[x.code].slug)] as [string, string]), ["x-default", enPath]];
     const desc = clipDesc(said.a);
-    write(path, worldPage({ l, path, title: said.q, desc, body, kind: "answer", english: enPath, hant: ORIGIN + hantPath(zhPath), alts,
+    write(path, worldPage({ l, path, title: said.q, desc, body, kind: "answer", english: enPath, ...(tp.offer ? { offer: { w: tp.offer[l], form: tp.forms[0], name: t(forms[0].title, "en") } } : {}), hant: ORIGIN + hantPath(zhPath), alts,
       langs: others(c => worldPath(c, tp.t[c].slug), enPath, zhPath),
       crumbs: [[ui.hub, hubPath], [said.q, path]],
       ld: [worldLd({ l, path, title: said.q, desc: said.a, forms }), { "@context": "https://schema.org", "@type": "FAQPage", inLanguage: l, mainEntity: [{ "@type": "Question", name: said.q, acceptedAnswer: { "@type": "Answer", text: said.a } }] }] }));
@@ -1583,7 +1892,7 @@ for (const p of placesUsed) {
     f: table.map(f => [t(f.title, "en"), t(f.title, "zh"), t(f.agency, "en"), t(f.agency, "zh"), fee(f, "en"), fee(f, "zh")]), g: kinds });
   writeFileSync(`site/guides/plan/${p.slug}.json`, planJson);
   // the same file for /zh-hant, which converts nothing while it loads (site/hant.js; docs/LESSONS.md, 2026-12-10)
-  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson));
+  writeFileSync(`site/guides/plan/${p.slug}.hant.json`, hantData(planJson, NOINDEX));
 }
 // ready plans the landing page offers by name: the first of each pair that exists
 const PLAN_READY: [string, string][] = [["los-angeles", "milk-tea-shop"], ["new-york-city", "restaurant"], ["houston", "hot-pot-restaurant"], ["san-francisco", "tech-office"], ["los-angeles", "furniture-showroom"], ["new-york-city", "nail-salon"], ["houston", "warehouse-3pl"], ["seattle", "coffee-shop"]];
@@ -1592,7 +1901,7 @@ const planIndex = JSON.stringify({ d: TODAY,
   kinds: BUSINESSES.map(b => [b.slug, b.name.en, b.name.zh, b.sector]),
   ready: PLAN_READY.flatMap(([ps, bs]) => { const g = guides.find(x => x.place.slug === ps && x.biz.slug === bs); return g ? [[ps, bs, g.forms.length, agencyNames(g.forms, "en").length, planCost(g.forms, "en")[0]]] : []; }) });
 writeFileSync("site/guides/plan/index.json", planIndex);
-writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex));
+writeFileSync("site/guides/plan/index.hant.json", hantData(planIndex, NOINDEX));
 
 const indexed = (g: Guide) => !dupGuide.has(g);
 // dated by its pages' last change, not by the day it was built: a build on the next day (in UTC) with nothing changed

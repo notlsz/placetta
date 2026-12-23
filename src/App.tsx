@@ -436,14 +436,17 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     if (!due.length || placesReading.current === key) return;
     placesReading.current = key;
     void (async () => {
-      const got: PlaceRecord[] = [], read: string[] = [];
+      const got: PlaceRecord[] = [], shut: PlaceRecord[] = [], read: string[] = [];
       for (const source of due) {
-        try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
+        try { const r = await api.integration<{ places: PlaceRecord[]; closed?: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); shut.push(...(r.closed ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
       }
       if (!read.length || serverRun.current) return;
       // locations that are no store here yet wait on Stores (src/FoundPlaces.tsx): said once, when they're found
-      const n = placesWaiting(placesOnto(wsRef.current, got, read, nowIso()).ws).length;
-      setWs(w => placesOnto(w, got, read, nowIso()).ws);
+      const n = placesWaiting(placesOnto(wsRef.current, got, read, nowIso(), shut).ws).length;
+      // a store an app now marks closed: said once, and settled on its page (src/placesClosed.ts)
+      const shutNow = (placesOnto(wsRef.current, got, read, nowIso(), shut).ws.stores ?? []).filter(st => st.closedApp && !(wsRef.current.stores ?? []).find(x => x.id === st.id)?.closedApp);
+      setWs(w => placesOnto(w, got, read, nowIso(), shut).ws);
+      if (shutNow.length) say(lang === "zh" ? `${shutNow.map(st => st.closedApp!.source + " 显示" + st.name.zh + "已关闭").join("，")}。请在门店页面确认。` : `${shutNow.map(st => `${st.closedApp!.source} marks ${st.name.en} closed`).join(", ")}. Settle it on ${shutNow.length === 1 ? "its" : "each store's"} page.`);
       if (n > placesWaiting(wsRef.current).length) say(lang === "zh" ? `找到 ${n} 个尚未添加的地点，已放在“门店”页。` : `Found ${n === 1 ? "a location" : `${n} locations`} you haven't added. ${n === 1 ? "It's" : "They're"} on Stores.`);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -566,6 +569,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     readFile: path => api.downloadDoc(path),
     // the agency's own PDF of an official form (get_official_form), through the forms function: browsers can't fetch .gov
     officialPdf: async url => new Uint8Array(await (await api.officialForm(url)).arrayBuffer()),
+    // the open web (src/webTools.ts); the preview has no server behind it
+    ...(api.PREVIEW ? {} : { browse: (body: Record<string, unknown>) => api.browse(cloud.wsId, body), world: (cc: string) => api.worldFacts(cc) }),
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,

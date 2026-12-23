@@ -1045,3 +1045,17 @@ body:has(.obr) .od-layer { --od: #1F47A0 !important; --od-on: #fff !important; -
 @media (max-width: 640px) { .fin-chips .fin-edit { padding-left: 0; } }
 
 .fin-linked li > span { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+
+/* Her own browser in the chat (src/WebLive.tsx): the page she is on, live, in the window's own navy; under it the site,
+   what she is doing and the one button, all on one line */
+.webl { margin: 10px 0 4px; border-radius: 18px; overflow: hidden; background: var(--card); box-shadow: 0 0 0 1px var(--line), 0 14px 34px -26px rgba(19, 42, 85, .5); }
+.webl-view { position: relative; display: block; width: calc(100% - 16px); margin: 8px 8px 0; aspect-ratio: 1280 / 760; padding: 0; border: 0; border-radius: 12px; background: #EEF2F8; overflow: hidden; cursor: pointer; }
+.webl-view iframe { position: absolute; inset: 0; width: 100%; height: 118.5%; border: 0; pointer-events: none; }
+.webl-view::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgba(19, 42, 85, .12); border-radius: 12px; transition: box-shadow .2s; pointer-events: none; }
+.webl-view:hover::after, .webl-view:focus-visible::after { box-shadow: inset 0 0 0 3px #132A55; }
+.webl footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 12px 18px; }
+.webl-t { min-width: 0; }
+.webl-t b, .webl-t small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.webl-t b { font: 600 14px/1.4 var(--sans); color: var(--ink); }
+.webl-t small { font: 400 13px/1.45 var(--sans); color: var(--ink2); }
+.webl footer .pill { flex: none; }

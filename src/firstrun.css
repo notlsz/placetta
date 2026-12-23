@@ -78,6 +78,10 @@
 .pv-list .pv-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .pv-list .pv-name b { font-size: 15px; font-weight: 600; line-height: 1.35; color: var(--ink); }
 .pv-list .pv-name small { font-size: 13px; line-height: 1.35; color: var(--ink3); }
+/* what the country's own pages say (src/world/facts.ts): a line or two under the office, with the page it is on */
+.pv-list .pv-said { grid-column: 2 / -1; max-width: 62ch; margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--ink2); text-wrap: pretty; }
+.pv-list .pv-said a { color: inherit; white-space: nowrap; text-decoration: underline; text-decoration-color: rgba(var(--e), .3); text-underline-offset: 3px; }
+.pv-list .pv-said a:hover { text-decoration-color: currentColor; }
 .pv-list .pv-who { font-size: 13.5px; color: var(--ink2); white-space: nowrap; }
 .pv-list .pv-who.pv-odelia, .pv-list .pv-who.pv-online { color: var(--blue-ink); }
 .pv-list .pv-fee { text-align: right; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
@@ -102,6 +106,7 @@
   .pv-list li { grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 12px; }
   .pv-list .pv-n { grid-row: 1 / 3; }
   .pv-list .pv-name { grid-row: 1 / 3; }
+  .pv-list .pv-said { grid-row: 3; margin-top: 4px; font-size: 13.5px; }
   .pv-list .pv-fee { grid-column: 3; grid-row: 1; align-self: end; }
   .pv-list .pv-who { grid-column: 3; grid-row: 2; align-self: start; text-align: right; font-size: 12.5px; }
   .pv-list .pv-name b { font-size: 14.5px; }

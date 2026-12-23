@@ -135,6 +135,9 @@ export function visaFromSession(s: { id?: unknown; payment_status?: unknown; amo
     travel: /^\d{4}-\d{2}-\d{2}$/.test(String(m.travel ?? "")) ? String(m.travel) : null, email, lang: m.lang === "zh" ? "zh" : "en", ...(ngo ? { ngo } : {}) };
 }
 
+/** The thank-you page of an order, where the trip is given: the address Stripe brought the traveler to. */
+export const tripAt = (session: string, site = "https://www.placetta.com") => `${site}/visas-thanks.html?session_id=${encodeURIComponent(session)}#trip`;
+
 /** The two emails a paid order sends: the traveler's (what happens next) and the team's (what to prepare, by when). */
 export function visaEmails(v: PaidVisa, ref: string, names: { route: string; place: string; passport: string }, now = new Date()) {
   const t = VISA_TIERS[v.tier];
@@ -143,8 +146,8 @@ export function visaEmails(v: PaidVisa, ref: string, names: { route: string; pla
   while (left > 0) { due.setUTCDate(due.getUTCDate() + 1); if (due.getUTCDay() % 6 !== 0) left--; }
   const dueDay = due.toISOString().slice(0, 10), usd = `$${(v.cents / 100).toLocaleString("en-US")}`;
   const traveler = v.lang === "zh"
-    ? { subject: `你的${names.place}签证订单 ${ref}`, text: `已收到你的订单 ${ref}：${names.route}，${t.name.zh}，${usd}。\n\n${v.route === "check" ? "Odelia 正在查阅政府针对你护照的官方规定。" : ""}${dueDay} 前，你会拿到申请所需的一切，使用政府官方表格，并附上在官方网站提交的每一步。一个工作日内，团队会写信向你了解表格所需的行程信息。我们从不索要护照号码：护照号码由你自己在政府网站填写。\n\n政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。\n\n直接回复本邮件即可联系我们。` }
-    : { subject: `Your ${names.place} visa order ${ref}`, text: `We have your order ${ref}: ${names.route}, ${t.name.en}, ${usd}.\n\n${v.route === "check" ? "Odelia is reading the government's own rule for your passport now. " : ""}By ${dueDay} you'll have everything the application needs, on the government's own form, with each step to submit it there. Within one business day the team writes to you for the trip details that form asks for. Never your passport number: you type that on the government's site yourself.\n\nThe government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.\n\nReply to this email to reach us.` };
+    ? { subject: `你的${names.place}签证订单 ${ref}`, text: `已收到你的订单 ${ref}：${names.route}，${t.name.zh}，${usd}。\n\n${v.route === "check" ? "Odelia 正在查阅政府针对你护照的官方规定。" : ""}${dueDay} 前，你会拿到申请所需的一切，使用政府官方表格，并附上在官方网站提交的每一步。${v.route === "check" ? "一个工作日内，团队会写信向你了解表格所需的行程信息。" : `如果还没有填写行程，只需一分钟，Odelia 收到后立即准备：\n\n${tripAt(v.session)}\n\n`}我们从不索要护照号码：护照号码由你自己在政府网站填写。\n\n政府收费直接付给政府。如果 Odelia 无法准备，服务费全额退还。\n\n直接回复本邮件即可联系我们。` }
+    : { subject: `Your ${names.place} visa order ${ref}`, text: `We have your order ${ref}: ${names.route}, ${t.name.en}, ${usd}.\n\n${v.route === "check" ? "Odelia is reading the government's own rule for your passport now. " : ""}By ${dueDay} you'll have everything the application needs, on the government's own form, with each step to submit it there. ${v.route === "check" ? "Within one business day the team writes to you for the trip details that form asks for. " : `If you haven't given your trip yet, it takes a minute, and Odelia prepares the application the moment you send it:\n\n${tripAt(v.session)}\n\n`}Never your passport number: you type that on the government's site yourself.\n\nThe government's fee is paid to the government. If Odelia can't prepare it, your fee comes back in full.\n\nReply to this email to reach us.` };
   const team = { subject: `Paid visa order ${ref}: ${names.place}, ${t.name.en}, due ${dueDay}`,
     text: `${ref}\n${names.route}\nPassport: ${names.passport} (${v.from})\nTo: ${names.place} (${v.to})\nTier: ${t.name.en}, ${usd}, due ${dueDay}\n${v.ngo ? `Nonprofit rate: confirm ${v.ngo} employs the traveler before preparing; refund in full if not.\n` : ""}Travel: ${v.travel ?? "not given"}\nTraveler: ${v.email ?? "no email"} (${v.lang})\nStripe Checkout: ${v.session}\n\nPrepare it on the government's own form (docs/VISAS.md, "Paid orders"). If it can't be prepared, refund the fee in Stripe and mark it refunded.` };
   return { traveler, team, due: dueDay };

@@ -129,3 +129,21 @@ one filed 200 exactly and none wrong, in 3.1 s each with the stand-in model.
 | Claude's browser | A colored frame, and a cursor labelled with what it is doing | Her cursor says it ("Typing Legal name"), and so does her tab |
 | Skydive | Sees the screen as live video | You see hers live while she works (live.ts, to watch; private lines covered) |
 | None of them, that was found | | What you change by hand is named back to you and never written over |
+
+## The road test: real government pages (2026-12-23)
+
+Tesla's shadow mode, for forms: the real road, touching nothing. `worker/filer/src/road.ts` runs Odelia's real worker on
+seven live pages (San Francisco's business registration, two English councils' licences, Canada's and the UK's visa
+checkers, California's tax calculator, Austria's trade register in German), types a made-up business's answers, and reads
+each box back. Every request but GET and HEAD is refused inside the browser.
+
+| | Right | Wrong | Boxes touched that nobody approved |
+|---|---|---|---|
+| First run | 10 of 14 | 1 | 0 |
+| After three fixes, twice in a row | 14 of 14 | 0 | 0 |
+
+On San Francisco's form she went on to the second page and stopped herself at the tax ID line. What this does not say:
+the stand-in, not a live model, chose the answers from each page's own questions; most pages past the first need the
+agency's server to accept a post, so they aren't reached; nothing was filed. The first real filing is still
+docs/FIRST-REAL-FILING.md.
+
