@@ -22,9 +22,8 @@ import artSmall from "./assets/network/odelia-network-800.webp";
    that the other side's settings decide too, with Learn more, and one wide button, Share a link to connect. What's
    connected, what they asked and the links still open sit under it, only once there are any. */
 
-/** The picture, as Muse's: two plush Odelias, one on a street outside a store and one at a business across town, on the
- *  phone to each other with one coiled cord between them. Rendered in 3D from Odelia's own shape and face and set into
- *  two of the site's photos (src/assets/network/). */
+/** The picture, as Muse's: two furry Odelias, one on a shopping street and one in a birch wood, on the phone to each other
+ *  with one coiled cord between them. Both scenes are 3D renders made for this page (src/assets/network/). */
 export function NetArt() {
   return (
     <div className="net-art" aria-hidden="true">
