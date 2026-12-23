@@ -285,6 +285,8 @@ export const applyChange = (c: Change): P => w => {
   // a status link and sharing with headquarters are made by the app on an owner's approval (the database lets only an
   // owner share), never in the workspace itself
   if (c.op === "share_status" || c.op === "share_hq") return w;
+  // an ask to a connected Odelia is sent by the app on approval (src/App.tsx), never in the workspace itself
+  if (c.op === "odelia_ask") return w;
   // removed with the owner's confirmation: it doesn't apply, so it's remembered and never suggested again
   const gone = w.apps.find(a => a.id === c.app);
   const store = (w.stores ?? []).find(x => (x.apps ?? []).includes(c.app))?.id;

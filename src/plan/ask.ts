@@ -20,9 +20,22 @@ const dayMs = 86_400_000;
 const age = (from: string, to: string) => Math.floor((Date.parse(to + "T12:00:00Z") - Date.parse(from + "T12:00:00Z")) / dayMs);
 
 /** The day the quote was last seen on the page, when that's recent enough to claim on; undefined otherwise. */
+/** A reading's key in src/forms/proofChecks.json: cyrb53 of the page and the quote (UTF-16 code units, base 36),
+ *  the same function as scripts/eval/proof-read.py proof_key. The quotes are already in the data that carries them; keyed
+ *  by their text they were in agent-run twice, which stood at its 4.6 MB line (scripts/function-size.mjs, 2026-12-21). */
+export function proofKey(read: string, quote: string): string {
+  const s = read + "\n" + quote;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507); h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507); h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+/** The day a quote was last seen on its page, or undefined. */
+export const proofSeen = (read: string, quote: string): string | undefined => checks[proofKey(read, quote)];
 export function proofCurrent(p: { read: string; quote: string } | undefined, today: string): string | undefined {
   if (!p?.quote || !p.read) return undefined;
-  const seen = checks[p.read + "\n" + p.quote];
+  const seen = proofSeen(p.read, p.quote);
   if (!seen) return undefined;
   return age(seen, today) <= MAX_PROOF_AGE ? seen : undefined;
 }

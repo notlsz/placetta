@@ -55,6 +55,8 @@ function FieldEdit({ f, value, onValue, onEnter, label, options }: { f: Field; v
 import { AllowRule } from "./AllowRule";
 import { FilledStatus, OnlineAnswers } from "./FilledForm";
 import { fileable } from "./forms/versions";
+import { awayLines } from "./connectorFacts";
+import { lineAnswer } from "./storeContact";
 import { ExpeditePick, StepTime } from "./ExpeditePick";
 import { choices, expediteStep } from "./expedite";
 import { Corrections } from "./PlanCorrections";
@@ -366,6 +368,27 @@ function AddrRule({ form, field, value }: { form: string; field: string; value: 
   );
 }
 
+/** A line that names another place than the application's store (docs/AUTONOMY.md item 87), settled where the owner reads
+ *  it: Use the store's address, or Keep. A filed one is only said to need an amendment. */
+function AwayRow({ a, field }: { a: Application; field: string }) {
+  const { b, ws, editWs, busy } = useApp();
+  const l = awayLines(ws, a.id).find(x => x.field === field);
+  if (!l) return null;
+  const answer = (choice: "use" | "keep") => {
+    const r = lineAnswer(ws, a.id, field, choice);
+    if (r.ok) editWs(() => r.ws);   // the line itself changes, or the row goes: nothing more to say
+  };
+  return (
+    <div className="fl-away">
+      <p>{l.as ? b(B(`From the store's record: ${l.as}.`, `门店资料：${l.as}。`)) : b(B(`The store's address is ${l.store.address}.`, `门店地址是 ${l.store.address}。`))}{l.at === "filed" ? " " + b(B("This was filed with another one. If the store's is right, it needs an amendment.", "提交时用的是另一个地址。如门店地址正确，需要办理变更。")) : ""}</p>
+      <div>
+        {l.at !== "filed" && (l.whole || l.as) && <button type="button" className="pill quiet sm fl-use" disabled={busy} onClick={() => answer("use")}>{l.whole ? b(B("Use the store's address", "改用门店地址")) : b(B("Use the store's record", "改用门店资料"))}</button>}
+        <button type="button" className="pill quiet sm fl-keep" disabled={busy} aria-label={b(B(`Keep ${l.says}`, `保留 ${l.says}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </div>
+    </div>
+  );
+}
+
 function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boolean; version?: number }) {
   const { b, t, lang, say, editFields, downloadApp, cloud } = useApp();
   const [making, setMaking] = useState(false);
@@ -424,6 +447,7 @@ function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boo
                   : <span>{f.value || t("empty")}</span>}
                 {f.from && !edit && <small>{b(f.from)}</small>}
                 {f.quote && !edit && <q className="cite">{f.quote}</q>}
+                {!edit && <AwayRow a={a} field={f.id} />}
                 {a.official && <AddrRule form={a.official} field={f.id} value={edit ? vals[f.id] ?? "" : f.value} />}
               </dd>
             </div>

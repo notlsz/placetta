@@ -9,7 +9,9 @@
    A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
-import { confirmFact, factToStore } from "../src/storeContact";
+import { PLACE_APPS, placesDue, placesOnto } from "../src/placesOnConnect";
+import { confirmFact, factStores, factToStore, lineAnswer } from "../src/storeContact";
+import { autopilotCheck } from "../src/autopilot";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
 import { keptOut, redact, redactValue, scrub, secretNumber } from "../src/guard";
@@ -105,7 +107,7 @@ import { chatCommand } from "../src/odeliaMemory/observe";
 import { ledger, stepRow, type FocusStep } from "../src/turn";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, countryOf, handling, openCase, visaAnswer, visaCountryName, visaRoutes } from "../src/visas";
 import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
-import { proofCurrent } from "../src/plan/ask";
+import { proofCurrent, proofSeen } from "../src/plan/ask";
 import { ASSEMBLY_AT, seatsSaid } from "../src/plan/seats";
 import { datedPage, fmtDay, seenDay } from "./guides-day.mts";
 import { __plansForRecording } from "../src/agent";
@@ -1275,7 +1277,15 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // which hasn't moved: every page under ics.gov.sc's home page answered 404 that day.)
         // (2026-12-17: California's two came off. Its old addresses now forward to the rebuilt site's pages, its
         // robots.txt answers not-found (no rule against a reader), and both sentences were read there by curl.)
-        const KNOWN_MOVED = ["visa-sc-visitor-permit", "visa:sc-visitor-permit", "visa:sc-visitor-permit:more1"];
+        // (2026-12-23: Seychelles's three came off: the page stopped answering 404 and served another site's pages, so
+        // its two sentences left the library and the entry says only what the department's home page says. On:
+        // Maryland's Articles of Organization (`md-llc`): the department's site was rebuilt, the form is now at
+        // dat.maryland.gov/media/155, and its fee line is not worded as before, so the form and its map are re-read
+        // together; and China's Trademark Law on gov.cn (`major:cn-trademark`), whose 2013 page answers not found.
+        // Maryland's foreign LLC registration and Chicago's mobile food page were found at their new addresses.)
+        // (2026-12-23, later: Maryland's Articles came off: the new revision (Charter Legal I Rev. 05/2026) is the copy
+        // the app fills, mapped box by box, and its fee line is quoted from dat.maryland.gov/media/155.)
+        const KNOWN_MOVED = ["major:cn-trademark"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
@@ -1301,7 +1311,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // the reader found it: every proof a form or a kind's note carries has its day in the checks.
         forEvery("re-read: every proof a form or a kind's note carries was found by the reader (its day is in proofChecks.json)",
           [...FORMS.filter(f => f.proof).map(f => ({ id: f.id, ...f.proof! })), ...KIND_FACTS.map(k => ({ id: `kind:${k.id}`, ...k.proof }))],
-          e => !!(PROOF_CHECKS as Record<string, string>)[e.read + "\n" + e.quote] || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
+          e => !!proofSeen(e.read, e.quote) || `${e.id}: no reading of "${e.quote.slice(0, 60)}" at ${e.read}; read it with scripts/eval/proof-read.py and merge the reading before the commit`);
         // Dec 9: the same pass filed its notes for a foreign factory (CTPAT for a foreign importer of record, CFIUS, Florida's
         // and Texas's land laws) under "furniture" and "china", the kind for goods made in China. While they had no
         // reading they showed nowhere; the day the re-read found them, a US brand importing Chinese bedroom furniture
@@ -3322,7 +3332,7 @@ forEvery("documents: an employer registration is about staff, the employer ident
   // moved the three days forward as it should, and a property that pinned 2026-12-10 failed on a healthier log
   forEvery("makers of alcohol: each TTB approval quotes TTB's own page, in the proof checks as seen on 2026-12-10 or since",
     ["ttb-brewer", "ttb-winery", "ttb-dsp"], id => { const f = formById(id); const p = f?.proof;
-      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && ((PROOF_CHECKS as Record<string, string>)[`${p.read}\n${p.quote}`] ?? "") >= "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
+      return (!!p && f!.agency.en.includes("TTB") && f!.fee === 0 && (proofSeen(p.read, p.quote) ?? "") >= "2026-12-10") || `${id}: ${p ? p.read : "no proof"}`; });
 }
 // Chinese dishes (bug hunt 2026-12-10, LESSONS ""在纽约开一家宵夜店" got a liquor licence"): a shop named for a dish
 // (小笼包店, 肉夹馍店, 日料店, 牛排馆, 蛋挞店) got no food permit, a dish alone (开一家牛肉面, 开一家自助餐) started no
@@ -5952,6 +5962,47 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     ([l, id]) => factToStore(ws([fl, sj]), l, "(718) 555-0142").store?.id === id || `${l}: not ${id}`);
 }
 
+/* AUTONOMY item 91 (2026-12-21): a store is also named by the borough, city or state it is in, in English or Chinese. For
+   stores in many places: a place's name reaches exactly the stores there, never one elsewhere, and never when the words
+   go on to somebody or something else ("Queens landlord", "Queens Blvd", "West Virginia"). */
+{
+  const T = (x: string) => ({ en: x, zh: x });
+  const at: [string, string, string[]][] = [
+    ["fl", "136-20 Roosevelt Ave, Flushing, NY 11354", ["Queens", "NYC", "New York City", "法拉盛", "皇后区", "皇后區", "紐約市"]], ["bk", "5 5th Ave, Brooklyn, NY 11215", ["Brooklyn", "NYC", "New York City", "布鲁克林", "布魯克林", "紐約市"]],
+    ["mn", "88 Mott St, New York, NY 10013", ["Manhattan", "NYC", "New York City", "曼哈顿", "紐約市"]], ["bf", "1 Main St, Buffalo, NY 14201", ["Buffalo"]], ["sj", "1 N First St, San Jose, CA 95113", ["California", "加州", "圣何塞", "San Jose"]],
+    ["dl", "1200 Elm St, Dallas, TX 75202", ["Texas", "德州", "达拉斯", "達拉斯"]], ["rv", "1 West St, Richmond, VA 23220", ["Richmond"]], ["tk", "2-1-1 Dogenzaka, Shibuya, Tokyo, Japan", ["Tokyo", "东京", "東京"]],
+  ];
+  const stores = at.map(([id, address]) => ({ id, name: T(id.toUpperCase()), address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], phone: "+1 718-555-0100" }));
+  const w = { business: T("Lucky Leaf"), facts: [], apps: [], locations: [], deadlines: [], docs: [], approvals: [], closed: [], audit: [], stores } as never as Workspace;
+  const names = [...new Set(at.flatMap(x => x[2]))], zh = (n: string) => /[\u3400-\u9fff]/.test(n);
+  forEvery("a store named by the place it is in: exactly the stores there", names.flatMap(n => (zh(n) ? [`${n}电话`, `${n}店電話`] : [`${n} phone`, `the ${n} store's phone number`]).map(l => [n, l] as [string, string])), ([n, l]) => {
+    const got = factStores(w, l).stores.map(s => s.id).join(), want = at.filter(x => x[2].includes(n)).map(x => x[0]).join();
+    return got === want || `${l}: ${got || "none"}, not ${want}`;
+  });
+  forEvery("a place's name that goes on to something else names no store", [...names.flatMap(n => (zh(n) ? [`${n}房东电话`, `${n}大道电话`] : [`${n} landlord phone`, `${n} Blvd phone`, `${n} County phone`, `${n} Heights phone`])), "West Virginia phone", "Virginia phone", "Kansas City phone", "Bronx phone", "New York State phone", "布朗克斯电话"],
+    l => !factStores(w, l).stores.length || `${l}: ${factStores(w, l).stores.map(s => s.id)}`);
+}
+
+/* 2026-12-21: Autopilot stopped only on the line check's errors, and a premises line naming another street is a warning,
+   so that filing could go alone. Whatever the premises line is called and however the address is written, Autopilot waits
+   exactly when it names another place than the store's, until the owner keeps it or takes the store's. */
+{
+  const B2 = (x: string) => ({ en: x, zh: x }), HOME = "9750 Bellaire Blvd, Ste 2, Houston, TX 77036";
+  const here = [HOME, "9750 Bellaire Boulevard, Houston, TX", "Suite 2, 9750 Bellaire Blvd, Houston 77036", "", "Houston, TX"], away = ["1200 Westheimer Rd, Houston, TX 77006", "9750 Westheimer Rd, Houston, TX 77036", "9750 Main St, Bellaire, TX 77036", "9752 Bellaire Blvd, Houston, TX 77036", "9750 Bellaire Blvd, Houston, TX 77099"];
+  const make = (label: string, value: string) => {
+    const app = { id: "a", name: B2("A"), agency: B2("City"), level: "city", status: "ready", official: "hou-food-dealer", fees: [], est: B2("1 week"), source: { label: "", url: "" }, checklist: [], fields: [{ id: "x", label: B2(label), value }] };
+    const card = { id: "c", kind: "file", app: "a", title: B2("File"), does: [], action: B2("File") };
+    return { business: B2("Tea"), facts: [], locations: [], deadlines: [], docs: [], closed: [], audit: [], approvals: [card], apps: [app], stores: [{ id: "h", name: B2("Bellaire"), address: HOME, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: ["a"] }] } as never as Workspace;
+  };
+  const waits = (w: Workspace) => autopilotCheck(w, w.approvals[0], { now: "2026-12-21T12:00:00.000Z" }).needs.some(n => /Choose which on the form/.test(n.why.en));
+  const cases = ["Business address", "Premises address (street number and name, city, ZIP code)", "Line 4: Establishment address, city, ZIP and county", "Mailing address", "Principal office street address"].flatMap(l => [...here.map(v => [l, v, false]), ...away.map(v => [l, v, !/Mailing|Principal/.test(l)])] as [string, string, boolean][]);
+  forEvery("a premises line that names another place: Autopilot waits, and only then", cases, ([l, v, want]) => {
+    const w = make(l, v);
+    if (waits(w) !== want) return `${l}: ${v}: ${want ? "went alone" : "waited"}`;
+    return !want || (["use", "keep"] as const).every(c => { const r = lineAnswer(w, "a", "x", c); return r.ok && !waits(r.ws); }) || `${l}: ${v}: still waits after an answer`;
+  });
+}
+
 /* 2026-12-21: a confirmed move changed the store and left its open state and federal applications on the old address, and
    dropped the new one's ZIP. After a confirmed move no open line of the store names the place it left, but for a mailing
    address, a filed license, and the local permits the move sets aside. */
@@ -5970,6 +6021,32 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     const r = run(l, s, f, z), want = `1 N First St, San Jose, CA${z ? ` ${z}` : ""}`;
     const follows = (l === "federal" || l === "state") && ["draft", "needs", "todo", "waiting"].includes(s) && /^(Business|Premises)/.test(f);
     return (r.store === want && r.line === (follows ? want : OLD)) || `${l} ${s} ${f}: ${r.line}; store ${r.store}`;
+  });
+}
+
+/* 2026-12-21: the list of what was read is cut short, so it's read again at every load. The marks of the apps already
+   read were kept to the last 200, one per app and store, so a chain past that had its Square or Google read each time
+   the app opened. Once read, no app is due for any number of stores, and the marks of stores that are gone go. */
+{
+  const store = (i: number) => ({ id: "s" + i, name: { en: "S" + i, zh: "S" + i }, address: `${i + 1} Main St, Austin, TX 78701`, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] });
+  const cases = [0, 1, 2, 67, 100, 199, 200, 201, 500].flatMap(n => [1, 2, 3, 4, 5].map(k => [n, k] as const));
+  forEvery("apps read for a business's locations: none is due again, at any number of stores", cases, ([n, k]) => {
+    const kinds = [...PLACE_APPS].slice(0, k);
+    const w = { apps: [], audit: [], facts: [], locations: [], deadlines: [], business: { en: "Tea", zh: "茶" }, stores: Array.from({ length: n }, (_, i) => store(i)), meta: { placesRead: ["square:gone"] } };
+    const y = placesOnto(w as never, [], kinds, "2026-12-21T12:00:00Z").ws, due = placesDue(y, kinds);
+    return (!due.length && !(y.meta?.placesRead ?? []).includes("square:gone")) || `${n} stores, ${k} apps: due again ${due.join(", ")}; ${(y.meta?.placesRead ?? []).length} marks`;
+  });
+}
+
+/* 2026-12-21: a message at the foot of the screen was a pill of any height, half the phone wide, so one of several lines
+   lost its first letter to the round corner. Its corner fits inside its own padding, and it may be as wide as the screen. */
+{
+  const css = readFileSync("src/styles.css", "utf8"), rule = /^\.toast \{([^}]*)\}/m.exec(css)?.[1] ?? "";
+  const px = (re: RegExp) => Number(re.exec(rule)?.[1] ?? NaN), r = px(/border-radius: (\d+)px/), x = px(/padding: \d+px (\d+)px/), y = px(/padding: (\d+)px/);
+  forEvery("a message of any number of lines: its corner never cuts its words", [1, 2, 3, 5, 9, 14], lines => {
+    const rad = Math.min(r, (lines * 18 + 2 * y) / 2);
+    // the first letter's corner (x, y in from the box's) is inside the quarter circle
+    return (/width: max-content/.test(rule) && (x >= rad || y >= rad || Math.hypot(rad - x, rad - y) <= rad)) || `${lines} lines: a ${rad}px corner over ${x}px by ${y}px of padding`;
   });
 }
 

@@ -93,3 +93,39 @@ workflow and the founder's yes to the spend; until it runs, "frontier" is a desi
 1. The live evaluation with `--trials 3`, so consistency on real models is a number (founder: the key and the spend).
 2. Read the 8 sources that did not load.
 3. Measure stale tool-result clearing and the response size switch against the cache cost before building either.
+
+## Sight and speed: what was copied on 2026-12-22, and what wasn't
+
+| Who | What they do | What Odelia took |
+| --- | --- | --- |
+| OpenAI Skydive | Streams the screen to the model as live video instead of a screenshot per step; about 2 minutes a task on OSWorld 2.1 against 11, at "similar" accuracy with no figure published | The end of one model call per action: a page's boxes and its Continue are one call (`fill_page` with `then`, worker/filer/src/run.ts) |
+| Groktimus (SpaceX and Tesla) | Two systems: a small fast network plays Diablo IV from raw video, Grok plans above it | The split, not the network: code does the fast part (types, reads back, presses, watches for new questions), the model decides |
+| Hybrid Computer Use (arXiv 2610.41432) | Structure first, batches of actions that stop at the first failure, pictures for canvases and what the tree doesn't expose | worker/filer/src/sight.ts: a picture only for a canvas, unnamed boxes, an empty page or a failed step |
+| HybridSpec-CUA (arXiv 2612.00870) | Runs ahead with a weak model; a rule holds back anything irreversible for the strong one | `holdThen`: a batch never presses what sends, signs, pays or agrees |
+
+Not taken: a video model. Neither Skydive's nor Groktimus's is something Placetta can train, and a filing isn't a
+reflex problem: the time goes to model calls and the agency's own pages. Odelia doesn't play games.
+Not measured: any of this with a live model on a live agency site. The tests use local pages and a stand-in model.
+
+## Muse, Skydive, Duet and Groktimus: weak spots, and what Odelia does instead (2026-12-23)
+
+| Weak spot | Who | Odelia |
+| --- | --- | --- |
+| Software that beats CAPTCHAs ships in its browser, with guidance for 92 sites; at least one bot-protection company now gives it no access by default | Muse | Never. She signs her requests (worker/filer/src/signed.ts, off until FILER_SIGNING_KEY is set and the directory is registered with Cloudflare), stops at the check, and the person gets it filling their phone (`puzzleBox`, live.ts) |
+| Fast, but early testers stopped it before a serious mistake | Skydive | She looks again before every Continue (`appeared`), and what sends is checked against the approval and stands alone |
+| No published figure for accuracy | Skydive | The gym: any number of made-up forms, scored exactly |
+| Learns by playing | Groktimus | The same idea for forms: the gym plays, a failure is pinned |
+
+The scores are on local forms with a stand-in model that reads only what she reads. No live agency site is in them.
+
+Measured 2026-12-23 on 200 forms neither version had seen (GYM_SEED=70000): the version before filed 79 exactly and 9 wrong; this
+one filed 200 exactly and none wrong, in 3.1 s each with the stand-in model.
+
+## Whose hands are on the page (2026-12-23)
+
+| Who | What they do | Odelia |
+| --- | --- | --- |
+| Muse | A tab joined to a lit frame, "Click to take control" under the pointer | The same in navy; the press isn't lost: the box you pressed has the caret |
+| Claude's browser | A colored frame, and a cursor labelled with what it is doing | Her cursor says it ("Typing Legal name"), and so does her tab |
+| Skydive | Sees the screen as live video | You see hers live while she works (live.ts, to watch; private lines covered) |
+| None of them, that was found | | What you change by hand is named back to you and never written over |

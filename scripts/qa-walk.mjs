@@ -30,6 +30,7 @@
    Exits 1 when anything is found. */
 
 import { spawn, spawnSync } from "node:child_process";
+import { besideApp } from "./beside-app.mjs";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -64,7 +65,9 @@ if (flag("serve-sample") && !SAMPLE) {
   // what production serves beside the app (vite.config.ts serves the same in dev): the fonts, hant.js and its
   // dictionary, and locale.js and its catalog (2026-12-09: the 35 languages load /locale.js on every page, and the nightly
   // walk counted its 404 on every Chinese flow)
-  for (const f of ["fonts", "hant.js", "vendor", "locale.js", "i18n"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
+  // 2026-12-22: and /track.js, which index.html had loaded for a day while this list, kept by hand, did not hold it:
+  // the list is now read from the page (scripts/beside-app.mjs)
+  for (const f of besideApp(ROOT)) symlinkSync(join(ROOT, "site", f), join(dir, f));
   const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
   process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
@@ -712,26 +715,42 @@ flow("take-control", ["sample"], async w => {
   await take.waitFor({ timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(1500);
   if (!(await w.tap(take, { what: "Take control on the filing card" }))) return;
-  await p.waitForTimeout(300);
-  await w.look("Odelia's browser: she finishes her step");
-  await w.expect(await p.locator(".obr.m-asked").count(), "Take control didn't open Odelia's browser asking for the page");
-  await p.waitForTimeout(1400);
+  await p.waitForTimeout(700);
   await w.look("Odelia's browser: you have control");
   if (!(await w.expect(await p.locator(".obr.m-mine").count(), "the page never became the person's"))) return;
   const field = p.locator(".obr-in input").first();
   await field.fill("Register for a New Employer Account Number");
   await w.expect(!(await field.getAttribute("readonly")), "the page's fields can't be typed in while it's the person's");
-  await w.tap(p.locator(".obr-bar").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
+  await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  // a press on a box while she works takes the page and lands: the caret is in that box (Dec 23)
+  const box = p.locator(".obr-in input").nth(1), at = await box.boundingBox();
+  if (at) {
+    await p.mouse.click(at.x + 30, at.y + at.height / 2);
+    await p.waitForSelector(".obr.m-mine", { timeout: 1500 }).catch(() => {});
+    await w.expect(await p.locator(".obr.m-mine").count(), "a press on the page while she works didn't take it");
+    await w.expect(await p.evaluate(() => document.activeElement?.matches(".obr-in input")), "the press that took the page didn't land in the box");
+    await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back again" });
+    await p.waitForTimeout(700);
+  }
+  // Escape while she works takes control and leaves the window open (since 2026-12-22, as in Muse); once the page is
+  // the person's, Escape closes it
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser");
+  await w.expect(await p.locator(".obr.m-asked, .obr.m-mine").count(), "Escape while she works didn't take control");
+  await p.waitForTimeout(1500);
+  if (!(await w.expect(await p.locator(".obr.m-mine").count(), "after Escape the page never became the person's"))) return;
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser once the page was the person's");
   // Escape closes the top window only: a replay over a licence's drawer closes, the drawer stays (the sample's EIN was
   // filed online before the walk starts, so its drawer has the steps to replay)
   await w.go("permits");
   if (!(await w.tap(p.locator("main").getByText("Employer Identification Number", { exact: true }).first(), { what: "the EIN's drawer" }))) return;
-  await w.tap(p.getByRole("tab", { name: "Progress" }).first(), { optional: true, what: "Progress" });
+  // the drawer's own Progress tab, by its whole name, and a step that must be there (2026-12-22: "Progress" as part of a
+  // name also matched the Licenses page's "In progress" key under the drawer, which came first on a wide screen; the tap
+  // was optional, so it failed without a word and the drawer stayed on Checklist, four nights)
+  if (!(await w.tap(p.locator(".sheet").getByRole("tab", { name: /^Progress(\s*\d.*)?$/ }).first(), { what: "the drawer's Progress tab" }))) return;
   const thumb = p.locator(".sheet .fl-thumb").first();
   if (await w.expect(await thumb.count(), "the filed licence's drawer shows no step to replay")) {
     await thumb.click(); await p.waitForTimeout(400);

@@ -1436,12 +1436,13 @@ export const DEST: Record<string, Dest> = {
 
   // ---- The target markets' forms (src/forms/markets-us.ts), read from the agencies' own pages on 2026-10-18. ----
   "md-llc": {
-    // The form's filing instructions: "To file online: Create an account with Maryland Business Express"
-    // (egov.maryland.gov/businessexpress), or mail it with the $100 check. Not given a mail route here: SDAT asks for "an
-    // originally executed" paper copy, and this entry's signature is the portal's.
+    // The form's filing options (Charter Legal I Rev. 05/2026, re-read 2026-12-23 at its new address): "Online: File
+    // online through Maryland Business Express" (egov.maryland.gov/businessexpress), or by mail with the payment ($100
+    // standard). Not given a mail route here: the paper form is signed by hand (items 6 and 7), and this entry's
+    // signature is the portal's.
     portal: "egov.maryland.gov", portalUrl: "https://egov.maryland.gov/businessexpress",
     signature: "typed", payment: "portal", onBehalf: "unstated",
-    checked: "2026-10-18", source: "https://dat.maryland.gov/sdat%20forms/artorgan.pdf",
+    checked: "2026-12-23", source: "https://dat.maryland.gov/media/155",
   },
   "md-cra": {
     // "The Central Registration fax number is 410-260-7908" ("Do not fax a cover sheet or our instructions"); "Mail the

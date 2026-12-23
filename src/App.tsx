@@ -101,9 +101,12 @@ import { ownerApprove } from "./cloud/owners";
 /* Team review: comments, @mentions, Assigned to and the Mine filter (src/Comments.tsx, src/collab.ts) */
 import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
+import { NetworkSync } from "./OdeliaNetwork";
+import * as net from "./cloud/networkApi";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
 import { placesDue, placesOnto } from "./placesOnConnect";
+import { placesWaiting } from "./connectorFacts";
 import type { PlaceRecord } from "./connectorFacts";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
@@ -428,7 +431,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
   useEffect(() => {
     if (!cloud || cloud.role === "viewer" || api.PREVIEW) return;
-    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind));
+    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind), nowIso().slice(0, 10));
     const key = due.join(",") + "|" + placesKey;
     if (!due.length || placesReading.current === key) return;
     placesReading.current = key;
@@ -438,7 +441,10 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
       }
       if (!read.length || serverRun.current) return;
+      // locations that are no store here yet wait on Stores (src/FoundPlaces.tsx): said once, when they're found
+      const n = placesWaiting(placesOnto(wsRef.current, got, read, nowIso()).ws).length;
       setWs(w => placesOnto(w, got, read, nowIso()).ws);
+      if (n > placesWaiting(wsRef.current).length) say(lang === "zh" ? `找到 ${n} 个尚未添加的地点，已放在“门店”页。` : `Found ${n === 1 ? "a location" : `${n} locations`} you haven't added. ${n === 1 ? "It's" : "They're"} on Stores.`);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cloud, integrations, placesKey]);
@@ -563,6 +569,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,
+    // Odelia Network: the businesses connected with this one, read fresh at each call
+    peers: async () => (await net.netList(cloud.wsId)).peers,
     setting: (key, value) => {
       const v = value.trim().toLowerCase();
       if (key === "theme" && (v === "light" || v === "dark" || v === "system")) { saveTheme(v); return v; }
@@ -1268,13 +1276,25 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       } catch (e) { const er = e as api.ApiError; say((lang === "zh" && er.message_zh) || er.message); }
       return;
     }
+    if (a.kind === "change" && a.change?.op === "odelia_ask") {
+      // an ask to a connected business's Odelia, drafted by Odelia: anyone on the team but a viewer sends it
+      if (!cloud) { setWs(dropApproval(id)); say(lang === "zh" ? "Odelia 网络需要账户。" : "Odelia Network needs an account."); return; }
+      if (cloud.role === "viewer") { say(lang === "zh" ? "查看者不能发送请求。" : "Viewers can't send asks."); return; }
+      const c = a.change;
+      try {
+        await net.netAsk(cloud.wsId, c.link, c.body);
+        setWs(x => audit("you", B("Asked a connected Odelia", "向已连接的 Odelia 提出请求"), a.title)(dropApproval(id)(x)));
+        say(lang === "zh" ? `已发送给${c.to}的 Odelia。对方所有者回复后，答复会出现在动态中。` : `Sent to ${c.to}'s Odelia. Their answer shows in Updates once their owner replies.`);
+      } catch (e) { say((e as Error).message); }
+      return;
+    }
     if (a.kind === "change" && a.change?.op === "replicate") {
       // one approval opens every new location (src/replicate.ts); an account records it, and only an owner may
       if (cloud && !ownerOk()) return;
       const c = a.change, today = daysFromNow(0);
       setWs(x => audit("you", B("Opened new locations like a store", "按现有门店开设新门店"), a.title, same(c.targets.map(t => t.place).join("; ")))(dropApproval(a.id)(openLocations(x, c.source, c.targets, today))));
       if (cloud) void api.recordReplication(cloud.wsId, c.source, c.targets.map(t => t.place)).catch(() => {});
-      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性填写各店的地址、面积和开业日期。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. Add each one's address, square footage and opening date there in one form. Nothing is filed until each filing is approved.");
+      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性补齐各店还缺的信息。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. What they still need from you is one form there. Nothing is filed until each filing is approved.");
       return;
     }
     if (a.kind === "change" && a.change) {
@@ -1694,7 +1714,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       cancelFiling: async id => { if (!ownerOk()) return; try { await api.cancelFiling(id); await refresh(); } catch (e) { fail(e); } },
       stopFiling: id => takeBack(id, "stop"),
       // Odelia's browser (src/OdeliaBrowser.tsx) opens with it and says where it stands, so no toast repeats it
-      takeControl: async id => { try { await api.takeControl(cloud.wsId, id); await refresh(); } catch (e) { fail(e); } },
+      takeControl: async (id, at) => { try { await api.takeControl(cloud.wsId, id, at); await refresh(); } catch (e) { fail(e); } },
       // the undo window (src/hold.ts, supabase/functions/file): Undo while it's held, or Send now
       undoFiling: id => takeBack(id, "undo"),
       sendFilingNow: async id => { if (!ownerOk()) return; try { await api.sendFilingNow(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的，现在发送。" : "Sending it now."); } catch (e) { fail(e); } },
@@ -1949,6 +1969,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   return (
     <AppCtx.Provider value={ctx}><CollabCtx.Provider value={collab}>
       {cloud && <TrustSync />}
+      {cloud && <NetworkSync />}
       <div className={"shell" + (dock ? " docked" : "") + (phone ? " phone" : "") + (slim ? " slim" : "")}>
         {side}
         {phone && navOpen && <div className="navscrim" onClick={() => setNavOpen(false)} />}

@@ -223,10 +223,6 @@ export async function rememberLang(lang: "en" | "zh") {
   if (!s || (s.user.user_metadata as { lang?: unknown } | undefined)?.lang === lang) return;
   await supabase().auth.updateUser({ data: { lang } }).catch(() => undefined);
 }
-/** Whether this workspace may use Placetta beyond its free plan preview (public.paywall_status, migration
- *  20261204150000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
- *  either way, so the app never locks anyone out on a doubt: before that migration runs, or when the check fails,
- *  it answers paid. The preview answers it too (src/cloud/preview.ts: /app/?paywall shows the paywall). */
 /** Early access (migration 20261205030000_early_access): may this person start a workspace, and are they on the
  *  waitlist. Open when the database can't say: it holds the line itself (public.create_workspace). */
 export async function accessStatus(): Promise<{ open: boolean; waitlisted: boolean }> {
@@ -263,13 +259,24 @@ export const earlyAccessAdmin = () => rpcData<EarlyAdmin>("early_access_admin", 
 export const setEarlyAccess = (on: boolean) => rpcData<boolean>("set_early_access", { p_on: on });
 export const makeAccessCodes = (n: number, uses: number, note: string) => rpcData<string[]>("make_access_codes", { n, p_max_uses: uses, p_note: note.trim() || null });
 export const letIn = (email: string) => rpcData<boolean>("let_in", { p_email: email });
+/** Whether this workspace may use Placetta beyond its free plan preview (public.paywall_status, migration
+ *  20261204150000_paid_only), and when its notice ends if it's inside one. However someone signed in, it's asked of the
+ *  workspace. The database and the server enforce it either way; here, a check that can't be made is tried again and
+ *  then says so ("Try again"), and never opens the workspace on a doubt: until 2026-12-23 any failure answered paid, so
+ *  stopping one request was enough to get past this screen. The preview answers it too (/app/?paywall). */
 export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {
-  try {
-    const { data, error } = await supabase().rpc("paywall_status", { ws });
-    if (error) return { paid: true, grace_until: null };
-    const d = data as { paid?: unknown; grace_until?: unknown } | null;
-    return { paid: d?.paid !== false, grace_until: typeof d?.grace_until === "string" ? d.grace_until : null };
-  } catch { return { paid: true, grace_until: null }; }
+  let why: { message?: string; code?: string } | null = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 400 * i));
+    try {
+      const { data, error } = await supabase().rpc("paywall_status", { ws });
+      const d = data as { paid?: unknown; grace_until?: unknown } | null;
+      if (!error && typeof d?.paid === "boolean") return { paid: d.paid, grace_until: typeof d.grace_until === "string" ? d.grace_until : null };
+      why = error;
+    } catch (e) { why = e as { message?: string }; }
+  }
+  console.error("paywall_status", why?.message ?? "no answer");
+  throw err("plan_check", "We couldn't check your plan just now. Try again in a moment.", "暂时无法查询您的方案，请稍候重试。");
 }
 export async function verifyCode(email: string, token: string) {
   const { error } = await supabase().auth.verifyOtp({ email, token, type: "email" });
@@ -281,12 +288,21 @@ export async function sendPhoneCode(phone: string) {
   if (error) {
     if (isCaptchaError(error)) throw captcha(error);
     const m = error.message ?? "";
-    throw err(error.status === 429 ? "rate_limited" : /provider|disabled|not enabled|unsupported/i.test(m) ? "phone_off" : /invalid|phone/i.test(m) ? "bad_phone" : "auth", m);
+    throw err(error.status === 429 ? "rate_limited" : /provider|disabled|not enabled|unsupported/i.test(m) ? "phone_off"
+      // the text service refused it: a country it doesn't text, or a number that can't be texted
+      : error.code === "sms_send_failed" ? "sms_failed" : /invalid|phone/i.test(m) ? "bad_phone" : "auth", m);
   }
 }
 export async function verifyPhoneCode(phone: string, token: string) {
   const { error } = await supabase().auth.verifyOtp({ phone, token, type: "sms" });
-  if (error) throw err("auth", error.message);
+  if (error) throw err(error.status === 429 ? "rate_limited" : /expired|invalid/i.test(`${error.code} ${error.message}`) ? "bad_code" : "auth", error.message);
+}
+/** Someone who signed in by phone has no email, and renewal notices go by email: the one they give, saved on their
+ *  account. `sent` when Supabase wants it confirmed first (a link goes to it). */
+export async function addEmail(email: string): Promise<{ sent: boolean }> {
+  const { data, error } = await supabase().auth.updateUser({ email }, { emailRedirectTo: appHome() });
+  if (error) throw err(error.code === "email_exists" ? "exists" : error.status === 429 ? "rate_limited" : /invalid/i.test(error.message) ? "bad_email" : "auth", error.message);
+  return { sent: (data.user?.email ?? "").toLowerCase() !== email.toLowerCase() };
 }
 /** Emails a link to set a new password. The link opens the app with a recovery session (the PASSWORD_RECOVERY event). */
 export async function sendPasswordReset(email: string) {
@@ -921,7 +937,7 @@ export const fileNow = (ws: string, filingId: string) => fn<FileView>("file", { 
 /** Carry on after a hand-back. resubmit: the person confirmed sending again a filing the same as one they already sent. */
 /** Take control of Odelia's browser while she files (file function take_control): she hands it over at her next step
  *  with the live view; Hand back is resumeFiling. */
-export const takeControl = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "take_control" });
+export const takeControl = (ws: string, filingId: string, at?: [number, number]) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "take_control", ...(at ? { at } : {}) });
 export const resumeFiling = (ws: string, filingId: string, resubmit = false, confirmation = "") =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "resume", ...(resubmit ? { resubmit: true } : {}), ...(confirmation.trim() ? { confirmation: confirmation.trim() } : {}) });
 /** The agency's confirmation number for a filing the business sent itself, added after "I've sent it". */
@@ -1067,7 +1083,9 @@ export type Team = { me: Role | null; members: Member[]; invites: Invite[] };
 export async function teamList(ws: string): Promise<Team> {
   const { data, error } = await supabase().rpc("team_list", { ws });
   if (error) throw fromPg(error);
-  return data as Team;
+  const t = data as Team;
+  // someone who signed in by phone has no email (the database names them by number since 20261223090000)
+  return { ...t, members: t.members.map(m => ({ ...m, email: m.email ?? "" })) };
 }
 /** Records the invite and emails it. sent: "invite" (new person), "sign_in_link" (has an account) or "not_sent". */
 export const invite = (ws: string, email: string, role: Role) =>

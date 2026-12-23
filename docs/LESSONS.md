@@ -14279,3 +14279,243 @@ Why: `applyChange` (src/core.ts) was written for the city's permits, the part of
 for an app's spelling (item 82) that carries an address to the forms was built later beside it, not under it.
 Rule: every way a store's phone, hours or address changes ends in the same carry (`contactSet`, `addressCarry`,
 src/storeContact.ts), confirmed or not; a card is confirmed through `confirmFact`, never `confirmChange` alone.
+
+## 2026-12-21: a form naming another address than the store's could go alone under Autopilot
+What was wrong: the line check before a filing says "Doesn't match the store's address on file" as a warning, and
+Autopilot (`autopilotCheck`, src/autopilot.ts) stops only on errors. So a health permit whose premises line named
+another street than the store's, with nothing else wrong, passed every check and could have been filed with no tap.
+Only the approval card showed it, which Autopilot skips, and a question in the chat when a connected app was read.
+Found while building AUTONOMY item 87. No production row was checked here.
+Why: a warning means "the person approving should look", and under Autopilot there is no person approving.
+Rule: a warning whose answer only the owner has is a reason to wait under Autopilot, named with where to answer it. A
+premises line that names another place waits until the owner chooses on the form (`awayLines`, src/connectorFacts.ts).
+
+## 2026-12-21: the site stopped deploying at 20,073 files while every suite passed
+
+**What happened.** Pushes went to main all morning, CI was green and "Deploy site" said success, but placetta.com kept
+the version from before dawn: /track.js, /visas/vatican-city and the day's new visa pages answered 404. Cloudflare
+Pages refuses a build over 20,000 files on the free plan, and `npm run build:cloudflare` counted 20,073: the day's visa
+destination pages, each with a Markdown copy beside it, crossed the line.
+
+**Why it got through.** The cap was checked only by `scripts/cloudflare-pages.mjs`, which runs on the host, not in CI
+or push.sh; "Deploy site" is the Vercel hook, unset, so its success meant nothing about the live host.
+
+**The guards.** No Markdown copies of the visa destination pages (`scripts/agent-ready.mjs`), 19,908 files. `npm run
+test:seo` "the build stays under the host's 20,000 files" fails with room to spare.
+Rule: a push isn't shipped until the live site serves it. After a push, fetch a file the push added before saying it's
+live; and when the test above fails, cut files or move to a host plan with a higher cap, never add past it.
+## 2026-12-21: a chain's apps were read again at every load
+What was wrong: the app reads each connected location app once per store and keeps a mark for each ("square:<store>"),
+and the list was cut to its last 200. Past that (67 stores with three apps, 200 with one) the first marks fell off, so
+those stores counted as never read and Square or Google was read again every time the app opened. Found while building
+AUTONOMY item 89. No filing or fact was touched by it, and no production row was checked here.
+Why: the cut kept the saved workspace small, and nobody asked what a missing mark means: do it again.
+Rule: a list that says what was already done is never cut by length. It is kept to what still exists (the stores there
+are now), which bounds it by itself (`placesOnto`, src/placesOnConnect.ts).
+
+## 2026-12-21: a message of several lines lost its first letter to its round corner
+What was wrong: the message at the foot of the screen (`.toast`, src/styles.css) had a corner of 999px, right for one
+line. On a phone it was also held to half the screen's width, so "The new locations are open in Stores..." ran to seven
+narrow lines and the corners cut the first and last. Seen in the screenshots of AUTONOMY item 90.
+Why: a box placed at left 50% shrinks to the half of the screen beside it, and a pill's corner grows with its height.
+Rule: a box that holds a sentence takes a fixed corner smaller than a line and `width: max-content` under its max-width,
+and a screenshot check includes the message a tap brings up, not only the page behind it.
+
+## 2026-12-21: a Never on "the Queens store" didn't cover the store in Flushing
+What was wrong: an owner's Never rule on changing stores is matched against the store's name and address as written
+(targetsOf, src/autonomy.ts). A store recorded as "136-20 Roosevelt Ave, Flushing, NY 11354" never spells Queens, so
+"Never change the Queens store" let Odelia change it. Found while building AUTONOMY item 91, which teaches remember to
+read "Queens phone" as that store; the Never had to read it the same way. No rule in production was checked here.
+Why: the words a store is named by were read in two places, and only one of them learned the borough.
+Rule: whatever reads a label as a store (factStores) also reads the Never that names a store, so a stop is never
+narrower than the change it stops.
+
+
+## 2026-12-23: under Autopilot, the line check's warnings never held a filing
+What was wrong: autopilotCheck (src/autopilot.ts) stopped on the line check's errors only. Its warnings (a legal name
+that isn't the one on file, an opening date already past, an EIN not issued yet, a fee unlike the agency's, the same
+form already filed for the same store) showed on the owner's card, but a filing that went alone had no card, so nobody
+read them. Found while building AUTONOMY item 95. No filing in production was checked here.
+Why: the card and Autopilot read the same check in two ways, and only the card was written with a person reading it.
+Rule: anything the card asks the owner to judge holds a filing that goes without the card (OWNERS_CALL, ownersCall),
+naming where to answer; what Odelia fixes herself (autoFixes) is laid on first, and only what's left is weighed.
+## 2026-12-22: Odelia's filer couldn't see most of a page that isn't a plain form
+What was wrong: the filer (worker/filer) read only native boxes with a proper label in the page's own document. On 26
+pages that each need one thing a person does without thinking (a form in a frame, a web component, a dropdown drawn by
+the page, a calendar, a box whose name is in the next cell, a "Continue" that isn't a button, "Are you sure?"), run
+through the real worker, she finished 5. The same gap was a safety hole: a box named "Social Security Number" only by
+the cell beside it was not recognised as private. No filing in production is known to have met it, and none was checked.
+Why: every test page was written as a well-made form, so the suite measured the pages we had thought of.
+Rule: what she can do is measured on `worker/filer/test/hands.test.ts` (26 pages to finish, 5 where she must stop), and
+a page she fails on anywhere becomes a case there first. Reading more of a page always reads it for the guards too: the
+private-box, staff-only and CAPTCHA checks cover the same frames, web components and neighbouring words as the reader.
+"Are you sure?" gets a yes only for a plain question about the press just made (`mayConfirm`, src/hands.ts); never
+money, deleting, leaving or declaring.
+
+## 2026-12-22: the page loaded /track.js and neither test server served it
+What was wrong: index.html began loading /track.js on Dec 21 (site/track.js, served by the site in production). The
+nightly walk's own server (scripts/qa-walk.mjs --serve-sample) and the dev server (vite.config.ts) each kept by hand a
+list of what the site serves beside the app, and neither held it. The walk counted a 404 and a console error on every
+flow: 66 findings on Dec 22, over the one real finding under them. No visitor saw it: production serves the file.
+Why: the same list was written in two places, away from the page that decides it. The same had happened with
+/locale.js on Dec 9, and that fix added one name to each list.
+Rule: what is served beside the app is read from the app's page (scripts/beside-app.mjs), in one place, by everything
+that serves the app. A second fix of the same kind is the sign to remove the list, not to add a name to it.
+
+## 2026-12-22: an optional tap on "Progress" pressed nothing for four nights
+What was wrong: the walk's take-control flow opens the EIN's drawer and taps its Progress tab to find a step to replay.
+It asked for a tab whose name holds "Progress", first on the page. The Licenses page had gained an "In progress" key,
+also a tab, which comes first at 1280 and sits under the drawer; the tap was marked optional, so it failed without a
+word, the drawer stayed on Checklist, and the walk reported "the filed licence's drawer shows no step to replay" from
+Dec 19 to Dec 22. The drawer was right; at 390 the flow passed. The fixing task did not finish a run in those days.
+Why: a control was named by part of its label and looked for on the whole page, and a step the flow depends on was
+optional.
+Rule: the walk names a control inside the thing it belongs to (`.sheet`) and by its whole name, and a tap the next
+check depends on is not optional. A finding that shows at one width only is read at that width first.
+
+## 2026-12-22: a page named as moved served a betting site a week later, and the app still linked it
+What was wrong: Seychelles's immigration department's page on visiting answered not found from Dec 15. It was named
+on the list of moved pages (KNOWN_MOVED), its sentences kept on their last-seen day, and its address stayed the link
+on the visa page, the portal's source and the filing route. On Dec 22 the same address served another site's pages
+(a betting site's). The re-read said "sentence not on the fetched page" and the lessons suite stopped the commit; a
+visitor who followed "Official page" that day landed there.
+Why: the list of moved pages kept the claim honest and said nothing about the link. A page that is gone at a
+government's own address can come back as anything.
+Rule: the run that names a page as moved also takes its address out of every link a person can follow (the agency's
+home page or its portal stands in), and the claim is cut to what a page read that day says. When the page is found
+again, both come back with its sentence.
+
+## 2026-12-23: a new check passed on a built tree and failed on CI's fresh checkout
+What was wrong: the check added with scripts/beside-app.mjs asked that the list hold `i18n`, the catalog folder under
+site/. That folder is built, never committed. Here it had been built by an earlier step, and scripts/push.sh builds
+it too before CI's suites, so 71 of 71 passed; CI runs `npm run test:agent` before anything is built, and main was
+red for one commit (0a70fd7). Nothing deployed from it but the filer, which that commit did not change.
+Why: a check about files was written against the tree it was run on, not against what the repository holds.
+Rule: a check that names a file under site/ asks `git ls-files` first: a built file is asked for only where it
+exists. A new check in a CI suite is run once on a fresh clone before the push.
+
+## 2026-12-23: OFAC's page came minified and the world watch read no program for days
+What was wrong: from a day between Dec 18 (the last reading) and Dec 21 (the first "not read") the Treasury's "Sanctions Programs and Country Information" page was served minified:
+`href=/sanctions-programs...` without quotes, no `hreflang`, `<time class=datetime datetime=...>`. The reader
+(`programsOn`, scripts/world-read.mjs) matched the quoted markup character for character, found 0 rows and said "not
+the page it was". It was the same table with the same 36 programs. The reader did what it should with a page it can't
+read (kept the last reading, wrote nothing, opened "World watch" #286), so the map stayed true to Dec 18 and no
+embargo was dropped; but the date on the map stood still and the issue sat open two days, through one run of the fixing task.
+Why: the pattern was written against one day's bytes (quotes, attribute order, a language attribute), not against
+what the table says: a link to a program's page, then a day.
+Rule: a reader of someone else's page matches the tag, the attribute and the value, never the quoting or the order of
+attributes around them; each form a page has been served in is kept as a saved page and read by the test. "Not read"
+on the world watch is opened the same run, not after three days.
+## 2026-12-23: a line that asks for the name, address and phone took the phone alone
+What was wrong: Alameda County's plan check asks "Establishment name, street address, city + zip, phone" in one box.
+The address rule rightly left it (it asks for more than the address), but the phone rule ran first and read only the
+word "phone", so a store with its phone on file had that line filled with the number alone, marked "From Stores", and
+a phone typed on the store's page (contactSet) did the same.
+At signup, New York's AGM-20C "Trade name/DBA and business location street address" took the name alone, and
+Hawaii's BB-1 "business location: 'address; name'" the address alone. Each looked filled and was half wrong.
+Why: each rule was written for the part it knows and tested against lines that ask for that part only; none asked
+whether the line asks for anything else.
+Rule: a line that names several parts is answered whole or not at all (src/premisesLine.ts premisesParts, before any
+one-part rule): every part from the record in the line's own order, or the line stays for a person. A rule that fills
+by one word of a label is tested on the library's lines that hold that word beside others.
+## 2026-12-22: a column named ws hid the function's own ws, and each side's asks came out swapped
+What was wrong: odelia_net_peers_of(ws) named the other business `ws` in a lateral join (`... as ws) o`). In a SQL
+function a column wins over an argument of the same name, so every subquery under it that said `a.from_ws = ws` read
+the other business: what you asked showed as what they asked, and the other way round. Found by the new database test
+before it shipped. No rule in production was checked here.
+Why: the name was chosen for what it held, without asking what else in scope already had it.
+Rule: in a SQL function, no column or alias takes an argument's name (ws, p_*): call the other side `peer`, and test
+each direction of anything two workspaces share from both sides.
+
+## 2026-12-22: every page waited for styles its first screen never uses, and the app for 760 KB of Chinese font rules
+What was wrong: on a slow phone the landing drew at 1.9s and /more.html at 2.9s, waiting for all 78 KB of landing.css;
+other pages waited for two to five small sheets; announcement photos came as 200 KB JPEGs with a 42 KB AVIF beside
+them; every page asked for Vercel's insights script, a 404 since the move to Cloudflare. The app was the worst: its
+page was blank until its code and /fonts/fonts-zh-web.css had arrived, 14.5s, for every visitor in every language.
+The fix: scripts/fast-site.mjs, the build's last step, on dist/ only. First paint now 0.2 to 0.8s, and a page pointed at
+is built ahead of the click (44 to 196ms from click to page, from 464 to 664ms).
+What nearly went wrong, each caught by comparing every element of 25 pages before and after: the split sheet stood
+between two sections and broke the ".a + .b" spacing; a class on <html> wasn't counted as the first screen's; <picture>
+around a photo broke ".fr>img"; deferring the line that remembers the language let legal.js read the old one.
+Rule: a change to how pages load is compared element by element (box, colors, font) with the old build, at 375 and
+1280, before it's timed. Nothing that counts a visit runs while document.prerendering is true.
+
+## 2026-12-23: the sign-in form came with the whole product
+What was wrong: opening /app/ on a slow phone took 15.6s to a form with one box in it. src/cloud/Root.tsx imported the
+workspace, and the few small things sign-in uses (an icon, a menu, the date of the terms, the address of a status page)
+sat in files that import the filing engine: src/ui.tsx through src/sources.ts, src/legal.ts, src/trust.ts.
+The fix: sign-in is one part (720 KB of code before compression, from 9,335), src/cloud/After.tsx and src/App.tsx are the
+rest, asked for at once by someone already signed in and otherwise while a person types. The page carries sign-in's own
+styles; the whole sheet comes with the first screen past it. 2.2s on a first visit, 0.9s on the next, 0.8s from the website.
+What nearly went wrong: splitting the code split the stylesheet with it and moved 160 KB of rules ahead of the ones they
+must follow. src/appStyles.ts now names every component's sheet in order and the build takes sheets from there only; the
+built stylesheet is byte for byte the one before.
+Rule: a small thing many screens share does not live in a file that imports the engine. What sign-in loads has a ceiling
+(`npm run test:startup`), and a part of the app is loaded through src/cloud/later.ts, which waits for its styles.
+
+## 2026-12-23: rebuilding the legal pages dropped a disclosure
+What was wrong: the IPinfo line was written by hand into site/privacy.html, never into src/legal.ts, which the page is
+built from. The copy in the app and legal/privacy.md never had it, and the next `npm run legal` took it off the page.
+Found by reading the diff before a push; it was never live.
+Rule: a legal page is changed in src/legal.ts and built, never in site/. After `npm run legal`, run `npm run seo` and read
+the diff of the legal pages: a line that goes missing is a stop.
+
+## 2026-12-23: three doors past the paywall, and two ways into someone else's account
+Found by walking Continue with Google, Microsoft and phone to the paywall against Supabase's own auth server
+(`npm run test:signin`), before any of the three was on in production.
+Past the paywall: how someone signs in never mattered, but browser-step (a model call) and tts (speech and dictation)
+asked only for a member under a daily cap; mayUseAgent read plan_of, which says "simple" for a workspace that doesn't pay;
+and the app answered "paid" whenever paywall_status failed, so stopping one request opened the workspace.
+Into someone else's account: with Confirm email off, a password account made on a stranger's address stayed usable after
+its owner came in with Google; and Supabase takes Microsoft's email as checked unless the token says otherwise, so any
+company's admin could write a customer's address on a user and land in the customer's account.
+Also: a phone account has no email, and the team list's null stopped the whole workspace; the phone screen was 25px wider
+than a 375px phone (an input's own width).
+Rule: a function that costs money asks _shared/paid.ts or the AI gate first, a check that fails refuses, and a sign-in
+provider joins an existing account only when it proves the email (public.provider_link_guard).
+## 2026-12-23: made-up forms found in a minute what hand-written ones hadn't
+What was wrong: on 80 agency forms drawn from random numbers (worker/filer/test/gym.test.ts), the filer filed 34. The
+causes were hers, not the forms': an approved ZIP code refused in "ZIP code" because five digits read as a bare number; a
+browser's own date box ending the run as if the site had failed; "Yes" and "No" shown without the question they answer; a
+section's heading, or the neighbour's words, taken as a box's name; the business's name typed into a box no person can
+see; a cookie bar over a list ending the run; Continue pressed before a question that had just appeared was read. The
+review check stopped every one of these before sending except the unseen box, which reached the test agency 4 times.
+Why: hands.test.ts holds the pages someone thought of, each with one difficulty. Real forms mix them.
+Rule: a change to how she reads or works a page runs a long session of the gym (GYM=150 with a GYM_SEED never used
+before), not only the 16 forms in `npm test`. A form she fails is a defect in her or in the gym, found and fixed, and its
+seed is pinned. A box a person can't see is never filled.
+
+
+## 2026-12-23: a restored backup would have come back without the account guard
+What happened: CI's restore drill failed on the push that added public.provider_link_guard, and held the functions and
+migrations back while the site itself went live. The guard is a trigger on auth.identities; the off-site dump holds public
+only, so a restored database had the function and nothing calling it. The migration suite passed, since it never restores.
+The fix: scripts/restore-auth-triggers.sql, run by the drill and named in the runbook.
+Rule: anything a migration makes outside public goes in that file in the same commit, and such a migration is pushed only
+after `scripts/restore-selftest.sh` passes on a local Postgres, not after `scripts/test-db.sh` alone.
+## 2026-12-23: Take control was slow, and in a replay it wasn't heard at all
+What was wrong: the owner's press on her page asked for the browser and nothing more. She heard it only between steps, after
+the model had answered; while replaying steps she knows, only at the countdown before Submit; the press itself was thrown
+away; and the page they pressed was the last picture, not the live one.
+Why: the ask was read at the top of the drive loop, the one place that was tested. Replay is another loop.
+Rule: what a person may do at any time is heard by the run's own ear (run.ts `ear`, `unlessWanted`), checked in every loop
+that acts and before each press, and tested in each (control.test.ts: thinking, replaying, counting down). A press lands in
+the box it was on, and never presses a button for them. What they change by hand is never written over.
+
+
+## 2026-12-23: six in ten of the site's own links sent Google to a redirect
+What was wrong, from Search Console (report of 2026-12-17: 4,960 pages indexed, 11,004 not) and a crawl of the built site:
+577,000 of its 960,000 internal links named a page's file (/x.html, or a folder without its slash), which Cloudflare
+Pages answers with a redirect; the 简体 / 繁體 links (?script=) made 16,700 second addresses of the Chinese pages; and 23 pages
+in the sitemap, most of the help center, had no link that didn't redirect. Google has seen no link from another site to
+this one, so what it will read is little, and most of it went there. The move had been noted on 2026-12-18 as "the
+next technical step" and left.
+The fix: scripts/clean-links.mjs, the last step of the build, on dist/ only: links name the page, a chosen script or trip
+goes after a #, and Traditional pages link Traditional ones.
+What the report's rows are: "Alternate page" are real pages read while their canonical still named .html (2026-12-18
+entry); "Page with redirect", "noindex" (one of each set of identical filings) and "Not found" (addresses moved, and
+words Google took from scripts, such as /year) are meant to stay out, and their validation can never pass. One page
+stops a whole validation: /backers, the home page under another name, failed the check of 691 real pages in a day. It is a
+redirect now, and the menu's links name the home page's sections instead of /faq, /how-it-works and /sample-plan.
+Rule: links, canonicals and sitemaps name the same address, the one that answers 200. A choice a page remembers is never
+a query in a link. A known fault in what crawlers read is fixed in the push that finds it.

@@ -21,6 +21,15 @@ export const WORLD_COUNTRIES: WorldCountry[] = [
   C("DO", "Dominican Republic", "多米尼加"), C("BY", "Belarus", "白俄罗斯"), C("SO", "Somalia", "索马里"), C("NE", "Niger", "尼日尔"),
   C("TL", "Timor-Leste", "东帝汶", "\\beast timor\\b"), C("TN", "Tunisia", "突尼斯"),   // 突尼斯 holds 尼斯 (Nice)
   C("MK", "North Macedonia", "北马其顿", "\\bmacedonia\\b|马其顿"),
+  // territories with their own entry rules, checked 2026-12-21: "Caribbean Netherlands" holds "Netherlands", and a bare
+  // "Jersey" is never New Jersey
+  C("BQ", "Caribbean Netherlands", "荷属加勒比区", "\\bbonaire\\b|\\bsaba\\b|\\bsint eustatius\\b|博奈尔"),
+  { code: "JE", en: "Jersey", zh: "泽西岛", names: /(?<!new )\bjersey\b(?! city)|泽西岛/i },
+  C("AW", "Aruba", "阿鲁巴"), C("CW", "Curaçao", "库拉索", "\\bcuracao\\b"), C("SX", "Sint Maarten", "荷属圣马丁"),
+  C("GG", "Guernsey", "根西岛"), C("FO", "Faroe Islands", "法罗群岛", "\\bfaroes?\\b"), C("GL", "Greenland", "格陵兰"),
+  C("PF", "French Polynesia", "法属波利尼西亚", "\\btahiti\\b|大溪地"), C("NC", "New Caledonia", "新喀里多尼亚"),
+  C("KY", "Cayman Islands", "开曼群岛"), C("BM", "Bermuda", "百慕大"),
+  C("GI", "Gibraltar", "直布罗陀"), C("TC", "Turks and Caicos Islands", "特克斯和凯科斯群岛", "\\bturks (and|&) caicos\\b"),
   // Asia
   C("TW", "Taiwan", "台湾", "臺灣|\\btaipei\\b|台北|\\bkaohsiung\\b|高雄"), C("KR", "South Korea", "韩国", "\\bkorea\\b|\\bseoul\\b|首尔"),
   C("JP", "Japan", "日本"), C("MN", "Mongolia", "(?<!内)蒙古国?"), C("VN", "Vietnam", "越南", "\\bviet nam\\b"), C("TH", "Thailand", "泰国"),

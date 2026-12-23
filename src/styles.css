@@ -711,7 +711,7 @@ dd.src-q { border-left: 0; padding: 0; margin: 0; }
 .m-btns { display: flex; gap: 8px; flex: none; }
 
 /* in the content column, centered over the chatbar it sits above (not the whole window, with the sidebar open) */
-.toast { position: absolute; left: 50%; bottom: 104px; z-index: 90; transform: translateX(-50%); max-width: calc(100% - 32px); padding: 11px 18px; border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: 13.5px; box-shadow: 0 14px 34px -14px rgba(var(--e), .5); animation: pop .2s ease-out; }
+.toast { position: absolute; left: 50%; bottom: 104px; z-index: 90; transform: translateX(-50%); box-sizing: border-box; max-width: calc(100% - 32px); padding: 11px 18px; width: max-content; border-radius: 22px; background: var(--ink); color: var(--on-ink); font-size: 13.5px; box-shadow: 0 14px 34px -14px rgba(var(--e), .5); animation: pop .2s ease-out; }
 
 /* ------------------------------ voice mode ------------------------------ */
 .voice { position: fixed; inset: 0; z-index: 80; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; background: linear-gradient(180deg, var(--sky-wash) 0%, var(--card) 42%); animation: fade .25s ease-out; }
@@ -1480,7 +1480,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* phone sign-in */
 .phrow { display: flex; gap: 8px; width: 100%; }
 .phrow .sel { flex: none; width: 112px; }
-.phrow input { flex: 1; min-width: 0; }
+.phrow input { flex: 1; min-width: 0; width: 0; }   /* its own width held the card at 384px on a phone */
 
 /* ------------------------------ headquarters ------------------------------ */
 .hq-tot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 26px; }

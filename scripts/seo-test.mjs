@@ -492,7 +492,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("the sheet a Chinese page waits for is under 8 KB: five faces of the device's own fonts, no file but the headline's", zhCss.length < 8000 && own.length === 7 && own.filter(b => /url\(/.test(b)).length === 1 && ["Noto Sans SC';[^}]*font-weight: 400", "Noto Sans SC';[^}]*font-weight: 500", "Noto Sans SC';[^}]*font-weight: 600", "Noto Serif SC';[^}]*font-weight: 400", "Noto Serif SC';[^}]*font-weight: 500"].every(x => own.filter(b => new RegExp(`font-family: '${x};\\s*src: local\\(`).test(b) && !/unicode-range|url\(/.test(b)).length === 1), `${zhCss.length} bytes, ${own.length} faces`);
     const hj = read("site/hant.js");
     check("hant.js adds the downloadable slices only when a device face finds no font, and before the small sheet", hj.includes("document.fonts.load(f, \"\\u7684\")") && hj.includes("ref.parentNode.insertBefore(l, ref)") && /\.then\(function \(got\) \{[\s\S]{0,160}webFonts\(\);?\s*\}, webFonts\)/.test(hj) && !/<link[^>]*fonts-zh-web\.css/.test(read("site/zh.html") + read("site/zh-hant.html")));
-    check("the app, which waits for nothing on its first screen, links the slices before the device faces", /fonts-zh-web\.css" \/>\s*<link rel="stylesheet" href="\/fonts\/fonts-zh\.css"/.test(read("index.html")));
+    check("the app, which waits for nothing on its first screen, adds the slices before the device faces, after that screen, and no page of it waits for 760 KB of rules", /\["\/fonts\/fonts-zh-web\.css", "\/fonts\/fonts-zh\.css"\]/.test(read("src/main.tsx")) && !/<link[^>]*fonts-zh/.test(read("index.html")));
     check(`each of the ${slices.length} Chinese faces names the device's own font before its file`, slices.length > 400 && slices.every(b => /src:\s*local\('[^']+'\)[^;]*,\s*url\(files\//.test(b)), slices.find(b => !/src:\s*local\(/.test(b))?.slice(0, 120));
     const sans = slices.filter(b => b.includes("'Noto Sans SC'")), w = n => sans.filter(b => new RegExp(`font-weight:\\s*${n}\\b`).test(b));
     check("the Chinese sans takes PingFang SC on Apple devices and Microsoft YaHei on Windows, at each weight they have", w(400).every(b => b.includes("local('PingFangSC-Regular')") && b.includes("local('Microsoft YaHei')")) && w(500).every(b => b.includes("local('PingFangSC-Medium')")) && w(600).every(b => b.includes("local('PingFangSC-Semibold')") && b.includes("local('Microsoft YaHei Bold')")));
@@ -922,6 +922,15 @@ group("every customer story is on one template, with a full related row", () => 
 // <article> inside a wide page takes the documents' 56px and 72px of padding, a <ul> laid out with flex runs as a
 // column with an 8px gap, and a <b> in a line takes the documents' ink. A wide page holds its two language articles and
 // no other, and a list the visas page lays out with flex says which way it runs.
+// The host (Cloudflare Pages, free plan) takes 20,000 files and refuses the whole deploy past that: on 2026-12-21 the
+// build reached 20,073 and nothing deployed for hours while every suite passed (docs/LESSONS.md). site/ is most of the
+// build; the app, the trip preview and the Markdown copies add about 690 (19,908 built from 19,218 that day). Fails
+// with room to spare, so the limit is met here and not on the live site.
+group("the build stays under the host's 20,000 files", () => {
+  const n = readdirSync("site", { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
+  check(`site/ holds ${n} files; with the app and the copies about ${n + 690} of 20,000`, n + 690 <= 19950, String(n));
+});
+
 group("a wide page keeps clear of the legal pages' bare rules", () => {
   for (const f of ["site/government.html", "site/visas.html"]) {
     const n = (read(f).match(/<article\b/g) || []).length;

@@ -168,12 +168,15 @@ export type Change =
   | { op: "held"; calls: HeldCall[] }
   | { op: "plan"; job: string }
   /** Replicate a store (src/replicate.ts): open a new location like `source` in each place, on one approval. */
-  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string }[] }
+  | { op: "replicate"; source: string; targets: { place: string; address?: string; sqft?: string; opening?: string; seats?: string }[] }
   /** A store's status page (src/trust.ts), got ready by Odelia (share_status_link): the app makes the link when an owner
    *  approves, since only an owner shares (the database's own rule). show: what the page shows (src/trust.ts TrustShow). */
   | { op: "share_status"; store: string; label: string; days: number; show: { name: boolean; address: boolean; agency: boolean; expiry: boolean; verified: boolean; numbers: boolean; docs: boolean } }
   /** Every store's status shared with a brand's headquarters (Settings, Headquarters), got ready by Odelia. */
-  | { op: "share_hq"; email: string; brand?: string };
+  | { op: "share_hq"; email: string; brand?: string }
+  /** An ask to a connected business's Odelia (src/OdeliaNetwork.tsx), drafted by Odelia (ask_connected_odelia): it goes
+   *  when someone here approves it, and only an owner there answers. link: the connection's id; to: their name. */
+  | { op: "odelia_ask"; link: string; to: string; body: string };
 
 /** Something that changed or is coming up, found by the daily monitor (or, in the sample, worked out from the deadlines). */
 export type UpdateItem = { id: string; kind: "deadline" | "renewal" | "filing" | "payment" | "team" | "mail" | "purchase" | "mention"; title: Bi; body?: Bi; app?: string; at: string; read: boolean; prompt?: Bi;
@@ -277,6 +280,8 @@ export type TradeItem = {
   name: Bi; what?: Bi; place: string; to?: string; status?: Bi; eta?: string; ref?: string; progress?: number;
 };
 
+/** A location a connected app keeps that is no store in Placetta yet, as the app gives it (src/placesFound.ts). */
+export type FoundPlace = { name: string; address: string; city: string; state?: string; country?: string; phone?: string; hours?: string; source: string };
 export type Workspace = {
   trade?: TradeItem[];
   business: Bi;
@@ -293,7 +298,7 @@ export type Workspace = {
   running: Task[];
   connections: Connection[];
   stores?: Store[];
-  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[] };   // account workspaces only
+  meta?: { mapped?: boolean; city?: string; region?: string; entity?: string; what?: string; /** location apps already read onto the stores once they connected (src/connectorFacts.ts placeFills) */ placesRead?: string[]; /** the day each location app was last read (gbp, square...), so it is read again a week on (src/placesOnConnect.ts placesDue) */ placesReadOn?: Record<string, string>; /** locations a connected app has that are no store yet, waiting on Stores (src/placesFound.ts) */ placesFound?: FoundPlace[]; /** the addresses the owner said aren't stores */ placesNot?: string[] };   // account workspaces only
   memories?: Record<string, MemoryBook>;   // each person's memory, by user id
   chats?: Record<string, ChatLine[]>;      // each person's past chats with the agent, by user id, for "search past chats"
   skills?: Skill[];                        // how Placetta gets things done here: learned as it works, or written by you

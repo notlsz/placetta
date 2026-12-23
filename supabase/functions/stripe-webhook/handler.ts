@@ -32,6 +32,8 @@ export type Deps = {
   secret: () => Promise<string | undefined>;
   /** a paid visa order (kind "visa"): recorded, with the team's task and the two emails (../visa/record.ts) */
   visaPaid?: (o: Obj) => Promise<void>;
+  /** Any paid checkout, for the website's event log (site_events): never holds up or fails the payment's own work. */
+  sold?: (o: Obj, type: string) => Promise<void>;
   /** a PaymentIntent's metadata (a refund names its PaymentIntent, not the Checkout that made it) */
   paymentIntentMeta: (id: string) => Promise<Obj | null>;
   /** Single-use cards: the purchase a card was made for (with whether its grant is still live), and marking it paid. */
@@ -93,6 +95,8 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   const createdAt = new Date((Number(event.created) || nowS) * 1000).toISOString();
   try {
     const o = event.data.object;
+    if (d.sold && (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid")
+      await d.sold(o, event.type).catch((e) => console.error("stripe-webhook: sold", (e as Error).message));
     if (event.type === "checkout.session.async_payment_failed") {
       // a delayed payment (a bank debit) that never cleared: nothing is fulfilled, and the owner can pay again
       const ws = o.metadata?.workspace_id;

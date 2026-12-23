@@ -3,7 +3,7 @@
 // Run from scripts/agent-test.ts.
 import { previewPlan } from "../src/plan/preview";
 import { businessKey } from "../src/forms/businessKeys";
-import { compareTable, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
+import { compareTable, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
 import { applyChange, normalizeState, isBlank as isBlankV } from "../src/core";
 import { openingOf } from "../src/smart";
 import { SIMPLE } from "../src/pricing";
@@ -195,8 +195,39 @@ export function replicateTests(ok: Ok, eq: Eq) {
   }
   const toronto = added.find(s => /Toronto/.test(s.name.en))!;
   eq(missingFacts(toronto), ["address", "sqft", "opening"], "the batched form asks only the location's facts it doesn't have");
-  const later = setLocationFacts(after, { [toronto.id]: { address: "200 Queen St W, Toronto, ON", sqft: "900", opening: "2027-04-01" } });
+  const later = setLocationFacts(after, { [toronto.id]: { address: "200 Queen St W, Toronto, ON", sqft: "900", opening: "2027-04-01" } }, TODAY);
   eq(missingFacts(later.stores!.find(s => s.id === toronto.id)!), [], "answered once, nothing more is asked");
+
+  console.log("\n# A copied restaurant's seats, on the same one form: the permit, the form lines, and never the original's count");
+  {
+    const D = "2026-12-21";
+    const rest = (): Workspace => { const x = bakery(); return { ...x, meta: { ...x.meta!, what: "Restaurant" }, stores: x.stores!.map(s => ({ ...s, seats: 120 })) }; };
+    const paco = (x: Workspace, id: string) => x.apps.filter(a => (x.stores!.find(s => s.id === id)?.apps ?? []).includes(a.id) && a.official === "nyc-paco");
+    const lines = (x: Workspace, id: string) => x.apps.filter(a => (x.stores!.find(s => s.id === id)?.apps ?? []).includes(a.id)).flatMap(a => a.fields).filter(f => /seat/i.test(f.label.en) && f.value);
+    eq(["90", " 1,200 ", "９０", "0", "", "ninety", "4.5", "-3", "123456", undefined].map(seatsTyped), [90, 1200, 90, undefined, undefined, undefined, undefined, undefined, undefined, undefined], "a count is a whole number from 1 to 99,999, or nothing");
+    const wr = rest(), at = (place: string, seats?: string) => replicate(wr, "sanjose", [place], { today: D, facts: { [place]: { seats } } })!.targets[0];
+    const ny0 = at("New York, NY"), ny90 = at("New York, NY", "90"), ny40 = at("New York, NY", "40");
+    ok(ny0.asksSeats && !ny0.apps.some(a => a.official === "nyc-paco"), "New York City: its seats are asked, and the original's 120 never decide");
+    ok(ny90.counts.new === ny0.counts.new + 1 && ny90.apps.some(a => a.official === "nyc-paco") && !ny40.apps.some(a => a.official === "nyc-paco"), "90 seats show the permit in the plan before anything opens; 40 don't", [ny0.counts.new, ny90.counts.new]);
+    ok(at("Chicago, IL").asksSeats && !replicate(w, "sanjose", ["Dallas, TX"], { today: D })!.targets[0].asksSeats, "a city whose form asks for seats gets the box (Chicago); one where nothing counts them doesn't (a Dallas bakery)");
+    const op = openLocations(wr, "sanjose", [{ place: "New York, NY", seats: "90" }, { place: "Chicago, IL", seats: "46" }], D);
+    const ny = op.stores!.find(s => /New York/.test(s.name.en))!, chi = op.stores!.find(s => /Chicago/.test(s.name.en))!;
+    ok(ny.seats === 90 && paco(op, ny.id).length === 1 && /says 90/.test(paco(op, ny.id)[0].next?.en ?? "") && /75 or more/.test(paco(op, ny.id)[0].next?.en ?? ""), "opened with 90: the store holds the count and its permit is a step that says why", paco(op, ny.id)[0]?.next);
+    ok(chi.seats === 46 && lines(op, chi.id).length > 0 && lines(op, chi.id).every(f => f.value === "46" && /this location/.test(f.from?.en ?? "")), "Chicago's own forms take the 46 on every line that asks for seats", lines(op, chi.id).map(f => [f.label.en, f.value]));
+    ok(!op.apps.some(a => a.fields.some(f => f.value === "120")), "the original's 120 is on no form of the copies");
+    // opened with no count, then the one form: the same permit, once, audited as the owner's
+    const bare = openLocations(wr, "sanjose", [{ place: "New York, NY" }], D), id = bare.stores!.find(s => s.replica)!.id;
+    ok(seatsAsked(bare, bare.stores!.find(s => s.id === id)!) && !missingFacts(bare.stores!.find(s => s.id === id)!).some(k => k === "seats"), "asked beside the rest, and never what holds the form open");
+    const got = setLocationFacts(bare, { [id]: { address: "20 W 34th St, New York, NY 10001", seats: "90" } }, D), sNow = got.stores!.find(s => s.id === id)!;
+    ok(sNow.seats === 90 && paco(got, id).length === 1 && !seatsAsked(got, sNow) && got.audit.some(e => e.actor === "you" && e.action.en === "Set how many it holds"), "the form's 90 puts the permit in the plan at once, and isn't asked again", [sNow.seats, paco(got, id).length]);
+    ok(paco(got, id)[0].fields.some(f => /20 W 34th/.test(f.value)) || !paco(got, id)[0].fields.some(f => /address/i.test(f.label.en)), "the added permit is filled from the same form");
+    eq(paco(setLocationFacts(got, { [id]: { sqft: "2000" } }, D), id).length, 1, "saved again: still one permit");
+    eq(paco(setLocationFacts(bare, { [id]: { seats: "40" } }, D), id).length, 0, "40 seats: kept, no permit");
+    eq(setLocationFacts(bare, { [id]: { sqft: "900" } }, D).stores!.find(s => s.id === id)!.seats, undefined, "left blank stays blank");
+    ok(paco(setLocationFacts(bare, { [id]: { seats: "90" } }, "2027-09-01"), id).length === 0, "the agency's sentence unread for 90 days: no step (fail closed)");
+    ok(openDoes(replicate(wr, "sanjose", ["New York, NY"], { today: D })!).some(x => /guests seated/.test(x.en)), "the approval card says seats are asked");
+    ok(!openDoes(replicate(w, "sanjose", ["Dallas, TX"], { today: D })!).some(x => /guests seated/.test(x.en)), "and doesn't where they aren't");
+  }
 
   console.log("\n# Odelia: \"open 3 more like our San Jose store in Texas\"");
   const ask = readReplicateAsk(w, "open 3 more like our San Jose store in Texas");

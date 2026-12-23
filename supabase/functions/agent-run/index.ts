@@ -486,6 +486,14 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       return (data ?? []).map((c) => ({ id: String(c.id), item: { kind: c.item_kind as "app" | "doc" | "job", id: String(c.item_id) }, by: c.from_hq ? "Headquarters" : String(c.author_email || "A teammate"),
         hq: !!c.from_hq, text: String(c.body ?? ""), at: String(c.created_at), resolved: !!c.resolved_at }));
     },
+    // Odelia Network (migration 20261222100000_odelia_network): the businesses connected with this one, each one's
+    // plan as the database cut it, and the asks between them; connected_odelias hands it over through the
+    // planted-instruction check
+    async peers() {
+      const { data, error } = await admin.rpc("agent_odelia_peers", { ws });
+      if (error) { if (error.code === "42883" || error.code === "PGRST202") return []; throw new Error("Couldn't read the connected businesses."); }
+      return Array.isArray(data) ? data : [];
+    },
   };
 }
 

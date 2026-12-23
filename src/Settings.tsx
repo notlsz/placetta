@@ -27,6 +27,7 @@ import { RECORDING_KINDS, type RecordingKind } from "./recordingConsent";
 import { replayTour } from "./Walkthrough";
 import { AuditTrail, ContextPage } from "./pages";
 import { PartnerSharing } from "./Partner";
+import { OdeliaNetwork } from "./OdeliaNetwork";
 import { AutonomyGroup, BusinessRulesGroup, HouseRulesGroup } from "./OwnerRules";
 import { CallsList } from "./Calls";
 import gmailLogo from "./assets/integrations/gmail.png";
@@ -1314,7 +1315,7 @@ function useHumanChecksRow(): Row | null {
   };
 }
 
-function Toggle({ on, set, label, disabled }: { on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
+export function Toggle({ on, set, label, disabled }: { on: boolean; set: (v: boolean) => void; label: string; disabled?: boolean }) {
   return <label className="switch" onClick={e => e.stopPropagation()}><input type="checkbox" checked={on} disabled={disabled} onChange={e => set(e.target.checked)} aria-label={label} /><i /></label>;
 }
 
@@ -2097,6 +2098,7 @@ export function Settings() {
           {show("autonomy") && <AutonomyGroup />}
           {show("brules") && <BusinessRulesGroup />}
           {show("phone") && <PhoneGroup />}
+          {show("network") && <OdeliaNetwork />}
           <Group id="approvals" hidden={!show("approvals")} title={B("Approvals", "批准")} note={B("Placetta prepares on its own. It never buys, pays or sends without your approval, and never files without it unless you signed Autopilot (above), which you can turn off in one tap.", "快哉会自行准备材料，但未经您批准绝不购买、付款或发送；除非您签署了“自动驾驶”授权（见上方，可一键关闭），否则也绝不提交。")}
             rows={[...[B("Every filing with a government agency, unless your Autopilot authorization covers it", "向政府机构提交的每一项申请（您的自动驾驶授权涵盖的除外）"), B("Every payment", "每一笔付款"), B("Every message sent for you, unless an Always allow rule you set covers it", "代您发送的每一条消息（您设置的“始终允许”规则除外）")].map(l => ({ label: l, right: <em className="lock">{t("alwaysOn")}</em> }) as Row), ...(humanChecks ? [humanChecks] : [])]} />
           {show("spending") && <SpendingGroup />}

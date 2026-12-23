@@ -228,6 +228,19 @@ export function planCheckoutParams(o: { ws: string; back: string; price: string;
   };
 }
 
+/** The store plan started straight on a saved card (billing plan_checkout, one tap): the subscription the Checkout
+ *  would make, with the same metadata and terms; error_if_incomplete so a card that needs the bank's check or is
+ *  refused leaves nothing open, and the person goes to Checkout instead. */
+export function planSubscriptionParams(o: { ws: string; price: string; qty: number; interval: PlanInterval; consentAt: string }): Record<string, string> {
+  const plan = planNameOf(o.interval);
+  return {
+    "items[0][price]": o.price, "items[0][quantity]": String(o.qty), payment_behavior: "error_if_incomplete", off_session: "true",
+    description: planDescription(o.interval),
+    "metadata[workspace_id]": o.ws, "metadata[plan]": plan, "metadata[interval]": o.interval, "metadata[renewal_consent]": o.consentAt,
+    "metadata[renewal_terms]": planTerms(o.interval, o.qty).en, ...(o.interval === "year" ? { "metadata[term_years]": "1" } : {}),
+  };
+}
+
 /** Subscription states that still bill: a second store plan checkout is refused while one of these is on. */
 export const LIVE_SUB = new Set(["active", "trialing", "past_due", "unpaid", "incomplete"]);
 
