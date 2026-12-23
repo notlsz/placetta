@@ -242,6 +242,10 @@ export type Store = {
    *  addressAnswer, docs/AUTONOMY.md item 82). Use this never touches a filed or approved license: those are named as
    *  needing an amendment. */
   addressApp?: { value: string; source: string };
+  /** A connected app marks this store's location closed (Square's INACTIVE, Shopify deactivated, Google's "permanently
+   *  closed"), and the day it was read: shown on the store's page with Still open and Remove it, never acted on alone
+   *  (src/placesClosed.ts, docs/AUTONOMY.md item 98). */
+  closedApp?: { source: string; on: string };
   /** The app the store's address last came from, when the owner chose an app's (Use this). */
   addressFrom?: string;
   /** The app values the owner kept the record over ("phone:Square:7185550100"), so the same one isn't raised again. */

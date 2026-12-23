@@ -12,6 +12,7 @@ import type { Workspace } from "./model";
 import { withFound } from "./placesFound";
 import { detectInjection } from "./security/detect";
 import { showsApplied } from "./plan/showsStep";
+import { closedOnto } from "./placesClosed";
 
 /** The apps that keep the business's locations, as integrations names them. */
 export const PLACE_APPS = ["gbp", "clover", "shopify", "square", "toast"] as const;
@@ -37,13 +38,15 @@ export function placesDue(w: Pick<Workspace, "stores" | "meta">, connected: stri
 
 /** What the read put on the workspace: the stores' phone and hours and the empty lines that ask for them, the read marked
  *  so it isn't repeated, and one line in the timeline. Records whose words read as instructions are dropped. */
-export function placesOnto(w: Workspace, places: PlaceRecord[], kinds: string[], at: string): { ws: Workspace; filled: Filled[] } {
+export function placesOnto(w: Workspace, places: PlaceRecord[], kinds: string[], at: string, closed: PlaceRecord[] = []): { ws: Workspace; filled: Filled[] } {
   const clean = places.slice(0, 60).filter(p => p && p.address && typeof p.address.line1 === "string" && detectInjection(JSON.stringify(p)).verdict === "clean");
   const facts = placeFacts(w, clean), fills = placeFills(w, facts);
   // live music the app lists for an opening store puts the city's entertainment permit in its plan, with why (src/plan/showsStep.ts)
   const { ws: shown } = showsApplied(fills.ws, at.slice(0, 10)), filled = fills.filled;
   // a location that's no store yet waits on Stores for the owner's tap (src/placesFound.ts)
-  const ws = withFound(shown, facts, kinds.map(k => APP_NAME[k] ?? k));
+  const found0 = withFound(shown, facts, kinds.map(k => APP_NAME[k] ?? k));
+  // a store an app marks closed is said on its page, never closed alone (src/placesClosed.ts, item 98)
+  const ws = closedOnto(found0, closed.filter(p => p && p.address && detectInjection(JSON.stringify(p)).verdict === "clean"), kinds.map(k => APP_NAME[k] ?? k), at.slice(0, 10));
   // a mark for a store that's gone is dropped, so the list stays as long as the stores are, and none falls off its end
   // to be read again at every load (it was cut at 200)
   const here = new Set((w.stores ?? []).map(s => s.id));
