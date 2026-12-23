@@ -14727,3 +14727,15 @@ Rule: a step that waits for the page to do something waits for that thing, with 
 fixed beat that would show anything extra. A fixed wait is for proving nothing more happens, never for proving
 something did. A finding that "did not recur" is not closed: the second time it is seen, it is reproduced under load
 with the page's own event times before anything else is written about it.
+
+## 2026-12-23: a look at South Africa died every time, and left only the word "started"
+What was wrong: the researcher's look at South African licences was stopped by Supabase (546, processor time) each time it
+ran, alone or not, and its row said "started" for good. The country's registry sends 1.3 MB of page and 312,000 letters of
+text on every page, and looking for our words in one of them took a third of a second of the two seconds a call has. A PDF
+could cost as much. Odelia's own reading (`browse`) has the same two seconds.
+Why: waiting for a site had limits everywhere (time, pages, bytes of one file), and the server's own work had none. Hundreds of
+spellings were looked for one after another through every line.
+Rule: work on what a stranger sends has a ceiling for the whole call, in bytes and in pages, not only for one page (`Reader`
+`page` and `bytes`, `serverNet` PDF pages), and says "too large" for what is over it. A line's words are looked up in a set
+(3.3 times faster on 82 real pages, the same lines on all of them). A run still marked "started" fifteen
+minutes later was stopped: the next run marks it "stopped", so it is seen in `world_runs`.

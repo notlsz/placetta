@@ -75,7 +75,7 @@ export async function handle(q: Asked, d: Deps, ws: string): Promise<Record<stri
   if (q.action === "close") { await d.browser?.close(q.session, ws).catch(() => undefined); return { closed: true }; }
   if (q.action === "take" || q.action === "back") return d.browser ? await d.browser.hands(q, ws) : { error: "Her browser isn't set up here." };
   if (q.action === "use") return d.browser ? await d.browser.use(q, ws) : { error: "Her browser isn't set up here. Read pages with read_web." };
-  const r = new Reader(d.net, { lang: q.lang });
+  const r = new Reader(d.net, { lang: q.lang, bytes: 9_000_000 });
   if (q.action === "read") {
     const got = await drawn(await Promise.all(q.urls.map((u) => r.open(u))), d, q.lang, 26_000 - (Date.now() - t0));
     // one page asked for in full gets its words; several get their best lines each
