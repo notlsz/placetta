@@ -97,6 +97,11 @@ export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   AU: { canberra: "Canberra", "堪培拉": "Canberra", "布里斯班": "Brisbane", "阿德莱德": "Adelaide" },
   PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź", katowice: "Katowice", "卡托维兹": "Katowice" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki", heraklion: "Heraklion", iraklion: "Heraklion", patras: "Patras", "帕特雷": "Patras" },
   ES: { bilbao: "Bilbao", "毕尔巴鄂": "Bilbao", zaragoza: "Zaragoza" }, FR: { toulouse: "Toulouse", "图卢兹": "Toulouse", lille: "Lille", strasbourg: "Strasbourg", "斯特拉斯堡": "Strasbourg", nantes: "Nantes" },
+  // 2026-12-23: Linz, Salzburg and Basel, each checked against the Census Bureau's 2025 Gazetteer (every place and every
+  // county subdivision, www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer): no US town goes by any of the
+  // three. Left out by the same list: Lausanne (a township in Pennsylvania), Adelaide (a township in North Dakota) and
+  // Puebla (La Puebla, New Mexico); and Cork, which is a word.
+  AT: { linz: "Linz", "林茨": "Linz", salzburg: "Salzburg", "萨尔茨堡": "Salzburg" }, CH: { basel: "Basel", "巴塞尔": "Basel" },
   DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, NL: { eindhoven: "Eindhoven", "埃因霍温": "Eindhoven" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest", cluj: "Cluj-Napoca", "克卢日-纳波卡": "Cluj-Napoca", timisoara: "Timișoara", "蒂米什瓦拉": "Timișoara" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb", dubrovnik: "Dubrovnik", "杜布罗夫尼克": "Dubrovnik" }, SI: { ljubljana: "Ljubljana" },
   SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava", kosice: "Košice", "科希策": "Košice" }, EE: { tallinn: "Tallinn", tartu: "Tartu", "塔尔图": "Tartu" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius", kaunas: "Kaunas", "考纳斯": "Kaunas" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
   UA: { kyiv: "Kyiv", "基辅": "Kyiv", kharkiv: "Kharkiv", lviv: "Lviv", odesa: "Odesa", dnipro: "Dnipro" }, AM: { yerevan: "Yerevan", "埃里温": "Yerevan" }, AZ: { baku: "Baku", "巴库": "Baku" },
