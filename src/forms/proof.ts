@@ -206,7 +206,7 @@ export const PROOF: Record<string, Proof> = {
 
   /* the target markets' forms (src/forms/markets-us.ts, src/forms/more-us.ts) */
   "ca-llc-12": p("https://www.sos.ca.gov/business-programs/business-entities/statements", "Failure to file the required Statement of Information with the Secretary of State as outlined in statute may result in penalties"),
-  "md-llc": p("https://dat.maryland.gov/sdat%20forms/artorgan.pdf", "FEES: (1) Certificate of Organization $100.00"),
+  "md-llc": p("https://dat.maryland.gov/media/155", "Standard Filing • Fee: $100 • Processing time: 6 to 8 weeks"),
   "md-cra": p("https://businessexpress.maryland.gov/start/taxes-and-insurance", "You can register tax accounts using the Maryland Comptroller's Combined Registration Application (CRA)."),
   "moco-plan-review": p("https://montgomerycountymd.gov/HHS/Resources/Files/L%26R/Guidance%20-%20DHHS%20Plan%20Review%20via%20DPS%2010_2024.pdf", "An HHS plan review & approval is required for any facility that sells or prepares food and drink items before a Building Permit"),
   "moco-food-license": p("https://www.montgomerycountymd.gov/department-health-human-services/about-us/licensure-regulatory-services/environmental-health-unit/food-service-facility-license", "A license must be obtained prior to opening a business."),

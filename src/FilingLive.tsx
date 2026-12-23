@@ -240,6 +240,9 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   // Odelia's browser, open over the page (src/OdeliaBrowser.tsx), and the recording OK it asks for first where needed
   const [pane, setPane] = useState(false);
   const [consent, setConsent] = useState(false);
+  const policy = useRef<ReturnType<typeof api.recordingPolicy> | Promise<null> | null>(null);
+  const wsId = cloud?.wsId;
+  useEffect(() => { if (pane && wsId && !run?.sample) policy.current ??= api.recordingPolicy(wsId).catch(() => null); }, [pane, wsId, run?.sample]);
   const paused = useRef(false);
   paused.current = demo !== null;
   const soonAt = useRef(0);
@@ -281,20 +284,22 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const canStop = !!cloud?.owner && !!f && !f.submit_clicked_at && ["queued", "running", "needs_you"].includes(f.agent_state ?? "") && !["submitted", "accepted", "rejected", "canceled"].includes(f.status);
   // Take control, at any time while she files on the agency's site (Claude's browser: Take control, Hand back); an owner's,
   // like Stop. Asked: she hands it over at her next step. In control: the live browser and Hand back.
-  const asked = (!!f && controlAsked(f)) || demo === "asked", mine = (!!f && inControl(f)) || demo === "mine";
+  const asked = (!!f && (controlAsked(f) || (taking && !consent))) || demo === "asked", mine = (!!f && inControl(f)) || demo === "mine";
   const canControl = run.sample ? state === "running" && !demo
     : !!cloud?.owner && !!f && f.channel === "portal" && ["queued", "running"].includes(f.agent_state ?? "") && !f.submit_clicked_at && !asked;
   // Take control opens her browser here and asks for it: she stops at the end of her step and the page is the person's.
   // A recorded browser goes only to someone who agreed to be recorded (worker/filer/src/run.ts), so where the
   // workspace's rule needs that OK and there is none yet, the pane asks for it first instead of a refusal later.
-  const ask = () => { setTaking(true); void cloud!.takeControl(f!.id).finally(() => setTaking(false)); };
-  const takeIt = async () => {
+  const ask = (at?: [number, number]) => { setTaking(true); void cloud!.takeControl(f!.id, at).finally(() => setTaking(false)); };
+  const takeIt = async (at?: [number, number]) => {
     setPane(true);
-    if (run.sample) { setDemoFor(appId, "asked"); window.setTimeout(() => { if (demos.get(appId) === "asked") setDemoFor(appId, "mine"); }, 1200); return; }
+    if (run.sample) { setDemoFor(appId, "asked"); window.setTimeout(() => { if (demos.get(appId) === "asked") setDemoFor(appId, "mine"); }, 160); return; }
     if (!cloud || !f) return;
-    const pol = await api.recordingPolicy(cloud.wsId).catch(() => null);
-    if (pol?.strict && !pol.consents.screen) { setConsent(true); return; }
-    ask();
+    // hers stops now; the OK to be recorded is looked up when the window opens, so a press doesn't wait for it
+    setTaking(true);
+    const pol = await (policy.current ??= api.recordingPolicy(cloud.wsId).catch(() => null));
+    if (pol?.strict && !pol.consents.screen) { policy.current = null; setTaking(false); setConsent(true); return; }
+    ask(at);
   };
   const agree = async () => {
     if (!cloud || !f) return;
@@ -342,7 +347,8 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
     ? { kind: "sample", page: paneFrame ?? null, filled: playing && paneFrame?.kind !== "review" ? fills.length : Infinity, focus: playing && state === "running" && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
       // the button she's pressing as the step shows, so her cursor presses it on the page (src/presence.ts)
       pressing: playing && state === "running" ? (evs.at(-1)?.kind === "click" ? "next" : evs.at(-1)?.kind === "submit" ? "submit" : null) : null }
-    : (paneMode === "mine" || paneMode === "step") && f?.handoff_url ? { kind: "live", url: embedUrl(f.handoff_url) }
+    // while she works, her page live, to watch (run.ts sets the address; the last picture until it has one)
+    : f?.handoff_url && (paneMode === "mine" || paneMode === "step" || (["watch", "asked"].includes(paneMode) && f.agent_state === "running" && /\/live\//.test(f.handoff_url))) ? { kind: "live", url: embedUrl(f.handoff_url) }
     : paneFrame ? { kind: "picture", node: <Shot frame={paneFrame} host={run.host} spot={paneAt?.spot} press={paneAt?.kind === "click"} /> } : null;
 
   return (
@@ -405,7 +411,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
         })}
       </ol>
 
-      {asked && state !== "needs_you" && <p className="fl-take" role="status"><span>{zh ? "Odelia 会在下一步把浏览器交给您。" : "Odelia hands you the browser at her next step."}</span></p>}
+      {asked && state !== "needs_you" && <p className="fl-take" role="status"><span>{zh ? "Odelia 已停下，正在把浏览器交给您。" : "Odelia has stopped and is handing you the browser."}</span></p>}
       {mine && (f || run.sample) && (
         <div className="fl-ctl" role="status">
           {nowFrame && <span className="fl-ctl-shot"><Shot frame={nowFrame} host={run.host} small /></span>}
@@ -439,7 +445,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
       {pane && <OdeliaBrowser host={run.host} title={b(run.app.name)} mode={paneMode} page={panePage} sample={run.sample} doing={state === "running" ? doingOf(evs.at(-1), b) : undefined}
         ask={lastAsk ? b({ en: lastAsk.en, zh: lastAsk.zh }) : undefined} consentText={b(RECORDING_KINDS.find(k => k.kind === "screen")!.text)}
         owner={run.sample || !!cloud?.owner} busy={taking || (busy && !run.sample)}
-        onTake={canControl ? () => void takeIt() : undefined} onStop={stopNow} stopping={stopping} submitAt={submitAt}
+        onTake={canControl ? at => void takeIt(at) : undefined} onStop={stopNow} stopping={stopping} submitAt={submitAt}
         onHandBack={paneMode === "step" ? () => { if (f) void cloud?.resumeFiling(f.id); } : handBack}
         onAgree={() => void agree()} onDecline={() => setConsent(false)}
         onClose={() => { setPane(false); setConsent(false); }} />}

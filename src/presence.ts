@@ -275,6 +275,11 @@ export function named(on: boolean): void {
   try { cursor()?.el.classList.toggle("od-anon", !on); } catch { /* no cursor, nothing to name */ }
 }
 
+/** What her cursor says beside it: what she's doing this second, as Claude's does, or her name (null). */
+export function saying(what: string | null): void {
+  try { const t = cursor()?.el.querySelector<HTMLElement>(".od-cur-tag"); if (t) t.textContent = what ? (what.length > 34 ? what.slice(0, 33).trimEnd() + "…" : what) : "Odelia"; } catch { /* her cursor simply says nothing */ }
+}
+
 /** Her cursor comes onto the page at a point (where the person asked her: the composer), or where it last was. */
 export function arrive(from?: Element | Pt | null): void {
   try {

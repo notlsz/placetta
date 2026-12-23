@@ -7,6 +7,7 @@
 #   2. Supabase's sign-in tables (stubbed as in CI) get the backup's accounts, then pg_restore loads public and
 #      supabase_migrations with their grants; any restore error other than the expected "schema public already exists"
 #      fails the drill
+#      then the triggers Placetta keeps on those sign-in tables (scripts/restore-auth-triggers.sql)
 #   3. every public table has the row count the manifest recorded at dump time
 #   4. every public table has row-level security on
 #   5. the repo's database tests (supabase/tests) run against the restored copy. Each test raises at its end, so
@@ -72,6 +73,10 @@ if [ -n "$unexpected" ]; then
 else
   note "ok   restore finished with no unexpected errors"
 fi
+# The triggers Placetta keeps on Supabase's own tables aren't in a dump of public. A backup from before the function
+# exists has nothing to attach: the note on missing migrations below says so.
+if psql -X -q -d "$DB" -v ON_ERROR_STOP=1 -f scripts/restore-auth-triggers.sql >/dev/null 2>"$LOG/triggers.err"; then note "ok   the triggers on Supabase's sign-in tables are back"
+else note "note sign-in triggers not restored: $(grep -m1 ERROR "$LOG/triggers.err" | cut -c1-200)"; fi
 t_restore=$(date +%s)
 
 # Row counts against the manifest, and row-level security on every public table.

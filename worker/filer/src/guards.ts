@@ -10,6 +10,8 @@ export type Control = {
   hint?: string; max?: number;
   /** can't be worked right now; the form won't go on without it; made of plain elements, not a real form control */
   off?: boolean; required?: boolean; drawn?: boolean;
+  /** the question a radio or checkbox answers (its fieldset's legend, its group's name): "Yes" alone says nothing */
+  group?: string;
 };
 export type PageState = {
   url: string; title: string; headings: string[]; controls: Control[];

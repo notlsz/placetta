@@ -55,7 +55,7 @@ const sameItem = (a: ItemRef, b: ItemRef) => a.kind === b.kind && a.id === b.id;
 
 /** Names for an account's people: the part of the email before the @, or the whole email where two would collide. */
 function named(ps: Person[]): Person[] {
-  const local = (p: Person) => p.email.split("@")[0];
+  const local = (p: Person) => (p.email ?? "").split("@")[0];
   return ps.map(p => (p.role === "hq" || p.name ? p : { ...p, name: ps.filter(x => x.role !== "hq" && local(x) === local(p)).length > 1 ? p.email : local(p) }));
 }
 
