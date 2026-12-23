@@ -14393,3 +14393,16 @@ red for one commit (0a70fd7). Nothing deployed from it but the filer, which that
 Why: a check about files was written against the tree it was run on, not against what the repository holds.
 Rule: a check that names a file under site/ asks `git ls-files` first: a built file is asked for only where it
 exists. A new check in a CI suite is run once on a fresh clone before the push.
+
+## 2026-12-23: OFAC's page came minified and the world watch read no program for days
+What was wrong: from a day between Dec 18 (the last reading) and Dec 21 (the first "not read") the Treasury's "Sanctions Programs and Country Information" page was served minified:
+`href=/sanctions-programs...` without quotes, no `hreflang`, `<time class=datetime datetime=...>`. The reader
+(`programsOn`, scripts/world-read.mjs) matched the quoted markup character for character, found 0 rows and said "not
+the page it was". It was the same table with the same 36 programs. The reader did what it should with a page it can't
+read (kept the last reading, wrote nothing, opened "World watch" #286), so the map stayed true to Dec 18 and no
+embargo was dropped; but the date on the map stood still and the issue sat open two days, through one run of the fixing task.
+Why: the pattern was written against one day's bytes (quotes, attribute order, a language attribute), not against
+what the table says: a link to a program's page, then a day.
+Rule: a reader of someone else's page matches the tag, the attribute and the value, never the quoting or the order of
+attributes around them; each form a page has been served in is kept as a saved page and read by the test. "Not read"
+on the world watch is opened the same run, not after three days.

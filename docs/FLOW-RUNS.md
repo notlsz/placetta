@@ -385,6 +385,20 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (04:48 UTC): the world watch reads OFAC's page again; nothing in the product had
+  stopped. CI was red on main at the start (0a70fd78d, `npm run test:agent`: the last run's new check asked a fresh
+  checkout for the built `site/i18n`); the last run fixed it itself minutes later (9f4eebc12, CI green), found here
+  too and not pushed twice. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held
+  (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the heartbeat 3.1 h, the log export
+  4.3 h, the sentinel 3.6 h); the watch's two checks were run here. "Nightly flow walk failing" (#281) is still
+  open: its two causes were fixed in the last run and the walk has not run since (07:43 UTC); its sentinel (#282)
+  and the quality sweep's two (#278, #279: Seychelles, answered in the same push) close on their jobs' next pass.
+  "World watch" (#286) had said "not read: OFAC's page lists 0 programs" since Dec 21: the Treasury now serves that
+  page minified (attributes without quotes, no hreflang) and the reader matched the quoted form, character for
+  character. It reads either now (`programsOn`, scripts/world-read.mjs); the page as served today is saved beside
+  the old one and `npm run test:map` reads both; read live here it gives the same 36 programs and 9 wars, so the
+  watch's next run writes the reading and re-dates the map (a lesson with its row). No re-read this run: the last
+  one finished four hours earlier, on the same day by the reader's clock. Not widened: today's widening was done.
 - 2026-12-23, the fixing task (00:48 UTC): the nightly walk's four red nights were the walk's own two faults, both
   fixed; nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue, the sweep and its
   coverage check held before and after (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main at the
