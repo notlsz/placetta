@@ -6,9 +6,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const ICON = { weather: "snow", broken: "wrench", strike: "sign", tower: "tower", crew: "laptop", unsaid: "ask" };
 const Q = new URLSearchParams(location.search), root = body.dataset.root || "";
 const store = { get: k => { try { return JSON.parse(localStorage.getItem("wpt." + k)); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem("wpt." + k, JSON.stringify(v)); } catch {} } };
-if (Q.has("g")) store.set("friend", 1);
 if (Q.get("f")) store.set("from", Q.get("f").replace(/\W/g, "").slice(0, 20));
-const friend = !!store.get("friend"), S = { bank: "", card: "", wait: "", why: "", n: 1 };
+const S = { bank: "", card: "", wait: "", why: "", n: 1 };
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, "0")).join("-"); };
 const label = k => k.name + (L === "zh" && k.nick ? ` (${k.nick})` : "");
 
@@ -49,7 +48,7 @@ $("#again").addEventListener("click", () => { reset("bank"); $("#sign").scrollIn
 $("#less").addEventListener("click", () => { S.n = Math.max(1, S.n - 1); answer(); }); $("#more").addEventListener("click", () => { S.n = Math.min(9, S.n + 1); answer(); });
 
 const home = () => (HOME || location.href.split(/[?#]/)[0].replace(/[^/]*$/, "").replace(/cards\/$/, "")) + (L === "zh" ? "zh" : "");
-const link = f => home() + "?g=1&f=" + f;
+const link = f => home() + "?f=" + f;
 const toast = t => { const e = document.createElement("div"); e.className = "toast"; e.setAttribute("role", "status"); e.textContent = t; body.append(e); setTimeout(() => e.remove(), 2600); };
 for (const b of document.querySelectorAll("[data-open]")) b.addEventListener("click", async () => {
   $("#" + b.dataset.open).showModal(); if (b.dataset.open === "line") await code();
@@ -63,8 +62,5 @@ $("#send").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(text + " " + url); toast(w.copied); } catch { prompt("", text + " " + url); }
 });
 $("#cal").addEventListener("click", async () => { const { ics } = await import("./ics.mjs"); const k = card(S.card) || card("chase-sapphire-preferred"), d = deadlines(k, today()); ics([{ date: d.tell, title: L === "zh" ? "最后一天：通知银行航班延误" : "Last day to tell the bank about your flight delay", note: home() }], "claim-date"); });
-const price = money(friend ? PAY.friend : PAY.price);
-for (const e of document.querySelectorAll("[data-price]")) e.textContent = fill(e.dataset.price, { price, friend: money(PAY.friend) });
-if (friend) { const e = $("#friend"); e.textContent = fill(w.friend, { friend: money(PAY.friend), price: money(PAY.price) }); e.hidden = false; }
 const pre = card(body.dataset.card || location.hash.slice(1)); if (pre && $("#tool")) { S.bank = pre.bank; S.card = pre.id; if (!pre.h) { S.wait = "night"; S.why = "weather"; answer(); } }
 if (!S.why) tool();

@@ -38,7 +38,7 @@ en: {
   shareText: "Flight trouble? The credit card that bought your ticket may pay for the hotel and dinner, even when it's the weather. Check yours, it's free:", copied: "Copied. Paste it in your group.",
   sell: "We write the claim.<br>You send it.", sellSub: "Checking is free. For {price} you get one PDF, in the order the claims desk asks for it.",
   gets: [["Your letter", "What happened, which card paid, and what you're asking for."], ["The weather record", "The official readings at your airport for those hours, in plain words."], ["Your costs, added up", "Less anything the airline paid, checked against your card's limit."], ["Every receipt, labeled", "Take photos. We put them in order and number them."]],
-  start: "Write my claim", startSub: "{price} when you download. One claim covers everyone on your booking.", friend: "Someone at your gate sent you, so it's {friend}, not {price}.",
+  start: "Write my claim", startSub: "{price} when you download. One claim covers everyone on your booking.",
   sample: "A sample claim. The traveler is made up, the weather record is real.",
   faqT: "Questions",
   faq: [
@@ -61,7 +61,7 @@ en: {
     s4: "Your proof", s4s: "Photos, screenshots or PDFs. You can add them later.", proof: { ticket: ["Your itinerary", "Original and new, if it changed"], charge: ["Card statement", "The line that shows the fare"], letter: ["The airline's written reason", "Email or letter"] },
     s5: "The weather record", s5s: "We fetch the official readings for your airports. Leave out any that don't help.", wxWait: "Add the airports and times above, and the record appears here.", wxGet: "Fetching the record", wxFail: "The weather service didn't answer. Try again.", retry: "Try again", keep: "Include in my claim",
     sum: "You'll ask for", spent: "Spent", less: "Paid by the airline", cap: "Card's limit", over: "{x} is over the limit, so it's left out.", late: "Delay", need: "Your card starts at {h} hours{night}. This delay is shorter.", known: "Your card can refuse a storm that was already public before your trip began.", missing: "Still missing", pages: "{n} pages",
-    see: "See my claim", get: "Download my claim, {price}", getpaid: "Download my claim", locked: "Paying isn't switched on yet. What you typed is saved on this device.", paid: "Paid. Your claim is ready.", making: "Making your PDF", bad: "That file couldn't be read. Try a photo or a PDF.",
+    see: "See my claim", get: "Download my claim, {price}", getpaid: "Download my claim", shows: "You pay on Stripe. Its page shows the name {name}, and your card statement shows {st}.", locked: "Paying isn't switched on yet. What you typed is saved on this device.", paid: "Paid. Your claim is ready.", making: "Making your PDF", bad: "That file couldn't be read. Try a photo or a PDF.",
     next: "Then send it", n1: "Open the claim at {desk}", n1t: "or call {tel}", n2: "Paste what happened", n2b: "Copy the text", n3: "Upload the PDF by {date}", cal: "Add the dates to my calendar",
     ask: "Ask the airline for its reason", askAA: "American has a form. Choose \"Trip insurance verification\".", askF9: "Frontier has a form. Choose \"Trip Insurance Verification Request\".", askX: "Write to customer relations. Keep the airline's texts and emails too.", askB: "Copy the message", open: "Open the form",
     fields: { who: "your name", last4: "last 4 digits", airline: "airline", flight: "flight number", from: "where you left from", to: "where you were going", plan: "planned departure", costs: "at least one cost" }, clear: "Start over", demo: "Fill in a sample"
@@ -105,7 +105,7 @@ zh: {
   shareText: "航班延误或取消？买机票的那张美国信用卡可能会报销酒店和晚饭，天气原因也算。查查你的卡，免费：", copied: "已复制，去群里粘贴。",
   sell: "申请我们写，<br>你只管交。", sellSub: "查卡免费。{price} 拿到一份 PDF，按理赔部门要的顺序排好。信是英文的，填写用中文就行。",
   gets: [["一封英文申请信", "写清发生了什么、哪张卡付的、要报多少。"], ["官方天气记录", "你那座机场当时的官方观测数据，附上简单说明。"], ["算好的费用", "扣掉航空公司给的，再对照这张卡的上限。"], ["编好号的小票", "拍照就行，我们排好顺序、编上号。"]],
-  start: "写我的申请", startSub: "下载时付 {price}。一份申请包含同一订单的所有人。", friend: "是同机的人发给你的，所以只要 {friend}，不是 {price}。",
+  start: "写我的申请", startSub: "下载时付 {price}。一份申请包含同一订单的所有人。",
   sample: "这是样本。旅客是虚构的，天气记录是真的。",
   faqT: "常见问题",
   faq: [
@@ -128,7 +128,7 @@ zh: {
     s4: "证明材料", s4s: "照片、截图或 PDF 都行，也可以以后再加。", proof: { ticket: ["行程单", "原来的；改签了就再加新的"], charge: ["信用卡账单", "能看到机票那一笔"], letter: ["航空公司写的原因", "邮件或信"] },
     s5: "天气记录", s5s: "我们调取你那两座机场的官方观测数据。没帮助的可以不放。", wxWait: "填好上面的机场和时间，记录就会出现在这里。", wxGet: "正在调取记录", wxFail: "气象数据没有回应，请再试一次。", retry: "再试一次", keep: "放进申请",
     sum: "你要申请", spent: "总花费", less: "航空公司已付", cap: "这张卡的上限", over: "超出上限的 {x} 不算在内。", late: "延误时长", need: "这张卡要超过 {h} 小时{night}才赔，这次还不够。", known: "出发前就已公开的风暴，这张卡可以拒赔。", missing: "还差", pages: "共 {n} 页",
-    see: "看看我的申请", get: "下载申请，{price}", getpaid: "下载申请", locked: "付款还没开通。你填的内容已保存在这台设备上。", paid: "已付款，可以下载了。", making: "正在生成 PDF", bad: "这个文件读不了，请换成照片或 PDF。",
+    see: "看看我的申请", get: "下载申请，{price}", getpaid: "下载申请", shows: "在 Stripe 付款。付款页显示 {name}，信用卡账单显示 {st}。", locked: "付款还没开通。你填的内容已保存在这台设备上。", paid: "已付款，可以下载了。", making: "正在生成 PDF", bad: "这个文件读不了，请换成照片或 PDF。",
     next: "接下来怎么交", n1: "在 {desk} 打开申请", n1t: "或拨打 {tel}", n2: "粘贴事情经过（英文）", n2b: "复制文字", n3: "{date} 前上传 PDF", cal: "把日期加到日历",
     ask: "向航空公司要书面原因", askAA: "American 有表格，选「Trip insurance verification」。", askF9: "Frontier 有表格，选「Trip Insurance Verification Request」。", askX: "写邮件给航空公司的 customer relations。它发的短信和邮件也要留着。", askB: "复制英文内容", open: "打开表格",
     fields: { who: "姓名", last4: "卡号后 4 位", airline: "航空公司", flight: "航班号", from: "出发机场", to: "到达机场", plan: "原定起飞时间", costs: "至少一笔费用" }, clear: "重新填写", demo: "填入样本"

@@ -61,7 +61,7 @@ let skyKey = "", timer;
 async function weather() {
   const x = facts(f, ports), box = $("#sky"); if (!x.plan || !x.a || !x.b) { skyNow = {}; skyKey = ""; box.innerHTML = `<p class="soft">${c.wxWait}</p>`; return; }
   const [a, b] = wx.span(x.plan, x.real), key = [f.from, f.to, +a, x.real ? +b : "open"].join(); if (key === skyKey) return; skyKey = key; box.innerHTML = `<p class="soft">${c.wxGet}</p>`;
-  const got = []; for (const k of new Set([f.from, f.to])) got.push(await (async () => { const p = ports[k], o = { code: k, city: p.city, tz: p.tz, station: p.station, from: a, to: b, rows: null, s: null }; try { o.rows = await wx.record(p.station, a, b); } catch { if (WEATHER[k]) try { o.rows = wx.parse(await (await fetch(WEATHER[k])).text()); } catch {} } if (o.rows) { o.rows = o.rows.filter(r => r.at >= a && r.at <= b); o.s = wx.sum(o.rows); if (!o.s) o.rows = null; } return o; })());
+  const got = []; for (const k of new Set([f.from, f.to])) { if (got.length) await new Promise(r => setTimeout(r, 1200)); got.push(await (async () => { const p = ports[k], o = { code: k, city: p.city, tz: p.tz, station: p.station, from: a, to: b, rows: null, s: null }; try { o.rows = await wx.record(p.station, a, b); } catch { if (WEATHER[k]) try { o.rows = wx.parse(await (await fetch(WEATHER[k])).text()); } catch {} } if (o.rows) { o.rows = o.rows.filter(r => r.at >= a && r.at <= b); o.s = wx.sum(o.rows); if (!o.s) o.rows = null; } return o; })()); }
   if (key !== skyKey) return; skyNow = Object.fromEntries(got.map(o => [o.code, o])); drawsky(); sum();
 }
 const on = o => !!o.s && (f.off[o.code] === undefined ? o.s.helps : !f.off[o.code]);
@@ -69,13 +69,13 @@ function drawsky() { $("#sky").innerHTML = Object.values(skyNow).map(o => `<div 
 const skies = () => Object.values(skyNow).filter(o => o.s).map(o => ({ ...o, on: on(o), faa: slow.filter(q => q.a === o.code && Date.parse(q.to) >= +o.from && Date.parse(q.from) <= +o.to).map(q => `The FAA's airport status page showed a ${q.k} at ${o.code} for ${q.why}${q.avg ? `, averaging ${q.avg}` : ""}, when read on ${wx.clock(new Date(q.from), o.tz)}${q.to !== q.from ? ` and until ${wx.clock(new Date(q.to), o.tz)}` : ""}.`) }));
 
 // ---- what they'll ask for, and the letter as it writes itself ----
-const isSample = () => f.who === SAMPLE.who && f.last4 === SAMPLE.last4, paid = () => !!mem.get("paid"), friend = () => !!mem.get("friend"), price = () => money(friend() ? PAY.friend : PAY.price);
+const isSample = () => f.who === SAMPLE.who && f.last4 === SAMPLE.last4, paid = () => !!mem.get("paid"), price = () => money(PAY.price);
 const missing = x => [["who", clean(f.who)], ["last4", /^\d{4}$/.test(f.last4)], ["airline", clean(f.airline)], ["flight", clean(f.flight)], ["from", x.a], ["to", x.b], ["plan", x.plan], ["costs", x.costs.length]].filter(m => !m[1]).map(m => m[0]);
 function sum() {
   mem.set("claim", f); const x = facts(f, ports), k = x.k, m = missing(x), s = x.sum, free = isSample() || paid();
   $("#sum").innerHTML = `<div class="due"><p>${c.sum}</p><p class="amt">${money(s?.ask || 0)}</p>${s && s.spent ? `<dl><dt>${c.spent}</dt><dd>${money(s.spent)}</dd>${+f.airgave > 0 ? `<dt>${c.less}</dt><dd>${money(+f.airgave)}</dd>` : ""}<dt>${c.cap}</dt><dd>${money(s.cap)}</dd>${x.late !== null ? `<dt>${c.late}</dt><dd>${L === "zh" ? zhspan(x.late) : span(x.late)}</dd>` : ""}</dl>` : ""}${s?.over > 0 ? `<p class="warn">${fill(c.over, { x: money(s.over) })}</p>` : ""}${x.ok === false ? `<p class="warn">${fill(c.need, { h: k.h, night: k.night ? w.say.soonNight : "" })}</p>` : ""}
 ${k?.h && desk(k).known && f.why === "weather" ? `<p class="warn">${c.known}</p>` : ""}
-<button type="button" class="btn" data-do="get">${busy ? c.making : free ? c.getpaid : fill(c.get, { price: price() })}</button>${m.length ? `<p class="miss"><b>${c.missing}</b> ${m.map(q => c.fields[q]).join(L === "zh" ? "、" : ", ")}</p>` : !free && !PAY.link ? `<p class="miss">${c.locked}</p>` : paid() ? `<p class="miss">${c.paid}</p>` : ""}</div>${free && !m.length ? next(x) : ""}
+<button type="button" class="btn" data-do="get">${busy ? c.making : free ? c.getpaid : fill(c.get, { price: price() })}</button>${m.length ? `<p class="miss"><b>${c.missing}</b> ${m.map(q => c.fields[q]).join(L === "zh" ? "、" : ", ")}</p>` : !free ? `<p class="miss">${PAY.link ? fill(c.shows, { name: PAY.shows, st: PAY.statement }) : c.locked}</p>` : paid() ? `<p class="miss">${c.paid}</p>` : ""}</div>${free && !m.length ? next(x) : ""}
 <div class="paper" lang="en"><h3>Trip delay claim</h3>${m.length > 5 ? `<i></i><i></i><i style="width:64%"></i><i></i><i style="width:82%"></i>` : story(x, skies()).map(p => `<p>${esc(p)}</p>`).join("")}</div>`;
 }
 const zhspan = ms => { const m = Math.round(ms / 6e4); return `${Math.floor(m / 60)} 小时${m % 60 ? ` ${m % 60} 分钟` : ""}`; };
@@ -89,7 +89,7 @@ export async function save(bytes, n) {
 async function get() {
   const x = facts(f, ports), m = missing(x); if (busy) return;
   if (m.length) { const e = m[0] === "costs" ? $("[data-c=amount]") : $("#" + m[0]); e.scrollIntoView({ block: "center" }); e.focus({ preventScroll: true }); return; }
-  if (!paid() && !isSample()) { if (!PAY.link) return toast(c.locked); mem.set("claim", f); mem.set("lang", L); location.href = PAY.link + "?client_reference_id=" + [mem.get("from") || "direct", f.card, L].join("_").replace(/[^\w-]/g, "") + (friend() && PAY.code ? "&prefilled_promo_code=" + PAY.code : ""); return; }
+  if (!paid() && !isSample()) { if (!PAY.link) return toast(c.locked); mem.set("claim", f); mem.set("lang", L); location.href = PAY.link + "?client_reference_id=" + [mem.get("from") || "direct", f.card, L].join("_").replace(/[^\w-]/g, ""); return; }
   busy = 1; sum(); try { const ft = async n => new Uint8Array(await (await fetch(`fonts/overpass-${n}.ttf`)).arrayBuffer()), d = new Date(), t = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(q => String(q).padStart(2, "0")).join("-"); const r = await build(f, ports, skies(), file, { pdf: self.PDFLib, fontkit: self.fontkit }, { r: await ft(400), b: await ft(700) }, t); await save(r.bytes, `Trip delay claim ${clean(f.who)} ${f.plan.slice(0, 10)}.pdf`.normalize("NFD").replace(/[^\w .-]/g, "")); } catch (e) { console.error(e); toast(c.bad); } busy = 0; sum();
 }
 
@@ -121,7 +121,7 @@ document.addEventListener("click", async e => {
   if (a === "retry") { skyKey = ""; weather(); } if (a === "copyask") copy(message()); if (a === "copy") copy(story(facts(f, ports), skies()).slice(0, -1).join("\n\n"));
   if (a === "cal") { const { ics } = await import("./ics.mjs"), x = facts(f, ports); ics([{ date: x.d.tell, title: `Last day to tell ${x.desk.name} about the delay` }, { date: x.d.send, title: "Last day to send the claim papers" }], "claim-dates"); }
 });
-const Q = new URLSearchParams(location.search); if (Q.has("g")) mem.set("friend", 1); if (Q.get("f")) mem.set("from", Q.get("f").replace(/\W/g, "").slice(0, 20));
+const Q = new URLSearchParams(location.search); if (Q.get("f")) mem.set("from", Q.get("f").replace(/\W/g, "").slice(0, 20));
 if (Q.has("paid") && L === "en" && mem.get("lang") === "zh") { mem.set("lang", null); location.replace("claim-zh" + location.search); }
 if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "")) { mem.set("paid", Q.get("paid")); history.replaceState(null, "", location.pathname); }
 ports = Object.fromEntries((await (await fetch("js/airports.json")).json()).map(a => [a[0], { code: a[0], city: a[1].split(/[,(\/]/)[0].trim(), name: a[2], country: a[3], tz: a[4], station: a[5] }]));
