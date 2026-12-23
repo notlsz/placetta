@@ -1,44 +1,44 @@
 {
  "form": "md-llc",
- "rev": "Articles of Organization (Revised August 2024)",
+ "rev": "Articles of Organization (Charter Legal I Rev. 05/2026)",
  "pdf": "md-llc.pdf",
- "url": "https://dat.maryland.gov/sdat%20forms/artorgan.pdf",
- "checked": "2026-10-18",
- "notes": "Answers: the purpose is one or two sentences (a second line goes on the form's second line). Addresses are split onto the form's two lines: street, then city, MD ZIP. The return address is three lines, 'name; street; city, ST ZIP'. The signatures of the authorized person (item 5) and of the resident agent (item 6) are left for them: SDAT asks for an originally executed document. The $100 fee goes with it by check, or the same filing is made online in Maryland Business Express.",
+ "url": "https://dat.maryland.gov/media/155",
+ "checked": "2026-12-23",
+ "notes": "Answers: the purpose goes in the form's one purpose box (the form calls it optional). Addresses are split onto the form's two lines: street, then city, MD ZIP. The return address goes in the form's one box as written, 'name; street; city, ST ZIP'. The signatures of the authorized person (item 6) and of the resident agent (item 7) are left for them, and when the resident agent is a business, the person signing for it writes their full name and title beside the signature. The $100 fee goes with it by check or money order, or the same filing is made online in Maryland Business Express.",
  "lines": [
   {
    "id": "name",
    "line": "1",
-   "en": "Name of the limited liability company (with LLC, L.L.C., L.C. or Limited Liability Company)",
-   "zh": "有限责任公司名称（须含 LLC、L.L.C.、L.C. 或 Limited Liability Company）"
+   "en": "Name of the limited liability company (with Limited Liability Company, LLC, L.L.C., LC or L.C.)",
+   "zh": "有限责任公司名称（须含 Limited Liability Company、LLC、L.L.C.、LC 或 L.C.）"
   },
   {
    "id": "purpose",
    "line": "2",
-   "en": "Purpose of the LLC: a one or two sentence description of the business",
-   "zh": "LLC 的经营目的：一两句话描述业务"
+   "en": "Purpose of the LLC (optional on the form): a one or two sentence description of the business",
+   "zh": "LLC 的经营目的（表格上为选填）：一两句话描述业务"
   },
   {
    "id": "address",
    "line": "3",
-   "en": "Address of the LLC in Maryland (no P.O. box): street, city, MD ZIP",
-   "zh": "LLC 在马里兰州的地址（不可为邮政信箱）：街道、城市、MD 邮编"
+   "en": "Principal office address of the LLC in Maryland: street, city, MD ZIP",
+   "zh": "LLC 在马里兰州的主要办公地址：街道、城市、MD 邮编"
   },
   {
    "id": "agent",
    "line": "4",
-   "en": "Resident agent's name (a Maryland resident over 18, or a Maryland corporation or LLC); the agent signs too",
-   "zh": "常驻代理人姓名（年满 18 岁的马里兰州居民，或马里兰州公司或 LLC）；代理人也须签字"
+   "en": "Resident agent's full name (a person's full legal name, or a business's exact name on file with SDAT); the agent signs too",
+   "zh": "常驻代理人全名（个人的法定全名，或企业在 SDAT 登记的准确名称）；代理人也须签字"
   },
   {
    "id": "agent_address",
-   "line": "4",
-   "en": "Resident agent's address (no P.O. box): street, city, MD ZIP",
-   "zh": "常驻代理人地址（不可为邮政信箱）：街道、城市、MD 邮编"
+   "line": "5",
+   "en": "Resident agent's physical address in Maryland (no P.O. box): street, city, MD ZIP",
+   "zh": "常驻代理人在马里兰州的实际地址（不可为邮政信箱）：街道、城市、MD 邮编"
   },
   {
    "id": "return_to",
-   "line": "7",
+   "line": "Return address",
    "en": "Filing party's return address: 'name; street; city, ST ZIP'",
    "zh": "提交人回寄地址：“姓名；街道；城市、州、邮编”"
   }
@@ -46,56 +46,42 @@
  "boxes": {
   "name": [
    {
-    "text": "The name of the Limited Liability Company is: 1"
+    "text": "Name of LLC"
    }
   ],
   "purpose": [
    {
-    "text": "The purpose for which the Limited Liability is filed is as follows: 1",
-    "pick": "line1"
-   },
-   {
-    "text": "The purpose for which the Limited Liability is filed is as follows: 2",
-    "pick": "line2"
+    "text": "Busines Purpose 1"
    }
   ],
   "address": [
    {
-    "text": "The address of the Limited Liability Company in Maryland is: 1",
+    "text": "Pricipal Office Street Address Number Street Name UnitApt number",
     "pick": "street"
    },
    {
-    "text": "The address of the Limited Liability Company in Maryland is: 2",
+    "text": "Principal Office City State Zip Code",
     "pick": "citystatezip"
    }
   ],
   "agent": [
    {
-    "text": "The resident agent of the Limited Liability Company in Maryland is: 4"
+    "text": "Resident Agent's Name"
    }
   ],
   "agent_address": [
    {
-    "text": "The resident agent of the Limited Liability Company in Maryland is: 2",
+    "text": "Resident Agent Street Address Number Street Name UnitApt number_2",
     "pick": "street"
    },
    {
-    "text": "The resident agent of the Limited Liability Company in Maryland is: 3",
+    "text": "Resident Agent City State Zip Code_2",
     "pick": "citystatezip"
    }
   ],
   "return_to": [
    {
-    "text": "Filing party's return address:",
-    "pick": "line1"
-   },
-   {
-    "text": "Filing party's return address:1",
-    "pick": "line2"
-   },
-   {
-    "text": "Filing party's return address: 2",
-    "pick": "line3"
+    "text": "Filing partys return address 1"
    }
   ]
  }

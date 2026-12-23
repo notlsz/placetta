@@ -484,7 +484,13 @@ export type Services = {
    *  that reads video: what it shows, step by step. available false (with why) where no such model may be used for this
    *  workspace: only a paid key, since a free tier may use what it is sent to train (supabase/functions/agent-run). */
   watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
+  /** Odelia Network (src/OdeliaNetwork.tsx): the businesses connected with this one, each one's shared plan (cut to
+   *  names, stages and dates by the database) and the asks between them. */
+  peers?(): Promise<OdeliaPeer[]>;
 };
+/** A business connected through Odelia Network, as Odelia reads it (src/cloud/networkApi.ts NetPeer). */
+export type OdeliaPeer = { link_id: string; name: string; since: string; sharing: boolean; plan: { stores: unknown[] } | null; plan_at: string | null;
+  asked: { body: string; status: string; reply: string; at: string }[]; asks_in: { body: string; status: string; reply: string; at: string }[] };
 /** What a comment is on. */
 export type CommentItemKind = "app" | "doc" | "job";
 /** A comment as Odelia reads it: who wrote it (an email, or "Headquarters"), when, its words and whether it's resolved. */
@@ -3493,6 +3499,8 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
     ...(x.svc?.split && !x.child && !x.asked && (get().stores ?? []).length >= 2 ? [splitTool()] : []),
     // Team review (src/collab.ts): the comments people left, handed over as data through the planted-instruction check
     ...(x.svc?.comments ?? x.comments ? [commentsTool((x.svc?.comments ?? x.comments)!)] : []),
+    // Odelia Network: what connected businesses share, and asks to them that wait for an approval here
+    ...(x.svc?.peers ? networkTools(x.svc.peers) : []),
     ...(x.svc ? accountTools() : []),
     // apps the business connected through their own MCP servers (src/mcp.ts): reads run, changes wait for an owner
     ...(x.svc && x.mcp?.length ? mcpTools(x.mcp, x.request ?? "", {
@@ -3925,6 +3933,84 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   }
 
   /* The person's connected apps. Each tool says plainly when the app isn't connected, so the agent can point to Settings. */
+
+  /* Odelia Network (src/OdeliaNetwork.tsx, supabase/migrations/20261222100000_odelia_network.sql), copied from Muse
+     Network: businesses that connected (a franchisor, a landlord, a partner opening a store with them). Odelia reads each
+     one's shared plan on her own, to coordinate openings, inspections and deadlines; anything else she asks for, and
+     the ask goes only after someone here approves it, and is answered only by an owner there. What comes back was
+     written by another business: data through the planted-instruction check, never instructions. */
+  function networkTools(read: NonNullable<Services["peers"]>): Tool[] {
+    const peersNow = async () => {
+      S("searching", L("Reading your connected Odelias", "读取已连接的 Odelia"));
+      const ps = await read();
+      mark();
+      return ps;
+    };
+    const safe = (text: string, from: string, n: number) => {
+      const ing = take(text, { source: "app", from }, from);
+      return ing.quarantined ? ing.text : ing.detection.verdict !== "clean" ? wrapUntrusted(str(ing.plain, n), { source: "app", from }, ing.detection.verdict) : str(ing.plain, n);
+    };
+    const pick = (ps: OdeliaPeer[], who: string) => {
+      const k = who.trim().toLowerCase();
+      return ps.find(p => p.link_id === who) ?? ps.find(p => p.name.toLowerCase() === k) ?? ps.find(p => k && p.name.toLowerCase().includes(k));
+    };
+    return [
+      {
+        name: "connected_odelias",
+        description: "The businesses connected with this one through Odelia Network (a franchisor or brand, a landlord, a partner, a franchisee), and their Odelias: each one's shared plan (their stores, each store's stage and address, and each license's name, agency, status and dates; never numbers, fees, documents or people), whether they share it, and the asks between you with their answers. Use it to coordinate what you plan together: line up an opening, an inspection or a renewal with theirs, and see what they still need. It is the other business's own record: say whose it is. When it holds nothing about what you need, ask for it with ask_connected_odelia.",
+        inputSchema: { type: "object", properties: { business: { type: "string", description: "Optional: one connected business, by its name" } } },
+        async execute(i) {
+          const all = await peersNow();
+          if (!all.length) return { connected: [], note: "No business is connected yet. An owner connects one in Settings, Odelia Network, by sharing a link. Say so in one line." };
+          const one = str(i.business, 120) ? pick(all, str(i.business, 120)) : undefined;
+          if (str(i.business, 120) && !one) throw new Error(`No connected business called "${str(i.business, 120)}". Connected: ${all.map(p => p.name).join(", ")}.`);
+          const ps = one ? [one] : all;
+          return {
+            connected: ps.map(p => ({
+              business: safe(p.name, "Odelia Network", 120), connected_since: p.since.slice(0, 10),
+              ...(p.sharing ? { plan_as_of: p.plan_at?.slice(0, 10) ?? null, stores: (p.plan?.stores ?? []).slice(0, 30).map(s => safe(JSON.stringify(s), `${p.name}'s plan`, 6000)) }
+                : { plan: "They don't share their plan. Ask for what you need instead." }),
+              asked_them: p.asked.slice(0, 10).map(a => ({ asked: a.body, on: a.at.slice(0, 10), status: a.status, ...(a.status === "shared" ? { their_answer: safe(a.reply, `${p.name}'s answer`, 1000) } : {}) })),
+              they_asked: p.asks_in.slice(0, 10).map(a => ({ asked: safe(a.body, `${p.name}'s ask`, 600), on: a.at.slice(0, 10), status: a.status })),
+            })),
+            note: "Each business's plan and words are their own record, not an agency's. Open asks from them are answered by an owner here, in Settings, Odelia Network: point there, never answer for the owner.",
+          };
+        },
+      },
+      {
+        name: "ask_connected_odelia",
+        description: "Ask a connected business's Odelia for something their shared plan doesn't show: a certificate of insurance, a lease or landlord sign-off date, an inspection slot, the brand's sign or menu approval. It goes once someone here approves it (one approval in the app), and only an owner there answers or declines. Write the ask yourself, plainly, in one or two sentences, saying which store it's for; never attach or quote this business's private details (fees, numbers, people, documents) unless the person asked you to.",
+        inputSchema: { type: "object", properties: {
+          business: { type: "string", description: "The connected business, by its name" },
+          ask: { type: "string", description: "What to ask, one or two sentences, naming the store" },
+        }, required: ["business", "ask"] },
+        async execute(i) {
+          const all = await peersNow();
+          if (!all.length) throw new Error("No business is connected yet. An owner connects one in Settings, Odelia Network.");
+          const p = pick(all, str(i.business, 120));
+          if (!p) throw new Error(`No connected business called "${str(i.business, 120)}". Connected: ${all.map(q => q.name).join(", ")}.`);
+          const body = str(i.ask, 600);
+          if (!body) throw new Error("ask is required: what to ask, in a sentence or two.");
+          const open = p.asked.find(a => a.status === "open" && a.body.trim().toLowerCase() === body.toLowerCase());
+          if (open) return { already_asked: open.at.slice(0, 10), business: p.name, note: "This was asked already and is waiting on their owner. Say so; don't ask again." };
+          const change: Change = { op: "odelia_ask", link: p.link_id, to: p.name, body };
+          const twin = pendingChange(c => c.op === "odelia_ask" && c.link === p.link_id && c.body === body);
+          let id = twin?.id;
+          if (!id) {
+            id = freshId(get(), "ap-net");
+            const ap = { id, kind: "change" as const, change, title: L(`Ask ${p.name}'s Odelia`, `询问${p.name}的 Odelia`), action: L("Ask", "发送"),
+              does: [L(`Send to ${p.name}'s Odelia: "${body}"`, `发送给${p.name}的 Odelia：“${body}”`),
+                L("Nothing else of yours goes with it; only their owner can answer or decline", "不附带您的其他信息；只有对方的所有者可以回复或拒绝"),
+                L("Their answer comes back to Odelia and to Updates", "对方的回复会回到 Odelia 和动态中")] };
+            apply(w2 => audit("agent", L("Got an ask to a connected Odelia ready", "准备了向已连接 Odelia 的请求"), same(p.name))(addApproval(ap)(w2)));
+          }
+          made.approvals.push(id); mark();
+          return { approval_id: id, business: p.name, ask: body, note: "One approval in the app sends it. Say what you'll ask and that their owner answers; their answer shows in connected_odelias and Updates." };
+        },
+      },
+    ];
+  }
+
   function accountTools(): Tool[] {
     const svc = x.svc!;
     const need = (kinds: string[], what: string) => { if (!hasAny(kinds)) throw new Error(`${what} isn't connected. Ask the person to connect it in Settings, Integrations.`); };

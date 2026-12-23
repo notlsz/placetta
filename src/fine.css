@@ -877,7 +877,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-win { position: relative; overflow: visible; margin-top: 14px; }
 .obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-win { margin-bottom: 0; }
 .obr-bar { border-radius: 16px 16px 0 0; padding-top: 10px; }
-.obr-view, .obr-grab { border-radius: 0 0 16px 16px; }
+.obr-view { border-radius: 0 0 16px 16px; }
 /* Placetta's navy (site/landing.css --navy) and the royal it brightens to, on everything of hers here (Dec 23) */
 .obr { --obr-navy: #132A55; --obr-royal: #1F47A0; }
 .obr-who { position: absolute; z-index: 3; top: 0; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px;
@@ -885,7 +885,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   box-shadow: 0 6px 20px rgba(19, 42, 85, .22), 0 0 0 1px rgba(255, 255, 255, .06); white-space: nowrap; }
 .obr-who > * { flex: none; }
 .obr-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; }
-.obr-who b { font: 600 13.5px/1 var(--sans); }
+.obr-who b { font: 600 13.5px/1.35 var(--sans); }
 .obr-who .obr-st { flex: 0 1 auto; min-width: 0; max-width: 340px; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1; color: rgba(255, 255, 255, .72); }
 .obr-prog { font-size: 12.5px; line-height: 1; color: rgba(255, 255, 255, .5); font-variant-numeric: tabular-nums; }
 .obr-who .pill { height: 32px; padding: 0 14px; margin-left: 2px; border: 0; background: #fff; color: var(--obr-navy); font-weight: 500; }
@@ -893,11 +893,14 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-who .pill:disabled { opacity: .6; }
 .obr-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .obr-stage > .obr-view { flex: 1; }
-.obr-grab { position: absolute; inset: 0; z-index: 2; display: grid; place-items: end center; padding: 0 0 20px; border: 0; background: transparent; cursor: pointer; }
-.obr-grab span { padding: 8px 14px; border-radius: 999px; background: var(--obr-navy); color: #fff; font-size: 13px; line-height: 1; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
-.obr-grab:hover span, .obr-grab:focus-visible span { opacity: 1; transform: none; }
-.obr-grab:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
-.obr-grab:active span { transform: scale(.97); }
+/* over the page while she works: it lies in the scroller, so the page under it still scrolls */
+.obr-grab { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; padding: 0; border: 0; border-radius: 0; background: transparent; cursor: pointer; }
+.obr-grab span { position: absolute; left: 0; top: 0; padding: 9px 14px; border-radius: 999px; background: var(--obr-navy); color: #fff; font: 500 13px/1 var(--sans); white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.obr-grab:hover span { opacity: 1; }
+.obr-grab:focus-visible span { opacity: 1; left: 50%; top: auto; bottom: 20px; transform: translateX(-50%) !important; }
+.obr-grab:focus-visible { outline: 2px solid var(--obr-royal); outline-offset: -4px; }
+@media (hover: none) { .obr-grab span { opacity: 0 !important; } }
+.obr-view > .obr-site, .obr-view > .obr-pic { position: relative; }
 .obr-who:not(:has(button)) { padding-right: 16px; }
 .obr-stop { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; transition: background .15s, transform .1s; }
 .obr-stop:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
@@ -913,19 +916,39 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-who.soon .pill:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
 .obr-dots::after { content: "..."; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; animation: obr-dots 1.2s steps(4) infinite; }
 @keyframes obr-dots { from { width: 0; } to { width: 1.2em; } }
-/* yours: a paper pill, the ink button */
-.obr-who.you { padding-left: 16px; background: #fff; color: var(--obr-navy); box-shadow: 0 6px 20px rgba(19, 42, 85, .14), 0 0 0 1px var(--line); }
-.obr-who.you .obr-st { color: var(--obr-navy); }
-.obr-who.you .pill { background: var(--obr-navy); color: #fff; }
-.obr-who.you .pill:hover:not(:disabled) { background: var(--obr-royal); }
-/* the lit edge while she drives: the whole window, breathing, so it reads from across the room that she has it */
-.obr.m-watch .obr-win, .obr.m-asked .obr-win { box-shadow: 0 0 0 1.5px rgba(47, 95, 196, .9), 0 0 34px 6px rgba(47, 95, 196, .32); animation: obr-lit 3.2s ease-in-out infinite; }
-@keyframes obr-lit { 0%, 100% { box-shadow: 0 0 0 2px rgba(47, 95, 196, .85), 0 0 22px 4px rgba(47, 95, 196, .35), 0 0 60px 10px rgba(47, 95, 196, .16); } 50% { box-shadow: 0 0 0 2px rgba(47, 95, 196, 1), 0 0 30px 8px rgba(47, 95, 196, .5), 0 0 80px 16px rgba(47, 95, 196, .24); } }
-.obr.m-mine .obr-win, .obr.m-step .obr-win { box-shadow: 0 0 0 1.5px var(--obr-navy); }
-@media (prefers-reduced-motion: reduce) { .obr.m-watch .obr-win, .obr.m-asked .obr-win, .obr-dots::after { animation: none; } }
+/* the window's frame, navy all round, and her tab sewn onto its top edge with a curve on each side (Dec 23, from Muse) */
+.obr-win { margin-top: 5px; }
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-win { margin: 5px 5px 5px; box-shadow: 0 0 0 5px var(--obr-navy); }
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-who { top: -1px; transform: translateX(-50%); height: 44px; padding: 0 8px 1px 12px; border-radius: 0 0 20px 20px; box-shadow: none; }
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-who::before, .obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-who::after { content: ""; position: absolute; top: 1px; width: 16px; height: 16px; pointer-events: none; }
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-who::before { right: calc(100% - 1px); background: radial-gradient(circle at 0 100%, transparent 15.5px, var(--obr-navy) 16px); }
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-who::after { left: calc(100% - 1px); background: radial-gradient(circle at 100% 100%, transparent 15.5px, var(--obr-navy) 16px); }
+.obr-who.you { padding-left: 18px !important; }
+.obr .obr-who.you .obr-st { color: #fff; }
+.obr .obr-who .obr-st { display: block; line-height: 1.35; white-space: nowrap; }
+.obr .obr-who.you .pill { margin-left: 8px; }
+.obr-addr { max-width: 30%; }
+/* the light falls inside the frame while she drives, breathing; it goes out the moment the page is yours */
+.obr-stage::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 0 0 12px 12px; pointer-events: none; opacity: 0; transition: opacity .2s; box-shadow: inset 0 0 0 1px rgba(47, 95, 196, .5), inset 0 0 34px 6px rgba(74, 128, 235, .38); }
+.obr.m-watch .obr-stage::after { opacity: 1; animation: obr-lit 3.2s ease-in-out infinite; }
+@keyframes obr-lit { 0%, 100% { opacity: .62; } 50% { opacity: 1; } }
+/* her page live, to watch: the whole window as it is, scrolled here rather than there */
+.obr-view.watching .obr-live { height: auto; min-height: 0; aspect-ratio: 1280 / 900; pointer-events: none; }
+.obr-view.watching { background: #fff; }
+/* her cursor in here is the browser's navy, like the frame */
+body:has(.obr) .od-layer { --od: #1F47A0 !important; --od-on: #fff !important; --od-rgb: 31, 71, 160 !important; }
+@media (prefers-reduced-motion: reduce) { .obr.m-watch .obr-stage::after, .obr-dots::after { animation: none; } }
+@media (max-width: 900px) {
+  .obr-prog { display: none; }
+  .obr .obr-who .obr-st { max-width: 150px; }
+}
 @media (max-width: 640px) {
-  .obr-bar { padding-top: 28px; }
-  .obr-who { gap: 6px; padding-left: 5px; }
+  .obr-av { display: none; }
+  .obr-who { padding-left: 14px !important; }
+  .obr-bar { padding-top: 52px; }
+  .obr-addr { max-width: 100%; }
+  .obr-who { gap: 6px; }
+  .obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-who { max-width: calc(100% - 64px); padding-left: 8px; }
   .obr-prog { display: none; }
   .obr-who:not(.you) b { display: none; }
   .obr-who.soon .pill { display: none; }

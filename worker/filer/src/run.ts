@@ -20,8 +20,9 @@ import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type 
 import type { CallCost } from "./llm.ts";
 import { assertOnly, capture, expiresAt, restore, SIGN_IN_FAILED } from "./session.ts";
 import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion, CHANNEL_DAYS, isChoice, midRunAction } from "../../../supabase/functions/file/captcha.ts";
-import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from "./page.ts";
-import { chooseDrawn, during, pickDay, pickOption, wontPress } from "./hands.ts";
+import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick, puzzleBox } from "./page.ts";
+import { chooseDrawn, clearCover, during, focusAt, pickDay, pickOption, quiet, whereOn, wontPress } from "./hands.ts";
+import type { Signer } from "./signed.ts";
 import { spotOf, type Spot } from "./spot.ts";
 import { around, canvasShare, needsEyes, onCanvas, picture, type Picture, showsPrivate, spotRefusal } from "./sight.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
@@ -115,6 +116,8 @@ export type Config = {
    *  refuse a cloud server's address). */
   open(host?: string, o?: { unrecorded?: boolean }): Promise<Session>;
   /** The worker's own live browser for hand-backs on a session with no hosted view (live.ts). */
+  /** signs what she asks the agency's own hosts for, when the worker holds a key (signed.ts) */
+  signer?: Signer | null;
   live?: LiveViews;
   portalOf(official: string): string | null;          // the server-side destination host
   routeOf?(official: string): Route | null;           // from the same destination
@@ -212,6 +215,7 @@ export function controlPending(f: { agent_log?: { kind: string; ref?: string }[]
   const asked = l.map((e) => e.kind).lastIndexOf("take_control");
   return asked >= 0 && !l.slice(asked + 1).some((e) => e.kind === "resume" || e.kind === "control_refused" || (e.kind === "need_person" && e.ref === "control"));
 }
+const WANTED = "The owner took control.";
 const CONTROL_MSG = { en: "You have control of Odelia's browser. Do what you need on the agency's page, then tap Hand back: she carries on from the page as you leave it.",
   zh: "您已接管 Odelia 的浏览器。在机构页面上完成您要做的事，然后点“交还”：她会从您停下的页面继续。" };
 
@@ -315,6 +319,9 @@ type Ctx = {
   /** While the worker makes the business's account (makeAccount): its row, email, when it started, whether the
    *  registration was sent and the account verified, and whether it's made. */
   account?: { setup: string; email: string; since: string; registered: boolean; verified: boolean; done: boolean };
+  /** her page live, to watch while she works (live.ts), and where on it she is; the owner's ask for the browser, seen by
+   *  the run's own watcher between and during steps; what they changed by hand while they had it */
+  watchUrl?: string; at?: { x: number; y: number } | null; wanted?: boolean; theirs?: Set<string>;
   byEye?: boolean;                                     // something was worked by its position on a picture: never replayed
   blocked?: Blocked[];                                 // what the sandbox refused this run (an ID.me jump among them)
   /** What this run may record of a person (privacy.ts): read before the browser opens. */
@@ -367,7 +374,7 @@ export class Worker {
 
   /** One filing, under the run's hard time limit: past it the browser is closed, whatever it was waiting on. */
   async run(f0: Filing): Promise<Result | null> {
-    const track: { session?: Session; dir?: string; parked?: boolean } = {};
+    const track: { session?: Session; dir?: string; parked?: boolean; watch?: string } = {};
     const alive = { on: true };
     const limit = this.c.runMs ?? this.c.maxMs + this.c.holdMs + (this.c.live?.on ? this.c.staffHoldMs ?? STAFF_MS : 0) + 5 * 60_000
       + (this.c.accountMailMs ?? 10 * 60_000);   // making an account may wait on the agency's email once
@@ -386,11 +393,12 @@ export class Worker {
     }
   }
 
-  private async runInner(f0: Filing, track: { session?: Session; dir?: string; parked?: boolean }, alive: { on: boolean } = { on: true }): Promise<Result | null> {
+  private async runInner(f0: Filing, track: { session?: Session; dir?: string; parked?: boolean; watch?: string }, alive: { on: boolean } = { on: true }): Promise<Result | null> {
     const { store } = this.c;
     let f = f0;
     this.secrets = [];
     let ctxRef: Ctx | null = null;
+    let ear: ReturnType<typeof setInterval> | undefined;
     const official = f.payload.official ?? "";
     const host = this.c.portalOf(official);
     if (!host) { await this.finish(f, { kind: "handoff", reason: "no_portal", message: { en: "No approved portal for this form.", zh: "该表格没有经核准的网站。" }, trace: [] }); return null; }
@@ -449,7 +457,7 @@ export class Worker {
       // the sandbox (sandbox.ts): navigation only to the run's hosts, no file: or other schemes, no downloads, dialogs
       // dismissed, popups closed; each refusal goes in the filing's log
       const blocked: Blocked[] = [];
-      if (!resumed) await harden(page, hosts, (b) => { blocked.push(b); });
+      if (!resumed) await harden(page, hosts, (b) => { blocked.push(b); }, this.c.signer);
       const login = await store.login(f, host, route?.tenant);
       // No saved login on a site that needs one: Odelia makes the business's own account first, when she may
       // (makeAccount); a person's own identity, or a site nobody has checked, never gets one.
@@ -504,6 +512,17 @@ export class Worker {
       }
       const ctx: Ctx = { f, host, hosts, login, page, session, trace: resumed?.trace ?? [], waive: resumed?.waive, t0: Date.now(), files: new Map(), pb, analog, known, dir, taught, assist: !!taught && taught.status !== "approved", blocked, cardSels: [], privacy, ai: [], replayed: 0, sess };
       ctxRef = ctx;
+      // her page, live, for the workspace to watch while she works; and an ear for the owner's ask between and during steps
+      if (!teaching) {
+        const seen = this.c.live?.open(page as unknown as LivePage, this.c.maxMs + this.c.holdMs, staffGuard(page), undefined, undefined, () => ctx.at ?? null) ?? null;
+        if (seen) { ctx.watchUrl = seen.url; track.watch = seen.token; }
+        let asking = false;
+        ear = setInterval(() => {
+          if (asking) return; asking = true;
+          void store.reload(ctx.f.id).then((x) => { ctx.wanted = controlPending(x); }, () => undefined).finally(() => { asking = false; });
+        }, Math.min(700, this.c.pollMs));
+        ear.unref?.();
+      }
       if (setup) {
         const end = await this.makeAccount(ctx, setup, route?.tenant, entry);
         if (end) { await this.finish(ctx.f, end, ctx); return end; }
@@ -522,6 +541,7 @@ export class Worker {
       if (skill?.enabled && !resumed) {
         const r = await this.replay(ctx, skill);
         if ("end" in r) res = r.end;
+        else if (!r.ok && /^The owner took control/.test(r.error)) { /* not the steps' fault: drive hands it over */ }
         else if (!r.ok) {
           ctx.replayFailed = true;
           if (!taught) {
@@ -560,6 +580,8 @@ export class Worker {
       await this.recordAi(ctxRef, ctxRef?.f ?? f, session).catch((e) => console.error("filer: ai ledger", e instanceof Error ? e.message.slice(0, 160) : "error"));
       // storage wiped, then the browser closed, then the run's folder gone; the token stops working
       // a parked browser stays open for the person (ParkLot); every other one is wiped and closed
+      clearInterval(ear);
+      this.c.live?.close(track.watch);
       if (!track.parked) {
         if (session) await wipe(session.page).catch(() => undefined);
         await session?.close().catch(() => undefined);
@@ -733,6 +755,8 @@ export class Worker {
   private async exec(ctx: Ctx, a: Act, valueOverride?: string): Promise<Exec> {
     const { page } = ctx;
     if (ctx.f.status === "canceled") return { end: { ...STOPPED, trace: ctx.trace } };
+    // the owner is asking for the browser: nothing more is typed or pressed (drive and replay hand it over next)
+    if (ctx.wanted) return { ok: false, error: WANTED };
     const st = await pageState(page);
     await this.proof(ctx, st);
     // a payment page Placetta's card may pay (payStop): only what else on it is the person's stops the run
@@ -740,6 +764,8 @@ export class Worker {
     if (stop && !(await this.waived(ctx, stop, st))) return { end: await this.handBack(ctx, stop.reason, { en: stop.en, zh: stop.zh }) };
     const loc = locate(page, a.selector).first();
     if (!(await loc.count())) return { ok: false, error: `No element for ${a.selector}` };
+    if (a.action !== "click" && ctx.theirs?.has(`${urlKey(st.url)}|${headingOf(st)}|${a.selector}`)) return { ok: false, error: "The owner set this by hand while they had the browser. Leave it as it is and go on." };
+    if (ctx.watchUrl) ctx.at = await whereOn(page, loc);
     const p = ctx.f.payload;
     const rec = (x: Act) => ctx.trace.push({ ...x, url: urlKey(st.url), heading: headingOf(st), at: Date.now() });
     const control = st.controls.find((c) => c.selector === a.selector);
@@ -765,13 +791,17 @@ export class Worker {
           ctx.account ? `已填写新账户的${a.login === "username" ? "邮箱" : "密码"}` : `已填写保存的${a.login === "username" ? "用户名" : "密码"}`, "quiet"));
         return { ok: true };
       }
-      const value = valueOverride ?? "";
+      let value = valueOverride ?? "";
       // Making the business's account: its email is only ever the business's inbox (fill_login), and every other value
       // comes from the business's profile among the approved values.
       if (ctx.account && control && emailControl(control)) {
         ctx.f = await this.c.store.step(ctx.f, log("Refused to type an email other than the business's inbox into the new account", "拒绝在新账户中填写企业收件箱以外的邮箱", "refused"));
         return { ok: false, error: "Refused: the account's email and user name are typed with fill_login username." };
       }
+      // the browser's own date box holds yyyy-mm-dd only, and throws on anything else, which ended the run as if the site had
+      // failed (the gym, 2026-12-23): the approved day is written the way that box takes it
+      const picker = control?.type === "date" && !control.drawn ? dateOf(value) : null;
+      if (picker && !ctx.account && fieldFor(value, p, { ...control!, type: "text" }, st.controls, st.url)) value = `${picker.y}-${String(picker.m).padStart(2, "0")}-${String(picker.d).padStart(2, "0")}`;
       const from = ctx.account ? profileValue(value, p) : fieldFor(value, p, control, st.controls, st.url);
       // already set to this value: nothing typed, nothing logged, and the model is told so (drive)
       if (from && control && control.value === value) return { ok: true, same: from.label };
@@ -801,6 +831,7 @@ export class Worker {
       try { await loc.fill(value, { timeout: 10_000 }); }
       catch (e) {
         const why = await loc.isEditable({ timeout: 2000 }).then((ed) => (ed ? "it didn't respond" : "it's disabled or read-only right now"), () => "it isn't visible right now");
+        if (/Malformed value/.test(e instanceof Error ? e.message : String(e))) return { ok: false, error: "That box didn't take the value in this form. Look at its type and hint." };
         if (!/Timeout \d+ms exceeded/.test(e instanceof Error ? e.message : String(e))) throw e;
         return { ok: false, error: `That field didn't take typing: ${why}. Choose the other answers on this page first (a type or country can unlock it), then fill it again; if it stays locked, call need_person.` };
       }
@@ -873,6 +904,7 @@ export class Worker {
         return { ok: true };
       }
       if (control && typeof control.checked === "boolean" && control.checked === a.on) return { ok: true, same: control.label || control.name || a.selector };
+      if (await loc.isVisible().catch(() => false)) { const over = await clearCover(loc); if (over && /cookies/.test(over)) return { ok: false, error: over }; }
       await tick(loc, a.on);
       rec(a);
       return { ok: true };
@@ -907,6 +939,9 @@ export class Worker {
       for (let i = 0; i < 12 && await loc.isDisabled({ timeout: 1000 }).catch(() => false); i++) await sleep(250);
       if (await loc.isDisabled({ timeout: 1000 }).catch(() => false)) return { ok: false, error: `"${text.slice(0, 60)}" is greyed out: the page still wants something first. Look for a required box that's empty or a choice not made.` };
     }
+    const over = await clearCover(loc);
+    if (over) return { ok: false, error: over };
+    if (ctx.wanted) return { ok: false, error: WANTED };
     // where it is on the page, read before the press (the page may be another one after it)
     const pressed = await this.spot(ctx, loc);
     let nav = !!text && !ctx.f.submit_clicked_at && navOn(ctx.pb?.playbook, st, text);
@@ -972,19 +1007,29 @@ export class Worker {
     return { ok: true };
   }
 
+  /** The questions on the page now that weren't there when the model read it, as a sentence, or "". */
+  private async appeared(ctx: Ctx, st: PageState): Promise<string> {
+    await quiet(ctx.page);
+    const now = await pageState(ctx.page).catch(() => null);
+    if (!now || urlKey(now.url) !== urlKey(st.url) || headingOf(now) !== headingOf(st)) return "";
+    const was = new Set(st.controls.map((c) => c.selector));
+    const fresh = now.controls.filter((c) => !was.has(c.selector) && !c.off && !c.value);
+    return fresh.length ? `new questions appeared: ${fresh.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.` : "";
+  }
+
   /** Why fill_page's `then` isn't pressed, or null when it may be. The page is read again after the boxes are filled: a
    *  question that only appeared because of an answer, or a required box still empty, is hers to look at first. Anything
    *  that sends is never part of a batch (the irreversible step stands alone: arXiv 2612.00870's gate). */
   private async holdThen(ctx: Ctx, st: PageState, then: string, filled: string[]): Promise<string | null> {
     if (ctx.account || ctx.card || urlKey(ctx.page.url()) !== urlKey(st.url)) return "the page needs another look before going on.";
+    await quiet(ctx.page);
     const now = await pageState(ctx.page).catch(() => null);
     if (!now || headingOf(now) !== headingOf(st)) return "the page changed.";
     const to = now.buttons.find((b) => b.selector === then && !b.off) ?? now.links.find((l) => l.selector === then);
     if (!to) return `${then} isn't a button that can be pressed on this page.`;
     if (isFinal(to.text) || finalOn(ctx.pb?.playbook, now, to.text) || wontPress(to.text)) return `"${to.text.slice(0, 60)}" sends or agrees to something: press it as its own step.`;
-    const was = new Set(st.controls.map((c) => c.selector));
-    const fresh = now.controls.filter((c) => !was.has(c.selector) && !c.off);
-    if (fresh.length) return `new questions appeared: ${fresh.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.`;
+    const more = await this.appeared(ctx, st);
+    if (more) return more;
     const groups = new Set(now.controls.filter((c) => c.checked).map((c) => c.name));
     const empty = now.controls.filter((c) => c.required && !c.off && !c.value && !filled.includes(c.selector) && (c.checked === undefined || (!c.checked && !(c.type === "radio" && groups.has(c.name)))));
     return empty.length ? `still required and empty: ${empty.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.` : null;
@@ -1201,7 +1246,7 @@ export class Worker {
     ctx.staffChecks = (ctx.staffChecks ?? 0) + 1;
     const span = this.c.staffHoldMs ?? STAFF_MS;
     const t0 = Date.now(), until = new Date(t0 + span).toISOString();
-    const view = live.open(ctx.page as unknown as LivePage, span, staffGuard(ctx.page));
+    const view = live.open(ctx.page as unknown as LivePage, span, staffGuard(ctx.page), undefined, () => puzzleBox(ctx.page));
     if (!view) return null;
     const at = await this.pageKey(ctx);
     let check: HumanCheck | null = null;
@@ -1256,7 +1301,7 @@ export class Worker {
     const until = new Date(Date.now() + this.c.holdMs).toISOString();
     // A session with no hosted view (local Chromium) gets the worker's own live browser for this hand-back (live.ts).
     // its first line is what this hand-back asks (an identity check says what to do and why it's the owner's)
-    const own = !ctx.session.liveUrl ? this.c.live?.open(ctx.page as unknown as Parameters<LiveViews["open"]>[0], this.c.holdMs, undefined, message0.en) ?? null : null;
+    const own = !ctx.session.liveUrl ? this.c.live?.open(ctx.page as unknown as Parameters<LiveViews["open"]>[0], this.c.holdMs, undefined, message0.en, reason === "captcha" ? () => puzzleBox(ctx.page) : undefined) ?? null : null;
     const liveUrl = ctx.session.liveUrl ?? own?.url ?? null;
     const at = await this.pageKey(ctx);
     let parked = false;
@@ -1507,6 +1552,9 @@ export class Worker {
   private async replay(ctx: Ctx, skill: Skill): Promise<Exec> {
     const p = ctx.f.payload;
     for (const r0 of skill.body.steps) {
+      // steps she knows go fast, and stop as fast: the owner's ask is answered here too (until 2026-12-23 a replay heard it
+      // only at the countdown before Submit). The page is then as they left it, so the rest is driven, not replayed.
+      if (ctx.wanted) return { ok: false, error: WANTED };
       const st = await pageState(ctx.page);
       // page text is data: a page with instructions aimed at an AI ends the replay for the team, as it ends a drive
       const inj = pageInjection(st);
@@ -1564,6 +1612,43 @@ export class Worker {
     return { end: await this.done(ctx, m[1], "Submitted by replaying the recorded steps", true) };
   }
 
+  /** The browser goes to the owner, who asked for it: theirs until they hand it back. Their click lands: the box they
+   *  clicked on her live page has the caret when the page becomes theirs (a box only; a button is never pressed for
+   *  them). What they change by hand stays as they put it: she is told, and exec won't write over it. "refused": a
+   *  recorded browser goes only to someone who agreed to be recorded (privacy.ts). A sentence: handed back, carry on. */
+  private async yieldTo(ctx: Ctx, now: Filing): Promise<Result | string> {
+    ctx.f = now; ctx.at = null;
+    if (ctx.session.recorded && !screenOk(ctx.privacy ?? STRICT)) {
+      ctx.f = await this.c.store.step(ctx.f, log(`Taking control of this browser needs your OK to be recorded first. ${SCREEN_CONSENT_MSG.en}`, `接管这个浏览器需要您先同意录制。${SCREEN_CONSENT_MSG.zh}`, "control_refused", "recording_consent"));
+      return "refused";
+    }
+    const key = (s: PageState) => `${urlKey(s.url)}|${headingOf(s)}`;
+    const before = await pageState(ctx.page).catch(() => null);
+    const point = [...(now.agent_log ?? [])].reverse().find((e) => e.kind === "take_control")?.spot;
+    if (point) await focusAt(ctx.page, point[0], point[1]);
+    const r = await this.handBack(ctx, "control", CONTROL_MSG);
+    if (!(r.kind === "needs_you" && r.reason === "resumed")) return r;
+    ctx.wanted = false;
+    const after = await pageState(ctx.page).catch(() => null);
+    let changed: string[] = [];
+    if (before && after && key(before) === key(after)) {
+      const was = new Map(before.controls.map((c) => [c.selector, `${c.value}|${c.checked ?? ""}`]));
+      const theirs = after.controls.filter((c) => was.has(c.selector) && was.get(c.selector) !== `${c.value}|${c.checked ?? ""}`);
+      for (const c of theirs) (ctx.theirs ??= new Set()).add(`${key(after)}|${c.selector}`);
+      changed = theirs.map((c) => (c.group || c.label || c.name || "one box").slice(0, 80));
+      if (changed.length) ctx.f = await this.c.store.step(ctx.f, log(`You changed ${changed.slice(0, 5).join(", ")}. Odelia leaves it as you put it.`, `您修改了 ${changed.slice(0, 5).join("、")}，Odelia 会保留您的内容。`, "your_change"));
+    }
+    return `The owner had the browser and handed it back. Carry on from the page as it is now.${changed.length ? ` They changed ${changed.slice(0, 8).join("; ")} by hand: leave those exactly as they are.` : ""}`;
+  }
+
+  /** What the promise gives, or null the moment the owner asks for the browser: her thinking never keeps them waiting. */
+  private async unlessWanted<T>(ctx: Ctx, p: Promise<T>): Promise<T | null> {
+    p.catch(() => undefined);
+    let on = true;
+    const asked = (async () => { while (on) { if (ctx.wanted) return null; await sleep(80); } return null; })();
+    try { return await Promise.race([p, asked]); } finally { on = false; }
+  }
+
   private async drive(ctx: Ctx, note?: string): Promise<Result> {
     const recent: string[] = [];
     // The cascade (cascade.ts), for a model that takes a tier per step: the fast model unless the page, or its answer on
@@ -1577,6 +1662,7 @@ export class Worker {
     let last = "", repeats = 0;
     // her eyes (sight.ts): a picture only where the page's structure is blind; failed and asked are the last step's
     let failed = false, asked = false;
+    const lookedAgain = new Set<string>();
     for (let i = 0; i < this.c.maxSteps; i++) {
       if (Date.now() - ctx.t0 > this.c.maxMs) break;
       if (ctx.f.status === "canceled") return { ...STOPPED, trace: ctx.trace };
@@ -1584,16 +1670,14 @@ export class Worker {
       // from the page as they left it. A recorded browser goes only to someone who agreed to be recorded (privacy.ts).
       const now = await this.c.store.reload(ctx.f.id).catch(() => ctx.f);
       if (now.status === "canceled") return { ...STOPPED, trace: ctx.trace };
+      ctx.wanted = false;
       if (controlPending(now)) {
-        ctx.f = now;
-        if (ctx.session.recorded && !screenOk(ctx.privacy ?? STRICT)) {
-          ctx.f = await this.c.store.step(ctx.f, log(`Taking control of this browser needs your OK to be recorded first. ${SCREEN_CONSENT_MSG.en}`, `接管这个浏览器需要您先同意录制。${SCREEN_CONSENT_MSG.zh}`, "control_refused", "recording_consent"));
-        } else {
-          const r = await this.handBack(ctx, "control", CONTROL_MSG);
-          if (r.kind === "needs_you" && r.reason === "resumed") continue;
-          return r;
-        }
+        const r = await this.yieldTo(ctx, now);
+        if (r === "refused") { /* she goes on: the log says why */ }
+        else if (typeof r === "string") { note = r; continue; }
+        else return r;
       }
+      if (ctx.watchUrl && ctx.f.handoff_url !== ctx.watchUrl) ctx.f = await this.c.store.step(ctx.f, null, { handoff_url: ctx.watchUrl });
       const st = await pageState(ctx.page);
       // The guide's fee page goes to the person even before any card field shows, unless Placetta's card may pay it.
       // making the account, a jump the sandbox refused to an ID.me or Login.gov sign-in is the site asking for a person
@@ -1635,13 +1719,15 @@ export class Worker {
         if (seen) { Object.assign(input, { picture: seen }); why ??= "sight"; }
       }
       failed = asked = false;
-      let call = await this.c.model.next(tiered ? { ...input, tier: tierOf(why) } : input);
+      const first = await this.unlessWanted(ctx, this.c.model.next(tiered ? { ...input, tier: tierOf(why) } : input));
+      if (!first) continue;
+      let call = first;
       if (tiered && !why) {
         // the fast model's answer that the strong one takes over: need_person, an invalid call, the same action again
         // a need_person the fast model gave after consulting its Opus advisor already had Opus's view: not asked twice
         const up0 = answerTier(call, TOOLS, { doneHere });
         const up = up0 === "need_person" && this.c.model.advised ? null : up0;
-        if (up) { why = up; strongHere = { key: here, why: up }; call = await this.c.model.next({ ...input, tier: "strong" }); }
+        if (up) { why = up; strongHere = { key: here, why: up }; const b = await this.unlessWanted(ctx, this.c.model.next({ ...input, tier: "strong" })); if (!b) continue; call = b; }
       }
       for (const c of this.c.model.take?.() ?? []) ctx.ai.push(c.tier === "strong" && why ? { ...c, why } : c);
       note = undefined;
@@ -1653,7 +1739,7 @@ export class Worker {
       // repeats too (or there's no strong tier), a person does
       if (repeats >= 3 && tiered && strongHere?.key !== here) {
         why = "repeat"; strongHere = { key: here, why };
-        call = await this.c.model.next({ ...input, tier: "strong" });
+        const b = await this.unlessWanted(ctx, this.c.model.next({ ...input, tier: "strong" })); if (!b) continue; call = b;
         for (const c of this.c.model.take?.() ?? []) ctx.ai.push(c.tier === "strong" ? { ...c, why } : c);
         if (actOf(call) !== last) repeats = 1;
       }
@@ -1698,7 +1784,12 @@ export class Worker {
         case "fill_card": r = CARD_PARTS.includes(x.which as CardPart) ? await this.exec(ctx, { action: "fill", selector: x.selector, card: x.which as CardPart }) : { ok: false, error: "Unknown card line." }; break;
         case "select": r = await this.exec(ctx, { action: "select", selector: x.selector, option: String(x.option) }); break;
         case "check": r = await this.exec(ctx, { action: "check", selector: x.selector, on: !!x.on }); break;
-        case "click": r = await this.exec(ctx, { action: "click", selector: x.selector }); break;
+        case "click": {
+          // she looks before she goes on: a question that appeared after she read this page is hers to answer first
+          const more = lookedAgain.has(headingOf(st) + st.url) ? "" : await this.appeared(ctx, st);
+          if (more) { lookedAgain.add(headingOf(st) + st.url); r = { ok: false, error: `Not pressed yet: ${more} Answer what the approved values answer, then go on.` }; break; }
+          r = await this.exec(ctx, { action: "click", selector: x.selector }); break;
+        }
         case "upload": r = await this.exec(ctx, { action: "upload", selector: x.selector, attachment: String(x.attachment) }); break;
         case "answer_no": r = await this.answerNo(ctx, st, String(x.selector ?? ""), String(x.question ?? "")); break;
         case "look": asked = !!this.c.model.sees; r = asked ? { ok: true } : { ok: false, error: "No picture can be taken here." }; break;

@@ -106,3 +106,26 @@ workflow and the founder's yes to the spend; until it runs, "frontier" is a desi
 Not taken: a video model. Neither Skydive's nor Groktimus's is something Placetta can train, and a filing isn't a
 reflex problem: the time goes to model calls and the agency's own pages. Odelia doesn't play games.
 Not measured: any of this with a live model on a live agency site. The tests use local pages and a stand-in model.
+
+## Muse, Skydive, Duet and Groktimus: weak spots, and what Odelia does instead (2026-12-23)
+
+| Weak spot | Who | Odelia |
+| --- | --- | --- |
+| Software that beats CAPTCHAs ships in its browser, with guidance for 92 sites; at least one bot-protection company now gives it no access by default | Muse | Never. She signs her requests (worker/filer/src/signed.ts, off until FILER_SIGNING_KEY is set and the directory is registered with Cloudflare), stops at the check, and the person gets it filling their phone (`puzzleBox`, live.ts) |
+| Fast, but early testers stopped it before a serious mistake | Skydive | She looks again before every Continue (`appeared`), and what sends is checked against the approval and stands alone |
+| No published figure for accuracy | Skydive | The gym: any number of made-up forms, scored exactly |
+| Learns by playing | Groktimus | The same idea for forms: the gym plays, a failure is pinned |
+
+The scores are on local forms with a stand-in model that reads only what she reads. No live agency site is in them.
+
+Measured 2026-12-23 on 200 forms neither version had seen (GYM_SEED=70000): the version before filed 79 exactly and 9 wrong; this
+one filed 200 exactly and none wrong, in 3.1 s each with the stand-in model.
+
+## Whose hands are on the page (2026-12-23)
+
+| Who | What they do | Odelia |
+| --- | --- | --- |
+| Muse | A tab joined to a lit frame, "Click to take control" under the pointer | The same in navy; the press isn't lost: the box you pressed has the caret |
+| Claude's browser | A colored frame, and a cursor labelled with what it is doing | Her cursor says it ("Typing Legal name"), and so does her tab |
+| Skydive | Sees the screen as live video | You see hers live while she works (live.ts, to watch; private lines covered) |
+| None of them, that was found | | What you change by hand is named back to you and never written over |

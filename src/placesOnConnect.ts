@@ -7,7 +7,7 @@
    gets its city's entertainment permit as a step at once (src/plan/showsStep.ts). Pure apart from
    the read the caller passes in; tested in scripts/connector-facts-test.ts. */
 import { B } from "./bi";
-import { placeFacts, placeFills, fillWords, type Filled, type PlaceRecord } from "./connectorFacts";
+import { placeFacts, placeFills, fillWords, sameSpot, type Filled, type PlaceRecord } from "./connectorFacts";
 import type { Workspace } from "./model";
 import { withFound } from "./placesFound";
 import { detectInjection } from "./security/detect";
@@ -17,12 +17,22 @@ import { showsApplied } from "./plan/showsStep";
 export const PLACE_APPS = ["gbp", "clover", "shopify", "square", "toast"] as const;
 const APP_NAME: Record<string, string> = { gbp: "Google Business Profile", clover: "Clover", shopify: "Shopify", square: "Square", toast: "Toast" };
 
+/** How often an app is read again for what's new in it (docs/AUTONOMY.md item 97): a location opened next spring, a phone
+ *  changed there. Once a week, as the team read is. */
+export const PLACES_EVERY_DAYS = 7;
+
 /** The location apps to read now: connected and never read for the locations they have ("square:"), or with a store they
  *  haven't been read for (a store added since is read too). With no store yet they are read once all the same, so what
- *  the app has waits on Stores instead of being typed (docs/AUTONOMY.md item 89). */
-export function placesDue(w: Pick<Workspace, "stores" | "meta">, connected: string[]): string[] {
-  const stores = w.stores ?? [], seen = new Set(w.meta?.placesRead ?? []);
-  return PLACE_APPS.filter(k => connected.includes(k) && (!seen.has(`${k}:`) || stores.some(s => !seen.has(`${k}:${s.id}`))));
+ *  the app has waits on Stores instead of being typed (docs/AUTONOMY.md item 89). Given `today` (YYYY-MM-DD), an app last
+ *  read a week ago or more, or never dated, is read again (item 97): what was added there since waits on Stores. */
+export function placesDue(w: Pick<Workspace, "stores" | "meta">, connected: string[], today?: string): string[] {
+  const stores = w.stores ?? [], seen = new Set(w.meta?.placesRead ?? []), on = w.meta?.placesReadOn ?? {};
+  const stale = (k: string) => {
+    if (!today || !/^\d{4}-\d{2}-\d{2}$/.test(today)) return false;
+    const last = Date.parse(`${on[k] ?? ""}T00:00:00Z`), now = Date.parse(`${today}T00:00:00Z`);
+    return !Number.isFinite(last) || now - last >= PLACES_EVERY_DAYS * 864e5;
+  };
+  return PLACE_APPS.filter(k => connected.includes(k) && (!seen.has(`${k}:`) || stores.some(s => !seen.has(`${k}:${s.id}`)) || stale(k)));
 }
 
 /** What the read put on the workspace: the stores' phone and hours and the empty lines that ask for them, the read marked
@@ -38,9 +48,18 @@ export function placesOnto(w: Workspace, places: PlaceRecord[], kinds: string[],
   // to be read again at every load (it was cut at 200)
   const here = new Set((w.stores ?? []).map(s => s.id));
   const read = [...new Set([...(w.meta?.placesRead ?? []).filter(x => { const id = x.slice(x.indexOf(":") + 1); return !id || here.has(id); }), ...kinds.flatMap(k => [`${k}:`, ...[...here].map(id => `${k}:${id}`)])])];
-  const marked: Workspace = { ...ws, meta: { ...(ws.meta ?? {}), placesRead: read } };
-  if (!filled.length) return { ws: marked, filled };
+  // the day each app was read, so it's read again a week on for what's new there (item 97)
+  const day = /^\d{4}-\d{2}-\d{2}/.test(at) ? at.slice(0, 10) : "";
+  const readOn = day ? { ...(w.meta?.placesReadOn ?? {}), ...Object.fromEntries(kinds.map(k => [k, day])) } : w.meta?.placesReadOn;
+  const marked: Workspace = { ...ws, meta: { ...(ws.meta ?? {}), placesRead: read, ...(readOn ? { placesReadOn: readOn } : {}) } };
+  // a location the apps have that wasn't waiting before: one quiet line in the timeline, by its name and app
+  const before = w.meta?.placesFound ?? [], fresh = (marked.meta?.placesFound ?? []).filter(p => !before.some(q => sameSpot(q.address, p.address)));
+  const stamp = at.replace(/\D/g, "").slice(0, 14);
+  const found = fresh.length ? [{ id: `x-found-${stamp}`, at, actor: "agent" as const,
+    action: B(`Found ${fresh.length === 1 ? "a location" : `${fresh.length} locations`} you haven't added`, `找到 ${fresh.length} 个尚未添加的地点`), object: B("Stores", "门店"),
+    detail: B(fresh.slice(0, 10).map(p => `${p.name} (${p.source})`).join(", "), fresh.slice(0, 10).map(p => `${p.name}（${p.source}）`).join("、")) }] : [];
+  if (!filled.length) return { ws: found.length ? { ...marked, audit: [...found, ...marked.audit] } : marked, filled };
   const from = [...new Set(filled.map(f => f.source))].join(", ");
-  const entry = { id: `x-places-${at.replace(/\D/g, "").slice(0, 14)}`, at, actor: "agent" as const, action: B(`Filled ${filled.length} from ${from}`, `从 ${from} 填写 ${filled.length} 项`), object: B("Stores", "门店"), detail: B(fillWords(filled), fillWords(filled)) };
-  return { ws: { ...marked, audit: [entry, ...marked.audit] }, filled };
+  const entry = { id: `x-places-${stamp}`, at, actor: "agent" as const, action: B(`Filled ${filled.length} from ${from}`, `从 ${from} 填写 ${filled.length} 项`), object: B("Stores", "门店"), detail: B(fillWords(filled), fillWords(filled)) };
+  return { ws: { ...marked, audit: [entry, ...found, ...marked.audit] }, filled };
 }

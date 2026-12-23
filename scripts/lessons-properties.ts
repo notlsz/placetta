@@ -1283,7 +1283,9 @@ forEvery("place: a city's name typed without its accents is still that city", WO
         // dat.maryland.gov/media/155, and its fee line is not worded as before, so the form and its map are re-read
         // together; and China's Trademark Law on gov.cn (`major:cn-trademark`), whose 2013 page answers not found.
         // Maryland's foreign LLC registration and Chicago's mobile food page were found at their new addresses.)
-        const KNOWN_MOVED = ["md-llc", "major:cn-trademark"];
+        // (2026-12-23, later: Maryland's Articles came off: the new revision (Charter Legal I Rev. 05/2026) is the copy
+        // the app fills, mapped box by box, and its fee line is quoted from dat.maryland.gov/media/155.)
+        const KNOWN_MOVED = ["major:cn-trademark"];
         const log = JSON.parse(readFileSync("scripts/eval/proof-log.json", "utf8")) as { id: string; read: string; note?: string }[];
         const gone = log.filter(e => /last seen/.test(e.note ?? "") && /^(HTTP 40[4]|HTTP 410|the site's own not-found page)/.test(e.note ?? ""));
         forEvery("moved pages: a page the re-read found gone is found again before the commit, or is one already named as open work", gone, e =>
