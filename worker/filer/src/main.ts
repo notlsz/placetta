@@ -64,6 +64,8 @@ export const keepAwakeDue = (o: { open: number; views: number; publicUrl: string
 export const settings = () => ({
   dryRun: process.env.FILER_DRY_RUN === "1", twoKey: Number(process.env.FILER_TWO_KEY ?? "10"),
   maxSteps: 80, maxMs: 15 * 60_000, holdMs: 20 * 60_000, pollMs: 5000,
+  // the countdown before the final Submit, in her pill (run.ts beforeSubmit): Stop or Take control keeps it from going in
+  submitGraceMs: Math.max(0, Math.min(30, Number(process.env.FILER_SUBMIT_GRACE_S ?? 5) || 0)) * 1000,
   // "Show Odelia how": the person has 30 minutes to file while Odelia watches (the run's limit is maxMs + holdMs + 5)
   teachMs: 30 * 60_000,
   // A playbook written from the agency's guide runs before anyone has watched it on the live site, and every run of an

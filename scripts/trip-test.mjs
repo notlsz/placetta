@@ -35,7 +35,8 @@ check("the title says what it is", /<title>[^<]*\(preview\)<\/title>/.test(html)
 // 3. the site's Content-Security-Policy (vercel.json, every page outside /app/): the page runs under it and reaches nothing
 const csp = JSON.parse(read("vercel.json")).headers.find(h => h.source === "/((?!app/).*)")?.headers.find(k => k.key === "Content-Security-Policy")?.value ?? "";
 // a named host (Google Analytics' googletagmanager.com, 2026-12-18) is not inline script; 'unsafe-inline' or a nonce would be
-check("the site's policy still refuses inline script", /script-src 'self'( https:\/\/[^\s;']+)*(;|$)/.test(csp), csp.slice(0, 80));
+// 'inline-speculation-rules' lets the browser read the page's link-prefetch rules (JSON, never run), not inline script
+check("the site's policy still refuses inline script", /script-src 'self'( 'inline-speculation-rules')?( https:\/\/[^\s;']+)*(;|$)/.test(csp) && !/'unsafe-inline'/.test(csp.split(";").find(d => d.trim().startsWith("script-src")) ?? ""), csp.slice(0, 80));
 check("no inline script on the page", !/<script(?![^>]*\bsrc=)[^>]*>/.test(html));
 check("no inline event handlers in the page or the bundle's markup", !/\son(click|input|change|error|load|submit|keydown)=["']/.test(html + js));
 check("no eval", !/\beval\(|new Function\(/.test(js));

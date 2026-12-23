@@ -148,7 +148,7 @@ en:{
  "mbar.r":"Finish your plan, step {n} of 4", "mbar.b":"Get my plan", "mbar.rb":"Continue",
  "map.h":"Where we work", "map.sub":"From São Paulo to Nairobi to Kuala Lumpur, one team files the paperwork. Pick a market to see what opening there takes.", "map.us":"United States", "map.world":"Worldwide", "map.s1":"US states covered", "map.s2":"countries and territories covered", "map.desc":"Map of markets where Placetta handles compliance", "map.pick":"Choose a market", "map.prompt":"Pick a state or country to start a plan there.", "map.go":"Get your free plan for {m}", "map.t1":"Deepest coverage", "map.t2":"Full coverage", "map.t3":"Growing coverage", "map.t4":"Covered",
  "faq.h":"Questions", "faq.talk":"Talk to a person on our team, in English or Chinese.",
- "foot.pricing":"Pricing", "foot.guides":"License guides", "foot.privacy":"Privacy policy", "foot.terms":"Terms & conditions", "foot.wechat":"WeChat", "foot.made":"Designed in USA", "foot.prefsrc":"Add to Preferred Sources", "vz.nav":"Visas", "vz.get":"Get a visa", "vz.getd":"Tourist or business, for 217 destinations. Odelia prepares it the minute you pay, with no account.", "vz.pop":"Popular", "vz.all":"Every destination", "vz.vn":"Vietnam", "vz.cn":"China", "vz.in":"India", "vz.tr":"Türkiye", "vz.ph":"Philippines", "vz.ke":"Kenya", "foot.cp":"Placetta © 2016–2026", "foot.official":"An official website of Placetta",
+ "foot.pricing":"Pricing", "foot.guides":"License guides", "foot.privacy":"Privacy policy", "foot.terms":"Terms & conditions", "foot.wechat":"WeChat", "foot.made":"Designed in USA", "foot.prefsrc":"Add to Preferred Sources", "vz.nav":"Visas", "vz.get":"Get a visa", "vz.getd":"Tourist or business, to every country and territory. Odelia prepares it the minute you pay, with no account.", "vz.pop":"Popular", "vz.all":"Every destination", "vz.vn":"Vietnam", "vz.cn":"China", "vz.in":"India", "vz.tr":"Türkiye", "vz.ph":"Philippines", "vz.ke":"Kenya", "foot.cp":"Placetta © 2016–2026", "foot.official":"An official website of Placetta",
  "done.btn":"Back to the page",
  "nav.cases":"Examples",
  "st.phs":"City or state",
@@ -256,7 +256,7 @@ zh:{
  "mbar.r":"完成您的计划（第 {n}/4 步）", "mbar.b":"获取计划", "mbar.rb":"继续",
  "map.h":"业务覆盖", "map.sub":"从圣保罗到内罗毕，再到吉隆坡，同一支团队为您办妥所有手续。选择一个市场，看看在当地开业需要哪些手续。", "map.us":"美国", "map.world":"全球", "map.s1":"个美国州", "map.s2":"个国家和地区", "map.desc":"快哉提供合规服务的市场地图", "map.pick":"选择市场", "map.prompt":"点击任意州或国家，开始规划在当地开店。", "map.go":"获取{m}免费开店计划", "map.t1":"覆盖最深", "map.t2":"全面覆盖", "map.t3":"覆盖扩展中", "map.t4":"已覆盖",
  "faq.h":"常见问题", "faq.talk":"直接与我们团队的人沟通，中英文均可。",
- "foot.pricing":"价格", "foot.guides":"执照指南", "foot.privacy":"隐私政策", "foot.terms":"服务条款", "foot.made":"美国设计", "foot.prefsrc":"在 Google 设为首选来源", "vz.nav":"签证", "vz.get":"办理签证", "vz.getd":"旅游或商务，覆盖 217 个目的地。付款后 Odelia 当场备好，无需注册。", "vz.pop":"热门", "vz.all":"全部目的地", "vz.vn":"越南", "vz.cn":"中国", "vz.in":"印度", "vz.tr":"土耳其", "vz.ph":"菲律宾", "vz.ke":"肯尼亚", "foot.cp":"快哉 © 2016–2026", "foot.official":"快哉官方网站", "foot.wechat":"微信",
+ "foot.pricing":"价格", "foot.guides":"执照指南", "foot.privacy":"隐私政策", "foot.terms":"服务条款", "foot.made":"美国设计", "foot.prefsrc":"在 Google 设为首选来源", "vz.nav":"签证", "vz.get":"办理签证", "vz.getd":"旅游或商务，覆盖全球每个国家和地区。付款后 Odelia 当场备好，无需注册。", "vz.pop":"热门", "vz.all":"全部目的地", "vz.vn":"越南", "vz.cn":"中国", "vz.in":"印度", "vz.tr":"土耳其", "vz.ph":"菲律宾", "vz.ke":"肯尼亚", "foot.cp":"快哉 © 2016–2026", "foot.official":"快哉官方网站", "foot.wechat":"微信",
  "done.btn":"返回页面",
  "nav.cases":"示例方案",
  "st.phs":"城市或州",
@@ -2702,6 +2702,8 @@ Object.assign(T.zh, {"final.h": "<span class=\"l1\">下一座城市在等您。<
 Object.assign(T.zh, {"hero.h1": "把品牌开到<br><em>您想去的每一座城市。</em>", "hero.sub": "选好城市，快哉的 AI 代理 Odelia 梳理在当地开店所需的每一项执照，用当地语言逐项准备，经您确认后提交。中英文均可。", "hero.subm": "选好城市，Odelia 办好在当地开店所需的每一项执照。您只需确认。", "lp99.demo": "看一家门店从想法走到开业。"});
 Object.assign(T.en, {"foot.store": "Open a store in the USA", "foot.tm": "US trademark", "foot.l1": "L-1 visa guide"});
 Object.assign(T.zh, {"foot.store": "美国开店", "foot.tm": "美国商标注册", "foot.l1": "L1签证", "foot.pricing": "价格"});
+Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Services runs the cloud that millions of businesses around the world are built on."});
+Object.assign(T.zh, {"pt97.wh": "携手 AWS。", "pt97.wp": "亚马逊云科技（AWS）是全球数以百万计企业所依托的云平台。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
 Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy. Paste. Open."});
 Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，一次建成，处处开业。", "hero.subm": "专为中国品牌出海美国而建，一次建成，处处开业。"});

@@ -10,7 +10,7 @@
   var T = {
     how: ["How it works", "运作方式"], customers: ["Customers", "客户案例"], pricing: ["Pricing", "价格"], faq: ["FAQ", "常见问题"],
     guides: ["License guides", "执照指南"], login: ["Log in", "登录"], plan: ["Get my plan", "获取我的计划"],
-    "vz.nav": ["Visas", "签证"], "vz.get": ["Get a visa", "办理签证"], "vz.getd": ["Tourist or business, for 217 destinations. Odelia prepares it the minute you pay, with no account.", "旅游或商务，覆盖 217 个目的地。付款后 Odelia 当场备好，无需注册。"], "vz.pop": ["Popular", "热门"], "vz.all": ["Every destination", "全部目的地"], "vz.vn": ["Vietnam", "越南"], "vz.cn": ["China", "中国"], "vz.in": ["India", "印度"], "vz.tr": ["Türkiye", "土耳其"], "vz.ph": ["Philippines", "菲律宾"], "vz.ke": ["Kenya", "肯尼亚"],
+    "vz.nav": ["Visas", "签证"], "vz.get": ["Get a visa", "办理签证"], "vz.getd": ["Tourist or business, to every country and territory. Odelia prepares it the minute you pay, with no account.", "旅游或商务，覆盖全球每个国家和地区。付款后 Odelia 当场备好，无需注册。"], "vz.pop": ["Popular", "热门"], "vz.all": ["Every destination", "全部目的地"], "vz.vn": ["Vietnam", "越南"], "vz.cn": ["China", "中国"], "vz.in": ["India", "印度"], "vz.tr": ["Türkiye", "土耳其"], "vz.ph": ["Philippines", "菲律宾"], "vz.ke": ["Kenya", "肯尼亚"],
     menu: ["Menu", "菜单"], close: ["Close menu", "关闭菜单"], nav: ["Main", "主导航"], site: ["Site menu", "网站菜单"], lang: ["Language", "语言"]
   };
   var root = document.documentElement, mb = W.querySelector(".mnb"), sheet = mb && document.getElementById(mb.getAttribute("aria-controls"));

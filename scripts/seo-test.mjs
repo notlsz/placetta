@@ -922,6 +922,15 @@ group("every customer story is on one template, with a full related row", () => 
 // <article> inside a wide page takes the documents' 56px and 72px of padding, a <ul> laid out with flex runs as a
 // column with an 8px gap, and a <b> in a line takes the documents' ink. A wide page holds its two language articles and
 // no other, and a list the visas page lays out with flex says which way it runs.
+// The host (Cloudflare Pages, free plan) takes 20,000 files and refuses the whole deploy past that: on 2026-12-21 the
+// build reached 20,073 and nothing deployed for hours while every suite passed (docs/LESSONS.md). site/ is most of the
+// build; the app, the trip preview and the Markdown copies add about 690 (19,908 built from 19,218 that day). Fails
+// with room to spare, so the limit is met here and not on the live site.
+group("the build stays under the host's 20,000 files", () => {
+  const n = readdirSync("site", { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
+  check(`site/ holds ${n} files; with the app and the copies about ${n + 690} of 20,000`, n + 690 <= 19950, String(n));
+});
+
 group("a wide page keeps clear of the legal pages' bare rules", () => {
   for (const f of ["site/government.html", "site/visas.html"]) {
     const n = (read(f).match(/<article\b/g) || []).length;

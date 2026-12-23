@@ -30,10 +30,12 @@ import { TrustShare } from "./TrustShare";
 import { ChecksSheet, CheckList } from "./Checks";
 import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
+import { FoundPlaces } from "./FoundPlaces";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
 import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
 import { takeStore } from "./openThing";
 import { seatsSet, storeSeats } from "./plan/seatsStep";
+import { placesWaiting } from "./connectorFacts";
 import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
@@ -676,7 +678,7 @@ function BulkPlan({ onClose, onBack }: { onClose: () => void; onBack?: () => voi
 }
 
 export function Stores() {
-  const { t, b, ws, ask, busy, lang, go } = useApp();
+  const { t, b, ws, ask, busy, lang, go, cloud } = useApp();
   // a store named to Odelia or picked in the command bar opens here (src/openThing.ts)
   const [open, setOpen] = useState<string | null>(() => takeStore());
   useEffect(() => {
@@ -684,6 +686,7 @@ export function Stores() {
     addEventListener("placetta:open-store", on);
     return () => removeEventListener("placetta:open-store", on);
   }, []);
+  const [foundOpening, setFoundOpening] = useState<string[]>([]);
   const [bulk, setBulk] = useState(false);
   const [check, setCheck] = useState(false);
   const [report, setReport] = useState(false);
@@ -737,6 +740,7 @@ export function Stores() {
       {stores.length > 0 && CLASSIC_STORES && <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>}
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
+        <FoundPlaces opening={foundOpening} setOpening={setFoundOpening} />
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
         {/* a new location is a paste (the founder, Dec 19): the copy sheet opens on its address box, the store that runs best
             already picked */}
@@ -757,7 +761,11 @@ export function Stores() {
         </div>
       ) : stores.length ? (
         <div className="stores">{stores.map(x => <StoreCard key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
-      ) : (
+      ) : placesWaiting(ws).length && !cloud?.viewer ? (<>
+        {/* the first store is one a connected app already has (docs/AUTONOMY.md item 89): nothing to type */}
+        <FoundPlaces opening={foundOpening} setOpening={setFoundOpening} />
+        <button type="button" className="lnk quiet found-other" disabled={busy} onClick={() => ask(b(B("Help me add my first store", "帮我添加第一家门店")))}>{b(B("Add a different store", "添加其他门店"))}</button>
+      </>) : (
         <div className="empty">
           <p>{b(B("Add your first store and Placetta starts tracking its readiness every day.", "添加第一家门店，快哉每天跟踪它的迎检就绪度。"))}</p>
           <Pill kind="ink" disabled={busy} onClick={() => ask(b(B("Help me add my first store", "帮我添加第一家门店")))}>{b(B("Add a store", "添加门店"))}</Pill>
