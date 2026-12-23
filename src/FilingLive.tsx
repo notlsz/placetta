@@ -242,10 +242,23 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const [consent, setConsent] = useState(false);
   const paused = useRef(false);
   paused.current = demo !== null;
+  const soonAt = useRef(0);
+  const [soon, setSoon] = useState<number | null>(null);
+  // taking control (or stopping) during the countdown ends it; handed back, Submit is counted down again from the start
+  useEffect(() => { if (demo) { soonAt.current = 0; setSoon(null); } }, [demo]);
   const n = run?.events.length ?? 0;
   useEffect(() => {
     if (!fresh) return;
-    tick.current = window.setInterval(() => setShown(s => (paused.current ? s : s >= n ? Infinity : s + 1)), 450);
+    // the sample pauses before its Submit as a real run does (run.ts beforeSubmit): three seconds, counted in her pill
+    tick.current = window.setInterval(() => setShown(s => {
+      if (paused.current) return s;
+      if (s < n && run?.events[s]?.kind === "submit") {
+        if (soonAt.current === 0) { soonAt.current = Date.now() + 3000; setSoon(soonAt.current); return s; }
+        if (Date.now() < soonAt.current) return s;
+        setSoon(null);
+      }
+      return s >= n ? Infinity : s + 1;
+    }), 450);
     return () => clearInterval(tick.current);
   }, [fresh, appId, n]);
   useEffect(() => { if (fresh) played.set(appId, shown); if (shown === Infinity) clearInterval(tick.current); }, [shown, fresh, appId]);
@@ -307,6 +320,11 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const nowFrame = reached.at(-1);
   // her browser: what it shows and which button it has
   const lastAsk = [...(f?.agent_log ?? [])].reverse().find(e => ["need_person", "needs_you", "wet_signature"].includes(e.kind));
+  // the countdown before Submit (run.ts beforeSubmit writes submit_soon with the moment it goes in): Stop or Take control
+  // during it keeps the filing from going in
+  const lastSoon = [...(f?.agent_log ?? [])].reverse().find(e => ["submit_soon", "submit", "submitted", "stopped"].includes(e.kind));
+  const submitAt = run.sample ? (state === "running" ? soon : null)
+    : lastSoon?.kind === "submit_soon" && lastSoon.ref && state === "running" ? Date.parse(lastSoon.ref) || null : null;
   const paneMode: PaneMode = consent ? "consent" : demo === "stopped" || state === "stopped" ? "stopped" : mine ? "mine" : asked ? "asked"
     : state === "needs_you" && !!f?.handoff_url ? "step" : state === "done" ? "done" : "watch";
   // Stop, from her pill as from the card (Muse's close, Claude's Stop): the sample stops where it is, a real filing is
@@ -320,7 +338,8 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
   const nowAt = [...evs].reverse().find(e => e.spot && e.frame !== undefined && run.frames[e.frame] === nowFrame);
   const paneAt = paneFrame === nowFrame && state !== "done" ? nowAt : undefined;
   const panePage: PanePage | null = run.sample
-    ? { kind: "sample", page: paneFrame ?? null, filled: playing ? fills.length : Infinity, focus: playing && state === "running" && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
+    // a review page shows everything that went in (nothing is typed on it)
+    ? { kind: "sample", page: paneFrame ?? null, filled: playing && paneFrame?.kind !== "review" ? fills.length : Infinity, focus: playing && state === "running" && evs.at(-1)?.kind === "fill" ? evs.at(-1)?.row ?? null : null, agency: run.app.agency, confirmation: run.confirmation,
       // the button she's pressing as the step shows, so her cursor presses it on the page (src/presence.ts)
       pressing: playing && state === "running" ? (evs.at(-1)?.kind === "click" ? "next" : evs.at(-1)?.kind === "submit" ? "submit" : null) : null }
     : (paneMode === "mine" || paneMode === "step") && f?.handoff_url ? { kind: "live", url: embedUrl(f.handoff_url) }
@@ -420,7 +439,7 @@ export function FilingLive({ app: appId, embedded }: { app: string; embedded?: b
       {pane && <OdeliaBrowser host={run.host} title={b(run.app.name)} mode={paneMode} page={panePage} sample={run.sample} doing={state === "running" ? doingOf(evs.at(-1), b) : undefined}
         ask={lastAsk ? b({ en: lastAsk.en, zh: lastAsk.zh }) : undefined} consentText={b(RECORDING_KINDS.find(k => k.kind === "screen")!.text)}
         owner={run.sample || !!cloud?.owner} busy={taking || (busy && !run.sample)}
-        onTake={canControl ? () => void takeIt() : undefined} onStop={stopNow} stopping={stopping}
+        onTake={canControl ? () => void takeIt() : undefined} onStop={stopNow} stopping={stopping} submitAt={submitAt}
         onHandBack={paneMode === "step" ? () => { if (f) void cloud?.resumeFiling(f.id); } : handBack}
         onAgree={() => void agree()} onDecline={() => setConsent(false)}
         onClose={() => { setPane(false); setConsent(false); }} />}

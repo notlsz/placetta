@@ -904,6 +904,11 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-stop:disabled { opacity: .5; cursor: default; }
 .obr-stop svg { width: 12px; height: 12px; }
 .obr.m-stopped .obr-st { color: #fff; }
+.obr-stop.wide { display: inline-flex; gap: 6px; width: auto; padding: 0 14px; border-radius: 999px; background: #fff; color: #15171C; font: 500 13.5px/1 var(--sans); }
+.obr-stop.wide:hover:not(:disabled) { background: #EEF0F3; }
+.obr-who.soon .obr-st { color: #fff; font-variant-numeric: tabular-nums; }
+.obr-who.soon .pill { background: rgba(255, 255, 255, .12); color: #fff; }
+.obr-who.soon .pill:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
 .obr-dots::after { content: "..."; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; animation: obr-dots 1.2s steps(4) infinite; }
 @keyframes obr-dots { from { width: 0; } to { width: 1.2em; } }
 /* yours: a paper pill, the ink button */
@@ -921,6 +926,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   .obr-who { gap: 6px; padding-left: 5px; }
   .obr-prog { display: none; }
   .obr-who:not(.you) b { display: none; }
+  .obr-who.soon .pill { display: none; }
 }
 .obr-st { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-size: 13px; color: var(--ink2); white-space: nowrap; }
 .obr-st i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: pulse 1.6s infinite; }

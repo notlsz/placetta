@@ -50,7 +50,9 @@ export function embedUrl(url: string): string {
 /** The same view on its own, with its own Done (the worker's view out of embed mode). */
 const tabUrl = (url: string) => { try { const u = new URL(url); u.searchParams.delete("embed"); return u.toString(); } catch { return url; } };
 
-export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner, busy, onTake, onHandBack, onAgree, onDecline, onClose, sample, doing, onStop, stopping }: {
+export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner, busy, onTake, onHandBack, onAgree, onDecline, onClose, sample, doing, onStop, stopping, submitAt }: {
+  /** The moment she presses Submit (ms), counted down in her pill: Stop or Take control before it keeps it from going in. */
+  submitAt?: number | null;
   /** Stop the filing from her pill (an owner's); nothing she hasn't submitted goes in. */
   onStop?: () => void; stopping?: boolean;
   host: string; title: string; mode: PaneMode; page: PanePage | null;
@@ -72,11 +74,26 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
   // her cursor leaves the page the moment it isn't hers, and when the pane closes
   useEffect(() => { if (mode !== "watch") rest(0); }, [mode]);
   useEffect(() => () => { rest(0); named(true); }, []);
+  // the countdown before Submit (Skydive's pause before a step that can't be undone)
+  const [now, setNow] = useState(() => Date.now());
+  const soonLeft = submitAt && mode === "watch" ? Math.max(0, Math.ceil((submitAt - now) / 1000)) : 0;
+  useEffect(() => {
+    if (!submitAt || mode !== "watch") return;
+    const t = window.setInterval(() => setNow(Date.now()), 200);
+    return () => clearInterval(t);
+  }, [submitAt, mode]);
+  // Esc while she works takes control, as in Muse (it doesn't close the window then)
+  useEffect(() => {
+    if (mode !== "watch" || !owner || !onTake) return;
+    const h = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.repeat) { e.preventDefault(); e.stopImmediatePropagation(); onTake(); } };
+    window.addEventListener("keydown", h, true);
+    return () => window.removeEventListener("keydown", h, true);
+  }, [mode, owner, onTake]);
   // how far down the page she is: the sample's fields filled of the page's fields
   const prog = page?.kind === "sample" && page.page && page.page.kind !== "done" && mode === "watch" && Number.isFinite(page.filled)
     ? L(`${Math.min(page.filled, page.page.rows.length)} of ${page.page.rows.length}`, `${Math.min(page.filled, page.page.rows.length)}/${page.page.rows.length}`) : "";
   const status: Record<PaneMode, string> = {
-    watch: doing || L("Working", "正在操作"),
+    watch: soonLeft > 0 ? L(`Submitting in ${soonLeft}`, `${soonLeft} 秒后提交`) : doing || L("Working", "正在操作"),
     asked: L("Odelia is finishing her step", "Odelia 正在完成当前这一步"),
     consent: L("Your OK first", "请先确认"),
     mine: L("You're in control", "您已接管"),
@@ -94,7 +111,8 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
     : mode === "asked" ? L("She stops at the end of the step she's on, then the page is yours.", "她会在完成当前这一步后停下，然后页面交给您。")
     : mode === "done" ? L("Nothing more to do on the agency's site.", "机构网站上已无需再做任何事。")
     : mode === "stopped" ? L("She stopped where she was. Ask her to file again when you're ready.", "她已在当前位置停下。准备好后可再让她提交。")
-    : L("She enters only what you approved. Click the page to take control.", "她只填写您批准的内容。点击页面即可接管。");
+    : soonLeft > 0 ? L("Checked against what you approved. Stop now and nothing is sent.", "已与您批准的内容核对。现在停止则不会发送任何内容。")
+    : L("She enters only what you approved. Click the page or press Esc to take control.", "她只填写您批准的内容。点击页面或按 Esc 即可接管。");
   return (
     <Modal label={L(`Odelia's browser, ${title}`, `Odelia 的浏览器：${title}`)} onClose={onClose} wide>
       <div className={"obr m-" + mode}>
@@ -105,12 +123,12 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
         <div className="obr-win" ref={win}>
           {/* her pill, on the window's top edge: who has the page, what she's doing, the one button */}
           {mode !== "consent" && (
-            <div className={"obr-who" + (mode === "mine" || mode === "step" ? " you" : "")} role="status" aria-live="polite">
+            <div className={"obr-who" + (mode === "mine" || mode === "step" ? " you" : "") + (soonLeft > 0 ? " soon" : "")} role="status" aria-live="polite">
               {mode !== "mine" && mode !== "step" && <><span className="obr-av" aria-hidden="true"><AgentBot size={22} busy={mode === "watch" || mode === "asked"} interactive={false} /></span><b>Odelia</b></>}
               <span className="obr-st">{status[mode]}{mode === "watch" && !doing && <i className="obr-dots" aria-hidden="true" />}</span>
-              {prog && <span className="obr-prog">{prog}</span>}
+              {prog && !soonLeft && <span className="obr-prog">{prog}</span>}
               {action}
-              {(mode === "watch" || mode === "asked") && owner && onStop && <button type="button" className="obr-stop" disabled={stopping} onClick={onStop} aria-label={L("Stop the filing", "停止提交")} title={L("Stop", "停止")}><I.stopSq /></button>}
+              {(mode === "watch" || mode === "asked") && owner && onStop && <button type="button" className={"obr-stop" + (soonLeft > 0 ? " wide" : "")} disabled={stopping} onClick={onStop} aria-label={L("Stop the filing", "停止提交")} title={L("Stop", "停止")}><I.stopSq />{soonLeft > 0 && <span>{L("Stop", "停止")}</span>}</button>}
             </div>
           )}
           <div className="obr-bar">
