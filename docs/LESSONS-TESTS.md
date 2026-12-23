@@ -776,3 +776,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-23: rebuilding the legal pages dropped a disclosure | Neither | read in the diff after `npm run legal`: a hand edit on site/ has no source to be compared with |
 | 2026-12-23: three doors past the paywall, and two ways into someone else's account | Suite | `npm run test:paid` (every paid function asks first), `npm run test:signin` (all three sign-ins to the paywall, and someone else's email) |
 | 2026-12-23: made-up forms found in a minute what hand-written ones hadn't | Suite | `worker/filer/test/gym.test.ts` (in the worker's `npm test`): 16 made-up forms and every pinned seed, filed exactly |
+| 2026-12-23: a restored backup would have come back without the account guard | Suite | CI "Backup and restore drill" (`scripts/restore-selftest.sh`): the database tests on the restored copy |

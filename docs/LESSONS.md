@@ -14485,3 +14485,11 @@ Rule: a change to how she reads or works a page runs a long session of the gym (
 before), not only the 16 forms in `npm test`. A form she fails is a defect in her or in the gym, found and fixed, and its
 seed is pinned. A box a person can't see is never filled.
 
+
+## 2026-12-23: a restored backup would have come back without the account guard
+What happened: CI's restore drill failed on the push that added public.provider_link_guard, and held the functions and
+migrations back while the site itself went live. The guard is a trigger on auth.identities; the off-site dump holds public
+only, so a restored database had the function and nothing calling it. The migration suite passed, since it never restores.
+The fix: scripts/restore-auth-triggers.sql, run by the drill and named in the runbook.
+Rule: anything a migration makes outside public goes in that file in the same commit, and such a migration is pushed only
+after `scripts/restore-selftest.sh` passes on a local Postgres, not after `scripts/test-db.sh` alone.
