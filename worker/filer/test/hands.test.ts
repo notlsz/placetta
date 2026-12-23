@@ -157,13 +157,13 @@ async function serve(c: Case): Promise<{ url: string; sent: Record<string, strin
   other = `http://localhost:${await up("localhost")}`;
   return { url: `http://127.0.0.1:${port}/`, sent };
 }
-async function work(c: Case) {
+async function work(c: Case, model: Model = new Eyes()) {
   const s = await serve(c);
   const f = { id: "h" + Math.abs([...c.name].reduce((a, x) => (a * 31 + x.charCodeAt(0)) | 0, 7)), workspace_id: "w", app_id: "llc", title: b("LLC"), status: "in_progress", channel: "portal", agent_state: "running", agent_log: [],
     handoff_url: null, submit_clicked_at: null, attempts: 1, confirmation_number: null,
     payload: { official: "test-llc", fields: Object.entries(V).filter(([l, v]) => (c.values ?? []).includes(l) || Object.values(c.want).includes(v) || !Object.keys(c.want).length && l === "Legal name").map(([l, v]) => ({ label: b(l), value: v })), attachments: [] } } as unknown as Filing;
   const store = new One(f);
-  const r = await new Worker({ store, model: new Eyes(), open: openBrowser, portalOf: () => "127.0.0.1", startUrl: () => s.url, dryRun: false, twoKey: 10, maxSteps: 30, maxMs: 60_000, holdMs: 200, pollMs: 50 }).run(store.f)
+  const r = await new Worker({ store, model, open: openBrowser, portalOf: () => "127.0.0.1", startUrl: () => s.url, dryRun: false, twoKey: 10, maxSteps: 30, maxMs: 60_000, holdMs: 200, pollMs: 50 }).run(store.f)
     .catch((e) => ({ kind: "threw", reason: String(e?.message ?? e).slice(0, 160) }));
   return { r, sent: s.sent, log: store.f.agent_log.map((e) => e.en) };
 }
@@ -198,4 +198,70 @@ test("\"Are you sure?\": yes only to a plain question about the press she made; 
   const many = Array.from({ length: 190 }, (_, i) => `Country ${i}`).concat("Vietnam");
   assert.ok(optionLine(many, [{ value: "Vietnam" }]).startsWith("Vietnam / "), "the approved answer leads a long list");
   assert.ok(!optionLine(many).includes("Vietnam /"));
+});
+
+// ---------------------------------------------------------------- her eyes, and a page in one step
+
+/** A page drawn on a canvas (a Flutter or a remote-desktop portal): nothing in it has a selector. */
+const drawnPage = (go: string) => `<h1>Apply</h1><canvas id="c" width="700" height="300"></canvas><form id="f" method="post" action="/send"><input type="hidden" name="legal" id="v"></form>
+  <script>const c=document.getElementById("c"),g=c.getContext("2d");let t="",on=false;const d=()=>{g.fillStyle="#fff";g.fillRect(0,0,700,300);g.fillStyle="#000";g.font="16px sans-serif";g.fillText("Legal name",20,40);g.strokeRect(20,50,300,34);g.fillText(t,28,73);g.fillStyle="#132A55";g.fillRect(20,120,140,36);g.fillStyle="#fff";g.fillText(${JSON.stringify(go)},34,143);};d();
+  c.onclick=e=>{const r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;on=x>20&&x<320&&y>50&&y<84;if(x>20&&x<160&&y>120&&y<156){document.getElementById("v").value=t;document.getElementById("f").submit();}};
+  document.onkeydown=e=>{if(on&&e.key.length===1){t+=e.key;d();}};</script>`;
+/** The stand-in with eyes: on a picture it answers with the places above; anything else as before. */
+class Sees extends Eyes {
+  sees = true; pictures = 0; whys: string[] = []; private n = 0; private off = { x: 0, y: 0 }; readonly go: string; readonly reads: string;
+  constructor(go: string, reads = go) { super(); this.go = go; this.reads = reads; }
+  async next(i: StepInput): Promise<ToolCall> {
+    if (!i.picture) return await super.next(i);
+    this.pictures++; this.calls++; this.whys.push(i.picture.why);
+    assert.ok(Buffer.from(i.picture.data, "base64").length > 1000);
+    this.off = { x: 8, y: 80 };
+    return ++this.n === 1 ? { name: "type_at", input: { x: 108, y: this.off.y + 66, says: "Legal name", value: V["Legal name"] } }
+      : this.n < 4 ? { name: "press_at", input: { x: 88, y: this.off.y + 138, says: this.go } } : { name: "need_person", input: { reason: "r", message: "m" } };
+  }
+  async readSpot() { return this.n === 1 ? { words: "Legal name", kind: "box" as const } : { words: this.reads, kind: "button" as const }; }
+}
+const canvasCase = (name: string, go: string): Case => ({ name, body: `<style>body{margin:8px}h1{margin:0;height:72px}canvas{display:block}</style>${drawnPage(go)}`, want: L });
+test("her eyes: a page drawn on a canvas, box and button, worked from a picture", { timeout: 90_000 }, async () => {
+  const m = new Sees("Continue");
+  const { sent, r, log } = await work(canvasCase("canvas", "Continue"), m);
+  assert.deepEqual(sent, [{ legal: V["Legal name"] }], `${JSON.stringify(r)}\n${log.slice(-6).join("\n")}`);
+  assert.deepEqual(m.whys, ["canvas", "canvas"], "a picture for the drawn page, none for the ordinary pages after it");
+});
+test("her eyes never send, and never press what a second look reads differently", { timeout: 90_000 }, async () => {
+  for (const [go, reads] of [["Submit", "Submit"], ["Continue", "Pay and submit"], ["Next", "Delete draft"]]) {
+    const { sent, log } = await work(canvasCase(`canvas ${go} ${reads}`, go), new Sees(go, reads));
+    assert.equal(sent.length, 0); assert.ok(!log.some((x) => x.startsWith("Pressed")), log.join("\n"));
+  }
+  const { needsEyes, showsPrivate, spotRefusal } = await import("../src/sight.ts");
+  const st = { url: "https://a.gov", title: "", headings: [], controls: [], buttons: [], links: [], text: "", frames: [], markers: [] };
+  assert.equal(needsEyes(st, { canvas: 0 }), "empty"); assert.equal(needsEyes({ ...st, buttons: [{ selector: "button:Next", text: "Next" }] }, { canvas: 0 }), null, "an ordinary page costs no picture");
+  assert.ok(showsPrivate({ ...st, text: "SSN 123-45-6789" }), "a page showing an SSN is never pictured");
+  assert.match(spotRefusal("Social Security Number", { words: "Social Security Number", kind: "box" }, true)!, /private/);
+  assert.match(spotRefusal("Next", null, false)!, /second time/);
+  assert.equal(spotRefusal("Next", { words: "Next", kind: "button" }, false), null);
+});
+
+/** Fills a page's boxes and names the button that goes on, all in one step. */
+class OneStep extends Eyes {
+  async next(i: StepInput): Promise<ToolCall> {
+    const items = i.state.controls.filter((c) => V[c.label] && !c.value && c.type !== "radio").map((c) => ({ selector: c.selector, value: V[c.label] }));
+    const go = i.state.buttons.find((x) => /continue|submit/i.test(x.text));
+    if (items.length && go) { this.calls++; return { name: "fill_page", input: { items, then: go.selector } }; }
+    return await super.next(i);
+  }
+}
+const two = `<p><label for="ln">Legal name</label><input id="ln" name="legal" required></p><p><label for="ow">Owner name</label><input id="ow" name="owner"></p>`;
+test("a page in one step: its boxes and Continue in one model call, and what sends is still its own", { timeout: 90_000 }, async () => {
+  const want = { legal: V["Legal name"], owner: V["Owner name"] };
+  const a = new Eyes(), b = new OneStep(), c: Case = { name: "one step", body: form(two), want };
+  assert.deepEqual((await work(c, a)).sent, [want]); assert.deepEqual((await work(c, b)).sent, [want]);
+  assert.ok(b.calls <= a.calls - 2, `${b.calls} calls against ${a.calls}`);
+  const sends = await work({ name: "then sends", body: form(two, `<button type="submit">Submit application</button>`), want }, new (class extends OneStep { override async next(i: StepInput) { const r = this.calls ? { name: "need_person", input: { reason: "r", message: "m" } } : await super.next(i); return r; } })());
+  assert.equal(sends.sent.length, 0); assert.ok(!sends.log.some((x) => x.startsWith("Pressed")), "a batch never presses Submit");
+});
+test("a page in one step: a question that only appears because of an answer is answered before going on", { timeout: 90_000 }, async () => {
+  const want = { legal: V["Legal name"], country: V["Country of origin"] };
+  const body = form(`<p><label for="ln">Legal name</label><input id="ln" name="legal"></p><p id="more" hidden><label for="co">Country of origin</label><input id="co" name="country"></p><script>document.getElementById("ln").oninput=()=>{document.getElementById("more").hidden=false}</script>`);
+  assert.deepEqual((await work({ name: "appears", body, want }, new OneStep())).sent, [want]);
 });

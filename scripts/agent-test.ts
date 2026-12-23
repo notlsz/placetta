@@ -5773,7 +5773,10 @@ console.log("\n# What the app's page loads from the site is served wherever the 
   const served = besideApp(".");
   const asked = [...readFileSync("index.html", "utf8").matchAll(/<script[^>]*\bsrc="\/([^"/?#]+)"|<link[^>]*\bhref="\/([^"/?#]+)/g)].map(m => m[1] ?? m[2]).filter(n => existsSync("site/" + n));
   ok(asked.length > 0 && asked.every(n => served.includes(n)), "every file of the site the app's page loads is in the one list", asked.filter(n => !served.includes(n)));
-  ok(["track.js", "locale.js", "hant.js", "fonts", "vendor", "i18n"].every(n => served.includes(n)), "the list holds track.js, locale.js, hant.js and their folders", served);
+  // site/i18n is built (scripts/i18n-catalog.mjs), not committed: it is in the list wherever it exists, and CI's fresh
+  // checkout has none when this runs (2026-12-23: this line asked for it and failed there, having passed on a built tree)
+  ok(["track.js", "locale.js", "hant.js", "fonts", "vendor"].every(n => served.includes(n)), "the list holds track.js, locale.js, hant.js and their folders", served);
+  ok(served.includes("i18n") === existsSync("site/i18n"), "and locale.js's catalog folder whenever it has been built");
   for (const f of ["scripts/qa-walk.mjs", "vite.config.ts"]) {
     const src = readFileSync(f, "utf8");
     ok(/besideApp\(/.test(src) && !/\["fonts", "hant\.js"/.test(src) && !/path !== "\/hant\.js"/.test(src), `${f} serves that list, not one of its own`);
