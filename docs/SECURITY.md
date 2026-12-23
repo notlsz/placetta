@@ -17,6 +17,9 @@ Server-only modules hold Odelia's instructions, her tool definitions, the filing
 - `src/filingPlaybooks/`, `src/sellerTemplates.ts`, `src/openingScript.ts`, `src/server/`, `src/localAgent.ts`
 - everything in `supabase/functions/` except the shared parsers listed in `vite.config.ts`
 
+One exception in `supabase/functions/`: `_shared/web/link.ts` (a link that opens a page at a sentence), which the plan's
+"Read it on" uses. It is on the list in `vite.config.ts`; nothing else under `_shared/web/` is.
+
 They are bundled into the server (`npm run build:agent` → `agent-run`, the monitor, the MCP server). The app may import
 **types** from them (`import type`), never values. What the app needs at runtime lives in browser-safe modules such as
 `src/agentCore.ts` (the model loop over Placetta's server, reading one upload).
@@ -29,6 +32,13 @@ read-only queries for a city's lead picture and its license, made only when that
 city's name and nothing of the business or the person) and `img-src https://thumb.wikimedia.org
 https://upload.wikimedia.org` (the picture itself). `npm run test:map` checks both are there. Anything new goes the same
 way: the narrowest host, a line here, and a check.
+
+## What Odelia's server reaches
+
+`browse` and `research` open public pages chosen by a model or a person, so an address is never trusted: only https and
+http on a web port, looked up before the request and again on each redirect, refused when it is private
+(`_shared/public_host.ts`), a size limit, and no cookie or header of anyone's. No customer's name, file or answer is in a
+request `research` makes: it has no workspace at all. How she behaves on a page is in [ODELIA-WEB.md](ODELIA-WEB.md).
 
 ## The guards
 

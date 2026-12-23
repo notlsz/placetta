@@ -61,8 +61,14 @@ const open = async (w, h, lang = "en", opt = {}) => {
   p.on("response", (r) => { if (r.status() >= 400) p.missing.push(new URL(r.url()).pathname); });
   await p.route("**/rest/v1/plan_requests", (r) => { p.posts.push(JSON.parse(r.request().postData())); r.fulfill({ status: 201, body: "" }); });
   // the visa function (supabase/functions/visa): a checkout opens the thank-you page; a receipt is the order just paid
+  // what a country's government says, for a place with no checked route (world_says): Haiti has a sentence, the rest don't
+  p.says = [];
+  await p.route("**/rest/v1/rpc/world_says", (r) => { const cc = JSON.parse(r.request().postData() || "{}").p_cc; p.says.push(cc);
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(cc !== "HT" ? [] : [
+      { cc, topic: "work", say_en: "Working more than 90 days needs a work permit.", say_zh: "工作超过 90 天须办理工作许可。", quote: "x", url: "https://cfihaiti.com/x", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" },
+      { cc, topic: "visit", say_en: "Tourists can stay up to 90 days.", say_zh: "游客最长可停留 90 天。", quote: "Tourists can stay in Haiti for up to 90 days <b>.", url: "https://cfihaiti.com/visa-permits", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" }]) }); });
   p.visa = [];
-  await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
+  await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.findLast((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "express" ? { ok: true, express: false } : body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: ((VISA_JSON.places.find((x) => x.code === o.to)?.routes.find((x) => x.id === o.route)?.price || [49, 89])[o.tier === "express" ? 1 : 0]) * 100, due: "2026-12-21", status: "paid" } }
       // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
@@ -92,6 +98,12 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(await p.locator(p.art + " [data-out] input[name=email]").isVisible(), "the answer asks for one thing: an email");
   const q = await p.evaluate((a) => { const e = document.querySelector(a + " .vz-q"); return { t: e.innerText.slice(0, 12), tr: e.getAttribute("translate"), nh: e.hasAttribute("data-no-hant"), cite: e.getAttribute("cite") }; }, p.art);
   ok(q.tr === "no" && q.nh && /^https:\/\/www\.moj\.go\.jp/.test(q.cite), "the government's sentence is kept word for word (never translated or converted)", JSON.stringify(q));
+  // a place with no checked route: that government's own words where Placetta has read them, and nothing made up elsewhere
+  await p.selectOption(p.art + " [data-to]", "HT"); await p.waitForTimeout(500);
+  const ht = await p.evaluate((a) => ({ say: [...document.querySelectorAll(a + " .vz-say")].map((e) => e.innerText), q: document.querySelector(a + " .vz-q")?.innerText, href: document.querySelector(a + " .vz-src a")?.href, b: document.querySelectorAll(a + " .vz-q b").length }), p.art);
+  ok(ht.say.join("|") === "Tourists can stay up to 90 days." && /up to 90 days <b>/.test(ht.q) && ht.b === 0 && ht.href === "https://cfihaiti.com/visa-permits", "a place with no checked route shows its government's own sentence and links the page", JSON.stringify(ht));
+  await p.selectOption(p.art + " [data-to]", "GA"); await p.waitForTimeout(400);
+  ok(!(await p.locator(p.art + " .vz-say, " + p.art + " .vz-q").count()) && p.says.filter((c) => c === "HT").length === 1, "one nobody has read about claims nothing, and each place is asked about once", p.says.join());
   // the pictures further down
   await p.click(p.art + ' .vz-places [data-pick="EG"]'); await p.waitForTimeout(900);
   const r = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]").getBoundingClientRect(); return { top: o.top, bottom: o.bottom, h: innerHeight, name: document.querySelector(a + " .vz-name").innerText }; }, p.art);
@@ -132,6 +144,17 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(mine.length === 0, "every file the page asks for is there (but the host's own)", [...new Set(p.missing)].join(" "));
   await p.context().close();
 }
+{ // 1a. Stripe's page is made while the traveller reads: one order per choice, only once the button is on the screen, and
+  // the press opens that one instead of asking for another (site/visas.js ready())
+  const p = await open(1280, 800, "en", { q: "?to=ke&from=us" }), co = () => p.visa.filter((x) => x.action === "checkout");
+  await p.locator(p.art + " [data-out] .vz-pay").scrollIntoViewIfNeeded(); await p.waitForTimeout(1100);
+  ok(co().length === 1 && co()[0].tier === "standard", "the order is made ready once the button has been on the screen a moment", JSON.stringify(co()));
+  await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.click(p.art + " [data-out] .vz-tier:nth-child(1)"); await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.waitForTimeout(1000);
+  ok(co().length === 2 && co()[1].tier === "express", "changing the speed back and forth makes one more, for the choice that stood", JSON.stringify(co().map((x) => x.tier)));
+  const t0 = Date.now(); await Promise.all([p.waitForURL(/visas-thanks/, { timeout: 8000 }), p.click(p.art + " [data-out] .vz-pay")]);
+  ok(p.visa.filter((x) => x.action === "checkout").length === 2, "the press opens the one already made", String(Date.now() - t0));
+  await p.context().close();
+}
 { // 1b. paying: one press and nothing typed; Express changes the day and the amount; the thank-you page reads the order back
   const p = await open(1280, 800, "en", { q: "?to=ke&from=us" });
   await p.selectOption(p.art + " [data-from]", ""); await p.waitForTimeout(200);
@@ -146,7 +169,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.waitForTimeout(150);
   ok((await txt(p, "[data-p-due]")) === "$49" && (await txt(p, ".vz-pay")) === "Pay $49" && (await txt(p, ".vz-get b")) !== before, "choosing Express changes the total, the button and the day it is ready", await txt(p, ".vz-get b"));
   await Promise.all([p.waitForURL(/visas-thanks/, { timeout: 8000 }), p.click(p.art + " [data-out] .vz-pay")]);
-  const c = p.visa.find((x) => x.action === "checkout") || {};
+  const c = p.visa.findLast((x) => x.action === "checkout") || {};
   ok(c.to === "KE" && c.route === "ke-eta" && c.from === "US" && c.tier === "express" && Object.keys(c).sort().join() === "action,from,lang,route,tier,to", "one press sends the order: the trip, the route and the speed; no price, no email, no passport number", JSON.stringify(c));
   await p.waitForTimeout(1500); p.art = 'article[data-block="en"]';
   const t = await p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent); return r && { ref: r.querySelector("[data-ref]").textContent, trip: r.querySelector("[data-from]").textContent + " to " + r.querySelector("[data-to]").textContent, what: r.querySelector("[data-what]").textContent + ", " + r.querySelector("[data-tier]").textContent, paid: r.querySelector("[data-paid]").textContent, robots: document.querySelector('meta[name="robots"]').content }; });
@@ -245,7 +268,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(!(await pb()).on, "and it steps aside when the form's own button is on screen");
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(600);
   await Promise.all([p.waitForURL(/visas-thanks/, { timeout: 8000 }), p.click(p.art + " [data-bar-pay]")]);
-  const bc = p.visa.find((x) => x.action === "checkout") || {};
+  const bc = p.visa.findLast((x) => x.action === "checkout") || {};
   ok(bc.to === "KE" && bc.tier === "standard", "one press on the bar opens payment for that trip", JSON.stringify(bc));
   await p.goto(BASE + "/visas.html"); await p.waitForTimeout(500);
   const small = await p.evaluate((a) => [...document.querySelectorAll(a + " :is(a.gv-btn,button,select,input,summary)")].filter((e) => e.offsetParent).map((e) => ({ e, r: e.getBoundingClientRect() })).filter((x) => x.r.height < 36 && !x.e.closest(".vz-seg")).map((x) => (x.e.className || x.e.tagName) + ":" + Math.round(x.r.height)), p.art);

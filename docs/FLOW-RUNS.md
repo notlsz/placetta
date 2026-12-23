@@ -387,6 +387,23 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (12:48 UTC): tonight's walk would have gone red on Home's new snow; the walk's server
+  serves it now. Nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue; the sweep and
+  its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main (74035f65). 4 of 14
+  schedules late (the heartbeat 6 h, the jurisdiction watch 3.4 h, the log export 6.6 h, the sentinel 6.2 h); the
+  watch's two checks were run here. "Nightly flow walk failing" (#281) is still open and tonight's walk had not
+  started, so its browser stage was walked here on CI's Chromium (141.0.7390.37) against the newest commit: 18
+  findings, all one cause. Home adds the website's snow in season since this morning (src/Snow.tsx makes a script
+  tag for /snow.js, which draws /img/snow/); production serves both, the walk's own server and the dev server did
+  not, and every flow that opens Home at 1280 counted the 404. The one list of what is served beside the app
+  (`scripts/beside-app.mjs`) read the page's tags and four names kept by hand; it now reads the app's code too
+  (every root path given a script) and the folders those scripts name, and the dev server serves their pictures
+  (`npm run test:agent` holds it; a lesson with its row). Walked again: the 18 are gone. One finding in that second
+  walk, "a sweep down Settings opened 0 categories" (English, 1280), did not recur: Settings walked alone, English
+  and Chinese, has none, and the first walk had none; this machine is slower than the step's 220 ms allows with
+  four browsers at once. If the nightly walk reports it, the wait is the thing to look at. The walk: every Step 1
+  suite, `test:registry` and `test:accuracy` passed. No re-read this run: the last one finished four hours earlier,
+  on the same day by the reader's clock. Not widened: today's widening was done.
 - 2026-12-23, the fixing task (08:48 UTC): Maryland's LLC form is the agency's new revision; CI was red on main and
   another session fixed it first. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check
   held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself, 6.2

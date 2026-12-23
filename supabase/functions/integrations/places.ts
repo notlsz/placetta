@@ -4,17 +4,27 @@
 //   Google Business Profile  every location the sign-in manages, with its storefront address, phone and regular hours
 //                            GET https://mybusinessbusinessinformation.googleapis.com/v1/accounts/-/locations?readMask=...
 //                            (https://developers.google.com/my-business/content/location-data)
+//                            and its openInfo: OpenInfo.status is OpenForBusiness, "CLOSED_PERMANENTLY: Indicates that
+//                            the location has been permanently closed." (CLOSED_TEMPORARILY: "temporarily closed", still
+//                            a store), read 2026-12-23 on .../reference/businessinformation/rest/v1/accounts.locations
 //                            and each location's own attributes: GET .../v1/locations/{locationId}/attributes, whose
 //                            "attributes/has_live_music" (valueType BOOL, displayName "Live music") says the place has
 //                            live music; read 2026-12-18 on developers.google.cn/my-business/content/attributes
 //   Clover                   the merchant and its address: GET /v3/merchants/{mId}?expand=address
 //                            (https://docs.clover.com/dev/reference/merchants)
 //   Shopify                  the store's locations through the GraphQL Admin API, the token in X-Shopify-Access-Token
+//                            (isActive: "Whether the location is active. A deactivated location can be activated",
+//                            read 2026-12-23 on shopify.dev/docs/api/admin-graphql/2026-07/objects/Location)
 //                            (https://shopify.dev/docs/api/admin-graphql; REST's /locations.json is legacy since 2024-10)
 //   Square                   ListLocations, already used for sales (pos.ts), with each location's business_hours:
 //                            periods of day_of_week (DayOfWeek: SUN, MON, TUE, WED, THU, FRI, SAT), start_local_time
 //                            and end_local_time ("partial-time RFC 3339 format", "8:30:00", "21:00:00"), read
-//                            2026-12-13 on developer.squareup.com (objects/BusinessHoursPeriod, docs/locations-api)
+//                            2026-12-13 on developer.squareup.com (objects/BusinessHoursPeriod, docs/locations-api);
+//                            its status (LocationStatus: ACTIVE "A location that is active for business.", INACTIVE "A
+//                            location that is not active for business.", read 2026-12-23 on enums/LocationStatus)
+// A location an app marks closed (Square's INACTIVE, Shopify's isActive false, Google's CLOSED_PERMANENTLY) is never one
+// of the places: it goes into the `closed` list the caller passes, so a store Placetta tracks there can be raised on its
+// page (src/placesClosed.ts, docs/AUTONOMY.md item 98), and it is never offered as a store to add.
 //   Toast                    each connected restaurant's RestaurantInfo: GET /restaurants/v1/restaurants/{guid}, its
 //                            location (address1, address2, city, stateCode or administrativeArea, zipCode, country,
 //                            phone) and schedules (weekSchedule names a day schedule for each day, null when closed;
@@ -39,6 +49,8 @@ export type Place = {
    *  city's entertainment permit in that store's plan (src/plan/showsStep.ts). Absent when it says nothing or false. */
   live_music?: true;
 };
+/** Where the readers put a location the app marks closed. */
+export type Closed = Place[];
 
 export type CompanyProfile = {
   source: "Xero";
@@ -73,8 +85,11 @@ type GbpLocation = {
   storefrontAddress?: { addressLines?: string[]; locality?: string; administrativeArea?: string; postalCode?: string; regionCode?: string };
   phoneNumbers?: { primaryPhone?: string };
   regularHours?: { periods?: { openDay?: string; closeDay?: string; openTime?: unknown; closeTime?: unknown }[] };
+  openInfo?: { status?: string };
 };
-export const GBP_READ_MASK = "name,title,storefrontAddress,phoneNumbers,regularHours";
+export const GBP_READ_MASK = "name,title,storefrontAddress,phoneNumbers,regularHours,openInfo";
+/** Google says the place closed for good ("CLOSED_PERMANENTLY"); a temporary closure is still a store. */
+export const gbpClosed = (l: GbpLocation): boolean => s(l.openInfo?.status) === "CLOSED_PERMANENTLY";
 
 /** A time as the API gives it: "09:00", or {hours, minutes} (a missing part is 0). */
 const hhmm = (t: unknown): string => {
@@ -109,8 +124,8 @@ export const GBP_ATTR_READS = 25;
 
 /** Every location the sign-in manages ("-" includes those managed through a group), paged, at most MAX, with live music
  *  marked on the first GBP_ATTR_READS from each one's attributes. A failed attributes read leaves that place unmarked. */
-export async function gbpPlaces(call: Call, maxPages = 3): Promise<Place[]> {
-  const out = await gbpLocations(call, maxPages);
+export async function gbpPlaces(call: Call, maxPages = 3, closed: Closed = []): Promise<Place[]> {
+  const out = await gbpLocations(call, maxPages, closed);
   for (const p of out.slice(0, GBP_ATTR_READS)) {
     if (!/^locations\/[\w-]+$/.test(p.id)) continue;
     try {
@@ -121,13 +136,13 @@ export async function gbpPlaces(call: Call, maxPages = 3): Promise<Place[]> {
   return out;
 }
 
-async function gbpLocations(call: Call, maxPages: number): Promise<Place[]> {
+async function gbpLocations(call: Call, maxPages: number, closed: Closed): Promise<Place[]> {
   const out: Place[] = [];
   let token = "";
   for (let page = 0; page < maxPages; page++) {
     const q = new URLSearchParams({ readMask: GBP_READ_MASK, pageSize: "100", ...(token ? { pageToken: token } : {}) });
     const j = await getJson<{ locations?: GbpLocation[]; nextPageToken?: string }>(call, `https://mybusinessbusinessinformation.googleapis.com/v1/accounts/-/locations?${q}`, "Google Business Profile");
-    for (const l of j.locations ?? []) { const p = gbpPlace(l); if (p) out.push(p); }
+    for (const l of j.locations ?? []) { const p = gbpPlace(l); if (p && gbpClosed(l)) { if (closed.length < MAX) closed.push(p); } else if (p) out.push(p); }
     token = s(j.nextPageToken);
     if (!token || out.length >= MAX) break;
   }
@@ -154,7 +169,7 @@ export const SHOPIFY_LOCATIONS = `query Locations($after: String) { locations(fi
 type ShopifyReply = { data?: { locations?: { nodes?: ShopifyLocation[]; pageInfo?: { hasNextPage?: boolean; endCursor?: string } } }; errors?: unknown[] };
 type ShopifyLocation = { id?: string; name?: string; isActive?: boolean; address?: { address1?: string; address2?: string; city?: string; provinceCode?: string; zip?: string; countryCode?: string; phone?: string } };
 
-export async function shopifyPlaces(call: Call, shop: string, version: string, maxPages = 2): Promise<Place[]> {
+export async function shopifyPlaces(call: Call, shop: string, version: string, maxPages = 2, closed: Closed = []): Promise<Place[]> {
   const out: Place[] = [];
   let after: string | null = null;
   for (let page = 0; page < maxPages; page++) {
@@ -163,10 +178,11 @@ export async function shopifyPlaces(call: Call, shop: string, version: string, m
     if (Array.isArray(j.errors) && j.errors.length) throw new PosError(400, "graphql", "Shopify didn't return the locations. Reconnect Shopify in Settings.", "Shopify 没有返回门店。请在设置中重新连接 Shopify。");
     for (const l of j.data?.locations?.nodes ?? []) {
       const a = l.address;
-      if (l.isActive === false || !a || !s(a.city)) continue;
-      out.push({ source: "Shopify", id: s(l.id), name: s(l.name),
+      if (!a || !s(a.city)) continue;
+      const p: Place = { source: "Shopify", id: s(l.id), name: s(l.name),
         address: { line1: s(a.address1), ...(s(a.address2) ? { line2: s(a.address2) } : {}), city: s(a.city), state: s(a.provinceCode), zip: s(a.zip), country: s(a.countryCode) },
-        ...(s(a.phone) ? { phone: s(a.phone) } : {}) });
+        ...(s(a.phone) ? { phone: s(a.phone) } : {}) };
+      if (l.isActive === false) { if (closed.length < MAX) closed.push(p); } else out.push(p);
     }
     const info: { hasNextPage?: boolean; endCursor?: string } | undefined = j.data?.locations?.pageInfo;
     if (!info?.hasNextPage || !info.endCursor || out.length >= MAX) break;
@@ -195,13 +211,16 @@ export function squareHours(bh: SqLoc["business_hours"]): string[] {
     .filter((h, i, all) => all.indexOf(h) === i);
 }
 
-export async function squarePlaces(call: Call, base: string, version: string): Promise<Place[]> {
+export async function squarePlaces(call: Call, base: string, version: string, closed: Closed = []): Promise<Place[]> {
   const j = await getJson<{ locations?: SqLoc[] }>(call, `${base}/v2/locations`, "Square", { headers: { "Square-Version": version } });
-  return (j.locations ?? []).filter((l) => l.status !== "INACTIVE" && s(l.address?.locality)).slice(0, MAX).map((l) => ({
+  const place = (l: SqLoc): Place => ({
     source: "Square" as const, id: s(l.id), name: s(l.name),
     address: { line1: s(l.address?.address_line_1), ...(s(l.address?.address_line_2) ? { line2: s(l.address?.address_line_2) } : {}), city: s(l.address?.locality), state: s(l.address?.administrative_district_level_1), zip: s(l.address?.postal_code), country: s(l.address?.country) },
     ...(s(l.phone_number) ? { phone: s(l.phone_number) } : {}),
-    ...(() => { const hours = squareHours(l.business_hours); return hours.length ? { hours } : {}; })() }));
+    ...(() => { const hours = squareHours(l.business_hours); return hours.length ? { hours } : {}; })() });
+  const all = (j.locations ?? []).filter((l) => s(l.address?.locality));
+  closed.push(...all.filter((l) => l.status === "INACTIVE").slice(0, Math.max(0, MAX - closed.length)).map(place));
+  return all.filter((l) => l.status !== "INACTIVE").slice(0, MAX).map(place);
 }
 
 /* ------------------------------------------------------------------ Toast */

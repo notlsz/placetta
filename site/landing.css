@@ -4314,7 +4314,7 @@ body:has(.hero.l10) .ctas .starter button{border-radius:14px!important}
 .mn-chips button:focus-visible,.mn-alt:focus-visible,.rd-c:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mn-plan .sp-rn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn-fee{font-size:13.5px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
-.mn-more{margin:8px 10px 0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.mn-more{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 .mn-hint{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
 .mn-plan .sp-proj strong{white-space:nowrap}
 .mn-f{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.16),0 2px 8px -2px rgba(15,27,51,.08);transition:box-shadow .15s}
@@ -4489,6 +4489,7 @@ html.hv body .sh .sub,html.hv body .sub{color:var(--ink2)}
 
 /* ---- header: a plain bar. On the video it is clear with white words; past the hero it is the page's own colour ---- */
 html.hv body .hwrap{top:0!important;padding:0!important;background:none;pointer-events:auto;transition:background-color .25s}
+html.hv body .hwrap:has(.hdr.past){background:rgba(18,16,14,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.hv body .hwrap:has(.hdr.light){background:rgba(250,250,249,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.hv body .hwrap #hdr.hdr{width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px var(--hv-pad)!important;gap:36px!important;border:0!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;min-height:0!important}
 html.hv body #hdr .logo{margin-left:0!important}
@@ -5154,3 +5155,133 @@ html body #hdr nav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offse
    two from 1024px, the subgrid's rows doubled for the second row */
 @media (min-width:1024px) and (max-width:1199px){#ptG{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
 @media (min-width:1200px){#ptG{grid-template-columns:repeat(4,minmax(0,1fr))}#ptG .pt97c{padding:36px 30px 30px}#ptG .pt97c h3{font-size:30px}html[lang^="zh"] #ptG .pt97c h3{font-size:27px}}
+
+/* the snow's switch (site/snow.js), on the hero's first line, at the right margin: a plain snowflake, 44px to press */
+.snow-b{position:absolute;z-index:5;top:116px;right:28px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;opacity:.82;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .5s cubic-bezier(.2,.7,.3,1)}
+.snow-b:hover{opacity:1;transform:rotate(60deg)}
+.snow-b[aria-pressed="false"]{opacity:.5}
+.snow-b:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:12px}
+@media (max-width:1023px){.snow-b{right:20px}}
+@media (max-width:767px){.snow-b{right:8px}}
+@media (prefers-reduced-motion:reduce){.snow-b{transition:none}.snow-b:hover{transform:none}}
+
+/* ======================= tea house (land21, Dec 23) =======================
+   The sample plan drawn as the shop it opens (scripts/tea-house.mjs; the scene's logic is in landing.js). One solid
+   celadon field; the words on the left, the shop on the right, and the path of eight stones that leads to its door along
+   the bottom. A part of the drawing is a line until its permit is approved (.on), then it is the thing itself. */
+html.hv body #how.sps #spCard.tea{--field:#C9DCD3;--ground:#B4CFC3;--line:#6F958A;--tink:#14211D;--tsoft:rgba(20,33,29,.74);container:tea/inline-size;overflow:hidden;background:var(--field)!important;box-shadow:none!important;color:var(--tink)}
+html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;box-shadow:rgba(0,0,0,.6) 0 30px 70px -34px!important}
+.teas{position:relative;display:block}
+#thApp p{margin:0;color:inherit}
+#thApp .tea-id{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
+.tea-id .sp-logo{flex:none;width:40px;height:40px;margin:0;border-radius:11px}
+#thApp .tea-id b,#thApp .tea-id small{display:block}
+#thApp .tea-id b{color:var(--tink);font:600 16px/1.3 var(--sans);letter-spacing:-.01em}
+#thApp .tea-id small{font-weight:400;font-size:13.5px;line-height:1.4;color:var(--tsoft)}
+#thApp .tea-t{padding:22px 16px 0}
+#thApp .tea-ask{display:inline-block;max-width:270px;padding:11px 16px;border-radius:20px 20px 20px 6px;background:#fff;font-size:15.5px;line-height:1.4}
+.tea-say{min-height:152px;margin-top:20px}
+#thApp .tea-h{font-family:Newsreader,"Newsreader Georgia",Georgia,serif;font-size:34px;line-height:1.06;font-weight:300;letter-spacing:-.02em;text-wrap:balance}
+#thApp .tea-p{margin-top:10px;font-size:16px;line-height:1.45;color:var(--tsoft);white-space:pre-line;text-wrap:pretty}
+:lang(zh) #thApp .tea-h{font-size:29px;line-height:1.28;letter-spacing:0}
+:lang(zh) .tea-say{min-height:112px}
+.tea-scene{position:relative;margin:2px -5% 0}
+.tea-art{display:block;width:100%;height:auto;overflow:visible}
+.tea-art .hill{fill:var(--ground)}
+.tea-art .pt :is(rect,path,circle,ellipse,use){fill:transparent;stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transition:fill .55s,stroke .55s,stroke-width .3s,opacity .5s}
+.tea-art .pt :is(.d,.d *){stroke:transparent}
+.tea-art .pt.on :is(rect,path,circle,ellipse){fill:var(--c);stroke:transparent}
+.tea-art .pt.on .s{fill:none;stroke:var(--c);stroke-width:2}
+.tea-art .pt.on .w3{stroke-width:3}.tea-art .pt.on .w4{stroke-width:4}.tea-art .pt.on .w5{stroke-width:5}.tea-art .pt.on .w7{stroke-width:8}
+/* what stands inside waits behind the doors, and the street's own life isn't on anyone's plan: both come with the last permit */
+.tea-art .in,.tea-art .p7{opacity:0;transition:opacity .6s}
+.tea-art .pt:not(.on) .leaf .s{stroke-opacity:.5}
+.open .tea-art .in,.tea-art .p7.on{opacity:1}
+.tea-art .leaf{transition:transform 1.1s cubic-bezier(.6,0,.2,1) .15s}
+.open .tea-art .leaf.l{transform:translateX(-88px)}.open .tea-art .leaf.r{transform:translateX(88px)}
+.tea-art .pt .glow{fill:#FFD98C;stroke:transparent;opacity:0}
+.tea-art .pt.on .glow{fill:#FFD98C;opacity:.4}
+.tea-art .sign,.tea-art .lan{transform-box:fill-box;transform-origin:50% 0}
+.tea-art .steam path{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ .tea-art .p6.on .sign{animation:thSwing 1s cubic-bezier(.3,.7,.3,1)}
+ .tea-art .p5.on .lan{animation:thSwing 1.4s cubic-bezier(.3,.7,.3,1)}
+ .tea-art .p3.on .steam path{animation:thSteam 2.6s ease-in-out calc(var(--i)*.9s) infinite}
+}
+@keyframes thSwing{0%{transform:rotate(-4deg)}35%{transform:rotate(3deg)}65%{transform:rotate(-1.6deg)}100%{transform:none}}
+@keyframes thSteam{0%{opacity:0;transform:translateY(5px)}40%{opacity:.95}100%{opacity:0;transform:translateY(-9px)}}
+/* the path: eight stones, each its permit's day */
+.tea-path{position:relative;display:grid;grid-template-columns:repeat(8,1fr);margin:0;padding:18px 8px 16px;list-style:none;background:var(--ground)}
+.tea-path li{margin:0;min-width:0}
+.tea-path button{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--tsoft);font:inherit;cursor:pointer}
+.tea-path i{display:block;width:28px;height:10px;margin:0 auto;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .4s,box-shadow .4s}
+.tea-path .on i{background:#F4F1E8;box-shadow:0 3px 0 #C3C2B8}
+.tea-path small{display:none}
+.tea-path button:focus-visible{outline:2px solid var(--tink);outline-offset:-2px;border-radius:10px}
+/* Odelia, on the stone of the last permit approved; at the end she is at the door */
+.tea-od{position:absolute;z-index:2;bottom:43px;left:calc(8px + (100% - 16px)*(var(--at,0) - .5)/8);width:44px;height:44px;margin-left:-22px;pointer-events:none;transition:left .62s cubic-bezier(.35,0,.3,1),bottom .62s cubic-bezier(.35,0,.3,1),opacity .3s}
+.tea-od svg{display:block;width:100%;height:100%;overflow:visible}
+.teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(8px + (100% - 16px)*.0625)}
+.teas.open .tea-od{left:50%;bottom:98px;transform:scale(.82)}
+.tea-od{transform-origin:50% 100%}
+#how #spCard.tea .sp-ctl button{color:var(--tink)}
+#how #spCard.tea .sp-ctl button:hover{background:rgba(20,33,29,.08)}
+/* a tablet: room for the question on one line and for the days under the stones */
+@container tea (min-width:520px){
+ #thApp .tea-id{padding:22px 24px 0}#thApp .tea-t{padding:26px 24px 0}
+ #thApp .tea-ask{max-width:none;font-size:16px}
+ .tea-say{min-height:112px}
+ #thApp .tea-h{font-size:42px}
+ .tea-path{padding:20px 16px 20px}
+ .tea-path i{width:46px;height:15px}
+ .tea-path .on i{box-shadow:0 4px 0 #C3C2B8}
+ .tea-path small{display:block;margin-top:13px;font-size:13px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .tea-path .on small{color:var(--tink)}
+ .tea-od{bottom:69px;left:calc(16px + (100% - 32px)*(var(--at,0) - .5)/8);width:58px;height:58px;margin-left:-29px}
+ .teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(16px + (100% - 32px)*.0625)}
+ .teas.open .tea-od{bottom:118px}
+}
+@container tea (min-width:760px){
+ .teas{height:clamp(540px,53cqw,636px)}
+ #thApp .tea-id{padding:28px 32px 0}
+ #thApp .tea-t{position:relative;z-index:1;width:38cqw;padding:clamp(28px,5cqw,64px) 0 0 32px}
+ #thApp .tea-ask{white-space:nowrap}
+ .tea-say{min-height:0;margin-top:34px}
+ #thApp .tea-h{font-size:clamp(38px,4.4cqw,54px);line-height:1.02}
+ #thApp .tea-p{max-width:430px;margin-top:14px;font-size:17px}
+ :lang(zh) #thApp .tea-h{font-size:clamp(32px,3.6cqw,43px);line-height:1.22}
+ #thApp .tea-scene{position:absolute;right:-1.5cqw;bottom:90px;width:64cqw;margin:0}
+ /* the path ends at the shop's steps: 36.9% of the drawing's width in from its left */
+ .tea-path{position:absolute;left:0;right:0;bottom:0;height:92px;padding:16px calc(39.6cqw) 0 20px}
+ .tea-od{bottom:70px;left:calc(20px + (100% - 20px - 39.6cqw)*(var(--at,0) - .5)/8);width:58px;height:58px;margin-left:-29px}
+ .teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(20px + (100% - 20px - 39.6cqw)*.0625);opacity:1}
+ .teas.open .tea-od{left:calc(100% + 1.5cqw - 64cqw + 32cqw);bottom:122px}
+}
+/* the window is the page's own width now: the shop needs the room */
+@media (min-width:1000px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{width:auto;max-width:none;margin:0!important;border-radius:24px}html.hv body #how.sps #spCard.tea.mine{max-width:1000px;margin:0 auto!important}}
+@media (max-width:999px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{max-width:none;border-radius:20px}}
+
+/* ======================= product pictures (land22, Dec 23) =======================
+   The four screens were whole windows shrunk into a grey box, their words 8 px tall. Now each is the part its sentence is
+   about, at the size it has in the app, on one solid color (scripts/feat-shots.mjs takes them from the app itself). */
+html.hv body #does .ft-s{position:relative;aspect-ratio:auto!important;padding:0!important;border-radius:24px!important}
+html.hv body #does .ft-s.sky{background:#BFDDF0!important}html.hv body #does .ft-s.peach{background:#F6CDB8!important}
+html.hv body #does .ft-s.butter{background:#F6E09A!important}html.hv body #does .ft-s.lilac{background:#D6CEEE!important}
+html.hv body #does .ft-s picture{display:block;width:100%;max-width:656px;margin:0 auto;padding-top:14px}
+html[lang^="zh"].hv body #does .ft-s .ft-en,html.hv:not([lang^="zh"]) body #does .ft-s .ft-zh{display:none}
+html.hv body #does .ft-s img{width:100%!important;height:auto!important;object-fit:initial!important;border-radius:0!important;box-shadow:none!important}
+html.hv body #does .ft-s.sky{display:grid;align-content:center;min-height:440px}
+html.hv body #does .ft-day{position:relative;width:100%;max-width:656px;margin:0 auto}
+html.hv body #does .ft-day picture{padding:0}
+html.hv body #does .ft-day :is(.o2,.o3){position:absolute;inset:0;overflow:hidden}
+html.hv body #does .ft-day .o3 img{transform:translateY(-50%)}
+/* today's one thing, then the next: each card settles over the last while the picture is on screen */
+html.hv body #does .ft-s .o2,html.hv body #does .ft-s .o3{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ html.hv body #does .ft-s .o2{animation:ftCard2 10.5s linear infinite paused}
+ html.hv body #does .ft-s .o3{animation:ftCard3 10.5s linear infinite paused}
+ html.hv body #does .ft-s.on .o2,html.hv body #does .ft-s.on .o3{animation-play-state:running}
+}
+@keyframes ftCard2{0%,30%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}36%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ftCard3{0%,62%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}68%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@media (max-width:767px){html.hv body #does .ft-s{border-radius:20px!important}html.hv body #does .ft-s.sky{min-height:min(100vw,400px)}html.hv body #does .ft-s picture{max-width:400px;padding-top:6px}}

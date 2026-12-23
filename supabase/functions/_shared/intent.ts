@@ -64,6 +64,41 @@ export function alertFor(v: { company?: string | null; domain?: string | null; e
   return { subject: `Hot visitor: ${who} (${did[0] || "on the site"})`, text, draft: { subject, body: draft } };
 }
 
+/* A request someone sent from a page (2026-12-23). The guides' leads went into plan_requests and told no one. The page
+   sends the saved row's id; the row is what is read, never the caller's words. */
+export type Lead = {
+  client_id: string; created_at: string; page_lang?: string | null; market?: string | null; email?: string | null; wechat?: string | null; company?: string | null;
+  answers?: { file?: string | null; name?: string | null; need?: string | null; business?: string | null; city?: string | null } | null;
+  utm?: Record<string, string> | null; page_url?: string | null; referrer?: string | null;
+};
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+/** The id of a saved request, when that is what the page is telling us about. */
+export const leadId = (b: unknown): string | null => { const x = String((b as { lead?: unknown } | null)?.lead ?? ""); return UUID.test(x) ? x.toLowerCase() : null; };
+/** A row counts as news for ten minutes: an old id sent again alerts nobody. */
+export const freshLead = (r: { created_at: string }, now: Date) => { const age = now.getTime() - Date.parse(r.created_at); return age >= -60_000 && age < 600_000; };
+const line = (x: unknown, n: number) => String(x ?? "").replace(/[\r\n\t]+/g, " ").trim().slice(0, n);
+
+/** The email the team gets: what was asked for, by whom, from which page, and a first reply in the reader's language,
+ *  two sentences and one ask (the founder's rule for client replies). It states nothing the request didn't. */
+export function leadAlert(r: Lead) {
+  const a = r.answers ?? {}, zh = /^zh/i.test(r.page_lang ?? ""), who = line(r.company, 120) || line(r.email, 200) || line(r.wechat, 100) || "Someone";
+  const name = line(a.name, 160), renewal = a.need === "renewal", what = a.file ? `${name || line(a.file, 80)}${renewal ? " (renewal)" : ""}` : `a plan${a.business ? ` for ${line(a.business, 60)}` : ""}${a.city ? ` in ${line(a.city, 60)}` : ""}`;
+  const draft = {
+    subject: zh ? `${line(r.company, 80) || "您的申请"} x 快哉` : `${line(r.company, 80) || "Your filing"} x Placetta`,
+    body: a.file
+      ? (zh ? `已收到您的申请：${name}${renewal ? "（续期）" : ""}。请回复企业的法定名称和${renewal ? "现有的执照号或注册号" : "地址"}，我们填好表格后发给您过目，今天不收取任何费用。`
+        : `Got your request: ${name}${renewal ? ", renewal" : ""}. Reply with the business's legal name and ${renewal ? "the current license or registration number" : "address"}, and we'll fill the form and send it to you to approve. Nothing is charged today.`)
+      : (zh ? "已收到您的开店方案申请。请回复具体地址，我们会把每一项申请列给您。" : "Got your request for a plan. Reply with the exact address, and we'll send you every filing it takes."),
+  };
+  const from = Object.entries(r.utm ?? {}).map(([k, v]) => `${line(k, 20)}=${line(v, 60)}`).join(", ") || line(r.referrer, 200) || "direct or unknown";
+  const text = [`${who} asked for ${what}.`, "", `Email: ${line(r.email, 320) || "none"}`, ...(r.wechat ? [`WeChat: ${line(r.wechat, 100)}`] : []), `Where: ${line(r.market, 200) || "not given"}`,
+    `Page: ${line(r.page_url, 300)}`, `Came from: ${from}`, `Language: ${zh ? "Chinese" : line(r.page_lang, 10) || "en"}`, "",
+    "Reply while they still have the page open. A first reply, ready to send:", "", `Subject: ${draft.subject}`, "", draft.body].join("\n");
+  // a reply goes straight to them, when what they typed is an address and nothing else
+  const reply = String(r.email ?? "").trim(), replyTo = /^[^\s@,;:<>"()]{1,64}@[^\s@,;:<>"()]{1,190}\.[a-z]{2,}$/i.test(reply) ? reply : undefined;
+  return { subject: `New request: ${line(what, 90)}, ${line(who, 60)}`, text, draft, replyTo };
+}
+
 /** One request body, cleaned: a short session id, a known signal, a same-site path. */
 export function parseBody(b: unknown): { s: string; sig: string; path: string; ref: string; email: string | null } | null {
   const o = (b ?? {}) as Record<string, unknown>;
