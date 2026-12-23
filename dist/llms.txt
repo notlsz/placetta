@@ -1,0 +1,33 @@
+# Who Pays Tonight
+
+Free checker for credit card trip delay cover in the United States: which cards pay for a hotel, meals, toiletries and medicine when a flight is delayed or cancelled, after how many hours, up to how much, and by when to tell the bank. It also builds the claim as one PDF for $19.
+
+- [Chase Sapphire Preferred](https://whopaystonight.placetta.pages.dev/cards/chase-sapphire-preferred): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: Chase Sapphire Preferred Guide to Benefits, in effect 10/01/24.
+- [Chase Sapphire Reserve](https://whopaystonight.placetta.pages.dev/cards/chase-sapphire-reserve): over 6 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: Chase Sapphire Reserve Guide to Benefits, in effect 06/11/26.
+- [Sapphire Reserve for Business](https://whopaystonight.placetta.pages.dev/cards/chase-sapphire-reserve-business): over 6 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: Chase Sapphire Reserve for Business Guide to Benefits, in effect 06/11/26.
+- [United Explorer](https://whopaystonight.placetta.pages.dev/cards/united-explorer): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [United Quest](https://whopaystonight.placetta.pages.dev/cards/united-quest): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [United Club](https://whopaystonight.placetta.pages.dev/cards/united-club): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: United Club Card Guide to Benefits, effective 06/11/2026.
+- [United Club Business](https://whopaystonight.placetta.pages.dev/cards/united-club-business): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: United Club Business Card Guide to Benefits, effective 06/11/2026.
+- [Aeroplan Card](https://whopaystonight.placetta.pages.dev/cards/chase-aeroplan): over 12 hours or overnight, up to $500 per covered traveler, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [Southwest cards](https://whopaystonight.placetta.pages.dev/cards/chase-southwest): no trip delay cover.
+- [Amex Platinum](https://whopaystonight.placetta.pages.dev/cards/amex-platinum): over 6 hours, up to $500 per trip, tell the bank within 60 days. Source: NerdWallet's guide to AmEx trip delay insurance.
+- [Amex Gold](https://whopaystonight.placetta.pages.dev/cards/amex-gold): over 12 hours, up to $300 per trip, tell the bank within 60 days. Source: NerdWallet's guide to AmEx trip delay insurance.
+- [Amex Green](https://whopaystonight.placetta.pages.dev/cards/amex-green): over 12 hours, up to $300 per trip, tell the bank within 60 days. Source: NerdWallet's guide to AmEx trip delay insurance.
+- [Amex Business Platinum](https://whopaystonight.placetta.pages.dev/cards/amex-business-platinum): over 6 hours, up to $500 per trip, tell the bank within 60 days. Source: NerdWallet's guide to AmEx trip delay insurance.
+- [Amex Business Gold](https://whopaystonight.placetta.pages.dev/cards/amex-business-gold): over 12 hours, up to $300 per trip, tell the bank within 60 days. Source: NerdWallet's guide to AmEx trip delay insurance.
+- [Delta SkyMiles Reserve](https://whopaystonight.placetta.pages.dev/cards/delta-reserve): over 6 hours, up to $500 per trip, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [Delta SkyMiles Platinum](https://whopaystonight.placetta.pages.dev/cards/delta-platinum): over 12 hours, up to $300 per trip, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [Hilton Honors Aspire](https://whopaystonight.placetta.pages.dev/cards/hilton-aspire): over 6 hours, up to $500 per trip, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [Marriott Bonvoy Brilliant](https://whopaystonight.placetta.pages.dev/cards/marriott-brilliant): over 6 hours, up to $500 per trip, tell the bank within 60 days. Source: TravelSummary's card comparison, updated December 2026.
+- [Capital One Venture X](https://whopaystonight.placetta.pages.dev/cards/capital-one-venture-x): over 6 hours or overnight, up to $500 per ticket, tell the bank within 30 days. Source: Capital One Venture X Visa Infinite guide, printed 2021.
+- [Capital One Venture](https://whopaystonight.placetta.pages.dev/cards/capital-one-venture): no trip delay cover.
+- [Citi Strata Premier](https://whopaystonight.placetta.pages.dev/cards/citi-strata-premier): over 6 hours, up to $500 per trip. Source: TravelSummary's card comparison, updated December 2026.
+- [Citi Strata Elite](https://whopaystonight.placetta.pages.dev/cards/citi-strata-elite): over 6 hours, up to $500 per trip. Source: TravelSummary's card comparison, updated December 2026.
+- [Citi AAdvantage Executive](https://whopaystonight.placetta.pages.dev/cards/citi-aadvantage-executive): over 6 hours, up to $500 per covered traveler. Source: TravelSummary's card comparison, updated December 2026.
+- [BofA Premium Rewards](https://whopaystonight.placetta.pages.dev/cards/bofa-premium-rewards): over 12 hours, up to $500 per ticket. Source: TravelSummary's card comparison, updated December 2026.
+- [BofA Premium Rewards Elite](https://whopaystonight.placetta.pages.dev/cards/bofa-premium-rewards-elite): over 6 hours, up to $500 per ticket. Source: TravelSummary's card comparison, updated December 2026.
+- [Atmos Rewards Summit](https://whopaystonight.placetta.pages.dev/cards/atmos-summit): over 6 hours or overnight, up to $500 per trip. Source: TravelSummary's card comparison, updated December 2026.
+- [Bilt Palladium](https://whopaystonight.placetta.pages.dev/cards/bilt-palladium): over 6 hours, up to $300 per trip, tell the bank within 60 days. Source: FlightCancellations.com, guides read 15 November 2026.
+- [U.S. Bank Altitude Reserve](https://whopaystonight.placetta.pages.dev/cards/us-bank-altitude-reserve): over 6 hours or overnight, up to $500 per ticket. Source: FlightCancellations.com, guides read 15 November 2026.
+- [Wells Fargo Autograph Journey](https://whopaystonight.placetta.pages.dev/cards/wells-fargo-autograph-journey): no trip delay cover.
