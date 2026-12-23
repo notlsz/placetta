@@ -5154,3 +5154,12 @@ html body #hdr nav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offse
    two from 1024px, the subgrid's rows doubled for the second row */
 @media (min-width:1024px) and (max-width:1199px){#ptG{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
 @media (min-width:1200px){#ptG{grid-template-columns:repeat(4,minmax(0,1fr))}#ptG .pt97c{padding:36px 30px 30px}#ptG .pt97c h3{font-size:30px}html[lang^="zh"] #ptG .pt97c h3{font-size:27px}}
+
+/* the snow's switch (site/snow.js), on the hero's first line, at the right margin: a plain snowflake, 44px to press */
+.snow-b{position:absolute;z-index:5;top:116px;right:28px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;opacity:.82;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .5s cubic-bezier(.2,.7,.3,1)}
+.snow-b:hover{opacity:1;transform:rotate(60deg)}
+.snow-b[aria-pressed="false"]{opacity:.5}
+.snow-b:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:12px}
+@media (max-width:1023px){.snow-b{right:20px}}
+@media (max-width:767px){.snow-b{right:8px}}
+@media (prefers-reduced-motion:reduce){.snow-b{transition:none}.snow-b:hover{transform:none}}

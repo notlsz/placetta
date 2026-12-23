@@ -551,3 +551,21 @@ in Placetta's price and is named beside it.
 - The nonprofit rate: 25% off Placetta's fee (`NGO_OFF`, never the government's) for staff of a nonprofit, NGO or
   humanitarian organization, named at checkout. The team confirms it before preparing; refund in full when it can't.
   The checkout charges the discounted amount and the webhook refuses any other.
+
+## The sweep, and a checkout already open (2026-12-23)
+
+The founder: "ensure odelia can automate a pipeline after a purchase she works on it directly", "capable of generating
+hundreds of visas per day".
+
+- **After the payment, the server finishes the order.** Every three minutes (`visa_tick`) the visa function takes what is
+  due, 25 at a time, five side by side, about 500 an hour: a trip that is in with no application mailed is prepared and
+  mailed, and tried again when the email fails (twelve times); a traveler who paid and left gets the link back to their
+  trip after an hour and once more after a day. Once an hour Stripe's paid visa checkouts are compared with
+  `visa_orders`. The order's first email carries the link to the trip too.
+- **What still bounds a day.** The mail provider's plan (an order sends about four emails), and the "check and prepare"
+  orders, which a person reads the rule for. The traveler still submits, types the passport number and pays the
+  government.
+- **The press opens a page already made.** Making the Stripe page took 0.65 to 1.4 seconds after the press (measured on the
+  live function, 2026-12-23). Now it is asked for once the pay button has been on the screen for 0.7 seconds, or at the
+  first touch, and kept for that exact choice (`ready()`, site/visas.js; test:visas, 1a).
+

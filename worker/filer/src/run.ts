@@ -13,7 +13,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser, Locator, Page } from "playwright-core";
-import { APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
+import { heldBy, APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
 import { composedFields, composedValue, dateOf, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
 import { type Model, TOOLS } from "./model.ts";
 import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type Why } from "./cascade.ts";
@@ -837,7 +837,9 @@ export class Worker {
       }
       // A type-ahead box (USWDS combo box, FinCEN's tax ID type and country): typing alone chooses nothing, so pick the
       // list's option whose text is exactly the approved value; none exact goes back to the model as this step's error.
-      if (await loc.evaluate((el) => el.getAttribute("role") === "combobox" || ["list", "both"].includes(el.getAttribute("aria-autocomplete") ?? "")).catch(() => false)) {
+      // A combobox that opens a dialog is a date box with a calendar beside it (Austria's trade register): it takes typing
+      // and suggests nothing.
+      if (await loc.evaluate((el) => (el.getAttribute("role") === "combobox" && !/^(dialog|grid)$/.test(el.getAttribute("aria-haspopup") ?? "")) || ["list", "both"].includes(el.getAttribute("aria-autocomplete") ?? "")).catch(() => false)) {
         const picked = await pickOption((await (await loc.elementHandle())?.ownerFrame()) ?? ctx.page, value);
         if (!picked) return { ok: false, error: `That box suggests choices, and none of them is exactly "${value}". Call need_person with the choices it shows.` };
       } else {
@@ -1031,7 +1033,7 @@ export class Worker {
     const more = await this.appeared(ctx, st);
     if (more) return more;
     const groups = new Set(now.controls.filter((c) => c.checked).map((c) => c.name));
-    const empty = now.controls.filter((c) => c.required && !c.off && !c.value && !filled.includes(c.selector) && (c.checked === undefined || (!c.checked && !(c.type === "radio" && groups.has(c.name)))));
+    const empty = now.controls.filter((c) => c.required && !c.off && !heldBy(c) && !filled.includes(c.selector) && (c.checked === undefined || (!c.checked && !(c.type === "radio" && groups.has(c.name)))));
     return empty.length ? `still required and empty: ${empty.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.` : null;
   }
 

@@ -14519,3 +14519,33 @@ stops a whole validation: /backers, the home page under another name, failed the
 redirect now, and the menu's links name the home page's sections instead of /faq, /how-it-works and /sample-plan.
 Rule: links, canonicals and sitemaps name the same address, the one that answers 200. A choice a page remembers is never
 a query in a link. A known fault in what crawlers read is fixed in the push that finds it.
+## 2026-12-23: real agency pages broke three things that 200 made-up forms hadn't
+
+**What happened.** Odelia's gym stood at 200 of 200. The first time her worker typed on seven real government pages
+(worker/filer/src/road.ts, every write refused in the browser) she got 10 of 14 answers right. She couldn't find San
+Francisco's business type (its shown label ends in " *", its aria-label doesn't), nor California's income box (four
+elements name it together), and she refused Austria's date box because it is marked as a combobox and only opens a
+calendar. A dropdown's current choice was also read as the site's code ("5", "4: 4") and not its words.
+
+**Why.** She named a box by the words on the page and then looked it up by a rule that reads different words. The gym's
+forms were written by the same hands as her rules, so their labels always agreed.
+
+**The guards.** page.ts names a box "label:" only when getByLabel would find those words, else by its id; a combobox that
+opens a dialog takes typing; `heldBy` reads the shown choice. Each is pinned in test/hands.test.ts with the agency's own
+HTML. The road runs nightly with the form bench.
+
+**The rules.** A score on forms we wrote says what we thought of. After it, drive real pages. A real agency page is
+filled only with every request but GET and HEAD refused, and is never submitted: a filing is a legal act, and a made-up
+one is a false one.
+
+## 2026-12-23: a paid visa order could wait for ever
+
+**What happened.** Nothing yet: found before the first sale. The application was made and mailed inside the request the
+traveler's page made. A mail provider's bad minute, a function that stopped half way, or a traveler who closed the page
+left the order "preparing" or "paid" with nobody told, and a webhook that never came was a payment with no order.
+
+**The guards.** visa_orders_due and visa_tick (20261223120000_visa_sweep.sql), sweep.ts: an order is due until its
+application is mailed, claimed by one sweep at a time, tried twelve times; two reminders for a missing trip; Stripe's
+list compared with ours each hour.
+
+**The rule.** Work that follows a payment is done by the server until it is finished, never only by the page that paid.
