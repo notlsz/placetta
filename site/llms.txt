@@ -319,6 +319,7 @@ Each state also has a guide per kind of business: the federal and state filings 
 - [Does a foreign-owned single-member LLC have to file Form 5472?](https://www.placetta.com/guides/answers/form-5472-foreign-owned-llc)
 - [Do I still need to file a beneficial ownership report (BOIR)?](https://www.placetta.com/guides/answers/do-i-need-to-file-a-boir)
 - [How do I become an importer of record in the US?](https://www.placetta.com/guides/answers/become-an-importer-of-record)
+- [What changes for foreign importers of record on January 5, 2027?](https://www.placetta.com/guides/answers/foreign-importer-of-record-rule-2027)
 - [Does my business need FDA food facility registration?](https://www.placetta.com/guides/answers/fda-food-facility-registration)
 - [How do I renew an FDA food facility registration in 2026?](https://www.placetta.com/guides/answers/renew-fda-food-facility-registration)
 - [What happens if I miss the FDA food facility registration renewal?](https://www.placetta.com/guides/answers/missed-fda-food-facility-registration-renewal)

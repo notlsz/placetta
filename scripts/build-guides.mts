@@ -787,6 +787,10 @@ ${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(
 </section>
 `;
 }
+/** On every page that tells a reader to register as an importer (CBP Form 5106): the rule of January 5, 2027, which a
+ *  foreign brand's US company doesn't escape by being formed in the US (guides-answers.mts, foreign-importer-of-record-rule-2027). */
+const importNote = (forms: OfficialForm[], l: L) => !forms.some(f => f.id === "cbp-5106") ? "" : `<section><div class="kfact"><h3>${l === "zh" ? "2027 年 1 月 5 日起，外国进口商的要求更严格" : "From January 5, 2027, a foreign importer needs more"}</h3><p>${l === "zh" ? "外国进口商（Importer of Record）须自身通过 CTPAT 验证，或委托通过 CTPAT 验证的持牌报关行。实际受益人多数不是美国公民或永久居民的美国公司，通常也算外国进口商。" : "A foreign importer of record then needs its own CTPAT validation, or a licensed customs broker who has it. A US company owned mostly by people who aren't US citizens or permanent residents usually counts as foreign."}</p><p class="src">${l === "zh" ? "《联邦公报》2026 年 11 月 6 日" : "Federal Register, November 6, 2026"}<a href="${answerPath("foreign-importer-of-record-rule-2027", l)}">${l === "zh" ? "有什么变化，谁算外国进口商" : "What changes, and who counts as foreign"}</a></p></div></section>
+`;
 /** "Sources checked": the latest day any of the guide's sources was read, its facts' pages included. */
 const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
 
@@ -1307,7 +1311,7 @@ ${promise(l, city)}
 ${g.place.country === "US" ? costBar(l, g.place.slug, city) : ""}
 <div class="cols wrap"><div class="main">
 ${glance(g.forms, l, [esc(partialNote(g.place, l)), esc(t(g.biz.note, l)), esc(alsoLine), dupLine].filter(Boolean).join(" "))}
-${factsSection(g, l)}${steps(g.forms, l)}
+${factsSection(g, l)}${importNote(g.forms, l)}${steps(g.forms, l)}
 ${faqHtml(l, qa)}
 ${embed(title, g.forms, ORIGIN + guidePath(g, l), l)}
 ${tps.length ? `<section class="more"><h2>${l === "zh" ? `${city}专题` : `More on opening in ${city}`}</h2><ul class="links">${tps.map(x => `<li><a href="${topicPath(x.place, x.topic, l)}">${esc(x.topic.title(city, l))}</a></li>`).join("")}</ul></section>` : ""}
@@ -1337,7 +1341,7 @@ ${sourcing(l)}
     const body = `${hero(title, [lead, partialNote(tp.place, l)].filter(Boolean).join(" "), [...bitsFor(l, tp.forms.length), ...checkedBit(tp.forms, l)])}
 <div class="cols wrap"><div class="main">
 ${glance(tp.forms, l, dupLink(tp, l))}
-${steps(tp.forms, l)}
+${tp.topic.slug === "importing-goods" ? importNote(tp.forms, l) : ""}${steps(tp.forms, l)}
 <section class="more"><h2>${l === "zh" ? `按业务查看${city}指南` : `Guides for each business in ${city}`}</h2><ul class="links">${guides.filter(x => x.place === tp.place).map(x => `<li><a href="${guidePath(x, l)}">${esc(x.biz.plural[l])}</a></li>`).join("")}<li><a href="${permitPath(tp.topic, l)}">${l === "zh" ? "其他城市的同一专题" : "The same topic in other cities"}</a></li></ul></section>
 ${sourcing(l)}
 </div>${rail(tp.forms, l)}</div>`;
@@ -1508,7 +1512,8 @@ ${sourcing(l, true)}
 <aside class="rail"><div class="rail-in"><p class="rail-h">${l === "zh" ? "更多问答" : "More answers"}</p><ul>${related(a).map(x => `<li><a href="${answerPath(x.slug, l)}">${esc(x.q[l])}</a></li>`).join("")}</ul></div></aside>
 </div>`;
     // the filings this answer is about, when Placetta sells them: one or a few, never a whole opening (a.cost adds up a guide)
-    const sold = a.cost ? [] : forms.filter(f => offerOf(f)?.kind === "file"), first = sold.length ? offerOf(sold[0]) : null;
+    // (only when its own form, the first one listed, is one of them: "How do I get an ITIN?" isn't a page to sell an EIN on)
+    const sold = a.cost || a.offer === false || !forms[0] || offerOf(forms[0])?.kind !== "file" ? [] : forms.filter(f => offerOf(f)?.kind === "file"), first = sold.length ? offerOf(sold[0]) : null;
     const sale: Sale | undefined = first && sold.length <= 4 ? { offer: first, forms: sold } : undefined;
     const ld = faqLd(l, [[q, clean(short)]]);
     const wv = worldOf(a.slug), alts = wv ? WORLD_LANGS.map(x => [x.code, worldPath(x.code, wv.t[x.code].slug)] as [string, string]) : undefined;
@@ -1820,7 +1825,7 @@ for (const { code: l, ui } of WORLD_LANGS) {
     const body = `${hero(said.q, said.a, bits)}
 <div class="cols wrap"><div class="main">
 <section><h2>${esc(ui.formsH)}</h2><ol class="cards">${items}</ol></section>
-${en.source ? `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(en.source.url)}" rel="noopener">${esc(new URL(en.source.url).hostname.replace(/^www\./, ""))}</a></p>` : ""}
+${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].map(x => `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(x.url)}" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ""))}</a></p>`).join("\n")}
 <p class="fine">${esc(ui.fine)} <a href="/editorial.html" hreflang="en">${esc(ui.howWeSource)}</a></p>
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${esc(ui.more)}</p><ul>${WORLD_TOPICS.filter(x => x !== tp).map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></div></aside>

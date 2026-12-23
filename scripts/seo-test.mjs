@@ -848,7 +848,7 @@ group("the answers in five more languages: each names every other, answers first
   for (const l of LANGS) {
     check(`${l}: a hub`, pages.has(`site/guides/${l}/index.html`));
     const files = [...pages.keys()].filter(f => f.startsWith(`site/guides/${l}/`) && !f.endsWith("index.html") && f.endsWith(".html"));
-    check(`${l}: eleven answers`, files.length === 11, files.length);
+    check(`${l}: twelve answers`, files.length === 12, files.length);
     for (const f of [...files, `site/guides/${l}/index.html`]) {
       const h = pages.get(f), b = bodyOf(h), url = urlFor(f), alts = altsOf(h);
       if (!h.startsWith(`<!doctype html>\n<html lang="${l}">`)) note("the page says its language", f);
@@ -880,7 +880,7 @@ group("the answers in five more languages: each names every other, answers first
     check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
     check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.,\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
   }
-  check(`${answers} answers in five languages`, answers === LANGS.length * 11, answers);
+  check(`${answers} answers in five languages`, answers === LANGS.length * 12, answers);
   // Greek was drawn by the device's fallback font until Inter's greek face was served (2026-12-18): on a device whose
   // fallback lacks it the accents stood apart from their letters. Every letter of every page here is in a face we serve.
   const ranges = [...read("site/fonts/fonts.css").matchAll(/font-family: 'Inter';[\s\S]*?unicode-range: ([^;]+);/g)].flatMap(m => m[1].split(",").map(r => r.trim().replace(/^U\+/, "").split("-").map(x => parseInt(x, 16)))).map(([a, b]) => [a, b ?? a]);

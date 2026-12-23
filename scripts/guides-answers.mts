@@ -7,6 +7,7 @@ export type Answer = {
   forms: string[];                         // official form ids, in filing order
   plan?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" }[];   // related city guides
   cost?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" };     // add up that guide's fixed fees
+  offer?: false;                           // its forms aren't what the reader needs done: the page offers the plan, no price
   // a fact the forms library doesn't hold, with the official page it is quoted from (shown under the forms)
   source?: { url: string; quote: string; checked: string; name: { en: string; zh: string } };
   // an answer outside the US forms library (Southeast Asia, 2026-12-18): the official or law-text pages each fact is
@@ -46,9 +47,27 @@ export const ANSWERS: Answer[] = [
   {
     slug: "become-an-importer-of-record",
     q: { en: "How do I become an importer of record in the US?", zh: "如何成为美国的进口商（Importer of Record）？" },
-    a: { en: "Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond.",
-         zh: "先取得 EIN，再用 CBP 5106 表创建进口商身份（通常经由报关行），向 CBP 认可的担保公司购买海关保证金（CBP 301 表），并开通 ACE 门户账户查看报关、关税和保证金。" },
+    a: { en: "Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond. From January 5, 2027, a foreign importer, a US company owned mostly from abroad included, also needs its own CTPAT validation or a customs broker who has it.",
+         zh: "先取得 EIN，再用 CBP 5106 表创建进口商身份（通常经由报关行），向 CBP 认可的担保公司购买海关保证金（CBP 301 表），并开通 ACE 门户账户查看报关、关税和保证金。2027 年 1 月 5 日起，外国进口商（包括主要由境外人士持有的美国公司）还须自身通过 CTPAT 验证，或委托通过 CTPAT 验证的报关行。" },
     forms: ["irs-ss4", "cbp-5106", "cbp-301", "cbp-ace"], plan: [{ place: "new-york-city", seg: "seller" }, { place: "los-angeles", seg: "warehouse" }, { place: "houston", seg: "seller" }],
+    sources: [
+      { url: "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm", checked: "2026-12-23", name: { en: "Federal Register, November 6, 2026: Heightened Requirements for Foreign Importers of Record (91 FR 69977)", zh: "《联邦公报》2026 年 11 月 6 日：对外国进口商的更严格要求（91 FR 69977）" } },
+      { url: "https://www.cbp.gov/trade/strengthening-customs-enforcement/heightened-requirements-foreign-importers-record", checked: "2026-12-23", name: { en: "CBP: the rule and its phased enforcement", zh: "CBP：该规定及其分阶段执行" } },
+    ],
+  },
+  /* CBP's interim final rule of November 6, 2026 (2026-12-23): the site told a foreign brand to form a US company, buy a
+     bond and import, which stops being enough on January 5, 2027. Read in the Federal Register; a court challenge and
+     CBP's phased enforcement are both open, so the answer sends the reader to CBP's page before shipping. */
+  {
+    slug: "foreign-importer-of-record-rule-2027",
+    q: { en: "What changes for foreign importers of record on January 5, 2027?", zh: "2027 年 1 月 5 日起，美国对外国进口商（Importer of Record）的要求有什么变化？" },
+    a: { en: "From that day a foreign importer of record can enter goods for consumption only if it is validated under CTPAT itself or files through a licensed customs broker that is. A company formed in the US counts as foreign too, unless at least 51% of its beneficial owners are US citizens or permanent residents, or it directly owns significant, unencumbered US real property. CBP is enforcing the rule in phases: check its page before you ship.",
+         zh: "自当日起，外国进口商只有自身通过 CTPAT 验证，或委托通过 CTPAT 验证的持牌报关行，才能办理货物的消费进口。在美国注册的公司同样会被视为外国进口商，除非至少 51% 的实际受益人是美国公民或永久居民，或公司直接拥有价值较大且无抵押的美国不动产。CBP 正分阶段执行，发货前请查看其官网。" },
+    forms: ["cbp-5106", "cbp-301", "cbp-ace"], offer: false,
+    sources: [
+      { url: "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm", checked: "2026-12-23", name: { en: "Federal Register, November 6, 2026: Heightened Requirements for Foreign Importers of Record (91 FR 69977)", zh: "《联邦公报》2026 年 11 月 6 日：对外国进口商的更严格要求（91 FR 69977）" } },
+      { url: "https://www.cbp.gov/trade/strengthening-customs-enforcement/heightened-requirements-foreign-importers-record", checked: "2026-12-23", name: { en: "CBP: the rule and its phased enforcement", zh: "CBP：该规定及其分阶段执行" } },
+    ],
   },
   {
     slug: "fda-food-facility-registration",
@@ -339,7 +358,7 @@ export const ANSWERS: Answer[] = [
     q: { en: "Is the $800 de minimis exemption still available for imports?", zh: "800 美元小额免税（de minimis）现在还能用吗？" },
     a: { en: "No. Duty-free de minimis ended for goods from China and Hong Kong on May 2, 2025 and for all countries on August 29, 2025. CBP suspended it indefinitely in its regulations on June 24, 2026, so low-value shipments now go through informal or formal entry and pay duty. By law the exemption ends permanently on July 1, 2027.",
          zh: "不能。来自中国大陆和香港的商品自 2025 年 5 月 2 日起、所有国家的商品自 2025 年 8 月 29 日起不再享受小额免税。CBP 于 2026 年 6 月 24 日在法规中无限期暂停该豁免，低值货物现须办理非正式或正式报关并缴纳关税。根据法律，该豁免将于 2027 年 7 月 1 日永久终止。" },
-    forms: ["cbp-5106", "cbp-301", "cbp-ace"], plan: [{ place: "los-angeles", seg: "seller" }, { place: "new-york-city", seg: "seller" }],
+    forms: ["cbp-5106", "cbp-301", "cbp-ace"], offer: false, plan: [{ place: "los-angeles", seg: "seller" }, { place: "new-york-city", seg: "seller" }],
   },
   {
     slug: "does-a-single-member-llc-need-an-ein",

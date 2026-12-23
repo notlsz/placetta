@@ -16,7 +16,10 @@ Yes, every year, attached to a pro forma Form 1120 by the tax return due date. I
 Only if the company was formed outside the US and registered to do business in a US state. Since March 2025, US-formed companies are exempt. It's free, filed online, and due 30 days after the state registration takes effect. https://www.placetta.com/guides/answers/do-i-need-to-file-a-boir
 
 ### How do I become an importer of record in the US?
-Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond. https://www.placetta.com/guides/answers/become-an-importer-of-record
+Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond. From January 5, 2027, a foreign importer, a US company owned mostly from abroad included, also needs its own CTPAT validation or a customs broker who has it. https://www.placetta.com/guides/answers/become-an-importer-of-record
+
+### What changes for foreign importers of record on January 5, 2027?
+From that day a foreign importer of record can enter goods for consumption only if it is validated under CTPAT itself or files through a licensed customs broker that is. A company formed in the US counts as foreign too, unless at least 51% of its beneficial owners are US citizens or permanent residents, or it directly owns significant, unencumbered US real property. CBP is enforcing the rule in phases: check its page before you ship. https://www.placetta.com/guides/answers/foreign-importer-of-record-rule-2027
 
 ### Does my business need FDA food facility registration?
 Yes if it makes, packs or holds food for US consumption, including facilities abroad. Restaurants and retail food stores are exempt. It's free, filed online, and renewed between October 1 and December 31 of every even-numbered year. https://www.placetta.com/guides/answers/fda-food-facility-registration
@@ -208,6 +211,7 @@ https://www.placetta.com/guides/de/
 - Muss eine US-LLC mit ausländischem Alleingesellschafter Formular 5472 einreichen? https://www.placetta.com/guides/de/formular-5472-us-llc
 - Muss mein Unternehmen einen BOIR-Bericht an FinCEN einreichen? https://www.placetta.com/guides/de/boir-meldung-fincen
 - Wie werde ich Importer of Record in den USA? https://www.placetta.com/guides/de/importer-of-record-usa
+- Was ändert sich für ausländische Importeure (Importer of Record) in den USA ab dem 5. Januar 2027? https://www.placetta.com/guides/de/auslaendischer-importer-of-record-regel-2027
 - Brauchen Konsumgüter für den Import in die USA eine Konformitätsbescheinigung? https://www.placetta.com/guides/de/konformitaetsbescheinigung-usa-import
 - Gilt die 800-Dollar-Befreiung (de minimis) für Sendungen in die USA noch? https://www.placetta.com/guides/de/de-minimis-800-dollar-usa
 
@@ -222,6 +226,7 @@ https://www.placetta.com/guides/fr/
 - Une LLC américaine détenue par un associé unique étranger doit-elle déposer le formulaire 5472 ? https://www.placetta.com/guides/fr/formulaire-5472-llc-americaine
 - Mon entreprise doit-elle déposer une déclaration BOIR auprès du FinCEN ? https://www.placetta.com/guides/fr/declaration-boir-fincen
 - Comment devenir importateur officiel (Importer of Record) aux États-Unis ? https://www.placetta.com/guides/fr/importer-of-record-etats-unis
+- Qu'est-ce qui change pour les importateurs étrangers (Importer of Record) aux États-Unis le 5 janvier 2027 ? https://www.placetta.com/guides/fr/importateur-etranger-regle-cbp-2027
 - Les produits de consommation importés aux États-Unis ont-ils besoin d'un certificat de conformité ? https://www.placetta.com/guides/fr/certificat-de-conformite-importation-etats-unis
 - La franchise de 800 dollars (de minimis) s'applique-t-elle encore aux envois vers les États-Unis ? https://www.placetta.com/guides/fr/franchise-de-minimis-800-dollars
 
@@ -236,6 +241,7 @@ https://www.placetta.com/guides/el/
 - Πρέπει μια αμερικανική LLC με μοναδικό αλλοδαπό μέλος να υποβάλλει το έντυπο 5472; https://www.placetta.com/guides/el/entypo-5472-llc
 - Πρέπει η επιχείρησή μου να υποβάλει αναφορά BOIR στο FinCEN; https://www.placetta.com/guides/el/anafora-boir-fincen
 - Πώς γίνομαι Importer of Record στις ΗΠΑ; https://www.placetta.com/guides/el/importer-of-record-ipa
+- Τι αλλάζει για τους ξένους εισαγωγείς (Importer of Record) στις ΗΠΑ από τις 5 Ιανουαρίου 2027; https://www.placetta.com/guides/el/xenos-eisagogeas-ipa-kanonas-2027
 - Χρειάζονται τα καταναλωτικά προϊόντα πιστοποιητικό συμμόρφωσης για εισαγωγή στις ΗΠΑ; https://www.placetta.com/guides/el/pistopoiitiko-symmorfosis-eisagogi-ipa
 - Ισχύει ακόμη η απαλλαγή των 800 δολαρίων (de minimis) για αποστολές στις ΗΠΑ; https://www.placetta.com/guides/el/de-minimis-800-dolaria
 
@@ -250,6 +256,7 @@ https://www.placetta.com/guides/it/
 - Una LLC americana con un unico socio straniero deve presentare il modulo 5472? https://www.placetta.com/guides/it/modulo-5472-llc-americana
 - La mia impresa deve presentare la dichiarazione BOIR al FinCEN? https://www.placetta.com/guides/it/dichiarazione-boir-fincen
 - Come si diventa Importer of Record negli Stati Uniti? https://www.placetta.com/guides/it/importer-of-record-stati-uniti
+- Che cosa cambia per gli importatori esteri (Importer of Record) negli Stati Uniti dal 5 gennaio 2027? https://www.placetta.com/guides/it/importatore-estero-regola-cbp-2027
 - I prodotti di consumo importati negli Stati Uniti hanno bisogno di un certificato di conformità? https://www.placetta.com/guides/it/certificato-di-conformita-importazione-usa
 - L'esenzione da 800 dollari (de minimis) vale ancora per le spedizioni verso gli Stati Uniti? https://www.placetta.com/guides/it/esenzione-de-minimis-800-dollari
 
@@ -264,6 +271,7 @@ https://www.placetta.com/guides/es/
 - ¿Una LLC estadounidense con un único socio extranjero debe presentar el formulario 5472? https://www.placetta.com/guides/es/formulario-5472-llc-estadounidense
 - ¿Mi empresa debe presentar el informe BOIR ante FinCEN? https://www.placetta.com/guides/es/informe-boir-fincen
 - ¿Cómo me convierto en Importer of Record en Estados Unidos? https://www.placetta.com/guides/es/importer-of-record-estados-unidos
+- ¿Qué cambia para los importadores extranjeros (Importer of Record) en Estados Unidos el 5 de enero de 2027? https://www.placetta.com/guides/es/importador-extranjero-regla-cbp-2027
 - ¿Los productos de consumo importados a Estados Unidos necesitan un certificado de conformidad? https://www.placetta.com/guides/es/certificado-de-conformidad-importacion-eeuu
 - ¿Sigue vigente la exención de 800 dólares (de minimis) para envíos a Estados Unidos? https://www.placetta.com/guides/es/exencion-de-minimis-800-dolares
 
@@ -278,6 +286,7 @@ https://www.placetta.com/guides/ja/
 - 外国人が単独で所有する米国LLCは、Form 5472を提出する必要がありますか？ https://www.placetta.com/guides/ja/form-5472-gaishi-llc
 - 当社はFinCENにBOIR（実質的支配者情報の報告）を提出する必要がありますか？ https://www.placetta.com/guides/ja/fincen-boir-hokoku
 - 米国でImporter of Record（輸入者）になるには、どうすればよいですか？ https://www.placetta.com/guides/ja/importer-of-record-beikoku
+- 2027年1月5日から、米国の外国輸入者（Importer of Record）の要件はどう変わりますか？ https://www.placetta.com/guides/ja/gaikoku-yunyusha-kisei-2027
 - 米国に輸入する消費者製品には、適合証明書が必要ですか？ https://www.placetta.com/guides/ja/beikoku-yunyu-tekigo-shomeisho
 - 米国向けの800ドル少額免税（de minimis）は、今も使えますか？ https://www.placetta.com/guides/ja/de-minimis-800-doru-menzei
 
@@ -292,6 +301,7 @@ https://www.placetta.com/guides/ko/
 - 외국인 1인 소유 미국 LLC도 Form 5472를 제출해야 하나요? https://www.placetta.com/guides/ko/form-5472-llc
 - 우리 회사도 FinCEN에 BOIR(실소유자 보고서)를 제출해야 하나요? https://www.placetta.com/guides/ko/fincen-boir-bogo
 - 미국에서 수입자(Importer of Record)가 되려면 어떻게 해야 하나요? https://www.placetta.com/guides/ko/importer-of-record-miguk
+- 2027년 1월 5일부터 미국의 외국 수입자(Importer of Record) 요건은 어떻게 바뀌나요? https://www.placetta.com/guides/ko/oeguk-suipja-gyujeong-2027
 - 미국에 수입하는 소비자 제품도 적합성 인증서가 필요한가요? https://www.placetta.com/guides/ko/sobija-jepum-jeokhapseong-injeungseo
 - 미국 800달러 소액 면세(de minimis), 지금도 적용되나요? https://www.placetta.com/guides/ko/de-minimis-800-dalleo-myeonse
 
@@ -306,6 +316,7 @@ https://www.placetta.com/guides/vi/
 - LLC tại Mỹ do một người nước ngoài làm chủ duy nhất có phải nộp mẫu 5472 (Form 5472) không? https://www.placetta.com/guides/vi/mau-5472-llc-von-nuoc-ngoai
 - Doanh nghiệp của tôi có phải nộp báo cáo BOIR cho FinCEN không? https://www.placetta.com/guides/vi/bao-cao-boir-fincen
 - Làm thế nào để trở thành Importer of Record (nhà nhập khẩu) tại Mỹ? https://www.placetta.com/guides/vi/importer-of-record-tai-my
+- Từ ngày 5/1/2027, yêu cầu với nhà nhập khẩu nước ngoài (Importer of Record) tại Mỹ thay đổi thế nào? https://www.placetta.com/guides/vi/nha-nhap-khau-nuoc-ngoai-quy-dinh-2027
 - Hàng tiêu dùng nhập khẩu vào Mỹ có cần giấy chứng nhận hợp quy (Certificate of Conformity) không? https://www.placetta.com/guides/vi/chung-nhan-hop-quy-nhap-khau
 - Hàng gửi sang Mỹ có còn được miễn thuế 800 USD (de minimis) không? https://www.placetta.com/guides/vi/mien-thue-de-minimis-800-usd
 
@@ -320,6 +331,7 @@ https://www.placetta.com/guides/cs/
 - Musí americká LLC se zahraničním jediným společníkem podávat formulář 5472? https://www.placetta.com/guides/cs/formular-5472-americka-llc
 - Musí moje firma podat hlášení BOIR úřadu FinCEN? https://www.placetta.com/guides/cs/boir-hlaseni-fincen
 - Jak se v USA stát dovozcem (Importer of Record)? https://www.placetta.com/guides/cs/importer-of-record-v-usa
+- Co se 5. ledna 2027 mění pro zahraniční dovozce (Importer of Record) do USA? https://www.placetta.com/guides/cs/zahranicni-dovozce-pravidlo-cbp-2027
 - Potřebuje spotřební zboží dovážené do USA osvědčení o shodě? https://www.placetta.com/guides/cs/osvedceni-o-shode-dovoz-usa
 - Platí ještě osvobození do 800 dolarů (de minimis) pro zásilky do USA? https://www.placetta.com/guides/cs/de-minimis-800-dolaru-usa
 
@@ -334,6 +346,7 @@ https://www.placetta.com/guides/ru/
 - Должна ли американская LLC с единственным иностранным участником подавать форму 5472? https://www.placetta.com/guides/ru/forma-5472-llc-inostrannyy-uchastnik
 - Должна ли моя компания подавать отчет BOIR в FinCEN? https://www.placetta.com/guides/ru/otchet-boir-fincen
 - Как стать импортером (Importer of Record) в США? https://www.placetta.com/guides/ru/importer-of-record-v-ssha
+- Что меняется для иностранных импортеров (Importer of Record) в США с 5 января 2027 года? https://www.placetta.com/guides/ru/inostrannyy-importer-pravilo-cbp-2027
 - Нужен ли сертификат соответствия потребительским товарам, ввозимым в США? https://www.placetta.com/guides/ru/sertifikat-sootvetstviya-import-v-ssha
 - Действует ли еще льгота de minimis на 800 долларов для отправлений в США? https://www.placetta.com/guides/ru/lgota-de-minimis-800-dollarov
 
