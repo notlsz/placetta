@@ -6,7 +6,8 @@ import { addApproval } from "./core";
 import { Pill, Select } from "./ui";
 import { fmtDay, inDays } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
-import { COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
+import { COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
+import { storeSeats } from "./plan/seatsStep";
 import { DrawCopy } from "./Drawings";
 import "./replicate.css";
 
@@ -19,6 +20,9 @@ const GROUPS: { kind: ReplicaKind; title: Bi }[] = [
   { kind: "covered", title: B("Already covered by the company", "公司已覆盖") },
   { kind: "not_needed", title: B("Not needed there", "当地不需要") },
 ];
+
+/** Only digits stay in a seats box, so what's typed is always a count that can be saved (Chinese and Japanese digits too). */
+const digits = (v: string) => v.normalize("NFKC").replace(/\D/g, "").slice(0, 5);
 
 const money = (n: number, cur: string) => (cur === "USD" ? "$" + n.toLocaleString("en-US") : `${n.toLocaleString("en-US")} ${cur}`);
 
@@ -90,6 +94,7 @@ export function ReplicateSheet({ onClose, onBack, source: first, places }: { onC
     return coveredCities(from.state).filter(c => !have.some(h => h.includes(c.split(",")[0].toLowerCase())) && !parsed.places.includes(c)).slice(0, 4);
   }, [from, ws.stores, parsed.places]);
   const sqftSaid = ws.facts.find(f => /square f(ee|oo)t|sq\.? ?ft|floor area/i.test(f.label.en))?.value.en.trim();
+  const from0 = stores.find(s => s.id === source), seatsSaid = from0 ? storeSeats(ws, from0)?.n : undefined;
   // the approval card goes up and is approved by this same press: one approval, the owner's own
   useEffect(() => {
     // after the app has the card (its own effects run after this one's), so the approval finds it
@@ -164,10 +169,11 @@ export function ReplicateSheet({ onClose, onBack, source: first, places }: { onC
                   <span><b>{t.opening ? fmtDay(t.opening.date, lang) : (zh ? "待定" : "Not yet")}</b><small>{zh ? "许可齐全" : "licenses by"}</small>{t.opening && <em className="rep2-note">{b(daysSay(t))}</em>}</span>
                 </div>
                 <details className="rep2-more">
-                  <summary>{zh ? "地址、面积、开业日期和全部许可" : "Address, size, opening day and every license"}</summary>
-                  <div className="rep2-fields">
+                  <summary>{t.asksSeats ? (zh ? "地址、面积、座位数、开业日期和全部许可" : "Address, size, guests, opening day and every license") : (zh ? "地址、面积、开业日期和全部许可" : "Address, size, opening day and every license")}</summary>
+                  <div className={"rep2-fields" + (t.asksSeats ? " seats" : "")}>
                     <input aria-label={zh ? "地址" : "Address"} placeholder={zh ? "街道地址" : "Street address"} value={all[t.place]?.address ?? ""} onChange={e => set(t.place, "address", e.target.value)} />
                     <input aria-label={zh ? "面积" : "Size"} placeholder={sqftSaid ? (zh ? `面积，原店 ${sqftSaid}` : `Size, the original is ${sqftSaid}`) : (zh ? "面积（平方英尺）" : "Square feet")} inputMode="numeric" value={facts[t.place]?.sqft ?? ""} onChange={e => set(t.place, "sqft", e.target.value)} />
+                    {t.asksSeats && <input aria-label={zh ? "室内座位数" : "Guests seated"} placeholder={seatsSaid ? (zh ? `座位数，原店 ${seatsSaid}` : `Guests, the original holds ${seatsSaid}`) : (zh ? "室内座位数" : "Guests seated")} inputMode="numeric" value={facts[t.place]?.seats ?? ""} onChange={e => set(t.place, "seats", digits(e.target.value))} />}
                     <input aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[t.place]?.opening ?? ""} onChange={e => set(t.place, "opening", e.target.value)} />
                   </div>
                   <TargetDetail t={t} flat />
@@ -186,6 +192,7 @@ const cleanFacts = (f?: LocationFacts): LocationFacts => {
   const out: LocationFacts = {};
   if (f?.address?.trim()) out.address = f.address.trim().slice(0, 160);
   if (f?.sqft?.trim()) out.sqft = f.sqft.trim().slice(0, 20);
+  if (seatsTyped(f?.seats)) out.seats = String(seatsTyped(f?.seats));
   if (f?.opening && /^\d{4}-\d{2}-\d{2}$/.test(f.opening)) out.opening = f.opening;
   return out;
 };
@@ -197,27 +204,34 @@ export function ReplicaFacts() {
   const need = (ws.stores ?? []).filter((s: Store) => missingFacts(s).length);
   const [facts, setFacts] = useState<Record<string, LocationFacts>>({});
   if (!need.length) return null;
+  const asks = new Set(need.filter(s => seatsAsked(ws, s)).map(s => s.id));
   const set = (id: string, k: keyof LocationFacts, v: string) => setFacts(f => ({ ...f, [id]: { ...f[id], [k]: v } }));
   const save = () => {
     const clean = Object.fromEntries(Object.entries(facts).map(([id, f]) => [id, cleanFacts(f)]).filter(([, f]) => Object.keys(f).length));
     if (!Object.keys(clean).length) return;
-    editWs(w => setLocationFacts(w, clean));
+    const had = new Set(ws.apps.map(a => a.id)), next = setLocationFacts(ws, clean, inDays(0)), added = next.apps.filter(a => !had.has(a.id));
+    const at = added.length === 1 ? next.stores?.find(s => s.apps?.includes(added[0].id)) : undefined;
+    editWs(w => setLocationFacts(w, clean, inDays(0)));
     setFacts({});
-    say(zh ? "已保存，相关申请已重新填写。" : "Saved. Their applications are filled again from it.");
+    const saved = zh ? "已保存，相关申请已重新填写。" : "Saved. Their applications are filled again from it.";
+    say(!added.length ? saved : at ? (zh ? `已保存。按座位数，${b(at.name)}的计划已加入：${b(added[0].name)}。` : `Saved. By the guests it holds, ${b(at.name)}'s plan now has: ${b(added[0].name)}.`)
+      : zh ? `${saved}按座位数，${added.length} 家门店的计划已加入公共集会场所许可。` : `${saved} By the guests they hold, ${added.length} of them now have the city's place of assembly permit in their plans.`);
   };
   return (
     <section className="bulk rep">
       <header className="bulk-h"><h2>{zh ? `${need.length} 家新门店的信息` : `Details for ${need.length} new location${need.length === 1 ? "" : "s"}`}</h2></header>
-      <p className="bulk-sub">{zh ? "每家店只需填写地址、面积和开业日期，其余已按原门店的资料预填。" : "Only each location's address, square footage and opening date. Everything else is prefilled from the store it copies."}</p>
+      <p className="bulk-sub">{zh ? (asks.size ? "只需填写下面的空格，其余已按原门店的资料预填。不确定座位数可留空。" : "每家店只需填写地址、面积和开业日期，其余已按原门店的资料预填。") : (asks.size ? "Only the empty boxes. Everything else is prefilled from the store it copies. Leave the guests blank if you don't know yet." : "Only each location's address, square footage and opening date. Everything else is prefilled from the store it copies.")}</p>
       <fieldset className="rep-form">
         <legend className="sr">{zh ? "门店信息" : "Location details"}</legend>
         {need.map(s => {
           const miss = missingFacts(s);
           return (
-            <div key={s.id} className="rep-row">
+            <div key={s.id} className={"rep-row" + (asks.size ? " seats" : "") + (asks.size && !asks.has(s.id) && !s.seats ? " none" : "")}>
               <b>{b(s.name)}</b>
               {miss.includes("address") ? <input aria-label={zh ? "地址" : "Address"} placeholder={zh ? "街道地址" : "Street address"} value={facts[s.id]?.address ?? ""} onChange={e => set(s.id, "address", e.target.value)} /> : <span className="rep-have">{s.address}</span>}
               {miss.includes("sqft") ? <input aria-label={zh ? "面积（平方英尺）" : "Square feet"} placeholder={zh ? "面积（平方英尺）" : "Square feet"} inputMode="numeric" value={facts[s.id]?.sqft ?? ""} onChange={e => set(s.id, "sqft", e.target.value)} /> : <span className="rep-have">{s.replica?.sqft}</span>}
+              {asks.has(s.id) ? <input aria-label={zh ? "室内座位数" : "Guests seated"} placeholder={zh ? "室内座位数" : "Guests seated"} inputMode="numeric" value={facts[s.id]?.seats ?? ""} onChange={e => set(s.id, "seats", digits(e.target.value))} />
+                : asks.size > 0 && <span className={"rep-have" + (s.seats ? "" : " rep-gap")}>{s.seats ? (zh ? `${s.seats} 座` : `${s.seats} seats`) : ""}</span>}
               {miss.includes("opening") ? <input aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[s.id]?.opening ?? ""} onChange={e => set(s.id, "opening", e.target.value)} /> : <span className="rep-have">{s.plannedOpen}</span>}
             </div>
           );

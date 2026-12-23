@@ -8,7 +8,7 @@ declare
   sam uuid := gen_random_uuid(); bob uuid := gen_random_uuid(); ss uuid := gen_random_uuid(); eve uuid := gen_random_uuid();
   w uuid := gen_random_uuid(); w2 uuid := gen_random_uuid(); prov uuid := gen_random_uuid(); other_prov uuid := gen_random_uuid();
   res jsonb := '{}'::jsonb; n int; t jsonb; tok jsonb; tok2 jsonb; s jsonb; su jsonb; sid uuid; g jsonb; g2 jsonb; iid uuid; e text;
-  saml jsonb; pw jsonb; oauth jsonb;
+  saml jsonb; pw jsonb; oauth jsonb; ok boolean;
 begin
   insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values
     (inst, o, 'authenticated', 'authenticated', 'olivia@acme.test', now(), now(), now(), '{}', '{}'),
@@ -19,8 +19,13 @@ begin
     (inst, bob, 'authenticated', 'authenticated', 'bob@corp.test', now(), now(), now(), '{}', '{}'),
     (inst, ss, 'authenticated', 'authenticated', 'sue@acme.test', now(), now(), now(), '{}', '{}'),
     (inst, eve, 'authenticated', 'authenticated', 'eve@evil.test', now(), now(), now(), '{}', '{}');
-  insert into auth.identities (user_id, provider) values (o, 'email'), (o, 'azure'), (ad, 'email'), (mb, 'email'), (vw, 'email'), (sam, 'email'),
+  insert into auth.identities (user_id, provider) values (o, 'email'), (ad, 'email'), (mb, 'email'), (vw, 'email'), (sam, 'email'),
     (bob, 'email'), (ss, 'sso:' || prov), (eve, 'sso:' || other_prov);
+  -- Microsoft joins an account that has the email only when it vouches for it (20261223090000 provider_link_guard)
+  begin insert into auth.identities (user_id, provider, identity_data) values (o, 'azure', '{"custom_claims": {}}'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  res := res || jsonb_build_object('a Microsoft account Microsoft does not vouch for can''t join an existing account', ok);
+  insert into auth.identities (user_id, provider, identity_data) values (o, 'azure', '{"custom_claims": {"xms_edov": true}}');
   insert into auth.sso_providers (id) values (prov), (other_prov);
   insert into auth.sso_domains (sso_provider_id, domain) values (prov, 'acme.test'), (other_prov, 'evil.test');
   insert into public.workspaces (id, name, authorized_at, authorized_by, created_by) values (w, 'Acme', now(), o, o), (w2, 'Other', now(), eve, eve);

@@ -32,6 +32,7 @@ import { firmTwin } from "../forms/twins";
 import { DRINKS, MEALS } from "./line";
 import { MOBILE } from "./preview";
 import { daysFromNow, money } from "../time";
+import { premisesParts, premisesValue } from "../premisesLine";
 
 /** What the person told us at sign-up. Everything but what and where is optional. */
 export type Signup = {
@@ -576,6 +577,11 @@ function line(f: FormField, c: Ctx): Answer {
   if (/^(legal name|legal name of (the )?(entity|business|organization|filing entity)|legal name of organization|entity name|llc name|limited liability company name|name of (the )?(entity|limited liability company)|importer\/business\/private party name|business entity\/owner|business entity or owner, as on the ownership documents|legal owner of establishment)\b/.test(l))
     return legal ? { v: legal } : null;
   if (/^(business owner or corporation name|owner 1 \(the person, or the company|business owner \(the person, or the company)/.test(l)) return legal && (c.llc || c.corp) ? { v: legal } : null;
+  // one line that asks for the name and the address together, in its own order (docs/AUTONOMY.md item 96): "Trade
+  // name/DBA and business location street address" took the name alone, "General excise business location: 'address;
+  // name'" the address alone
+  const both = premisesParts(f.label.en);
+  if (both?.parts.includes("name")) { const v = premisesValue(f.label.en, { name: c.brand || legal, address: a?.street ? fullAddress(a) : undefined }); return v ? { v } : null; }
   if (/business name|name of (the )?business|facility name|establishment name|name of establishment|business owner \(dba\)/.test(l)) {
     const name = c.brand || legal;
     if (!name) return null;

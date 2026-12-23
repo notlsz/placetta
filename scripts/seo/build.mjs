@@ -1511,9 +1511,11 @@ function visaDestPage(p) {
   const forWho = (r, l) => r.only ? (l === "zh" ? `仅限${passName(r.only, l)}护照。` : `For ${passName(r.only, l)} passports only.`) : r.notFor ? (l === "zh" ? `不适用于${passName(r.notFor, l)}护照。` : `Not for ${passName(r.notFor, l)} passports.`) : "";
   const day = (iso, l) => new Date(iso + "T12:00:00Z").toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const main = p.routes.find(r => !r.only) || p.routes[0];
-  const answer = l => l === "zh"
-    ? `${nm(l)}的${main.name[1]}由${main.agency[1]}签发。${main.who[1]}${main.stay[1]}${main.fee ? `政府规费为 ${fee(main, l)}。` : ""}${main.online ? "可以在线申请。" : ""}${p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : ""}是否需要签证取决于你的护照；快哉的 Odelia 可以替你核查并准备。`
-    : `${nm(l)}'s ${main.name[0]} is issued by the ${main.agency[0]}. ${main.who[0]} ${main.stay[0]}${main.fee ? ` The government fee is ${fee(main, l)}.` : ""}${main.online ? " You apply online." : ""}${p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""} Whether you need it depends on your passport; Odelia checks and prepares it for you.`;
+  // a place entered only through another (Vatican City, through Italy): whose rules apply first, then that country's visa
+  const via = l => p.via ? p.via[L(l) ? 7 : 6] + (L(l) ? "" : " ") : "", rn = l => p.via ? p.via[1 + L(l)] : nm(l);
+  const answer = l => via(l) + (l === "zh"
+    ? `${rn(l)}的${main.name[1]}由${main.agency[1]}签发。${main.who[1]}${main.stay[1]}${main.fee ? `政府规费为 ${fee(main, l)}。` : ""}${main.online ? "可以在线申请。" : ""}${p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : ""}是否需要签证取决于你的护照；快哉的 Odelia 可以替你核查并准备。`
+    : `${rn(l)}'s ${main.name[0]} is issued by ${/^the /i.test(main.agency[0]) ? main.agency[0].replace(/^The /, "the ") : "the " + main.agency[0]}. ${main.who[0]} ${main.stay[0]}${main.fee ? ` The government fee is ${fee(main, l)}.` : ""}${main.online ? " You apply online." : ""}${p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""} Whether you need it depends on your passport; Odelia checks and prepares it for you.`);
   const faq = l => [
     [l === "zh" ? `去${nm(l)}需要什么签证？` : `What visa do I need for ${nm(l)}?`, answer(l)],
     [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the ${nm(l)} visa?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
@@ -1528,7 +1530,7 @@ function visaDestPage(p) {
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}
 </tbody></table></div>
 <h2>${l === "zh" ? "政府原文" : "In the government's own words"}</h2>
-${p.routes.map(r => `<figure class="vd-quote"><blockquote cite="${esc(r.url)}" translate="no">“${esc(r.quote)}”</blockquote><figcaption>${esc(r.name[L(l)])}${l === "zh" ? "，" : ", "}<a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a>${l === "zh" ? `，读取于 ${day(r.seen, l)}` : `, read ${day(r.seen, l)}`}</figcaption></figure>`).join("\n")}
+${p.via ? `<figure class="vd-quote"><blockquote cite="${esc(p.via[3])}" translate="no">“${esc(p.via[4])}”</blockquote><figcaption>${l === "zh" ? `经${esc(p.via[2])}入境，` : `Entry through ${esc(p.via[1])}, `}<a href="${esc(p.via[3])}" target="_blank" rel="noopener" translate="no">${esc(new URL(p.via[3]).host.replace(/^www\./, ""))}</a>${l === "zh" ? `，读取于 ${day(p.via[5], l)}` : `, read ${day(p.via[5], l)}`}</figcaption></figure>\n` : ""}${p.routes.map(r => `<figure class="vd-quote"><blockquote cite="${esc(r.url)}" translate="no">“${esc(r.quote)}”</blockquote><figcaption>${esc(r.name[L(l)])}${l === "zh" ? "，" : ", "}<a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a>${l === "zh" ? `，读取于 ${day(r.seen, l)}` : `, read ${day(r.seen, l)}`}</figcaption></figure>`).join("\n")}
 <h2>${l === "zh" ? "常见问题" : "Questions"}</h2>
 <div class="vd-faq">${faq(l).map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
 <p class="vd-fine">${l === "zh" ? "规定可能随时变化，提交前请以官方页面为准。快哉是一家私营公司，不是政府机构；政府规费由你直接支付给该国政府。" : "Rules can change; the official page is the final word before you apply. Placetta is a private company, not a government agency; any government fee is paid to that government directly."}</p>
@@ -1783,6 +1785,9 @@ function moneyPage(m, lang) {
     .replace("</body>", `<script>(function(){var to={en:${JSON.stringify(m.en)},zh:${JSON.stringify(m.zh)},hant:${JSON.stringify(m.hant)}};document.querySelectorAll(".lt [data-lang]").forEach(function(b){b.addEventListener("click",function(e){var k=b.dataset.lang==="en"?"en":(b.dataset.script==="hant"?"hant":"zh");if(location.pathname!==to[k]){e.stopImmediatePropagation();location.href=to[k];}},true);});})();</script>\n</body>`);
   const d = dated(path, html);
   const crumbs = crumbsLd([[zhish ? "快哉" : "Placetta", zhish ? "/zh" : "/"], [title.replace(/[｜|].*$/, "").trim(), path]]);
+  // as fast as the landing (the founder, 2026-12-22): Newsreader preloaded from 768px only, as the landing does (its
+  // stand-in keeps a phone's headline still), and no Vercel analytics script, which the live host answers with a 404
+  html = html.replace(/\n?<script defer src="\/_vercel\/insights\/script\.js"><\/script>/g, "");
   const wp = { ...webPageLd({ path, title, desc, d }), inLanguage: htmlLang };
   const ld = [wp, crumbs];
   if (m.service) {
@@ -1932,6 +1937,13 @@ for (const [f, s] of out) if (WEB(f)) out.set(f, prettyUrls(s));
    Le Chat, Doubao, DeepSeek, Kimi, Yuanbao, Qwen) is also sent as an ai_referral event with the assistant's host. */
 const GA_TAG = '<script defer src="/ga.js"></script>';
 const GA_FILE = "site/ga.js";
+/* Where visitors click, read and leave, kept in Placetta's own database (site/track.js, supabase/functions/events). */
+const TRACK_TAG = '<script defer src="/track.js"></script>';
+/* A page a visitor is about to open is fetched as their pointer rests on its link or their finger touches it
+   (speculation rules, "moderate"): the next page's HTML is already here when the click lands, so it opens at once.
+   Only prefetch, never prerender, so no page runs its scripts (or counts a visit) before it's really opened; the app
+   and the API are left out. The site's CSP allows it with 'inline-speculation-rules' (vercel.json). */
+const SPECULATION_TAG = '<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/app/*"}},{"not":{"href_matches":"/api/*"}},{"not":{"selector_matches":"[download],[target=_blank]"}}]},"eagerness":"moderate"}]}</script>';
 const GA_SKIP = f => /^site\/(app|vendor)\//.test(f) || /^site\/(yandex_[0-9a-f]+|google[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f);
 if (CLARITY_ID && !/^[a-z0-9]{8,12}$/.test(CLARITY_ID)) { console.error(`seo: CLARITY_ID "${CLARITY_ID}" isn't a Clarity project ID (lowercase letters and digits)`); process.exit(1); }
 if (BAIDU_TONGJI_ID && !/^[0-9a-f]{32}$/.test(BAIDU_TONGJI_ID)) { console.error(`seo: BAIDU_TONGJI_ID "${BAIDU_TONGJI_ID}" isn't a Baidu Tongji code (32 hex characters)`); process.exit(1); }
@@ -1978,8 +1990,11 @@ else if (existsSync(GA_FILE) && !CHECK) rmSync(GA_FILE);
 for (const f of readdirSync("site", { recursive: true }).map(String).filter(f => f.endsWith(".html")).map(f => "site/" + f)) {
   if (GA_SKIP(f)) continue;
   const cur = out.has(f) ? out.get(f) : readFileSync(f, "utf8");
-  let next = cur.replace("\n" + GA_TAG, "").replace(GA_TAG, "");
+  let next = cur.replace("\n" + GA_TAG, "").replace(GA_TAG, "").replace("\n" + TRACK_TAG, "").replace(TRACK_TAG, "");
   if (ANALYTICS_ON && next.includes("</head>")) next = next.replace("</head>", GA_TAG + "\n</head>");
+  // Placetta's own event log (site/track.js): on every page, whatever outside analytics are set up
+  next = next.replace("\n" + SPECULATION_TAG, "").replace(SPECULATION_TAG, "");
+  if (next.includes("</head>")) next = next.replace("</head>", TRACK_TAG + "\n" + SPECULATION_TAG + "\n</head>");
   if (next === cur) continue;
   // the guides aren't in git (the build writes them), so a guide page is rewritten in place and never counted stale
   if (f.startsWith("site/guides/")) { if (!CHECK) writeFileSync(f, next); } else put(f, next);

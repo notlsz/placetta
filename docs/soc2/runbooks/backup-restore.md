@@ -128,6 +128,8 @@ Delete the decrypted files when done (`rm -rf ./db placetta-db-*.tar.age`): they
 
 The same steps, except: in a real loss of the database, restore PITR or the daily backup **in place** (Database, Backups) when the project still exists, or into a new project when it doesn't; then repoint the app (`VITE_SUPABASE_URL` in Vercel), the filer (`SUPABASE_URL` on Render) and every webhook at the new project; set the function secrets and redeploy the functions from `main`; apply any migrations the restore point lacks; re-create the storage buckets with the migrations and upload the files from the newest off-site file copy. Follow [incident-response.md](../policies/incident-response.md) throughout.
 
+A restore from the off-site dump (public only) also needs `psql -f scripts/restore-auth-triggers.sql` once the data is in: the triggers Placetta keeps on Supabase's sign-in tables aren't in that dump. The drill script does it itself.
+
 ## Record
 
 | Date | Step | Result | Evidence | By |

@@ -53,7 +53,7 @@ test("the page reader lists a radio or checkbox drawn on its label, so Odelia ca
 });
 
 test("a type-ahead box: the option whose text is exactly the value is picked, nothing else", { timeout: 60000 }, async () => {
-  const { pickOption } = await import("../src/run.ts");
+  const { pickOption } = await import("../src/hands.ts");
   const page = await (await open()).newPage();
   await page.setContent(`<input role="combobox" id="t" aria-autocomplete="list"><ul role="listbox"><li role="option" onclick="document.getElementById('t').dataset.v='Foreign TIN'">Foreign TIN</li><li role="option" onclick="document.getElementById('t').dataset.v='Foreign'">Foreign</li></ul>`);
   assert.equal(await pickOption(page, "foreign"), true);

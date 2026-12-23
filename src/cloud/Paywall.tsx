@@ -82,7 +82,7 @@ export function Paywall({ lang, email, row, rows, pending, onPaid, onSwitch, onH
     if (!pending) return;
     let alive = true;
     const t = window.setInterval(() => {
-      void api.paywallStatus(row.id).then(s => { if (alive && s.paid) onPaid(); });
+      void api.paywallStatus(row.id).then(s => { if (alive && s.paid) onPaid(); }).catch(() => undefined);   // the next look is three seconds away
       setWaited(w => w + 1);
     }, 3000);
     return () => { alive = false; window.clearInterval(t); };

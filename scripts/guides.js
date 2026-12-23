@@ -17,7 +17,7 @@
   const follow = a => { const id = a.dataset.to; if (goTo(id)) return; const href = a.getAttribute("href"); if (href) { try { sessionStorage.setItem("guides-to", id); } catch (e) {} location.href = href; } };
   document.addEventListener("click", e => { const a = e.target.closest("[data-to]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); follow(a); });
   document.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; const a = e.target.closest && e.target.closest("[data-to]:not([href])"); if (!a) return; e.preventDefault(); follow(a); });
-  try { const id = sessionStorage.getItem("guides-to") || location.hash.slice(1); sessionStorage.removeItem("guides-to"); if (location.hash && !document.getElementById(location.hash.slice(1))) history.replaceState(null, "", location.pathname + location.search); if (id) { let moved = false; const stop = () => { moved = true; }; ["wheel", "touchstart", "keydown"].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
+  try { const id = sessionStorage.getItem("guides-to") || location.hash.slice(1); sessionStorage.removeItem("guides-to"); if (location.hash && !/^#script=/.test(location.hash) && !document.getElementById(location.hash.slice(1))) history.replaceState(null, "", location.pathname + location.search); if (id) { let moved = false; const stop = () => { moved = true; }; ["wheel", "touchstart", "keydown"].forEach(t => addEventListener(t, stop, { once: true, passive: true }));
     // land on the part, and stay on it while late images and fonts settle above it, unless the reader has moved
     addEventListener("load", () => [50, 250, 500, 900].forEach(ms => setTimeout(() => { if (!moved) goTo(id, true); }, ms)), { once: true }); } } catch (e) {}
 
@@ -108,8 +108,10 @@
   const VIEWS_MIN = 500, HELPFUL_MIN = 10, path = location.pathname.toLowerCase();
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-  const hit = (view, helpful) => fetch(STATS, { method: "POST", headers: { apikey: SKEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_path: path, p_view: view, p_helpful: helpful }) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  // a page the browser built ahead of a click counts once it's opened (scripts/fast-site.mjs)
+  const opened = () => document.prerendering ? new Promise(r => document.addEventListener("prerenderingchange", r, { once: true })) : Promise.resolve();
+  const hit = (view, helpful) => opened().then(() => fetch(STATS, { method: "POST", headers: { apikey: SKEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_path: path, p_view: view, p_helpful: helpful }) })).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const fmt = n => n.toLocaleString(zh ? "zh-CN" : "en-US");
   const box = document.querySelector("[data-helpful]");
   if (path.startsWith("/guides/")) {

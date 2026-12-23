@@ -62,7 +62,10 @@ way: the narrowest host, a line here, and a check.
    cdn.plaid.com only, as Plaid requires) and Odelia's live browser (`frame-src` in
    `vercel.json`: Steel's and Browserbase's viewers, the worker's own view). The worker's view may be framed by
    Placetta's origins and nobody else (`frame-ancestors`, `worker/filer/src/live.ts` `ancestorsOf`;
-   `worker/filer/test/embed.test.ts`).
+   `worker/filer/test/embed.test.ts`). The public site runs one outside script for payment: Stripe.js, loaded from
+   js.stripe.com only when /visas shows its wallet buttons (script-src js.stripe.com, frame-src js.stripe.com and
+   hooks.stripe.com, connect-src api.stripe.com, Permissions-Policy `payment` for js.stripe.com; docs/VISAS.md). Its
+   publishable key comes from the visa function's answer; the secret key never leaves the function.
 10. A bank's access token from Plaid lives in the vault (`bank_links.secret_id`), never in a column or the browser;
    `bank_links` has no client policies, and Finances reads it through the integrations function, owners only. Only an
    account's name, last four digits, balances and transactions are kept or shown (`integrations/plaid_test.ts`).

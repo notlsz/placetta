@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { orderRef, preparedFor, visaCheckoutParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
@@ -89,7 +89,9 @@ const world = JSON.parse(Deno.readTextFileSync(new URL("../../../site/data/visas
 Deno.test("every country on earth can be chosen: a checked route, the check-and-prepare order, or the government's page", () => {
   const dest = new Set([...world.places.map((p) => p.code), ...(world.more ?? []).map((m) => m[0])]);
   for (const [code] of world.passports) assert(dest.has(code), `${code} can be chosen as a destination`);
-  assert((world.more ?? []).length > 0 && world.places.length + (world.more ?? []).length === world.passports.length, "each country once");
+  // each place once: every passport's country, and the territories no passport list has (src/visas/territories.ts)
+  assert((world.more ?? []).length > 0 && world.places.length + (world.more ?? []).length === dest.size, "each place once");
+  assert(dest.size > world.passports.length, "the territories too");
 });
 
 Deno.test("a trip no one has checked is sold as check and prepare, Standard only", () => {
@@ -140,6 +142,23 @@ Deno.test("one press: an order with nothing typed is an order, and Stripe's page
   // the email Stripe collected is the one the order keeps
   const v = visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: 8900, currency: "usd", metadata: { kind: "visa", route: R.id, to: P.code, from: "CN", tier: "express", lang: "en" }, customer_details: { email: "paid@example.com" } });
   assertEquals(v?.email, "paid@example.com");
+});
+
+Deno.test("one tap: the wallet session charges exactly what the hosted one does, and is recorded the same way", () => {
+  for (const tier of ["standard", "express"] as const) {
+    const o = visaOrder({ to: P.code, route: R.id, from: "CN", tier }, data);
+    if ("error" in o) throw new Error(o.error);
+    const h = visaCheckoutParams(o, "https://www.placetta.com"), e = visaExpressParams(o, "https://www.placetta.com");
+    for (const k of Object.keys(h).filter((k) => /^(mode|line_items|metadata|payment_intent_data|invoice_creation)/.test(k))) assertEquals(e[k], h[k], k);
+    assertEquals([e.ui_mode, e["metadata[via]"]], ["elements", "express"]);
+    assertEquals(e.return_url, "https://www.placetta.com/visas-thanks.html?session_id={CHECKOUT_SESSION_ID}");
+    for (const k of ["success_url", "cancel_url", "submit_type", "locale", "custom_text[submit][message]"]) assert(!(k in e), k);
+    for (const k of Object.keys(e)) assert(!/^(payment_method_types|phone_number_collection|shipping_address_collection)/.test(k), k);
+    const v = visaFromSession({ id: "cs_live_abcdefghijkl", payment_status: "paid", amount_total: visaPrice(visaKind(R), tier, P.code) * 100, currency: "usd",
+      metadata: Object.fromEntries(Object.entries(e).filter(([k]) => k.startsWith("metadata[")).map(([k, x]) => [k.slice(9, -1), x])), customer_details: { email: "tap@example.com" } });
+    assertEquals([v?.tier, v?.email], [tier, "tap@example.com"]);
+  }
+  assert(/^\d{4}-\d{2}-\d{2}\.[a-z]+$/.test(EXPRESS_VERSION));
 });
 
 Deno.test("the day the page promises is the day the email names, every day of the week, at both speeds", async () => {
@@ -253,4 +272,41 @@ Deno.test("each destination has its own price, by the kind of visa, and a paid C
   const cn = (cents: number) => visaFromSession({ id: "cs_test_abcdefghijkl", payment_status: "paid", amount_total: cents, currency: "usd", metadata: { kind: "visa", route: "cn-visit", to: "CN", from: "US", tier: "standard", price_kind: "embassy" }, customer_details: { email: "a@b.co" } });
   assertEquals([cn(11900)?.cents, cn(9900)], [11900, null], "China is paid at its own price, not the kind's");
   assertEquals(s(2900, "authorization")?.cents, 2900);
+});
+
+Deno.test("the nonprofit rate: a quarter off Placetta's fee, the organization named, and the paid amount checked against it", async () => {
+  const { NGO_OFF, ngoPrice } = await import("../../../src/visas/sell.ts");
+  assertEquals(NGO_OFF, 25);
+  assert("error" in visaOrder({ ...ok, ngo: 1, org: " " }, data), "an organization is named");
+  const o = visaOrder({ ...ok, ngo: 1, org: "Médecins Sans Frontières" }, data);
+  assert(!("error" in o));
+  const p = visaCheckoutParams(o, "https://www.placetta.com"), full = R.price![0];
+  assertEquals(p["line_items[0][price_data][unit_amount]"], String(ngoPrice(full) * 100));
+  assertEquals(p["metadata[ngo]"], "Médecins Sans Frontières");
+  assert(/nonprofit rate/.test(p["line_items[0][price_data][product_data][name]"]));
+  const session = { id: "cs_1", payment_status: "paid", currency: "usd", metadata: Object.fromEntries(Object.entries(p).filter(([k]) => k.startsWith("metadata[")).map(([k, v]) => [k.slice(9, -1), v])) };
+  assertEquals(visaFromSession({ ...session, amount_total: ngoPrice(full) * 100 })?.ngo, "Médecins Sans Frontières");
+  assertEquals(visaFromSession({ ...session, amount_total: full * 100 }), null, "the full price on a nonprofit order is refused");
+  const team = visaEmails(visaFromSession({ ...session, amount_total: ngoPrice(full) * 100 })!, "PV-TEST-0001", { route: "r", place: "p", passport: "China" }).team.text;
+  assert(/confirm Médecins Sans Frontières/.test(team));
+});
+
+Deno.test("every country and territory on earth can be chosen, and Vatican City is entered through Italy", () => {
+  const all = new Set([...data.places.map((p) => p.code), ...(data.more ?? []).map((m) => m[0])]);
+  for (const c of ["VA", "GU", "PR", "RE", "AQ", "GL", "XK", "PN", "SJ"]) assert(all.has(c), c);
+  assert(all.size >= 249, String(all.size));
+  const va = data.places.find((p) => p.code === "VA") as unknown as { via: string[]; routes: { id: string }[] };
+  assertEquals(va.via[0], "IT");
+  assertEquals(va.routes.map((r) => r.id), data.places.find((p) => p.code === "IT")!.routes.map((r) => r.id));
+  const gu = data.more!.find((m) => m[0] === "GU")!;
+  assert(gu[3], "Guam is held like the United States");
+});
+
+Deno.test("the website's visitor and first source ride to Stripe, so a payment is credited to what brought it", () => {
+  const o = visaOrder({ ...ok, sid: "sess-12345678", vid: "vis-12345678", src: "google/cpc<script>" }, data);
+  assert(!("error" in o));
+  const p = visaCheckoutParams(o, "https://www.placetta.com");
+  assertEquals([p["metadata[pl_sid]"], p["metadata[pl_vid]"], p["metadata[pl_src]"]], ["sess-12345678", "vis-12345678", "google/cpcscript"]);
+  const bad = visaCheckoutParams(visaOrder({ ...ok, sid: "x", vid: "../../" }, data) as Exclude<ReturnType<typeof visaOrder>, { error: string }>, "https://www.placetta.com");
+  assertEquals([bad["metadata[pl_sid]"], bad["metadata[pl_vid]"]], [undefined, undefined]);
 });

@@ -22,6 +22,7 @@
 //   every answer carries {usage: {used, limit}}, the workspace's tokens today against BROWSER_DAILY_TOKENS, for the meter.
 // A site whose terms forbid automated tools is answered with a stop before anything is read or asked (offLimits).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
+import { unpaid } from "../_shared/paid.ts";
 import { accessRpc, WORKS } from "../_shared/access.ts";
 import { ANTHROPIC_MODELS, callModel } from "../_shared/llm.ts";
 import { arrived, factsForModel, judge, judgeQuick, judgeRun, MAX_RUN, MAX_STEPS, offLimits, pageForModel, quickSteps, readAction, readActions, readPage, wantsFilling, withQuick, type Action } from "./policy.ts";
@@ -116,12 +117,15 @@ Deno.serve(async (req) => {
   // membership, today's count and the three parts of the workspace she reads, asked for together (they used to be three
   // waits in a row on every look); nothing of the workspace is used unless the membership check passes
   const today = new Date().toISOString().slice(0, 10);
-  const [{ data: access }, { data: used }, { data: w }] = await Promise.all([
+  const [{ data: access }, { data: used }, { data: w }, no] = await Promise.all([
     accessRpc(admin, ws, auth.user.id, jwt),
     admin.from("agent_usage").select("input_tokens,output_tokens").eq("workspace_id", ws).eq("day", today).maybeSingle(),
     admin.from("workspaces").select("business:state->business,facts:state->facts,stores:state->stores").eq("id", ws).maybeSingle(),
+    unpaid(admin, ws),
   ]);
   if (!WORKS.has(String(access))) return fail(403, "forbidden", "This isn't your workspace.");
+  // paid customers only: every look here is a model call the workspace's plan pays for
+  if (no) return fail(no.status, no.code, no.message);
   if (!task || !page) return fail(400, "bad_request", "Send the task and the page.");
   const spent = Number(used?.input_tokens ?? 0) + Number(used?.output_tokens ?? 0);
   const meter = (more = 0) => ({ usage: { used: spent + more, limit: DAILY } });

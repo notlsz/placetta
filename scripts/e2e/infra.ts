@@ -90,8 +90,16 @@ export type Stack = {
   stop: () => Promise<void>;
 };
 
+/** The stubs less what the real auth server already made: its schema, tables and types, and the fixture that answers the
+ *  age question for every account (a real sign-in is asked it). auth.uid() and auth.jwt() stay, as Supabase defines them. */
+function stubsWithoutAuth(sql: string): string {
+  return sql.replace(/create schema auth;/g, "").replace(/create function auth\.(jwt|uid)\(/g, "create or replace function auth.$1(")
+    .replace(/create function auth\.test_adult\(\)[\s\S]*?end \$\$;/, "").replace(/create trigger test_adult[^;]*;/, "")
+    .replace(/^(create table|create type|alter table) auth\.[\s\S]*?;[ \t]*(--.*)?$/gm, "");
+}
+
 /** initdb into a temp dir (as the postgres user when we're root), apply the stubs and every migration, start PostgREST. */
-export async function startStack(log: (s: string) => void): Promise<Stack> {
+export async function startStack(log: (s: string) => void, o: { /** Supabase's own auth server makes the auth schema (scripts/e2e/signin.ts), instead of the stubs */ auth?: (dbUrl: string) => Promise<void> } = {}): Promise<Stack> {
   const bin = await pgBin();
   const dir = await Deno.makeTempDir({ prefix: "placetta-e2e-" });
   if (Deno.uid() === 0) {
@@ -111,7 +119,13 @@ export async function startStack(log: (s: string) => void): Promise<Stack> {
     log(`postgres on 127.0.0.1:${pgPort}`);
     const dbUrl = `postgres://postgres@127.0.0.1:${pgPort}/postgres`;
     const psql = (file: string, stdin?: string) => run("psql", ["-q", "-X", "-v", "ON_ERROR_STOP=1", "-d", dbUrl, "-f", file], { stdin });
-    await psql(`${ROOT}/supabase/tests/supabase_stubs.sql`);
+    if (o.auth) {
+      await psql("-", `create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
+        create role supabase_auth_admin login createrole noinherit; create schema auth authorization supabase_auth_admin; alter role supabase_auth_admin set search_path = auth;
+        grant create on database postgres to supabase_auth_admin; grant usage on schema auth to anon, authenticated, service_role;`);
+      await o.auth(dbUrl);
+      await psql("-", stubsWithoutAuth(Deno.readTextFileSync(`${ROOT}/supabase/tests/supabase_stubs.sql`)));
+    } else await psql(`${ROOT}/supabase/tests/supabase_stubs.sql`);
     const files = [...Deno.readDirSync(`${ROOT}/supabase/migrations`)].map((f) => f.name).filter((n) => n.endsWith(".sql")).sort();
     for (const f of files) {
       // pg_net isn't installed here: the stubs give a net.http_post that queues the request instead

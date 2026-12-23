@@ -184,3 +184,29 @@ Deno.test("billing health: today's live state, then after ensure", async () => {
   const h = await billingHealth(env, memStore(), URL_, { f: bad.f, ensure: true });
   assert(h.problems.some((p) => p.includes("placetta_renewal")) && h.problems.some((p) => p.includes("placetta_license_on_approval differs")), h.problems.join("; "));
 });
+
+Deno.test("payment methods: each one off is turned on, one at a time; one refused doesn't stop the rest; nothing on is touched", async () => {
+  const { ensurePaymentMethods, ensurePaymentMethodsDaily, PAYMENT_METHODS } = await import("./stripe_catalog.ts");
+  const posts: string[] = [];
+  const cfg: Record<string, unknown> = { id: "pmc_1", is_default: true, application: null, card: { display_preference: { preference: "on", value: "on" } }, wechat_pay: { display_preference: { preference: "off", value: "off" } } };
+  const f = (async (url: string | URL, init?: RequestInit) => {
+    const u = String(url);
+    if (!init?.method || init.method === "GET") return new Response(JSON.stringify({ data: [{ id: "pmc_app", is_default: true, application: "ca_x" }, cfg] }), { status: 200 });
+    const body = String(init.body);
+    posts.push(decodeURIComponent(body));
+    if (body.includes("wechat_pay")) return new Response(JSON.stringify({ error: { message: "WeChat Pay isn't available for this account yet." } }), { status: 400 });
+    return new Response(JSON.stringify({ id: "pmc_1" }), { status: 200 });
+  }) as typeof fetch;
+  const env = (k: string) => (k === "STRIPE_SECRET_KEY" ? "sk_test_x" : undefined);
+  const r = await ensurePaymentMethods(env, f);
+  assertEquals(r.config, "pmc_1");
+  assertEquals(r.on, ["card"]);
+  assertEquals(r.refused.map((x) => x.method), ["wechat_pay"]);
+  assertEquals(r.turned_on.length, PAYMENT_METHODS.length - 2);
+  assert(posts.every((p) => /^\w+\[display_preference\]\[preference\]=on$/.test(p)), "only ever turns one method on");
+  assert(!posts.some((p) => p.startsWith("card[")), "an on method isn't written");
+  const st = memStore(), day = new Date("2026-12-22T10:00:00Z");
+  assert(await ensurePaymentMethodsDaily(env, st, f, day));
+  assertEquals(await ensurePaymentMethodsDaily(env, st, f, day), null, "once a day");
+  assertEquals((await ensurePaymentMethods(() => undefined, f)).config, null, "no key, no calls");
+});

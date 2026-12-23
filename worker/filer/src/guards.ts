@@ -8,10 +8,14 @@ export type Control = {
   autocomplete: string; value: string; options?: string[]; checked?: boolean;
   /** the field's own hint, placeholder or title when it isn't the label ("dd.mm.yyyy"); the most characters it takes */
   hint?: string; max?: number;
+  /** can't be worked right now; the form won't go on without it; made of plain elements, not a real form control */
+  off?: boolean; required?: boolean; drawn?: boolean;
+  /** the question a radio or checkbox answers (its fieldset's legend, its group's name): "Yes" alone says nothing */
+  group?: string;
 };
 export type PageState = {
   url: string; title: string; headings: string[]; controls: Control[];
-  buttons: { selector: string; text: string }[]; links: { selector: string; text: string; href: string }[];
+  buttons: { selector: string; text: string; off?: boolean; row?: string }[]; links: { selector: string; text: string; href: string }[];
   text: string; frames: string[]; markers: string[];
   /** Text on the page a person wouldn't see (tiny, transparent, same colour as its background, off-screen). */
   hidden?: string[];

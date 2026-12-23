@@ -11,7 +11,7 @@ export async function recordVisa(db: Rpc, env: (k: string) => string | undefined
   const names = { route: route?.name[z] ?? (v.route === "check" ? (z ? "签证核查与准备" : "Visa check and preparation") : v.route), place: place?.name[z] ?? extra?.[1 + z] ?? v.to, passport: pass?.[1] ?? v.from };
   const mail = visaEmails(v, "", names);
   const { data: got, error } = await db.rpc("visa_order_record", { p_session: v.session, p_ref: orderRef(), p_cents: v.cents, p_route: v.route, p_to: v.to, p_from: v.from,
-    p_tier: v.tier, p_travel: v.travel, p_email: v.email, p_lang: v.lang, p_due: mail.due, p_title: `Prepare visa: ${names.place}, ${v.tier}, due ${mail.due}` });
+    p_tier: v.tier, p_travel: v.travel, p_email: v.email, p_lang: v.lang, p_due: mail.due, p_title: `Prepare visa: ${names.place}, ${v.tier}, due ${mail.due}${v.ngo ? `, nonprofit rate: confirm ${v.ngo}` : ""}`.slice(0, 200) });
   if (error) throw new Error(`visa_order_record: ${error.message}`);
   const r = got as { ref: string; created: boolean } | null;
   if (!r?.created) return r?.ref ?? null;

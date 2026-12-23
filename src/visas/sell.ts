@@ -49,6 +49,12 @@ export const COUNTRY_PRICES: Record<string, Record<VisaTier, number>> = {
   EG: { standard: 39, express: 69 },
   ID: { standard: 39, express: 69 },
 };
+/* The nonprofit rate (the founder, 2026-12-21: "discounts for NGOs, nonprofit organization staff, and humanitarian aid"):
+   a quarter off Placetta's fee, never the government's, for staff of a registered nonprofit, an NGO or a humanitarian
+   organization travelling for its work. The traveller names the organization when paying; the team confirms it before
+   Odelia prepares anything, and refunds the fee in full when it can't. */
+export const NGO_OFF = 25;
+export const ngoPrice = (usd: number): number => Math.round(usd * (100 - NGO_OFF) / 100);
 /** Placetta's fee for one traveler to a destination (its code), in whole dollars. */
 export const visaPrice = (kind: VisaKind, tier: VisaTier, to?: string): number =>
   kind === "check" ? VISA_PRICES.check.standard : (to && COUNTRY_PRICES[to] ? COUNTRY_PRICES[to][tier] : VISA_PRICES[kind][tier]);
