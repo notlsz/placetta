@@ -1,0 +1,9 @@
+{
+  "name": "nightmarket",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node -e \"process.exit(require('fs').existsSync('dist/index.html')?0:1)\"",
+    "build:cloudflare": "npm run build"
+  }
+}

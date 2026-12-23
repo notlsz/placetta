@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>夜市：天黑才開門的網站</title>
+<meta name="description" content="開在網上的夜市。日落開門，日出收攤，跟著你那裡的太陽走。5 美元擺一晚。">
+<link rel="canonical" href="https://nightmarket.placetta.pages.dev/hant/">
+<link rel="alternate" hreflang="en" href="https://nightmarket.placetta.pages.dev/">
+<link rel="alternate" hreflang="zh-Hans" href="https://nightmarket.placetta.pages.dev/zh/">
+<link rel="alternate" hreflang="zh-Hant" href="https://nightmarket.placetta.pages.dev/hant/">
+<link rel="alternate" hreflang="x-default" href="https://nightmarket.placetta.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="夜市：天黑才開門的網站">
+<meta property="og:description" content="開在網上的夜市。日落開門，日出收攤，跟著你那裡的太陽走。5 美元擺一晚。">
+<meta property="og:url" content="https://nightmarket.placetta.pages.dev/hant/">
+<meta property="og:image" content="https://nightmarket.placetta.pages.dev/card-hant.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111A3A">
+<link rel="icon" type="image/webp" href="../art/1f3ee.webp">
+<link rel="apple-touch-icon" href="../icon.png">
+<link rel="preload" href="../fonts/marker.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-root="../">
+<a class="skip" href="#stalls">直接看攤位</a>
+<header class="bar">
+  <nav class="langs" aria-label="Language">
+    <a href="../" hreflang="en" lang="en">EN</a>
+    <a href="../zh/" hreflang="zh-Hans" lang="zh-Hans">简</a>
+    <a href="../hant/" hreflang="zh-Hant" lang="zh-Hant">繁</a>
+  </nav>
+  <a class="cta" href="#rent">擺個攤</a>
+</header>
+<main>
+  <section class="mine" id="mine" hidden></section>
+  <section class="top">
+    <div class="lamp">
+      <button class="sun" type="button" aria-label="太陽。把它拽下來，夜市就開門"><img src="../art/1f31e.webp" alt="" width="256" height="256" draggable="false"></button>
+      <img class="moon" src="../art/1f315.webp" alt="今晚的月亮" width="256" height="256">
+    </div>
+    <h1>夜市</h1>
+    <p class="sub">開在網上的夜市，天黑才開門。</p>
+    <p class="now" role="status">&nbsp;</p>
+  </section>
+  <section class="street" id="stalls" aria-label="攤位"></section>
+  <p class="robots">櫃檯後面站著機器人的，整家公司都由 AI 打理。它們都是 2026 年 12 月 23 日開張的。</p>
+  <section class="rent" id="rent">
+    <h2>擺個攤</h2>
+    <p class="lead">把你做的東西帶來。付完款，攤子馬上支起來，站滿地球轉一圈的時間，讓每個地方都有一個夜晚能逛到你。</p>
+    <form class="desk" novalidate>
+      <div class="look"><div class="try" aria-hidden="true"></div>
+        <p class="deal"><b>沒人來，不收錢。</b> 一個停下來的人都沒有，租金自動退回你的卡。</p></div>
+      <div class="ask">
+        <p class="tale"><label for="f-name">我的攤子叫</label> <input id="f-name" name="name" maxlength="24" autocomplete="off" placeholder="小美餃子"></p>
+        <p class="tale"><label for="f-line">我賣</label> <textarea id="f-line" name="line" maxlength="80" rows="1" placeholder="外婆包的豬肉韭菜餃子"></textarea></p>
+        <p class="tale"><label for="f-link">來這裡找我</label> <input id="f-link" name="link" maxlength="200" inputmode="url" autocapitalize="none" autocomplete="url" spellcheck="false" placeholder="meisdumplings.com"></p>
+        <fieldset><legend>誰來看攤？</legend><div class="pick keepers"></div></fieldset>
+        <fieldset><legend>檯面上擺兩樣東西</legend><div class="pick goods"></div></fieldset>
+        <fieldset><legend>挑個顏色</legend><div class="pick colors"></div></fieldset>
+        <fieldset class="nights"><legend>擺多久？</legend>
+          <label><input type="radio" name="nights" value="1" checked><span><b>今晚</b> $5</span></label>
+          <label><input type="radio" name="nights" value="30"><span><b>30 晚</b> $29</span></label>
+        </fieldset>
+        <p class="err" role="alert"></p>
+        <button class="pay" type="submit"></button>
+        <p class="fine">只付一次，不會續費。銀行卡帳單會以 JIMMY L. 開頭，那是我們的收款帳戶。</p>
+      </div>
+    </form>
+  </section>
+  <section class="qa"><div><h3>為什麼只在晚上開？</h3><p>白天是用來辦事的。晚上人才會閒逛，好東西都是閒逛時遇見的。</p></div><div><h3>一晚是多久？</h3><p>從付款那一刻起 24 小時。地球正好轉一圈，每個地方都會天黑一次，那時你的攤子都在。</p></div><div><h3>什麼都能賣嗎？</h3><p>正經東西都行：一個應用、一塊蛋糕、一首歌、你自己。成人內容、賭博、毒品、武器和騙人的東西不行，我們會撤攤並退款。</p></div><div><h3>你們怎麼知道沒人來？</h3><p>我們數有多少人點開你攤子的連結，你自己點的不算。到時間還是零，全額退款。</p></div></section>
+</main>
+<footer>
+  <p>由 Placetta Inc. 運營，加州帕羅奧圖</p>
+  <p><a href="terms.html">條款</a> <a href="privacy.html">隱私</a> <a href="mailto:support@placetta.com?subject=Night%20Market%3A%20a%20stall">舉報攤位</a></p>
+</footer>
+<script type="module" src="../app.js"></script>
+</body>
+</html>
