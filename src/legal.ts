@@ -910,6 +910,7 @@ These companies process your information for us, only to run the service. The li
 - Microsoft (United States), if you connect it: sign-in with Microsoft, Outlook Mail, Outlook Calendar and Microsoft Teams.
 - Dropbox (United States), if you connect it: importing documents.
 - Intuit QuickBooks (United States), if you connect it: reading gross receipts for tax registrations.
+- IPinfo (United States): naming the company, never the person, behind a visit to our pricing, so we can follow up. Your IP address is not kept, and nothing is sent if your browser sends Global Privacy Control or Do Not Track.
 - Slack (United States), if you connect it: status updates, and asking Odelia in Slack.
 - Lark (Singapore) or Feishu (China), if you connect it: status updates, and asking Odelia in Lark.
 - WeCom, by Tencent (China), if you connect it: status updates to a group you choose.
@@ -1211,6 +1212,7 @@ const PRIVACY_ZH = `生效日期：${UPDATED}。
 - Microsoft（美国）（您连接后）：使用 Microsoft 登录、Outlook 邮件、Outlook 日历和 Microsoft Teams。
 - Dropbox（美国）（您连接后）：导入文件。
 - Intuit QuickBooks（美国）（您连接后）：读取营业总收入，用于税务登记。
+- IPinfo（美国）：识别访问定价页面的公司（而非个人），以便我们跟进。我们不保存您的 IP 地址；如果您的浏览器开启了全球隐私控制或请勿跟踪，则不会发送任何信息。
 - Slack（美国）（您连接后）：进度更新，以及在 Slack 中向 Odelia 提问。
 - Lark（新加坡）或飞书（中国）（您连接后）：进度更新，以及在飞书中向 Odelia 提问。
 - 企业微信，腾讯旗下（中国）（您连接后）：向您选择的群发送进度更新。

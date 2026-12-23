@@ -14452,3 +14452,10 @@ must follow. src/appStyles.ts now names every component's sheet in order and the
 built stylesheet is byte for byte the one before.
 Rule: a small thing many screens share does not live in a file that imports the engine. What sign-in loads has a ceiling
 (`npm run test:startup`), and a part of the app is loaded through src/cloud/later.ts, which waits for its styles.
+
+## 2026-12-23: rebuilding the legal pages dropped a disclosure
+What was wrong: the IPinfo line was written by hand into site/privacy.html, never into src/legal.ts, which the page is
+built from. The copy in the app and legal/privacy.md never had it, and the next `npm run legal` took it off the page.
+Found by reading the diff before a push; it was never live.
+Rule: a legal page is changed in src/legal.ts and built, never in site/. After `npm run legal`, run `npm run seo` and read
+the diff of the legal pages: a line that goes missing is a stop.
