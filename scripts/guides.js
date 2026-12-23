@@ -108,8 +108,10 @@
   const VIEWS_MIN = 500, HELPFUL_MIN = 10, path = location.pathname.toLowerCase();
   const get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-  const hit = (view, helpful) => fetch(STATS, { method: "POST", headers: { apikey: SKEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ p_path: path, p_view: view, p_helpful: helpful }) }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  // a page the browser built ahead of a click counts once it's opened (scripts/fast-site.mjs)
+  const opened = () => document.prerendering ? new Promise(r => document.addEventListener("prerenderingchange", r, { once: true })) : Promise.resolve();
+  const hit = (view, helpful) => opened().then(() => fetch(STATS, { method: "POST", headers: { apikey: SKEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_path: path, p_view: view, p_helpful: helpful }) })).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const fmt = n => n.toLocaleString(zh ? "zh-CN" : "en-US");
   const box = document.querySelector("[data-helpful]");
   if (path.startsWith("/guides/")) {

@@ -14426,3 +14426,18 @@ before it shipped. No rule in production was checked here.
 Why: the name was chosen for what it held, without asking what else in scope already had it.
 Rule: in a SQL function, no column or alias takes an argument's name (ws, p_*): call the other side `peer`, and test
 each direction of anything two workspaces share from both sides.
+
+## 2026-12-22: every page waited for styles its first screen never uses, and the app for 760 KB of Chinese font rules
+What was wrong: on a slow phone the landing drew at 1.9s and /more.html at 2.9s, waiting for all 78 KB of landing.css;
+other pages waited for two to five small sheets; announcement photos came as 200 KB JPEGs with a 42 KB AVIF beside
+them; every page asked for Vercel's insights script, a 404 since the move to Cloudflare. The app was the worst: its
+page was blank until its code and /fonts/fonts-zh-web.css had arrived, 14.5s, for every visitor in every language.
+The fix: scripts/fast-site.mjs, the build's last step, on dist/ only. First paint now 0.2 to 0.8s, and a page pointed at
+is built ahead of the click (44 to 196ms from click to page, from 464 to 664ms).
+What nearly went wrong, each caught by comparing every element of 25 pages before and after: the split sheet stood
+between two sections and broke the ".a + .b" spacing; a class on <html> wasn't counted as the first screen's; <picture>
+around a photo broke ".fr>img"; deferring the line that remembers the language let legal.js read the old one.
+Rule: a change to how pages load is compared element by element (box, colors, font) with the old build, at 375 and
+1280, before it's timed. Nothing that counts a visit runs while document.prerendering is true.
+Still open: the app's own code is one 2.7 MB download, sign-in included (src/ui.tsx alone reaches the filing data
+through src/sources.ts), so its first use on a slow phone is still about 14s, behind the mark.

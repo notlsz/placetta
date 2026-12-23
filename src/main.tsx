@@ -23,13 +23,19 @@ import { preloadGazetteer } from "./geo/gazetteer";
 
 // the open places database (src/geo/gazetteer.ts, 356 KB gzipped): fetched once in the background, so a place typed
 // later is read with every city and province in the world; until it arrives the lists typed by hand read it, as before
-void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v1.json`).then(ok => {
+const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+// after the first screen: nothing here is asked for while the app's own code is still on its way (docs/LESSONS.md, 2026-12-22)
+const afterLoad = (f: () => void) => { if (document.readyState === "complete") idle(f); else addEventListener("load", () => idle(f), { once: true }); };
+afterLoad(() => void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}data/places-v1.json`).then(ok => {
   // and the index a slip of the finger is read against (src/geo/typos.ts), built while the page is idle, so a mistyped
   // city is read at once when it comes
-  if (!ok) return;
-  const idle = (globalThis as { requestIdleCallback?: (f: () => void) => void }).requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
-  idle(() => void import("./geo/typos").then(m => m.warmSlips()));
-});
+  if (ok) idle(() => void import("./geo/typos").then(m => m.warmSlips()));
+}));
+// the Chinese fonts' sheets, the downloadable slices before the device's own faces (scripts/fonts.mjs): at once for someone
+// who reads Chinese, after the first screen for everyone else (a Chinese name can stand in any workspace)
+const zhSheets = () => { for (const href of ["/fonts/fonts-zh-web.css", "/fonts/fonts-zh.css"]) { if (document.querySelector(`link[href^="${href}"]`)) continue; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); } };
+let readsZh = false; try { readsZh = localStorage.getItem("placetta-lang") === "zh" || /^zh/i.test(navigator.language ?? ""); } catch { /* storage off */ }
+if (readsZh) zhSheets(); else afterLoad(zhSheets);
 import { ProofPage } from "./Proof";
 import { proofTokenFromPath } from "./proofFacts";
 import { loadHant } from "./hant";
