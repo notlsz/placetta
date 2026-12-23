@@ -54,7 +54,12 @@ for (const h of v.headers) {
   if (src === "/(.*)") { for (const x of h.headers) common[x.key] = x.value; src = "/*"; }
   else if (src === "/((?!app/).*)") { siteCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/*"; }
   else if (src === "/app/(.*)") { appCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/app/*"; rows.unshift("  ! Content-Security-Policy"); }
-  else src = toPages(src);
+  else {
+    // A narrower rule that sets one of the site-wide headers again takes it over: Pages would otherwise send both values
+    // joined with a comma (/pull-list/ may ask for the camera, and no other page may).
+    for (const x of h.headers) if (x.key in common && common[x.key] !== x.value) rows.unshift(`  ! ${x.key}`);
+    src = toPages(src);
+  }
   blocks.push([src, rows]);
 }
 // every "/*" rule first, so "/app/*" detaches the site CSP after it is set
