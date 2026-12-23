@@ -14406,3 +14406,15 @@ what the table says: a link to a program's page, then a day.
 Rule: a reader of someone else's page matches the tag, the attribute and the value, never the quoting or the order of
 attributes around them; each form a page has been served in is kept as a saved page and read by the test. "Not read"
 on the world watch is opened the same run, not after three days.
+## 2026-12-23: a line that asks for the name, address and phone took the phone alone
+What was wrong: Alameda County's plan check asks "Establishment name, street address, city + zip, phone" in one box.
+The address rule rightly left it (it asks for more than the address), but the phone rule ran first and read only the
+word "phone", so a store with its phone on file had that line filled with the number alone, marked "From Stores", and
+a phone typed on the store's page (contactSet) did the same.
+At signup, New York's AGM-20C "Trade name/DBA and business location street address" took the name alone, and
+Hawaii's BB-1 "business location: 'address; name'" the address alone. Each looked filled and was half wrong.
+Why: each rule was written for the part it knows and tested against lines that ask for that part only; none asked
+whether the line asks for anything else.
+Rule: a line that names several parts is answered whole or not at all (src/premisesLine.ts premisesParts, before any
+one-part rule): every part from the record in the line's own order, or the line stays for a person. A rule that fills
+by one word of a label is tested on the library's lines that hold that word beside others.

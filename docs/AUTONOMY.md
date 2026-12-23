@@ -334,9 +334,11 @@ item in a row on one axis, one focus per screen).
     not issued yet, and the same form already with the agency for the store (a renewal's own licence aside). autoFixes
     is laid on first; an international phone, a form line or attachment the agency also lists and the business type
     still go on as before.)
-96. A premises line that holds more than the address ("Establishment name, street address, city + zip, phone"): it is shown
-    with Keep only, and an empty one is no longer filled with the address alone, so both are still typed. Put each part
-    from the record (the store's name, address and phone) in the order the line asks, only when every part is on file.
+96. (Done 2026-12-23 05:00 UTC: a premises line that asks for more than the address takes every part from the record in
+    its own order, or nothing (src/premisesLine.ts): the name the store trades under, its address, its phone. Filled
+    where empty, redone when the phone changes on the store's page, offered as "Use the store's record" where the line
+    names another place, and at signup. A person's name, a legal description, a contact or an email leaves it to a
+    person. Remainder, now item 111.)
 97. A location opened after the read: each app is read once, and again only when a store is added, so a fourth Square
     location made next spring waits until someone asks. Read the connected apps' locations again once a week with the
     team read (monitor team.ts, integrations team_read is the pattern: owner-connected only), put what's new on Stores
@@ -389,6 +391,15 @@ item in a row on one axis, one focus per screen).
 110. A warning answered once stays answered: an owner who keeps a legal name or a fee that differs on one card is asked
     again on the next filing with the same line. Keep "kept" with the business's facts (lineAnswer, src/storeContact.ts,
     is the pattern for addresses) so Autopilot reads the owner's answer instead of holding the next filing on it.
+111. The three premises lines still typed: Los Angeles County's fictitious business name statement ("Registrant Name, Name
+    of Business, Registrant Address; signed date and signature"), the State Liquor Authority's retail wine application
+    ("Premises Street Address, Name of Applicant, Trade Name (DBA), E-mail address") and South Coast AQMD's equipment
+    line ("... Contact Name, Title, Phone, Fax, E-Mail"). Each holds a person's name, title or email beside the
+    store's: read who the owner named as the contact (Context's owner and contact facts, coreFields' owner line) and
+    put that person's parts in only when Context has each one, so the line is whole or untouched, as item 96's are.
+112. The address a line asks for in parts: "city + zip" or "city/st/zip" beside the street is written whole today
+    (the store's one address string). Where the line's own order splits street and city, write them as it asks, and
+    hold any line whose parts the store's address can't be read into (an address abroad, no ZIP on file).
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -545,6 +556,22 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-23 05:00 UTC (Dec 23 12am, Eastern), autonomy builder: a premises line that holds more than the address is
+  filled from the record (item 96; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a page that opens).
+  Before, 9 lines in the library ask for the address with other parts in one box; none was filled whole, an empty one
+  stayed typed (6 forms: Alameda's and San Mateo's plan checks, San Mateo's health permit, Los Angeles County's plan
+  check, New York's AGM-20C, Hawaii's BB-1), one that named another place showed Keep only, and 3 were filled wrong:
+  Alameda's took the store's phone alone (from a connected app and from the store's page), AGM-20C the name alone
+  and BB-1 the address alone at signup. Now each of the 6 takes the name the store trades under, the address and the
+  phone in the line's own order when every part is on file (0 typed), redone when the phone changes, and the away row
+  offers "Use the store's record"; a line with a person's name, a legal description or a contact (3 forms) stays
+  the owner's, now item 111. Tests: 31 in connector-facts-test.ts (8 fail without the change). Screen: the away row
+  checked at 375, 768 and 1280 on the built stylesheet (nothing off screen, both buttons on one axis); the sample's
+  stores have no street number, so fit-check's own away state is skipped there, and its drawer pass found nothing
+  new. No agency fact stated. Lesson added with its row. Score 9.5: a composite field is answered whole from the
+  record or left alone, as Harvey's and EliseAI's form fills compose a party block from the matter's record and leave
+  a part they don't hold; added items 111 and 112.
 
 - 2026-12-23 01:00 UTC (Dec 22 8pm, Eastern), autonomy builder: the line check's warnings hold an Autopilot filing that
   goes alone (item 95; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait
