@@ -8,6 +8,7 @@
 import { cardFiles } from "./sendFiles";
 import { B, type Bi } from "./bi";
 import { fmtDay } from "./time";
+import { awayKey } from "./connectorFacts";
 import { filingBlockers, isBlank } from "./core";
 import { formById, placesOf, segmentOf } from "./forms/registry";
 import type { Application, Approval, Deadline, Field, Status, Store, Workspace } from "./model";
@@ -124,7 +125,7 @@ const RULES: Rule[] = [
       // where the business is can't be a P.O. box (src/validate.ts premises)
       if (PREMISES_LINE.test(c.label) || /^(business |store |site )?address$/i.test(c.label.trim())) { const p = premisesCheck(v); if (p) return { level: p.level, label: B(c.label, c.label), note: p.note }; }
       const s = c.app && storeOfApp(c.w, c.app.id);
-      if (!s?.address) return null;
+      if (!s?.address || (s.contactKept ?? []).includes(awayKey(c.app!.id, v, s.address))) return null;   // the owner kept it on the form (item 87)
       const city = cityOf(s.address), no = streetNo(s.address), val = v.toLowerCase();
       const cityOk = !city || val.includes(city.toLowerCase());
       const noOk = !no || new RegExp(`(^|\\D)${no.replace(/[-]/g, "\\-")}(\\D|$)`).test(v);

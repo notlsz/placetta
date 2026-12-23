@@ -12,8 +12,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 const out = join(mkdtempSync(join(tmpdir(), "visa-site-")), "v.mjs");
-await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
-const { visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, EMBARGO } = await import(pathToFileURL(out).href);
+await build({ stdin: { contents: `export { visaRoutes, visaCountryName, VISIT_COUNTRIES, adviserRule } from "./src/visas/index.ts"; export { TERRITORIES, VIA, US_FEDERAL } from "./src/visas/territories.ts"; export { VISA_PORTAL_OF, VISA_PORTAL_URL } from "./src/forms/visaPortals.ts"; export { allCountries } from "./src/geo/allCountries.ts"; export { visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF } from "./src/visas/sell.ts"; export { EMBARGO } from "./src/geo/world.ts";`, resolveDir: process.cwd(), loader: "ts" }, bundle: true, format: "esm", platform: "node", outfile: out, logLevel: "silent" });
+const { TERRITORIES, VIA, US_FEDERAL, visaRoutes, visaCountryName, VISIT_COUNTRIES, VISA_PORTAL_OF, VISA_PORTAL_URL, adviserRule, allCountries, visaSellable, NOT_SOLD, visaKind, visaPrice, VISA_PRICES, NGO_OFF, EMBARGO } = await import(pathToFileURL(out).href);
 const today = new Date().toISOString().slice(0, 10);
 const host = (u) => { try { return new URL(u).host.replace(/^www\./, ""); } catch { return ""; } };
 const nameOf = (code) => { const n = visaCountryName(code); return [n.en.replace(/^the /, ""), n.zh]; };
@@ -32,6 +32,15 @@ for (const code of VISIT_COUNTRIES) {
   for (const r of routes) if (visaSellable(r, rule ? { advise: 1 } : undefined)) { r.sell = 1; r.price = [visaPrice(visaKind(r), "standard", code), visaPrice(visaKind(r), "express", code)]; }
   places.push({ code, name: nameOf(code), routes, ...(rule ? { advise: [rule.text.en, rule.text.zh, rule.url] } : {}) });
 }
+// a place entered only through another (src/visas/territories.ts VIA): that country's routes, at this place's price,
+// with the official page that says whose rules apply
+for (const [code, v] of Object.entries(VIA)) {
+  const host = places.find((p) => p.code === v.code);
+  if (!host || places.some((p) => p.code === code)) continue;
+  places.push({ code, name: nameOf(code), via: [v.code, ...nameOf(v.code), v.url, v.quote, v.seen, v.by.en, v.by.zh],
+    routes: host.routes.map((r) => ({ ...r, ...(r.sell ? { price: [visaPrice(visaKind(r), "standard", code), visaPrice(visaKind(r), "express", code)] } : {}) })),
+    ...(host.advise ? { advise: host.advise } : {}) });
+}
 places.sort((a, b) => a.name[0].localeCompare(b.name[0]));
 // every passport: the library writes Macau as MAC (and names it as the mainland's pages do), the country list as MO
 const codes = new Set([...allCountries().map((c) => c.code), "US", ...places.map((p) => p.code)]);
@@ -39,10 +48,13 @@ if (codes.has("MAC")) codes.delete("MO");
 const passports = [...codes].map((code) => [code, ...nameOf(code)]).sort((a, b) => a[1].localeCompare(b[1]));
 // every other destination on earth: no route checked yet, so Odelia checks the government's own rule when it's ordered
 const checked = new Set(places.map((p) => p.code));
-const more = passports.filter(([code]) => !checked.has(code)).map(([code, en, zh]) => [code, en, zh, ...(NOT_SOLD[code] ? [NOT_SOLD[code].en, NOT_SOLD[code].zh, NOT_SOLD[code].url] : [])]);
+const held = (code) => NOT_SOLD[code] ?? (US_FEDERAL.has(code) ? NOT_SOLD.US : null);
+// and the territories no passport list has (Guam, Réunion, Greenland's neighbours, Antarctica): every ISO 3166 place
+const more = [...passports, ...TERRITORIES.filter((t) => !codes.has(t.code)).map((t) => [t.code, t.en, t.zh])].filter(([code]) => !checked.has(code))
+  .map(([code, en, zh]) => [code, en, zh, ...(held(code) ? [held(code).en, held(code).zh, held(code).url] : [])]).sort((a, b) => a[1].localeCompare(b[1]));
 // a whole-country United States embargo, as the OFAC page read today says (src/geo/world.ts): no order from or to it
 const blocked = Object.fromEntries(EMBARGO.countries.map((e) => [e.cc, [e.program.en, e.program.zh, e.url]]));
-const data = { check: VISA_PRICES.check.standard, countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, sell: places.flatMap((p) => p.routes).filter((r) => r.sell).length, places, more, blocked, passports };
+const data = { check: VISA_PRICES.check.standard, ngo: NGO_OFF, countries: places.length, online: places.flatMap((p) => p.routes).filter((r) => r.online).length, sell: places.flatMap((p) => p.routes).filter((r) => r.sell).length, places, more, blocked, passports };
 const file = "site/data/visas.json", text = JSON.stringify(data) + "\n";
 if (process.argv.includes("--check")) {
   const had = JSON.parse(readFileSync(file, "utf8")), now = new Set(places.flatMap((p) => p.routes.map((r) => r.id)));

@@ -17,12 +17,38 @@ row claims a requirement only while its quote was seen within the last 90 days (
 re-read no longer finds it, the row abstains and names who to ask. Run this at least monthly."""
 import datetime, hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.parse
 
+
+def proof_key(read, quote):
+    """cyrb53 of the page and the quote over UTF-16 code units, base 36: src/plan/ask.ts proofKey, the same keys."""
+    M = 0xFFFFFFFF
+    imul = lambda a, b: (a * b) & M
+    b = (read + "\n" + quote).encode("utf-16-le")
+    h1, h2 = 0xdeadbeef, 0x41c6ce57
+    for i in range(0, len(b), 2):
+        c = b[i] | (b[i + 1] << 8)
+        h1 = imul(h1 ^ c, 2654435761); h2 = imul(h2 ^ c, 1597334677)
+    h1 = imul(h1 ^ (h1 >> 16), 2246822507); h1 ^= imul(h2 ^ (h2 >> 13), 3266489909)
+    h2 = imul(h2 ^ (h2 >> 16), 2246822507); h2 ^= imul(h1 ^ (h1 >> 13), 3266489909)
+    n = 4294967296 * (2097151 & h2) + (h1 & M)
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"; out = ""
+    while True:
+        n, r = divmod(n, 36); out = d[r] + out
+        if not n: return out
+
 WEBFETCH = set("""sj-business-tax sj-building-ti sj-fire-systems sj-sign sj-building-final scc-plan-check
 ac-health-permit oak-zoning oak-business-tax ma-dua ma-food-manager ma-allergen ma-tax nyc-cb-notice ny-dos-1336 ny-dos-pub
 cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-plan-review chi-limited wa-sos hen-license
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # 217 countries (src/visas/world.ts, 2026-12-21): refuse curl from here; each sentence read word for word with WebFetch
+    "https://eservices.mhaiss.gov.na/visaonarrival": "2026-12-21",
+    "https://france-visas.gouv.fr/en/web/france-visas/ghana": "2026-12-21",
+    "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/": "2026-12-21",
+    "https://visa.visitsaudi.com/": "2026-12-21",
+    "https://www.gov.bw/visa-applications/visa-application-tourism-visa": "2026-12-21",
+    "https://www.gov.kz/org/mfa-amman/press/article/details/254014?lang=en": "2026-12-21",
+    "https://www.mre.gov.py/visas-de-arribo-new/": "2026-12-21",
     # Cyprus's short-stay visa (src/visas/world.ts, 2026-12-20): refuses curl; each sentence read word for word with WebFetch
     "https://mfa.gov.cy/types-of-visa": "2026-12-20",
     # South Korea's K-ETA (the foreign ministry's page, which this session's shell can't reach): read word for word with WebFetch
@@ -547,7 +573,7 @@ def main():
     checks = {}
     for e in log:
         if e["found"]:
-            k = e["read"] + "\n" + e["quote"]
+            k = proof_key(e["read"], e["quote"])
             checks[k] = max(checks.get(k, ""), e["checked"])
     json.dump(dict(sorted(checks.items())), open(checks_path, "w"), indent=0, ensure_ascii=False)
     carried = [e["id"] for e in log if "last seen" in e.get("note", "")]

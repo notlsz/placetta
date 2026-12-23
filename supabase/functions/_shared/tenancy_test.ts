@@ -57,6 +57,9 @@ const PROOF: Record<string, RegExp[]> = {
   // visa data and src/visas/sell.ts, and an order is read back only with the Stripe session id its buyer was given
   "visa": [/visaOrder\(b, data/, /SESSION\.test\(sid\)/, /visa_order_by_session/],
   "intent": [/placetta\\.com\$\/\.test\(origin\)/, /parseBody\(body\)/, />= 30\) return ok\(429\)/],
+  // what visitors do on the website (site/track.js): no person is proven; the page's origin, the batch checked and cut
+  // to size, and a cap on each session's events
+  "events": [/if \(origin && !SITE\.test\(origin\)\) return done\(403\)/, /parseBatch\(await req\.text\(\)\)/, />= 2000\) return done\(429\)/],
   "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
 };
 // a function whose request handler lives in a module beside its index.ts: what that module must do

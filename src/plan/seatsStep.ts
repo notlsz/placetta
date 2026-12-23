@@ -30,14 +30,27 @@ export function storeSeats(w: Workspace, s: Store): { n: number; from: Bi } | un
   return { n, from: src ? B(`the Seats on file (${src.en.replace(/^From /, "from ")})`, `资料中的座位数（${src.zh}）`) : B("the Seats on file", "资料中的座位数") };
 }
 
+/** The city's place of assembly permit and the count it starts from, where a business like this one can need it at this
+ *  address: a dining room in a city whose own page gives a count, never a truck, a stall or a home kitchen. */
+export function assemblyAt(what: string, address: string, n = Infinity): { people: number; form: string } | undefined {
+  if (mobileFood(what) || eventStall(what) || atHome(what)) return undefined;
+  const where = placesOf(address).find(p => ASSEMBLY_AT[p] && n >= ASSEMBLY_AT[p].people);
+  const at = where && ASSEMBLY_AT[where], f = at && formById(at.form);
+  return !f || (f.segments && !f.segments.includes(segmentOf(what))) ? undefined : at;
+}
+
+/** Why the permit is a step: whose count it is, and the agency's own words for the count it asks from. */
+export const assemblyWhy = (from: Bi, n: number, people: number, agency: Bi, quote: string): Bi => B(
+  `Added because ${from.en} says ${n}, and ${agency.en} asks for this at ${people} or more: "${quote}"`,
+  `已加入：${from.zh}为 ${n}，${agency.zh}规定 ${people} 人或以上需办理此项：“${quote}”`);
+
 export type SeatsAdded = { store: string; app: string; form: string; seats: number; at: number; why: Bi };
 
 /** Every store whose seats now make it a place of assembly and whose plan doesn't hold the city's permit yet: the permit
  *  added as a step of that store's plan, with why on it. Returns the workspace unchanged when there is nothing to add. */
 export function seatsSteps(w: Workspace, today: string): { ws: Workspace; added: SeatsAdded[] } {
   const what = whatOf(w);
-  if (mobileFood(what) || eventStall(what) || atHome(what)) return { ws: w, added: [] };
-  const segment = segmentOf(what), stores = w.stores ?? [];
+  const stores = w.stores ?? [];
   let ws = w;
   const added: SeatsAdded[] = [];
   for (const s of stores) {
@@ -45,11 +58,9 @@ export function seatsSteps(w: Workspace, today: string): { ws: Workspace; added:
     if (s.stage !== "opening") continue;
     const seats = storeSeats(ws, s);
     if (!seats) continue;
-    const where = placesOf(s.address).find(p => ASSEMBLY_AT[p] && seats.n >= ASSEMBLY_AT[p].people);
-    if (!where) continue;
-    const { people, form } = ASSEMBLY_AT[where];
-    const f = formById(form);
-    if (!f || (f.segments && !f.segments.includes(segment))) continue;
+    const at = assemblyAt(what, s.address, seats.n);
+    if (!at) continue;
+    const { people, form } = at, f = formById(form)!;
     // already in this store's plan (any status, a preview row included), or the owner said it doesn't apply
     const mine = (a: Application) => a.official === form && (stores.length <= 1 || (s.apps ?? []).includes(a.id));
     if (ws.apps.some(mine)) continue;
@@ -58,9 +69,7 @@ export function seatsSteps(w: Workspace, today: string): { ws: Workspace; added:
     // fail closed: no current quote from the agency's page, no step (the condition line stays as it was)
     if (row.abstain || !row.source.quote) continue;
     const id = ws.apps.some(a => a.id === row.id) ? `${row.id}-${s.id}` : row.id;
-    const why = B(
-      `Added because ${seats.from.en} says ${seats.n}, and ${f.agency.en} asks for this at ${people} or more: "${row.source.quote}"`,
-      `已加入：${seats.from.zh}为 ${seats.n}，${f.agency.zh}规定 ${people} 人或以上需办理此项：“${row.source.quote}”`);
+    const why = assemblyWhy(seats.from, seats.n, people, f.agency, row.source.quote);
     const app: Application = { ...row, id, next: why };
     ws = {
       ...ws, apps: [...ws.apps, app],

@@ -144,7 +144,12 @@ const newFormElsewhere = {
 };
 const sharedDetector = {
   name: "shared-detector",
-  setup(b) { b.onResolve({ filter: /supabase\/functions\/_shared\/injection\.ts$/ }, () => ({ path: "../_shared/injection.ts", external: true })); },
+  setup(b) {
+    b.onResolve({ filter: /supabase\/functions\/_shared\/injection\.ts$/ }, () => ({ path: "../_shared/injection.ts", external: true }));
+    // the business rules the same way: agent-run's _shared/business_rules.ts imports src/businessRules.ts itself, so
+    // agent.js imports that file instead of a second copy (2026-12-21: agent-run stood 2 KB over its 4.6 MB line)
+    b.onResolve({ filter: /(^|\/)businessRules(\.ts)?$/ }, () => ({ path: "../../../src/businessRules.ts", external: true }));
+  },
 };
 await build({
   entryPoints: ["src/server/agent-entry.ts"],
