@@ -9135,12 +9135,12 @@
  {
   "id": "chi-mobile-food",
   "read": "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/mobilelicenses.html",
-  "quote": "Both license types require the operator to also obtain a Shared Kitchen User license in order to service the truck at a licensed commissary kitchen",
+  "quote": "require the operator to also obtain a Shared Kitchen User license in order to service the truck at a licensed commissary kitchen",
   "checked": "2026-12-22",
   "method": "curl",
   "found": true,
   "sha256": "d68ec72b0b205a46",
-  "context": "ed portions of food from a food truck requires a mobile food dispenser license. both license types require the operator to also obtain a shared kitchen user license in order to service the truck at a licensed commissary kitchen non-motorized food carts sale of portions of food, coffee, or other beverages t"
+  "context": " from a food truck requires a mobile food dispenser license. both license types require the operator to also obtain a shared kitchen user license in order to service the truck at a licensed commissary kitchen non-motorized food carts sale of portions of food, coffee, or other beverages t"
  },
  {
   "id": "kc-mobile-food",
