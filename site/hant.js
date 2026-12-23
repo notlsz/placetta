@@ -39,7 +39,7 @@
   };
   chosen();
   // the same page, the other script: nothing loads for a new fragment, so the page is drawn again
-  addEventListener("hashchange", function () { if (chosen()) location.reload(); });
+  if (window.addEventListener) window.addEventListener("hashchange", function () { if (chosen()) location.reload(); });
   var isZh = function () { return /^zh/i.test(root.lang || ""); };
   var conv = null, loading = null, observer = null, busy = false, viaHant = false;
   // what's never converted: code, and what people type. An SVG's words are read like any other (a map's country names
