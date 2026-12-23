@@ -10,6 +10,8 @@ import { trustSnapshot } from "./trust";
 import * as net from "./cloud/networkApi";
 import { dropNetInvite, takeNetInvite } from "./cloud/networkApi";
 import "./network.css";
+import artLarge from "./assets/network/odelia-network-1600.webp";
+import artSmall from "./assets/network/odelia-network-800.webp";
 
 /* Odelia Network, copied from Muse Network: connect with a business you trust (your franchisor or brand, your landlord,
    a partner opening a store with you) and your Odelias work together. By default each Odelia reads the other's shared
@@ -20,47 +22,13 @@ import "./network.css";
    that the other side's settings decide too, with Learn more, and one wide button, Share a link to connect. What's
    connected, what they asked and the links still open sit under it, only once there are any. */
 
-/** The picture: Odelia at her store, Odelia at theirs, one line between them, and a license riding it. */
+/** The picture, as Muse's: two plush Odelias, one on a street outside a store and one at a business across town, on the
+ *  phone to each other with one coiled cord between them. Rendered in 3D from Odelia's own shape and face and set into
+ *  two of the site's photos (src/assets/network/). */
 export function NetArt() {
   return (
     <div className="net-art" aria-hidden="true">
-      <div className="net-pane net-here">
-        <svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice">
-          <rect width="360" height="300" fill="#F3ECE2" />
-          <rect x="34" y="58" width="196" height="182" rx="6" fill="#E6D5BF" />
-          <path d="M26 92h212l-12 34H38z" fill="#4D73A3" />
-          <path d="M60 92h28l-3 34H63zM116 92h28l-1 34h-26zM172 92h28l1 34h-26z" fill="#FFFFFF" opacity=".9" />
-          <rect x="52" y="140" width="96" height="70" rx="4" fill="#CFE0EE" />
-          <rect x="166" y="140" width="46" height="100" rx="4" fill="#8E6E4E" />
-          <circle cx="204" cy="192" r="3" fill="#F3ECE2" />
-          <rect x="70" y="66" width="128" height="16" rx="8" fill="#FFFFFF" />
-          <rect x="0" y="240" width="360" height="60" fill="#E2DACF" />
-          <rect x="0" y="238" width="360" height="4" fill="#D3C8B9" />
-          <path d="M236 214c-8-16 3-32 18-27 5-13 24-10 24 5 13 2 15 21 2 24z" fill="#9CC59A" />
-          <rect x="246" y="214" width="22" height="26" rx="4" fill="#C98F62" />
-        </svg>
-        <span className="net-od"><CloudSvg size={124} still /></span>
-      </div>
-      <div className="net-pane net-there">
-        <svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice">
-          <rect width="360" height="300" fill="#DCEBD8" />
-          <rect x="140" y="26" width="168" height="214" rx="6" fill="#FFFFFF" />
-          {[0, 1, 2, 3].map(r => [0, 1, 2].map(c => <rect key={`${r}${c}`} x={158 + c * 48} y={44 + r * 40} width="34" height="24" rx="3" fill="#CFE0EE" />))}
-          <rect x="204" y="200" width="40" height="40" rx="3" fill="#4D73A3" />
-          <rect x="0" y="240" width="360" height="60" fill="#C9DEC4" />
-          <rect x="0" y="238" width="360" height="4" fill="#B6CFB0" />
-          <circle cx="104" cy="176" r="34" fill="#86B884" />
-          <circle cx="128" cy="198" r="22" fill="#9CC59A" />
-          <rect x="100" y="204" width="9" height="38" rx="3" fill="#8E6E4E" />
-        </svg>
-        <span className="net-od"><CloudSvg size={124} still /></span>
-      </div>
-      <svg className="net-line" viewBox="0 0 720 300" preserveAspectRatio="none">
-        <path d="M222 226C300 300 420 300 498 226" fill="none" stroke="#132A55" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 9" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <span className="net-card">
-        <svg viewBox="0 0 40 48" width="34" height="41"><rect x="1" y="1" width="38" height="46" rx="5" fill="#FFFFFF" stroke="#132A55" strokeOpacity=".18" /><rect x="8" y="10" width="24" height="4" rx="2" fill="#4D73A3" /><rect x="8" y="19" width="18" height="3" rx="1.5" fill="#132A55" opacity=".25" /><rect x="8" y="26" width="21" height="3" rx="1.5" fill="#132A55" opacity=".25" /><circle cx="28" cy="38" r="5" fill="#9CC59A" /></svg>
-      </span>
+      <img src={artLarge} srcSet={`${artSmall} 800w, ${artLarge} 1600w`} sizes="(max-width: 700px) 100vw, 640px" width={1600} height={1000} alt="" decoding="async" loading="lazy" draggable={false} />
     </div>
   );
 }
