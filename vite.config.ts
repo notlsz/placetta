@@ -60,8 +60,10 @@ const devFonts = (): Plugin => ({
       // which names: the ones the app's page asks for (scripts/beside-app.mjs; 2026-12-22, /track.js was in neither list)
       if (path.startsWith("/fonts/") || !BESIDE.includes(path.split("/")[1])) return next();
       const file = join("site", path);
-      if (path.includes("..") || !/\.(js|json)$/.test(file) || !existsSync(file) || !statSync(file).isFile()) return next();
-      res.setHeader("Content-Type", file.endsWith(".json") ? "application/json; charset=utf-8" : "text/javascript; charset=utf-8");
+      // and the pictures those scripts draw (2026-12-23: snow.js, added by Home at run time, asks for /img/snow/)
+      const kind = ({ js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8", webp: "image/webp", png: "image/png", svg: "image/svg+xml" } as Record<string, string>)[file.split(".").pop() ?? ""];
+      if (path.includes("..") || !kind || !existsSync(file) || !statSync(file).isFile()) return next();
+      res.setHeader("Content-Type", kind);
       res.end(readFileSync(file));
     });
     server.middlewares.use("/fonts", (req, res, next) => {

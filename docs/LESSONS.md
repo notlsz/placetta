@@ -14627,3 +14627,16 @@ field added on December 3, and its /live.js is, byte for byte, the file as it st
 Rule: a deploy is done when the thing deployed says which commit it runs. The worker says it (/healthz `commit`), the job
 waits for it and is red until then, and "live" is said of the worker only after reading it there. `npm run test:edges`
 (idle-deploy) fails a deploy workflow that can end green without a secret it needs.
+## 2026-12-23: Home added /snow.js at run time and the walk's server did not serve it
+What was wrong: Home began adding the website's snow in season (src/Snow.tsx: a script tag made in code, `/snow.js`,
+which draws `/img/snow/`). Production serves both. The nightly walk's own server and the dev server serve what
+scripts/beside-app.mjs lists, and that list read the page's tags plus four names kept by hand for scripts added at run
+time. `/snow.js` was in neither, so every flow that opens Home counted a 404 and a console error: 18 findings in a
+re-walk of the commit, hours before the nightly walk would have gone red on it. No visitor saw it.
+Why: the fix of Dec 22 moved the list to the page but kept a second, shorter list by hand beside it, for scripts the
+code adds. The third file of the same kind fell through that one. Snow.tsx's own comment said the sample "has no
+website beside it", which was true only because nothing had asked.
+Rule: the list is read from every place the app can ask for a file of the site: the page's tags, each root path the
+app's code gives a script (`.src = "/name"`), and each folder of the site those scripts name in turn. A name is kept
+by hand only where no scan can read it (a path built from two strings), with the reason beside it. A new script the
+app adds needs no edit anywhere, and `npm run test:agent` fails if one is added that the list does not hold.
