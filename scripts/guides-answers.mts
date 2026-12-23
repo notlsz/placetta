@@ -47,26 +47,26 @@ export const ANSWERS: Answer[] = [
   {
     slug: "become-an-importer-of-record",
     q: { en: "How do I become an importer of record in the US?", zh: "如何成为美国的进口商（Importer of Record）？" },
-    a: { en: "Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond. From January 5, 2027, a foreign importer, a US company owned mostly from abroad included, also needs its own CTPAT validation or a customs broker who has it.",
-         zh: "先取得 EIN，再用 CBP 5106 表创建进口商身份（通常经由报关行），向 CBP 认可的担保公司购买海关保证金（CBP 301 表），并开通 ACE 门户账户查看报关、关税和保证金。2027 年 1 月 5 日起，外国进口商（包括主要由境外人士持有的美国公司）还须自身通过 CTPAT 验证，或委托通过 CTPAT 验证的报关行。" },
+    a: { en: "Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond. From January 5, 2027, each entry also says whether the importer is US or foreign, and a US company owned mostly by people who aren't US citizens or permanent residents counts as foreign.",
+         zh: "先取得 EIN，再用 CBP 5106 表创建进口商身份（通常经由报关行），向 CBP 认可的担保公司购买海关保证金（CBP 301 表），并开通 ACE 门户账户查看报关、关税和保证金。2027 年 1 月 5 日起，每票报关还须申报进口商是美国还是外国，实际受益人多数不是美国公民或永久居民的美国公司算外国进口商。" },
     forms: ["irs-ss4", "cbp-5106", "cbp-301", "cbp-ace"], plan: [{ place: "new-york-city", seg: "seller" }, { place: "los-angeles", seg: "warehouse" }, { place: "houston", seg: "seller" }],
     sources: [
       { url: "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm", checked: "2026-12-23", name: { en: "Federal Register, November 6, 2026: Heightened Requirements for Foreign Importers of Record (91 FR 69977)", zh: "《联邦公报》2026 年 11 月 6 日：对外国进口商的更严格要求（91 FR 69977）" } },
-      { url: "https://www.cbp.gov/trade/strengthening-customs-enforcement/heightened-requirements-foreign-importers-record", checked: "2026-12-23", name: { en: "CBP: the rule and its phased enforcement", zh: "CBP：该规定及其分阶段执行" } },
+      { url: "https://storage.courtlistener.com/recap/gov.uscourts.cit.23929/gov.uscourts.cit.23929.17.0.pdf", checked: "2026-12-23", name: { en: "Court of International Trade, No. 26-05841, December 16, 2026: the government's plan to phase the rule in", zh: "美国国际贸易法院第 26-05841 号案，2026 年 12 月 16 日：政府分阶段执行该规定的计划" } },
     ],
   },
-  /* CBP's interim final rule of November 6, 2026 (2026-12-23): the site told a foreign brand to form a US company, buy a
-     bond and import, which stops being enough on January 5, 2027. Read in the Federal Register; a court challenge and
-     CBP's phased enforcement are both open, so the answer sends the reader to CBP's page before shipping. */
+  /* CBP's interim final rule of November 6, 2026 (read 2026-12-23). In force on January 5, 2027, but on December 16 the
+     government told the court it will phase the broker part in with a temporary final rule, not published yet and
+     expected by January 5: "CBP plans" until it is, and re-read then (docs/growth/VISIBILITY.md, the queue). */
   {
     slug: "foreign-importer-of-record-rule-2027",
     q: { en: "What changes for foreign importers of record on January 5, 2027?", zh: "2027 年 1 月 5 日起，美国对外国进口商（Importer of Record）的要求有什么变化？" },
-    a: { en: "From that day a foreign importer of record can enter goods for consumption only if it is validated under CTPAT itself or files through a licensed customs broker that is. A company formed in the US counts as foreign too, unless at least 51% of its beneficial owners are US citizens or permanent residents, or it directly owns significant, unencumbered US real property. CBP is enforcing the rule in phases: check its page before you ship.",
-         zh: "自当日起，外国进口商只有自身通过 CTPAT 验证，或委托通过 CTPAT 验证的持牌报关行，才能办理货物的消费进口。在美国注册的公司同样会被视为外国进口商，除非至少 51% 的实际受益人是美国公民或永久居民，或公司直接拥有价值较大且无抵押的美国不动产。CBP 正分阶段执行，发货前请查看其官网。" },
+    a: { en: "Every entry has to say whether its importer is US or foreign, or it's rejected. A US company counts as foreign unless at least 51% of its beneficial owners are US citizens or permanent residents, or it directly owns significant, unencumbered US real property. A foreign importer needs its own CTPAT validation or a broker who has it. CBP plans to phase the broker part in: any licensed broker at first, CTPAT certified or validated from May 5, 2027, validated only from July 27, 2028.",
+         zh: "每票报关都须申报进口商是美国还是外国，否则会被拒。在美国注册的公司也算外国进口商，除非至少 51% 的实际受益人是美国公民或永久居民，或公司直接拥有价值较大且无抵押的美国不动产。外国进口商须自身通过 CTPAT 验证，或委托通过验证的报关行。CBP 计划分阶段执行报关行的要求：起初可用任何持牌报关行，2027 年 5 月 5 日起须经 CTPAT 认证或验证，2028 年 7 月 27 日起只限通过验证的报关行。" },
     forms: ["cbp-5106", "cbp-301", "cbp-ace"], offer: false,
     sources: [
       { url: "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm", checked: "2026-12-23", name: { en: "Federal Register, November 6, 2026: Heightened Requirements for Foreign Importers of Record (91 FR 69977)", zh: "《联邦公报》2026 年 11 月 6 日：对外国进口商的更严格要求（91 FR 69977）" } },
-      { url: "https://www.cbp.gov/trade/strengthening-customs-enforcement/heightened-requirements-foreign-importers-record", checked: "2026-12-23", name: { en: "CBP: the rule and its phased enforcement", zh: "CBP：该规定及其分阶段执行" } },
+      { url: "https://storage.courtlistener.com/recap/gov.uscourts.cit.23929/gov.uscourts.cit.23929.17.0.pdf", checked: "2026-12-23", name: { en: "Court of International Trade, No. 26-05841, December 16, 2026: the government's plan to phase the rule in", zh: "美国国际贸易法院第 26-05841 号案，2026 年 12 月 16 日：政府分阶段执行该规定的计划" } },
     ],
   },
   {

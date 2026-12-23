@@ -14664,3 +14664,13 @@ counts the ones they would show. A second reading answers one question for each 
 it for this reader, how far does it reach, has it changed), and one no is a no. What code can see (`unfit`) it refuses
 before a model is asked, and each mistake found becomes a fixture (research_test.ts). A dry run (`dry: true`) shows what
 would be written and keeps nothing.
+## 2026-12-23: a new rule was written up from the rule itself, and the government had already said it would delay it
+What nearly went out: "from January 5, 2027, a foreign importer can enter goods only with CTPAT, its own or its broker's", in
+twelve languages and on 495 guides. The Federal Register says so. Seven days before, the government had told the court that
+is hearing the case that any licensed broker may file at first, and that the broker part comes in stages to July 2028. The
+re-read before the push found it.
+Why: one official page was read and taken as the state of the law. A rule under challenge changes in filings and
+announcements, not on the page that published it.
+Rule: for a rule that isn't in force yet, or that a court is hearing, look for what the agency has said since, in the same
+sitting and again right before the push. Say "plans" for what isn't published, name both documents, and put the day to
+re-read it in the growth queue.

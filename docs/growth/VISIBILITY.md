@@ -172,10 +172,11 @@ The people who did arrive from a search were never offered the thing they had lo
 - **The FDA renewal.** Every food facility registration falls due on December 31, 2026. Three answers in English and Chinese
   (how to renew, what a missed renewal means, who can be the U.S. agent), and the renewal in ten more languages with
   the offer in each.
-- **The importer rule of January 5, 2027** (91 FR 69977). A company formed in the US but owned from abroad becomes a
-  foreign importer of record and needs CTPAT, its own or its broker's. The site told such a brand that an EIN, a bond and
-  Form 5106 were enough. Corrected in all twelve languages, answered on a page of its own in each, and said on every guide
-  that sends a reader to Form 5106. A court challenge and CBP's phased enforcement are open: re-read both in January.
+- **The importer rule of January 5, 2027** (91 FR 69977). A company formed in the US but owned mostly by people who aren't
+  US citizens or permanent residents becomes a foreign importer of record, and each entry has to say so. The site told such
+  a brand that an EIN, a bond and Form 5106 were all there was. Said in all twelve languages, answered on a page of its own
+  in each, and on every guide that sends a reader to Form 5106. The broker part is being phased in to July 2028 by a rule
+  CBP has promised and not published (Court of International Trade, No. 26-05841, joint status report, December 16).
 - **City pages** (171) went from a median 133 words of links to what permits cost there, what every kind of business files,
   what renews and the questions people type. **State pages** (51) answer what an LLC costs, how to register for sales
   tax, whether the state has a licence of its own, and when the yearly report is due.
@@ -207,6 +208,9 @@ needs no visa is still offered one. Each list below fixes that for its destinati
 1. [x] Room on the host (2026-12-23): 440 Traditional copies of near-duplicate pages are no longer written, which leaves
    437 files. When that runs out: the 880 English and Simplified near-duplicates link to their primary instead of being
    written, or a paid host plan; the founder decides which.
+1. [ ] By January 5, 2027: read CBP's temporary final rule on foreign importers of record when the Federal Register
+   publishes it, and correct the answer in `scripts/guides-answers.mts` and `scripts/guides-world.mts`
+   (`foreign-importer-of-record-rule-2027`) and `importNote` in `scripts/build-guides.mts`. Until then they say "CBP plans".
 2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
    The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
    undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA

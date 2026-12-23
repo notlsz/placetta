@@ -789,7 +789,7 @@ ${g.facts.map(k => `<div class="kfact"><h3>${esc(t(k.title, l))}</h3><p>${esc(t(
 }
 /** On every page that tells a reader to register as an importer (CBP Form 5106): the rule of January 5, 2027, which a
  *  foreign brand's US company doesn't escape by being formed in the US (guides-answers.mts, foreign-importer-of-record-rule-2027). */
-const importNote = (forms: OfficialForm[], l: L) => !forms.some(f => f.id === "cbp-5106") ? "" : `<section><div class="kfact"><h3>${l === "zh" ? "2027 年 1 月 5 日起，外国进口商的要求更严格" : "From January 5, 2027, a foreign importer needs more"}</h3><p>${l === "zh" ? "外国进口商（Importer of Record）须自身通过 CTPAT 验证，或委托通过 CTPAT 验证的持牌报关行。实际受益人多数不是美国公民或永久居民的美国公司，通常也算外国进口商。" : "A foreign importer of record then needs its own CTPAT validation, or a licensed customs broker who has it. A US company owned mostly by people who aren't US citizens or permanent residents usually counts as foreign."}</p><p class="src">${l === "zh" ? "《联邦公报》2026 年 11 月 6 日" : "Federal Register, November 6, 2026"}<a href="${answerPath("foreign-importer-of-record-rule-2027", l)}">${l === "zh" ? "有什么变化，谁算外国进口商" : "What changes, and who counts as foreign"}</a></p></div></section>
+const importNote = (forms: OfficialForm[], l: L) => !forms.some(f => f.id === "cbp-5106") ? "" : `<section><div class="kfact"><h3>${l === "zh" ? "2027 年 1 月 5 日起，报关须申报是否为外国进口商" : "From January 5, 2027, each entry says if its importer is foreign"}</h3><p>${l === "zh" ? "实际受益人多数不是美国公民或永久居民的美国公司，通常也算外国进口商（Importer of Record）。外国进口商须自身通过 CTPAT 验证，或委托通过验证的报关行；CBP 计划把报关行的要求分阶段执行到 2028 年 7 月。" : "A US company owned mostly by people who aren't US citizens or permanent residents usually counts as a foreign importer of record. A foreign importer needs its own CTPAT validation or a customs broker who has it, and CBP plans to phase the broker part in through July 2028."}</p><p class="src">${l === "zh" ? "《联邦公报》2026 年 11 月 6 日" : "Federal Register, November 6, 2026"}<a href="${answerPath("foreign-importer-of-record-rule-2027", l)}">${l === "zh" ? "有什么变化，谁算外国进口商" : "What changes, and who counts as foreign"}</a></p></div></section>
 `;
 /** "Sources checked": the latest day any of the guide's sources was read, its facts' pages included. */
 const guideChecked = (g: Guide, l: L) => { const d = [checkedOf(g.forms), ...g.facts.map(k => k.seen)].sort().pop(); return d ? [`${l === "zh" ? "来源核对于" : "Sources checked"} ${seenDay(d, l)}`] : []; };
@@ -1826,7 +1826,7 @@ for (const { code: l, ui } of WORLD_LANGS) {
     const body = `${hero(said.q, said.a, bits)}
 <div class="cols wrap"><div class="main">
 <section><h2>${esc(ui.formsH)}</h2><ol class="cards">${items}</ol></section>
-${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].map(x => `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(x.url)}" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ""))}</a></p>`).join("\n")}
+${[...(en.source ? [en.source] : []), ...(en.sources ?? [])].filter(x => new URL(x.url).hostname.endsWith(".gov")).map(x => `<p class="src">${esc(W_SOURCE[l])}: <a href="${esc(x.url)}" rel="noopener">${esc(new URL(x.url).hostname.replace(/^www\./, ""))}</a></p>`).join("\n")}
 <p class="fine">${esc(ui.fine)} <a href="/editorial.html" hreflang="en">${esc(ui.howWeSource)}</a></p>
 </div>
 <aside class="rail"><div class="rail-in"><p class="rail-h">${esc(ui.more)}</p><ul>${WORLD_TOPICS.filter(x => x !== tp).map(x => `<li><a href="${worldPath(l, x.t[l].slug)}">${esc(x.t[l].q)}</a></li>`).join("")}</ul></div></aside>
