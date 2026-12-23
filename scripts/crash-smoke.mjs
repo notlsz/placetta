@@ -534,18 +534,18 @@ async function presence(browser, viewport) {
     if (await live.waitFor({ timeout: 12000 }).then(() => true, () => false)) {
       await live.click();
       const hers = await page.waitForFunction(() => {
-        const win = document.querySelector(".obr-win");
-        const tag = [...document.querySelectorAll(".od-frame:not(.od-out) .od-tag")].find(t => t.textContent === "Odelia");
-        if (!win || !tag) return false;
-        const f = tag.parentElement.getBoundingClientRect(), w = win.getBoundingClientRect();
-        return f.left <= w.left && f.right >= w.right && !!document.querySelector(".od-cur.od-on");
+        // her pill on the window's top edge (Dec 22): her name and what she's doing, and her cursor on the page
+        const win = document.querySelector(".obr-win"), pill = document.querySelector(".obr-who:not(.you)");
+        if (!win || !pill || !/Odelia/.test(pill.textContent) || !pill.querySelector(".obr-st")?.textContent.trim()) return false;
+        const p = pill.getBoundingClientRect(), w = win.getBoundingClientRect();
+        return p.top < w.top && p.bottom > w.top && Math.abs((p.left + p.right) / 2 - (w.left + w.right) / 2) < 2 && !!document.querySelector(".od-cur.od-on");
       }, null, { timeout: 8000 }).then(() => true, () => false);
-      if (!hers) problems.push("her browser wasn't ringed with her name, with her cursor on the page, while she filled");
+      if (!hers) problems.push("her browser didn't show her pill on its top edge, saying what she's doing, with her cursor on the page, while she filled");
       const take = page.locator(".obr button", { hasText: /^Take control$/ }).first();
       if (await take.count()) {
         await take.click();
-        const yours = await page.waitForFunction(() => [...document.querySelectorAll(".od-frame.od-you:not(.od-out) .od-tag")].some(t => t.textContent === "You") && !document.querySelector(".od-cur.od-on"), null, { timeout: 6000 }).then(() => true, () => false);
-        if (!yours) problems.push("taking control didn't ring the window with \"You\" and send her cursor away");
+        const yours = await page.waitForFunction(() => /You're in control/.test(document.querySelector(".obr-who.you")?.textContent ?? "") && !document.querySelector(".od-cur.od-on"), null, { timeout: 6000 }).then(() => true, () => false);
+        if (!yours) problems.push("taking control didn't turn her pill to \"You're in control\" and send her cursor away");
       }
     } else problems.push("the live filing never offered her browser");
   } else problems.push("couldn't reach her browser in the sample (no filing to approve)");

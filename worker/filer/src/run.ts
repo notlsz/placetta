@@ -123,6 +123,9 @@ export type Config = {
   startUrl?(host: string): string;
   dryRun: boolean; twoKey: number; maxSteps: number; maxMs: number; holdMs: number; pollMs: number;
   beforeSubmitClick?(f: Filing): Promise<void>;        // tests: kill the run right after submit_clicked_at
+  /** The countdown before the final Submit, in which Stop or Take control keeps it from going in (default none;
+   *  main.ts sets FILER_SUBMIT_GRACE_S, 5 seconds). */
+  submitGraceMs?: number;
   tmpRoot?: string;                                    // where each run's own folder is made (the system's temp folder)
   runMs?: number;                                      // the whole run's hard limit (default maxMs + holdMs + staffHoldMs + 5 minutes)
   /** How long a visible CAPTCHA waits with the Placetta team at most before it goes to the owner (default 20 minutes;
@@ -912,6 +915,8 @@ export class Worker {
     // the application already went in (its review page was checked then): this press only pays its fee
     if (final && !(paying && ctx.f.submit_clicked_at)) {
       const end = await this.beforeSubmit(ctx, st);
+      // the owner took the browser during the countdown and handed it back: the page is looked at again before any send
+      if (end === "again") return { ok: false, error: "The owner took control during the countdown before Submit and handed the page back. Look at the page again before pressing Submit." };
       if (end) return { end };
       if (this.c.beforeSubmitClick) await this.c.beforeSubmitClick(ctx.f);
     }
@@ -966,7 +971,7 @@ export class Worker {
   }
 
   /** The final-submit guard: screenshot, compare with the payload, dry run and two-key, then write submit_clicked_at. */
-  private async beforeSubmit(ctx: Ctx, st: PageState): Promise<Result | null> {
+  private async beforeSubmit(ctx: Ctx, st: PageState): Promise<Result | null | "again"> {
     const shot = await this.shot(ctx, { fullPage: true });
     const path = await this.c.store.saveDoc(ctx.f, "review-page.png", shot, "image/png");
     const missing = this.unconfirmed(ctx, st);
@@ -982,6 +987,29 @@ export class Worker {
       ctx.f = await this.c.store.step(ctx.f, log(this.c.dryRun ? "Dry run: stopped at the final submit" : "Placetta checks the agency's review page for the first filings of each form before Odelia submits on her own, and this one is in that check. Nothing for you to do: it goes once checked. If it takes longer than a day, Odelia gives it to you to send.",
         this.c.dryRun ? "演练：停在最终提交前" : "Odelia 自动提交每种表格的前几份时，快哉会先核对机构的核对页面，这一份正在核对中。您无需操作：核对后即提交。若超过一天，Odelia 会把材料交给您自行提交。", "review_page", path ?? undefined));
       return { kind: "review", trace: ctx.trace, message: { en: "Ready to submit once Placetta checks the agency's review page.", zh: "快哉核对机构的核对页面后即可提交。" } };
+    }
+    // Skydive's pause before a step that can't be undone (2026-12-23, the founder: "make it 9.5 like muse.ai grokbot
+    // openai skydive"): a few seconds, counted down in her pill, in which Stop or Take control keeps it from going in.
+    // Nothing is marked submitted until the countdown ends untouched.
+    const grace = this.c.submitGraceMs ?? 0;
+    if (grace > 0) {
+      const at = new Date(Date.now() + grace).toISOString(), secs = Math.round(grace / 1000);
+      ctx.f = await this.c.store.step(ctx.f, log(`Checked the review page against what you approved. Submitting in ${secs} seconds: Stop or take control to keep it.`,
+        `已核对页面与您批准的内容一致，${secs} 秒后提交：可停止或接管。`, "submit_soon", at));
+      while (Date.now() < Date.parse(at)) {
+        await sleep(Math.min(this.c.pollMs, 1000, Math.max(0, Date.parse(at) - Date.now())));
+        const now = await this.c.store.reload(ctx.f.id).catch(() => ctx.f);
+        if (now.status === "canceled") { ctx.f = now; return { ...STOPPED, trace: ctx.trace }; }
+        if (controlPending(now)) {
+          ctx.f = now;
+          if (ctx.session.recorded && !screenOk(ctx.privacy ?? STRICT)) {
+            ctx.f = await this.c.store.step(ctx.f, log(`Taking control of this browser needs your OK to be recorded first. ${SCREEN_CONSENT_MSG.en}`, `接管这个浏览器需要您先同意录制。${SCREEN_CONSENT_MSG.zh}`, "control_refused", "recording_consent"));
+            continue;
+          }
+          const r = await this.handBack(ctx, "control", CONTROL_MSG);
+          return r.kind === "needs_you" && r.reason === "resumed" ? "again" : r;
+        }
+      }
     }
     ctx.f = await this.c.store.step(ctx.f, log("Checked the review page against what you approved. Submitting.", "已核对页面与您批准的内容一致，正在提交。", "submit", path ?? undefined),
       { submit_clicked_at: new Date().toISOString() });

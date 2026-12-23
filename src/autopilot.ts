@@ -1,5 +1,6 @@
 import { nOf } from "./count.ts";
 import { B, same, type Bi } from "./bi";
+import { awayLines } from "./connectorFacts";
 import { audit, isBlank } from "./core";
 import { formById } from "./forms/registry";
 import { routeOf } from "./approvalRoute";
@@ -209,6 +210,9 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   const empty = app.fields.filter(f => isBlank(f.value)), missing = app.checklist.filter(c => c.state === "missing");
   if (pf.errors.length || empty.length || missing.length) needs.push({ kind: "check", why: B(`The line check didn't pass${pf.errors[0] ? `: ${pf.errors[0].label.en}, ${pf.errors[0].note.en}` : empty.length ? `: ${empty[0].label.en} is empty` : `: ${missing[0].label.en} is missing`}.`, `逐行核对未通过${pf.errors[0] ? `：${pf.errors[0].label.zh}，${pf.errors[0].note.zh}` : empty.length ? `：${empty[0].label.zh}未填写` : `：缺少${missing[0].label.zh}`}。`) });
   else passed.push("line check");
+  // a premises line that names another place than the store: the owner says which on the form, never Autopilot (item 87)
+  const away = awayLines(w, app.id)[0];
+  if (away) needs.push({ kind: "check", why: B(`"${away.line}" says ${away.says}, and ${away.store.name.en} is at ${away.store.address}. Choose which on the form.`, `“${away.line}”填的是 ${away.says}，而${away.store.name.zh}位于 ${away.store.address}。请在表格上选择。`) });
   // Sentinel's second look across the business: the same EIN as its other filings, the filled form reading back right
   // (the line check above already covers each line and what's missing)
   const held = holdsFor(w, app.id, o.now.slice(0, 10)).filter(x => !x.kind.startsWith("line.") && x.kind !== "ready.missing");

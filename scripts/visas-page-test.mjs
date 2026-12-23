@@ -63,7 +63,7 @@ const open = async (w, h, lang = "en", opt = {}) => {
   // the visa function (supabase/functions/visa): a checkout opens the thank-you page; a receipt is the order just paid
   p.visa = [];
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.find((x) => x.action === "checkout") || {};
-    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "receipt"
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "express" ? { ok: true, express: false } : body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: ((VISA_JSON.places.find((x) => x.code === o.to)?.routes.find((x) => x.id === o.route)?.price || [49, 89])[o.tier === "express" ? 1 : 0]) * 100, due: "2026-12-21", status: "paid" } }
       // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
       : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
@@ -81,7 +81,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const p = await open(1280, 800);
   const m = await p.evaluate((a) => ({ from: document.querySelector(a + " [data-from]").options.length, to: document.querySelector(a + " [data-to]").options.length, name: document.querySelector(a + " .vz-name").innerText, fromV: document.querySelector(a + " [data-from]").value,
     h1: document.querySelectorAll("article:not([hidden]) h1").length, stamp: document.querySelector(a + " .vz-stamp").innerText.replace(/\s+/g, " "), nav: [...document.querySelectorAll(".snav nav > *")].filter((e) => getComputedStyle(e).display !== "none").map((e) => e.className).join(",") }), p.art);
-  ok(m.from === 218 && m.to === m.from, "the search lists every passport and every country on earth as a destination", JSON.stringify(m));
+  // destinations: every passport's country and the territories no passport list has (src/visas/territories.ts), 249 ISO places and Kosovo
+  ok(m.from === 218 && m.to === 251, "the search lists every passport, and every country and territory on earth as a destination", JSON.stringify(m));
   ok(m.name === "Vietnam e-Visa" && /SEEN AT SOURCE \d+ [A-Z]{3} 20\d\d/i.test(m.stamp), "the page opens on an example with its stamp", m.name + " | " + m.stamp);
   ok(m.fromV === "US", "an English (United States) browser opens on that passport", m.fromV);
   ok(m.h1 === 1 && m.nav === "dd", "one heading, and the business links are out of the header: only the Visas menu stays", m.nav);
@@ -100,7 +101,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.click(p.art + ' .vz-all [data-pick="KE"]'); await p.waitForTimeout(900);
   ok((await txt(p, ".vz-name")) === "Electronic Travel Authorisation (eTA)", "any of the 124 countries in the list does the same");
   // a route Odelia prepares for a fee: two speeds, the day it is ready, the price itemized, one button, nothing to type
-  const ke = await p.evaluate((a) => { const f = document.querySelector(a + " [data-out] form[data-visa-buy]"); return f && { tiers: f.querySelectorAll("input[name=tier]").length, typed: f.querySelectorAll("input:not([type=radio]),select,textarea").length, us: f.querySelector(".vz-price dd").textContent, due: f.querySelector("[data-p-due]").textContent, btn: f.querySelector(".vz-pay").textContent, ready: f.querySelector(".vz-get b").textContent, by: [...f.querySelectorAll(".vz-tier-w")].map((x) => x.textContent) }; }, p.art);
+  const ke = await p.evaluate((a) => { const f = document.querySelector(a + " [data-out] form[data-visa-buy]"); return f && { tiers: f.querySelectorAll("input[name=tier]").length, typed: f.querySelectorAll("input:not([type=radio]):not([name=ngo]),select,textarea").length, us: f.querySelector(".vz-price dd").textContent, due: f.querySelector("[data-p-due]").textContent, btn: f.querySelector(".vz-pay").textContent, ready: f.querySelector(".vz-get b").textContent, by: [...f.querySelectorAll(".vz-tier-w")].map((x) => x.textContent) }; }, p.art);
   ok(ke && ke.tiers === 2 && ke.us === "$29" && ke.due === "$29" && ke.btn === "Pay $29", "a route Odelia prepares (Kenya's ETA, a travel authorization: $29) shows two speeds, the price itemized and one button that says the amount", JSON.stringify(ke));
   ok(ke && ke.typed === 0, "paying asks for nothing typed: no email, no date, no account", JSON.stringify(ke));
   ok(ke && /^Ready by (Mon|Tues|Wednes|Thurs|Fri)day, [A-Z][a-z]+ \d{1,2}$/.test(ke.ready) && ke.by.every((x) => /^Ready (Mon|Tue|Wed|Thu|Fri), [A-Z][a-z]{2} \d{1,2}$/.test(x)) && ke.by[0] !== ke.by[1], "it names the business day it will be ready, at each speed", JSON.stringify(ke));
@@ -127,7 +128,7 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(/China–Thailand/.test(await txt(p, ".vz-name")), "the same place with a Chinese passport: the route written for it", await txt(p, ".vz-name"));
   await p.selectOption(p.art + " [data-from]", "MO").catch(() => {}); 
   ok(p.errs.length === 0, "no script error, and nothing the Content-Security-Policy refuses", p.errs.join(" | "));
-  const mine = p.missing.filter((u) => !/^\/(_vercel|i18n|i18n-api|app\/region\.json|locale)/.test(u));
+  const mine = p.missing.filter((u) => !/^\/(_vercel|i18n|i18n-api|app\/region\.json|locale|functions\/v1\/events)/.test(u));
   ok(mine.length === 0, "every file the page asks for is there (but the host's own)", [...new Set(p.missing)].join(" "));
   await p.context().close();
 }
@@ -135,7 +136,11 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   const p = await open(1280, 800, "en", { q: "?to=ke&from=us" });
   await p.selectOption(p.art + " [data-from]", ""); await p.waitForTimeout(200);
   await p.click(p.art + " [data-out] .vz-pay"); await p.waitForTimeout(300);
-  ok(p.visa.length === 0 && (await txt(p, ".vz-buy .gv-status")) === "Choose your passport first, at the top.", "with no passport chosen nothing is opened, and the page says the one thing missing");
+  // the wallet buttons ask for their session once the trip and passport are chosen: the trip only, never a price
+  const xp = p.visa.filter((x) => x.action === "express");
+  ok(xp.length >= 1 && xp.every((x) => x.to && x.from && x.route && x.tier && !("usd" in x) && !("amount" in x) && !("email" in x)) && await p.locator(p.art + " [data-out] [data-wallets]").isHidden(),
+    "one tap: the wallet session is asked with the trip alone, and with no wallet the page keeps its one button", JSON.stringify(xp));
+  ok(p.visa.filter((x) => x.action !== "express").length === 0 && (await txt(p, ".vz-buy .gv-status")) === "Choose your passport first, at the top.", "with no passport chosen nothing is opened, and the page says the one thing missing");
   await p.selectOption(p.art + " [data-from]", "US"); await p.waitForTimeout(200);
   const before = await txt(p, ".vz-get b");
   await p.click(p.art + " [data-out] .vz-tier:nth-child(2)"); await p.waitForTimeout(150);
@@ -176,8 +181,8 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   await p.context().close();
 }
 { // 1c. every country: a checked route, check and prepare, the law's stop, or an embargo
-  const p = await open(1280, 800, "en", { q: "?to=bo&from=cn" });
-  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Bolivia");
+  const p = await open(1280, 800, "en", { q: "?to=kw&from=cn" });
+  ok((await txt(p, ".vz-name")) === "Odelia checks this one for you" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Kuwait");
   await p.selectOption(p.art + " [data-to]", "CU"); await p.waitForTimeout(300);
   ok((await txt(p, ".vz-name")) === "Placetta can't prepare this trip" && !(await p.locator(p.art + " [data-out] form").count()) && /ofac/i.test(await p.getAttribute(p.art + " [data-out] .vz-ask a", "href")), "Cuba: an embargo, no form, and the Treasury's page");
   await p.selectOption(p.art + " [data-to]", "JP"); await p.selectOption(p.art + " [data-from]", "IR"); await p.waitForTimeout(300);

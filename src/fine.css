@@ -872,6 +872,62 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-bar { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 8px 8px 10px; background: var(--mist2); }
 .obr-addr { display: inline-flex; align-items: center; gap: 6px; min-width: 0; height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); font-size: 13px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .obr-addr svg { flex: none; width: 12px; height: 12px; color: var(--ink3); }
+/* her pill (Dec 22, copied from Muse and Claude's browser): on the window's top edge, centered; who has the page, what
+   she is doing this second, how far down the page, and the one button. The window clips its own corners, not her pill. */
+.obr-win { position: relative; overflow: visible; margin-top: 14px; }
+.obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-win { margin-bottom: 0; }
+.obr-bar { border-radius: 16px 16px 0 0; padding-top: 10px; }
+.obr-view, .obr-grab { border-radius: 0 0 16px 16px; }
+.obr-who { position: absolute; z-index: 3; top: 0; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px;
+  max-width: calc(100% - 24px); height: 42px; padding: 0 5px 0 7px; border-radius: 999px; background: #15171C; color: #fff;
+  box-shadow: 0 6px 20px rgba(15, 27, 51, .22), 0 0 0 1px rgba(255, 255, 255, .06); white-space: nowrap; }
+.obr-who > * { flex: none; }
+.obr-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; }
+.obr-who b { font: 600 13.5px/1 var(--sans); }
+.obr-who .obr-st { flex: 0 1 auto; min-width: 0; max-width: 340px; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1; color: rgba(255, 255, 255, .72); }
+.obr-prog { font-size: 12.5px; line-height: 1; color: rgba(255, 255, 255, .5); font-variant-numeric: tabular-nums; }
+.obr-who .pill { height: 32px; padding: 0 14px; margin-left: 2px; border: 0; background: #fff; color: #15171C; font-weight: 500; }
+.obr-who .pill:hover:not(:disabled) { background: #EEF0F3; }
+.obr-who .pill:disabled { opacity: .6; }
+.obr-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.obr-stage > .obr-view { flex: 1; }
+.obr-grab { position: absolute; inset: 0; z-index: 2; display: grid; place-items: end center; padding: 0 0 20px; border: 0; background: transparent; cursor: pointer; }
+.obr-grab span { padding: 8px 14px; border-radius: 999px; background: #15171C; color: #fff; font-size: 13px; line-height: 1; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.obr-grab:hover span, .obr-grab:focus-visible span { opacity: 1; transform: none; }
+.obr-grab:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
+.obr-grab:active span { transform: scale(.97); }
+.obr-who:not(:has(button)) { padding-right: 16px; }
+.obr-stop { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; transition: background .15s, transform .1s; }
+.obr-stop:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
+.obr-stop:active:not(:disabled) { transform: scale(.94); }
+.obr-stop:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.obr-stop:disabled { opacity: .5; cursor: default; }
+.obr-stop svg { width: 12px; height: 12px; }
+.obr.m-stopped .obr-st { color: #fff; }
+.obr-stop.wide { display: inline-flex; gap: 6px; width: auto; padding: 0 14px; border-radius: 999px; background: #fff; color: #15171C; font: 500 13.5px/1 var(--sans); }
+.obr-stop.wide:hover:not(:disabled) { background: #EEF0F3; }
+.obr-who.soon .obr-st { color: #fff; font-variant-numeric: tabular-nums; }
+.obr-who.soon .pill { background: rgba(255, 255, 255, .12); color: #fff; }
+.obr-who.soon .pill:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
+.obr-dots::after { content: "..."; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; animation: obr-dots 1.2s steps(4) infinite; }
+@keyframes obr-dots { from { width: 0; } to { width: 1.2em; } }
+/* yours: a paper pill, the ink button */
+.obr-who.you { padding-left: 16px; background: #fff; color: var(--ink); box-shadow: 0 6px 20px rgba(15, 27, 51, .14), 0 0 0 1px var(--line); }
+.obr-who.you .obr-st { color: var(--ink2); }
+.obr-who.you .pill { background: #15171C; color: #fff; }
+.obr-who.you .pill:hover:not(:disabled) { background: #000; }
+/* the lit edge while she drives: the whole window, breathing, so it reads from across the room that she has it */
+.obr.m-watch .obr-win, .obr.m-asked .obr-win { box-shadow: 0 0 0 1.5px rgba(115, 153, 198, .9), 0 0 34px 6px rgba(115, 153, 198, .32); animation: obr-lit 3.2s ease-in-out infinite; }
+@keyframes obr-lit { 0%, 100% { box-shadow: 0 0 0 2px rgba(115, 153, 198, .85), 0 0 22px 4px rgba(115, 153, 198, .35), 0 0 60px 10px rgba(115, 153, 198, .16); } 50% { box-shadow: 0 0 0 2px rgba(115, 153, 198, 1), 0 0 30px 8px rgba(115, 153, 198, .5), 0 0 80px 16px rgba(115, 153, 198, .24); } }
+.obr.m-mine .obr-win, .obr.m-step .obr-win { box-shadow: 0 0 0 1.5px #15171C; }
+@media (prefers-reduced-motion: reduce) { .obr.m-watch .obr-win, .obr.m-asked .obr-win, .obr-dots::after { animation: none; } }
+@media (max-width: 640px) {
+  .obr-bar { padding-top: 28px; }
+  .obr-who { gap: 6px; padding-left: 5px; }
+  .obr-prog { display: none; }
+  .obr-who:not(.you) b { display: none; }
+  .obr-who.soon .pill { display: none; }
+}
 .obr-st { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-size: 13px; color: var(--ink2); white-space: nowrap; }
 .obr-st i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: pulse 1.6s infinite; }
 .obr.m-mine .obr-st, .obr.m-step .obr-st { color: var(--blue-ink); font-weight: 500; }
@@ -919,7 +975,6 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
   .obr-t small { display: none; }
   .obr-bar { flex-wrap: wrap; gap: 6px 10px; }
   .obr-addr { flex: 1 1 0; }
-  .obr-st { order: 3; flex: 1 1 100%; margin-left: 4px; }
   .obr-site-h, .obr-site-b { padding-inline: 16px; }
   .obr-f { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .obr-consent { margin: 16px; }

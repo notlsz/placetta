@@ -34,6 +34,7 @@
 .rep-form { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .rep-form legend { padding: 0; margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .rep-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.rep-row.seats { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
 .rep-row b { font-size: 13.5px; }
 .rep-have { font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
 
@@ -44,7 +45,9 @@
   .rep-tr { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .rep-tr span { display: flex; justify-content: space-between; gap: 12px; }
   .rep-tr span:not(:first-child)::before { content: attr(data-l); color: var(--ink3); font-weight: 500; }
-  .rep-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rep-row, .rep-row.seats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .rep-row.seats:not(.none) > :last-child { grid-column: 1 / -1; }
+  .rep-row.none > .rep-gap { display: none; }
   .rep-row b, .rep-row input:first-of-type, .rep-row .rep-have:first-of-type { grid-column: 1 / -1; }
 }
 /* the counts' columns are as wide as their names, so "Licenses" never breaks inside the word (Dec 19) */
@@ -87,6 +90,9 @@
 .rep2-more[open] > summary::after { rotate: 225deg; margin-top: 3px; }
 .rep2-more > summary:hover { color: var(--ink); }
 .rep2-fields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 8px 0 12px; }
+/* the sheet is narrow at every width: with a seats box the address and the date each take a line of their own */
+.rep2-fields.seats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.rep2-fields.seats input:first-child, .rep2-fields.seats input:last-child { grid-column: 1 / -1; }
 .rep2-fields input { width: 100%; box-sizing: border-box; min-width: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(var(--e), .04); font: 400 14px/20px var(--sans); color: var(--ink); }
 .rep2-fields input:focus { outline: 2px solid var(--blue-ink); outline-offset: 1px; }
 .rep2-more .rep-t { padding: 0; background: none; }

@@ -5145,3 +5145,12 @@ html body #hdr nav .dd-side a:hover{opacity:.6!important}
 html body #hdr nav .dd-side .dd-all{margin-top:6px;font-weight:500}
 html body #hdr nav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offset:2px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){html body #hdr nav .dd-p,html body #hdr nav .dd-t::after{transition:none}}
+
+/* AWS beside Intuit (2026-12-22): the mark is taller than a wordmark, so it sits a little higher */
+.pt97l img.pt97aw{height:34px}
+@media (min-width:1024px){.pt97l img.pt97aw{height:32px}}
+@media (max-width:767px){.pt97l img.pt97aw{height:26px}}
+/* AWS joins Anthropic, NVIDIA and Google up top (2026-12-22): four featured cards, one row of four from 1200px, two by
+   two from 1024px, the subgrid's rows doubled for the second row */
+@media (min-width:1024px) and (max-width:1199px){#ptG{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
+@media (min-width:1200px){#ptG{grid-template-columns:repeat(4,minmax(0,1fr))}#ptG .pt97c{padding:36px 30px 30px}#ptG .pt97c h3{font-size:30px}html[lang^="zh"] #ptG .pt97c h3{font-size:27px}}
