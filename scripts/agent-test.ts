@@ -5764,6 +5764,22 @@ console.log("\n# Finding customers: the plan, the leads with their sources, a dr
   ok(after?.ok && (after.parsed?.saved as unknown[]).length === 1 && !after.parsed?.contact_left_off && resumed.w.leads?.[0]?.contact === "hello@oakandlinen.example", "and the resumed chunk saves the lead with its contact", after?.parsed);
 }
 
+console.log("\n# What the app's page loads from the site is served wherever the app is served (2026-12-22)");
+{
+  // index.html loaded /track.js for a day while the sample walk's server and the dev server, each with a list kept by
+  // hand, did not serve it: 66 findings a night over the one real one. Both now read one list from the page.
+  const { besideApp } = await import("./beside-app.mjs");
+  const { existsSync } = await import("node:fs");
+  const served = besideApp(".");
+  const asked = [...readFileSync("index.html", "utf8").matchAll(/<script[^>]*\bsrc="\/([^"/?#]+)"|<link[^>]*\bhref="\/([^"/?#]+)/g)].map(m => m[1] ?? m[2]).filter(n => existsSync("site/" + n));
+  ok(asked.length > 0 && asked.every(n => served.includes(n)), "every file of the site the app's page loads is in the one list", asked.filter(n => !served.includes(n)));
+  ok(["track.js", "locale.js", "hant.js", "fonts", "vendor", "i18n"].every(n => served.includes(n)), "the list holds track.js, locale.js, hant.js and their folders", served);
+  for (const f of ["scripts/qa-walk.mjs", "vite.config.ts"]) {
+    const src = readFileSync(f, "utf8");
+    ok(/besideApp\(/.test(src) && !/\["fonts", "hant\.js"/.test(src) && !/path !== "\/hant\.js"/.test(src), `${f} serves that list, not one of its own`);
+  }
+}
+
 console.log("\n# Every declared tool is exercised");
 const missed = declared.filter(n => !covered.has(n));
 eq(missed, [], `all ${declared.length} tools ran successfully at least once`);

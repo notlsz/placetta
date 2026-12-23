@@ -9,6 +9,7 @@ import { billLaterWhy } from "./forms/billLater";
 import { detectInjection } from "./security/detect";
 import { takesRenewal } from "./renewCarry";
 import { preflight } from "./smart";
+import { autoFixes, withFixes } from "./risk";
 import { holdsFor } from "./sentinel";
 import { agentCheck, agentOf, agentState, presigned } from "./agentPacket";
 import type { Application, Approval, Workspace } from "./model";
@@ -156,6 +157,42 @@ export type CheckCtx = {
 /** Every automated check for one filing card under Autopilot. Nothing here reads text from outside as an instruction:
  *  the agency, the store and the form come from the workspace's own records and the registry, and any line that reads
  *  like an instruction to an AI keeps the filing for a person. */
+/** The warnings only the owner can judge, by the line check's kind (src/smart.ts preflight): a legal name that isn't the
+ *  one on file, an address that isn't the store's, an opening or start date that has passed, a fee that isn't the one
+ *  the agency publishes, an EIN not issued yet, and the same form already with the agency for the same store. */
+export const OWNERS_CALL: Record<string, Bi> = {
+  name: B("Use the name on file or keep this one on the form, then approve.", "请在表格上选择使用登记名称或保留此名称，然后批准。"),
+  address: B("Use the store's address or keep this one on the form, then approve.", "请在表格上选择使用门店地址或保留此地址，然后批准。"),
+  date: B("Use today or put the date that's meant on the form, then approve.", "请在表格上改为今天或实际日期，然后批准。"),
+  fee: B("Check the fee against the agency's page, then approve.", "请对照机构页面核对费用，然后批准。"),
+  ein: B("Add the EIN once the IRS issues it, then approve.", "国税局下发 EIN 后请填入，然后批准。"),
+  already_filed: B("Approve it yourself only if a second one is meant.", "只有确实需要再提交一份时，才由您亲自批准。"),
+};
+/** The line check's warnings, read for Autopilot on the lines as Odelia sends them: autoFixes (the legal name's case or
+ *  spacing, a state spelled out, an EIN without its dash) is laid on first, as src/live.ts does before the card goes
+ *  up; a warning in OWNERS_CALL then holds the filing, naming where to answer; the rest pass. */
+export function ownersCall(w: Workspace, ap: Approval, app: Application, today: string, away = false): Need[] {
+  const fx = autoFixes(w, app);
+  const fixedW: Workspace = fx.length ? { ...w, apps: w.apps.map(a => (a.id === app.id ? withFixes(a, fx) : a)) } : w;
+  const after = preflight(fixedW, ap, today).warnings;
+  const hold: Need[] = [];
+  for (const c of after) {
+    const k = c.kind ?? "";
+    if (!OWNERS_CALL[k]) continue;
+    // only an opening, start or effective date that has passed; a date that doesn't read as one is for the line check
+    if (k === "date" && !/has passed|已经过去/.test(c.note.en + c.note.zh)) continue;
+    // an EIN only while it isn't issued yet
+    if (k === "ein" && !/No EIN yet/.test(c.note.en)) continue;
+    // the premises line that names another place is item 87's, said once below
+    if (k === "address" && away) continue;
+    // a renewal's twin is the licence it renews (its own check is above)
+    if (k === "already_filed" && app.renewalOf) continue;
+    const where = OWNERS_CALL[k];
+    hold.push({ kind: "check", why: B(`${c.label.en}: ${c.note.en} ${where.en}`, `${c.label.zh}：${c.note.zh}${where.zh}`) });
+  }
+  return hold;
+}
+
 export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): AutopilotCheck {
   const needs: Need[] = [], team: Bi[] = [], passed: string[] = [];
   const g = grantOf(w), state = grantState(g, o.now);
@@ -212,6 +249,11 @@ export function autopilotCheck(w: Workspace, ap: Approval, o: CheckCtx): Autopil
   else passed.push("line check");
   // a premises line that names another place than the store: the owner says which on the form, never Autopilot (item 87)
   const away = awayLines(w, app.id)[0];
+  // the line check's warnings (AUTONOMY item 95): what the workspace answers is fixed, what only the owner can judge
+  // holds the filing with where to answer, and the rest (an international phone, a form line or attachment the agency
+  // also lists, the business type) goes on as it did
+  const warned = ownersCall(w, ap, app, o.now.slice(0, 10), !!away);
+  needs.push(...warned);
   if (away) needs.push({ kind: "check", why: B(`"${away.line}" says ${away.says}, and ${away.store.name.en} is at ${away.store.address}. Choose which on the form.`, `“${away.line}”填的是 ${away.says}，而${away.store.name.zh}位于 ${away.store.address}。请在表格上选择。`) });
   // Sentinel's second look across the business: the same EIN as its other filings, the filled form reading back right
   // (the line check above already covers each line and what's missing)

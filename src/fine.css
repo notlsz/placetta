@@ -878,21 +878,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr:is(.m-watch, .m-asked, .m-mine, .m-step) .obr-win { margin-bottom: 0; }
 .obr-bar { border-radius: 16px 16px 0 0; padding-top: 10px; }
 .obr-view, .obr-grab { border-radius: 0 0 16px 16px; }
+/* Placetta's navy (site/landing.css --navy) and the royal it brightens to, on everything of hers here (Dec 23) */
+.obr { --obr-navy: #132A55; --obr-royal: #1F47A0; }
 .obr-who { position: absolute; z-index: 3; top: 0; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px;
-  max-width: calc(100% - 24px); height: 42px; padding: 0 5px 0 7px; border-radius: 999px; background: #15171C; color: #fff;
-  box-shadow: 0 6px 20px rgba(15, 27, 51, .22), 0 0 0 1px rgba(255, 255, 255, .06); white-space: nowrap; }
+  max-width: calc(100% - 24px); height: 42px; padding: 0 5px 0 7px; border-radius: 999px; background: var(--obr-navy); color: #fff;
+  box-shadow: 0 6px 20px rgba(19, 42, 85, .22), 0 0 0 1px rgba(255, 255, 255, .06); white-space: nowrap; }
 .obr-who > * { flex: none; }
 .obr-av { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; }
 .obr-who b { font: 600 13.5px/1 var(--sans); }
 .obr-who .obr-st { flex: 0 1 auto; min-width: 0; max-width: 340px; margin: 0; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; line-height: 1; color: rgba(255, 255, 255, .72); }
 .obr-prog { font-size: 12.5px; line-height: 1; color: rgba(255, 255, 255, .5); font-variant-numeric: tabular-nums; }
-.obr-who .pill { height: 32px; padding: 0 14px; margin-left: 2px; border: 0; background: #fff; color: #15171C; font-weight: 500; }
-.obr-who .pill:hover:not(:disabled) { background: #EEF0F3; }
+.obr-who .pill { height: 32px; padding: 0 14px; margin-left: 2px; border: 0; background: #fff; color: var(--obr-navy); font-weight: 500; }
+.obr-who .pill:hover:not(:disabled) { background: #E9EEF8; }
 .obr-who .pill:disabled { opacity: .6; }
 .obr-stage { position: relative; display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .obr-stage > .obr-view { flex: 1; }
 .obr-grab { position: absolute; inset: 0; z-index: 2; display: grid; place-items: end center; padding: 0 0 20px; border: 0; background: transparent; cursor: pointer; }
-.obr-grab span { padding: 8px 14px; border-radius: 999px; background: #15171C; color: #fff; font-size: 13px; line-height: 1; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
+.obr-grab span { padding: 8px 14px; border-radius: 999px; background: var(--obr-navy); color: #fff; font-size: 13px; line-height: 1; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; pointer-events: none; }
 .obr-grab:hover span, .obr-grab:focus-visible span { opacity: 1; transform: none; }
 .obr-grab:focus-visible { outline: 2px solid var(--blue); outline-offset: -4px; }
 .obr-grab:active span { transform: scale(.97); }
@@ -904,22 +906,22 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highl
 .obr-stop:disabled { opacity: .5; cursor: default; }
 .obr-stop svg { width: 12px; height: 12px; }
 .obr.m-stopped .obr-st { color: #fff; }
-.obr-stop.wide { display: inline-flex; gap: 6px; width: auto; padding: 0 14px; border-radius: 999px; background: #fff; color: #15171C; font: 500 13.5px/1 var(--sans); }
-.obr-stop.wide:hover:not(:disabled) { background: #EEF0F3; }
+.obr-stop.wide { display: inline-flex; gap: 6px; width: auto; padding: 0 14px; border-radius: 999px; background: #fff; color: var(--obr-navy); font: 500 13.5px/1 var(--sans); }
+.obr-stop.wide:hover:not(:disabled) { background: #E9EEF8; }
 .obr-who.soon .obr-st { color: #fff; font-variant-numeric: tabular-nums; }
 .obr-who.soon .pill { background: rgba(255, 255, 255, .12); color: #fff; }
 .obr-who.soon .pill:hover:not(:disabled) { background: rgba(255, 255, 255, .22); }
 .obr-dots::after { content: "..."; display: inline-block; width: 1.2em; overflow: hidden; vertical-align: bottom; animation: obr-dots 1.2s steps(4) infinite; }
 @keyframes obr-dots { from { width: 0; } to { width: 1.2em; } }
 /* yours: a paper pill, the ink button */
-.obr-who.you { padding-left: 16px; background: #fff; color: var(--ink); box-shadow: 0 6px 20px rgba(15, 27, 51, .14), 0 0 0 1px var(--line); }
-.obr-who.you .obr-st { color: var(--ink2); }
-.obr-who.you .pill { background: #15171C; color: #fff; }
-.obr-who.you .pill:hover:not(:disabled) { background: #000; }
+.obr-who.you { padding-left: 16px; background: #fff; color: var(--obr-navy); box-shadow: 0 6px 20px rgba(19, 42, 85, .14), 0 0 0 1px var(--line); }
+.obr-who.you .obr-st { color: var(--obr-navy); }
+.obr-who.you .pill { background: var(--obr-navy); color: #fff; }
+.obr-who.you .pill:hover:not(:disabled) { background: var(--obr-royal); }
 /* the lit edge while she drives: the whole window, breathing, so it reads from across the room that she has it */
-.obr.m-watch .obr-win, .obr.m-asked .obr-win { box-shadow: 0 0 0 1.5px rgba(115, 153, 198, .9), 0 0 34px 6px rgba(115, 153, 198, .32); animation: obr-lit 3.2s ease-in-out infinite; }
-@keyframes obr-lit { 0%, 100% { box-shadow: 0 0 0 2px rgba(115, 153, 198, .85), 0 0 22px 4px rgba(115, 153, 198, .35), 0 0 60px 10px rgba(115, 153, 198, .16); } 50% { box-shadow: 0 0 0 2px rgba(115, 153, 198, 1), 0 0 30px 8px rgba(115, 153, 198, .5), 0 0 80px 16px rgba(115, 153, 198, .24); } }
-.obr.m-mine .obr-win, .obr.m-step .obr-win { box-shadow: 0 0 0 1.5px #15171C; }
+.obr.m-watch .obr-win, .obr.m-asked .obr-win { box-shadow: 0 0 0 1.5px rgba(47, 95, 196, .9), 0 0 34px 6px rgba(47, 95, 196, .32); animation: obr-lit 3.2s ease-in-out infinite; }
+@keyframes obr-lit { 0%, 100% { box-shadow: 0 0 0 2px rgba(47, 95, 196, .85), 0 0 22px 4px rgba(47, 95, 196, .35), 0 0 60px 10px rgba(47, 95, 196, .16); } 50% { box-shadow: 0 0 0 2px rgba(47, 95, 196, 1), 0 0 30px 8px rgba(47, 95, 196, .5), 0 0 80px 16px rgba(47, 95, 196, .24); } }
+.obr.m-mine .obr-win, .obr.m-step .obr-win { box-shadow: 0 0 0 1.5px var(--obr-navy); }
 @media (prefers-reduced-motion: reduce) { .obr.m-watch .obr-win, .obr.m-asked .obr-win, .obr-dots::after { animation: none; } }
 @media (max-width: 640px) {
   .obr-bar { padding-top: 28px; }
