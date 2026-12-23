@@ -1095,3 +1095,11 @@ html body .panel.full .turn .job.compact, html body .page.odelia .panel .job.com
 /* Stores says one thing: your stores. Their cards are the page's only raised white; where each country stands reads
    after them, flat on the page, a quiet tint like Home's tiles under its task. */
 .page.stores-page .sd-l { background: rgba(var(--e), .035); box-shadow: none; }
+
+/* the holiday snow's switch (src/Snow.tsx): top right on a wide screen, beside the bell on a phone */
+.hm-snow { position: absolute; width: 0; height: 0; }
+.hm-snow-b { position: fixed; z-index: 5; top: 18px; right: 20px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink-3, #6b6f76); cursor: pointer; }
+@media (max-width: 899px) { .hm-snow-b { top: 2px; right: 48px; } }
+.hm-snow-b:hover { color: var(--ink, #14181f); }
+.hm-snow-b[aria-pressed="false"] { opacity: .55; }
+

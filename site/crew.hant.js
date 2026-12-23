@@ -28,6 +28,9 @@
   const xmas = ask === "1" || (ask !== "0" && (now.getMonth() === 11 || (now.getMonth() === 0 && now.getDate() <= 6)));
   row.querySelectorAll(xmas ? ".cr-nx" : ".cr-x, .cr-hat").forEach(n => n.remove());
   row.classList.toggle("cr-xmas", xmas);
+  /* On the same days snow falls past the hero and settles on the box where a visitor starts (site/snow.js): fetched here,
+     after the page's own scripts, when the browser has a moment. ?xmas=0 stops it too. */
+  if (xmas) (window.requestIdleCallback || (f => setTimeout(f, 600)))(() => { const s = document.createElement("script"); s.src = "/snow.js"; s.async = true; document.head.appendChild(s); });
   /* Its name for screen readers, in the page's language (the page switches language in place). */
   const NAMES = {
     en: ["Odelia among her store bots: a bao, a xiaolongbao, a milk tea, a quokka, a croissant, a lychee, a latte, a red panda, a panda, a mangosteen, a peach bun, a highland cow, a little bucket bag, a longan, an egg tart, a bowl of matcha and the moon",
