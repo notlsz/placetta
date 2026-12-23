@@ -34,7 +34,7 @@ h1 span{display:block}h1 span+span{margin-top:.18em;color:var(--mug)}
 .stage{grid-area:stage;position:relative;align-self:start;margin-top:-26px}
 .stage canvas,.stage img{display:block;width:100%;aspect-ratio:1/1.02;touch-action:pan-y;cursor:grab}
 .stage canvas:active{cursor:grabbing}
-.plaque{display:flex;align-items:center;justify-content:center;gap:14px;min-height:56px;width:max-content;max-width:100%;margin:-6px auto 0;padding:10px 22px;border-radius:28px;background:#fff;font-weight:700;line-height:1.25;text-align:center}
+.plaque{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;min-height:56px;width:max-content;max-width:100%;margin:-6px auto 0;padding:10px 22px;border-radius:28px;background:#fff;font-weight:700;line-height:1.25;text-align:center}
 .plaque button{font-weight:700;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
 form{grid-area:form;margin-top:28px;display:grid;gap:14px;max-width:600px;width:100%}
 .f{display:block}.f>span{display:flex;align-items:baseline;gap:8px;font-weight:700;font-size:15px;line-height:1.3;margin-bottom:6px}.f>span b{font-weight:700}.f>span i{font-style:normal;font-weight:500;opacity:.7}
@@ -132,3 +132,4 @@ dialog{border:0;padding:0;margin:auto;background:none;max-width:min(560px,calc(1
 @media(max-width:400px){.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #listL a:focus-visible{outline-offset:-3px}
+input:placeholder-shown{text-overflow:ellipsis}
