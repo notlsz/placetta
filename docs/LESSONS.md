@@ -14352,3 +14352,23 @@ private-box, staff-only and CAPTCHA checks cover the same frames, web components
 "Are you sure?" gets a yes only for a plain question about the press just made (`mayConfirm`, src/hands.ts); never
 money, deleting, leaving or declaring.
 
+## 2026-12-22: the page loaded /track.js and neither test server served it
+What was wrong: index.html began loading /track.js on Dec 21 (site/track.js, served by the site in production). The
+nightly walk's own server (scripts/qa-walk.mjs --serve-sample) and the dev server (vite.config.ts) each kept by hand a
+list of what the site serves beside the app, and neither held it. The walk counted a 404 and a console error on every
+flow: 66 findings on Dec 22, over the one real finding under them. No visitor saw it: production serves the file.
+Why: the same list was written in two places, away from the page that decides it. The same had happened with
+/locale.js on Dec 9, and that fix added one name to each list.
+Rule: what is served beside the app is read from the app's page (scripts/beside-app.mjs), in one place, by everything
+that serves the app. A second fix of the same kind is the sign to remove the list, not to add a name to it.
+
+## 2026-12-22: an optional tap on "Progress" pressed nothing for four nights
+What was wrong: the walk's take-control flow opens the EIN's drawer and taps its Progress tab to find a step to replay.
+It asked for a tab whose name holds "Progress", first on the page. The Licenses page had gained an "In progress" key,
+also a tab, which comes first at 1280 and sits under the drawer; the tap was marked optional, so it failed without a
+word, the drawer stayed on Checklist, and the walk reported "the filed licence's drawer shows no step to replay" from
+Dec 19 to Dec 22. The drawer was right; at 390 the flow passed. The fixing task did not finish a run in those days.
+Why: a control was named by part of its label and looked for on the whole page, and a step the flow depends on was
+optional.
+Rule: the walk names a control inside the thing it belongs to (`.sheet`) and by its whole name, and a tap the next
+check depends on is not optional. A finding that shows at one width only is read at that width first.
