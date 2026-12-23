@@ -985,7 +985,8 @@ ${sourcing(l)}`;
 function agencySays(f: OfficialForm, l: L) {
   const seen = f.proof && proofCurrent(f.proof, TODAY); if (!f.proof || !seen) return "";
   const q = f.proof.quote.trim(), said = `${/^[a-z]/.test(q) ? "… " : ""}${q}${/[.!?。]$/.test(q) ? "" : " …"}`;
-  return `<section><h2>${l === "zh" ? "机构原文" : "In the agency's own words"}</h2><div class="kfact"><blockquote${/[^\x00-\x7F]/.test(q) && f.proof.en ? "" : ' lang="en"'}>“${esc(said)}”</blockquote>${f.proof.en ? `<p>${l === "zh" ? "英文译文：" : "In English: "}${esc(f.proof.en)}</p>` : ""}<p class="src">${esc(t(f.agency, l))}<a href="${esc(f.proof.link ?? f.info)}" rel="noopener">${l === "zh" ? `官方页面，读取于 ${seenDay(seen, l)}` : `The official page, read ${seenDay(seen, l)}`}</a></p></div></section>
+  // a list the agency set with bullets reads as a list, a line each (the site's copy carries no dot separators)
+  return `<section><h2>${l === "zh" ? "机构原文" : "In the agency's own words"}</h2><div class="kfact"><blockquote${/[^\x00-\x7F]/.test(q) && f.proof.en ? "" : ' lang="en"'}>“${said.split(/\s*[•·]\s*/).filter(Boolean).map(esc).join("<br>")}”</blockquote>${f.proof.en ? `<p>${l === "zh" ? "英文译文：" : "In English: "}${esc(f.proof.en)}</p>` : ""}<p class="src">${esc(t(f.agency, l))}<a href="${esc(f.proof.link ?? f.info)}" rel="noopener">${l === "zh" ? `官方页面，读取于 ${seenDay(seen, l)}` : `The official page, read ${seenDay(seen, l)}`}</a></p></div></section>
 `;
 }
 function rushTable(f: OfficialForm, l: L) {
