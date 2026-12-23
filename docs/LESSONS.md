@@ -14459,3 +14459,17 @@ built from. The copy in the app and legal/privacy.md never had it, and the next 
 Found by reading the diff before a push; it was never live.
 Rule: a legal page is changed in src/legal.ts and built, never in site/. After `npm run legal`, run `npm run seo` and read
 the diff of the legal pages: a line that goes missing is a stop.
+
+## 2026-12-23: three doors past the paywall, and two ways into someone else's account
+Found by walking Continue with Google, Microsoft and phone to the paywall against Supabase's own auth server
+(`npm run test:signin`), before any of the three was on in production.
+Past the paywall: how someone signs in never mattered, but browser-step (a model call) and tts (speech and dictation)
+asked only for a member under a daily cap; mayUseAgent read plan_of, which says "simple" for a workspace that doesn't pay;
+and the app answered "paid" whenever paywall_status failed, so stopping one request opened the workspace.
+Into someone else's account: with Confirm email off, a password account made on a stranger's address stayed usable after
+its owner came in with Google; and Supabase takes Microsoft's email as checked unless the token says otherwise, so any
+company's admin could write a customer's address on a user and land in the customer's account.
+Also: a phone account has no email, and the team list's null stopped the whole workspace; the phone screen was 25px wider
+than a 375px phone (an input's own width).
+Rule: a function that costs money asks _shared/paid.ts or the AI gate first, a check that fails refuses, and a sign-in
+provider joins an existing account only when it proves the email (public.provider_link_guard).

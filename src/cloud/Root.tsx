@@ -38,6 +38,7 @@ const McpConsent = lazy(() => later().then(m => ({ default: m.McpConsent })));
 const Verified = lazy(() => later().then(m => ({ default: m.Verified })));
 const Paywall = lazy(() => later().then(m => ({ default: m.Paywall })));
 const EarlyAccess = lazy(() => later().then(m => ({ default: m.EarlyAccess })));
+const AddEmail = lazy(() => later().then(m => ({ default: m.AddEmail })));
 const LegalText = lazy(withStyles(() => import("./LegalText")));
 
 /* Signed-in Placetta: sign in with Google, Microsoft or an email code, then two-step sign-in if it's on.
@@ -51,6 +52,9 @@ const lastWs = { get: () => { try { return localStorage.getItem("placetta-ws") ?
  *  Read at each step before the workspace opens (setting a password, the age question, two-step), so an invited person
  *  lands in the workspace they were invited to. */
 const wanted = () => { try { return landingWorkspace(location.search, lastWs.get()); } catch { return lastWs.get(); } };
+
+const SKIP_EMAIL = "placetta-no-email";
+const emailSkipped = (uid: string) => { try { return localStorage.getItem(SKIP_EMAIL) === uid; } catch { return false; } };
 
 /** The one-time code from AWS Marketplace's fulfillment URL (#aws_link=...), taken out of the address as soon as this
  *  module loads and kept in this tab until a workspace owner links it (sign-in may come first). */
@@ -182,12 +186,11 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
   const [agree, setAgree] = useState(false);
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState(() => note || (new URLSearchParams(location.search).get("error_description") ?? ""));
+  const [err, setErr] = useState(note ?? "");
   const [noAccount, setNoAccount] = useState(false);
   const [providers, setProviders] = useState<api.SignInOptions>({ google: false, azure: false, phone: false, saml: false });
   useEffect(() => {
     void api.authProviders().then(setProviders);
-    if (new URLSearchParams(location.search).get("error")) history.replaceState(null, "", location.pathname + location.hash);
     // the human check runs while the person types, so its token is ready when they press the button (src/cloud/human.ts)
     prepareHuman();
   }, []);
@@ -267,6 +270,7 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
     catch (e) {
       const x = e as api.ApiError;
       setErr(x.code === "captcha" ? captchaMsg : x.code === "phone_off" ? L(B("Phone sign-in isn't available yet. Use your email for now.", "手机号登录暂未开通，请先使用邮箱登录。"))
+        : x.code === "sms_failed" ? L(B("We couldn't text that number. Check it, or use your email instead.", "无法向该号码发送短信。请检查号码，或改用邮箱。"))
         : x.code === "bad_phone" ? L(B("That number doesn't look right. Check the country code.", "号码格式不正确，请检查国家或地区代码。"))
         : x.code === "rate_limited" ? L(B("Too many codes. Wait a minute, then try again.", "验证码发送过于频繁，请稍候再试。")) : x.message);
     }
@@ -274,7 +278,13 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
   };
   const verifyPhone = async () => {
     setBusy(true); setErr("");
-    try { await api.verifyPhoneCode(e164(), code.trim()); } catch (e) { setErr((e as api.ApiError).message); setBusy(false); }
+    try { await api.verifyPhoneCode(e164(), code.trim()); }
+    catch (e) {
+      const x = e as api.ApiError;
+      setErr(x.code === "bad_code" ? L(B("That code is wrong or has expired. Check the newest text, or send a new code.", "验证码错误或已过期。请查看最新短信，或重新发送。"))
+        : x.code === "rate_limited" ? L(B("Too many tries. Wait a minute, then try again.", "尝试次数过多，请稍候再试。")) : x.message);
+      setBusy(false);
+    }
   };
   const title = step === "phone" ? L(B("Enter your phone number.", "输入您的手机号。"))
     : step === "phonecode" ? L(B("Check your messages.", "请查收短信。"))
@@ -304,10 +314,11 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
       {step === "password" && (
         <p className="gate-sub gate-id"><span>{email.trim()}</span><button type="button" className="lnk" onClick={() => { setStep("email"); setErr(""); }}>{L(B("Edit", "修改"))}</button></p>
       )}
-      {step === "email" && ((providers.google && !mainland) || providers.azure) && (
+      {step === "email" && ((providers.google && !mainland) || providers.azure || providers.phone) && (
         <div className="gate-sso">
           {providers.google && !mainland && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("google")}><GoogleMark />{L(B("Continue with Google", "使用 Google 继续"))}</button>}
           {providers.azure && <button type="button" className="sbtn line wide sso" disabled={busy} onClick={() => void withProvider("azure")}><MicrosoftMark />{L(B("Continue with Microsoft", "使用 Microsoft 继续"))}</button>}
+          {providers.phone && <button type="button" className="sbtn line wide sso gate-phone" disabled={busy} onClick={() => { setErr(""); setStep("phone"); }}><PhoneMark />{L(B("Continue with phone", "使用手机号继续"))}</button>}
           <span className="gate-or">{L(B("or", "或"))}</span>
         </div>
       )}
@@ -319,8 +330,6 @@ function SignIn({ lang, start, note }: { lang: Lang; start?: StartPeek | null; n
         </form>
       )}
       {step === "email" && providers.saml && <button type="button" className="lnk gate-sso-link" disabled={busy} onClick={() => void sso()}>{L(B("Sign in with SSO", "使用单点登录"))}</button>}
-      {step === "email" && providers.phone && <span className="gate-or">{L(B("or", "或"))}</span>}
-      {step === "email" && providers.phone && <button type="button" className="sbtn line wide sso gate-phone" disabled={busy} onClick={() => { setErr(""); setStep("phone"); }}><PhoneMark />{L(B("Continue with phone", "使用手机号继续"))}</button>}
       {step === "phone" && (
         <form onSubmit={e => { e.preventDefault(); void sendPhone(); }}>
           <div className="phrow">
@@ -435,7 +444,7 @@ function SetPassword({ lang, onDone, onCancel, invited }: { lang: Lang; onDone: 
   );
 }
 
-type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
+type Phase = { k: "loading" } | { k: "signin" } | { k: "recover" } | { k: "welcome" } | { k: "twostep"; factorId: string } | { k: "age" } | { k: "age_refused" } | { k: "addemail"; uid: string } | { k: "sso"; email: string; method: string } | { k: "onboard"; email: string; note?: string; back?: string; agreed?: boolean } | { k: "claim"; email: string; token: string; peek: StartPeek } | { k: "hq"; email: string; rows: HqRow[] } | { k: "partner"; email: string } | { k: "app"; s: CloudSession } | { k: "error"; msg: string }
   | { k: "mcp"; email: string; req: api.McpAuthRequest; rows: { id: string; name: string }[]; start: string }
   // right after the email link (or a new account's code): who signed in, then on (src/cloud/Paywall.tsx Verified)
   | { k: "verified"; email: string; fresh: boolean; texted: boolean }
@@ -498,6 +507,9 @@ export function CloudRoot() {
       // until it's answered, so this is the app's question for a rule the server already enforces
       const age = await api.ageStatus();
       if (age && !age.confirmed) { setPhase({ k: "age" }); return; }
+      // signed in by phone, with no email yet: renewal notices need one, asked once
+      const who = (await api.getSession())?.user;
+      if (who?.phone && !who.email && !who.new_email && !emailSkipped(who.id)) { setPhase({ k: "addemail", uid: who.id }); return; }
       // where this person is (country and state), for the recording rules; best effort, never blocks
       void api.noteRegion();
       const joined = await api.acceptInvites().catch(() => 0);
@@ -619,7 +631,8 @@ export function CloudRoot() {
       // the webhook can land a moment after Stripe sends people back: look again shortly
       if (params.get("billing") === "success") for (const ms of [3000, 8000, 15000, 30000]) setTimeout(() => window.dispatchEvent(new Event("focus")), ms);
     } catch (e) {
-      setPhase({ k: "error", msg: (e as api.ApiError).message ?? String(e) });
+      const x = e as api.ApiError;
+      setPhase({ k: "error", msg: (lang === "zh" && x.message_zh) || (x.message ?? String(e)) });
     }
   }, [lang, setPhase]);
 
@@ -647,7 +660,10 @@ export function CloudRoot() {
       });
     };
     void link.then(async r => {
-      if (r.kind === "error") setLinkNote(/expired|otp|invalid|not found/i.test(`${r.code} ${r.message}`)
+      if (r.kind === "error") setLinkNote(!/expired|otp/i.test(r.code + r.message) && (/^access_denied$/.test(r.code) || /denied|cancel|consent/i.test(r.message)) ? L(B("Sign-in was canceled. Pick a way to sign in below.", "登录已取消。请在下方选择登录方式。"))
+        // the email has an account the provider can't prove is this person's (public.provider_link_guard)
+        : /server_error|unexpected_failure/i.test(r.code) && /identit|user|database/i.test(r.message) ? L(B("That email already has a Placetta account. Sign in the way you did before.", "该邮箱已有快哉账户，请用之前的方式登录。"))
+        : /expired|otp|invalid|not found/i.test(`${r.code} ${r.message}`)
         ? L(B("That email link was already used or has expired. Enter your email, then choose Email me a code instead, or sign in with your password.", "该邮件链接已被使用或已过期。请输入邮箱，然后选择“改用邮箱验证码”，或用密码登录。"))
         : r.message || L(B("That email link didn't work. Sign in below.", "该邮件链接无效，请在下方登录。")));
       const s = await api.getSession();
@@ -699,6 +715,8 @@ export function CloudRoot() {
         onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
       {phase.k === "age_refused" && <AgeRefused lang={lang} onBack={() => setPhase({ k: "signin" })} />}
       {phase.k === "twostep" && <TwoStepCode lang={lang} factorId={phase.factorId} onDone={() => void open(wanted())} onSignOut={() => { void api.signOut().then(() => setPhase({ k: "signin" })); }} />}
+      {phase.k === "addemail" && <AddEmail lang={lang} onDone={() => void open(wanted())}
+        onSkip={() => { try { localStorage.setItem(SKIP_EMAIL, phase.uid); } catch { /* storage off: asked again next time */ } void open(wanted()); }} />}
       {phase.k === "mcp" && <McpConsent lang={lang} email={phase.email} req={phase.req} rows={phase.rows} start={phase.start} onDone={() => void open(phase.start)} />}
       {phase.k === "verified" && <Verified lang={lang} email={phase.email} fresh={phase.fresh} texted={phase.texted}
         onGo={() => void open(wanted())}

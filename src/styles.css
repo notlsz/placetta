@@ -1480,7 +1480,7 @@ a.pill.ink, a.pill.ink:hover { color: var(--on-ink); }
 /* phone sign-in */
 .phrow { display: flex; gap: 8px; width: 100%; }
 .phrow .sel { flex: none; width: 112px; }
-.phrow input { flex: 1; min-width: 0; }
+.phrow input { flex: 1; min-width: 0; width: 0; }   /* its own width held the card at 384px on a phone */
 
 /* ------------------------------ headquarters ------------------------------ */
 .hq-tot { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 26px; }

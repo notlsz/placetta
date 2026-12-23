@@ -33,6 +33,7 @@ export { HqHome } from "../Headquarters";
 export { PartnerHome } from "../Partner";
 export { Paywall, Verified } from "./Paywall";
 export { EarlyAccess } from "./EarlyAccess";
+export { AddEmail } from "./AddEmail";
 export { McpConsent } from "./McpConsent";
 
 /** Nov 2: the plan before the account. Someone who answered the website's questions (src/cloud/handoff.ts) sees their
