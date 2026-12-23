@@ -83,21 +83,23 @@ $("#p-x").addEventListener("click", shut); peek.addEventListener("cancel", e => 
 
 /* ---- hiring ---- */
 const sheet = $("#sheet"), err = m => { const e = $("#f-err"); e.hidden = !m; e.textContent = m || ""; };
-const form = () => { $("#f-title").textContent = t("f_title", { d: KIT.L === "en" ? `${KIT.weekday(day)}, ${md(day)}` : md(day), p: num(day) }); $("#f-pay").textContent = t("f_pay", { p: num(day) }); $("#f-x").setAttribute("aria-label", t("f_close"));
-  for (const k of ["name", "job", "link"]) $("#f-" + k).placeholder = t(`f_${k}_p`); $("#ideas").innerHTML = KIT.W[KIT.L].ideas.map(([a], i) => `<button type="button" data-i="${i}">${esc(a)}</button>`).join(""); $("#ideas").style.setProperty("--c", color(day)); };
-const hire = () => { if (!free(day)) { const n = nextFree(day); return n && go(n, 60); } err(); form(); sheet.showModal(); $("#f-name").focus(); };
-$("#go").addEventListener("click", hire); $("#go2").addEventListener("click", async () => { hero.scrollIntoView(); await go(landing(), 60); hire(); });
+let gift = false;
+const form = () => { const g = k => (gift ? "g_" : "f_") + k; $("#f-title").textContent = t(g("title"), { d: KIT.L === "en" ? `${KIT.weekday(day)}, ${md(day)}` : md(day), p: num(day) }); $("#f-pay").textContent = t("f_pay", { p: num(day) }); $("#f-x").setAttribute("aria-label", t("f_close"));
+  for (const k of ["name", "job", "link"]) $("#f-" + k).placeholder = t(k === "link" ? "f_link_p" : g(k + "_p")); for (const k of ["name", "job"]) $(`label[for=f-${k}]`).textContent = t(g(k)); $("#f-name").autocomplete = gift ? "off" : "organization"; for (const e of [$("#ideas"), $("label[for=f-link]"), $("#f-link")]) e.hidden = gift; $("#form .check span").textContent = t(g("priv")); $("#ideas").innerHTML = KIT.W[KIT.L].ideas.map(([a], i) => `<button type="button" data-i="${i}">${esc(a)}</button>`).join(""); $("#ideas").style.setProperty("--c", color(day)); };
+const hire = g => { if (gift !== (g === true)) { gift = !gift; $("#f-priv").checked = gift; }   // somebody else's name stays off the calendar unless the giver says otherwise
+  if (!free(day)) { const n = nextFree(day); return n && go(n, 60); } err(); form(); sheet.showModal(); $("#f-name").focus(); };
+$("#go").addEventListener("click", hire); $("#gift").addEventListener("click", () => hire(true)); $("#go2").addEventListener("click", async () => { hero.scrollIntoView(); await go(landing(), 60); hire(); });
 $("#f-x").addEventListener("click", () => sheet.close()); sheet.addEventListener("click", e => { if (e.target === sheet) sheet.close(); });
 $("#ideas").addEventListener("click", e => { const b = e.target.closest("[data-i]"); if (!b) return; const j = $("#f-job"), all = KIT.W[KIT.L].ideas.map(x => x[1]); if (!j.value.trim() || all.includes(j.value)) j.value = all[b.dataset.i]; else j.value = j.value.trimEnd() + "\n" + all[b.dataset.i]; j.focus(); j.setSelectionRange(j.value.length, j.value.length); });
 $("#form").addEventListener("submit", async e => { e.preventDefault(); err(); const name = $("#f-name").value.trim(), pay = $("#f-pay"); if (!name) { err(t("f_need")); return $("#f-name").focus(); }
   if (!self.TILL) return err(t("f_preview")); pay.disabled = true; pay.textContent = t("f_wait");
-  const r = await ask("", { hire: day, name, job: $("#f-job").value, link: $("#f-link").value, private: $("#f-priv").checked, lang: KIT.L }).catch(() => ({}));
-  if (r.url) return location.assign(r.url); pay.disabled = false; pay.textContent = t("f_pay", { p: num(day) });
+  const r = await ask("", { hire: day, name, job: $("#f-job").value, link: gift ? "" : $("#f-link").value, private: $("#f-priv").checked, lang: KIT.L }).catch(() => ({}));
+  if (r.url) { try { sessionStorage.setItem("gift", gift ? day : ""); } catch (_) {} return location.assign(r.url); } pay.disabled = false; pay.textContent = t("f_pay", { p: num(day) });
   if (r.why === "taken") { await load(); const n = nextFree(day); err(n ? t("f_beat", { d: md(n) }) : t("f_err")); if (n) { await go(n, 40); form(); } } else err(t("f_err")); });
 
 /* ---- begin ---- */
 const load = async () => { if (!self.TILL) return; const r = await ask("?days").catch(() => null); if (r?.to) Object.assign(S, { today: r.today, from: r.from, to: r.to, taken: r.taken || {}, jobs: r.jobs || [] }); };
-const draw = () => { qa(); jobs(); wall(); $("#prev").setAttribute("aria-label", t("prev")); $("#next").setAttribute("aria-label", t("next")); scrub.setAttribute("aria-label", t("scrub")); lay(); settle(false); if (sheet.open) form(); };
+const draw = () => { $("#gift").textContent = t(S.today <= "2026-12-25" ? "gift_now" : "gift"); qa(); jobs(); wall(); $("#prev").setAttribute("aria-label", t("prev")); $("#next").setAttribute("aria-label", t("next")); scrub.setAttribute("aria-label", t("scrub")); lay(); settle(false); if (sheet.open) form(); };
 if (self.DEMO) Object.assign(S, self.DEMO);
 start(draw);
 (async () => { const q = load(); await Promise.race([Promise.all([q, document.fonts?.ready]), new Promise(r => setTimeout(r, 1600))]); const from = day = S.today; draw(); const want = /^#(\d{4}-\d\d-\d\d)$/.exec(location.hash)?.[1]; await new Promise(r => setTimeout(r, calm ? 0 : 420)); if (queue || day !== from) return shown = true; await go(want && want > S.today && want <= S.to ? want : landing(), 105); shown = true;
