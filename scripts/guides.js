@@ -141,6 +141,17 @@
   document.querySelectorAll("[data-track]").forEach(a => a.addEventListener("click", () => track("guides_cta", { where: a.dataset.track })));
   const SUPA = "https://esquxzcfsylffuijvzec.supabase.co", KEY = "sb_publishable_Ub54H3S-bU8WDuY7toMtzg_S1ieEO_p";
   const INDUSTRY = { "Milk tea": "fb", Coffee: "fb", Restaurant: "fb", "Bakery and desserts": "fb", Grocery: "fb", Retail: "retail" };
+  /* The team hears of a request the minute it's saved (supabase/functions/intent, 2026-12-23): until then a lead from
+     any of the guides sat in the table with nobody told. It sends the saved row's id, and the server reads the row. A
+     visitor with Global Privacy Control or Do Not Track on sends the id alone: no session, no page. */
+  const tell = row => {
+    let quiet = true; try { quiet = !!navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1"; } catch (e) {}
+    const s = quiet ? null : get("placetta-vid") || crypto.randomUUID(); if (s && !get("placetta-vid")) set("placetta-vid", s);
+    fetch(SUPA + "/functions/v1/intent", { method: "POST", keepalive: true, headers: { "content-type": "application/json" },
+      body: JSON.stringify(Object.assign({ lead: row.client_id }, s ? { s, sig: "plan_request_submitted", path: location.pathname, email: row.email } : {})) }).catch(() => {});
+  };
+  // a renewal date that has passed since the page was built comes off it
+  document.querySelectorAll("[data-due]").forEach(x => { const t = new Date(), p = n => String(n).padStart(2, "0"); if (x.dataset.due < t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate())) x.remove(); });
   document.querySelectorAll("form[data-lead]").forEach(form => {
     let started = false;
     form.addEventListener("input", () => { if (!started) { started = true; track("lead_form_start"); } }, { once: false });
@@ -155,17 +166,29 @@
       const market = (addr && city && !addr.toLowerCase().includes(city.toLowerCase()) ? addr + ", " + city : addr || city).slice(0, 200), p = new URLSearchParams(location.search), utm = {};
       ["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].forEach(k => { if (p.get(k)) utm[k] = p.get(k).slice(0, 200); });
       const row = { client_id: crypto.randomUUID(), source: "guides", page_lang: zh ? "zh" : WORLD ? LANG : "en", preferred_language: zh ? "zh" : WORLD || "en", market, industry: INDUSTRY[f.sell] || (f.sell ? "other" : null),
-        contact_method: "email", email: email.slice(0, 320), company: company.slice(0, 300), answers: { business: f.business || null, sell: f.sell || null, city: f.city || null, address: f.address || null }, utm,
+        contact_method: "email", email: email.slice(0, 320), company: company.slice(0, 300), answers: Object.assign({ business: f.business || null, sell: f.sell || null, city: f.city || null, address: f.address || null },
+          form.dataset.file ? { file: form.dataset.file, name: form.dataset.name || null, need: f.need || (form.dataset.file === "renewal" ? "renewal" : "new") } : {}), utm,
         page_url: (location.origin + location.pathname).slice(0, 500), referrer: document.referrer.slice(0, 500) || null, user_agent: navigator.userAgent.slice(0, 300) };
       const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
       if (WORLD) set("placetta-speak", WORLD);   // the app's language picker (site/locale.js): it opens in the page's language
       try { localStorage.setItem("placetta-handoff", JSON.stringify({ v: 1, at: Date.now(), email, company, market, sell: f.sell || "", plang: zh ? "zh" : "en" })); } catch (_) {}
-      const go = () => { location.href = "/app/"; };
-      track("lead_submitted", { business: f.business, city: f.city });
+      // a request for one filing says what happens next right here: the app would ask for a plan before it files anything.
+      // It says so only once the row is in; if it can't be saved, the form stays as typed and says that instead
+      const file = !!form.dataset.file, go = () => { location.href = "/app/"; };
+      const done = () => {
+        const box = document.createElement("div"), h = document.createElement("h3"), p = document.createElement("p"), a = document.createElement("a");
+        box.className = "cv-form cv-done"; box.setAttribute("role", "status"); box.tabIndex = -1;
+        h.textContent = form.dataset.doneH; p.textContent = form.dataset.doneP.replace("{email}", email); a.href = "/app/"; a.textContent = form.dataset.doneA;
+        box.append(h, p, a); form.replaceWith(box); box.focus({ preventScroll: true });
+        const dock = document.querySelector(".dock"); if (dock) dock.remove();
+      };
+      const failed = () => { btn.disabled = false; err.hidden = false;
+        err.textContent = form.dataset.errSave || (zh ? "没有保存成功，请再试一次，或写信到 support@placetta.com。" : "That didn't save. Try again, or write to support@placetta.com."); };
+      track("lead_submitted", { business: f.business, city: f.city, file: form.dataset.file || null });
       fetch(SUPA + "/rest/v1/plan_requests", { method: "POST", keepalive: true, headers: { apikey: KEY, "Content-Type": "application/json", Prefer: "return=minimal" }, body: JSON.stringify(row) })
-        .then(r => track(r.ok ? "lead_saved" : "lead_save_failed", { status: r.status }), () => track("lead_save_failed", { status: 0 }))
-        .finally(go);
-      setTimeout(go, 1500);
+        .then(r => { track(r.ok ? "lead_saved" : "lead_save_failed", { status: r.status }); if (r.ok) tell(row); if (file) (r.ok ? done : failed)(); }, () => { track("lead_save_failed", { status: 0 }); if (file) failed(); })
+        .finally(() => { if (!file) go(); });
+      if (!file) setTimeout(go, 1500);
     });
   });
 })();

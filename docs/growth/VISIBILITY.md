@@ -150,6 +150,44 @@ for us: Search Console will show the old addresses as "Page with redirect" for a
 the old entries leaving, not a new fault. Internal links still carry `.html` (one hop for a click); moving them is the
 next technical step once the local test servers serve extensionless addresses.
 
+## 2026-12-23: from being read to being bought from
+
+The founder: "Maximize 100,000x our seo aeo and geo ... Dont stop until we make our first sale."
+
+The baseline (visitors, where they came from, requests, sales) is with the founder, not here: this repository is public.
+What can be said: Googlebot, OAI-SearchBot, Meta's indexer and Bingbot open and run the pages every day; "Placetta
+licenses permits Odelia" still returns no Placetta page in web search; and one scraper on one day opened thousands of
+pages in as many sessions, so leave single-page sessions from one browser build and screen size out of any count.
+
+The people who did arrive from a search were never offered the thing they had looked up. What changed:
+
+- **A page about one filing sells that filing.** 838 US filings (each in English, Simplified and, when indexed,
+  Traditional) say what Placetta charges for it, from `src/pricing.ts`, and take the request on the page. A visa's page goes
+  to the page where that visa is sold. Immigration petitions, trademarks, taxes, exams, bonds and filings outside the US
+  carry no such price (`scripts/guides-offer.mts` says why for each).
+- **What the library knew and the page didn't say**: the agency's own sentence and the day it was read, what the filing is
+  in plain words, paid faster service, what to file first, four questions, the place's other filings.
+- **[/guides/renewal-deadlines](https://www.placetta.com/guides/renewal-deadlines)**: the 56 US licences and yearly reports
+  that fall due on a fixed day, by month, with a calendar file to add. A date comes off when its rule stops naming it.
+- **The FDA renewal.** Every food facility registration falls due on December 31, 2026. Three answers in English and Chinese
+  (how to renew, what a missed renewal means, who can be the U.S. agent), and the renewal in ten more languages with
+  the offer in each.
+- **The importer rule of January 5, 2027** (91 FR 69977). A company formed in the US but owned from abroad becomes a
+  foreign importer of record and needs CTPAT, its own or its broker's. The site told such a brand that an EIN, a bond and
+  Form 5106 were enough. Corrected in all twelve languages, answered on a page of its own in each, and said on every guide
+  that sends a reader to Form 5106. A court challenge and CBP's phased enforcement are open: re-read both in January.
+- **City pages** (171) went from a median 133 words of links to what permits cost there, what every kind of business files,
+  what renews and the questions people type. **State pages** (51) answer what an LLC costs, how to register for sales
+  tax, whether the state has a licence of its own, and when the yearly report is due.
+- **A request reaches a person.** The guides' form saved a row and told nobody. The team now gets an email with the filing,
+  the person, the page and a drafted reply.
+- **Room on the host**: 440 Traditional copies of pages kept out of search are no longer written; their links open the
+  Simplified page, turned Traditional as it loads. The site went from 3 files over its limit to 437 under it.
+
+Not done here: buying one filing without an account. The card checkout for it belongs with the FDA renewal checkout; until
+then a request is answered by hand. Score: on the page 9.5, being found 2, being bought from 5 (it was 2). Compare with
+the founder's baseline on Jan 6.
+
 ## The daily growth queue (from 2026-12-20)
 
 The founder: "scale this to the maximum, have this grow exponentially day after day. 10M+ visitors to site per month."
@@ -166,8 +204,9 @@ Japan"). Most visit routes today apply to every passport and say "whether your p
 source page" (France, Singapore, Peru and Hong Kong for a US or UK passport, checked 2026-12-20), so a traveller who
 needs no visa is still offered one. Each list below fixes that for its destinations and makes the answer citable.
 
-1. [ ] Room on the host: the near-duplicate guide pages (3,986 `noindex` files) link to their primary instead of
-   being written, or a paid host plan; the founder decides which.
+1. [x] Room on the host (2026-12-23): 440 Traditional copies of near-duplicate pages are no longer written, which leaves
+   437 files. When that runs out: the 880 English and Simplified near-duplicates link to their primary instead of being
+   written, or a paid host plan; the founder decides which.
 2. [ ] Schengen (29 destinations): Annex II of Regulation (EU) 2018/1806, consolidated 30.12.2025, read from EUR-Lex.
    The fetch service was rate-limited on 2026-12-20 and the German and Spanish ministry copies were unreadable or
    undated, so it is not in yet. A visa-free route (`only` = Annex II), `notFor` on eu-schengen-visa, EU and EFTA
@@ -237,3 +276,5 @@ needs no visa is still offered one. Each list below fixes that for its destinati
   descriptions lead with Chinese brands opening in the USA; 170+/216 became 180+; the help center's license price $149.
   The trademark price is attorney-dependent: no partner firm has signed, so no page calls it guaranteed.
 - 2026-12-23: Search Console read (report of Dec 17): 4,960 pages indexed, 8,220 found and not yet read, 0 links from other sites. Every internal link now names the page itself (docs/LESSONS.md). Score: on the page 9.5, being found 3; links from other sites are now the limit.
+- 2026-12-23: the filing pages sell their filing, renewal deadlines, the FDA renewal in 12 languages, city and state
+  answers, requests that reach a person (above). The baseline is with the founder.

@@ -14501,6 +14501,18 @@ Why: the ask was read at the top of the drive loop, the one place that was teste
 Rule: what a person may do at any time is heard by the run's own ear (run.ts `ear`, `unlessWanted`), checked in every loop
 that acts and before each press, and tested in each (control.test.ts: thinking, replaying, counting down). A press lands in
 the box it was on, and never presses a button for them. What they change by hand is never written over.
+## 2026-12-23: the pages that answer one filing never offered it, and a request from them told no one
+What was wrong: 4,446 pages about one official form (1,482 in three scripts) offered "the plan for your exact address" and
+asked for a store address. The FDA food facility page offered a factory abroad "my plan for Los Angeles", because the one
+sample guide its answer cites is Los Angeles's. Nobody was told that Placetta does that filing or what it costs. A request
+from any guide went into plan_requests and stopped there: the home page calls the alert (functions/intent), the guides'
+script never did.
+Why: each page was measured by what it explains, never walked as a buyer. The alert was tested from the page that calls it.
+Rule: a page about something Placetta sells names it and its price from src/pricing.ts, or nothing (`offerOf`), says that
+Placetta is a private company and that the reader can file it alone, and a new
+form that takes a request is not done until the request has reached a person (`test:seo`, "a page about one filing").
+On the way in: a city's "Do I need a business license?" first said yes for Beijing and named the food licence. "Yes" is
+only for a licence every kind of business there files.
 
 
 ## 2026-12-23: six in ten of the site's own links sent Google to a redirect
