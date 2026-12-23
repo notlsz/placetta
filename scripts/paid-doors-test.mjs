@@ -5,8 +5,9 @@ import { readdirSync, readFileSync, existsSync } from "node:fs";
 const DIR = new URL("../supabase/functions/", import.meta.url).pathname;
 const COSTS = /\bcallModel\(|api\.openai\.com|speech\.microsoft\.com|realtime\/client_secrets/;
 const ASKS = /\bai_gate\b|ai_gate\.ts|voice_gate|\bunpaid\(|mayUseAgent\(/;
-// no workspace in it: the website's words, each translated once for everyone
-const PUBLIC = new Set(["i18n"]);
+// no workspace in it: the website's words, each translated once for everyone; and the world researcher, which reads public
+// pages for every plan (its own ceiling is checked below)
+const PUBLIC = new Set(["i18n", "research"]);
 let bad = 0, n = 0;
 for (const f of readdirSync(DIR)) {
   const p = `${DIR}${f}/index.ts`; if (f.startsWith("_") || !existsSync(p)) continue;
@@ -14,9 +15,26 @@ for (const f of readdirSync(DIR)) {
   if (!COSTS.test(code) || PUBLIC.has(f)) continue;
   n++; if (!ASKS.test(code)) { bad++; console.log(`FAIL  ${f} calls a paid service and never asks if the workspace pays (_shared/paid.ts)`); } else console.log(`ok    ${f} asks first`);
 }
+/* The researcher asks no workspace: only pg_cron's key starts it, and it takes no country once the day's budget is spent. */
+const world = readFileSync(`${DIR}research/index.ts`, "utf8");
+if (!/monitor_key_ok/.test(world) || world.indexOf("monitor_key_ok") > world.indexOf('rpc("world_next"') || !/p_cap: cap\(\)/.test(world)) { bad++; console.log("FAIL  research: only the monitor's key, and a day's budget, let it spend"); } else console.log("ok    research spends only on the monitor's word, under its day's budget");
 const tts = readFileSync(`${DIR}tts/index.ts`, "utf8"), doors = (tts.match(/await unpaid\(/g) ?? []).length;
 if (doors < 2) { bad++; console.log("FAIL  tts: both ways in (hearing and reading aloud) ask"); }
 if (n < 5) { bad++; console.log(`FAIL  only ${n} paid functions found: the pattern no longer reads them`); }
 const api = readFileSync(new URL("../src/cloud/api.ts", import.meta.url), "utf8"), pay = api.slice(api.indexOf("export async function paywallStatus")).split("\n}\n")[0];
 if (/paid: true/.test(pay)) { bad++; console.log("FAIL  the app opens a workspace when the paywall can't be asked"); }
+/* A function that calls another one goes through Supabase's gateway, which turns away a request with no key unless that
+   function's config says it checks for itself (config.toml verify_jwt = false). agent-run asked forms with the monitor's
+   key alone, so a form Placetta never mapped was never worked out on the server, and nothing said so (docs/LESSONS.md,
+   2026-12-23). */
+const config = readFileSync(new URL("../supabase/config.toml", import.meta.url), "utf8"), own = new Set([...config.matchAll(/\[functions\.([\w-]+)\]\s*(?:#[^\n]*\n\s*)*verify_jwt = false/g)].map(m => m[1]));
+let inside = 0;
+for (const f of readdirSync(DIR)) for (const file of f === "_shared" || existsSync(`${DIR}${f}/index.ts`) ? readdirSync(`${DIR}${f}`).filter(x => /\.ts$/.test(x) && !/_test\.ts$|\.test\.ts$/.test(x)) : []) {
+  const code = readFileSync(`${DIR}${f}/${file}`, "utf8");
+  for (const m of code.matchAll(/fetch\([^\n]*\/functions\/v1\/([\w-]+)/g)) {
+    inside++; if (own.has(m[1])) continue;
+    if (!/Authorization/.test(code.slice(m.index, m.index + 700))) { bad++; console.log(`FAIL  ${f}/${file} calls ${m[1]} without the key its gateway asks for`); }
+  }
+}
+if (inside < 4) { bad++; console.log(`FAIL  only ${inside} calls between functions found: the pattern no longer reads them`); } else console.log(`ok    ${inside} calls between functions, each with the key its gateway asks for`);
 console.log(bad ? `${bad} failed` : `${n} functions that cost money, each behind the plan`); process.exit(bad ? 1 : 0);

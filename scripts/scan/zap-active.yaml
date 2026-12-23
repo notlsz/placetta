@@ -23,6 +23,7 @@ jobs:
       - { url: "${API}/functions/v1/oauth-callback?state=x&code=y", method: GET }
       - { url: "${API}/functions/v1/calendar-feed?t=abc", method: GET }
       - { url: "${API}/rest/v1/rpc/partner_lookup", method: POST, headers: ["Content-Type:application/json"], data: '{"p_code":"ABCD2345"}' }
+      - { url: "${API}/rest/v1/rpc/world_says", method: POST, headers: ["Content-Type:application/json"], data: '{"p_cc":"GH"}' }
       - { url: "${API}/rest/v1/plan_requests", method: POST, headers: ["Content-Type:application/json"], data: '{"email":"a@b.test","market":"Flushing, NY"}' }
   - type: spider
     parameters: { context: placetta-local, url: "${SITE}/", maxDuration: 2, maxChildren: 15 }

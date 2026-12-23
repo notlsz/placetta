@@ -706,9 +706,10 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   }
   check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
   check("the product rises out of the hero's lower edge, so it starts inside the first screen", /\.hero\.l10\{padding-bottom:150px!important\}/.test(l14) && /main>#how\.sps\{margin-top:-130px!important/.test(l14));
-  for (const f of ["site/index.html", "site/zh.html"]) {
-    const h = read(f), shots = [...h.matchAll(/<img class="ft-(en|zh)" src="(img\/feat\/[a-z]+-(en|zh)\.webp)"/g)];
-    check(`${f}: four real product screens, each in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 8 && shots.every(m => m[1] === m[3] && existsSync("site/" + m[2])), shots.length);
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), shots = [...h.matchAll(/<picture class="ft-(en|zh)( o[23])?"><source media="\(max-width:767px\)" srcset="(img\/feat\/[a-z0-9-]+-(en|zh|hant)-m\.webp)" width="(\d+)" height="(\d+)"><img src="(img\/feat\/[a-z0-9-]+-(en|zh|hant)\.webp)"/g)];
+    const zh = f.includes("hant") ? "hant" : "zh";
+    check(`${f}: four real product screens and Home's next two cards, each for a phone and a desktop, in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 12 && shots.every(m => m[4] === m[8] && m[4] === (m[1] === "en" ? "en" : zh) && existsSync("site/" + m[3]) && existsSync("site/" + m[7])), shots.length);
   }
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });
@@ -729,8 +730,13 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule", !drawn.length, drawn.join(" | "));
   check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
-  const paint = js.slice(js.indexOf("function paintApp(){"), js.indexOf("function vLoop("));
-  check("the product window is never blank: the question is asked and every license is on it from the first paint", /const n = ask\.length;/.test(paint) && /card\.classList\.add\("asked", "go"\)/.test(paint) && /row\.classList\.remove\("pre"\)/.test(paint) && !/classList\.toggle\("typing"/.test(paint));
+  // Dec 23, land21: the window is the tea house. The question, the first line, the whole drawing and all eight days are
+  // in the page itself, so it is full before any script runs; the script only colors in what is approved
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), app = h.slice(h.indexOf('id="thApp"'), h.indexOf('id="mnApp"'));
+    check(`${f}: the product window is never blank: the question, the first line, the shop's drawing and all eight permits are in the page`, /id="appAsk"[^>]*>[^<]{10,}</.test(app) && /class="tea-h"[^>]*>[^<]{6,}</.test(app) && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => app.includes(`class="pt p${k}`) && app.includes(`data-k="${k}"`)), app.length);
+  }
+  check("the shop's drawing is the one its script makes, and it asks nothing of the reader's network", (() => { execFileSync("node", ["scripts/tea-house.mjs", "--check"], { stdio: "pipe" }); return !/<image|href="http/.test(read("site/index.html").split("<!-- tea-house -->")[1].split("<!-- /tea-house -->")[0]); })());
   for (const [f, h1, close] of [["site/index.html", "Your brand, open<br><em>in every city you dream of.</em>", "Your next city is waiting."], ["site/zh.html", "把品牌开到<br><em>您想去的每一座城市。</em>", "下一座城市在等您。"]]) {
     const h = read(f);
     check(`${f}: the headline is where the brand ends up, and the close is the next city`, h.includes(`<h1 data-i18n="hero.h1">${h1}</h1>`) && h.includes(close));

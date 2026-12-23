@@ -56,7 +56,10 @@ export function embedUrl(url: string): string {
 /** The same view on its own, with its own Done (the worker's view out of embed mode). */
 const tabUrl = (url: string) => { try { const u = new URL(url); u.searchParams.delete("embed"); return u.toString(); } catch { return url; } };
 
-export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner, busy, onTake, onHandBack, onAgree, onDecline, onClose, sample, doing, onStop, stopping, submitAt }: {
+export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner, busy, onTake, onHandBack, onAgree, onDecline, onClose, sample, web, doing, onStop, stopping, submitAt }: {
+  /** A page on the open web she works from the chat (src/WebLive.tsx), not a filing: nothing on it was approved, and she
+   *  never sends anything there. */
+  web?: boolean;
   /** The moment she presses Submit (ms), counted down in her pill: Stop or Take control before it keeps it from going in. */
   submitAt?: number | null;
   /** Stop the filing from her pill (an owner's); nothing she hasn't submitted goes in. */
@@ -140,6 +143,7 @@ export function OdeliaBrowser({ host, title, mode, page, ask, consentText, owner
     : mode === "done" ? L("Nothing more to do on the agency's site.", "机构网站上已无需再做任何事。")
     : mode === "stopped" ? L("She stopped where she was. Ask her to file again when you're ready.", "她已在当前位置停下。准备好后可再让她提交。")
     : soonLeft > 0 ? L("Checked against what you approved. Stop now and nothing is sent.", "已与您批准的内容核对。现在停止则不会发送任何内容。")
+    : web ? L("She never sends, pays or agrees to anything here. Click anything on the page and it's yours.", "她不会在此发送、付款或同意任何内容。点击页面上任意位置即可接管。")
     : L("She enters only what you approved. Click anything on the page and it's yours.", "她只填写您批准的内容。点击页面上任意位置即可接管。");
   return (
     <Modal label={L(`Odelia's browser, ${title}`, `Odelia 的浏览器：${title}`)} onClose={onClose} wide>

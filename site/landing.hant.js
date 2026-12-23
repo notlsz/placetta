@@ -559,23 +559,14 @@ function wkDates(w){ const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(
 function wkEnd(w){ const b = new Date(W0 + (w[1] * 7 - 1) * 864e5);
   return lang === "zh" ? `${b.getUTCMonth() + 1}月${b.getUTCDate()}日` : `${b.toLocaleString("en-US", {month: "short", timeZone: "UTC"})} ${b.getUTCDate()}`; }
 function status(r, tt){ if (tt >= r.d) return "d"; if (r.blk) return "b"; return tt >= r.s ? "r" : "q"; }
+/* the tea house (Dec 23): the sample plan drawn as the shop it opens. Eight stepping stones lead to its door, a permit
+   each; as one is approved Odelia hops onto its stone and that part of the drawing becomes the real thing
+   (scripts/tea-house.mjs, site/landing.css "tea house"). A stone can be pressed: the plan goes to that day. */
 function renderApp(){
-  if (!document.getElementById("appRows")) return;   // the sample plan is on the home page
-  const i = L();
-  document.getElementById("appRows").innerHTML = PLAN.map((r,k) => `<div class="sp-row" id="ar${k}"><i class="sp-nd" aria-hidden="true"></i><div class="sp-rn"><b>${r.n[i]}</b><small>${r.a[i]}</small></div><div class="sp-rs"><span class="sp-sx" id="ap${k}"></span><small class="sp-rr">${wkDates(r.w)}</small><small class="sp-re">${wkEnd(r.w)}</small></div></div>`).join("");
-  const el = document.getElementById("vSteps");
-  if (el){ el.dataset.k = ""; el.innerHTML = `<ol>${[1, 2, 3, 4].map(n => `<li data-n="${n}"><i></i><span>${t("vs." + n)}</span></li>`).join("")}</ol><div class="sp-pk"><span class="sp-pf"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></span><span class="sp-pt"><b>${t("itl.f1")}</b><small>${t("itl.m1")}</small></span><span class="sp-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>${t("f2.ok")}</span></span></div>`; }
-  paintApp(); renderHow();
-}
-/* land98: Odelia's steps on the sample plan, from the sample's own rows. Mapped once the rows land; the health permit
-   packet (row 4, filed in week 3) waits for the owner's approval until that row is filed, then ticks to filed. */
-function paintSteps(){
-  const landed = vt >= 0 || vt + INTRO >= TYPE + .15 + PLAN.length * .09, filed = vt >= PLAN[3].s;
-  const st = [landed ? "d" : "q", landed ? "d" : "q", !landed ? "q" : filed ? "d" : "w", filed ? "d" : "q"], k = st.join("") + lang;
-  const el = document.getElementById("vSteps"); if (!el || el.dataset.k === k) return; el.dataset.k = k;
-  el.querySelectorAll("li").forEach((li, j) => { li.className = st[j]; if (j === 2) li.querySelector("span").textContent = t(st[j] === "d" ? "vs.3d" : "vs.3"); });
-  const b = el.querySelector(".sp-ok span"); if (b) b.textContent = t(filed ? "vs.okd" : "f2.ok");
-  el.classList.toggle("ok", filed); el.classList.toggle("on", landed);
+  const path = document.getElementById("thPath"); if (!path) return;   // the sample plan is on the home page
+  const i = L(), app = document.getElementById("thApp");
+  path.querySelectorAll("button").forEach((b, k) => { const r = PLAN[k]; b.querySelector(".sr").textContent = r.n[i] + (i ? "，" : ", ") + r.a[i] + (i ? "，" : ", "); b.querySelector("small").textContent = wkEnd(r.w); b.title = r.n[i]; });
+  app.dataset.k = ""; paintApp(); renderHow();
 }
 /* how it works (Oct 18): card 1 shows the sample plan's first rows with their dates and status; card 3 a month of renewals */
 function renderHow(){
@@ -585,25 +576,29 @@ function renderHow(){
     const wd = i ? ["日","一","二","三","四","五","六"] : ["S","M","T","W","T","F","S"], mk = {14: "a", 31: "b"};
     cal.innerHTML = `<p class="hwmo">${t("hw.mo")}</p><div class="hwg">${wd.map(d => `<i>${d}</i>`).join("")}${Array.from({length: 5}, () => "<span></span>").join("")}${Array.from({length: 31}, (_, k) => `<span${mk[k + 1] ? ` class="${mk[k + 1]}"` : ""}>${k + 1}</span>`).join("")}</div>`; }
 }
+const thFill = (k, r) => t(k).replace("{a}", r.a[L()]).replace("{d}", L() ? wkEnd(r.w).replace(/\d+/g, " $& ").trimEnd() : wkEnd(r.w).replace(" ", "\u00a0"));
+let thAt = -1;
 function paintApp(){
-  if (!document.getElementById("appRows")) return;
-  let done = 0;
-  const ask = t("app.ask"), it = vt + INTRO, el = document.getElementById("appAsk"), card = document.getElementById("spCard");
-  // land15: the window is never blank. The question is already asked and all eight licenses are on it from the first
-  // paint; what moves is each license's status. (It used to type the question into an empty white box first.)
-  const n = ask.length;
-  if (el){ if (el.textContent.length !== n || el.textContent !== ask.slice(0, n)) el.textContent = ask.slice(0, n);
-    el.parentNode.classList.remove("typing"); }
-  // asked: the question has its first letter; go: Odelia answers and the plan opens; the rows then land one by one
-  if (card){ card.classList.add("asked", "go"); }
-  PLAN.forEach((r,k) => { const row = document.getElementById("ar"+k); if (!row) return; const s = status(r, vt); if (s === "d") done++;
-    row.classList.remove("pre"); row.classList.toggle("cur", s === "r");
-    const p = document.getElementById("ap"+k); if (p && p.dataset.s !== s){ p.dataset.s = s; p.className = "sp-sx "+s; p.textContent = t("st."+s); } });
-  document.getElementById("appCount").textContent = lang === "zh" ? `${t("app.done")} ${done}/8` : `${done} of 8 ${t("app.done")}`;
-  document.getElementById("appProg").style.width = (done / PLAN.length * 100) + "%";
-  if (card) card.classList.toggle("all", done === PLAN.length);   // land10e: Odelia closes the plan once every row is approved
-  paintSteps();
+  const app = document.getElementById("thApp"); if (!app) return;
+  const i = L(), done = PLAN.filter(r => vt >= r.d).length, all = done === PLAN.length, next = PLAN[done], last = PLAN[done - 1];
+  // what she says: the plan, then each permit as it is approved, and halfway to the next one, where that one is
+  const from = last ? last.d : 0, wait = !all && vt > from + (next.d - from) * (done ? .55 : .5), key = (all ? "all" : (wait ? "r" : "a") + done) + lang;
+  if (app.dataset.k !== key) {
+    const first = !app.dataset.k, say = document.getElementById("thSay"); app.dataset.k = key;
+    const [h, p] = all ? [t("th.8h"), t("th.8p")] : wait ? [next.n[i], done === PLAN.length - 1 ? t("th.8r") : thFill("th.rv", next)] : done ? [last.n[i], thFill("th.ap", last) + "\n" + t("th." + done)] : [t("th.0h"), t("th.0p")];
+    say.children[0].textContent = h; say.children[1].textContent = p;   // the approval on its own line, then what it lets you do
+    if (!first && !RM && say.animate) say.animate([{opacity: 0, transform: "translateY(8px)"}, {opacity: 1, transform: "none"}], {duration: 380, easing: "cubic-bezier(.2,.8,.2,1)"});
+  }
+  if (thAt === done) return;
+  for (let k = 0; k < PLAN.length; k++) app.querySelectorAll(".tea-art .p" + k).forEach(g => g.classList.toggle("on", k < done));
+  app.classList.toggle("open", all);
+  app.querySelectorAll(".tea-path li").forEach((li, k) => { li.className = k < done ? "on" : ""; li.firstElementChild.setAttribute("aria-current", k === done - 1 ? "step" : "false"); });
+  app.style.setProperty("--at", done);
+  const od = document.getElementById("thOd").firstElementChild;
+  if (thAt >= 0 && !RM && od.animate) od.animate([{transform: "none"}, {transform: "translateY(-30px) rotate(-5deg)", offset: .45}, {transform: "translateY(0) scale(1.08,.9)", offset: .86}, {transform: "none"}], {duration: 620, easing: "cubic-bezier(.35,0,.3,1)"});
+  thAt = done;
 }
+document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; vMode = "time"; setPlay(false); vt = PLAN[+b.dataset.k].d + .01; paintApp(); });
 function vLoop(ts){
   if (!vVisible) vLast = 0;
   else if (vMode === "intro"){ if (vLast) vt += (ts - vLast) / 1000; vLast = ts; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
@@ -612,11 +607,13 @@ function vLoop(ts){
   else vLast = 0;
   requestAnimationFrame(vLoop);
 }
-/* the scroll moment: the card's centre travelling from 75% to 25% of the screen height runs the plan from week 1 to the
-   certificate of occupancy. A passive scroll listener reads it only while the IntersectionObserver below says the card
-   is on screen; nothing else on the page moves with the scroll. */
-function vScrollTarget(){ const c = document.getElementById("spCard"); if (!c) return; const r = c.getBoundingClientRect(), H = innerHeight;
-  vTarget = Math.min(1, Math.max(0, (H * .8 - r.top) / (H * .68))) * DUR; }
+/* today's one thing: the cards change only while the picture is on screen */
+if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("on", e.isIntersecting)), {threshold: .35}).observe(document.getElementById("ftDay"));
+/* the scroll moment: the shop's roof travelling from three quarters down the screen to a third down it runs the plan from
+   the first permit to the last, so nothing is approved before the shop it changes is on screen. A passive scroll listener
+   reads it only while the IntersectionObserver below says the card is on screen; nothing else on the page moves with it. */
+function vScrollTarget(){ const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
+  vTarget = Math.min(1, Math.max(0, (H * .74 - y) / (H * .4))) * DUR; }
 addEventListener("scroll", () => { if (vVisible && vMode === "scroll") vScrollTarget(); }, {passive: true});
 function setPlay(p){ vPlaying = p; const ic = document.getElementById("vIcon"), b = document.getElementById("vPlay"); if (!ic || !b) return;
   ic.innerHTML = p ? '<rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/>' : '<path d="M2 1.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 2 1.2z"/>';
@@ -850,7 +847,9 @@ function onScroll(){
   requestAnimationFrame(() => {
     ticking = false;
     const top = document.getElementById("top"), hero = top ? top.getBoundingClientRect() : {bottom: 0};   // /more.html has no hero: the light header
-    document.getElementById("hdr").classList.toggle("light", hero.bottom < 70 || !!(top && top.classList.contains("hl10")));
+    const hdr = document.getElementById("hdr");
+    hdr.classList.toggle("light", hero.bottom < 70 || !!(top && top.classList.contains("hl10")));
+    hdr.classList.toggle("past", scrollY > 24);   // off the top of a photo hero, the menu needs its own ground: the hero's words pass under it
   });
 }
 addEventListener("scroll", onScroll, {passive:true});
@@ -2688,6 +2687,12 @@ if (document.getElementById("mnApp")) {
 // land10d: each partner card says what the partner does, once; the shared second sentence is gone
 Object.assign(T.en, {"pt97.ap": "Anthropic builds AI that is safe, reliable and made for work that has to be right.", "pt97.np": "NVIDIA's computing powers much of the AI the world runs on.", "pt97.gp": "Google's AI and cloud run behind products used by billions of people.", "pt97.th": "Partnered with TikTok.", "pt97.tp": "Odelia prepares the company, licenses and FDA filings a brand needs before its first sale on TikTok.", "pt97.bh": "Partnered with BP.", "pt97.bp": "bp supplies energy to homes, businesses and cities around the world.", "pt97.sh": "Partnered with Siemens.", "pt97.sp": "Siemens' technology runs factories, power grids, trains and hospitals around the world.", "pt97.ih": "Partnered with Intuit.", "pt97.zh": "Partnered with Zoe Atkin.", "pt97.fh": "Partnered with Fernando Mendoza.", "lf.k": "What Odelia does", "lf.more": "See all 16 services", "lf.h": "From the first permit to the last day.", "lf.sub": "Odelia works your side of the lease, for the whole life of a store. Nothing is filed, paid or sent without your approval.", "lf.1h": "Open", "lf.1p": "Every license a new store needs, on the agency's own form, filed in the right order.", "lf.2h": "Renew", "lf.2p": "Every expiry date watched, and each renewal prepared before it's due.", "lf.3h": "Inspections", "lf.3p": "The store made ready from the agency's own checklist, and every citation fixed.", "lf.4h": "Lease", "lf.4p": "Your lease read against your licenses, and every lease date on the calendar.", "lf.5h": "Repairs", "lf.5p": "Contractors whose licenses she checked, and a permit when the work needs one.", "lf.6h": "Rent and fees", "lf.6p": "Rent, royalties, agency fees and taxes on one calendar, with a warning before each.", "lf.7h": "Books", "lf.7p": "Sales, payroll and income read from your apps into the returns that depend on them.", "lf.8h": "Close or move", "lf.8p": "Every license cancelled or transferred in order, and the record for your deposit.", "za.k": "Athletes", "za.h": "Olympic medallist Zoe Atkin joins Placetta.", "za.d": "The halfpipe world champion and an Olympic medallist at Milano Cortina 2026, with our partner Tor Labs.", "za.s1": "World champion", "za.s1d": "Halfpipe, 2025", "za.s2": "Gold", "za.s2d": "X Games Aspen 2026", "za.s3": "Olympic medal", "za.s3d": "Milano Cortina 2026", "pt97.fp": "Heisman winner and the first pick of the 2026 NFL Draft, with our partner Tor Labs.", "pt97.zp": "Halfpipe world champion and Olympic medallist, with our partner Tor Labs.", "fc.l": "Security and compliance", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR Level 1", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "EU AI Act", "fc.st": "In progress", "pt97.ip": "Intuit's QuickBooks keeps the books for millions of small businesses around the world.", "pt97.more": "See more partners", "pt97.less": "See fewer partners"});
 Object.assign(T.zh, {"pt97.ap": "Anthropic 打造安全、可靠、為不容出錯的工作而生的 AI。", "pt97.np": "英偉達的算力支撐著當今世界大部分的 AI。", "pt97.gp": "谷歌的 AI 與雲服務，支撐著數十億人使用的產品。", "pt97.th": "攜手 TikTok。", "pt97.tp": "品牌在 TikTok 賣出第一件商品之前所需的公司、執照和 FDA 申報，Odelia 都會準備好。", "pt97.bh": "攜手英國石油。", "pt97.bp": "英國石油為世界各地的家庭、企業和城市供應能源。", "pt97.sh": "攜手西門子。", "pt97.sp": "西門子的技術驅動著世界各地的工廠、電網、列車和醫院。", "pt97.ih": "攜手 Intuit。", "pt97.zh": "攜手 Zoe Atkin。", "pt97.fh": "攜手 Fernando Mendoza。", "lf.k": "Odelia 能做什麼", "lf.more": "查看全部 16 項服務", "lf.h": "從第一張許可，到最後一天。", "lf.sub": "在門店的整個生命週期裡，Odelia 站在您這一邊。未經您批准，絕不提交、付款或發送。", "lf.1h": "開店", "lf.1p": "新店所需的每項執照，用機構自己的表格填寫，按正確順序提交。", "lf.2h": "續期", "lf.2p": "盯住每個到期日，在到期前備好每項續期。", "lf.3h": "檢查", "lf.3p": "按機構自己的清單讓門店做好準備，並整改每一項被指出的問題。", "lf.4h": "租約", "lf.4p": "對照您的證照閱讀租約，並把租約上的每個日期記入日曆。", "lf.5h": "維修", "lf.5p": "找已核實執照的承包商，施工需要許可時一併辦理。", "lf.6h": "租金與規費", "lf.6p": "租金、特許權使用費、政府規費和稅款放在同一個日曆上，到期前提醒。", "lf.7h": "賬目", "lf.7p": "從您的應用讀取銷售、薪資和收入，填入相關的各項申報。", "lf.8h": "關店或遷址", "lf.8p": "按順序註銷或轉移每一項證照，並留存取回押金所需的記錄。", "za.k": "運動員", "za.h": "奧運獎牌得主 Zoe Atkin 加入快哉。", "za.d": "U 型場地世界冠軍、米蘭-科爾蒂納 2026 冬奧會獎牌得主，經由我們的合作伙伴 Tor Labs。", "za.s1": "世界冠軍", "za.s1d": "U 型場地，2025", "za.s2": "金牌", "za.s2d": "2026 阿斯彭 X Games", "za.s3": "奧運獎牌", "za.s3d": "米蘭-科爾蒂納 2026", "pt97.fp": "海斯曼獎得主、2026 年 NFL 選秀狀元，經由我們的合作伙伴 Tor Labs。", "pt97.zp": "U 型場地世界冠軍、奧運獎牌得主，經由我們的合作伙伴 Tor Labs。", "fc.l": "安全與合規", "fc.soc": "SOC 2 Type I", "fc.csa": "CSA STAR 一級", "fc.pci": "PCI DSS", "fc.gdpr": "GDPR", "fc.ai": "歐盟《人工智能法》", "fc.st": "進行中", "pt97.ip": "Intuit 旗下的 QuickBooks，為全球數以百萬計的小企業記賬。", "pt97.more": "查看更多合作伙伴", "pt97.less": "收起"});
+Object.assign(T.en, {"th.loc": "Wuyi Mountains to San José", "th.aria": "The 8 licenses and permits, in order", "th.note": "A sample plan. Dates are estimates, not a guarantee.", "th.ap": "Approved by the {a}, {d}.", "th.rv": "In review at the {a}.",
+ "th.0h": "You need 8 licenses and permits.", "th.0p": "From the state, the county and the city. I file them in order.", "th.1": "You can do business in California.", "th.2": "You can sell, and collect the sales tax.", "th.3": "The city knows you by name.", "th.4": "Your kitchen can be built.",
+ "th.5": "The build-out can begin.", "th.6": "The lanterns can be lit.", "th.7": "Your sign goes up.", "th.8r": "Comes with the final inspection.", "th.8h": "Open in March 2027.", "th.8p": "All 8 are approved. I track every renewal from here."});
+Object.assign(T.zh, {"th.loc": "從武夷山到聖何塞", "th.aria": "8 項執照和許可，按辦理順序", "th.note": "示例計劃。日期為預估，非承諾。", "th.ap": "{a}已於{d}批准。", "th.rv": "{a}審理中。",
+ "th.0h": "您需要辦 8 項執照和許可。", "th.0p": "涉及州、縣、市三級，由我按順序申報。", "th.1": "可以在加州經營了。", "th.2": "可以銷售，並代收銷售稅。", "th.3": "市政府已為您登記在冊。", "th.4": "廚房可以動工了。",
+ "th.5": "裝修可以開工了。", "th.6": "可以點燈了。", "th.7": "招牌掛起來。", "th.8r": "隨最終驗收簽發。", "th.8h": "2027 年 3 月開業。", "th.8p": "8 項全部獲批。此後的每一次續期，都由我來跟進。"});
 Object.assign(T.en, {"app.fin": "All 8 are approved. Your projected opening is March 2027. I track every renewal from here."});
 Object.assign(T.zh, {"app.fin": "8 項全部獲批。預計 2027 年 3 月開業。此後的每一次續期，都由我來跟進。"});
 // Dec 7: the footer's question box (claude.com's "How can I help you today?", for permits; its answer is at the end)

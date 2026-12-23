@@ -27,6 +27,9 @@ const PROOF: Record<string, RegExp[]> = {
   "tts": [/auth\.getUser\(/, /accessFor\(/],
   // Odelia in Chrome (extension/): the session, then the person's role in the workspace, before the model is asked
   "browser-step": [/auth\.getUser\(/, /accessRpc\(admin, ws, auth\.user\.id, jwt\)/, /if \(!WORKS\.has\(/],
+  // Odelia reading the web: the session and the person's role, or the monitor key from her own server; a page changes
+  // hands only when a person asks
+  "browse": [/auth\.getUser\(jwt\)/, /accessRpc\(admin, ws, auth\.user\.id, jwt\)/, /!WORKS\.has\(String\(access\)\)/, /monitor_key_ok/, /key && \(q\.action === "take" \|\| q\.action === "back"\)/],
   // every action: the session, then access_for on the workspace; a recording only from the workspace's own folder
   "voice": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /startsWith\(`\$\{a\.ws\}\/`\)/],
   "forms": [/requireUser\(req\)/, /monitor_key_ok/],
@@ -37,6 +40,8 @@ const PROOF: Record<string, RegExp[]> = {
   "chat-events": [/slackSigned\(/, /larkOpen\(/, /monitor_key_ok/],
   "mcp": [/mcp_token_auth/],
   "monitor": [/monitor_key_ok|monitorKeyOk|x-monitor-key/],
+  // the world researcher: the monitor key and nothing else; no workspace is in any of it
+  "research": [/monitor_key_ok/, /if \(ok !== true\) return json\(401/],
   "oauth-callback": [/verifyState\(/],
   "odelia-mail": [/verifyStandardWebhook\(|postmarkAuthOk\(/, /routeSns\(/],
   "odelia-sms": [/verifyTelnyx\(/, /verifyLinq\(/, /verifyWhatsApp\(/, /monitorKeyOk\(/],

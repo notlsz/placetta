@@ -43,6 +43,35 @@ agency: 182 filings in `src/forms/hkmo.json` and `hkmo.ts` (plus `macau.ts` and 
 registration in `expansion.ts`), each quoted from the agency's own page; those for one kind of business, or set off by
 a change, are in the library but not in every plan. Everything else is the second row.
 
+## What each country's own government says (since 2026-12-23)
+
+The founder: "make placetta research deep all countries worldwide and laws and regulations everything for both visa and
+permit and licenses business". Three parts:
+
+- **The facts** (`src/world/facts.json`): one row a fact, for a country and one of six topics (company, license, tax,
+  foreign, visit, work): our sentence in English and Chinese, the page's own sentence, its address, the office, and the
+  day it was read. The first 113 cover 71 countries and were read by hand on 2026-12-23. Every number in our sentence is
+  in the page's sentence (`npm run test:world`), and `npm run world:read` opens every page again and looks for it.
+- **The researcher** (`supabase/functions/research`, migration 20261223150000_world_facts.sql): 211 countries and
+  territories by six topics, 1,266 looks. `tick()` starts one six times an hour. It first reads again the sentences it
+  holds (no model, no cost); with fewer than three standing it reads the government's pages (`starts.json`, then the
+  pages they lead to), and searches only when those say too little. A small model picks lines; code throws out any whose
+  quote isn't word for word on the page, whose numbers aren't in the quote, or whose site isn't a government's or in
+  `starts.json`; a second model checks what is left against its page. Russia, Belarus, Iran, North Korea, Syria and Cuba
+  are not looked at.
+- **Who reads them**: a plan for a place whose forms the registry doesn't hold shows them with "Read it on" and the
+  page's name (`src/plan/preview.ts` `told`), and Odelia gets them with `visa_options` and `license_rules`
+  (`government_says`). The website's /visas shows a place's `visit` facts when the library holds no checked route for it
+  (74 places today), so what the researcher learns appears there with no deploy. A sentence nobody has seen on its page for 60 days is no longer shown (`world_says`). When a
+  customer asks about a country, what nobody has read there yet goes to the front of the line (`world_asked`).
+
+Money: `WORLD_DAILY_USD` (default 3, at most 20) is the most it spends on models in a UTC day; a run is counted from its
+start, so one cut short counts too. `WORLD_RESEARCH=off` stops it. What each run did and cost: `world_runs`.
+
+Not covered, and said so in the plan: a page that refuses her or asks for a person; a page that is blank without scripts
+(the researcher has no browser); a PDF over 1.6 MB; a law's whole text. A fact is what one page says, not the law: the
+plan sends the reader to the page.
+
 ## How it is built
 
 - `src/geo/allCountries.ts`: every country's name as people write it (the runtime's own names in English, Simplified

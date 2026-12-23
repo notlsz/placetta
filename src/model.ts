@@ -78,6 +78,9 @@ export type Application = {
   // Odelia doesn't claim this step: no current quote from an official page says it's required here (none on record, the
   // last re-read is too old, the page no longer says it, or two sources disagree), so the row names who to ask instead
   abstain?: boolean;
+  /** What the row says comes from the country's own government pages (src/world/facts.ts), not from a form Placetta
+   *  holds: `plain` is their sentences in our words, `source` the page opened at the first of them. */
+  told?: true;
   // what an official page says differs for this kind of business here (a milk tea shop, a coffee shop, a bakery), each
   // with the page's own words and the day they were last seen there (src/forms/kinds.ts)
   notes?: { id: string; title: Bi; text: Bi; source: { label: string; url: string; quote: string; checked: string } }[];

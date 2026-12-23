@@ -96,6 +96,8 @@ jobs:
       - run: npm run eval:optimize -- --dry --out /tmp/optimize-dry
       - run: npm run test:learned
       - run: npm run test:plan
+      # what each country's own government says (src/world/facts.ts), in the plan and in Odelia's tools
+      - run: npm run test:world
       # every form Placetta fills on the agency's own PDF: filled with test answers, then read back line by line
       - run: npm run test:forms
       - run: python3 scripts/build-lines.py --check

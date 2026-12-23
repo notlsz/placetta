@@ -566,6 +566,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     readFile: path => api.downloadDoc(path),
     // the agency's own PDF of an official form (get_official_form), through the forms function: browsers can't fetch .gov
     officialPdf: async url => new Uint8Array(await (await api.officialForm(url)).arrayBuffer()),
+    // the open web (src/webTools.ts); the preview has no server behind it
+    ...(api.PREVIEW ? {} : { browse: (body: Record<string, unknown>) => api.browse(cloud.wsId, body), world: (cc: string) => api.worldFacts(cc) }),
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,
