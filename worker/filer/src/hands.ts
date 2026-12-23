@@ -134,6 +134,8 @@ export async function during(page: Page, kind: Pressing["kind"], press: () => Pr
 
 const SENDS = /\b(submit|file|filing|send|sign|certif\w*|book|schedule)\b/i;
 const NEVER = /\b(pay|payment|paid|charge\w*|purchase|buy|fee|cost|delete|remove|erase|cancel|withdraw|void|discard|lose|lost|leave|log ?out|sign ?out|perjury|swear|oath|declare|attest|agree|consent|authori[sz]e|terms)\b|[$€£¥]\s?\d/i;
+/** Words on something she never presses by its position on a picture (sight.ts): it sends, pays, deletes or agrees. */
+export const wontPress = (words: string) => SENDS.test(words) || NEVER.test(words);
 const ASKS = /\b(continue|proceed|next|sure|save|correct|ready|submit|send|file|ok)\b/i;
 /** Whether "Are you sure?" gets a yes. Only a plain question about the very press she made: moving on gets one unless it
  *  would send anything, and Submit gets one because its page was already checked. Money, deleting, leaving, agreeing and

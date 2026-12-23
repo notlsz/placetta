@@ -93,3 +93,16 @@ workflow and the founder's yes to the spend; until it runs, "frontier" is a desi
 1. The live evaluation with `--trials 3`, so consistency on real models is a number (founder: the key and the spend).
 2. Read the 8 sources that did not load.
 3. Measure stale tool-result clearing and the response size switch against the cache cost before building either.
+
+## Sight and speed: what was copied on 2026-12-22, and what wasn't
+
+| Who | What they do | What Odelia took |
+| --- | --- | --- |
+| OpenAI Skydive | Streams the screen to the model as live video instead of a screenshot per step; about 2 minutes a task on OSWorld 2.1 against 11, at "similar" accuracy with no figure published | The end of one model call per action: a page's boxes and its Continue are one call (`fill_page` with `then`, worker/filer/src/run.ts) |
+| Groktimus (SpaceX and Tesla) | Two systems: a small fast network plays Diablo IV from raw video, Grok plans above it | The split, not the network: code does the fast part (types, reads back, presses, watches for new questions), the model decides |
+| Hybrid Computer Use (arXiv 2610.41432) | Structure first, batches of actions that stop at the first failure, pictures for canvases and what the tree doesn't expose | worker/filer/src/sight.ts: a picture only for a canvas, unnamed boxes, an empty page or a failed step |
+| HybridSpec-CUA (arXiv 2612.00870) | Runs ahead with a weak model; a rule holds back anything irreversible for the strong one | `holdThen`: a batch never presses what sends, signs, pays or agrees |
+
+Not taken: a video model. Neither Skydive's nor Groktimus's is something Placetta can train, and a filing isn't a
+reflex problem: the time goes to model calls and the agency's own pages. Odelia doesn't play games.
+Not measured: any of this with a live model on a live agency site. The tests use local pages and a stand-in model.

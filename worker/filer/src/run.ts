@@ -21,8 +21,9 @@ import type { CallCost } from "./llm.ts";
 import { assertOnly, capture, expiresAt, restore, SIGN_IN_FAILED } from "./session.ts";
 import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion, CHANNEL_DAYS, isChoice, midRunAction } from "../../../supabase/functions/file/captcha.ts";
 import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from "./page.ts";
-import { chooseDrawn, during, pickDay, pickOption } from "./hands.ts";
+import { chooseDrawn, during, pickDay, pickOption, wontPress } from "./hands.ts";
 import { spotOf, type Spot } from "./spot.ts";
+import { around, canvasShare, needsEyes, onCanvas, picture, type Picture, showsPrivate, spotRefusal } from "./sight.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
 import { analogLines, type Analog, type Want } from "./nearest.ts";
 import { caseOf, knownLines, leaks } from "./cases.ts";
@@ -314,6 +315,7 @@ type Ctx = {
   /** While the worker makes the business's account (makeAccount): its row, email, when it started, whether the
    *  registration was sent and the account verified, and whether it's made. */
   account?: { setup: string; email: string; since: string; registered: boolean; verified: boolean; done: boolean };
+  byEye?: boolean;                                     // something was worked by its position on a picture: never replayed
   blocked?: Blocked[];                                 // what the sandbox refused this run (an ID.me jump among them)
   /** What this run may record of a person (privacy.ts): read before the browser opens. */
   privacy?: RecordingPolicy;
@@ -544,7 +546,7 @@ export class Worker {
           const now = await store.taughtResult?.(taught.id, ctx.f, res.kind === "submitted", ctx.drift).catch(() => null);
           if (now === "draft" && taught.status === "approved") ctx.f = await store.step(ctx.f, log(`The taught steps for ${host} failed again and went back to the Placetta team for review`, `${host} 的已学步骤再次失败，已退回快哉团队核对`, "quiet"));
         }
-      } else if (res.kind === "submitted") await this.learn(key, ctx.f, res, skill, ctx.hosts);
+      } else if (res.kind === "submitted" && !ctxRef?.byEye) await this.learn(key, ctx.f, res, skill, ctx.hosts);
       return res;
     } catch (e) {
       if (alive.on) await this.fail(f, e);   // a run past its limit was already failed by run()
@@ -967,6 +969,54 @@ export class Worker {
     }
     if (!onAny(page.url(), ctx.hosts)) return { end: { kind: "handoff", reason: "left_portal", trace: ctx.trace, message: { en: "The run left the agency's site.", zh: "运行离开了机构网站。" } } };
     ctx.f = await this.c.store.step(ctx.f, { ...log(`Pressed ${text || a.selector.replace(/^\w+:/, "")}`, `点击 ${text || a.selector.replace(/^\w+:/, "")}`, "click"), ...pressed });
+    return { ok: true };
+  }
+
+  /** Why fill_page's `then` isn't pressed, or null when it may be. The page is read again after the boxes are filled: a
+   *  question that only appeared because of an answer, or a required box still empty, is hers to look at first. Anything
+   *  that sends is never part of a batch (the irreversible step stands alone: arXiv 2612.00870's gate). */
+  private async holdThen(ctx: Ctx, st: PageState, then: string, filled: string[]): Promise<string | null> {
+    if (ctx.account || ctx.card || urlKey(ctx.page.url()) !== urlKey(st.url)) return "the page needs another look before going on.";
+    const now = await pageState(ctx.page).catch(() => null);
+    if (!now || headingOf(now) !== headingOf(st)) return "the page changed.";
+    const to = now.buttons.find((b) => b.selector === then && !b.off) ?? now.links.find((l) => l.selector === then);
+    if (!to) return `${then} isn't a button that can be pressed on this page.`;
+    if (isFinal(to.text) || finalOn(ctx.pb?.playbook, now, to.text) || wontPress(to.text)) return `"${to.text.slice(0, 60)}" sends or agrees to something: press it as its own step.`;
+    const was = new Set(st.controls.map((c) => c.selector));
+    const fresh = now.controls.filter((c) => !was.has(c.selector) && !c.off);
+    if (fresh.length) return `new questions appeared: ${fresh.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.`;
+    const groups = new Set(now.controls.filter((c) => c.checked).map((c) => c.name));
+    const empty = now.controls.filter((c) => c.required && !c.off && !c.value && !filled.includes(c.selector) && (c.checked === undefined || (!c.checked && !(c.type === "radio" && groups.has(c.name)))));
+    return empty.length ? `still required and empty: ${empty.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.` : null;
+  }
+
+  /** Something drawn on a canvas, pressed or typed in by its position on the picture. sight.ts says what may be: only a
+   *  canvas, only after a second look reads the same words, never what sends, pays, agrees or asks for a private number.
+   *  Nothing here is recorded as a step to replay: a position is only true on the page it was seen on. */
+  private async atSpot(ctx: Ctx, st: PageState, x: number, y: number, says: string, value?: string): Promise<Exec> {
+    const page = ctx.page, typing = value !== undefined;
+    const refuse = async (error: string): Promise<Exec> => {
+      ctx.f = await this.c.store.step(ctx.f, log("Didn't press something drawn on the page that couldn't be checked", "未点击页面上无法核实的图形内容", "refused"));
+      return { ok: false, error };
+    };
+    if (ctx.account || ctx.card || ctx.f.submit_clicked_at) return await refuse("Refused: nothing is pressed by its position here. Call need_person.");
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !(await onCanvas(page, x, y))) return { ok: false, error: "That spot isn't on a drawn page: use the selector of the control there." };
+    const from = typing ? fieldFor(value, ctx.f.payload, { type: "text", label: says, name: "", id: "" }, st.controls, st.url) : null;
+    if (typing && !from) return await refuse("Refused: that value isn't one of the approved values.");
+    const bit = await around(page, x, y);
+    const no = spotRefusal(says, bit && this.c.model.readSpot ? await this.c.model.readSpot(bit) : null, typing);
+    if (no) return await refuse(no);
+    ctx.byEye = true;
+    const next = await during(page, "on", () => page.mouse.click(x, y));
+    if (next) await page.goto(next, { waitUntil: "domcontentloaded", timeout: 30_000, referer: st.url }).catch(() => undefined);
+    if (typing && from) {
+      await page.keyboard.type(value, { delay: 12 });
+      ctx.f = await this.c.store.step(ctx.f, { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value) });
+      return { ok: true };
+    }
+    await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+    if (!onAny(page.url(), ctx.hosts)) return { end: { kind: "handoff", reason: "left_portal", trace: ctx.trace, message: { en: "The run left the agency's site.", zh: "运行离开了机构网站。" } } };
+    ctx.f = await this.c.store.step(ctx.f, log(`Pressed ${says}`, `点击 ${says}`, "click"));
     return { ok: true };
   }
 
@@ -1525,6 +1575,8 @@ export class Worker {
     // one page, after the strong model had it, goes to a person
     let set: { page: string; labels: string[] } = { page: "", labels: [] };
     let last = "", repeats = 0;
+    // her eyes (sight.ts): a picture only where the page's structure is blind; failed and asked are the last step's
+    let failed = false, asked = false;
     for (let i = 0; i < this.c.maxSteps; i++) {
       if (Date.now() - ctx.t0 > this.c.maxMs) break;
       if (ctx.f.status === "canceled") return { ...STOPPED, trace: ctx.trace };
@@ -1576,6 +1628,13 @@ export class Worker {
       const doneHere = doneOn.get(here) ?? new Set<string>();
       doneOn.set(here, doneHere);
       let why: Why | null = tiered ? strongHere?.why ?? pageTier(st) : null;
+      let seen: Picture | null = null;
+      if (this.c.model.sees && !ctx.account && !ctx.card && !showsPrivate(st)) {
+        const need = needsEyes(st, { canvas: await canvasShare(ctx.page), failed, asked });
+        if (need) seen = await picture(ctx.page, need);
+        if (seen) { Object.assign(input, { picture: seen }); why ??= "sight"; }
+      }
+      failed = asked = false;
       let call = await this.c.model.next(tiered ? { ...input, tier: tierOf(why) } : input);
       if (tiered && !why) {
         // the fast model's answer that the strong one takes over: need_person, an invalid call, the same action again
@@ -1626,6 +1685,12 @@ export class Worker {
             if (one.ok && one.same) same.push(one.same);
             if (!one.ok) { r = one; break; }
           }
+          // the whole page in one step: the button that goes on, pressed only when what was read is still true
+          if (!("end" in r) && r.ok && call.input?.then) {
+            const then = String(call.input.then), held = await this.holdThen(ctx, st, then, items.map((it) => String(it?.selector ?? "")));
+            if (held) { note = held; recent.push(`then ${then} (not pressed: ${held})`); }
+            else { const go: Exec = await this.exec(ctx, { action: "click", selector: then }); r = go; recent.push(`click ${then}${"error" in go ? ` (failed: ${go.error})` : ""}`); same.length = 0; }
+          }
           if (!("end" in r) && r.ok && same.length) r = { ok: true, same: same.join("; ") };
           break;
         }
@@ -1636,6 +1701,8 @@ export class Worker {
         case "click": r = await this.exec(ctx, { action: "click", selector: x.selector }); break;
         case "upload": r = await this.exec(ctx, { action: "upload", selector: x.selector, attachment: String(x.attachment) }); break;
         case "answer_no": r = await this.answerNo(ctx, st, String(x.selector ?? ""), String(x.question ?? "")); break;
+        case "look": asked = !!this.c.model.sees; r = asked ? { ok: true } : { ok: false, error: "No picture can be taken here." }; break;
+        case "press_at": case "type_at": r = seen ? await this.atSpot(ctx, st, Number(x.x), Number(x.y), String(x.says ?? ""), call.name === "type_at" ? String(x.value ?? "") : undefined) : { ok: false, error: "There's no picture on this step. Use a selector, or call look." }; break;
         case "wait": await sleep(Math.min(Number(x.ms) || 1000, 10000)); r = { ok: true }; break;
         case "need_person": {
           const msg = { en: String(x.message ?? x.reason).slice(0, 400), zh: String(x.message ?? x.reason).slice(0, 400) };
@@ -1669,7 +1736,8 @@ export class Worker {
         if (!set.labels.includes(r.same)) set.labels.push(r.same);
         note = [note, `Already set on this page to the approved values (don't set them again): ${set.labels.join("; ")}. Fill what's still empty, or continue to the next page.`].filter(Boolean).join("\n");
       }
-      if (r.ok) doneHere.add(actionKey(call));
+      failed = !r.ok;
+      if (r.ok) { if (!["look", "press_at", "type_at"].includes(call.name)) doneHere.add(actionKey(call)); }
       // a value the approved-values guard refused: the next try on this page is the strong model's (the guard still applies)
       else if (tiered && guardRefused(r.error)) strongHere = { key: here, why: "guard" };
       if (call.name !== "fill_page") recent.push(`${call.name} ${x.selector ?? ""}${r.ok ? (r.same ? " (already set)" : "") : ` (failed: ${r.error})`}`);
