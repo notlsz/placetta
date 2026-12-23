@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Only Mug</title>
+<meta name="description" content="There are millions of World’s Best Mom mugs. This is the only one that counts. Put her name on it, and she holds it until someone pays more.">
+<meta property="og:site_name" content="The Only Mug"><meta property="og:type" content="website">
+<meta property="og:title" content="There are millions of World’s Best Mom mugs. This is the only one that counts.">
+<meta property="og:description" content="Put her name on it. She holds it until someone pays more.">
+<meta property="og:image" content="/og/mom.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFCB1F">
+<link rel="icon" href="/icon.png" type="image/png"><link rel="apple-touch-icon" href="/icon.png">
+<link rel="preload" href="/f/caprasimo.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/f/figtree.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="bar"><a class="mark" href="/" id="mark">The Only Mug</a><nav><a href="#mugs" id="allLink">All the mugs</a><div class="lang" id="lang" role="group" aria-label="Language"><button data-l="en" lang="en">EN</button><button data-l="zh" lang="zh-Hans">简</button><button data-l="hant" lang="zh-Hant">繁</button></div></nav></header>
+<main>
+<section id="hero">
+  <div class="who" id="who" role="group" aria-label="Who’s it for?"></div>
+  <div class="say"><h1 id="h1"><span>There are millions of World’s Best Mom mugs.</span> <span>This is the only one that counts.</span></h1><p class="sub" id="sub">Put her name on it. She holds it until someone pays more.</p></div>
+  <div class="stage" id="stage"><canvas id="cv" aria-hidden="true"></canvas><img id="flat" alt="" hidden><div class="plaque" id="plaque" aria-live="polite"></div></div>
+  <form id="form" novalidate autocomplete="off">
+    <label class="f" id="titleBox" hidden><span id="titleL"></span><div class="pre"><b id="titleP"></b><input id="title" maxlength="22" enterkeyhint="next"></div></label>
+    <label class="f"><span id="nameL">Your mom’s name</span><input id="name" maxlength="18" enterkeyhint="done"></label>
+    <div class="two"><label class="f"><span><b id="whyL">Why her?</b><i id="whyO">Optional</i></span><input id="why" maxlength="70" enterkeyhint="done"></label><label class="f"><span><b id="fromL">From</b></span><input id="from" maxlength="18" enterkeyhint="done"></label></div>
+    <div class="pick" id="pick" role="radiogroup"></div>
+    <label class="f" id="otherBox" hidden><span id="otherL"></span><input id="other" type="text" inputmode="numeric" maxlength="4"></label>
+    <p class="err" id="err" role="alert" hidden></p>
+    <button class="go" id="go" type="submit">Give her the mug, $5</button>
+    <p class="fine" id="get"></p>
+  </form>
+</section>
+<section id="person" hidden></section>
+<section id="mugs" class="plain"><h2 id="gridH"></h2><p class="lead" id="gridP"></p><div class="grid" id="grid"></div><div class="grid" id="madeGrid" hidden></div><button class="make" id="make" type="button"><span class="mk"><b></b><em></em></span><span class="pill"></span></button></section>
+<section id="gifts"><h2 id="giftH"></h2><div class="three" id="giftGrid"></div></section>
+<section id="rules" class="plain"><h2 id="rulesH"></h2><ol id="rulesL"></ol><p class="left" id="left"></p></section>
+<section id="faq" class="plain"><h2 id="faqH"></h2><div id="faqL"></div></section>
+</main>
+<footer><p id="foot"></p><a href="/terms" id="terms">Terms and privacy</a></footer>
+<dialog id="list"><div class="sheet"><h2 id="listH"></h2><ol id="listL"></ol><button class="go" id="listX" type="button"></button></div></dialog>
+<script id="state" type="application/json">null</script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
