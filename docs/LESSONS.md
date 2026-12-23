@@ -14330,3 +14330,12 @@ Why: the words a store is named by were read in two places, and only one of them
 Rule: whatever reads a label as a store (factStores) also reads the Never that names a store, so a stop is never
 narrower than the change it stops.
 
+
+## 2026-12-23: under Autopilot, the line check's warnings never held a filing
+What was wrong: autopilotCheck (src/autopilot.ts) stopped on the line check's errors only. Its warnings (a legal name
+that isn't the one on file, an opening date already past, an EIN not issued yet, a fee unlike the agency's, the same
+form already filed for the same store) showed on the owner's card, but a filing that went alone had no card, so nobody
+read them. Found while building AUTONOMY item 95. No filing in production was checked here.
+Why: the card and Autopilot read the same check in two ways, and only the card was written with a person reading it.
+Rule: anything the card asks the owner to judge holds a filing that goes without the card (OWNERS_CALL, ownersCall),
+naming where to answer; what Odelia fixes herself (autoFixes) is laid on first, and only what's left is weighed.

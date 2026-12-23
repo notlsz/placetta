@@ -95,6 +95,39 @@ export async function autopilotTests(ok: Ok, eq: Eq) {
     ok(!c.ok && c.needs.some(n => n.kind === "check" && /says 9750 Bellaire Blvd.*Bellaire is at 1200 Westheimer Rd/.test(n.why.en) && /Choose which on the form/.test(n.why.en)), "another place on it: it waits for the owner to choose on the form", c.needs);
     ok(run(lineAnswer(far, "food", "core-address", "keep").ws).ok && run(lineAnswer(far, "food", "core-address", "use").ws).ok, "and either answer, Keep or Use the store's address, lets it go alone");
   }
+  // the line check's warnings (docs/AUTONOMY.md item 95): before, only its errors held a filing, so a name that wasn't
+  // the registered one, an opening date already past or a second copy of a filed form went alone
+  {
+    const legal = (w: Workspace): Workspace => ({ ...w, facts: [...w.facts, { id: "f-legal", group: "business", label: same("Legal business name"), value: same("Moonleaf Tea LLC"), source: same("Articles") } as Workspace["facts"][number]] });
+    const line = (id: string, label: string, value: string) => food({ fields: [...food().fields.filter(f => f.id !== id), { id, label: same(label), value }] });
+    const run = (w: Workspace) => autopilotCheck(w, w.approvals[0], { now: NOW });
+    const base = run(legal(ws([food()])));
+    ok(base.ok, "the legal name on file and on the form: it goes alone", base.needs);
+    const other = run(legal(ws([line("n", "Legal business name", "Moonleaf Holdings Inc")])));
+    ok(!other.ok && other.needs.some(n => n.kind === "check" && /Differs from the legal name on file, "Moonleaf Tea LLC"/.test(n.why.en) && /Use the name on file or keep this one on the form/.test(n.why.en) && /请在表格上选择使用登记名称/.test(n.why.zh)), "another legal name: it waits, saying where to answer", other.needs);
+    const spaced = run(legal(ws([line("n", "Legal business name", "moonleaf tea llc")])));
+    ok(spaced.ok, "the same name in another case reads as the same: it goes alone", spaced.needs);
+    const past = run(ws([food({ fields: [...food().fields, { id: "open", label: same("Opening date"), value: "2026-10-01" }] })]));
+    ok(!past.ok && past.needs.some(n => /2026-10-01 has passed/.test(n.why.en) && /Use today or put the date that's meant/.test(n.why.en)), "an opening date already past: it waits", past.needs);
+    const ahead = run(ws([food({ fields: [...food().fields, { id: "open", label: same("Opening date"), value: "2026-11-20" }] })]));
+    ok(ahead.ok, "a date still ahead: it goes alone", ahead.needs);
+    const ein = run(ws([food({ fields: [...food().fields, { id: "ein", label: same("EIN"), value: "Applied for" }] })]));
+    ok(!ein.ok && ein.needs.some(n => /No EIN yet/.test(n.why.en) && /Add the EIN once the IRS issues it/.test(n.why.en)), "an EIN not issued yet: it waits", ein.needs);
+    const twin = food({ id: "food-1", status: "approved" });
+    const dup = run(ws([food(), twin], grant(), [card(food())]));
+    ok(!dup.ok && dup.needs.some(n => /already approved\. Filing again may pay the fee twice/.test(n.why.en) && /only if a second one is meant/.test(n.why.en)), "the same form already approved for the business: it waits", dup.needs);
+    const renew = run(ws([food({ renewalOf: "food-1" }), twin], grant(), [card(food())]));
+    ok(!renew.needs.some(n => /second one is meant/.test(n.why.en)), "a renewal's twin is the licence it renews, not a second filing", renew.needs);
+    const fse = formById("nyc-fse")!, feeApp = (amount: number) => food({ id: "fse", official: "nyc-fse", name: fse.title, agency: fse.agency, fees: [{ label: same("Fee"), amount }] });
+    const feeGrant = grant({ scope: { stores: ["business"], agencies: [fse.agency.en], forms: ["nyc-fse"] } });
+    const feeOff = run(ws([feeApp(180)], feeGrant)), feeSame = run(ws([feeApp(fse.fee!)], feeGrant));
+    ok(feeOff.needs.some(n => /\$180 here; the agency publishes \$280/.test(n.why.en) && /Check the fee against the agency's page/.test(n.why.en)), "a fee unlike the agency's: it waits", feeOff.needs);
+    ok(!feeSame.needs.some(n => /Check the fee against/.test(n.why.en)), "the agency's own fee: no hold for it", feeSame.needs);
+    const intl = run(ws([food({ fields: [...food().fields, { id: "ph", label: same("Business phone"), value: "+44 20 7946 0958" }] })]));
+    ok(intl.ok, "an international phone stays a warning on the card: it goes alone, as before", intl.needs);
+    const plan = autopilotPlan(legal(ws([line("n", "Legal business name", "Moonleaf Holdings Inc")])), { now: NOW });
+    ok(plan[0] && !plan[0].alone && plan[0].needs.some(n => /Use the name on file/.test(n.why.en)), "the Autopilot screen shows it as the owner's too", plan);
+  }
   const dial = (w: Workspace) => ({ ...w, controls: { ...(w.controls ?? {}), autonomy: "usual" as const } });
   ok(!autopilotCheck(dial(w0), w0.approvals[0], { now: NOW }).ok, "with the dial on Ask me each time, nothing goes alone");
   const wrongAgency = ws([food({ agency: B("California Secretary of State", "加州州务卿") })]);

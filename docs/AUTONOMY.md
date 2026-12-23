@@ -328,10 +328,12 @@ item in a row on one axis, one focus per screen).
     the fuller address and its open forms do in the same call, another street, city or country is a move card with the
     country, and update_store given a city and country reads it the same way; a US store moves abroad only on a country
     written. Remainder, now items 107 and 108.)
-95. The other warnings under Autopilot: autopilotCheck stops on the line check's errors only, so a legal name that differs
-    from the one on file, a start date that has passed or a form "already filed" for the same store (src/smart.ts, all
-    warnings) doesn't hold a filing that goes alone. Go through each warning: fix the ones the workspace answers
-    (autoFixes, src/risk.ts), hold the ones only the owner can judge, naming where to answer, and leave the rest.
+95. (Done 2026-12-23 01:00 UTC: under Autopilot, the line check's warnings an owner judges hold a filing that goes alone,
+    each naming where to answer on the card (src/autopilot.ts OWNERS_CALL, ownersCall): another legal name than the one
+    on file, an address that isn't the store's, an opening or start date already past, a fee unlike the agency's, an EIN
+    not issued yet, and the same form already with the agency for the store (a renewal's own licence aside). autoFixes
+    is laid on first; an international phone, a form line or attachment the agency also lists and the business type
+    still go on as before.)
 96. A premises line that holds more than the address ("Establishment name, street address, city + zip, phone"): it is shown
     with Keep only, and an empty one is no longer filled with the address alone, so both are still typed. Put each part
     from the record (the store's name, address and phone) in the order the line asks, only when every part is on file.
@@ -379,6 +381,14 @@ item in a row on one axis, one focus per screen).
 108. The postal code and province on a confirmed move abroad: move_store writes street, city and country, so "1 Rue de
     Rivoli, 75001 Paris, France" confirmed is stored without 75001, and a form that asks for the postal code is typed. Carry
     the whole address the owner gave through the card (a zip or postal field on the change), as a US move keeps its ZIP.
+109. A legal name with another entity suffix: the line check's name rule compares nameKey, which drops LLC, Inc, Corp
+    and the rest, so "Moonleaf Tea Inc" on a form for "Moonleaf Tea LLC" passes with no warning, on the card and under
+    Autopilot. Agencies match it to the registration letter for letter: read the suffix as part of the name (a missing
+    one is still the same name; a different one is not), and let autoFixes write the registered form when only the
+    punctuation differs ("Moonleaf Tea, LLC").
+110. A warning answered once stays answered: an owner who keeps a legal name or a fee that differs on one card is asked
+    again on the next filing with the same line. Keep "kept" with the business's facts (lineAnswer, src/storeContact.ts,
+    is the pattern for addresses) so Autopilot reads the owner's answer instead of holding the next filing on it.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -535,6 +545,20 @@ item in a row on one axis, one focus per screen).
 
 
 ## Log
+
+- 2026-12-23 01:00 UTC (Dec 22 8pm, Eastern), autonomy builder: the line check's warnings hold an Autopilot filing that
+  goes alone (item 95; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait
+  on the founder, a key or a page that opens). Before, autopilotCheck stopped on the line check's errors only, so 6 kinds
+  of warning the card asks an owner to judge (another legal name, an address not the store's, an opening date already
+  past, a fee unlike the agency's, an EIN not issued yet, the same form already filed for the store) let a filing go with
+  no one reading them (0 of 6 held). Now all 6 hold it, each saying where to answer on the card in English and Chinese,
+  after autoFixes is laid on as live.ts does; the Autopilot screen shows them as the owner's; a renewal's own licence is
+  not a second filing; the other warnings (an international phone, form lines, attachments, business type) go on as
+  before, so nothing that went alone for a good reason now waits. This adds a touch only where one was missing: a
+  filing an owner would have had to undo. Tests: 12 in autopilot-test.ts (6 fail without the change). No screen changed,
+  so no fit-check. No agency fact stated. Lesson added with its row. Score 9.5: Autopilot now reads exactly what the
+  approval card asks a person to read, as Harvey's and Legora's review steps hold a filing on any flag a reviewer would
+  weigh; added items 109 and 110.
 
 - 2026-12-22 09:00 UTC (Dec 22 4am, Eastern), autonomy builder: an address abroad remembered as a fact (item 94; no open
   owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the founder, a key or a
