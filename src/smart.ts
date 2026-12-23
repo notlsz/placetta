@@ -434,9 +434,12 @@ export function workspaceOpening(w: Workspace, today: string, ev: Evidence = {})
 export function workspaceEstimate(w: Workspace, today: string, ev: Evidence = {}): { date: string; store?: Store; path?: OpeningPath } | null {
   const o = workspaceOpening(w, today, ev);
   if (!o) return null;
-  // nothing confirmed yet (a country the registry doesn't hold): no date is counted from steps nobody has read
+  // nothing confirmed yet (a country the registry doesn't hold): no date is counted from steps nobody has read. A step
+  // told from the government's own page (`told`, src/world/facts.ts) says what that page says and is still not a form
+  // Placetta holds: a plan of told and unread steps has no date either (2026-12-23: Iceland's and South Korea's plans
+  // gained one told step and Home said "Opening around", counted from three steps nobody had read)
   const mine = o.store ? w.apps.filter(a => (o.store!.apps ?? []).includes(a.id)) : w.apps;
-  if (mine.length && mine.every(a => a.abstain)) return null;
+  if (mine.length && mine.every(a => a.abstain || a.told)) return null;
   return o.store ? { ...o, path: openingPath(o.store, w, today, ev) } : o;
 }
 

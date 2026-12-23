@@ -387,6 +387,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (16:48 UTC): Home in Iceland and South Korea said when the shop would open, from steps
+  nobody had read; it says no date now. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage
+  check held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself,
+  6.2 h); its two checks were run here. "Nightly flow walk failing" (#281) was open with tonight's walk (15:42 UTC, on
+  69b20f177): the snow's 18 findings, fixed by the 12:48 run, and `npm run test:abroad` at 32 of 38, Iceland and South
+  Korea at every width. Cause: since this morning a plan abroad may hold a step told from the government's own page
+  (src/world/facts.json: both countries' company registration). The rule that keeps an opening date off a plan with
+  nothing confirmed asked whether every step abstains; a told step doesn't, so Home said "Opening around" a date
+  counted from the three steps beside it. `workspaceEstimate` now gives no date to a plan of told and unread steps
+  (a property over every country the registry doesn't hold; a lesson with its row). The walk's other complaint was
+  the walk's: it called the link to the page read, opened at its sentence, a claim. It now allows that link and no
+  other in such a plan. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38, `test:qa:sample` 0
+  findings over 17 flows and 1,676 screens (the Settings sweep the last run saw once did not recur). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: 2,456 sources already carry today's
+  date. Not widened: today's widening was done. #281 and its sentinel (#282) close on the walk's next pass.
 - 2026-12-23, the fixing task (12:48 UTC): tonight's walk would have gone red on Home's new snow; the walk's server
   serves it now. Nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue; the sweep and
   its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main (74035f65). 4 of 14
