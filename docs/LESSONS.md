@@ -14502,3 +14502,20 @@ Rule: what a person may do at any time is heard by the run's own ear (run.ts `ea
 that acts and before each press, and tested in each (control.test.ts: thinking, replaying, counting down). A press lands in
 the box it was on, and never presses a button for them. What they change by hand is never written over.
 
+
+## 2026-12-23: six in ten of the site's own links sent Google to a redirect
+What was wrong, from Search Console (report of 2026-12-17: 4,960 pages indexed, 11,004 not) and a crawl of the built site:
+577,000 of its 960,000 internal links named a page's file (/x.html, or a folder without its slash), which Cloudflare
+Pages answers with a redirect; the 简体 / 繁體 links (?script=) made 16,700 second addresses of the Chinese pages; and 23 pages
+in the sitemap, most of the help center, had no link that didn't redirect. Google has seen no link from another site to
+this one, so what it will read is little, and most of it went there. The move had been noted on 2026-12-18 as "the
+next technical step" and left.
+The fix: scripts/clean-links.mjs, the last step of the build, on dist/ only: links name the page, a chosen script or trip
+goes after a #, and Traditional pages link Traditional ones.
+What the report's rows are: "Alternate page" are real pages read while their canonical still named .html (2026-12-18
+entry); "Page with redirect", "noindex" (one of each set of identical filings) and "Not found" (addresses moved, and
+words Google took from scripts, such as /year) are meant to stay out, and their validation can never pass. One page
+stops a whole validation: /backers, the home page under another name, failed the check of 691 real pages in a day. It is a
+redirect now, and the menu's links name the home page's sections instead of /faq, /how-it-works and /sample-plan.
+Rule: links, canonicals and sitemaps name the same address, the one that answers 200. A choice a page remembers is never
+a query in a link. A known fault in what crawlers read is fixed in the push that finds it.

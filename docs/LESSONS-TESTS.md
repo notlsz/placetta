@@ -778,3 +778,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-23: made-up forms found in a minute what hand-written ones hadn't | Suite | `worker/filer/test/gym.test.ts` (in the worker's `npm test`): 16 made-up forms and every pinned seed, filed exactly |
 | 2026-12-23: a restored backup would have come back without the account guard | Suite | CI "Backup and restore drill" (`scripts/restore-selftest.sh`): the database tests on the restored copy |
 | 2026-12-23: Take control was slow, and in a replay it wasn't heard at all | Suite | `worker/filer/test/control.test.ts` (in the worker's `npm test`): handed over within 2.5 s while thinking and mid-replay, the press lands, their change stays; `scripts/qa-walk.mjs` flow take-control |
+| 2026-12-23: six in ten of the site's own links sent Google to a redirect | Suite | `npm run test:links` (each kind of link, what scripts write, and that the build runs it last) |

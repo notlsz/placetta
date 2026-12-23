@@ -158,7 +158,7 @@ jobs:
       - name: Every page draws from its first response (the build's last step)
         run: npm run test:fast
       - name: Sign-in is its own small download
-        run: npm run test:startup && npm run test:paid
+        run: npm run test:startup && npm run test:paid && npm run test:links
       - name: Production build
         run: npx vite build
       # what anyone can read with F12: none of Odelia's instructions, tool definitions or playbooks, no model id, no

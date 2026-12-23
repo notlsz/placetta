@@ -94,6 +94,7 @@
     "verify:sources": "trap 'rm -f .verify-sources.mjs' EXIT; esbuild scripts/verify-sources.ts --bundle --platform=node --format=esm --outfile=.verify-sources.mjs '--external:*.pdf?inline' --log-level=error && NODE_USE_ENV_PROXY=1 node --no-warnings .verify-sources.mjs",
     "test:leak": "node scripts/leak-test.mjs",
     "test:startup": "node scripts/startup-test.mjs",
+    "test:links": "node scripts/clean-links-test.mjs",
     "test:paid": "node scripts/paid-doors-test.mjs",
     "test:signin": "node scripts/signin-walk.mjs",
     "check:signin": "node scripts/check-signin.mjs",

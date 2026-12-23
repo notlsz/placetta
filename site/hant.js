@@ -27,11 +27,19 @@
   // a page published in Traditional (/zh-hant, /guides/zh-hant/…; scripts/hant.mjs) carries data-zh-script="hant": what
   // it draws later stays Traditional, and its 简 goes back to the Simplified address in data-hans
   var PINNED = root.getAttribute("data-zh-script") === "hant", HANS = root.getAttribute("data-hans") || "";
-  // a link can choose it: ?script=hant or ?script=hans (the guides' 繁體 / 简体 links), then the address is tidied
-  try {
-    var q = new URLSearchParams(location.search), sc = q.get("script");
-    if (sc === "hant" || sc === "hans") { write(sc === "hant"); q.delete("script"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + location.hash); }
-  } catch (e) { /* old browser */ }
+  // a link can choose it: #script=hant or #script=hans (the guides' 繁體 / 简体 links), then the address is tidied.
+  // ?script= is the same, for links shared before 2026-12-23; as a query it made a second address of every Chinese page
+  // for a search engine to read (docs/LESSONS.md), which a fragment never does
+  var chosen = function () {
+    try {
+      var q = new URLSearchParams(location.search), m = /^#script=(hans|hant)$/.exec(location.hash), sc = m ? m[1] : q.get("script");
+      if (sc !== "hant" && sc !== "hans") return false;
+      write(sc === "hant"); q.delete("script"); history.replaceState(history.state, "", location.pathname + (q.toString() ? "?" + q : "") + (m ? "" : location.hash)); return true;
+    } catch (e) { return false; /* old browser */ }
+  };
+  chosen();
+  // the same page, the other script: nothing loads for a new fragment, so the page is drawn again
+  addEventListener("hashchange", function () { if (chosen()) location.reload(); });
   var isZh = function () { return /^zh/i.test(root.lang || ""); };
   var conv = null, loading = null, observer = null, busy = false, viaHant = false;
   // what's never converted: code, and what people type. An SVG's words are read like any other (a map's country names

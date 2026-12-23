@@ -110,10 +110,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/backers",
-      "destination": "/index.html"
-    },
-    {
       "source": "/sample-plan",
       "destination": "/index.html"
     },
@@ -474,6 +470,21 @@
       "source": "/guides/permits",
       "destination": "/guides/",
       "permanent": false
+    },
+    {
+      "source": "/backers",
+      "destination": "/more#backers",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guides/zh/permits/sign-permits.html",
+      "destination": "/guides/zh/",
+      "permanent": true
     },
     {
       "source": "/guides/permits/",
