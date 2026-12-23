@@ -1847,6 +1847,8 @@ ${DESCRIPTION_ZH}快哉为每个门店地址梳理所需的全部执照、许可
 - [How the guides are sourced and checked](${ORIGIN}/editorial.html): the official-source rule
 - [Measured results](${ORIGIN}/stats.html): what Placetta's filings take, published once 20 real filings are behind a number
 - [License guides, city by city](${ORIGIN}/guides/): every city, business and official form
+- [License renewal deadlines](${ORIGIN}/guides/renewal-deadlines): the US licenses, registrations and yearly reports that fall due on a fixed day, by month, each with its agency's rule (as a calendar file: ${ORIGIN}/guides/renewal-deadlines.ics)
+- [FDA food facility registration renewal](${ORIGIN}/guides/answers/renew-fda-food-facility-registration): due December 31 of every even-numbered year, how to do it, and what a missed one means
 - [Full text of the answers and city guides](${ORIGIN}/llms-full.txt)
 - [Structured data for all guides](${ORIGIN}/guides/data.json)
 

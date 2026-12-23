@@ -14501,6 +14501,18 @@ Why: the ask was read at the top of the drive loop, the one place that was teste
 Rule: what a person may do at any time is heard by the run's own ear (run.ts `ear`, `unlessWanted`), checked in every loop
 that acts and before each press, and tested in each (control.test.ts: thinking, replaying, counting down). A press lands in
 the box it was on, and never presses a button for them. What they change by hand is never written over.
+## 2026-12-23: the pages that answer one filing never offered it, and a request from them told no one
+What was wrong: 4,446 pages about one official form (1,482 in three scripts) offered "the plan for your exact address" and
+asked for a store address. The FDA food facility page offered a factory abroad "my plan for Los Angeles", because the one
+sample guide its answer cites is Los Angeles's. Nobody was told that Placetta does that filing or what it costs. A request
+from any guide went into plan_requests and stopped there: the home page calls the alert (functions/intent), the guides'
+script never did.
+Why: each page was measured by what it explains, never walked as a buyer. The alert was tested from the page that calls it.
+Rule: a page about something Placetta sells names it and its price from src/pricing.ts, or nothing (`offerOf`), says that
+Placetta is a private company and that the reader can file it alone, and a new
+form that takes a request is not done until the request has reached a person (`test:seo`, "a page about one filing").
+On the way in: a city's "Do I need a business license?" first said yes for Beijing and named the food licence. "Yes" is
+only for a licence every kind of business there files.
 
 
 ## 2026-12-23: six in ten of the site's own links sent Google to a redirect
@@ -14606,3 +14618,99 @@ date, so on production it would have run last and taken the visa sweep off the c
 Git saw no conflict, since the two copies are in two files. Seen while rebasing, by looking for it.
 Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
 `npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.
+
+## 2026-12-23: Odelia in Chrome answered nothing, and the researcher's second reading never ran
+What was wrong: `browser-step` (each step Odelia in Chrome takes) and the new researcher ask a question that has to come
+back through one tool, with tool_choice "tool". Claude Sonnet 5.5 refuses that with a 400, so every step in Chrome ended in
+"Odelia didn't answer", from the day the server moved to that model until today. The portal worker had met the same 400 and
+worked around it in its own file, with a comment saying why; the server's shared file never got it. Found by running the
+researcher once on production and reading its log: it had picked 12 facts and kept none.
+Rule: what a model refuses is handled where every call goes out (`_shared/llm.ts` asAuto, and in the worker's llm.ts), not
+at one caller. When the default model changes, its "What's new" page is read against every shape of request we send, and
+each function that calls a model is run once on production. A model that doesn't answer is a failure in the record, never
+"nothing found".
+
+## 2026-12-23: the portal worker ran code from before December 3 for three weeks behind a green deploy
+What was wrong: "Deploy filer" calls Render's deploy hook when the secret is set and prints a line when it isn't. The secret
+was never set, so 72 commits to the worker, among them the ones that let an owner take her page with a touch and hide an
+identifying number in the live log, went to main with a green tick beside them and never reached the worker. They were
+reported as live. Seen when the new `/browse` door answered 404, then read off the worker itself: its heartbeat lacks the
+field added on December 3, and its /live.js is, byte for byte, the file as it stood before December 5.
+Rule: a deploy is done when the thing deployed says which commit it runs. The worker says it (/healthz `commit`), the job
+waits for it and is red until then, and "live" is said of the worker only after reading it there. `npm run test:edges`
+(idle-deploy) fails a deploy workflow that can end green without a secret it needs.
+## 2026-12-23: Home added /snow.js at run time and the walk's server did not serve it
+What was wrong: Home began adding the website's snow in season (src/Snow.tsx: a script tag made in code, `/snow.js`,
+which draws `/img/snow/`). Production serves both. The nightly walk's own server and the dev server serve what
+scripts/beside-app.mjs lists, and that list read the page's tags plus four names kept by hand for scripts added at run
+time. `/snow.js` was in neither, so every flow that opens Home counted a 404 and a console error: 18 findings in a
+re-walk of the commit, hours before the nightly walk would have gone red on it. No visitor saw it.
+Why: the fix of Dec 22 moved the list to the page but kept a second, shorter list by hand beside it, for scripts the
+code adds. The third file of the same kind fell through that one. Snow.tsx's own comment said the sample "has no
+website beside it", which was true only because nothing had asked.
+Rule: the list is read from every place the app can ask for a file of the site: the page's tags, each root path the
+app's code gives a script (`.src = "/name"`), and each folder of the site those scripts name in turn. A name is kept
+by hand only where no scan can read it (a path built from two strings), with the reason beside it. A new script the
+app adds needs no edit anywhere, and `npm run test:agent` fails if one is added that the list does not hold.
+
+## 2026-12-23: half of what the world researcher first wrote wasn't fit to show
+What was wrong: with every check passing (word for word on the page, the numbers in the quote, a second model agreeing), 16
+of its first 30 facts on production weren't good enough: a register extract's "Immediate" told as how long registering a
+company takes, one Malaysian town's seven days told as Malaysia's, a factory's licence offered to a restaurant, an
+e-visa rule replaced in 2023, "the first listed rate". Each was on its page. The second reading had been asked one thing
+(does the quote say it) and said yes. They were taken down within the hour.
+Rule: before anything a model writes is opened to customers, a person reads at least 20 of its outputs on production and
+counts the ones they would show. A second reading answers one question for each way of being wrong (does it stand alone, is
+it for this reader, how far does it reach, has it changed), and one no is a no. What code can see (`unfit`) it refuses
+before a model is asked, and each mistake found becomes a fixture (research_test.ts). A dry run (`dry: true`) shows what
+would be written and keeps nothing.
+## 2026-12-23: a new rule was written up from the rule itself, and the government had already said it would delay it
+What nearly went out: "from January 5, 2027, a foreign importer can enter goods only with CTPAT, its own or its broker's", in
+twelve languages and on 495 guides. The Federal Register says so. Seven days before, the government had told the court that
+is hearing the case that any licensed broker may file at first, and that the broker part comes in stages to July 2028. The
+re-read before the push found it.
+Why: one official page was read and taken as the state of the law. A rule under challenge changes in filings and
+announcements, not on the page that published it.
+Rule: for a rule that isn't in force yet, or that a court is hearing, look for what the agency has said since, in the same
+sitting and again right before the push. Say "plans" for what isn't published, name both documents, and put the day to
+re-read it in the growth queue.
+## 2026-12-23: a plan with one step read from a government's page said when the shop would open
+What was wrong: the day plans abroad gained steps told from a government's own page (Iceland's company registration,
+South Korea's), Home in those two countries said "Opening around" a date. The date was counted from the plan's other
+three steps, which nobody has read: the rule that keeps a date off such a plan asked whether every step abstains, and a
+told step doesn't. The nightly walk caught it in a browser (`npm run test:abroad`, 6 of 38), and its own drawer check
+was a day behind too: it called the link to the government's page, opened at the sentence, a claim.
+Why: a new kind of row was added to the plan and each place that asks "is anything here confirmed?" had its own way of
+asking. The walk's cases were named for what the registry held on the day they were written.
+Rule: a told step says what a page says; it is not a form Placetta holds, and no date is counted from it or beside it
+(`workspaceEstimate`). When a row gains a new kind, every reader of the old kinds is read again, and the browser walk
+of that place is run before the push, not the night after. In a plan with nothing confirmed, the only outside link is
+a page read for that country, opened at its sentence.
+The same day, a second place: the fix above stopped the date on the screens (`workspaceEstimate`), and the plan made
+at sign-up still carried it (`projectedOpen`, src/plan/preview.ts, asking "does some step not abstain?"), from where
+the store, Odelia's own context, her quote and the report read it: she could still have said January 29. It is empty
+at its source now. Rule, added: fix a value where it is made, then where it is shown; grep every reader of the field.
+
+## 2026-12-23: four in ten of the researcher's looks opened no page, and the run said only "unreadable"
+What was wrong: of 24 dry looks at big countries (France, Germany, Japan, Colombia and six more among them), ten read no page
+at all. Each had paid 3.4 cents for a search first. The search named eight addresses, often three from one site; that site
+refused or asked for a person, and the look was over, though the same search had been shown other offices' pages. The run
+kept one word, "unreadable", so nothing said which door had been shut.
+Why: the first pages were listed for the small countries a person had read by hand, and the big ones had none. Failure was
+counted and never described.
+Rule: a job that finds nothing writes down what it tried and what each place answered (`world_runs.note`). What has been paid
+for is used up before the job gives in: every official page a search was shown, not only the ones a model chose to name. An
+office that is known and opens goes on the list first (`starts.json`, 210 countries, each page opened before it was listed),
+because reading it costs half a cent and searching for it costs four.
+
+## 2026-12-23: the landing's new pictures were live and some visitors still saw the old ones
+What was wrong: the four product pictures were retaken as close-ups under the same file names. Fourteen hours after the
+deploy, Cloudflare still handed out the old "Today's one thing" (the whole app, too small to read) and the old Chinese report
+in the new frames made for the close-ups. The deploy, CI and a look at the page that morning had all been fine. Found by
+opening the live page again before reporting it done, and comparing each picture's bytes with the repo's.
+Why: a picture's bytes changed and its address didn't, which the lesson of 2026-12-20 already forbids. That lesson was
+marked "no check can tell", so nothing stopped it from happening again three days later.
+Rule: the build names every picture by its bytes (`?v=`, `scripts/fast-site.mjs` `picturesNamed`), wherever a page or a
+sheet names one: src, srcset, preload, poster, a style. A picture changed in place is then a new address for everybody at
+once. One named only by a script (`site/landing.js`, the app) still gets a new file name. A lesson marked "neither" is asked
+once more whether the build could make the mistake impossible, not only whether a test could see it.

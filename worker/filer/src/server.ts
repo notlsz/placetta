@@ -19,7 +19,7 @@ import { secretOk, Window, type Waker } from "./wake.ts";
 import type { Web } from "./web.ts";
 
 export type Health = {
-  env: EnvCheck; started: string; version: string; playbooks: number; probes: number;
+  env: EnvCheck; started: string; version: string; /** the commit it was built from, on Render */ commit?: string | null; playbooks: number; probes: number;
   lastHeartbeat: string | null; lastHeartbeatError: string | null; lastClaim: string | null; lastProbe: string | null; probeDrift: number | null;
   running: number;
 };
@@ -30,7 +30,7 @@ export function healthBody(h: Health, live: LiveViews) {
     ok: h.env.ok, worker: h.env.ok ? "running" : "missing_keys",
     missing: h.env.missing.map((m) => ({ key: m.key, where: m.where })), warnings: h.env.warnings,
     models_ready: h.env.models.length, browser: h.env.browser, remote_browser: h.env.remote, wake_on_demand: h.env.wake,
-    live_view: live.on || h.env.remote || h.env.browser === "browserbase", version: h.version, started: h.started,
+    live_view: live.on || h.env.remote || h.env.browser === "browserbase", version: h.version, commit: h.commit ?? null, started: h.started,
     playbooks: h.playbooks, public_pages_checked_nightly: h.probes,
     heartbeat: h.lastHeartbeat, heartbeat_error: h.lastHeartbeatError, last_claim: h.lastClaim, nightly_check: h.lastProbe, nightly_drift: h.probeDrift,
     running: h.running, live_views_open: live.open_count,

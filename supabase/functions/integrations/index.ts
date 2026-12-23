@@ -2036,7 +2036,7 @@ const placesRead: Action = async (c) => {
   const only = c.body.source === undefined || c.body.source === null || c.body.source === "" ? null : kindParam(c.body.source, PLACE_KINDS);
   const rows = (await listIntegrations(c.ws, only ? [only] : PLACE_KINDS)).filter((r) => mayRead(c.access, r, c.user.id));
   if (!rows.length) throw new HttpError("not_connected", "Connect Google Business Profile, Clover, Shopify, Square or Toast in Settings.", "请在设置中连接 Google 商家资料、Clover、Shopify、Square 或 Toast。");
-  const places: Place[] = [], read: string[] = [], failed: string[] = [];
+  const places: Place[] = [], closed: Place[] = [], read: string[] = [], failed: string[] = [];
   for (const row of rows) {
     try {
       if (row.kind === "toast") {
@@ -2046,10 +2046,11 @@ const placesRead: Action = async (c) => {
       }
       const conn = await Conn.fromRow(row);
       const call: Call = (url, init) => conn.call(url, init ?? {}, 30000);
-      if (row.kind === "gbp") places.push(...await gbpPlaces(call));
+      // a location the app marks closed goes to `closed`, never to places (src/placesClosed.ts)
+      if (row.kind === "gbp") places.push(...await gbpPlaces(call, 3, closed));
       else if (row.kind === "clover") places.push(...await cloverPlaces(call, row.meta?.env === "sandbox" ? "https://apisandbox.dev.clover.com" : cloverApi(), String(row.meta?.merchant_id ?? "")));
-      else if (row.kind === "shopify") places.push(...await shopifyPlaces(call, String(row.meta?.shop ?? ""), SHOPIFY_VERSION()));
-      else if (row.kind === "square") places.push(...await squarePlaces(call, squareBaseOf(conn), SQUARE_VERSION()));
+      else if (row.kind === "shopify") places.push(...await shopifyPlaces(call, String(row.meta?.shop ?? ""), SHOPIFY_VERSION(), 2, closed));
+      else if (row.kind === "square") places.push(...await squarePlaces(call, squareBaseOf(conn), SQUARE_VERSION(), closed));
       read.push(NAMES[row.kind].en);
     } catch (e) {
       if (rows.length === 1) posFail(e);
@@ -2057,7 +2058,7 @@ const placesRead: Action = async (c) => {
       failed.push(NAMES[row.kind].en);
     }
   }
-  return ok({ places: places.slice(0, 200), read, ...(failed.length ? { failed } : {}) });
+  return ok({ places: places.slice(0, 200), read, ...(closed.length ? { closed: closed.slice(0, 60) } : {}), ...(failed.length ? { failed } : {}) });
 };
 
 /** The company's own record in Xero: legal name, addresses, phone, tax and registration numbers. Read only. */

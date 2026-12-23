@@ -48,25 +48,39 @@ a change, are in the library but not in every plan. Everything else is the secon
 The founder: "make placetta research deep all countries worldwide and laws and regulations everything for both visa and
 permit and licenses business". Three parts:
 
-- **The facts** (`src/world/facts.json`): one row a fact, for a country and one of six topics (company, license, tax,
-  foreign, visit, work): our sentence in English and Chinese, the page's own sentence, its address, the office, and the
+- **The facts** (`src/world/facts.json`): one row a fact, for a country and one of eight topics (company, license, food,
+  tax, hire, foreign, visit, work): our sentence in English and Chinese, the page's own sentence, its address, the office, and the
   day it was read. The first 113 cover 71 countries and were read by hand on 2026-12-23. Every number in our sentence is
   in the page's sentence (`npm run test:world`), and `npm run world:read` opens every page again and looks for it.
 - **The researcher** (`supabase/functions/research`, migration 20261223150000_world_facts.sql): 211 countries and
-  territories by six topics, 1,266 looks. `tick()` starts one six times an hour. It first reads again the sentences it
-  holds (no model, no cost); with fewer than three standing it reads the government's pages (`starts.json`, then the
-  pages they lead to), and searches only when those say too little. A small model picks lines; code throws out any whose
-  quote isn't word for word on the page, whose numbers aren't in the quote, or whose site isn't a government's or in
-  `starts.json`; a second model checks what is left against its page. Russia, Belarus, Iran, North Korea, Syria and Cuba
-  are not looked at.
+  territories by eight topics, 1,688 looks. `tick()` starts one six times an hour, and each starts one more when it is
+  done. It first reads again the sentences it holds (no model, no cost); with fewer than three standing it reads the
+  government's pages (`starts.json`: the registry's, the visa office's, and for the bigger countries the tax office's, the
+  labour office's and the food authority's own, each opened by this reader before it was listed; then the pages they lead
+  to), and
+  pays for a search only when those say too little. It reads the pages the search named, and when those don't open, the
+  government's other pages among its results. A small model picks lines; code throws out any whose quote isn't word for
+  word on the page, whose numbers aren't in the quote, whose words need the page to be understood (`unfit`), whose amount
+  is in a table that is an earlier year's by its own name (`dated`), or whose site isn't that country's own government's
+  (its name under the country's ending, `starts.json`, or `hosts.json`: `npm run research:hosts`). A stronger model, told
+  what day it is, then answers for each: does the quote say all of it, does it stand alone, is it for a newcomer, would
+  knowing it change what they do, is it the whole country's rule or one town's, is it still so. One no and it goes. A sum
+  is called the step's fee, and a time the office's, only when both models call it that; otherwise the sentence stays as a
+  rule. A run that found nothing says why in `world_runs.note` (which sites didn't open, or what wasn't agreed). To see
+  what each model said without keeping anything: POST `{"cc": "KE", "topic": "food", "wait": true, "dry": true}` with the
+  monitor key. Russia, Belarus, Iran, North Korea, Syria and Cuba are not looked at.
 - **Who reads them**: a plan for a place whose forms the registry doesn't hold shows them with "Read it on" and the
   page's name (`src/plan/preview.ts` `told`), and Odelia gets them with `visa_options` and `license_rules`
   (`government_says`). The website's /visas shows a place's `visit` facts when the library holds no checked route for it
   (74 places today), so what the researcher learns appears there with no deploy. A sentence nobody has seen on its page for 60 days is no longer shown (`world_says`). When a
   customer asks about a country, what nobody has read there yet goes to the front of the line (`world_asked`).
 
-Money: `WORLD_DAILY_USD` (default 3, at most 20) is the most it spends on models in a UTC day; a run is counted from its
-start, so one cut short counts too. `WORLD_RESEARCH=off` stops it. What each run did and cost: `world_runs`.
+A look asks its models at most once in 60 days for a country and a topic, or when a sentence it held has left its page;
+in between it only reads its pages again, which costs nothing.
+
+Money: `WORLD_DAILY_USD` (default 10, at most 20) is the most it spends on models in a UTC day; a run is counted from its
+start, so one cut short counts too. A look costs half a cent when its known pages say enough and about 4.5 cents when it
+has to search, so the first look at everything is at most about $80, over about eight days. `WORLD_RESEARCH=off` stops it. What each run did and cost: `world_runs`.
 
 Not covered, and said so in the plan: a page that refuses her or asks for a person; a page that is blank without scripts
 (the researcher has no browser); a PDF over 1.6 MB; a law's whole text. A fact is what one page says, not the law: the

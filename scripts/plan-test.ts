@@ -450,6 +450,7 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 // Seats that arrive after the plan (docs/AUTONOMY.md item 9, 2026-12-14): the floor plan's Seats fact, or a store's own
 // seats, puts the city's place of assembly permit in that store's plan by itself, with why, and the "if" line goes.
 import { firstWorkspace } from "../src/plan/start";
+import { seatsCarried, seatsCarry } from "../src/plan/seatsLines";
 import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
 {
   const T = "2026-12-14";
@@ -496,6 +497,33 @@ import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
   const cleared = seatsSet(typed.ws, "ny", undefined, T);
   eq([cleared.ok, "seats" in cleared.ws.stores!.find(s => s.id === "ny")!, cleared.ws.audit[0].action.en], [true, false, "Cleared how many it holds"], "an empty count clears it, audited");
   eq(seatsSet(typed.ws, "ny", 90, T).ws === typed.ws, true, "the same count again changes nothing");
+  // Seats said later reach the forms too (docs/AUTONOMY.md item 100): the store's own open lines that ask for seats alone
+  const F = (id: string, en: string, value = "", from?: string) => ({ id, label: B(en, en), value, ...(from ? { from: B(from, from) } : {}) });
+  const health = (status: string, fields: ReturnType<typeof F>[], id = "nyh") => ({ id, name: B("Health permit", "卫生许可"), status, fields, checklist: [], official: "x" }) as unknown as Workspace["apps"][number];
+  const withForms = (apps: Workspace["apps"], seats?: number): Workspace => ({ ...two, apps: [...two.apps, ...apps],
+    stores: two.stores.map(s => (s.id === "ny" ? { ...s, apps: apps.map(a => a.id), ...(seats ? { seats } : {}) } : s)) });
+  const form = withForms([health("draft", [F("seats", "Number of seats"), F("cap", "Seating capacity", "60"), F("out", "Number of seats outside"), F("both", "Seats and hours of operation"), F("ph", "Business phone")])]);
+  const set90 = seatsSet(form, "ny", 90, T), h90 = set90.ws.apps.find(a => a.id === "nyh")!;
+  eq([h90.fields.map(f => f.value), h90.fields[0].from?.en, set90.lines.map(l => l.line)], [["90", "60", "", "", ""], "From Stores", ["Number of seats"]],
+    "90 typed on the store's page goes on its health permit's empty seats line, From Stores; a count someone typed, the tables outside and a line asking for more stay");
+  const set60 = seatsSet(set90.ws, "ny", 60, T).ws.apps.find(a => a.id === "nyh")!;
+  eq(set60.fields.map(f => f.value).slice(0, 2), ["60", "60"], "corrected to 60: the 90 Placetta wrote follows it");
+  eq(seatsSet(set90.ws, "ny", undefined, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "cleared: the count Placetta wrote goes with it");
+  const typedIn = withForms([health("draft", [F("seats", "Number of seats", "85")])], 90);
+  eq(seatsSet(typedIn, "ny", 60, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "85", "a count someone typed on the form is never changed");
+  const copied = withForms([health("draft", [F("seats", "Number of seats", "90", "From this location's details")])], 90);
+  eq(seatsSet(copied, "ny", 70, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "70", "a copied store's count from its own form follows the corrected one");
+  for (const st of ["ready", "filing", "review", "approved"])
+    eq(seatsSet(withForms([health(st, [F("seats", "Number of seats")])]), "ny", 90, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", `a form ${st} is never touched`);
+  const other = { ...form, stores: form.stores!.map(s => (s.id === "ny" ? { ...s, apps: [] } : { ...s, apps: [...(s.apps ?? []), "nyh"] })) };
+  eq(seatsSet(other, "ny", 90, T).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "", "another store's form never takes this store's count");
+  eq(seatsCarried(set90.lines)?.en, "The seats are on Health permit too.", "she says where the count went");
+  // a form made later takes the count on file, and with one store the Seats fact on file (a floor plan, the owner's answer)
+  const later = withForms([health("draft", [F("seats", "Number of seats")])], 120);
+  eq(seatsCarry(later, "ny", undefined, new Set(["nyh"])).ws.apps.find(a => a.id === "nyh")!.fields[0].value, "120", "a form prepared after the count was given takes it");
+  const oneStore = { ...seat(sf, "80"), apps: [...sf.apps, health("draft", [F("seats", "Number of seats")], "sfh")] };
+  eq(seatsCarry(oneStore, oneStore.stores![0].id, undefined, new Set(["sfh"])).ws.apps.find(a => a.id === "sfh")!.fields[0].value, "80", "one store: the Seats fact fills its forms");
+  eq(seatsCarry(withForms([health("draft", [F("seats", "Number of seats")])]), "ny", undefined).lines, [], "no count on file: nothing filled");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.

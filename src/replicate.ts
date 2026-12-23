@@ -32,6 +32,7 @@ import { answersOnFile, conceptOfLabel } from "./forms/draft";
 import { businessKey } from "./forms/businessKeys";
 import type { Concept } from "./forms/meaning";
 import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
+import { seatsLine } from "./plan/seatsLines";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
 export type ReplicaRow = {
@@ -88,10 +89,6 @@ export const seatsTyped = (v: string | undefined): number | undefined => {
   const m = /^(\d{1,5}|\d{1,2},\d{3})$/.exec((v ?? "").normalize("NFKC").trim()), n = m ? Number(m[1].replace(",", "")) : 0;
   return n > 0 ? n : undefined;
 };
-/** A line that asks only for the seats inside ("Number of seats", "Seating capacity", "Number of dining seats inside"),
- *  never one that asks for them with something else ("Seats and hours") or for the tables outside. */
-const seatsLine = (f: Field) => !/hours|outside|outdoor/i.test(f.label.en)
-  && (conceptOfLabel(f.id, f.label.en) === "seats" || /\bseats inside\b|\bindoor seats\b|^seating capacity\b/i.test(f.label.en));
 /** Whether to ask how many a location seats: only where the count decides a permit there or one of its forms asks. */
 const asksSeats = (what: string, address: string, apps: Application[]) => !!assemblyAt(what, address) || apps.some(a => a.fields.some(seatsLine));
 export type ReplicaTarget = { place: string } & LocationFacts;
@@ -673,7 +670,7 @@ export function setLocationFacts(w: Workspace, byStore: Record<string, LocationF
     // the address first: it says which city's count the seats are held to
     if (f.address?.trim()) out = { ...out, stores: out.stores!.map(x => (x.id === id ? { ...x, address: f.address!.trim() } : x)) };
     const seats = seatsTyped(f.seats);
-    if (seats) out = seatsSet(out, id, seats, today).ws;
+    if (seats) out = seatsSet(out, id, seats, today, false).ws;
     const s = out.stores!.find(x => x.id === id)!;
     if (!s.replica) continue;
     const src = sourceFacts(out, s.replica.source);

@@ -1050,7 +1050,7 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       if (thin && !has.has("license") && !mobile) row(ORDER.license, "local-license", "city", B("Local business licence or premises permit", "当地营业执照或经营场所许可"), B(local.en, local.zh),
         B("Most places ask a shop for a licence or a permit for its premises before it opens. Odelia confirms which office issues it here.", "多数地方要求门店在开业前取得营业执照或场所许可。Odelia 会确认这里由哪个机关签发。"), ["license"]);
       if (food && !has.has("food")) row(ORDER.food, "food", "city", B("Food business licence or registration", "食品经营许可或登记"), B(`the food safety authority for ${town && town !== kn.en ? town : kn.en}`, `${town && town !== kn.en ? townZh : kn.zh}的食品安全监管机构`),
-        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"));
+        B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。"), ["food"]);
     }
     if (food && !roles().has("food") && (eu || c === "GB")) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business registration", "食品企业登记"), agency: B("Local food safety authority", "当地食品安全监管机构"), source: SRC_EU, currency: cur,
       plain: B("Food businesses in the EU register with the local authority before opening, which then inspects.", "欧盟的食品企业在开业前向当地监管机构登记，之后接受检查。") }, today) });
@@ -1067,9 +1067,12 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
       // a city's own licence for the premises (Riyadh's Balady licence, Doha's municipal trade licence) is where a food
       // place is licensed there, so no second row is listed beside it
       const premises = rows.some(r => r.a.level !== "federal" && rolesAll(r.f, r.a).includes("license"));
-      if (food && !roles().has("food") && !premises) rows.push({ order: ORDER.food, f: null, a: generic({ id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
-        ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
-        plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, today) });
+      if (food && !roles().has("food") && !premises) {
+        const g: GenericRow = { id: "food", level: "city", name: B("Food business licence or registration", "食品经营许可或登记"),
+          ...ask(`the food safety authority for ${here.en}`, `${here.zh}的食品安全监管机构`),
+          plain: B("A place that makes or serves food is licensed or registered, and usually inspected, before it opens.", "制作或供应食品的场所须在开业前取得许可或登记，通常还要接受检查。") }, says = worldFacts(k?.code, ["food"], today);
+        rows.push({ order: ORDER.food, f: null, a: says.length ? told(g, says) : generic(g, today) });
+      }
       // a food truck or cart trades from a vehicle: the premises' own permits are left out (FIXED_PREMISES), and where and
       // when it may trade is permitted on its own. Where the library holds no such permit, the row names who to ask.
       if (mobile && food && !rows.some(r => VEHICLE_STEP.test(`${r.a.name.en} ${r.a.name.zh}`))) rows.push({ order: ORDER.license, f: null, a: generic({ id: "mobile-trading", level: "city", name: B("Permit to sell from a food truck or cart (street vending, market or pitch)", "餐车或食品推车的流动经营许可（街头摆卖、市集或摊位）"),
@@ -1241,8 +1244,10 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // where the chain puts the opening, with the same arithmetic the store cards use
   const store: Store = { id: o.storeId ?? "store", name: same(where), address: where, stage: "opening", plannedOpen: opening, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: apps.map(a => a.id) };
   const w = { apps, approvals: [], stores: [store], facts: [], deadlines } as unknown as Workspace;
-  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read
-  const projectedOpen = apps.length && apps.some(a => !a.abstain) ? openingPath(store, w, today).landing : null;
+  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read.
+  // A row told by the government's own page (told, 2026-12-23) says that page's sentence and is not a step the registry
+  // holds: one office's "3 to 5 working days" is not when a restaurant opens, with three steps beside it unread
+  const projectedOpen = apps.length && apps.some(a => !a.abstain && !a.told) ? openingPath(store, w, today).landing : null;
 
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;

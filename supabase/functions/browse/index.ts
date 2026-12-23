@@ -34,16 +34,19 @@ function browser(): Deps["browser"] {
     const res = await fetch(w.url, { method: "POST", redirect: "error", headers: { "Content-Type": "application/json", "x-filer-secret": w.secret }, body: JSON.stringify(body), signal: AbortSignal.timeout(ms) });
     return { ok: res.ok, body: await res.json().catch(() => ({})) as Record<string, unknown> };
   };
+  // a worker that doesn't know this door yet, or is being replaced, answers with no words of its own: said, never passed on
+  // as an empty page
+  const answered = (r: { ok: boolean; body: Record<string, unknown> }) => r.ok || r.body.error ? r.body : { error: "Her browser can't open pages right now. Read the page with read_web, or offer the person their own Chrome (Odelia in Chrome)." };
   return {
     async read(urls, lang, ms) { const r = await ask({ do: "read", urls, lang }, ms); return r.ok && Array.isArray(r.body.pages) ? r.body.pages as Rendered[] : null; },
     async use(q, ws) {
-      try { const r = await ask({ do: "use", ws, session: q.session, url: q.url, steps: q.steps, find: q.find, lang: q.lang, yes: q.yes }, 110_000); return r.body; }
+      try { const r = await ask({ do: "use", ws, session: q.session, url: q.url, steps: q.steps, find: q.find, lang: q.lang, yes: q.yes }, 110_000); return answered(r); }
       catch { return { error: "Her browser is starting. It takes about a minute the first time: try once more, or read the page with read_web meanwhile.", starting: true }; }
     },
     // any request wakes a sleeping worker; nobody waits for the answer
     wake() { const p = fetch(new URL("/healthz", w.url), { signal: AbortSignal.timeout(70_000) }).then((r) => r.body?.cancel(), () => undefined); (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(p); },
     async close(session, ws) { await ask({ do: "close", ws, session }, 10_000); },
-    async hands(q, ws) { try { return (await ask({ do: q.action, ws, session: q.session, ...(q.agreed ? { agreed: true } : {}) }, 15_000)).body; } catch { return { error: "Her browser didn't answer. Try again." }; } },
+    async hands(q, ws) { try { return answered(await ask({ do: q.action, ws, session: q.session, ...(q.agreed ? { agreed: true } : {}) }, 15_000)); } catch { return { error: "Her browser didn't answer. Try again." }; } },
   };
 }
 
