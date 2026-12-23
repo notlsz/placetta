@@ -10,6 +10,7 @@ import { DEST } from "../../../supabase/functions/file/destinations.ts";
 import { accountOf } from "../../../supabase/functions/file/accounts.ts";
 import { defaultDeps, launcher, opener, type OpenOpts } from "./browsers.ts";
 import { checkEnv, missingLines } from "./env.ts";
+import { signerFrom } from "./signed.ts";
 import { LiveViews, ancestorsOf } from "./live.ts";
 import { FilerLabeler, FilerModel } from "./model.ts";
 import { Router, usableSeats } from "./llm.ts";
@@ -102,6 +103,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   assertNotRoot();
   const env = checkEnv(process.env);
   for (const w of env.warnings) console.warn("filer:", w);
+  const signer = signerFrom(process.env, env.publicUrl);
   const live = new LiveViews(env.publicUrl, Date.now, ancestorsOf(process.env.FILER_APP_ORIGINS));
   const health: Health = { env, started: new Date().toISOString(), version: VERSION, playbooks: PLAYBOOKS.length, probes: probesOf().length,
     lastHeartbeat: null, lastHeartbeatError: null, lastClaim: null, lastProbe: null, probeDrift: null, running: 0 };
@@ -110,7 +112,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const nap = (ms: number) => new Promise<void>((r) => { const t = setTimeout(go, ms); function go() { clearTimeout(t); nudges = nudges.filter((x) => x !== go); r(); } nudges.push(go); });
   let onWake = () => { for (const go of [...nudges]) go(); };
   const waker = new Waker((process.env.FILER_SECRET ?? "").trim(), () => onWake());
-  startServer(Number(process.env.PORT ?? "10000"), () => health, live, waker);
+  startServer(Number(process.env.PORT ?? "10000"), () => health, live, waker, signer);
   if (!env.ok) {
     // Fail safe: no key, no filing. The server stays up so /healthz says what's missing, and Render's health check fails.
     for (const l of missingLines(env)) console.error("filer:", l);
@@ -179,7 +181,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const store = new SupabaseStore(process.env.SUPABASE_URL!, dbKey(process.env, () => undefined));
     // one router per slot: its filing steps and teach mode's labels share the order and which seats are sitting out
     const router = new Router();
-    const w = new Worker({ store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
+    const w = new Worker({ signer, store, model: new FilerModel(router), open, portalOf: (id) => DEST[id]?.portal ?? null,
       routeOf, altOf, playbookOf: playbookFor, analogOf: async (w) => nearestForm(w, PLAYBOOKS, await learned()), lock, park, labeler: new FilerLabeler(router).label, live, cards: cardsOn(process.env), ...settings() });
     for (;;) {
       try {

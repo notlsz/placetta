@@ -4,6 +4,7 @@
 //                          (no secret, no customer data: only yes/no, counts and times); 503 while a key is missing
 //   GET  /live/<token>...  the live browser for a hand-back (live.ts); 404 for anything else under /live
 //   GET  /live.js          the live view's script
+//   GET  /.well-known/http-message-signatures-directory   the public half of the key her requests are signed with
 //   POST /wake             the server's wake ping (wake.ts): FILER_SECRET in x-filer-secret, rate-limited; the worker
 //                          looks for queued filings now
 //
@@ -11,6 +12,7 @@
 import { createServer, type Server } from "node:http";
 import type { EnvCheck } from "./env.ts";
 import { LIVE_JS, type LiveViews } from "./live.ts";
+import { DIRECTORY, type Signer } from "./signed.ts";
 import type { Waker } from "./wake.ts";
 
 export type Health = {
@@ -32,7 +34,7 @@ export function healthBody(h: Health, live: LiveViews) {
   };
 }
 
-export function startServer(port: number, h: () => Health, live: LiveViews, waker?: Waker): Server {
+export function startServer(port: number, h: () => Health, live: LiveViews, waker?: Waker, signer?: Signer | null): Server {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://worker");
     const send = (status: number, type: string, body: string | Uint8Array, headers: Record<string, string> = {}) => {
@@ -45,6 +47,7 @@ export function startServer(port: number, h: () => Health, live: LiveViews, wake
         return send(b.ok ? 200 : 503, "application/json", JSON.stringify(b, null, 2), { "Cache-Control": "no-store" });
       }
       if (req.method === "GET" && url.pathname === "/live.js") return send(200, "text/javascript; charset=utf-8", LIVE_JS, { "Cache-Control": "no-store" });
+      if (signer && req.method === "GET" && url.pathname === DIRECTORY) { const d = signer.directory(); return send(200, d.headers["Content-Type"], d.body, d.headers); }
       if (url.pathname === "/wake") {
         // the body is never read: the secret is the header, the request itself is the wake
         req.resume();

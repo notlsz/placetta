@@ -461,14 +461,30 @@ them spends model credits from a stranger, and each already has per-IP limits in
 (`plan_requests_limit`, `text_start` limits, partner-api's limiter). Odelia's own endpoints all need a signed-in person.
 `npm run test:human` checks the token on every auth call, a fresh one each time, none while it's off, and the refusal.
 
-## Sign in with Google or Microsoft
+## Continue with Google, Microsoft or phone
 
-Both use one redirect address: `https://esquxzcfsylffuijvzec.supabase.co/auth/v1/callback`
+Each button shows in the app by itself the moment its method is on in Supabase (Authentication, Sign In / Providers), and
+signs in to the same paywall as an email does. `npm run check:signin` says which are on and whether Google and Microsoft
+accept them. Google and Microsoft both send people back to `https://esquxzcfsylffuijvzec.supabase.co/auth/v1/callback`.
 
-- **Google**: Google Cloud console, APIs and Services, Credentials, Create OAuth client ID, type Web application. Add the redirect address above. Copy the client ID and secret into the launcher. Publish the consent screen (basic profile and email scopes need no review).
-- **Microsoft**: Entra ID, App registrations, New registration, "Accounts in any organizational directory and personal Microsoft accounts". Add the redirect address as a Web platform redirect URI. Create a client secret. Copy the application ID and secret into the launcher.
+- **First, email**: turn on **Confirm email** (Email provider), with your own sender under SMTP Settings. While it's off, anyone
+  can make an account on an address that isn't theirs, and take a team invite sent to it.
+- **Google**: Google Cloud console, Google Auth Platform, Clients, Create client, type Web application. Add the address above as an
+  authorized redirect URI. Paste the client ID and secret into Supabase, Google. Publish the app (Audience, Publish):
+  basic profile and email need no review.
+- **Microsoft**: Entra ID, App registrations, New registration, "Accounts in any organizational directory and personal
+  Microsoft accounts". Add the address above as a Web redirect URI, and create a client secret. Under **Token configuration**
+  add the optional ID token claims `email` and **`xms_edov`** (if it isn't in the list, add it in the manifest under
+  `optionalClaims.idToken`): it says Microsoft checked the email, and without it someone who already has a Placetta
+  account can't use Microsoft to get into it (`public.provider_link_guard`). Paste the application ID and secret into
+  Supabase, Azure, with the tenant URL `https://login.microsoftonline.com/common`.
+- **Phone**: a Twilio account with a Verify service. In Supabase, Phone: provider Twilio Verify, and paste the account SID,
+  auth token and Verify service SID. Leave "Enable phone confirmations" on. In Twilio, Verify, Geo permissions, allow only the
+  countries you sell in, which is what stops people running up a text bill, and turn on **CAPTCHA** in Supabase (above).
 
-Microsoft can send email addresses it hasn't verified, so an account that only ever signed in with Microsoft never claims an invite or team access by email. Invited people and the Placetta team sign in with an email code or Google the first time.
+Microsoft can send email addresses it hasn't verified, so an account that only ever signed in with Microsoft never claims an
+invite or team access by email. Invited people and the Placetta team sign in with an email code or Google the first time.
+Someone who signs in by phone is asked for an email once, for renewal notices.
 
 These are separate from the Gmail, Outlook and Drive integrations below, which use their own apps and scopes.
 

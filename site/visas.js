@@ -493,10 +493,10 @@
   }
 
   if (cards.length) {
-    // A link can carry the trip (/visas?to=JP&from=CN). Else most Chinese-language visitors hold a Chinese passport, and
+    // A link can carry the trip (/visas?to=JP&from=CN, or after a # on our own pages: one address for a search engine). Else most Chinese-language visitors hold a Chinese passport, and
     // an English browser names its country: the search opens on that passport, and one tap changes it. The example the
     // page was published with stays as it is until a trip is chosen, so nothing moves while the answers load.
-    const q = new URLSearchParams(location.search), up = s => String(s || "").toUpperCase();
+    const q = new URLSearchParams(/(^#|&)to=/.test(location.hash) ? location.hash.slice(1) : location.search), up = s => String(s || "").toUpperCase();
     const has = (sel, code) => !!code && [...cards[0].querySelector(sel).options].some(o => o.value === code);
     const guess = zhNow() ? "CN" : up((navigator.language || "").split("-")[1]);
     // the passport chosen on an earlier visit comes before the browser's guess (one tap less for a returning traveller)

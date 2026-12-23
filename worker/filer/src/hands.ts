@@ -2,7 +2,7 @@
 // scroll it to the line, walk a calendar that won't take typing, type key by key where a page only hears keys, and answer
 // the page's own "Are you sure?". Nothing here decides a value: each is given the approved one and picks exactly that, or
 // says it couldn't (test/hands.test.ts).
-import type { Frame, Locator, Page } from "playwright-core";
+import type { ElementHandle, Frame, JSHandle, Locator, Page } from "playwright-core";
 import { dateOf, type Ymd } from "./derive.ts";
 
 const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -15,15 +15,99 @@ async function docOf(loc: Locator): Promise<Page | Frame> {
   return (await h?.ownerFrame().catch(() => null)) ?? loc.page();
 }
 
+/** The caret in the box at this point of the window (parts of its width and height), as a click there would put it. Only a
+ *  box: a button, a link or a tick there is left alone. */
+export async function focusAt(page: Page, x: number, y: number): Promise<boolean> {
+  if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return false;
+  return await page.evaluate(([fx, fy]) => {
+    let el = document.elementFromPoint(fx * innerWidth, fy * innerHeight);
+    while (el?.shadowRoot) { const in_ = el.shadowRoot.elementFromPoint(fx * innerWidth, fy * innerHeight); if (!in_ || in_ === el) break; el = in_; }
+    const named = el?.closest("label") as HTMLLabelElement | null;
+    const box = (named?.control ?? el?.closest("input, select, textarea, [contenteditable='true']")) as HTMLElement | null;
+    if (!box || /^(submit|button|image|reset|file|checkbox|radio|hidden)$/.test((box as HTMLInputElement).type ?? "")) return false;
+    box.focus({ preventScroll: true });
+    return true;
+  }, [x, y] as const).catch(() => false);
+}
+
+/** Where a control is in the window, for her cursor in the live view: its left third, as a person's pointer would sit. */
+export async function whereOn(page: Page, loc: Locator): Promise<{ x: number; y: number } | null> {
+  const box = await loc.boundingBox({ timeout: 500 }).catch(() => null), v = page.viewportSize() ?? { width: 1280, height: 900 };
+  if (!box) return null;
+  const x = (box.x + Math.min(box.width / 2, 40)) / v.width, y = (box.y + box.height * 0.6) / v.height;
+  return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
+}
+
+/** Until the page has finished answering what was just done: nothing on it changed for a moment, or time's up. A page that
+ *  does nothing costs that moment, not a fixed wait. */
+export async function quiet(at: Page | Frame, still = 90, most = 900): Promise<void> {
+  await at.evaluate(([s, m]) => new Promise<void>((done) => {
+    let t = setTimeout(end, s); const cap = setTimeout(end, m);
+    const o = new MutationObserver(() => { clearTimeout(t); t = setTimeout(end, s); });
+    o.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "style", "class", "disabled", "aria-hidden", "aria-expanded"] });
+    function end() { o.disconnect(); clearTimeout(t); clearTimeout(cap); done(); }
+  }), [still, most] as const).catch(() => undefined);
+}
+
+/** Something lying over a control: a notice about cookies is declined or closed (never accepted), and the press goes on;
+ *  anything else is said, with its words. Null when nothing is in the way. (The gym, 2026-12-23: a cookie bar over a
+ *  dropdown's list timed the press out, and the run ended as if the site had failed.) */
+export async function clearCover(loc: Locator): Promise<string | null> {
+  for (let i = 0; i < 2; i++) {
+    if (await loc.click({ trial: true, timeout: 1200 }).then(() => true, () => false)) return null;
+    // (evaluated through the element's own handle: in its frame, then, for a form in a frame, in the page around it)
+    const el = await loc.elementHandle({ timeout: 2000 }).catch(() => null);
+    if (!el) return null;
+    let h: JSHandle<Element | null> | null = await el.evaluateHandle((node) => {
+      const e = node as Element, r = e.getBoundingClientRect(), root = e.getRootNode() as Document | ShadowRoot;
+      const top = root.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, r.left + r.width / 2)), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2)));
+      if (!top || e.contains(top) || top.contains(e)) return null;
+      let bar: Element = top;
+      for (let x: Element | null = top; x && x !== document.body; x = x.parentElement) if (/fixed|sticky|absolute/.test(getComputedStyle(x).position)) bar = x;
+      return bar;
+    }).catch(() => null);
+    if (!h?.asElement() && (await el.ownerFrame().catch(() => null)) !== loc.page().mainFrame()) {
+      const box = await el.boundingBox().catch(() => null);
+      h = box ? await loc.page().mainFrame().evaluateHandle(([x, y]) => {
+        const top = document.elementFromPoint(x, y);
+        if (!top || top instanceof HTMLIFrameElement) return null;
+        let bar: Element | null = null;
+        for (let e: Element | null = top; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) bar = e;
+        return bar;
+      }, [box.x + box.width / 2, box.y + box.height / 2] as const).catch(() => null) : null;
+    }
+    const bar = h?.asElement() as ElementHandle<Element> | null | undefined;
+    if (!bar) return null;
+    const words = ((await bar.textContent().catch(() => "")) ?? "").replace(/\s+/g, " ").trim();
+    let shut = false;
+    if (/\bcookies?\b/i.test(words) && !(await bar.$("input:not([type=hidden]), select, textarea"))) {
+      const all = await bar.$$("button, [role=button], a"), said: string[] = [];
+      for (const b of all) said.push(((await b.textContent().catch(() => "")) || (await b.getAttribute("aria-label").catch(() => "")) || "").replace(/\s+/g, " ").trim());
+      const at = [/^(decline|reject|refuse|deny|no,? thanks|(use )?(only |strictly )?(necessary|essential|required)( cookies)?( only)?$)/i, /^(close|dismiss|hide|×|✕|x)$/i].map((re) => said.findIndex((x) => re.test(x))).find((n) => n >= 0);
+      if (at !== undefined) shut = await all[at].click({ timeout: 2000 }).then(() => true, () => false);
+    }
+    if (!shut) return `Something on the page is lying over that: "${words.slice(0, 160)}". Close it first, then try again; decline cookies rather than accept them.`;
+    await sleep(120);
+  }
+  return null;
+}
+
 /** The shown list's option whose words are exactly the value, pressed. False when none is (or nothing opened). */
 export async function pickOption(at: Page | Frame, value: string, waitMs = 4000): Promise<boolean> {
-  const want = norm(value), opts = at.locator(OPTION);
+  const want = norm(value), opts = at.locator(OPTION), until = Date.now() + waitMs;
   await opts.first().waitFor({ state: "visible", timeout: waitMs }).catch(() => undefined);
-  const texts = (await opts.allTextContents().catch(() => [] as string[])).slice(0, 1000);
+  let texts = (await opts.allTextContents().catch(() => [] as string[])).slice(0, 1000);
+  // another list still open, or this one still filling: looked at until its lines stop changing
+  for (let same = 0; same < 5 && Date.now() < until && waitMs > 500 && !texts.some((t) => norm(t) === want);) {
+    await sleep(150);
+    const now = (await opts.allTextContents().catch(() => [] as string[])).slice(0, 1000);
+    same = now.length === texts.length && now.every((t, i) => t === texts[i]) ? same + 1 : 0;
+    texts = now;
+  }
   for (let i = 0; i < texts.length; i++) {
     if (norm(texts[i]) !== want) continue;
     const o = opts.nth(i);
-    if (await o.isVisible().catch(() => false)) { await o.click({ timeout: 5000 }); return true; }
+    if (await o.isVisible().catch(() => false)) { await clearCover(o); if (await o.click({ timeout: 5000 }).then(() => true, () => false)) return true; }
   }
   return false;
 }
@@ -33,6 +117,8 @@ export async function pickOption(at: Page | Frame, value: string, waitMs = 4000)
 export async function chooseDrawn(loc: Locator, value: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const at = await docOf(loc);
   const none = { ok: false as const, error: `That dropdown has no choice that is exactly "${value}". Call need_person with the choices it shows.` };
+  const over = await clearCover(loc);
+  if (over) return { ok: false, error: over };
   await loc.click({ timeout: 10_000 });
   let done = await pickOption(at, value);
   if (!done) {
@@ -134,6 +220,8 @@ export async function during(page: Page, kind: Pressing["kind"], press: () => Pr
 
 const SENDS = /\b(submit|file|filing|send|sign|certif\w*|book|schedule)\b/i;
 const NEVER = /\b(pay|payment|paid|charge\w*|purchase|buy|fee|cost|delete|remove|erase|cancel|withdraw|void|discard|lose|lost|leave|log ?out|sign ?out|perjury|swear|oath|declare|attest|agree|consent|authori[sz]e|terms)\b|[$€£¥]\s?\d/i;
+/** Words on something she never presses by its position on a picture (sight.ts): it sends, pays, deletes or agrees. */
+export const wontPress = (words: string) => SENDS.test(words) || NEVER.test(words);
 const ASKS = /\b(continue|proceed|next|sure|save|correct|ready|submit|send|file|ok)\b/i;
 /** Whether "Are you sure?" gets a yes. Only a plain question about the very press she made: moving on gets one unless it
  *  would send anything, and Submit gets one because its page was already checked. Money, deleting, leaving, agreeing and
