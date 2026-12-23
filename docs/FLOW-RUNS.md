@@ -411,7 +411,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   visa, a visitor's permit on arrival" is no longer claimed (the entry says what the department's home page says;
   a lesson). Named as moved, with their open work: Maryland's Articles of Organization (the form is at a new address
   and its fee line reads differently) and China's Trademark Law on gov.cn. The site's read dates follow the re-read.
-  The log had no line since Dec 17: the runs between did not finish.
+  The log had no line since Dec 17: the runs between did not finish. This run's own mistake: its new check asked
+  for a built folder and CI's fresh checkout failed `test:agent` on 0a70fd7; fixed in the next commit, with its lesson.
 - 2026-12-17, the fixing task (00:48 UTC): a site going into maintenance was read as 31 moved pages, and the reader
   now looks again before it says so; nothing in the walk stopped. No watch or walk issue open; CI was green on main
   at the start (8f3cc78fe, the newest run). The sweep and its coverage check held before and after the change (484

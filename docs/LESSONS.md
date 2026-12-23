@@ -14384,3 +14384,12 @@ government's own address can come back as anything.
 Rule: the run that names a page as moved also takes its address out of every link a person can follow (the agency's
 home page or its portal stands in), and the claim is cut to what a page read that day says. When the page is found
 again, both come back with its sentence.
+
+## 2026-12-23: a new check passed on a built tree and failed on CI's fresh checkout
+What was wrong: the check added with scripts/beside-app.mjs asked that the list hold `i18n`, the catalog folder under
+site/. That folder is built, never committed. Here it had been built by an earlier step, and scripts/push.sh builds
+it too before CI's suites, so 71 of 71 passed; CI runs `npm run test:agent` before anything is built, and main was
+red for one commit (0a70fd7). Nothing deployed from it but the filer, which that commit did not change.
+Why: a check about files was written against the tree it was run on, not against what the repository holds.
+Rule: a check that names a file under site/ asks `git ls-files` first: a built file is asked for only where it
+exists. A new check in a CI suite is run once on a fresh clone before the push.
