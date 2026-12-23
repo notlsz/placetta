@@ -14714,3 +14714,16 @@ Rule: the build names every picture by its bytes (`?v=`, `scripts/fast-site.mjs`
 sheet names one: src, srcset, preload, poster, a style. A picture changed in place is then a new address for everybody at
 once. One named only by a script (`site/landing.js`, the app) still gets a new file name. A lesson marked "neither" is asked
 once more whether the build could make the mistake impossible, not only whether a test could see it.
+## 2026-12-23 (evening): the walk gave Settings 220 ms to open a row, on a machine that took up to 250
+What happened: `npm run test:qa:sample` reported "a sweep down Settings opened 0 categories on the way" three times in
+two days (once in each of two fixing runs, English at 1280, and it is the likely "1 step" of the nightly walk of
+December 19). Each time the step passed when walked again, and two runs logged it as "did not recur".
+Why: the row the pointer rests on opens 70 ms and a frame after the pointer stops, then React draws it. The walk moved
+the pointer, waited a fixed 220 ms and read the page. Measured on fresh loads of Settings with three busy loops beside
+the browser on two CPUs: the row opened 110 to 250 ms after the last move reached the page, and always the right row,
+once. With four browsers at once the walk read the page before the row had opened. The product was right; the wait
+measured the machine.
+Rule: a step that waits for the page to do something waits for that thing, with a ceiling, and only then gives the
+fixed beat that would show anything extra. A fixed wait is for proving nothing more happens, never for proving
+something did. A finding that "did not recur" is not closed: the second time it is seen, it is reproduced under load
+with the page's own event times before anything else is written about it.

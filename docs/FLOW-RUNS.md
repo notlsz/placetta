@@ -82,6 +82,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
   the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
   nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
+  Again on 2026-12-23 (17:32 UTC probe, 3 of 4, issue #288): "tx-foreign-llc" (Texas Form 304, a 0.7 MB PDF, not
+  one of the large ones) "still going after 9 minutes". The function's log for 17:33 to 17:43 UTC: two instances of
+  agent-run shut down with "CPU Time exceeded", the second 27 seconds after it started and 19 seconds after it took
+  the run up. So the room is short on an ordinary form too. The decision is under "Waiting on the founder".
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
@@ -356,6 +360,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
   variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
   then the worker runs whatever commit Render last built.
+- A run killed for CPU, on production (Open work, first item, part two; issues #263 and #288): the probe's follow-up
+  run has stopped this way on Washington's, Las Vegas's and now Texas's form (December 14, 16 and 23), and a
+  customer's would too: about 25 minutes of "working", then "The agent stopped responding." The fix moves where
+  the server fills a form, and only production's own runtime can measure it, so the fixing task has held it back
+  since December 16 instead of shipping it unmeasured. Say "ship the fill split" (here or in the task's prompt) and
+  the next run builds it, pushes it when every suite passes, and reads the function's log on the probe after.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -392,6 +402,22 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
+  production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
+  and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the
+  heartbeat and the sentinel 5.1 h, the log export 4.9 h); the watch's two checks were run here. "Nightly flow walk
+  failing" (#281) is still open from the 15:42 UTC walk, fixed by the last two runs; CI passed on b232a978 and was
+  running on b22765f9. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38; `test:qa:sample` 1
+  finding over 17 flows and 1,676 screens, "a sweep down Settings opened 0 categories" (English, 1280), the third
+  sighting in two days. Reproduced this time: on fresh loads with three busy loops beside the browser the right row
+  opened, once, 110 to 250 ms after the pointer stopped, and the step read the page at a fixed 220 ms. The step now
+  waits for the row itself, up to 1.5 s, then 220 ms for anything else (four loaded walks, 0 findings; a lesson with
+  its row). "Production probe failing" (#288, 17:32 UTC, 3 of 4): Texas's Form 304 "still going after 9 minutes";
+  the function's log shows two instances of agent-run shut down with "CPU Time exceeded", the cause found on
+  December 16, now on an ordinary 0.7 MB form. Not fixed: the fix moves where production fills a form and can only
+  be measured there (Open work, first item; the decision is now under "Waiting on the founder"). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: the sources already carry today's
+  date. Not widened: today's widening was done.
 - 2026-12-23, the fixing task (16:48 UTC): Home in Iceland and South Korea said when the shop would open, from steps
   nobody had read; it says no date now. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage
   check held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself,
