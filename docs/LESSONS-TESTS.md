@@ -775,3 +775,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-23: the sign-in form came with the whole product | Suite | `npm run test:startup` "sign-in loads … KB of code", "nothing of the filing engine, the workspace or the legal texts comes with it", "every component's stylesheet is named" |
 | 2026-12-23: rebuilding the legal pages dropped a disclosure | Neither | read in the diff after `npm run legal`: a hand edit on site/ has no source to be compared with |
 | 2026-12-23: three doors past the paywall, and two ways into someone else's account | Suite | `npm run test:paid` (every paid function asks first), `npm run test:signin` (all three sign-ins to the paywall, and someone else's email) |
+| 2026-12-23: made-up forms found in a minute what hand-written ones hadn't | Suite | `worker/filer/test/gym.test.ts` (in the worker's `npm test`): 16 made-up forms and every pinned seed, filed exactly |

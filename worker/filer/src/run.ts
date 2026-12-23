@@ -20,8 +20,9 @@ import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type 
 import type { CallCost } from "./llm.ts";
 import { assertOnly, capture, expiresAt, restore, SIGN_IN_FAILED } from "./session.ts";
 import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion, CHANNEL_DAYS, isChoice, midRunAction } from "../../../supabase/functions/file/captcha.ts";
-import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick } from "./page.ts";
-import { chooseDrawn, during, pickDay, pickOption, wontPress } from "./hands.ts";
+import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick, puzzleBox } from "./page.ts";
+import { chooseDrawn, clearCover, during, pickDay, pickOption, quiet, wontPress } from "./hands.ts";
+import type { Signer } from "./signed.ts";
 import { spotOf, type Spot } from "./spot.ts";
 import { around, canvasShare, needsEyes, onCanvas, picture, type Picture, showsPrivate, spotRefusal } from "./sight.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
@@ -115,6 +116,8 @@ export type Config = {
    *  refuse a cloud server's address). */
   open(host?: string, o?: { unrecorded?: boolean }): Promise<Session>;
   /** The worker's own live browser for hand-backs on a session with no hosted view (live.ts). */
+  /** signs what she asks the agency's own hosts for, when the worker holds a key (signed.ts) */
+  signer?: Signer | null;
   live?: LiveViews;
   portalOf(official: string): string | null;          // the server-side destination host
   routeOf?(official: string): Route | null;           // from the same destination
@@ -449,7 +452,7 @@ export class Worker {
       // the sandbox (sandbox.ts): navigation only to the run's hosts, no file: or other schemes, no downloads, dialogs
       // dismissed, popups closed; each refusal goes in the filing's log
       const blocked: Blocked[] = [];
-      if (!resumed) await harden(page, hosts, (b) => { blocked.push(b); });
+      if (!resumed) await harden(page, hosts, (b) => { blocked.push(b); }, this.c.signer);
       const login = await store.login(f, host, route?.tenant);
       // No saved login on a site that needs one: Odelia makes the business's own account first, when she may
       // (makeAccount); a person's own identity, or a site nobody has checked, never gets one.
@@ -765,13 +768,17 @@ export class Worker {
           ctx.account ? `已填写新账户的${a.login === "username" ? "邮箱" : "密码"}` : `已填写保存的${a.login === "username" ? "用户名" : "密码"}`, "quiet"));
         return { ok: true };
       }
-      const value = valueOverride ?? "";
+      let value = valueOverride ?? "";
       // Making the business's account: its email is only ever the business's inbox (fill_login), and every other value
       // comes from the business's profile among the approved values.
       if (ctx.account && control && emailControl(control)) {
         ctx.f = await this.c.store.step(ctx.f, log("Refused to type an email other than the business's inbox into the new account", "拒绝在新账户中填写企业收件箱以外的邮箱", "refused"));
         return { ok: false, error: "Refused: the account's email and user name are typed with fill_login username." };
       }
+      // the browser's own date box holds yyyy-mm-dd only, and throws on anything else, which ended the run as if the site had
+      // failed (the gym, 2026-12-23): the approved day is written the way that box takes it
+      const picker = control?.type === "date" && !control.drawn ? dateOf(value) : null;
+      if (picker && !ctx.account && fieldFor(value, p, { ...control!, type: "text" }, st.controls, st.url)) value = `${picker.y}-${String(picker.m).padStart(2, "0")}-${String(picker.d).padStart(2, "0")}`;
       const from = ctx.account ? profileValue(value, p) : fieldFor(value, p, control, st.controls, st.url);
       // already set to this value: nothing typed, nothing logged, and the model is told so (drive)
       if (from && control && control.value === value) return { ok: true, same: from.label };
@@ -801,6 +808,7 @@ export class Worker {
       try { await loc.fill(value, { timeout: 10_000 }); }
       catch (e) {
         const why = await loc.isEditable({ timeout: 2000 }).then((ed) => (ed ? "it didn't respond" : "it's disabled or read-only right now"), () => "it isn't visible right now");
+        if (/Malformed value/.test(e instanceof Error ? e.message : String(e))) return { ok: false, error: "That box didn't take the value in this form. Look at its type and hint." };
         if (!/Timeout \d+ms exceeded/.test(e instanceof Error ? e.message : String(e))) throw e;
         return { ok: false, error: `That field didn't take typing: ${why}. Choose the other answers on this page first (a type or country can unlock it), then fill it again; if it stays locked, call need_person.` };
       }
@@ -873,6 +881,7 @@ export class Worker {
         return { ok: true };
       }
       if (control && typeof control.checked === "boolean" && control.checked === a.on) return { ok: true, same: control.label || control.name || a.selector };
+      if (await loc.isVisible().catch(() => false)) { const over = await clearCover(loc); if (over && /cookies/.test(over)) return { ok: false, error: over }; }
       await tick(loc, a.on);
       rec(a);
       return { ok: true };
@@ -907,6 +916,8 @@ export class Worker {
       for (let i = 0; i < 12 && await loc.isDisabled({ timeout: 1000 }).catch(() => false); i++) await sleep(250);
       if (await loc.isDisabled({ timeout: 1000 }).catch(() => false)) return { ok: false, error: `"${text.slice(0, 60)}" is greyed out: the page still wants something first. Look for a required box that's empty or a choice not made.` };
     }
+    const over = await clearCover(loc);
+    if (over) return { ok: false, error: over };
     // where it is on the page, read before the press (the page may be another one after it)
     const pressed = await this.spot(ctx, loc);
     let nav = !!text && !ctx.f.submit_clicked_at && navOn(ctx.pb?.playbook, st, text);
@@ -972,19 +983,29 @@ export class Worker {
     return { ok: true };
   }
 
+  /** The questions on the page now that weren't there when the model read it, as a sentence, or "". */
+  private async appeared(ctx: Ctx, st: PageState): Promise<string> {
+    await quiet(ctx.page);
+    const now = await pageState(ctx.page).catch(() => null);
+    if (!now || urlKey(now.url) !== urlKey(st.url) || headingOf(now) !== headingOf(st)) return "";
+    const was = new Set(st.controls.map((c) => c.selector));
+    const fresh = now.controls.filter((c) => !was.has(c.selector) && !c.off && !c.value);
+    return fresh.length ? `new questions appeared: ${fresh.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.` : "";
+  }
+
   /** Why fill_page's `then` isn't pressed, or null when it may be. The page is read again after the boxes are filled: a
    *  question that only appeared because of an answer, or a required box still empty, is hers to look at first. Anything
    *  that sends is never part of a batch (the irreversible step stands alone: arXiv 2612.00870's gate). */
   private async holdThen(ctx: Ctx, st: PageState, then: string, filled: string[]): Promise<string | null> {
     if (ctx.account || ctx.card || urlKey(ctx.page.url()) !== urlKey(st.url)) return "the page needs another look before going on.";
+    await quiet(ctx.page);
     const now = await pageState(ctx.page).catch(() => null);
     if (!now || headingOf(now) !== headingOf(st)) return "the page changed.";
     const to = now.buttons.find((b) => b.selector === then && !b.off) ?? now.links.find((l) => l.selector === then);
     if (!to) return `${then} isn't a button that can be pressed on this page.`;
     if (isFinal(to.text) || finalOn(ctx.pb?.playbook, now, to.text) || wontPress(to.text)) return `"${to.text.slice(0, 60)}" sends or agrees to something: press it as its own step.`;
-    const was = new Set(st.controls.map((c) => c.selector));
-    const fresh = now.controls.filter((c) => !was.has(c.selector) && !c.off);
-    if (fresh.length) return `new questions appeared: ${fresh.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.`;
+    const more = await this.appeared(ctx, st);
+    if (more) return more;
     const groups = new Set(now.controls.filter((c) => c.checked).map((c) => c.name));
     const empty = now.controls.filter((c) => c.required && !c.off && !c.value && !filled.includes(c.selector) && (c.checked === undefined || (!c.checked && !(c.type === "radio" && groups.has(c.name)))));
     return empty.length ? `still required and empty: ${empty.slice(0, 5).map((c) => c.label || c.selector).join("; ")}.` : null;
@@ -1201,7 +1222,7 @@ export class Worker {
     ctx.staffChecks = (ctx.staffChecks ?? 0) + 1;
     const span = this.c.staffHoldMs ?? STAFF_MS;
     const t0 = Date.now(), until = new Date(t0 + span).toISOString();
-    const view = live.open(ctx.page as unknown as LivePage, span, staffGuard(ctx.page));
+    const view = live.open(ctx.page as unknown as LivePage, span, staffGuard(ctx.page), undefined, () => puzzleBox(ctx.page));
     if (!view) return null;
     const at = await this.pageKey(ctx);
     let check: HumanCheck | null = null;
@@ -1256,7 +1277,7 @@ export class Worker {
     const until = new Date(Date.now() + this.c.holdMs).toISOString();
     // A session with no hosted view (local Chromium) gets the worker's own live browser for this hand-back (live.ts).
     // its first line is what this hand-back asks (an identity check says what to do and why it's the owner's)
-    const own = !ctx.session.liveUrl ? this.c.live?.open(ctx.page as unknown as Parameters<LiveViews["open"]>[0], this.c.holdMs, undefined, message0.en) ?? null : null;
+    const own = !ctx.session.liveUrl ? this.c.live?.open(ctx.page as unknown as Parameters<LiveViews["open"]>[0], this.c.holdMs, undefined, message0.en, reason === "captcha" ? () => puzzleBox(ctx.page) : undefined) ?? null : null;
     const liveUrl = ctx.session.liveUrl ?? own?.url ?? null;
     const at = await this.pageKey(ctx);
     let parked = false;
@@ -1577,6 +1598,7 @@ export class Worker {
     let last = "", repeats = 0;
     // her eyes (sight.ts): a picture only where the page's structure is blind; failed and asked are the last step's
     let failed = false, asked = false;
+    const lookedAgain = new Set<string>();
     for (let i = 0; i < this.c.maxSteps; i++) {
       if (Date.now() - ctx.t0 > this.c.maxMs) break;
       if (ctx.f.status === "canceled") return { ...STOPPED, trace: ctx.trace };
@@ -1698,7 +1720,12 @@ export class Worker {
         case "fill_card": r = CARD_PARTS.includes(x.which as CardPart) ? await this.exec(ctx, { action: "fill", selector: x.selector, card: x.which as CardPart }) : { ok: false, error: "Unknown card line." }; break;
         case "select": r = await this.exec(ctx, { action: "select", selector: x.selector, option: String(x.option) }); break;
         case "check": r = await this.exec(ctx, { action: "check", selector: x.selector, on: !!x.on }); break;
-        case "click": r = await this.exec(ctx, { action: "click", selector: x.selector }); break;
+        case "click": {
+          // she looks before she goes on: a question that appeared after she read this page is hers to answer first
+          const more = lookedAgain.has(headingOf(st) + st.url) ? "" : await this.appeared(ctx, st);
+          if (more) { lookedAgain.add(headingOf(st) + st.url); r = { ok: false, error: `Not pressed yet: ${more} Answer what the approved values answer, then go on.` }; break; }
+          r = await this.exec(ctx, { action: "click", selector: x.selector }); break;
+        }
         case "upload": r = await this.exec(ctx, { action: "upload", selector: x.selector, attachment: String(x.attachment) }); break;
         case "answer_no": r = await this.answerNo(ctx, st, String(x.selector ?? ""), String(x.question ?? "")); break;
         case "look": asked = !!this.c.model.sees; r = asked ? { ok: true } : { ok: false, error: "No picture can be taken here." }; break;

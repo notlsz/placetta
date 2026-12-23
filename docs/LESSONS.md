@@ -14473,3 +14473,15 @@ Also: a phone account has no email, and the team list's null stopped the whole w
 than a 375px phone (an input's own width).
 Rule: a function that costs money asks _shared/paid.ts or the AI gate first, a check that fails refuses, and a sign-in
 provider joins an existing account only when it proves the email (public.provider_link_guard).
+## 2026-12-23: made-up forms found in a minute what hand-written ones hadn't
+What was wrong: on 80 agency forms drawn from random numbers (worker/filer/test/gym.test.ts), the filer filed 34. The
+causes were hers, not the forms': an approved ZIP code refused in "ZIP code" because five digits read as a bare number; a
+browser's own date box ending the run as if the site had failed; "Yes" and "No" shown without the question they answer; a
+section's heading, or the neighbour's words, taken as a box's name; the business's name typed into a box no person can
+see; a cookie bar over a list ending the run; Continue pressed before a question that had just appeared was read. The
+review check stopped every one of these before sending except the unseen box, which reached the test agency 4 times.
+Why: hands.test.ts holds the pages someone thought of, each with one difficulty. Real forms mix them.
+Rule: a change to how she reads or works a page runs a long session of the gym (GYM=150 with a GYM_SEED never used
+before), not only the 16 forms in `npm test`. A form she fails is a defect in her or in the gym, found and fixed, and its
+seed is pinned. A box a person can't see is never filled.
+
