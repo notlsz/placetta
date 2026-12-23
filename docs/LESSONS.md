@@ -14690,3 +14690,15 @@ The same day, a second place: the fix above stopped the date on the screens (`wo
 at sign-up still carried it (`projectedOpen`, src/plan/preview.ts, asking "does some step not abstain?"), from where
 the store, Odelia's own context, her quote and the report read it: she could still have said January 29. It is empty
 at its source now. Rule, added: fix a value where it is made, then where it is shown; grep every reader of the field.
+
+## 2026-12-23: four in ten of the researcher's looks opened no page, and the run said only "unreadable"
+What was wrong: of 24 dry looks at big countries (France, Germany, Japan, Colombia and six more among them), ten read no page
+at all. Each had paid 3.4 cents for a search first. The search named eight addresses, often three from one site; that site
+refused or asked for a person, and the look was over, though the same search had been shown other offices' pages. The run
+kept one word, "unreadable", so nothing said which door had been shut.
+Why: the first pages were listed for the small countries a person had read by hand, and the big ones had none. Failure was
+counted and never described.
+Rule: a job that finds nothing writes down what it tried and what each place answered (`world_runs.note`). What has been paid
+for is used up before the job gives in: every official page a search was shown, not only the ones a model chose to name. An
+office that is known and opens goes on the list first (`starts.json`, 210 countries, each page opened before it was listed),
+because reading it costs half a cent and searching for it costs four.

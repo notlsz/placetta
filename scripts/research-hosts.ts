@@ -13,16 +13,24 @@ import { governmentName } from "../supabase/functions/_shared/web/open";
 
 const FILE = "supabase/functions/research/hosts.json";
 /** Opened on 2026-12-23, each named by its own title. Left out: a free zone's site (its rules are one zone's), a region's,
- *  a private guide's, and every site that didn't open that day. */
+ *  a private guide's, and every site that didn't open that day. With the offices that take an employer's contributions and
+ *  a business's tax, and the places a country publishes its laws. */
 const HAND: Record<string, string> = {
-  AL: "e-albania.al", AM: "e-register.am", AT: "wko.at", BE: "belgium.be", BG: "registryagency.bg mfa.bg", BH: "sijilat.bh", CA: "alberta.ca canada.ca ontario.ca quebec.ca", CH: "ahv-iv.ch easygov.swiss",
-  CL: "registrodeempresasysociedades.cl serviciomigraciones.cl sii.cl", CO: "rues.org.co", CR: "rnpdigital.com", CZ: "financnisprava.cz justice.cz mzv.cz svscr.cz",
-  DE: "arbeitsagentur.de bmas.de elster.de existenzgruendungsportal.de ihk.de zoll.de", DK: "virk.dk erhvervsstyrelsen.dk foedevarestyrelsen.dk skat.dk", EE: "eesti.ee emta.ee politsei.ee rik.ee",
-  ES: "paeelectronico.es rmc.es", FI: "prh.fi ruokavirasto.fi suomi.fi vero.fi ytj.fi", FR: "inpi.fr net-entreprises.fr service-public.fr welcometofrance.com", GE: "rs.ge", GR: "businessportal.gr", HR: "fina.hr hok.hr",
-  IE: "fsai.ie localenterprise.ie revenue.ie", IS: "island.is mast.is utl.is", IT: "camcom.it esteri.it inps.it registroimprese.it", KR: "investkorea.org", KZ: "egov.kz", LI: "llv.li", LT: "vmi.lt", LU: "guichet.public.lu lbr.lu",
-  MA: "directinfo.ma ompic.ma", MT: "mbr.mt", MU: "edbmauritius.org govmu.org", MY: "ssm.com.my", NL: "belastingdienst.nl ind.nl kvk.nl nvwa.nl rijksoverheid.nl rvo.nl uwv.nl",
-  NO: "altinn.no brreg.no mattilsynet.no nav.no skatteetaten.no udi.no", PT: "seg-social.pt", RO: "anaf.ro onrc.ro", SE: "livsmedelsverket.se migrationsverket.se skatteverket.se verksamt.se", SI: "ajpes.si",
-  SK: "minv.sk orsr.sk slovensko.sk svps.sk", TN: "registre-entreprises.tn", ZA: "cipc.co.za",
+  AL: "e-albania.al", AM: "arlis.am e-register.am src.am", AT: "oegk.at wko.at", BE: "belgium.be fasfc.be fgov.be ibz.be inasti.be onss.be rsz.be", BG: "mfa.bg nssi.bg parliament.bg registryagency.bg",
+  BH: "sijilat.bh", BW: "burs.org.bw", CA: "alberta.ca canada.ca ontario.ca quebec.ca", CH: "ahv-iv.ch ch.ch easygov.swiss", CL: "minsal.cl registrodeempresasysociedades.cl serviciomigraciones.cl sii.cl",
+  CM: "impots.cm", CO: "rues.org.co", CR: "rnpdigital.com", CZ: "cssz.cz financnisprava.cz justice.cz mpsv.cz mzv.cz svscr.cz",
+  DE: "arbeitsagentur.de bafa.de bfarm.de bmas.de bund.de bundesjustizamt.de bundesregierung.de bzst.de deutsche-rentenversicherung.de elster.de existenzgruendungsportal.de ihk.de zoll.de",
+  DK: "virk.dk erhvervsstyrelsen.dk foedevarestyrelsen.dk skat.dk", EE: "agri.ee eesti.ee emta.ee politsei.ee riigiteataja.ee rik.ee ti.ee",
+  ES: "agenciatributaria.es boe.es ipyme.org paeelectronico.es plataformapyme.es rmc.es sepe.es", FI: "etk.fi finlex.fi kela.fi prh.fi ruokavirasto.fi suomi.fi um.fi vero.fi ytj.fi",
+  FR: "inpi.fr net-entreprises.fr service-public.fr welcome.businessfrance.fr welcometofrance.com", GE: "rs.ge", GR: "businessportal.gr et.gr", GT: "igssgt.org", HR: "fina.hr hok.hr hzzo.hr mirovinsko.hr nn.hr",
+  IE: "fsai.ie irishstatutebook.ie localenterprise.ie revenue.ie", IS: "island.is mast.is utl.is", IT: "camcom.it esteri.it gazzettaufficiale.it inail.it inps.it normattiva.it registroimprese.it",
+  KE: "kenyalaw.org nssf.or.ke", KR: "investkorea.org klri.re.kr", KZ: "egov.kz zan.kz", LI: "llv.li", LS: "rsl.org.ls", LT: "migracija.lt vmi.lt", LU: "gouvernement.lu lbr.lu public.lu",
+  LV: "latvija.lv likumi.lv", MA: "directinfo.ma ompic.ma", MN: "legalinfo.mn", MT: "legislation.mt mbr.mt", MU: "edbmauritius.org govmu.org mra.mu", MW: "mra.mw", MY: "ssm.com.my", NA: "namra.org.na",
+  NL: "belastingdienst.nl ind.nl kvk.nl nvwa.nl rijksoverheid.nl rvo.nl uwv.nl", NO: "altinn.no arbeidstilsynet.no brreg.no mattilsynet.no nav.no skatteetaten.no udi.no", PL: "zus.pl",
+  PT: "iapmei.pt seg-social.pt", QA: "almeezan.qa", RO: "anaf.ro onrc.ro", RW: "rssb.rw", SA: "visitsaudi.com",
+  SE: "av.se forsakringskassan.se livsmedelsverket.se migrationsverket.se riksdagen.se skatteverket.se tillvaxtverket.se verksamt.se", SI: "ajpes.si",
+  SK: "minv.sk orsr.sk slov-lex.sk slovensko.sk socpoist.sk svps.sk", SN: "dgid.sn", SZ: "ers.org.sz", TN: "investintunisia.tn jibaya.tn registre-entreprises.tn", UY: "impo.com.uy", VN: "chinhphu.vn",
+  XK: "atk-ks.org", ZA: "cipc.co.za", ZM: "zra.org.zm", ZW: "zimra.co.zw",
 };
 /** In the libraries for one city's or one emirate's own forms, or an embassy of somebody else: not where a country speaks. */
 const ONE_PLACE = new Set(("invest.dubai.ae sedd.ae graz.at bruxelles.be montreal.ca toronto.ca vancouver.ca vch.ca bern.ch hra.dij.be.ch rsta.dij.be.ch stadt-zuerich.ch zh.ch ccb.org.co berlin.de frankfurt.de hamburg.de "
