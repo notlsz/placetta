@@ -351,6 +351,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The portal worker is not deployed from pushes (2026-12-23, issue #289): "Deploy filer" ended red on 1b27411db, the
+  first push since the job began checking that the worker runs the commit, with "RENDER_FILER_DEPLOY_HOOK isn't
+  set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
+  variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
+  then the worker runs whatever commit Render last built.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
