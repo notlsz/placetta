@@ -1,0 +1,2 @@
+import { writeFileSync } from "node:fs"; import { build } from "../site/js/packet.mjs"; import { SAMPLE } from "../site/js/sample.mjs"; import * as k from "./kit.mjs";
+const w = await k.sea(); console.log(w.s.text, w.rows.length); const r = await build(SAMPLE, k.ports, [w], k.files, k.lib, k.fonts, "2026-12-22"); writeFileSync(new URL("../tmp/sample.pdf", import.meta.url), r.bytes); console.log(r.pages, r.bytes.length);
