@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>We Hung the Moon: the real sky from your night, as a gift</title>
+<meta name="description" content="Type a date and a city. See the real moon that hung there that night, stand under every star around it, and give it tonight: as prints, and as a link that opens like a gift. From $15.">
+<meta name="theme-color" content="#15205C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="You remember the night. We kept the moon.">
+<meta property="og:description" content="Type a date. See the real moon from that night, then print it today.">
+<meta property="og:image" content="https://wehungthemoon.placetta.pages.dev/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://wehungthemoon.placetta.pages.dev/">
+<link rel="alternate" hreflang="en" href="https://wehungthemoon.placetta.pages.dev/"><link rel="alternate" hreflang="zh-Hans" href="https://wehungthemoon.placetta.pages.dev/zh">
+<link rel="icon" href="/icon.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="preload" href="/jost-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Product","name":"The real moon and sky from your night","description":"Print files of the Moon and the whole sky exactly as they stood on a date and over a city you choose, and a year of moons with your dates marked. Up to six nights on one print.","brand":{"@type":"Brand","name":"We Hung the Moon"},"image":["https://wehungthemoon.placetta.pages.dev/p/trio-sky.webp","https://wehungthemoon.placetta.pages.dev/p/born.webp","https://wehungthemoon.placetta.pages.dev/p/mom.webp","https://wehungthemoon.placetta.pages.dev/p/far.webp"],"offers":{"@type":"AggregateOffer","lowPrice":"15.00","highPrice":"25.00","offerCount":4,"priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://wehungthemoon.placetta.pages.dev/"}}</script>
+</head>
+<body data-view="start">
+<header class="top"><a class="mark" href="/" aria-label="We Hung the Moon, home">We Hung the M<span class="oo" aria-hidden="true"><canvas width="64" height="64"></canvas><canvas width="64" height="64"></canvas></span>n</a><a class="toplink" href="/match">Moon match</a><a class="toplink more" href="/star-map">Star map</a><a class="toplink more" href="/2027">2027 moons</a><a class="toplink more" href="/tonight">Tonight’s sky</a></header>
+
+<main>
+<section class="hero" id="start">
+  <div class="heroMoon"><canvas id="heroMoon" width="16" height="16" role="img" aria-label="The Moon as it looks tonight"></canvas></div>
+  <div class="heroText">
+    <h1>You remember the night.<br>We kept the moon.</h1>
+    <p class="lead">Type a date and the real moon from that night comes up. Give it tonight, from $15.</p>
+    <form id="ask" class="ask" novalidate>
+      <div class="when" data-when></div>
+      <div class="where" data-where></div>
+      <button class="btn light" type="submit">Show me that moon</button>
+      <p class="err" role="alert" hidden></p>
+      <p class="soon" data-soon></p>
+    </form>
+  </div>
+  <p class="cap" id="tonight"></p>
+</section>
+
+<section class="hero match" id="match" hidden>
+  <div class="heroMoon"><canvas id="mPair" width="16" height="16" role="img" aria-label="Two moons, one from each birthday"></canvas></div>
+  <div class="heroText">
+    <h2 id="mTitle">Do your moons match?</h2>
+    <p class="lead" id="mLead">Take the moon from each birthday and lay one over the other. Some pairs make a whole one.</p>
+    <form class="ask" id="mForm" novalidate>
+      <fieldset><legend>Your birthday</legend><div class="when" data-a></div></fieldset>
+      <fieldset><legend>Theirs</legend><div class="when" data-b></div></fieldset>
+      <button class="btn light" type="submit">Put them together</button>
+      <p class="err" role="alert" hidden></p>
+    </form>
+    <div class="ask" id="mDone" hidden>
+      <button class="btn light" id="mSave" type="button">Share the picture</button>
+      <button class="btn glass" id="mPrint" type="button">Put both on a print, $15</button>
+      <button class="txt" id="mAgain" type="button">Try another pair</button>
+    </div>
+  </div>
+</section>
+
+<section class="qa" id="matchHow" hidden>
+  <h2>How it works</h2>
+  <details open><summary>What is a moon match?</summary><p>Every birthday has a moon: a thin crescent, a half, nearly full. Lay the two pictures over each other. If the lit parts fill the whole disc, people call it a match.</p></details>
+  <details><summary>Which phases make a full moon together?</summary><p>One has to be waxing, lit on the right, and the other waning, lit on the left, and their lit parts have to add up to a hundred percent or more. A 30% waxing crescent and a 70% waning gibbous do it. So does any moon with a full one.</p></details>
+  <details><summary>Does it mean anything?</summary><p>No. The Moon doesn’t know who you love. It’s a true picture of two real nights, and we think that’s enough.</p></details>
+  <details><summary>How do you work it out?</summary><p>We calculate the phase for 9 in the evening on each date, on your own phone. The birthdays never leave it. Both moons are drawn with north up so they can be compared. A print shows each one tilted the way it really hung over its city.</p></details>
+</section>
+
+<section class="maker" id="maker" hidden>
+  <div class="wallside"><div class="hung"><div class="frame"><canvas id="sheet" width="16" height="20" role="img"></canvas></div><div class="room" id="room" aria-hidden="true"></div></div>
+    <div class="views"><div class="seg" id="parts" role="radiogroup" aria-label="Which print to look at"></div><div class="two"><button class="btn white" id="closer" type="button">Look closer</button><button class="btn white" id="stand" type="button">Stand under it</button></div></div></div>
+  <div class="edit">
+    <div class="note" id="paidNote" hidden><p>You’ve paid, thank you. This browser doesn’t know which night was yours, so pick it again here. There’s nothing more to pay.</p></div>
+    <h2 id="mFact"></h2>
+    <p class="lead" id="mMore"></p>
+    <p class="get" id="mGet">You get print files and a gift link, ready the moment you pay. The frame comes from any shop.</p>
+    <div id="moons"></div>
+    <button class="btn plain" id="addMoon" type="button">Add another moon</button>
+    <label class="lab" for="title">What should it say?</label>
+    <input class="field" id="title" maxlength="80" autocomplete="off">
+    <div class="ideas" id="ideas"></div>
+    <div class="lab" id="skyLab">Color</div>
+    <div class="skies" id="skies" role="radiogroup" aria-labelledby="skyLab"></div>
+    <div class="buy">
+      <div class="offer" id="offer" role="radiogroup" aria-label="What to get"></div>
+      <button class="btn dark" id="buy" type="button"><span data-what></span><span data-cost></span></button>
+      <p class="err" id="buyErr" role="alert" hidden></p>
+      <button class="btn plain" id="peek" type="button">See how they’ll open it</button>
+      <p class="sure">Love it, or your money back within 30 days.</p>
+      <p class="fine"><span data-soon></span> Every print comes in all the standard frame sizes, from 8 × 10 to 24 × 36. You pay on Stripe, where our account is called Faramir.</p>
+      <button class="txt" id="share" type="button">Share this picture, free</button>
+    </div>
+  </div>
+</section>
+
+<section class="yours" id="yours" hidden>
+  <div class="wallside"><div class="frame"><canvas id="ySheet" width="16" height="20" role="img" aria-label="Your print"></canvas></div>
+    <div class="views"><div class="seg" id="yParts" role="radiogroup" aria-label="Which print to save"></div><button class="btn white" id="yStand" type="button" hidden>Stand under it</button></div></div>
+  <div class="edit">
+    <h2>It’s yours. Go hang the moon.</h2>
+    <p class="lead" id="yLead">Send it, print it, or do both.</p>
+    <div class="note" id="inApp" hidden><p>You’re inside an app’s own browser, which can’t save files well. Open this page in Safari or Chrome to save everything at once.</p><button class="btn plain" id="inAppCopy" type="button">Copy the link</button></div>
+    <div class="give" id="give">
+      <h3>Give it tonight</h3>
+      <p id="gWhat"></p>
+      <button class="btn dark wide" id="gSend" type="button">Send it as a gift</button>
+      <button class="btn plain" id="gSee" type="button">See how it opens</button>
+      <h3>Something to unwrap</h3>
+      <p>Print this card on plain paper and fold it twice, with the moon facing out. Their phone opens the gift from inside it.</p>
+      <button class="btn dark wide" id="gCard" type="button"><span>Print the card</span></button>
+      <p class="err" id="cErr" role="alert" hidden></p>
+    </div>
+    <h3 id="yFiles">Your prints</h3>
+    <p id="ySize">Pick the size of your frame, or take them all.</p>
+    <div class="files" id="files"></div>
+    <button class="btn dark wide" id="zip" type="button">Save everything</button>
+    <p class="err" id="yErr" role="alert" hidden></p>
+    <div class="give" id="more" hidden>
+      <h3>Add the rest of the night</h3>
+      <p>The other two prints, and a gift they can stand under.</p>
+      <button class="btn dark" id="moreBuy" type="button"><span>Add both</span><span>$10</span></button>
+    </div>
+    <h3>Print it today</h3>
+    <p>Save the 11 × 14 file, then upload it as a poster at a photo counter near you. <a href="https://photo.walgreens.com/store/poster-details" rel="noopener" target="_blank">Walgreens</a> offers same-day pickup, and CVS and Walmart print posters too. Ask for satin or matte.</p>
+    <h3>Change your mind</h3>
+    <label class="lab" for="yTitle">Words</label>
+    <input class="field" id="yTitle" maxlength="80" autocomplete="off">
+    <div class="lab" id="ySkyLab">Color</div>
+    <div class="skies" id="ySkies" role="radiogroup" aria-labelledby="ySkyLab"></div>
+    <p class="fine" id="yKeep">Keep this page’s link. It opens your prints any time, and it’s in your receipt too.</p>
+    <button class="btn plain" id="copy" type="button">Copy the link</button>
+    <a class="txt" id="again" href="/">Keep a night for someone else</a>
+  </div>
+</section>
+
+<section class="gift" id="gift" hidden>
+  <div class="stage"><canvas id="gSheet" role="img" aria-label="The moon from a night someone chose for you"></canvas><p class="run" aria-live="polite">Someone kept a moon for you.</p></div>
+  <button class="gBack" id="gBack" type="button" hidden>Back</button><div class="giftBar"><button class="btn" id="gOpen" type="button">Open it</button></div>
+</section>
+
+<section class="scene" id="scene"><a href="#maker" data-tpl="met"><img src="/p/wall.webp" width="1800" height="1200" alt="A wall in morning light with three framed prints of one night: its moon, its sky, and every moon of 2027"></a></section>
+
+<section class="wall three" id="three">
+  <h2>One night, three prints</h2>
+  <div class="hang trio" id="trio"></div>
+  <p class="lead">Take all three for $25, or any one for $15. They’re files, so they’re yours the moment you pay, in every standard frame size. If you don’t love them, you get your money back.</p>
+</section>
+
+<section class="panel night" id="tonightGift">
+  <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="A gift link opening: the years run back, the moon from November 26, 2017 comes up, and the view widens to the whole sky"></canvas><p class="run" aria-hidden="true"></p></div></div>
+  <div><h2>Text them a night they can stand under</h2><p class="lead">Send a link. The years run back and the moon comes up with your words under it. Then they lift their phone, and the real stars of that night are all around them.</p><div class="pair"><button class="btn" id="tryNow" type="button">Try it with tonight’s sky</button><a class="btn glass" href="#start">Pick your night</a></div></div>
+</section>
+
+<section class="wall" id="ideasWall">
+  <h2>For whoever you think hung the moon</h2>
+  <div class="hang" id="hang"></div>
+</section>
+
+<section class="panel dawn">
+  <a class="pic" href="#maker" data-tpl="mom"><img src="/p/mom.webp" width="720" height="900" alt="A pink print with three moons, one for each child, titled The nights you made me a mom" loading="lazy"></a>
+  <div><h2>Three kids, three moons</h2><p class="lead">Put every birth night on one sheet, up to six. It costs the same.</p><a class="btn ink" href="#maker" data-tpl="mom">Start with their birthdays</a></div>
+</section>
+
+<section class="panel sunset">
+  <div><h2>One of you is upside down</h2><p class="lead">From San Jose and from Sydney it’s the same moon, turned around. Put two cities on one print and each moon is drawn the way it really hung there.</p><a class="btn ink" href="#maker" data-tpl="far">Start with two cities</a></div>
+  <a class="pic" href="#maker" data-tpl="far"><img src="/p/far.webp" width="720" height="900" alt="An orange print with the same full moon seen from San Jose and from Sydney, one the other way up" loading="lazy"></a>
+</section>
+
+<section class="real">
+  <h2>NASA mapped it. We light it.</h2>
+  <img class="strip" src="/p/month.webp" width="1920" height="260" alt="Eight moons across December 2026, from a thin crescent to full and back" loading="lazy">
+  <p class="lead">Every crater comes from NASA’s Lunar Reconnaissance Orbiter. For your date we work out where the Sun stood, how far away the Moon was, and how it tilted over your city. We checked our numbers against NASA’s hourly table for 2026, and the lit part never differed by more than a hundredth of a percent. Around it stand 8,874 real stars, every one a person can see without a telescope, each in the spot it had that night.</p>
+</section>
+
+<section class="steps">
+  <h2>On the wall tonight</h2>
+  <ol>
+    <li><h3>Make it</h3><p>Your phone draws the files the moment you pay.</p></li>
+    <li><h3>Print it</h3><p>Send the file to a photo counter. In December 2026 Walgreens listed 11 × 14 posters at $12.99, with same-day pickup.</p></li>
+    <li><h3>Hang it</h3><p>It fits the frames every shop already sells.</p></li>
+  </ol>
+</section>
+
+<section class="qa" id="questions">
+  <h2>Questions</h2>
+  <details><summary>What do I get?</summary><p>For $25, the whole night: the moon, the sky and 2027 as prints, phone wallpapers, a gift link that opens onto the real stars, and a card to print and hand over. For $15, any one of the three prints, a gift link and the card. Every print comes as files, right away, for 8 × 10, 11 × 14, 12 × 18, 16 × 20, 20 × 30, 24 × 36, A4, A3 and A2 frames, with a PDF for your home printer. Nothing is mailed to you.</p></details>
+  <details><summary>Is it really the moon from that night?</summary><p>Yes. The phase, the tilt, the size and the wobble that shows a little more of one edge are all worked out for your date and city. We show the moment the moon stood highest that night. If it was only up in daylight, we show that.</p></details>
+  <details><summary>Are those the real stars?</summary><p>Yes. Every star you could see without a telescope stands where it stood over your city, with the planets that were up and the Milky Way behind them. We show ten in the evening, or the nearest dark hour when the moon was up. If you know the exact time, add it and we’ll use that. The one thing we change is size: the moon is drawn several times larger than life, so you can find it.</p></details>
+  <details><summary>How does holding the phone up work?</summary><p>Tap the button and lift your phone. The sky moves with it, the way a window would. You start out facing the moon wherever you are, and how high you have to look is real. Tonight’s page goes by your compass instead, so its moon sits about where the real one is. On a computer, drag instead.</p></details>
+  <details><summary>What if it was a new moon?</summary><p>Then your moon was dark, lit only by light bouncing off the Earth. We draw it that way. Those prints are quiet and rather beautiful.</p></details>
+  <details><summary>Can I change it after I buy?</summary><p>You can change the words and the sky as often as you like. The dates and cities stay as you bought them.</p></details>
+  <details><summary>What if they don’t love it?</summary><p>You see the whole print before you pay. If you still don’t love it, for any reason, write to <a href="mailto:support@placetta.com">support@placetta.com</a> within 30 days and we’ll give your money back.</p></details>
+  <details><summary>Do you keep my dates and names?</summary><p>We don’t run a customer database. Your print’s details are kept in your own link and with your payment at Stripe, and nowhere else.</p></details>
+</section>
+</main>
+
+<footer class="foot"><p>Moon maps: NASA’s Scientific Visualization Studio. NASA doesn’t endorse this shop. City list: GeoNames, CC BY 4.0. Stars: XHIP catalogue, prepared by <a href="/sky/LICENSE.txt">d3-celestial</a>, © Olaf Frohn.</p><p><a href="/tonight">Tonight’s sky</a> <a href="/star-map">Star map</a> <a href="/2027">2027 moon calendar</a> <a href="/match">Moon match</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/zh" lang="zh-Hans">中文</a></p></footer>
+<div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>Pick your night</span><span>from $15</span></a></div>
+<div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
+<dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="Your print"><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button">Save it</button><button class="btn plain" id="sLink" type="button">Copy the link</button><button class="txt" id="sClose" type="button">Close</button></dialog>
+<script>window.WHM={api:false,payLink:"https://buy.stripe.com/00wfZj5GW7S433Zbew0x203",nightLink:"https://buy.stripe.com/bJe00l2uKdcoawr5Uc0x204"}</script><script type="module" src="/app.js"></script>
+</body>
+</html>

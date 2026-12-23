@@ -1,0 +1,9 @@
+{
+  "name": "wehungthemoon",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build:cloudflare": "node -e \"process.exit(require('fs').existsSync('dist/_worker.js')?0:1)\"",
+    "build": "npm run build:cloudflare"
+  }
+}
