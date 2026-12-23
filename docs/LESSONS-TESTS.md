@@ -763,3 +763,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-21: a message of several lines lost its first letter to its round corner | Property | `npm run test:lessons` "a message of any number of lines: its corner never cuts its words" |
 | 2026-12-21: a Never on "the Queens store" didn't cover the store in Flushing | Suite | `npm run test:agent` "a Never on the Queens store covers the Flushing one, and no other" |
 | 2026-12-23: under Autopilot, the line check's warnings never held a filing | Suite | `npm run test:agent` "another legal name: it waits, saying where to answer", "an opening date already past: it waits", "the same form already approved for the business: it waits" |
+| 2026-12-22: Odelia's filer couldn't see most of a page that isn't a plain form | Suite | `worker/filer/test/hands.test.ts` (in the worker's `npm test`): 26 pages she must finish, 5 where she must stop, and what "Are you sure?" may get a yes to |

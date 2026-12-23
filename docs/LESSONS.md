@@ -14339,3 +14339,16 @@ read them. Found while building AUTONOMY item 95. No filing in production was ch
 Why: the card and Autopilot read the same check in two ways, and only the card was written with a person reading it.
 Rule: anything the card asks the owner to judge holds a filing that goes without the card (OWNERS_CALL, ownersCall),
 naming where to answer; what Odelia fixes herself (autoFixes) is laid on first, and only what's left is weighed.
+## 2026-12-22: Odelia's filer couldn't see most of a page that isn't a plain form
+What was wrong: the filer (worker/filer) read only native boxes with a proper label in the page's own document. On 26
+pages that each need one thing a person does without thinking (a form in a frame, a web component, a dropdown drawn by
+the page, a calendar, a box whose name is in the next cell, a "Continue" that isn't a button, "Are you sure?"), run
+through the real worker, she finished 5. The same gap was a safety hole: a box named "Social Security Number" only by
+the cell beside it was not recognised as private. No filing in production is known to have met it, and none was checked.
+Why: every test page was written as a well-made form, so the suite measured the pages we had thought of.
+Rule: what she can do is measured on `worker/filer/test/hands.test.ts` (26 pages to finish, 5 where she must stop), and
+a page she fails on anywhere becomes a case there first. Reading more of a page always reads it for the guards too: the
+private-box, staff-only and CAPTCHA checks cover the same frames, web components and neighbouring words as the reader.
+"Are you sure?" gets a yes only for a plain question about the press just made (`mayConfirm`, src/hands.ts); never
+money, deleting, leaving or declaring.
+
