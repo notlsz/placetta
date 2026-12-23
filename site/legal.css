@@ -139,3 +139,5 @@ html[lang^="zh"] .co-mis span{letter-spacing:.12em;text-transform:none}
 /* Google's Preferred Sources deeplink (developers.google.com/search/docs/appearance/preferred-sources): the "G" and the words, quiet like the links beside it */
 .lf .ps{display:inline-flex;align-items:center;gap:7px}
 .lf .ps .psg{width:14px;height:14px;flex:none}
+/* an address or a name a browser gives, longer than a phone is wide */
+.lw code { overflow-wrap: anywhere; }

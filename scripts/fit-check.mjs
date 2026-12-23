@@ -899,6 +899,11 @@ const STATES = [
   { name: "store-detail-app-says", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
     for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-app").count()) return true; await open(p, "stores"); }
     return false; } },
+  // a store a connected app marks closed, with Still open and Remove it under its address (docs/AUTONOMY.md item 98);
+  // skipped where no store is marked, as in the sample
+  { name: "store-detail-closed", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
+    for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-closed-app").count()) return true; await open(p, "stores"); }
+    return false; } },
   // and answered: Use this on the phone, Keep on the hours; the lines go and the phone says the app it came from
   { name: "store-detail-app-answered", go: async p => { await open(p, "stores"); const l = p.locator("button.store-row").filter({ visible: true });
     for (let i = 0; i < await l.count(); i++) { await l.nth(i).click(); await settle(p); if (await p.locator(".sd-app").count()) break; await open(p, "stores"); }

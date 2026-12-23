@@ -85,9 +85,10 @@ for (const c of ACCOUNTS) {
   if (c.country) {
     // every licence is that place's own: no US form, no other country's, and the place is the one the line named
     if (c.held === false) {
-      // nothing held there: every row names who Odelia confirms with, and none claims a form, a fee or a US filing
-      const claimed = w.apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
-      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Seoul/.test(a.name.en)),
+      // nothing held there: every row names who Odelia confirms with, or says what that government's own page says, with
+      // its sentence and link (src/world/facts.ts), and none claims a form, a fee or a US filing
+      const claimed = w.apps.filter(a => !(a.abstain || a.told && a.source.quote && /^https:/.test(a.source.url)) || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
+      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.told || a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Seoul/.test(a.name.en)),
         `${c.sector}: a plan in a country the registry doesn't hold names ${w.apps.length} steps in ${c.state} and claims none`, claimed.map(a => a.name.en));
     } else {
     const foreign = w.apps.filter(a => { const wh = a.official ? formById(a.official)?.where ?? "" : ""; return !a.official || !(wh === c.country || wh.startsWith(c.country + "-")); });

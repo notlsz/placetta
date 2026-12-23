@@ -15,6 +15,7 @@ import { placeGuess } from "../forms/world";
 import { firstWorkspace } from "../plan/start";
 import { MoreStep } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
+import { useWorld } from "./useWorld";
 import type { Read } from "../intakeParse";
 import { intakeQuestions, type Intake } from "../plan/intake";
 import { phoneConsent } from "../consent";
@@ -43,6 +44,7 @@ export { McpConsent } from "./McpConsent";
 const VISITOR_SELL: Record<string, string> = { fb: "Restaurant" };
 export function PlanFirst({ lang, children }: { lang: Lang; children: React.ReactNode }) {
   const [hand] = useState(readHandoff);
+  const read = useWorld(hand?.place ?? "");   // the country's own pages, read by the researcher: the plan is drawn again once they answer
   const plan = useMemo(() => {
     if (!hand) return null;
     const at = parsePlace(hand.place);
@@ -55,7 +57,7 @@ export function PlanFirst({ lang, children }: { lang: Lang; children: React.Reac
       const months = hand.when >= 0 ? WHEN[hand.when]?.months ?? null : null;
       return { ws: firstWorkspace({ what, city: at.city, state: at.state, lang, brand: hand.brand, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state, place: `${at.city}, ${at.state}` };
     } catch { return null; }
-  }, [hand, lang]);
+  }, [hand, lang, read]);   // eslint-disable-line react-hooks/exhaustive-deps
   const [open, setOpen] = useState(!!plan);
   if (!plan || !open) return <>{children}</>;
   return <PlanBuild lang={lang} ws={plan.ws} place={plan.place} busy={false} err="" visitor
@@ -212,6 +214,7 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, onCreated, 
   const placeTyped = f.place || read.place;
   const guess = useMemo(() => (placeTyped.trim() ? placeGuess(placeTyped) : null), [placeTyped]);
   const placeNow = guess?.text ?? placeTyped;
+  useWorld(placeNow);   // the plan below reads what that country's own pages say; it is drawn again when they answer
   const [placeOk, setPlaceOk] = useState("");
   const [placeEdit, setPlaceEdit] = useState(false);
   const askPlace = !!guess && !guess.sure && placeOk !== placeNow && !placeEdit;

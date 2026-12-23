@@ -1,3 +1,5 @@
+import { HomeSnow } from "./Snow";
+import { Guard } from "./SafeBoundary";
 import { nOf } from "./count.ts";
 import { ApprovedMoment } from "./Approved";
 import { sampleScope } from "./sampleScope";
@@ -525,6 +527,7 @@ export function Overview() {
           at the bottom as on every other page. With nothing waiting, the box is the one thing: App.tsx brings it up here,
           under the greeting as Claude and ChatGPT set theirs, on a screen 700px wide or more */}
       {!CLASSIC_HOME && !top && <div id="hm-ask" className="hm-ask" />}
+      {!CLASSIC_HOME && <Guard quiet><HomeSnow key={top ? "task" : "ask"} /></Guard>}
       <DoneScreen />
       {top ? <DoNextCard x={top} n={ordered.length} docs={docAt} title={biz} onLater={() => setLater(l => [...l.filter(k => k !== top.key), top.key])} /> : firstRun && !mine ? <FirstAction title={biz} /> : (
         <section className="hm-calm" aria-live="polite">

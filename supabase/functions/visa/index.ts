@@ -8,8 +8,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { ensurePaymentMethodsDaily, client } from "../_shared/stripe_catalog.ts";
 import { EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
 import { configStore } from "../_shared/stripe_db.ts";
-import { preparedText } from "../../../src/visas/prepare.ts";
-import { sendEmail, systemMailReady } from "../_shared/email.ts";
+import { prepareAndTell, reconcile, sweep, type Deps } from "./sweep.ts";
 import { recordVisa } from "./record.ts";
 import data from "../../../site/data/visas.json" with { type: "json" };
 
@@ -17,6 +16,7 @@ const env = (k: string) => Deno.env.get(k);
 const admin = createClient(env("SUPABASE_URL")!, env("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
 const SITE = env("SITE_ORIGIN") ?? "https://www.placetta.com";
 const ORIGINS = /^https:\/\/(www\.)?placetta\.com$|^https:\/\/[a-z0-9-]+\.vercel\.app$|^https:\/\/[a-z0-9-]+\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+const deps: Deps = { db: admin as unknown as Deps["db"], env, data: data as unknown as Data, site: SITE };
 const SESSION = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const cors = (origin: string | null) => ({ "Access-Control-Allow-Origin": origin && ORIGINS.test(origin) ? origin : SITE, "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "content-type", Vary: "Origin" });
@@ -31,6 +31,14 @@ Deno.serve(async (req) => {
   const b = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!b) return fail(400, "Send JSON.", "请发送 JSON。");
   const stripe = client(env);
+
+  // the database's three-minute job (visa_tick): what paid orders still need, and once an hour Stripe's list against ours
+  if (b.action === "sweep") {
+    const { data: good } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
+    if (good !== true) return fail(403, "Not allowed.", "无权限。");
+    const found = b.reconcile === true ? await reconcile(deps, stripe).catch((e) => { console.error("visa reconcile:", (e as Error).message.slice(0, 200)); return -1; }) : null;
+    return json(200, { ok: true, ...(await sweep(deps)), reconciled: found });
+  }
 
   if (b.action === "receipt") {
     const sid = String(b.session_id ?? "");
@@ -61,24 +69,11 @@ Deno.serve(async (req) => {
     const s = await stripe.get(`checkout/sessions/${encodeURIComponent(sid)}`).catch(() => null) as { customer_details?: { email?: string } | null; metadata?: Record<string, string> } | null;
     const email = s?.customer_details?.email ?? null, l = s?.metadata?.lang === "zh" ? 1 : 0;
     const o = order as { route: string; to: string; from: string } | null;
-    const prepared = o ? preparedFor(o, d.details, data as unknown as Data, email) : null;
-    const place = o ? ((data as unknown as Data).places.find((p) => p.code === o.to)?.name[l] ?? o.to) : "";
-    // ready on its own when Odelia answered every line of the government's online form and nothing needs fixing first;
-    // otherwise it stays preparing and the team finishes it (supabase/migrations/20261220100000_visa_ready.sql)
-    let status = "preparing";
-    if (r.saved && prepared) {
-      const { data: m } = await admin.rpc("visa_order_prepared", { p_session: sid, p_ready: prepared.ready,
-        p_note: prepared.ready ? "Prepared by Odelia: every line of the online form answered." : `Prepared by Odelia: ${prepared.of - prepared.filled} line(s) open, ${prepared.warn.length} to check.` });
-      status = (m as { status?: string } | null)?.status ?? status;
-    }
-    if (r.saved && systemMailReady(env)) {
-      await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("ORDERS_ALERT_TO") || env("INTENT_ALERT_TO") || "jim.lau@placetta.com"],
-        subject: `Trip details in: ${r.ref}${!prepared ? " (prepare it)" : status === "ready" ? " (ready, spot check)" : " (prepared, finish it)"}`,
-        text: Object.entries(d.details).map(([k, v]) => `${k}: ${v}`).join("\n") + (prepared ? `\n\n${preparedText(prepared, 0, place, r.ref)}` : "") }).catch(() => null);
-      if (prepared && email) await sendEmail(env, { from: env("MAIL_FROM")!, to: [email], ...(env("SUPPORT_REPLY_TO") ? { replyTo: env("SUPPORT_REPLY_TO") } : {}),
-        subject: l ? `你的${place}签证申请已准备好（${r.ref}）` : `Your ${place} visa application is ready to send (${r.ref})`,
-        text: preparedText(prepared, l as 0 | 1, place, r.ref) }).catch(() => null);
-    }
+    // prepared, kept and mailed the way the sweep does it (sweep.ts); if this stops half way, or the email fails, the
+    // order stays due and the sweep finishes it. A second send of the same trip only draws the application again.
+    const row = o && { session: sid, ref: r.ref, route: o.route, to: o.to, from: o.from, email, lang: l ? "zh" : "en" };
+    const { prepared, status } = !row ? { prepared: null, status: "preparing" }
+      : r.saved ? await prepareAndTell(deps, row, d.details) : { prepared: preparedFor(row, d.details, data as unknown as Data, email), status: "preparing" };
     return json(200, { ok: true, ref: r.ref, saved: r.saved, status, prepared });
   }
 

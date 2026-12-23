@@ -46,6 +46,9 @@ export const TOOL_SCOPES: Record<string, Scope> = {
   city_records: "read", check_progress: "read", address_rules: "read", inspection_guide: "read", appeal_options: "read", visa_options: "read", seller_template: "read", license_rules: "read", search_email: "read", read_email: "read",
   // src/live.ts study_tutorial: a tutorial the person sent (a recording, screenshots, a PDF guide, a video), read; changes nothing
   study_tutorial: "read",
+  // src/webTools.ts: reading any public page changes nothing. Working one in her own browser never sends, pays or agrees
+  // (worker/filer/src/web.ts), but it types on somebody's site, so it takes someone who may do more than read
+  read_web: "read", use_browser: "plan",
   find_files: "read", get_income: "read", get_bank: "read", get_sales: "read", get_staff: "read", read_comments: "read", connected_locations: "read", company_profile: "read", read_calendar: "read", copy_answers: "read",
   // src/leadgen: the plan is read; a saved lead is a row in the workspace, and a message to one still goes through draft_message (send)
   find_customers: "read", save_leads: "write", update_lead: "write",

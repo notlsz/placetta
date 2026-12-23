@@ -7,6 +7,7 @@ export type Answer = {
   forms: string[];                         // official form ids, in filing order
   plan?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" }[];   // related city guides
   cost?: { place: string; seg: "restaurant" | "retail" | "seller" | "warehouse" };     // add up that guide's fixed fees
+  offer?: false;                           // its forms aren't what the reader needs done: the page offers the plan, no price
   // a fact the forms library doesn't hold, with the official page it is quoted from (shown under the forms)
   source?: { url: string; quote: string; checked: string; name: { en: string; zh: string } };
   // an answer outside the US forms library (Southeast Asia, 2026-12-18): the official or law-text pages each fact is
@@ -18,8 +19,8 @@ export const ANSWERS: Answer[] = [
   {
     slug: "get-an-ein-without-an-ssn",
     q: { en: "How do I get an EIN without an SSN or ITIN?", zh: "没有 SSN 或 ITIN 怎么申请 EIN？" },
-    a: { en: "File Form SS-4 by fax or mail, or call the IRS international line; applying online needs an SSN or ITIN. On line 7b, a responsible party with neither writes \"Foreign\". By fax it takes about 4 business days, by mail about 4 to 5 weeks. The IRS charges nothing; sites that charge for an EIN are resellers.",
-         zh: "通过传真或邮寄提交 SS-4 表，或致电 IRS 国际专线；在线申请需要 SSN 或 ITIN。负责人两者都没有时，第 7b 行填写 \"Foreign\"。传真约 4 个工作日，邮寄约 4 至 5 周。IRS 不收费，收费办理 EIN 的网站都是中介。" },
+    a: { en: "File Form SS-4 by fax or mail, or call the IRS international line; applying online needs an SSN or ITIN. On line 7b, a responsible party with neither writes \"Foreign\". By fax it takes about 4 business days, by mail about 4 to 5 weeks. The IRS charges nothing; a service that files it for you charges for the work.",
+         zh: "通过传真或邮寄提交 SS-4 表，或致电 IRS 国际专线；在线申请需要 SSN 或 ITIN。负责人两者都没有时，第 7b 行填写 \"Foreign\"。传真约 4 个工作日，邮寄约 4 至 5 周。IRS 不收费，代办机构收取的是服务费。" },
     forms: ["irs-ss4"], plan: [{ place: "new-york-city", seg: "restaurant" }, { place: "los-angeles", seg: "seller" }],
   },
   {
@@ -46,16 +47,69 @@ export const ANSWERS: Answer[] = [
   {
     slug: "become-an-importer-of-record",
     q: { en: "How do I become an importer of record in the US?", zh: "如何成为美国的进口商（Importer of Record）？" },
-    a: { en: "Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond.",
-         zh: "先取得 EIN，再用 CBP 5106 表创建进口商身份（通常经由报关行），向 CBP 认可的担保公司购买海关保证金（CBP 301 表），并开通 ACE 门户账户查看报关、关税和保证金。" },
+    a: { en: "Get an EIN, create your importer identity with CBP Form 5106 (usually through your customs broker), buy a customs bond (CBP Form 301) from a CBP-approved surety, and open an ACE portal account to see your entries, duties and bond. From January 5, 2027, each entry also says whether the importer is US or foreign, and a US company owned mostly by people who aren't US citizens or permanent residents counts as foreign.",
+         zh: "先取得 EIN，再用 CBP 5106 表创建进口商身份（通常经由报关行），向 CBP 认可的担保公司购买海关保证金（CBP 301 表），并开通 ACE 门户账户查看报关、关税和保证金。2027 年 1 月 5 日起，每票报关还须申报进口商是美国还是外国，实际受益人多数不是美国公民或永久居民的美国公司算外国进口商。" },
     forms: ["irs-ss4", "cbp-5106", "cbp-301", "cbp-ace"], plan: [{ place: "new-york-city", seg: "seller" }, { place: "los-angeles", seg: "warehouse" }, { place: "houston", seg: "seller" }],
+    sources: [
+      { url: "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm", checked: "2026-12-23", name: { en: "Federal Register, November 6, 2026: Heightened Requirements for Foreign Importers of Record (91 FR 69977)", zh: "《联邦公报》2026 年 11 月 6 日：对外国进口商的更严格要求（91 FR 69977）" } },
+      { url: "https://storage.courtlistener.com/recap/gov.uscourts.cit.23929/gov.uscourts.cit.23929.17.0.pdf", checked: "2026-12-23", name: { en: "Court of International Trade, No. 26-05841, December 16, 2026: the government's plan to phase the rule in", zh: "美国国际贸易法院第 26-05841 号案，2026 年 12 月 16 日：政府分阶段执行该规定的计划" } },
+    ],
+  },
+  /* CBP's interim final rule of November 6, 2026 (read 2026-12-23). In force on January 5, 2027, but on December 16 the
+     government told the court it will phase the broker part in with a temporary final rule, not published yet and
+     expected by January 5: "CBP plans" until it is, and re-read then (docs/growth/VISIBILITY.md, the queue). */
+  {
+    slug: "foreign-importer-of-record-rule-2027",
+    q: { en: "What changes for foreign importers of record on January 5, 2027?", zh: "2027 年 1 月 5 日起，美国对外国进口商（Importer of Record）的要求有什么变化？" },
+    a: { en: "Every entry has to say whether its importer is US or foreign, or it's rejected. A US company counts as foreign unless at least 51% of its beneficial owners are US citizens or permanent residents, or it directly owns significant, unencumbered US real property. A foreign importer needs its own CTPAT validation or a broker who has it. CBP plans to phase the broker part in: any licensed broker at first, CTPAT certified or validated from May 5, 2027, validated only from July 27, 2028.",
+         zh: "每票报关都须申报进口商是美国还是外国，否则会被拒。在美国注册的公司也算外国进口商，除非至少 51% 的实际受益人是美国公民或永久居民，或公司直接拥有价值较大且无抵押的美国不动产。外国进口商须自身通过 CTPAT 验证，或委托通过验证的报关行。CBP 计划分阶段执行报关行的要求：起初可用任何持牌报关行，2027 年 5 月 5 日起须经 CTPAT 认证或验证，2028 年 7 月 27 日起只限通过验证的报关行。" },
+    forms: ["cbp-5106", "cbp-301", "cbp-ace"], offer: false,
+    sources: [
+      { url: "https://www.govinfo.gov/content/pkg/FR-2026-11-06/html/2026-22735.htm", checked: "2026-12-23", name: { en: "Federal Register, November 6, 2026: Heightened Requirements for Foreign Importers of Record (91 FR 69977)", zh: "《联邦公报》2026 年 11 月 6 日：对外国进口商的更严格要求（91 FR 69977）" } },
+      { url: "https://storage.courtlistener.com/recap/gov.uscourts.cit.23929/gov.uscourts.cit.23929.17.0.pdf", checked: "2026-12-23", name: { en: "Court of International Trade, No. 26-05841, December 16, 2026: the government's plan to phase the rule in", zh: "美国国际贸易法院第 26-05841 号案，2026 年 12 月 16 日：政府分阶段执行该规定的计划" } },
+    ],
   },
   {
     slug: "fda-food-facility-registration",
     q: { en: "Does my business need FDA food facility registration?", zh: "我的企业需要 FDA 食品设施注册吗？" },
     a: { en: "Yes if it makes, packs or holds food for US consumption, including facilities abroad. Restaurants and retail food stores are exempt. It's free, filed online, and renewed between October 1 and December 31 of every even-numbered year.",
          zh: "生产、包装或储存供美国消费食品的设施（包括境外设施）需要注册；餐厅和零售食品店豁免。在线免费办理，每逢偶数年 10 月 1 日至 12 月 31 日续期。" },
-    forms: ["fda-ffr"], plan: [{ place: "los-angeles", seg: "warehouse" }],
+    forms: ["fda-ffr"],
+  },
+  /* The renewal year (2026-12-23): every registration falls due on December 31, 2026, and the question after that day is
+     what a missed one means. Read that day on FDA's own pages and in 21 CFR part 1, subpart H and section 1.285. */
+  {
+    slug: "renew-fda-food-facility-registration",
+    q: { en: "How do I renew an FDA food facility registration in 2026?", zh: "2026 年怎么续期 FDA 食品设施注册？" },
+    a: { en: "Between October 1 and December 31, 2026, log in to FDA Industry Systems, choose biennial renewal, pick the registration number, check every section and submit. FDA charges nothing. You need a unique facility identifier, such as a DUNS number, and a facility abroad needs a U.S. agent who agrees to act. A registration not renewed by 11:59 PM on December 31 expires.",
+         zh: "2026 年 10 月 1 日至 12 月 31 日之间，登录 FDA 工业系统，选择两年一次的续期，选中注册号，逐项核对后提交。FDA 不收费。需要唯一设施标识（如邓白氏编码 DUNS），境外设施还须有一位同意担任的美国代理人。12 月 31 日晚 11:59 前没有续期，注册即失效。" },
+    forms: ["fda-ffr"],
+    sources: [
+      { url: "https://www.fda.gov/food/hfp-constituent-updates/fda-reminds-food-facilities-biennial-renewal-requirements", checked: "2026-12-23", name: { en: "FDA: reminder of the 2026 renewal", zh: "FDA：2026 年续期提醒" } },
+      { url: "https://www.fda.gov/food/online-registration-food-facilities/food-facility-registration-user-guide-biennial-registration-renewal", checked: "2026-12-23", name: { en: "FDA: the renewal, step by step", zh: "FDA：续期操作指南" } },
+    ],
+  },
+  {
+    slug: "missed-fda-food-facility-registration-renewal",
+    q: { en: "What happens if I miss the FDA food facility registration renewal?", zh: "错过 FDA 食品设施注册续期会怎样？" },
+    a: { en: "The registration expires, and FDA treats the facility as one that failed to register. It cancels the old registration, so the facility has to register again, which is free and done online. Until a facility abroad has a registration number, its food can be held at the port of entry and can't be delivered to the importer.",
+         zh: "注册失效，FDA 视该设施为未注册，并取消原注册，设施须重新注册，在线办理，不收费。境外设施在取得注册号之前，其食品可能在入境口岸被扣留，不得交付给进口商。" },
+    forms: ["fda-ffr"],
+    sources: [
+      { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-part1-subpartH.pdf", checked: "2026-12-23", name: { en: "21 CFR 1.241: a registration that isn't renewed", zh: "21 CFR 1.241：未续期的注册" } },
+      { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-sec1-285.pdf", checked: "2026-12-23", name: { en: "21 CFR 1.285: food from an unregistered facility", zh: "21 CFR 1.285：未注册设施的食品" } },
+    ],
+  },
+  {
+    slug: "us-agent-for-fda-food-facility",
+    q: { en: "Who can be the U.S. agent for a foreign food facility?", zh: "境外食品设施的 FDA 美国代理人可以由谁担任？" },
+    a: { en: "Anyone who lives or has a place of business in the United States and is physically present there: a person, a company or the importer. A mailbox, an answering machine or an answering service doesn't count. FDA asks the agent to confirm, and the agent has 30 calendar days to agree.",
+         zh: "在美国居住或设有营业场所、并实际身处美国的人都可以担任：个人、公司或进口商均可。信箱、答录机或代接电话服务不算。FDA 会请代理人确认，代理人有 30 个日历日答复。" },
+    forms: ["fda-ffr"],
+    sources: [
+      { url: "https://www.fda.gov/media/85043/download", checked: "2026-12-23", name: { en: "FDA: what a U.S. agent is and does", zh: "FDA：美国代理人的职责" } },
+      { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-part1-subpartH.pdf", checked: "2026-12-23", name: { en: "21 CFR part 1, subpart H: registration of food facilities", zh: "21 CFR 第 1 部分 H 子部分：食品设施注册" } },
+    ],
   },
   {
     slug: "register-cosmetics-with-the-fda",
@@ -304,7 +358,7 @@ export const ANSWERS: Answer[] = [
     q: { en: "Is the $800 de minimis exemption still available for imports?", zh: "800 美元小额免税（de minimis）现在还能用吗？" },
     a: { en: "No. Duty-free de minimis ended for goods from China and Hong Kong on May 2, 2025 and for all countries on August 29, 2025. CBP suspended it indefinitely in its regulations on June 24, 2026, so low-value shipments now go through informal or formal entry and pay duty. By law the exemption ends permanently on July 1, 2027.",
          zh: "不能。来自中国大陆和香港的商品自 2025 年 5 月 2 日起、所有国家的商品自 2025 年 8 月 29 日起不再享受小额免税。CBP 于 2026 年 6 月 24 日在法规中无限期暂停该豁免，低值货物现须办理非正式或正式报关并缴纳关税。根据法律，该豁免将于 2027 年 7 月 1 日永久终止。" },
-    forms: ["cbp-5106", "cbp-301", "cbp-ace"], plan: [{ place: "los-angeles", seg: "seller" }, { place: "new-york-city", seg: "seller" }],
+    forms: ["cbp-5106", "cbp-301", "cbp-ace"], offer: false, plan: [{ place: "los-angeles", seg: "seller" }, { place: "new-york-city", seg: "seller" }],
   },
   {
     slug: "does-a-single-member-llc-need-an-ein",
