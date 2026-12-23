@@ -16,7 +16,7 @@ import { join, posix } from "node:path";
 const ORIGIN = "https://www.placetta.com";
 /** Addresses vercel.json answers with the home page, for its menu: a link names the section (its id in site/index.html). */
 export const SECTIONS = { "/how-it-works": "how", "/faq": "faq", "/sample-plan": "sample" };
-const KEEP = /<(script|style|template|noscript|textarea)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi;
+const KEEP = /<(script|style|template|textarea)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/gi;
 
 export function linker(files, moved = new Map()) {
   const has = (p) => files.has(p);

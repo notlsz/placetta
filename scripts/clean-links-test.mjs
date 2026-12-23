@@ -18,8 +18,8 @@ is("简体 from there comes back", l("/guides/zh/austin/bakery.html?script=hans"
 is("a Traditional page links Traditional", l("/zh/pricing.html", "/zh-hant", true), "/zh-hant/pricing"); is("where there is one", l("/zh/only.html", "/zh-hant", true), "/zh/only");
 const D = mkdtempSync(join(tmpdir(), "links-")), put = (f, s) => { mkdirSync(dirname(join(D, f)), { recursive: true }); writeFileSync(join(D, f), s); };
 put("pricing.html", "x"); put("guides/a/b.html", "x"); put("landing.js", 'x=`<a href="/guides/${c}/b.html" data-x>`;y="<a href=\\"pricing.html\\" data-legal=\\"pricing.html\\">";z="https://gov/a.html";w=`<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}.html" data-k>`');
-put("index.html", '<html lang="en"><a class="q" href="/pricing.html" data-legal="pricing.html">P</a><script>var s=\'<a href="/pricing.html">\'</script>'); cleanLinks(D, {});
-is("the page, and not its script", readFileSync(join(D, "index.html"), "utf8"), '<html lang="en"><a class="q" href="/pricing" data-legal="pricing">P</a><script>var s=\'<a href="/pricing.html">\'</script>');
+put("index.html", '<html lang="en"><a class="q" href="/pricing.html" data-legal="pricing.html">P</a><script>var s=\'<a href="/pricing.html">\'</script><noscript><a href="/pricing.html">P</a></noscript>'); cleanLinks(D, {});
+is("the page and what it shows without scripts, and not its script", readFileSync(join(D, "index.html"), "utf8"), '<html lang="en"><a class="q" href="/pricing" data-legal="pricing">P</a><script>var s=\'<a href="/pricing.html">\'</script><noscript><a href="/pricing">P</a></noscript>');
 is("links a script writes", readFileSync(join(D, "landing.js"), "utf8"), 'x=`<a href="/guides/${c}/b" data-x>`;y="<a href=\\"pricing\\" data-legal=\\"pricing\\">";z="https://gov/a.html";w=`<a href="/guides/${i ? "zh/" : ""}${r[0]}/${r[1]}" data-k>`');
 rmSync(D, { recursive: true }); const cfg = readFileSync(new URL("../vite.config.ts", import.meta.url), "utf8"); is("the build runs it last", /fastSite\("dist"\); cleanLinks\("dist"\); \}/.test(cfg), true);
 console.log(bad ? `${bad} failed` : "every link names the page itself"); process.exit(bad ? 1 : 0);
