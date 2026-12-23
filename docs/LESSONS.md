@@ -14304,3 +14304,29 @@ or push.sh; "Deploy site" is the Vercel hook, unset, so its success meant nothin
 test:seo` "the build stays under the host's 20,000 files" fails with room to spare.
 Rule: a push isn't shipped until the live site serves it. After a push, fetch a file the push added before saying it's
 live; and when the test above fails, cut files or move to a host plan with a higher cap, never add past it.
+## 2026-12-21: a chain's apps were read again at every load
+What was wrong: the app reads each connected location app once per store and keeps a mark for each ("square:<store>"),
+and the list was cut to its last 200. Past that (67 stores with three apps, 200 with one) the first marks fell off, so
+those stores counted as never read and Square or Google was read again every time the app opened. Found while building
+AUTONOMY item 89. No filing or fact was touched by it, and no production row was checked here.
+Why: the cut kept the saved workspace small, and nobody asked what a missing mark means: do it again.
+Rule: a list that says what was already done is never cut by length. It is kept to what still exists (the stores there
+are now), which bounds it by itself (`placesOnto`, src/placesOnConnect.ts).
+
+## 2026-12-21: a message of several lines lost its first letter to its round corner
+What was wrong: the message at the foot of the screen (`.toast`, src/styles.css) had a corner of 999px, right for one
+line. On a phone it was also held to half the screen's width, so "The new locations are open in Stores..." ran to seven
+narrow lines and the corners cut the first and last. Seen in the screenshots of AUTONOMY item 90.
+Why: a box placed at left 50% shrinks to the half of the screen beside it, and a pill's corner grows with its height.
+Rule: a box that holds a sentence takes a fixed corner smaller than a line and `width: max-content` under its max-width,
+and a screenshot check includes the message a tap brings up, not only the page behind it.
+
+## 2026-12-21: a Never on "the Queens store" didn't cover the store in Flushing
+What was wrong: an owner's Never rule on changing stores is matched against the store's name and address as written
+(targetsOf, src/autonomy.ts). A store recorded as "136-20 Roosevelt Ave, Flushing, NY 11354" never spells Queens, so
+"Never change the Queens store" let Odelia change it. Found while building AUTONOMY item 91, which teaches remember to
+read "Queens phone" as that store; the Never had to read it the same way. No rule in production was checked here.
+Why: the words a store is named by were read in two places, and only one of them learned the borough.
+Rule: whatever reads a label as a store (factStores) also reads the Never that names a store, so a stop is never
+narrower than the change it stops.
+

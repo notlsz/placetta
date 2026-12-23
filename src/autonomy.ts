@@ -3,7 +3,9 @@ import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
 import type { Approval, Workspace } from "./model";
-import { addressFact, factStore } from "./storeContact";
+import { addressFact, factStore, factStores, updateAddress } from "./storeContact";
+import { cityName, stateCode } from "./counties";
+import { COUNTRIES } from "./forms/world-forms";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
@@ -167,6 +169,12 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
   return all.map(lc).filter(Boolean);
 }
 
+/** The country an update_store call moves a store to, read as update_store reads it; undefined in the United States. */
+const farLand = (input: Record<string, unknown>): string | undefined => {
+  const c = str(input.country, 60), land = c ? COUNTRIES.find(x => x.code === c.toUpperCase() || x.names.test(c)) : undefined;
+  return land && land.code !== "US" ? land.en : undefined;
+};
+
 /** Whether a rule covers a call. Never rules match broadly (the words anywhere in what the call is about); Always allow
  *  rules match narrowly (every recipient on the rule's list, or the exact application or store it names). */
 export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, unknown>, w: Workspace, about: string[] = []): boolean {
@@ -179,6 +187,9 @@ export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, un
   if (r.action !== actionOf(tool, input)) return false;
   const t = lc(r.target ?? "");
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
+  // a Never on "the Queens store" is on the Flushing one too: a store is named by a place it's in, as remember reads it (item 91)
+  const store = r.kind === "deny" && r.action === "stores" && t ? str(input.store_id) : "";
+  if (store && factStores(w, t).stores.some(s => s.id === store)) return true;
   if (r.kind === "deny") return !t || [...targetsOf(tool, input, w), ...about.map(lc)].some(x => x.includes(t) || x.replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));
   if (!ACTIONS[r.action].allowable) return false;
   if (r.action === "contact") {
@@ -580,7 +591,11 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
       // Ask me first: a change waits on the run's approval card, unless an Always allow rule covers it
       // a remembered address that is a move puts its own card up, as update_store's does: one confirmation, not two
       const asksAlready = name === "remember" && addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).kind === "move";
-      if (c.mode.mode === "ask" && !asksAlready && changes(name, input)) {
+      // update_store with a city is a move, which puts its own card up; the same place written more fully is changed at
+      // once (item 93), so under Ask me first it waits on the changes card like any other change
+      const ust = name === "update_store" && str(input.city) ? (str(input.store_id) || ((w.stores ?? []).length === 1 ? w.stores![0].id : "")) : "";
+      const fixes = !!ust && updateAddress(w, ust, str(input.address, 120), cityName(str(input.city, 60)), farLand(input) ? "" : stateCode(str(input.state, 40)), farLand(input))?.kind === "fix";
+      if (c.mode.mode === "ask" && !asksAlready && (changes(name, input) || fixes)) {
         const yes = allowRule(w, name, input, { remote: c.remote });
         if (!yes) return hold(name, input);
         c.apply(w2 => audit("agent", B("Used your rule", "使用了您的规则"), yes.label, describeCall(name, input, w2))(usedRule(yes.id, now())(w2)));

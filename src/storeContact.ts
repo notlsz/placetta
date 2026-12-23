@@ -9,6 +9,11 @@
 import { B, type Bi } from "./bi";
 import { audit, confirmChange } from "./core";
 import { cityName, stateCode } from "./counties";
+import { placesOut } from "./geo/storePlace";
+import { simpPlace } from "./zhFold";
+import { COUNTRIES } from "./forms/world-forms";
+import { isCountryName, countryInOtherWords } from "./geo/allCountries";
+import { farPlace } from "./plan/line";
 import type { Approval, Store, Workspace } from "./model";
 import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine } from "./connectorFacts";
 
@@ -110,12 +115,15 @@ export function contactAnswer(w: Workspace, storeId: string, what: ContactWhat, 
   return { ws: audit("you", B(`Kept the ${WORD[what].en}`, `保留${WORD[what].zh}`), s.name, detail)({ ...w, stores }), ok: true, lines: [] };
 }
 
+/** A label's Chinese read as Simplified: 法拉盛電話, 營業時間. */
+const foldLabel = (l: string) => simpPlace(l).replace(/电話/g, "电话").replace(/营业時[間间]/g, "营业时间").replace(/號[碼码]/g, "号码");
+
 /** Which of a store's two lines a business fact names (docs/AUTONOMY.md item 81, 2026-12-20): "Phone", "Business
  *  phone", "Telephone", "电话" the store's phone; "Hours", "Business hours", "Opening hours", "营业时间" its hours. Null
  *  for anything else, an owner's cell, a fax or staff hours among them, the same exclusions the forms' lines use. A
  *  label can still name whose it is ("Flushing phone", "Landlord phone"): factStores reads that. */
 export function factContactWhat(label: string): ContactWhat | null {
-  const l = String(label ?? "").trim();
+  const l = foldLabel(String(label ?? "")).trim();
   if (!l || l.length > 60) return null;
   if (PHONE_LINE.test(l) && !NOT_STORE_PHONE.test(l) && !/\b(number of|carrier|plan|bill)\b/i.test(l)) return "phone";
   if ((HOURS_LINE.test(l) || /\b(hours|opening times?)\b|营业时间/i.test(l)) && !NOT_STORE_HOURS.test(l) && !/\b(number|total)\b/i.test(l)) return "hours";
@@ -131,17 +139,28 @@ const wordsOf = (t: string) => t.toLowerCase().normalize("NFD").replace(/[\u0300
 /** Whose phone or hours a label is (docs/AUTONOMY.md item 85, 2026-12-21). names: false, the label says only "phone" or
  *  "business hours". names: true, it says whose, and `stores` are the ones whose name or address holds every word of
  *  it: "Flushing phone" the Flushing store's, "Landlord phone" or "Sign contractor telephone" nobody's here, so a number
- *  that belongs to someone else never lands on a store. */
+ *  that belongs to someone else never lands on a store. A store is also named by a place its address is in and doesn't
+ *  spell (item 91): "Queens phone" or 法拉盛电话 for a store recorded as "Flushing, NY 11354"; two there, both fit. */
 export function factStores(w: Workspace, label: string): { names: boolean; stores: Store[] } {
-  const zh = label.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [];
-  const words = wordsOf(label).filter(x => !PLAIN.has(x));
+  const zhOf = (t: string) => t.replace(PLAIN_ZH, " ").match(/[\u3400-\u9fff]+/g) ?? [], enOf = (t: string) => wordsOf(t).filter(x => !PLAIN.has(x));
+  const said = foldLabel(label), zh = zhOf(said), words = enOf(said);
   // "Main phone" is the business's own; "Main St phone" a street's
   if (!zh.length && (!words.length || (words.length === 1 && words[0] === "main"))) return { names: false, stores: [] };
-  const holds = (text: string) => { const on = new Set(wordsOf(text)); return words.every(x => on.has(x)) && zh.every(x => x.length > 1 && text.includes(x)); };
-  const stores = (w.stores ?? []).filter(s => holds(`${s.name.en} ${s.name.zh} ${s.address}`));
+  const holds = (text: string, rest = said) => { const on = new Set(wordsOf(text)), t = simpPlace(text); return enOf(rest).every(x => on.has(x)) && zhOf(rest).every(x => x.length > 1 && t.includes(x)); };
+  const stores = (w.stores ?? []).filter(s => { const text = `${s.name.en} ${s.name.zh} ${s.address}`; return holds(text) || holds(text, placesOut(said, s.address)); });
   // the business's own name says no more than "our": "Lucky Leaf phone"
   if (!stores.length && holds(`${w.business.en} ${w.business.zh}`)) return { names: false, stores: [] };
   return { names: true, stores };
+}
+
+/** The words that make a label a store's own address ("Address", "Street address", 地址), taken out to read whose it is. */
+const STORE_ADDRESS_WORDS = /\b(street |physical |premises )?address\b|\bpremises\b|\bstorefront\b|地址|经营/gi;
+/** Whether a fact's label says whose it is (docs/AUTONOMY.md item 92, 2026-12-22): "Flushing phone", "Landlord phone",
+ *  "Mailing address" and "Legal name" do; "Phone", "Business hours", "营业时间", "Address" and "地址" don't, so in a job for
+ *  one store (a store's bot, x.child in src/live.ts) they are that store's and nobody is asked which. */
+export function labelSaysWhose(w: Workspace, label: string): boolean {
+  if (!factStores(w, label).names) return false;
+  return !/\baddress\b|\bpremises\b|\bstorefront\b|地址/i.test(label) || factStores(w, label.replace(STORE_ADDRESS_WORDS, " ")).names;
 }
 
 export type FactOnStore = { what: ContactWhat | null; store?: Store; stores: Store[]; other?: boolean };
@@ -298,7 +317,36 @@ function usRead(t: string): UsAddress | null {
   return state && city && !/\d/.test(city) ? { street: parts.join(", "), city: cityName(city), state, zip: m?.[2] ?? "" } : null;
 }
 
-export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "clash"; store?: Store; value: string; to?: UsAddress };
+/** An address abroad: the street (every part before the city), the city as the plan engine reads it, and the country as
+ *  update_store and add_store name it (src/forms/world-forms.ts COUNTRIES). */
+type FarAddress = { street: string; city: string; country: { en: string; zh: string }; code: string; named: boolean; whole: string };
+/** A postal code beside a place ("Tokyo 150-0043", "75001 Paris", "Ottawa, ON K1P 1J1") is the address's, not the place's. */
+const unPost = (x: string) => x.replace(/^〒?\s*\d[\d-]{2,}\s+/, "").replace(/\s+〒?\d[\d-]{2,}$/, "").replace(/\s+[A-Za-z]\d[A-Za-z]\s?\d[A-Za-z]\d$/, "").replace(/\s+[A-Za-z]{1,2}\d[A-Za-z\d]?\s?\d[A-Za-z]{2}$/, "").trim();
+/** "2-1-1 Dogenzaka, Shibuya, Tokyo, Japan" into its street, city and country (docs/AUTONOMY.md item 94, 2026-12-22): the
+ *  fewest last parts the plan engine reads as a city abroad (farPlace), the rest the street. Null for an address in the
+ *  United States, a country with no city, or a country update_store can't move a store to. named: the country is written,
+ *  not only implied by the city. */
+function farRead(t: string): FarAddress | null {
+  const parts = String(t ?? "").normalize("NFKC").replace(/\s*\([^)]*\)\s*$/, "").split(/[,，]/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+  if (!parts.length || usRead(parts.join(", "))) return null;
+  const last = parts[parts.length - 1], named = isCountryName(unPost(last)) || !!countryInOtherWords(unPost(last));
+  for (let k = 1; k <= Math.min(3, parts.length); k++) {
+    const place = parts.slice(-k).map(unPost).filter(Boolean);
+    const far = place.length ? farPlace(place.join(", ")) : null;
+    const land = far ? far.state.split(",").pop()!.replace(/\s+SAR$/, "").trim() : "";
+    // a country alone ("Japan") is no city yet: one more part is read
+    if (!far || !land || far.city.toLowerCase() === land.toLowerCase()) continue;
+    const c = COUNTRIES.find(x => x.en.toLowerCase() === land.toLowerCase()) ?? COUNTRIES.find(x => x.names.test(land));
+    if (!c || c.code === "US") return null;
+    // the whole address as written, postal code and province kept, ending in the country's English name as a store's does
+    return { street: parts.slice(0, -k).join(", "), city: far.city, country: { en: c.en, zh: c.zh }, code: c.code, named, whole: [...(named ? parts.slice(0, -1) : parts), c.en].join(", ") };
+  }
+  return null;
+}
+/** A street abroad as words to compare, any spelling of its numbers and marks aside. */
+const farWords = (s: string) => new Set(String(s ?? "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter(Boolean));
+
+export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "clash"; store?: Store; value: string; to?: UsAddress; abroad?: { street: string; city: string; country: { en: string; zh: string } } };
 /** What an address remembered as a fact ("our address is ...") means for a store (docs/AUTONOMY.md item 86, 2026-12-21).
  *  The label must be the store's own, every word of it accounted for as a phone's is (factStores): a mailing, registered,
  *  home or landlord's address is a fact and nothing more. same: the record already says it. fix: the same place written
@@ -308,10 +356,11 @@ export type AddressFact = { kind: "none" | "other" | "same" | "fix" | "move" | "
 export function addressFact(w: Workspace, label: string, value: string, storeId?: string): AddressFact {
   const none: AddressFact = { kind: "none", value }, all = w.stores ?? [];
   if (!all.length || !/\baddress\b|\bpremises\b|\bstorefront\b|地址/i.test(label) || /\be-?mail\b|\bweb\b/i.test(label) || NOT_PLACE.test(label)) return none;
-  const said = factStores(w, label.replace(/\b(street |physical |premises )?address\b|\bpremises\b|\bstorefront\b|地址|经营/gi, " "));
+  const said = factStores(w, label.replace(STORE_ADDRESS_WORDS, " "));
   if (said.names && !said.stores.length) return none;
   const to = usRead(value);
-  if (!to || !/\d/.test(to.street)) return { kind: "other", value };
+  if (!to) return farFact(said.names ? said.stores : all, value, storeId);
+  if (!/\d/.test(to.street)) return { kind: "other", value };
   const v = `${to.street}, ${to.city}, ${to.state}${to.zip ? ` ${to.zip}` : ""}`;
   const town = (s: Store) => { const r = usRead(s.address); return !!r && (r.zip && to.zip ? r.zip.slice(0, 5) === to.zip.slice(0, 5) : r.city.toLowerCase() === to.city.toLowerCase()) && r.state === to.state; };
   const here = (s: Store) => town(s) && samePlace(s.address, v);
@@ -320,11 +369,57 @@ export function addressFact(w: Workspace, label: string, value: string, storeId?
   const at = fits.filter(here), store = storeId ? fits.find(s => s.id === storeId) : fits.length === 1 ? fits[0] : at.length === 1 ? at[0] : undefined;
   if (!store) return { kind: "other", value: v };
   const rec = usRead(store.address);
-  // a store abroad, or a record nobody can read: its move is update_store's, with the city and country
-  if (!rec) return { kind: "other", value: v };
+  // a store abroad moving to the United States is a move, on its card; a record nobody can read is update_store's
+  if (!rec) return farRead(store.address) && !storeId && fits.length > 1 ? { kind: "other", value: v } : farRead(store.address) ? { kind: "move", store, value: v, to } : { kind: "other", value: v };
   const on = new Set(addrKey(store.address).split(" "));
   if (here(store)) return { kind: addrKey(v).split(" ").every(x => on.has(x)) ? "same" : "fix", store, value: v, to };
   return { kind: !rec.street && town(store) ? "fix" : "move", store, value: v, to };
+}
+
+/** The store's address abroad remembered as a fact (docs/AUTONOMY.md item 94, 2026-12-22), read as addressFact reads one
+ *  in the United States: the same city and country with every word of the record kept (a floor, a ward or a postal code
+ *  added), or a record with only its city, is a "fix"; the same words "same"; another street, city or country a
+ *  "move" with the country, which only a confirmation changes. Only a store abroad takes a city with no country written
+ *  ("2-1-1 Dogenzaka, Shibuya, Tokyo"), and only one in that country; a street without a number is no address yet. */
+function farFact(fits: Store[], value: string, storeId?: string): AddressFact {
+  const to = farRead(value);
+  if (!to || !/\d/.test(to.street)) return { kind: "other", value };
+  const abroad = { street: to.street, city: to.city, country: to.country };
+  const v = to.whole;
+  const rec = (s: Store) => farRead(s.address);
+  const town = (s: Store) => { const r = rec(s); return !!r && r.code === to.code && r.city.toLowerCase() === to.city.toLowerCase(); };
+  const words = (s: Store) => { const r = rec(s)!, a = farWords(r.whole), b = farWords(to.whole); return !r.street || [...a].every(x => b.has(x)); };
+  const here = (s: Store) => town(s) && words(s);
+  if (storeId && !fits.some(s => s.id === storeId)) return { kind: "clash", value: v };
+  const at = fits.filter(here), store = storeId ? fits.find(s => s.id === storeId) : fits.length === 1 ? fits[0] : at.length === 1 ? at[0] : undefined;
+  if (!store) return { kind: "other", value: v };
+  const r = rec(store);
+  // a country left unsaid is the store's own; a store in the United States moves abroad only by a country written
+  if (!to.named && (!r || r.code !== to.code)) return { kind: "other", value: v };
+  if (!r && !usRead(store.address)) return { kind: "other", value: v };
+  if (!here(store)) return { kind: "move", store, value: v, abroad };
+  const same = r!.street && [...farWords(to.whole)].every(x => farWords(r!.whole).has(x));
+  return { kind: same ? "same" : "fix", store, value: v, abroad };
+}
+
+/** The address update_store was given (street, city and state, or the whole address in the street) read as one line for
+ *  addressFact (docs/AUTONOMY.md item 93, 2026-12-22): the same place written more fully is a "fix", not a move. A ZIP
+ *  left out of the call is taken from the record when the city and state are the record's, so a suite added never drops
+ *  the ZIP on file. Null for a move abroad or a call with no street. */
+export function updateAddress(w: Workspace, storeId: string, address: string, city: string, state: string, country?: string): AddressFact | null {
+  const s = (w.stores ?? []).find(x => x.id === storeId), street = String(address ?? "").trim();
+  // abroad (item 94): the street, city and country as one line; a fuller street there is a fix too, and the same one nothing
+  if (s && street && city && country && !state) {
+    const f = addressFact(w, "Address", COUNTRIES.find(c => c.en === country)?.names.test(street.split(/[,，]/).pop() ?? "") ? street : `${street}, ${city}, ${country}`, storeId);
+    return f.abroad ? f : null;
+  }
+  if (!s || !street || !city || !state) return null;
+  const whole = usRead(street), rec = usRead(s.address);
+  let v = whole && whole.street && whole.state === state && whole.city.toLowerCase() === cityName(city).toLowerCase() ? street : `${street}, ${cityName(city)}, ${state}`;
+  const to = usRead(v);
+  if (!to) return null;
+  if (!to.zip && rec?.zip && rec.state === to.state && rec.city.toLowerCase() === to.city.toLowerCase()) v = `${to.street}, ${to.city}, ${to.state} ${rec.zip}`;
+  return addressFact(w, "Address", v, storeId);
 }
 
 /** The address of a "fix" put on its store and that store's open applications. Pure; anything else changes nothing. */

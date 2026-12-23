@@ -9,7 +9,8 @@
    A failure prints the property, the seed, the case number and the input, so it replays exactly. docs/LESSONS-TESTS.md
    lists every lesson with its property here, its detector in scripts/edge-finder.ts, or why it has neither.
    No library: one seeded generator (mulberry32), so a run is the same on every machine. */
-import { confirmFact, factToStore, lineAnswer } from "../src/storeContact";
+import { PLACE_APPS, placesDue, placesOnto } from "../src/placesOnConnect";
+import { confirmFact, factStores, factToStore, lineAnswer } from "../src/storeContact";
 import { autopilotCheck } from "../src/autopilot";
 import { __pcScale, __pcFore, __pcRadius, __pcHopSquash } from "./bot-avatars-math.mjs";
 import { safeRadius } from "../src/canvasSafe";
@@ -5953,6 +5954,27 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     ([l, id]) => factToStore(ws([fl, sj]), l, "(718) 555-0142").store?.id === id || `${l}: not ${id}`);
 }
 
+/* AUTONOMY item 91 (2026-12-21): a store is also named by the borough, city or state it is in, in English or Chinese. For
+   stores in many places: a place's name reaches exactly the stores there, never one elsewhere, and never when the words
+   go on to somebody or something else ("Queens landlord", "Queens Blvd", "West Virginia"). */
+{
+  const T = (x: string) => ({ en: x, zh: x });
+  const at: [string, string, string[]][] = [
+    ["fl", "136-20 Roosevelt Ave, Flushing, NY 11354", ["Queens", "NYC", "New York City", "法拉盛", "皇后区", "皇后區", "紐約市"]], ["bk", "5 5th Ave, Brooklyn, NY 11215", ["Brooklyn", "NYC", "New York City", "布鲁克林", "布魯克林", "紐約市"]],
+    ["mn", "88 Mott St, New York, NY 10013", ["Manhattan", "NYC", "New York City", "曼哈顿", "紐約市"]], ["bf", "1 Main St, Buffalo, NY 14201", ["Buffalo"]], ["sj", "1 N First St, San Jose, CA 95113", ["California", "加州", "圣何塞", "San Jose"]],
+    ["dl", "1200 Elm St, Dallas, TX 75202", ["Texas", "德州", "达拉斯", "達拉斯"]], ["rv", "1 West St, Richmond, VA 23220", ["Richmond"]], ["tk", "2-1-1 Dogenzaka, Shibuya, Tokyo, Japan", ["Tokyo", "东京", "東京"]],
+  ];
+  const stores = at.map(([id, address]) => ({ id, name: T(id.toUpperCase()), address, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [], phone: "+1 718-555-0100" }));
+  const w = { business: T("Lucky Leaf"), facts: [], apps: [], locations: [], deadlines: [], docs: [], approvals: [], closed: [], audit: [], stores } as never as Workspace;
+  const names = [...new Set(at.flatMap(x => x[2]))], zh = (n: string) => /[\u3400-\u9fff]/.test(n);
+  forEvery("a store named by the place it is in: exactly the stores there", names.flatMap(n => (zh(n) ? [`${n}电话`, `${n}店電話`] : [`${n} phone`, `the ${n} store's phone number`]).map(l => [n, l] as [string, string])), ([n, l]) => {
+    const got = factStores(w, l).stores.map(s => s.id).join(), want = at.filter(x => x[2].includes(n)).map(x => x[0]).join();
+    return got === want || `${l}: ${got || "none"}, not ${want}`;
+  });
+  forEvery("a place's name that goes on to something else names no store", [...names.flatMap(n => (zh(n) ? [`${n}房东电话`, `${n}大道电话`] : [`${n} landlord phone`, `${n} Blvd phone`, `${n} County phone`, `${n} Heights phone`])), "West Virginia phone", "Virginia phone", "Kansas City phone", "Bronx phone", "New York State phone", "布朗克斯电话"],
+    l => !factStores(w, l).stores.length || `${l}: ${factStores(w, l).stores.map(s => s.id)}`);
+}
+
 /* 2026-12-21: Autopilot stopped only on the line check's errors, and a premises line naming another street is a warning,
    so that filing could go alone. Whatever the premises line is called and however the address is written, Autopilot waits
    exactly when it names another place than the store's, until the owner keeps it or takes the store's. */
@@ -5991,6 +6013,32 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     const r = run(l, s, f, z), want = `1 N First St, San Jose, CA${z ? ` ${z}` : ""}`;
     const follows = (l === "federal" || l === "state") && ["draft", "needs", "todo", "waiting"].includes(s) && /^(Business|Premises)/.test(f);
     return (r.store === want && r.line === (follows ? want : OLD)) || `${l} ${s} ${f}: ${r.line}; store ${r.store}`;
+  });
+}
+
+/* 2026-12-21: the list of what was read is cut short, so it's read again at every load. The marks of the apps already
+   read were kept to the last 200, one per app and store, so a chain past that had its Square or Google read each time
+   the app opened. Once read, no app is due for any number of stores, and the marks of stores that are gone go. */
+{
+  const store = (i: number) => ({ id: "s" + i, name: { en: "S" + i, zh: "S" + i }, address: `${i + 1} Main St, Austin, TX 78701`, stage: "open", rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: [] });
+  const cases = [0, 1, 2, 67, 100, 199, 200, 201, 500].flatMap(n => [1, 2, 3, 4, 5].map(k => [n, k] as const));
+  forEvery("apps read for a business's locations: none is due again, at any number of stores", cases, ([n, k]) => {
+    const kinds = [...PLACE_APPS].slice(0, k);
+    const w = { apps: [], audit: [], facts: [], locations: [], deadlines: [], business: { en: "Tea", zh: "茶" }, stores: Array.from({ length: n }, (_, i) => store(i)), meta: { placesRead: ["square:gone"] } };
+    const y = placesOnto(w as never, [], kinds, "2026-12-21T12:00:00Z").ws, due = placesDue(y, kinds);
+    return (!due.length && !(y.meta?.placesRead ?? []).includes("square:gone")) || `${n} stores, ${k} apps: due again ${due.join(", ")}; ${(y.meta?.placesRead ?? []).length} marks`;
+  });
+}
+
+/* 2026-12-21: a message at the foot of the screen was a pill of any height, half the phone wide, so one of several lines
+   lost its first letter to the round corner. Its corner fits inside its own padding, and it may be as wide as the screen. */
+{
+  const css = readFileSync("src/styles.css", "utf8"), rule = /^\.toast \{([^}]*)\}/m.exec(css)?.[1] ?? "";
+  const px = (re: RegExp) => Number(re.exec(rule)?.[1] ?? NaN), r = px(/border-radius: (\d+)px/), x = px(/padding: \d+px (\d+)px/), y = px(/padding: (\d+)px/);
+  forEvery("a message of any number of lines: its corner never cuts its words", [1, 2, 3, 5, 9, 14], lines => {
+    const rad = Math.min(r, (lines * 18 + 2 * y) / 2);
+    // the first letter's corner (x, y in from the box's) is inside the quarter circle
+    return (/width: max-content/.test(rule) && (x >= rad || y >= rad || Math.hypot(rad - x, rad - y) <= rad)) || `${lines} lines: a ${rad}px corner over ${x}px by ${y}px of padding`;
   });
 }
 

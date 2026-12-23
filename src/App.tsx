@@ -104,6 +104,7 @@ import { TrustSync } from "./TrustShare";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
 import { placesDue, placesOnto } from "./placesOnConnect";
+import { placesWaiting } from "./connectorFacts";
 import type { PlaceRecord } from "./connectorFacts";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
@@ -438,7 +439,10 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
       }
       if (!read.length || serverRun.current) return;
+      // locations that are no store here yet wait on Stores (src/FoundPlaces.tsx): said once, when they're found
+      const n = placesWaiting(placesOnto(wsRef.current, got, read, nowIso()).ws).length;
       setWs(w => placesOnto(w, got, read, nowIso()).ws);
+      if (n > placesWaiting(wsRef.current).length) say(lang === "zh" ? `找到 ${n} 个尚未添加的地点，已放在“门店”页。` : `Found ${n === 1 ? "a location" : `${n} locations`} you haven't added. ${n === 1 ? "It's" : "They're"} on Stores.`);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cloud, integrations, placesKey]);
@@ -1274,7 +1278,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const c = a.change, today = daysFromNow(0);
       setWs(x => audit("you", B("Opened new locations like a store", "按现有门店开设新门店"), a.title, same(c.targets.map(t => t.place).join("; ")))(dropApproval(a.id)(openLocations(x, c.source, c.targets, today))));
       if (cloud) void api.recordReplication(cloud.wsId, c.source, c.targets.map(t => t.place)).catch(() => {});
-      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性填写各店的地址、面积和开业日期。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. Add each one's address, square footage and opening date there in one form. Nothing is filed until each filing is approved.");
+      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性补齐各店还缺的信息。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. What they still need from you is one form there. Nothing is filed until each filing is approved.");
       return;
     }
     if (a.kind === "change" && a.change) {

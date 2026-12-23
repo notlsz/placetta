@@ -158,11 +158,54 @@ export async function ensureWebhook(env: Env, store: Store, url: string, f: Fetc
   return "created";
 }
 
+/* The ways customers can pay (the founder, 2026-12-21: Alipay, WeChat Pay and UnionPay for Chinese brands; ACH, bank
+   transfers with SWIFT wires and SEPA for companies; Apple Pay and Google Pay; everything paid out in USD). Placetta's
+   checkouts list no payment methods, so Stripe shows the ones switched on in the account's default payment method
+   configuration that fit each checkout: Alipay and WeChat Pay on one-time payments (not subscriptions), WeChat Pay for
+   consumers (visas), bank transfers where the checkout names a customer. On a US account each is charged in USD, the
+   customer seeing their own currency where the method shows one, and paid out in USD. UnionPay cards are cards.
+   ensurePaymentMethods turns each on, one at a time, so a method the account can't have yet (Stripe reviews Alipay and
+   WeChat Pay) doesn't stop the others; it changes nothing that is already on, and never turns anything off. */
+export const PAYMENT_METHODS = ["card", "apple_pay", "google_pay", "link", "alipay", "wechat_pay", "us_bank_account", "customer_balance", "sepa_debit", "ideal", "bancontact"] as const;
+export type MethodsResult = { config: string | null; on: string[]; turned_on: string[]; refused: { method: string; why: string }[] };
+export async function ensurePaymentMethods(env: Env, f: Fetch = fetch): Promise<MethodsResult> {
+  const out: MethodsResult = { config: null, on: [], turned_on: [], refused: [] };
+  if (!env("STRIPE_SECRET_KEY")) return out;
+  const s = client(env, f);
+  let list: { data?: Record<string, unknown>[] } | null = null;
+  try { list = await s.get("payment_method_configurations?limit=100"); }
+  catch (e) { if ((e as { status?: number }).status === 404) return out; throw e; }
+  const cfg = ((list?.data ?? []) as Record<string, unknown>[]).find((c) => c.is_default === true && !c.application && !c.parent) ?? null;
+  if (!cfg) return out;
+  out.config = String(cfg.id);
+  for (const m of PAYMENT_METHODS) {
+    const pref = (cfg[m] as { display_preference?: { preference?: string; value?: string } } | undefined)?.display_preference;
+    if (pref?.preference === "on" || pref?.value === "on") { out.on.push(m); continue; }
+    try {
+      await s.post(`payment_method_configurations/${encodeURIComponent(out.config)}`, { [`${m}[display_preference][preference]`]: "on" }, `placetta-pm-${out.config}-${m}-on`);
+      out.turned_on.push(m);
+    } catch (e) { out.refused.push({ method: m, why: (e as Error).message.slice(0, 160) }); }
+  }
+  return out;
+}
+/** At most once a day, and never in a payment's way: any failure is only logged. */
+export async function ensurePaymentMethodsDaily(env: Env, store: Store, f: Fetch = fetch, now = new Date()): Promise<MethodsResult | null> {
+  const day = now.toISOString().slice(0, 10);
+  if ((await store.get("payment_methods_day")) === day) return null;
+  try {
+    const r = await ensurePaymentMethods(env, f);
+    await store.set("payment_methods_day", day);
+    if (r.turned_on.length || r.refused.length) console.log("stripe: payment methods", JSON.stringify(r));
+    return r;
+  } catch (e) { console.error("stripe: payment methods", (e as Error).message.slice(0, 200)); return null; }
+}
+
 export type Health = {
   ok: boolean;
   checked_at: string;
   key: { set: boolean; mode: "live" | "test" | null };
   webhook: { exists: boolean; id: string | null; status: string | null; missing_events: string[]; how: string | null; error?: string };
+  payment_methods?: MethodsResult;
   secret: { stored: boolean; env: boolean };
   prices: { item: SimpleItem; lookup: string; found: boolean; ok: boolean; id: string | null }[];
   legacy_active: string[];
@@ -188,6 +231,8 @@ export async function billingHealth(env: Env, store: Store, url: string, o: { f?
   if (o.ensure) {
     try { h.webhook.how = await ensureWebhook(env, store, url, f); } catch (e) { h.webhook.error = (e as Error).message.slice(0, 200); h.problems.push("Couldn't make the webhook: " + h.webhook.error); }
   }
+  try { h.payment_methods = o.ensure ? await ensurePaymentMethods(env, f) : undefined; if (h.payment_methods?.refused.length) h.problems.push("Stripe refused payment methods: " + h.payment_methods.refused.map((r) => r.method).join(", ") + "."); }
+  catch (e) { h.problems.push("Couldn't read the payment methods: " + (e as Error).message.slice(0, 120)); }
   h.secret.stored = !!(await store.get("webhook_secret"));
   try {
     const list = await s.get("webhook_endpoints?limit=100");

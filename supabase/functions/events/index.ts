@@ -25,6 +25,6 @@ Deno.serve(async (req) => {
   const day = new Date(Date.now() - 864e5).toISOString();
   const { count } = await db.from("site_events").select("id", { count: "exact", head: true }).eq("session", b.session).gte("at", day);
   if ((count ?? 0) >= 2000) return done(429);
-  await db.from("site_events").insert(b.events.map((e) => ({ session: b.session, path: b.path, name: e.name, label: e.label, ms: e.ms, data: e.data, country, device })));
+  await db.from("site_events").insert(b.events.map((e) => ({ session: b.session, visitor: b.visitor, first_source: b.first, path: b.path, name: e.name, label: e.label, ms: e.ms, data: e.data, country, device })));
   return done(204);
 });

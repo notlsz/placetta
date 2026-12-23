@@ -1,6 +1,6 @@
 import { cleanPlaceName } from "./appWords";
 import type { Bi } from "./bi";
-import type { Workspace } from "./model";
+import type { FoundPlace, Workspace } from "./model";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
    location or a company record and leaves it there; it doesn't know that a store's address is the address on its health
@@ -43,6 +43,8 @@ export type Fact = {
   town?: boolean;
   /** the change to propose, for a person to confirm in the app */
   propose?: { tool: "add_store" | "edit_workspace" | "remember"; input: Record<string, unknown> };
+  /** a new_store the app keeps with a town and no street, so it can't be a store's address as it is */
+  noStreet?: boolean;
 };
 
 /* ------------------------------ addresses ------------------------------ */
@@ -67,11 +69,22 @@ function addrCore(s: string): { num: string; street: string; zip: string } {
   const zip = /\b(\d{5})(?:-\d{4})?\b(?!.*\b\d{5}\b)/.exec(k)?.[1] ?? "";
   return { num, street, zip };
 }
-const oneLine = (a: PlaceRecord["address"]) => [a.line1, a.line2, `${a.city}, ${a.state} ${a.zip}`.trim()].filter(Boolean).join(", ");
+const oneLine = (a: PlaceRecord["address"]) => [a.line1, a.line2, [a.city, [a.state, a.zip].map(x => x?.trim()).filter(Boolean).join(" ")].filter(Boolean).join(", ")].filter(Boolean).join(", ");
 /** Same place: the same street number and street, and the same ZIP when both have one. */
 export function samePlace(a: string, b: string): boolean {
   const x = addrCore(a), y = addrCore(b);
   return !!x.num && x.num === y.num && !!x.street && x.street === y.street && (!x.zip || !y.zip || x.zip === y.zip);
+}
+/** The same place, or the same address letter for letter where neither has a US street number ("上海市南京西路1266号"). */
+export function sameSpot(a: string, b: string): boolean {
+  const k = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return samePlace(a, b) || (!!k(a) && k(a) === k(b));
+}
+/** The locations a connected app has that wait on Stores for the owner's tap (src/placesFound.ts, docs/AUTONOMY.md item
+ *  89): not one that is a store now, nor one the owner said isn't a store. */
+export function placesWaiting(w: Pick<Workspace, "stores" | "meta">): FoundPlace[] {
+  const gone = [...(w.stores ?? []).map(s => s.address), ...(w.meta?.placesNot ?? [])];
+  return (w.meta?.placesFound ?? []).filter(p => !gone.some(a => sameSpot(a, p.address)));
 }
 const ADDRESS_LINE = /\b(address|street|location|premises)\b|地址/i;
 
@@ -92,7 +105,7 @@ export function placeFacts(w: Pick<Workspace, "stores" | "apps">, places: PlaceR
       // holds them from its first moment, "From Square" on its page, not as the owner's words, and no second read waits
       const abroad = !!p.address.country && !/^(us|usa|united states)$/i.test(p.address.country.trim());
       const phone = p.phone?.trim().slice(0, 40), hours = p.hours?.length ? p.hours.join("; ").slice(0, 300) : "";
-      out.push({ kind: "new_store", value: full, quote, source: p.source, status: "fill", propose: { tool: "add_store", input: { name, address: full,
+      out.push({ kind: "new_store", value: full, quote, source: p.source, status: "fill", ...(p.address.line1.trim() ? {} : { noStreet: true }), propose: { tool: "add_store", input: { name, address: full,
         ...(p.address.city?.trim() ? { city: p.address.city.trim() } : {}), ...(abroad ? { country: p.address.country!.trim() } : p.address.state?.trim() ? { state: p.address.state.trim() } : {}),
         ...(phone ? { phone } : {}), ...(hours ? { hours } : {}), ...(phone || hours ? { from: p.source } : {}) } } });
       continue;
@@ -306,7 +319,7 @@ export function companyFacts(w: Pick<Workspace, "entities">, c: CompanyRecord): 
 /** One line for Odelia per fact that needs a person: what the app says, what the record says, with the quote. Given the
  *  workspace, a phone or hours already on the store's page with Use this and Keep (placeFills, item 79) is said once as
  *  there, not asked, and one the owner kept the record over is left out. */
-export function factLines(facts: Fact[], w?: Pick<Workspace, "stores"> & Partial<Pick<Workspace, "apps">>): string[] {
+export function factLines(facts: Fact[], w?: Pick<Workspace, "stores"> & Partial<Pick<Workspace, "apps" | "meta">>): string[] {
   // a form line that names another place is on the form itself, with Use the store's address and Keep (awayLines, item
   // 87): said once as there, never asked. That one reading decides, so one kept, or the same place, isn't said at all
   const away = w?.apps ? awayLines({ stores: w.stores, apps: w.apps }) : [];
@@ -324,7 +337,9 @@ export function factLines(facts: Fact[], w?: Pick<Workspace, "stores"> & Partial
   // an address kept over the app's, with form lines that say a third thing: only those lines are asked about
   facts = facts.flatMap(f => (f.kind === "store_address" && f.affects?.length && kept(f) ? [{ ...f, keptRecord: true } as Fact & { keptRecord?: boolean }] : [f]));
   const onPage = (f: Fact) => { const p = f.kind === "store_phone" ? storeOf(f)?.phoneApp : f.kind === "store_hours" ? storeOf(f)?.hoursApp : f.kind === "store_address" ? storeOf(f)?.addressApp : undefined; return !!p && p.value === f.value && p.source === f.source; };
-  facts = facts.filter(f => (f as { keptRecord?: boolean }).keptRecord || !kept(f));
+  // a location the owner said isn't a store is never asked about again; one on Stores is said once as there (item 89)
+  const waiting = w ? placesWaiting(w) : [], notStore = w?.meta?.placesNot ?? [];
+  facts = facts.filter(f => ((f as { keptRecord?: boolean }).keptRecord || !kept(f)) && !(f.kind === "new_store" && notStore.some(a => sameSpot(a, f.value))));
   // a phone or hours the record had no place for is filled by placeFills, not asked
   const tail = onForm.length ? [`These application lines name another place than their store: ${onForm.slice(0, 10).join("; ")}. Each is already marked on its form, with the store's address and Keep: don't ask in the chat. Say once, in a short clause, that it's waiting there. If they answer you anyway and want the store's, put it on with fill_fields; if the form is right, they tap Keep there.`] : [];
   return [...facts.filter(f => f.status !== "matches" && !(f.status === "fill" && (f.kind === "store_phone" || f.kind === "store_hours" || f.kind === "store_shows"))).slice(0, 20).map(f => {
@@ -333,6 +348,7 @@ export function factLines(facts: Fact[], w?: Pick<Workspace, "stores"> & Partial
     if (f.status === "check" && (f.kind === "store_phone" || f.kind === "store_hours")) return `${f.source}${where} has the ${f.kind === "store_phone" ? "phone" : "hours"} as ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". Ask which is right; the record stays as it is until they say, then set the one they choose with update_store's ${f.kind === "store_phone" ? "phone" : "hours"} (it reaches every open form's line too).`;
     if ((f as { keptRecord?: boolean }).keptRecord) return `These application lines for ${f.store?.name ?? "a store"} say a different address from the store record (${f.record ?? f.store?.name}), which the owner kept: ${(f.affects ?? []).map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}. Ask which is right before anything is filed; a license must carry the store's real address.`;
     if (f.status === "check" && f.kind === "store_address" && onPage(f)) return `${f.source} lists ${f.store?.name ?? "a store"} at ${f.value}; the store record says ${f.record}. Quote: "${f.quote}". This is already on the store's page under its address, with Use this and Keep: don't ask in the chat. Say once, in a short clause, that it's waiting there; if they answer you anyway, call update_store with app_address 'use' or 'keep' (use changes the store and its open forms' premises lines, and names any filed license that needs an amendment).${f.affects?.length ? ` Separately, these application lines say something else again, so ask about them before anything is filed: ${f.affects.map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}.` : ""}`;
+    if (f.kind === "new_store" && waiting.some(p => sameSpot(p.address, f.value))) return `${f.source} has a location Placetta doesn't: ${f.value}. Quote: "${f.quote}". It's already on Stores, with It's open, Opening soon and Not a store: don't ask in the chat. Say once, in a short clause, that it's waiting there. If they asked you to add it, or answer you anyway, call add_store with the proposal's input as it is, and stage "open" when they say it's open.`;
     if (f.kind === "new_store") return `${f.source} has a location Placetta doesn't: ${f.value}. Quote: "${f.quote}". Offer to add it as a store.${f.propose?.input.from ? ` If they say yes, call add_store with the proposal's input as it is: its phone and hours come with "from", so the store shows them as ${f.source}'s, not theirs.` : ""}`;
     if (f.status === "check" && f.kind === "store_address") return `${f.source} lists ${f.store?.name ?? "a store"} at ${f.value}${f.record ? `, the store record says ${f.record}` : ""}${f.affects?.length ? `; these application lines say something else: ${f.affects.map(a => `${a.name}, "${a.line}": ${a.says}`).join("; ")}` : ""}. Quote: "${f.quote}". Ask which is right before anything is filed; a license must carry the store's real address.`;
     if (f.status === "check" && f.kind === "legal_name") return `${f.source} names the company ${f.value}; the entity on file is ${f.record}. Quote: "${f.quote}". Ask which is the legal name on the formation documents before filing under either.`;

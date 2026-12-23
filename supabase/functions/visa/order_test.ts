@@ -301,3 +301,12 @@ Deno.test("every country and territory on earth can be chosen, and Vatican City 
   const gu = data.more!.find((m) => m[0] === "GU")!;
   assert(gu[3], "Guam is held like the United States");
 });
+
+Deno.test("the website's visitor and first source ride to Stripe, so a payment is credited to what brought it", () => {
+  const o = visaOrder({ ...ok, sid: "sess-12345678", vid: "vis-12345678", src: "google/cpc<script>" }, data);
+  assert(!("error" in o));
+  const p = visaCheckoutParams(o, "https://www.placetta.com");
+  assertEquals([p["metadata[pl_sid]"], p["metadata[pl_vid]"], p["metadata[pl_src]"]], ["sess-12345678", "vis-12345678", "google/cpcscript"]);
+  const bad = visaCheckoutParams(visaOrder({ ...ok, sid: "x", vid: "../../" }, data) as Exclude<ReturnType<typeof visaOrder>, { error: string }>, "https://www.placetta.com");
+  assertEquals([bad["metadata[pl_sid]"], bad["metadata[pl_vid]"]], [undefined, undefined]);
+});
