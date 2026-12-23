@@ -15,8 +15,8 @@ ok(!cut.slice(0, cut.indexOf("</head>")).includes("foot"), "the head carries the
 ok(splitLanding("<html><head></head><body></body></html>", "x", "y", "") === "<html><head></head><body></body></html>", "a page without two sections is left as it was");
 const ph = photos('<html><head><title>t</title><style>.fr>img{a:b}</style></head><img src="/media/a.jpg" fetchpriority="high"><img src="/media/b.jpg"><picture><img src="/media/a.jpg"></picture>', (f) => f === "/media/a.avif");
 ok((ph.match(/<source type="image\/avif" srcset="\/media\/a\.avif">/g) ?? []).length === 1 && ph.includes('<img src="/media/b.jpg">') && ph.includes('rel="preload" as="image" type="image/avif" href="/media/a.avif"') && /\.fr>img,\s*\.fr>picture>img/.test(ph), "a photo with an AVIF beside it offers it, one without is untouched, and its frame's rule still finds it", ph);
-const shell = appShell('<head><link rel="stylesheet" href="/a.css"></head><body><div id="root"></div><div id="boot"></div></body>');
-ok(shell.indexOf("/a.css") > shell.indexOf('id="boot"'), "the app's mark paints before its stylesheet is asked to hold the page", shell);
+const shell = appShell('<head><link rel="stylesheet" href="/fonts/f.css" /><link rel="stylesheet" crossorigin href="/app/assets/a.css"></head><body><div id="root"></div><div id="boot"></div></body>', (h) => (h.endsWith("f.css") ? "@font-face{src:url(files/x.woff2)}" : ".gate{a:b}.pipeline{c:d}"), new Set([".gate"]));
+ok(shell.includes('<style data-from="sign-in">.gate{a:b}</style>') && shell.includes("url(/fonts/files/x.woff2)") && /<div id="boot"><\/div><link crossorigin href="\/app\/assets\/a\.css" data-app-css><\/body>/.test(shell) && !/<link/.test(shell.slice(0, shell.indexOf("</head>"))), "the app's page holds sign-in's rules; the whole sheet is named behind it, not yet asked for", shell);
 new Function(warm(["/app/assets/x.js"])); ok(JSON.parse(AHEAD.replace(/<[^>]+>/g, "")).prerender[0].where.and.some((w) => w.not?.href_matches === "/app/*"), "pages are built ahead of a click, never the app's");
 // on disk
 const D = mkdtempSync(join(tmpdir(), "fast-")); mkdirSync(join(D, "guides")); mkdirSync(join(D, "app"));

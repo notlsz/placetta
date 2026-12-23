@@ -68,7 +68,7 @@ export function fastSite(root) {
   const hash = new Map(), versioned = (abs) => { if (!hash.has(abs)) { const c = load(abs); hash.set(abs, c === null ? "" : createHash("sha256").update(c).digest("hex").slice(0, 10)); } return hash.get(abs) ? `${abs}?v=${hash.get(abs)}` : abs; };
   const shell = join(root, "app", "index.html"), ahead = existsSync(shell) ? [...readFileSync(shell, "utf8").matchAll(/(?:src|href)="(\/app\/assets\/[^"]+\.(?:js|css))"/g)].map((m) => m[1]) : [];
   if (ahead.length) { files.set("/warm.js", warm(ahead)); writeFileSync(join(root, "warm.js"), warm(ahead)); }
-  if (existsSync(shell)) writeFileSync(shell, appShell(readFileSync(shell, "utf8")));
+  if (existsSync(shell)) writeFileSync(shell, appShell(readFileSync(shell, "utf8"), load, signInNames((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8"))));
   for (const file of walk(root)) {
     const src = readFileSync(file, "utf8"); let html = src;
     const at = (href) => { const p = href.split(/[?#]/)[0]; return /^(https?:)?\/\//.test(p) ? "" : p.startsWith("/") ? p : "/" + posix.join(dirname(file).slice(root.length).replace(/\\/g, "/").replace(/^\//, ""), p); };
@@ -90,13 +90,25 @@ export function fastSite(root) {
   console.log(`fast: ${stats.pages} pages, ${stats.inlined} small sheets inside their pages, ${stats.split} pages draw their first screen from ${Math.round(stats.first / 1024 / (stats.split || 1))} KB of rules`);
   return stats;
 }
-/** The app's page paints Placetta's mark (#boot, index.html) from its first response: its stylesheets follow the mark
- *  instead of holding it back. The app's own script still waits for them, so nothing is drawn without its styles. */
-export function appShell(html) {
+/** What the sign-in screens are drawn by: every word in these files counts as a class they could use. */
+export const SIGN_IN = ["src/cloud/Root.tsx", "src/cloud/TwoStep.tsx", "src/cloud/AgeGate.tsx", "src/cloud/GateBot.tsx", "src/cloud/ApacGlobe.tsx", "src/uiBase.tsx", "src/Picker.tsx", "src/Logo.tsx", "src/hant.tsx", "src/locale.ts", "src/Bot.tsx", "src/CloudSvg.tsx", "src/OdeliaProps.tsx", "src/SafeBoundary.tsx", "src/tasks.ts"];
+export function signInNames(read) {
+  const names = namesIn(""); for (const t of ["div", "span", "p", "h1", "h2", "a", "button", "input", "label", "form", "select", "option", "ul", "li", "b", "i", "small", "main", "header", "footer", "svg", "path", "img", "canvas", "code", "strong", "em", "nav", "section", "circle", "rect", "g"]) names.add(t);
+  for (const f of SIGN_IN) for (const w of read(f).matchAll(/[A-Za-z_][\w-]*/g)) { names.add("." + w[0]); names.add("#" + w[0]); }
+  return names;
+}
+/** The app's page draws from its first response: Placetta's mark (#boot, index.html), then sign-in, whose rules are inside
+ *  the page. The whole sheet is only named here; src/cloud/later.ts asks for it with the first screen past sign-in, and
+ *  holds that screen until it has come. */
+export function appShell(html, sheet, names) {
   if (!html.includes('id="boot"')) return html;
-  const head = html.slice(0, html.indexOf("</head>")), links = [...head.matchAll(LINK)].map((m) => m[0]);
-  let out = html; for (const l of links) out = out.replace(l, "");
-  return out.replace("</body>", () => links.join("") + "</body>");
+  let out = html, tail = "";
+  for (const [l] of [...html.slice(0, html.indexOf("</head>")).matchAll(LINK)]) {
+    const css = sheet(hrefOf(l)); if (css === null) continue;
+    if (/\/assets\//.test(l)) { out = out.replace(l, () => `<style data-from="sign-in">${firstScreen(css, names)}</style>`); tail += l.replace(/\s*\brel="stylesheet"/, "").replace(/\s*\/?>$/, " data-app-css>"); }
+    else out = out.replace(l, () => `<style data-from="${hrefOf(l)}">${absolute(css, hrefOf(l)).trim()}</style>`);
+  }
+  return out.replace("</body>", () => tail + "</body>");
 }
 /** <img src="/media/x.jpg"> becomes a <picture> that offers /media/x.avif first, when that file is there. */
 export function photos(html, has) {

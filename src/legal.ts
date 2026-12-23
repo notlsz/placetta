@@ -10,7 +10,8 @@
 export type LegalDoc = { id: "terms" | "privacy" | "authorization" | "ai" | "dpa"; title: { en: string; zh: string }; updated: string; body: { en: string; zh: string } };
 
 /** The date of this version. Every document also says it takes effect on this date. */
-export const UPDATED = "2026-12-09";
+import { UPDATED } from "./legalVersion.ts";
+export { UPDATED };
 /** The AI page and the Data Processing Agreement changed on their own date; the other documents did not. */
 export const AI_UPDATED = "2026-12-14";
 export const DPA_UPDATED = "2026-12-14";

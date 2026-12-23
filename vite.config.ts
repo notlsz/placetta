@@ -116,6 +116,26 @@ const serverOnly = (local: boolean): Plugin => ({
   },
 });
 
+/** One stylesheet, in the order src/main.tsx and src/appStyles.ts name (docs/LESSONS.md, 2026-12-23). The app's code comes in
+ *  parts, and a component's own `import "./x.css"` would carry the sheet off into its part, ahead of or after sheets it
+ *  has to follow: in the build that line is dropped wherever the list already has the sheet. */
+const oneSheet = (): Plugin => ({
+  name: "placetta-one-sheet",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    const file = id.split("?")[0].replace(/\\/g, "/"), at = file.lastIndexOf("/src/");
+    if (at < 0 || !/\.tsx?$/.test(file) || /\/src\/(main|appStyles)\.tsx?$/.test(file) || !code.includes(".css\"")) return null;
+    const listed = new Set([...readFileSync("src/main.tsx", "utf8").matchAll(/^import "\.\/([^"]+\.css)"/gm), ...readFileSync("src/appStyles.ts", "utf8").matchAll(/^import "\.\/([^"]+\.css)"/gm)].map(m => m[1]));
+    const dir = file.slice(at + 5).split("/").slice(0, -1);
+    const out = code.replace(/^import "(\.[^"]+\.css)";?/gm, (m, p: string) => {
+      const parts = [...dir]; for (const x of p.split("/")) if (x === "..") parts.pop(); else if (x !== ".") parts.push(x);
+      return listed.has(parts.join("/")) ? "" : m;
+    });
+    return out === code ? null : { code: out, map: null };
+  },
+});
+
 /** Safari on a phone: a height in vh is the screen with its toolbar hidden, so 100vh reaches under the toolbar that is
  *  showing, and a menu set to 60vh runs off the bottom (scripts/phone-check.mjs, Dec 4). Every height, min-height and
  *  max-height written in vh gets a twin in dvh right after it: what shows now. A browser without dvh keeps the first. */
@@ -143,6 +163,6 @@ export default defineConfig(({ mode, command }) => {
   const guard = serverOnly(define.__LOCAL_AGENT__ === "true");
   const css = { postcss: { plugins: [dvhTwin()] } };
   return mode === "single"
-    ? { define, css, plugins: [react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
-    : { define, css, base: "/app/", plugins: [react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
+    ? { define, css, plugins: [oneSheet(), react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
+    : { define, css, base: "/app/", plugins: [oneSheet(), react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
 });

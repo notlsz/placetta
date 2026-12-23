@@ -14439,5 +14439,16 @@ between two sections and broke the ".a + .b" spacing; a class on <html> wasn't c
 around a photo broke ".fr>img"; deferring the line that remembers the language let legal.js read the old one.
 Rule: a change to how pages load is compared element by element (box, colors, font) with the old build, at 375 and
 1280, before it's timed. Nothing that counts a visit runs while document.prerendering is true.
-Still open: the app's own code is one 2.7 MB download, sign-in included (src/ui.tsx alone reaches the filing data
-through src/sources.ts), so its first use on a slow phone is still about 14s, behind the mark.
+
+## 2026-12-23: the sign-in form came with the whole product
+What was wrong: opening /app/ on a slow phone took 15.6s to a form with one box in it. src/cloud/Root.tsx imported the
+workspace, and the few small things sign-in uses (an icon, a menu, the date of the terms, the address of a status page)
+sat in files that import the filing engine: src/ui.tsx through src/sources.ts, src/legal.ts, src/trust.ts.
+The fix: sign-in is one part (720 KB of code before compression, from 9,335), src/cloud/After.tsx and src/App.tsx are the
+rest, asked for at once by someone already signed in and otherwise while a person types. The page carries sign-in's own
+styles; the whole sheet comes with the first screen past it. 2.2s on a first visit, 0.9s on the next, 0.8s from the website.
+What nearly went wrong: splitting the code split the stylesheet with it and moved 160 KB of rules ahead of the ones they
+must follow. src/appStyles.ts now names every component's sheet in order and the build takes sheets from there only; the
+built stylesheet is byte for byte the one before.
+Rule: a small thing many screens share does not live in a file that imports the engine. What sign-in loads has a ceiling
+(`npm run test:startup`), and a part of the app is loaded through src/cloud/later.ts, which waits for its styles.

@@ -1,7 +1,7 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
-import App from "./App";
+import "./appStyles";       // every component's own styles, in their order, whichever part of the app brings the component
 import "./polish95.css";   // the 9.5 pass, after every component's own styles
 import "./polish9.css";    // Home and Odelia's page: one scale, the two anchors, the live strip (after polish95)
 import "./clean.css";      // the reduction pass: fewer rules and boxes, everything on one line (last)
@@ -13,12 +13,12 @@ import "./design.css";       // the design system: one color (Odelia's), ink lin
 import "./presence.css";     // Odelia's cursor, her frame with her name on its corner, what she pressed (src/presence.ts)
 import "./formsheet.css";    // the Application tab: the agency's form as one white sheet, no stripes (Dec 17)
 import "./severity.css";     // three light tones, warning yellow, hazard orange, alert red (last: it decides)
+import "./cloud/paywall.css";
 import { Guard } from "./SafeBoundary";
 import { cloudConfigured, preparePreview } from "./cloud/api";
 import { CloudRoot } from "./cloud/Root";
-import { applyTheme, readTheme } from "./hooks";
-import { TrustPage } from "./TrustPage";
-import { tokenFromPath } from "./trust";
+import { applyTheme, readTheme } from "./theme";
+import { tokenFromPath } from "./trustPath";
 import { preloadGazetteer } from "./geo/gazetteer";
 
 // the open places database (src/geo/gazetteer.ts, 356 KB gzipped): fetched once in the background, so a place typed
@@ -36,8 +36,8 @@ afterLoad(() => void preloadGazetteer(`${import.meta.env.BASE_URL ?? "/app/"}dat
 const zhSheets = () => { for (const href of ["/fonts/fonts-zh-web.css", "/fonts/fonts-zh.css"]) { if (document.querySelector(`link[href^="${href}"]`)) continue; const l = document.createElement("link"); l.rel = "stylesheet"; l.href = href; document.head.appendChild(l); } };
 let readsZh = false; try { readsZh = localStorage.getItem("placetta-lang") === "zh" || /^zh/i.test(navigator.language ?? ""); } catch { /* storage off */ }
 if (readsZh) zhSheets(); else afterLoad(zhSheets);
-import { ProofPage } from "./Proof";
 import { proofTokenFromPath } from "./proofFacts";
+import { app, withStyles } from "./cloud/later";
 import { loadHant } from "./hant";
 import { loadLocale } from "./locale";
 
@@ -46,6 +46,10 @@ loadHant();
 // the 33 other languages: /locale.js translates what's on screen when one is picked (src/locale.ts)
 loadLocale();
 
+// the page shows the one it's for; the others are never downloaded with it
+const App = lazy(app);
+const TrustPage = lazy(withStyles(() => import("./TrustPage").then(m => ({ default: m.TrustPage }))));
+const ProofPage = lazy(withStyles(() => import("./Proof").then(m => ({ default: m.ProofPage }))));
 // Signed in or not is decided by CloudRoot, which keeps the sign-in screens light; start light there so they never flash dark.
 if (cloudConfigured) document.documentElement.dataset.theme = "light"; else applyTheme(readTheme());
 
@@ -67,6 +71,6 @@ try {
 } catch { sample = /^\/app\/sample\/?$/.test(location.pathname); if (sample) history.replaceState(null, "", "/app/" + location.search); }
 void preparePreview().then(() => createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <Guard>{trustToken ? <TrustPage token={trustToken} /> : proofToken ? <ProofPage token={proofToken} /> : cloudConfigured && !sample ? <CloudRoot /> : <App />}</Guard>
+    <Guard><Suspense fallback={null}>{trustToken ? <TrustPage token={trustToken} /> : proofToken ? <ProofPage token={proofToken} /> : cloudConfigured && !sample ? <CloudRoot /> : <App />}</Suspense></Guard>
   </StrictMode>,
 ));
