@@ -9,7 +9,9 @@
    deepest scroll and the last thing done. No cookie, no IP address, no form contents: a random id kept for the tab's
    session, and an anonymous id for this browser so a return visit and a payment are tied to the first visit's source
    (localStorage, never a cookie). Also: errors on the page, Core Web Vitals and rage clicks. Nothing at all is sent for a visitor with Global Privacy Control or Do Not Track on. */
-(function () {
+(function start() {
+  // a page the browser built ahead of a click (the speculation rules, scripts/fast-site.mjs) is a visit only once it's opened
+  if (document.prerendering) { document.addEventListener("prerenderingchange", start, { once: true }); return; }
   try { if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || window.doNotTrack === "1") return; } catch (e) { return; }
   // only the live site counts: a local copy, a preview or a test run is never sent
   if (!/(^|\.)placetta\.com$/.test(location.hostname)) return;
@@ -94,12 +96,14 @@
   addEventListener("unhandledrejection", function (e) { if (errs++ < 5) add("js_error", cut(e && e.reason && (e.reason.message || e.reason), 120), { kind: "promise" }); });
 
   // how fast it felt (Core Web Vitals): largest paint, layout shift and the slowest response to a tap, sent on leaving
-  var vit = {};
+  var vit = {}, open_ = 0;
   try {
-    new PerformanceObserver(function (l) { var x = l.getEntries(); if (x.length) vit.lcp = Math.round(x[x.length - 1].startTime); }).observe({ type: "largest-contentful-paint", buffered: true });
+    // for a page built ahead, the clock starts when it was opened, not when it was built
+    var nav0 = performance.getEntriesByType("navigation")[0]; open_ = nav0 && nav0.activationStart || 0;
+    new PerformanceObserver(function (l) { var x = l.getEntries(); if (x.length) vit.lcp = Math.max(1, Math.round(x[x.length - 1].startTime - open_)); }).observe({ type: "largest-contentful-paint", buffered: true });
     new PerformanceObserver(function (l) { l.getEntries().forEach(function (x) { if (!x.hadRecentInput) vit.cls = Math.round(((vit.cls || 0) + x.value * 1000)) ; }); }).observe({ type: "layout-shift", buffered: true });
     new PerformanceObserver(function (l) { l.getEntries().forEach(function (x) { if (x.interactionId && (!vit.inp || x.duration > vit.inp)) vit.inp = Math.round(x.duration); }); }).observe({ type: "event", buffered: true, durationThreshold: 40 });
-    var nav = performance.getEntriesByType("navigation")[0]; if (nav) vit.ttfb = Math.round(nav.responseStart);
+    var nav = performance.getEntriesByType("navigation")[0]; if (nav) vit.ttfb = Math.max(0, Math.round(nav.responseStart - open_));
   } catch (e) {}
   var vitSent = false;
   function sendVitals() { if (vitSent) return; vitSent = true; if (vit.lcp || vit.ttfb) add("vitals", "", vit); }

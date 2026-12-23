@@ -1,6 +1,7 @@
 import { cleanPlaceName } from "./appWords";
 import type { Bi } from "./bi";
 import type { FoundPlace, Workspace } from "./model";
+import { premisesValue } from "./premisesLine";
 
 /* What a connected app's record means for licenses. A generic connector (Claude's, ChatGPT's, Zapier's) hands the model a
    location or a company record and leaves it there; it doesn't know that a store's address is the address on its health
@@ -177,6 +178,9 @@ export const storeLine = (f: { id: string; label: { en: string } }) => (f.id ===
 export type AwayLine = { application: string; field: string; line: string; says: string; store: { id: string; name: Bi; address: string };
   /** the line asks for the address and nothing more, so the store's can take its place in one tap */
   whole: boolean;
+  /** a line that asks for more than the address: the whole line from the record (name, address, phone in its order),
+   *  when every part is on file, for the same one tap (item 96) */
+  as?: string;
   /** open: still being put together; ready: waiting for the owner's approval; filed: with the agency, or approved */
   at: "open" | "ready" | "filed" };
 /** The key of a form line the owner kept as it is: this application, the place it says, against this store address, so a
@@ -186,8 +190,9 @@ export const awayKey = (app: string, says: string, address: string) => `line:${a
  *  (docs/AUTONOMY.md item 87, 2026-12-21), one per place. Only a full reading counts: a street number and a street on
  *  both sides, and the store's own number and street nowhere in the line; "4128 Main St" for "41-28 Main St",
  *  or a suite written first, is the same place. A mailing, home, landlord's or head office line is never one. Pure. */
-export function awayLines(w: Pick<Workspace, "stores" | "apps">, only?: string): AwayLine[] {
+export function awayLines(w: Pick<Workspace, "stores" | "apps"> & Partial<Pick<Workspace, "facts" | "business">>, only?: string): AwayLine[] {
   const out: AwayLine[] = [];
+  let asIs: string | null = null;
   for (const s of w.stores ?? []) {
     const home = addrCore(s.address), flat = (t: string) => t.replace(/-/g, "");
     if (!home.num || !home.street) continue;
@@ -200,7 +205,7 @@ export function awayLines(w: Pick<Workspace, "stores" | "apps">, only?: string):
         const here = new RegExp(`(^| )${flat(home.num)} ([nsew] )?${flat(home.street)}( |$)`).test(flat(addrKey(v))) && (!home.zip || !c.zip || home.zip === c.zip);
         if (here || seen.has(key) || (s.addressApp && samePlace(v, s.addressApp.value)) || (s.contactKept ?? []).includes(key)) continue;
         seen.add(key);
-        out.push({ application: a.id, field: f.id, line: label.replace(/^line [\w.-]+:\s*/i, ""), says: v, store: { id: s.id, name: s.name, address: s.address }, whole: !MORE_THAN_PLACE(label), at: OPEN.has(a.status) ? "open" : a.status === "ready" ? "ready" : "filed" });
+        out.push({ application: a.id, field: f.id, line: label.replace(/^line [\w.-]+:\s*/i, ""), says: v, store: { id: s.id, name: s.name, address: s.address }, whole: !MORE_THAN_PLACE(label), ...(MORE_THAN_PLACE(label) && (asIs = premisesValue(label, { name: tradeName(w), address: s.address, phone: s.phone })) ? { as: asIs } : {}), at: OPEN.has(a.status) ? "open" : a.status === "ready" ? "ready" : "filed" });
       }
     }
   }
@@ -280,6 +285,17 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
         filled.push({ store: st.name.en, what: "line", application: a.name.en, line: label, value: v, source: fact?.source ?? "Stores" });
         return fact ? { ...f, value: v, from: { en: `From ${fact.source}`, zh: `来自 ${fact.source}` }, quote: fact.quote } : { ...f, value: v, from: { en: "From Stores", zh: "来自门店" } };
       };
+      // a premises line that asks for more than the address (item 96): every part from the record in its order, or none,
+      // before the phone rule, which would put the phone alone in "Establishment name, street address, city + zip, phone"
+      if (storeLine(f) && MORE_THAN_PLACE(label)) {
+        const ad = said("store_address"), ph = said("store_phone");
+        const v = premisesValue(label, { name: tradeName(w), address: st.address, phone: st.phone });
+        const fact = [ad, ph].find(x => x && x.status !== "check");
+        if (!v || ad?.status === "check" || ph?.status === "check" || (appOnly && !fact)) return f;
+        changed = true;
+        filled.push({ store: st.name.en, what: "line", application: a.name.en, line: label, value: v, source: fact?.source ?? "Stores" });
+        return { ...f, value: v, from: fact ? { en: `From ${fact.source}`, zh: `来自 ${fact.source}` } : { en: "From Stores", zh: "来自门店" } };
+      }
       if (PHONE_LINE.test(label) && !NOT_STORE_PHONE.test(label)) return take("store_phone", st.phone) ?? f;
       if (HOURS_LINE.test(label) && !NOT_STORE_HOURS.test(label)) return take("store_hours", st.hours) ?? f;
       if (PLACE_LINE.test(label) && !NOT_PLACE.test(label) && !MORE_THAN_PLACE(label)) return take("store_address", st.address) ?? f;
@@ -288,6 +304,13 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
     return changed ? { ...a, fields } : a;
   });
   return { ws: { ...w, apps }, filled };
+}
+
+/** The name the store trades under, as Context keeps it (a DBA, trade name or brand fact), else the business's name:
+ *  what coreFields puts on "Name the store trades under (DBA)" (src/live.ts). */
+export function tradeName(w: Partial<Pick<Workspace, "facts" | "business">>): string {
+  const f = (w.facts ?? []).find(x => /^(dba|trade name|brand)/i.test(x.label.en) && String(x.value.en ?? "").trim());
+  return String(f?.value.en ?? w.business?.en ?? "").trim();
 }
 
 /** What was filled, in one line for the timeline and for Odelia: "Flushing: phone (718) 555-0100, hours MONDAY 10:00-22:00;

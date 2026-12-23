@@ -715,10 +715,7 @@ flow("take-control", ["sample"], async w => {
   await take.waitFor({ timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(1500);
   if (!(await w.tap(take, { what: "Take control on the filing card" }))) return;
-  await p.waitForTimeout(300);
-  await w.look("Odelia's browser: she finishes her step");
-  await w.expect(await p.locator(".obr.m-asked").count(), "Take control didn't open Odelia's browser asking for the page");
-  await p.waitForTimeout(1400);
+  await p.waitForTimeout(700);
   await w.look("Odelia's browser: you have control");
   if (!(await w.expect(await p.locator(".obr.m-mine").count(), "the page never became the person's"))) return;
   const field = p.locator(".obr-in input").first();
@@ -728,6 +725,16 @@ flow("take-control", ["sample"], async w => {
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  // a press on a box while she works takes the page and lands: the caret is in that box (Dec 23)
+  const box = p.locator(".obr-in input").nth(1), at = await box.boundingBox();
+  if (at) {
+    await p.mouse.click(at.x + 30, at.y + at.height / 2);
+    await p.waitForSelector(".obr.m-mine", { timeout: 1500 }).catch(() => {});
+    await w.expect(await p.locator(".obr.m-mine").count(), "a press on the page while she works didn't take it");
+    await w.expect(await p.evaluate(() => document.activeElement?.matches(".obr-in input")), "the press that took the page didn't land in the box");
+    await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back again" });
+    await p.waitForTimeout(700);
+  }
   // Escape while she works takes control and leaves the window open (since 2026-12-22, as in Muse); once the page is
   // the person's, Escape closes it
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);

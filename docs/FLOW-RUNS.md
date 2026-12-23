@@ -271,14 +271,16 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Seychelles Electronic Border System before entering), and "no visa, a visitor's permit on arrival" is no longer
   claimed. To restore it: the border system's own FAQ (seychelles.govtas.com/en/faq) says "There are no visa
   requirements for any traveller visiting Seychelles", in a page drawn by script that the reader can't read; read it
-  in a browser, or re-read the department's page once it is its own again. On the list since 2026-12-23: Maryland's
-  Articles of Organization (`md-llc`, last seen 2026-12-16): the department rebuilt its site, the form is at
-  dat.maryland.gov/media/155 and "FEES: (1) Certificate of Organization $100.00" is not on it in those words, so
-  re-read the form's fee line there and check the copy the app fills against it (src/forms/maps/md-llc.json,
-  src/forms/proof.ts, markets-us.ts); the other dat.maryland.gov addresses the library cites (the fee list, stock.pdf,
-  forcp.pdf, sdatforms.aspx) still answered and are to be moved the same way before they stop. And China's
+  in a browser, or re-read the department's page once it is its own again. On the list since 2026-12-23: China's
   Trademark Law on gov.cn (`major:cn-trademark`, last seen 2026-12-16): the 2013 page answers not found; find the
-  law's Article 18 on gov.cn, cnipa.gov.cn or the National People's Congress's law database and re-read it there. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
+  law's Article 18 on gov.cn, cnipa.gov.cn or the National People's Congress's law database and re-read it there
+  (the market regulator's copy, gkml.samr.gov.cn/nsjg/tssps/202004/t20200420_314426.html, did not answer this
+  task's reader on 2026-12-23: not read). Maryland's Articles of Organization (`md-llc`) came off the same day: the
+  department's rebuilt site holds a new revision (Charter Legal I Rev. 05/2026, dat.maryland.gov/media/155), with
+  other boxes than the August 2024 one the app filled; the new one is the copy the app fills now, mapped box by box
+  and looked at filled, and its fee is quoted from it ("Standard Filing • Fee: $100 • Processing time: 6 to 8
+  weeks"; expedited is $150 in 7 to 14 business days). The other dat.maryland.gov addresses the library cites (the
+  fee list, stock.pdf, forcp.pdf, sdatforms.aspx) still answered and are to be moved the same way before they stop. Texas's stormwater page came off the list on 2026-12-15, read again at its own address. Before that: Texas's
   stormwater permit page (tx-msgp, last seen 2026-12-01) hasn't moved: on 2026-12-07 every page of tceq.texas.gov answered "Not Found" and the
   home page was a notice, "TCEQ is working closely with the Texas Cyber Command and the Texas Department of Information
   Resources in response to a cyber incident." Re-read it at its own address once the site is back; until then it stays
@@ -385,6 +387,38 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-23, the fixing task (08:48 UTC): Maryland's LLC form is the agency's new revision; CI was red on main and
+  another session fixed it first. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check
+  held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself, 6.2
+  h); its two checks were run here. CI on main was red at the start (ea6806da8 and c552cb5a3, the database job's
+  restore drill): the new sign-in guard is a trigger on auth.identities, which a dump of public leaves out. Found
+  and fixed here on a local Postgres, then dropped unpushed: the session that wrote the guard pushed its own fix
+  meanwhile (cefb7f1b2, CI green; the drill passed here on it too). "Nightly flow walk failing" (#281) is still
+  open: tonight's walk (07:43 UTC) had not started; its sentinel (#282) and the quality sweep's two (#278, #279)
+  close on their jobs' next pass, "World watch" (#286) on its next reading. The walk: every Step 1 suite,
+  `test:registry` and `test:accuracy` passed. The re-read (2026-12-23): 2,609 sources, 2,456 found with curl, 49 by
+  WebFetch and 12 in a browser on their listed days, 92 not read this run (their last day kept), none missing its
+  sentence. Fixed from it: Maryland's Articles of Organization (`md-llc`) had answered not found since Dec 17, so
+  the form's link in the app led nowhere and the copy the app filled was the August 2024 revision. The department's
+  form is now Charter Legal I Rev. 05/2026 at dat.maryland.gov/media/155, with one box each for the name, the
+  purpose and the return address: it is the copy the app fills, its map rewritten against the new boxes (filled,
+  read back and looked at), its fee quoted from it ($100 standard, $150 expedited in 7 to 14 business days; the
+  entry said $50 more in 7 to 10). China's Trademark Law page stays on the list: not read. Not widened: today's
+  widening was done.
+- 2026-12-23, the fixing task (04:48 UTC): the world watch reads OFAC's page again; nothing in the product had
+  stopped. CI was red on main at the start (0a70fd78d, `npm run test:agent`: the last run's new check asked a fresh
+  checkout for the built `site/i18n`); the last run fixed it itself minutes later (9f4eebc12, CI green), found here
+  too and not pushed twice. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held
+  (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the heartbeat 3.1 h, the log export
+  4.3 h, the sentinel 3.6 h); the watch's two checks were run here. "Nightly flow walk failing" (#281) is still
+  open: its two causes were fixed in the last run and the walk has not run since (07:43 UTC); its sentinel (#282)
+  and the quality sweep's two (#278, #279: Seychelles, answered in the same push) close on their jobs' next pass.
+  "World watch" (#286) had said "not read: OFAC's page lists 0 programs" since Dec 21: the Treasury now serves that
+  page minified (attributes without quotes, no hreflang) and the reader matched the quoted form, character for
+  character. It reads either now (`programsOn`, scripts/world-read.mjs); the page as served today is saved beside
+  the old one and `npm run test:map` reads both; read live here it gives the same 36 programs and 9 wars, so the
+  watch's next run writes the reading and re-dates the map (a lesson with its row). No re-read this run: the last
+  one finished four hours earlier, on the same day by the reader's clock. Not widened: today's widening was done.
 - 2026-12-23, the fixing task (00:48 UTC): the nightly walk's four red nights were the walk's own two faults, both
   fixed; nothing in the product had stopped. The watch: no "Jurisdiction watch failing" issue, the sweep and its
   coverage check held before and after (484 places, 11 kinds, 5,324 plans, baseline met); CI green on main at the
@@ -411,7 +445,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   visa, a visitor's permit on arrival" is no longer claimed (the entry says what the department's home page says;
   a lesson). Named as moved, with their open work: Maryland's Articles of Organization (the form is at a new address
   and its fee line reads differently) and China's Trademark Law on gov.cn. The site's read dates follow the re-read.
-  The log had no line since Dec 17: the runs between did not finish.
+  The log had no line since Dec 17: the runs between did not finish. This run's own mistake: its new check asked
+  for a built folder and CI's fresh checkout failed `test:agent` on 0a70fd7; fixed in the next commit, with its lesson.
 - 2026-12-17, the fixing task (00:48 UTC): a site going into maintenance was read as 31 moved pages, and the reader
   now looks again before it says so; nothing in the walk stopped. No watch or walk issue open; CI was green on main
   at the start (8f3cc78fe, the newest run). The sweep and its coverage check held before and after the change (484

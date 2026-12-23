@@ -161,7 +161,11 @@ export async function mayUseAgent(admin: SupabaseClient, ws: string, userId: str
   // (no session claims here: someone whose email domain requires SSO gets "sso_required" and can't use these channels)
   if (error || (access !== "owner" && access !== "admin" && access !== "member")) return "not_member";
   const { data: plan } = await admin.rpc("plan_of", { ws });
-  return plan === "none" ? "no_plan" : "ok";
+  if (plan === "none") return "no_plan";
+  // plan_of calls a workspace on today's prices "simple" whether it pays or not; plan_paid says whether it does. A
+  // check that fails refuses: a call or a text costs money.
+  const { data: paid } = await admin.rpc("plan_paid", { ws });
+  return paid === true ? "ok" : "no_plan";
 }
 
 /* ------------------------------ files people send ------------------------------ */

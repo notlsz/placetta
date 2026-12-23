@@ -380,9 +380,9 @@ function AwayRow({ a, field }: { a: Application; field: string }) {
   };
   return (
     <div className="fl-away">
-      <p>{b(B(`The store's address is ${l.store.address}.`, `门店地址是 ${l.store.address}。`))}{l.at === "filed" ? " " + b(B("This was filed with another one. If the store's is right, it needs an amendment.", "提交时用的是另一个地址。如门店地址正确，需要办理变更。")) : ""}</p>
+      <p>{l.as ? b(B(`From the store's record: ${l.as}.`, `门店资料：${l.as}。`)) : b(B(`The store's address is ${l.store.address}.`, `门店地址是 ${l.store.address}。`))}{l.at === "filed" ? " " + b(B("This was filed with another one. If the store's is right, it needs an amendment.", "提交时用的是另一个地址。如门店地址正确，需要办理变更。")) : ""}</p>
       <div>
-        {l.at !== "filed" && l.whole && <button type="button" className="pill quiet sm fl-use" disabled={busy} onClick={() => answer("use")}>{b(B("Use the store's address", "改用门店地址"))}</button>}
+        {l.at !== "filed" && (l.whole || l.as) && <button type="button" className="pill quiet sm fl-use" disabled={busy} onClick={() => answer("use")}>{l.whole ? b(B("Use the store's address", "改用门店地址")) : b(B("Use the store's record", "改用门店资料"))}</button>}
         <button type="button" className="pill quiet sm fl-keep" disabled={busy} aria-label={b(B(`Keep ${l.says}`, `保留 ${l.says}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
       </div>
     </div>

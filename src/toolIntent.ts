@@ -12,9 +12,10 @@ export type Group = "stores" | "inspections" | "documents" | "mail" | "routines"
 export const GROUPS: Record<Group, { tools: string[]; about: string; words: RegExp }> = {
   stores: {
     tools: ["add_store", "update_store", "remove_store", "replicate_store", "copy_answers", "split_job", "plan_markets", "connected_locations", "company_profile",
-      "plan_stores", "check_stores", "store_checks", "where_we_stand", "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters"],
-    about: "add, change or remove stores, plan new ones from addresses, check the ones running against their cities, every check, where each place stands, a compliance questionnaire, what Placetta delivered, a status link for a landlord or insurer, sharing with headquarters, split a job across stores, plan several markets at once, the stores and company details the business's own apps keep",
-    words: /\b(stores?|locations?|markets|cities|expan(d|ding|sion)|branch(es)?|outlets?|franchis\w*|each store|every store|all stores|questionnaires?|compliance|compliant|landlords?|insurers?|lenders?|headquarters|hq|status (links?|pages?)|where (do |does )?we stand|how are we doing|delivered)\b|门店|分店|店铺|加盟|问卷|合规|房东|保险公司|贷款方|总部|状态链接|进展/i,
+      "plan_stores", "check_stores", "store_checks", "where_we_stand", "answer_questionnaire", "value_report", "share_status_link", "share_with_headquarters",
+      "connected_odelias", "ask_connected_odelia"],
+    about: "add, change or remove stores, plan new ones from addresses, check the ones running against their cities, every check, where each place stands, a compliance questionnaire, what Placetta delivered, a status link for a landlord or insurer, sharing with headquarters, split a job across stores, plan several markets at once, the stores and company details the business's own apps keep, and businesses connected through Odelia Network (their shared plans, asking them)",
+    words: /\b(stores?|locations?|markets|cities|expan(d|ding|sion)|branch(es)?|outlets?|franchis\w*|each store|every store|all stores|questionnaires?|compliance|compliant|landlords?|insurers?|lenders?|headquarters|hq|status (links?|pages?)|where (do |does )?we stand|how are we doing|delivered)\b|门店|分店|店铺|加盟|问卷|合规|房东|保险公司|贷款方|总部|状态链接|进展|\b(odelia network|connected (business(es)?|odelias?)|(their|other|another) odelias?)\b|odelia\s*网络|已连接/i,
   },
   // its own group since 2026-10-22: a question about an inspection doesn't pay for the store and market tools, and back
   inspections: {

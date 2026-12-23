@@ -70,14 +70,30 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
     const visible = (el: Element) => {
       const r = (el as HTMLElement).getBoundingClientRect();
       const st = getComputedStyle(el as HTMLElement);
-      return r.width > 0 && r.height > 0 && st.visibility !== "hidden" && st.display !== "none";
+      return r.width > 0 && r.height > 0 && st.visibility !== "hidden" && st.display !== "none" && seen(el);
+    };
+    // Where nobody can see it, whatever its size: off the page's edge where no scrolling reaches, or in a part of the
+    // page that is transparent, words and all, or shut to nothing. A form keeps a box there that a person leaves empty
+    // (the gym, 2026-12-23: she typed the business's name in one). A box that is itself transparent over its own drawing
+    // (a styled dropdown) is seen: its words are.
+    const hides = new Map<Element, boolean>();
+    const seen = (el: Element): boolean => {
+      const r = el.getBoundingClientRect();
+      if (r.right + scrollX <= 0 || r.bottom + scrollY <= 0) return false;
+      for (let e = el.parentElement ?? (el.getRootNode() as ShadowRoot).host ?? null; e; e = e.parentElement ?? (e.getRootNode() as ShadowRoot).host ?? null) {
+        let h = hides.get(e);
+        if (h === undefined) { const st = getComputedStyle(e), b = e.getBoundingClientRect(); h = parseFloat(st.opacity) < 0.02 || (/hidden|clip/.test(st.overflow) && (b.height < 2 || b.width < 2)); hides.set(e, h); }
+        if (h) return false;
+      }
+      return true;
     };
     const clean = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
     const FIELD = "input:not([type=hidden]), select, textarea";
     /** The words beside a box nobody labelled: the cell or element just before it (old government tables). Only words with
      *  no box of their own, so it can't be another box's name. */
     const beside = (el: Element): string => {
-      const says = (x: Element | null) => { const t = x && !x.matches(FIELD) && !x.querySelector(FIELD) && visible(x) ? clean((x as HTMLElement).innerText) : ""; return t.length > 1 && t.length <= 160 ? t : ""; };
+      const says = (x: Element | null) => { const t = x && !x.matches(`${FIELD}, legend, h1, h2, h3, h4`) && !x.querySelector(`${FIELD}, button, [role=button], [role=radio], [role=checkbox], [role=switch], [role=combobox], [role=textbox]`) && !x.matches("button, [role]:not([role=presentation]):not([role=heading])")
+        && !x.previousElementSibling?.matches("input[type=radio], input[type=checkbox], [role=radio], [role=checkbox], [role=switch]") && visible(x) ? clean((x as HTMLElement).innerText) : ""; return t.length > 1 && t.length <= 160 ? t : ""; };
       const cell = el.closest("td, th, dd");
       if (cell) { for (let c = cell.previousElementSibling; c; c = c.previousElementSibling) { const t = says(c); if (t) return t; if (c.querySelector(FIELD)) break; } }
       let at: Element = el;
@@ -106,6 +122,25 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
       const by = el.getAttribute("aria-labelledby"); if (by) { const t = clean(by.split(/\s+/).map((x) => byId(el, x)?.textContent ?? "").join(" ")); if (t) return { text: t, by: "label" }; }
       const near = beside(el); if (near) return { text: near, by: "beside" };
       const ph = clean(el.getAttribute("placeholder")); return ph ? { text: ph, by: "placeholder" } : { text: "", by: "" };
+    };
+    /** The question a choice answers: its fieldset's legend, its group's own name, or the words just before the group. */
+    const groupOf = (el: Element, label: string): string => {
+      const g = el.closest("fieldset, [role=radiogroup], [role=group]");
+      let t = "";
+      if (g) {
+        const by = g.getAttribute("aria-labelledby");
+        t = clean(g.getAttribute("aria-label")) || (by ? clean(by.split(/\s+/).map((x) => byId(g, x)?.textContent ?? "").join(" ")) : "") || clean(g.querySelector(":scope > legend")?.textContent);
+      }
+      if (!t && el.getAttribute("name")) {
+        // no fieldset: the nearest part of the page that holds the whole group, and the words in it before the first
+        const same = all(`input[type="${el.getAttribute("type")}"]`).filter((x) => x.getAttribute("name") === el.getAttribute("name"));
+        let p = el.parentElement; while (p && same.length > 1 && !same.every((x) => p!.contains(x))) p = p.parentElement;
+        for (let up = 0; p && up < 3 && !t && same.length > 1 && !p.matches("form, body, main"); up++, p = p.parentElement) {
+          const range = document.createRange(); range.setStart(p, 0); range.setEndBefore(same[0].closest("label") ?? same[0]);
+          t = clean(range.toString()); if (t.length > 200 || p.querySelectorAll(FIELD).length > same.length) t = "";
+        }
+      }
+      return t && t !== label && t.length <= 200 ? t : "";
     };
     const isOff = (el: Element) => (el as HTMLInputElement).disabled === true || el.getAttribute("aria-disabled") === "true";
     const labels = new Map<string, number>(), names = new Map<string, number>(), ids = new Map<string, number>(), tags = new Map<string, number>();
@@ -151,6 +186,7 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
           el.getAttribute("placeholder") !== label ? el.getAttribute("placeholder") : "", el.getAttribute("title"),
         ].filter(Boolean).join(" "))),
         ...(el.maxLength > 0 && el.maxLength < 100 ? { max: el.maxLength } : {}),
+        ...(type === "checkbox" || type === "radio" ? ((g) => (g ? { group: g } : {}))(groupOf(el, label)) : {}),
         ...(isOff(el) ? { off: true } : {}),
         ...(el.required || el.getAttribute("aria-required") === "true" ? { required: true } : {}),
         ...(!native ? { drawn: true } : {}),
@@ -236,6 +272,27 @@ async function readFrame(frame: Frame, path: string): Promise<PageState> {
     links: s.links.map((l: { text: string; href: string }) => ({ selector: `${at}link:${l.text}`, text: l.text, href: l.href })),
     text: s.text, frames: s.frames, markers: s.markers, hidden: s.hidden,
   };
+}
+
+/** Where the page's human check is in the window, as parts of its width and height, with a little around it: what the
+ *  person's phone shows big (live.ts). The open picture puzzle when there is one, else the tick box or the typed kind.
+ *  Only where it is: nothing in it is read, and nothing answers it. */
+export async function puzzleBox(page: Page): Promise<{ x: number; y: number; w: number; h: number } | null> {
+  return await page.evaluate(() => {
+    const roots: (Document | ShadowRoot)[] = [document];
+    for (let i = 0; i < roots.length && roots.length < 200; i++) for (const el of Array.from(roots[i].querySelectorAll("*"))) if (el.shadowRoot) roots.push(el.shadowRoot);
+    const all = (sel: string) => roots.flatMap((r) => Array.from(r.querySelectorAll(sel)));
+    const box = (el: Element) => { const r = el.getBoundingClientRect(), s = getComputedStyle(el); return r.width > 30 && r.height > 20 && s.visibility !== "hidden" && parseFloat(s.opacity) > 0.05 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? r : null; };
+    const HOST = /recaptcha|hcaptcha|challenges\.cloudflare\.com|turnstile|arkoselabs|funcaptcha/i;
+    const frames = all("iframe").filter((f) => HOST.test(f.getAttribute("src") ?? "") && !/size=invisible/.test(f.getAttribute("src") ?? "")).map(box).filter((r) => !!r) as DOMRect[];
+    const big = frames.filter((r) => r.height > 200).sort((a, b) => b.width * b.height - a.width * a.height)[0];
+    const found = big ? [big] : frames.length ? frames : (all("img[src*=captcha i], img[id*=captcha i], input[name*=captcha i], input[id*=captcha i], .g-recaptcha, .h-captcha, .cf-turnstile").map(box).filter((r) => !!r) as DOMRect[]);
+    if (!found.length) return null;
+    let l = Math.min(...found.map((r) => r.left)) - 16, t = Math.min(...found.map((r) => r.top)) - 16, r = Math.max(...found.map((x) => x.right)) + 16, b = Math.max(...found.map((x) => x.bottom)) + 16;
+    const grow = Math.max(0, 340 - (r - l)) / 2, tall = Math.max(0, 200 - (b - t)) / 2;
+    l = Math.max(0, l - grow); r = Math.min(innerWidth, r + grow); t = Math.max(0, t - tall); b = Math.min(innerHeight, b + tall);
+    return { x: l / innerWidth, y: t / innerHeight, w: (r - l) / innerWidth, h: (b - t) / innerHeight };
+  }).catch(() => null);
 }
 
 /** A person has answered the page's CAPTCHA: the widget's own response field has its token. Read only, never written:

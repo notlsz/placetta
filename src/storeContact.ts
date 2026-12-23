@@ -15,7 +15,8 @@ import { COUNTRIES } from "./forms/world-forms";
 import { isCountryName, countryInOtherWords } from "./geo/allCountries";
 import { farPlace } from "./plan/line";
 import type { Approval, Store, Workspace } from "./model";
-import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine } from "./connectorFacts";
+import { HOURS_LINE, MORE_THAN_PLACE, NOT_PLACE, NOT_STORE_HOURS, NOT_STORE_PHONE, OPEN, PHONE_LINE, PLACE_LINE, addrKey, keptKey, awayKey, awayLines, samePhone, samePlace, storeLine, tradeName } from "./connectorFacts";
+import { premisesValue } from "./premisesLine";
 
 export type ContactWhat = "phone" | "hours";
 export type ContactLine = { application: string; name: Bi; line: string };
@@ -65,6 +66,18 @@ export function contactSet(w: Workspace, storeId: string, what: ContactWhat, raw
     let changed = false;
     const fields = a.fields.map(f => {
       const label = f.label.en;
+      // a premises line that also asks for the phone takes the whole line again, or stays as it was (item 96): never
+      // the phone alone in "Establishment name, street address, city + zip, phone"
+      if (storeLine(f) && MORE_THAN_PLACE(label)) {
+        if (what !== "phone") return f;
+        const was = premisesValue(label, { name: tradeName(w), address: s.address, phone: old }), now = premisesValue(label, { name: tradeName(w), address: s.address, phone: v });
+        const mineNow = !f.value.trim() || (!!was && f.value.trim() === was && ours.has(f.from?.en ?? ""));
+        if (!mineNow || (now ?? "") === f.value.trim()) return f;
+        changed = true;
+        lines.push({ application: a.id, name: a.name, line: label.replace(/^line [\w.-]+:\s*/i, "") });
+        const { quote: _q, from: _f, ...bare } = f;
+        return now ? { ...bare, value: now, from: B("From Stores", "来自门店") } : { ...bare, value: "" };
+      }
       if (!LINE.test(label) || NOT.test(label)) return f;
       // ours: the old value Placetta put there; empty: a line that asks for it and nobody filled, as a form made later takes it
       const held = !!old && !!f.value.trim() && sameValue(what, f.value, old) && ours.has(f.from?.en ?? "");
@@ -292,18 +305,21 @@ export function addressSaid(r: { lines: ContactLine[]; amend: ContactLine[]; hel
  *  raised again for these two addresses. One line in the audit trail. ok: false, and nothing changes, otherwise. Pure. */
 export function lineAnswer(w: Workspace, appId: string, fieldId: string, choice: "use" | "keep"): { ws: Workspace; ok: boolean } {
   const l = awayLines(w, appId).find(x => x.field === fieldId), a = w.apps.find(x => x.id === appId);
-  if (!l || !a || (choice === "use" && (l.at === "filed" || !l.whole))) return { ws: w, ok: false };
+  if (!l || !a || (choice === "use" && (l.at === "filed" || (!l.whole && !l.as)))) return { ws: w, ok: false };
   if (choice === "keep") {
     const key = awayKey(appId, l.says, l.store.address);
     const stores = (w.stores ?? []).map(x => (x.id === l.store.id ? { ...x, contactKept: [...(x.contactKept ?? []), key].slice(-40) } : x));
     return { ws: audit("you", B("Kept the address on the form", "保留表格上的地址"), a.name, B(`${l.says}; the store's is ${l.store.address}`, `${l.says}；门店地址为 ${l.store.address}`))({ ...w, stores }), ok: true };
   }
+  // a line that asks for more than the address takes the whole line from the record, in its own order (item 96): only the
+  // one tapped, since another such line saying the same place may ask for other parts
   const fields = a.fields.map(f => {
-    if (!storeLine(f) || MORE_THAN_PLACE(f.label.en) || addrKey(f.value) !== addrKey(l.says)) return f;
+    if (!storeLine(f) || addrKey(f.value) !== addrKey(l.says) || (MORE_THAN_PLACE(f.label.en) && (f.id !== fieldId || !l.as))) return f;
     const { quote: _q, confirm: _c, ...bare } = f;
-    return { ...bare, value: l.store.address, from: B("From Stores", "来自门店") };
+    return { ...bare, value: MORE_THAN_PLACE(f.label.en) ? l.as! : l.store.address, from: B("From Stores", "来自门店") };
   });
-  return { ws: audit("you", B("Changed the address on the form", "修改表格上的地址"), a.name, B(`${l.store.address} (was ${l.says})`, `${l.store.address}（原为 ${l.says}）`))({ ...w, apps: w.apps.map(x => (x.id === appId ? { ...x, fields } : x)) }), ok: true };
+  const now = l.as ?? l.store.address;
+  return { ws: audit("you", B("Changed the address on the form", "修改表格上的地址"), a.name, B(`${now} (was ${l.says})`, `${now}（原为 ${l.says}）`))({ ...w, apps: w.apps.map(x => (x.id === appId ? { ...x, fields } : x)) }), ok: true };
 }
 
 /* ------------------------------ the address, remembered as a fact (item 86) ------------------------------ */
