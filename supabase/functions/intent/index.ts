@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       if (!told && (today ?? 0) < 60) {
         const a = leadAlert(r as Lead), at = new Date().toISOString();
         await db.from("intent_alerts").upsert([{ key: "lead:" + lead, at, score: 200, draft: a.draft }, ...(r.email ? [{ key: String(r.email).toLowerCase(), at, score: 200, draft: a.draft }] : [])]);
-        if (systemMailReady(env)) await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("INTENT_ALERT_TO") || "jim.lau@placetta.com"], subject: a.subject, text: a.text, ...(r.email ? { replyTo: r.email } : {}) });
+        if (systemMailReady(env)) await sendEmail(env, { from: env("MAIL_FROM")!, to: [env("INTENT_ALERT_TO") || "jim.lau@placetta.com"], subject: a.subject, text: a.text, ...(a.replyTo ? { replyTo: a.replyTo } : {}) });
         const hook = env("INTENT_SLACK_WEBHOOK");
         if (hook) { try { await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: a.subject + "\n" + a.text }) }); } catch { /* email still went */ } }
       }

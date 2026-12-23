@@ -45,6 +45,8 @@ Deno.test("a Chinese page's request gets a Chinese draft, and a line break can't
   const a = leadAlert({ ...LEAD, page_lang: "zh", company: "宁波食品\r\nBcc: x@y.z", answers: { ...LEAD.answers, name: "FDA 食品设施注册" } });
   assert(/已收到您的申请：FDA 食品设施注册（续期）/.test(a.draft.body));
   assert(!/[\r\n]/.test(a.subject) && !/[\r\n]/.test(a.draft.subject));
+  assertEquals(leadAlert(LEAD).replyTo, "ops@acme.cn");
+  assertEquals(leadAlert({ ...LEAD, email: "a@b.co\r\nBcc: x@y.zz" }).replyTo, undefined);
 });
 Deno.test("a plan request without a filing says so", () => {
   const a = leadAlert({ ...LEAD, answers: { business: "restaurant", city: "Los Angeles" } });

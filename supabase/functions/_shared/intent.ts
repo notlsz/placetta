@@ -94,7 +94,9 @@ export function leadAlert(r: Lead) {
   const text = [`${who} asked for ${what}.`, "", `Email: ${line(r.email, 320) || "none"}`, ...(r.wechat ? [`WeChat: ${line(r.wechat, 100)}`] : []), `Where: ${line(r.market, 200) || "not given"}`,
     `Page: ${line(r.page_url, 300)}`, `Came from: ${from}`, `Language: ${zh ? "Chinese" : line(r.page_lang, 10) || "en"}`, "",
     "Reply while they still have the page open. A first reply, ready to send:", "", `Subject: ${draft.subject}`, "", draft.body].join("\n");
-  return { subject: `New request: ${line(what, 90)}, ${line(who, 60)}`, text, draft };
+  // a reply goes straight to them, when what they typed is an address and nothing else
+  const reply = String(r.email ?? "").trim(), replyTo = /^[^\s@,;:<>"()]{1,64}@[^\s@,;:<>"()]{1,190}\.[a-z]{2,}$/i.test(reply) ? reply : undefined;
+  return { subject: `New request: ${line(what, 90)}, ${line(who, 60)}`, text, draft, replyTo };
 }
 
 /** One request body, cleaned: a short session id, a known signal, a same-site path. */
