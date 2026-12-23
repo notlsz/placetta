@@ -14686,3 +14686,7 @@ Rule: a told step says what a page says; it is not a form Placetta holds, and no
 (`workspaceEstimate`). When a row gains a new kind, every reader of the old kinds is read again, and the browser walk
 of that place is run before the push, not the night after. In a plan with nothing confirmed, the only outside link is
 a page read for that country, opened at its sentence.
+The same day, a second place: the fix above stopped the date on the screens (`workspaceEstimate`), and the plan made
+at sign-up still carried it (`projectedOpen`, src/plan/preview.ts, asking "does some step not abstain?"), from where
+the store, Odelia's own context, her quote and the report read it: she could still have said January 29. It is empty
+at its source now. Rule, added: fix a value where it is made, then where it is shown; grep every reader of the field.

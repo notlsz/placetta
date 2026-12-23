@@ -418,7 +418,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   and Chinese, has none, and the first walk had none; this machine is slower than the step's 220 ms allows with
   four browsers at once. If the nightly walk reports it, the wait is the thing to look at. The walk: every Step 1
   suite, `test:registry` and `test:accuracy` passed. No re-read this run: the last one finished four hours earlier,
-  on the same day by the reader's clock. Not widened: today's widening was done.
+  on the same day by the reader's clock. Not widened: today's widening was done. This run was still checking its
+  push when tonight's walk stopped on Iceland and South Korea; it found the same cause as the 16:48 run, which
+  pushed first, and kept only what that fix left: the plan made at sign-up still carried the date (`projectedOpen`,
+  src/plan/preview.ts), which the store, Odelia's context, her quote and the report read. Empty at its source now
+  (`npm run test:sectors` holds it, failing on main before). On this machine a push took five tries: `test:site-links`
+  failed twice inside the whole run ("/guides/zh/#compare ... opened -13,313px from the part", 375px) and passed
+  alone and on CI each time; its 700 ms wait after load is the thing to look at if CI ever reports it.
 - 2026-12-23, the fixing task (08:48 UTC): Maryland's LLC form is the agency's new revision; CI was red on main and
   another session fixed it first. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check
   held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself, 6.2
