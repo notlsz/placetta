@@ -107,6 +107,7 @@
     "site:trip": "node scripts/trip-site.mjs",
     "test:trip": "node scripts/trip-test.mjs",
     "test:visas": "node scripts/visas-page-test.mjs",
+    "test:snow": "node scripts/snow-test.mjs",
     "site:check": "esbuild src/site/stores-check.ts --bundle --minify --format=iife --target=es2020 --outfile=site/stores-check.js --log-level=warning",
     "leads:fda": "node scripts/fda-leads.mjs",
     "test:fda": "node --test scripts/fda-leads.test.mjs",

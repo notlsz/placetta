@@ -6,6 +6,8 @@ import { addressBox, addressParts, derivedFor, exactFits, othersPart, partsCover
 export type Control = {
   selector: string; tag: string; type: string; label: string; name: string; id: string;
   autocomplete: string; value: string; options?: string[]; checked?: boolean;
+  /** The choice a dropdown shows, when its value is only the site's code for it. */
+  shown?: string;
   /** the field's own hint, placeholder or title when it isn't the label ("dd.mm.yyyy"); the most characters it takes */
   hint?: string; max?: number;
   /** can't be worked right now; the form won't go on without it; made of plain elements, not a real form control */
@@ -13,6 +15,9 @@ export type Control = {
   /** the question a radio or checkbox answers (its fieldset's legend, its group's name): "Yes" alone says nothing */
   group?: string;
 };
+/** What a control holds, as a person reads it: a dropdown's shown choice, not the site's code for it. Empty when nothing is
+ *  chosen, by its value ("Choose one" has none) or by its words (Angular's empty line has the value "0: null"). */
+export const heldBy = (c: Pick<Control, "value" | "shown">) => (c.shown === undefined ? c.value : c.value && c.shown ? c.shown : "");
 export type PageState = {
   url: string; title: string; headings: string[]; controls: Control[];
   buttons: { selector: string; text: string; off?: boolean; row?: string }[]; links: { selector: string; text: string; href: string }[];

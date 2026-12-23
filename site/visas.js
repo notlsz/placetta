@@ -308,6 +308,7 @@
      the trip, the day it is ready and the same button. With nothing to pay for, the bar is the way back to the search. */
   const payOf = new Map();   // each article's pay button, watched so the bar steps aside when the real one is on screen
   let watch = null, paint = () => {};
+  const seen = new Map();   // what is on the screen now: each pay button, search and page end
   function bar(card) {
     const a = card.closest("article"), b = a && a.querySelector("[data-bar]");
     const t = b && b.querySelector(".vz-bar-t"), pay = b && b.querySelector("[data-bar-pay]");
@@ -352,7 +353,7 @@
       for (const c of cards) {
         for (const x of c.querySelectorAll("[data-t-standard]")) x.textContent = x.dataset[tier === "express" ? "tExpress" : "tStandard"];
         for (const x of c.querySelectorAll("input[name=tier]")) x.checked = x.value === tier;
-        bar(c); wallets(c);
+        bar(c); wallets(c); if (c === card) soon(c);
       }
     });
     out.addEventListener("click", e => { if (e.target.closest("[data-choose]")) askWhere(card); });
@@ -400,6 +401,36 @@
      alone; Stripe's page takes the email with the payment. Nothing is charged here, and no passport number is asked.
      Answers true when the traveller is on their way to Stripe. */
   const VISA_API = "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/visa";
+  /* Stripe's page is made ready while the traveller is still reading, so the press only has to open it: the order is
+     sent once the button is on the screen and the choice has stood for a moment (or at the first touch of the button),
+     and kept for that exact choice. A change makes a new one; one older than twenty minutes, or that failed, is asked
+     again at the press. Nothing is charged or recorded until the traveller pays on Stripe's page. */
+  const AHEAD = new Map(), FRESH = 20 * 60e3;
+  function orderOf(card) {
+    const v = view(card);
+    if (!v.from || v.example || v.blocked || v.advise || v.sent || (v.r && !v.r.sell)) return null;
+    const org = ngo.org.trim();
+    if (ngo.on && org.length < 2) return null;
+    return { action: "checkout", to: v.to.code, route: v.r ? v.r.id : "check", from: v.from.code, tier: v.r ? tier : "standard", lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org } : {}) };
+  }
+  function ready(card) {
+    const o = orderOf(card);
+    if (!o) return null;
+    const key = JSON.stringify(o), had = AHEAD.get(key);
+    if (had && Date.now() - had.at < FRESH) return had.go;
+    const go = fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...o, ...trackIds() }) })
+      .then(async r => ({ ok: r.ok, j: await r.json().catch(() => ({})) }));
+    AHEAD.set(key, { at: Date.now(), go });
+    const drop = () => { if (AHEAD.get(key) && AHEAD.get(key).go === go) AHEAD.delete(key); };
+    go.then(x => { if (!x.ok || !x.j.url) drop(); }, drop);
+    return go;
+  }
+  let soonT = 0;
+  // a nonprofit's name is still being typed: that order waits for the press
+  const soon = card => { clearTimeout(soonT); if (ngo.on) return; soonT = setTimeout(() => {
+    const btn = card.querySelector("[data-out] .vz-pay");
+    if (btn && btn.isConnected && !document.hidden && seen.get(btn)) ready(card);
+  }, 700); };
   async function buy(card, f) {
     const st = f.querySelector(".gv-status"), btn = f.querySelector("button[type=submit]"), W = WORDS[+card.dataset.l ? "zh" : "en"];
     const say = (t, bad) => { st.textContent = t; st.classList.toggle("bad", !!bad); };
@@ -407,19 +438,22 @@
     if (btn.disabled) return true;
     const v = view(card);
     if (!v.from) { say(W.need_from, true); card.querySelector("[data-from]").focus({ preventScroll: true }); return false; }
+    if (ngo.on && ngo.org.trim().length < 2) { say(W.ngo_org, true); const x = f.querySelector("input[name=org]"); if (x) x.focus(); return false; }
     busy(true); say(W.paying);
     const k = v.r ? tier : "standard", route = v.r ? v.r.id : "check";
-    if (ngo.on && ngo.org.trim().length < 2) { say(W.ngo_org, true); const x = f.querySelector("input[name=org]"); if (x) x.focus(); busy(false); return false; }
     try {
-      const r = await fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-        action: "checkout", to: v.to.code, route, from: v.from.code, tier: k, lang: +card.dataset.l ? "zh" : "en", ...(ngo.on ? { ngo: 1, org: ngo.org.trim() } : {}), ...trackIds() }) });
-      const j = await r.json().catch(() => ({}));
-      if (r.ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k) }); location.assign(j.url); return true; }
+      const { ok, j } = await ready(card);
+      if (ok && j.url) { track("visa_checkout", { to: v.to.code, from: v.from.code, route, tier: k, value: priceOf(v.r, k) }); location.assign(j.url); return true; }
       say((+card.dataset.l && j.error && j.error.message_zh) || (j.error && j.error.message) || W.err, true);
     } catch { say(W.err, true); }
     busy(false);
     return false;
   }
+  // a finger or a mouse coming down on the button starts the order a moment before the press lands
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest && e.target.closest(".vz-pay,[data-bar-pay]"), card = b && (b.closest("[data-visa]") || (b.closest("article") && b.closest("article").querySelector("[data-visa]")));
+    if (card && !b.disabled) ready(card);
+  }, { passive: true });
   /* One tap, as Amazon's Buy Now: Apple Pay, Google Pay or Link right on the page, above the button to Stripe's page
      (Stripe's Express Checkout Element on a Checkout Session the visa function prices, supabase/functions/visa
      "express"). The session is made only once the trip and passport are chosen, once per trip and speed; Stripe.js
@@ -481,13 +515,12 @@
   // on a phone the search scrolls away; a bar at the thumb brings it back, or pays once there is something to pay for
   const bars = [...document.querySelectorAll("[data-bar]")];
   if (bars.length && "IntersectionObserver" in window) {
-    const seen = new Map();
     const foot = document.querySelector("footer.lf");
     paint = () => { for (const b of bars) {
       const a = b.closest("article"), pay = payOf.get(a);
       b.classList.toggle("on", (pay ? seen.get(pay) === false : seen.get(a.querySelector("[data-visa]")) === false) && seen.get(a.querySelector(".gv-end")) !== true && seen.get(foot) !== true);
     } };
-    const io = watch = new IntersectionObserver(es => { for (const e of es) seen.set(e.target, e.isIntersecting); paint(); });
+    const io = watch = new IntersectionObserver(es => { for (const e of es) { seen.set(e.target, e.isIntersecting); if (e.isIntersecting && e.target.matches(".vz-pay")) soon(e.target.closest("[data-visa]")); } paint(); });
     for (const b of bars) { const a = b.closest("article"); io.observe(a.querySelector("[data-visa]")); const end = a.querySelector(".gv-end"); if (end) io.observe(end); }
     if (foot) io.observe(foot);
   }
