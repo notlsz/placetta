@@ -10,6 +10,7 @@ on:
     paths:
       - worker/filer/**
       - src/renewal.ts
+      - src/banking.ts
       - src/fieldMask.ts
       - supabase/functions/_shared/agent_inbox.ts
       - supabase/functions/_shared/ai_cost.ts
@@ -17,7 +18,10 @@ on:
       - supabase/functions/_shared/cache_rates.ts
       - supabase/functions/_shared/carry.ts
       - supabase/functions/_shared/injection.ts
+      - supabase/functions/_shared/public_host.ts
+      - supabase/functions/_shared/web/**
       - supabase/functions/_shared/zdr.ts
+      - supabase/functions/browser-step/policy.ts
       - supabase/functions/file/accounts.ts
       - supabase/functions/file/captcha.ts
       - supabase/functions/file/destinations.ts

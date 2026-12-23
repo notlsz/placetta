@@ -14598,3 +14598,11 @@ never matches there. Each breaks a rule already in this file. The suites caught 
 remembered while writing.
 Rule: a new server function runs `npm run test:edges`, `scripts/test-db-local.sh` and `_shared/tenancy_test.ts` on the day
 it is written, not on the day it is pushed. Visitors read through a function that returns what is public, never a table.
+
+## 2026-12-23: two sessions each rewrote tick(), and the later copy would have dropped the other's line
+What was wrong: the visa sweep and the world researcher were written the same night by two sessions. Each replaces the
+whole of public.tick() with a copy of the last one it knew plus its own line. The researcher's migration has the later
+date, so on production it would have run last and taken the visa sweep off the clock: paid orders with nobody looking.
+Git saw no conflict, since the two copies are in two files. Seen while rebasing, by looking for it.
+Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
+`npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.

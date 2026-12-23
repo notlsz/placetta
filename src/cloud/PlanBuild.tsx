@@ -56,7 +56,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
     confirm: zh ? ["确认中", "Odelia 先向机构确认"] : ["Confirming", "Odelia confirms it with the agency first"],
   };
   const fee = (a: Workspace["apps"][number]) => {
-    if (a.abstain) return "";
+    if (a.abstain || a.told) return "";   // told: the government's own words under the row say what it costs
     const tbd = a.fees.some(x => x.tbd), sum = a.fees.reduce((t, x) => t + x.amount, 0);
     return tbd ? (zh ? "机构定价" : "Set by agency") : sum === 0 ? (zh ? "免费" : "Free") : money(sum, a.currency);
   };
@@ -98,6 +98,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
               <span className="pv-name"><b>{b(a.name)}</b><small>{b(a.agency)}</small></span>
               <span className={"pv-who pv-" + who} title={full}>{word}</span>
               <span className="pv-fee">{fe}</span>
+              {a.told && a.plain && <p className="pv-said">{b(a.plain)}{zh ? "" : " "}<a href={a.source.url} target="_blank" rel="noopener noreferrer">{zh ? `见 ${a.source.label}` : `Read it on ${a.source.label}`}</a></p>}
             </li>
           );
         })}

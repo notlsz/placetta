@@ -41,6 +41,10 @@ export type Services = {
   specialist?(o: { app: string; title: Bi; note: string; reason: string; job?: string }): Promise<{ due_at: string; open?: boolean }>;
   /** A tutorial video the person sent (src/live.ts study_tutorial): a YouTube link, or a stored recording's path in this
    *  workspace, watched by Gemini (../_shared/video.ts). available false, with why, when it can't be watched. */
+  /** The open web (src/webTools.ts read_web, use_browser): the browse function. */
+  browse?(body: Record<string, unknown>): Promise<Record<string, unknown>>;
+  /** What a country's own government says (src/world/facts.ts). */
+  world?(cc: string): Promise<{ cc: string; topic: string; say_en: string; say_zh: string; quote: string; url: string; agency_en: string; agency_zh: string; read_at: string }[]>;
   watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
   /** Odelia Network: the businesses connected with this one (src/live.ts OdeliaPeer). */
   peers?(): Promise<{ link_id: string; name: string; since: string; sharing: boolean; plan: { stores: unknown[] } | null; plan_at: string | null;

@@ -147,7 +147,8 @@
   /* The pass: a stub (the passport, the way, the place) and a body (the visa, the government's sentence with its
      stamp, the strip that asks), two boxes cut where they meet, so either can grow with its words.
      v: { l (0 English, 1 Chinese), lang, example, from: {code, name} or null, to: {code, name},
-     r: the route or null, also: a second route or null, depends, advise: [words, url] or null, sent, email }. */
+     r: the route or null, also: a second route or null, depends, advise: [words, url] or null, sent, email,
+     says: with no route, up to 2 of { say: [en, zh], quote, url, host } from that government's own page }. */
   /* Placetta's fee for preparing a visa and the business days it takes: src/visas/sell.ts VISA_TIERS, the same numbers
      (scripts/visas-page-test.mjs checks). */
   const TIERS = { standard: 49, express: 89 }, DAYS = { standard: 2, express: 1 };
@@ -219,7 +220,11 @@
     } else if (v.blocked) {
       main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.blk_t}</h2><p class="vz-who">${esc(W.blk_p.replace("{c}", v.blocked.name))}</p></div>`;
     } else {
-      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.none_t}</h2><p class="vz-who">${v.advise ? esc(v.advise[0]) : W.none_p}</p></div>`;
+      // no route checked yet, but its government's page has been read (world_says): our plain words, then the page's own
+      const say = v.advise ? [] : v.says || [];
+      main = `<div class="vz-main vz-main-none"><h2 class="vz-name">${W.none_t}</h2><p class="vz-who">${v.advise ? esc(v.advise[0]) : W.none_p}</p>${say.map(x => `<p class="vz-say">${esc(x.say[l])}</p>`).join("")}</div>`;
+      if (say.length) proof = `<div class="vz-proof"><p class="vz-k">${W.src}</p><blockquote class="vz-q" cite="${esc(say[0].url)}" translate="no" data-no-hant>“${esc(say[0].quote)}”</blockquote>`
+        + `<p class="vz-src">${W.read} <a href="${esc(say[0].url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(say[0].host)}</a></p></div>`;
     }
     let ask;
     if (v.example) ask = `<div class="vz-ask vz-ask-x"><p class="vz-ask-t">${W.pick}</p><button type="button" class="gv-btn" data-choose>${W.choose}</button></div>`;
@@ -282,7 +287,24 @@
     return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, r: fits[0] || null, also: fits[1] || null,
       depends: !!fits[0] && !fits[0].only, via: p.via ? [p.via[6 + l], p.via[3]] : null, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
       blocked: example ? null : blockedOf(p, who, l),
+      says: !example && !fits.length && !p.advise ? says(p.code) : null,
       today: new Date().toISOString().slice(0, 10) };
+  }
+  /* What that government says about visiting, for a place with no checked route: the sentences Placetta's researcher found
+     on its own pages and saw there in the last 60 days (world_says, supabase/functions/research). Asked for once a place;
+     until it answers, or when it has nothing, the card stands as it is. */
+  const SAID = {};
+  function says(code) {
+    if (SAID[code]) return SAID[code];
+    SAID[code] = [];
+    const host = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.host.replace(/^www\./, "") : ""; } catch { return ""; } };
+    fetch(URL_.replace("plan_requests", "rpc/world_says"), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_cc: code }) })
+      .then(r => r.ok ? r.json() : [])
+      .then(rows => {
+        const got = (Array.isArray(rows) ? rows : []).filter(x => x.topic === "visit" && host(x.url)).slice(0, 2).map(x => ({ say: [String(x.say_en), String(x.say_zh)], quote: String(x.quote), url: x.url, host: host(x.url) }));
+        if (got.length) { SAID[code] = got; if (picked.to === code) for (const c of cards) draw(c); }
+      }).catch(() => { /* the card says what it said */ });
+    return SAID[code];
   }
   // a whole-country United States embargo on either side of the trip (the OFAC list, scripts/visa-site.mjs `blocked`)
   function blockedOf(p, who, l) {

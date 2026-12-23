@@ -27,6 +27,8 @@ export type Step = {
   ok?: boolean;     // false when the tool refused or failed
   diff?: Diff;      // what changed in the workspace
   items?: { ok: boolean; text: Bi; why?: Bi }[];   // the reviewer's verdict, item by item (kind check)
+  /** the page she has open in her own browser (src/webTools.ts use_browser): its live view, and that it waits on the person */
+  web?: { session: string; host: string; watch?: string; ask?: boolean };
 };
 /** What one moment changed in the workspace, as a replay shows it. Values are shortened and secrets masked. */
 export type Diff = {

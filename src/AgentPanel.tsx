@@ -13,6 +13,8 @@ import { formById } from "./forms/registry";
 import { money, daysFromNow, fmtAgo } from "./time";
 import type { Approval, Workspace } from "./model";
 import { FilingLive } from "./FilingLive";
+import { WebLive, webPageOf } from "./WebLive";
+import { wakeHerBrowser } from "./cloud/api";
 import { AgentBot, LiveBot, Working } from "./Bot";
 import { taskVerb } from "./tasks";
 import { PlanCard } from "./Work";
@@ -49,8 +51,11 @@ type Poke = { what: PanelAction; n: number };
 export function AgentPanel({ feed, tts, mode, onHide, asked }: {
   feed: FeedItem[]; tts: Speaker; mode: "dock" | "sheet" | "page"; onHide?: () => void; asked: string[];
 }) {
-  const { t, lang, ws, busy, live, go, say: toast } = useApp();
+  const { t, lang, ws, busy, live, go, say: toast, cloud } = useApp();
   const zh = lang === "zh";
+  // her browser takes a minute to wake: it starts when the chat opens, not when a page needs it
+  const wsId = cloud?.wsId;
+  useEffect(() => { if (wsId) wakeHerBrowser(wsId); }, [wsId]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const last = feed[feed.length - 1];
@@ -300,6 +305,7 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
   const covered = new Set([...pending, ...done].map(id => (ws.approvals.find(a => a.id === id) ?? ws.closed.find(a => a.id === id))?.app).filter(Boolean));
   const filed = r?.filed ?? [];
   const cur = live ? m.steps[m.active] : undefined;
+  const web = last ? webPageOf(m.steps) : null;
   // live: the time since she started, and how long each step took (the current one ticking)
   const now = useNow(live);
   const t0 = Date.parse(m.at);
@@ -357,6 +363,8 @@ export function TurnView({ m, last, latest, speaking, onSay, asked, onAskPerson,
         </ol>
         </Working>
       )}
+      {/* the page she has open in her own browser, live: yours with one press (src/WebLive.tsx) */}
+      {last && web && <WebLive key={web.session} page={web} live={live} doing={live && cur ? b(cur.label) : undefined} />}
       {live && last && <AllowanceNote asked={asked} />}
       {/* while she works, the plan leads; once she has answered, her words come first, then the task, then what she
           needs from you (message, task, action) */}
