@@ -23,6 +23,7 @@
     "test:seo": "node --max-old-space-size=6144 scripts/seo-test.mjs",
     "legal": "node scripts/build-legal.mts",
     "beam": "esbuild src/site/beam.tsx --bundle --minify --format=iife --jsx=automatic --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=site/beam.js --log-level=warning",
+    "test:world": "esbuild scripts/world-facts-test.ts --bundle --platform=node --format=esm --outfile=.world-facts-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .world-facts-test.mjs; s=$?; rm -f .world-facts-test.mjs; exit $s",
     "test:plan": "esbuild scripts/plan-test.ts --bundle --platform=node --format=esm --outfile=.plan-test.mjs '--external:*.pdf?inline' --log-level=error && node .plan-test.mjs; s=$?; rm -f .plan-test.mjs; exit $s",
     "test:forms": "node scripts/forms-roundtrip.mjs",
     "test:ci-local": "node scripts/ci-local.mjs",
@@ -124,6 +125,7 @@
     "test:dnc": "node --test scripts/dnc.test.mjs",
     "dnc": "node scripts/dnc.mjs",
     "test:channels": "esbuild scripts/channels-test.mts --bundle --platform=node --format=esm --outfile=.channels-test.mjs --log-level=error && node .channels-test.mjs; s=$?; rm -f .channels-test.mjs; exit $s",
+    "world:read": "node --experimental-strip-types scripts/world-facts.mjs",
     "proof:read": "esbuild scripts/eval/proof-dump.ts --bundle --platform=node --format=esm --outfile=.proof-dump.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .proof-dump.mjs > .proofs.json && python3 -I scripts/eval/proof-read.py .proofs.json scripts/eval/proof-log.json; s=$?; rm -f .proof-dump.mjs .proofs.json; exit $s",
     "strict:read": "esbuild scripts/eval/strict-dump.ts --bundle --platform=node --format=esm --outfile=.strict-dump.mjs --log-level=error && node .strict-dump.mjs > .strict.json && python3 -I scripts/eval/proof-read.py .strict.json scripts/eval/strict-log.json .strict-checks.json; s=$?; rm -f .strict-dump.mjs .strict.json .strict-checks.json; exit $s",
     "test:accuracy": "esbuild scripts/eval/accuracy.ts --bundle --platform=node --format=esm --outfile=.accuracy-test.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .accuracy-test.mjs; s=$?; rm -f .accuracy-test.mjs; exit $s",
@@ -178,6 +180,7 @@
     "pdfjs-dist": "^6.3.289",
     "rtlcss": "^4.3.0",
     "typescript": "~6.0.2",
+    "unpdf": "^3.1.0",
     "vite": "^8.3.0",
     "vite-plugin-singlefile": "^2.3.3"
   }

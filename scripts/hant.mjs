@@ -58,6 +58,8 @@ export function hantPage(html, { zhPath, origin }) {
   // what must survive the conversion as it is: the alternates (they name the Simplified, English and Traditional pages
   // already), the Markdown twin's link, and the Simplified switch's label
   let h = html.replace(/<link rel="alternate"[^>]*>/g, hold);
+  // the product's screens are taken in Traditional too (scripts/feat-shots.mjs)
+  h = h.replace(/(img\/feat\/[a-z0-9-]+)-zh((?:-m)?\.webp)/g, "$1-hant$2");
   h = h.replace(/<a class="lang" href="\?script=hans"[^>]*>[^<]*<\/a><a class="lang" href="\?script=hant"[^>]*>[^<]*<\/a>/,
     () => hold(`<a class="lang" href="${zhPath}?script=hans" hreflang="zh-CN" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="${hPath}" hreflang="zh-Hant" lang="zh-Hant" aria-current="true" data-no-hant>繁體</a>`));
   h = toHant(h);

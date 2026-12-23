@@ -455,9 +455,28 @@ async function servicesFor(ws: string, run: Run, token: string | null): Promise<
       get: async (fp: string) => /^[0-9a-f]{64}$/.test(fp) ? (await admin.from("form_maps").select("boxes").eq("fingerprint", fp).maybeSingle()).data?.boxes ?? null : null,
       save: async (fp: string, name: string, boxes: unknown) => { await admin.rpc("form_map_save", { p_fingerprint: fp, p_name: name.slice(0, 200), p_workspace: ws, p_boxes: boxes }); },
     },
+    // read_web and use_browser (src/webTools.ts): any public page, read or worked, by the browse function
+    async browse(body) {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/browse`, {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${env("SUPABASE_ANON_KEY")}`, apikey: env("SUPABASE_ANON_KEY"), "x-monitor-key": await monitorKey() },
+        body: JSON.stringify({ ...body, workspace_id: ws }), signal: AbortSignal.timeout(body.action === "use" ? 115_000 : 45_000),
+      }).catch(() => null);
+      const out = await res?.json().catch(() => null) as Record<string, unknown> | null;
+      if (!res?.ok || !out) throw new Error((out?.error as { message?: string } | undefined)?.message ?? "The web couldn't be reached just now. Try once more, or say what you couldn't read.");
+      return out;
+    },
+    // what a country's own government says (world_facts, src/world/facts.ts): the sentences that stand, read by the
+    // researcher (supabase/functions/research) in the last 60 days
+    async world(cc) {
+      // asked about, so what nobody has read there yet is read next (it doesn't hold this answer up)
+      void admin.rpc("world_asked", { p_cc: cc }).then(() => undefined, () => undefined);
+      const { data } = await admin.rpc("world_says", { p_cc: cc });
+      return data ?? [];
+    },
     async newForm(o) {
       const res = await fetch(`${SUPABASE_URL}/functions/v1/forms`, {
-        method: "POST", headers: { "Content-Type": "application/json", "x-monitor-key": await monitorKey() },
+        // the gateway in front of forms lets nothing in without a key, so the anon key goes with the monitor's
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${env("SUPABASE_ANON_KEY")}`, apikey: env("SUPABASE_ANON_KEY"), "x-monitor-key": await monitorKey() },
         body: JSON.stringify({ action: "work_out", ...o }), signal: AbortSignal.timeout(20000),
       }).catch(() => null);
       return res?.ok ? await res.json().catch(() => null) : null;

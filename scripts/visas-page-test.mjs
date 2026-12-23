@@ -61,6 +61,12 @@ const open = async (w, h, lang = "en", opt = {}) => {
   p.on("response", (r) => { if (r.status() >= 400) p.missing.push(new URL(r.url()).pathname); });
   await p.route("**/rest/v1/plan_requests", (r) => { p.posts.push(JSON.parse(r.request().postData())); r.fulfill({ status: 201, body: "" }); });
   // the visa function (supabase/functions/visa): a checkout opens the thank-you page; a receipt is the order just paid
+  // what a country's government says, for a place with no checked route (world_says): Haiti has a sentence, the rest don't
+  p.says = [];
+  await p.route("**/rest/v1/rpc/world_says", (r) => { const cc = JSON.parse(r.request().postData() || "{}").p_cc; p.says.push(cc);
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(cc !== "HT" ? [] : [
+      { cc, topic: "work", say_en: "Working more than 90 days needs a work permit.", say_zh: "工作超过 90 天须办理工作许可。", quote: "x", url: "https://cfihaiti.com/x", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" },
+      { cc, topic: "visit", say_en: "Tourists can stay up to 90 days.", say_zh: "游客最长可停留 90 天。", quote: "Tourists can stay in Haiti for up to 90 days <b>.", url: "https://cfihaiti.com/visa-permits", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" }]) }); });
   p.visa = [];
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.findLast((x) => x.action === "checkout") || {};
     r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "express" ? { ok: true, express: false } : body.action === "receipt"
@@ -92,6 +98,12 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(await p.locator(p.art + " [data-out] input[name=email]").isVisible(), "the answer asks for one thing: an email");
   const q = await p.evaluate((a) => { const e = document.querySelector(a + " .vz-q"); return { t: e.innerText.slice(0, 12), tr: e.getAttribute("translate"), nh: e.hasAttribute("data-no-hant"), cite: e.getAttribute("cite") }; }, p.art);
   ok(q.tr === "no" && q.nh && /^https:\/\/www\.moj\.go\.jp/.test(q.cite), "the government's sentence is kept word for word (never translated or converted)", JSON.stringify(q));
+  // a place with no checked route: that government's own words where Placetta has read them, and nothing made up elsewhere
+  await p.selectOption(p.art + " [data-to]", "HT"); await p.waitForTimeout(500);
+  const ht = await p.evaluate((a) => ({ say: [...document.querySelectorAll(a + " .vz-say")].map((e) => e.innerText), q: document.querySelector(a + " .vz-q")?.innerText, href: document.querySelector(a + " .vz-src a")?.href, b: document.querySelectorAll(a + " .vz-q b").length }), p.art);
+  ok(ht.say.join("|") === "Tourists can stay up to 90 days." && /up to 90 days <b>/.test(ht.q) && ht.b === 0 && ht.href === "https://cfihaiti.com/visa-permits", "a place with no checked route shows its government's own sentence and links the page", JSON.stringify(ht));
+  await p.selectOption(p.art + " [data-to]", "GA"); await p.waitForTimeout(400);
+  ok(!(await p.locator(p.art + " .vz-say, " + p.art + " .vz-q").count()) && p.says.filter((c) => c === "HT").length === 1, "one nobody has read about claims nothing, and each place is asked about once", p.says.join());
   // the pictures further down
   await p.click(p.art + ' .vz-places [data-pick="EG"]'); await p.waitForTimeout(900);
   const r = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]").getBoundingClientRect(); return { top: o.top, bottom: o.bottom, h: innerHeight, name: document.querySelector(a + " .vz-name").innerText }; }, p.art);

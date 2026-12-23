@@ -24,6 +24,9 @@ import { startServer, type Health } from "./server.ts";
 import { KeyLock } from "./heal.ts";
 import { cardsOn } from "./card.ts";
 import { Waker } from "./wake.ts";
+import { Web } from "./web.ts";
+import { hostIs } from "../../../supabase/functions/_shared/public_host.ts";
+import { lookup } from "node:dns/promises";
 import { FilerStatusModel, runStatusCheck, sessionPage, type StatusModel, type StatusStore } from "./status.ts";
 
 /** The destination's tenant path, other hosts and start page, from destinations.ts like its host. */
@@ -112,7 +115,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const nap = (ms: number) => new Promise<void>((r) => { const t = setTimeout(go, ms); function go() { clearTimeout(t); nudges = nudges.filter((x) => x !== go); r(); } nudges.push(go); });
   let onWake = () => { for (const go of [...nudges]) go(); };
   const waker = new Waker((process.env.FILER_SECRET ?? "").trim(), () => onWake());
-  startServer(Number(process.env.PORT ?? "10000"), () => health, live, waker, signer);
+  // her own browser for the chat (web.ts), once the worker has its keys
+  let web: Web | null = null;
+  startServer(Number(process.env.PORT ?? "10000"), () => health, live, waker, signer, { web: () => web, secret: (process.env.FILER_SECRET ?? "").trim() });
   if (!env.ok) {
     // Fail safe: no key, no filing. The server stays up so /healthz says what's missing, and Render's health check fails.
     for (const l of missingLines(env)) console.error("filer:", l);
@@ -177,6 +182,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // a run waiting on a person parks its browser here and frees its slot for the next filing (run.ts ParkLot)
   const park = new ParkLot(4, (p) => live.close(p.liveToken));
   const open = counted(opener(defaultDeps(process.env)), runs);
+  // pages the chat asks for: a browser that keeps no recording where one is set up (browsers.ts). FILER_WEB=0 turns it off
+  if (process.env.FILER_WEB !== "0") web = new Web({ open: () => open("", { unrecorded: true }), live, local: !env.remote, max: Math.min(6, Math.max(1, Number(process.env.FILER_WEB_PAGES ?? "2") || 2)),
+    guard: (host) => hostIs(host, async (h) => (await lookup(h, { all: true })).map((a) => a.address)), log: (l) => console.warn("filer:", l) });
   const loop = async () => {
     const store = new SupabaseStore(process.env.SUPABASE_URL!, dbKey(process.env, () => undefined));
     // one router per slot: its filing steps and teach mode's labels share the order and which seats are sitting out

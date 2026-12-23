@@ -14184,7 +14184,7 @@ they show. A screen changed; its picture didn't; no check said so.
 
 **Rules.**
 - A picture of the product on the website is taken from the product by a script (`scripts/feat-shots.mjs`), never by
-  hand, and the script records what the screen was drawn from (`site/img/feat/shots.json`).
+  hand, and the script records what the screen was drawn from (`scripts/feat-shots.json`, since 2026-12-23).
 - A check fails when a screen's files have changed since its picture (`node scripts/feat-shots.mjs --check`, in
   `npm run test:seo`). Redrawing a screen ends with taking its picture again.
 - The filled-form picture (`visa-*.webp`) is taken the same way since the same evening. Still by hand: the Home
@@ -14549,3 +14549,60 @@ application is mailed, claimed by one sweep at a time, tried twelve times; two r
 list compared with ours each hour.
 
 **The rule.** Work that follows a payment is done by the server until it is finished, never only by the page that paid.
+## 2026-12-23: a type check that checked nothing
+What was wrong: three type errors in Odelia's web tools, one of them a page object passed to a card with its session
+missing, sat in a commit whose type check had passed. `npx tsc --noEmit` at the root reads tsconfig.json, which only
+points at other projects, so it reads no file at all and exits 0.
+Rule: check types with `npx tsc -p tsconfig.app.json --noEmit` and `tsconfig.node.json` (or `npm run build`), never a bare
+`tsc --noEmit`. A check that comes back at once and clean is first shown to fail on a mistake put there for it.
+
+## 2026-12-23: one server function called another and the gateway turned it away
+What was wrong: in production, making up a form (agent-run to `forms`) and carrying a document (monitor to
+`integrations`) answered 401. Both sent the monitor key, which the function itself checks; Supabase's gateway stands in
+front of it and lets nothing in without a project key, unless config.toml says verify_jwt = false. Found while wiring
+`browse`.
+Rule: a call from one function to another carries `Authorization: Bearer <anon key>` as well as its own proof, or the
+function it calls has verify_jwt = false. `scripts/paid-doors-test.mjs` reads every such call against config.toml.
+
+## 2026-12-23: two blocks took the same class name, twice in a day
+What was wrong: the new tea house on the landing was named .th, and an old section's .th rules bent it. The same day the
+card with Odelia's live page in the chat was named .wl, which the Work page had: her page came out as a stamp beside its
+own caption, and on a phone the button that takes control was cut off. No test opened that card. Both were seen only by
+looking at them.
+Rule: before naming a block, search the stylesheets for the name. `npm run test:edges` (class-clash) now fails when two
+components style two different blocks under one name. A new card is drawn on its own, at 390 and 768, before it's committed.
+
+## 2026-12-23: a product screen shrunk to a third can't be read
+What was wrong: the landing showed whole windows of the app at a third of their size. Nothing in them could be read, so
+they said "a screen" and nothing else; the founder's word for it was worse.
+Rule: a product picture shows the one part that makes its point, taken from the real app at the size it is read at
+(`scripts/feat-shots.mjs`), with everything beside it hidden and the clock on an ordinary day: the first ones caught a
+drawer's page behind it and a holiday hat.
+
+## 2026-12-23: our sentence said a number its source didn't
+What was wrong: 17 of the first 106 facts read by hand for the world's rules carried a number that wasn't in the sentence
+quoted beside it: it stood elsewhere on the page, so nobody could check it from the quote.
+Rule: every number in our words is in the quoted sentence, or the fact is split in two. The same check runs on what the
+researcher writes (`numbersStand`, supabase/functions/research/logic.ts).
+
+## 2026-12-23: an address that looks official isn't proof
+What was wrong: anie-tchad.com was the site of Chad's investment agency and is still named as that in lists of official
+pages. It now sells flats. The reader opened it and would have taken its words for the agency's.
+Rule: a host is official when its name is one only a government can hold (gov.xx and the like) or when it is in
+`starts.json`, added after its page was read. A name that sounds right, and a list that says so, are leads.
+
+## 2026-12-23: a new job went on the clock by itself, and new functions skipped the lists that guard them
+What was wrong: the world researcher was written with its own ten-minute pg_cron job, its table readable by visitors, no
+line in the test that asks every function how it knows its caller, and nine words in other alphabets beside a \b that
+never matches there. Each breaks a rule already in this file. The suites caught every one before a push; none was
+remembered while writing.
+Rule: a new server function runs `npm run test:edges`, `scripts/test-db-local.sh` and `_shared/tenancy_test.ts` on the day
+it is written, not on the day it is pushed. Visitors read through a function that returns what is public, never a table.
+
+## 2026-12-23: two sessions each rewrote tick(), and the later copy would have dropped the other's line
+What was wrong: the visa sweep and the world researcher were written the same night by two sessions. Each replaces the
+whole of public.tick() with a copy of the last one it knew plus its own line. The researcher's migration has the later
+date, so on production it would have run last and taken the visa sweep off the clock: paid orders with nobody looking.
+Git saw no conflict, since the two copies are in two files. Seen while rebasing, by looking for it.
+Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
+`npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.
