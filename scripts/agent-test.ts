@@ -5871,6 +5871,15 @@ console.log("\n# What the app's page loads from the site is served wherever the 
   // checkout has none when this runs (2026-12-23: this line asked for it and failed there, having passed on a built tree)
   ok(["track.js", "locale.js", "hant.js", "fonts", "vendor"].every(n => served.includes(n)), "the list holds track.js, locale.js, hant.js and their folders", served);
   ok(served.includes("i18n") === existsSync("site/i18n"), "and locale.js's catalog folder whenever it has been built");
+  // 2026-12-23: Home added /snow.js at run time (src/Snow.tsx), a tag no page holds, and the walk counted its 404 on
+  // every flow that opens Home. The list reads the app's code too, and what each script names in turn.
+  const { addedByApp } = await import("./beside-app.mjs");
+  const added = addedByApp(".");
+  ok(["snow.js", "locale.js", "hant.js"].every(n => added.includes(n)), "the scripts the app adds at run time are read from its code", added);
+  ok(added.filter(n => existsSync("site/" + n)).every(n => served.includes(n)), "and every one the site holds is in the one list", added.filter(n => existsSync("site/" + n) && !served.includes(n)));
+  const named = (n: string) => [...readFileSync("site/" + n, "utf8").matchAll(/["'`]\/([A-Za-z0-9._-]+)\//g)].map(m => m[1]).filter(d => existsSync("site/" + d));
+  const inTurn = served.filter(n => n.endsWith(".js")).flatMap(n => named(n).filter(d => !served.includes(d)).map(d => `${n} asks for /${d}/`));
+  ok(served.includes("img") && inTurn.length === 0, "with every folder of the site those scripts name (snow.js draws /img/snow/)", inTurn);
   for (const f of ["scripts/qa-walk.mjs", "vite.config.ts"]) {
     const src = readFileSync(f, "utf8");
     ok(/besideApp\(/.test(src) && !/\["fonts", "hant\.js"/.test(src) && !/path !== "\/hant\.js"/.test(src), `${f} serves that list, not one of its own`);

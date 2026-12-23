@@ -587,6 +587,20 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`tick-keeps: ${n} definitions of tick() read, the last runs ${was?.calls.size ?? 0} things`);
 }
 
+/* idle-deploy: a deploy workflow that can end green having deployed nothing (LESSONS 2026-12-23 "the portal worker ran code
+   from before December 3 for three weeks"). A step that runs when its secret is missing has to fail the job. */
+{
+  const L = "2026-12-23: the portal worker ran code from before December 3 for three weeks behind a green deploy";
+  const dir = ".github/workflows"; let n = 0;
+  for (const f of readdirSync(dir).filter(x => /^deploy-.*\.ya?ml$/.test(x))) {
+    n++;
+    for (const step of readFileSync(`${dir}/${f}`, "utf8").split(/\n {6}- (?=name:|uses:|run:|if:)/).slice(1)) if (/\bif:[^\n]*(?:env|secrets)\.\w+ == ''/.test(step) && !/exit 1/.test(step))
+      add("idle-deploy", L, "error", `${dir}/${f}`, `the step "${/name: (.*)/.exec(step)?.[1] ?? "?"}" ends green when a secret is missing, so nothing is deployed and nobody is told`, "fail the job there (exit 1), and end it green only when the thing deployed says which commit it runs");
+  }
+  if (!/healthz/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8")) || !/identical\|ahead/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8"))) add("idle-deploy", L, "error", `${dir}/deploy-filer.yml`, "it no longer asks the worker which commit it runs", "read .commit from /healthz and compare it");
+  console.log(`idle-deploy: ${n} deploy workflows read`);
+}
+
 /* report */
 const errors = found.filter(f => f.level === "error"), warns = found.filter(f => f.level === "warn");
 const byDet = (xs: Finding[]) => Object.entries(xs.reduce((m, f) => ((m[f.detector] = (m[f.detector] ?? 0) + 1), m), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(", ");

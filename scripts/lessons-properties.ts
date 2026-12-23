@@ -1220,7 +1220,7 @@ forEvery("place: a city's name typed without its accents is still that city", WO
       forEvery("world: a country the registry holds nothing for gets steps that claim nothing (no form, no fee, no time, each naming who Odelia confirms with there) or say what that country's own government page says, with its sentence, its link and no sum", WORLD.filter(c => notHeld(c.code) && c.code !== "MO" && !EU_MEMBERS.includes(c.code)), c => {
         const p = c.code === "GE" ? parsePlace("Tbilisi, Georgia")! : parsePlace(`Old Town, ${c.en}`)!;
         const apps = firstWorkspace({ what: "Restaurant", city: p.city, state: p.state, lang: "en", notFormed: true, months: 3 }).state.apps;
-        const theirs = worldFacts(c.code, ["company", "license", "tax", "foreign"], today), told = apps.filter(a => a.told);
+        const theirs = worldFacts(c.code, ["company", "license", "food", "tax", "foreign"], today), told = apps.filter(a => a.told);
         const claims = (a: (typeof apps)[number]) => !!a.official || a.fees.some(f => f.amount || !f.tbd) || (a.currency ?? "USD") !== c.currency && c.currency !== "USD";
         const bad = apps.filter(a => claims(a) || (a.told
           ? !!a.abstain || !/^https:\/\//.test(a.source.url) || !theirs.some(f => f.quote === a.source.quote) || !a.plain!.en.split(/(?<=\.) (?=[A-Z])/).every(x => theirs.some(f => f.say.en.includes(x)))

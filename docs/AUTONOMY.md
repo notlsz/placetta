@@ -342,10 +342,11 @@ item in a row on one axis, one focus per screen).
 97. (Done 2026-12-23 09:00 UTC for the app's own load: each location app is read again a week after its last read
     (src/placesOnConnect.ts placesDue, meta.placesReadOn), what was opened there since waits on Stores through withFound
     with one quiet line in the timeline naming it and its app; the read with nobody in the app is item 113.)
-98. A location the app marks closed: Square's Location has a status and Google's openInfo says a place closed for good,
-    and neither is read (supabase/functions/integrations/places.ts), so a closed shop is a row to answer Not a store. Read
-    each field on its own docs that day, leave out what the app says is closed, and when a store Placetta tracks is
-    marked closed there, raise it on the store's page (its renewals may no longer be needed), never closing it alone.
+98. (Done 2026-12-23 13:00 UTC: a location an app marks closed (Square's INACTIVE, Shopify's isActive false, Google's
+    openInfo CLOSED_PERMANENTLY, each read on its own docs that day) is never offered as a store, and a store Placetta
+    tracks at that address says so on its page, "Google Business Profile says this location closed. Its renewals may not
+    be needed.", with Still open (that app never raises it again) and Remove it (remove_store's own confirmation card,
+    opened at once); one quiet line in the timeline, never closed alone (src/placesClosed.ts). Remainder: items 115 to 117.)
 99. An open store's licenses: It's open adds the store with no license on file, and its page asks for each. When the
     store is open, look in Documents and the connected drive and mailbox for its licenses by its address (the inbox
     sweep's own read, integrations inbox_docs.ts) and put each on the store with its expiry, saying what wasn't found.
@@ -407,6 +408,15 @@ item in a row on one axis, one focus per screen).
     placeFills fills only what's empty, so a changed number waits on the store's page. Where the store's value came from
     that same app (phoneFrom/hoursFrom) and no person typed it, follow the app as contactSet does, with the line in the
     timeline, so a number the owner changed in Square isn't a question on Placetta too.
+115. No renewal for a store its app says closed: a store marked closed (Store.closedApp) still has its renewals started
+    60 to 90 days out (monitor, renewals). Hold a renewal's start while the mark waits on the owner's answer, with the
+    reason on the Deadline ("Square says this location closed"), so Odelia never prepares or files for a shop that's gone;
+    Still open lets it start the same day.
+116. Closed in Clover and Toast: Clover's merchant and Toast's restaurant have no closed field read today. Read each one's
+    own docs that day for a field that says a place closed for good (never a day's hours), and feed it to the same
+    `closed` list (supabase/functions/integrations/places.ts).
+117. The closed mark with nobody in the app: item 113's unattended weekly read should carry `closed` through closedOnto as
+    the app's own load does, so a store closed in Square is marked even when nobody opens Placetta that week.
 37. Place of assembly beyond New York City and San Francisco: ASSEMBLY_AT holds only the two cities whose pages were read
     with a count. Read the other beachhead cities' fire code pages that day (Los Angeles Fire Department's place of
     assembly permit, Chicago's, Houston's) for the count from which each asks, add each with its proof, and a seats count
@@ -564,6 +574,21 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-23 13:00 UTC (Dec 23 8am, Eastern), autonomy builder: a store its own app says closed is raised on its page
+  (item 98; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on the
+  founder, a key or a page that opens). Before, Square's inactive and Shopify's deactivated locations were dropped with
+  no word and Google's "permanently closed" wasn't read, so a closed shop Placetta tracked kept its renewals until the
+  owner thought to say so (1 ask, unprompted), and a closed Google location was a row to answer Not a store (1 tap).
+  Now places_read asks Google for openInfo and returns what each app marks closed apart from the places: it is never
+  offered as a store (0 taps), and a tracked store at that address carries closedApp, shown on its page with Still open
+  and Remove it (0 asks; 1 tap, Remove it opening remove_store's confirmation card), with one quiet timeline line, and
+  connected_locations says it in one sentence; Odelia never removes it alone. Docs read that day: Square's LocationStatus,
+  Google's OpenForBusiness, Shopify's Location.isActive. Tests: places_test (closed list from all three apps, openInfo in
+  the mask), connector-facts-test closedTests (15 checks: marked, unmarked when reopened, kept, a record of instructions
+  marks nothing, one card). Screens at 375, 768 and 1280 checked; fit-check and --align clean on the store page states
+  (new state store-detail-closed). The first layout split the two answers across lines at 1280; the sentence now has its
+  own row. Score 9.5: Sierra and Decagon surface a changed fact with a one-tap resolution the same way; it reaches 10 when
+  a renewal waits on the answer (item 115). Next: items 99, 115 to 117.
 - 2026-12-23 09:00 UTC (Dec 23 4am, Eastern), autonomy builder: a location opened after the first read is found by
   itself (item 97; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76 and 88 still wait on
   the founder, a key or a page that opens). Before, Square, Clover, Shopify, Toast and Google Business Profile were read
