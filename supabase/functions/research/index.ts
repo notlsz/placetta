@@ -4,8 +4,9 @@
 //   POST {}                     the next one due
 //   POST {cc, topic}            this one now (topic optional: the one of that country's looked at longest ago)
 //   POST {..., wait: true}      answer when it is done, not when it has started
+//   POST {..., wait: true, dry: true}   keep nothing, and hand back what each model said
 // WORLD_DAILY_USD (default 5) is the most it spends on models in a day; past it, nothing runs until midnight UTC. A first
-// look at every country costs about $45 in all; after it, only pages that changed and topics 60 days old ask a model.
+// look at every country costs about $110 in all; after it, only pages that changed and topics 60 days old ask a model.
 // WORLD_RESEARCH=off stops it. No workspace, no customer and no person is in any of it: only public pages.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { costOf, type Usage } from "../_shared/ai_cost.ts";
@@ -13,6 +14,7 @@ import { ANTHROPIC_MODELS, callModel } from "../_shared/llm.ts";
 import { Reader } from "../_shared/web/open.ts";
 import { serverNet } from "../browse/net.ts";
 import { AGAIN, ASK, isTopic, research, type Fact, type IO, type Report, type Topic } from "./logic.ts";
+import HOSTS from "./hosts.json" with { type: "json" };
 import STARTS from "./starts.json" with { type: "json" };
 
 const env = (k: string) => Deno.env.get(k);
@@ -24,7 +26,8 @@ const NAMES = new Intl.DisplayNames(["en"], { type: "region" });
 const PDF_MAX = 1_600_000;
 
 const starts = STARTS as Record<string, { company?: string[]; visa?: string[] }>;
-const KNOWN = new Set(Object.values(starts).flatMap((s) => [...(s.company ?? []), ...(s.visa ?? [])]).map((u) => new URL(u).hostname.toLowerCase().replace(/^www\./, "")));
+/** The sites a person listed as this country's own government's, where the name doesn't say so. */
+const knownOf = (cc: string) => new Set([...[...(starts[cc]?.company ?? []), ...(starts[cc]?.visa ?? [])].map((u) => new URL(u).hostname.toLowerCase().replace(/^www\./, "")), ...((HOSTS as Record<string, string[]>)[cc] ?? [])]);
 
 function io(): IO {
   const net = serverNet(), pdf = net.pdf;
@@ -32,14 +35,16 @@ function io(): IO {
     now: () => Date.now(),
     reader: () => new Reader({ ...net, ...(pdf ? { pdf: (b: Uint8Array) => b.length > PDF_MAX ? Promise.resolve(null) : pdf(b) } : {}) }, { perSite: 3, ms: 14_000 }),
     async held(cc, topic) {
-      const { data, error } = await admin.from("world_facts").select("id, quote, url").eq("cc", cc).eq("topic", topic).is("gone_at", null).order("read_at", { ascending: false }).limit(12);
+      const { data, error } = await admin.from("world_facts").select("id, quote, url, say_en").eq("cc", cc).eq("topic", topic).is("gone_at", null).order("read_at", { ascending: false }).limit(12);
       if (error) throw new Error(`world_facts: ${error.message}`);
       return data ?? [];
     },
     async ask(system, user, tool, role) {
       // Haiku picks, Sonnet checks: two models, so one's slip isn't agreed with by the same one
       const model = role === "extract" ? env("AGENT_MODEL_FAST") ?? ANTHROPIC_MODELS.fast : env("AGENT_MODEL") ?? ANTHROPIC_MODELS.plan;
-      const r = await callModel(env, { payload: { model, max_tokens: 2600, system, tools: [tool], tool_choice: { type: "tool", name: tool.name }, messages: [{ role: "user", content: user }] },
+      const r = await callModel(env, { payload: { model, max_tokens: role === "extract" ? 2600 : 7000, system, tools: [tool], tool_choice: { type: "tool", name: tool.name }, messages: [{ role: "user", content: user }],
+        // the last reader before a sentence about the law is shown thinks about each one
+        ...(role === "extract" ? {} : { output_config: { effort: "medium" } }) },
         role: role === "extract" ? "extract" : "short", research: false, beta: null, publicOnly: true }, model, null, fetch);
       if (!r.ok || !r.data) { console.error("research: model", r.model, r.status); return null; }
       const input = ((r.data.content ?? []) as { type: string; name?: string; input?: unknown }[]).find((b) => b.type === "tool_use" && b.name === tool.name)?.input;
@@ -65,16 +70,20 @@ function io(): IO {
   };
 }
 
-async function run(cc: string, topic: Topic, id: number, ask: boolean) {
+async function run(cc: string, topic: Topic, id: number, ask: boolean, dry = false) {
   const s = starts[cc] ?? {}, urls = s[ASK[topic].start] ?? [];
   let country = cc; try { country = NAMES.of(cc) ?? cc; } catch { /* a code Intl doesn't know keeps its letters */ }
   let rep: Report, broke = false;
-  try { rep = await research(io(), { cc, country, topic, starts: urls, known: KNOWN, ask }); }
+  // a dry run keeps nothing and hands back what each model said, for whoever is tuning the words they are given
+  const trace: unknown[] = [], it = io();
+  if (dry) { const real = it.ask; it.ask = async (a, b, tool, role) => { const r = await real(a, b, tool, role); trace.push({ [tool.name]: r?.input ?? null }); return r; }; it.save = ({ facts }) => { trace.push({ facts }); return Promise.resolve(facts.length); }; }
+  try { rep = await research(it, { cc, country, topic, starts: urls, known: knownOf(cc), ask }); }
   catch (e) { broke = true; console.error("research", cc, topic, String(e).slice(0, 300)); rep = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false, note: String(e).slice(0, 200) }; }
   // the run was opened at what one usually costs (world_next): one that broke keeps that, since what it spent isn't known
   const { usd, ...rest } = rep;
   const { error } = await admin.from("world_runs").update({ outcome: rest.outcome, held: rest.held, gone: rest.gone, unread: rest.unread, read: rest.read, lines: rest.lines, picked: rest.picked, kept: rest.kept, ms: rest.ms, searched: rest.searched, note: rest.note ?? null, ...(broke ? {} : { usd }) }).eq("id", id);
   if (error) console.error("research: run", error.message);
+  if (dry) return { ...rep, trace };
   await admin.from("world_jobs").update({ last_at: new Date().toISOString(), outcome: rep.outcome, next_at: new Date(Date.now() + (AGAIN[rep.outcome] ?? 1) * 864e5).toISOString(), ...(rep.asked ? { asked_at: new Date().toISOString() } : {}) }).eq("cc", cc).eq("topic", topic);
   return rep;
 }
@@ -84,13 +93,13 @@ Deno.serve(async (req) => {
   const { data: ok } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (ok !== true) return json(401, { error: "Bad key." });
   if (env("WORLD_RESEARCH") === "off") return json(200, { idle: "off" });
-  const body = await req.json().catch(() => ({})) as { cc?: unknown; topic?: unknown; wait?: unknown };
+  const body = await req.json().catch(() => ({})) as { cc?: unknown; topic?: unknown; wait?: unknown; dry?: unknown };
   const cc = /^[A-Z]{2,3}$/.test(String(body.cc ?? "")) ? String(body.cc) : null, topic = isTopic(body.topic) ? body.topic : null;
   const { data, error } = await admin.rpc("world_next", { p_cap: cap(), p_cc: cc, p_topic: topic });
   if (error) { console.error("world_next", error.message); return json(500, { error: "Couldn't take the next one." }); }
   const job = (data as { cc: string; topic: string; run: number; ask: boolean }[] | null)?.[0];
   if (!job || !isTopic(job.topic)) return json(200, { idle: "nothing is due, or today's budget is spent" });
-  const work = run(job.cc, job.topic, job.run, job.ask !== false);
+  const work = run(job.cc, job.topic, job.run, job.ask !== false, body.dry === true);
   if (body.wait === true) return json(200, await work);
   (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(work);
   return json(202, { started: job });

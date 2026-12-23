@@ -58,8 +58,8 @@ begin
   update public.world_runs set usd = 1.5 where id = j.run;
   res := res || jsonb_build_object('past the day''s budget nothing is taken', not exists (select 1 from public.world_next(1)));
   res := res || jsonb_build_object('a higher budget goes on', exists (select 1 from public.world_next(2)));
-  update public.world_runs set usd = 6 where id = j.run;
-  res := res || jsonb_build_object('past five dollars the clock stops asking', not public.world_due());
+  update public.world_runs set usd = 21 where id = j.run;
+  res := res || jsonb_build_object('past twenty dollars the clock stops asking', not public.world_due());
   update public.world_runs set at = now() - interval '1 day' where usd > 1;
   res := res || jsonb_build_object('and a new day starts again', public.world_due());
 

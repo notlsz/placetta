@@ -56,8 +56,12 @@ permit and licenses business". Three parts:
   territories by eight topics, 1,688 looks. `tick()` starts one six times an hour. It first reads again the sentences it
   holds (no model, no cost); with fewer than three standing it reads the government's pages (`starts.json`, then the
   pages they lead to), and searches only when those say too little. A small model picks lines; code throws out any whose
-  quote isn't word for word on the page, whose numbers aren't in the quote, or whose site isn't a government's or in
-  `starts.json`; a second model checks what is left against its page. Russia, Belarus, Iran, North Korea, Syria and Cuba
+  quote isn't word for word on the page, whose numbers aren't in the quote, whose words need the page to be understood
+  (`unfit`), or whose site isn't that country's own government's (its name under the country's ending, `starts.json`, or
+  `hosts.json`: `npm run research:hosts`). A stronger model then answers for each: does the quote say all of it, does it
+  stand alone, is it for a newcomer, is it the whole country's rule or one town's, has it changed since. One no and it
+  goes. To see what each model said without keeping anything: POST `{"cc": "KE", "topic": "food", "wait": true, "dry": true}`
+  with the monitor key. Russia, Belarus, Iran, North Korea, Syria and Cuba
   are not looked at.
 - **Who reads them**: a plan for a place whose forms the registry doesn't hold shows them with "Read it on" and the
   page's name (`src/plan/preview.ts` `told`), and Odelia gets them with `visa_options` and `license_rules`

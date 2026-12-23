@@ -7,6 +7,7 @@ import { allCountries } from "../src/geo/allCountries";
 import { previewPlan } from "../src/plan/preview";
 import { forgetWorld, knowsWorld, learnWorld, WORLD_DAYS, type WorldRow, worldFacts, worldLink, worldSays } from "../src/world/facts";
 import { kindOf, numbersStand, official, TOPICS } from "../supabase/functions/research/logic";
+import HOSTS from "../supabase/functions/research/hosts.json";
 import STARTS from "../supabase/functions/research/starts.json";
 import { makeTools, type Made, type Services, type X } from "../src/live";
 import { SAMPLE } from "../src/model";
@@ -31,8 +32,8 @@ const rows = ROWS as string[][], codes = new Set(allCountries().map(c => c.code)
   none("the day it was read", r => !/^20\d\d-\d\d-\d\d$/.test(r[8]));
   const seen = new Set<string>(); none("each once", r => { const k = r[0] + r[1] + r[2]; const twice = seen.has(k); seen.add(k); return twice; });
   // a page is the government's by its name, or its desk is on the researcher's list, which a person keeps
-  const known = new Set(Object.values(STARTS as Record<string, Record<string, string[]>>).flatMap(s => Object.values(s).flat()).map(u => new URL(u).hostname.replace(/^www\./, "")));
-  none("the government's own page", r => !official(r[5], known));
+const knownOf = (cc: string) => new Set([...Object.values((STARTS as Record<string, Record<string, string[]>>)[cc] ?? {}).flat().map(u => new URL(u).hostname.replace(/^www\./, "")), ...((HOSTS as Record<string, string[]>)[cc] ?? [])]);
+  none("that country's own government's page", r => !official(r[5], knownOf(r[0]), r[0]));
 }
 
 /* what may be said, and when */

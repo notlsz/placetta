@@ -14640,3 +14640,15 @@ Rule: the list is read from every place the app can ask for a file of the site: 
 app's code gives a script (`.src = "/name"`), and each folder of the site those scripts name in turn. A name is kept
 by hand only where no scan can read it (a path built from two strings), with the reason beside it. A new script the
 app adds needs no edit anywhere, and `npm run test:agent` fails if one is added that the list does not hold.
+
+## 2026-12-23: half of what the world researcher first wrote wasn't fit to show
+What was wrong: with every check passing (word for word on the page, the numbers in the quote, a second model agreeing), 16
+of its first 30 facts on production weren't good enough: a register extract's "Immediate" told as how long registering a
+company takes, one Malaysian town's seven days told as Malaysia's, a factory's licence offered to a restaurant, an
+e-visa rule replaced in 2023, "the first listed rate". Each was on its page. The second reading had been asked one thing
+(does the quote say it) and said yes. They were taken down within the hour.
+Rule: before anything a model writes is opened to customers, a person reads at least 20 of its outputs on production and
+counts the ones they would show. A second reading answers one question for each way of being wrong (does it stand alone, is
+it for this reader, how far does it reach, has it changed), and one no is a no. What code can see (`unfit`) it refuses
+before a model is asked, and each mistake found becomes a fixture (research_test.ts). A dry run (`dry: true`) shows what
+would be written and keeps nothing.
