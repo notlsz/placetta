@@ -14330,3 +14330,57 @@ Why: the words a store is named by were read in two places, and only one of them
 Rule: whatever reads a label as a store (factStores) also reads the Never that names a store, so a stop is never
 narrower than the change it stops.
 
+
+## 2026-12-23: under Autopilot, the line check's warnings never held a filing
+What was wrong: autopilotCheck (src/autopilot.ts) stopped on the line check's errors only. Its warnings (a legal name
+that isn't the one on file, an opening date already past, an EIN not issued yet, a fee unlike the agency's, the same
+form already filed for the same store) showed on the owner's card, but a filing that went alone had no card, so nobody
+read them. Found while building AUTONOMY item 95. No filing in production was checked here.
+Why: the card and Autopilot read the same check in two ways, and only the card was written with a person reading it.
+Rule: anything the card asks the owner to judge holds a filing that goes without the card (OWNERS_CALL, ownersCall),
+naming where to answer; what Odelia fixes herself (autoFixes) is laid on first, and only what's left is weighed.
+## 2026-12-22: Odelia's filer couldn't see most of a page that isn't a plain form
+What was wrong: the filer (worker/filer) read only native boxes with a proper label in the page's own document. On 26
+pages that each need one thing a person does without thinking (a form in a frame, a web component, a dropdown drawn by
+the page, a calendar, a box whose name is in the next cell, a "Continue" that isn't a button, "Are you sure?"), run
+through the real worker, she finished 5. The same gap was a safety hole: a box named "Social Security Number" only by
+the cell beside it was not recognised as private. No filing in production is known to have met it, and none was checked.
+Why: every test page was written as a well-made form, so the suite measured the pages we had thought of.
+Rule: what she can do is measured on `worker/filer/test/hands.test.ts` (26 pages to finish, 5 where she must stop), and
+a page she fails on anywhere becomes a case there first. Reading more of a page always reads it for the guards too: the
+private-box, staff-only and CAPTCHA checks cover the same frames, web components and neighbouring words as the reader.
+"Are you sure?" gets a yes only for a plain question about the press just made (`mayConfirm`, src/hands.ts); never
+money, deleting, leaving or declaring.
+
+## 2026-12-22: the page loaded /track.js and neither test server served it
+What was wrong: index.html began loading /track.js on Dec 21 (site/track.js, served by the site in production). The
+nightly walk's own server (scripts/qa-walk.mjs --serve-sample) and the dev server (vite.config.ts) each kept by hand a
+list of what the site serves beside the app, and neither held it. The walk counted a 404 and a console error on every
+flow: 66 findings on Dec 22, over the one real finding under them. No visitor saw it: production serves the file.
+Why: the same list was written in two places, away from the page that decides it. The same had happened with
+/locale.js on Dec 9, and that fix added one name to each list.
+Rule: what is served beside the app is read from the app's page (scripts/beside-app.mjs), in one place, by everything
+that serves the app. A second fix of the same kind is the sign to remove the list, not to add a name to it.
+
+## 2026-12-22: an optional tap on "Progress" pressed nothing for four nights
+What was wrong: the walk's take-control flow opens the EIN's drawer and taps its Progress tab to find a step to replay.
+It asked for a tab whose name holds "Progress", first on the page. The Licenses page had gained an "In progress" key,
+also a tab, which comes first at 1280 and sits under the drawer; the tap was marked optional, so it failed without a
+word, the drawer stayed on Checklist, and the walk reported "the filed licence's drawer shows no step to replay" from
+Dec 19 to Dec 22. The drawer was right; at 390 the flow passed. The fixing task did not finish a run in those days.
+Why: a control was named by part of its label and looked for on the whole page, and a step the flow depends on was
+optional.
+Rule: the walk names a control inside the thing it belongs to (`.sheet`) and by its whole name, and a tap the next
+check depends on is not optional. A finding that shows at one width only is read at that width first.
+
+## 2026-12-22: a page named as moved served a betting site a week later, and the app still linked it
+What was wrong: Seychelles's immigration department's page on visiting answered not found from Dec 15. It was named
+on the list of moved pages (KNOWN_MOVED), its sentences kept on their last-seen day, and its address stayed the link
+on the visa page, the portal's source and the filing route. On Dec 22 the same address served another site's pages
+(a betting site's). The re-read said "sentence not on the fetched page" and the lessons suite stopped the commit; a
+visitor who followed "Official page" that day landed there.
+Why: the list of moved pages kept the claim honest and said nothing about the link. A page that is gone at a
+government's own address can come back as anything.
+Rule: the run that names a page as moved also takes its address out of every link a person can follow (the agency's
+home page or its portal stands in), and the claim is cut to what a page read that day says. When the page is found
+again, both come back with its sentence.

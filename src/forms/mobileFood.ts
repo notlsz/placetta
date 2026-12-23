@@ -80,7 +80,7 @@ export const MOBILE_FOOD_FORMS: OfficialForm[] = [
     agency: B("City of Chicago, Business Affairs and Consumer Protection", "芝加哥市商业事务与消费者保护局"), level: "city", where: "CHI", segments: [R], needs: { ...MOBILE }, method: "in_person", order: 76,
     how: B("Meet a BACP business consultant to settle which license fits (a Dispenser serves food made elsewhere; a Preparer cooks on board), apply with the vehicle's plans, a commissary letter of intent and, for a Preparer, a City of Chicago Food Service Manager Certificate. The Health Department inspects the vehicle; the Fire Department issues its fire safety permit where needed.",
       "先与商业事务局顾问确定执照类型（Dispenser 售卖外部制作的食品；Preparer 车上烹制），提交车辆图纸、后勤厨房意向书，Preparer 还需芝加哥市食品服务经理证书。卫生局检查车辆；如需要，消防局签发消防安全许可。"),
-    url: "https://www.chicago.gov/city/en/depts/bacp/supp_info/mobile_food_vendorlicenses.html", info: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/foodtrucks.html",
+    url: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/mobilelicenses.html", info: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/foodtrucks.html",
     fee: null, feeNote: B("$700 for a Mobile Food Dispenser, $1,000 for a Mobile Food Preparer; each for 2 years.", "Mobile Food Dispenser 700 美元，Mobile Food Preparer 1,000 美元；各有效 2 年。"),
     renews: B("Every 2 years.", "每 2 年。"), checked: "page", fields: [],
     plain: B("The city license a food truck needs in Chicago: a Dispenser's to serve food made elsewhere, a Preparer's to cook on board.", "芝加哥餐车所需的市级执照：售卖外部食品用 Dispenser，车上烹制用 Preparer。"),
