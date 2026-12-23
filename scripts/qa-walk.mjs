@@ -728,8 +728,14 @@ flow("take-control", ["sample"], async w => {
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  // Escape while she works takes control and leaves the window open (since 2026-12-22, as in Muse); once the page is
+  // the person's, Escape closes it
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser");
+  await w.expect(await p.locator(".obr.m-asked, .obr.m-mine").count(), "Escape while she works didn't take control");
+  await p.waitForTimeout(1500);
+  if (!(await w.expect(await p.locator(".obr.m-mine").count(), "after Escape the page never became the person's"))) return;
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser once the page was the person's");
   // Escape closes the top window only: a replay over a licence's drawer closes, the drawer stays (the sample's EIN was
   // filed online before the walk starts, so its drawer has the steps to replay)
   await w.go("permits");

@@ -384,7 +384,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   (`scripts/beside-app.mjs`; `npm run test:agent` holds it). Two: the finding under them since Dec 19, "the filed
   licence's drawer shows no step to replay" at 1280: the walk's optional tap on a tab named "Progress" met the
   Licenses page's "In progress" key first and pressed nothing; the tap is now the drawer's own tab, by its whole name,
-  and required. Re-walked on CI's Chromium (141.0.7390.37): English and Chinese, 1280 and 390, no finding (in parts:
+  and required. The same flow then met a change pushed during this run (96ead0e: Esc while she works takes control
+  and no longer closes her browser); its step now checks that, then that Esc closes the window once the page is the
+  person's. Re-walked on CI's Chromium (141.0.7390.37): English and Chinese, 1280 and 390, no finding (in parts:
   this machine walks slower than the walk's own time allows in one go). Two lessons with their rows. Every Step 1
   suite, `test:registry`, `test:accuracy`, 986 deno tests, the build and `test:leak` passed. Widened: Linz, Salzburg
   and Basel read as Austria and Switzerland (they read as the US, with an IRS EIN), after each of the seven waiting
