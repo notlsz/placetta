@@ -14702,3 +14702,15 @@ Rule: a job that finds nothing writes down what it tried and what each place ans
 for is used up before the job gives in: every official page a search was shown, not only the ones a model chose to name. An
 office that is known and opens goes on the list first (`starts.json`, 210 countries, each page opened before it was listed),
 because reading it costs half a cent and searching for it costs four.
+
+## 2026-12-23: the landing's new pictures were live and some visitors still saw the old ones
+What was wrong: the four product pictures were retaken as close-ups under the same file names. Fourteen hours after the
+deploy, Cloudflare still handed out the old "Today's one thing" (the whole app, too small to read) and the old Chinese report
+in the new frames made for the close-ups. The deploy, CI and a look at the page that morning had all been fine. Found by
+opening the live page again before reporting it done, and comparing each picture's bytes with the repo's.
+Why: a picture's bytes changed and its address didn't, which the lesson of 2026-12-20 already forbids. That lesson was
+marked "no check can tell", so nothing stopped it from happening again three days later.
+Rule: the build names every picture by its bytes (`?v=`, `scripts/fast-site.mjs` `picturesNamed`), wherever a page or a
+sheet names one: src, srcset, preload, poster, a style. A picture changed in place is then a new address for everybody at
+once. One named only by a script (`site/landing.js`, the app) still gets a new file name. A lesson marked "neither" is asked
+once more whether the build could make the mistake impossible, not only whether a test could see it.

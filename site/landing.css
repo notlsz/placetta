@@ -3550,7 +3550,7 @@ body .ctas{margin-top:var(--sec)!important}
 }
 
 /* land98, second pass */
-.tq97l[src$=".svg"]{height:19px!important;margin-top:4px;margin-bottom:25px}
+.tq97l[src*=".svg"]{height:19px!important;margin-top:4px;margin-bottom:25px}
 .prmore summary h2,.prmore summary h3,.prmore summary b,.more97 details.fold97 summary h2,body #case .cs97 summary h3{font-family:var(--sans)!important;font-size:17px!important;font-weight:500!important;letter-spacing:-.15px!important;line-height:1.35!important;color:var(--ink)}
 html[lang^="zh"] .prmore summary h2,html[lang^="zh"] .prmore summary h3,html[lang^="zh"] .prmore summary b{font-family:var(--zh)!important;letter-spacing:0!important}
 .prmore summary small{font-size:var(--fs-c)!important;line-height:1.45}
@@ -3743,7 +3743,7 @@ img,video{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:
    lifted it 8px above the card, and on phones the swipe row (overflow) clipped that off the top. The box now owns the
    spacing and the logo sits inside it; the logos load at once, so the university wordmarks aren't 0 wide off-screen. */
 body .tq97lb{height:32px;margin-bottom:16px;align-items:center;overflow:visible}
-body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
+body .tq97lb .tq97l,body .tq97lb .tq97l[src*=".svg"]{margin:0!important}
 
 /* ===== Dec 1: the sample plan as a conversation (founder: "design like Anthropic and OpenAI") =====
    A tinted stage with one white window on it, the way Anthropic and OpenAI show a product. In the window: the owner's
