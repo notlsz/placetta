@@ -71,14 +71,14 @@ const wall = () => { const mo = (a, n) => { const d = new Date(utc(a.slice(0, 7)
       return w ? `<span class="t"${col} title="${esc(`${md(d)}: ${w.n || t("private")}`)}">${i + 1}</span>` : free(d) ? `<button type="button"${col} data-d="${d}" aria-label="${esc(`${md(d)}, $${num(d)}`)}">${i + 1}</button>` : `<span${col}>${i + 1}</span>`; }).join("");
     return `<div class="month${open ? "" : " later"}" style="--c:${color(a)}"><h3>${esc(month(a))}</h3>${open ? `<div>${cells}</div>` : `<p>${esc(t("later", { d: md(opens), m: month(list.at(-1)) }))}</p>`}</div>`; }).join(""); };
 $("#months").addEventListener("click", e => { const b = e.target.closest("[data-d]"); if (!b) return; hero.scrollIntoView(); go(b.dataset.d, 60); });
-const jobs = () => { const mine = (self.PRACTICE || []).map(j => ({ key: j.id, href: j.href, img: j.img, h: j[KIT.L]?.[0] ?? j.en[0], p: j[KIT.L]?.[1] ?? j.en[1], c: j.c })), real = S.jobs.map(j => ({ key: j.day, href: `work.html#${j.day}`, img: j.img ? `${self.TILL}?img=${j.day}` : "", h: j.title, p: t(j.n ? "w_for" : "w_alone", { n: j.n, d: md(j.day) }), c: color(j.day) }));
-  $("#jobs").innerHTML = [...real, ...mine].slice(0, 6).map(j => `<a class="job" data-k="${esc(j.key)}" href="${esc(j.href)}" style="--c:${esc(j.c)}"><span class="pic">${j.img ? `<img src="${esc(j.img)}" alt="" loading="lazy">` : ""}</span><span class="txt"><h3>${esc(j.h)}</h3><p>${esc(j.p)}</p></span></a>`).join(""); };
+const jobs = () => { $("[data-t=canp]").textContent = t(S.jobs.length ? "canp2" : "canp"); const mine = (self.PRACTICE || []).map(j => ({ key: j.id, href: j.href, img: j.img[KIT.L] || j.img, h: j[KIT.L]?.[0] ?? j.en[0], p: j[KIT.L]?.[1] ?? j.en[1], c: j.c })), real = S.jobs.map(j => ({ key: j.day, href: `work.html#${j.day}`, img: j.img ? `${self.TILL}?img=${j.day}` : "", h: j.title, p: t(j.n ? "w_for" : "w_alone", { n: j.n, d: md(j.day) }), c: color(j.day) }));
+  const all = [...real, ...mine].slice(0, 6); $("#jobs").dataset.n = all.length; $("#jobs").innerHTML = all.map(j => `<a class="job" data-k="${esc(j.key)}" href="${esc(j.href)}" style="--c:${esc(j.c)}"><span class="pic">${j.img ? `<img src="${esc(j.img)}" alt="" loading="lazy">` : ""}</span><span class="txt"><h3>${esc(j.h)}</h3><p>${esc(j.p)}</p></span></a>`).join(""); };
 const qa = () => { $("#qa").innerHTML = KIT.W[KIT.L].qa.map(([q, a]) => `<div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join(""); };
 
 /* ---- a finished job, on top of the calendar ---- */
 const peek = $("#peek"), shut = () => { peek.close(); $("#p-frame").removeAttribute("srcdoc"); $("#p-frame").removeAttribute("src"); };
 $("#jobs").addEventListener("click", async e => { const a = e.target.closest("a[data-k]"); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); const k = a.dataset.k, p = (self.PRACTICE || []).find(x => x.id === k), f = $("#p-frame");
-  $("#p-cap").textContent = p ? `${t("practice")}: ${$("h3", a).textContent}` : $("p", a).textContent; $("#p-x").setAttribute("aria-label", t("p_close")); peek.style.setProperty("--field", a.style.getPropertyValue("--c")); peek.showModal(); if (p) f.src = p.src; else { const r = await ask("?work=" + k).catch(() => ({})); if (r.html) f.srcdoc = r.html; } });
+  $("#p-cap").textContent = p ? p.cap?.[KIT.L] ?? `${t("practice")}: ${$("h3", a).textContent}` : $("p", a).textContent; $("#p-x").setAttribute("aria-label", t("p_close")); peek.style.setProperty("--field", a.style.getPropertyValue("--c")); peek.showModal(); if (p) f.src = p.src[KIT.L] || p.src; else { const r = await ask("?work=" + k).catch(() => ({})); if (r.html) f.srcdoc = r.html; } });
 $("#p-x").addEventListener("click", shut); peek.addEventListener("cancel", e => { e.preventDefault(); shut(); }); $("#p-go").addEventListener("click", async () => { shut(); hero.scrollIntoView(); if (!free(day)) await go(landing(), 60); });
 
 /* ---- hiring ---- */
@@ -98,7 +98,8 @@ $("#form").addEventListener("submit", async e => { e.preventDefault(); err(); co
   if (r.why === "taken") { await load(); const n = nextFree(day); err(n ? t("f_beat", { d: md(n) }) : t("f_err")); if (n) { await go(n, 40); form(); } } else err(t("f_err")); });
 
 /* ---- begin ---- */
-const load = async () => { if (!self.TILL) return; const r = await ask("?days").catch(() => null); if (r?.to) Object.assign(S, { today: r.today, from: r.from, to: r.to, taken: r.taken || {}, jobs: r.jobs || [] }); };
+// the shop's own rehearsals sit before the first day on sale, and stay off the front page
+const load = async () => { if (!self.TILL) return; const r = await ask("?days").catch(() => null); if (r?.to) Object.assign(S, { today: r.today, from: r.from, to: r.to, taken: r.taken || {}, jobs: (r.jobs || []).filter(j => j.day > "2026-12-23") }); };
 const draw = () => { $("#gift").textContent = t(S.today <= "2026-12-25" ? "gift_now" : "gift"); qa(); jobs(); wall(); $("#prev").setAttribute("aria-label", t("prev")); $("#next").setAttribute("aria-label", t("next")); scrub.setAttribute("aria-label", t("scrub")); lay(); settle(false); if (sheet.open) form(); };
 if (self.DEMO) Object.assign(S, self.DEMO);
 start(draw);
