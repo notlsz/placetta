@@ -2,7 +2,7 @@ import { B, same, type Bi } from "./bi";
 import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
-import type { Approval, Workspace } from "./model";
+import type { Approval, Store, Workspace } from "./model";
 import { addressFact, factStore, factStores, updateAddress } from "./storeContact";
 import { cityName, stateCode } from "./counties";
 import { COUNTRIES } from "./forms/world-forms";
@@ -151,7 +151,7 @@ const recipientsOf = (tool: string, input: Record<string, unknown>) => (tool ===
  *  words are looked for in these. */
 export function targetsOf(tool: string, input: Record<string, unknown>, w: Workspace): string[] {
   const app = w.apps.find(a => a.id === str(input.application_id));
-  const store = (w.stores ?? []).find(s => s.id === str(input.store_id));
+  const stores = callStores(input, w);
   const dl = w.deadlines.find(d => d.id === str(input.deadline_id));
   const off = str(input.official_form_id) ? formById(str(input.official_form_id)) : undefined;
   // a message's own words count too: "Never contact the landlord" stops a note that addresses them by name
@@ -163,10 +163,21 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
     str(input.to), str(input.title), str(input.subject), ...words, str(input.name), str(input.city), str(input.address),
     str(input.label), str(input.value), str(input.business_name), str(input.goal), str(input.payee), str(input.why), str(input.fact), str(input.setting),
     str(input.email), str(input.brand),
-    ...(app ? [app.id, app.name.en, app.name.zh, app.agency.en] : []), ...(store ? [store.id, store.name.en, store.name.zh, store.address] : []),
+    ...(app ? [app.id, app.name.en, app.name.zh, app.agency.en] : []), ...stores.flatMap(store => [store.id, store.name.en, store.name.zh, store.address]),
     ...(dl ? [dl.id, dl.title.en, dl.title.zh] : []), ...(off ? [off.id, off.title.en, off.title.zh, off.agency.en] : []),
   ];
   return all.map(lc).filter(Boolean);
+}
+
+/** The stores a call is for (docs/AUTONOMY.md item 103, 2026-12-24): the store_id it names, the store an application
+ *  it names belongs to, and the store of a deadline's application. A Never rule that names a store by a place it's in
+ *  ("the Queens store", 法拉盛) is read against these, so it stops a filing for that store as it stops changing it. */
+export function callStores(input: Record<string, unknown>, w: Workspace): Store[] {
+  const stores = w.stores ?? [], ids = new Set<string>();
+  const sid = str(input.store_id); if (sid) ids.add(sid);
+  const dl = w.deadlines.find(d => d.id === str(input.deadline_id));
+  for (const a of [str(input.application_id), dl?.app ?? ""].filter(Boolean)) for (const s of stores) if ((s.apps ?? []).includes(a)) ids.add(s.id);
+  return stores.filter(s => ids.has(s.id));
 }
 
 /** The country an update_store call moves a store to, read as update_store reads it; undefined in the United States. */
@@ -188,8 +199,8 @@ export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, un
   const t = lc(r.target ?? "");
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
   // a Never on "the Queens store" is on the Flushing one too: a store is named by a place it's in, as remember reads it (item 91)
-  const store = r.kind === "deny" && r.action === "stores" && t ? str(input.store_id) : "";
-  if (store && factStores(w, t).stores.some(s => s.id === store)) return true;
+  // item 103: and so is a Never on filing, preparing or anything else for it: the application's own store is read too
+  if (r.kind === "deny" && t) { const mine = callStores(input, w); if (mine.length && factStores(w, t).stores.some(s => mine.some(m => m.id === s.id))) return true; }
   if (r.kind === "deny") return !t || [...targetsOf(tool, input, w), ...about.map(lc)].some(x => x.includes(t) || x.replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));
   if (!ACTIONS[r.action].allowable) return false;
   if (r.action === "contact") {

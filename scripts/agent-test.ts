@@ -4504,6 +4504,20 @@ async function contactByFactForStore() {
   for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);
   ok(ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "fl", phone: NEW }, two) && !ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "the Queens store" } as never, "update_store", { store_id: "sj", phone: NEW }, two)
     && ownerRuleMatches({ id: "r", kind: "deny", action: "stores", target: "法拉盛" } as never, "remember", { label: "Queens phone", value: NEW }, two), "a Never on the Queens store covers the Flushing one, and no other");
+  // item 103: a Never that names a store by a place it's in stops a filing, a fill or a deadline for that store's applications
+  {
+    const dls = { ...two, deadlines: [{ id: "d-fl", date: "2027-01-10", kind: "renewal" as const, title: same("Health permit renewal"), app: "fl-health" }] } as Workspace;
+    const never = (action: string, target: string) => ({ id: "r", kind: "deny", action, target } as never);
+    for (const target of ["the Queens store", "Queens", "法拉盛", "皇后区的店", "the NYC store"]) {
+      ok(ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "fl-health" }, dls) && !ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "sj-health" }, dls),
+        `"Never file for ${target}" stops the Flushing store's filing, and not San Jose's`);
+      ok(ownerRuleMatches(never("applications", target), "fill_fields", { application_id: "fl-health", fields: [] }, dls) && ownerRuleMatches(never("deadlines", target), "edit_deadline", { deadline_id: "d-fl", date: "2027-02-01" }, dls)
+        && !ownerRuleMatches(never("applications", target), "fill_fields", { application_id: "sj-health", fields: [] }, dls), `"${target}": filling its form and moving its deadline stop too, San Jose's don't`);
+    }
+    ok(denyRule({ ...dls, controls: { rules: [{ ...never("filing", "the Queens store"), label: same("x"), at: "2026-12-24T00:00:00Z" }] } } as Workspace, "request_filing_approval", { application_id: "fl-health" })?.id === "r", "denyRule finds it as the agent loop asks");
+    for (const target of ["Brooklyn", "Queens landlord", "the Astoria store", "health permit"]) ok(!ownerRuleMatches(never("filing", target), "request_filing_approval", { application_id: "fl-health" }, dls), `"Never file for ${target}" doesn't stop the Flushing store's filing`);
+    ok(ownerRuleMatches(never("filing", "Flushing"), "request_filing_approval", { application_id: "fl-health" }, dls), "the store's own name in the rule stops its application by the application's id alone");
+  }
   // item 92: in a store's job (a store's bot), a phone, hours, address, seats or city permit with no store named is the job's store's
   const kid = { id: "job-sj", title: same("San Jose's part"), status: "working" as const, steps: [], started: "2026-12-22T00:00:00Z", updated: "2026-12-22T00:00:00Z", store: "sj", parent: "job-all" };
   const twoJob = { ...two, jobs: [kid] } as Workspace, child = { child: { job: "job-sj", store: "sj" } };
