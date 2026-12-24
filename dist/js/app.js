@@ -8,6 +8,8 @@
   /* Counts how often each button is used. Never sends anything about the file. */
   const tick = k => { if (TILL) try { fetch(`${TILL}?n=${k}`, { mode: "no-cors", keepalive: true, credentials: "omit", referrerPolicy: "no-referrer" }).catch(() => {}); } catch (_) {} };
 
+  try { if (!sessionStorage.getItem("seen")) { sessionStorage.setItem("seen", 1); tick("visit"); } } catch (_) {}
+
   /* ---------- drawing ---------- */
   function fit(cv) { const r = cv.getBoundingClientRect(), k = Math.min(2.5, devicePixelRatio || 1), w = Math.round(r.width * k), h = Math.round(r.height * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } const c = cv.getContext("2d"); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, r.width, r.height); return [c, r.width, r.height]; }
   const demoPlan = () => Rings.plan(DEMO.sizes.length ? DEMO.sizes : [900, 300, 700, 120, 400, 900, 200, 600, 350, 800], DEMO.key);
