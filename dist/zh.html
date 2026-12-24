@@ -2,11 +2,11 @@
 <html lang="zh-CN" data-lang="zh">
 <head>
 <meta charset="utf-8">
-<title>某某模拟器</title>
+<title>某某模拟器：把全家放进游戏里</title>
 <link rel="canonical" href="https://somebody.placetta.pages.dev/zh"><link rel="alternate" hreflang="en" href="https://somebody.placetta.pages.dev/"><link rel="alternate" hreflang="zh" href="https://somebody.placetta.pages.dev/zh"><link rel="alternate" hreflang="x-default" href="https://somebody.placetta.pages.dev/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="做个一分钟的小游戏，主角是你家的人。写两句话，捏张脸，剩下的交给 AI。有史以来第一个只要 1 美元。">
-<meta property="og:url" content="https://somebody.placetta.pages.dev/zh"><meta property="og:type" content="website"><meta property="og:site_name" content="Somebody: The Game"><meta property="og:title" content="做个小游戏，主角是你家的人"><meta property="og:description" content="做个一分钟的小游戏，主角是你家的人。写两句话，捏张脸，剩下的交给 AI。有史以来第一个只要 1 美元。"><meta property="og:image" content="https://somebody.placetta.pages.dev/share-zh.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="捏出家里人的脸，选几样他们的老毛病，十秒后开玩。三个人免费。">
+<meta property="og:url" content="https://somebody.placetta.pages.dev/zh"><meta property="og:type" content="website"><meta property="og:site_name" content="Somebody: The Game"><meta property="og:title" content="把全家放进游戏里"><meta property="og:description" content="捏出家里人的脸，选几样他们的老毛病，十秒后开玩。三个人免费。"><meta property="og:image" content="https://somebody.placetta.pages.dev/share-zh.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffd24d">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/dela.woff2" crossorigin>
@@ -14,23 +14,35 @@
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header class="top"><a class="logo" href="./" data-t="title">Somebody: The Game</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div></header>
-<main>
+<header class="top"><a class="logo" href="/" data-t="title">Somebody: The Game</a><a class="yours" id="yours" hidden></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div></header>
+<main id="home">
 <form class="hero" id="f" novalidate>
-  <div class="who"><h1><label for="n" data-t="h1">A game about</label> <span class="field"><input id="n" maxlength="24" size="1" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></span></h1><p class="sub" id="sub"></p></div>
-  <div class="stand"><canvas id="box" role="img"></canvas><div class="kinds" role="group"></div><div class="dress"><p class="tap"></p><div class="parts" role="group"></div><div class="tints" role="group" hidden></div></div></div>
-  <div class="tell"><label for="l" data-t="like">What are they like?</label><textarea id="l" rows="3" maxlength="1200"></textarea><button class="btn" id="pay"></button><p class="err" id="err" role="alert" hidden></p><p class="fine" id="fine"></p></div>
+  <div class="who"><h1><label for="n" data-t="h1a">Put</label> <span class="field"><input class="n" id="n" maxlength="18" size="1" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done"></span> <span class="tail" data-t="h1b">in a game.</span></h1><p class="sub" data-t="sub"></p></div>
+  <div class="stand"><canvas class="box" role="img"></canvas><div class="kinds" role="group"></div><div class="dress"><p class="tap"></p><div class="parts" role="group"></div><div class="tints" role="group" hidden></div></div></div>
+  <div class="tell"><h2 data-t="like">What do they always do?</h2><div class="habits" role="group"></div><p class="err" id="err" role="alert" hidden></p></div>
+  <button class="btn" id="go" data-t="btn">Play it free</button>
+  <p class="fine" id="fine"></p>
 </form>
-<section class="free"><h2 data-t="s_h"></h2><p data-t="s_p"></p><div class="shelf" id="shelf"></div></section>
-<section class="good" id="good"></section>
+<section class="how"><div class="tv"><canvas id="demo" aria-hidden="true"></canvas></div><div><h2 data-t="s_h">Then send one link.</h2><div id="steps"></div></div></section>
+<section class="cost"><div><h2 id="cost"></h2><p data-t="pr_p"></p><p id="cost1"></p></div><canvas class="box" id="all" role="img"></canvas></section>
 </main>
-<footer class="foot"><p data-t="foot"></p><p class="links"><a href="terms" data-t="terms">Terms</a><a href="privacy" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></p></footer>
-<script src="config.js"></script>
-<script src="words.js"></script>
-<script src="kit.js"></script>
-<script src="face.js"></script>
-<script src="box.js"></script>
-<script src="maker.js"></script>
-<script src="app.js"></script>
+<main id="room" hidden></main>
+<footer class="foot"><p data-t="foot"></p><p class="links"><a href="/terms" data-t="terms">Terms</a><a href="/privacy" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></p></footer>
+<div id="play" hidden><canvas id="cv"></canvas><button type="button" class="ico" id="quit"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 8l16 16M24 8L8 24"/></svg></button><button type="button" class="ico" id="snd" aria-pressed="true"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 13v6h5l7 6V7l-7 6z" class="f"/><path d="M21 12c2 2 2 6 0 8M24.500 9c4 4 4 10 0 14" class="w"/></svg></button></div>
+<div id="panel" hidden></div>
+<div id="veil" hidden><section id="sheet" role="dialog" aria-modal="true"></section></div>
+<script src="/config.js"></script>
+<script src="/cards.js"></script>
+<script src="/words.js"></script>
+<script src="/kit.js"></script>
+<script src="/face.js"></script>
+<script src="/box.js"></script>
+<script src="/qr.js"></script>
+<script src="/sound.js"></script>
+<script src="/stage.js"></script>
+<script src="/habits.js"></script>
+<script src="/rounds.js"></script>
+<script src="/maker.js"></script>
+<script src="/app.js"></script>
 </body>
 </html>

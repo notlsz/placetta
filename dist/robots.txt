@@ -1,4 +1,4 @@
 User-agent: *
-Disallow: /mine
+Allow: /
 
 Sitemap: https://somebody.placetta.pages.dev/sitemap.xml

@@ -1,0 +1,2 @@
+// Made by tools/cards.py: boxes whose link shows its own card in a chat.
+self.CARDS = {"dad":"dad/","mom":"mom/","mum":"mum/","papa":"papa/","grandma":"grandma/","grandpa":"grandpa/","nana":"nana/","our family":"family/","爸爸":"baba/","老爸":"laoba/","妈妈":"mama/","老妈":"laoma/","奶奶":"nainai/","爷爷":"yeye/","外婆":"waipo/","外公":"waigong/","我们家":"women/","媽媽":"hmama/","老媽":"hlaoma/","爺爺":"hyeye/","阿公":"hagong/","我們家":"hwomen/"};
