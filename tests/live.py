@@ -26,7 +26,7 @@ def check(name, good, got=""):
     else: bad.append(name); print("FAIL", name, str(got)[:500])
 async def main():
     subprocess.run(["node", "engine/shop.mjs", "--live"], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-    srv = subprocess.Popen(["node", "--no-warnings", str(ROOT / "server/tests/shop-server.mjs")], env={**os.environ, "PORT": str(PORT), "PNF_PAGE": HOME}, stdout=subprocess.PIPE); srv.stdout.readline(); errs, asked, seen = [], [], {"pages": 0, "files": 0, "till": 0}
+    srv = subprocess.Popen(["node", "--no-warnings", str(ROOT / "server/tests/shop-server.mjs")], env={**os.environ, "PORT": str(PORT), "PNF_PAGE": HOME, "MAIL": "0"}, stdout=subprocess.PIPE); srv.stdout.readline(); errs, asked, seen = [], [], {"pages": 0, "files": 0, "till": 0}
     async def page(route):
         u = route.request.url.split("#")[0].split("?")[0]; path = "/" + u[len(HOME):]; f = SITE / path[1:]; seen["pages"] += 1; f = f / "index.html" if f.is_dir() else f
         check(f"only pages go through placetta.com: {path}", f.suffix in (".html", ""), path); await (route.fulfill(status=200, headers={**heads(path), "Content-Type": "text/html; charset=utf-8"}, body=f.read_bytes()) if f.is_file() else route.fulfill(status=404, body="no " + path))
@@ -58,9 +58,11 @@ async def main():
                 for k in ([] if "san-jose" in start else ["proof"]) + (["posters", "signs", "hand"] if city else ["hand"]):
                     async with pg.expect_download(timeout=120000) as d: await pg.locator("#get-" + k).click()
                     x = await d.value; f = OUT / f"{name}-{k}.pdf"; await x.save_as(f); check(f"{name}: {k} opens", len(pymupdf.open(f)) >= 1)
-                await pg.screenshot(path=OUT / f"{name}-3.png"); await c.close()
+                async with pg.expect_download() as d: await pg.locator("#cal").click()
+                x = await d.value; await x.save_as(OUT / f"{name}.ics"); check(f"{name}: the reminders open", (OUT / f"{name}.ics").read_text().count("BEGIN:VEVENT") == (3 if city else 2)); await pg.screenshot(path=OUT / f"{name}-3.png"); await c.close()
+            says = json.loads(urllib.request.urlopen(LOCAL + "_receipts").read()); check("three receipts, each with a link to its page", len(says) == 3 and all(HOME + "wall/#pnf_" in m["says"] for m in says), says)
             c = await ctx(b, viewport=dict(width=390, height=844)); pg = await c.new_page(); watch(pg, "scan"); await pg.goto(HOME); code = await pg.evaluate("async()=>{const {code}=await import('" + FILES + "rules.js');return code({name:'Lucky Spoon',city:'oakland',staff:3,crew:['es'],menu:[]},'2026-12-24')}"); await pg.goto(HOME + "ok/#" + code); await pg.reload(); await pg.wait_for_selector(".state"); check("a scanned poster opens", "Lucky Spoon" in await pg.inner_text("#app")); await pg.screenshot(path=OUT / "scan.png"); await b.close()
-    except Exception as e: print("stopped:", str(e).split("\n")[0], errs[:8]); bad.append("stopped")
+    except Exception as e: print("stopped:", str(e)[:1500], errs[:8]); bad.append("stopped")
     finally: srv.terminate()
     check("no errors, nothing blocked by the pages' own rules", not errs, errs[:6]); print(f"{ok} passed, {len(bad)} failed;", seen); return bool(bad)
 if __name__ == "__main__": sys.exit(asyncio.run(main()))

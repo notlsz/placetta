@@ -1,6 +1,6 @@
 # Post No Fines (placetta.com/postnofines), once a day without anyone asking. It works on the side branch post-no-fines, never on main: reads
 # every official notice from the agencies' own sites, rebuilds what changed, runs the shop's tests, commits, and visits the checkout once, which
-# writes to the restaurants whose signs changed. If the tests fail nothing is committed and the shop stays as it was yesterday.
+# erases free lists older than 60 days (and, if it ever has a mailbox, writes to the restaurants whose signs changed). If the tests fail nothing is committed and the shop stays as it was yesterday.
 name: Post No Fines, daily
 on:
   schedule:
@@ -24,5 +24,5 @@ jobs:
           git config user.name "placetta-bot"; git config user.email "bot@placetta.com"
           git add -A site official server
           git diff --cached --quiet || { git commit -qm "Official files checked $(date -u +%F)"; git push -q origin HEAD:post-no-fines; }
-      - name: Write to the restaurants whose signs changed
+      - name: Visit the checkout
         run: sleep 240 && curl -fsS --retry 3 https://esquxzcfsylffuijvzec.supabase.co/functions/v1/post-no-fines

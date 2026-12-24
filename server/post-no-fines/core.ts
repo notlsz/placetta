@@ -1,5 +1,5 @@
 // Post No Fines: starts a crew's list free, takes the $49 that keeps it and prints the wall ($29 for each restaurant after the first, and for places that don't
-// serve food), opens the buyer's page, and writes to them when one of their notices changes.
+// serve food), opens the buyer's page, and sees to it that nobody who paid is left without its link.
 // Stripe keeps the order, and the restaurant's answers ride along in its metadata. Two small tables keep who on the crew tapped and when, names scrambled (table.sql). index.ts plugs in the real services.
 import { clean, news, TRADES, wall } from "./rules.js";
 import { codeOf } from "./lock.js";
@@ -27,7 +27,7 @@ const T = {
   name: ["2027 crew notices and wall posters, {}", "2027 年员工通知和墙上海报，{}", "2027 年員工通知和牆上海報，{}", "Avisos para el personal y carteles de pared 2027, {}"], any: ["California", "加州", "加州", "California"],
   about: ["For {}: one link that gets the crew this year's notices and keeps your proof, plus {} notices as wall posters and small signs to print. New ones free through December 31, 2027.", "{}专用：一条链接把今年的通知发到每位员工手上并留好记录，另有 {} 张告示做成墙上海报和小告示，可直接打印。2027 年 12 月 31 日前免费更新。", "{}專用：一條連結把今年的通知發到每位員工手上並留好紀錄，另有 {} 張告示做成牆上海報和小告示，可直接列印。2027 年 12 月 31 日前免費更新。", "Para {}: un enlace que entrega al personal los avisos de este año y guarda su prueba, más {} avisos en carteles de pared y letreros para imprimir. Los nuevos, gratis hasta el 31 de diciembre de 2027."],
   yours: ["your restaurant", "您的店", "您的店", "su restaurante"],
-  submit: ["Your crew's link and your posters open on the next screen. Full refund for 30 days: reply to your receipt. Post No Fines is a private company, not a government agency.", "付款后，下一页就是员工链接和您的海报。30 天内全额退款，回复收据即可。上墙是私营服务，不是政府机构。", "付款後，下一頁就是員工連結和您的海報。30 天內全額退款，回覆收據即可。上牆是私營服務，不是政府機構。", "El enlace para su personal y sus carteles se abren en la siguiente pantalla. Reembolso completo durante 30 días: responda a su recibo. Post No Fines es una empresa privada, no una agencia del gobierno."],
+  submit: ["Your crew's link and your posters open on the next screen. Full refund for 30 days: write to support@placetta.com. Post No Fines is a private company, not a government agency.", "付款后，下一页就是员工链接和您的海报。30 天内全额退款，写信到 support@placetta.com 即可。上墙是私营服务，不是政府机构。", "付款後，下一頁就是員工連結和您的海報。30 天內全額退款，寫信到 support@placetta.com 即可。上牆是私營服務，不是政府機構。", "El enlace para su personal y sus carteles se abren en la siguiente pantalla. Reembolso completo durante 30 días: escriba a support@placetta.com. Post No Fines es una empresa privada, no una agencia del gobierno."],
   first: ["Your crew's link and your 2027 posters are ready", "员工链接和 2027 年海报都准备好了", "員工連結和 2027 年海報都準備好了", "El enlace para su personal y sus carteles de 2027 están listos"],
   open: ["Both are on your page. Text the link to your crew first, it takes a minute. Then print the posters:", "都在您的页面上。先把链接发到员工群，一分钟就好，再去打印海报：", "都在您的頁面上。先把連結發到員工群組，一分鐘就好，再去列印海報：", "Los dos están en su página. Primero mande el enlace a su personal, toma un minuto. Después imprima los carteles:"],
   keep: ["Keep this email. The link works on any phone or computer. When one of your notices changes, we write to you here.", "请保留这封邮件。链接在任何手机或电脑上都能用。您的告示有变动时，我们会写信到这个邮箱。", "請保留這封郵件。連結在任何手機或電腦上都能用。您的告示有變動時，我們會寫信到這個信箱。", "Guarde este correo. El enlace funciona en cualquier teléfono o computadora. Cuando cambie uno de sus avisos, le escribimos aquí."],
@@ -40,18 +40,17 @@ const T = {
   found: ["Your Post No Fines page", "您的上墙页面", "您的上牆頁面", "Su página de Post No Fines"], bye: ["Questions? Just reply.", "有问题直接回复这封邮件。", "有問題直接回覆這封郵件。", "¿Preguntas? Responda a este correo."],
   nameP: ["Proof your crew got California's 2027 notices", "加州 2027 年员工通知发放记录", "加州 2027 年員工通知發放紀錄", "Prueba de que su personal recibió los avisos 2027 de California", "Hồ sơ chứng minh nhân viên đã nhận thông báo 2027 của California", "캘리포니아 2027년 직원 안내문 전달 증빙"],
   aboutP: ["For {}: the list of who got the notices and when, with the proof file, kept for three years. The same link works for new hires through December 31, 2027.", "{}专用：谁、什么时候收到通知的名单和发放记录，保存三年。同一条链接在 2027 年 12 月 31 日前可继续给新员工用。", "{}專用：誰、什麼時候收到通知的名單和發放紀錄，保存三年。同一條連結在 2027 年 12 月 31 日前可繼續給新員工用。", "Para {}: la lista de quién recibió los avisos y cuándo, con el archivo de prueba, guardada tres años. El mismo enlace sirve para empleados nuevos hasta el 31 de diciembre de 2027.", "Cho {}: danh sách ai đã nhận thông báo và khi nào, kèm hồ sơ chứng minh, lưu ba năm. Cùng đường dẫn đó dùng cho nhân viên mới đến hết ngày 31 tháng 12 năm 2027.", "{}: 누가 언제 안내문을 받았는지 적힌 목록과 증빙 파일을 3년 동안 보관합니다. 같은 링크를 2027년 12월 31일까지 새 직원에게도 쓸 수 있습니다."],
-  submitP: ["Your list and the proof file open on the next screen. Full refund for 30 days: reply to your receipt. Post No Fines is a private company, not a government agency.", "付款后，下一页就是名单和发放记录。30 天内全额退款，回复收据即可。上墙是私营服务，不是政府机构。", "付款後，下一頁就是名單和發放紀錄。30 天內全額退款，回覆收據即可。上牆是私營服務，不是政府機構。", "Su lista y el archivo de prueba se abren en la siguiente pantalla. Reembolso completo durante 30 días: responda a su recibo. Post No Fines es una empresa privada, no una agencia del gobierno.", "Danh sách và hồ sơ chứng minh mở ở màn hình kế tiếp. Hoàn tiền toàn bộ trong 30 ngày: chỉ cần trả lời biên nhận. Post No Fines là công ty tư nhân, không phải cơ quan chính phủ.", "결제 후 바로 목록과 증빙 파일이 열립니다. 30일 안에는 전액 환불됩니다. 영수증에 답장만 하세요. Post No Fines는 민간 회사이며 정부 기관이 아닙니다."],
+  submitP: ["Your list and the proof file open on the next screen. Full refund for 30 days: write to support@placetta.com. Post No Fines is a private company, not a government agency.", "付款后，下一页就是名单和发放记录。30 天内全额退款，写信到 support@placetta.com 即可。上墙是私营服务，不是政府机构。", "付款後，下一頁就是名單和發放紀錄。30 天內全額退款，寫信到 support@placetta.com 即可。上牆是私營服務，不是政府機構。", "Su lista y el archivo de prueba se abren en la siguiente pantalla. Reembolso completo durante 30 días: escriba a support@placetta.com. Post No Fines es una empresa privada, no una agencia del gobierno.", "Danh sách và hồ sơ chứng minh mở ở màn hình kế tiếp. Hoàn tiền toàn bộ trong 30 ngày: viết tới support@placetta.com. Post No Fines là công ty tư nhân, không phải cơ quan chính phủ.", "결제 후 바로 목록과 증빙 파일이 열립니다. 30일 안에는 전액 환불됩니다. support@placetta.com으로 메일 주세요. Post No Fines는 민간 회사이며 정부 기관이 아닙니다."],
   firstP: ["Your crew's list is yours to keep", "员工名单已替您留底", "員工名單已替您留底", "La lista de su personal ya está guardada", "Danh sách nhân viên đã được giữ lại", "직원 목록이 보관되었습니다"],
   openP: ["It's on your page, with the proof file. The same link works for everyone you hire this year:", "名单和发放记录都在您的页面上。今年新招的员工，也用同一条链接：", "名單和發放紀錄都在您的頁面上。今年新招的員工，也用同一條連結：", "Está en su página, con el archivo de prueba. El mismo enlace sirve para todos los que contrate este año:", "Danh sách nằm trên trang của quý vị, kèm hồ sơ chứng minh. Cùng đường dẫn đó dùng cho mọi người quý vị thuê trong năm nay:", "목록과 증빙 파일은 내 페이지에 있습니다. 올해 새로 뽑는 직원에게도 같은 링크를 쓰세요:"],
-  mine: ["Your crew's list", "您的员工名单", "您的員工名單", "La lista de su personal", "Danh sách nhân viên của quý vị", "직원 목록 링크"],
-  minep: ["This is the page where you see who got the notice. Anyone with this link can open it, so keep it to yourself:", "在这个页面能看到谁收到了通知。有这条链接的人都能打开，请自己留着：", "在這個頁面能看到誰收到了通知。有這條連結的人都能開啟，請自己留著：", "En esta página usted ve quién recibió el aviso. Cualquiera con este enlace puede abrirla, así que guárdelo para usted:", "Đây là trang để quý vị xem ai đã nhận thông báo. Ai có đường dẫn này đều mở được, nên xin giữ riêng:", "누가 안내문을 받았는지 보는 페이지입니다. 이 링크가 있으면 누구나 열 수 있으니 혼자만 보관하세요:"],
-  mineq: ["If you didn't ask for this, ignore it. We won't write again.", "如果不是您要的，请忽略，我们不会再写信。", "如果不是您要的，請忽略，我們不會再寄信。", "Si usted no lo pidió, ignórelo. No volveremos a escribirle.", "Nếu quý vị không yêu cầu, xin bỏ qua. Chúng tôi sẽ không gửi nữa.", "요청하지 않으셨다면 무시하세요. 다시 보내지 않습니다."],
+  cal1: ["{}: who hasn't tapped yet?", "{}：还有谁没点收到？", "{}：還有誰沒點收到？", "{}: ¿quién falta por tocar?", "{}: còn ai chưa bấm?", "{}: 아직 누르지 않은 사람은?"], cal2: ["{}: is your wall still current?", "{}：墙上的海报还是最新的吗？", "{}：牆上的海報還是最新的嗎？", "{}: ¿su pared sigue al día?", "{}: áp phích trên tường còn mới không?", "{}: 벽 포스터가 아직 최신인가요?"],
+  mine: ["Your page:", "您的页面：", "您的頁面：", "Su página:", "Trang của quý vị:", "내 페이지:"],
 };
 const VK: Record<string, [string, string]> = {                             // Vietnamese and Korean for everything above that has only four
   name: ["Thông báo cho nhân viên và áp phích tường 2027, {}", "2027년 직원 안내문과 벽 포스터, {}"], any: ["California", "캘리포니아"],
   about: ["Cho {}: một đường dẫn đưa thông báo năm nay tới từng nhân viên và giữ hồ sơ chứng minh, thêm {} thông báo dạng áp phích tường và bảng nhỏ để in. Bản mới miễn phí đến hết ngày 31 tháng 12 năm 2027.", "{}: 링크 하나로 올해 안내문을 직원 모두에게 전달하고 증빙을 보관합니다. 안내문 {}종을 벽 포스터와 작은 안내문으로 인쇄할 수 있습니다. 2027년 12월 31일까지 새 버전은 무료입니다."],
   yours: ["nhà hàng của quý vị", "사장님 가게"],
-  submit: ["Đường dẫn cho nhân viên và áp phích mở ở màn hình kế tiếp. Hoàn tiền toàn bộ trong 30 ngày: chỉ cần trả lời biên nhận. Post No Fines là công ty tư nhân, không phải cơ quan chính phủ.", "결제 후 바로 직원 링크와 포스터가 열립니다. 30일 안에는 전액 환불됩니다. 영수증에 답장만 하세요. Post No Fines는 민간 회사이며 정부 기관이 아닙니다."],
+  submit: ["Đường dẫn cho nhân viên và áp phích mở ở màn hình kế tiếp. Hoàn tiền toàn bộ trong 30 ngày: viết tới support@placetta.com. Post No Fines là công ty tư nhân, không phải cơ quan chính phủ.", "결제 후 바로 직원 링크와 포스터가 열립니다. 30일 안에는 전액 환불됩니다. support@placetta.com으로 메일 주세요. Post No Fines는 민간 회사이며 정부 기관이 아닙니다."],
   first: ["Đường dẫn cho nhân viên và áp phích 2027 đã sẵn sàng", "직원 링크와 2027년 포스터가 준비되었습니다"], open: ["Cả hai đều ở trên trang của quý vị. Hãy gửi đường dẫn cho nhân viên trước, chỉ mất một phút. Sau đó in áp phích:", "둘 다 내 페이지에 있습니다. 먼저 직원에게 링크를 보내세요. 1분이면 됩니다. 그다음 포스터를 인쇄하세요:"],
   keep: ["Hãy giữ email này. Đường dẫn mở được trên mọi điện thoại hay máy tính. Khi một thông báo của quý vị thay đổi, chúng tôi sẽ viết tới đây.", "이 이메일을 보관하세요. 링크는 어떤 휴대폰이나 컴퓨터에서도 열립니다. 안내문이 바뀌면 이 주소로 알려 드립니다."],
   change1: ["Thông báo mới: {}", "새 안내문: {}"], changeN: ["{} thông báo mới cho quý vị", "새 안내문 {}건"],
@@ -78,11 +77,13 @@ function order(s: Any) {                                                    // r
 type Order = NonNullable<ReturnType<typeof order>>;
 const codeFor = (o: Order) => codeOf(o.k || o.id), food = (a: Any) => !!(TRADES as Record<string, number>)[a.trade];      // the crew's list stays the one that was started free
 
+const receipt = async (d: Deps, o: Order, again = false) => { const ch = o.pi.latest_charge?.id ?? o.pi.latest_charge; if (again) await d.stripe.post(`charges/${ch}`, { receipt_email: "" }).catch(() => {}); await d.stripe.post(`charges/${ch}`, { receipt_email: o.email }); };      // Stripe sends its receipt whenever this address is set
 const busy = new Set<string>(), MAIL = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[a-z]{2,}$/;
-async function greet(d: Deps, o: Order) {                                   // the first letter, once
-  if (!d.mailReady() || !o.email || !o.pi || o.pi.metadata?.mailed || busy.has(o.id)) return;
+async function greet(d: Deps, o: Order) {                                   // the first letter, once. Placetta's server has no way to send mail of its own yet, so until it does, Stripe's receipt goes out with the page's link in it
+  if (!o.email || !o.pi || o.pi.metadata?.mailed || busy.has(o.id)) return;
   busy.add(o.id);
   try {
+    if (!d.mailReady()) { await receipt(d, o); await d.stripe.post(`payment_intents/${o.pi.id}`, { "metadata[mailed]": day(d.now()) }); return; }
     await d.stripe.post(`payment_intents/${o.pi.id}`, { "metadata[mailed]": day(d.now()) });
     if (!await d.mail(letter(o.email, say(food(o.a) ? T.first : T.firstP, o.l), [say(food(o.a) ? T.open : T.openP, o.l), { a: link(d, o.id) }, say(T.keep, o.l), say(T.bye, o.l)]))) await d.stripe.post(`payment_intents/${o.pi.id}`, { "metadata[mailed]": "" });
   } catch (e) { console.error("greet", String(e).slice(0, 200)); } finally { busy.delete(o.id); }
@@ -98,15 +99,24 @@ async function nudge(d: Deps, o: Order) {                                   // a
 async function mark(d: Deps, o: Order) {                                    // a paid list is never erased, and its free link leads to the paid page
   const code = await codeFor(o), now = await d.db.crew(code); if (now?.paid !== o.id) await d.db.open({ code, paid: o.id, ...(now ? {} : { shop: o.a.name, l: o.l, city: o.a.city, a: slim(o.a) }) });
 }
+export async function fresh(d: Deps, k = "") {                              // every ten minutes: whoever paid and closed the tab before their page opened still gets it. k: one owner asking whether their own payment went through
+  if (!d.ready()) return ""; let after = "";
+  for (let page = 0; page < 5; page++) {
+    const r = await d.stripe.get(`checkout/sessions?status=complete&limit=100&expand[]=data.payment_intent.latest_charge&created[gte]=${Math.floor(d.now() / 1000) - 25 * 3600}${after && `&starting_after=${after}`}`);
+    for (const s of r.data) { const o = order(s); if (!o?.paid || o.refunded || !o.pi || k && o.k !== k || !k && o.pi.metadata?.mailed) continue; await greet(d, o); await mark(d, o); if (k) return o.id; }
+    if (!r.has_more || !r.data.length) break; after = r.data.at(-1).id;
+  }
+  return "";
+}
 let swept = "";
 export async function sweep(d: Deps, force = false) {                       // once a day: write to each buyer whose signs changed
-  const today = day(d.now()); if (!force && swept === today || !d.mailReady() || !d.ready()) return { sent: 0, buyers: 0, skipped: true };
+  const today = day(d.now()); if (!force && swept === today || !d.ready()) return { sent: 0, buyers: 0, skipped: true };
   swept = today; const D = await d.data(); let sent = 0, buyers = 0, after = "";
   for (let page = 0; page < 60; page++) {
     const r = await d.stripe.get(`checkout/sessions?status=complete&limit=100&expand[]=data.payment_intent.latest_charge&created[gte]=${Math.floor(Date.parse("2026-12-23") / 1000)}${after && `&starting_after=${after}`}`);
     for (const s of r.data) {
       const o = order(s); if (!o || !o.paid || o.refunded || !o.pi || !o.email || d.now() > END) continue;
-      buyers++; await greet(d, o); await mark(d, o);
+      buyers++; await greet(d, o); await mark(d, o); if (!d.mailReady()) continue;
       if (await nudge(d, o)) sent++;
       const since = o.pi.metadata?.seen || day(o.created), list = changed(o, since, D); if (!list.length || since >= D.day) continue;
       await d.stripe.post(`payment_intents/${o.pi.id}`, { "metadata[seen]": D.day });
@@ -139,19 +149,19 @@ async function buy(b: Any, d: Deps) {
   if (d.now() > END) return json({ error: "over" }, 410);
   const a = clean(b?.a ?? {}), l = tongue(b?.l), eats = food(a), k = FREE.test(String(b?.k)) ? String(b.k) : "", D = await d.data(), city = D.places.find((p: Any) => p.id === a.city); if (!city) a.city = "other";
   const n = wall(a, D).length, before = await theirs(b?.from, d), where = city ? say(city.n, l) : say(T.any, l), price = eats && !before ? PRICE : AGAIN;
-  const back = k ? link(d, k) : before ? link(d, before.id) : d.page + DIR[l] + (city && l < 4 ? `${city.id}/` : ""), what = eats ? say(T.name, l).replace("{}", where) : say(T.nameP, l);
+  const back = k && await d.db.crew(await codeOf(k)) ? link(d, k) : before ? link(d, before.id) : d.page + DIR[l] + (city && l < 4 ? `${city.id}/` : ""), what = eats ? say(T.name, l).replace("{}", where) : say(T.nameP, l);
   const p: Record<string, string> = {
     mode: "payment", locale: LOCALE[l], "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": String(price),
     "line_items[0][price_data][product_data][name]": what, "line_items[0][price_data][product_data][description]": eats ? say(T.about, l).replace("{}", () => a.name || say(T.yours, l)).replace(/\{\}(?=[^{}]*$)/, String(n)) : say(T.aboutP, l).replace("{}", () => a.name || say(T.yours, l)), "line_items[0][price_data][product_data][images][0]": `${d.page}share-${CODE[l]}.jpg`,
-    "metadata[kind]": KIND, "metadata[a]": pack(a), "metadata[l]": String(l), "payment_intent_data[metadata][kind]": KIND, "payment_intent_data[description]": `Post No Fines 2027. Lost your page? ${d.page}wall/`,
-    customer_creation: "always", "custom_text[submit][message]": `${say(eats ? T.submit : T.submitP, l)}\n\n${PLAIN}`, success_url: `${d.page}wall/#{CHECKOUT_SESSION_ID}`, cancel_url: back,
+    "metadata[kind]": KIND, "metadata[a]": pack(a), "metadata[l]": String(l), "payment_intent_data[metadata][kind]": KIND, "payment_intent_data[description]": `Post No Fines 2027. ${k ? `${say(T.mine, l)} ${link(d, k)}` : `Lost your page? ${d.page}wall/`}`,
+    "custom_text[submit][message]": `${say(eats ? T.submit : T.submitP, l)}\n\n${PLAIN}`, success_url: `${d.page}wall/#{CHECKOUT_SESSION_ID}`, cancel_url: back,
   };
   if (k) p["metadata[k]"] = k;
   if (before) { p["metadata[from]"] = before.id; if (before.email) p.customer_email = before.email; }
-  const extra = { wechat: { "payment_method_options[wechat_pay][client]": "web" }, look: { "branding_settings[display_name]": "Post No Fines", "branding_settings[button_color]": "#000000", "branding_settings[background_color]": "#ffc62b" }, bill: { "invoice_creation[enabled]": "true" } } as Record<string, Record<string, string>>;
+  const extra = { wechat: { "payment_method_options[wechat_pay][client]": "web" }, look: { "branding_settings[display_name]": "Post No Fines", "branding_settings[button_color]": "#000000", "branding_settings[background_color]": "#ffc62b" } } as Record<string, Record<string, string>>;
   for (let i = 0; ; i++) {
     try { const s = await d.stripe.post("checkout/sessions", Object.assign({}, p, ...Object.values(extra))); return json({ url: s.url }); }
-    catch (e) { const m = String((e as Error).message), k = /wechat/i.test(m) ? "wechat" : /branding/i.test(m) ? "look" : /invoice/i.test(m) ? "bill" : ""; if (k && extra[k] && i < 4) delete extra[k]; else throw e; }
+    catch (e) { const m = String((e as Error).message), k = /wechat/i.test(m) ? "wechat" : /branding/i.test(m) ? "look" : ""; if (k && extra[k] && i < 4) delete extra[k]; else throw e; }
   }
 }
 async function open(id: string, d: Deps) {
@@ -161,11 +171,18 @@ async function open(id: string, d: Deps) {
   if (!o.paid) return json({ why: "clearing", l: o.l }, 202); if (o.refunded) return json({ why: "refunded", l: o.l }, 402); if (d.now() > PROOF) return json({ why: "over", l: o.l }, 410);
   if (d.now() <= END) d.later(greet(d, o)); d.later(mark(d, o)); return json({ ok: true, a: o.a, l: o.l, since: day(o.created), over: d.now() > END, ...(o.k ? { k: o.k } : {}) });
 }
+async function calendar(id: string, d: Deps) {                              // the reminders as a calendar file: a week before February 1, the day before, and July 1 for a wall
+  const o = await theirs(id, d); if (!o) return json({ why: "unknown" }, 404);
+  const name = o.a.name || "Post No Fines", url = link(d, o.id), safe = (t: string) => t.replace(/[\\;,]/g, "\\$&"), fold = (t: string) => t.replace(/(.{18})(?=.)/gu, "$1\r\n "), when = (t: string) => t.replace(/[-:]|\.\d+/g, "");
+  const list = [["2027-01-25T17:00:00Z", T.cal1], ["2027-01-31T17:00:00Z", T.cal1], ...(food(o.a) ? [["2027-07-01T16:00:00Z", T.cal2]] : [])].filter(([t]) => Date.parse(t as string) > d.now()) as [string, string[]][]; if (!list.length) return json({ why: "over" }, 410);
+  const file = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Post No Fines//placetta.com//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...list.flatMap(([t, w]) => { const say1 = safe(say(w, o.l).replace("{}", () => name)); return ["BEGIN:VEVENT", `UID:${when(t)}-${o.id.slice(-16)}@postnofines.placetta.com`, `DTSTAMP:${when(new Date(d.now()).toISOString())}`, `DTSTART:${when(t)}`, `DTEND:${when(t.replace(":00:00Z", ":15:00Z"))}`, `SUMMARY:${say1}`, `DESCRIPTION:${safe(url)}`, `URL:${url}`, "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:PT0S", `DESCRIPTION:${say1}`, "END:VALARM", "END:VEVENT"]; }), "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
+  return new Response(file, { headers: { ...ANY, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'inline; filename="Post No Fines reminders.ics"', "Cache-Control": "no-store" } });
+}
 const LANG = new Set(["en", "es", "zh", "hant", "vi", "ko", "tl"]), SEALED = /^[A-Za-z0-9_-]{60,400}$/, CODEX = /^[a-z2-9]{14}$/, ID = /^[0-9a-f-]{36}$/, MANY = 600;
 const shown = (p: Any) => ({ id: p.id, n: p.n, who: p.who, lang: p.lang ?? null, how: p.how ?? null, at: p.at ?? null, what: p.what ?? null, contact: p.contact ?? null, gone: !!p.gone });
-const fresh = new Map<string, number[]>(), posted = new Map<string, number>(), wrote = new Map<string, number[]>();
-function room(ip: string, now: number, seen = fresh, most = 30) {            // a person starts a few lists, a script starts hundreds
-  const t = (seen.get(ip) ?? []).filter((x) => x > now - 36e5); if (t.length >= most) return false; t.push(now); seen.set(ip, t); if (seen.size > 5000) seen.clear(); return true;
+const started = new Map<string, number[]>(), begun = 30;
+function room(ip: string, now: number) {                                    // a person starts a few lists, a script starts hundreds
+  const t = (started.get(ip) ?? []).filter((x) => x > now - 36e5); if (t.length >= begun) return false; t.push(now); started.set(ip, t); if (started.size > 5000) started.clear(); return true;
 }
 let calm = { at: 0, ok: true };
 async function swamped(d: Deps) {                                           // a script that floods us must never fill the database Placetta itself runs on: past 1,500 new free lists or 20,000 new names an hour, no more until it stops
@@ -176,14 +193,11 @@ async function boss(id: string, x: Any, d: Deps, ip = "") {                 // t
   const code = await (o ? codeFor(o) : codeOf(id)), had = await d.db.crew(code), mine = x.a && typeof x.a === "object";
   if (free) {
     if (had?.paid && await theirs(had.paid, d, true)) return json({ ok: true, paid: had.paid });
+    if (x.look) { const paid = await fresh(d, id); if (paid) return json({ ok: true, paid }); }      // back from Stripe's page: did it go through?
     if (d.now() > END) return json({ why: "over" }, 410); if (!had && !mine) return json({ why: "erased" }, 404); if (!had && (!room(ip, d.now()) || await swamped(d))) return json({ why: "slow" }, 429);
   }
   const a = o ? o.a : clean(mine ? x.a : { ...had.a, name: had.shop }), l = o ? o.l : tongue(x.l ?? had?.l), name = String(x.shop ?? a.name).replace(/\s+/g, " ").trim().slice(0, 80), city = String(a.city), row = { code, shop: name, l, city, a: slim(a) };
   if (!had || had.shop !== name || had.l !== l || had.city !== city || JSON.stringify(clean(had.a)) !== JSON.stringify(clean(row.a))) await d.db.open(row);
-  if (x.op === "mail") {                                                    // the page has no password, so its link goes to the owner's own inbox. Same words every time: nobody can use it to write to strangers
-    const to = String(x.to ?? "").trim().toLowerCase(); if (!MAIL.test(to)) return json({ why: "email" }, 400); if (!d.mailReady()) return json({ why: "closed" }, 503); const n = posted.get(code) ?? 0; if (n >= 3 || !room(ip, d.now(), wrote, 6)) return json({ why: "slow" }, 429); posted.set(code, n + 1); if (posted.size > 5000) posted.clear();
-    return await d.mail(letter(to, say(T.mine, l), [say(T.minep, l), { a: link(d, id) }, say(T.mineq, l)])) ? json({ ok: true }) : json({ why: "closed" }, 503);
-  }
   if (x.op === "add") {
     const have = await d.db.people(code), who = (Array.isArray(x.who) ? x.who : []).filter((w: Any) => typeof w === "string" && SEALED.test(w)).slice(0, 200); if (have.length + who.length > MANY) return json({ why: "many" }, 409); if (free && who.length && await swamped(d)) return json({ why: "slow" }, 429);
     let n = have.reduce((m, p) => Math.max(m, p.n), 0); if (who.length) await d.db.add(who.map((w: string) => ({ code, n: ++n, who: w })));
@@ -214,10 +228,11 @@ async function hand(b: Any, d: Deps) {                                      // w
 const asked = new Map<string, number>();
 async function find(email: string, l: number, d: Deps) {                    // sends lost links to the address that paid, and says the same thing either way
   const to = email.trim().toLowerCase(); if (!MAIL.test(to)) return json({ why: "email" }, 400);
-  if (!d.ready() || !d.mailReady()) return json({ why: "closed" }, 503);
+  if (!d.ready()) return json({ why: "closed" }, 503);
   if (d.now() - (asked.get(to) ?? 0) < 6e5) return json({ ok: true }); asked.set(to, d.now()); if (asked.size > 5000) asked.clear();
   d.later((async () => {
     const r = await d.stripe.get(`checkout/sessions?limit=100&customer_details[email]=${encodeURIComponent(to)}&expand[]=data.payment_intent.latest_charge`), mine = r.data.map(order).filter((o: Order | null) => o?.paid && !o.refunded) as Order[];
+    if (!d.mailReady()) { for (const o of mine.filter((o) => o.pi)) await receipt(d, o, true); return; }      // the receipt again, with the link in it
     if (mine.length) await d.mail(letter(mine[0].email, say(T.found, l), [say(T.open, l), ...mine.map((o) => ({ a: link(d, o.id) })), say(T.keep, l), say(T.bye, l)]));
   })()); return json({ ok: true });
 }
@@ -225,8 +240,8 @@ async function find(email: string, l: number, d: Deps) {                    // s
 export async function serve(req: Request, d: Deps): Promise<Response> {
   const q = new URL(req.url).searchParams;
   if (req.method === "GET" || req.method === "HEAD") {
-    if (q.has("s")) return await open(q.get("s")!, d);
-    d.later(sweep(d).catch((e) => console.error("sweep", String(e).slice(0, 200)))); return json({ shop: "Post No Fines", open: d.ready() && d.now() <= END, mail: d.mailReady() });
+    if (q.has("s")) return await open(q.get("s")!, d); if (q.has("cal")) return await calendar(q.get("cal")!, d);
+    d.later(fresh(d).then(() => sweep(d)).catch((e) => console.error("sweep", String(e).slice(0, 200)))); return json({ shop: "Post No Fines", open: d.ready() && d.now() <= END, mail: d.mailReady() });
   }
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...ANY, "Access-Control-Allow-Methods": "GET, POST", "Access-Control-Allow-Headers": "content-type", "Access-Control-Max-Age": "86400" } });
   if (req.method !== "POST") return json({ error: "no" }, 405);

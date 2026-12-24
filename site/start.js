@@ -16,7 +16,8 @@ let busy = false; async function begin() {
   if (link && navigator.share && matchMedia('(pointer:coarse)').matches) await navigator.share({ text: words() }).catch(() => {});
   location.href = `${base}wall/${root.dataset.live ? '' : 'index.html'}#${id}`;
 }
-form.addEventListener('submit', e => { e.preventDefault(); if (shop()) begin(); else { name.value = ''; form.reportValidity(); } });      // the crew has to see whose text it is addEventListener('pageshow', e => { if (e.persisted) busy = false; });
+form.addEventListener('submit', e => { e.preventDefault(); if (shop()) begin(); else { name.value = ''; form.reportValidity(); } });      // the crew has to see whose text it is
+addEventListener('pageshow', e => { if (e.persisted) busy = false; });
 
 // the headline counts their people, the phone ticks them off
 const h = $('.say h1'), N = $('#n'), box = $('#demo'), clock = i => { const m = 554 + i; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} pm`; }; let k = 9, rest = 0;
@@ -29,7 +30,7 @@ const show = () => { const t = Math.max(1, n()), step = Math.max(1, Math.round(t
   if (!k) ul.replaceChildren(); else { ul.prepend(make('li', { className: 'in' }, make('b', { textContent: W.names[(k - 1) % W.names.length] }), make('span', { textContent: clock(k - 1) }))); while (ul.children.length > 6) ul.lastElementChild.remove(); } };
 if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => { if (!document.hidden) show(); }, 900);
 { const lcd = $('#lcd'); let t = 18 * 60; if (lcd) setInterval(() => { if (document.hidden) return; t = t > 60 ? t - 1 : 18 * 60; lcd.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }, 1000); }      // the rice still has a while to go
-const late = Date.now() > Date.UTC(2027, 1, 2, 8); if (late) $('.sub').textContent = W.sublate;
+const late = Date.now() > Date.UTC(2027, 1, 2, 8); if (late) $('.sub').textContent = W.sublate; if (Date.now() > Date.UTC(2027, 0, 25, 17)) all('.soon').forEach(e => e.remove());
 const try1 = () => all('.trycrew').forEach(e => { e.href = `${base}crew/${root.dataset.live ? '' : 'index.html'}#try&${new URLSearchParams({ n: shop() || all('.hey1 b')[0].textContent, l: ['en', 'zh', 'hant', 'es', 'vi', 'ko'][L], ...(root.dataset.trade === 'restaurants' ? {} : { t: root.dataset.trade }) })}`; });
 
 // what was typed stays through a reload and into another language; lists already started are one tap away

@@ -31,11 +31,12 @@ let drawn, near = false; function qr(url) {                                 // a
   drawn = url; const q = qrcode(0, 'L'); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`; box.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
 }
 
+const k = 'pnf_' + [...crypto.getRandomValues(new Uint8Array(26))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'[b % 57]).join('');      // the page's own key, made here, so Stripe's receipt can carry its link
 async function buy() {
   const go = root.dataset.go, say = $('#say'), was = say.dataset.was ??= say.textContent; if (!go) { say.textContent = W.soon; return; }
   const bs = all('.buy'), text = bs[0].textContent; bs.forEach(b => { b.disabled = true; b.textContent = W.opening; }); say.textContent = was;
   try {
-    const r = await fetch(go, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ a: read(), l: L, ...(from ? { from } : {}) }) }), j = await r.json();
+    const r = await fetch(go, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ a: read(), l: L, k, ...(from ? { from } : {}) }) }), j = await r.json();
     if (!r.ok || !/^https:\/\/(checkout\.stripe\.com|pay\.)/.test(j.url ?? '') && !j.test) throw new Error(j.error ?? r.status); location.href = j.url;
   } catch { bs.forEach(b => { b.disabled = false; b.textContent = text; }); say.textContent = W.failed; }
 }

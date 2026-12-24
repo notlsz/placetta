@@ -21,6 +21,7 @@ export const pretend = (u, o = {}) => turn((db, S) => serve(new Request(new URL(
     post: async (p, x) => {
       const meta = Object.fromEntries(Object.entries(x).filter(([k]) => k.startsWith('metadata[')).map(([k, v]) => [k.slice(9, -1), v]));
       if (p === 'checkout/sessions') { const id = 'cs_test_' + [...crypto.getRandomValues(new Uint8Array(16))].map(b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join(''); S.set(id, order(id, meta.a, meta.l, meta)); return { url: new URL(`pay.html#${id}&${x['line_items[0][price_data][unit_amount]'] / 100}`, location.href).href }; }
+      if (p.startsWith('charges/')) return {};                              // no receipt leaves this preview
       const pi = [...S.values()].find(s => s.payment_intent.id === p.split('/')[1]).payment_intent; for (const [k, v] of Object.entries(meta)) if (v === '') delete pi.metadata[k]; else pi.metadata[k] = v; return pi;
     } } }));
 export const last = id => (id ? turn((db, S, s) => { s.last = id; }) : JSON.parse(read() ?? '{}').last ?? ID);      // the owner's page a worker's page goes back to

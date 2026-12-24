@@ -2,7 +2,7 @@
 
 Every worker in California must get the state's rights notice by February 1, every year and on the first day at a new job; the fine is up to $500 for each
 one missed, and the employer has to keep proof for three years. An owner types a name and texts one link to the crew: free, no card, no account. Each person reads
-the notice in their language and taps "I got it", and the owner watches the list turn green. Keeping it costs $29: the proof file, two reminders, new hires all
+the notice in their language and taps "I got it", and the owner watches the list turn green. Keeping it costs $29: the proof file, calendar reminders, new hires all
 year. A free list is erased after 60 days. A place that serves food pays $49 and its 2027 staff wall comes with it: every state, federal and city notice on one
 3 by 4 foot poster for each language the crew reads, with the restaurant's name, paydays and emergency numbers across the top and a code anyone can scan to see
 whether the wall is still current. $29 for each restaurant after the first. It spreads by itself: a worker who has tapped can send it to their other boss.
@@ -21,7 +21,7 @@ No stock, no shipping, no AI cost per order: the buyer's own browser builds the 
 | The crew's link | `site/crew.js`, `site/lock.js` | What a worker's phone opens: this year's notices in seven languages (the state's own pages as pictures, `site/page/`), one tap, an optional emergency contact, and a button that tells their other boss. Nothing for sale on it. Names are scrambled on the phone; the key travels after the `#` of the link |
 | The owner's list | `site/list.js` | The message to send, who tapped and when, who's missing, paper copies ticked by hand, and the proof file |
 | The owner's page | `site/wall.js` | Free: the list, and what keeping it costs. Paid: checks the payment, shows the same list first, prints the last blanks on the posters, builds posters, small signs, crew notices, and just the new ones when a notice changes |
-| The checkout | `server/post-no-fines/` | Free lists (30 an hour from one address, erased after 60 days), Stripe, the first letter, lost links, corrected answers, the $29 restaurant, a letter when one of a buyer's notices changes, and two reminders (January 25 and 31) while someone on the crew hasn't tapped. Stripe keeps the order; two small tables (`table.sql`) keep the crew's times and scrambled names |
+| The checkout | `server/post-no-fines/` | Free lists (30 an hour from one address, erased after 60 days), Stripe, corrected answers, the $29 restaurant. Placetta's server has no mailbox, so nothing here depends on one: Stripe's own receipt carries the page's link and goes out again when someone loses their page, and the reminders are a calendar file (January 25 and 31, July 1 for a wall). Every ten minutes it looks for anyone who paid and closed the tab. Set `RESEND_API_KEY` (or `POSTMARK_SERVER_TOKEN`) and `MAIL_FROM`, and it writes its own letters as well: the first one, one when a buyer's notice changes, one on January 25 and 31 while someone hasn't tapped. Stripe keeps the order; two small tables (`table.sql`) keep the crew's times and scrambled names |
 | The pictures | `engine/build.py`, `engine/seals.py`, `engine/share.py` | Small pictures of every notice with the government seals covered, and a share picture for every start page, taken from its own first screen. The clay things are drawn in `art/` with Blender |
 | The day | `daily.sh` | Everything above, once a day, by itself |
 
