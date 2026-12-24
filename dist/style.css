@@ -134,6 +134,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 .doc{max-width:44em;padding:120px var(--gut) 100px}.doc h1{font-size:clamp(36px,5vw,60px);margin-bottom:28px}.doc h2{font-size:26px;margin:34px 0 8px;letter-spacing:0;line-height:1.2}.doc p{margin:0 0 12px}
 
 body[data-view=make] .top,body[data-view=yours] .top,.docpage .top{color:var(--ink)}
+.yours.bare{grid-template-columns:minmax(0,1fr);padding-top:96px;min-height:70svh}.yours.bare .edit{padding-left:var(--gut);padding-right:var(--gut)}.yours.bare .wallside,.yours.bare .edit>:not(#yHead,#yLead,#again){display:none}
 body[data-view=yours] main>section:not(.yours),body[data-view=yours] .toplink{display:none}
 
 .save{border:0;border-radius:24px;padding:20px;width:min(92vw,430px);color:var(--ink);gap:14px;text-align:center}.save[open]{display:grid}.save::backdrop{background:rgba(8,12,40,.72)}
