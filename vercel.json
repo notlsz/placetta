@@ -74,6 +74,10 @@
       "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/proof"
     },
     {
+      "source": "/opening-orders/go",
+      "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/opening-orders"
+    },
+    {
       "source": "/scim/:path*",
       "destination": "https://esquxzcfsylffuijvzec.supabase.co/functions/v1/scim/:path*"
     },
