@@ -5,6 +5,8 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 /play*
   X-Robots-Tag: noindex
+/wan*
+  X-Robots-Tag: noindex
 /mine*
   X-Robots-Tag: noindex
   Referrer-Policy: no-referrer

@@ -1,4 +1,6 @@
-// node making/face.mjs <code> [out.svg]: the face a buyer made, in words on the screen and as SVG in a file.
+// node making/face.mjs <code> [out.svg]: the face a buyer made, in words on the screen and as SVG (400 by 400) in a file.
+// The expression is numbers 4 (eyes) and 5 (mouth) of the code. The list it prints has the code for each one, so the same face can laugh, wink or sulk.
 import { readFileSync, writeFileSync } from "node:fs"; import vm from "node:vm";
 const here = new URL(".", import.meta.url), src = [new URL("../dist/face.js", here), new URL("../site/face.js", here)].map(u => { try { return readFileSync(u, "utf8"); } catch { return ""; } }).find(Boolean); vm.runInThisContext(src);
-const [code = "p-0-0-0-0-0-0-0-0-0", out = "face.svg"] = process.argv.slice(2); writeFileSync(out, globalThis.FACE.svg(code)); console.log(globalThis.FACE.words(code)); console.log("SVG written to " + out);
+const F = globalThis.FACE, [code = "p-0-0-0-0-0-0-0-0-0", out = "face.svg"] = process.argv.slice(2); writeFileSync(out, F.svg(code)); console.log(F.words(code)); console.log("SVG written to " + out);
+for (const part of ["eyes", "mouth"]) { let c = code; const seen = new Set(), at = F.words(code).split("; "); do { seen.add(c); c = F.change(c, part); } while (!seen.has(c)); console.log(`\n${part}:`); for (const x of seen) { const w = F.words(x).split("; "), i = [...seen].map(y => F.words(y).split("; ").findIndex((s, k) => s !== at[k])).find(k => k >= 0); console.log(`  ${x}  ${w[i] ?? ""}${x === code ? "  (theirs)" : ""}`); } }

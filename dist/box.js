@@ -6,7 +6,7 @@ const LOOKS = [["#ff4f38", "#ff8570", "#c93119", "#ffd12e", INK, "#7fd0ff", "#97
 const poly = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); };
 const fit = (g, s, max, room) => { g.font = `${max}px ${FAT}`; const q = g.measureText(s).width; return q > room ? max * room / q : max; };
 /** The name in one line, or in two when that lets it be bigger. */
-const rows = (g, name, max, room) => { const one = fit(g, name, max, room), at = name.lastIndexOf(" "); if (one > max * .62 || at < 1) return { z: one, l: [name] }; const cut = [name.slice(0, at), name.slice(at + 1)], z = Math.min(...cut.map(s => fit(g, s, max * .47, room))); return z > one * 1.15 ? { z, l: cut } : { z: one, l: [name] }; };
+const rows = (g, name, max, room) => { const one = fit(g, name, max, room); let best = { z: one, l: [name] }; if (one > max * .62) return best; const cut = i => [name.slice(0, i).trim(), name.slice(i).trim()], at = [...name.matchAll(/ /g)].map(m => m.index); if (!at.length && name.length > 6 && /[\u4e00-\u9fff]/.test(name)) at.push(Math.ceil(name.length / 2)); for (const i of at) { const l = cut(i), z = Math.min(...l.map(s => fit(g, s, max * .47, room))); if (z > best.z * 1.12) best = { z, l }; } return best; };
 /** Paints the box into 640 by 780. o: {name, code, band, one, tag, blink} */
 const paint = (g, o) => { const c = LOOKS[FACE.boxed(o.code)], caps = o.name.toUpperCase(), X = 44, Y = 84, W = 486, H = 652, D = 66, U = 48; g.textBaseline = "alphabetic"; g.lineJoin = "round";
   poly(g, "rgba(35,32,74,.16)", [X + 30, Y + H], [X + W, Y + H], [X + W + D + 40, Y + H - U + 6], [X + W + D + 40, Y + H - U + 34], [X + W + 34, Y + H + 28], [X + 30, Y + H + 28]);
