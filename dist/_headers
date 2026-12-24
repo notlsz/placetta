@@ -1,0 +1,13 @@
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co; font-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'
+  X-Robots-Tag: all
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/art/*
+  Cache-Control: public, max-age=604800
+/w/*
+  Cache-Control: public, max-age=300

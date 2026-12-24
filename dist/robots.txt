@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://nowshowing.placetta.pages.dev/sitemap.xml
