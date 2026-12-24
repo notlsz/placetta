@@ -1,0 +1,3 @@
+// Rows the way Flighty writes them.
+export const HEAD = "Date,Airline,Flight,From,To,Dep Terminal,Dep Gate,Arr Terminal,Arr Gate,Canceled,Diverted To,Gate Departure (Scheduled),Gate Departure (Actual),Take off (Scheduled),Take off (Actual),Landing (Scheduled),Landing (Actual),Gate Arrival (Scheduled),Gate Arrival (Actual),Aircraft Type Name,Tail Number,PNR,Seat,Seat Type,Cabin Class,Flight Reason,Notes,Flight Flighty ID";
+export const row = (date, air, no, from, to, dep, plan, real, o = {}) => [date, air, no, from, to, "", "", "", "", o.gone ? "true" : "false", o.div || "", dep, "", "", "", "", "", plan, real, "", "", o.ref || "", "", "", "", "", o.note || "", ""].join(",");

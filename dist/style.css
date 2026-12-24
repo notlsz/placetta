@@ -166,3 +166,6 @@ input::placeholder{color:#767c81;opacity:1}
 #sign .stuck{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .skyq div{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto}@media(max-width:560px){.skyq div{grid-template-columns:repeat(2,minmax(0,1fr))}.skyq .btn{grid-column:1/-1}}
 .q+.scan{margin-top:14px}.later .btn{display:flex}.later .note{margin:10px 0 0}
+/* every flight in one file */
+#atool .note{margin-top:10px}#atool .tools{margin-top:18px}#every .big{font-size:clamp(52px,7vw,92px);line-height:1.02;margin-top:0}#every .big.long{font-size:clamp(40px,5vw,64px)}#every:has(#ado:not([hidden])){align-items:start}#every #ado{margin-top:0}#every .start{margin-top:26px}#every .fine{margin-top:22px}#ftool>.every{display:inline-block;margin-top:18px}
+#ado ol+h2{margin-top:34px}#ado h2+p{margin-top:8px}#ado h3{flex-wrap:wrap;gap:2px 10px;min-height:44px;align-content:center}#ado h3 b{font-weight:900;font-size:24px}@media(max-width:560px){#ado h3 b{flex-basis:100%}}#ado .near{color:#000;font-weight:700;margin-top:6px}#ado li .link{margin-top:8px}#ado .rest{margin-top:28px;display:grid;gap:12px}#ado .rest:first-child{margin-top:0}

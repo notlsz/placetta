@@ -6,7 +6,7 @@ en: {
   covers: ["Cash", "Hotel", "Meals", "Your fare"],
   stuck: "I'm stuck at the airport now", over: "My flight is already over",
   q: { route: "Where did you fly?", air: "Which airline?", what: "What went wrong?", notice: "When did they tell you?", late: "How late did you get there?", why: "What did they blame?" },
-  scan: "Scan your boarding pass", scanning: "Reading it", scanS: "A photo or screenshot. It's read on this device, never uploaded.", or: "Or type it", scanNo: { none: "We couldn't find the code. Get the whole square or striped code in the picture, in focus, or type the flight.", other: "That code isn't from a boarding pass. Try the one on your pass, or type the flight.", failed: "The reader didn't start. Type the flight instead." }, got: "Read from your boarding pass.",
+  scan: "Scan your boarding pass", scanning: "Reading it", scanS: "A photo or screenshot. It's read on this device, never uploaded. Old passes hide in your phone's wallet app, under expired.", or: "Or type it", scanNo: { none: "We couldn't find the code. Get the whole square or striped code in the picture, in focus, or type the flight.", other: "That code isn't from a boarding pass. Try the one on your pass, or type the flight.", failed: "The reader didn't start. Type the flight instead." }, got: "Read from your boarding pass.",
   from: "From", to: "To", portH: "City or code", toH: "The last airport on your ticket", airH: "Name or flight number", airS: "The one that flew the plane, even if another sold the ticket.", skip: "I don't remember", back: "Change",
   what: { late: "It was late", missed: "I missed my connection", cancelled: "It was cancelled", bumped: "They gave my seat away" },
   notice: { d0: "Less than 7 days before", d7: "7 to 13 days before", d14: "14 days before, or more" },
@@ -52,6 +52,7 @@ en: {
     ["Can the airline say no?", "Yes, and some do at first. Storms and air traffic control can be fair excuses. Broken planes, crew shortages and staff strikes aren't in Europe. The airline has to prove its reason, and your second letter asks for that proof."],
     ["What about flights inside the US?", "No law sets cash for a late flight there. But when the delay is their own doing, Alaska, American, Delta, JetBlue, Southwest and United promise meals after three hours and a hotel overnight. Frontier promises meals. The Department of Transportation lists those promises. If you paid yourself, we write the letter that asks for it back, and check the airport's records if they blamed the weather."],
     ["Why not use AirHelp?", "It's a good choice if you'd rather not deal with the airline. It chases the claim and goes to court if it has to. It keeps 35%, or 50% if it goes to court. Here you send the letters yourself and keep all of it."],
+    ["What if my company paid for the ticket?", "The cash is still yours. The law gives it to the person who flew, not to whoever paid. Look at your travel policy first, because some employers ask for it. A refund of the fare goes back to whoever bought the ticket."],
     ["Can I do this myself for free?", "Yes. Airlines take claims for free and the rules are public. So does your bank. The fee is for having the letters written, the law matched to your flight, and the proof put in order."],
     ["Does my credit card really pay for weather?", "On most of the cards we list, yes. Chase's guide names four causes: equipment failure, inclement weather, strike and hijacking. Amex and Capital One add a catch: not if the storm was already public before your trip began."],
     ["What won't the card pay for?", "Crew shortages and computer failures aren't on the lists, and neither are rides to the hotel on most cards. Those are the airline's job, so ask it first."],
@@ -59,6 +60,19 @@ en: {
     ["What if I'm turned down?", "Email us the airline's or bank's letter and we'll refund what you paid us."]
   ],
   foot: "Who Pays Tonight is independent. We're not an airline, a bank, an insurer or a law firm, and we don't decide claims.", upd: "Airline and card rules last checked December 23, 2026.",
+  all: {
+    title: "Which of your flights still owe you money?", desc: "Open your Flighty export and see every late flight an airline still owes you cash for, up to €600 each. Free, and the file never leaves your device.",
+    h1: ["You lost the hours.", "Get the money."], sub: "Flighty remembers when every flight really landed. Open your file and see which airlines still owe you cash, up to €600 a flight.",
+    open: "Open my Flighty file", reading: "Reading it", how: "In Flighty: Settings, then Export Flights. The file is read on this device, never uploaded.", demo: "Show me an example", one: "No Flighty? Check one flight",
+    bad: "That isn't a Flighty export. In Flighty: Settings, then Export Flights.", say: "Airlines owe you up to {total}.", none: "No airline owes you cash.",
+    sum: (n, k) => k === 1 ? `1 of your ${n} flights landed late enough, and there's still time to claim.` : `${k} of your ${n} flights landed late enough, and there's still time to claim.`, noneS: n => `${n} flights read. None landed three hours late where the law sets a price: Europe, the UK and Canada.`, lost: h => `You lost ${h} hours to late flights.`,
+    each: "That's for one person. Everyone who flew with you is owed the same, and it's yours even if work paid for the ticket.", rule: "An airline can refuse if it proves the cause was out of its hands, so we check that day's weather for you.",
+    list: "What to claim", late: (h, m) => `${h} h ${m} min late`, sky: { wait: "Checking that day's weather.", fine: "Calm skies at both airports.", half: "No bad weather on record.", bad: "Rough weather at {city}. The airline can refuse." },
+    near: "Time limit: {date}. A letter doesn't stop that clock, only a court claim does.", claim: "Write this claim, {price}", check: "Check this one",
+    gone: "Cancelled flights", goneS: "Owed if they told you less than two weeks before.", old: n => n === 1 ? "1 more flight was late enough, but its time limit has passed." : `${n} more flights were late enough, but their time limit has passed.`, card: n => (n === 1 ? "1 late flight" : `${n} late flights`) + " in the last 60 days had no law behind it. Your credit card may pay for what you spent.", cardB: "Check my card", conn: "Missed a connection? Check that trip by itself. What counts is when you reached the last airport.", connB: "Check one flight",
+    again: "Open another file", sample: "An example. These flights are made up.", share: ["Your friends flew late too.", "Post your number, or send them the page."], post: "Post my number", send: "Send it to a friend", postH: "Airlines owe me up to {total}.", postF: "How much do they owe you? It's free.",
+    shareT: "See which of your past flights still owe you cash. It reads your Flighty export on your phone, and it's free:", mine: "Airlines owe me up to {total} for late flights. See what they owe you. It reads your Flighty export on your phone, and it's free:", not: "Flighty is a separate app. We're not connected with it.", link: "Use Flighty? Check every flight at once"
+  },
   c: {
     title: "Write my cash claim", h1: "Three minutes, then it's their turn.", sub: "Tell us about the flight and we write the letters. Nothing you type leaves this device.",
     s1: "The flight", airline: "Airline", flight: "Flight number", date: "Date it should have left", time: "Time it should have left", dateH: "Local time. Close is fine.", what: "What went wrong", notice: "When they told you", late: "How late you got there", exact: "Exactly how late, if you know", exactH: "Hours and minutes, like 4:35", why: "What they blamed",
@@ -66,7 +80,7 @@ en: {
     s3: "Meals and hotel", s3s: "Optional. The airline owes you these on top of the cash.", ccy: "Currency", add: "Add a cost", kinds: { hotel: "Hotel", food: "Meals", ride: "Transport", other: "Other" }, what1: "What", when: "Date", where: "Where", amount: "Amount", photo: "Add photo",
     s4: "Papers", s4s: "Optional, but they help.", docs: { pass: ["Booking or boarding pass", "A photo, screenshot or PDF"], told: ["What the airline told you", "Its emails or texts"] },
     s5: "The weather record", s5s: "They blamed the weather, so we read what the airports wrote down.", wxFine: "Nothing severe. This goes in your claim.", wxBad: "Severe weather. This stays out of your claim, and the airline may refuse the cash.", wxGet: "Reading the records", wxFail: "The weather service didn't answer.", retry: "Try again",
-    sum: "You're claiming", each: "{amt} for each of {n}", one: "For {n}", costs: "plus {x} in costs", no: "This flight doesn't qualify as you've described it. Check it above.", more: "In your download: the court rulings that answer the airline's excuse, your deadline, the reply to a refusal, and the complaint.", back: "If {air} turns you down, you get the {price} back.", vs: "AirHelp's 35% of this would be {cut}.", n4: ["Tell the others on your flight", "They're owed the same. The link has the flight filled in."], n4a: "Send it to them", missing: "Still missing", get: "Get my letters, {price}", getpaid: "Download my claim", paid: "Paid. Your letters are ready.",
+    sum: "You're claiming", each: "{amt} for each of {n}", one: "For {n}", costs: "plus {x} in costs", no: "This flight doesn't qualify as you've described it. Check it above.", past: "This flight looks past its time limit, {date}. The airline can refuse for that alone, so think before you pay.", more: "In your download: the court rulings that answer the airline's excuse, your deadline, the reply to a refusal, and the complaint.", back: "If {air} turns you down, you get the {price} back.", vs: "AirHelp's 35% of this would be {cut}.", n4: ["Tell the others on your flight", "They're owed the same. The link has the flight filled in."], n4a: "Send it to them", missing: "Still missing", get: "Get my letters, {price}", getpaid: "Download my claim", paid: "Paid. Your letters are ready.",
     next: "Send it, then keep the pressure on", n1: ["Send the claim to {air}", "Find its claim form, paste the text and attach the PDF."], n1a: "Find the form", n1b: "Copy the text", n2: ["{date}: no money yet, or a no?", "Send the second letter."], n2a: "Download the reply", n3: ["{date}: still nothing?", "Take it to the {body}."], n3a: "Download the complaint", cal: "Add both dates to my calendar",
     s3us: "Add each one. This is what you're asking for.", addcost: "Add what you paid for the hotel and meals, below.", fields: { costs: "what you paid", airline: "airline", flight: "flight number", from: "where you left from", to: "where you were going", date: "date", what: "what went wrong", late: "how late", why: "what they blamed", who: "your name", email: "your email" }, clear: "Start over", fresh: "You've already paid for a claim on this device. Start a new one? Download the first one before you do.", demo: "Fill in a sample"
   }
@@ -77,7 +91,7 @@ zh: {
   covers: ["现金", "酒店", "吃饭", "退票款"],
   stuck: "我现在就困在机场", over: "我的航班已经飞完了",
   q: { route: "从哪儿飞到哪儿？", air: "哪家航空公司？", what: "出了什么问题？", notice: "什么时候通知你的？", late: "最后晚到了多久？", why: "航空公司怎么解释？" },
-  scan: "拍一下登机牌", scanning: "正在识别", scanS: "拍照或截图都行，只在本机识别，不上传。", or: "或者手动填", scanNo: { none: "没找到登机牌上的码。请把整个方形或条状的码拍清楚，或者手动填写。", other: "这不是登机牌上的码。换登机牌上的那个试试，或者手动填写。", failed: "识别没能启动，请手动填写。" }, got: "已从登机牌读取。",
+  scan: "拍一下登机牌", scanning: "正在识别", scanS: "拍照或截图都行，只在本机识别，不上传。旧登机牌在手机钱包的已过期卡片里。", or: "或者手动填", scanNo: { none: "没找到登机牌上的码。请把整个方形或条状的码拍清楚，或者手动填写。", other: "这不是登机牌上的码。换登机牌上的那个试试，或者手动填写。", failed: "识别没能启动，请手动填写。" }, got: "已从登机牌读取。",
   from: "出发", to: "到达", portH: "城市或机场代码", toH: "机票上的最后一站", airH: "名称或航班号", airS: "实际执飞的那家，不是卖票的那家。", skip: "不记得了", back: "修改",
   what: { late: "晚点了", missed: "没赶上转机", cancelled: "被取消了", bumped: "座位被给了别人" },
   notice: { d0: "起飞前不到 7 天", d7: "起飞前 7 到 13 天", d14: "提前 14 天以上" },
@@ -114,6 +128,7 @@ zh: {
     ["航空公司能拒绝吗？", "能，有的一开始就会拒。风暴和空中管制可以是正当理由；在欧洲，飞机故障、机组不够、自家员工罢工都不是。理由要由航空公司证明，你的第二封信就是去要证据的。"],
     ["美国境内的航班呢？", "法律没有规定晚点赔现金。但如果是航空公司自己的原因，阿拉斯加、美国航空、达美、捷蓝、西南和美联航都承诺：等候满 3 小时管餐，过夜管酒店。Frontier 承诺管餐。这些承诺列在美国交通部网站上。你自己垫了钱的话，我们写信帮你要；他们说是天气，我们就查机场的记录。"],
     ["为什么不用 AirHelp？", "不想自己和航空公司打交道的话，它是不错的选择：会替你追，必要时打官司。它抽 35%，打官司抽 50%。在这里，信由你自己发，钱全归你。"],
+    ["公司出的机票，钱归谁？", "还是归你。法律把这笔钱给坐飞机的人，不是给付款的人。先看一下公司的差旅规定，有的公司会要求上交。如果是退票款，就退给买票的那一方。"],
     ["我能自己免费申请吗？", "能。向航空公司和银行申请都不收费，规定也是公开的。这笔钱是请我们把信写好、把法律对上你的航班、把证据排好。"],
     ["天气原因，信用卡真的赔吗？", "我们收录的大多数美国信用卡都赔。Chase 的说明列了四种原因：设备故障、恶劣天气、罢工、劫机。Amex 和 Capital One 多一条限制：出发前就已公开的风暴不赔。"],
     ["信用卡不管哪些？", "机组不够、系统故障都不在范围里，大多数卡也没写打车费。这些是航空公司的事，先找它。"],
@@ -121,6 +136,19 @@ zh: {
     ["被拒了怎么办？", "把航空公司或银行的拒赔信发给我们，我们退还你付的钱。"]
   ],
   foot: "「今晚谁买单」是独立工具，不是航空公司、银行、保险公司或律师事务所，也不决定赔不赔。", upd: "航空公司和信用卡规则最近核对于 2026 年 12 月 23 日。",
+  all: {
+    title: "哪些航班还欠你钱？", desc: "打开 Flighty 导出的文件，马上看到哪些延误航班还该赔你现金，每个航班最高 600 欧元。免费，文件不离开你的设备。",
+    h1: ["时间耽误了。", "钱要拿回来。"], sub: "每个航班几点真正落地，Flighty 都记着。打开导出的文件，看看哪些航空公司还欠你现金，每个航班最高 600 欧元。",
+    open: "打开我的 Flighty 文件", reading: "正在读取", how: "在 Flighty 里打开设置，点导出航班。文件只在本机读取，不上传。", demo: "看个例子", one: "没用 Flighty？单查一个航班",
+    bad: "这不是 Flighty 导出的文件。在 Flighty 里打开设置，点导出航班。", say: "航空公司最多欠你 {total}。", none: "没有航空公司欠你现金。",
+    sum: (n, k) => `你的 ${n} 个航班里，有 ${k} 个晚得够久，现在还能要。`, noneS: n => `读了 ${n} 个航班。在法律定了赔偿的地方（欧洲、英国、加拿大），没有一个晚到三小时以上。`, lost: h => `航班延误一共耽误了你 ${h} 小时。`,
+    each: "这是一个人的钱。同行的每个人都该拿一样多，公司出的机票也归你自己。", rule: "如果能证明原因不在自己，航空公司可以不赔，所以我们替你查了当天的天气。",
+    list: "可以要的钱", late: (h, m) => `晚到 ${h} 小时 ${m} 分`, sky: { wait: "正在查当天的天气。", fine: "两地机场天气都正常。", half: "没有查到恶劣天气。", bad: "{city}当天天气恶劣，航空公司可以不赔。" },
+    near: "时效到 {date}。寄信不能让时效停下来，只有向法院起诉才行。", claim: "写这份索赔，{price}", check: "单独查这个",
+    gone: "取消的航班", goneS: "如果提前不到两周才通知你，就该赔。", old: n => `还有 ${n} 个航班也晚得够久，但时效已经过了。`, card: n => `最近 60 天有 ${n} 个延误航班没有法律管，信用卡可能报销你花的钱。`, cardB: "查我的卡", conn: "误了转机？那趟行程要单独查，算的是到最后一站的时间。", connB: "单查一个航班",
+    again: "换个文件", sample: "这是例子，航班是编的。", share: ["朋友的航班也晚过。", "晒出你的数字，或者把这页发给他们。"], post: "晒我的数字", send: "发给朋友", postH: "航空公司最多欠我 {total}。", postF: "他们欠你多少？免费查。",
+    shareT: "看看你以前的航班还有哪些该赔钱。在手机上读 Flighty 导出的文件，免费：", mine: "航空公司因为延误最多欠我 {total}。看看欠你多少。在手机上读 Flighty 导出的文件，免费：", not: "Flighty 是另一家公司的应用，与我们没有关系。", link: "用 Flighty？一次查完所有航班"
+  },
   c: {
     title: "写我的现金索赔信", h1: "三分钟填完，轮到他们着急。", sub: "说说那趟航班，信我们来写。你填的内容不会离开这台设备。",
     s1: "航班", airline: "航空公司", flight: "航班号", date: "原定起飞日期", time: "原定起飞时间", dateH: "当地时间，差不多就行。", what: "出了什么问题", notice: "什么时候通知的", late: "最后晚到了多久", exact: "具体晚了多久（如果知道）", exactH: "时:分，比如 4:35", why: "航空公司的解释",
@@ -128,7 +156,7 @@ zh: {
     s3: "餐费和酒店", s3s: "选填。除了现金，这些航空公司也该管。", ccy: "币种", add: "加一笔", kinds: { hotel: "酒店", food: "吃饭", ride: "交通", other: "其他" }, what1: "项目", when: "日期", where: "商家（英文）", amount: "金额", photo: "加照片",
     s4: "材料", s4s: "选填，有的话更有力。", docs: { pass: ["订单或登机牌", "照片、截图或 PDF"], told: ["航空公司说了什么", "它发的邮件或短信"] },
     s5: "天气记录", s5s: "他们说是天气，我们就查机场当时写下的记录。", wxFine: "没有恶劣天气，会放进索赔信。", wxBad: "确实有恶劣天气，不会放进索赔信；现金部分航空公司可能拒赔。", wxGet: "正在读取记录", wxFail: "气象数据没有回应。", retry: "再试一次",
-    sum: "你要索赔", each: "{n}，每人 {amt}", one: "{n}", costs: "外加费用 {x}", no: "按你填的情况，这趟不符合条件，请检查上面的内容。", more: "下载后还有：回应航空公司借口的法院判例、付款期限、被拒后的回信，以及投诉信。", back: "{air}拒赔，{price} 退给你。", vs: "换成 AirHelp，要抽走 35%，也就是 {cut}。", n4: ["告诉同一航班的人", "他们赔得一样多，链接里航班已经填好。"], n4a: "发给他们", missing: "还差", get: "拿到我的信，{price}", getpaid: "下载索赔信", paid: "已付款，信都准备好了。",
+    sum: "你要索赔", each: "{n}，每人 {amt}", one: "{n}", costs: "外加费用 {x}", no: "按你填的情况，这趟不符合条件，请检查上面的内容。", past: "这个航班看起来已经过了时效（{date}），航空公司可以据此拒赔，付款前请想清楚。", more: "下载后还有：回应航空公司借口的法院判例、付款期限、被拒后的回信，以及投诉信。", back: "{air}拒赔，{price} 退给你。", vs: "换成 AirHelp，要抽走 35%，也就是 {cut}。", n4: ["告诉同一航班的人", "他们赔得一样多，链接里航班已经填好。"], n4a: "发给他们", missing: "还差", get: "拿到我的信，{price}", getpaid: "下载索赔信", paid: "已付款，信都准备好了。",
     next: "发出去，然后盯紧", n1: ["把索赔信发给{air}", "找到它的索赔表格，粘贴文字，附上 PDF。"], n1a: "找表格", n1b: "复制文字", n2: ["{date}：还没给钱，或者说不？", "发第二封信。"], n2a: "下载回信", n3: ["{date}：还是没动静？", "交给 {body}。"], n3a: "下载投诉信", cal: "把两个日期加到日历",
     s3us: "一笔一笔加上，这就是你要要回来的钱。", addcost: "把酒店和餐费加在下面。", fields: { costs: "花了多少钱", airline: "航空公司", flight: "航班号", from: "出发机场", to: "到达机场", date: "日期", what: "出了什么问题", late: "晚了多久", why: "航空公司的解释", who: "姓名", email: "邮箱" }, clear: "重新填写", fresh: "这台设备上已有一份付过款的索赔。要写新的吗？写之前请先把原来的下载好。", demo: "填入样本"
   }
