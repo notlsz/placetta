@@ -31,20 +31,21 @@ let drawn, near = false; function qr(url) {                                 // a
   drawn = url; const q = qrcode(0, 'L'); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`; box.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
 }
 
-const k = 'pnf_' + [...crypto.getRandomValues(new Uint8Array(26))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'[b % 57]).join('');      // the page's own key, made here, so Stripe's receipt can carry its link
+const key = () => 'pnf_' + [...crypto.getRandomValues(new Uint8Array(26))].map(b => 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'[b % 57]).join(''); let k = key();      // the page's own key, made here, so Stripe's receipt can carry its link
+const remember = a => { try { const l = JSON.parse(localStorage.getItem('pnf-mine')) ?? []; localStorage.setItem('pnf-mine', JSON.stringify([{ id: k, name: a.name, l: L, a: { trade: a.trade, staff: a.staff, crew: a.crew, city: a.city }, pay: true, ...(from ? { from } : {}) }, ...l.filter(x => x.id !== k)].slice(0, 40))); } catch { /* private window */ } };
 async function buy() {
   const go = root.dataset.go, say = $('#say'), was = say.dataset.was ??= say.textContent; if (!go) { say.textContent = W.soon; return; }
   const bs = all('.buy'), text = bs[0].textContent; bs.forEach(b => { b.disabled = true; b.textContent = W.opening; }); say.textContent = was;
   try {
     const r = await fetch(go, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ a: read(), l: L, k, ...(from ? { from } : {}) }) }), j = await r.json();
-    if (!r.ok || !/^https:\/\/(checkout\.stripe\.com|pay\.)/.test(j.url ?? '') && !j.test) throw new Error(j.error ?? r.status); location.href = j.url;
+    if (!r.ok || !/^https:\/\/(checkout\.stripe\.com|pay\.)/.test(j.url ?? '') && !j.test) throw new Error(j.error ?? r.status); remember(read()); location.href = j.url;
   } catch { bs.forEach(b => { b.disabled = false; b.textContent = text; }); say.textContent = W.failed; }
 }
 
 { const days = Math.ceil((new Date(2027, 0, 1) - Date.now()) / 864e5), e = $('#left'); if (e) e.textContent = days > 0 ? some(W.left, days) : W.past; }
 form.addEventListener('submit', e => { e.preventDefault(); buy(); }); all('.bar .buy,.last .buy,.today .buy').forEach(b => { b.type = 'button'; b.onclick = buy; }); stack.onclick = () => view(sheets, items, { ...read(), name: read().name || ghost }, W, o());
 closeOutside();
-addEventListener('pageshow', e => { if (e.persisted) { all('.buy').forEach(b => { b.disabled = false; }); D && draw(); } });
+addEventListener('pageshow', e => { if (e.persisted) { k = key(); all('.buy').forEach(b => { b.disabled = false; }); D && draw(); } });
 { // the crew taps in, one after another, and the list turns green
   const box = $('#demo'), clock = i => { const m = 554 + i; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')} pm`; }; let k = 9, rest = 0;
   const show = () => { const n = Math.max(1, Math.min(5000, Math.round(Number(form.staff.value)) || 1)), step = Math.max(1, Math.round(n / 14)); if (rest-- > 0) return; k = k >= n ? 0 : Math.min(n, k + step); const done = k >= n; if (done) rest = 6; const two = W.of[+(k !== 1)];

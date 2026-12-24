@@ -99,8 +99,9 @@ async function nudge(d: Deps, o: Order) {                                   // a
 async function mark(d: Deps, o: Order) {                                    // a paid list is never erased, and its free link leads to the paid page
   const code = await codeFor(o), now = await d.db.crew(code); if (now?.paid !== o.id) await d.db.open({ code, paid: o.id, ...(now ? {} : { shop: o.a.name, l: o.l, city: o.a.city, a: slim(o.a) }) });
 }
+let looked = 0;
 export async function fresh(d: Deps, k = "") {                              // every ten minutes: whoever paid and closed the tab before their page opened still gets it. k: one owner asking whether their own payment went through
-  if (!d.ready()) return ""; let after = "";
+  if (!d.ready() || !k && Math.abs(d.now() - looked) < 6e4) return ""; if (!k) looked = d.now(); let after = "";
   for (let page = 0; page < 5; page++) {
     const r = await d.stripe.get(`checkout/sessions?status=complete&limit=100&expand[]=data.payment_intent.latest_charge&created[gte]=${Math.floor(d.now() / 1000) - 25 * 3600}${after && `&starting_after=${after}`}`);
     for (const s of r.data) { const o = order(s); if (!o?.paid || o.refunded || !o.pi || k && o.k !== k || !k && o.pi.metadata?.mailed) continue; await greet(d, o); await mark(d, o); if (k) return o.id; }
@@ -144,12 +145,15 @@ async function keep(id: string, x: Any, d: Deps) {                          // t
   const D = await d.data(), a = clean(x); if (!D.places.some((p: Any) => p.id === a.city)) a.city = "other";
   await d.stripe.post(`payment_intents/${o.pi.id}`, { "metadata[a]": pack(a) }); return json({ ok: true });
 }
-async function buy(b: Any, d: Deps) {
+async function buy(b: Any, d: Deps, ip: string) {
   if (!d.ready()) return json({ error: "closed" }, 503);
   if (d.now() > END) return json({ error: "over" }, 410);
+  if (ip && !room("pay " + ip, d.now(), 120)) return json({ why: "slow" }, 429);
   const a = clean(b?.a ?? {}), l = tongue(b?.l), eats = food(a), k = FREE.test(String(b?.k)) ? String(b.k) : "", D = await d.data(), city = D.places.find((p: Any) => p.id === a.city); if (!city) a.city = "other";
   const n = wall(a, D).length, before = await theirs(b?.from, d), where = city ? say(city.n, l) : say(T.any, l), price = eats && !before ? PRICE : AGAIN;
-  const back = k && await d.db.crew(await codeOf(k)) ? link(d, k) : before ? link(d, before.id) : d.page + DIR[l] + (city && l < 4 ? `${city.id}/` : ""), what = eats ? say(T.name, l).replace("{}", where) : say(T.nameP, l);
+  const code = k ? await codeOf(k) : "", had = code ? await d.db.crew(code) : null; if (had?.paid && await theirs(had.paid, d, true)) return json({ url: link(d, had.paid) });      // two tabs, one list: nobody pays twice
+  if (code && !had && !await swamped(d)) await d.db.open({ code, shop: a.name, l, city: a.city, a: slim(a) });      // bought straight from a city's page: the list is there before the money, so a closed tab still finds it
+  const back = had ? link(d, k) : before ? link(d, before.id) : d.page + DIR[l] + (city && l < 4 ? `${city.id}/` : ""), what = eats ? say(T.name, l).replace("{}", where) : say(T.nameP, l);
   const p: Record<string, string> = {
     mode: "payment", locale: LOCALE[l], "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": String(price),
     "line_items[0][price_data][product_data][name]": what, "line_items[0][price_data][product_data][description]": eats ? say(T.about, l).replace("{}", () => a.name || say(T.yours, l)).replace(/\{\}(?=[^{}]*$)/, String(n)) : say(T.aboutP, l).replace("{}", () => a.name || say(T.yours, l)), "line_items[0][price_data][product_data][images][0]": `${d.page}share-${CODE[l]}.jpg`,
@@ -180,9 +184,9 @@ async function calendar(id: string, d: Deps) {                              // t
 }
 const LANG = new Set(["en", "es", "zh", "hant", "vi", "ko", "tl"]), SEALED = /^[A-Za-z0-9_-]{60,400}$/, CODEX = /^[a-z2-9]{14}$/, ID = /^[0-9a-f-]{36}$/, MANY = 600;
 const shown = (p: Any) => ({ id: p.id, n: p.n, who: p.who, lang: p.lang ?? null, how: p.how ?? null, at: p.at ?? null, what: p.what ?? null, contact: p.contact ?? null, gone: !!p.gone });
-const started = new Map<string, number[]>(), begun = 30;
-function room(ip: string, now: number) {                                    // a person starts a few lists, a script starts hundreds
-  const t = (started.get(ip) ?? []).filter((x) => x > now - 36e5); if (t.length >= begun) return false; t.push(now); started.set(ip, t); if (started.size > 5000) started.clear(); return true;
+const started = new Map<string, number[]>();
+function room(ip: string, now: number, most = 60) {                                    // a person starts a few lists, a script starts hundreds
+  const t = (started.get(ip) ?? []).filter((x) => x > now - 36e5); if (t.length >= most) return false; t.push(now); started.set(ip, t); if (started.size > 5000) started.clear(); return true;
 }
 let calm = { at: 0, ok: true };
 async function swamped(d: Deps) {                                           // a script that floods us must never fill the database Placetta itself runs on: past 1,500 new free lists or 20,000 new names an hour, no more until it stops
@@ -193,7 +197,7 @@ async function boss(id: string, x: Any, d: Deps, ip = "") {                 // t
   const code = await (o ? codeFor(o) : codeOf(id)), had = await d.db.crew(code), mine = x.a && typeof x.a === "object";
   if (free) {
     if (had?.paid && await theirs(had.paid, d, true)) return json({ ok: true, paid: had.paid });
-    if (x.look) { const paid = await fresh(d, id); if (paid) return json({ ok: true, paid }); }      // back from Stripe's page: did it go through?
+    if (x.look && had && room("look " + ip, d.now())) { const paid = await fresh(d, id); if (paid) return json({ ok: true, paid }); }      // back from Stripe's page: did it go through?
     if (d.now() > END) return json({ why: "over" }, 410); if (!had && !mine) return json({ why: "erased" }, 404); if (!had && (!room(ip, d.now()) || await swamped(d))) return json({ why: "slow" }, 429);
   }
   const a = o ? o.a : clean(mine ? x.a : { ...had.a, name: had.shop }), l = o ? o.l : tongue(x.l ?? had?.l), name = String(x.shop ?? a.name).replace(/\s+/g, " ").trim().slice(0, 80), city = String(a.city), row = { code, shop: name, l, city, a: slim(a) };
@@ -249,8 +253,8 @@ export async function serve(req: Request, d: Deps): Promise<Response> {
   let b: Any; try { b = JSON.parse(raw); } catch { return json({ error: "not json" }, 400); }
   if (typeof b?.find === "string") return await find(b.find, tongue(b.l), d);
   if (typeof b?.c === "string") return await hand(b, d);
-  if (typeof b?.s === "string" && b.crew && typeof b.crew === "object") return await boss(b.s, b.crew, d, (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim());
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim(); if (typeof b?.s === "string" && b.crew && typeof b.crew === "object") return await boss(b.s, b.crew, d, ip);
   if (!b?.a || typeof b.a !== "object") return json({ error: "empty" }, 400);
-  return typeof b.s === "string" ? await keep(b.s, b.a, d) : await buy(b, d);
+  return typeof b.s === "string" ? await keep(b.s, b.a, d) : await buy(b, d, ip);
 }
 
