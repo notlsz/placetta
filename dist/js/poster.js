@@ -22,7 +22,7 @@
     if (t) for (;;) { c.font = font(800, ts); tl = wrap(c, t, room); if (tl.length <= 2 || ts < W * .036) break; ts *= .94; }
     const set = q => { c.font = serif(q); const out = []; for (const p of text.split("\n")) { if (!p.trim()) { out.push(null); continue; } out.push(...wrap(c, p, room)); } return out; }, tall = (l, q) => l.reduce((a, x) => a + q * (x === null ? GAP : LEAD), 0), under = tl.length ? tl.length * ts * 1.06 + ts * .35 : 0;
     let q, R = 0, body; const fits = () => head + 2.62 * R + W * .02 + under + tall(body, q) + f * 2.6 <= foot, tryAll = (Rs, from, to) => { for (const k of Rs) for (q = W * from; q >= W * to - 1e-6; q *= .95) { R = W * k; body = set(q); if (fits()) return true; } return false; };
-    tryAll([.36, .34, .32, .3, .28, .26], .038, .03) || tryAll([.24, .22, .2, .18], .034, .024) || tryAll([.175], .026, .0125);
+    tryAll([.33, .315, .3], .06, .044) || tryAll([.34, .32, .3, .28, .26], .044, .03) || tryAll([.24, .22, .2, .18], .034, .024) || tryAll([.175], .026, .0125);
     const used = 2.62 * R + W * .02 + under + tall(body, q), spare = Math.max(0, foot - f * 2.6 - head - used), top = head + spare * .45 + 2.62 * R + W * .02;
     return { letter: true, m, f, foot, R, x: W / 2, y: head + spare * .45 + 1.42 * R, top, ts, tl, q, body, nm: (o.name || "").trim() };
   }

@@ -31,7 +31,7 @@ en: {
   hang: "Hang it up", friend: "Show a friend", pic: "Save a picture", again: "Open another file", linked: "Link copied", saved_pic: "Saved",
   ring_at: "Ring {i} of {n}, {w} words", ring_at1: "Ring {i} of {n}, 1 word", touch: "Touch a ring to read what you wrote there.",
   m_h: "Make your print", f_title: "Title", f_name: "Name and year", f_line: "One more line, if you like", lines: ["For Mom, who read every draft", "For my advisor, with thanks", "Written the slow way"], line_h: "{h} hours in Word", f_words: "Under the tree", w_with: "Your words", w_only: "Just a title", f_color: "Color", colors: ["Sky", "Forest", "Night", "Blossom", "Sun", "Ink"], untitled: "My thesis",
-  buy: "Get my print for $19", buy_p: "Every size up to 24 × 36 in, for your wall and your phone. Money back in one tap for 30 days.", send: "Send a free picture", send_p: "The free picture is sized for messages and has our address on it.",
+  buy: "Get my print for $19", buy_p: "Every size up to 24 × 36 in, for your wall and your phone. Money back in one tap for 30 days.", send: "Send a free picture", send_p: "The free picture is sized for messages and has our address on it.", hold: "Press and hold the picture to save or send it.", done: "Done",
   now: [["12-10", "12-25", "Nothing to ship, so it’s ready before Christmas."], ["02-01", "02-14", "Nothing to ship, so it’s ready before Valentine’s Day."], ["05-01", "05-08", "Nothing to ship, so it’s ready before Mother’s Day."], ["06-08", "06-15", "Nothing to ship, so it’s ready before Father’s Day."]], try: "Make it free in this preview", soon: "Checkout opens soon.",
   p_h: "It’s yours. Hang it up.", p_m: "Your print is ready.", p_edit: "Change your words here any time in the next 90 days. The print below changes with them.", p_open: "Open the same Word file, or write your letter again, and it’s ready to print.", size: "Size", phone: "Phone wallpaper", jpg: "Download JPG", pdf: "Download PDF", making: "Making it", kinds: "Photo counters and phones take the JPG. Print shops like the PDF.", today: "In the US, Staples and CVS both sell same-day posters.",
   gd_h: "Your gift is ready to send.", gd_p: "Print the card, or send the link in a message. It works for a year.", gd_to: "To", gd_from: "From", gd_get: "Download the card", gd_copy: "Copy the link",
@@ -73,7 +73,7 @@ zh: {
   hang: "挂上墙", friend: "发给朋友", pic: "保存图片", again: "换一个文件", linked: "链接已复制", saved_pic: "已保存",
   ring_at: "第 {i} 圈，共 {n} 圈，{w} {u}", ring_at1: "第 {i} 圈，共 {n} 圈，1 {u}", touch: "点一圈，看看你在那里写了什么。",
   m_h: "做成一张画", f_title: "标题", f_name: "名字和年份", f_line: "再加一句，不写也行", lines: ["送给妈妈，每一稿她都读过", "谢谢我的导师", "一个字一个字写出来的"], line_h: "在 Word 里的 {h} 小时", f_words: "树下写什么", w_with: "你写的字", w_only: "只写标题", f_color: "颜色", colors: ["天空", "森林", "夜晚", "花", "太阳", "墨"], untitled: "我的毕业论文",
-  buy: "19 美元，拿走这张画", buy_p: "从 A4 到 24 × 36 英寸，墙上和手机上都能用。30 天内点一下就退款。", send: "先发一张免费的", send_p: "免费的那张适合发消息，图上带着我们的网址。",
+  buy: "19 美元，拿走这张画", buy_p: "从 A4 到 24 × 36 英寸，墙上和手机上都能用。30 天内点一下就退款。", send: "先发一张免费的", send_p: "免费的那张适合发消息，图上带着我们的网址。", hold: "长按图片，就能保存或转发。", done: "好了",
   now: [["12-20", "12-31", "不用等快递，赶得上元旦。"], ["02-01", "02-14", "不用等快递，赶得上情人节。"], ["05-01", "05-08", "不用等快递，赶得上母亲节。"], ["06-08", "06-15", "不用等快递，赶得上父亲节。"]], try: "在预览里免费生成", soon: "很快开放付款。",
   p_h: "归你了，挂起来吧。", p_m: "你的画做好了。", p_edit: "90 天内，随时可以在这里改字，下面的画会跟着变。", p_open: "再打开一次同一个 Word 文件，或者把信重新写一遍，就能打印了。", size: "尺寸", phone: "手机壁纸", jpg: "下载 JPG", pdf: "下载 PDF", making: "正在生成", kinds: "手机和照片冲印用 JPG，图文店用 PDF 更清晰。", today: "附近的图文店一般当天就能打出来。",
   gd_h: "礼物准备好了。", gd_p: "可以把卡片打印出来，也可以直接发链接。一年内都能用。", gd_to: "送给", gd_from: "来自", gd_get: "下载卡片", gd_copy: "复制链接",
@@ -348,6 +348,8 @@ TREE.hant = {
  "buy_p": "從 A4 到 24 × 36 英寸，牆上和手機上都能用。30 天內點一下就退款。",
  "send": "先發一張免費的",
  "send_p": "免費的那張適合發消息，圖上帶著我們的網址。",
+ "hold": "長按圖片，就能保存或轉發。",
+ "done": "好了",
  "now": [
   [
    "12-20",
