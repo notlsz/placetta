@@ -124,6 +124,11 @@ export async function applySubscription(db: Db, o: Obj, type: string, createdAt:
     return true;
   }
   const ws = (o.metadata?.workspace_id as string | undefined) ?? (o.id ? await db.wsOfSubscription(String(o.id)) : null);
+  // paid on /start and not opened in a workspace yet (buy, store_starts): it's applied when its buyer opens it
+  if (!ws && o.metadata?.kind === "store_start") {
+    if (status === "canceled") await must(db.rpc("store_start_ended", { p_sub: String(o.id ?? "") }));
+    return false;
+  }
   if (!ws) { console.error("stripe: a subscription without a workspace", o.id); return false; }
   const before = await db.billing(ws);
   if (!before) throw new Error(`no billing row for workspace ${ws}`);   // loud: Stripe retries, and the log says why

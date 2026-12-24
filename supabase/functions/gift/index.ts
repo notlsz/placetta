@@ -3,7 +3,7 @@
 // src/rewards.ts. A card is issued when Stripe says the Checkout is paid: by the webhook (stripe_apply.ts), or here,
 // by asking Stripe, when the buyer arrives first. Redeeming is billing's ("gift_redeem"), for a workspace's owner.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
-import { client } from "../_shared/stripe_catalog.ts";
+import { client, openCheckout } from "../_shared/stripe_catalog.ts";
 import { giftCheckoutParams, giftCode, giftFromSession, giftOrder } from "../billing/gift.ts";
 
 const env = (k: string) => Deno.env.get(k);
@@ -49,7 +49,7 @@ Deno.serve(async (req) => {
     const { error: notReady } = await admin.rpc("gift_card_by_session", { p_session: "cs_test_readinessprobe0" });
     if (notReady) return fail(503, "Gift cards aren't on sale yet. Nothing was charged.", "礼品卡尚未开售。未收取任何费用。");
     try {
-      const s = await stripe.post("checkout/sessions", giftCheckoutParams(o, SITE));
+      const s = await openCheckout(stripe, giftCheckoutParams(o, SITE));
       return json(200, { ok: true, url: s.url });
     } catch (e) {
       console.error("gift checkout:", (e as Error).message.slice(0, 200));

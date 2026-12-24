@@ -360,6 +360,11 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- Email is off, and has been since the start (2026-12-24): no receipt, reminder, renewal notice, sign-in code to a
+  customer, or word of a new lead has ever left Placetta. One free Resend account turns all of it on, about five minutes:
+  resend.com, Domains, add `placetta.com` and let it add its records to Cloudflare (the domain's DNS is there); API Keys,
+  make one; Supabase, Edge Functions, Secrets, add it as `RESEND_API_KEY`. For sign-in codes and password resets:
+  Resend, Settings, Integrations, Supabase, connect. The daily run closes its "Email is off" task once the key is there.
 - The portal worker is not deployed from pushes (2026-12-23, issue #289): "Deploy filer" ended red on 1b27411db, the
   first push since the job began checking that the worker runs the commit, with "RENDER_FILER_DEPLOY_HOOK isn't
   set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
@@ -387,16 +392,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   read or change the sign-in settings (Supabase answers 403, `auth_config_read`). Give the repository secret
   `SUPABASE_ACCESS_TOKEN` a token with Auth config access and the next deploy applies them; or paste the twelve files
   `node scripts/auth-emails.mjs --export <dir>` writes into Authentication, Emails in the Supabase dashboard.
-- Stripe, before the first license is sold: there is no active live price with lookup key
-  `placetta_license_on_approval` ($149.00, one time, USD). Until it exists a new license is quoted by the team and
-  nothing is charged (`src/pricing.ts` `SIMPLE_PRICE_ENV`; the billing health check has logged it daily). The store
-  plan ($1,788 a year, $179 a month), the $999 complex license, the $99 renewal and the $49 pack all exist and match.
-- Stripe, the name on a customer's card statement is "JIMMY L" and the account's business name is "Faramir"
-  (faramir.xyz). Stripe's checkout page shows that name too (the store plan session of Dec 3 carried display name
-  "Faramir"), so since the paywall (Dec 5) every customer sees Faramir at the moment they pay $1,788, and may dispute
-  it after. Set the public business name, website and statement descriptor to Placetta in the Stripe dashboard. The
-  live webhook is set up (enabled, pointing at stripe-webhook, with checkout, subscription, invoice and refund events)
-  but has not handled a payment yet.
+- Stripe's own receipts still say "Faramir": set the public business name and website to Placetta in Stripe's dashboard
+  (Settings, Business, Public details). The checkout page and the card statement say Placetta since 2026-12-24, and the
+  code makes the missing $149 license price itself (docs/PRICING.md). The live webhook has not handled a payment yet.
+- Supabase, the links in sign-in, password and invitation emails: Authentication, URL Configuration still names
+  https://placetta.vercel.app/app/, which is paused, so every link in those emails opens an error (the code in the email
+  works). Set Site URL to `https://www.placetta.com/app/` and allow `https://www.placetta.com/**`. The deploy's token may
+  not change it (above).
 - Nothing has been filed or paid in production yet: no filing, no worker run and no Stripe event on record. One real
   store plan checkout, refunded after, proves the webhook; docs/FIRST-REAL-FILING.md proves the worker.
 - Online filing: 34 of the 88 licences in the ten plans go through agency portals. The worker is written and passes
@@ -419,6 +421,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the sources carry today's date by the reader's clock (Dec 23, Eastern). Widened (Open work, renewal rules): San
   Francisco's Health Permit to Operate renews every year by March 31, from the Treasurer & Tax Collector's own
   sentence, found by the reader with curl; Odelia now dates its renewal instead of leaving the line empty.
+- 2026-12-24, every way in to the plan (the founder: "You do it. Make it 100,000x better people pay now"): walked the
+  live site the way a buyer does, up to the card, and laid what was missing over the pay page of the entry below. Found and
+  fixed (docs/LESSONS.md, ten entries of this date): Stripe's page in another business's name, the missing $149 price, the
+  scheduled charge refused at the gateway and again by the function, a password form in place of the plan after a guide's
+  form in 53 US cities, after any full address and behind every `/app/?line=` link, no plan at all for someone who left a
+  WeChat ID, "Save my plan" missing on a phone, "once online filing is on" above the price, addresses that can't exist, and
+  the Stores picture that froze a computer with no graphics card for a minute (and failed CI now and then). The presses from
+  each way in are in docs/PRICING.md, held by `npm run test:buy`. Not measured yet: whether people pay. From December 21 to
+  24, 63 visits had a person in them (a click, a scroll or a field), 34 pressed something, and nobody asked for a plan: too
+  few to tell one page from another, so more visitors is the next job. `test:e2e` has six checks from before the
+  specialists' route (a filing Odelia can't send goes to a specialist, not back to the owner) and isn't in CI: bring it up
+  to date or retire it.
+- 2026-12-24, paying for the store plan: from the homepage's plan to Stripe is three screens (it was 16), with no account
+  first (/start, docs/PRICING.md "Paying before an account"). `npm run test:pay` walks it in 15 situations: a stranger on
+  a phone, in Chinese by the month for two stores, a wallet, leaving Stripe, a lost webhook, a bank that pays later, a used
+  link, an account that already exists, paid and not yet opened, canceled before it was opened, Stripe not answering, the
+  app's own pay screen left open for hours, and the page at every width. Found on the way: 30 of the site's 55 US cities
+  weren't read in Chinese (docs/LESSONS.md, 2026-12-24). Not walked: a real card at the real Stripe.
 - 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
   production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
   and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the

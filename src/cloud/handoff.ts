@@ -8,9 +8,12 @@ const AUTO = "placetta-autostart";
 const DAYS = 3;
 
 /** What the website saves (see site/index.html, submit()). */
-type Saved = { v: 1; at: number; email?: string; company?: string; market?: string; industry?: string; opening?: string; plang?: string; sell?: string };
+type Saved = { v: 1; at: number; email?: string; company?: string; market?: string; near?: string; industry?: string; opening?: string; plang?: string; sell?: string; line?: string };
 
-export type Handoff = { email: string; brand: string; place: string; sell: string; other: string; when: number; lang?: Lang; industry?: string };
+/** line: what they typed or picked there, whole ("Milk tea shop in Los Angeles"). It says more than the parts: until
+ *  2026-12-23 only the city's name and "food" came over, so the app asked again and then refused the city for its state.
+ *  near: the place the page is about ("Houston, TX" on Houston's guide), for an address that names no city of its own. */
+export type Handoff = { email: string; brand: string; place: string; near: string; sell: string; other: string; when: number; lang?: Lang; industry?: string; line: string };
 
 const PLACES: Record<string, string> = { "San Francisco Bay Area": "San Francisco, CA", "Several markets": "" };
 const SELL: Record<string, [string, string]> = { retail: ["Retail", ""], health: ["other", "Health and wellness"], fitness: ["other", "Fitness"] };
@@ -23,7 +26,7 @@ export function readHandoff(): Handoff | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null;
     if (!s || s.v !== 1 || typeof s.at !== "number" || Date.now() - s.at > DAYS * 864e5) return null;
-    const market = clip(s.market, 80);
+    const market = clip(s.market, 200);
     // the guides send the onboarding chip itself ("Milk tea", "Retail"...); the questionnaire sends its industry
     const chip = clip(s.sell, 60);
     const [sell, other] = chip ? [chip, ""] : SELL[clip(s.industry, 20)] ?? ["", ""];
@@ -31,13 +34,29 @@ export function readHandoff(): Handoff | null {
     return {
       email: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : "",
       brand: clip(s.company, 120),
-      place: market in PLACES ? PLACES[market] : market,
+      place: market in PLACES ? PLACES[market] : market, near: clip(s.near, 80),
       sell, other,
       when: WHEN[clip(s.opening, 10)] ?? -1,
       lang: s.plang === "zh" || s.plang === "en" ? s.plang : undefined,
       industry: clip(s.industry, 20) || undefined,
+      line: clip(s.line, 160).replace(/\s+/g, " "),
     };
   } catch { return null; }
+}
+
+/** Their store for the website's pay page (site/start.js reads this key): kept in this browser, never in the address.
+ *  sell: what the app read their words as ("Milk tea" for a boba shop), so the pay page opens on that business's list. */
+export function payFirst(line: string, sell = "") {
+  try { const was = JSON.parse(localStorage.getItem("placetta-start") ?? "null") as object | null; localStorage.setItem("placetta-start", JSON.stringify({ ...was, v: 1, at: Date.now(), kind: "", city: "", typed: line.slice(0, 160), sell })); } catch { /* storage blocked: the pay page asks */ }
+}
+
+/** What the plan settled before an account (src/cloud/After.tsx, PlanFirst), kept with the rest so nobody is asked twice.
+ *  Someone who came with nothing from the website (a link, or the app itself) has only these. */
+export function keepHandoff(x: { sell: string; market: string; line: string }, lang: Lang) {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null;
+    localStorage.setItem(KEY, JSON.stringify(s?.v === 1 ? { ...s, ...x } : { v: 1, at: Date.now(), email: "", company: "", near: "", plang: lang, ...x }));
+  } catch { /* storage blocked */ }
 }
 
 /** Once the workspace exists the answers are used up; the agent starts on the next screen. */

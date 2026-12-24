@@ -1,9 +1,11 @@
 // The stack for `npm run test:signin` (scripts/signin-walk.mjs): Supabase's own auth server (the one it runs, from
 // ghcr.io/supabase/gotrue) on a real Postgres with every migration, PostgREST and the edge functions behind the local
 // gateway, and Google, Microsoft and Twilio Verify answered on this machine (scripts/e2e/providers.mjs).
-// Usage: deno run -A scripts/e2e/signin.ts <auth binary's folder> <work folder>. Prints READY <json>; ends on stdin's end.
+// Usage: deno run -A scripts/e2e/signin.ts <auth binary's folder> <work folder> [pay]. Prints READY <json>; ends on stdin's
+// end. With "pay" (scripts/pay-walk.mjs): a Stripe on this machine too (stripe.ts), its webhook, and the mail it sends kept.
 import { JWT_SECRET, signJwt, startStack } from "./infra.ts";
-const [authDir, dir] = Deno.args;
+import { makeStripe } from "./stripe.ts";
+const [authDir, dir, mode] = Deno.args, PAY = mode === "pay";
 const PROVIDERS = 54390, AUTH = 54391, CONTROL = 54392, APP = 54393;
 const prov = new Deno.Command("node", { args: [new URL("./providers.mjs", import.meta.url).pathname, dir, String(PROVIDERS)], stdout: "null", stderr: "inherit" }).spawn();
 for (let i = 0; ; i++) { if (await fetch(`http://127.0.0.1:${PROVIDERS}/`).then((r) => r.json()).catch(() => null)) break; if (i > 100) throw new Error("providers didn't start"); await new Promise((r) => setTimeout(r, 100)); }
@@ -37,19 +39,37 @@ const service = await signJwt({ role: "service_role" }), anon = await signJwt({ 
 for (const [k, v] of Object.entries({ SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_SERVICE_ROLE_KEY: service, SUPABASE_ANON_KEY: anon, APP_URL: app, ANTHROPIC_API_KEY: "never-called", OPENAI_API_KEY: "never-called",
   AZURE_SPEECH_KEY: "never-called", AZURE_SPEECH_REGION: "eastus" })) Deno.env.set(k, v);
 await sql`update public.app_settings set payments_on = true`;   // as live
+if (PAY) for (const [k, v] of Object.entries({ STRIPE_SECRET_KEY: "sk_test_local", STRIPE_PUBLISHABLE_KEY: "pk_test_local", SITE_ORIGIN: app, APP_ORIGINS: app, RESEND_API_KEY: "re_local", MAIL_FROM: "Placetta <hello@placetta.example>" })) Deno.env.set(k, v);
+const mail: { to: string[]; subject: string; text: string }[] = [];
+const stripe = makeStripe({ gateway: `http://127.0.0.1:${CONTROL}`, deliver: (raw, sig) => realFetch("http://127.0.0.1:54321/functions/v1/stripe-webhook", { method: "POST", headers: { "stripe-signature": sig, "content-type": "application/json" }, body: raw }) });
 // any call to a paid service is counted, never made
 const paidCalls: string[] = [], realFetch = globalThis.fetch;
 globalThis.fetch = ((i: RequestInfo | URL, init?: RequestInit) => {
-  const h = new URL(i instanceof Request ? i.url : String(i)).hostname;
+  const u = new URL(i instanceof Request ? i.url : String(i)), h = u.hostname;
   if (h === "127.0.0.1" || h === "localhost") return realFetch(i, init);
+  if (PAY && h === "api.stripe.com") return Promise.resolve(stripe.api(u, init?.method ?? "GET", String(init?.body ?? ""), new Headers(init?.headers)));
+  if (PAY && h === "api.resend.com") { mail.push(JSON.parse(String(init?.body))); return Promise.resolve(Response.json({ id: "mail" })); }
   paidCalls.push(h); return Promise.resolve(new Response("{}", { status: 503 }));
 }) as typeof fetch;
 const gw = await import("./gateway.ts");
-await gw.loadFunctions(["agent-run", "agent", "browser-step", "tts", "voice", "billing"]);
+await gw.loadFunctions(["agent-run", "agent", "browser-step", "tts", "voice", "billing", ...(PAY ? ["buy", "stripe-webhook"] : [])]);
 gw.startGateway(sql, stack.restPort, `http://127.0.0.1:${AUTH}`);
 // the test's own door: a query (tagged by the test, never by the app), and the paid calls counted
 Deno.serve({ hostname: "127.0.0.1", port: CONTROL, onListen: () => {} }, async (req) => {
-  if (new URL(req.url).pathname === "/paid") return Response.json({ calls: paidCalls, errors: gw.fnErrors });
+  const at = new URL(req.url).pathname, checkout = /^\/stripe\/(cs_test_\w+)$/.exec(at);
+  if (at === "/paid") return Response.json({ calls: paidCalls, errors: gw.fnErrors });
+  // the checkout page a browser is sent to: Pay takes the money and sends the person on, as Stripe's does
+  if (checkout) return req.method === "POST" ? new Response(null, { status: 303, headers: { location: await stripe.pay(checkout[1], String((await req.formData()).get("email") ?? "")) } }) : stripe.page(checkout[1]);
+  if (at === "/mail") return Response.json(mail);
+  if (at === "/stripe") {   // what the test turns or does as Stripe; answers with everything it holds
+    const b = await req.json().catch(() => ({}));
+    Object.assign(stripe.set, b.set ?? {});
+    for (const [k, v] of Object.entries(b.price ?? {})) Object.assign(stripe.prices.get(k)!, v);
+    const to = b.pay ? await stripe.pay(b.pay, b.email) : null;
+    if (b.clears) await stripe.clears(b.clears);
+    if (b.cancel) await stripe.cancel(b.cancel);
+    return Response.json({ to, set: stripe.set, sessions: [...stripe.sessions.values()], subs: [...stripe.subs.values()], asked: stripe.asked });
+  }
   try { return Response.json(await sql.unsafe(await req.text())); } catch (e) { return Response.json({ error: String((e as Error).message) }, { status: 400 }); }
 });
 console.log("READY " + JSON.stringify({ anon, app: APP, control: CONTROL, providers: PROVIDERS }));

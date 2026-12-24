@@ -74,6 +74,8 @@ export function hantPage(html, { zhPath, origin }) {
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   h = h.replace(new RegExp(`(<link rel="canonical" href="|<meta property="og:url" content="|"@id":"|"url":"|"item":"|href=")(${esc(origin)})?${esc(zhPath)}(?=[#"])`, "g"), `$1$2${hPath}`);
   // every other address of a Chinese guide (links, JSON-LD, the citation snippet), absolute or from the root
+  // the pay page is one page in every script: a link from here opens it in Traditional (site/hant.js reads the hash)
+  h = h.replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"');
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
   // the FDA renewal has its own Traditional page (scripts/seo/fda.mjs)
   h = h.replaceAll('href="/zh/fda-renewal"', 'href="/zh-hant/fda-renewal"');

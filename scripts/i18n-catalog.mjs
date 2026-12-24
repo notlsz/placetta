@@ -252,7 +252,7 @@ export function buildCatalog(root = ROOT, { serverToo = false } = {}) {
     all.push(...siteStrings("", readFileSync(f, "utf8")));
   }
   for (const f of readdirSync(join(root, "site"))) {
-    if (!/\.js$/.test(f) || /^(locale|hant|beam|stores-check|whale)\.js$/.test(f)) continue;
+    if (!/\.js$/.test(f) || /^(locale|hant|beam|stores-check|email-check|whale)\.js$/.test(f)) continue;
     try { all.push(...siteStrings(readFileSync(join(root, "site", f), "utf8"), "")); } catch { /* not readable */ }
   }
   // the guides: their builders' words (a guide's sentences are templates there: "{0} needs a health permit")

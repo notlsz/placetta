@@ -38,8 +38,12 @@ export function emailProvider(env: Env, purpose: Purpose = "system"): Provider |
   const order: Provider[] = purpose === "odelia" ? ["postmark", "resend"] : ["resend", "postmark"];
   return order.find((p) => has[p]) ?? null;
 }
-/** Placetta's own notices (team alerts, digests, reminders) need a provider and MAIL_FROM. */
-export const systemMailReady = (env: Env) => !!emailProvider(env, "system") && !!val(env, "MAIL_FROM");
+/** Who Placetta's own notices come from: MAIL_FROM, else the address on the domain every provider here is set up with
+ *  (SETUP.md), so a provider's key is all it takes to turn email on. (It took two settings until 2026-12-24, and in nine
+ *  weeks not one email had gone out: docs/LESSONS.md.) */
+export const mailFrom = (env: Env) => val(env, "MAIL_FROM") || "Placetta <hello@placetta.com>";
+/** Placetta's own notices (receipts, reminders, team alerts, digests) go out once a provider is set up. */
+export const systemMailReady = (env: Env) => !!emailProvider(env, "system");
 
 const lower = (s: string) => String(s ?? "").trim().toLowerCase();
 const addr = (s: string) => lower(/<([^<>\s]+@[^<>\s]+)>/.exec(s)?.[1] ?? s);
@@ -50,6 +54,7 @@ const clean = (s: string) => String(s ?? "").replace(/[\r\n]+/g, " ").trim();
 export async function sendEmail(env: Env, m: Email, o: { f?: typeof fetch; purpose?: Purpose; suppressed?: Suppressed } = {}): Promise<MailResult> {
   const provider = emailProvider(env, o.purpose ?? "system");
   if (!provider) return { ok: false, status: 503, detail: "not_configured" };
+  if (!clean(m.from) && (o.purpose ?? "system") === "system") m = { ...m, from: mailFrom(env) };
   const f = o.f ?? fetch;
   let to = [...new Set(m.to.map(clean).filter((x) => /@/.test(x)))];
   let dropped: string[] = [];

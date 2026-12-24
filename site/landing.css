@@ -2199,6 +2199,8 @@ html[lang^="zh"] .prv b{font-family:var(--serif);letter-spacing:-.02em}
 .print button[aria-pressed="true"]{background:#fff;color:var(--ink)}
 .print button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .prbtn{display:flex;width:100%;margin-top:24px;padding:14px 18px;font-size:15px;line-height:18px;border-radius:10px}
+.prfree{display:block;margin:12px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:14.5px;line-height:20px;color:var(--ink2);text-decoration:underline;text-decoration-color:rgba(15,14,13,.28);text-underline-offset:4px;cursor:pointer}
+.prfree:hover{color:var(--ink);text-decoration-color:currentColor}
 .princ{margin-top:28px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 html[lang^="zh"] .princ{letter-spacing:.2em}
 .prlist{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -4318,6 +4320,13 @@ body:has(.hero.l10) .ctas .starter button{border-radius:14px!important}
 .mn-more{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 .mn-hint{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
 .mn-plan .sp-proj strong{white-space:nowrap}
+/* the plan's first offer is having it done (2026-12-24); the plan by email comes second and looks it */
+.mn-buy{display:grid;gap:10px}
+.mn-buy .mn-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 20px;border-radius:14px;font-size:16.5px;font-weight:600;line-height:22px}
+.mn-buy p,.mn-or{margin:0;font-size:14px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+.mn-buy p{text-align:center;text-wrap:balance}
+.mn-or{margin-top:4px;font-size:15px;color:var(--ink)}
+.mn-or+.mn-f{margin-top:-8px}
 .mn-f{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.16),0 2px 8px -2px rgba(15,27,51,.08);transition:box-shadow .15s}
 .mn-f:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .mn-in{flex:1 1 auto;min-width:0;height:40px;padding:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;line-height:40px;color:var(--ink)}
