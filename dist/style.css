@@ -218,9 +218,9 @@ footer a{display:inline-flex;align-items:center;min-height:44px;margin:0 10px}
 @media(max-width:860px){
   .bar{height:62px}.open{padding-top:62px}
   .desk{display:flex;flex-direction:column;gap:0;align-items:stretch}.left,.right{display:contents}.lamp{order:1}.head{order:2;text-align:center}.try{order:3}.watchbox{order:4}.fields{order:5}.foot{order:6}
-  .open .lamp,.open .sun{width:92px;height:92px}.open .moon{width:80px;height:80px;inset:6px}
+  .open .lamp,.open .sun{width:clamp(66px,11svh,92px);height:clamp(66px,11svh,92px)}.open .moon{width:88%;height:88%;inset:6%}.head h1{font-size:min(9.1vw,58px);line-height:1.05}
   h1{font-size:clamp(39px,11.4vw,58px)}:lang(zh) h1{font-size:clamp(33px,9.2vw,48px)}.sub{margin:14px auto 0}
-  .try{margin-top:4px;width:100%}.try .booth{max-width:300px}.try .cap{font-size:18px;margin-top:-6px}
+  .try{margin-top:4px;width:100%}.try .booth{max-width:clamp(204px,calc((100svh - 420px)*.88),300px)}.try .cap{font-size:18px;margin-top:-6px}
   .types,.keepers,.goods{grid-auto-flow:column;grid-template-columns:none;overflow:auto hidden;overscroll-behavior-x:contain;margin:0 -20px;padding:8px 20px 12px;scrollbar-width:none;max-height:none}.types::-webkit-scrollbar,.keepers::-webkit-scrollbar,.goods::-webkit-scrollbar{display:none}
   .types{grid-template-rows:repeat(2,auto);grid-auto-columns:92px}.keepers{grid-template-rows:repeat(2,56px);grid-auto-columns:56px}.goods{grid-template-rows:repeat(3,50px);grid-auto-columns:50px}
   .how ol{grid-template-columns:1fr;gap:38px}.how li img{width:88px;height:88px;margin-bottom:10px}
