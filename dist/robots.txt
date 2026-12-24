@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /desk
+Disallow: /zh/desk
+Disallow: /hant/desk
+Sitemap: https://fakemustache.placetta.pages.dev/sitemap.xml
