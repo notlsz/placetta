@@ -58,6 +58,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
+- The processor test in CI (2026-12-24): "Processor time of a job" warns and doesn't hold a deploy (`continue-on-error`,
+  .github/workflows/ci.yml), because its first yardstick was wrong on GitHub's machines. Read three of its runs there ("the
+  yardstick ... ms"): when every job ends done on each, take the `continue-on-error` line out, in a push that has other work.
 - The header's size (2026-12-10): it is 27,000 bytes on every page (both wordmarks' paths written out), so it arrives across
   the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
   docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each

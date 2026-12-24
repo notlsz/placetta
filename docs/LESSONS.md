@@ -15213,6 +15213,15 @@ without it (`gloveLate`, file/logic.ts; `specialistLate`, monitor/initiative.ts)
 counted beside Queue wherever a member of the team is in the app (`team_waiting`). A promised day is a business day:
 src/holidays.ts, one list for the app, the functions and the database.
 
+## 2026-12-24: a new check held every deploy, because its yardstick measured the wrong engine
+What was wrong: `test:cpu` gives an instance production's processor time, brought to the speed of the machine it runs on. On
+GitHub's it gave 456 ms where about 850 was right, so every job died on it, and nothing deployed for anyone until it was mended.
+Why: the speed was a loop of patterns and new code timed by the test's own Deno, which GitHub's machine ran 2.4 times as fast
+as this one, while it started the function itself only a fifth faster. And the check had only ever run where it was written.
+Rule: a yardstick is a piece of the thing measured, on the same engine and by the same meter (`RULER`, scripts/e2e/cpu.ts: a
+form drawn, filled and written on Supabase's runtime), taken again before every retry. A check that times something first runs
+where it will live without holding anything (`continue-on-error`), and holds a deploy once its numbers there are known. In CI,
+one instance more than a job should take is a warning; a job that doesn't end is a failure.
 ## 2026-12-24: visas were sold to passports that need none
 What was wrong: /visas showed a place's visa to every passport, with a price and a Pay button, and one small line under it:
 "Whether your passport needs this visa is on the source page." An American going to France saw a Schengen visa and "Pay
@@ -15254,13 +15263,15 @@ Why: each was right at the one width, or the one moment, it was looked at.
 Rule: a film is looked at frame by frame at its start, its end and where it comes round, and read like a page. A large line
 of text is read at every width (npm run test:orphans).
 
-## 2026-12-24: main went red and nothing was slower
-What was wrong: the new check on a job's processor time (npm run test:cpu) failed seven of its eight jobs on CI's machine an
-hour after it passed where it was written, on a product that was faster than the day before. Nothing deployed until it was
-put right.
-Why: it brought production's limit to the machine's speed by timing a small mix of work by the clock on the wall, and the
-number that was compared with had been taken on a busy machine, where waiting counts as work. CI's machine came out 2.3
-times as fast as it is, and an instance on it got 456 ms instead of 880.
-Rule: a speed is taken with the same clock, in the same place and on the same kind of work as what it judges. The yardstick
-(scripts/e2e/yardstick.ts) is a function that never changes, run on Supabase's own runtime and read by the runtime's own
-count, before every job. A limit that only passed on the machine it was set on isn't set yet: it was tried on six of CI's.
+## 2026-12-24: the card that stands still grew by a line (caught before it was live)
+What was wrong: the opening plan holds still on the screen while it is read, and its words had a set room, 152px in English
+and 112 in Chinese. On phones under 360 wide, and with a wider Chinese font than the one here, some of the 17 things Odelia
+says there took a line more: the card grew by 5 to 36px in the middle of the plan, and the end of the scroll came before the
+eighth permit. The test had passed in five sizes, all in this machine's fonts.
+And a throw of snow was tested by counting crumbs: the ball flew over the card's end and never came down on it, and the
+crumbs it drops on its way passed for the burst, on 99 runs in 100.
+Why: both were tried on one machine only. Trying the new browser suites on CI's own machine, from a side branch, showed
+both in four minutes; on main they would have cost an hour each and held every deploy.
+Rule: a box that must not change its size takes it from everything it will hold, measured where it is shown (thFit in
+site/landing.js), never from a number set by eye. A layout is tried in a wider font than ours (scripts/tea-test.mjs). A
+suite that is new to CI runs on CI's machine from a side branch before it goes to main.

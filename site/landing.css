@@ -5206,11 +5206,11 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
 #thApp .tea-id small{font-weight:400;font-size:13.5px;line-height:1.4;color:var(--tsoft)}
 #thApp .tea-t{padding:22px 16px 0}
 #thApp .tea-ask{display:inline-block;max-width:270px;padding:11px 16px;border-radius:20px 20px 20px 6px;background:#fff;font-size:15.5px;line-height:1.4}
-.tea-say{min-height:152px;margin-top:20px}
+.tea-say{min-height:max(152px,var(--say,0px));margin-top:20px}   /* --say: the tallest of what is said here (landing.js, thFit) */
 #thApp .tea-h{font-family:Newsreader,"Newsreader Georgia",Georgia,serif;font-size:34px;line-height:1.06;font-weight:300;letter-spacing:-.02em;text-wrap:balance}
 #thApp .tea-p{margin-top:10px;font-size:16px;line-height:1.45;color:var(--tsoft);white-space:pre-line;text-wrap:pretty}
 :lang(zh) #thApp .tea-h{font-size:29px;line-height:1.28;letter-spacing:0}
-:lang(zh) .tea-say{min-height:112px}
+:lang(zh) .tea-say{min-height:max(112px,var(--say,0px))}
 .tea-scene{position:relative;margin:2px -5% 0}
 .tea-art{display:block;width:100%;height:auto;overflow:visible}
 .tea-art .hill{fill:var(--ground)}
@@ -5256,7 +5256,7 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
 @container tea (min-width:520px){
  #thApp .tea-id{padding:22px 24px 0}#thApp .tea-t{padding:26px 24px 0}
  #thApp .tea-ask{max-width:none;font-size:16px}
- .tea-say{min-height:112px}
+ .tea-say{min-height:max(112px,var(--say,0px))}
  #thApp .tea-h{font-size:42px}
  .tea-path{padding:20px 16px 20px}
  .tea-path i{width:46px;height:15px}

@@ -559,7 +559,7 @@ function renderApp(){
   const path = document.getElementById("thPath"); if (!path) return;   // the sample plan is on the home page
   const i = L(), app = document.getElementById("thApp");
   path.querySelectorAll("button").forEach((b, k) => { const r = PLAN[k]; b.querySelector(".sr").textContent = r.n[i] + (i ? "，" : ", ") + r.a[i] + (i ? "，" : ", "); b.querySelector("small").textContent = wkEnd(r.w); b.title = r.n[i]; });
-  app.dataset.k = ""; paintApp(); renderHow();
+  app.dataset.k = ""; thFit(true); paintApp(); renderHow();
 }
 /* how it works (Oct 18): card 1 shows the sample plan's first rows with their dates and status; card 3 a month of renewals */
 function renderHow(){
@@ -570,6 +570,19 @@ function renderHow(){
     cal.innerHTML = `<p class="hwmo">${t("hw.mo")}</p><div class="hwg">${wd.map(d => `<i>${d}</i>`).join("")}${Array.from({length: 5}, () => "<span></span>").join("")}${Array.from({length: 31}, (_, k) => `<span${mk[k + 1] ? ` class="${mk[k + 1]}"` : ""}>${k + 1}</span>`).join("")}</div>`; }
 }
 const thFill = (k, r) => t(k).replace("{a}", r.a[L()]).replace("{d}", L() ? wkEnd(r.w).replace(/\d+/g, " $& ").trimEnd() : wkEnd(r.w).replace(" ", "\u00a0"));
+/* the words' own room (2026-12-24): the tallest of the 17 things she says here, at this width and in this device's own
+   fonts, kept from the start. With another Chinese font one permit took a line more, and the card that stands still while
+   it is read grew under the reader's eyes. All of them are laid out once, out of sight. */
+let thFor = "";
+function thFit(again){
+  const say = document.getElementById("thSay"); if (!say || !say.clientWidth) return;
+  const i = L(), wide = getComputedStyle(say).width, is = wide + lang; if (is === thFor && !again) return; thFor = is;   // to the fraction: a third of a pixel can make a line
+  const box = document.createElement("div"), n = PLAN.length - 1; box.setAttribute("aria-hidden", "true"); box.style.cssText = `position:absolute;visibility:hidden;pointer-events:none;width:${wide}`;
+  const put = (h, p) => { const d = document.createElement("div"); d.innerHTML = '<p class="tea-h"></p><p class="tea-p"></p>'; d.children[0].textContent = h; d.children[1].textContent = p; box.append(d); };
+  put(t("th.0h"), t("th.0p")); PLAN.forEach((r, k) => { put(r.n[i], k === n ? t("th.8r") : thFill("th.rv", r)); if (k < n) put(r.n[i], thFill("th.ap", r) + "\n" + t("th." + (k + 1))); else put(t("th.8h"), t("th.8p")); });
+  say.append(box); const high = Math.ceil(Math.max(...[...box.children].map(d => d.getBoundingClientRect().height))); box.remove(); say.style.setProperty("--say", high + "px");
+}
+document.fonts?.addEventListener?.("loadingdone", () => thFit(true));
 let thAt = -1;
 function paintApp(){
   const app = document.getElementById("thApp"); if (!app) return;
@@ -603,7 +616,7 @@ const vTime = u => { if (u >= LASTP) return DUR; const k = Math.floor(Math.max(0
 const vPin = document.querySelector("#how .sp-pin"), vStage = vPin && vPin.parentElement;
 let vRun = 0, vTop = 0, vFrom = 0, vHold = 0, vRaf = 0;
 // how far it holds, and where; the card's height is told to the stylesheet, which places it (a phone too short for all of it keeps its foot in view)
-function vMeasure(){ if (!vPin) return; vStage.style.setProperty("--ch", vPin.offsetHeight + "px"); const c = getComputedStyle(vPin); vRun = c.position === "sticky" ? vStage.offsetHeight - vPin.offsetHeight : 0; vTop = parseFloat(c.top) || 0; }
+function vMeasure(){ if (!vPin) return; thFit(); vStage.style.setProperty("--ch", vPin.offsetHeight + "px"); const c = getComputedStyle(vPin); vRun = c.position === "sticky" ? vStage.offsetHeight - vPin.offsetHeight : 0; vTop = parseFloat(c.top) || 0; }
 const vHeld = () => vRun > 120;
 if (vPin) { vMeasure(); if ("ResizeObserver" in window) new ResizeObserver(vMeasure).observe(vPin); addEventListener("resize", vMeasure, {passive: true}); }
 document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.k + 1;
