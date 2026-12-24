@@ -40,5 +40,7 @@ const run = (cv, o) => {
 };
 /** A small screen where somebody's games play themselves, without sound. who() gives {n, f, h}. */
 const demo = (cv, who) => { const S = make(cv); let cur = null, i = 0, off = false, before = 0, key = ""; const mute = { ...FX }, frame = now => { if (off) return; requestAnimationFrame(frame); const dt = min(.05, (now - before) / 1000); before = now; if (document.hidden) return; const p = who(), k = p.f + p.n + (p.h || []).join(); if (k !== key) { key = k; if (cur) cur.star.f = p.f, cur.star.n = p.n; } if (!cur || cur.rt > 1.3) { const l = given(p); cur = begin(S, l[i++ % l.length], { ...p }, { people: [{ ...p }], quiet: true }); } S.fit(); S.begin(); const was = FX.on; if (was) FX.set(false); cur.auto(); cur.tick(dt); if (was) FX.set(true); cur.draw(); if (!cur.res) word(S, cur); S.bits(dt); }; requestAnimationFrame(x => { before = x; frame(x); }); return { stop: () => { off = true; }, skip: () => { cur = null; } }; };
-self.GAME = { run, demo, begin, deal, given, word, plate };
+/** The last moment of a game that went well, as a square picture of size by size. */
+const still = (card, people, me, size) => { const cv = document.createElement("canvas"); for (const k of ["clientWidth", "clientHeight"]) Object.defineProperty(cv, k, { value: 600 }); const S = make(cv); S.fit(); S.d = size / 600; cv.width = cv.height = size; const c = begin(S, card.id, card.p, { me, people, quiet: true }); for (let i = 0; i < 60 * 12 && !(c.res && c.rt > .42); i++) { c.auto(); c.tick(1 / 60); } S.begin(); c.draw(); return cv; };
+self.GAME = { run, demo, begin, deal, given, word, plate, still };
 }
