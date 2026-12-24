@@ -6,14 +6,15 @@
 // places (src/forms/world.ts) and the list of every country (src/geo/allCountries.ts), so the two can never disagree.
 import { eitherScript, simp, simpPlace } from "../zhFold";
 import { seatsSaid } from "./seats";
-import { businessNamesOut, worldPlaces, unaccent } from "../forms/world";
+import { businessNamesOut, placeTypos, worldPlaces, unaccent } from "../forms/world";
 import { BAR_NOT_PLACE, BAR_NO_DRINK, BURGER_WORDS, CANDY_STORES, SANDWICH, CONVENIENCE_STORES, DISH_BAR, EATS, FISH_STORES, GROCERY_STORES, LIQUOR_STORES, MARKET_WORDS, MEAT_STORES, POURS, PRODUCE_STORES, SERVICE_BAR, SOFT_BAR, SPECIALTY_STORES, SWEETS, TORTILLA_STORES, WORLD_CAFES, WORLD_TEAS, segmentOf } from "../forms/registry";
-import { KNOWN_TOWNS, losAngelesSaid } from "../forms/usplace";
+import { KNOWN_TOWNS, losAngelesSaid, ZH_CITY, ZH_STATE } from "../forms/usplace";
 import { SMOKE_WORDS, alcoholMaker, autoShop, careSalon, deviceTrade, factorySite, moneyShop, sectorNeeds } from "../forms/sectors";
 import { tradesOf } from "../forms/trades";
 import { SERVES, servedOut, tradeFirst } from "../forms/served";
 import { firmTwin } from "../forms/twins";
 import { animalBusiness } from "../forms/animals";
+import { ZH_CITIES } from "../geo/zhCities";
 import { anyCountry, cityAlias, cityAliasAt, cityAliasIn, cityWhole, cityZh, countryInOtherWords, countryNamed, countryZhNames, isCountryName, provinceOf, regionOf, regionWritten, regionZh } from "../geo/allCountries";
 
 /** Every US state (and DC) by its two letters and its name. */
@@ -37,17 +38,7 @@ export const CITIES = ["San Antonio, TX", "Fort Worth, TX", "New York, NY", "Flu
   "San Francisco, CA", "San Jose, CA", "Oakland, CA", "Cupertino, CA", "Fremont, CA", "Los Angeles, CA", "Arcadia, CA", "Irvine, CA", "San Gabriel, CA", "San Diego, CA",
   "Las Vegas, NV", "Phoenix, AZ", "Denver, CO", "Minneapolis, MN", "Detroit, MI", "Columbus, OH", "Honolulu, HI"];
 
-/** Cities as Chinese speakers write them: the words, the city and state, and how the plan names it in Chinese. The
- *  words are written in Simplified and read in Traditional too (eitherScript), with Taiwan's names where they differ:
- *  休士頓 is Houston and 聖地牙哥 San Diego. Until 2026-12-10 a city written in Traditional (洛杉磯, 紐約, 舊金山, 西雅圖)
- *  was read as no place, and 26 of the 32 started no account. */
-export const ZH_CITIES: [RegExp, string, string][] = ([[/法拉盛/, "Flushing, NY", "纽约法拉盛"], [/布鲁克林/, "Brooklyn, NY", "纽约布鲁克林"], [/曼哈顿/, "Manhattan, NY", "纽约曼哈顿"], [/皇后区/, "Queens, NY", "纽约皇后区"], [/纽约/, "New York, NY", "纽约"],
-  [/圣何塞|圣荷西/, "San Jose, CA", "加州圣何塞"], [/旧金山|三藩市/, "San Francisco, CA", "旧金山"], [/洛杉矶/, "Los Angeles, CA", "洛杉矶"], [/尔湾/, "Irvine, CA", "加州尔湾"], [/圣地亚哥|圣地牙哥/, "San Diego, CA", "圣地亚哥"], [/阿卡迪亚/, "Arcadia, CA", "加州阿卡迪亚"],
-  [/圣盖博/, "San Gabriel, CA", "加州圣盖博"], [/库比蒂诺/, "Cupertino, CA", "加州库比蒂诺"], [/弗里蒙特|佛利蒙/, "Fremont, CA", "加州弗里蒙特"], [/奥克兰/, "Oakland, CA", "加州奥克兰"], [/休斯顿|休士顿/, "Houston, TX", "休斯顿"], [/达拉斯/, "Dallas, TX", "达拉斯"], [/奥斯汀/, "Austin, TX", "奥斯汀"],
-  [/圣安东尼奥/, "San Antonio, TX", "圣安东尼奥"], [/沃斯堡/, "Fort Worth, TX", "沃斯堡"], [/西雅图/, "Seattle, WA", "西雅图"], [/波士顿/, "Boston, MA", "波士顿"], [/芝加哥/, "Chicago, IL", "芝加哥"], [/凤凰城/, "Phoenix, AZ", "凤凰城"], [/拉斯维加斯/, "Las Vegas, NV", "拉斯维加斯"],
-  [/费城/, "Philadelphia, PA", "费城"], [/亚特兰大/, "Atlanta, GA", "亚特兰大"], [/迈阿密/, "Miami, FL", "迈阿密"], [/波特兰/, "Portland, OR", "波特兰"], [/丹佛/, "Denver, CO", "丹佛"],
-  // the places abroad (ABROAD, below), last: a US city named in the same line wins
-  [/香港|九龙|九龍/, "Hong Kong, Hong Kong SAR", "香港"], [/澳门|澳門/, "Macau, Macau SAR", "澳门"], [/深圳/, "Shenzhen, China", "深圳"], [/上海/, "Shanghai, China", "上海"]] as [RegExp, string, string][]).map(([re, en, zh]): [RegExp, string, string] => [eitherScript(re), en, zh]);
+export { ZH_CITIES } from "../geo/zhCities";
 
 /** Places outside the United States that sign-up reads on their own, with no state: the four the nightly walk holds
  *  an account in (docs/FLOW-RUNS.md). Until 2026-12-03 a place had to end in a US state, so "Hong Kong" and "上海" were
@@ -92,7 +83,28 @@ const usTail = (v: string, a: (typeof ABROAD)[number]) => {
 // what may stand beside the name in a place: a district before it, its region after it, never a sentence
 const ZH_BESIDE = /^(?:中国|中國|广东省?|廣東省?|特别行政区|特別行政區|市|在|[\s,，.·]|香港|九龙|九龍|澳门|澳門|氹仔|路环|路環|南山区?|福田区?|罗湖区?|宝安区?|龙岗区?|前海|浦东(?:新区)?|静安区?|黄浦区?|徐汇区?|闵行区?|长宁区?)*$/;
 /** A place in Chinese, as the plan names it: 纽约法拉盛, 香港, 武汉, 冰岛. undefined when it has no Chinese name here. */
-export const zhPlace = (place: string): string | undefined => ZH_CITIES.find(([, en]) => en === place)?.[2] ?? (/,\s*[A-Z]{2}$/.test(place) ? undefined : farPlace(place)?.name);
+export const zhPlace = (place: string): string | undefined => ZH_CITIES.find(([, en]) => en === place)?.[2]
+  ?? (/,\s*[A-Z]{2}$/.test(place) ? Object.entries(ZH_CITY).find(([, en]) => en === place)?.[0] : farPlace(place)?.name);
+/** What may follow a city's name in Chinese and still be the city: 纽约州, 纽约市, 费尔法克斯县, 洛杉矶市中心. Not the 市 that starts
+ *  a word of its own (纽约市场推广公司 is a marketing firm). Until 2026-12-24 在纽约市开奶茶店 named the account 市奶茶店. */
+const ZH_TAIL = "(?:州|市中心|市区|市區|市(?![场場集政民值内內容])|郡|县|縣)?";
+const ZH_TOWNS = Object.entries(ZH_CITY).sort((a, b) => b[0].length - a[0].length);
+/** A US town named in Chinese that ZH_CITIES doesn't list (泽西市, 爱迪生, 李堡, 坦帕), read by the plan's own names for its
+ *  towns, the longest first. Not where the line puts it in another state (德州阿灵顿 is in Texas, the list's Arlington in
+ *  Virginia), and 新泽西市场 holds no 泽西市. Until 2026-12-24 a line naming 30 of the 55 US cities the website offers read
+ *  no place in Chinese: 在泽西市开奶茶店 started no account. */
+function zhTown(t: string): { place: string; said: string; name: string } | null {
+  const s = simp(t);   // simp keeps each character's place, so what it read is cut from the line as typed
+  for (const [zh, en] of ZH_TOWNS) {
+    const at = s.indexOf(zh);
+    if (at < 0 || (zh === "泽西市" && (s[at - 1] === "新" || s[at + 3] === "场"))) continue;
+    const before = s.slice(0, at).replace(/州$/, ""), named = Object.keys(ZH_STATE).filter(n => before.endsWith(n.replace(/州$/, ""))).sort((a, b) => b.length - a.length)[0];
+    if (named && ZH_STATE[named] !== en.slice(-2)) continue;
+    const tail = new RegExp(`^${ZH_TAIL}`).exec(s.slice(at + zh.length))?.[0] ?? "";
+    return { place: en, said: t.slice(at, at + zh.length + tail.length), name: zh };
+  }
+  return null;
+}
 /** A place as it is shown: "Hong Kong SAR", not "Hong Kong, Hong Kong SAR" (a city that is its own region is said once). */
 export const placeLabel = (place: string) => { const m = /^(.+?),\s*(.+)$/.exec(place); return m && m[2].startsWith(m[1]) ? m[2] : place; };
 /** A place, as typed in the place box or named after "in": "Hong Kong", "Kowloon, Hong Kong", "Shenzhen, Guangdong",
@@ -468,6 +480,7 @@ export function readLine(line: string): { place: string; sell: string; open: boo
   }
   // a place abroad, last: "Shanghai noodle shop in Dayton, OH" and "港式茶餐厅，纽约法拉盛" are in the United States
   let said: string | undefined, placeZh: string | undefined;
+  if (!place && !far0) { const town = zhTown(t); if (town) { place = town.place; said = town.said; placeZh = town.name; } }
   if (!place) { const far = far0 ?? farIn(t); if (far) { place = `${far.city}, ${far.state}`; said = far.said; placeZh = far.name; } }
   // a food chip only for a place the plan reads as food (segmentOf): "restaurant consulting", "nail bar", "coffee table
   // store" and "pizza delivery app developer" name a food word in another trade (until Dec 9 some got the Restaurant chip)
@@ -571,7 +584,7 @@ const NOT_A_BUSINESS = /\b(?:(?:upcoming|local|free|fun|weekend|current|future|p
 /** The same in Chinese, after the name in simplified characters (with the traditional ones the fold leaves): a 公司, a
  *  集团, a 中心 (with what it is before it, and not 市中心), a 机构, a 旅行社, a 健身房, a 画廊, a 驾校, a 补习班, a 餐车,
  *  a 酒庄, a 农场, a 停车场, a 加油站, a 中介, a 代理 (with what it sells before it), a 民宿. */
-const ZH_MORE_BUSINESS = /(?:公司|集[团團]|[^市城镇\s]中心|机[构構]|旅行社|旅社|合作社|(?:健身|药|琴|舞蹈|茶)房|(?:中央|共享|商业|商業)厨房|[画发]廊|(?:[驾駕]|学|技|网)校|(?:补习|培[训訓]|[辅輔]导|[兴興]趣|托管|课后)班|快?餐车|(?:咖啡|冰淇淋|小吃|美食)车|(?:酒|[农農]|山|饭)[庄莊]|(?:停车|[农農]|牧|球|游乐|射击|养殖|屠宰|菜市|农贸市|鱼市)场|(?:加油|充电|洗车|维修|服务)站|卡拉ok|ktv|中介|\S代理商?|民宿|客[栈棧])$/i;
+const ZH_MORE_BUSINESS = /(?:公司|集[团團]|[^市城镇\s]中心|机[构構]|旅行社|旅社|合作社|(?:健身|药|琴|舞蹈|茶)房|(?:中央|共享|商业|商業)厨房|[画发]廊|(?:[驾駕]|学|技|网)校|(?:补习|培[训訓]|[辅輔]导|[兴興]趣|托管|课后)班|快?餐车|(?:咖啡|冰淇淋|小吃|美食)车|(?:酒|[农農]|山|饭)[庄莊]|(?:停车|[农農]|牧|球|游乐|射击|养殖|屠宰|菜市|农贸市|鱼市)场|(?:加油|充电|洗车|维修|服务)站|卡拉ok|ktv|中介|\S代理商?|民宿|客[栈棧]|[^\s的册冊]品牌)$/i;
 /** Someone looking for a business, not opening one: "Looking for a coffee shop in Houston, TX", "Find me a plumber in
  *  Houston, TX", "Car repair near me", "I work at a law firm in Houston, TX" (until 2026-12-10 the first started an
  *  account named "Looking for a coffee shop"). */
@@ -681,7 +694,7 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
     // the city the line is in, not one a cuisine is named for: 上海 leaves "上海菜馆，纽约法拉盛" only when the shop is in Shanghai
     const zh = ZH_CITIES.find(([re, en]) => re.test(what) && (!ABROAD_PLACES.has(en) || (!!place && en === `${place.city}, ${place.state}`)));
     // with 州 after it where the city's name is its state's too: 纽约州纽约 (until 2026-12-10 the business was named 州 奶茶店)
-    if (zh) what = what.replace(new RegExp(`(?:${zh[0].source})州?`, "g"), " ");
+    if (zh) what = what.replace(new RegExp(`(?:${zh[0].source})${ZH_TAIL}`, "g"), " ");
     // without the word for opening it, as the line said it: 开了一家, 開咗間, 经营, 新开, 开设 (until 2026-12-10 the account
     // was named 杭州了一家奶茶店, 纽约经营酒吧 or 台北設一間奶茶店)
     what = what.replace(ZH_REGION, " ").replace(/^[\s,，、]+/, "").replace(ZH_LEAD, "").replace(/^\s+/, "").replace(new RegExp(`^(?!${ZH_OPEN_WORD})${ZH_OPEN}`), "").replace(/^的/, "")
@@ -746,6 +759,13 @@ function businessOf(t: string, lang: "en" | "zh", place: { city: string; state: 
  * 火锅店" all read; "hello", "is this the permit place" and "What's the weather in Flushing, NY?" don't. Deterministic.
  */
 export function readStart(text: string): StartLine | null {
+  return readStartAs(text) ?? (fixed(text) ? readStartAs(fixed(text)!) : null);
+}
+/** A line read again with a slip of the finger in its place read as the name meant (placeTypos, src/forms/world.ts):
+ *  "Bakery in Brookyln" is in Brooklyn and "Tea shop in Kowlon" in Hong Kong. Until 2026-12-14 the line was read only
+ *  as typed and the first screen asked "Which city?". Only when the line as typed names no place. */
+const fixed = (text: string): string | undefined => { const t = tidy(text) ?? "", f = t ? placeTypos(t).text : t; return f !== t ? f : undefined; };
+function readStartAs(text: string): StartLine | null {
   const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return null;
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
@@ -761,6 +781,10 @@ export function readStart(text: string): StartLine | null {
 /** Half a line: the business ("I want to open a milk tea shop") or the place ("Flushing", "Springfield, IL"), for an
  *  answer to Odelia's one question that names only what was missing. Empty when it names neither. */
 export function readPart(text: string): { what?: string; where?: string } {
+  const r = readPartAs(text), f = r.where ? undefined : fixed(text);
+  return f ? { ...readPartAs(f), ...(r.what ? { what: r.what } : {}) } : r;
+}
+function readPartAs(text: string): { what?: string; where?: string } {
   const t = losAngelesSaid(tidy(text) ?? "");
   if (!t) return {};
   const lang: "en" | "zh" = CJK.test(t) ? "zh" : "en";
@@ -772,4 +796,34 @@ export function readPart(text: string): { what?: string; where?: string } {
   const place = whole && (!read || !wraps(whole, `${read.city}, ${read.state}`)) ? whole : read ?? whole;
   const what = businessOf(t, lang, place, r.sell, r.said);
   return { ...(what ? { what } : {}), ...(place ? { where: `${place.city}, ${place.state}` } : {}) };
+}
+
+/** What it is, in their own words, or "" when the line only says where: "Los Angeles, CA" and "洛杉矶" name a city and no
+ *  business. (Until 2026-12-24 a city alone was given a plan of eight licenses, for a business called Los Angeles.) */
+export function whatSaid(line: string): string {
+  const own = ownWords(line), plain = simp(own).toLowerCase();
+  if (!own || readLine(line).sell || BUSINESS.test(plain) || OTHER_BUSINESS.test(unaccent(plain))) return own;
+  if (cityWhole(own)) return "";
+  let left = plain;
+  for (const x of [line, own]) {
+    const far = farPlace(x), read = placeRead(x), p = far ?? (read ? parsePlace(read) : null);
+    if (!p) continue;
+    const place = `${p.city}, ${p.state}`;
+    for (const w of [place, p.city, STATES.find(([c]) => c === p.state)?.[1] ?? p.state, p.state, zhPlace(place), far?.name, far?.said]) if (w) left = left.split(simp(w).toLowerCase()).join(" ");
+    for (const [re, en] of ZH_CITIES) if (en === place) left = left.replace(new RegExp(re.source, "gi"), " ");
+  }
+  if (left === plain) return own;
+  left = left.replace(/united states|\busa?\b|美国|\b(city|state|the|in|at|of)\b|[在州市省,.，。]/g, " ").trim();
+  return /[a-z0-9㐀-鿿]{2}/.test(left) && !isCountryName(left) ? own : "";
+}
+
+/** Where the website says it is, as the plan reads a place. An address ("150 N First St, San Jose, CA") and a city named
+ *  alone ("San Jose") are read the way the one line reads them, and a neighborhood ("Midtown") falls back to the city
+ *  the page was about. Until 2026-12-24 only "San Jose, CA" was read, the website handed over "San Jose", and everyone who
+ *  asked for a plan in 53 US cities met a password form where the plan should have been. */
+export function placeRead(place: string, near = ""): string {
+  // "Midtown, New York" on New York City's page is in the city, not a town called Midtown in the state of the same name
+  const by = parsePlace(near), last = place.split(",").pop()!.trim().toLowerCase();
+  if (by && last && last === by.city.toLowerCase()) return near;
+  return [place, place && readLine(`shop at ${place}`).place, near].find(x => !!x && !!parsePlace(x)) ?? "";
 }

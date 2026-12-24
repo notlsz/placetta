@@ -17,12 +17,12 @@ import { PROOF } from "../src/forms/proof";
 import { SAMPLE_WS } from "../src/sample";
 import { APPEALS, appealSay, namesBody } from "../src/appeals";
 import { denialAppeal, scheduleAppeals } from "../src/finish";
-import { approvalRoute, planSplit, planSplitLine, routeOf } from "../src/approvalRoute";
+import { approvalRoute, planSplit, planSplitLine, routeOf, takesSaid } from "../src/approvalRoute";
 import ROUTES from "../src/forms/filingRoutes.json";
 import { channelsFrom } from "../src/channelsRule";
 import { ONLINE_FILING } from "../src/onlineFilingWords";
 import { B } from "../src/bi";
-import { startsBy, taskKind } from "../src/whiteGlove";
+import { byHand, startsBy, taskKind } from "../src/whiteGlove";
 
 type Ok = (cond: unknown, m: string, detail?: unknown) => void;
 type Eq = (a: unknown, b: unknown, m: string) => void;
@@ -192,6 +192,10 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
   }
   eq(planSplit([app("gb-incorporate"), app("gb-vat"), app("gb-paye")]), { sends: 0, staff: 0, yours: 3, unsure: 0 }, "the plan card counts all three as the person's");
 
+  // the agency's time on its own line: a length of time after "Usually takes", the agency's own sentence as it is
+  eq([["About 3 weeks", "约 3 周"], ["5 days", "5 天"], ["Up to 30 days", "最长 30 天"], ["Often issued the same day.", "通常当天签发。"], ["The Department doesn't publish a processing time.", "该部门未公布处理时间。"], ["Usually within 10 days", "通常 10 天内"]].map(([en, zh]) => takesSaid(B(en, zh))),
+    [B("Usually takes about 3 weeks", "通常需要约 3 周"), B("Usually takes 5 days", "通常需要 5 天"), B("Usually takes up to 30 days", "通常需要最长 30 天"), B("Often issued the same day.", "通常当天签发。"), B("The Department doesn't publish a processing time.", "该部门未公布处理时间。"), B("Usually within 10 days", "通常 10 天内")], "an agency's time reads as a sentence");
+
   console.log("\n# White glove: the queue shows when a specialist starts, marked from 40 minutes before");
   {
     const t = { kind: "handoff", detail: { white_glove: true, due_at: "2026-12-07T23:00:00Z" } };
@@ -203,6 +207,11 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
     ok(due.soon && due.text.en === "start now" && due.text.zh === "立即开始" && !/late/i.test(due.text.en), "at the time: start now, never a count of lateness", due);
     eq(startsBy({ detail: { white_glove: true } }), null, "no due time, no claim of one");
     eq(startsBy({ detail: { due_at: "2026-12-07T23:00:00Z" } }), null, "only a white-glove task shows it");
+    // who has it, on the owner's card: until 2026-12-24 a specialist's filing read "With Placetta for a check, sent by you"
+    const who = (...kinds: string[]) => byHand({ channel: "team", agent_log: kinds.map(kind => ({ kind })) });
+    ok(who("check", "white_glove") && who("handoff", "white_glove") && who("needs_you", "take_over") && who("as_agent"), "a specialist files it, sends it as the business's agent, or took it over");
+    ok(!who("white_glove", "needs_you") && !who("needs_you", "you_sent") && !who("wet_signature") && !who("handoff") && !who(), "the owner's to send, or sent by them, isn't");
+    ok(!byHand({ channel: "portal", agent_log: [{ kind: "white_glove" }] }) && !byHand({ agent_log: null }), "a filing on the agency's site is Odelia's");
   }
 
   console.log("\n# Gap: channels that aren't set up show nothing to press");
@@ -217,6 +226,8 @@ export function reviewFixTests(ok: Ok, eq: Eq) {
   }
   ok(/asleep/i.test(ONLINE_FILING.asleep.short.en) && /wakes on demand/i.test(ONLINE_FILING.asleep.short.en) && /休眠/.test(ONLINE_FILING.asleep.short.zh) && /唤醒/.test(ONLINE_FILING.asleep.short.zh), "asleep says it sleeps and wakes on demand", ONLINE_FILING.asleep.short);
   ok(ONLINE_FILING.asleep.live && ONLINE_FILING.live.live && !ONLINE_FILING.down.live, "asleep still files online: no paused banner");
+  // when online filing isn't live our team files it, as the file function does (weSaidWeFile): never the owner's to send
+  for (const [k, v] of Object.entries(ONLINE_FILING)) if (k !== "live") ok(/Placetta (team|specialist)/.test(v.long.en) && /快哉(团队|专员)/.test(v.long.zh) && !/you to send|yourself/.test(v.long.en) && !/您自行/.test(v.long.zh), `${k}: our team files it`, v.long);
   ok(/another way/.test(ONLINE_FILING.asleep.long.en) && /其他方式/.test(ONLINE_FILING.asleep.long.zh), "asleep says what happens if it doesn't wake", ONLINE_FILING.asleep.long);
 }
 const inDaysFrom = (iso: string, n: number) => new Date(Date.parse(iso + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);

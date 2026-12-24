@@ -17,9 +17,36 @@ Server-only modules hold Odelia's instructions, her tool definitions, the filing
 - `src/filingPlaybooks/`, `src/sellerTemplates.ts`, `src/openingScript.ts`, `src/server/`, `src/localAgent.ts`
 - everything in `supabase/functions/` except the shared parsers listed in `vite.config.ts`
 
+One exception in `supabase/functions/`: `_shared/web/link.ts` (a link that opens a page at a sentence), which the plan's
+"Read it on" uses. It is on the list in `vite.config.ts`; nothing else under `_shared/web/` is.
+
 They are bundled into the server (`npm run build:agent` → `agent-run`, the monitor, the MCP server). The app may import
 **types** from them (`import type`), never values. What the app needs at runtime lives in browser-safe modules such as
 `src/agentCore.ts` (the model loop over Placetta's server, reading one upload).
+
+## Outside hosts the app reaches
+
+The app's Content-Security-Policy (`vercel.json`, the `/app/(.*)` headers) names every host it may reach. Added
+2026-12-19 for the city photos on the Stores map (`src/cityPhoto.ts`): `connect-src https://en.wikipedia.org` (two
+read-only queries for a city's lead picture and its license, made only when that city's card opens, carrying the
+city's name and nothing of the business or the person) and `img-src https://thumb.wikimedia.org
+https://upload.wikimedia.org` (the picture itself). `npm run test:map` checks both are there. Anything new goes the same
+way: the narrowest host, a line here, and a check.
+
+## What Odelia's server reaches
+
+`browse` and `research` open public pages chosen by a model or a person, so an address is never trusted: only https and
+http on a web port, looked up before the request and again on each redirect, refused when it is private
+(`_shared/public_host.ts`), a size limit, and no cookie or header of anyone's. No customer's name, file or answer is in a
+request `research` makes: it has no workspace at all. How she behaves on a page is in [ODELIA-WEB.md](ODELIA-WEB.md).
+
+`street` finds photographs of the street a store is on, once per address (`supabase/functions/street`). It asks three
+hosts and no others: `geocoding.geo.census.gov` for an American address, `nominatim.openstreetmap.org` for the rest (at
+most one question a second), and `commons.wikimedia.org` for pictures taken near that point. The first two are sent the
+address alone, the third only the point: not whose it is, not the store's name, not who opened the page. What is kept is
+where each picture is and who took it, under the address's fingerprint. The page then loads the pictures themselves from
+`thumb.wikimedia.org` or `upload.wikimedia.org`, and the block from the air from `imagery.nationalmap.gov` (U.S. Geological
+Survey), which the CSP's `img-src` allows; `npm run test:road` checks that `src/road` asks for nothing else.
 
 ## The guards
 
@@ -53,7 +80,10 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
    cdn.plaid.com only, as Plaid requires) and Odelia's live browser (`frame-src` in
    `vercel.json`: Steel's and Browserbase's viewers, the worker's own view). The worker's view may be framed by
    Placetta's origins and nobody else (`frame-ancestors`, `worker/filer/src/live.ts` `ancestorsOf`;
-   `worker/filer/test/embed.test.ts`).
+   `worker/filer/test/embed.test.ts`). The public site runs one outside script for payment: Stripe.js, loaded from
+   js.stripe.com only when /visas shows its wallet buttons (script-src js.stripe.com, frame-src js.stripe.com and
+   hooks.stripe.com, connect-src api.stripe.com, Permissions-Policy `payment` for js.stripe.com; docs/VISAS.md). Its
+   publishable key comes from the visa function's answer; the secret key never leaves the function.
 10. A bank's access token from Plaid lives in the vault (`bank_links.secret_id`), never in a column or the browser;
    `bank_links` has no client policies, and Finances reads it through the integrations function, owners only. Only an
    account's name, last four digits, balances and transactions are kept or shown (`integrations/plaid_test.ts`).
@@ -62,6 +92,13 @@ They are bundled into the server (`npm run build:agent` → `agent-run`, the mon
     business's words are sent only to the ear that's switched on, and only when `AI_ZDR_PROVIDERS` allows it (`wispr`,
     `groq`) while zero retention is required. When Odelia shows someone a place in the app (show_in_app), she opens it
     and points; a password, a code or a card is never typed for them, and sign out, delete and turn off are never pressed.
+
+12. A connected account is read with nobody signed in only through the integrations function's monitor-key actions, and
+    only an account an owner of the workspace connected and still owns (`integrations/access.ts` mayReadUnattended): the
+    weekly team read (`team_read`), and a paper an agency asks for looked for by name in the owner's Google Drive or
+    Dropbox (`drive_find`, `drive_take`, from `_shared/carry_run.ts` fromDrive). What is read goes only into the
+    workspace's own Documents, with a line in the audit log saying where it came from; nothing found there is sent on
+    its own (an answer from a drive file is always `check`: a draft for the owner's tap).
 
 ## Employees' documents (visa cases)
 

@@ -10,6 +10,9 @@
 //   charge.refunded                       a license charge let go, a pack's credit taken back
 //   checkout.session.async_payment_succeeded / _failed
 //                                         a delayed method (a bank debit) cleared: fulfilled now; or failed: nothing
+//   checkout.session.expired              someone opened Stripe's page and didn't pay: counted, nothing else
+//   a store plan paid on /start before an account (metadata kind "store_start", ../buy): kept as an order until its buyer opens
+//                                         their workspace; its subscription's own events wait for that
 // With single-use cards on (STRIPE_ISSUING_ON=1, _shared/issuing.ts), and only then:
 //   issuing_authorization.request         the real-time endpoint (set in Stripe's Issuing settings to this function):
 //                                         approve only the card made for one authorized fee, within its limit, at an
@@ -20,7 +23,7 @@
 //                                         the card closed, anything that doesn't match to the Placetta team)
 import { applyCheckoutSession, applyInvoice, applyRefund, applySubscription, type Db, type Obj } from "../_shared/stripe_apply.ts";
 import { approveAuthorization, issuingOn, STRIPE_VERSION, type CardPurchase } from "../_shared/issuing.ts";
-import { verified } from "./logic.ts";
+import { isOurs, verified } from "./logic.ts";
 
 export type Deps = {
   db: Db & {
@@ -30,6 +33,16 @@ export type Deps = {
   };
   env: (k: string) => string | undefined;
   secret: () => Promise<string | undefined>;
+  /** a paid visa order (kind "visa"): recorded, with the team's task and the two emails (../visa/record.ts) */
+  visaPaid?: (o: Obj) => Promise<void>;
+  /** a paid one-click service (kind "service"): the same, for src/services/sell.ts (../service/record.ts) */
+  servicePaid?: (o: Obj) => Promise<void>;
+  /** a store plan paid on /start before there is an account (kind "store_start"): kept once for its buyer to open (../buy/record.ts) */
+  startPaid?: (o: Obj) => Promise<void>;
+  /** Any paid checkout, for the website's event log (site_events): never holds up or fails the payment's own work. */
+  sold?: (o: Obj, type: string) => Promise<void>;
+  /** A checkout nobody paid before it ran out, for the same log. */
+  left?: (o: Obj) => Promise<void>;
   /** a PaymentIntent's metadata (a refund names its PaymentIntent, not the Checkout that made it) */
   paymentIntentMeta: (id: string) => Promise<Obj | null>;
   /** Single-use cards: the purchase a card was made for (with whether its grant is still live), and marking it paid. */
@@ -54,7 +67,7 @@ export async function sign(raw: string, secret: string, t: number): Promise<stri
 }
 export { verified };
 
-export const HANDLED = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed",
+export const HANDLED = new Set(["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired",
   "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded",
   "issuing_authorization.created", "issuing_transaction.created"]);
 
@@ -91,10 +104,23 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
   const createdAt = new Date((Number(event.created) || nowS) * 1000).toISOString();
   try {
     const o = event.data.object;
-    if (event.type === "checkout.session.async_payment_failed") {
+    if (d.sold && isOurs(o) && (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") && o.payment_status === "paid")
+      await d.sold(o, event.type).catch((e) => console.error("stripe-webhook: sold", (e as Error).message));
+    if (event.type === "checkout.session.expired") {
+      if (isOurs(o)) await d.left?.(o).catch((e) => console.error("stripe-webhook: left", (e as Error).message));
+    } else if (event.type === "checkout.session.async_payment_failed") {
       // a delayed payment (a bank debit) that never cleared: nothing is fulfilled, and the owner can pay again
       const ws = o.metadata?.workspace_id;
       if (typeof ws === "string" && ws) await d.db.insert("audit_log", { workspace_id: ws, actor: "you", actor_id: null, action: { en: "A payment didn't go through", zh: "一笔付款未成功" }, object: { en: String(o.metadata?.ref ?? o.id ?? ""), zh: String(o.metadata?.ref ?? o.id ?? "") } });
+    } else if (event.type.startsWith("checkout.session.") && o.metadata?.kind === "visa") {
+      // a traveler's visa order: no workspace; recorded only once Stripe calls it paid (visaFromSession checks)
+      if (d.visaPaid) await d.visaPaid(o);
+    } else if (event.type.startsWith("checkout.session.") && o.metadata?.kind === "service") {
+      // a one-click service: no workspace either; recorded only once Stripe calls it paid, at its price
+      if (d.servicePaid) await d.servicePaid(o);
+    } else if (event.type.startsWith("checkout.session.") && o.metadata?.kind === "store_start") {
+      // paid before there is a workspace: kept once Stripe calls it paid (startFromSession checks), opened by its buyer
+      if (d.startPaid) await d.startPaid(o);
     } else if (event.type.startsWith("checkout.session.")) await applyCheckoutSession(d.db, o, event.type);
     else if (event.type.startsWith("customer.subscription.")) await applySubscription(d.db, o, event.type, createdAt, d.env);
     else if (event.type.startsWith("invoice.")) await applyInvoice(d.db, o, event.type, createdAt);

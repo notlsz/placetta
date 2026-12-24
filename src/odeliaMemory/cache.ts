@@ -35,12 +35,18 @@ export type Layout = {
   prefix: string;
 };
 
-/** FNV-1a 64-bit as hex: a fingerprint of the prefix, the same in the browser, Node and Deno. */
+/** FNV-1a 64-bit as hex: a fingerprint of the prefix, the same in the browser, Node and Deno. In four 16-bit parts, so it
+ *  is plain arithmetic: with BigInt, a 200,000-letter prompt cost a tenth of the processor time a run on the server has
+ *  (docs/LESSONS.md, 2026-12-24). The prime is 2^40 + 435, so each step is the number times 435, plus itself 40 bits up. */
 export function fingerprint(s: string): string {
-  let h = 0xcbf29ce484222325n;
   const bytes = new TextEncoder().encode(s);
-  for (const b of bytes) { h ^= BigInt(b); h = (h * 0x100000001b3n) & 0xffffffffffffffffn; }
-  return h.toString(16).padStart(16, "0");
+  let a = 0x2325, b = 0x8422, c = 0x9ce4, d = 0xcbf2;   // 0xcbf29ce484222325, lowest part first
+  for (let i = 0; i < bytes.length; i++) {
+    a ^= bytes[i];
+    const w = a * 435, x = b * 435 + (w >>> 16), y = c * 435 + (a << 8) + (x >>> 16), z = d * 435 + (b << 8) + (y >>> 16);
+    a = w & 0xffff; b = x & 0xffff; c = y & 0xffff; d = z & 0xffff;
+  }
+  return [d, c, b, a].map(n => n.toString(16).padStart(4, "0")).join("");
 }
 
 /** Split rules() into what's the same every run (the rules, the skills) and what isn't (today's date, the workspace). */

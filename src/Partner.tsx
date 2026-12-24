@@ -19,8 +19,8 @@ import "./ode.css";
    approves them, and they share a link or a code, or put Placetta's plan box on their own site. Businesses that come
    through them say, once, whether the partner may see their progress: business name, stage, permits approved out of
    the total, opening date, and each store's licensing status and what's due. Nothing else, and they can stop any time.
-   A franchisor or landlord sees every location in one view. Commission is a stored ledger (15% of the plan and 10% of
-   license fees for the first year by default); payouts are made by hand.
+   A franchisor or landlord sees every location in one view. Commission is a stored ledger (20% of the plan and 20% of
+   license fees for three years by default); payouts are made by hand.
    The page works inside the app (a nav entry) and on its own, for a partner with no workspace. */
 
 export const KIND: Record<pa.PartnerKind, Bi> = {
@@ -30,7 +30,7 @@ export const KIND: Record<pa.PartnerKind, Bi> = {
   chamber: B("Chamber of commerce", "商会"), consultancy: B("Market-entry consultancy", "出海咨询公司"),
   investor: B("Investor", "投资人"), other: B("Other", "其他"),
 };
-const termsOf = (me: pa.PartnerMe): pa.PartnerTerms => me.terms ?? { ...pa.DEFAULT_TERMS, plan_pct: me.share_pct ?? pa.DEFAULT_TERMS.plan_pct, months: me.share_months || 12 };
+const termsOf = (me: pa.PartnerMe): pa.PartnerTerms => me.terms ?? { ...pa.DEFAULT_TERMS, plan_pct: me.share_pct ?? pa.DEFAULT_TERMS.plan_pct, months: me.share_months || 36 };
 const KINDS = Object.keys(KIND) as pa.PartnerKind[];
 const BASE = api.LEGAL_BASE.replace(/\/+$/, "");
 const usd = (n: number) => "$" + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -40,8 +40,8 @@ const copy = (t: string) => { void navigator.clipboard?.writeText(t).catch(() =>
 
 const SAMPLE: { me: pa.PartnerMe; dash: pa.PartnerDashboard; refs: pa.ReferralLine[]; keys: pa.ApiKeyRow[] } = (() => {
   const me: pa.PartnerMe = { id: "sample", org_name: "Bay Bridge Realty", kind: "broker", contact_name: "Ann Lee", website: "https://baybridge.example", status: "approved",
-    code: "BAYB2345", share_pct: 10, share_months: 12, created_at: "2026-08-02T16:00:00Z", approved_at: "2026-08-04T17:30:00Z",
-    terms: { plan_pct: 10, fee_pct: 10, months: 12, plan_default: false, fee_default: true } };
+    code: "BAYB2345", share_pct: null, share_months: 36, created_at: "2026-08-02T16:00:00Z", approved_at: "2026-08-04T17:30:00Z",
+    terms: { plan_pct: 20, fee_pct: 20, months: 36, plan_default: true, fee_default: true } };
   const store = (id: string, en: string, zh: string, o: Partial<pa.ReferralStore>): pa.ReferralStore =>
     ({ id, name: { en, zh }, stage: "opening", status: "current", licensed: false, current: 0, due_30: 0, overdue: 0, pending: 0, next: null, ...o });
   return {
@@ -95,8 +95,8 @@ function Apply({ lang, me, onDone }: { lang: Lang; me: pa.PartnerMe | null; onDo
         <div className="pt-act"><button type="submit" className="sbtn ink" disabled={busy}>{busy ? "…" : L(B("Send for review", "提交审核"))}</button></div>
       </form>
       {err && <p className="pt-warn" role="alert">{err}</p>}
-      <p className="note">{L(B("The Placetta team reviews every partner by hand. The standard commission is 15% of what each business you refer pays for its plan and 10% of its license fees, for its first 12 months. It's recorded here as it's earned and paid by bank transfer after each month closes, on terms agreed with you in writing first.",
-        "快哉团队会人工审核每一位合作伙伴。标准佣金为您推荐的每家商家前 12 个月方案费用的 15% 和执照服务费的 10%。佣金在此按发生记录，每月结束后通过银行转账支付，具体条款会先与您书面确认。"))}</p>
+      <p className="note">{L(B("The Placetta team reviews every partner by hand. The standard commission is 20% of what each business you refer pays for its plan and its license fees, for its first 36 months. It's recorded here as it's earned and paid by bank transfer after each month closes, on terms agreed with you in writing first.",
+        "快哉团队会人工审核每一位合作伙伴。标准佣金为您推荐的每家商家前 36 个月方案费用和执照服务费的 20%。佣金在此按发生记录，每月结束后通过银行转账支付，具体条款会先与您书面确认。"))}</p>
     </section>
   );
 }
@@ -430,10 +430,13 @@ export function PartnerSharing() {
 export async function claimReferral(ws: string, consent: boolean) {
   const touches = readTouches(), st = readStatusTouch();
   if (!touches.length && !st) return;
+  let partner = false;
   for (const t of touches) {
     const r = await pa.referralClaim(ws, t.code, new Date(t.at).toISOString(), consent).catch(() => null);
-    if (r) break;
+    if (r) { partner = true; break; }
   }
+  // no partner holds any of them: a friend's code (src/rewards.ts), first valid one wins
+  if (!partner) for (const t of touches) if (await pa.friendClaim(ws, t.code, new Date(t.at).toISOString()).catch(() => false)) break;
   if (st) await trustSignupClaim(ws, st.ref, new Date(st.at).toISOString()).catch(() => false);
   clearTouch();
 }

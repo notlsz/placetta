@@ -28,7 +28,9 @@ within 3 minutes (`FILER_WAKE_SECONDS`), the filing goes another way the agency 
 
    So every worker change goes live by itself once CI passes: placetta-filer, **Settings**, **Deploy Hook**, copy the
    URL. In GitHub, **Settings**, **Secrets and variables**, **Actions**, **New repository secret**, name
-   `RENDER_FILER_DEPLOY_HOOK`, paste it. `.github/workflows/deploy-filer.yml` calls it.
+   `RENDER_FILER_DEPLOY_HOOK`, paste it. `.github/workflows/deploy-filer.yml` calls it, and is green only once the worker
+   itself says it runs that commit (`commit` in its /healthz). Until the secret is there, press **Manual Deploy**,
+   **Deploy latest commit** in Render after a change to the worker: nothing else deploys it.
 3. **Supabase**: Edge Functions, Secrets (https://supabase.com/dashboard/project/esquxzcfsylffuijvzec/functions/secrets).
    Add:
    - `FILER_URL` = the Render address from step 2
@@ -461,14 +463,30 @@ them spends model credits from a stranger, and each already has per-IP limits in
 (`plan_requests_limit`, `text_start` limits, partner-api's limiter). Odelia's own endpoints all need a signed-in person.
 `npm run test:human` checks the token on every auth call, a fresh one each time, none while it's off, and the refusal.
 
-## Sign in with Google or Microsoft
+## Continue with Google, Microsoft or phone
 
-Both use one redirect address: `https://esquxzcfsylffuijvzec.supabase.co/auth/v1/callback`
+Each button shows in the app by itself the moment its method is on in Supabase (Authentication, Sign In / Providers), and
+signs in to the same paywall as an email does. `npm run check:signin` says which are on and whether Google and Microsoft
+accept them. Google and Microsoft both send people back to `https://esquxzcfsylffuijvzec.supabase.co/auth/v1/callback`.
 
-- **Google**: Google Cloud console, APIs and Services, Credentials, Create OAuth client ID, type Web application. Add the redirect address above. Copy the client ID and secret into the launcher. Publish the consent screen (basic profile and email scopes need no review).
-- **Microsoft**: Entra ID, App registrations, New registration, "Accounts in any organizational directory and personal Microsoft accounts". Add the redirect address as a Web platform redirect URI. Create a client secret. Copy the application ID and secret into the launcher.
+- **First, email**: turn on **Confirm email** (Email provider), with your own sender under SMTP Settings. While it's off, anyone
+  can make an account on an address that isn't theirs, and take a team invite sent to it.
+- **Google**: Google Cloud console, Google Auth Platform, Clients, Create client, type Web application. Add the address above as an
+  authorized redirect URI. Paste the client ID and secret into Supabase, Google. Publish the app (Audience, Publish):
+  basic profile and email need no review.
+- **Microsoft**: Entra ID, App registrations, New registration, "Accounts in any organizational directory and personal
+  Microsoft accounts". Add the address above as a Web redirect URI, and create a client secret. Under **Token configuration**
+  add the optional ID token claims `email` and **`xms_edov`** (if it isn't in the list, add it in the manifest under
+  `optionalClaims.idToken`): it says Microsoft checked the email, and without it someone who already has a Placetta
+  account can't use Microsoft to get into it (`public.provider_link_guard`). Paste the application ID and secret into
+  Supabase, Azure, with the tenant URL `https://login.microsoftonline.com/common`.
+- **Phone**: a Twilio account with a Verify service. In Supabase, Phone: provider Twilio Verify, and paste the account SID,
+  auth token and Verify service SID. Leave "Enable phone confirmations" on. In Twilio, Verify, Geo permissions, allow only the
+  countries you sell in, which is what stops people running up a text bill, and turn on **CAPTCHA** in Supabase (above).
 
-Microsoft can send email addresses it hasn't verified, so an account that only ever signed in with Microsoft never claims an invite or team access by email. Invited people and the Placetta team sign in with an email code or Google the first time.
+Microsoft can send email addresses it hasn't verified, so an account that only ever signed in with Microsoft never claims an
+invite or team access by email. Invited people and the Placetta team sign in with an email code or Google the first time.
+Someone who signs in by phone is asked for an email once, for renewal notices.
 
 These are separate from the Gmail, Outlook and Drive integrations below, which use their own apps and scopes.
 
@@ -548,7 +566,7 @@ Every provider uses one redirect address: `https://esquxzcfsylffuijvzec.supabase
 | Slack | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` | Incoming webhook only. |
 | Square | `SQUARE_CLIENT_ID`, `SQUARE_CLIENT_SECRET` (`SQUARE_ENV=sandbox` to test, `SQUARE_VERSION` to pin another API version) | Developer Console (developer.squareup.com/apps), your app, OAuth: set the Redirect URL to the address above, then copy the Application ID and Application secret. Placetta asks for `MERCHANT_PROFILE_READ PAYMENTS_READ ORDERS_READ EMPLOYEES_READ TIMECARDS_READ`, read only, and renews each seller's token weekly as Square asks. |
 | Toast | `TOAST_CLIENT_ID`, `TOAST_CLIENT_SECRET`, `TOAST_API_HOST` (the production hostname Toast gives you; `https://ws-api.toasttab.com` by default) | Partner integration: Toast's integration partnership process (doc.toasttab.com, Developer guide, Integration partnership process). Once Toast approves Placetta, its integrations team issues the partner client ID and secret and the hostnames. Ask for the scopes `orders:read`, `labor:read`, `labor.employees:read`, `restaurants:read` and the partners API (`restaurants:read` also gives each location's address, phone and opening hours, which fill the store's phone and hours lines the moment Toast connects: integrations `places_read`). No redirect: an owner adds Placetta in Toast Web (Integrations) and types the code Settings shows them as the Location ID, which is how Placetta knows those locations are theirs. |
-| Google Business Profile | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, then `GBP_API_APPROVED=1` | Needs app registration: Google approves each project for the Business Profile APIs through its access request form (developers.google.com/my-business/content/prereqs); the API isn't visible in the Cloud console until then. Enable the Business Information API, add the scope `https://www.googleapis.com/auth/business.manage` to the consent screen, then set `GBP_API_APPROVED=1`. Reads every location the owner manages (`accounts/-/locations`) with its storefront address, phone and regular hours. |
+| Google Business Profile | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, then `GBP_API_APPROVED=1` | Needs app registration: Google approves each project for the Business Profile APIs through its access request form (developers.google.com/my-business/content/prereqs); the API isn't visible in the Cloud console until then. Enable the Business Information API, add the scope `https://www.googleapis.com/auth/business.manage` to the consent screen, then set `GBP_API_APPROVED=1`. Reads every location the owner manages (`accounts/-/locations`) with its storefront address, phone and regular hours, and, for the first 25, each one's attributes (`locations/{id}/attributes`, the same scope) for `attributes/has_live_music`, which puts the city's entertainment permit in that store's plan (src/plan/showsStep.ts). |
 | Clover | `CLOVER_APP_ID`, `CLOVER_APP_SECRET` (`CLOVER_ENV=sandbox` to test) | Needs app registration: an app in Clover's Developer Dashboard with the merchant read permission and the redirect address above, on the v2 OAuth flow (expiring tokens; docs.clover.com/dev/docs/use-oauth). To confirm on the first sandbox sign-in: the token reply's `access_token_expiration` and the refresh body, which the pages read for this pass didn't spell out (docs.clover.com/dev/docs/generate-expiring-tokens-using-v2-oauth-flow and .../refresh-access-tokens didn't load). |
 | Shopify | `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` (`SHOPIFY_VERSION` to pin another API version; 2026-10 by default) | Needs app registration: a public app in Shopify's Dev Dashboard with the scope `read_locations` and the redirect address above. The owner types the store's myshopify.com address; the redirect's HMAC is checked and an expiring offline token is asked for, as Shopify's standalone-app guide says. To confirm in a development store: the refresh request's fields. |
 | Xero | `XERO_CLIENT_ID`, `XERO_CLIENT_SECRET` | Needs app registration: a Web app at developer.xero.com with the redirect address above. Scopes `openid profile email accounting.settings.read offline_access` (settings scopes weren't split in Xero's 2026 scope change). Reads the organisation's legal name, addresses, phone and tax and registration numbers. The authorize and token addresses come from a third-party guide and Xero's own blog gives `/connections` and `xero-tenant-id`; confirm both on the first sign-in. |
@@ -761,7 +779,7 @@ supabase secrets set EMAIL_PROVIDER=ses \
   AWS_SES_ACCESS_KEY_ID=AKIA... AWS_SES_SECRET_ACCESS_KEY=... AWS_SES_REGION=us-east-1 \
   AWS_SES_SNS_TOPIC_ARNS=arn:aws:sns:us-east-1:ACCOUNT_ID:placetta-mail \
   ODELIA_EMAIL=odelia@placetta.com ODELIA_REPLY_TO=odelia@in.placetta.com \
-  MAIL_FROM="Placetta <hello@placetta.com>"
+  MAIL_FROM="Placetta <hello@placetta.com>"   # optional: this is the default
 supabase db push        # 20261104090000_email_suppressions.sql
 supabase functions deploy odelia-mail agent-run monitor team file odelia-sms
 ```

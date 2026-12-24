@@ -7,7 +7,7 @@ export type Reply = { text: Bi[]; approvals?: string[]; apps?: string[]; files?:
 export type Audit = { id: string; at: string; actor: "you" | "agent" | "agency" | "team" | "placetta"; action: Bi; object: Bi; detail?: Bi };
 export type Workspace = { audit: Audit[]; meta?: { city?: string; region?: string; what?: string; entity?: string }; [k: string]: unknown };
 export type Turn = { role: "user" | "assistant"; content: string };
-export type RunState = { messages: { role: string; content: unknown }[]; rounds: number; plainSms?: boolean; spent?: number; events?: number[]; toolCalls?: number; toolErrors?: number; trace?: unknown[]; [k: string]: unknown };
+export type RunState = { messages: { role: string; content: unknown }[]; rounds: number; plainSms?: boolean; spent?: number; events?: number[]; toolCalls?: number; toolErrors?: number; trace?: unknown[]; half?: { turn: { type: string }[]; done: Record<string, unknown>; ending?: boolean }; [k: string]: unknown };
 export type Block = { type: string; text?: string; id?: string; name?: string; input?: Record<string, unknown>; citations?: { url?: string; title?: string }[] };
 /** What a model call is for; the server routes each role to its own model (../_shared/llm.ts). */
 export type Role = "plan" | "review" | "extract" | "translate" | "draft" | "short" | "watch" | "deep" | "appeal";
@@ -31,13 +31,24 @@ export type Services = {
   formPdf?(file: string): Promise<Uint8Array | null>;
   /** An agency's own PDF of an official form by its link (src/live.ts get_official_form); government hosts only. */
   officialPdf?(url: string): Promise<Uint8Array | null>;
+  /** A form Placetta never mapped, worked out box by box (src/forms/newForm.ts) by the forms function: the boxes
+   *  fill_document listed, the labels read off the page, and the business's facts and filings. null when unreachable. */
+  formMap?: { get(fingerprint: string): Promise<Record<string, { c: string; p?: string; by?: unknown[] }> | null>; save(fingerprint: string, name: string, boxes: Record<string, { c: string; p?: string }>): Promise<void> };
+  newForm?(o: { spots: unknown[]; labels: Record<string, string>; heads: Record<string, string>; known?: Record<string, unknown>; facts: unknown[]; apps: unknown[]; lang: "en" | "zh" }): Promise<Record<string, unknown> | null>;
   /** Team review: the workspace's comments, for read_comments (src/live.ts AgentComment). */
   comments?(item?: { kind: "app" | "doc" | "job"; id: string }): Promise<{ id: string; item: { kind: "app" | "doc" | "job"; id: string }; by: string; hq: boolean; text: string; at: string; resolved: boolean }[]>;
   /** A Placetta specialist (src/escalate.ts, ask_specialist): opens a review for the team; when they answer by. */
   specialist?(o: { app: string; title: Bi; note: string; reason: string; job?: string }): Promise<{ due_at: string; open?: boolean }>;
   /** A tutorial video the person sent (src/live.ts study_tutorial): a YouTube link, or a stored recording's path in this
    *  workspace, watched by Gemini (../_shared/video.ts). available false, with why, when it can't be watched. */
+  /** The open web (src/webTools.ts read_web, use_browser): the browse function. */
+  browse?(body: Record<string, unknown>): Promise<Record<string, unknown>>;
+  /** What a country's own government says (src/world/facts.ts). */
+  world?(cc: string): Promise<{ cc: string; topic: string; say_en: string; say_zh: string; quote: string; url: string; agency_en: string; agency_zh: string; read_at: string }[]>;
   watchVideo?(o: { url?: string; path?: string; mime?: string; focus: string }): Promise<{ available: boolean; text?: string; why?: string }>;
+  /** Odelia Network: the businesses connected with this one (src/live.ts OdeliaPeer). */
+  peers?(): Promise<{ link_id: string; name: string; since: string; sharing: boolean; plan: { stores: unknown[] } | null; plan_at: string | null;
+    asked: { body: string; status: string; reply: string; at: string }[]; asks_in: { body: string; status: string; reply: string; at: string }[] }[]>;
 };
 /** What a store's bot came back with, for the run that split the work. */
 export type ChildResult = { job: string; store: string; status: string; reply: string };
@@ -57,7 +68,7 @@ export declare function stripState(w: Workspace): Record<string, unknown>;
 export declare function startState(history: Turn[], prompt: string): RunState;
 export declare function runRounds(o: {
   state: RunState; ws: () => Workspace; apply: (p: (w: Workspace) => Workspace) => void; step: (s: Step) => void; draft?: (text: string) => void;
-  send: Send; lang: "en" | "zh"; deep: boolean; account: boolean; svc?: Services; files?: Map<string, File>; signal: AbortSignal; until: number;
+  send: Send; lang: "en" | "zh"; deep: boolean; account: boolean; svc?: Services; files?: Map<string, File>; signal: AbortSignal; until: number; tired?: () => boolean; savable?: (state: RunState) => void;
   round?: (state: RunState) => Promise<void>;
   research?: boolean; maxRounds?: number; maxTokens?: number;
   channel?: Channel;
@@ -138,6 +149,8 @@ export declare function lessonKeys(w: Workspace): string[];
 export declare function proposalsToday(w: Workspace): NewLesson[];
 /** A proposal sent as the one already in the network with the same place, page and sentence, so a second business's read counts on it. */
 export declare function asEarlierRead(n: NewLesson, earlier: Pick<Lesson, "key" | "text" | "source_url" | "businesses">[]): NewLesson;
+/** The proposals a run's own page reads found no longer saying their sentence, by id (src/licenses/leadCheck.ts). */
+export declare function goneIds(reads: { keys: string[]; page: string; page_said: string; gone: boolean }[], proposals: Pick<Lesson, "id" | "key" | "source_url" | "text">[]): string[];
 export declare function lessonsBrief(ls: Lesson[], lang: "en" | "zh"): string;
 /** Her own slips a later call fixed, as live lessons for their forms and tools (src/selfLearn.ts). */
 export declare function fixLessons(fixes: unknown[]): NewLesson[];
@@ -224,11 +237,22 @@ export declare function templateLane(text: string, facts?: unknown[], today?: st
 /** New hires with nobody asking (src/staffRoster.ts): the lists the weekly team read may fill, and the read onto them. */
 export declare function teamLists(w: Workspace): string[];
 export declare function teamOnto(w: Workspace, read: { source: string; people: { id: string; name: string; email?: string; jobs?: string[] }[]; books?: { name: string; email?: string; hired?: string }[] }): { ws: Workspace; changes: { app: string; added: string[]; reached: string[]; dated: string[]; undated: string[] }[]; update: { title: { en: string; zh: string }; body: { en: string; zh: string } } | null };
+/** Loads the open places database from the site (src/geo/gazetteer.ts); false when it can't be fetched in time. */
+export declare function preloadGazetteer(url?: string, ms?: number): Promise<boolean>;
+export declare function holdBreath(): { stopped: Promise<void>; goOn(): void; end(): void };
+export declare function heavyRoom(ms: number, full: () => void): void;
 /** What the owner hears when a renewal she started by herself ends, and which of a run's cards still wait (src/renewalNews.ts). */
 export declare function renewalNews(w: Workspace, key: string, expires: string, today: string, o: { title: Bi; said: Bi; cards?: string[] }): { stage: "waiting" | "filed" | "preparing" | "none"; title: Bi; body: Bi };
 export declare function renewalStuck(title: Bi, expires: string, tries: number): { title: Bi; body: Bi } | null;
 export declare function renewalTries(title: Bi, expires: string): { titles: string[]; since: string };
+export declare const TEXT_CARDS: number;
+export declare function announcedByText(up: string[], sent: { emails: number; mailed: boolean; texters: number; texts: number }): { keys: string[]; n: number } | null;
 export declare function announced(up: string[], sent: { emails: number; mailed: boolean; texted: number }): string[];
 export declare function stillWaiting(w: Workspace | undefined, ids: string[] | undefined): string[];
 export declare function jobCarries(jobs: unknown, run: string): boolean;
+/** The renewal a run works: its own claim, or the claim of the renewal whose job it picked back up (src/renewalNews.ts). */
+export type Claim = { routine_id?: string | null; day?: string | null; run_id?: string | null };
+export declare function renewalClaim(run: string, claims: Claim[], jobs: unknown): { key: string; expires: string } | null;
+export declare function resumedJob(claims: Claim[], run: string): string | null;
+export declare function earlierRuns(jobs: unknown, job: string | null, run: string): string[];
 export declare const RENEWAL_TRIES: number;

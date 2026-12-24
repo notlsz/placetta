@@ -1,0 +1,42 @@
+/* The Application tab (src/Drawer.tsx): the agency's form and the answers Odelia filled on it.
+
+   Dec 17 (the founder, on this screen and the visa pages: "Looks like shit. Design it like apple, airbnb, anthropic").
+   What was wrong: a blue-grey box over a card with a gradient header, and every other answer on a stripe, so the
+   screen read as three layers of boxes before a single answer. Now the form's name, how it is sent and its buttons
+   sit on the drawer itself with no box; the answers are one white sheet, the agency over the form's name in the
+   heading serif, then each line as Apple's Settings lays out a form: the question on the left in grey, the answer on
+   the right in ink, air between lines, no stripes. Editing, each answer is a soft filled field that darkens its ring
+   on focus. Class names are the drawer's own; this file only restyles them, so the order of lines stays the form's. */
+.official { margin: 0 0 22px; padding: 0; border-radius: 0; background: none; box-shadow: none; }
+.official .off-h { align-items: center; gap: 12px; color: var(--ink2); }
+.official .off-h > svg { margin-top: 0; width: 20px; height: 20px; }
+.official .off-h b { font-size: 16px; font-weight: 600; line-height: 22px; }
+.official .off-h span { font-size: 14px; line-height: 20px; color: var(--ink3); }
+.official > p, .official .off-how { margin: 10px 0 0; font-size: 14px; line-height: 21px; color: var(--ink2); }
+.official .off-note { padding: 10px 14px; border-radius: 12px; background: rgba(var(--e), .04); }
+.official .off-act { margin-top: 14px; gap: 8px; }
+
+.paper { border-radius: 18px; background: var(--card); box-shadow: 0 0 0 1px rgba(var(--e), .07), 0 12px 32px -20px rgba(var(--e), .22); }
+.paper-h { gap: 4px; padding: 26px 28px 18px; background: none; }
+.paper-h span { font-size: 13px; line-height: 18px; color: var(--ink3); }
+.paper-h b { font: 500 21px/28px var(--serif, Georgia, serif); letter-spacing: -.012em; color: var(--ink); }
+html[lang^="zh"] .paper-h b { font-family: var(--zh); font-size: 19px; font-weight: 600; letter-spacing: 0; }
+.paper dl { padding: 0 28px 20px; }
+.paper dl > div, .paper dl > div:nth-child(odd) { grid-template-columns: minmax(120px, 36%) minmax(0, 1fr); gap: 16px; padding: 12px 0; border-radius: 0; background: none; align-items: baseline; }
+.paper dt { font-size: 14px; line-height: 21px; color: var(--ink3); }
+.paper dd { font-size: 15.5px; line-height: 22px; color: var(--ink); }
+.paper dd small { font-size: 13px; line-height: 18px; color: var(--ink3); }
+.paper dl > div.empty dd > span { color: #B4541A; }
+/* a line that names another place than its store (src/Drawer.tsx AwayRow): the store's address, then the two ways to settle it */
+.paper .fl-away { margin-top: 4px; font-size: 14px; line-height: 20px; color: var(--ink2); }
+.paper .fl-away p { margin: 0; overflow-wrap: anywhere; }
+.paper .fl-away > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.paper.editing dl > div { align-items: center; padding-top: 6px; padding-bottom: 6px; }
+.paper dd input { height: 44px; padding: 0 14px; border-radius: 10px; background: rgba(var(--e), .04); box-shadow: none; font-size: 15.5px; }
+.paper dd input:hover { box-shadow: inset 0 0 0 1px rgba(var(--e), .14); }
+.paper dd input:focus { background: var(--card); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 4px rgba(var(--e), .08); }
+@media (max-width: 640px) {
+  .paper-h { padding: 20px 18px 12px; }
+  .paper dl { padding: 0 18px 14px; }
+  .paper dl > div, .paper dl > div:nth-child(odd) { grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 10px 0; }
+}

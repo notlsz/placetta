@@ -47,6 +47,13 @@ jobs:
       # the landing form and these workflows, each held to the country a place is in (docs/RELEASE-CHECKLIST.md).
       # Known gaps ratchet: scripts/prevention/known-gaps.json
       - run: npm run test:prevention
+      # addresses from every continent, read through the open places database (public/data/places-v2.json, src/geo/gazetteer.ts),
+      # which finds what places-v1 does for every name in it
+      - run: npm run test:places
+      # patterns that compile only what the text could match (src/lateWords.ts) answer as the plain ones do
+      - run: npm run test:late
+      # a run cut off at any point and carried on by a fresh server instance ends as if nobody had cut it (src/serverRun.ts, half)
+      - run: npm run test:handover
       # the agent loop against a scripted model that misbehaves on purpose: approvals, made-up ids, planted
       # instructions, SSNs, remote channels, limits, racing runs, Chinese, every tool, model failover
       - run: npm run test:extreme
@@ -60,11 +67,15 @@ jobs:
       # Home as people see it: one next step, the first run, and the live first line (src/now.ts)
       - run: npm run test:home
       - run: npm run test:map
+      - run: npm run test:road
       # ten test accounts, one per sector, made by sign-up; every licence in each plan taken to the agency's decision
       - run: npm run test:sectors
       - run: npm run test:leads
+      - run: npm run test:fda
       - run: npm run test:notice
       - run: npm run test:docfill
+      # a form Placetta never mapped, worked out box by box from what the hand-checked maps teach (src/forms/draft.ts)
+      - run: npm run test:new-forms
       - run: npm run test:records
       # the human check on sign-in: a fresh single-use Turnstile token on every Supabase Auth call, none while it's off
       - run: npm run test:human
@@ -92,6 +103,8 @@ jobs:
       - run: npm run eval:optimize -- --dry --out /tmp/optimize-dry
       - run: npm run test:learned
       - run: npm run test:plan
+      # what each country's own government says (src/world/facts.ts), in the plan and in Odelia's tools
+      - run: npm run test:world
       # every form Placetta fills on the agency's own PDF: filled with test answers, then read back line by line
       - run: npm run test:forms
       - run: python3 scripts/build-lines.py --check
@@ -143,6 +156,10 @@ jobs:
       # parses and matches the visible FAQ, answer-first guides, no indexed near-duplicates, every page rebuilt (npm run seo)
       - name: Search and AI crawler checks
         run: npm run test:seo
+      # Trip by Tor at /trip/ (the vendored repository in trip/, scripts/trip-site.mjs): it ships as the preview build, runs
+      # under the site's Content-Security-Policy and reaches nothing, takes no card and claims no booking, and stays out of search
+      - name: The travel preview
+        run: npm run test:trip
       # the Markdown copy of every page and the Atom and RSS feeds made after the build (scripts/agent-ready.mjs)
       - name: Agent-readable copies and feeds
         run: node --test scripts/agent-ready.test.mjs
@@ -150,6 +167,10 @@ jobs:
       # every rule and every global name kept, the words a page shows untouched, a file that won't parse left as written
       - name: What the minify step keeps
         run: npm run test:minify
+      - name: Every page draws from its first response (the build's last step)
+        run: npm run test:fast
+      - name: Sign-in is its own small download
+        run: npm run test:startup && npm run test:paid && npm run test:links
       - name: Production build
         run: npx vite build
       # what anyone can read with F12: none of Odelia's instructions, tool definitions or playbooks, no model id, no
@@ -165,12 +186,16 @@ jobs:
         run: |
           npm ci --prefix worker/filer
           npm run typecheck --prefix worker/filer
-          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node test-files.mjs --test-timeout=180000 test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts test/embed.test.ts test/live.test.ts test/guards.test.ts test/derive.test.ts test/heldout.test.ts test/formbench.test.ts
+          cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium && node test-files.mjs --test-timeout=180000 test/store.test.ts test/docker.test.ts test/reroute.test.ts test/replay.test.ts test/control.test.ts test/embed.test.ts test/live.test.ts test/guards.test.ts test/derive.test.ts test/heldout.test.ts test/formbench.test.ts test/road.test.ts
       # the built app (sample mode) in Chromium at 1440 and 390: Odelia is sent several messages and watched for 20
       # seconds through working, done and idle; any uncaught error or a blank page fails (scripts/crash-smoke.mjs,
       # docs/LESSONS.md). It uses the filer's Playwright and the Chromium the step above installed.
       - name: No crash and no blank page in a real browser
         run: npm run test:crash
+      # the holiday snow on the landing (site/snow.js): never over a word or a button, gone from the box while it is used,
+      # off where less motion is asked for, not fetched out of season (scripts/snow-test.mjs)
+      - name: The snow is never in the way
+        run: npm run test:snow
       # the 35 languages: the website's picker (bottom right of the footer) and Settings > Language, each switching the
       # whole screen and back; the 32 beyond English and Chinese translated from the catalog of the screens' English,
       # with the server answered by the test (scripts/locale-test.mjs)
@@ -186,6 +211,9 @@ jobs:
       # "Read the case study" cards opened the top of /more.html)
       - name: Links land where they point
         run: npm run test:site-links
+      # the page that takes a payment in one tap: its price, its dates and every step a buyer walks (docs/LESSONS.md, 2026-12-23)
+      - name: The FDA renewal page sells what it says
+        run: npm run test:renewal
       # the Customers page moves as claude.com/customers does: each beat of a panel's arrival at set times, one panel
       # per push of the wheel, the "Count on Placetta" band arriving when it comes into view, and nothing moving with
       # reduced motion (scripts/count-on-test.mjs; docs/LESSONS.md, 2026-12-07: the hero copied Anthropic's last frame)
@@ -306,6 +334,50 @@ jobs:
         run: |
           PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
+      # The backend end to end (scripts/e2e/run.ts): app chat, texts, calls, billing, a filing from the owner's approval to the
+      # agency or a specialist, headquarters and deletion, on the real functions and database. Outside CI it had been red
+      # for nineteen days with nobody looking (docs/LESSONS.md, 2026-12-24)
+      - name: End to end
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/run.ts
+      # What a job costs the server (scripts/e2e/cpu.ts): on Supabase's own runtime, at the limits production gives an
+      # instance, every job ends done, and one that needs more than an instance crosses to the next with nothing done twice
+      - name: Processor time of a job
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/cpu.ts
+  # A stranger pays for the store plan, from the homepage to an open workspace (scripts/pay-walk.mjs), in 17 situations:
+  # Supabase's own auth server, every migration, the real functions and a Stripe on the runner; no money, no account
+  # anywhere. Called by its file, not as "npm run test:pay": a push runs every suite this file names that way
+  # (scripts/ci-local.mjs), and this one needs Postgres, Deno and a browser together
+  pay:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:agent
+      # the pay page reads the guides' plans, and the app's build copies the website
+      - run: npm run beam && npm run site:check && npm run guides:build
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with: { deno-version: v2.x }
+      - name: A browser (the filer's Playwright)
+        run: npm ci --prefix worker/filer && cd worker/filer && node node_modules/playwright-core/cli.js install --with-deps chromium
+      - name: A stranger can pay
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1)
+          if [ -z "$PG_BIN" ] || [ ! -x "$PG_BIN/initdb" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq postgresql
+            PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          fi
+          PG_BIN=$PG_BIN PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/pay-walk.mjs
+      # the home page, a guide, a link with someone's own words and the app opened with nothing, each to that store's plan and
+      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs)
+      - name: Every way in ends on the visitor's plan and its pay page
+        run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/buy-walk.mjs
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

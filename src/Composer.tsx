@@ -17,7 +17,7 @@ import { hantOn } from "./hant";
 import { hantNow, hantWithin, loadHantText } from "./hantText";
 import { VoiceLangPicker } from "./VoiceLang";
 import { saidApprove } from "./voiceApprove";
-import { saidUndo } from "./voiceUndo";
+import { saidUndo, undoByName } from "./voiceUndo";
 import { PREVIEW, polishSpeech, transcribe, voiceEar } from "./cloud/api";
 import { checkEar, earSupported, hearOnDevice, useEar, warmEar } from "./ear";
 import { earModelFor, senseLang } from "./ear/models";
@@ -343,8 +343,8 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
     const q = draft.trim(); if (!q) return;
     // the names and terms they typed over what was heard are kept for next time (src/speech.ts learnWords)
     // an approval said aloud and sent from the box ("approve", "批准") is still spoken: it goes as one (src/voiceApprove.ts),
-    // and so does taking one back ("undo", "撤销", src/voiceUndo.ts)
-    if (dictated.current && (saidApprove(q) || saidUndo(q)) && !slash.plan) { dictated.current = null; setDraft(""); ask(q, true); return; }
+    // and so does taking one back ("undo", "撤销", or by its name, src/voiceUndo.ts)
+    if (dictated.current && (saidApprove(q) || saidUndo(q) || undoByName(q)) && !slash.plan) { dictated.current = null; setDraft(""); ask(q, true); return; }
     if (dictated.current) { learnWords(dictated.current, q); dictated.current = null; }
     setDraft(""); slash.send(q);
   };
@@ -371,7 +371,7 @@ export function Composer({ variant, tts, asked, showLive = true, starters = fals
         <div className="sugg dock-chips">{chips.map(s => <button key={s.en} type="button" onClick={() => (isUploadChip(s) ? attach.current?.click() : ask(b(s)))}>{isUploadChip(s) ? <I.upload /> : null}{b(s)}</button>)}</div>
       )}
       {slash.menu}
-      <VoiceBeam className="beam" level={level} processing={busy} theme="light" colors={BEAM} bandColors={BAND} idle={0} scale={dock ? 1.1 : 0.9} borderRadius={RADIUS[variant]}>
+      <VoiceBeam className={"beam" + (!busy && voice === "off" ? " rest" : "")} level={level} processing={busy} theme="light" colors={BEAM} bandColors={BAND} idle={0} scale={dock ? 1.1 : 0.9} borderRadius={RADIUS[variant]}>
         <BorderBeam className="c-edge" active={busy} size="md" theme="light" colorVariant="ice" borderRadius={RADIUS[variant]} staticColors brightness={1} saturation={1} strength={0.85} css={EDGE_CSS}>
         <form className={"composer" + (over ? " drop" : "")} onSubmit={e => { e.preventDefault(); send(); }}
           onDragOver={e => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setOver(true); } }} onDragLeave={() => setOver(false)}

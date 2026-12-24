@@ -10,6 +10,7 @@
    "Czech Republic", "DR Congo"). Currency codes are ISO 4217. */
 
 import { WORLD_COUNTRIES } from "../visas/countries.ts";
+import { late } from "../lateWords.ts";
 
 export type AnyCountry = { code: string; en: string; zh: string; currency: string; names: RegExp };
 
@@ -68,7 +69,9 @@ const ALSO: Record<string, string[]> = {
  *  country's name and a suffix the reader would keep as the city (危地马拉城 would be 城). */
 export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   JP: { osaka: "Osaka", "大阪": "Osaka", kyoto: "Kyoto", yokohama: "Yokohama", "横滨": "Yokohama", "横浜": "Yokohama", nagoya: "Nagoya", "名古屋": "Nagoya", fukuoka: "Fukuoka", "福冈": "Fukuoka" },
-  KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu" },
+  KR: { busan: "Busan", "釜山": "Busan", incheon: "Incheon", "仁川": "Incheon", daegu: "Daegu", "大邱": "Daegu",
+    // in Korean: until 2026-12-09 (bug hunt) 서울 alone was read as no country, and so as a US filer
+    "서울": "Seoul", "서울특별시": "Seoul", "서울시": "Seoul", "부산": "Busan", "부산광역시": "Busan", "인천": "Incheon", "대구": "Daegu", "대전": "Daejeon", "광주": "Gwangju", "울산": "Ulsan" },
   IN: { "new delhi": "New Delhi", "新德里": "New Delhi", mumbai: "Mumbai", "孟买": "Mumbai", bengaluru: "Bengaluru", bangalore: "Bengaluru", "班加罗尔": "Bengaluru", chennai: "Chennai", "金奈": "Chennai",
     kolkata: "Kolkata", "加尔各答": "Kolkata", pune: "Pune", ahmedabad: "Ahmedabad", gurugram: "Gurugram", gurgaon: "Gurugram", noida: "Noida", jaipur: "Jaipur", "斋浦尔": "Jaipur", lucknow: "Lucknow", "勒克瑙": "Lucknow", chandigarh: "Chandigarh", "昌迪加尔": "Chandigarh", indore: "Indore", "印多尔": "Indore", surat: "Surat", nagpur: "Nagpur", "那格浦尔": "Nagpur" },
   PK: { karachi: "Karachi", "卡拉奇": "Karachi", lahore: "Lahore", "拉合尔": "Lahore", islamabad: "Islamabad", "伊斯兰堡": "Islamabad", peshawar: "Peshawar", "白沙瓦": "Peshawar", faisalabad: "Faisalabad", "费萨拉巴德": "Faisalabad", rawalpindi: "Rawalpindi", "拉瓦尔品第": "Rawalpindi", multan: "Multan", "木尔坦": "Multan" },
@@ -95,6 +98,11 @@ export const ABROAD_CITIES: Record<string, Record<string, string>> = {
   AU: { canberra: "Canberra", "堪培拉": "Canberra", "布里斯班": "Brisbane", "阿德莱德": "Adelaide" },
   PL: { gdansk: "Gdańsk", "格但斯克": "Gdańsk", wroclaw: "Wrocław", poznan: "Poznań", lodz: "Łódź", katowice: "Katowice", "卡托维兹": "Katowice" }, GR: { thessaloniki: "Thessaloniki", "塞萨洛尼基": "Thessaloniki", heraklion: "Heraklion", iraklion: "Heraklion", patras: "Patras", "帕特雷": "Patras" },
   ES: { bilbao: "Bilbao", "毕尔巴鄂": "Bilbao", zaragoza: "Zaragoza" }, FR: { toulouse: "Toulouse", "图卢兹": "Toulouse", lille: "Lille", strasbourg: "Strasbourg", "斯特拉斯堡": "Strasbourg", nantes: "Nantes" },
+  // 2026-12-23: Linz, Salzburg and Basel, each checked against the Census Bureau's 2025 Gazetteer (every place and every
+  // county subdivision, www2.census.gov/geo/docs/maps-data/data/gazetteer/2025_Gazetteer): no US town goes by any of the
+  // three. Left out by the same list: Lausanne (a township in Pennsylvania), Adelaide (a township in North Dakota) and
+  // Puebla (La Puebla, New Mexico); and Cork, which is a word.
+  AT: { linz: "Linz", "林茨": "Linz", salzburg: "Salzburg", "萨尔茨堡": "Salzburg" }, CH: { basel: "Basel", "巴塞尔": "Basel" },
   DE: { leipzig: "Leipzig", "莱比锡": "Leipzig" }, NL: { eindhoven: "Eindhoven", "埃因霍温": "Eindhoven" }, RO: { bucharest: "Bucharest", "布加勒斯特": "Bucharest", cluj: "Cluj-Napoca", "克卢日-纳波卡": "Cluj-Napoca", timisoara: "Timișoara", "蒂米什瓦拉": "Timișoara" }, HR: { zagreb: "Zagreb", "萨格勒布": "Zagreb", dubrovnik: "Dubrovnik", "杜布罗夫尼克": "Dubrovnik" }, SI: { ljubljana: "Ljubljana" },
   SK: { bratislava: "Bratislava", "布拉迪斯拉发": "Bratislava", kosice: "Košice", "科希策": "Košice" }, EE: { tallinn: "Tallinn", tartu: "Tartu", "塔尔图": "Tartu" }, LT: { vilnius: "Vilnius", "维尔纽斯": "Vilnius", kaunas: "Kaunas", "考纳斯": "Kaunas" }, BY: { minsk: "Minsk", "明斯克": "Minsk" },
   UA: { kyiv: "Kyiv", "基辅": "Kyiv", kharkiv: "Kharkiv", lviv: "Lviv", odesa: "Odesa", dnipro: "Dnipro" }, AM: { yerevan: "Yerevan", "埃里温": "Yerevan" }, AZ: { baku: "Baku", "巴库": "Baku" },
@@ -263,21 +271,37 @@ export function countryInOtherWords(part: string): AnyCountry | undefined {
 /** Names that are only ever the country when said with these: a bare "Georgia" is the US state. */
 const NOT_BARE = new Set(["georgia"]);
 
-const plain = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase();
+// NFC at the end puts Korean letters back together: NFD splits 서울 into its jamo, so until 2026-12-09 no name in Korean matched
+// (a name in plain English letters has nothing to fold: most have none, and eight patterns over each of 5,000 took 12 ms)
+const ENGLISH = /^[\x00-\x7f]*$/;
+const plain = (s: string) => ENGLISH.test(s) ? s.toLowerCase() : s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[łŁ]/g, "l").replace(/[’‘]/g, "'").toLowerCase().normalize("NFC");
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const dn = (locale: string) => { try { return new Intl.DisplayNames([locale], { type: "region" }); } catch { return null; } };
+/** Each country's name in English, Simplified and Traditional Chinese, as the Unicode CLDR has it. The server's build works
+ *  them out and writes them in (scripts/build-agent.mjs, "code|English|简体|繁體;"): asking the runtime for three languages'
+ *  names took 10 ms of every start. Anywhere else they are asked for here. */
+declare const __COUNTRY_NAMES__: string | undefined;
+export const countryNames = (): string => {
+  const say = [dn("en"), dn("zh-Hans"), dn("zh-Hant")], of = (d: Intl.DisplayNames | null, code: string) => { try { return (code !== "XK" && d?.of(code)) || ""; } catch { return ""; } };
+  return LIST.map(([code]) => [code, ...say.map(d => of(d, code))].join("|")).join(";");
+};
 
 const OWN_ZH = new Map<string, string[]>();
-let built: { all: AnyCountry[]; names: [string, AnyCountry, RegExp | null][]; regions: Set<string>; extra: [AnyCountry, RegExp][]; any: RegExp } | null = null;
+let built: { all: AnyCountry[]; names: [string, AnyCountry][]; regions: Set<string>; extra: [AnyCountry, string][]; extras: RegExp } | null = null;
+/** Whether a text holds a name: a Latin one as a whole word, any other anywhere. */
+const holds = (t: string, n: string) => {
+  if (!/[a-z]/.test(n)) return t.includes(n);
+  const letter = (c: string) => c >= "a" && c <= "z";   // a text is read in small letters, its accents off (plain)
+  for (let i = t.indexOf(n); i >= 0; i = t.indexOf(n, i + 1)) if (!(i > 0 && letter(t[i - 1])) && !(i + n.length < t.length && letter(t[i + n.length]))) return true;
+  return false;
+};
 function build() {
   if (built) return built;
-  const en = dn("en"), hans = dn("zh-Hans"), hant = dn("zh-Hant");
-  const all: AnyCountry[] = [], names: [string, AnyCountry, RegExp | null][] = [];
-  const extra: [AnyCountry, RegExp][] = [];
+  const said = new Map((typeof __COUNTRY_NAMES__ === "string" ? __COUNTRY_NAMES__ : countryNames()).split(";").map(r => { const [code, ...n] = r.split("|"); return [code, n]; }));
+  const all: AnyCountry[] = [], names: [string, AnyCountry][] = [];
+  const extra: [AnyCountry, string][] = [];
   for (const [code, currency] of LIST) {
-    const iso = code === "XK" ? undefined : code;
-    const cldr = (d: Intl.DisplayNames | null) => { try { return (iso && d?.of(iso)) || ""; } catch { return ""; } };
-    const e = cldr(en), zs = cldr(hans), zt = cldr(hant);
+    const [e, zs, zt] = said.get(code) ?? ["", "", ""];
     // "Hong Kong SAR China" and "中国香港特别行政区" are the region's formal names: the everyday one is shown
     const shown = SHOWN[code] ?? (e.replace(/\s*\(.*\)$/, "").replace(/ & /g, " and ").replace(/^St\. /, "Saint ") || code);
     const zh = (ALSO[code] ?? []).find(a => /[㐀-鿿]/.test(a)) ?? (zs || shown);
@@ -288,18 +312,18 @@ function build() {
     const theirs = WORLD_COUNTRIES.find(x => x.code === code || (code === "MO" && x.code === "MAC"))?.names.source;
     // its regions place a text in it, read longest first with the names: "new south wales" before England's "wales"
     const regions = (REGIONS[code] ?? []).map(plain), rl = regions.filter(x => /[a-z]/.test(x)).sort((a, b) => b.length - a.length), rc = regions.filter(x => !/[a-z]/.test(x));
+    // its pattern is made when it is asked for: most readings name one country, and making all 216 took 3 ms of every start
+    let made: RegExp | undefined;
     const c: AnyCountry = { code, en: shown, zh, currency,
-      names: new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i") };
+      get names() { return made ??= new RegExp([theirs ?? "", latin.length || rl.length ? `(?<![a-z])(?:${[...latin, ...rl].sort((a, b) => b.length - a.length).map(esc).join("|")})(?![a-z])` : "", ...[...cjk, ...rc].map(esc)].filter(Boolean).join("|") || "(?!)", "i"); } };
     all.push(c);
     OWN_ZH.set(code, [...new Set([zs, zt, ...(ALSO[code] ?? [])].map(plain))].filter(x => /[㐀-鿿]/.test(x)).sort((a, b) => b.length - a.length));
-    for (const n of [...set, ...regions]) names.push([n, c, /[a-z]/.test(n) ? new RegExp(`(?<![a-z])${esc(n)}(?![a-z])`) : null]);
-    if (theirs) extra.push([c, new RegExp(theirs, "i")]);
+    for (const n of [...set, ...regions]) names.push([n, c]);
+    if (theirs) extra.push([c, theirs]);
   }
   // the longest name first: "papua new guinea" before "guinea", "south sudan" before "sudan", 多米尼加共和国 before 多米尼加
   names.sort((a, b) => b[0].length - a[0].length);
-  // one test for "names any country at all", so a US address costs one match
-  const any = new RegExp(all.map(c => c.names.source).join("|"), "i");
-  return (built = { all, names, regions: new Set(Object.values(REGIONS).flat().map(plain)), extra, any });
+  return (built = { all, names, regions: new Set(Object.values(REGIONS).flat().map(plain)), extra, extras: late(extra.map(([, x]) => x).join("|"), "i") });
 }
 
 /** Every country but the United States. */
@@ -320,13 +344,13 @@ export function countryNamed(text: string): AnyCountry | undefined {
   const t = plain(text ?? "").replace(HOLDS_A_COUNTRY, " ");
   if (!t.trim()) return undefined;
   const b = build();
-  if (!b.any.test(t)) return undefined;
   // the longest name wins; a name only the visa library's pattern knows ("Seoul") comes after
-  for (const [n, c, re] of b.names) if (re ? re.test(t) : t.includes(n)) {
+  for (const [n, c] of b.names) if (holds(t, n)) {
     // 中国香港, "Macau, China": the region named beside the country is the place
     if (c.code === "CN") { const region = b.all.find(x => (x.code === "HK" || x.code === "MO" || x.code === "TW") && x.names.test(t)); if (region) return region; }
     return c;
   }
-  for (const [c, re] of b.extra) if (re.test(t)) return c;
+  // (one test for all of them first: a US address names none, and pays for one)
+  if (b.extras.test(t)) for (const [c, x] of b.extra) if (new RegExp(x, "i").test(t)) return c;
   return undefined;
 }

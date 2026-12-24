@@ -1,6 +1,6 @@
 # The live form bench (worker/filer/src/formbench.ts): real agencies' public form pages in 27 countries
 # (worker/filer/bench/forms.json), each opened in a locked-down browser and read. Nothing is typed, pressed, submitted or
-# signed into, a page that asks to prove it's human is counted and left, and a page the site's robots.txt closes to
+# signed into (the road test after it types, with every write refused in the browser), a page that asks to prove it's human is counted and left, and a page the site's robots.txt closes to
 # robots is never opened. It measures what Odelia's rules alone read in each box from a made-up business
 # (worker/filer/bench/mock.json), and lists the boxes they can't yet read: the queue the next held-out set is drawn from. A measurement, not a gate: sites that are down don't fail it.
 # Every action is pinned to a full commit SHA (the tag it was taken from is in the comment).
@@ -12,6 +12,7 @@ on:
   pull_request:
     paths:
       - worker/filer/src/formbench.ts
+      - worker/filer/src/road.ts
       - worker/filer/src/derive.ts
       - worker/filer/bench/**
       - .github/workflows/formbench.yml
@@ -36,9 +37,17 @@ jobs:
       - name: Read every page, type nothing
         working-directory: worker/filer
         run: npm run bench
+      # Odelia's real worker types a made-up business's answers on real agency pages (worker/filer/src/road.ts,
+      # bench/road.json) and is read back box by box. Every request that isn't a plain read is refused inside the browser,
+      # so nothing typed is ever sent (test/road.test.ts). A page that is down doesn't fail the run.
+      - name: Drive the real pages, send nothing
+        if: always()
+        working-directory: worker/filer
+        run: npm run road
+        continue-on-error: true
       - name: Summary
         if: always()
-        run: cat bench-out/bench.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+        run: cat bench-out/bench.md road-out/road.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
-        with: { name: form-bench, path: bench-out, retention-days: 30, if-no-files-found: ignore }
+        with: { name: form-bench, path: "bench-out\nroad-out", retention-days: 30, if-no-files-found: ignore }

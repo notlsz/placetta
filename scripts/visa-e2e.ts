@@ -20,7 +20,8 @@ import { instantLane } from "../src/instantLane";
 import { sheetCountries, sheetPassports, startVisa, visaChoices, visaForm } from "../src/start";
 import { routeOf } from "../src/approvalRoute";
 import { VISAS } from "../src/visas/routes";
-import { VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
+import { PORTAL_FIELDS, VISA_PORTAL_FORMS, VISA_PORTAL_OF } from "../src/forms/visaPortals";
+import { VISA_LINES } from "../src/visas/prepare";
 import { VISA_COUNTRIES, VISIT_COUNTRIES, caseSteps, handling, visaAnswer, visaCountryName, visaRoutes, type Purpose } from "../src/visas";
 import { VISA_DEST } from "../supabase/functions/file/dest/visas";
 import LIVE from "./eval/visa-live.json";
@@ -208,6 +209,10 @@ for (const pb of VISA_PLAYBOOKS) {
 }
 
 /* -------------------------------------------------- the score */
+// the app's portal forms and /visas's prepared application ask the same lines, in the same order, in the same words
+// (src/forms/visaPortals.ts keeps them as data so it packs into the agent; src/visas/prepare.ts VISA_LINES)
+ok(JSON.stringify(PORTAL_FIELDS.map((f) => [f.id, f.label.en, f.label.zh, f.options ?? null])) === JSON.stringify(VISA_LINES.map((l) => [l.id, l.en, l.zh, l.options ?? null])),
+  "filled", "the app's visa forms and the paid order's prepared application ask the same lines");
 const areas = ["home", "understood", "nationality", "purpose", "exact", "only", "sourced", "instant", "language", "contradiction", "current", "start", "fee", "filled", "identity", "nothing-sent", "portal", "approval", "destination", "government", "live", "worker"];
 console.log(`\n${passed} passed, ${failed} failed`);
 for (const a of areas) if (fails[a]) console.log(`  ${a}: ${fails[a]} failed`);

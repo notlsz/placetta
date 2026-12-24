@@ -40,9 +40,16 @@ export function toHant(s) {
  *  With the words already Traditional in the script, nothing is converted while the page loads. The tables it matches
  *  typed names against become Traditional too, and the script reads what is typed in Traditional (its typedZh). */
 export const hantScript = js => toHant(js);
+/* A page kept out of search has no Traditional file (2026-12-23): its reader opens the Simplified one, and hant.js turns
+   it as it loads (#script=hant). 440 near-duplicates of an indexed page were each written a third time for no engine to
+   read, and the host refuses a site of 20,000 files: two more answers would have stopped every deploy. */
+/** Links to a Traditional page that isn't written, sent to the Simplified one. `none`: the Simplified paths, with or
+ *  without .html, that have no Traditional file. */
+export const hantOnOpen = (text, none) => (!none?.size ? text : text.replace(/\/guides\/zh-hant(\/[a-z0-9\/-]+?)(\.html)?(#[\w-]*)?(?=["&\\])/g, (m, p, x = "") => (none.has("/guides/zh" + p) || none.has(`/guides/zh${p}.html`) ? `/guides/zh${p}${x}#script=hant` : m)));
+
 /** A data file the Traditional page reads (the landing's plan files, site/guides/plan/*.hant.json): its Chinese in
  *  Traditional, its links to the Traditional guides. */
-export const hantData = json => toHant(json).replace(/\/guides\/zh(?=[\/"])/g, "/guides/zh-hant");
+export const hantData = (json, none) => hantOnOpen(toHant(json).replace(/\/guides\/zh(?=[\/"])/g, "/guides/zh-hant"), none);
 
 /** The Traditional address of a Simplified one: /zh → /zh-hant, /guides/zh/… → /guides/zh-hant/…; anything else unchanged. */
 export const hantPath = p => p === "/zh" ? "/zh-hant" : p.replace(/^\/guides\/zh(?=\/|$)/, "/guides/zh-hant");
@@ -58,6 +65,8 @@ export function hantPage(html, { zhPath, origin }) {
   // what must survive the conversion as it is: the alternates (they name the Simplified, English and Traditional pages
   // already), the Markdown twin's link, and the Simplified switch's label
   let h = html.replace(/<link rel="alternate"[^>]*>/g, hold);
+  // the product's screens are taken in Traditional too (scripts/feat-shots.mjs)
+  h = h.replace(/(img\/feat\/[a-z0-9-]+)-zh((?:-m)?\.webp)/g, "$1-hant$2");
   h = h.replace(/<a class="lang" href="\?script=hans"[^>]*>[^<]*<\/a><a class="lang" href="\?script=hant"[^>]*>[^<]*<\/a>/,
     () => hold(`<a class="lang" href="${zhPath}?script=hans" hreflang="zh-CN" lang="zh-Hans" data-no-hant>简体</a><a class="lang" href="${hPath}" hreflang="zh-Hant" lang="zh-Hant" aria-current="true" data-no-hant>繁體</a>`));
   h = toHant(h);
@@ -65,9 +74,14 @@ export function hantPage(html, { zhPath, origin }) {
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   h = h.replace(new RegExp(`(<link rel="canonical" href="|<meta property="og:url" content="|"@id":"|"url":"|"item":"|href=")(${esc(origin)})?${esc(zhPath)}(?=[#"])`, "g"), `$1$2${hPath}`);
   // every other address of a Chinese guide (links, JSON-LD, the citation snippet), absolute or from the root
+  // the pay page is one page in every script: a link from here opens it in Traditional (site/hant.js reads the hash)
+  h = h.replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"');
   h = h.replace(new RegExp(`(${esc(origin)}|href="|href=&quot;)/guides/zh(?=[/"#?&])`, "g"), "$1/guides/zh-hant");
+  // the FDA renewal has its own Traditional page (scripts/seo/fda.mjs)
+  h = h.replaceAll('href="/zh/fda-renewal"', 'href="/zh-hant/fda-renewal"');
   // a guide's own script, in Traditional (buildGuides writes it)
   h = h.replace(/src="\/guides\/guides\.js"/, 'src="/guides/guides.hant.js"');
+  h = h.replace(/data-index="\/guides\/search-zh\.json"/, 'data-index="/guides/search-zh-hant.json"');
   h = h.replace(/<html lang="zh-CN"/, `<html lang="zh-Hant" data-zh-script="hant" data-hans="${zhPath}"`)
     .replace(/<meta property="og:locale" content="zh_CN">/, '<meta property="og:locale" content="zh_TW">')
     .replace(/"inLanguage":"zh-CN"/g, '"inLanguage":"zh-Hant"');
@@ -82,21 +96,26 @@ export async function buildGuides() {
   const SRC = "site/guides/zh", DST = "site/guides/zh-hant";
   if (!existsSync(SRC)) throw new Error("hant: no Chinese guides; run npm run guides first");
   let n = 0;
-  for (const f of walk(SRC).filter(f => f.endsWith(".html"))) {
-    const zhPath = "/" + f.slice("site".length + 1).replace(/\\/g, "/");
+  const pages = walk(SRC).filter(f => f.endsWith(".html")).map(f => ({ f, html: readFileSync(f, "utf8"), zhPath: ("/" + f.slice("site".length + 1).replace(/\\/g, "/")).replace(/\/index\.html$/, "/") }));
+  const none = new Set(pages.filter(x => /<meta name="robots" content="noindex/.test(x.html)).map(x => x.zhPath));
+  for (const { f, html, zhPath } of pages) {
+    if (none.has(zhPath)) continue;
     const out = join(DST, f.slice(SRC.length));
     mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, hantPage(readFileSync(f, "utf8"), { zhPath: zhPath.replace(/\/index\.html$/, "/"), origin: ORIGIN }));
+    writeFileSync(out, hantOnOpen(hantPage(html, { zhPath, origin: ORIGIN }), none));
     n++;
   }
   writeFileSync("site/guides/guides.hant.js", hantScript(readFileSync("site/guides/guides.js", "utf8")));
+  // the hub's search index, in Traditional characters, at the Traditional addresses (scripts/guides.js)
+  if (existsSync("site/guides/search-zh.json")) writeFileSync("site/guides/search-zh-hant.json", JSON.stringify(JSON.parse(readFileSync("site/guides/search-zh.json", "utf8"))
+    .map(([t, u, k, a]) => [toHant(t), u.startsWith("zh/") ? "zh-hant/" + u.slice(3) : u, k, t + (a ? " " + a : "")]))); // the Simplified heading too, so 纽约 finds 紐約
   // the sitemap: every Simplified guide the sitemaps list, at its Traditional address, with the same date
   const rows = [];
   for (const m of readdirSync("site/sitemaps").filter(f => /^guides-(?!zh-hant).+\.xml$/.test(f)).sort())
     for (const [, loc, mod] of readFileSync(join("site/sitemaps", m), "utf8").matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod>/g))
       if (loc.startsWith(ORIGIN + "/guides/zh/")) rows.push(`<url><loc>${ORIGIN}${hantPath(loc.slice(ORIGIN.length))}</loc><lastmod>${mod}</lastmod></url>`);
   writeFileSync("site/sitemaps/guides-zh-hant.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${rows.join("\n")}\n</urlset>\n`);
-  console.log(`hant: ${n} Traditional Chinese guide pages, ${rows.length} in sitemaps/guides-zh-hant.xml`);
+  console.log(`hant: ${n} Traditional Chinese guide pages, ${rows.length} in sitemaps/guides-zh-hant.xml; ${none.size} kept out of search open in Simplified and are turned by hant.js`);
 }
 
 // run directly (not when bundled into the guides build, which imports the helpers above)

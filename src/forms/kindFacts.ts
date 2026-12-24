@@ -681,4 +681,36 @@ export const KIND_FACTS: KindFact[] = [
     agency: B("City of Chicago Department of Business Affairs and Consumer Protection", "芝加哥市商业事务与消费者保护局"),
     proof: P("https://chicago.gov/content/city/en/sites/chicago-business-licensing/home/wholesalefood.html", "only a City of Chicago Retail Food Establishment license is required"),
   },
+  // live entertainment (docs/AUTONOMY.md item 35, 2026-12-18): BACP's Public Place of Amusement page, read with curl that
+  // day. A restaurant whose own words say live music gets the license as a step (src/forms/finish.ts chi-ppa) instead.
+  {
+    id: "chi-amusement", kinds: ["restaurant", "tea", "coffee"], where: "CHI", unless: ["shows"], about: "license", venue: true, level: "city",
+    title: B("Live entertainment or karaoke takes a Public Place of Amusement license", "现场娱乐或卡拉 OK 须取得公共娱乐场所执照"),
+    text: B("If you plan live entertainment, karaoke or dancing, Chicago's Department of Business Affairs and Consumer Protection issues a Public Place of Amusement license, after zoning approval, fingerprints and inspections. The City Code leaves it out for a place that holds fewer than 100 people and charges no admission, cover or minimum.",
+      "如计划提供现场娱乐、卡拉 OK 或跳舞，芝加哥商业事务与消费者保护局负责签发公共娱乐场所执照（Public Place of Amusement），须先取得分区批准、录指纹并通过检查。市法规对容纳不足 100 人且不收门票、入场费或最低消费的场所不作此要求。"),
+    agency: B("City of Chicago Department of Business Affairs and Consumer Protection", "芝加哥市商业事务与消费者保护局"),
+    proof: { quote: "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement.", read: "https://chicago.gov/city/en/sites/chicago-business-licensing/home/publicplaceofamusement.html", checked: "2026-12-18" },
+  },
+  /* ------------------------------------------------ New York City, Houston: live music ------------------------------------------------ */
+  // live music (docs/AUTONOMY.md item 35, 2026-12-19): what each city's own page says, read with curl that day, so a
+  // restaurant with a band or a DJ is told the answer instead of asking. New York City: the Office of Nightlife's guide
+  // to the cabaret law's repeal (2017); no City license for the music or the dancing, what still governs dancing said.
+  {
+    id: "nyc-no-cabaret", kinds: ["restaurant", "tea", "coffee"], where: "NYC", about: "license", venue: true, level: "city",
+    title: B("Live music or dancing takes no City cabaret license", "现场音乐或跳舞无需市政府的歌舞厅执照"),
+    text: B("New York City no longer requires or issues a cabaret license, so live music, a DJ or patron dancing needs no City license of its own. Dancing still needs a zoning district that allows it (C-2, C-3, C-4, C-6, C-7, C-8 or any M district), a Certificate of Occupancy that permits it, and, with a liquor license, patron dancing in the State Liquor Authority's method of operation.",
+      "纽约市已不再要求或签发歌舞厅执照（cabaret license），现场音乐、DJ 或顾客跳舞本身无需市政府执照。跳舞仍须所在分区允许（C-2、C-3、C-4、C-6、C-7、C-8 或任何 M 区）、占用证（Certificate of Occupancy）准许，且持有酒牌的场所须在州酒类管理局的经营方式中列明顾客跳舞。"),
+    agency: B("NYC Mayor's Office of Media and Entertainment, Office of Nightlife", "纽约市长媒体与娱乐办公室夜生活办公室"),
+    proof: { quote: "In 2017, the Cabaret Law was amended to repeal the requirement for a license.", read: "https://www.nyc.gov/assets/mome/pdf/understanding-the-cabaret-law-repeal.pdf", checked: "2026-12-19" },
+  },
+  // Houston: no permit for live music itself on the City's pages; amplified sound heard outside near homes takes
+  // ARA's Commercial Establishment Sound Permit (Chapter 30, as amended 2022), from its own FAQ.
+  {
+    id: "hou-sound-permit", kinds: ["restaurant", "tea", "coffee"], where: "HOU", about: "license", venue: true, level: "city",
+    title: B("Amplified sound heard outside near homes takes a sound permit", "在住宅附近且户外可听到的扩音须取得音响许可"),
+    text: B("If amplified sound (music through speakers, a band or a DJ) can be heard outside and the place is within 300 feet of a residence, Houston's Administration & Regulatory Affairs Department issues a Commercial Establishment Sound Permit, renewed every year. Even with it, no outdoor amplified sound may play between 2 a.m. and 8 a.m.",
+      "如场所距住宅 300 英尺以内，且扩音（音箱播放的音乐、乐队或 DJ）在户外可以听到，须向休斯顿行政与监管事务局申请商业场所音响许可（Commercial Establishment Sound Permit），每年更新。即使持有许可，凌晨 2 点至早上 8 点也不得在户外播放扩音。"),
+    agency: B("City of Houston Administration & Regulatory Affairs Department", "休斯顿市行政与监管事务局"),
+    proof: { quote: "Required for any commercial establishment within 300 feet of a residence that plays amplified sound that can be heard or appreciated outside.", read: "https://houstontx.gov/ara/rp/chapter-30-faq.html", checked: "2026-12-19" },
+  },
 ];

@@ -4,7 +4,7 @@
 //   Supabase routes    passed through to the Supabase functions, streaming
 //   /mcp in a browser  the page about assistants
 //   /app/*, /help/*    the file if it exists, else the app's or the help center's page
-import { PROXIES, COMMON_HEADERS, APP_CSP, SITE_CSP } from "./_generated.js";
+import { PROXIES, COMMON_HEADERS, APP_HEADERS, SITE_CSP } from "./_generated.js";
 import { regionOf } from "../middleware.js";
 
 // Vercel pattern ("/mcp/:path*", "/proof") to a matcher returning the destination, or null
@@ -48,8 +48,16 @@ export async function onRequest({ request, env }) {
     }
   }
 
+  // Yandex's and Naver's verification files, at their exact .html address (Pages would redirect a .html address to the
+  // address without it, and both search engines read the file only at the address they gave). Keep this: Yandex and
+  // Naver recheck ownership from time to time.
+  if (/^\/(yandex_[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(path)) {
+    const file = await env.ASSETS.fetch(new URL(path.slice(0, -5), url));
+    if (file.ok) return new Response(file.body, { status: 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache" } });
+  }
+
   const isApp = path.startsWith("/app/");
-  const appHeaders = { "Content-Security-Policy": isApp ? APP_CSP : SITE_CSP };
+  const appHeaders = isApp ? { ...APP_HEADERS } : { "Content-Security-Policy": SITE_CSP };
   let res = await env.ASSETS.fetch(request);
   if (res.status === 404 && (isApp || path.startsWith("/help/"))) {
     res = await env.ASSETS.fetch(new URL(isApp ? "/app/" : "/help/", url));

@@ -1,9 +1,11 @@
+import { heavy } from "../breath";
+import { pdfLib } from "./pdfZip";
 import { B, same, type Bi } from "../bi";
 import { addApproval, addDoc, audit, readyToFile, setApp, type FilledNote, type P } from "../core";
 import type { Application, Approval, Field, FormVersion, LineChange, ReadProblem, Workspace } from "../model";
 import { nowIso, daysFromNow } from "../time";
 import { addressProblems } from "./addressCheck";
-import { appPdf, fillable, fillForm, linesOf, type Filled, type LoadPdf } from "./fill";
+import { appPdf, fillable, fillForm, pdfFile, linesOf, type Filled, type LoadPdf } from "./fill";
 import { readBack, type ReadBack, type ReadIssue } from "./readback";
 import { formById } from "./registry";
 import { preflight } from "../smart";
@@ -81,10 +83,13 @@ export async function fillAndRead(a: Application, load: LoadPdf = appPdf, cache?
   const hash = answersHash(a), key = `${form}:${hash}`;
   const hit = cache?.get(key);
   if (hit) return hit;
-  const filled = await fillForm(form, a.fields, load);
-  if (!filled) return null;
-  const made: FilledCopy = { filled, read: await readBack(form, filled), hash };
-  cache?.set(key, made);
+  // the agency's file first: what's counted as heavy after it is work, not waiting (src/breath.ts)
+  const file = pdfFile(form), bytes = file ? await load(file) : null;
+  const made = await heavy(async (): Promise<FilledCopy | null> => {
+    const filled = await fillForm(form, a.fields, async () => bytes);
+    return filled && { filled, read: await readBack(form, filled), hash };
+  });
+  if (made) cache?.set(key, made);
   return made;
 }
 
@@ -156,6 +161,10 @@ export type FormsCtx = {
   cache?: Map<string, FilledCopy>;
   /** What changed them, when the caller knows (otherwise worked out from where the changed lines came from). */
   by?: Bi;
+  /** After each form is filled and kept, with what it did: a run can be saved there (src/serverRun.ts, half). */
+  each?(one: FormsOut): void;
+  /** No more forms here: the run was stopped, or another instance fills the rest. */
+  stop?(): boolean;
 };
 export type FormsOut = { notes: FilledNote[]; cards: string[]; withdrawn: string[] };
 
@@ -170,6 +179,7 @@ const freshId = (w: Workspace, base: string) => {
 export async function refreshForms(c: FormsCtx): Promise<FormsOut> {
   const out: FormsOut = { notes: [], cards: [], withdrawn: [] };
   for (const id of c.ids ?? c.get().apps.map(a => a.id)) {
+    if (c.stop?.()) break;
     const a = c.get().apps.find(x => x.id === id);
     if (!a || !needsForm(a)) continue;
     let made: FilledCopy | null;
@@ -191,11 +201,14 @@ export async function refreshForms(c: FormsCtx): Promise<FormsOut> {
     const before = new Set(w0.approvals.map(x => x.id)), fresh = freshId(w0, `ap-${id}-v${n}`);
     c.apply(keepVersion(id, v, { name, fresh }));
     const w1 = c.get();
-    out.cards.push(...w1.approvals.filter(x => !before.has(x.id)).map(x => x.id));
-    out.withdrawn.push(...[...before].filter(x => !w1.approvals.some(y => y.id === x) && w1.closed.some(y => y.id === x && y.withdrawn)));
-    const p = v.read.problems[0];
-    out.notes.push({ app: id, form: formName(now), title: now.name, version: n, changed: n > 1 ? changed.length : 0, filled: Object.keys(answers).length, doc: v.doc, ...(path ? { path } : {}),
-      ok: v.read.ok, ...(p ? { problem: problemLine(p) } : {}) });
+    const p = v.read.problems[0], one: FormsOut = {
+      cards: w1.approvals.filter(x => !before.has(x.id)).map(x => x.id),
+      withdrawn: [...before].filter(x => !w1.approvals.some(y => y.id === x) && w1.closed.some(y => y.id === x && y.withdrawn)),
+      notes: [{ app: id, form: formName(now), title: now.name, version: n, changed: n > 1 ? changed.length : 0, filled: Object.keys(answers).length, doc: v.doc, ...(path ? { path } : {}),
+        ok: v.read.ok, ...(p ? { problem: problemLine(p) } : {}) }],
+    };
+    out.cards.push(...one.cards); out.withdrawn.push(...one.withdrawn); out.notes.push(...one.notes);
+    c.each?.(one);
   }
   return out;
 }
@@ -228,7 +241,7 @@ export type Mark = { page: number; x: number; y: number; w: number; h: number };
  *  each mark is (the sheet shows a close-up of them). The copy that's filed or downloaded is never marked. */
 export async function highlighted(pdf: Uint8Array, formId: string, answers: Record<string, string>, ids: string[]): Promise<{ pdf: Uint8Array; marks: Mark[] }> {
   if (!ids.length) return { pdf, marks: [] };
-  const { PDFDocument, rgb, StandardFonts } = await import("pdf-lib");
+  const { PDFDocument, rgb, StandardFonts } = await pdfLib();
   const doc = await PDFDocument.load(pdf, { ignoreEncryption: true });
   const form = doc.getForm(), pages = doc.getPages();
   const font = await doc.embedFont(StandardFonts.Helvetica);

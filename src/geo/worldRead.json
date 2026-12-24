@@ -1,6 +1,6 @@
 {
  "embargo": {
-  "read": "2026-12-13",
+  "read": "2026-12-23",
   "programs": [
    {
     "name": "Afghanistan-Related Sanctions",
@@ -35,12 +35,12 @@
    {
     "name": "Counter Narcotics Trafficking Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/counter-narcotics-trafficking-sanctions",
-    "updated": "2026-12-09"
+    "updated": "2026-12-16"
    },
    {
     "name": "Counter Terrorism Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/counter-terrorism-sanctions",
-    "updated": "2026-12-10"
+    "updated": "2026-12-18"
    },
    {
     "name": "Countering America's Adversaries Through Sanctions Act-Related Sanctions",
@@ -50,12 +50,12 @@
    {
     "name": "Cuba Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/cuba-sanctions",
-    "updated": "2026-11-20"
+    "updated": "2026-12-18"
    },
    {
     "name": "Cyber-Related Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/sanctions-related-to-significant-malicious-cyber-enabled-activities",
-    "updated": "2026-11-19"
+    "updated": "2026-12-15"
    },
    {
     "name": "Democratic Republic of the Congo-Related Sanctions",
@@ -90,7 +90,7 @@
    {
     "name": "Iran Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/iran-sanctions",
-    "updated": "2026-12-08"
+    "updated": "2026-12-18"
    },
    {
     "name": "Iraq-Related Sanctions",
@@ -130,7 +130,7 @@
    {
     "name": "North Korea Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/north-korea-sanctions",
-    "updated": "2026-10-28"
+    "updated": "2026-12-16"
    },
    {
     "name": "Promoting Accountability for Assad and Regional Stabilization Sanctions (PAARSS)",
@@ -145,7 +145,7 @@
    {
     "name": "Russian Harmful Foreign Activities Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/russian-harmful-foreign-activities-sanctions",
-    "updated": "2026-12-08"
+    "updated": "2026-12-18"
    },
    {
     "name": "Somalia Sanctions",
@@ -165,7 +165,7 @@
    {
     "name": "Transnational Criminal Organizations",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/transnational-criminal-organizations",
-    "updated": "2026-11-05"
+    "updated": "2026-12-18"
    },
    {
     "name": "Ukraine-/Russia-related Sanctions",
@@ -175,7 +175,7 @@
    {
     "name": "Venezuela-Related Sanctions",
     "url": "https://ofac.treasury.gov/sanctions-programs-and-country-information/venezuela-related-sanctions",
-    "updated": "2026-12-10"
+    "updated": "2026-12-17"
    },
    {
     "name": "Yemen-related Sanctions",
@@ -185,7 +185,7 @@
   ]
  },
  "conflicts": {
-  "read": "2026-12-13",
+  "read": "2026-12-23",
   "listed": [
    {
     "name": "Conflict With Iran",

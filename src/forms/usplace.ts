@@ -1,3 +1,5 @@
+import { hoodSaid } from "../geo/hoods";
+import { placesNamed, townThenCode } from "../geo/gazetteer";
 /* Where a US address is, the way the agencies divide it: the city (not the street: "2140 Dallas Pkwy, Plano" is in
    Plano), the state, the county whose health department or business tax applies, and whether the place is
    unincorporated (then the county, not a city, licenses and permits). Pure functions: the registry, the instant plan
@@ -164,8 +166,10 @@ const ZIP: Record<string, ZipRow> = {
 };
 const ZIP_STATE: Record<string, string> = { "30": "GA", "31": "GA", "97": "OR" };
 
-/** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. */
-const ZH_CITY: Record<string, string> = {
+/** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. The
+ *  first screen's reader (src/plan/line.ts, zhTown) reads them too: every US city the website offers is here or in
+ *  ZH_CITIES (src/geo/zhCities.ts), held by npm run test:places. */
+export const ZH_CITY: Record<string, string> = {
   // a town whose Chinese name holds a bigger city's comes first, since the first name found wins (北拉斯维加斯 holds 拉斯维加斯)
   迈阿密海滩: "Miami Beach, FL", 北拉斯维加斯: "North Las Vegas, NV", 南旧金山: "South San Francisco, CA",
   罗兰岗: "Rowland Heights, CA", 哈仙达岗: "Hacienda Heights, CA", 钻石吧: "Diamond Bar, CA", 核桃市: "Walnut, CA", 圣盖博: "San Gabriel, CA", 阿凯迪亚: "Arcadia, CA", 阿卡迪亚: "Arcadia, CA",
@@ -176,6 +180,10 @@ const ZH_CITY: Record<string, string> = {
   李堡: "Fort Lee, NJ", 爱迪生: "Edison, NJ", 泽西市: "Jersey City, NJ", 普莱诺: "Plano, TX", 糖城: "Sugar Land, TX", 休斯顿: "Houston, TX", 达拉斯: "Dallas, TX",
   德卢斯: "Duluth, GA", 亨德森: "Henderson, NV", 拉斯维加斯: "Las Vegas, NV", 贝尔维尤: "Bellevue, WA", 西雅图: "Seattle, WA", 昆西: "Quincy, MA", 波士顿: "Boston, MA",
   罗克维尔: "Rockville, MD", 洛克维尔: "Rockville, MD", 费尔法克斯: "Fairfax, VA", 安嫩代尔: "Annandale, VA",
+  // the rest of the US cities the website has guides for (2026-12-24)
+  华盛顿特区: "Washington, DC", 坦帕: "Tampa, FL", 奥兰多: "Orlando, FL", 萨克拉门托: "Sacramento, CA", 沙加缅度: "Sacramento, CA", 帕洛阿尔托: "Palo Alto, CA",
+  格伦代尔: "Glendale, CA", 圣马特奥: "San Mateo, CA", 阿灵顿: "Arlington, VA", 明尼阿波利斯: "Minneapolis, MN", 哥伦布: "Columbus, OH", 底特律: "Detroit, MI",
+  夏洛特: "Charlotte, NC", 纳什维尔: "Nashville, TN", 盐湖城: "Salt Lake City, UT",
 };
 export const ZH_STATE: Record<string, string> = { 加州: "CA", 加利福尼亚: "CA", 德州: "TX", 德克萨斯: "TX", 纽约州: "NY", 新泽西: "NJ", 华盛顿州: "WA", 内华达: "NV", 马萨诸塞: "MA", 麻省: "MA", 佐治亚: "GA", 乔治亚: "GA", 伊利诺伊: "IL", 宾夕法尼亚: "PA", 宾州: "PA", 佛罗里达: "FL", 佛州: "FL", 马里兰: "MD", 弗吉尼亚: "VA", 夏威夷: "HI", 犹他: "UT", 亚利桑那: "AZ",
   // last, so each wins over the shorter name inside it: 弗吉尼亚 in 西弗吉尼亚, 加州 in 阿拉斯加州 and 内布拉斯加州 (until
@@ -277,6 +285,20 @@ function laNameIn(before: string): string | undefined {
   }
   return undefined;
 }
+/** A town and its state's code written without a comma, "Columbus GA" or "Bakery in Paris TX", read with the comma, so
+ *  the code is the state's: until 2026-12-14 "Bakery in Columbus GA" was planned in Columbus, Ohio, and "Bakery in
+ *  Paris TX" as no place. Only a code in capitals ("in Portland or" is no state) after a town the places database has
+ *  in that state; Louisiana's "LA" is read by losAngelesSaid below. */
+let TOWN_NAMES: Set<string> | undefined;
+const knownTown = (name: string) => (TOWN_NAMES ??= new Set(KNOWN_TOWNS.flatMap(t => t.names.map(n => n.toLowerCase())))).has(name);
+function codeAfterTown(text: string): string {
+  if (!text || /[,，]\s*[a-z]{2}\.?(\s+\d{5}(-\d{4})?)?\s*$/i.test(text)) return text;
+  const t = townThenCode(text);
+  if (!t || t.at < 0 || t.state === "LA") return text;
+  const end = t.at + t.town.length;
+  if (text.slice(end).trim().slice(0, 2) !== t.state) return text;
+  return `${text.slice(0, end)},${text.slice(end)}`;
+}
 /** Los Angeles where people write it as "LA", Louisiana's postal code: "Hollywood, LA" and "Santa Monica, LA" are in
  *  California ("Hollywood, Los Angeles, CA", "Santa Monica, CA"), and so are "Los Angeles, LA", "Bakery in LA", "L.A."
  *  and "DTLA"; a town Louisiana has too ("Arcadia, LA", "Venice, LA") and every other town stays in Louisiana, unless
@@ -288,6 +310,7 @@ function laNameIn(before: string): string | undefined {
  *  read as no city at all.
  *  The registry, the plan, sign-up and the agent read places through here, so each reads it the same way. */
 export function losAngelesSaid(text: string): string {
+  text = codeAfterTown(hoodSaid(text, knownTown));
   if (!text || !/\bl\.?\s?a\b|dtla/i.test(text)) return text;
   for (const [re, to] of LA_PARTS) if (re.test(text)) return text.replace(re, to);
   if (LA_THEN_CA.test(text)) return text.replace(LA_THEN_CA, "$1Los Angeles");
@@ -358,6 +381,9 @@ export function usPlace(where: string): UsPlace {
   }
   const zip = /\b(\d{5})(-\d{4})?\s*$/.exec(locality)?.[1];
   if (city) city = city.replace(/\d{5}(-\d{4})?/g, "").trim();
+  // a sentence before the town is not its name: "opening a bakery in Houston, TX" is in Houston (until 2026-12-14 it took
+  // Texas's steps without the City of Houston's); "Lake in the Hills, IL" is a town of its own name
+  if (city && state && /\b(?:in|at|near)\s/i.test(city) && !placesNamed(city).some(x => x.country === "US" && x.region === state)) city = city.replace(/^.*\b(?:in|at|near)\s+/i, "").trim() || city;
   if (city && /^\d/.test(city)) city = undefined;
   // the ZIP decides where an address mailed as a big city really is (ZIP above)
   const z = zip ? ZIP[zip] : undefined;

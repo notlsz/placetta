@@ -49,6 +49,41 @@ In: China, Taiwan, Korea, Japan, Southeast Asia F&B and retail brands. Out: the 
 
 ## Log
 
+- 2026-12-18: food trucks, where Placetta files itself (no partner, no licensed filer: the owner signs, Odelia prepares). The vehicle's own health permit is in the library for Texas (state, DSHS), Florida (state, DBPR), Los Angeles County, New York City (license and unit permit; street permits are waitlisted, Restricted Area ones aren't), Chicago, King County (Seattle, Bellevue), Southern Nevada (Las Vegas, Henderson) and Maricopa County (Phoenix), each quoted from the agency's page (src/forms/mobileFood.ts). 23 city guides and a business hub; Odelia's truck plans in those places now claim the permit instead of abstaining. Next: Denver, Portland, the other California counties, Atlanta, Philadelphia, DC.
+
+- 2026-12-18: availability, not a wave. European businesses entering the US can read the ten questions they ask first
+  (trademark, FDA facility and prior notice, cosmetics, EIN, Form 5472, BOIR, importer of record, CPSC certificate, de
+  minimis) in German, French, Greek, Italian and Spanish (/guides/de/ and the rest, scripts/guides-world.mts), each from
+  the registry's sourced facts, and the app speaks Greek. No spend and no change to the beachhead: these are static
+  pages, the way the free license map is available everywhere. What they're for is to be found where the local law
+  firms are the only answer (searches 2026-12-17: "Marke in den USA anmelden" and "déposer une marque aux États-Unis"
+  return law firms and the national IP office's PDF; Toast's state pages exist in Spanish, Chinese, Vietnamese and Thai
+  but cover restaurants, not import or trademark). Judge them by Search Console impressions per language in a month.
+
+- 2026-12-15: the beachhead narrowed, on the founder's ask ("a beachhead so small ... they do not even want to
+  compete", "do one thing"). The proposal, his to accept: Chinese tea, coffee and dessert chains opening stores in
+  Santa Clara County, sold once to the brand's US lead or its franchisor; one number, avoidable days (the days a
+  store's permits waited on anyone but the agency). Why there: the brands are arriving now (Chagee nine US stores by
+  June 2026, Cotti at least 29 with a 2026 franchise filing, Luckin 14), it is the one job the product does with no
+  model call, the library holds 17 steps in the county, and the county takes a plan check by email. Chosen for
+  readiness, not size: more of these stores open in Southern California and New York, and the first brand that says
+  yes decides the county. Sources, Thiel's seven questions answered honestly, what each leading agent teaches, the
+  kill list and the thirty days are in docs/BEACHHEAD.md; the funnel is counted from our own tables by
+  scripts/funnel.sql. Learned: no source read says permitting is these brands' bottleneck. That is the bet, and the
+  first ten conversations test it before anything more is built. Not done, and the founder's: the conversations, any
+  change to prices or pages, the kill list.
+- 2026-12-14: first government beachhead, San Francisco. A paid 90-day pilot for the Office of Small Business or
+  Planning (PermitSF): Odelia pre-checks small restaurant permit applications against the city's own checklists, in
+  English and Chinese, for $9,500 with half on the outcome ($4,750 to start, $4,750 at day 90 only if returns fall
+  below the city's own baseline; Sierra's outcome pricing, never free), under the $20,000 a department may spend on general services after asking
+  for three quotes (sf.gov, "Chapter 21 contracting basics"; professional services have no threshold but need OCA's
+  final approval). Page: /government (scripts/seo/build.mjs). Not yet published or sent: the founder approves both.
+  Learned: StateRAMP is now GovRAMP (renamed 2025); SOC 2 is the first thing a city's security review asks for.
+  The page quotes eight allied governments' leaders on AI in public services (their own programs, official sources,
+  labelled as no endorsement of Placetta). Open before it goes live: the founder decides whether to keep them, since
+  naming a public figure in marketing without permission can breach advertising rules in some countries.
+  Open: whether sales contacts with city officers need lobbyist registration (SF Ethics Commission), checked before
+  the second contact.
 - 2026-12-07: lead contacts for the four best pre-opening leads, each read on the source named. Shin Jidai's broker,
   Milly Cheung (Lee & Associates NYC): mcheung@lee-associates.com, 315-303-8888, from her firm's sale brochure for
   365-367 W 46th St. Mega MGC Coffee: cs@mgcglobal.co.kr, the only email on mega-mgccoffee.com (partnership is by web

@@ -691,6 +691,7 @@ html[lang^="zh"] .qh{letter-spacing:0}
 .qin:focus{outline:2px solid var(--gs-d);outline-offset:0;border-color:transparent;background:#fff}
 .qin[aria-invalid="true"]{border-color:var(--no)}
 .qerr{font-size:12px;color:var(--no);margin-top:6px}
+.qfix{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:500;color:var(--ink,#141413);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .qfoot{margin-top:26px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .stnote>span,.cnbtn small{text-wrap:balance}
 .qfoot small{flex:1 1 220px;font-size:12px;line-height:1.35;color:var(--muted);max-width:44ch}
@@ -2198,6 +2199,8 @@ html[lang^="zh"] .prv b{font-family:var(--serif);letter-spacing:-.02em}
 .print button[aria-pressed="true"]{background:#fff;color:var(--ink)}
 .print button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .prbtn{display:flex;width:100%;margin-top:24px;padding:14px 18px;font-size:15px;line-height:18px;border-radius:10px}
+.prfree{display:block;margin:12px auto 0;padding:4px 8px;border:0;background:none;font:inherit;font-size:14.5px;line-height:20px;color:var(--ink2);text-decoration:underline;text-decoration-color:rgba(15,14,13,.28);text-underline-offset:4px;cursor:pointer}
+.prfree:hover{color:var(--ink);text-decoration-color:currentColor}
 .princ{margin-top:28px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 html[lang^="zh"] .princ{letter-spacing:.2em}
 .prlist{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
@@ -2698,7 +2701,10 @@ html[lang^="zh"] .sc95b b{font-family:var(--zhserif);letter-spacing:0;font-size:
   .xpmore[aria-expanded="true"]::after{transform:rotate(225deg) translate(-1px,-1px)}
   /* footer links: two even columns of 44px rows */
   /* the second column as wide as its widest link: support@placetta.com ran 9px past an even half at 375 (fit check) */
-  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(6,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
+  /* seven rows, not six: a thirteenth link ("For government") opened a third column and squeezed the first to 70px,
+     so "Customers" ran out of its box (fit check, 2026-12-16). test:seo counts the links against twice the rows.
+     Eight since the fifteenth ("Flights and hotels", 2026-12-17): the rows are raised with the link, never after. */
+  .flinks{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:repeat(9,auto);grid-auto-flow:column;gap:0 16px!important;align-items:center;font-size:15px}
   .flinks .col>*{min-height:44px;display:inline-flex;align-items:center}
   .flinks .pair,.flinks .col{display:contents}
   .flinks a,.flinks button{min-height:44px;display:inline-flex;align-items:center}
@@ -3547,7 +3553,7 @@ body .ctas{margin-top:var(--sec)!important}
 }
 
 /* land98, second pass */
-.tq97l[src$=".svg"]{height:19px!important;margin-top:4px;margin-bottom:25px}
+.tq97l[src*=".svg"]{height:19px!important;margin-top:4px;margin-bottom:25px}
 .prmore summary h2,.prmore summary h3,.prmore summary b,.more97 details.fold97 summary h2,body #case .cs97 summary h3{font-family:var(--sans)!important;font-size:17px!important;font-weight:500!important;letter-spacing:-.15px!important;line-height:1.35!important;color:var(--ink)}
 html[lang^="zh"] .prmore summary h2,html[lang^="zh"] .prmore summary h3,html[lang^="zh"] .prmore summary b{font-family:var(--zh)!important;letter-spacing:0!important}
 .prmore summary small{font-size:var(--fs-c)!important;line-height:1.45}
@@ -3740,7 +3746,7 @@ img,video{-webkit-user-drag:none;-webkit-touch-callout:none;-webkit-user-select:
    lifted it 8px above the card, and on phones the swipe row (overflow) clipped that off the top. The box now owns the
    spacing and the logo sits inside it; the logos load at once, so the university wordmarks aren't 0 wide off-screen. */
 body .tq97lb{height:32px;margin-bottom:16px;align-items:center;overflow:visible}
-body .tq97lb .tq97l,body .tq97lb .tq97l[src$=".svg"]{margin:0!important}
+body .tq97lb .tq97l,body .tq97lb .tq97l[src*=".svg"]{margin:0!important}
 
 /* ===== Dec 1: the sample plan as a conversation (founder: "design like Anthropic and OpenAI") =====
    A tinted stage with one white window on it, the way Anthropic and OpenAI show a product. In the window: the owner's
@@ -4311,9 +4317,16 @@ body:has(.hero.l10) .ctas .starter button{border-radius:14px!important}
 .mn-chips button:focus-visible,.mn-alt:focus-visible,.rd-c:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mn-plan .sp-rn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mn-fee{font-size:13.5px;line-height:1.4;color:var(--ink);font-variant-numeric:tabular-nums}
-.mn-more{margin:8px 10px 0;font-size:13px;line-height:1.5;color:var(--ink2)}
+.mn-more{margin:8px 0 0;font-size:13px;line-height:1.5;color:var(--ink2)}
 .mn-hint{margin:6px 0 0;font-size:14.5px;line-height:1.55;color:var(--ink2)}
 .mn-plan .sp-proj strong{white-space:nowrap}
+/* the plan's first offer is having it done (2026-12-24); the plan by email comes second and looks it */
+.mn-buy{display:grid;gap:10px}
+.mn-buy .mn-go{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 20px;border-radius:14px;font-size:16.5px;font-weight:600;line-height:22px}
+.mn-buy p,.mn-or{margin:0;font-size:14px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+.mn-buy p{text-align:center;text-wrap:balance}
+.mn-or{margin-top:4px;font-size:15px;color:var(--ink)}
+.mn-or+.mn-f{margin-top:-8px}
 .mn-f{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(15,27,51,.16),0 2px 8px -2px rgba(15,27,51,.08);transition:box-shadow .15s}
 .mn-f:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .mn-in{flex:1 1 auto;min-width:0;height:40px;padding:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;line-height:40px;color:var(--ink)}
@@ -4486,6 +4499,7 @@ html.hv body .sh .sub,html.hv body .sub{color:var(--ink2)}
 
 /* ---- header: a plain bar. On the video it is clear with white words; past the hero it is the page's own colour ---- */
 html.hv body .hwrap{top:0!important;padding:0!important;background:none;pointer-events:auto;transition:background-color .25s}
+html.hv body .hwrap:has(.hdr.past){background:rgba(18,16,14,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.hv body .hwrap:has(.hdr.light){background:rgba(250,250,249,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.hv body .hwrap #hdr.hdr{width:100%!important;max-width:1280px!important;margin:0 auto!important;padding:14px var(--hv-pad)!important;gap:36px!important;border:0!important;border-radius:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important;min-height:0!important}
 html.hv body #hdr .logo{margin-left:0!important}
@@ -4773,15 +4787,7 @@ html.hv body #does .ft-s{margin-top:auto;aspect-ratio:16/10;border-radius:10px 1
 html.hv body #does .ft-s img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;-webkit-user-drag:none;user-select:none}
 html[lang^="zh"].hv body #does .ft-s .ft-en,html.hv:not([lang^="zh"]) body #does .ft-s .ft-zh{display:none}
 html.hv body #does .ft-note{margin-top:16px;color:var(--muted)}
-@media (max-width:767px){
-  html.hv body #does .ft-g{grid-template-columns:minmax(0,1fr);gap:8px}
-  html.hv body #does .ft-c{padding:24px 22px 0}
-  html.hv body #does .ft-c p{margin-bottom:22px;font-size:15px;line-height:22px}
-  /* a phone shows each screen larger and cropped, so its words can be read */
-  html.hv body #does .ft-s{aspect-ratio:4/3}
-  html.hv body #does .ft-s img{width:140%;max-width:none;height:auto;object-fit:initial}
-  html.hv body #does .ft-c:first-child .ft-s img{margin-left:-28%}
-}
+/* land17 (2026-12-16) replaced the phone rules for the four screens; see its block */
 
 /* ======================= land15 (2026-12-03, relit 2026-12-04): no blank box, on the white ground =======================
    This layer was Grok Bot's one dark ground (the founder, Dec 3: "make landing page look exceptional like grokbot.com
@@ -4905,8 +4911,8 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 @media (min-width:1024px){.pt97l img.pt97tt{height:30px}.pt97l img.pt97bp{height:30px}.pt97l img.pt97sm{height:20px}.pt97l img.pt97it{height:19px}}
 /* four partners behind "See more" (Dec 11, Intuit joined TikTok, bp and Siemens): four across where they fit, two by two
    below that, so no row ends with one card on its own */
-@media (min-width:1024px) and (max-width:1199px){.pt97more{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
-@media (min-width:1200px){.pt97more{grid-template-columns:repeat(4,minmax(0,1fr))}.pt97more .pt97c{padding:36px 30px 30px}.pt97more .pt97c h3{font-size:30px}html[lang^="zh"] .pt97more .pt97c h3{font-size:27px}}
+@media (min-width:1024px) and (max-width:1199px){.pt97more{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
+@media (min-width:1200px){.pt97more{grid-template-columns:repeat(5,minmax(0,1fr))}.pt97more .pt97c{padding:30px 22px 24px}.pt97more .pt97c h3{font-size:24px!important}.pt97more .pt97c{padding:36px 30px 30px}.pt97more .pt97c h3{font-size:30px}html[lang^="zh"] .pt97more .pt97c h3{font-size:27px}}
 @media (max-width:767px){.pt97more{margin-top:14px}.pt97l img.pt97tt{height:28px}.pt97l img.pt97bp{height:28px}.pt97l img.pt97sm{height:18px}.pt97l img.pt97it{height:17px}}
 .pt97x{display:flex;justify-content:center;margin-top:32px}
 .pt97b{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;border:0;border-radius:999px;background:rgba(15,14,13,.06);color:var(--ink);font:500 15px/1 var(--sans);cursor:pointer;transition:background-color .15s,border-color .15s}
@@ -4948,16 +4954,344 @@ html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","So
 /* a language read right to left: the page mirrors, the picker's list too */
 
 /* security and compliance, under the footer links (Dec 13, seals Dec 14): a row of quiet monochrome seals like
-   anthropic.com's, devin.ai's and sierra.ai's, each linking to /trust; the bottom of each ring says In progress until
-   its report, registry entry or page exists, so no seal claims a certificate Placetta doesn't hold */
+   anthropic.com's, devin.ai's and sierra.ai's, each linking to /trust; the founder confirmed all five are in hand (Dec 14) */
 .fcomp{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-top:40px;padding-inline:8px}
 .fc{display:block;color:var(--ink,#111);opacity:.78;text-decoration:none;transition:opacity .2s}
 .fc:hover,.fc:focus-visible{opacity:1}
 .fc svg{display:block;width:76px;height:76px;overflow:visible}
+@media (max-width:767px){.fc svg{width:64px;height:64px}}
 .fc-o{fill:none;stroke:currentColor;stroke-width:1.4}
 .fc-i{fill:none;stroke:currentColor;stroke-width:.8}
 .fc-r{fill:currentColor;font-size:6.1px;font-weight:600;letter-spacing:1.3px;text-anchor:middle;text-transform:uppercase}
 .fc-b{fill:currentColor;font-weight:700;letter-spacing:.3px;text-anchor:middle}
 .fc-s{fill:currentColor;font-size:6.2px;font-weight:600;letter-spacing:1.1px;text-anchor:middle}
-@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(3,76px);justify-content:start;gap:18px 24px}}
+@media (max-width:767px){.fcomp{display:grid;grid-template-columns:repeat(4,64px);justify-content:start;gap:18px 24px}}
 @media (min-width:768px){.fcomp{padding-inline:0;gap:20px 32px}}
+
+.pt97l span.pt97za{font-size:24px;letter-spacing:-.01em;white-space:nowrap}
+
+/* six partners behind "See more" (Dec 14, Fernando Mendoza joined): three across in two even rows from 1024px */
+@media (min-width:1024px){.pt97more .pt97c h3{align-self:start}}
+
+/* Zoe Atkin's feature after the partners (Dec 16, like Anthropic's customer stories): one soft card, her photo bleeding
+   to its edge with where it was taken, a large serif headline, her three titles under drawn icons, one dark button */
+.za26c{display:grid;background:var(--card,#F2F1EF);border-radius:32px;overflow:hidden;isolation:isolate}
+.za26p{position:relative;display:block;aspect-ratio:4/3;overflow:hidden;background:#dfe7f2}
+.za26p img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 30%;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.za26c:hover .za26p img{transform:scale(1.03)}
+.za26t{display:flex;flex-direction:column;justify-content:center;padding:32px 24px 36px}
+.za26t .pt97k{margin:0 0 16px}
+.za26t h2{margin:0;font-family:var(--serif);font-weight:300;font-size:clamp(34px,4.2vw,54px);line-height:1.04;letter-spacing:-.025em;color:var(--ink);text-wrap:balance}
+.za26d{max-width:440px;margin:18px 0 0;font-size:17px;line-height:1.55;color:var(--muted);text-wrap:pretty}
+.za26s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:0 18px;margin:36px 0 36px;padding:0;list-style:none}
+.za26s li{display:grid;grid-row:span 3;grid-template-rows:subgrid;align-items:start;justify-items:start}
+.za26s svg{width:32px;height:32px;margin-bottom:14px;color:var(--ink)}
+.za26s b{font-family:var(--serif);font-weight:400;font-size:clamp(17px,1.7vw,21px);line-height:1.15;color:var(--ink)}
+.za26s span{margin-top:6px;font-size:13px;line-height:1.35;color:var(--muted)}
+.za26btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:14px 22px;border-radius:12px;background:var(--ink);color:#fff!important;font-size:15px;font-weight:500;line-height:1;text-decoration:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(15,27,51,.18),0 10px 24px -10px rgba(15,27,51,.55);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s ease}
+/* a sheen that crosses the button on hover, the way cluely.com's buttons catch the light */
+.za26btn::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.26) 50%,transparent 70%);transform:translateX(-130%);transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.za26btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.3),0 2px 4px rgba(15,27,51,.18),0 16px 32px -12px rgba(15,27,51,.6)}
+.za26btn:hover::before{transform:translateX(130%)}
+.za26btn:active{transform:translateY(0) scale(.98)}
+.za26btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.za26btn i{font-style:normal;transition:transform .25s ease}
+.za26btn:hover i{transform:translateX(3px)}
+@media (prefers-reduced-motion:reduce){.za26btn,.za26btn::before,.za26btn i{transition:none}}
+@media (min-width:768px){.za26t{padding:48px 48px 52px}}
+@media (min-width:1024px){.za26c{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);min-height:560px}.za26p{aspect-ratio:auto;height:100%}.za26t{padding:56px 60px 56px 56px}}
+html[lang^="zh"] .za26t h2{font-weight:500;letter-spacing:0;word-break:keep-all}
+
+/* photos can't be dragged out, long-pressed or right-clicked open (Dec 14) */
+img{-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none}
+
+/* land17 (2026-12-16). The founder: "make us stand out, make customers trust us ... copy anthropic.com and sierra.ai
+   exactly so we are 9". Their structure, not their words or art: the four product screens leave the grid for Sierra's
+   feature rows, one large screen per row beside its title and line, sides alternating; the partners' cards turn from
+   the heaviest thing on the page into a quiet light row like Sierra's logo wall; the ready plans live on as the hero's
+   chips. Nothing the founder asked to keep is hidden: four screens, the commitments, the security section. */
+html.hv body #does .ft-g{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:clamp(56px,8vw,112px)!important;margin-top:clamp(32px,5vw,64px)!important}
+html.hv body #does .ft-c{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"h" "p" "s";align-items:start;gap:0!important;padding:0!important;background:none!important;border-radius:0!important;overflow:visible!important}
+html.hv body #does .ft-c h3{grid-area:h;margin:0!important;font-size:clamp(28px,3vw,40px)!important;line-height:1.08!important;letter-spacing:-.02em!important;text-wrap:balance}
+html.hv body #does .ft-c p{grid-area:p;display:block!important;margin:16px 0 28px!important;max-width:38ch!important;font-size:17px!important;line-height:1.55!important;color:var(--ink2)!important;text-wrap:pretty}
+html.hv body #does .ft-s{grid-area:s;margin:0!important;aspect-ratio:16/10!important;padding:clamp(14px,2.4vw,32px) 0 0 clamp(14px,2.4vw,32px);border-radius:24px!important;background:var(--card)!important;box-shadow:none!important;overflow:hidden!important}
+html.hv body #does .ft-s img{width:100%!important;height:100%!important;max-width:none!important;margin:0!important;object-fit:cover!important;object-position:0 0!important;border-radius:10px 0 0 0;box-shadow:0 24px 48px -28px rgba(15,27,51,.35)}
+@media (min-width:1024px){
+  html.hv body #does .ft-c{grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;grid-template-areas:"h s" "p s";column-gap:clamp(48px,6vw,96px)!important;align-items:center}
+  html.hv body #does .ft-c h3{align-self:end}
+  html.hv body #does .ft-c p{align-self:start;margin-bottom:0!important}
+  html.hv body #does .ft-c:nth-child(even){grid-template-columns:minmax(0,7fr) minmax(0,5fr)!important;grid-template-areas:"s h" "s p"}
+}
+html[lang^="zh"].hv body #does .ft-c p{max-width:24em!important}
+/* the partners: light cards and black logos, a row that vouches without shouting */
+html.hv body #partners .pt97c{--ink:#0F0E0D;--ink2:#56534D;--muted:#6D6B65;background:var(--card)!important;color:var(--ink)!important}
+html.hv body #partners .pt97l img{filter:brightness(0)!important;opacity:.88}
+html.hv body #partners .pt97c h3,html.hv body #partners .pt97a{color:var(--ink)!important}
+@media (max-width:767px){html.hv body #does .ft-s{aspect-ratio:4/3!important}html.hv body #does .ft-s img{width:165%!important;height:auto!important;object-fit:initial!important}}
+
+/* land18 (2026-12-16, "update the visual ui", landing to 9). Commitments and Security read as one trust card, Sierra's
+   way of keeping trust in one place: the two sections stay whole (every word, every control) and share one soft
+   ground, the card the Zoe feature and the partners already use. The hero loses "See it working" from 1024px up,
+   where the working product already rises out of the hero's lower edge right under it. */
+html.hv body main>#commitments#commitments#commitments{padding-block:clamp(64px,8vw,104px) 0!important;margin:0!important;background:none!important}
+html.hv body main>#security#security#security{padding-block:0 clamp(72px,9vw,120px)!important;margin:0!important;background:none!important}
+html.hv body #commitments .ctr,html.hv body #security .ctr{position:relative;isolation:isolate;padding-inline:calc(var(--hv-pad) + clamp(24px,4.4vw,64px))!important}
+html.hv body #commitments .ctr{padding-block:clamp(36px,5vw,64px) clamp(24px,3vw,36px)}
+html.hv body #security .ctr{padding-block:clamp(24px,3vw,36px) clamp(36px,5vw,64px)}
+html.hv body #commitments .ctr::before,html.hv body #security .ctr::before{content:"";position:absolute;z-index:-1;inset:0 var(--hv-pad);background:var(--card)}
+html.hv body #commitments .ctr::before{border-radius:32px 32px 0 0}
+html.hv body #security .ctr::before{border-radius:0 0 32px 32px}
+@media (max-width:767px){html.hv body #commitments .ctr::before{border-radius:24px 24px 0 0}html.hv body #security .ctr::before{border-radius:0 0 24px 24px}}
+@media (min-width:1024px){html.hv body .hero.l10 .stalt{display:none!important}}
+
+/* land19 (2026-12-16): the whole life of a store, eight jobs in plain type under drawn icons, four across. No cards:
+   Sierra's and Anthropic's lists stand on the ground. */
+html.hv body #life .lf19g{list-style:none;margin:clamp(40px,5vw,64px) 0 -44px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
+html.hv body #life .lf19g li{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-content:start;justify-items:start;margin:0;padding:0}
+html.hv body #life .lf19g svg{width:32px;height:32px;margin-bottom:18px;color:var(--ink)}
+html.hv body #life .lf19g h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+html[lang^="zh"].hv body #life .lf19g h3{font-family:var(--zhserif);letter-spacing:0;line-height:1.3}
+html.hv body #life .lf19g p{margin:10px 0 44px;max-width:30ch;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
+html.hv body #life .sub{max-width:46ch}
+@media (min-width:768px){html.hv body #life .lf19g{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-56px}html.hv body #life .lf19g p{margin-bottom:56px}}
+
+/* land20 (2026-12-16): the sample plan as a route (the founder: "make this visual look exceptional ... right now it
+   looks like shit", of the phone's list of eight green "Approved"s in a grey box). Each license is a stop on one line,
+   in the order to file: a stop is hollow while it waits, ringed while the agency has it and ticked when it is approved,
+   and the line inks in behind it until it reaches the opening date. The grey box inside the white window is gone on a
+   phone, the cool greys are the page's warm ones, Odelia is the cloud she is in the app, and a phone shows each
+   agency and, once a stop is ticked, the day it was approved in place of the same word eight times. */
+html.hv body #how.sps .sp-win{border-radius:20px!important}
+html.hv body #how.sps .sp-od{flex:none;display:block;width:24px;height:24px}
+html.hv body #how.sps .mn-app .sp-top .sp-od{width:36px;height:36px}
+html.hv body #how.sps .sp-who{gap:8px;margin-bottom:6px}
+html.hv body #how.sps .sp-say{line-height:1.55;text-wrap:pretty}
+html.hv body #how.sps .sp-ask{max-width:min(88%,440px);padding:10px 16px;border-radius:18px 18px 5px 18px;background:var(--card)}
+html.hv body #how.sps .sp-ctl button:hover{background:var(--card)}
+html.hv body #how.sps .sp-plan{border-radius:16px;background:var(--card)}
+html.hv body #how.sps .sp-ph{margin-bottom:8px}
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-pg{display:none!important}
+html.hv body #appRows{gap:0;margin:0}
+html.hv body #appRows .sp-row{position:relative;grid-template-columns:18px minmax(0,1fr) auto;column-gap:14px;align-items:start;min-height:0;padding:10px 0;border-radius:0}
+/* the line: one piece per stop, from its node to the next one's, so a name that wraps never breaks it */
+html.hv body #appRows .sp-row::before,html.hv body #appRows .sp-row::after{content:"";position:absolute;left:8px;top:20px;width:2px;height:100%;border-radius:1px;background:rgba(15,14,13,.1)}
+html.hv body #appRows .sp-row::after{background:var(--ink);transform:scaleY(0);transform-origin:50% 0;transition:transform .45s ease}
+html.hv body #appRows .sp-row:has(.sp-sx.d)::after{transform:scaleY(1)}
+html.hv body #how.sps .sp-nd{position:relative;z-index:1;display:grid;place-items:center;width:18px;height:18px;margin-top:1px}
+html.hv body #how.sps .sp-nd::before{content:"";box-sizing:border-box;width:10px;height:10px;border-radius:50%;border:2px solid #C9C6C0;background:#fff;transition:width .3s ease,height .3s ease,border-color .3s ease,background-color .3s ease}
+html.hv body #appRows .sp-row:has(.sp-sx.r) .sp-nd::before{width:12px;height:12px;border-color:var(--ink)}
+html.hv body #appRows .sp-row:has(.sp-sx.r) .sp-nd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ink);opacity:.2;animation:spring 1.8s ease-out infinite}
+@keyframes spring{from{transform:scale(1);opacity:.2}to{transform:scale(2.6);opacity:0}}
+html.hv body #appRows .sp-row:has(.sp-sx.d) .sp-nd::before{width:18px;height:18px;border-width:0;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.2 4.2L18.5 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
+/* what is still ahead reads lighter than what is with an agency or done */
+html.hv body #appRows .sp-rn b{font-size:14.5px;line-height:1.35;color:var(--ink2);transition:color .3s ease}
+html.hv body #appRows .sp-row:has(.sp-sx.r) .sp-rn b,html.hv body #appRows .sp-row:has(.sp-sx.d) .sp-rn b{color:var(--ink)}
+html.hv body #appRows .sp-rn small,html.hv body #appRows .sp-rs small{display:block;color:var(--muted)}
+html.hv body #appRows .sp-sx{color:var(--muted)}
+html.hv body #appRows .sp-sx.r,html.hv body #appRows .sp-sx.d{color:var(--ink)}
+html.hv body #appRows .sp-sx.d::before{display:none}
+html.hv body #appRows .sp-rs .sp-re{display:none}
+/* the last stop: the opening date, on the same line */
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj{display:grid;grid-template-columns:18px minmax(0,1fr) auto;column-gap:14px;align-items:center;row-gap:0;margin-top:0!important;padding:10px 0 0!important}
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj .sp-nd{align-self:start}
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj .sp-nd::before{width:18px;height:18px;border-color:var(--ink)}
+html.hv body #how.sps .sp-win.all .sp-app:not(.mn-app) .sp-proj .sp-nd::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--ink)}
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj span{display:block}
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj em{grid-column:auto;grid-row:auto;margin-top:1px;color:var(--muted)}
+html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj strong{font-size:34px}
+@media (max-width:767px){
+  html.hv body #how.sps .sp-win{border-radius:16px!important}
+  html.hv body #how.sps .sp-body{gap:16px;padding:16px 16px 20px}
+  html.hv body #how.sps .sp-rep{margin-block:0}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-plan{padding:6px 0 0;border-radius:0;background:none}
+  html.hv body #appRows .sp-row{column-gap:12px;padding:9px 0}
+  html.hv body #appRows .sp-row::before,html.hv body #appRows .sp-row::after{top:19px}
+  html.hv body #appRows .sp-rs{min-width:64px}
+  html.hv body #appRows .sp-rs .sp-sx{min-width:0}
+  html.hv body #appRows .sp-rs .sp-rr{display:none}
+  /* a ticked stop shows its day; the tick already says approved */
+  html.hv body #appRows .sp-row:has(.sp-sx.d) .sp-sx{display:none}
+  html.hv body #appRows .sp-row:has(.sp-sx.d) .sp-rs .sp-re{display:block;height:22.4px;margin:0;font-size:13px;line-height:22.4px;color:var(--ink2)}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj{column-gap:12px;padding-top:9px!important;align-items:center}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj .sp-nd{align-self:center;margin-top:0}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj span{display:contents}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj small{grid-column:2;grid-row:1}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj strong{grid-column:3;grid-row:1;font-size:28px}
+  html.hv body #how.sps .sp-app:not(.mn-app) .sp-proj em{grid-column:2/-1;grid-row:2;margin-top:2px}
+}
+/* Odelia's steps tick in ink; the one green left in the window is the owner's "Approved" */
+html.hv body #how.sps .sp-steps li.d i{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2356534D' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.2 4.2L19 7'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){html.hv body #appRows .sp-row::after,html.hv body #how.sps .sp-nd::before{transition:none}html.hv body #appRows .sp-row:has(.sp-sx.r) .sp-nd::after{animation:none;opacity:0}}
+
+/* the hero's proof line, over the headline (the founder, 2026-12-19, from a "Trusted by 500,000+ people" badge): the
+   count on file since 2016 (PROOF.stats31000, site/landing.js), as the About page words it. No stars: there is no rating
+   on record to show. */
+.htrust{margin:0 0 14px;color:rgba(255,255,255,.82);font:500 14px/20px var(--sans);letter-spacing:-.1px;text-shadow:0 1px 8px rgba(0,0,0,.3)}
+html.hv body .hero.l10 .htrust{grid-column:1;grid-row:1;align-self:end;margin:0 0 16px!important}
+@media (max-width:767px){.htrust{margin-bottom:10px;font-size:13px}}
+/* Google's Preferred Sources deeplink in the footer's last row (developers.google.com/search/docs/appearance/preferred-sources), in ink like every footer link */
+footer .fbase a.fps{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.4;text-decoration:none}
+.fbase .fps .psg{width:14px;height:14px;flex:none}
+
+/* Visas, a menu in the header as Anthropic's are (the founder, 2026-12-20: "give it a dropdown like anthropic for visas
+   page"): the word and a small chevron; hovered, or opened from the keyboard with ArrowDown or Space, a white card below it with the one thing to do,
+   "Get a visa", and the six countries asked for most. Tapping the word goes to /visas, so a phone or a touch screen
+   loses nothing; the phone menu lists Visas with the rest. */
+html body #hdr nav .dd{position:relative;display:flex;align-items:center}
+html body #hdr nav .dd-t{display:inline-flex;align-items:center;gap:5px}
+html body #hdr nav .dd-t::after{content:"";width:5px;height:5px;margin-top:-3px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:rotate(45deg);transition:transform .15s ease,margin .15s ease}
+html body #hdr nav .dd:hover .dd-t::after,html body #hdr nav .dd.open .dd-t::after{transform:rotate(225deg);margin-top:3px}
+html body #hdr nav .dd-p{position:absolute;top:100%;left:-24px;z-index:60;padding-top:14px;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s}
+html body #hdr nav .dd:hover .dd-p,html body #hdr nav .dd.open .dd-p{visibility:visible;opacity:1;transform:none;transition:opacity .15s ease,transform .15s ease}
+html body #hdr nav .dd-in{display:grid;grid-template-columns:240px 150px;gap:36px;padding:22px 24px;border-radius:16px;background:#FFFFFF;box-shadow:0 0 0 1px rgba(15,14,13,.07),0 18px 44px -16px rgba(15,14,13,.22)}
+html body #hdr nav .dd-p a{color:#0F0E0D!important;opacity:1!important;text-decoration:none}
+html body #hdr nav .dd-big{display:flex;flex-direction:column;gap:6px;align-self:start;padding:12px;margin:-12px;border-radius:10px}
+html body #hdr nav .dd-big:hover{background:rgba(15,14,13,.04)}
+html body #hdr nav .dd-big b{font-size:15px;line-height:20px;font-weight:600;letter-spacing:-.2px}
+html body #hdr nav .dd-big span{font-size:13.5px;line-height:19px;font-weight:400;letter-spacing:0;color:#6D6B65}
+html body #hdr nav .dd-side{display:flex;flex-direction:column;gap:2px}
+html body #hdr nav .dd-side p{margin:0 0 6px;font-size:12px;line-height:16px;font-weight:500;color:#6D6B65}
+html body #hdr nav .dd-side a{padding:5px 0;font-size:14px!important;line-height:18px;font-weight:400}
+html body #hdr nav .dd-side a:hover{opacity:.6!important}
+html body #hdr nav .dd-side .dd-all{margin-top:6px;font-weight:500}
+html body #hdr nav .dd-p a:focus-visible{outline:2px solid #0F0E0D;outline-offset:2px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){html body #hdr nav .dd-p,html body #hdr nav .dd-t::after{transition:none}}
+
+/* AWS beside Intuit (2026-12-22): the mark is taller than a wordmark, so it sits a little higher */
+.pt97l img.pt97aw{height:34px}
+@media (min-width:1024px){.pt97l img.pt97aw{height:32px}}
+@media (max-width:767px){.pt97l img.pt97aw{height:26px}}
+/* AWS joins Anthropic, NVIDIA and Google up top (2026-12-22): four featured cards, one row of four from 1200px, two by
+   two from 1024px, the subgrid's rows doubled for the second row */
+@media (min-width:1024px) and (max-width:1199px){#ptG{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr auto auto auto auto 1fr auto auto auto}}
+@media (min-width:1200px){#ptG{grid-template-columns:repeat(4,minmax(0,1fr))}#ptG .pt97c{padding:36px 30px 30px}#ptG .pt97c h3{font-size:30px}html[lang^="zh"] #ptG .pt97c h3{font-size:27px}}
+
+/* the snow's switch (site/snow.js), on the hero's first line, at the right margin: a plain snowflake, 44px to press */
+.snow-b{position:absolute;z-index:5;top:116px;right:28px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;color:#fff;opacity:.82;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s,transform .5s cubic-bezier(.2,.7,.3,1)}
+.snow-b:hover{opacity:1;transform:rotate(60deg)}
+.snow-b[aria-pressed="false"]{opacity:.5}
+.snow-b:focus-visible{outline:2px solid #fff;outline-offset:-4px;border-radius:12px}
+@media (max-width:1023px){.snow-b{right:20px}}
+@media (max-width:767px){.snow-b{right:8px}}
+@media (prefers-reduced-motion:reduce){.snow-b{transition:none}.snow-b:hover{transform:none}}
+
+/* ======================= tea house (land21, Dec 23) =======================
+   The sample plan drawn as the shop it opens (scripts/tea-house.mjs; the scene's logic is in landing.js). One solid
+   celadon field; the words on the left, the shop on the right, and the path of eight stones that leads to its door along
+   the bottom. A part of the drawing is a line until its permit is approved (.on), then it is the thing itself. */
+html.hv body #how.sps #spCard.tea{--field:#C9DCD3;--ground:#B4CFC3;--line:#6F958A;--tink:#14211D;--tsoft:rgba(20,33,29,.74);container:tea/inline-size;overflow:hidden;background:var(--field)!important;box-shadow:none!important;color:var(--tink)}
+html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;box-shadow:rgba(0,0,0,.6) 0 30px 70px -34px!important}
+.teas{position:relative;display:block}
+#thApp p{margin:0;color:inherit}
+#thApp .tea-id{display:flex;align-items:center;gap:12px;padding:16px 16px 0}
+.tea-id .sp-logo{flex:none;width:40px;height:40px;margin:0;border-radius:11px}
+#thApp .tea-id b,#thApp .tea-id small{display:block}
+#thApp .tea-id b{color:var(--tink);font:600 16px/1.3 var(--sans);letter-spacing:-.01em}
+#thApp .tea-id small{font-weight:400;font-size:13.5px;line-height:1.4;color:var(--tsoft)}
+#thApp .tea-t{padding:22px 16px 0}
+#thApp .tea-ask{display:inline-block;max-width:270px;padding:11px 16px;border-radius:20px 20px 20px 6px;background:#fff;font-size:15.5px;line-height:1.4}
+.tea-say{min-height:152px;margin-top:20px}
+#thApp .tea-h{font-family:Newsreader,"Newsreader Georgia",Georgia,serif;font-size:34px;line-height:1.06;font-weight:300;letter-spacing:-.02em;text-wrap:balance}
+#thApp .tea-p{margin-top:10px;font-size:16px;line-height:1.45;color:var(--tsoft);white-space:pre-line;text-wrap:pretty}
+:lang(zh) #thApp .tea-h{font-size:29px;line-height:1.28;letter-spacing:0}
+:lang(zh) .tea-say{min-height:112px}
+.tea-scene{position:relative;margin:2px -5% 0}
+.tea-art{display:block;width:100%;height:auto;overflow:visible}
+.tea-art .hill{fill:var(--ground)}
+.tea-art .pt :is(rect,path,circle,ellipse,use){fill:transparent;stroke:var(--line);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;transition:fill .55s,stroke .55s,stroke-width .3s,opacity .5s}
+.tea-art .pt :is(.d,.d *){stroke:transparent}
+.tea-art .pt.on :is(rect,path,circle,ellipse){fill:var(--c);stroke:transparent}
+.tea-art .pt.on .s{fill:none;stroke:var(--c);stroke-width:2}
+.tea-art .pt.on .w3{stroke-width:3}.tea-art .pt.on .w4{stroke-width:4}.tea-art .pt.on .w5{stroke-width:5}.tea-art .pt.on .w7{stroke-width:8}
+/* what stands inside waits behind the doors, and the street's own life isn't on anyone's plan: both come with the last permit */
+.tea-art .in,.tea-art .p7{opacity:0;transition:opacity .6s}
+.tea-art .pt:not(.on) .leaf .s{stroke-opacity:.5}
+.open .tea-art .in,.tea-art .p7.on{opacity:1}
+.tea-art .leaf{transition:transform 1.1s cubic-bezier(.6,0,.2,1) .15s}
+.open .tea-art .leaf.l{transform:translateX(-88px)}.open .tea-art .leaf.r{transform:translateX(88px)}
+.tea-art .pt .glow{fill:#FFD98C;stroke:transparent;opacity:0}
+.tea-art .pt.on .glow{fill:#FFD98C;opacity:.4}
+.tea-art .sign,.tea-art .lan{transform-box:fill-box;transform-origin:50% 0}
+.tea-art .steam path{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ .tea-art .p6.on .sign{animation:thSwing 1s cubic-bezier(.3,.7,.3,1)}
+ .tea-art .p5.on .lan{animation:thSwing 1.4s cubic-bezier(.3,.7,.3,1)}
+ .tea-art .p3.on .steam path{animation:thSteam 2.6s ease-in-out calc(var(--i)*.9s) infinite}
+}
+@keyframes thSwing{0%{transform:rotate(-4deg)}35%{transform:rotate(3deg)}65%{transform:rotate(-1.6deg)}100%{transform:none}}
+@keyframes thSteam{0%{opacity:0;transform:translateY(5px)}40%{opacity:.95}100%{opacity:0;transform:translateY(-9px)}}
+/* the path: eight stones, each its permit's day */
+.tea-path{position:relative;display:grid;grid-template-columns:repeat(8,1fr);margin:0;padding:18px 8px 16px;list-style:none;background:var(--ground)}
+.tea-path li{margin:0;min-width:0}
+.tea-path button{display:block;width:100%;min-height:44px;padding:0;border:0;background:none;color:var(--tsoft);font:inherit;cursor:pointer}
+.tea-path i{display:block;width:28px;height:10px;margin:0 auto;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);transition:background .4s,box-shadow .4s}
+.tea-path .on i{background:#F4F1E8;box-shadow:0 3px 0 #C3C2B8}
+.tea-path small{display:none}
+.tea-path button:focus-visible{outline:2px solid var(--tink);outline-offset:-2px;border-radius:10px}
+/* Odelia, on the stone of the last permit approved; at the end she is at the door */
+.tea-od{position:absolute;z-index:2;bottom:43px;left:calc(8px + (100% - 16px)*(var(--at,0) - .5)/8);width:44px;height:44px;margin-left:-22px;pointer-events:none;transition:left .62s cubic-bezier(.35,0,.3,1),bottom .62s cubic-bezier(.35,0,.3,1),opacity .3s}
+.tea-od svg{display:block;width:100%;height:100%;overflow:visible}
+.teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(8px + (100% - 16px)*.0625)}
+.teas.open .tea-od{left:50%;bottom:98px;transform:scale(.82)}
+.tea-od{transform-origin:50% 100%}
+#how #spCard.tea .sp-ctl button{color:var(--tink)}
+#how #spCard.tea .sp-ctl button:hover{background:rgba(20,33,29,.08)}
+/* a tablet: room for the question on one line and for the days under the stones */
+@container tea (min-width:520px){
+ #thApp .tea-id{padding:22px 24px 0}#thApp .tea-t{padding:26px 24px 0}
+ #thApp .tea-ask{max-width:none;font-size:16px}
+ .tea-say{min-height:112px}
+ #thApp .tea-h{font-size:42px}
+ .tea-path{padding:20px 16px 20px}
+ .tea-path i{width:46px;height:15px}
+ .tea-path .on i{box-shadow:0 4px 0 #C3C2B8}
+ .tea-path small{display:block;margin-top:13px;font-size:13px;line-height:1.3;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .tea-path .on small{color:var(--tink)}
+ .tea-od{bottom:69px;left:calc(16px + (100% - 32px)*(var(--at,0) - .5)/8);width:58px;height:58px;margin-left:-29px}
+ .teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(16px + (100% - 32px)*.0625)}
+ .teas.open .tea-od{bottom:118px}
+}
+@container tea (min-width:760px){
+ .teas{height:clamp(540px,53cqw,636px)}
+ #thApp .tea-id{padding:28px 32px 0}
+ #thApp .tea-t{position:relative;z-index:1;width:38cqw;padding:clamp(28px,5cqw,64px) 0 0 32px}
+ #thApp .tea-ask{white-space:nowrap}
+ .tea-say{min-height:0;margin-top:34px}
+ #thApp .tea-h{font-size:clamp(38px,4.4cqw,54px);line-height:1.02}
+ #thApp .tea-p{max-width:430px;margin-top:14px;font-size:17px}
+ :lang(zh) #thApp .tea-h{font-size:clamp(32px,3.6cqw,43px);line-height:1.22}
+ #thApp .tea-scene{position:absolute;right:-1.5cqw;bottom:90px;width:64cqw;margin:0}
+ /* the path ends at the shop's steps: 36.9% of the drawing's width in from its left */
+ .tea-path{position:absolute;left:0;right:0;bottom:0;height:92px;padding:16px calc(39.6cqw) 0 20px}
+ .tea-od{bottom:70px;left:calc(20px + (100% - 20px - 39.6cqw)*(var(--at,0) - .5)/8);width:58px;height:58px;margin-left:-29px}
+ .teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(20px + (100% - 20px - 39.6cqw)*.0625);opacity:1}
+ .teas.open .tea-od{left:calc(100% + 1.5cqw - 64cqw + 32cqw);bottom:122px}
+}
+/* the window is the page's own width now: the shop needs the room */
+@media (min-width:1000px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{width:auto;max-width:none;margin:0!important;border-radius:24px}html.hv body #how.sps #spCard.tea.mine{max-width:1000px;margin:0 auto!important}}
+@media (max-width:999px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{max-width:none;border-radius:20px}}
+
+/* ======================= product pictures (land22, Dec 23) =======================
+   The four screens were whole windows shrunk into a grey box, their words 8 px tall. Now each is the part its sentence is
+   about, at the size it has in the app, on one solid color (scripts/feat-shots.mjs takes them from the app itself). */
+html.hv body #does .ft-s{position:relative;aspect-ratio:auto!important;padding:0!important;border-radius:24px!important}
+html.hv body #does .ft-s.sky{background:#BFDDF0!important}html.hv body #does .ft-s.peach{background:#F6CDB8!important}
+html.hv body #does .ft-s.butter{background:#F6E09A!important}html.hv body #does .ft-s.lilac{background:#D6CEEE!important}
+html.hv body #does .ft-s picture{display:block;width:100%;max-width:656px;margin:0 auto;padding-top:14px}
+html[lang^="zh"].hv body #does .ft-s .ft-en,html.hv:not([lang^="zh"]) body #does .ft-s .ft-zh{display:none}
+html.hv body #does .ft-s img{width:100%!important;height:auto!important;object-fit:initial!important;border-radius:0!important;box-shadow:none!important}
+html.hv body #does .ft-s.sky{display:grid;align-content:center;min-height:440px}
+html.hv body #does .ft-day{position:relative;width:100%;max-width:656px;margin:0 auto}
+html.hv body #does .ft-day picture{padding:0}
+html.hv body #does .ft-day :is(.o2,.o3){position:absolute;inset:0;overflow:hidden}
+html.hv body #does .ft-day .o3 img{transform:translateY(-50%)}
+/* today's one thing, then the next: each card settles over the last while the picture is on screen */
+html.hv body #does .ft-s .o2,html.hv body #does .ft-s .o3{opacity:0}
+@media (prefers-reduced-motion:no-preference){
+ html.hv body #does .ft-s .o2{animation:ftCard2 10.5s linear infinite paused}
+ html.hv body #does .ft-s .o3{animation:ftCard3 10.5s linear infinite paused}
+ html.hv body #does .ft-s.on .o2,html.hv body #does .ft-s.on .o3{animation-play-state:running}
+}
+@keyframes ftCard2{0%,30%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}36%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@keyframes ftCard3{0%,62%{opacity:0;transform:translateY(26px);animation-timing-function:cubic-bezier(.2,.8,.2,1)}68%,95%{opacity:1;transform:none}100%{opacity:0;transform:none}}
+@media (max-width:767px){html.hv body #does .ft-s{border-radius:20px!important}html.hv body #does .ft-s.sky{min-height:min(100vw,400px)}html.hv body #does .ft-s picture{max-width:400px;padding-top:6px}}

@@ -895,7 +895,8 @@ export const DEST: Record<string, Dest> = {
   },
   "nj-formation": {
     // Form the entity "online" (www.njportal.com/DOR/BusinessFormation): "The fee is $100 for all for-profit entities".
-    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/Home/Welcome",
+    // The service's own welcome page makes an account optional (NJ_FORMATION_OPEN in accounts.ts, read 2026-12-14).
+    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/Home/Welcome", noLogin: true,
     signature: "typed", payment: "portal", onBehalf: "unstated",
     checked: "2026-10-18", source: "https://www.nj.gov/treasury/revenue/gettingregistered.shtml",
   },
@@ -905,8 +906,9 @@ export const DEST: Record<string, Dest> = {
   // so no worker playbook is written for it: the first filing runs in teach mode with the team watching. ----
   // New Jersey's Business Formation service: "file certificates of formation and authorization of business entities";
   // an account is optional ("you may want to consider creating an account"), the fee is paid by "Credit Card or eCheck"
+  // (so noLogin: its welcome page's sentence is NJ_FORMATION_OPEN in accounts.ts, re-read 2026-12-14)
   ...Object.fromEntries(["nj-corp-form", "nj-foreign-registration", "nj-corp-qualify"].map((id) => [id, {
-    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/",
+    portal: "www.njportal.com", portalUrl: "https://www.njportal.com/DOR/BusinessFormation/", noLogin: true,
     signature: "typed", payment: "portal", onBehalf: "unstated",
     ...(id !== "nj-corp-form" ? { attach: ["Good Standing Certificate from your home state (only for foreign entities)"] } : {}),
     checked: "2026-10-27", source: "https://www.njportal.com/DOR/BusinessFormation/",
@@ -1434,12 +1436,13 @@ export const DEST: Record<string, Dest> = {
 
   // ---- The target markets' forms (src/forms/markets-us.ts), read from the agencies' own pages on 2026-10-18. ----
   "md-llc": {
-    // The form's filing instructions: "To file online: Create an account with Maryland Business Express"
-    // (egov.maryland.gov/businessexpress), or mail it with the $100 check. Not given a mail route here: SDAT asks for "an
-    // originally executed" paper copy, and this entry's signature is the portal's.
+    // The form's filing options (Charter Legal I Rev. 05/2026, re-read 2026-12-23 at its new address): "Online: File
+    // online through Maryland Business Express" (egov.maryland.gov/businessexpress), or by mail with the payment ($100
+    // standard). Not given a mail route here: the paper form is signed by hand (items 6 and 7), and this entry's
+    // signature is the portal's.
     portal: "egov.maryland.gov", portalUrl: "https://egov.maryland.gov/businessexpress",
     signature: "typed", payment: "portal", onBehalf: "unstated",
-    checked: "2026-10-18", source: "https://dat.maryland.gov/sdat%20forms/artorgan.pdf",
+    checked: "2026-12-23", source: "https://dat.maryland.gov/media/155",
   },
   "md-cra": {
     // "The Central Registration fax number is 410-260-7908" ("Do not fax a cover sheet or our instructions"); "Mail the

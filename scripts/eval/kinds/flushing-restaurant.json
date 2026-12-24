@@ -196,6 +196,14 @@
    "quote": "like a restaurant, food processing establishment, hospital or day care and senior center, you need a grease interceptor.",
    "read": "2026-10-21",
    "required": true
+  },
+  {
+   "key": "nyc-no-cabaret",
+   "match": "^nyc-no-cabaret$",
+   "source": "https://www.nyc.gov/assets/mome/pdf/understanding-the-cabaret-law-repeal.pdf",
+   "quote": "In 2017, the Cabaret Law was amended to repeal the requirement for a license.",
+   "read": "2026-12-19",
+   "required": true
   }
  ],
  "mustNotFacts": [

@@ -10,12 +10,15 @@
     <meta name="robots" content="noindex" />
     <link rel="icon" href="/favicon.ico" sizes="any" /><link rel="icon" type="image/svg+xml" href="/favicon.svg" /><link rel="apple-touch-icon" href="/apple-touch-icon.png" /><link rel="manifest" href="/site.webmanifest" />
     <link rel="stylesheet" href="/fonts/fonts.css" />
-    <link rel="stylesheet" href="/fonts/fonts-zh-web.css" />
-    <link rel="stylesheet" href="/fonts/fonts-zh.css" />
-  <script defer src="/_vercel/insights/script.js"></script>
+    <!-- the Chinese sheets (760 KB of rules) are added by src/main.tsx after the first paint: every visitor waited for them here -->
+    <link rel="preconnect" href="https://esquxzcfsylffuijvzec.supabase.co" crossorigin />
+    <style>#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#FAF9F5}#boot svg{width:44px;height:44px;fill:#0F1B33;animation:boot 1.6s ease-in-out infinite}#root:not(:empty)~#boot{display:none}@keyframes boot{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#boot svg{animation:none}}</style>
+  <script defer src="/track.js"></script>
 </head>
   <body>
     <div id="root"></div>
+    <!-- Placetta's mark until the app draws: the moment #root holds anything it is gone -->
+    <div id="boot" aria-hidden="true"><svg viewBox="33.5 2 504 504"><path fill-rule="evenodd" d="M43 51L252 51L252 213.15A82.5 82.5 0 0 0 258.16 368.98L243.12 423.21A145.5 145.5 0 0 1 198 164.2L198 107L103 107L103 458L43 458ZM521 51L312 51L312 213.15A82.5 82.5 0 0 1 305.84 368.98L320.88 423.21A145.5 145.5 0 0 0 366 164.2L366 107L461 107L461 458L521 458Z"/></svg></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

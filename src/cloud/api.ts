@@ -12,6 +12,7 @@ import { humanToken, isCaptchaError } from "./human";
 import { planLink, withoutLink } from "./link";
 import type { Pushed } from "./runFeed";
 import { NO_EARS, SERVER_EARS, type Ear, type Ears } from "../speech";
+import type { WorldRow } from "../world/columns";
 
 /* ------------------------------------------------------------------ *
  * Placetta's backend (Supabase): accounts, saved workspaces, private
@@ -223,10 +224,6 @@ export async function rememberLang(lang: "en" | "zh") {
   if (!s || (s.user.user_metadata as { lang?: unknown } | undefined)?.lang === lang) return;
   await supabase().auth.updateUser({ data: { lang } }).catch(() => undefined);
 }
-/** Whether this workspace may use Placetta beyond its free plan preview (public.paywall_status, migration
- *  20261204150000_paid_only), and when its notice ends if it's inside one. The database and the server enforce it
- *  either way, so the app never locks anyone out on a doubt: before that migration runs, or when the check fails,
- *  it answers paid. The preview answers it too (src/cloud/preview.ts: /app/?paywall shows the paywall). */
 /** Early access (migration 20261205030000_early_access): may this person start a workspace, and are they on the
  *  waitlist. Open when the database can't say: it holds the line itself (public.create_workspace). */
 export async function accessStatus(): Promise<{ open: boolean; waitlisted: boolean }> {
@@ -246,6 +243,11 @@ export async function redeemAccessCode(code: string): Promise<{ ok: boolean; rea
     return d?.ok === true ? { ok: true } : { ok: false, reason: d?.reason === "too_many" ? "too_many" : "invalid" };
   } catch { return { ok: false, reason: "invalid" }; }
 }
+/** Early access is on and this person has paid on /start: the checkout they came back with lets them in (store_start_admit). */
+export async function admitPaid(session: string | null): Promise<boolean> {
+  if (!session) return false;
+  try { return (await supabase().rpc("store_start_admit", { p_session: session })).data === true; } catch { return false; }
+}
 /** The waitlist, with an optional line about what they're opening; how many are ahead of them. */
 export async function joinWaitlist(note: string, lang: string): Promise<{ ok: boolean; ahead: number }> {
   try {
@@ -263,13 +265,24 @@ export const earlyAccessAdmin = () => rpcData<EarlyAdmin>("early_access_admin", 
 export const setEarlyAccess = (on: boolean) => rpcData<boolean>("set_early_access", { p_on: on });
 export const makeAccessCodes = (n: number, uses: number, note: string) => rpcData<string[]>("make_access_codes", { n, p_max_uses: uses, p_note: note.trim() || null });
 export const letIn = (email: string) => rpcData<boolean>("let_in", { p_email: email });
+/** Whether this workspace may use Placetta beyond its free plan preview (public.paywall_status, migration
+ *  20261204150000_paid_only), and when its notice ends if it's inside one. However someone signed in, it's asked of the
+ *  workspace. The database and the server enforce it either way; here, a check that can't be made is tried again and
+ *  then says so ("Try again"), and never opens the workspace on a doubt: until 2026-12-23 any failure answered paid, so
+ *  stopping one request was enough to get past this screen. The preview answers it too (/app/?paywall). */
 export async function paywallStatus(ws: string): Promise<{ paid: boolean; grace_until: string | null }> {
-  try {
-    const { data, error } = await supabase().rpc("paywall_status", { ws });
-    if (error) return { paid: true, grace_until: null };
-    const d = data as { paid?: unknown; grace_until?: unknown } | null;
-    return { paid: d?.paid !== false, grace_until: typeof d?.grace_until === "string" ? d.grace_until : null };
-  } catch { return { paid: true, grace_until: null }; }
+  let why: { message?: string; code?: string } | null = null;
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(r => setTimeout(r, 400 * i));
+    try {
+      const { data, error } = await supabase().rpc("paywall_status", { ws });
+      const d = data as { paid?: unknown; grace_until?: unknown } | null;
+      if (!error && typeof d?.paid === "boolean") return { paid: d.paid, grace_until: typeof d.grace_until === "string" ? d.grace_until : null };
+      why = error;
+    } catch (e) { why = e as { message?: string }; }
+  }
+  console.error("paywall_status", why?.message ?? "no answer");
+  throw err("plan_check", "We couldn't check your plan just now. Try again in a moment.", "暂时无法查询您的方案，请稍候重试。");
 }
 export async function verifyCode(email: string, token: string) {
   const { error } = await supabase().auth.verifyOtp({ email, token, type: "email" });
@@ -281,12 +294,21 @@ export async function sendPhoneCode(phone: string) {
   if (error) {
     if (isCaptchaError(error)) throw captcha(error);
     const m = error.message ?? "";
-    throw err(error.status === 429 ? "rate_limited" : /provider|disabled|not enabled|unsupported/i.test(m) ? "phone_off" : /invalid|phone/i.test(m) ? "bad_phone" : "auth", m);
+    throw err(error.status === 429 ? "rate_limited" : /provider|disabled|not enabled|unsupported/i.test(m) ? "phone_off"
+      // the text service refused it: a country it doesn't text, or a number that can't be texted
+      : error.code === "sms_send_failed" ? "sms_failed" : /invalid|phone/i.test(m) ? "bad_phone" : "auth", m);
   }
 }
 export async function verifyPhoneCode(phone: string, token: string) {
   const { error } = await supabase().auth.verifyOtp({ phone, token, type: "sms" });
-  if (error) throw err("auth", error.message);
+  if (error) throw err(error.status === 429 ? "rate_limited" : /expired|invalid/i.test(`${error.code} ${error.message}`) ? "bad_code" : "auth", error.message);
+}
+/** Someone who signed in by phone has no email, and renewal notices go by email: the one they give, saved on their
+ *  account. `sent` when Supabase wants it confirmed first (a link goes to it). */
+export async function addEmail(email: string): Promise<{ sent: boolean }> {
+  const { data, error } = await supabase().auth.updateUser({ email }, { emailRedirectTo: appHome() });
+  if (error) throw err(error.code === "email_exists" ? "exists" : error.status === 429 ? "rate_limited" : /invalid/i.test(error.message) ? "bad_email" : "auth", error.message);
+  return { sent: (data.user?.email ?? "").toLowerCase() !== email.toLowerCase() };
 }
 /** Emails a link to set a new password. The link opens the app with a recovery session (the PASSWORD_RECOVERY event). */
 export async function sendPasswordReset(email: string) {
@@ -546,6 +568,14 @@ export const termsAgreed = {
   take: () => { try { const v = localStorage.getItem(TERMS_AGREED); localStorage.removeItem(TERMS_AGREED); return v; } catch { return null; } },
 };
 
+/** The Filing Authorization's note was beside the button that made this account (src/cloud/Root.tsx): its workspace can
+ *  open at once from the line they already gave. Kept like the Terms, until the first sign-in. */
+const FILING_AGREED = "placetta-filing-agreed";
+export const filingAgreed = {
+  set: (version: string) => { try { localStorage.setItem(FILING_AGREED, version); } catch { /* storage blocked */ } },
+  take: () => { try { const v = localStorage.getItem(FILING_AGREED); localStorage.removeItem(FILING_AGREED); return v; } catch { return null; } },
+};
+
 /** What's saved: the workspace minus the audit trail (kept server side) and anything derived from filings. */
 import { stripState as strip } from "../core";
 
@@ -716,6 +746,23 @@ export async function listDocs(ws: string): Promise<DocRow[]> {
   if (error) throw fromPg(error);
   return (data ?? []) as DocRow[];
 }
+/** The open web for the agent in this browser (src/webTools.ts), and for the person watching her page: read, follow,
+ *  check, use, and take the page or hand it back (supabase/functions/browse). */
+export const browse = <T = Record<string, unknown>>(ws: string, body: Record<string, unknown>) => fn<T>("browse", { ...body, workspace_id: ws });
+let woken = 0;
+/** The chat is open: her browser, asleep when nobody needs it, is woken while the person types (a minute the first time).
+ *  Asked again only after nine minutes, and nothing waits for it. */
+export function wakeHerBrowser(ws: string): void {
+  if (PREVIEW || Date.now() - woken < 9 * 60_000) return;
+  woken = Date.now(); void browse(ws, { action: "warm" }).catch(() => undefined);
+}
+/** What a country's own government says (world_facts, src/world/facts.ts): the sentences that stand on its pages today. */
+export async function worldFacts(cc: string): Promise<WorldRow[]> {
+  const { data, error } = await supabase().rpc("world_says", { p_cc: cc });
+  if (error) throw error;
+  return (data ?? []) as WorldRow[];
+}
+
 /** The agency's own PDF of an official form (only .gov hosts), passed through Placetta's server. */
 export async function officialForm(url: string): Promise<Blob> {
   const { data, error } = await supabase().functions.invoke("forms", { body: { url } });
@@ -815,6 +862,15 @@ export async function recentRuns(ws: string): Promise<RunRow[]> {
   if (error) throw fromPg(error);
   return (data ?? []) as RunRow[];
 }
+/** The background runs of the last five weeks (routines, renewals, chases), newest first: what Scheduled reads to say
+ *  when a routine last ran and whether that run failed (src/taskBoard.ts routineState). Row-level security keeps it to
+ *  the person's own workspaces. */
+export async function watchRuns(ws: string): Promise<{ prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[]> {
+  const { data, error } = await supabase().from("agent_runs").select("prompt, status, error, created_at")
+    .eq("workspace_id", ws).eq("kind", "watch").gt("created_at", new Date(Date.now() - 37 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(200);
+  if (error) throw fromPg(error);
+  return (data ?? []) as { prompt: string; status: RunRow["status"]; error: string | null; created_at: string }[];
+}
 /** One past conversation, opened from a link Odelia gave when she searched past chats (/app/?run=<id>,
  *  src/odeliaMemory/retrieve.ts). Row-level security keeps it to the person's own workspaces. */
 export async function pastRun(ws: string, id: string): Promise<RunRow | null> {
@@ -912,7 +968,7 @@ export const fileNow = (ws: string, filingId: string) => fn<FileView>("file", { 
 /** Carry on after a hand-back. resubmit: the person confirmed sending again a filing the same as one they already sent. */
 /** Take control of Odelia's browser while she files (file function take_control): she hands it over at her next step
  *  with the live view; Hand back is resumeFiling. */
-export const takeControl = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "take_control" });
+export const takeControl = (ws: string, filingId: string, at?: [number, number]) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "take_control", ...(at ? { at } : {}) });
 export const resumeFiling = (ws: string, filingId: string, resubmit = false, confirmation = "") =>
   fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "resume", ...(resubmit ? { resubmit: true } : {}), ...(confirmation.trim() ? { confirmation: confirmation.trim() } : {}) });
 /** The agency's confirmation number for a filing the business sent itself, added after "I've sent it". */
@@ -949,6 +1005,10 @@ export type KitAddress = { name: string; line1: string; line2?: string; city: st
 export const kitFiling = (ws: string, filingId: string, address: KitAddress) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit", address });
 export const kitUndo = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "kit_undo" });
 /** Stop a filing before anything has left for the agency. Refused once Placetta has pressed submit or sent it. */
+/** An owner's reply with files, from Odelia's address as their agent, held for the undo window (file/reply.ts). */
+export type ReplyQueued = { id: string | null; to: string; minutes: number; files: number; queued: boolean };
+export const replyAsAgent = (ws: string, filingId: string, r: { to: string; subject: string; body: string; paths: string[]; card: string }) =>
+  fn<{ reply: ReplyQueued }>("file", { workspace_id: ws, filing_id: filingId, action: "reply", ...r });
 export const stopFiling = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "stop" });
 export const filingStatus = (ws: string, filingId: string) => fn<FileView>("file", { workspace_id: ws, filing_id: filingId, action: "status" });
 /** Is online filing live: the portal worker beating and the portal channel on (supabase/functions/file action worker). */
@@ -974,6 +1034,9 @@ export async function uploadForm(ws: string, appId: string, name: string, bytes:
   if (error) throw fromPg(error);
   return path;
 }
+
+/** The real street around an address, read once from the open map by the server and kept there (src/road/place.ts). */
+export const streetOf = (address: string) => fn<{ place: unknown }>("street", { address }).then(x => x.place);
 
 async function fn<T>(name: string, body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase().functions.invoke(name, { body });
@@ -1054,7 +1117,9 @@ export type Team = { me: Role | null; members: Member[]; invites: Invite[] };
 export async function teamList(ws: string): Promise<Team> {
   const { data, error } = await supabase().rpc("team_list", { ws });
   if (error) throw fromPg(error);
-  return data as Team;
+  const t = data as Team;
+  // someone who signed in by phone has no email (the database names them by number since 20261223090000)
+  return { ...t, members: t.members.map(m => ({ ...m, email: m.email ?? "" })) };
 }
 /** Records the invite and emails it. sent: "invite" (new person), "sign_in_link" (has an account) or "not_sent". */
 export const invite = (ws: string, email: string, role: Role) =>
@@ -1110,7 +1175,10 @@ export const licenseQuote = (ws: string, ref: string) => fn<{ ok: true; quote: L
 export const licensePay = (ws: string, ref: string, shown: { tier: string; cents: number }) =>
   fn<{ ok: true; paid: boolean; included?: boolean; url?: string; cents?: number; /** outcome pricing: card saved, nothing charged; the filing may go in */ authorized?: boolean }>("billing", { action: "license_pay", workspace_id: ws, ref, shown_tier: shown.tier, shown_cents: shown.cents, return_url: appHome() });
 /** The store plan for every store, billed yearly or month to month, after the renewal terms were agreed to next to the button. */
-export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, renewal_consent: true, return_url: appHome() });
+/** Redeem a Placetta gift card on this workspace: its value becomes credit Stripe uses before any card (billing/gift.ts). */
+export const giftRedeem = (ws: string, code: string) => fn<{ cents: number }>("billing", { action: "gift_redeem", workspace_id: ws, code });
+/** `lang`: the language Stripe's page says the price of one store in, above its button (src/pricing.ts planCheckoutText). */
+export const planCheckout = (ws: string, stores: number, interval: "year" | "month" = "year", lang: "en" | "zh" = "en") => fn<{ url: string; stores: number }>("billing", { action: "plan_checkout", workspace_id: ws, shown_stores: stores, interval, lang, renewal_consent: true, return_url: appHome() });
 export const syncLocations = (ws: string) => fn<{ synced: boolean }>("billing", { action: "sync_locations", workspace_id: ws, return_url: appHome() });
 /** Back from Stripe Checkout: the billing function applies what Stripe says now, so the plan shows at once. */
 /** AWS Marketplace (supabase/functions/aws-marketplace): links the AWS license behind the one-time code AWS's
@@ -1369,6 +1437,11 @@ export async function teamTasks(): Promise<TeamTask[]> {
   const { data, error } = await supabase().rpc("team_tasks_open");
   if (error) return [];   // before the migration, or not staff: show nothing rather than fail the queue
   return (data ?? []) as TeamTask[];
+}
+/** How many of them are open, for the count beside Queue: 0 for anyone not on the team (20261224050000_specialist_late). */
+export async function teamWaiting(): Promise<number> {
+  const { data, error } = await supabase().rpc("team_waiting");
+  return error ? 0 : Number(data) || 0;
 }
 /* What Odelia did this month, measured (src/monthly.ts; odelia_month_* in the 20261017200000_odelia_metrics migration).
    null when the server is older than these numbers, or in the preview: the card then uses the workspace here. */

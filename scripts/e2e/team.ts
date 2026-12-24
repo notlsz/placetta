@@ -21,7 +21,7 @@ for (const k of ["log", "error", "warn", "info"] as const) {
 const APP = "https://app.placetta.test";
 const SERVICE_KEY = await signJwt({ role: "service_role" }), ANON_KEY = await signJwt({ role: "anon" });
 const ENV: Record<string, string> = {
-  SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: ANON_KEY,
+  SUPABASE_URL: "http://127.0.0.1:24321", SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: ANON_KEY,
   APP_ORIGINS: APP, RESEND_API_KEY: "re_e2e", MAIL_FROM: "Placetta <hello@placetta.test>", RECORDS: "off",
   STRIPE_SECRET_KEY: "sk_test_e2e", STRIPE_WEBHOOK_SECRET: "whsec_e2e", ANTHROPIC_API_KEY: "sk-ant-e2e",
 };

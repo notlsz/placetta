@@ -26,6 +26,7 @@ import { finishWork, scheduleRenewals, stampFilings } from "../src/finish";
 import { readStart } from "../src/plan/line";
 import { worldPlaces } from "../src/forms/world";
 import { setCheck } from "../src/core";
+import { workspaceEstimate } from "../src/smart";
 import type { Workspace } from "../src/model";
 import { exitWhenWritten } from "./exit-when-written.mjs";
 
@@ -85,10 +86,17 @@ for (const c of ACCOUNTS) {
   if (c.country) {
     // every licence is that place's own: no US form, no other country's, and the place is the one the line named
     if (c.held === false) {
-      // nothing held there: every row names who Odelia confirms with, and none claims a form, a fee or a US filing
-      const claimed = w.apps.filter(a => !a.abstain || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
-      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Seoul/.test(a.name.en)),
+      // nothing held there: every row names who Odelia confirms with, or says what that government's own page says, with
+      // its sentence and link (src/world/facts.ts), and none claims a form, a fee or a US filing
+      const claimed = w.apps.filter(a => !(a.abstain || a.told && a.source.quote && /^https:/.test(a.source.url)) || a.official || a.fees.some(f => f.amount) || /\bEIN\b|Internal Revenue|[Uu]nemployment insurance|Secretary of State/.test(a.name.en + " " + a.agency.en));
+      ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && claimed.length === 0 && w.apps.every(a => a.told || a.name.en.includes(c.state) || a.name.en.includes(c.city) || /Reykjavik|Seoul/.test(a.name.en)),
         `${c.sector}: a plan in a country the registry doesn't hold names ${w.apps.length} steps in ${c.state} and claims none`, claimed.map(a => a.name.en));
+      // and no opening date: one office's time on its own page is not when the business opens, with the other steps
+      // unread (2026-12-23: Iceland's company register's "3-5 working days" became "Opening around Jan 29" on Home)
+      const est = workspaceEstimate(w, new Date().toISOString().slice(0, 10));
+      // nor in what the plan and the store carry beside the estimate: Odelia's context, her quote and the report read those
+      const carried = (w.stores ?? []).map(st => st.projectedOpen).filter(Boolean);
+      ok(est === null && !w.firstPlan?.projectedOpen && carried.length === 0, `${c.sector}: and it states no opening date, on the screens or in what the plan and the store carry (${w.apps.filter(a => a.told).length} of its steps told by the government's page)`, { est, planned: w.firstPlan?.projectedOpen, carried });
     } else {
     const foreign = w.apps.filter(a => { const wh = a.official ? formById(a.official)?.where ?? "" : ""; return !a.official || !(wh === c.country || wh.startsWith(c.country + "-")); });
     ok(worldPlaces(`${c.city}, ${c.state}`).country?.code === c.country && foreign.length === 0, `${c.sector}: the plan is ${c.city}'s own (${w.apps.length} licences, none from another place)`, foreign.map(a => a.official ?? a.name.en));

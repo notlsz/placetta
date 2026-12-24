@@ -16,7 +16,7 @@ import { GUARDRAIL } from "../../src/economics";
 import { speedSources } from "../../src/forms/speed";
 import { VISA_SOURCES } from "../../src/visas/routes";
 import { MAJOR_SOURCES } from "../../src/licenses/major";
-import CHECKS from "../../src/forms/proofChecks.json";
+import { proofSeen } from "../../src/plan/ask";
 import PROOF_LOG from "../eval/proof-log.json";
 
 const arg = (k: string) => process.argv.includes(k);
@@ -25,11 +25,11 @@ const today = new Date().toISOString().slice(0, 10);
 const findings: Finding[] = [];
 const all = !arg("--sweep") && !arg("--mutate");
 
-async function page(url: string, lang?: string): Promise<{ status: number; text: string }> {
+async function page(url: string, lang?: string): Promise<{ status: number; text: string; url?: string }> {
   try {
     const r = await fetch(url, { headers: { "user-agent": "Placetta quality sweep (support@placetta.com)", ...(lang ? { "accept-language": lang } : {}) }, redirect: "follow", signal: AbortSignal.timeout(20000) });
     const type = r.headers.get("content-type") ?? "";
-    if (/pdf/i.test(type)) return { status: r.status, text: "%PDF" };
+    if (/pdf/i.test(type)) return { status: r.status, text: "%PDF", url: r.url };
     // In the page's own character set: the header's, the page's own declaration, UTF-8 when it is valid UTF-8, and
     // Windows-1252 otherwise. (Response.text() reads everything as UTF-8, so a law page in ISO-8859-1, planalto.gov.br
     // or gesetze-im-internet.de, lost every accented letter and its quote with it.)
@@ -37,7 +37,7 @@ async function page(url: string, lang?: string): Promise<{ status: number; text:
     const named = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? /charset=["']?([\w-]+)/i.exec(new TextDecoder("latin1").decode(buf.slice(0, 4000)))?.[1];
     let text: string;
     try { text = new TextDecoder(named ?? "utf-8", { fatal: !named }).decode(buf); } catch { text = new TextDecoder("windows-1252").decode(buf); }
-    return { status: r.status, text };
+    return { status: r.status, text, url: r.url };
   } catch { return { status: 0, text: "" }; }
 }
 async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
@@ -45,8 +45,7 @@ async function pool<T>(items: T[], n: number, f: (x: T) => Promise<void>) {
   await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) await f(items[i++]); }));
 }
 
-const SEEN = CHECKS as Record<string, string>;
-const lastSeen = (url: string, quote: string) => SEEN[`${url}\n${quote}`] ?? today;
+const lastSeen = (url: string, quote: string) => proofSeen(url, quote) ?? today;
 // a sentence the proof log saw only in a browser is judged by that day, never read as changed, and one the re-read's own
 // reader found is judged by its day when this reader gets only a page drawn by script (src/qa/sweep.ts)
 const byBrowser = browserSeen(PROOF_LOG as Parameters<typeof browserSeen>[0]);
@@ -73,7 +72,7 @@ if (all || arg("--sweep")) {
   // source quotes ("$75;") is checked above, as words on the page they were read from.
   const quoted = (f: (typeof FORMS)[number]) => [f.proof?.quote, f.entity?.feeSource?.quote].some(q => q && new RegExp(`\\$\\s?${String(f.fee).replace(".", "\\.")}(?![\\d])`).test(q.replace(/,/g, "")));
   const fees: Proofed[] = FORMS.filter(f => f.fee != null && f.fee > 0 && /^https:\/\//.test(f.info) && (f.currency ?? "USD") === "USD" && !quoted(f)).map(f => ({ id: f.id, url: f.info, quote: "", checked: today, fee: f.fee, noted: !!f.feeNote || !!f.entity?.feeSource })).slice(0, limit);
-  const cache = new Map<string, Promise<{ status: number; text: string }>>();
+  const cache = new Map<string, Promise<{ status: number; text: string; url?: string }>>();
   const get = (u: string, lang = "", fresh = false) => { const k = `${lang}\n${fresh}\n${u}`; if (!cache.has(k)) cache.set(k, page(fresh ? freshAddress(u) : u, lang || undefined)); return cache.get(k)!; };
   await pool([...proofs, ...fees], 6, async p => {
     const pg = await get(p.url);

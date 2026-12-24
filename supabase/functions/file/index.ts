@@ -13,6 +13,9 @@
 //   undo    the customer takes it back during the undo window (SEND_HOLD_MINUTES, 10 by default), while it's held
 //   send_now  the customer ends the undo window early and it goes now
 //   team_approve, take_over   the Placetta team (two-step) in the two-key period, or taking a run over
+//   reply   { to, subject, body, paths, card } the owner's tap on a reply card that carries files, with no mailbox of
+//           theirs connected: queued in the agency outbox from Odelia's address as the business's agent, held for the
+//           undo window, only back to the agency's own address that wrote about this filing (reply.ts)
 //   teach   "Show Odelia how": the owner (or the team, two-step) files it in the live browser while the worker records
 //           the steps as a draft playbook for the team's review (worker/filer/src/teach.ts)
 // POST { action: "sweep" } with x-monitor-key: the monitor's run, and every minute while a held send is due or a portal
@@ -39,7 +42,7 @@ import {
 import { DEST, destFor, staleDestinations, TEAM_ONLY, type Dest } from "./destinations.ts";
 import { sendEmail as sendSystemEmail, systemMailReady } from "../_shared/email.ts";
 import { suppressedIn } from "../_shared/suppression.ts";
-import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, rerouteToGlove, whiteGlove, whiteGloveDue, whiteGloveLine,
+import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, GLOVE_FOR_HER, GLOVE_LATE, rerouteToGlove, weSaidWeFile, WHITE_GLOVE, whiteGlove, whiteGloveDue, whiteGloveLine,
   afterHold, askedToResubmit, type Bi, canFaxSignedFor, canMakeAccount, CHANNEL_SAID, check, DUPLICATE_REF, emailFor, envFrom, fallback, faxFailures, faxFile, faxTo, feeBlocks, type Filing,
   handBackDue, handoffPacket, waitForStart, hasLoginFor, holds, isForeign, type LogEntry, mailOutcome, mailTo, OWNER_REF, pick, type Refusal, refusalOf, sentByYou, signedCopy,
   TEACH_REFUSED, teachRefusal, teamApproved, whyYours, YOURS_REF, selfFileScope, workerOn, workerState,
@@ -49,8 +52,9 @@ import { reviewDue, asAgent, nameOnPaper, gloveUntilOn, rerouteToGlove, whiteGlo
 import { CAPTCHA_ASK_REF, isChoice, type CaptchaChoice, STANDING_DAYS, STANDING_SAID, TEAM_MONTH, withStanding } from "./captcha.ts";
 import { agencyLetter, envelopeName, faxEvent, kitLetter, kitSendAt, lobAddress, lobEvent, lobSigned, type MailEvent } from "./paper.ts";
 import { pingWorker } from "./wake.ts";
+import { queueReply, REPLY_SAID } from "./reply.ts";
 import { feeAuthority, type Authority } from "../_shared/issuing.ts";
-import { client as stripeClient } from "../_shared/stripe_catalog.ts";
+import { CARD_NAME, client as stripeClient } from "../_shared/stripe_catalog.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const env = () => envFrom((k) => Deno.env.get(k));
@@ -151,23 +155,28 @@ async function isSynthetic(ws: string): Promise<boolean> {
   return synthCache.get(ws)!;
 }
 
-async function teamTask(f: Filing, kind: string, title: string, detail?: unknown) {
+/** key, when it isn't the kind: one open task per key and attempt. again: a task closed before is open again, because the
+    filing is back with the team (a hand-back closed a line earlier used to leave nobody with it). */
+async function teamTask(f: Filing, kind: string, title: string, detail?: unknown, o: { key?: string; again?: boolean } = {}) {
   if (await isSynthetic(f.workspace_id)) return;   // a probe never puts work on the team
   const { data, error } = await admin.from("team_tasks").upsert(
-    { kind, filing_id: f.id, workspace_id: f.workspace_id, title, detail: detail ?? null, dedupe: `${kind}:${f.id}:${f.attempts}` },
-    { onConflict: "dedupe", ignoreDuplicates: true },
+    { kind, filing_id: f.id, workspace_id: f.workspace_id, title, detail: detail ?? null, dedupe: `${o.key ?? kind}:${f.id}:${f.attempts}`, ...(o.again ? { done_at: null, done_by: null } : {}) },
+    { onConflict: "dedupe", ignoreDuplicates: !o.again },
   ).select("id");
   if (error) { console.error("team task insert failed:", error.code ?? ""); return; }
   if (data?.length) await alertTeam(f, kind, title);   // only the first time, never for a repeat
 }
 
-/** Odelia isn't sending this one: the business sends it itself. She puts the filled form and a packet in Documents (why,
-    where and how the agency takes it, the signature, the fee, what goes with it), the owners hear about it the way they
-    chose (the needs_you stage alert), and "I've sent it" marks it submitted so she tracks it like her own. check:
-    something may already have reached the agency, so the packet says to look first. The status stays as it was: a
+/** Odelia isn't sending this one. When the owner's card said Placetta does (logic.ts weSaidWeFile), a specialist files it,
+    and `why` goes to the team. Otherwise the business sends it itself: she puts the filled form and a packet in Documents
+    (why, where and how the agency takes it, the signature, the fee, what goes with it), the owners hear about it the way
+    they chose (the needs_you stage alert), and "I've sent it" marks it submitted so she tracks it like her own.
+    check: something may already have reached the agency, so the packet says to look first, and nobody else sends it.
+    late: a specialist or Placetta's check kept the owner waiting, so they may send it now. The status stays as it was: a
     request nobody has started can still be canceled. */
-async function toYou(f: Filing, why: Bi, opts: { check?: boolean; expect?: Record<string, unknown> } = {}) {
+async function toYou(f: Filing, why: Bi, opts: { check?: boolean; late?: boolean; expect?: Record<string, unknown> } = {}) {
   const d = destFor(f.payload.official, f.payload);
+  if (!opts.check && !opts.late && weSaidWeFile(f, d)) return await toWhiteGlove(f, opts.expect, why);
   const t = TEAM_ONLY[f.payload.official ?? ""];
   const packet = handoffPacket(f, d, why, { check: opts.check, agencyWhy: t?.why, agencySource: t?.source });
   // Saved with the filing's documents (not as its receipt: nothing has reached the agency yet).
@@ -192,15 +201,16 @@ async function toTeamAsAgent(f: Filing) {
 /** White glove (logic.ts whiteGlove): no route Odelia may use on her own, so a Placetta specialist files it by hand. It
     goes on the team's queue (a "handoff" task, the detail marked white_glove) and the owner is told who has it; nothing
     comes back to them unless the agency needs their signature or its fee. */
-async function toWhiteGlove(f: Filing, expect: Record<string, unknown> = {}) {
+async function toWhiteGlove(f: Filing, expect: Record<string, unknown> = {}, why?: Bi) {
   const t = f.title.en || f.payload.official || "a filing";
   // when a specialist starts (whiteGloveDue: within the business hour, or 10am the next business morning); the queue
   // counts down to it, and the monitor reminds the team 30 minutes before and tells everyone at the time
   const dueAt = whiteGloveDue(new Date()).toISOString();
-  await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt });
-  const line = whiteGloveLine(dueAt);
+  await teamTask(f, "handoff", t.slice(0, 200), { white_glove: true, official: f.payload.official ?? null, due_at: dueAt, ...(why ? { why: why.en.slice(0, 500) } : {}) }, { key: "glove", again: true });
+  const line = whiteGloveLine(dueAt, why ? GLOVE_FOR_HER : WHITE_GLOVE);
+  // "requested" again when Odelia had begun: it is new in the team's queue, with its Start button and its reminders
   return view(await step(f, log(line.en, line.zh, "white_glove"),
-    { ...expect, channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null }));
+    { ...expect, channel: "team", requirements_checked: true, agent_state: "handoff", handoff_url: null, ...(f.status === "in_progress" ? { status: "requested" } : {}) }));
 }
 
 async function needsYou(f: Filing, en: string, zh: string, handoff_url: string | null = null, kind = "needs_you") {
@@ -328,7 +338,7 @@ async function sendCheck(g: Filing, d: Dest, to: NonNullable<ReturnType<typeof m
   if (!file) return await fail("there's no card on file for the business.", "企业没有登记银行卡。");
   const pi = await stripeClient(stripeEnv).post("payment_intents", {
     amount: String(cents), currency: "usd", customer: file.customer, payment_method: file.pm, off_session: "true", confirm: "true",
-    description: `Agency fee to ${payee}, mailed by check by Placetta`.slice(0, 200), "metadata[purchase_id]": purchase, "metadata[workspace_id]": g.workspace_id, "metadata[filing_id]": g.id,
+    description: `Agency fee to ${payee}, mailed by check by Placetta`.slice(0, 200), statement_descriptor_suffix: CARD_NAME, "metadata[purchase_id]": purchase, "metadata[workspace_id]": g.workspace_id, "metadata[filing_id]": g.id,
   }, `check-charge-${purchase}`).catch(() => null);
   if (!pi || pi.status !== "succeeded") return await fail("the card on file was declined, so nothing was mailed.", "登记的银行卡被拒，未寄出。");
   const { data: w } = await admin.from("workspaces").select("name").eq("id", g.workspace_id).maybeSingle();
@@ -1100,10 +1110,12 @@ async function teach(f: Filing, by: string) {
  *  at her next step (the worker's drive loop, worker/filer/src/run.ts controlPending), with the live view, and carries
  *  on from the page as they leave it once they tap Hand back (resume). Nothing running: nothing to take. Already waiting
  *  on them: the live browser is theirs already. Once submit is pressed it has gone to the agency. */
-async function takeControl(f: Filing, by: string) {
+/** at: where on her live page they clicked (parts of its width and height), so the worker puts the caret in that box. */
+async function takeControl(f: Filing, by: string, at?: unknown) {
   if (f.channel !== "portal" || !["queued", "running"].includes(f.agent_state ?? "")) return view(f);
   if (f.submit_clicked_at) throw new HttpError("too_late", "It has already gone to the agency, so there's nothing left to do in the browser.", "已经提交给机构，浏览器中已无可操作的步骤。");
-  return view(await step(f, log("You asked for the browser. Odelia hands it to you at her next step.", "您要求接管浏览器，Odelia 会在下一步交给您。", "take_control", by),
+  const p = Array.isArray(at) && at.length === 2 && at.every((n) => typeof n === "number" && n >= 0 && n <= 1) ? (at as number[]).map((n) => Math.round(n * 1e4) / 1e4) : null;
+  return view(await step(f, { ...log("You took control of the browser. Odelia stops where she is.", "您已接管浏览器，Odelia 停在当前位置。", "take_control", by), ...(p ? { spot: [p[0], p[1], 0, 0] } : {}) } as LogEntry,
     { expect_agent_state: f.agent_state }));
 }
 
@@ -1210,8 +1222,8 @@ async function applyMailEvent(f: Filing, me: MailEvent, purpose: "filing" | "sig
 }
 
 /** Runs that stopped partway (the function was killed between steps): a start that never picked a channel, a fax
-    whose failure was recorded but not resent, an email or letter that never confirmed. Nothing is sent again; the team
-    the business gets the packet, told to check with the agency first when anything may have left. */
+    whose failure was recorded but not resent, an email or letter that never confirmed. Nothing is sent again by itself:
+    when anything may have left, the business gets the packet and checks with the agency first; else as toYou decides. */
 async function lostRuns(): Promise<number> {
   const before = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   const { data, error } = await admin.from("filings").select(COLS).eq("agent_state", "running").lt("updated_at", before)
@@ -1239,7 +1251,7 @@ async function lostRuns(): Promise<number> {
 /** The agency's site failed before anything was submitted: Placetta sends it another way the agency takes (email, fax or
     certified mail, after the same undo window and the same checks), or prepares the owner's packet when only the
     business may send it. Nothing is ever sent twice: only a filing with no submit on record, by a compare-and-set on
-    its hand-back. When there's no other way, the business gets the packet, and it says why. */
+    its hand-back. When there's no other way, a specialist files it when the owner's card said Placetta does (toYou). */
 async function reroute(f: Filing) {
   const e = env();
   const d = destFor(f.payload.official, f.payload);
@@ -1284,8 +1296,8 @@ async function closeHandoffTasks(f: Filing) {
 
 /** Every filing left with Placetta (a portal run's hand-back, a check that ran long, anything else): the agency's site
     failed, so it's tried another way once; something may have reached the agency, so the business checks first; or
-    the business sends it with the packet. Placetta's check of a form's first filings is left alone for REVIEW_HOURS,
-    and a filing the Placetta team took over by hand stays theirs. */
+    a specialist files it (toYou). Placetta's check of a form's first filings is left alone for REVIEW_HOURS, and a filing
+    the Placetta team has by hand stays theirs, unless nobody has started it a business day after the owner's time. */
 async function handBacks(): Promise<number> {
   const { data, error } = await admin.from("filings").select(COLS).eq("agent_state", "handoff")
     .not("status", "in", "(canceled,submitted,accepted,rejected)").order("updated_at").limit(100);
@@ -1298,11 +1310,13 @@ async function handBacks(): Promise<number> {
     const was = { expect: { expect_agent_state: "handoff" } };
     try {
       if (due === "reroute") await reroute(r);
+      // nobody on the team has started it: the owner hears so and may send it now. The team's task stays open, first in line
+      else if (due === "glove_late") await toYou(r, GLOVE_LATE, { ...was, late: true });
       else {
         await closeHandoffTasks(r);
         if (due === "review_late") {
           await admin.from("team_tasks").update({ done_at: new Date().toISOString() }).eq("filing_id", r.id).eq("kind", "review").is("done_at", null);
-          await toYou(r, bi("Placetta's check of this form's first filings took longer than a day, so it's yours to send.", "快哉对这种表格首批申请的核对超过一天，请您自行提交。"), was);
+          await toYou(r, bi("Placetta's check of this form's first filings took longer than a day, so it's yours to send.", "快哉对这种表格首批申请的核对超过一天，请您自行提交。"), { ...was, late: true });
         } else if (due === "check") await toYou(r, bi("Something may already have reached the agency.", "可能已有内容送达机构。"), { ...was, check: true });
         else {
           await toYou(r, bi("Odelia couldn't finish sending this one herself.", "Odelia 未能自行完成提交。"), was);
@@ -1393,6 +1407,14 @@ async function sweep() {
 
 // ------------------------------------------------------------------ router
 
+/** reply: the owner's tap on a reply card that carries files, with no mailbox of theirs connected. It goes from Odelia's
+ *  address as the business's agent, held for the undo window in the agency outbox (reply.ts says when it may). */
+async function replyAsAgent(f: Filing, body: Record<string, unknown>, card: string, by: string, userId: string) {
+  const r = await queueReply(admin as never, { ...f, portal_url: (f as { portal_url?: string | null }).portal_url ?? null }, body, { card, by, userId, minutes: Math.max(1, env().holdMinutes), dest: DEST[f.payload?.official ?? ""] });
+  if (!r.ok) throw new HttpError("forbidden", REPLY_SAID[r.why].en, REPLY_SAID[r.why].zh);
+  return { reply: r.reply };
+}
+
 serve(async (req) => {
   const url = new URL(req.url);
   if (url.searchParams.get("provider") === "telnyx") return await telnyxWebhook(req);
@@ -1451,13 +1473,14 @@ serve(async (req) => {
     const f = await loadFiling(ws, filingId);
     return await settled(() => teach(f, by));
   }
-  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control"].includes(action)) {
-    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, teach, status or worker.");
+  if (!["start", "resume", "signed", "kit", "kit_undo", "stop", "status", "undo", "send_now", "confirmation", "captcha_choice", "take_control", "reply"].includes(action)) {
+    throw new HttpError("bad_request", "action must be start, resume, signed, kit, kit_undo, stop, undo, send_now, confirmation, captcha_choice, take_control, reply, teach, status or worker.");
   }
   // Sending, carrying on, and stopping are an owner's, as in the database (only owners approve or cancel filings);
   // any member can check on one.
   await requireAccess(ws, user, jwt, action === "status" ? "member" : "owner");
   const f = await loadFiling(ws, filingId);
+  if (action === "reply") return ok(await replyAsAgent(f, body, String(body.card ?? "").slice(0, 120), by, user.id));
   const resubmit = body.resubmit === true;
   return await settled(() => {
     if (action === "status") return refreshStatus(f);
@@ -1469,7 +1492,7 @@ serve(async (req) => {
     if (action === "kit_undo") return kitUndo(f, by);
     if (action === "undo") return undo(f, by);
     if (action === "send_now") return sendNow(f);
-    if (action === "take_control") return takeControl(f, by);
+    if (action === "take_control") return takeControl(f, by, body.at);
     if (action === "captcha_choice") {
       if (body.choice === TEAM_MONTH) return captchaChoose(f, "team", req, by, user.id, true);
       if (!isChoice(body.choice)) throw new HttpError("bad_request", "choice must be ask, me, team, route or team_month.");

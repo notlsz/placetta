@@ -193,7 +193,7 @@ export const PROOF: Record<string, Proof> = {
   "ga-tax": at("https://dor.georgia.gov/taxes/business-taxes/tax-registration", "must register for a sales and use tax number and certificate of registration regardless of whether all sales will be online"),
   "ga-food-manager": p("https://dph.georgia.gov/document/document/envhealthfoodfoodservice-rulespdf/download", "Enough certified food safety managers must be present whenever the establishment is in operation."),
   "va-tax": p("https://www.tax.virginia.gov/register-business-virginia", "While all new businesses are required to register with us online, the following reasons may prevent you from doing so:"),
-  "va-vec": p("https://vec.virginia.gov/node/382", "The fastest and easiest way to register is through iFile/iReg ."),
+  "va-vec": p("https://vec.virginia.gov/node/382", "The fastest and easiest way to register is through ESS ."),
   "va-food-manager": p("https://www.vdh.virginia.gov/environmental-health/food-safety-in-virginia/cfpm/", "Only facilities that meet the criteria for exemption in 12VAC5-421-55 B. or § 35.1-25 . will not need to have a CFPM."),
   "ffx-bpol": p("https://www.fairfaxcounty.gov/topics/starting-business-step-3-license-taxes", "All businesses with a physical location in Fairfax County — including home-based businesses — must have a business license"),
   "ffx-nonrup": p("https://www.fairfaxcounty.gov/plan2build/node/204", "A Non-RUP shall be deemed to authorize and is required for both the initial and continued occupancy and use of the building or land"),
@@ -206,7 +206,7 @@ export const PROOF: Record<string, Proof> = {
 
   /* the target markets' forms (src/forms/markets-us.ts, src/forms/more-us.ts) */
   "ca-llc-12": p("https://www.sos.ca.gov/business-programs/business-entities/statements", "Failure to file the required Statement of Information with the Secretary of State as outlined in statute may result in penalties"),
-  "md-llc": p("https://dat.maryland.gov/sdat%20forms/artorgan.pdf", "FEES: (1) Certificate of Organization $100.00"),
+  "md-llc": p("https://dat.maryland.gov/media/155", "Standard Filing • Fee: $100 • Processing time: 6 to 8 weeks"),
   "md-cra": p("https://businessexpress.maryland.gov/start/taxes-and-insurance", "You can register tax accounts using the Maryland Comptroller's Combined Registration Application (CRA)."),
   "moco-plan-review": p("https://montgomerycountymd.gov/HHS/Resources/Files/L%26R/Guidance%20-%20DHHS%20Plan%20Review%20via%20DPS%2010_2024.pdf", "An HHS plan review & approval is required for any facility that sells or prepares food and drink items before a Building Permit"),
   "moco-food-license": p("https://www.montgomerycountymd.gov/department-health-human-services/about-us/licensure-regulatory-services/environmental-health-unit/food-service-facility-license", "A license must be obtained prior to opening a business."),
@@ -266,4 +266,16 @@ export const PROOF: Record<string, Proof> = {
   "mc-plan-review": at(MARICOPA_QUALIFY, "All establishments and premises undergoing remodeling or construction must meet current code and Department requirements and follow the plan review permitting process."),
   "mc-food-permit": at(MARICOPA_QUALIFY, "Prior to approval of a permit to operate, the establishment and operator must demonstrate sufficient compliance with all applicable regulations."),
   "phx-co": p("https://www.phoenix.gov/administration/departments/pdd/residential-building/resident-plan-reviews/certificate-of-occupancy.html", "A CofO is required for the following projects: New commercial and residential structures Tenant improvement of a newly occupied space"),
+
+  // food trucks (src/forms/mobileFood.ts), each read on the agency's page on the day given (WebFetch; Texas's and Florida's
+  // with src/plan/preview.ts's rows on 2026-12-08)
+  "tx-dshs-mfv": { quote: "Beginning July 1, 2026, all MFVs must be licensed with the Texas Department of State Health Services", checked: "2026-12-08", read: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors", link: "https://www.dshs.texas.gov/retail-food-establishments/permits-retail-food-establishments/mobile-food-vendors" },
+  "fl-dbpr-mfdv": { quote: "There are three categories of mobile food vehicles licensed by the division", checked: "2026-12-08", read: "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/", link: "https://www2.myfloridalicense.com/hotels-restaurants/licensing/mobilefood-guide/" },
+  "lac-mff-permit": { quote: "Public Health permits and inspects all mobile food facilities in Los Angeles County.", checked: "2026-12-18", read: "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm", link: "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm" },
+  "nyc-mfv-license": { quote: "There is no waiting list to apply for this license.", checked: "2026-12-18", read: "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license", link: "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license" },
+  "nyc-mfv-permit": { quote: "This permit lets you sell food from a mobile unit on private property.", checked: "2026-12-18", read: "https://nyc-business.nyc.gov/nycbusiness/description/restricted-area-permit", link: "https://nyc-business.nyc.gov/nycbusiness/description/restricted-area-permit" },
+  "chi-mobile-food": { quote: "require the operator to also obtain a Shared Kitchen User license in order to service the truck at a licensed commissary kitchen", checked: "2026-12-22", read: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/mobilelicenses.html", link: "https://www.chicago.gov/city/en/sites/chicago-business-licensing/home/mobilelicenses.html" },
+  "kc-mobile-food": { quote: "Mobile food businesses include food carts, trailers, and trucks as well as food kiosks.", checked: "2026-12-18", read: "https://cd.kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/mobile-food-business-permit", link: "https://cd.kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/mobile-food-business-permit" },
+  "snhd-mobile-vendor": { quote: "Mobile vendors that travel from place to place selling food must apply for a Mobile Vendor health permit", checked: "2026-12-18", read: "https://media.southernnevadahealthdistrict.org/download/eh/2021/plan-review/applications/snhd-application-packet-food-non-permanent.pdf", link: "https://media.southernnevadahealthdistrict.org/download/eh/2021/plan-review/applications/snhd-application-packet-food-non-permanent.pdf" },
+  "mc-mobile-food": { quote: "Mobile Food Type I, II and III are approved to operate at Farmers' Markets, Special Events, business locations", checked: "2026-12-18", read: "https://www.maricopa.gov/3977/Mobile-Food-Establishments", link: "https://www.maricopa.gov/3977/Mobile-Food-Establishments" },
 };

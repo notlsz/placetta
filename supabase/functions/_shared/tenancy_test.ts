@@ -14,7 +14,8 @@ const PROOF: Record<string, RegExp[]> = {
   // a signed-in person's session, then their role in the workspace
   "agent": [/auth\.getUser\(/, /accessFor\(ws, user, jwt\)/],
   "agent-run": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /monitor_key_ok|monitorKeyOk/],
-  "billing": [/auth\.getUser\(/, /accessFor\(ws, user, jwt\)/],
+  // and the database's own sweep, before any sign-in, by the monitor key alone
+  "billing": [/auth\.getUser\(/, /accessFor\(ws, user, jwt\)/, /monitor_key_ok/],
   "file": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/, /monitor_key_ok/, /Ed25519/, /if \(!good\) throw new HttpError\("unauthorized", "Bad webhook signature\."\)/, /await lobSigned\(/],
   "integrations": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/, /monitor_key_ok/],
   "logins": [/requireUser\(req\)/, /requireAccess\(ws, user, jwt/, /requireStaffTwoStep/],
@@ -27,9 +28,14 @@ const PROOF: Record<string, RegExp[]> = {
   "tts": [/auth\.getUser\(/, /accessFor\(/],
   // Odelia in Chrome (extension/): the session, then the person's role in the workspace, before the model is asked
   "browser-step": [/auth\.getUser\(/, /accessRpc\(admin, ws, auth\.user\.id, jwt\)/, /if \(!WORKS\.has\(/],
+  // Odelia reading the web: the session and the person's role, or the monitor key from her own server; a page changes
+  // hands only when a person asks
+  "browse": [/auth\.getUser\(jwt\)/, /accessRpc\(admin, ws, auth\.user\.id, jwt\)/, /!WORKS\.has\(String\(access\)\)/, /monitor_key_ok/, /key && \(q\.action === "take" \|\| q\.action === "back"\)/],
   // every action: the session, then access_for on the workspace; a recording only from the workspace's own folder
   "voice": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /startsWith\(`\$\{a\.ws\}\/`\)/],
   "forms": [/requireUser\(req\)/, /monitor_key_ok/],
+  // the open map around an address: a signed-in person, and nothing of theirs is kept (the key is the address's hash)
+  "street": [/requireUser\(req\)/, /print\(address\.toLowerCase\(\)\)/],
   // their own credential: a hashed token, a signed webhook, a signed state, the monitor key
   "calendar-feed": [/calendar_feeds"\)\.select\("workspace_id"\)\.eq\("token", token\)/],
   // a shared proof link's token, checked by the database (proof_doc: live, shares documents, this filing's own)
@@ -37,6 +43,8 @@ const PROOF: Record<string, RegExp[]> = {
   "chat-events": [/slackSigned\(/, /larkOpen\(/, /monitor_key_ok/],
   "mcp": [/mcp_token_auth/],
   "monitor": [/monitor_key_ok|monitorKeyOk|x-monitor-key/],
+  // the world researcher: the monitor key and nothing else; no workspace is in any of it
+  "research": [/monitor_key_ok/, /if \(ok !== true\) return json\(401/],
   "oauth-callback": [/verifyState\(/],
   "odelia-mail": [/verifyStandardWebhook\(|postmarkAuthOk\(/, /routeSns\(/],
   "odelia-sms": [/verifyTelnyx\(/, /verifyLinq\(/, /verifyWhatsApp\(/, /monitorKeyOk\(/],
@@ -49,6 +57,24 @@ const PROOF: Record<string, RegExp[]> = {
   "aws-marketplace": [/auth\.getUser\(jwt\)/, /sameKey\(req\.headers\.get\("x-placetta-aws-key"\)/, /monitor_key_ok/, /x-amzn-marketplace-token/],
   // public on purpose, with nothing of anyone's in it: Placetta's own screen text, by keys from its catalog only (a key
   // that isn't in it is dropped), a few calls a minute from one address
+  // anyone on placetta.com, by design: only its own origin, a known signal and a capped session; reads nothing back
+  // gift cards from the website: anyone may buy, so no person is proven; the order is checked against src/rewards.ts,
+  // and a card is read back only with the Stripe Checkout session id Stripe gave its buyer. No workspace is touched.
+  "gift": [/giftOrder\(b\)/, /SESSION\.test\(sid\)/, /gift_card_by_session/],
+  // paid visa orders from the website: anyone may buy, so no person is proven; the order is checked against the published
+  // visa data and src/visas/sell.ts, and an order is read back only with the Stripe session id its buyer was given
+  "visa": [/visaOrder\(b, data/, /SESSION\.test\(sid\)/, /visa_order_by_session/],
+  // one-click services from the website: anyone may buy; the order is checked against src/services/sell.ts, and an order
+  // is read back, and its facilities given, only with the Stripe session id its buyer was given
+  "service": [/serviceOrder\(b\)/, /SESSION\.test\(sid\)/, /service_order_by_session/],
+  // the store plan paid from the website (/start): anyone may buy, so no person is proven; the order is checked, the price is
+  // the approved one in Stripe, and a purchase is read back only with the session id Stripe gave its buyer. It goes to a
+  // workspace only when the signed-in caller owns that workspace
+  "buy": [/startOrder\(b\)/, /verifiedSimplePrice\(/, /SESSION\.test\(sid\)/, /auth\.getUser\(jwt\)/, /accessRpc\(admin, ws, user\.id, jwt\)/, /role !== "owner"\) return no\("not_owner"\)/],
+  "intent": [/placetta\\.com\$\/\.test\(origin\)/, /parseBody\(body\)/, />= 30\) return ok\(429\)/],
+  // what visitors do on the website (site/track.js): no person is proven; the page's origin, the batch checked and cut
+  // to size, and a cap on each session's events
+  "events": [/if \(origin && !SITE\.test\(origin\)\) return done\(403\)/, /parseBatch\(await req\.text\(\)\)/, />= 2000\) return done\(429\)/],
   "i18n": [/filter\(\(k\): k is string => typeof k === "string" && SOURCE\.has\(k\)\)/, /if \(busy\(ip\)\)/],
 };
 // a function whose request handler lives in a module beside its index.ts: what that module must do

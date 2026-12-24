@@ -1,4 +1,4 @@
-/* The 35 languages, end to end (site/locale.js, src/locale.ts, scripts/i18n-catalog.mjs, supabase/functions/i18n).
+/* The 36 languages, end to end (site/locale.js, src/locale.ts, scripts/i18n-catalog.mjs, supabase/functions/i18n).
      node scripts/locale-test.mjs             the lists and the catalog, then the website and the app in Chromium
      node scripts/locale-test.mjs --no-browser
    The browser half builds the sample app, serves it beside the website and answers /i18n-api itself: each template
@@ -20,11 +20,11 @@ const ok = (c, what, detail) => { if (c) { pass++; console.log("ok   " + what); 
 /* ------------------------------ the lists ------------------------------ */
 const appLangs = [...readFileSync(join(ROOT, "src/langs.ts"), "utf8").matchAll(/\{ code: "([^"]+)", native: "([^"]+)", en: "([^"]+)" \}/g)].map(m => m.slice(1, 4).join("|"));
 const siteLangs = [...readFileSync(join(ROOT, "site/locale.js"), "utf8").matchAll(/\["([\w-]+)", "([^"]+)", "([^"]+)"\]/g)].map(m => m.slice(1, 4).join("|"));
-ok(appLangs.length === 35, "the app offers 35 languages", appLangs.length);
-ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 35, in the same order, with the same names", { appLangs, siteLangs });
+ok(appLangs.length === 36, "the app offers 36 languages (Greek added 2026-12-18)", appLangs.length);
+ok(JSON.stringify(appLangs) === JSON.stringify(siteLangs), "the website's picker offers the same 36, in the same order, with the same names", { appLangs, siteLangs });
 const serverLangs = Object.keys(Object.fromEntries([...readFileSync(join(ROOT, "supabase/functions/_shared/ui_i18n.ts"), "utf8").matchAll(/"?([a-zA-Z]{2,3}(?:-[A-Z0-9]{2,3})?)"?: "[^"]+"/g)].map(m => [m[1], 1])));
 const translated = appLangs.map(x => x.split("|")[0]).filter(c => !/^(en|zh)/.test(c));
-ok(translated.length === 32 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 32, "the server translates exactly the 32 that aren't English or Chinese", { translated, serverLangs });
+ok(translated.length === 33 && translated.every(c => serverLangs.includes(c)) && serverLangs.length === 33, "the server translates exactly the 33 that aren't English or Chinese", { translated, serverLangs });
 
 /* ------------------------------ the catalog ------------------------------ */
 const cat = buildCatalog(ROOT), texts = new Set(cat.s.map(x => x[1]));
@@ -36,7 +36,7 @@ for (const t of ["Auto", "Everything is in; Placetta files it", "Download PDF", 
   "How much do the permits cost to open {0} {1} in {2}?", "Sources checked {0}",
   // the forms' ["English", "中文"] pairs, an HTML template's own words, and an English sentence that names 快哉
   "California Department of Industrial Relations, Division of Workers' Compensation", "5 days or less when filed online; 10 days or more on the PDF forms",
-  "How we source and check these guides", "Placetta gets the licenses, permits and registrations a business needs to open in a new market, and keeps them current. Its Chinese name is 快哉. It works in English and Chinese."])
+  "How we source and check these guides", "Open your next store without the permit maze. Placetta finds every license your address needs, files the official forms on your OK and keeps them renewed. Its Chinese name is 快哉. It works in English and Chinese."])
   ok(texts.has(t), `the catalog has "${t}"`);
 // a site script's { en: "…", zh: "…" } line and its en: ["…", "…"] list (the landing's re-read note, the holiday crew's
 // name for screen readers, site/crew.js) and its L() ? "中文" : "English" choice: read as the app's are, or the 32 languages show them in English (2026-12-10)
@@ -55,17 +55,17 @@ ok(keys.size === cat.s.length, "every template has its own key");
 /* ------------------------------ the browser ------------------------------ */
 // docs/LESSONS.md, 2026-12-10: the website's scripts are read by every browser that opens the site, the old ones too. A
 // regex lookbehind ((?<= or (?<!) is a SyntaxError before Safari 16.4, and one in site/locale.js took the 35-language
-// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The two
+// picker and every translation off the site on iOS 15. The app may use one; the website's own scripts may not. The three
 // bundles the build writes into site/ (npm run beam, npm run site:check) are the app's code, built in CI before this
 // runs and never committed: they follow the app's rule, so they're not read here (LESSONS.md, 2026-12-11).
 {
-  const BUILT = new Set(["beam.js", "stores-check.js"]);
+  const BUILT = new Set(["beam.js", "stores-check.js", "email-check.js"]);
   const bad = readdirSync(join(ROOT, "site")).filter(f => f.endsWith(".js") && !BUILT.has(f)).filter(f => /\(\?<[=!]/.test(readFileSync(join(ROOT, "site", f), "utf8")));
   ok(!bad.length, "no website script uses a regex lookbehind (older Safari can't parse it)", bad);
   // a bundle a page loads is read by the same old browsers, so the app code it's built from may hold none either:
   // stores-check.js carries ~140 of the app's lookbehinds and no page loads it now (the landing went back to Oct 15's);
   // putting it back on a page fails here until those are rewritten (LESSONS.md, 2026-12-11)
-  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts" };
+  const SRC = { "beam.js": "src/site/beam.tsx", "stores-check.js": "src/site/stores-check.ts", "email-check.js": "src/site/email-check.ts" };
   const pages = readdirSync(join(ROOT, "site")).filter(f => /\.(html|js)$/.test(f) && !BUILT.has(f)).map(f => readFileSync(join(ROOT, "site", f), "utf8")).join("\n");
   const graph = start => {
     const seen = new Set(), todo = [join(ROOT, start)];
@@ -206,7 +206,7 @@ const overlaps = p => p.evaluate(() => {
   ok((await p.locator(".pl-locale-btn").innerText()).replace(/\s+/g, " ").trim() === "English United States", "it says English, United States");
   ok(!(await p.locator("#lBtn").count()), "the old EN / 中文 menu under the slogan is gone (one language control in the footer)");
   await p.locator(".pl-locale-btn").click();
-  ok((await p.locator(".pl-locale-list li[data-code]").count()) === 35, "it lists all 35 languages");
+  ok((await p.locator(".pl-locale-list li[data-code]").count()) === 36, "it lists all 36 languages");
   ok(await p.locator(".pl-locale-q").evaluate(e => document.activeElement === e), "its search box has the focus");
   await p.locator(".pl-locale-q").fill("esp");
   ok((await p.locator(".pl-locale-list li[data-code]").count()) === 2, "searching \"esp\" finds the two Spanish");

@@ -3,6 +3,7 @@ export { channelHint, runRounds, startState, type Channel, type ChildResult, typ
 export { normalizeState, stripState, type Reply, type Step } from "../core";
 export type { Role, Services } from "../live";
 export { asEarlierRead, proposalsToday } from "../licenses/propose";
+export { goneIds } from "../licenses/leadCheck";
 export { agencyKey, DISTILL_SYSTEM, distillPrompt, filingEvidence, lessonKeys, rank, lessonsBrief, parseDistill, runEvidence, worthLearning, type Lesson } from "../learning";
 export { fixLessons, lessonVerdicts } from "../selfLearn";
 // Memory that acts (src/recall.ts): the details a person mentioned once, read after each run and kept in their memory
@@ -36,7 +37,11 @@ export { instantLane } from "../instantLane";
 export { templateLane } from "../sellerTemplates";
 // New hires with nobody asking (src/staffRoster.ts): the weekly read of the team onto the staff-credential lists, for "team"
 export { teamLists, teamOnto } from "../staffRoster";
+// The open places database (src/geo/gazetteer.ts): fetched from the site once per isolate, so the server reads places as
+// the app and the tests do. Without it the readers fall back on the lists typed by hand.
+export { preloadGazetteer } from "../geo/gazetteer";
+export { heavyRoom, holdBreath } from "../breath";
 // What the owner hears when a renewal she started by herself ends (src/renewalNews.ts), and which of a run's cards still wait
-export { announced, jobCarries, renewalNews, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES } from "../renewalNews";
+export { announced, announcedByText, TEXT_CARDS, earlierRuns, jobCarries, renewalClaim, renewalNews, resumedJob, renewalStuck, renewalTries, stillWaiting, RENEWAL_TRIES, type Claim } from "../renewalNews";
 // Every stored file laid over the saved state, as the app shows Documents (src/storedDocs.ts)
 export { storedDocs, STORED_COLS, withStored, type StoredRow } from "../storedDocs";

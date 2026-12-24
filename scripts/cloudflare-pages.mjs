@@ -6,7 +6,7 @@
 //                 pass-throughs. Every other page is a static file and costs no CPU.
 // It also writes functions/_generated.js (the Supabase pass-throughs and the app's headers, which _headers does not
 // reach because functions answer those paths), and removes what Pages can't take on the free plan:
-// the guides' .md copies (20,000-file cap) and any file over 25 MiB.
+// any guide .md copy (20,000-file cap; scripts/agent-ready.mjs makes none since 2026-12-18) and any file over 25 MiB.
 // Run after `npm run build`: node scripts/cloudflare-pages.mjs
 import { readFileSync, writeFileSync, readdirSync, statSync, rmSync } from "node:fs";
 import { join } from "node:path";
@@ -43,9 +43,12 @@ for (const r of v.rewrites) {
 }
 writeFileSync(join(dist, "_redirects"), lines.join("\n") + "\n");
 
-// _headers: Vercel's "/((?!app/).*)" (every page but the app) becomes "/*", and "/app/*" detaches it with "!".
+// _headers: Vercel's "/((?!app/).*)" (every page but the app) becomes "/*", and "/app/*" detaches with "!" each header it
+// sets itself, or Pages would send both (2026-12-24: the site's Cross-Origin-Opener-Policy lets a wallet open its window,
+// the app's doesn't).
 const blocks = [];
 let appCsp = "";
+let appOnly = {};   // every header the app's rule sets: the app's own, in place of the site's
 let siteCsp = "";
 const common = {};
 for (const h of v.headers) {
@@ -53,8 +56,14 @@ for (const h of v.headers) {
   const rows = h.headers.map((x) => `  ${x.key}: ${x.value}`);
   if (src === "/(.*)") { for (const x of h.headers) common[x.key] = x.value; src = "/*"; }
   else if (src === "/((?!app/).*)") { siteCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/*"; }
-  else if (src === "/app/(.*)") { appCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/app/*"; rows.unshift("  ! Content-Security-Policy"); }
-  else src = toPages(src);
+  else if (src === "/app/(.*)") { appCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/app/*"; for (const x of h.headers) { appOnly[x.key] = x.value; rows.unshift(`  ! ${x.key}`); } }
+  else {
+    // A narrower rule that sets one of the site-wide headers again takes it over: Pages would otherwise send both values
+    // joined with a comma, and a browser keeps to both (/pull-list/ may ask for the camera, and may read the catalog of the
+    // store a visitor types in; no other page may do either).
+    for (const x of h.headers) if ((x.key in common && common[x.key] !== x.value) || x.key === "Content-Security-Policy") rows.unshift(`  ! ${x.key}`);
+    src = toPages(src);
+  }
   blocks.push([src, rows]);
 }
 // every "/*" rule first, so "/app/*" detaches the site CSP after it is set
@@ -63,12 +72,17 @@ const hdr = blocks.flatMap(([src, rows]) => [src, ...rows]);
 writeFileSync(join(dist, "_headers"), hdr.join("\n") + "\n");
 
 const include = ["/app/*", "/help/*", "/mcp", "/mcp/*", "/.well-known/*", ...proxies.map(([s]) => s.replace(/\/:[A-Za-z]\w*[*+]$/, "/*")).filter((s) => !s.startsWith("/mcp") && !s.startsWith("/.well-known"))];
+// Yandex and Naver read their verification files at the exact .html address, and Pages answers a .html address with a
+// redirect to the address without it, so those files go through the function, which answers 200 there (Dec 2026).
+// Keep this: both recheck ownership from time to time.
+include.push(...readdirSync(dist).filter((f) => /^(yandex_[0-9a-f]+|naver[0-9a-f]+)\.html$/.test(f)).map((f) => "/" + f));
 writeFileSync(join(dist, "_routes.json"), JSON.stringify({ version: 1, include: [...new Set(include)], exclude: ["/app/assets/*", "/app/pdfjs/*", "/app/forms/*"] }, null, 2) + "\n");
 
 writeFileSync(join(root, "functions", "_generated.js"), `// Written by scripts/cloudflare-pages.mjs from vercel.json. Do not edit.
 export const PROXIES = ${JSON.stringify(proxies, null, 2)};
 export const COMMON_HEADERS = ${JSON.stringify(common, null, 2)};
 export const APP_CSP = ${JSON.stringify(appCsp)};
+export const APP_HEADERS = ${JSON.stringify(appOnly, null, 2)};
 export const SITE_CSP = ${JSON.stringify(siteCsp)};
 `);
 

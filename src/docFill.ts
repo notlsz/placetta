@@ -27,7 +27,10 @@ import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 /** box: a PDF box's id, as listed (Spot.where); it wins over the label, so two boxes with one name never mix up. */
 export type FillIn = { label: string; value: string; box?: string };
 /** page: a PDF box's page, from 1. */
-export type Spot = { label: string; kind: "box" | "check" | "choice" | "placeholder" | "blank" | "cell" | "control"; where: string; options?: string[]; page?: number };
+export type Spot = { label: string; kind: "box" | "check" | "choice" | "placeholder" | "blank" | "cell" | "control"; where: string; options?: string[]; page?: number;
+  /** a PDF box's own tooltip, where it sits ([left, bottom, right, top] in points) and how many characters it takes:
+      what src/forms/meaning.ts reads a box Placetta has never mapped by */
+  tip?: string; at?: [number, number, number, number]; max?: number };
 export type FillOut = { bytes: Uint8Array; mime: string; filled: { label: string; where: string }[]; missing: { label: string; why: string }[] };
 
 export const FILLABLE = /\.(pdf|docx|xlsx)$/i;
@@ -111,9 +114,14 @@ async function pdfForm(bytes: Uint8Array) {
 }
 
 async function pdfSpots(bytes: Uint8Array): Promise<{ spots: Spot[]; locked?: true }> {
-  const { fields, locked } = await pdfForm(bytes);
+  const { lib, fields, locked } = await pdfForm(bytes);
   if (locked) return { spots: [], locked };
-  return { spots: fields.filter(x => x.kind !== "control").map(x => ({ label: x.tip || shortName(x.name), kind: x.kind, where: x.name, ...(x.options ? { options: x.options } : {}), ...(x.page >= 0 ? { page: x.page + 1 } : {}) })) };
+  return { spots: fields.filter(x => x.kind !== "control").map(x => {
+    const r = x.widgets.find(w => w.page >= 0)?.w.getRectangle();
+    const max = x.f instanceof (lib as typeof import("pdf-lib")).PDFTextField ? x.f.getMaxLength() : undefined;
+    return { label: x.tip || shortName(x.name), kind: x.kind, where: x.name, ...(x.options ? { options: x.options } : {}), ...(x.page >= 0 ? { page: x.page + 1 } : {}),
+      ...(x.tip ? { tip: x.tip } : {}), ...(r ? { at: [r.x, r.y, r.x + r.width, r.y + r.height] as [number, number, number, number] } : {}), ...(max ? { max } : {}) };
+  }) };
 }
 /** "topmostSubform[0].Page1[0].TenantName[0]" reads as "TenantName" */
 const shortName = (n: string) => n.split(".").pop()!.replace(/\[\d+\]$/, "");
@@ -569,3 +577,32 @@ export const filledName = (name: string, want?: string) => {
   const e = ext(name), base = (want || name.replace(/\.[^.]+$/, "") + " (filled)").replace(new RegExp(`\\.${e}$`, "i"), "").replace(/[\\/:*?"<>|]+/g, "-").slice(0, 120);
   return `${base}.${e}`;
 };
+
+/** The filled PDF opened again and every box it was given read back (Dec 18): a value a box didn't keep (cut by the box's
+ *  length, a character its font can't show, a choice the list doesn't have, a tick that didn't take) is named, so it is
+ *  taken off and asked, never handed over wrong. Mapped forms pass the same kind of check (src/forms/readback.ts). */
+export async function readBackPdf(bytes: Uint8Array, written: { box?: string; value: string }[]): Promise<{ checked: number; wrong: { box: string; wanted: string; found: string }[] }> {
+  const { lib, fields, locked } = await pdfForm(bytes);
+  if (locked) return { checked: 0, wrong: [] };
+  const byName = new Map(fields.map(x => [x.name, x]));
+  const flat = (s: string) => s.replace(/\s+/g, " ").trim().toLowerCase();
+  const wrong: { box: string; wanted: string; found: string }[] = [];
+  let checked = 0;
+  for (const w of written) {
+    const x = w.box ? byName.get(w.box) : undefined;
+    if (!x) continue;
+    let found = "";
+    try {
+      if (x.f instanceof lib.PDFTextField) found = x.f.getText() ?? "";
+      else if (x.f instanceof lib.PDFCheckBox) found = x.f.isChecked() ? "yes" : "";
+      else if (x.f instanceof lib.PDFDropdown || x.f instanceof lib.PDFOptionList) found = x.f.getSelected().join(", ");
+      else if (x.f instanceof lib.PDFRadioGroup) found = x.f.getSelected() ?? "";
+      else continue;
+    } catch { found = ""; }
+    checked++;
+    const want = w.value.trim();
+    const ok = x.f instanceof lib.PDFCheckBox ? (!!found) === YES.test(want) : x.f instanceof lib.PDFTextField ? flat(found) === flat(want) : norm(found) === norm(want);
+    if (!ok) wrong.push({ box: w.box!, wanted: want.slice(0, 120), found: found.slice(0, 120) });
+  }
+  return { checked, wrong };
+}

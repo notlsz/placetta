@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { AgentBot } from "../Bot";
 import type { Lang } from "../i18n";
 import type { Workspace } from "../model";
@@ -9,6 +9,9 @@ import { untilSay } from "../FirstRun";
 import { estimateSay } from "../smart";
 import { HingeLine } from "../OpeningEstimate";
 import { placeLabel, zhPlace } from "../plan/line";
+import { SIMPLE } from "../pricing.ts";
+import { Guard } from "../SafeBoundary";
+import { pictured } from "../road/ahead.ts";
 import "../firstrun.css";
 
 /* Right after what and where: Odelia builds the plan in front of the owner (Devin's first session: give it the task,
@@ -23,11 +26,17 @@ import "../firstrun.css";
    cards: every figure is from the plan (src/firstRun.ts), and the list carries only one number per row. */
 
 const STEP_MS = 100, MAX_MS = 1600;
+/** Their own store on the day it opens, with its name over the door: over a visitor's list, for the kinds of store the photographs are of. */
+const Ahead = lazy(() => import("../road/Ahead"));
 
-export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext, onSkip, visitor, actions }: {
+export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext, onSkip, onStart, visitor, brand = "", onBrand, actions }: {
   lang: Lang; ws: Workspace; place: string; instant?: boolean; busy: boolean; err: string; onBack: () => void; onNext: () => void; onSkip: () => void;
   /** Before sign-up (src/cloud/Root.tsx PlanFirst): the plan is the same; the buttons save it, and the hint says what an account adds. */
   visitor?: boolean;
+  /** The visitor's first choice: the website's pay page, with this store on it (/start). Saving the plan free is the second. */
+  onStart?: () => void;
+  /** What a visitor calls their store, and what to do when they say: given, their plan opens on a picture of it. */
+  brand?: string; onBrand?: (name: string) => void;
   /** In place of the buttons and their hint: the paywall's plan (src/cloud/Paywall.tsx) under the same free plan. */
   actions?: ReactNode;
 }) {
@@ -46,17 +55,18 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
     return () => window.clearTimeout(t);
   }, [shown, apps.length]);
   const done = shown >= apps.length;
+  const pic = !!visitor && !!onBrand && pictured(ws);
   // who does it, in a word or two (the full route is the row's title, as the approval card states it: src/approvalRoute.ts)
   const WHO: Record<Who, [string, string]> = {
     odelia: zh ? ["Odelia 提交", "Odelia 直接提交"] : ["Odelia files", "Odelia files it herself"],
-    online: zh ? ["Odelia 稍后提交", "在线提交开通后由 Odelia 提交"] : ["Odelia, later", "Odelia files it once online filing is on"],
+    online: zh ? ["快哉在线提交", "在机构网站提交，由 Odelia 或快哉专员代办"] : ["Filed online", "Filed on the agency's own site for you, by Odelia or a Placetta specialist"],
     team: zh ? ["快哉专员提交", "由快哉专员为您提交"] : ["Our specialist", "A Placetta specialist files it for you"],
     prepares: zh ? ["您来寄出", "Odelia 准备好，您来寄出或提交"] : ["You send", "Odelia prepares it, you send it"],
     you: zh ? ["您本人办", "需要您本人办理"] : ["Yours", "Yours to do, like a staff certificate or a visit in person"],
     confirm: zh ? ["确认中", "Odelia 先向机构确认"] : ["Confirming", "Odelia confirms it with the agency first"],
   };
   const fee = (a: Workspace["apps"][number]) => {
-    if (a.abstain) return "";
+    if (a.abstain || a.told) return "";   // told: the government's own words under the row say what it costs
     const tbd = a.fees.some(x => x.tbd), sum = a.fees.reduce((t, x) => t + x.amount, 0);
     return tbd ? (zh ? "机构定价" : "Set by agency") : sum === 0 ? (zh ? "免费" : "Free") : money(sum, a.currency);
   };
@@ -74,21 +84,22 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
   // the city as the owner reads it: 洛杉矶, not Los Angeles, CA
   const at = zh ? zhPlace(place) ?? placeLabel(place) : placeLabel(place);
   return (
-    <div className="gate-card wide pv" data-plan-build={done ? "done" : "building"}>
-      {done ? (
-        <header className="pv-head">
+    <div className={"gate-card wide pv" + (pic ? " pv-pic" : "")} data-plan-build={done ? "done" : "building"}>
+      {/* the answer keeps its place while the list is found, unseen, so nothing under it moves when it appears */}
+      <div className="pv-top">
+        <header className="pv-head" data-wait={!done || undefined} aria-hidden={!done || undefined}>
           <h1 aria-live="polite">{zh ? `在${/^[A-Za-z0-9]/.test(at) ? " " + at + " " : at}开业需要 ${n} 项执照和许可` : `${n} license${n === 1 ? "" : "s"} to open in ${at}`}</h1>
           <p className="pv-facts">
             {f.opening && <span>{zh ? "预计开业" : "Opening"} <b>{fmtDay(f.opening, lang, true)}</b></span>}
             {f.published > 0 && <span>{zh ? "机构费用" : "Agency fees"} <b>{money(f.agencyUSD)}</b> <small>{f.unpublished ? (zh ? `另有 ${f.unpublished} 项由机构定价` : `plus ${f.unpublished} set by the agency`) : (zh ? "全部已公布" : "all published")}</small></span>}
           </p>
         </header>
-      ) : (
-        <header className="pv-building">
+        {!done && <header className="pv-building">
           <span className="pv-bot" aria-hidden="true"><AgentBot size={40} busy interactive={false} /></span>
           <p aria-live="polite"><b>{zh ? "Odelia 正在梳理您的计划…" : "Odelia is building your plan…"}</b> {zh ? `已找到 ${shown} 项` : `Found ${shown} so far`}</p>
-        </header>
-      )}
+        </header>}
+      </div>
+      {pic && <Guard quiet><Suspense fallback={<div className="rd-stage rd-ahead" aria-hidden="true" />}><Ahead ws={ws} lang={lang} done={done} brand={brand} onBrand={onBrand!} /></Suspense></Guard>}
       <ul className="pv-list" aria-label={zh ? "开业所需的执照和许可，按机构要求的顺序" : "Licenses and permits to open, in the order the agencies want them"}>
         {apps.slice(0, shown).map((a, i) => {
           const who = whoFiles(a), fe = fee(a), [word, full] = WHO[who];
@@ -98,6 +109,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
               <span className="pv-name"><b>{b(a.name)}</b><small>{b(a.agency)}</small></span>
               <span className={"pv-who pv-" + who} title={full}>{word}</span>
               <span className="pv-fee">{fe}</span>
+              {a.told && a.plain && <p className="pv-said">{b(a.plain)}{zh ? "" : " "}<a href={a.source.url} target="_blank" rel="noopener noreferrer">{zh ? `见 ${a.source.label}` : `Read it on ${a.source.label}`}</a></p>}
             </li>
           );
         })}
@@ -108,14 +120,17 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
           {f.opening && (f.hinge.length ? <HingeLine hinge={f.hinge} lang={lang} className="pv-note" lead={when} />
             : <p className="pv-note">{when}</p>)}
           {actions ?? <>
-          <div className={"pv-act" + (visitor ? " stick" : "")}>
-            <button type="button" className="pv-link" disabled={busy} onClick={onBack}>{zh ? "返回" : "Back"}</button>
+          <div className={"pv-act" + (visitor ? " stick" : "") + (visitor && onStart ? " two" : "")}>
+            {visitor && onStart ? <button type="button" className="pv-link" disabled={busy} onClick={onNext} data-plan-next="">{zh ? "保存计划，免费" : "Save my plan, free"}</button>
+              : <button type="button" className="pv-link" disabled={busy} onClick={onBack}>{zh ? "返回" : "Back"}</button>}
             <span className="pv-go">
               <button type="button" className="pv-link" disabled={busy} onClick={onSkip} data-plan-skip="">{visitor ? (zh ? "已有账户，登录" : "I have an account") : zh ? "先看计划" : "Go to my plan"}</button>
-              <button type="button" className="sbtn ink big" disabled={busy} onClick={onNext} data-plan-next="" autoFocus={!visitor}>{busy ? "…" : visitor ? (zh ? "保存计划，免费" : "Save my plan, free") : unread ? (zh ? "让 Odelia 逐项核实" : "Have Odelia confirm them") : zh ? "填写第一份申请" : "Fill my first application"}</button>
+              {visitor && onStart ? <button type="button" className="sbtn ink big" disabled={busy} onClick={onStart} data-plan-start="">{zh ? "交给 Odelia 办理" : "Have Odelia file them"}</button>
+              : <button type="button" className="sbtn ink big" disabled={busy} onClick={onNext} data-plan-next="" autoFocus={!visitor}>{busy ? "…" : visitor ? (zh ? "保存计划，免费" : "Save my plan, free") : unread ? (zh ? "让 Odelia 逐项核实" : "Have Odelia confirm them") : zh ? "填写第一份申请" : "Fill my first application"}</button>}
             </span>
           </div>
-          <p className="pv-hint">{visitor ? (zh ? "保存免费。开通门店方案后，Odelia 会填好第一份申请，等您批准。不经您同意，不提交、不付款。" : "Saving it is free. On the store plan, Odelia fills your first application for you to approve. Nothing is filed or paid without you.")
+          <p className="pv-hint">{visitor && onStart ? (zh ? `每家门店每月 ${SIMPLE.planStoreMonthUsd} 美元，按年付费。不经您同意，不提交、不付款。` : `$${SIMPLE.planStoreMonthUsd} a store a month, billed yearly. Nothing is filed or paid without you.`)
+            : visitor ? (zh ? "保存免费。开通门店方案后，Odelia 会填好第一份申请，等您批准。不经您同意，不提交、不付款。" : "Saving it is free. On the store plan, Odelia fills your first application for you to approve. Nothing is filed or paid without you.")
             : unread ? (zh ? "回答 3 个问题，Odelia 就开始查阅每个机构的官方页面，逐项核实要求。" : "3 answers, then Odelia reads each agency's own page and confirms what it asks for.")
             : zh ? "回答 3 个问题，再开通门店方案，Odelia 就会填好第一份申请，等您批准。" : "3 answers, then the store plan, and Odelia fills your first application for you to approve."}
             {!visitor && forming > 0 && (zh ? `公司已经注册？告诉她法定名称，注册公司的 ${forming} 项就会从计划中去掉。` : ` Company already formed? Give its legal name and the ${forming} formation step${forming === 1 ? "" : "s"} drop${forming === 1 ? "s" : ""} off.`)}</p>

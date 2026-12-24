@@ -1,8 +1,8 @@
 import { assertEquals } from "jsr:@std/assert@1";
 import { acceptable, batchesOf, readAnswer, translateRequest, UI_LANGS } from "./ui_i18n.ts";
 
-Deno.test("ui_i18n: 32 languages, none of them English or Chinese", () => {
-  assertEquals(Object.keys(UI_LANGS).length, 32);
+Deno.test("ui_i18n: 33 languages, none of them English or Chinese", () => {
+  assertEquals(Object.keys(UI_LANGS).length, 33);
   assertEquals(Object.keys(UI_LANGS).some(k => /^(en|zh)/.test(k)), false);
 });
 

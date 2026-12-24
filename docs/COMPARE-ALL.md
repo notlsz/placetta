@@ -548,6 +548,73 @@ Not copied, and why:
 - **Admin controls for a chain** (role-based access, a spend limit per group, usage by store): the next thing an
   enterprise buyer will ask for, by Anthropic's and OpenAI's order of shipping. Not built.
 
+### Step inside: the store as it will open (Dec 23)
+
+The founder: "Make our map as good as tesla reality view, but make it free to run", then "more realistic than reality view
+and obviously in a way that works for us not autopilot", then "make it identical to real life", in a fraction of the
+compute, the time and the storage.
+
+Three versions came before this one. A clay city, the look Tesla had just replaced. The store's street as a road, with the
+licenses as gates across it: a driver looks at a road because he is on it, and someone opening a store isn't. The room
+itself, drawn live in the browser with light worked out beforehand: close to a photograph inside, not outside, and drawn
+hundreds of times a minute. The last two asks look opposed, more real and less work, and they are the same ask once you
+see that nothing in a store changes while you look at it but which license is approved. So it is photographs.
+
+| Reality View | Here |
+|---|---|
+| Shows a driver the road he is on | Shows an owner the store they are opening: its block from the air, its street, then inside, on opening day and today |
+| The path, and what stops the car | Every license where it lives: a sign permit is the sign over the door, a plan check the kitchen, a fire inspection the hood, a seller's permit the till, whatever must be posted a frame on the wall (`parts.ts`). Touch the thing and you are at its license |
+| Solid lines for what is certain | Approved is in the photograph. Not yet approved is a drawing on the bare room, in the color of whoever has it: amber waits on the owner, blue is Odelia's or the agency's, gray waits for another. In an open store the papers that run out within 30 days are outlined where they hang |
+| What is ahead in the next seconds | One tap from today to opening day. The last step is that morning from behind your own counter, with your street in the window |
+| A picture of the world made by a neural net, in real time | Photographs. The street is one somebody took there. The room is a typical shop photographed by a light simulator from seven places, finished and bare: light that has gone round the room the way light does, real glass, a lens with one thing sharp (`scripts/store-photo`) |
+| Eight cameras and a car's computer | An `<img>`, moved by the browser. Nothing runs on a clock, nothing is drawn through a graphics card, and standing still costs nothing (`stage.ts`) |
+
+**What is real and what isn't.** The street's photograph and the block from the air are real, and the page names who took
+them. The licenses, whose move each is and the opening day are the workspace's. The room is a rendering of a typical shop,
+not the owner's own, and the page says so under it: it carries their name on the sign and the screen, their licenses on
+the wall as our own plain cards, no real shop's name, no item and no price. A store with no food license has no kitchen
+and no cups.
+
+**Free to run.** The room's photographs are ours and ship with the app. A customer's street is looked for once
+(`supabase/functions/street`: the Census Bureau's geocoder or OpenStreetMap's for where it is, then Wikimedia Commons for
+pictures taken within 350 metres that say they are of that street: a view along it first, then a building on it, then how
+near and how lately). What we keep is where the pictures are and who took them. No key and no model.
+
+**Read on fourteen real addresses (December 24).** Nine had photographs of their own street: Paris, Chicago, Flushing, San
+Gabriel, San Francisco, New York, Boston, Seattle, Los Angeles. Five, in San José and four suburbs, had only the block from
+the air. KartaView answers without a key and knows streets Commons doesn't; of eight of its pictures two were upside down
+and two taken at night, so it isn't used until something looks at each one first.
+
+**Measured against the live version it replaces** (the same visit in both, built the same way, on a machine with no
+graphics card: into the store, every license in turn, opening day, then standing still, 90 seconds in all, December 23):
+
+| | Drawn live | Photographs |
+|---|---|---|
+| Pictures made during the visit, as a computer with a graphics card is asked for them | 3,015 | 16 |
+| Processor time for the view itself, on this machine, where the old one fell back to 98 small pictures | 27.0 s | about 5.5 s (4.8 to 6.3 over three visits) |
+| The longest the page was held on it, so that nothing could be pressed | four to five seconds, over and over for a minute (LESSONS.md, 2026-12-24) | 0.07 s on the sharpest screen, nothing to measure on a phone's or an ordinary one |
+| Standing still | up to 30 pictures a second for half a minute | nothing |
+| First picture, once the page has the space for it | 1.4 s | 0.07 s |
+| Downloaded for the first view | 421 KB | 240 KB on a phone or an ordinary screen, 475 KB on a sharp one |
+| Kept by us for a customer's street | about 60 KB | about 3 KB |
+| Pictures that ship with the app | 0.3 MB | 2.1 MB, both sizes of everything; no visit loads them all |
+
+The last line went up: that is the price of photographs, paid once.
+
+**Over a visitor's plan (December 24).** Someone who asks what it takes to open a tea shop, a café, a bakery or a restaurant
+sees it before they have an account (`src/road/Ahead.tsx`, over the list in `src/cloud/PlanBuild.tsx`). While Odelia finds
+the licenses the store is a drawing on a bare shop; when the list is whole it is the day it opens. They type its name and it
+goes up over the door, and the account they make has it already, paid or free. It is the same photograph for everyone, 87 KB
+with its code, a third of a second after the plan, and nothing on the page moves to make room for it. A truck, a kitchen
+with no door, a salon, a clinic, a factory and an importer get the list without it: it would be somebody else's shop
+(`ahead.ts`). Held by `npm run test:buy`, `npm run test:pay` ("the name they put on the sign") and `npm run test:road`.
+
+Weakest today: it is one room for every store that sells food or drink, and the same room without its kitchen for the
+rest; a salon or a clinic deserves its own. It is always a clear afternoon. Many streets outside city centers have no
+free photograph yet, and then the window shows only light; the next step is the owner's own picture of the place, with
+the licenses hung on what is in it. Not yet seen on a real phone. Tests: `npm run test:road`, the walk "Into the store
+from its street" in `npm run test:crash`; after a change to the room, `npm run store:photos <folder>`.
+
 ### The world map on Stores (Dec 3)
 
 The founder asked for a world and country map of every location, with shipments, producers, customers, wars, embargoes
@@ -928,3 +995,250 @@ holds); each event is outside text through the same shield as an email, and one 
 is set aside and logged. Records go from 8.5 to 9: exports and the calendar are read and added up by code; payroll
 and vendor payments still come from an export or the books and point-of-sale tools, and no real account has a
 calendar connected yet to read it live.
+
+### Steals from Sierra, Duet, Dots, Grok Bot, Muse, Instinct and Google (Dec 14)
+
+The founder: "steal and make it 9.5". What was taken, where, and the honest score against the one it came from.
+
+| Steal | From | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| The page rebuilt on Claude's government page, with OpenAI's offer band and map and a hero that moves as Sierra's does (Dec 14, third pass): warm near-black, serif headlines, eight leaders' public statements under their flags (sourced, under 15 words, labelled as no endorsement), three plain rows, four services in tabs on a sage stage, the US map, status table, resources, FAQ, form | Claude, OpenAI, Sierra, Devin | site/government.html, government.css, img/gov/us.svg, img/flags | 9 | Their proof and their photography: a signed city with its own quote, a real photo or film (founder) |
+| The page rebuilt light on Devin's, OpenAI's and Anthropic's home pages (Dec 14, fourth pass): Anthropic's hero and testimonials, a 3D noodle restaurant with its permits arriving approved, Devin's two-tone headings, bots with 3D icons, numbered rows of picture and words (the four documents in 3D with the gap flagged, the question and answer on a photograph, the report's bars on their field), OpenAI's map; prices, steps, form and close with no box | Devin, Anthropic, OpenAI | site/government.html, government.css, img/gov, scripts/art/gov | 9 | Their proof: a named first city, a real reviewer's words, a short film of the pre-check working |
+| The page turned to the office that buys (Dec 14, fifth pass): the Monday report as City Hall in 3D with the week's report rising over it, a section for each team that signs off (permit center, IT and security, procurement and legal), the hero's three terms, buyer questions in the FAQ (no integration, where data is stored, accessibility, what happens after 90 days), security lines from the trust page (US storage, encryption, staff sign-in) and what isn't done yet | Sierra, OpenAI, Anthropic | site/government.html, government.css, img/gov, scripts/art/gov | 9 | A named first city and its reviewer's words; an outside accessibility audit and SOC 2 |
+| Half the price on the outcome, never free: $4,750 to start, $4,750 at day 90 only if returns fall below the city's own baseline | Sierra | site/government.html | 8.5 | A first signed city as proof; a booking link instead of email |
+| The page itself, rebuilt on OpenAI's, Claude's and Sierra's government pages: hero with one action and a product illustration, what changes, how it works, the price, security status item by item (OpenAI's compliance table, honest), questions, a request form that saves to plan_requests (OpenAI's form), a closing band | OpenAI, Claude, Sierra | site/government.html, government.css, government.js | 9 | Their proof: a named city, a quote, a case study (founder) |
+| Security facts that are true today (audit trail, vault, SSO, SCIM, approvals), no badges we don't hold | Sierra's trust wall | site/government.html | 8 | SOC 2 Type I, then GovRAMP (founder) |
+| The report reaches the city every Monday; nobody logs in | Duet | site/government.html | 9 | |
+| One price for every reviewer and applicant | Dots | site/government.html | 9 | |
+| "Heads up: at this pace you'll run out in 5 days", with the pack button under it | Claude's usage page | Settings, Plan and billing | 9.5 | |
+| Odelia emails before each renewal, from 90 days out | Duet | Finances, government dues card | 9 | Tax dates in the same emails |
+| Help improve Odelia, opt-in, no model training | Muse | Settings, Data controls | 9 | |
+| Link and Shop Pay | Muse | Settings, Wallet | 6.5 | Stripe's and Shopify's payments for agents (founder applies) |
+
+### Odelia's Tasks against Claude Duet's, and Odelia in Chrome against OpenAI's Skydive (Dec 15)
+
+The founder sent two screenshots of Duet's task list and Skydive's diagram: "build it exactly like claude duet so its
+easier to navigate and look back on conversations and tasks", "make odelia work exactly like openai skydive". What was
+taken, where, and the honest score against the one it came from.
+
+| Steal | From | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| The task list: All, Suggested, Scheduled; one line that hands her a task; Important, Can wait, Suggested with Start, Resolved; a dashed card when nothing needs you; a filter and a search | Duet | src/TasksPanel.tsx, src/taskBoard.ts (the Work tab, now Tasks) | 9 | A real account's own history in it (seen only on the sample and the stand-in). A row that changes while its task runs, as Duet's does |
+| Looking back: every answered conversation is a row under Resolved and opens as it was said; search reads tasks and conversations in both languages | Duet (a task is its conversation) | src/taskBoard.ts `conversations`, `hitLine` | 8.5 | A conversation joined to the job it started (today they are two rows). Carrying on a past conversation from where it is opened, not only reading it |
+| Scheduled: next run, last run, a run that could not start or finish in red, paused ones under Not running | Duet | src/taskBoard.ts `routineState` | 8.5 | Read against production once: the failure line comes from the server's own runs, which no local build holds |
+| One count: Important is Home's list in Home's order, and the tab's number is the same number | Home (src/doNext.ts) | src/taskBoard.ts `board`, `needCount` | 9.5 | |
+| Not taken: an older task that needs you dropping to Can wait | Duet | | | An approval that has waited three weeks is more urgent, not less |
+| A run of steps from one look, each judged as a single step is, ending at the first that needs the owner or can change the page: the same twelve-box form in 2 looks, not 14 | Skydive (act continuously, not a step at a time) | supabase/functions/browser-step/policy.ts `judgeRun`, extension/sidepanel.js | 8.5 | The count is the loop's and the rules', with a scripted stand-in for the model: the server function is not deployed and no real portal has been walked. Her answer streamed, so the first box fills before the last is planned |
+| Watch her work: her cursor with her name, a frame on the box she is on, one line that says the step, with Stop | Skydive | extension/content.js | 9 | Seen on a real agency page |
+| The owner first: a click, key, scroll or touch ends the run and hands the page back until Resume; a moving mouse makes her wait; Esc twice stops; a plan made before a touch is thrown away | Skydive | extension/content.js, extension/sidepanel.js | 9 | |
+| Review before anything leaves: the button that files, pays or sends is framed on the page while the panel asks; a button whose words changed after it was judged is not pressed | Skydive, and past it | extension/content.js `target`, `hold` | 9.5 | |
+| Speed is the owner's: Careful, Normal, Fast | Skydive | extension/sidepanel.js | 9 | |
+| Not taken: speaking to her in Chrome | Skydive | | | Chrome's speech recognition sends audio to Google and a side panel cannot ask for the microphone by itself: a decision for the founder. Her voice is in the app |
+
+Found on the way and fixed: a task followed the owner to whatever tab was active; the side panel drew everything marked
+hidden; a chat marked "don't remember this chat" was kept (docs/LESSONS.md, 2026-12-15, three entries).
+
+Odelia as a whole against them: 8.5. She plans, prepares, checks and waits for approval as well as any of them does
+its own job, and now she is as easy to follow as Duet and as live as Skydive on a page. What keeps her from 9.5 is not
+a feature: no agency has received a filing from her yet (docs/FRONTIER.md, docs/BEACHHEAD.md).
+
+### Spectre against OpenAI's Skydive, item by item (Dec 16)
+
+The founder pasted Skydive's announcement again: "build something exactly like OpenAI's Skydive for Placetta", with
+the seven things worth taking in his own order, and what not to take (the screen-streaming architecture, the persona,
+multi-agent, connectors, proactivity). Spectre is the Chrome extension (extension/); the job is one: the official form
+on the agency's own site. Scores are against Skydive at that job, and each is capped by the same three facts: the
+server function is not deployed, no real agency portal has been walked, and no microphone has been tried.
+
+| His list | What Spectre does now | Where | Score | What 9.5 still needs |
+|---|---|---|---:|---|
+| 1. One plain-language box, voice and text the same | One box at the foot of the panel: typed or spoken, the words land in it to be read before they are sent; two one-tap starts ("Fill in this page for me", "Show me how to fill it in") | extension/sidepanel.js | 8.5 | A real microphone: the recognizer in the tests is a stand-in. Skydive hears continuously; here the owner taps to speak |
+| 2. Guide or do, with the page itself marked | Do it, or Show me: each step framed on the page with "Your turn" and one line that says what to type or press; "Do it for me" hands one step back; a step the owner already did is counted | extension/content.js `guide`, extension/sidepanel.js | 9 | Seen on a real agency page |
+| 3. Watch it happen, and correct it by talking over it | Her cursor, a frame, one line, Stop (Dec 15); a word from the owner mid-run, typed or spoken, stops her where she is and the page is read again with it; a word instead of Approve is not an approval | extension/sidepanel.js `note` | 8.5 | Talking over her without tapping anything |
+| 4. Hard takeover, a stop from anywhere, a pause before anything that can't be undone | The owner's click, key or scroll takes the page (Dec 15); Stop in the panel now ends a run in the page at once; a stop key from anywhere in Chrome; Approve before a step that files, pays, sends or agrees | extension/content.js `nudge`, extension/manifest.json `commands` | 9.5 | |
+| 5. Standing instructions, and memory that can be reset | "Every time": kept in this browser, sent with each look, cleared in one tap. Nothing else is kept between tasks | extension/sidepanel.js | 8.5 | The same instruction following the owner to another computer, if he wants that (today it deliberately doesn't) |
+| 6. A usage meter with one hard pause | How much of the workspace's day is used, on every look; what a task took (steps, looks, seconds); at the cap she says so and stops | supabase/functions/browser-step/index.ts `usage` | 8.5 | The cap as the owner's own setting |
+| 7. Scoped, revocable permissions | One tab for a task; leaving the site waits for a yes, once per site; a site a button or redirect brought the tab to is not worked on until the owner says so; a site whose terms forbid automated tools is never read | supabase/functions/browser-step/policy.ts `within`, `arrived`, `offLimits` | 8 | Chrome's own permission is still "all sites"; asking Chrome site by site needs a prompt only a person can press, so it could not be tested here |
+
+Past Skydive, for this job:
+
+| What | Where | Score | What 9.5 still needs |
+|---|---|---:|---|
+| Instant fill: the boxes that need no thinking are typed with no model call while the model plans the rest; the plan is used only when what it assumed is what was done. With a stand-in model that takes 2.0 s, the first box is in at 0.1 s and eight before the answer; without it, nothing for 2 s | policy.ts `quickSteps`, `judgeQuick`, `withQuick` | 8.5 | The real saving measured against the deployed function (how much shorter the model's answer is with eight boxes done) |
+| Never past what she hasn't read: a box that appears after a choice sends her back for another look before the step that moves on | extension/content.js `changed` | 9 | |
+| What she typed is read back; a list is chosen by its exact words or value; a button drawn from its value is read by it | extension/content.js `act`, `labelOf` | 9 | |
+| A box only the owner may type is framed, named and waited for, and she carries on by herself once it is filled | policy.ts (the stop carries the box), extension/content.js `guide` | 9 | A CAPTCHA noticed as solved (today it waits for Continue) |
+| Reach: boxes inside web components (open and closed); a framed form opened as a page of its own | extension/content.js `all` | 8 | A frame from another site read in place |
+
+Not taken, as he said: streaming the screen, a persona, more than one agent, connectors, acting unasked. Not built:
+anything outside Chrome's tabs.
+
+Found on the way and fixed (docs/LESSONS.md, 2026-12-16, five entries): a button drawn from its value needed no
+approval; a list was chosen by the first option holding the letters asked for; a run pressed on past a box it had
+never read, and Stop let the run finish; any address was a place she could go; her note on the page covered the label
+of the box it pointed at.
+
+Spectre against Skydive at this one job: 9 on everything that can be checked without a real portal, a deployed server
+or a microphone, and no higher until those three have happened.
+
+
+### The Licenses tables against Anthropic's and OpenAI's (Dec 16)
+
+The founder: "make licenses view/tab the table look 9.5 exceptional like anthropic and openai, right now it looks like
+shit". Their signed-in consoles were not opened for this (they need an account); the comparison is with how their
+tables are remembered: quiet column names, a hairline between rows, no card around the table, rows of one height, one
+accent on a row and no more. What each of ours was measured at first, and what it is now:
+
+| Table | Measured before | Now | Score |
+|---|---|---|---:|
+| All licenses (src/LicenseLedger.tsx) | The name had 199px of 823, so names broke in two; rows ran from 90px to 150px | Every row 78px whatever it holds (checked with a 93-character official name); the name has 30% of the table; the person sits beside the store; outlined buttons of one size, and the first row's is the one dark button | 9 |
+| By store, four stores or fewer (src/ReviewTable.tsx `turned`) | A store was a row and a permit a column: two stores made a card two rows tall and three screens wide, with three and a half of twelve permits in view at 1280 and half the page empty | A permit is a row and a store a column, on the page's own width and scroll: all twelve in view, nothing to scroll sideways to. The colour is in one place on a row (the status that needs someone, in its tone); the row's head says only how far along the permit is. Tick boxes appear when reached for | 9 |
+| By store with more stores, and Headquarters | The same strip, in a card, with a coloured bar down each store's edge | Stores stay rows (there are dozens); no card, no bar, the head in three quiet lines (kind, permit, progress) that end on one line, a permit's name on one line | 8.5 |
+| The phone | A card for each store with a tile for each permit | The same rows stacked under each store, ruled the same way, no card and no tiles | 8.5 |
+
+What keeps these from 9.5: Headquarters still scrolls sideways once there are more permits than fit, which is the
+nature of that table and not solved by drawing; nobody but the sample has filled them, so a business with long Chinese
+names and thirty stores has not been looked at; and the founder has not seen them yet.
+
+Found on the way (docs/LESSONS.md, 2026-12-16, two entries): a table drawn along its short side, and half of a change
+lost to a later stylesheet (every status icon 3px above its word, caught by the alignment pass before commit).
+
+### The travellers' visas page against anthropic.com, airbnb.com, ivisa.com, sunday.ai and bfl.ai (Dec 16)
+
+The founder: "Make it look exceptional like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize
+conversions." Each home page was opened once at 1280 and looked at (pictures, not copies: no words, marks or images of
+theirs are on our page). What each does best, what /visas took, and how close it came:
+
+| Site | What it does best | What /visas took | What it still has that we don't | Score |
+|---|---|---|---|---:|
+| ivisa.com | The funnel: passport and destination before anything else, one button, proof beside it, "private company, not a government agency" under it, do-it-yourself against the service, three steps | The same order. Ours answers on the same screen, with the government's sentence, and asks only for an email; theirs goes to a second page | An approval rate, 76,000 reviews, eight press names, a price and a checkout. None of those exists for our visas | 8 |
+| airbnb.com | The search pill: labels over values, one divider, one dark button; small 3D pictures | The pill, in glass over the sky, with real `<select>`s inside; eight 3D pictures for places, three for the steps (Microsoft's Fluent emoji, MIT) | Photographs of real places | 8.5 |
+| anthropic.com | Paper, a serif, almost nothing else; one picture that carries the page | The site already wears it. One loud thing (the sky and the pass), the rest type and space | A picture made for them alone | 9 |
+| sunday.ai | One very large line over one very large picture | The headline on one line at 1280 (64px, 72px from 1440), the sky under it, both on the first screen with the answer | Film: their picture moves | 8.5 |
+| bfl.ai | The working product inside the picture; a row of large figures; a strip of names | The pass prints inside the sky; three figures counted from the data or already on the About page; a strip of the official sites the answers are read on | Film, and customers' names in the strip where ours has sources | 8.5 |
+
+What is ours and none of theirs: the answer is a boarding pass, stamped "Seen at source" with the day the government's
+page was last read, and a chosen trip prints (the pass comes down, the stamp lands).
+
+What keeps it from 9.5: nothing on the page is proof from a traveller yet (an approval rate and a count of client
+companies wait for the records behind them, as the site's proof rule asks of every claim; the figures row is an array
+in scripts/seo/build.mjs and takes a line the day they are on file); no price is printed; the pictures of places are
+emoji, not photographs, and the sky is a still; the answer is thin for passports other than China's (most routes say
+"whether your passport needs this is on the source page"); and the page is new, so nobody has used it.
+
+Found on the way (docs/LESSONS.md, 2026-12-16): the legal pages' bare rules reached into the page four ways.
+
+## 7. Alven's services, done for the tenant (Dec 16)
+
+Read on 2026-12-16: [alven.ai](https://alven.ai/). Alven is "the AI property manager": it works for the landlord, inside
+the landlord's system of record, at its own stated $10 a unit a month. Placetta's customer sits across the table: the
+brand that rents the unit, or the franchisor whose stores do. So each service was built from that side. None of them is
+a new tool; each is a built-in playbook (src/skillsBuiltin.ts) over tools Odelia already has, a role (src/roles.ts), a starter
+on Work ("The rest of a store's life", src/Work.tsx) and a line on the landing (`#life`, site/index.html).
+
+| Alven, for the landlord | Placetta, for the tenant | Where | What still waits for the owner |
+|---|---|---|---|
+| Leasing | Lease desk: reads the lease against the licenses (use clause, signage, hours, what the landlord must sign), and puts every lease date on the calendar | `lease-desk`, role `lease` | Sending anything to the landlord. Not legal advice; a lawyer signs off on the lease itself |
+| Maintenance | Repairs desk: who must fix it under the lease, whether the work needs a permit, quotes from contractors whose licenses she checked on the state board's site | `store-repairs`, role `repairs` | Booking and paying the contractor |
+| Rent delinquency | Rent and fees desk: rent, common-area charges, royalties, agency fees and taxes on one calendar, a warning before each, the cure prepared when one is late | `rent-and-dues`, role `dues` | Every payment |
+| Move-out | Closing manager: every license cancelled or transferred in order, final returns, the record for the deposit | `close-a-store`, role `closing` | Each cancellation and filing |
+| Accounting | Books to filings: sales, payroll and income read from the connected apps into the returns and renewals priced by them | `books-to-filings`, role `books` | Each filing. Odelia is not an accountant |
+| Asset management | Portfolio manager: the next 12 months of lease dates, renewals and inspections across every store, ranked by risk | `portfolio-review`, role `portfolio` | Nothing is sent; it is a report |
+| Compliance | Already the product: licenses, renewals, inspections | Licenses, Stores | Filing and paying |
+| Tasks, memory ("Committed to memory"), approvals, analytics, chat, email, phone, Telegram | Already there: Work, `remember`, the approval sheet, Headquarters and reports, the channels in docs/CHANNELS.md | | |
+
+Not built: AppFolio (a landlord's system; our customers keep their stores in Toast, Square, Shopify and their own
+ledgers, which are already connected). Not copied: Alven's words or its pricing page.
+
+Score on this slice, out of 10, beside Alven's own page: coverage of a store's life 9 (Alven covers a unit's life for
+its owner at 9), depth of each job 7 (playbooks over general tools; Alven's leasing and delinquency are wired into
+AppFolio's ledger, ours read the lease and the bank feed), proof 2 (no customer has run them yet). What would lift it:
+a lease abstract saved as a record with its own screen, and rent schedules read from the lease into the calendar
+without a prompt.
+
+## 8. The sample plan, the government page and the services page (Dec 16, evening)
+
+Read on 2026-12-16: [devin.ai/government](https://devin.ai/government), [devin.ai/guarantee](https://devin.ai/guarantee)
+and [Cognition's post on it](https://cognition.ai/blog/ai-guarantee) (credits when Devin delivers less than a customer
+paid for, to a stated ceiling). Structure taken, never their words.
+
+| What | From | Where | Score | What holds it under 9.5 |
+|---|---|---|---|---|
+| The sample plan as a route: each license a stop on one line, hollow, ringed, then ticked, the line inking in to the opening date; a phone shows the agency and the day approved in place of eight "Approved"s; Odelia is the cloud she is in the app | Linear's and Stripe's timelines; Sierra's restraint | site/index.html `#how`, landing.css land20 | 9 | Stills where Sierra and Devin show the product moving on its own; the left column on a desktop is half empty until the plan closes |
+| The hero's one field: a work email is a request | Devin's "Get a demo" | site/government.html | 9 | A booking link beside it (none is set) |
+| The three questions an agency asks, answered under the hero: why, what it does, why Placetta | Anthropic's three-column summaries | site/government.html | 9 | The "why" is reasoning, not a figure from a city's own records |
+| The guarantee in figures: up to $1,000,000 in service credits if Odelia falls short (the founder, 2026-12-16) | Cognition's guarantee for Devin | site/government.html `#why-*`, FAQ | 8 | Its terms aren't written yet; beside a $9,500 pilot the ceiling only means something on a larger contract; no city has signed |
+| The long form asks four things, not six, and its button says what it does | Sierra's demo form | site/government.html `#pilot-*` | 9 | |
+| Sixteen services for merchants in the US, on the page itself, with the two prices the founder gave; each with its own small 3D object (a shop, a card and coin, a parcel, a megaphone, a passport ...), soft and solid-colored, rendered from scripts/art/services | Devin's and Anthropic's plain lists; Airbnb's category objects | site/services.html, site/img/services | 9 | No customer named for any of them; the box opens the store plan's questions, not one written for a seller; Airbnb's objects are modelled by hand, ours from primitives |
+
+The same evening the founder asked for the government page "shorter ... short, sharp, concise". It is seven parts
+now, 5,081px tall at 1280 where the re-pitched page was 11,819: the hero, the three answers, the three pictures in one
+row, why Placetta (the price and the two weeks inside its four reasons), four US officials, six questions, and a form
+of four required boxes. The long page's parts are kept in scripts/seo/build.mjs behind `GOV_FULL`. Devin's government
+page is about as long. Score for length and clarity: 9 (was 6 at thirteen parts).
+
+Still open: the security table is no longer on the government page, but /trust and the home page's footer must agree.
+The table said SOC 2 Type I and GovRAMP were "Not yet" while the footer shows seals for SOC 2 and FedRAMP. One of the
+two is wrong, and a public buyer will check.
+
+## 9. Asking owners what to improve, and closing the loop (Dec 16)
+
+The founder asked for a feedback section that is "clear, sharp", that forces exact, actionable input, confines people
+to what they can do, and is enjoyable; and for Odelia to check each ask against her core job before building it.
+Compared with patterns in products whose flows are public and widely used, from general knowledge, not read again
+today, and not with the companies named in CLAUDE.md, whose feedback screens sit behind sign-ins:
+
+| Pattern | Who is known for it | Taken | Left |
+|---|---|---|---|
+| A fixed set of reasons after a thumbs-down, then one optional line | The chat assistants (ChatGPT, Claude, Gemini) | Six things it can be about, each one something Odelia can act on | The thumb itself: it gives a count, not a fix |
+| A report pinned to the thing it is about | Linear, Figma comments, Tesla's in-car bug report | Step 2 is one of the person's own filings, stores or screens | A screenshot or a voice note: nothing private is collected here |
+| The reporter hears back when it ships | Linear, Canny, Superhuman's changelog | The release is the reply: Shipped, with what changed, on the person's own list | Email: nothing is sent |
+| The same ask from many people is one item with a count | Canny, any public roadmap | One key per ask (`keyOf`), ranked by businesses and by whether a filing stopped | A public board with votes: other customers' words are never shown |
+| A blank "anything else?" box | Most products | Nothing | All of it: a blank box is where "make it better" goes |
+
+What is its own: the two lines are checked as they are typed and can't be sent until they name something findable
+(a fee, a line, a page, a step), and the moment it is sent the person is told whether it is part of Odelia's job and
+what happens next, or plainly that it is kept and won't be built.
+
+Score, out of 10, on this slice: clarity of what to write 9; exactness forced 9 (a determined person can still type a
+plausible wrong fee, which the builder's re-read of the agency's page catches); enjoyment 7 (four taps, a gauge that
+fills, an answer at once; no sound, no reward beyond seeing it ship); closing the loop 6 (the ledger and the builder's
+step exist; nothing has shipped through it yet, and there is no team screen); proof 1 (no customer has sent one).
+What would lift it: the first ask shipped end to end, a "Was this right?" on each finished filing that opens the
+same four steps already pinned to that filing, and the count of businesses behind an ask shown to the person who sent it.
+
+## 10. Travel: Trip by Tor at /trip/ (Dec 17)
+
+The founder: "make the design look like airbnb.com and anthropic.com", the nine product icons unchanged. None of the
+named companies sells travel, so the comparison is with the two he named. Structure taken, never their words, marks,
+fonts or pictures (Trip's own DESIGN.md already refuses Airbnb's licensed face and its video).
+
+| What | From | Where | Score | What holds it under 9.5 |
+|---|---|---|---|---|
+| Product tabs standing on the page with their 3D icons, the selected one underlined in ink | Airbnb's home | trip/assets/css/pages.css `.sw-tabs` | 9 | The rail scrolls on a phone and a tablet (nine tabs); Airbnb shows three |
+| Search as one white pill, segments divided by a hairline that steps aside, one colored action | Airbnb's search bar | `.sw-fields` | 9 | Stacked on a phone it is a card of cells, not a single collapsed pill that opens a sheet |
+| Photo cards with no border, 16px corners, facts under the picture | Airbnb's listings | `.pcard` | 8 | The pictures are our drawings (labelled "Illustration, not a photo"); real photographs arrive with suppliers |
+| Warm paper, white cards, ink text and ink buttons, one warm panel tint, solid colors | Anthropic's home | trip/assets/css/tokens.css | 9 | |
+| Serif headline on paper with no picture behind it; serif section headings | Anthropic's home | `.hero-title`, `.sec-hd h2` | 9 | On placetta.com it is set in Newsreader, this site's face; in Trip's own build, Source Serif 4 |
+| One strip saying what is and isn't real, and a closed checkout | Neither: the rule is ours (LESSONS, 2026-12-17) | trip/assets/js/core/preview.js | 9 | It is still a preview: the score for the product on this site is whatever a page that books nothing earns |
+
+Overall, design 8.5: it reads as one system with Placetta's pages. What is missing is not style: photographs, live
+rates and a booking. Those are the four switches in docs/TRIP.md.
+
+## 11. Paying for the store plan at /start (Dec 24)
+
+The shape is the one Airbnb closes a stay on, Claude a plan and Stripe a checkout: what you get on the left, one card on
+the right with the choice, what's due today, and one button that says the amount.
+
+| Part | What works there | Placetta, before | Now |
+| --- | --- | --- | --- |
+| Screens before a card can be entered | One or two | 16, an account and four questions first | Three: the plan, the pay page, Stripe |
+| The thing bought, named | The stay, with its picture | "Store plan" | "Milk tea shop, Los Angeles", and the filings it takes beside it |
+| What's charged today | One line above the button, and on the button | Behind a switch, two screens down | "Due today", and "Pay $1,788" |
+| What isn't in the price | Taxes and fees itemized | A line under the card | Beside the price: each new license, from $149, when the agency decides |
+| Pay pressed too early | The field asks for itself | One small line, off the screen | The box asks, and ticking it goes on |
+| One tap | Apple Pay, Google Pay, Link on the page | Visas only | On the page, once the terms are agreed to |
+| Coming back | The choice is still there | The button stayed stuck on "Opening" | The choice, and "Nothing was charged" |
+
+Score against them, honestly: 9.3. Short of 9.5: no customer's own words about it yet, and no real payment has gone
+through it, only a stand-in for Stripe.

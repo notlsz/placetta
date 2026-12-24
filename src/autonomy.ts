@@ -2,7 +2,10 @@ import { B, same, type Bi } from "./bi";
 import { addApproval, audit } from "./core";
 import { formById } from "./forms/registry";
 import { fire, isInspection, ruleLabel, validRule, type BrEvent, type BusinessRule, type Notice } from "./businessRules";
-import type { Approval, Workspace } from "./model";
+import type { Approval, Store, Workspace } from "./model";
+import { addressFact, factStore, factStores, updateAddress } from "./storeContact";
+import { cityName, stateCode } from "./counties";
+import { COUNTRIES } from "./forms/world-forms";
 import type { Lang } from "./i18n";
 import type { Tool } from "./live";
 import { MCP_PREFIX, mcpApp, mcpReads } from "./mcp";
@@ -84,7 +87,7 @@ export const DIAL: Autonomy[] = ["usual", "auto", "autopilot"];
 /** Reading and looking things up: never changes the workspace. */
 const READ = new Set(["find_documents", "read_records", "find_official_forms", "plan_markets", "network_lessons", "skill_read", "memory_search", "search_past_chats", "show_licenses", "show_in_app", "city_records", "check_progress",
   "address_rules", "inspection_guide", "appeal_options", "visa_options", "seller_template", "license_rules", "search_email", "read_email", "find_files", "get_income", "get_sales", "get_staff", "read_comments", "connected_locations", "company_profile", "find_customers",
-  "store_checks", "where_we_stand", "read_calendar"]);
+  "store_checks", "where_we_stand", "read_calendar", "copy_answers"]);
 /** Her own plan and notes for a job, and handing a job's parts to the stores' bots (split_job): each store's bot then
  *  works under these same controls, so under Ask me first its changes wait on its own card. */
 const PLANNING = new Set(["set_plan", "hand_off", "split_job", "ask_specialist"]);
@@ -148,7 +151,7 @@ const recipientsOf = (tool: string, input: Record<string, unknown>) => (tool ===
  *  words are looked for in these. */
 export function targetsOf(tool: string, input: Record<string, unknown>, w: Workspace): string[] {
   const app = w.apps.find(a => a.id === str(input.application_id));
-  const store = (w.stores ?? []).find(s => s.id === str(input.store_id));
+  const stores = callStores(input, w);
   const dl = w.deadlines.find(d => d.id === str(input.deadline_id));
   const off = str(input.official_form_id) ? formById(str(input.official_form_id)) : undefined;
   // a message's own words count too: "Never contact the landlord" stops a note that addresses them by name
@@ -160,18 +163,44 @@ export function targetsOf(tool: string, input: Record<string, unknown>, w: Works
     str(input.to), str(input.title), str(input.subject), ...words, str(input.name), str(input.city), str(input.address),
     str(input.label), str(input.value), str(input.business_name), str(input.goal), str(input.payee), str(input.why), str(input.fact), str(input.setting),
     str(input.email), str(input.brand),
-    ...(app ? [app.id, app.name.en, app.name.zh, app.agency.en] : []), ...(store ? [store.id, store.name.en, store.name.zh, store.address] : []),
+    ...(app ? [app.id, app.name.en, app.name.zh, app.agency.en] : []), ...stores.flatMap(store => [store.id, store.name.en, store.name.zh, store.address]),
     ...(dl ? [dl.id, dl.title.en, dl.title.zh] : []), ...(off ? [off.id, off.title.en, off.title.zh, off.agency.en] : []),
   ];
   return all.map(lc).filter(Boolean);
 }
 
+/** The stores a call is for (docs/AUTONOMY.md item 103, 2026-12-24): the store_id it names, the store an application
+ *  it names belongs to, and the store of a deadline's application. A Never rule that names a store by a place it's in
+ *  ("the Queens store", 法拉盛) is read against these, so it stops a filing for that store as it stops changing it. */
+export function callStores(input: Record<string, unknown>, w: Workspace): Store[] {
+  const stores = w.stores ?? [], ids = new Set<string>();
+  const sid = str(input.store_id); if (sid) ids.add(sid);
+  const dl = w.deadlines.find(d => d.id === str(input.deadline_id));
+  for (const a of [str(input.application_id), dl?.app ?? ""].filter(Boolean)) for (const s of stores) if ((s.apps ?? []).includes(a)) ids.add(s.id);
+  return stores.filter(s => ids.has(s.id));
+}
+
+/** The country an update_store call moves a store to, read as update_store reads it; undefined in the United States. */
+const farLand = (input: Record<string, unknown>): string | undefined => {
+  const c = str(input.country, 60), land = c ? COUNTRIES.find(x => x.code === c.toUpperCase() || x.names.test(c)) : undefined;
+  return land && land.code !== "US" ? land.en : undefined;
+};
+
 /** Whether a rule covers a call. Never rules match broadly (the words anywhere in what the call is about); Always allow
  *  rules match narrowly (every recipient on the rule's list, or the exact application or store it names). */
 export function ruleMatches(r: OwnerRule, tool: string, input: Record<string, unknown>, w: Workspace, about: string[] = []): boolean {
+  // a phone, hours or address remembered for a store changes that store: a Never on changing stores stops it as it stops update_store
+  if (r.kind === "deny" && r.action === "stores" && tool === "remember") {
+    const f = factStore(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined);
+    const st = f.store ?? addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).store;
+    return !!st && ruleMatches(r, "update_store", { store_id: st.id, value: str(input.value, 200) }, w, about);
+  }
   if (r.action !== actionOf(tool, input)) return false;
   const t = lc(r.target ?? "");
   // about: more names the call goes by (a connected app's own name, "Google Calendar"), matched with or without spaces
+  // a Never on "the Queens store" is on the Flushing one too: a store is named by a place it's in, as remember reads it (item 91)
+  // item 103: and so is a Never on filing, preparing or anything else for it: the application's own store is read too
+  if (r.kind === "deny" && t) { const mine = callStores(input, w); if (mine.length && factStores(w, t).stores.some(s => mine.some(m => m.id === s.id))) return true; }
   if (r.kind === "deny") return !t || [...targetsOf(tool, input, w), ...about.map(lc)].some(x => x.includes(t) || x.replace(/\s+/g, "").includes(t.replace(/\s+/g, "")));
   if (!ACTIONS[r.action].allowable) return false;
   if (r.action === "contact") {
@@ -260,7 +289,11 @@ export function describeCall(tool: string, input: Record<string, unknown>, w: Wo
     case "update_lead": { const l = (w.leads ?? []).find(x => x.id === str(input.lead_id)); const nm = l?.name ?? str(input.lead_id, 40); return str(input.stage) === "won" ? B(`Record a sale from ${nm}`, `记录来自 ${nm} 的成交`) : B(`Update the lead ${nm}${str(input.stage) ? ` to ${str(input.stage)}` : ""}`, `更新线索 ${nm}`); }
     case "add_deadline": return B(`Add a deadline: ${str(input.title, 120)}, ${str(input.date, 10)}`, `添加截止日期：${str(input.title, 120)}，${str(input.date, 10)}`);
     case "edit_deadline": { const d = w.deadlines.find(x => x.id === str(input.deadline_id)); const t = d?.title ?? same(str(input.deadline_id)); return input.remove === true ? B(`Remove the deadline: ${t.en}`, `删除截止日期：${t.zh}`) : B(`Change the deadline: ${t.en}`, `修改截止日期：${t.zh}`); }
-    case "remember": return B(`Save to business facts: ${str(input.label, 80)}: ${str(input.value, 120)}`, `存入企业资料：${str(input.label, 80)}：${str(input.value, 120)}`);
+    case "remember": {
+      const f = factStore(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined);
+      if (f.store && (w.stores ?? []).length > 1) return B(`Change ${f.store.name.en}: ${str(input.label, 80)}: ${str(input.value, 120)}`, `修改${f.store.name.zh}：${str(input.label, 80)}：${str(input.value, 120)}`);
+      return B(`Save to business facts: ${str(input.label, 80)}: ${str(input.value, 120)}`, `存入企业资料：${str(input.label, 80)}：${str(input.value, 120)}`);
+    }
     case "edit_workspace": return str(input.business_name) ? B(`Rename the business to ${str(input.business_name, 80)}`, `将企业更名为 ${str(input.business_name, 80)}`) : B("Change the business's goal", "更改企业目标");
     case "add_store": return B(`Add a store: ${str(input.name, 80) || str(input.city, 60)}`, `添加门店：${str(input.name, 80) || str(input.city, 60)}`);
     case "update_store": { const s = (w.stores ?? []).find(x => x.id === str(input.store_id)); return B(`Update the store ${s?.name.en ?? ""}`.trim(), `更新门店${s?.name.zh ?? ""}`); }
@@ -567,7 +600,13 @@ export function withControls(tools: Tool[], c: ControlCtx): Tool[] {
         return t.execute(input);
       }
       // Ask me first: a change waits on the run's approval card, unless an Always allow rule covers it
-      if (c.mode.mode === "ask" && changes(name, input)) {
+      // a remembered address that is a move puts its own card up, as update_store's does: one confirmation, not two
+      const asksAlready = name === "remember" && addressFact(w, str(input.label, 80), str(input.value, 200), str(input.store_id) || undefined).kind === "move";
+      // update_store with a city is a move, which puts its own card up; the same place written more fully is changed at
+      // once (item 93), so under Ask me first it waits on the changes card like any other change
+      const ust = name === "update_store" && str(input.city) ? (str(input.store_id) || ((w.stores ?? []).length === 1 ? w.stores![0].id : "")) : "";
+      const fixes = !!ust && updateAddress(w, ust, str(input.address, 120), cityName(str(input.city, 60)), farLand(input) ? "" : stateCode(str(input.state, 40)), farLand(input))?.kind === "fix";
+      if (c.mode.mode === "ask" && !asksAlready && (changes(name, input) || fixes)) {
         const yes = allowRule(w, name, input, { remote: c.remote });
         if (!yes) return hold(name, input);
         c.apply(w2 => audit("agent", B("Used your rule", "使用了您的规则"), yes.label, describeCall(name, input, w2))(usedRule(yes.id, now())(w2)));

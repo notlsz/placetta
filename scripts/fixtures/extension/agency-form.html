@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Business License Application</title>
+<!-- Not an agency's page. The ways agencies' own pages are built, as read on 2026-12-16 (scripts/extension-real.mjs),
+     each cut down to the lines that matter: a box named by a <span> before it and no <label> (a city's licence form
+     on ASP.NET), by the cell before it, by the cell above it, by its column's heading; a choice asked in a dialog over
+     the form, its buttons <span tabindex="0">; a question over Yes and No; a tick box hidden behind a drawn one; a
+     notice that sits over the first boxes. -->
+<style>
+  body { margin: 16px; font: 15px/1.4 system-ui, sans-serif; }
+  .lab { display: inline-block; width: 130px; }
+  input[type=text], input[type=email] { width: 220px; padding: 4px; }
+  #shade { position: absolute; left: 0; top: 0; z-index: 3000; width: 100%; height: 3000px; background: rgba(0, 0, 0, .35); }
+  #win { position: absolute; left: 300px; top: 120px; z-index: 3001; width: 520px; padding: 16px; border: 1px solid #888; background: #fff; }
+  .toggle { display: inline-block; padding: 6px 10px; cursor: pointer; }
+  .sr { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .drawn { position: relative; display: inline-block; padding-left: 26px; cursor: pointer; }
+  .drawn::before { content: ""; position: absolute; left: 0; top: 1px; width: 16px; height: 16px; border: 1px solid #555; }
+  table { margin-top: 8px; border-collapse: collapse; } td, th { padding: 3px 6px; text-align: left; }
+  #notice { position: fixed; left: 8px; top: 8px; z-index: 50; width: 640px; height: 230px; padding: 10px; border: 1px solid #b90; background: #fffbe6; }
+</style></head>
+<body>
+<form id="f" onsubmit="event.preventDefault();document.body.dataset.sent='1'">
+<div id="shade"></div>
+<div id="win">
+  <p>Please select the type of application that you would like to fill out:</p>
+  <span id="t1" class="toggle" tabindex="0" onclick="choose('Out of City')"><span class="icon"></span><span class="txt">Out of City Contractors</span><input type="hidden" value="x"></span>
+  <span id="t2" class="toggle" tabindex="0" onclick="choose('Home Based')"><span class="txt">Home Based License</span></span>
+  <span id="t3" class="toggle" tabindex="0" onclick="choose('In City')"><span class="txt">In City License</span></span>
+</div>
+<h2>General Business Information</h2>
+<div>
+  <span id="AccountNameLabel" class="lab">Business Name</span> <span class="wrap"><input id="AccountName" name="AccountName" type="text"><input type="hidden" name="AccountName_ClientState"></span> <span class="validate" style="display:none">Required</span><br>
+  <span id="BusinessAddressLabel" class="lab">Business Address</span> <span class="wrap"><input id="BusinessAddress" name="BusinessAddress" type="text"></span> <span class="validate" style="visibility:hidden">Required</span><br>
+  <span class="lab">City</span> <span class="wrap"><input id="BusinessCity" name="BusinessCity" type="text" style="width:120px"></span>
+  <span>State</span> <span class="wrap"><input id="BusinessState" name="BusinessState" type="text" style="width:40px"></span>
+  <span>Zip</span> <span class="wrap"><input id="BusinessZip" name="BusinessZip" type="text" style="width:70px"></span><br>
+  <span class="lab">Business Phone</span> <span class="wrap"><input id="BusinessPhone" name="BusinessPhone" type="text" placeholder="(___)___-____"></span>
+  <span>E-Mail Address</span> <span class="wrap"><input id="BusinessEmail" name="BusinessEmail" type="email"></span><br>
+</div>
+<table>
+  <tr><td>Federal Tax ID</td><td><input id="Fein" name="Fein" type="text"></td><td>State Sales Tax Number</td><td><input id="SalesTax" name="SalesTax" type="text"></td></tr>
+  <tr><td colspan="4">Describe the business operation - be specific</td></tr>
+  <tr><td colspan="4"><textarea id="Extra1" name="Extra1" rows="2" cols="60"></textarea></td></tr>
+</table>
+<p>Is this a change of ownership for an existing business? <label><input type="radio" name="chg" value="y"> Yes</label> <label><input type="radio" name="chg" value="n"> No</label></p>
+<fieldset><legend>Is this business a non-profit? *</legend><label><input type="radio" name="np" value="y"> Yes</label> <label><input type="radio" name="np" value="n"> No</label></fieldset>
+<p><input id="same" class="sr" type="checkbox"><label for="same" class="drawn">Mailing address is the same as the business address</label></p>
+<h2>Owners and officers</h2>
+<table id="people">
+  <tr><th>Name</th><th>Title</th><th>Driver's License #</th></tr>
+  <tr><td><input name="Name1" type="text"></td><td><input name="Title1" type="text"></td><td><input name="DL1" type="text"></td></tr>
+  <tr><td><input name="Name2" type="text"></td><td><input name="Title2" type="text"></td><td><input name="DL2" type="text"></td></tr>
+</table>
+<p>Start date <input id="Start" aria-label="RadDatePicker" type="text"></p>
+<span>Organization</span> <div class="combo"><table><tbody><tr><td><input name="Owner" id="Owner_Input" type="text" readonly></td><td><a tabindex="-1">v</a></td></tr></tbody></table></div>
+<p>Executed this day. I, <span class="wrap"><input id="signatureTextBox" name="signatureTextBox" type="text"></span></p>
+<p><input type="submit" value="Submit"></p>
+</form>
+<div id="notice" hidden>Your session will end in 2 minutes. <button type="button" onclick="this.parentElement.hidden=true">Stay signed in</button></div>
+<dialog id="terms"><p>Read the terms before you continue.</p><button type="button" onclick="this.parentElement.close()">Close</button></dialog>
+<script>
+  function choose(kind) { document.body.dataset.kind = kind; document.getElementById("shade").remove(); document.getElementById("win").remove(); }
+</script>
+</body></html>

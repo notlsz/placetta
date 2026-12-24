@@ -658,8 +658,8 @@ const US_FOREIGN: OfficialForm[] = [
     "https://codes.ohio.gov/ohio-revised-code/section-1706.511", "the foreign limited liability company shall register with the secretary of state.", undefined,
     ["Fee not confirmed: ohiosos.gov refuses automated reads.", "费用未经确认：州务卿网站拒绝自动读取。"]),
   FOREIGN("MD", "Limited Liability Company Registration (for a non-Maryland LLC)", ["Maryland State Department of Assessments and Taxation, Charter Division", "马里兰州评估与税务局章程处"],
-    "https://dat.maryland.gov/sdat%20forms/llc-foreign.pdf",
-    "https://dat.maryland.gov/sdat%20forms/llc-foreign.pdf", "This document must be accompanied by written proof of existence from the home state", 100,
+    "https://dat.maryland.gov/media/175",
+    "https://dat.maryland.gov/media/175", "This document must be accompanied by written proof of existence from the home state", 100,
     ["$100 filing fee.", "申请费 100 美元。"]),
   FOREIGN("DC", "Foreign Registration Statement (Form FN-1)", ["DC Department of Licensing and Consumer Protection, Corporations Division", "华盛顿特区许可与消费者保护局公司处"],
     "https://dlcp.dc.gov/sites/default/files/dc/sites/DLCP/publication/attachments/FN-1%20Foreign%20Registration%20Statement.pdf",
@@ -738,6 +738,7 @@ const SJ_SEATING_FORM = "https://www.sanjoseca.gov/home/showpublisheddocument/58
 const LA_CES = "https://lapdonlinestrgeacc.blob.core.usgovcloudapi.net/lapdonlinemedia/CESApplication.pdf";
 const SF_LIVE_PAGE = "https://www.sf.gov/get-limited-live-performance-permit/";
 const SF_LLP_APPLY = "https://digital.forms.sf.gov/t/m1xy6Kyosrus";
+const CHI_PPA = "https://chicago.gov/city/en/sites/chicago-business-licensing/home/publicplaceofamusement.html";
 const US_CITY_PERMITS: OfficialForm[] = [
   N({ id: "nyc-tobacco-dealer", where: "NYC", level: "city", segs: ["retail", "restaurant"], needs: { tobacco: true }, method: "online", order: 72, cur: "USD",
     form: "Tobacco Retail Dealer License (DCWP)", title: ["Tobacco retail dealer license", "烟草零售商执照"],
@@ -794,6 +795,19 @@ const US_CITY_PERMITS: OfficialForm[] = [
     url: SF_LLP_APPLY, info: SF_LIVE_PAGE, feeNote: ["612 USD application fee; the City updates its fees every July.", "申请费 612 美元；市政府每年 7 月调整收费。"],
     plain: ["San Francisco's permit for a restaurant or bar with live music, a DJ, karaoke or comedy on a regular basis.", "旧金山市对定期提供现场音乐、DJ、卡拉 OK 或喜剧的餐厅或酒吧签发的许可。"],
     proofOn: "2026-12-13", proof: [SF_LIVE_PAGE, "You need a Limited Live Performance permit if you want to host entertainment on a regular basis as a secondary activity"] }),
+  // Chicago's Public Place of Amusement license (docs/AUTONOMY.md item 35, 2026-12-18): BACP's own page, read with curl
+  // that day, names karaoke, nightclubs and dancing among the amusements it covers. The Municipal Code's exceptions
+  // (4-156-305, read through WebFetch the same day) leave out a place for fewer than 100 people that charges no
+  // admission, cover or minimum, and an orchestra of eight or fewer with no dancing; the step says so, so a small
+  // restaurant isn't told it must apply.
+  N({ id: "chi-ppa", where: "CHI", level: "city", segs: ["restaurant"], needs: { shows: true }, method: "online", order: 74, cur: "USD",
+    form: "Public Place of Amusement (PPA) license (Business Affairs and Consumer Protection)", title: ["Public Place of Amusement license", "公共娱乐场所执照（Public Place of Amusement）"],
+    agency: ["City of Chicago Department of Business Affairs and Consumer Protection", "芝加哥市商业事务与消费者保护局"],
+    how: ["Live entertainment, karaoke or dancing takes this license, applied for online or at the Small Business Center: zoning approval first (not within 125 feet of an R1 to R3 district without a distance reduction), then the full application, fingerprints for every owner with 25 percent or more, the fee, a 35-day window in which voters within 250 feet may object, and inspections by BACP, Buildings and the Fire Department. The City Code leaves it out for a place that holds fewer than 100 people and charges no admission, cover or minimum, and for an orchestra of eight or fewer with no dancing.", "提供现场娱乐、卡拉 OK 或跳舞须取得此执照，可在网上或小企业中心申请：先取得分区批准（未获距离豁免时不得距 R1 至 R3 住宅区 125 英尺以内），再提交完整申请，持股 25% 及以上的每位所有人须录指纹，缴费，250 英尺内的登记选民有 35 天可提出异议，并接受商业事务局、建筑局和消防局的检查。市法规对容纳不足 100 人且不收门票、入场费或最低消费的场所，以及八人以下且无跳舞的乐队演奏不作此要求。"],
+    url: CHI_PPA, info: CHI_PPA, feeNote: ["770 to 13,200 USD by the place's occupancy, plus 40 USD for each person fingerprinted.", "按场所容纳人数收费 770 至 13,200 美元，另每位录指纹者 40 美元。"],
+    renews: ["Every two years", "每两年一次"],
+    plain: ["Chicago's license for a place with live music, karaoke, dancing or shows.", "芝加哥对提供现场音乐、卡拉 OK、跳舞或表演的场所签发的执照。"],
+    proofOn: "2026-12-18", proof: [CHI_PPA, "A Public Place of Amusement license (PPA) is required to produce, present, or conduct any type of amusement."] }),
   N({ id: "la-alarm-permit", where: "LA", level: "city", segs: ["restaurant", "retail", "warehouse"], needs: { reference: true }, method: "online", order: 85, cur: "USD",
     form: "Police Alarm Permit Application (Office of Finance, for the LAPD)", title: ["Alarm permit", "报警系统许可"],
     agency: ["City of Los Angeles Office of Finance, for the LAPD Alarm Section", "洛杉矶市财政办公室（代洛杉矶警察局报警科）"],

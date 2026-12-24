@@ -2,6 +2,9 @@ import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { minifySite } from "./scripts/minify-site.mjs";
+import { besideApp } from "./scripts/beside-app.mjs";
+import { fastSite } from "./scripts/fast-site.mjs";
+import { cleanLinks } from "./scripts/clean-links.mjs";
 import { defineConfig, type Plugin } from "vite";
 import type { Plugin as PostcssPlugin } from "postcss";
 import react from "@vitejs/plugin-react";
@@ -11,7 +14,7 @@ import { viteSingleFile } from "vite-plugin-singlefile";
 const website = (): Plugin => ({
   name: "placetta-website",
   apply: "build",
-  closeBundle() { if (existsSync("site")) { cpSync("site", "dist", { recursive: true }); externalizeScripts("dist"); noGoogleFonts("dist"); minifySite("dist"); } },
+  closeBundle() { if (existsSync("site")) { cpSync("site", "dist", { recursive: true }); externalizeScripts("dist"); noGoogleFonts("dist"); minifySite("dist"); fastSite("dist"); cleanLinks("dist"); } },
 });
 
 /** The website's CSP allows scripts from the site itself only (no 'unsafe-inline', vercel.json), so every inline
@@ -44,6 +47,7 @@ export function noGoogleFonts(root: string) {
   if (bad.length) throw new Error(`These files load fonts from Google, which sees every visitor's address; link /fonts/fonts.css instead (npm run fonts):\n  ${bad.slice(0, 10).join("\n  ")}`);
   if (!existsSync(join(root, "fonts", "fonts.css"))) throw new Error(`${root}/fonts/fonts.css is missing: run npm run fonts`);
 }
+const BESIDE = besideApp(process.cwd());
 /** In dev (npm run dev, the app at /app/), /fonts/ is served from site/fonts, as the site serves it in production. */
 const devFonts = (): Plugin => ({
   name: "placetta-dev-fonts",
@@ -53,10 +57,13 @@ const devFonts = (): Plugin => ({
     // (src/hant.tsx, src/locale.ts)
     server.middlewares.use((req, res, next) => {
       const path = decodeURIComponent((req.url ?? "/").split("?")[0]);
-      if (path !== "/hant.js" && path !== "/locale.js" && !path.startsWith("/vendor/") && !path.startsWith("/i18n/")) return next();
+      // which names: the ones the app's page asks for (scripts/beside-app.mjs; 2026-12-22, /track.js was in neither list)
+      if (path.startsWith("/fonts/") || !BESIDE.includes(path.split("/")[1])) return next();
       const file = join("site", path);
-      if (path.includes("..") || !existsSync(file) || !statSync(file).isFile()) return next();
-      res.setHeader("Content-Type", file.endsWith(".json") ? "application/json; charset=utf-8" : "text/javascript; charset=utf-8");
+      // and the pictures those scripts draw (2026-12-23: snow.js, added by Home at run time, asks for /img/snow/)
+      const kind = ({ js: "text/javascript; charset=utf-8", json: "application/json; charset=utf-8", webp: "image/webp", png: "image/png", svg: "image/svg+xml" } as Record<string, string>)[file.split(".").pop() ?? ""];
+      if (path.includes("..") || !kind || !existsSync(file) || !statSync(file).isFile()) return next();
+      res.setHeader("Content-Type", kind);
       res.end(readFileSync(file));
     });
     server.middlewares.use("/fonts", (req, res, next) => {
@@ -103,12 +110,33 @@ const serverOnly = (local: boolean): Plugin => ({
     const hits = [...this.getModuleIds()].map(id => id.split("?")[0].replace(/\\/g, "/")).filter(id => !id.includes("/node_modules/") && SERVER_ONLY.some(r => r.test(id)));
     // shared on purpose, with no secret, prompt or model choice in them: the stream parser, the injection scorer, the
     // address check, the public price list, the connected-apps catalog, the credential patterns and cache pricing
-    // shares, and dictation's put-back of the business's words with its sound keys (wordsnap, phonetic)
-    const bad = hits.filter(id => !/\/supabase\/functions\/_shared\/(stream|injection|mail_secrets|reach|stripe_catalog|mcp_catalog|secrets|cache_rates|wordsnap|phonetic)\.ts$/.test(id));
+    // shares, dictation's put-back of the business's words with its sound keys (wordsnap, phonetic), and the link that
+    // opens a page at its sentence (web/link)
+    const bad = hits.filter(id => !/\/supabase\/functions\/_shared\/(stream|injection|mail_secrets|reach|stripe_catalog|mcp_catalog|secrets|cache_rates|wordsnap|phonetic|web\/link)\.ts$/.test(id));
     if (bad.length) {
       const who = bad.map(id => { const by = this.getModuleInfo(id)?.importers ?? []; return `  ${id.replace(process.cwd(), "")}  (imported by ${by.map(b => b.replace(process.cwd(), "")).join(", ") || "?"})`; });
       this.error(`Server-only code in the browser build. These hold Odelia's instructions, tools or playbooks and must never ship (docs/SECURITY.md):\n${who.join("\n")}\nImport only types from them (import type), or move what the app needs into a browser-safe module such as src/agentCore.ts.`);
     }
+  },
+});
+
+/** One stylesheet, in the order src/main.tsx and src/appStyles.ts name (docs/LESSONS.md, 2026-12-23). The app's code comes in
+ *  parts, and a component's own `import "./x.css"` would carry the sheet off into its part, ahead of or after sheets it
+ *  has to follow: in the build that line is dropped wherever the list already has the sheet. */
+const oneSheet = (): Plugin => ({
+  name: "placetta-one-sheet",
+  apply: "build",
+  enforce: "pre",
+  transform(code, id) {
+    const file = id.split("?")[0].replace(/\\/g, "/"), at = file.lastIndexOf("/src/");
+    if (at < 0 || !/\.tsx?$/.test(file) || /\/src\/(main|appStyles)\.tsx?$/.test(file) || !code.includes(".css\"")) return null;
+    const listed = new Set([...readFileSync("src/main.tsx", "utf8").matchAll(/^import "\.\/([^"]+\.css)"/gm), ...readFileSync("src/appStyles.ts", "utf8").matchAll(/^import "\.\/([^"]+\.css)"/gm)].map(m => m[1]));
+    const dir = file.slice(at + 5).split("/").slice(0, -1);
+    const out = code.replace(/^import "(\.[^"]+\.css)";?/gm, (m, p: string) => {
+      const parts = [...dir]; for (const x of p.split("/")) if (x === "..") parts.pop(); else if (x !== ".") parts.push(x);
+      return listed.has(parts.join("/")) ? "" : m;
+    });
+    return out === code ? null : { code: out, map: null };
   },
 });
 
@@ -139,6 +167,6 @@ export default defineConfig(({ mode, command }) => {
   const guard = serverOnly(define.__LOCAL_AGENT__ === "true");
   const css = { postcss: { plugins: [dvhTwin()] } };
   return mode === "single"
-    ? { define, css, plugins: [react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
-    : { define, css, base: "/app/", plugins: [react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
+    ? { define, css, plugins: [oneSheet(), react(), viteSingleFile(), guard], build: { outDir: "dist-single" } }
+    : { define, css, base: "/app/", plugins: [oneSheet(), react(), website(), pdfjsAssets(), devFonts(), guard], build: { outDir: "dist/app", emptyOutDir: true, sourcemap: false } };
 });

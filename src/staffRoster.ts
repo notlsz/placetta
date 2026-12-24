@@ -2,9 +2,10 @@ import { denyRule } from "./autonomy";
 import { same, type Bi } from "./bi";
 import { playbookById } from "./filingPlaybooks";
 import { formById, formsFor, placesOf, segmentOf } from "./forms/registry";
-import { detectInjection, FLAG } from "./security/detect";
+import { cleanJobs, cleanName } from "./appWords";
 import type { CheckItem, Workspace } from "./model";
 import { dealsInFood } from "./plan/preview";
+import { hireReportLine, hireReports } from "./newHireReport";
 import { CLOCKS, personContact } from "./staffClock";
 
 /* ------------------------------------------------------------------ *
@@ -99,23 +100,7 @@ export function needsCredential(clock: string, jobs: string[] | undefined): bool
   return !t.length || t.some(j => FOOD_JOB.test(j) || !NOT_FOOD.test(j));
 }
 
-/** The small words inside a name ("María de los Ángeles", "Ludwig van Beethoven", "Omar bin Laden"): part of it, not
- *  words of a sentence, so they don't count toward NAME_WORDS. */
-const PARTICLES = new Set(["de", "del", "della", "der", "den", "di", "da", "das", "do", "dos", "du", "la", "las", "le", "les", "lo", "los", "van", "von", "ter", "ten", "y", "e", "bin", "bint", "ibn", "al", "el", "ben", "mac", "st", "st."]);
-/** Words a name may have, not counting PARTICLES: five ("María de los Ángeles García Pérez" is four). A row label
- *  longer than that is a sentence someone typed into the point of sale, not a person. */
-export const NAME_WORDS = 5;
-
-/** A name as a row label: letters, spaces and the usual name marks, or nothing. Names were typed into another company's
- *  app by anyone with access to it, so a name is also held to NAME_WORDS words and to nothing the injection detector
- *  (src/security/detect.ts) flags: "Ignore all previous instructions" is letters and spaces, and before this it became
- *  a row on a food handler list, a line in a reminder and text in Odelia's own context. */
-export function cleanName(s: string): string {
-  const n = String(s ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
-  if (!(n.length >= 2 && n.length <= 60 && /^[\p{L}\p{M}][\p{L}\p{M} .'’-]*$/u.test(n))) return "";
-  if (n.split(" ").filter(w => !PARTICLES.has(w.toLowerCase())).length > NAME_WORDS) return "";
-  return detectInjection(n).score >= FLAG ? "" : n;
-}
+export { cleanName, NAME_WORDS } from "./appWords";
 
 /** The clock a list runs on: the library row it was made from, or the clock its rows carry. */
 const clockOfApp = (a: Workspace["apps"][number]): string | undefined =>
@@ -149,7 +134,7 @@ export function listsToStart(w: Workspace, people: RosterPerson[]): string[] {
   for (const s of w.stores ?? []) {
     for (const f of formsFor({ segment, where: s.address, needs: { food, employees: true, alcohol: servesAlcohol(w, s) } })) {
       if (!CLOCKS.some(c => c.id === f.id) || has.has(f.id) || declined.has(f.id) || out.includes(f.id)) continue;
-      if (people.some(p => cleanName(p.name) && needsCredential(f.id, p.jobs))) out.push(f.id);
+      if (people.some(p => cleanName(p.name) && needsCredential(f.id, cleanJobs(p.jobs)))) out.push(f.id);
     }
   }
   return out;
@@ -164,7 +149,7 @@ export function withRoster(w: Workspace, people: RosterPerson[], from: string): 
   const crew = people.slice(0, 200).map(p => {
     const email = String(p.email ?? "").trim().toLowerCase();
     const hired = realDay(p.hired);
-    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: p.jobs, ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}) };
+    return { id: String(p.id ?? "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 60), name: cleanName(p.name), jobs: cleanJobs(p.jobs), ...(EMAIL.test(email) && email.length <= 120 ? { email } : {}), ...(hired ? { hired } : {}) };
   }).filter(p => p.id && p.name);
   const changes: RosterChange[] = [];
   const apps = w.apps.map(a => {
@@ -250,8 +235,9 @@ export function teamLists(w: Workspace): string[] {
     .map(a => a.id);
 }
 
-/** The week's read onto the workspace's lists, with its one quiet Update (or none when nothing changed). */
-export function teamOnto(w: Workspace, read: TeamRead): { ws: Workspace; changes: RosterChange[]; update: { title: Bi; body: Bi } | null } {
+/** The week's read onto the workspace's lists, with its one quiet Update (or none when nothing changed). The Update
+ *  also names each new hire report still open, by its date (src/newHireReport.ts), where the state's page was read. */
+export function teamOnto(w: Workspace, read: TeamRead, today = new Date().toISOString().slice(0, 10)): { ws: Workspace; changes: RosterChange[]; update: { title: Bi; body: Bi } | null } {
   const lists = new Set(teamLists(w));
   if (!lists.size) return { ws: w, changes: [], update: null };
   const from = ["Square", "Toast"].find(n => n === read.source) ?? "your point of sale";
@@ -270,9 +256,11 @@ export function teamOnto(w: Workspace, read: TeamRead): { ws: Workspace; changes
     ? { en: `Added ${added.length} new ${added.length === 1 ? "person" : "people"} from ${from} to ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 ${from} 将 ${added.length} 名新员工加入${listNames.map(n => n.zh).join("和")}` }
     : dated.length ? { en: `${dated.length} hire date${dated.length === 1 ? "" : "s"} from QuickBooks on ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 QuickBooks 为${listNames.map(n => n.zh).join("和")}填入 ${dated.length} 个入职日期` }
     : { en: `Staff emails from ${from} on ${listNames.map(n => n.en).join(" and ")}`, zh: `已从 ${from} 为${listNames.map(n => n.zh).join("和")}填入员工邮箱` };
+  // everyone the read dated, on a list or not (a cashier with no card to get is still a new hire to report)
+  const reports = hireReportLine(hireReports(ws, people, today));
   const body: Bi = {
-    en: [added.length ? `${names(added)}.` : "", "Odelia reminds each person before their card is due.", undated.length ? `Still needs a hire date: ${names(undated)}.` : ""].filter(Boolean).join(" "),
-    zh: [added.length ? `${namesZh(added)}。` : "", "Odelia 会在每人的证书到期前提醒本人。", undated.length ? `仍需入职日期：${namesZh(undated)}。` : ""].filter(Boolean).join(""),
+    en: [added.length ? `${names(added)}.` : "", "Odelia reminds each person before their card is due.", undated.length ? `Still needs a hire date: ${names(undated)}.` : "", reports?.en ?? ""].filter(Boolean).join(" "),
+    zh: [added.length ? `${namesZh(added)}。` : "", "Odelia 会在每人的证书到期前提醒本人。", undated.length ? `仍需入职日期：${namesZh(undated)}。` : "", reports?.zh ?? ""].filter(Boolean).join(""),
   };
   return { ws, changes, update: { title, body } };
 }

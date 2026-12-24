@@ -43,6 +43,52 @@ agency: 182 filings in `src/forms/hkmo.json` and `hkmo.ts` (plus `macau.ts` and 
 registration in `expansion.ts`), each quoted from the agency's own page; those for one kind of business, or set off by
 a change, are in the library but not in every plan. Everything else is the second row.
 
+## What each country's own government says (since 2026-12-23)
+
+The founder: "make placetta research deep all countries worldwide and laws and regulations everything for both visa and
+permit and licenses business". Three parts:
+
+- **The facts** (`src/world/facts.json`): one row a fact, for a country and one of eight topics (company, license, food,
+  tax, hire, foreign, visit, work): our sentence in English and Chinese, the page's own sentence, its address, the office, and the
+  day it was read. The first 113 cover 71 countries and were read by hand on 2026-12-23. Every number in our sentence is
+  in the page's sentence (`npm run test:world`), and `npm run world:read` opens every page again and looks for it.
+- **The researcher** (`supabase/functions/research`, migration 20261223150000_world_facts.sql): 211 countries and
+  territories by eight topics, 1,688 looks. `tick()` starts one six times an hour, and each starts one more when it is
+  done. It first reads again the sentences it holds (no model, no cost); with fewer than three standing it reads the
+  government's pages (`starts.json`: the registry's, the visa office's, and for the bigger countries the tax office's, the
+  labour office's and the food authority's own, each opened by this reader before it was listed; then the pages they lead
+  to), and
+  pays for a search only when those say too little. It reads the pages the search named, and when those don't open, the
+  government's other pages among its results. A model picks lines; code makes each quote the whole sentence or row it
+  stands in, and throws out any that isn't word for word on the page, whose numbers aren't in the quote (as figures, or as
+  words in 17 languages), whose words need the page to be understood (`unfit`), whose amount is in a table that is an
+  earlier year's by its own name (`dated`), or whose site isn't that country's own government's (its name under the
+  country's ending, `starts.json`, or `hosts.json`: `npm run research:hosts`). A second reading, which knows nothing of
+  the first and is told what day it is, then answers for each: does the quote say all of it, does it stand alone, is it for a newcomer, would
+  knowing it change what they do, is it the whole country's rule or one town's, is it still so. One no and it goes. A sum
+  is called the step's fee, and a time the office's, only when both models call it that; otherwise the sentence stays as a
+  rule. A run that found nothing says why in `world_runs.note` (which sites didn't open, or what wasn't agreed). To see
+  what each model said without keeping anything: POST `{"cc": "KE", "topic": "food", "wait": true, "dry": true}` with the
+  monitor key; `"tune": {"extract": "...", "review": "..."}` adds words to either reading's instructions, so a change is
+  compared on real pages before it is deployed. Russia, Belarus, Iran, North Korea, Syria and Cuba are not looked at.
+- **Who reads them**: a plan for a place whose forms the registry doesn't hold shows them with "Read it on" and the
+  page's name (`src/plan/preview.ts` `told`), and Odelia gets them with `visa_options` and `license_rules`
+  (`government_says`). The website's /visas shows a place's `visit` facts when the library holds no checked route for it
+  (74 places today), so what the researcher learns appears there with no deploy. A sentence nobody has seen on its page for 60 days is no longer shown (`world_says`). When a
+  customer asks about a country, what nobody has read there yet goes to the front of the line (`world_asked`).
+
+A look asks its models at most once in 60 days for a country and a topic, or when a sentence it held has left its page;
+in between it only reads its pages again, which costs nothing.
+
+Money: `WORLD_DAILY_USD` (default 10, at most 20) is the most it spends on models in a UTC day; a run is counted from its
+start, so one cut short counts too. A look costs about 4 cents when its known pages say enough and up to 10 when it has
+to search, so the first look at everything is about $110 at most, over about eleven days. One look may take apart 4.5 MB of web pages
+and 40 PDF pages: Supabase stops a call at two seconds of its processor's time, and a run stopped there saves nothing. `WORLD_RESEARCH=off` stops it. What each run did and cost: `world_runs`.
+
+Not covered, and said so in the plan: a page that refuses her or asks for a person; a page that is blank without scripts
+(the researcher has no browser); a PDF over 1.6 MB; a law's whole text. A fact is what one page says, not the law: the
+plan sends the reader to the page.
+
 ## How it is built
 
 - `src/geo/allCountries.ts`: every country's name as people write it (the runtime's own names in English, Simplified
@@ -58,6 +104,12 @@ a change, are in the library but not in every plan. Everything else is the secon
   territory written last ("Charlotte Amalie, USVI", "Florida, Puerto Rico") or first in Chinese (波多黎各圣胡安) is the
   US and no state (`usTerritory`): no listed city or state inside the address is it, and its plan holds the federal
   steps alone until the registry holds the territory's own.
+- `src/geo/gazetteer.ts`: the open places database (docs/PLACES.md; GeoNames, CC BY 4.0, and ISO 3166-2): 38,316
+  places with their province and population, 3,940 provinces and states, 3,143 US counties. `worldPlaces` asks it what
+  the lists below leave open: a code at the end that is both a country's and a US state's ("Fes, MA", "Vientiane, LA",
+  "Jaipur, RJ, IN"), a town and its state's code with no comma ("Shreveport LA"), a city with its province ("Nagpur,
+  Maharashtra") and a city of 900,000 or more named alone that no US place goes by ("Ulsan").
+  Verified: `npm run test:places`, 154 addresses. Not verified: the places' own steps (the plan holds the country's).
 - `src/geo/allCountries.ts` `ABROAD_CITIES`: 261 capitals and big cities abroad that the registry's list of cities
   doesn't hold (Osaka, Busan, New Delhi, 新北市, Medellín, Accra, Reykjavik, Ulaanbaatar, Bamako, Nuuk and the rest, in
   155 countries, by 458 names in English and Chinese) place a text in their country and are the city sign-up keeps.

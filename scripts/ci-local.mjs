@@ -20,7 +20,8 @@ import { availableParallelism } from "node:os";
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
 const skip = new Set(opt("skip").split(",").filter(Boolean)), only = new Set(opt("only").split(",").filter(Boolean));
-const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+// CI's steps, never its comments: one said a suite is not run by name here, and by naming it ran it (Dec 24)
+const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n");
 // tests that need the live model (keys) or a database aren't run here
 const NEEDS_MORE = new Set(["test:eval"]);
 const tests = [...new Set([...ci.matchAll(/npm run (test:[a-z0-9-]+)/g)].map(m => m[1]))]
@@ -41,8 +42,18 @@ const CMD = {
   "filing coverage --check": ["node", ["scripts/filing-coverage.mjs", "--check"]],
   "lines --check": ["python3", ["scripts/build-lines.py", "--check"]],
   "plain words": ["node", ["scripts/plain-words.mjs"]],
+  // the security job's gitleaks step, over the commits about to be pushed (2026-12-17: a vendored folder went to main
+  // unscanned and that job went red on a placeholder); skips itself where gitleaks isn't installed
+  "secret scan (gitleaks)": ["bash", ["scripts/secret-scan-local.sh"]],
 };
 for (const k of Object.keys(CMD)) if (!skip.has(k) && !only.size) tests.unshift(k);
+// CI installs package-lock.json's packages; a machine that has others tests something CI doesn't run, and can stop before
+// what CI would find (2026-12-24: a package added that day was missing here, and its error hid a failing test behind it)
+const behind = Object.entries(JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")).packages).filter(([k, v]) => k.startsWith("node_modules/") && !v.link && !v.optional).flatMap(([k, v]) => {
+  let have = "missing"; try { have = JSON.parse(readFileSync(new URL(`../${k}/package.json`, import.meta.url), "utf8")).version; } catch { /* missing */ }
+  return have === v.version ? [] : [`${k.slice(13)} ${have} (CI: ${v.version})`];
+});
+if (behind.length) console.log(`note ${behind.length} packages here aren't the ones CI installs, so a pass or a failure here may not be CI's: ${behind.slice(0, 8).join(", ")}. Fix: npm ci`);
 const run = t => new Promise(res => {
   const t0 = Date.now();
   const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] })

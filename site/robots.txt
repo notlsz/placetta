@@ -2,6 +2,26 @@ User-agent: Googlebot
 Allow: /
 Disallow: /app/
 
+User-agent: Googlebot-Image
+Allow: /
+Disallow: /app/
+
+User-agent: Googlebot-Video
+Allow: /
+Disallow: /app/
+
+User-agent: Googlebot-News
+Allow: /
+Disallow: /app/
+
+User-agent: Google-InspectionTool
+Allow: /
+Disallow: /app/
+
+User-agent: GoogleOther
+Allow: /
+Disallow: /app/
+
 User-agent: Bingbot
 Allow: /
 Disallow: /app/
@@ -110,8 +130,38 @@ User-agent: Google-CloudVertexBot
 Allow: /
 Disallow: /app/
 
+User-agent: CCBot
+Allow: /
+Disallow: /app/
+
+User-agent: SeznamBot
+Allow: /
+Disallow: /app/
+
+User-agent: coccocbot-web
+Allow: /
+Disallow: /app/
+
+User-agent: Daumoa
+Allow: /
+Disallow: /app/
+
+User-agent: YandexAdditional
+Allow: /
+Disallow: /app/
+
+User-agent: YandexAdditionalBot
+Allow: /
+Disallow: /app/
+
+User-agent: xAI-SearchBot
+Allow: /
+Disallow: /app/
+
 User-agent: *
 Allow: /
 Disallow: /app/
 
 Sitemap: https://www.placetta.com/sitemap.xml
+
+#DaumWebMasterTool:61d8c8ddf79117b32cb13cea98f4c208b6b1cf208770d5b98fca6edcd04c1157:51hRLgTJBLVdxbR1mhmmuw==

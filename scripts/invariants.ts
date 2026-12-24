@@ -17,7 +17,7 @@ import { WORLD_COUNTRIES as ALL_COUNTRIES } from "../src/visas/countries";
 
 const src = (p: string) => readFileSync(p, "utf8");   // run from the repo root
 /** Odelia's tools, as live.ts and her memory declare them (the model sees exactly these names). */
-const TOOLS = [...new Set([...["src/live.ts", "src/odeliaMemory/context.ts"].flatMap(f => [...src(f).matchAll(/^\s{4,8}name: "([a-z_]+)",$/gm)].map(m => m[1])), LOAD_TOOLS])];
+const TOOLS = [...new Set([...["src/live.ts", "src/odeliaMemory/context.ts", "src/webTools.ts"].flatMap(f => [...src(f).matchAll(/^\s{4,8}name: "([a-z_]+)",$/gm)].map(m => m[1])), LOAD_TOOLS])];
 const ROLES = Object.keys(ROLE_SCOPES) as Role[];
 const SIDE: Scope[] = ["pay", "file", "delete", "settings", "app_write"];
 let failed = 0, cases = 0;
@@ -181,8 +181,11 @@ holds("a call that adds, plans or saves takes its tool's scope, and only one tha
 {
   const { normalizeState, stripState } = await import("../src/core");
   const body = /export type Workspace = \{([\s\S]*?)\n\};/.exec(src("src/model.ts"))?.[1] ?? "";
-  const fields = [...body.matchAll(/^\s{2}([a-zA-Z_]+)\??:/gm)].map(m => m[1]).filter(k => k !== "audit");   // the audit trail has its own table
-  const sample = (k: string): unknown => (k === "shareLearning" ? false : k === "business" || k === "goal" ? { en: `x-${k}`, zh: `x-${k}` } : [{ id: `x-${k}` }]);
+  const typed = [...body.matchAll(/^\s{2}([a-zA-Z_]+)\??:\s*([^;\n]+)/gm)].filter(m => m[1] !== "audit");   // the audit trail has its own table
+  const fields = typed.map(m => m[1]);
+  // a true/false setting is probed with the value that isn't its default (Dec 16: improveOdelia, off unless turned on)
+  const flag = new Set(typed.filter(m => m[2].trim() === "boolean").map(m => m[1]));
+  const sample = (k: string): unknown => (k === "shareLearning" ? false : flag.has(k) ? true : k === "business" || k === "goal" ? { en: `x-${k}`, zh: `x-${k}` } : [{ id: `x-${k}` }]);
   const w = normalizeState("Probe", {}) as unknown as Record<string, unknown>;
   for (const k of fields) w[k] = sample(k);
   const back = normalizeState("Probe", JSON.parse(JSON.stringify(stripState(w as never)))) as unknown as Record<string, unknown>;

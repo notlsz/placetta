@@ -30,7 +30,16 @@ import { TrustShare } from "./TrustShare";
 import { ChecksSheet, CheckList } from "./Checks";
 import { QuestionnaireSheet } from "./Questionnaire";
 import { checksFor, tally } from "./controls";
+import { FoundPlaces } from "./FoundPlaces";
 import { ReplicaFacts, ReplicateSheet } from "./ReplicateStore";
+import { RoadSection } from "./road/RoadSection";
+import { STORE_DRAG, setDragging, touchPick } from "./storeDrag";
+import { takeStore } from "./openThing";
+import { seatsSet, storeSeats } from "./plan/seatsStep";
+import { seatsCarried } from "./plan/seatsLines";
+import { placesWaiting } from "./connectorFacts";
+import { closedAnswer } from "./placesClosed";
+import { addressAnswer, addressSaid, contactAnswer, contactSaid, contactSet, type ContactWhat } from "./storeContact";
 
 /* The world map loads only when the Stores page shows it (the outline of the world is 100 KB), inside a quiet boundary:
    if it can't draw, the list below is the page (docs/LESSONS.md, every visual that isn't ours to break sits in one). */
@@ -161,7 +170,11 @@ function StoreRow({ s: raw, onOpen }: { s: Store; onOpen: () => void }) {
   // the answer at the row's end (Chesky): the next date that matters, a renewal's days left or the opening day
   const when = cert ? (zh ? `证书 ${fmtDay(cert.expires, lang)} 到期` : `Certificate expires ${fmtDay(cert.expires, lang)}`) : s.stage === "opening" && s.projectedOpen ? (zh ? `${fmtDay(s.projectedOpen, lang)} 开业` : `Opens ${fmtDay(s.projectedOpen, lang)}`) : "";
   return (
-    <button type="button" className={"store-row" + (CLASSIC_STORES ? "" : " plain")} onClick={onOpen}>
+    <button type="button" className={"store-row" + (CLASSIC_STORES ? "" : " plain")} onClick={onOpen}
+      // a store can be carried onto the map below and dropped on any city to open one like it there (src/WorldMap.tsx)
+      draggable={!CLASSIC_STORES} onDragStart={e => { e.dataTransfer.setData(STORE_DRAG, raw.id); e.dataTransfer.effectAllowed = "copy"; setDragging(raw.id); }} onDragEnd={() => setDragging(null)}
+      // with a finger: hold a third of a second and carry it (src/storeDrag.ts); a tap still opens it, a swipe still scrolls
+      onTouchStart={CLASSIC_STORES ? undefined : e => touchPick(e, raw.id, b(s.name))}>
       {CLASSIC_STORES
         ? <span className="sr-bot" aria-hidden="true"><StoreBot id={raw.id} size={28} label={b(s.name)} busy={bot.open.some(j => j.status === "running")} /></span>
         : <span className={"sr-ico" + (bot.open.some(j => j.status === "running") ? " on" : "")} aria-hidden="true"><I.store /></span>}
@@ -268,6 +281,138 @@ function StoreChecks({ s }: { s: Store }) {
   );
 }
 
+/** The store's seats, where the owner sees the store (docs/AUTONOMY.md item 36): the count that decides its place of
+ *  assembly permit, one line under the address, corrected in place. A count that now reaches the city's puts the permit
+ *  in this store's plan the same moment, and she says which and why (src/plan/seatsStep.ts seatsSet). */
+function StoreSeats({ s }: { s: Store }) {
+  const { b, lang, ws, editWs, say, busy } = useApp();
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const on = storeSeats(ws, s);
+  const save = () => {
+    const n = v.trim() === "" ? undefined : Number(v.trim().replace(/,/g, ""));
+    const r = seatsSet(ws, s.id, n, inDays(0));
+    if (!r.ok) { say(b(B("A whole number of people, 1 or more.", "请填写 1 或以上的整数人数。"))); return; }
+    editWs(() => r.ws);
+    setEdit(false);
+    const carried = seatsCarried(r.lines);
+    if (carried) say(b(carried));
+    for (const a of r.removed) say(b(a.why));
+    for (const a of r.added) say(b(a.why));
+  };
+  if (edit) return (
+    <form className="inl sd-seats" onSubmit={e => { e.preventDefault(); save(); }}>
+      <input autoFocus inputMode="numeric" value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setEdit(false); }} placeholder={b(B("People inside at once", "室内同时容纳人数"))} aria-label={b(B("People inside at once", "室内同时容纳人数"))} />
+      <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
+    </form>
+  );
+  return (
+    <p className="sd-seats">
+      {on ? <span>{lang === "zh" ? `可容纳 ${on.n} 人` : `Holds ${on.n.toLocaleString("en-US")} ${on.n === 1 ? "person" : "people"}`}</span> : null}
+      <button type="button" className="lnk" disabled={busy} onClick={() => { setV(on ? String(on.n) : ""); setEdit(true); }}>
+        {on ? b(B("Change", "修改")) : b(B("Add how many it holds", "添加容纳人数"))}
+      </button>
+    </p>
+  );
+}
+
+/** The store's phone or hours, where the owner sees the store (docs/AUTONOMY.md item 77): what every form's phone and
+ *  hours lines take, with the app it came from, corrected in place in one field. The correction goes on this store and
+ *  on each open form line that held the old value, the same moment, and she says which (src/storeContact.ts). */
+function StoreContact({ s, what }: { s: Store; what: ContactWhat }) {
+  const { b, ws, editWs, say, busy } = useApp();
+  const [edit, setEdit] = useState(false);
+  const [v, setV] = useState("");
+  const on = s[what], from = what === "phone" ? s.phoneFrom : s.hoursFrom;
+  const label = what === "phone" ? B("Store phone", "门店电话") : B("Opening hours", "营业时间");
+  const save = () => {
+    const r = contactSet(ws, s.id, what, v);
+    if (!r.ok) { say(b(what === "phone" ? B("A phone number, 7 digits or more.", "请填写至少 7 位数字的电话号码。") : B("Hours on one line, up to 300 characters.", "营业时间请写在一行内，不超过 300 字。"))); return; }
+    editWs(() => r.ws);
+    setEdit(false);
+    const said = contactSaid(what, r.lines);
+    if (said) say(b(said));
+  };
+  if (edit) return (
+    <form className={"inl sd-line sd-" + what} onSubmit={e => { e.preventDefault(); save(); }}>
+      <input autoFocus inputMode={what === "phone" ? "tel" : "text"} value={v} onChange={e => setV(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setEdit(false); }} placeholder={b(what === "phone" ? B("(718) 555-0100", "(718) 555-0100") : B("Mon to Fri 10:00-22:00", "周一至周五 10:00-22:00"))} aria-label={b(label)} />
+      <Pill kind="ink" sm>{b(B("Save", "保存"))}</Pill>
+    </form>
+  );
+  // what a connected app says differently, settled in one tap where the owner looks (docs/AUTONOMY.md item 79)
+  const app = what === "phone" ? s.phoneApp : s.hoursApp;
+  const answer = (choice: "use" | "keep") => {
+    const r = contactAnswer(ws, s.id, what, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    const said = contactSaid(what, r.lines);
+    if (said) say(b(said));
+  };
+  return (<>
+    <p className={"sd-line sd-" + what}>
+      {on ? <span className="sd-val">{on}</span> : null}
+      {on && from ? <small className="sd-from">{b(B(`From ${from}`, `来自 ${from}`))}</small> : null}
+      <button type="button" className="lnk" disabled={busy} aria-label={on ? b(B(`Change the ${what === "phone" ? "phone" : "hours"}`, `修改${what === "phone" ? "电话" : "营业时间"}`)) : undefined} onClick={() => { setV(on ?? ""); setEdit(true); }}>
+        {on ? b(B("Change", "修改")) : what === "phone" ? b(B("Add the phone", "添加电话")) : b(B("Add opening hours", "添加营业时间"))}
+      </button>
+    </p>
+    {app ? (
+      <p className={"sd-line sd-app sd-" + what + "-app"}>
+        <span className="sd-says">{b(B(`${app.source} says ${app.value}`, `${app.source} 显示为 ${app.value}`))}</span>
+        <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("use")}>{b(B("Use this", "用这个"))}</button>
+        <button type="button" className="lnk sd-keep" disabled={busy} aria-label={b(B(`Keep ${on ?? ""}`, `保留 ${on ?? ""}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </p>
+    ) : null}
+  </>);
+}
+
+/** The store's address, with what a connected app writes differently for the same place (docs/AUTONOMY.md item 82):
+ *  Use this corrects the store and its open forms' premises lines and names any filed license that needs an amendment;
+ *  Keep leaves the record. A license carries the premises, so nothing filed is ever changed here (src/storeContact.ts). */
+function StoreAddress({ s }: { s: Store }) {
+  const { b, ws, editWs, say, busy } = useApp();
+  const app = s.addressApp;
+  const answer = (choice: "use" | "keep") => {
+    const r = addressAnswer(ws, s.id, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    const said = addressSaid(r);
+    if (said) say(b(said));
+  };
+  return (<>
+    <p className="sd-addr">{s.address}{s.addressFrom ? <small className="sd-from">{b(B(`From ${s.addressFrom}`, `来自 ${s.addressFrom}`))}</small> : null}</p>
+    {app ? (
+      <p className="sd-line sd-app sd-address-app">
+        <span className="sd-says">{b(B(`${app.source} says ${app.value}`, `${app.source} 显示为 ${app.value}`))}</span>
+        <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("use")}>{b(B("Use this", "用这个"))}</button>
+        <button type="button" className="lnk sd-keep" disabled={busy} aria-label={b(B(`Keep ${s.address}`, `保留 ${s.address}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </p>
+    ) : null}
+  </>);
+}
+
+/** A connected app marks this store's location closed (docs/AUTONOMY.md item 98): Still open keeps it, and that app never
+ *  says so again; Remove it puts up the same confirmation card Odelia's remove_store does. Nothing changes by itself. */
+function StoreClosed({ s }: { s: Store }) {
+  const { b, ws, editWs, busy, openApproval } = useApp();
+  const c = s.closedApp;
+  if (!c) return null;
+  const answer = (choice: "open" | "remove") => {
+    const r = closedAnswer(ws, s.id, choice);
+    if (!r.ok) return;
+    editWs(() => r.ws);
+    // the card opens at once: the store stays until the owner confirms there
+    if (choice === "remove" && r.approval) openApproval(r.approval);
+  };
+  return (
+    <p className="sd-line sd-app sd-closed-app">
+      <span className="sd-says">{b(B(`${c.source} says this location closed. Its renewals may not be needed.`, `${c.source} 显示此门店已关闭，续期可能不再需要。`))}</span>
+      <button type="button" className="lnk sd-keep" disabled={busy} onClick={() => answer("open")}>{b(B("Still open", "仍在营业"))}</button>
+      <button type="button" className="lnk sd-use" disabled={busy} onClick={() => answer("remove")}>{b(B("Remove it", "移除"))}</button>
+    </p>
+  );
+}
+
 function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
   const { b, t, lang, ws, ask, busy, updateStore, openApp } = useApp();
   const r = readiness(s, ws);
@@ -290,7 +435,11 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
         <Ring score={r.score} band={r.band} size={92} />
         <div>
           <h1>{b(s.name)}</h1>
-          <p>{s.address}</p>
+          <StoreAddress s={s} />
+          <StoreClosed s={s} />
+          <StoreSeats s={s} />
+          <StoreContact s={s} what="phone" />
+          <StoreContact s={s} what="hours" />
         </div>
         <Grade s={s} />
         {s.stage === "opening" && <Pill disabled={busy} onClick={() => {
@@ -308,7 +457,9 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
           {basis && <small className="opening-basis">{b(basis)}</small>}
         </p>) : null; })()}
 
-      <div className="parts">
+      <RoadSection store={s} />
+      {/* the road's own bar counts the licenses: said once (less is more) */}
+      {!(s.stage === "opening" && r.parts.length === 1 && apps.length > 0) && <div className="parts">
         {r.parts.map(p => (
           <div key={p.key} className="part">
             <span className="part-l">{b(p.label)}</span>
@@ -316,7 +467,7 @@ function StoreDetail({ s, onBack }: { s: Store; onBack: () => void }) {
             <span className="part-n">{b(p.note)}</span>
           </div>
         ))}
-      </div>
+      </div>}
 
       <StoreChecks s={s} />
 
@@ -558,12 +709,22 @@ function BulkPlan({ onClose, onBack }: { onClose: () => void; onBack?: () => voi
 }
 
 export function Stores() {
-  const { t, b, ws, ask, busy, lang, go } = useApp();
-  const [open, setOpen] = useState<string | null>(null);
+  const { t, b, ws, ask, busy, lang, go, cloud } = useApp();
+  // a store named to Odelia or picked in the command bar opens here (src/openThing.ts)
+  const [open, setOpen] = useState<string | null>(() => takeStore());
+  useEffect(() => {
+    const on = (e: Event) => { takeStore(); setOpen((e as CustomEvent<string>).detail ?? null); };
+    addEventListener("placetta:open-store", on);
+    return () => removeEventListener("placetta:open-store", on);
+  }, []);
+  const [foundOpening, setFoundOpening] = useState<string[]>([]);
   const [bulk, setBulk] = useState(false);
   const [check, setCheck] = useState(false);
   const [report, setReport] = useState(false);
   const [sheet, setSheet] = useState<"checks" | "trust" | "q" | "replicate" | null>(null);
+  // a store dropped on the map, or "Open a store here" on a city's card: the copy sheet opens with both filled in
+  const [copy, setCopy] = useState<{ source?: string; place?: string }>({});
+  const copyTo = (source: string | undefined, place: string) => { setCopy({ source, place }); setSheet("replicate"); };
   // Store tools (src/StoreTools.tsx): one list, and every tool opens in the same sheet with the way back to it
   const [tools, setTools] = useState(false);
   const pick = (k: ToolKey) => {
@@ -603,22 +764,26 @@ export function Stores() {
       {sheet === "checks" && <ChecksSheet onClose={() => setSheet(null)} onBack={back} />}
       {sheet === "trust" && <TrustShare onClose={() => setSheet(null)} onBack={back} store={toolStore} />}
       {sheet === "q" && <QuestionnaireSheet onClose={() => setSheet(null)} onBack={back} />}
-      {sheet === "replicate" && <ReplicateSheet onClose={() => setSheet(null)} onBack={back} />}
+      {sheet === "replicate" && <ReplicateSheet key={`${copy.source}|${copy.place}`} source={copy.source} places={copy.place} onClose={() => { setSheet(null); setCopy({}); }} onBack={copy.place ? undefined : back} />}
       <ReplicaFacts />
       {/* the stores lead and the map follows them (Dec 4): the page opens on what each store needs, and the map, with its
           counts, layers and suppliers, is one scroll down at the size the founder asked for */}
       {stores.length > 0 && CLASSIC_STORES && <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>}
       {!CLASSIC_STORES && stores.length > 0 ? (<>
         <div className="store-rows">{stores.map(x => <StoreRow key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
+        <RoadSection />
+        <FoundPlaces opening={foundOpening} setOpening={setFoundOpening} />
         {/* Odelia's one line under the stores (Paul Smith): the next thing a growing owner does, one tap to start it */}
-        {!CLASSIC_STORES && <button type="button" className="st-next" disabled={busy} onClick={() => ask(lang === "zh" ? "我要再开一家店。" : "I'm opening another store.")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "要再开一家店？告诉我地址。" : "Opening another store? Tell me the address."}</span><I.chevR /></button>}
+        {/* a new location is a paste (the founder, Dec 19): the copy sheet opens on its address box, the store that runs best
+            already picked */}
+        {!CLASSIC_STORES && <button type="button" className="st-next" onClick={() => setSheet("replicate")}><span className="st-next-bot" aria-hidden="true"><I.plus /></span><span className="st-next-tx">{lang === "zh" ? "再开一家店？粘贴地址，世界任何地方都行。" : "Opening another location? Paste the address, anywhere in the world."}</span><I.chevR /></button>}
         {/* where each country and city stands, then the map it points into (src/Standing.tsx) */}
         <Standing onOpen={setOpen} />
         {/* the map's own heading, in the same voice as "Where you stand", so its row of numbers opens a section instead of
             floating between two (Dec 7) */}
         <section className="st-map" aria-labelledby="st-map-h">
           <h2 className="sd-h" id="st-map-h">{lang === "zh" ? "地图" : "On the map"}</h2>
-          <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} /></Suspense></Guard>
+          <Guard quiet><Suspense fallback={<div className="wm-wait" aria-hidden="true" />}><WorldMap onOpen={setOpen} onCopy={copyTo} /></Suspense></Guard>
         </section>
       </>) : stores.length === 1 ? (
         // one store: its card beside its permits, so the page is the store's own dashboard, not a card in an empty page
@@ -628,7 +793,11 @@ export function Stores() {
         </div>
       ) : stores.length ? (
         <div className="stores">{stores.map(x => <StoreCard key={x.id} s={x} onOpen={() => setOpen(x.id)} />)}</div>
-      ) : (
+      ) : placesWaiting(ws).length && !cloud?.viewer ? (<>
+        {/* the first store is one a connected app already has (docs/AUTONOMY.md item 89): nothing to type */}
+        <FoundPlaces opening={foundOpening} setOpening={setFoundOpening} />
+        <button type="button" className="lnk quiet found-other" disabled={busy} onClick={() => ask(b(B("Help me add my first store", "帮我添加第一家门店")))}>{b(B("Add a different store", "添加其他门店"))}</button>
+      </>) : (
         <div className="empty">
           <p>{b(B("Add your first store and Placetta starts tracking its readiness every day.", "添加第一家门店，快哉每天跟踪它的迎检就绪度。"))}</p>
           <Pill kind="ink" disabled={busy} onClick={() => ask(b(B("Help me add my first store", "帮我添加第一家门店")))}>{b(B("Add a store", "添加门店"))}</Pill>

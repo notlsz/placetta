@@ -898,10 +898,13 @@
 /* on a phone: a license or permit, the one most come for, across the top; the other six two to a row under it, so none
    sits alone at half width and its longer name never wraps inside its pill */
 @media (max-width: 640px) {
-  .hm-start-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* on a phone the seven starts are one row that scrolls sideways (Shopify's phone pattern), so the step and the
+     progress under it stay on the first screen instead of four rows of pills (the founder's audit, Dec 19, 2026) */
+  .page.home.simple-home .hm-start { margin-inline: -20px; }
+  .page.home.simple-home .hm-start .hm-start-g { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 8px; overflow-x: auto; padding: 2px 20px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .hm-start-g::-webkit-scrollbar { display: none; }
   .hm-start-r { display: contents; }
-  .hm-start-g button { justify-content: center; white-space: nowrap; }
-  .hm-start-r:first-child > button:first-child { grid-column: 1 / -1; }
+  .hm-start-g button { flex: none; white-space: nowrap; scroll-snap-align: start; }
 }
 /* One thing at a time (Dec 3): under the one step, a single quiet line says how many are left and that Odelia does the
    rest. Icon, words and link share one center line. */
@@ -918,6 +921,11 @@
 .page.home.simple-home.has-next .hm-goal { margin-top: 6px; }
 /* a phone's Home: the card says "once you approve", so the promise line under the composer gives its room to the step */
 .shell.phone .content.wash ~ .dockbar .dock-never { display: none; }
+/* with a day free use ends on, the line stays on a phone's Home too and may take two lines */
+.shell.phone .content.wash ~ .dockbar .dock-never.grace { display: flex; }
+.dock-never.grace { align-items: flex-start; text-align: center; text-wrap: balance; }
+.dock-never.grace svg { margin-top: 3px; flex: none; }
+.dock-never.grace .lnk { font-size: inherit; }
 /* Licenses: the cost and the report sit under the list, on one line */
 .pm-bar.pm-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
 /* your turn reads first: its heading in ink, the others quiet */
@@ -936,3 +944,162 @@
    teas; Activity's four filters wrapped three and one inside their pill, so on a phone they sit two by two. */
 @media (max-width: 400px) { .settings .swatches .sw-item:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
 @media (max-width: 480px) { #set-activity .seg { display: grid; grid-template-columns: max-content max-content; justify-content: start; border-radius: 16px; } }
+
+/* Home's composer, Dec 19, 2026 (the founder: Home at 9.5, after Anthropic, OpenAI and OpenAI's Skydive). On Home the
+   box is the way in, as ChatGPT's and Claude's are: a little taller and rounder, lifted on a soft shadow, and voice first
+   (Skydive's "type or talk"): with nothing typed, the microphone is the one filled button where send will be; the arrow
+   comes back the moment there is something to send. */
+body:has(.page.home.simple-home) .dockbar .c-dock { border-radius: 28px; box-shadow: 0 1px 2px rgba(var(--e), .06), 0 10px 32px -10px rgba(var(--e), .22); }
+/* ...except while she's writing: then the stop button stands where send was, and the microphone steps back (Dec 19:
+   with the box empty, the stop button was hidden, so a reply couldn't be stopped from Home) */
+body:has(.page.home.simple-home:not(.has-next)) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown):not(:has(.sendb.stop)) .sendb { display: none; }
+body:has(.page.home.simple-home:not(.has-next)) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown):not(:has(.sendb.stop)) .mic { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); color: #fff; }
+body:has(.page.home.simple-home:not(.has-next)) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown):not(:has(.sendb.stop)) .mic:hover { background: #2A2926; }
+body:has(.page.home.simple-home:not(.has-next)) .dockbar .c-dock:has(:is(textarea, input):placeholder-shown):not(:has(.sendb.stop)) .mic svg { color: #fff; }
+
+/* Home's bento, Dec 19, 2026 (the founder: "bring back bento for home"). Under the one step, three tiles of one size:
+   where the licenses stand, the latest approval, what Odelia is doing now. Each reads the same way, top to bottom: a
+   small grey name, one large line, one small line, so the eye learns the tile once. They sit on the page's own card
+   white with a soft lift and no drawn edge, one step quieter than the task card above, which keeps the black button. */
+.win-k { display: none; }
+.page.home.simple-home .hm-bento { order: 6; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; width: 100%; max-width: 820px; margin: 28px auto 0; }
+.page.home.simple-home .hm-bento > * { order: 0; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 148px; margin: 0 !important; padding: 18px 20px; border: 0; border-radius: 22px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22); font: inherit; text-align: left; color: var(--ink); width: auto; max-width: none; transition: box-shadow .2s, translate .2s; }
+.page.home.simple-home .hm-bento > :is(button, .win, .hm-now):hover { box-shadow: 0 1px 2px rgba(var(--e), .06), 0 16px 36px -16px rgba(var(--e), .3); translate: 0 -1px; }
+.page.home.simple-home .hm-bento > button { cursor: pointer; }
+.page.home.simple-home .hm-bento > button:focus-visible { outline: 2px solid var(--blue-ink); outline-offset: 3px; }
+/* the three parts every tile shares */
+.hm-tile-k, .page.home.simple-home .hm-bento .win-k, .page.home.simple-home .hm-bento .hm-now-b > b { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 13px/18px var(--sans); letter-spacing: 0; color: var(--ink3); }
+.hm-tile-big, .page.home.simple-home .hm-bento .win-tx h2, .page.home.simple-home .hm-bento .hm-now-line { margin: auto 0 0; font: 400 22px/28px var(--serif, Georgia, serif); letter-spacing: -.01em; color: var(--ink); white-space: normal; overflow: visible; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-wrap: balance; }
+.hm-tile-big small { font: 400 15px/20px var(--sans); letter-spacing: 0; color: var(--ink2); }
+.hm-tile-sub, .page.home.simple-home .hm-bento .win-see, .page.home.simple-home .hm-bento .hm-now-b > i { margin: 0; font: 400 13.5px/20px var(--sans); color: var(--ink2); text-decoration: none; }
+/* licenses */
+.page.home.simple-home .hm-tile-goal .hm-segs { display: flex; width: 100%; max-width: 220px; margin: 4px 0 2px; gap: 3px; }
+.page.home.simple-home .hm-tile-goal .hm-segs i { flex: 1; height: 4px; border-radius: 2px; }
+/* the latest approval: the agency's stamp leaves, its check moves beside the name */
+.page.home.simple-home .hm-bento .win { display: flex; }
+.page.home.simple-home .hm-bento .win::before, .page.home.simple-home .hm-bento .win-stamp, .page.home.simple-home .hm-bento .win-sub { display: none; }
+.page.home.simple-home .hm-bento .win-tx { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; }
+.page.home.simple-home .hm-bento .win-k::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #2E8B57; }
+.page.home.simple-home .hm-bento .win-see:hover { color: var(--ink); text-decoration: underline; }
+/* what she is doing now: the whole tile is her button */
+.page.home.simple-home .hm-bento .hm-now { display: flex; padding: 0; }
+.page.home.simple-home .hm-bento .hm-now::before { display: none; }
+.page.home.simple-home .hm-bento .hm-now .hm-hi-tx { display: flex; flex: 1; width: 100%; }
+.page.home.simple-home .hm-bento .hm-now-b { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; height: 100%; padding: 18px 20px; text-align: left; border-radius: 22px; cursor: pointer; }
+.page.home.simple-home .hm-bento .hm-now-b > b::before { flex: none; }
+.page.home.simple-home .hm-bento .hm-now-b > i::after { content: " more"; }
+html[lang^="zh"] .page.home.simple-home .hm-bento .hm-now-b > i::after { content: " 项"; }
+.page.home.simple-home .hm-bento .hm-now-pop { top: calc(100% + 6px); }
+/* the starts follow the bento, the four-more line sits close under the task card */
+.page.home.simple-home .hm-start { order: 7; margin-top: 28px; }
+@media (max-width: 760px) {
+  .page.home.simple-home .hm-bento { grid-auto-flow: row; grid-auto-columns: auto; gap: 10px; margin-top: 22px; }
+  .page.home.simple-home .hm-bento > * { min-height: 0; padding: 16px 18px; }
+  .page.home.simple-home .hm-bento .hm-now { padding: 0; }
+  .page.home.simple-home .hm-bento .hm-now-b { padding: 16px 18px; }
+  .hm-tile-big, .page.home.simple-home .hm-bento .win-tx h2, .page.home.simple-home .hm-bento .hm-now-line { margin-top: 2px; font-size: 20px; line-height: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .page.home.simple-home .hm-bento > * { transition: none; } .page.home.simple-home .hm-bento > *:hover { translate: none; } }
+/* every tile's large line ends on one line across the row, and its small line under it on another: the marks sit up
+   under the name, and the large line takes the space between */
+.page.home.simple-home .hm-tile-goal .hm-segs, .page.home.simple-home .hm-tile-goal .hm-goal-bar { order: 0; width: 100%; max-width: 220px; margin: 10px 0 0; align-self: flex-start; }
+.hm-tile-goal .hm-tile-big { font-size: 28px; line-height: 28px; }
+.page.home.simple-home > section.dtn { align-self: center; width: min(820px, 100%); max-width: 820px; }
+/* the task card is drawn like the tiles (a lift, no edge), one size up: its title is the largest line under the greeting */
+.page.home.simple-home > section.dtn { border: 0; border-radius: 26px; box-shadow: 0 1px 2px rgba(var(--e), .06), 0 14px 40px -18px rgba(var(--e), .28); }
+html .page.home.simple-home > section.dtn h2, html .page.home.simple-home > section.dtn .dtn-t { font-size: 26px; line-height: 32px; letter-spacing: -.015em; }
+@media (max-width: 640px) { html .page.home.simple-home > section.dtn h2, html .page.home.simple-home > section.dtn .dtn-t { font-size: 23px; line-height: 29px; } }
+.hm-tile-big, .page.home.simple-home .hm-bento .win-tx h2, .page.home.simple-home .hm-bento .hm-now-line { overflow: hidden; }
+/* a phone: two tiles side by side, what she's doing across the row under them */
+@media (max-width: 760px) {
+  .page.home.simple-home .hm-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .page.home.simple-home .hm-bento > .hm-now:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .hm-tile-big, .page.home.simple-home .hm-bento .win-tx h2, .page.home.simple-home .hm-bento .hm-now-line { font-size: 19px; line-height: 24px; }
+  .hm-tile-goal .hm-tile-big { font-size: 24px; line-height: 24px; }
+  .page.home.simple-home .hm-bento > * { padding: 14px 16px; }
+  .page.home.simple-home .hm-bento .hm-now-b { padding: 14px 16px; }
+}
+@media (min-width: 761px) and (max-width: 1000px) { .hm-tile-big, .page.home.simple-home .hm-bento .win-tx h2, .page.home.simple-home .hm-bento .hm-now-line { font-size: 19px; line-height: 24px; } }
+.page.home.simple-home .hm-bento .win-see { white-space: normal; text-align: left; }
+
+/* Stores as tiles, Dec 19, 2026 (the founder's bento ask): each store one card of one size, side by side, drawn like
+   Home's tiles. Top line: its icon, then its next date on the right; under it the store's name in the serif, how it's
+   going, its licenses' marks, and what Odelia is doing there. */
+.page.stores-page .store-rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; margin-top: 12px; }
+.page.stores-page .store-rows .store-row.plain { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr; align-items: start; gap: 14px 12px; min-height: 172px; padding: 18px 20px; border-radius: 22px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22); transition: box-shadow .2s, translate .2s; }
+.page.stores-page .store-rows .store-row.plain:hover { background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .06), 0 16px 36px -16px rgba(var(--e), .3); translate: 0 -1px; }
+.page.stores-page .store-rows .store-row.plain .sr-ico { grid-column: 1; grid-row: 1; justify-self: start; order: 0; width: 20px; height: 20px; }
+.page.stores-page .store-rows .store-row.plain .sr-when { grid-column: 2; grid-row: 1; order: 0; flex: none; align-self: center; margin: 0; padding: 0; font-size: 13px; line-height: 20px; }
+.page.stores-page .store-rows .store-row.plain > svg:last-child { display: none; }
+.page.stores-page .store-rows .store-row.plain .sr-tx { grid-column: 1 / -1; grid-row: 2; align-self: end; order: 0; gap: 4px; }
+.page.stores-page .store-rows .store-row.plain .sr-tx b { font: 400 22px/28px var(--serif, Georgia, serif); letter-spacing: -.01em; }
+.page.stores-page .store-rows .store-row.plain .sr-tx small { font-size: 14px; line-height: 20px; color: var(--ink2); }
+.page.stores-page .store-rows .sr-segs { display: flex; gap: 3px; width: 100%; max-width: 220px; margin: 8px 0 2px; }
+.page.stores-page .store-rows .sr-segs i { flex: 1; height: 4px; border-radius: 2px; }
+.page.stores-page .st-next { margin-top: 12px; min-height: 56px; padding: 8px 20px; border-radius: 22px; background: rgba(var(--e), .035); }
+.page.stores-page .st-next:hover { background: rgba(var(--e), .06); }
+@media (max-width: 640px) { .page.stores-page .store-rows .store-row.plain { min-height: 0; padding: 16px 18px; } .page.stores-page .store-rows .store-row.plain .sr-tx b { font-size: 20px; line-height: 26px; } }
+@media (prefers-reduced-motion: reduce) { .page.stores-page .store-rows .store-row.plain { transition: none; } .page.stores-page .store-rows .store-row.plain:hover { translate: none; } }
+.page.stores-page .store-rows .store-row.plain { grid-template-rows: 20px 1fr; }
+.page.stores-page .store-rows .store-row.plain .sr-ico, .page.stores-page .store-rows .store-row.plain .sr-when { align-self: center; margin: 0; }
+.page.stores-page .st-tools { white-space: nowrap; }
+/* where each country and city stands: one white card under its heading, as the Licenses table sits */
+.page.stores-page .sd-l { padding: 6px 20px 10px; border-radius: 24px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .2); }
+@media (max-width: 640px) { .page.stores-page .sd-l { padding: 4px 16px 8px; border-radius: 20px; } }
+.page.stores-page .store-rows .store-row.plain .sr-tx { align-self: start; } .page.stores-page .store-rows .store-row.plain { grid-template-rows: 20px auto; align-content: start; }
+.page.stores-page .store-rows .store-row + .store-row { margin-top: 0; }
+
+/* The other signed-in screens, Dec 19, 2026 (the founder: each screen after login at 9.5 beside Anthropic and OpenAI).
+   One card language everywhere: white, a soft lift, no drawn edge, 20 to 24px corners. */
+/* Odelia: the job she's on sits on the same lifted card as Home's tiles */
+html body .panel.full .turn .job.compact, html body .page.odelia .panel .job.compact { border: 0; border-radius: 22px; box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 10px 28px -16px rgba(var(--e), .22) !important; padding: 16px 20px; }
+/* Find licenses: the three things it gives back are three resting tiles, not a numbered list (they aren't steps) */
+.page .fd-empty { gap: 12px; }
+.page .fd-empty > li { padding: 18px 20px; border-radius: 22px; background: rgba(var(--e), .035); }
+.page .fd-empty > li > span:first-child { display: none; }
+.page .fd-empty > li > b { margin-top: 0; }
+/* Finances: the illustration cards stay inside the screen, clear of its top edge */
+@media (min-width: 900px) { .fin-intro .fin-float { top: 28px; left: 8px; right: 16px; } }
+/* Settings: each section's rows on one white card under its heading, the way ChatGPT and Claude group theirs */
+.page .set-cat .sg-list { padding: 4px 20px; border-radius: 20px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 8px 24px -16px rgba(var(--e), .18); }
+.page .set-cat .sg > h2 { margin-bottom: 10px; }
+.page .set-cat .sg + .sg { margin-top: 36px; }
+@media (max-width: 640px) { .page .set-cat .sg-list { padding: 2px 16px; border-radius: 18px; } }
+/* Settings on a phone: the sections are one white list, as iOS and the ChatGPT app set theirs */
+@media (max-width: 640px) { .page .set-grid .set-nav { padding: 4px 16px; border-radius: 20px; background: var(--card); box-shadow: 0 1px 2px rgba(var(--e), .05), 0 8px 24px -16px rgba(var(--e), .18); } }
+
+/* Home's Ask Odelia box in the page, under the greeting (Dec 19, the founder: "make it 9.5 like anthropic and openai"):
+   the dock, brought into the flow (App.tsx, #hm-ask), at the task card's width, with nothing fading behind it */
+.page.home.simple-home > .hm-ask { order: 3; width: 100%; max-width: 820px; align-self: center; }
+.page.home.simple-home > .hm-ask:empty { display: none; }
+.hm-ask .dockbar { position: static; inset: auto; display: flex; flex-direction: column; align-items: stretch; margin: 24px 0 4px; pointer-events: auto; z-index: auto; }
+.hm-ask .dockbar::before { display: none; }
+.hm-ask .dockbar .composer-wrap { width: 100%; }
+.hm-ask .dockbar .c-dock .composer { min-height: 64px; }
+.hm-ask .dockbar .dock-never { align-self: center; margin-top: 10px; }
+/* with the box in the page, the starts follow it, as Claude's suggestions follow its box; then the one task and the tiles */
+.page.home.simple-home:has(> .hm-ask .dockbar) > .hm-start { order: 3; margin: 14px 0 0; padding: 0; }
+.page.home.simple-home:has(> .hm-ask .dockbar) > .hm-ask .dockbar { margin-bottom: 0; }
+.page.home.simple-home:has(> .hm-ask .dockbar) > section.dtn { margin-top: 40px; }
+/* in the page, what rides above the box (her live line while she writes) is the box's width */
+.hm-ask .dockbar > *, .hm-ask .dockbar .here { width: 100%; max-width: none; box-sizing: border-box; }
+/* One thing per page (Dec 19, the founder: "have each page have a main focus"). With a task waiting, the task card is the
+   only raised white card on Home and holds the only filled button; the tiles under it sit flat, read after it. */
+.page.home.simple-home.has-next .hm-bento > * { background: rgba(var(--e), .035); box-shadow: none; }
+.page.home.simple-home.has-next .hm-bento > :is(button, .win, .hm-now):hover { background: var(--card); }
+.page.home.simple-home.has-next > section.dtn { margin-top: 32px; }
+/* Find says one thing: the search. What it gives back is plain text under it, not three more boxes beside the box. */
+.page .fd-empty { gap: 28px; margin-top: 44px; }
+.page .fd-empty > li, .page .fd-empty > li:hover { padding: 0; border-radius: 0; background: none; box-shadow: none; }
+@media (max-width: 640px) { .page .fd-empty { gap: 18px; margin-top: 32px; } .page .fd-empty > li { padding: 0; } }
+/* Stores says one thing: your stores. Their cards are the page's only raised white; where each country stands reads
+   after them, flat on the page, a quiet tint like Home's tiles under its task. */
+.page.stores-page .sd-l { background: rgba(var(--e), .035); box-shadow: none; }
+
+/* the holiday snow's switch (src/Snow.tsx): top right on a wide screen, beside the bell on a phone */
+.hm-snow { position: absolute; width: 0; height: 0; }
+.hm-snow-b { position: fixed; z-index: 5; top: 18px; right: 20px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink-3, #6b6f76); cursor: pointer; }
+@media (max-width: 899px) { .hm-snow-b { top: 2px; right: 48px; } }
+.hm-snow-b:hover { color: var(--ink, #14181f); }
+.hm-snow-b[aria-pressed="false"] { opacity: .55; }
+

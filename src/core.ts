@@ -5,6 +5,7 @@ import type { Lang } from "./i18n";
 import type { Cite } from "./sources";
 import { nowIso } from "./time";
 import { B, same } from "./bi";
+export { takenBack } from "./takenBack.ts";
 import { countyOf } from "./counties";
 
 /* The agent's contract and the patches it makes to a workspace. No sample data here: this runs in the browser and,
@@ -26,6 +27,8 @@ export type Step = {
   ok?: boolean;     // false when the tool refused or failed
   diff?: Diff;      // what changed in the workspace
   items?: { ok: boolean; text: Bi; why?: Bi }[];   // the reviewer's verdict, item by item (kind check)
+  /** the page she has open in her own browser (src/webTools.ts use_browser): its live view, and that it waits on the person */
+  web?: { session: string; host: string; watch?: string; ask?: boolean };
 };
 /** What one moment changed in the workspace, as a replay shows it. Values are shortened and secrets masked. */
 export type Diff = {
@@ -201,6 +204,8 @@ export function normalizeState(name: string, s: Partial<Workspace>): Workspace {
     // rounds and trade lanes vanished on the next load, and "Learn with other businesses" turned off read as on)
     ...(s.leads ? { leads: s.leads } : {}), ...(s.corrections ? { corrections: s.corrections } : {}), ...(s.trade ? { trade: s.trade } : {}),
     ...(typeof s.shareLearning === "boolean" ? { shareLearning: s.shareLearning } : {}),
+    ...(typeof s.improveOdelia === "boolean" ? { improveOdelia: s.improveOdelia } : {}),
+    ...(s.feedback ? { feedback: s.feedback } : {}),   // what the people here told Odelia to improve (src/feedback.ts)
   };
 }
 /** What's saved: everything but the audit trail (that has its own table) and payment cards (made from the filings). */
@@ -235,6 +240,7 @@ export const confirmChange = (a: Approval): P => w => (a.change ? audit("you", B
  *  business fact or a new name that was asked for from outside the app. */
 export const applyChange = (c: Change): P => w => {
   if (c.op === "set_fact") {
+    if (c.store) return w;   // one store's phone or hours: src/storeContact.ts confirmFact puts it there
     // matched by its label again now, in case the fact was added or renamed while the card waited
     const had = w.facts.find(f => f.label.en.toLowerCase() === c.label.en.toLowerCase() || f.label.zh === c.label.zh);
     if (had?.locked) return w;   // a locked rule ("needs your approval") never changes this way
@@ -248,7 +254,7 @@ export const applyChange = (c: Change): P => w => {
     // a move outside the US names its country in place of a state (2026-12-04)
     const abroad = !!c.country;
     const nyc = !abroad && c.state.toUpperCase() === "NY" && /^(new york|nyc|manhattan|brooklyn|queens|bronx|the bronx|staten island|flushing|astoria|long island city)$/i.test(c.city);
-    const address = [c.address, c.city, abroad ? c.country!.en : c.state.toUpperCase()].filter(Boolean).join(", ");
+    const address = [c.address, c.city, abroad ? c.country!.en : `${c.state.toUpperCase()}${c.zip ? ` ${c.zip}` : ""}`].filter(Boolean).join(", ");
     const name = c.name ?? (c.address ? `${c.city}, ${c.address.split(",")[0].replace(/^\d+\s+/, "")}` : c.city);
     const stores = (w.stores ?? []).map(x => (x.id === c.store ? { ...x, name: same(name), address, plannedOpen: c.planned_open ?? x.plannedOpen, rules: nyc ? ["nyc_grades", "nyc_fww"] as Store["rules"] : [] } : x));
     const added = w.locations.some(l => l.name.en.toLowerCase() === c.city.toLowerCase()) ? w.locations : [...w.locations, { id: c.city.toLowerCase().replace(/[^a-z0-9]+/g, "-"), name: same(c.city), county: abroad ? c.country! : countyOf(c.city, c.state), state: "active" as const }];
@@ -281,6 +287,8 @@ export const applyChange = (c: Change): P => w => {
   // a status link and sharing with headquarters are made by the app on an owner's approval (the database lets only an
   // owner share), never in the workspace itself
   if (c.op === "share_status" || c.op === "share_hq") return w;
+  // an ask to a connected Odelia is sent by the app on approval (src/App.tsx), never in the workspace itself
+  if (c.op === "odelia_ask") return w;
   // removed with the owner's confirmation: it doesn't apply, so it's remembered and never suggested again
   const gone = w.apps.find(a => a.id === c.app);
   const store = (w.stores ?? []).find(x => (x.apps ?? []).includes(c.app))?.id;

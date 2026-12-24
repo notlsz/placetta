@@ -87,7 +87,7 @@ export type CloudCtx = {
   /** Stop a filing that's on its way, before anything reaches the agency; it comes back to you to approve again. */
   stopFiling(filingId: string): Promise<unknown>;
   /** Ask for Odelia's browser while she files; she hands it over at her next step (Hand back is resumeFiling). */
-  takeControl(filingId: string): Promise<void>;
+  takeControl(filingId: string, at?: [number, number]): Promise<void>;
   /** Undo a filing during its undo window (it's held, nothing has left); it comes back to you to approve again. */
   undoFiling(filingId: string): Promise<unknown>;
   /** End a filing's undo window early: it goes now. */
@@ -121,6 +121,8 @@ export type Ctx = {
   voiceOn: boolean;
   setVoiceOn(v: boolean): void;
   stop(): void;
+  /** Stops the chat's run as Stop does, and gives what Odelia says of where it stands; null when nothing runs (src/voiceStop.ts). */
+  stopSaid(): Bi | null;
   applyKey(key: string, model: string, remember: boolean): void;
   dropKey(): void;
   uploading: { app: string; item: string } | null;

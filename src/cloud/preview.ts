@@ -12,6 +12,7 @@ import { cleanName } from "../upload";
 import { UPDATED } from "../legal.ts";
 import { moreRest, moreRpc, type PreviewKit } from "./previewMore";
 import { trustRpc } from "./previewTrust";
+import { networkRpc } from "./previewNetwork";
 import { chargedOnApproval, licenseQuoteLine, licenseTierOf, SIMPLE, tierUsd } from "../pricing";
 import { masked } from "../fieldMask";
 
@@ -329,6 +330,7 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
       return json(t("filings").map((f): Row => ({ ...f, business: t("workspaces").find(w => w.id === f.workspace_id)?.name ?? "", approver_email: userOf(String(f.approved_by))?.email ?? null, assignee_email: f.assigned_to ? userOf(String(f.assigned_to))?.email ?? null : null }))
         .sort((a, b) => ((order.indexOf(String(a.status)) + 5) % 9) - ((order.indexOf(String(b.status)) + 5) % 9)));
     }
+    case "team_waiting": return json(staffEmail(c.sub) ? (db.tables.team_tasks ?? []).filter(x => !x.done_at).length : 0);
     case "team_tasks_open": {
       if (!isStaff(c)) return pgErr("Placetta team only.");
       // Two clearly labeled examples the first time, so the team's section shows in the preview.
@@ -405,7 +407,7 @@ async function rpc(fn: string, body: Record<string, unknown>, c: { sub: string; 
         .map(r => ({ id: r.id, created_at: r.created_at, actor: r.actor, actor_email: r.actor_id ? userOf(String(r.actor_id))?.email ?? null : null,
           action_en: bi(r.action, "en") ?? "", action_zh: bi(r.action, "zh"), object_en: bi(r.object, "en"), object_zh: bi(r.object, "zh"), detail_en: bi(r.detail, "en"), detail_zh: bi(r.detail, "zh") })));
     }
-    default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
+    default: return (await moreRpc(fn, body, c, kit())) ?? (await trustRpc(fn, body, c, kit())) ?? (await networkRpc(fn, body, c, kit())) ?? pgErr(`Not in the preview: ${fn}`, "PGRST202", 404);
   }
 }
 
@@ -648,6 +650,9 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         save();
         return view();
       }
+      // a reply with files from Odelia's address (file/reply.ts): the preview's filings went in under no agent
+      // authorization and no agency wrote about them, so the card stays for the mailbox, as the server says
+      if (body.action === "reply") return fnErr("forbidden", "This filing didn't go in under your agent authorization, so Odelia can't send for you.", 403);
       // the undo window (the file function's undo): only while it's held, then it's the Stop button's
       if (body.action === "undo") {
         if (f.agent_state !== "held" || f.submit_clicked_at) return fnErr("too_late", "The time to undo is over: it's on its way. Use Stop until it reaches the agency.", 409);
@@ -662,7 +667,7 @@ async function functions(name: string, req: Request, c: { sub: string; aal: stri
         const steps = (f.preview_steps ?? []) as Step[], base = Date.now();
         f.preview_rest = steps.filter(x => x.at > now()).map(x => ({ ...x, wait: Date.parse(x.at) - base }));
         f.agent_log = [...steps.filter(x => x.at <= now()),
-          { at: now(), en: "You asked for the browser. Odelia hands it to you at her next step.", zh: "您要求接管浏览器，Odelia 会在下一步交给您。", kind: "take_control" },
+          { at: now(), en: "You took control of the browser. Odelia stops where she is.", zh: "您已接管浏览器，Odelia 停在当前位置。", kind: "take_control" },
           { at: now(), en: "You have control of Odelia's browser. Do what you need on the agency's page, then tap Hand back: she carries on from the page as you leave it.", zh: "您已接管 Odelia 的浏览器。在机构页面上完成您要做的事，然后点“交还”：她会从您停下的页面继续。", kind: "need_person", ref: "control" }];
         f.preview_steps = []; f.agent_state = "needs_you";
         save(); return view();

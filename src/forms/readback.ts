@@ -1,4 +1,6 @@
-import { layout } from "./boxes";
+import { pdfLib } from "./pdfZip";
+import { breath } from "../breath";
+import { indexed, layout } from "./boxes";
 import { CODE_ROOM, placedLines, type Filled, type Wrote } from "./fill";
 import { MAPS } from "./maps";
 import { formById } from "./registry";
@@ -27,7 +29,7 @@ const DASHED_SSN = /\b\d{3}-\d{2}-\d{4}\b/;
 /** The strings drawn on each page (pdf-lib writes them as <hex> Tj, other writers as (text) Tj). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function drawnText(doc: any, pages: Set<number>): Promise<Map<number, string[]>> {
-  const { PDFArray, PDFRawStream, decodePDFRawStream } = await import("pdf-lib");
+  const { PDFArray, PDFRawStream, decodePDFRawStream } = await pdfLib();
   const out = new Map<number, string[]>();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   doc.getPages().forEach((page: any, i: number) => {
@@ -56,9 +58,11 @@ async function drawnText(doc: any, pages: Set<number>): Promise<Map<number, stri
 
 /** Reads a filled copy back and checks every line against the answers it was filled from. */
 export async function readBack(formId: string, f: Filled): Promise<ReadBack> {
-  const { PDFDocument, PDFName, StandardFonts } = await import("pdf-lib");
+  const { PDFDocument, PDFName, StandardFonts } = await pdfLib();
+  await breath();
   const doc = await PDFDocument.load(f.pdf, { ignoreEncryption: true });
-  const form = doc.getForm();
+  await breath();
+  const form = indexed(doc.getForm());
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const issues: ReadIssue[] = [];
   const add = (x: ReadIssue) => { if (!issues.some(y => y.id === x.id && y.kind === x.kind)) issues.push(x); };

@@ -30,6 +30,7 @@
    Exits 1 when anything is found. */
 
 import { spawn, spawnSync } from "node:child_process";
+import { besideApp } from "./beside-app.mjs";
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -64,7 +65,10 @@ if (flag("serve-sample") && !SAMPLE) {
   // what production serves beside the app (vite.config.ts serves the same in dev): the fonts, hant.js and its
   // dictionary, and locale.js and its catalog (2026-12-09: the 35 languages load /locale.js on every page, and the nightly
   // walk counted its 404 on every Chinese flow)
-  for (const f of ["fonts", "hant.js", "vendor", "locale.js", "i18n"]) if (existsSync(join(ROOT, "site", f))) symlinkSync(join(ROOT, "site", f), join(dir, f));
+  // 2026-12-22: and /track.js, which index.html had loaded for a day while this list, kept by hand, did not hold it:
+  // the list is now read from the page (scripts/beside-app.mjs)
+  // 2026-12-23: and /snow.js, which Home adds at run time in season (src/Snow.tsx): the list reads the app's code too
+  for (const f of besideApp(ROOT)) symlinkSync(join(ROOT, "site", f), join(dir, f));
   const port = await new Promise(ok => { const s = createServer(); s.listen(0, () => { const p = s.address().port; s.close(() => ok(p)); }); });
   const server = spawn("python3", ["-m", "http.server", String(port), "--bind", "127.0.0.1", "--directory", dir], { stdio: "ignore" });
   process.on("exit", () => { server.kill(); rmSync(dir, { recursive: true, force: true }); });
@@ -299,6 +303,11 @@ async function contextFor(combo, { tour = false, storage } = {}) {
   await ctx.addInitScript(({ lang, tour }) => {
     try { localStorage.setItem("placetta-lang", lang); localStorage.setItem("placetta-agent-lang", lang); if (!tour) localStorage.setItem("placetta-tour-1", "1"); } catch { /* blocked */ }
   }, { lang: combo.lang, tour });
+  // the longest the page went without answering, kept for a flow that stops: "Timeout 12000ms exceeded" names no cause,
+  // and on 2026-12-24 the cause was a picture that froze Stores four seconds at a time (docs/LESSONS.md)
+  await ctx.addInitScript(() => {
+    try { new PerformanceObserver(l => { for (const e of l.getEntries()) if (e.duration > (window.__qaFroze?.[0] ?? 0)) window.__qaFroze = [Math.round(e.duration), location.pathname]; }).observe({ entryTypes: ["longtask"] }); } catch { /* no observer here */ }
+  });
   const appBase = combo.build === "site" ? null : combo.base;
   if (appBase) await ctx.route(u => u.href.startsWith(appBase), async route => {
     if (route.request().resourceType() !== "document") return route.continue();
@@ -712,26 +721,42 @@ flow("take-control", ["sample"], async w => {
   await take.waitFor({ timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(1500);
   if (!(await w.tap(take, { what: "Take control on the filing card" }))) return;
-  await p.waitForTimeout(300);
-  await w.look("Odelia's browser: she finishes her step");
-  await w.expect(await p.locator(".obr.m-asked").count(), "Take control didn't open Odelia's browser asking for the page");
-  await p.waitForTimeout(1400);
+  await p.waitForTimeout(700);
   await w.look("Odelia's browser: you have control");
   if (!(await w.expect(await p.locator(".obr.m-mine").count(), "the page never became the person's"))) return;
   const field = p.locator(".obr-in input").first();
   await field.fill("Register for a New Employer Account Number");
   await w.expect(!(await field.getAttribute("readonly")), "the page's fields can't be typed in while it's the person's");
-  await w.tap(p.locator(".obr-bar").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
+  await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back" });
   await p.waitForTimeout(900);
   await w.look("Odelia's browser: she carries on");
   await w.expect(await p.locator(".obr.m-watch").count(), "after Hand back she isn't shown working again");
+  // a press on a box while she works takes the page and lands: the caret is in that box (Dec 23)
+  const box = p.locator(".obr-in input").nth(1), at = await box.boundingBox();
+  if (at) {
+    await p.mouse.click(at.x + 30, at.y + at.height / 2);
+    await p.waitForSelector(".obr.m-mine", { timeout: 1500 }).catch(() => {});
+    await w.expect(await p.locator(".obr.m-mine").count(), "a press on the page while she works didn't take it");
+    await w.expect(await p.evaluate(() => document.activeElement?.matches(".obr-in input")), "the press that took the page didn't land in the box");
+    await w.tap(p.locator(".obr-who").getByRole("button", { name: "Hand back" }), { what: "Hand back again" });
+    await p.waitForTimeout(700);
+  }
+  // Escape while she works takes control and leaves the window open (since 2026-12-22, as in Muse); once the page is
+  // the person's, Escape closes it
   await p.keyboard.press("Escape"); await p.waitForTimeout(300);
-  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser");
+  await w.expect(await p.locator(".obr.m-asked, .obr.m-mine").count(), "Escape while she works didn't take control");
+  await p.waitForTimeout(1500);
+  if (!(await w.expect(await p.locator(".obr.m-mine").count(), "after Escape the page never became the person's"))) return;
+  await p.keyboard.press("Escape"); await p.waitForTimeout(300);
+  await w.expect(!(await p.locator(".obr").count()), "Escape didn't close Odelia's browser once the page was the person's");
   // Escape closes the top window only: a replay over a licence's drawer closes, the drawer stays (the sample's EIN was
   // filed online before the walk starts, so its drawer has the steps to replay)
   await w.go("permits");
   if (!(await w.tap(p.locator("main").getByText("Employer Identification Number", { exact: true }).first(), { what: "the EIN's drawer" }))) return;
-  await w.tap(p.getByRole("tab", { name: "Progress" }).first(), { optional: true, what: "Progress" });
+  // the drawer's own Progress tab, by its whole name, and a step that must be there (2026-12-22: "Progress" as part of a
+  // name also matched the Licenses page's "In progress" key under the drawer, which came first on a wide screen; the tap
+  // was optional, so it failed without a word and the drawer stayed on Checklist, four nights)
+  if (!(await w.tap(p.locator(".sheet").getByRole("tab", { name: /^Progress(\s*\d.*)?$/ }).first(), { what: "the drawer's Progress tab" }))) return;
   const thumb = p.locator(".sheet .fl-thumb").first();
   if (await w.expect(await thumb.count(), "the filed licence's drawer shows no step to replay")) {
     await thumb.click(); await p.waitForTimeout(400);
@@ -1188,19 +1213,53 @@ flow("odelia-memory-person-undo", ["sample", "preview"], async w => {
 
 flow("odelia-work", ["sample", "preview"], async w => {
   const p = w.p;
+  // Odelia's Tasks (src/TasksPanel.tsx, Dec 15): All, Suggested, Scheduled; a row opens to its plan or its conversation
   await w.go("odelia/work");
-  await w.look("work");
+  await w.look("tasks");
+  await w.expect(await p.locator(".tasks .tk-add input").count(), "no line to hand Odelia a task on Tasks");
+  for (const g of [w.L("Important", "重要"), w.L("Can wait", "可以等")]) await w.expect(await p.locator(".tk-gh").filter({ hasText: new RegExp("^" + g) }).count(), `no "${g}" group on Tasks`);
   if (w.combo.build === "sample") {
-    await w.expect(await p.getByText(new RegExp(w.L("Across your stores", "跨门店的工作"))).count(), "no chief-of-staff row (Across your stores) on Work");
-    await w.expect(await p.getByText(new RegExp(w.L("This store's bot", "这家店的助手"))).count(), "no store group with its bot on Work");
+    await w.expect(await p.locator(".tk-g-important .tk-row .tk-act").count(), "nothing under Important has its button");
+    await w.expect(await p.getByText(new RegExp(w.L("Nothing for you to do", "您无需处理"))).count(), "no row under Can wait says there is nothing for the owner to do");
   }
-  for (const t of await p.locator("main .job-more[aria-expanded=false], main .hz-tog, main .sec-h.tog").all()) { await t.click().catch(() => {}); await p.waitForTimeout(200); }
-  await w.look("work opened up");
-  if (await w.tap(p.locator("main .lnk.watch").first(), { optional: true })) await replay(w);
-  for (const name of [w.L("Run now", "立即运行"), w.L("Pause", "暂停"), w.L("Use a sample file", "使用示例文件"), w.L("Review and approve", "审核并批准"), w.L("Stop this job", "停止这项工作"), w.L("Stop it at every store", "在所有门店停止")]) {
+  const resolved = p.locator(".tk-g-resolved .tk-gh button");
+  if (await resolved.count() && (await resolved.getAttribute("aria-expanded")) === "false") await w.tap(resolved, { optional: true });
+  // each kind of row opens in place: what needs you, what is moving (a job split across stores shows each store's bot), a past conversation
+  for (const sel of [".tk-g-important .tk-main", ".tk-g-wait button.tk-main", ".tk-g-resolved .tk-chat .tk-main", ".tk-g-resolved .tk-job .tk-main"]) {
+    if (await w.tap(p.locator("main " + sel).first(), { optional: true, wait: 300 })) {
+      for (const t of await p.locator("main .tasks .job-more[aria-expanded=false], main .tasks .hz-tog").all()) { await t.click().catch(() => {}); await p.waitForTimeout(200); }
+      await w.look(`tasks: ${sel} opened`);
+    }
+  }
+  if (w.combo.build === "sample") {
     await w.go("odelia/work");
-    for (const t of await p.locator("main .job-more[aria-expanded=false], main .hz-tog, main .sec-h.tog").all()) await t.click().catch(() => {});
-    if (await w.tap(new RegExp("^" + name), { optional: true, wait: 600 })) { await w.look(`work: ${name}`); await w.close(); await w.idle(); await w.look(`work: ${name} done`); }
+    await w.tap(p.locator("main .tk-g-wait button.tk-main").first(), { optional: true, wait: 300 });
+    await w.expect(await p.getByText(new RegExp(w.L("coordinating", "统筹"))).count(), "a job split across stores doesn't open to each store's bot");
+  }
+  if (await w.tap(p.locator("main .tasks .lnk.watch").first(), { optional: true })) await replay(w);
+  for (const name of [w.L("Use a sample file", "使用示例文件"), w.L("Review and approve", "审核并批准"), w.L("Stop this job", "停止这项工作"), w.L("Stop it at every store", "在所有门店停止")]) {
+    await w.go("odelia/work");
+    for (const sel of [".tk-g-important .tk-main", ".tk-g-wait button.tk-main"]) { await w.tap(p.locator("main " + sel).first(), { optional: true, wait: 200 }); for (const t of await p.locator("main .tasks .job-more[aria-expanded=false]").all()) await t.click().catch(() => {}); if (await p.getByText(new RegExp("^" + name)).count()) break; }
+    if (await w.tap(new RegExp("^" + name), { optional: true, wait: 600 })) { await w.look(`tasks: ${name}`); await w.close(); await w.idle(); await w.look(`tasks: ${name} done`); }
+  }
+  // Suggested: her offers, each with Start; Scheduled: every routine, and what one does each time
+  await w.go("odelia/work");
+  if (await w.tap(p.locator("main .tk-views button").nth(1), { optional: true, wait: 300 })) { await w.look("tasks: suggested"); await w.tap(p.locator("main .tk-idea .tk-main").first(), { optional: true, wait: 200 }); await w.look("tasks: a suggestion opened"); }
+  if (await w.tap(p.locator("main .tk-views button").nth(2), { optional: true, wait: 300 })) {
+    await w.look("tasks: scheduled");
+    for (const name of [w.L("Run now", "立即运行"), w.L("Pause", "暂停"), w.L("Resume", "恢复"), w.L("Remove", "删除")]) {
+      if (!(await p.locator("main .tk-routine.on").count())) await w.tap(p.locator("main .tk-routine .tk-main").first(), { optional: true, wait: 200 });
+      if (await w.tap(p.locator("main .tk-acts").getByRole("button", { name, exact: true }).first(), { optional: true, wait: 500 })) { await w.look(`tasks: ${name}`); await w.close(); await w.idle(); }
+    }
+    // Remove asks first; this walk keeps it
+    await w.tap(p.locator("main .tk-acts").getByRole("button", { name: w.L("Keep it", "保留"), exact: true }).first(), { optional: true, wait: 200 });
+  }
+  // search reads tasks and past conversations
+  await w.go("odelia/work");
+  if (await w.tap(p.locator("main .tk-tools > button.tk-ic").first(), { optional: true, wait: 200 })) {
+    await p.locator("main .tk-add.find input").fill(w.L("plan", "图纸")).catch(() => {}); await p.waitForTimeout(300);
+    await w.look("tasks: searched");
+    await p.keyboard.press("Escape");
   }
 });
 
@@ -1270,12 +1329,17 @@ flow("settings", ["sample", "preview"], async w => {
     const mid = async i => { const r = await tabs.nth(i).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
     const opened = () => p.evaluate(() => [...document.querySelectorAll(".page.settings .set-tab")].findIndex(a => a.getAttribute("aria-current") === "page"));
     await p.evaluate(() => { window.__seen = []; window.addEventListener("placetta:settings-at", e => window.__seen.push(e.detail)); });
+    // The row opens 70 ms and a frame after the pointer stops, on the page's own clock: measured with three busy
+    // loops beside the browser on two CPUs, 110 to 250 ms after the last move reached the page. A fixed 220 ms read
+    // "opened 0 categories" now and then on such a machine while the right row opened a moment later
+    // (2026-12-23). So wait for the row itself, up to 1.5 s, then the same 220 ms for anything else that would open.
+    const settle = async want => { for (const t0 = Date.now(); Date.now() - t0 < 1500 && (await opened()) !== want;) await p.waitForTimeout(40); await p.waitForTimeout(220); };
     const [x1, y1] = await mid(1);
-    await p.mouse.move(x1, y1, { steps: 4 }); await p.waitForTimeout(220);
+    await p.mouse.move(x1, y1, { steps: 4 }); await settle(1);
     await w.expect((await opened()) === 1, "resting the pointer on a Settings category didn't open it");
     const last = (await tabs.count()) - 1, [x2, y2] = await mid(last);
     await p.evaluate(() => { window.__seen = []; });
-    await p.mouse.move(x2, y2, { steps: 20 }); await p.waitForTimeout(220);
+    await p.mouse.move(x2, y2, { steps: 20 }); await settle(last);
     const seen = await p.evaluate(() => window.__seen);
     await w.expect((await opened()) === last && seen.length === 1, `a sweep down Settings opened ${seen.length} categories on the way (${seen.join(", ")}), where only the last should open`);
     await w.look("settings opened by hover");
@@ -1717,11 +1781,11 @@ async function worker() {
     if (i >= work.length) return;
     const { c, f } = work[i];
     const t0 = Date.now();
-    let ctx;
+    let ctx, at = null;
     try {
       const storage = c.build === "preview" && !f.name.startsWith("signup") && f.name !== "staff-ops" ? await previewAccount(c) : undefined;
       ctx = await contextFor(c, { tour: !!f.tour, storage });
-      const page = await ctx.newPage();
+      const page = at = await ctx.newPage();
       page.setDefaultTimeout(12000);
       page.setDefaultNavigationTimeout(30000);
       // the website's page carries its videos and images: it's ready to use well before all of them load
@@ -1746,8 +1810,11 @@ async function worker() {
       }
       await f.run(w);
     } catch (e) {
-      findings.push({ key: `${f.name}|${tag(c)}|crash`, flow: f.name, step: "-", build: c.build, lang: c.lang, widths: [c.width], kind: "step", detail: `the flow stopped: ${(e.message || String(e)).split("\n")[0]}` });
-      console.log(`  FIND ${tag(c)} ${f.name} stopped: ${(e.message || String(e)).split("\n")[0]}`);
+      // a page that stopped answering says so: the longest its main thread was held, when that was a second or more
+      const froze = at ? await Promise.race([at.evaluate(() => window.__qaFroze ?? null).catch(() => null), new Promise(r => setTimeout(() => r("held"), 6000))]) : null;
+      const why = froze === "held" ? "; the page isn't answering at all" : froze && froze[0] >= 1000 ? `; the page didn't answer for ${(froze[0] / 1000).toFixed(1)} s on ${froze[1]}` : "";
+      findings.push({ key: `${f.name}|${tag(c)}|crash`, flow: f.name, step: "-", build: c.build, lang: c.lang, widths: [c.width], kind: "step", detail: `the flow stopped: ${(e.message || String(e)).split("\n")[0]}${why}` });
+      console.log(`  FIND ${tag(c)} ${f.name} stopped: ${(e.message || String(e)).split("\n")[0]}${why}`);
     } finally {
       await ctx?.close().catch(() => {});
     }

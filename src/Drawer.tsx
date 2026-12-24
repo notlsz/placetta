@@ -5,8 +5,10 @@ import { canFill, onlineOnly, ONLINE_ONLY } from "./forms/canFill";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { signSpotOf } from "./forms/fill";
 import { signRule } from "./forms/esign";
+import { billLaterNote } from "./forms/billLater";
 import { adoptedPng } from "./adoptedSignature";
-import { routeOf } from "./approvalRoute";
+import { routeOf, takesSaid } from "./approvalRoute";
+import { byHand } from "./whiteGlove.ts";
 import { whoFiles, WHO_SAYS } from "./firstRun.ts";
 
 /** The form goes as Placetta's own copy of the PDF, which carries the signature: by email, fax or certified mail. */
@@ -54,6 +56,8 @@ function FieldEdit({ f, value, onValue, onEnter, label, options }: { f: Field; v
 import { AllowRule } from "./AllowRule";
 import { FilledStatus, OnlineAnswers } from "./FilledForm";
 import { fileable } from "./forms/versions";
+import { awayLines } from "./connectorFacts";
+import { lineAnswer } from "./storeContact";
 import { ExpeditePick, StepTime } from "./ExpeditePick";
 import { choices, expediteStep } from "./expedite";
 import { Corrections } from "./PlanCorrections";
@@ -261,7 +265,7 @@ function Progress({ a }: { a: Application }) {
       act: pay ? { l: zh ? "去付款" : "Pay the agency", go: () => openApproval(pay.id) } : undefined },
     { k: "agency", s: st === "approved" ? "done" : st === "review" ? "now" : "next",
       t: zh ? "机构审核" : "The agency reviews it",
-      d: f?.submitted_at ? [zh ? `${day(f.submitted_at)} 提交` : `Submitted ${day(f.submitted_at)}`, f.confirmation_number ? (zh ? `确认号 ${f.confirmation_number}` : `confirmation ${f.confirmation_number}`) : "", tbc ? "" : zh ? `通常需要：${b(a.est).replace(/^通常(需要)?[：:]?/, "")}` : /^usually/i.test(b(a.est)) ? b(a.est).replace(/^U/, "u") : `usually takes ${b(a.est)}`].filter(Boolean).join(zh ? "，" : ", ") : tbc ? undefined : (zh ? `通常需要：${b(a.est).replace(/^通常(需要)?[：:]?/, "")}` : /^usually/i.test(b(a.est)) ? b(a.est) : `Usually takes ${b(a.est)}`) },
+      d: f?.submitted_at ? [zh ? `${day(f.submitted_at)} 提交` : `Submitted ${day(f.submitted_at)}`, f.confirmation_number ? (zh ? `确认号 ${f.confirmation_number}` : `confirmation ${f.confirmation_number}`) : "", tbc ? "" : b(takesSaid(a.est)).replace(/^Usually/, "usually").replace(/[.。]$/, "")].filter(Boolean).join(zh ? "，" : ", ") : tbc ? undefined : b(takesSaid(a.est)) },
     { k: "done", s: st === "approved" ? "done" : "next", t: zh ? "批准并发证" : "Approved and issued",
       d: st === "approved" ? [f?.decided_at ? day(f.decided_at) : "", a.renews ? b(a.renews) : ""].filter(Boolean).join(zh ? "。" : ". ") : a.renews ? (zh ? `续期：${b(a.renews)}` : `Renewal: ${b(a.renews)}`) : undefined },
   ];
@@ -282,9 +286,10 @@ function Progress({ a }: { a: Application }) {
       {f && f.status !== "requested" && <StatusTimeline a={a} filing={f} />}
       {f?.agent_state === "needs_you" && <FinishStep f={f} />}
       {f && cloud?.owner && f.channel === "team" && f.status === "submitted" && !f.confirmation_number && <AddConfirmation f={f} />}
-      {f && cloud?.owner && f.channel === "team" && (f.agent_state === "handoff" || f.agent_state === "needs_you") && !!f.portal_url && !f.submit_clicked_at && ["requested", "in_progress"].includes(f.status) && <TeachStep f={f} />}
+      {f && cloud?.owner && f.channel === "team" && f.agent_state === "needs_you" && !!f.portal_url && !f.submit_clicked_at && ["requested", "in_progress"].includes(f.status) && <TeachStep f={f} />}
       <FilingLive app={a.id} embedded />
-      <AskSpecialist app={a} />
+      {/* a specialist who has the filing already reviews it as they file it */}
+      {!(f && byHand(f) && !["accepted", "rejected"].includes(f.status)) && <AskSpecialist app={a} />}
       {f?.note && f.status !== "needs_info" && <p className="note">{zh ? "团队备注：" : "From the team: "}{f.note}</p>}
     </div>
   );
@@ -365,6 +370,27 @@ function AddrRule({ form, field, value }: { form: string; field: string; value: 
   );
 }
 
+/** A line that names another place than the application's store (docs/AUTONOMY.md item 87), settled where the owner reads
+ *  it: Use the store's address, or Keep. A filed one is only said to need an amendment. */
+function AwayRow({ a, field }: { a: Application; field: string }) {
+  const { b, ws, editWs, busy } = useApp();
+  const l = awayLines(ws, a.id).find(x => x.field === field);
+  if (!l) return null;
+  const answer = (choice: "use" | "keep") => {
+    const r = lineAnswer(ws, a.id, field, choice);
+    if (r.ok) editWs(() => r.ws);   // the line itself changes, or the row goes: nothing more to say
+  };
+  return (
+    <div className="fl-away">
+      <p>{l.as ? b(B(`From the store's record: ${l.as}.`, `门店资料：${l.as}。`)) : b(B(`The store's address is ${l.store.address}.`, `门店地址是 ${l.store.address}。`))}{l.at === "filed" ? " " + b(B("This was filed with another one. If the store's is right, it needs an amendment.", "提交时用的是另一个地址。如门店地址正确，需要办理变更。")) : ""}</p>
+      <div>
+        {l.at !== "filed" && (l.whole || l.as) && <button type="button" className="pill quiet sm fl-use" disabled={busy} onClick={() => answer("use")}>{l.whole ? b(B("Use the store's address", "改用门店地址")) : b(B("Use the store's record", "改用门店资料"))}</button>}
+        <button type="button" className="pill quiet sm fl-keep" disabled={busy} aria-label={b(B(`Keep ${l.says}`, `保留 ${l.says}`))} onClick={() => answer("keep")}>{b(B("Keep", "保留"))}</button>
+      </div>
+    </div>
+  );
+}
+
 function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boolean; version?: number }) {
   const { b, t, lang, say, editFields, downloadApp, cloud } = useApp();
   const [making, setMaking] = useState(false);
@@ -423,6 +449,7 @@ function FormPreview({ a, startEdit, version }: { a: Application; startEdit: boo
                   : <span>{f.value || t("empty")}</span>}
                 {f.from && !edit && <small>{b(f.from)}</small>}
                 {f.quote && !edit && <q className="cite">{f.quote}</q>}
+                {!edit && <AwayRow a={a} field={f.id} />}
                 {a.official && <AddrRule form={a.official} field={f.id} value={edit ? vals[f.id] ?? "" : f.value} />}
               </dd>
             </div>
@@ -642,6 +669,7 @@ export function ApproveModal({ id, onClose }: { id: string; onClose: () => void 
               <div className="tot"><dt>{t("total")}</dt><dd>{feeText(app, t)}</dd></div>
             </dl>
             {fee > 0 && <p className="note">{cloud ? t("paidDirect") : t("paidAfter")}</p>}
+            {!fee && (() => { const later = billLaterNote(app.official, daysFromNow(0)); return later && <p className="note">{b(later)}</p>; })()}
           </section>
         )}
       </div>

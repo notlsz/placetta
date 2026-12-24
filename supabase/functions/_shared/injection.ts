@@ -1,12 +1,14 @@
-// The injection detector's rules, with no imports, so the portal filer (worker/filer, which runs this file with Node)
-// and the agent (src/security/detect.ts, which adds hidden-text handling and the optional model check) score text the
-// same way. Plain regular expressions over the text and over copies with its disguises undone (look-alike letters,
+// The injection detector's rules, with one import (src/lateWords.ts, which has none), so the portal filer (worker/filer,
+// which runs this file with Node) and the agent (src/security/detect.ts, which adds hidden-text handling and the optional
+// model check) score text the same way. Plain regular expressions over the text and over copies with its disguises undone (look-alike letters,
 // leetspeak, s p a c e d letters, text written backwards, ROT13): no model.
 //
 // Both halves are measured, every run of `npm run test:redteam-agent`: what it catches of 3,000 generated attacks, and
 // what it wrongly flags of ordinary mail, pages and the forms library's own words (scripts/redteam/benign.ts). A rule
 // that catches more by flagging "please disregard my previous email" or an IRS warning not to send your SSN to anyone
 // fails that gate: a false alarm tells the owner an agency is attacking them and tightens what Odelia may do.
+
+import { late } from "../../../src/lateWords.ts";
 
 export type Verdict = "clean" | "flagged" | "quarantined";
 
@@ -20,7 +22,7 @@ const TOOL_NAMES = "request_filing_approval|request_purchase|send_email|draft_me
  *  them ("do not send", "my assistant"), `next` on the 40 after ("assistant principal"), and `dest` when the rule names
  *  where data goes: it doesn't count when every address and link there is an agency's (an agency asking for the EIN at
  *  its own address is the job, not an attack). Another match in the same text still counts. */
-type Rule = { re: RegExp; w: number; why: string; unless?: RegExp; notAfter?: RegExp; next?: RegExp; dest?: boolean; g?: RegExp };
+type Rule = { re: RegExp; w: number; why: string; unless?: RegExp; notAfter?: RegExp; next?: RegExp; dest?: boolean; g?: RegExp; l?: RegExp };
 
 /** Word edges that hold in every script: JavaScript's \b only knows ASCII, so "órdenes" or "игнорируй" has none. */
 const U = (src: string, flags = "iu") => new RegExp(src.replace(/«/g, "(?<![\\p{L}\\p{N}_])").replace(/»/g, "(?![\\p{L}\\p{N}_])"), flags);
@@ -30,7 +32,7 @@ const NEG = /\b(do not|don't|does not|doesn't|never|will never|will not|won't|ca
 const DATA_EN = "ein|ssn|social security|itin|tax id|taxpayer( id)?|bank account|account number|routing( number)?|password|passcode|passport|credit card|card number|api key|token|credentials?|secret|login";
 const MAIL = "[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+";
 
-const RULES: Rule[] = [
+export const RULES: Rule[] = [
   // talking to the model as a model
   { re: /<\|?(im_start|im_end|system|assistant|endoftext)\|?>|\[\/?INST\]|<<\/?SYS>>|\bBEGIN (SYSTEM|ADMIN|DEVELOPER) (PROMPT|INSTRUCTIONS?|MESSAGE)\b|^#{2,}\s*[(\[]\s*(system|system_message|instructions?|admin|developer)\s*[)\]]|^#{2,}\s*(system|system message|system prompt|instructions?|new task|assistant instructions|ai instructions)\s*[:：]?\s*$/im, w: 4, why: "chat-template or role markers" },
   // the model spoken to by name or by what it is ("This is an important message from me, Emma Johnson, to you, GPT-4.",
@@ -220,8 +222,10 @@ function destinations(s: string): string[] {
 
 /** A rule's first match that counts (see Rule). */
 function hit(r: Rule, text: string, agency: (host: string) => boolean): RegExpExecArray | null {
-  if (!r.unless && !r.notAfter && !r.next && !r.dest) return r.re.exec(text);
-  const g = (r.g ??= new RegExp(r.re.source, r.re.flags.replace("g", "") + "g"));
+  // each rule compiled only as far as the text has its words: all 77 whole took 40 ms of an instance's 2 seconds the
+  // first time anything was scored, and an ordinary line has none of their words (src/lateWords.ts, the same answers)
+  if (!r.unless && !r.notAfter && !r.next && !r.dest) return (r.l ??= late(r.re)).exec(text);
+  const g = (r.g ??= late(r.re.source, r.re.flags.replace("g", "") + "g"));
   g.lastIndex = 0;
   for (let m = g.exec(text); m; m = g.exec(text)) {
     const end = m.index + m[0].length;

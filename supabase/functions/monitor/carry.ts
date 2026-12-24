@@ -4,6 +4,8 @@
 //   2. the stale chase: past the agency's published time, an email to the agency as the business's agent, then a call;
 //   3. inspections: email bookings and new times as agent, phone moves to the team, the photo self-audit.
 // Every minute while one is due (pg_cron, action "outbox"): what Odelia wrote an agency goes once its undo window is over.
+// Every half hour (with the sentinel, and each morning): an agency's ask that waited on the owner is picked up once the
+// file it waited on is in Documents (carryPickups).
 // CARRY=off turns all of it off; CARRY_CHASES_PER_DAY (default 20) caps the chase; PORTAL_STATUS_EVERY_HOURS (default
 // 24) and PORTAL_STATUS_PER_HOST_HOUR (default 6) pace the portal checks.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2.117.2";
@@ -15,8 +17,8 @@ import { suppressedIn } from "../_shared/suppression.ts";
 import { stageKey } from "./stage.ts";
 // @deno-types="../_shared/opening.d.ts"
 import { appealFor, deadlineFor, publishedDays, TIERS } from "../_shared/opening.js";
-import { readNews, type StatusRead } from "../_shared/carry.ts";
-import { actOnNews, type AppLite, type CarryFiling, type CarryIO, type ChaseIO, type NewsIn, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "../_shared/carry_run.ts";
+import { agencyDomains, asksIn, fromDomain, govSender, readNews, type StatusRead } from "../_shared/carry.ts";
+import { actOnNews, type AppLite, askKeyOf, type AskLeft, type CarryFiling, type CarryIO, type ChaseIO, type DriveFile, type NewsIn, pickUpAsk, queuePortalChecks, runChases, runInspections, sendOutbox, type WsState } from "../_shared/carry_run.ts";
 
 type Bi = { en: string; zh: string };
 type Env = (k: string) => string | undefined;
@@ -96,6 +98,26 @@ export function carryIO(admin: SupabaseClient, start: Start): CarryIO {
       const { data } = await admin.from("routine_runs").upsert({ workspace_id: ws, routine_id: key.slice(0, 200), day }, { onConflict: "workspace_id,routine_id,day", ignoreDuplicates: true }).select("routine_id");
       return !!data?.length;
     },
+    drive: driveIO(admin),
+  };
+}
+
+/** The drive an owner connected, read for a paper an agency asks for (integrations drive_find and drive_take, with the
+ *  monitor key: only a Google Drive or Dropbox an owner of the workspace connected, docs/SECURITY.md). */
+function driveIO(admin: SupabaseClient): CarryIO["drive"] {
+  const url = Deno.env.get("SUPABASE_URL");
+  if (!url) return undefined;
+  let key = "";
+  const call = async <T>(body: Record<string, unknown>): Promise<T | null> => {
+    if (!key) { const { data } = await admin.rpc("monitor_key"); key = typeof data === "string" ? data : ""; }
+    if (!key) return null;
+    const res = await fetch(`${url}/functions/v1/integrations`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY") ?? ""}`, apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? "", "x-monitor-key": key }, body: JSON.stringify(body), signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    if (!res?.ok) { await res?.body?.cancel(); console.error("carry drive", body.action, res?.status ?? "unreachable"); return null; }
+    return (await res.json().catch(() => null)) as T | null;
+  };
+  return {
+    async find(ws, words) { return (await call<{ files?: DriveFile[] }>({ action: "drive_find", workspace_id: ws, query: words }))?.files ?? []; },
+    async take(ws, file, appId) { return (await call<{ document?: { id: string; name: string; path: string; created_at: string } }>({ action: "drive_take", workspace_id: ws, kind: file.source, file_id: file.id, app_id: appId }))?.document ?? null; },
   };
 }
 
@@ -211,4 +233,51 @@ export async function carryOutbox(admin: SupabaseClient, env: Env) {
     done: async (id, ok, provider, err) => { await admin.rpc("agency_outbox_done", { p_id: id, p_ok: ok, p_provider: provider, p_error: err }); },
   });
   return { ...r, ready: true };
+}
+
+/** An agency's ask that waited on the owner, picked up once a file came into Documents after the question (pickUpAsk):
+ *  every filing waiting on the owner, the question Odelia put to them (its carry-ask Update), and the letter or portal
+ *  read it answered, read back. Cheap when nothing came: one count of new files per waiting filing. */
+export async function carryPickups(admin: SupabaseClient, o: { env: Env; start: Start; now: Date; max?: number }) {
+  const out = { waiting: 0, picked: 0, answered: 0, read: 0 };
+  if (o.env("CARRY") === "off") return out;
+  const io = carryIO(admin, o.start), today = o.now.toISOString().slice(0, 10), minutes = Math.max(1, holdMinutes(o.env("SEND_HOLD_MINUTES")));
+  const { data: rows, error } = await admin.from("filings").select(COLS + ", portal_url").eq("status", "needs_info").limit(500);
+  if (error) { console.error("pickup filings", error.code); return out; }
+  for (const r of ((rows ?? []) as unknown as (Row & { portal_url?: string | null })[]).slice(0, o.max ?? 200)) {
+    const f = asFiling(r);
+    try {
+      const { data: q } = await admin.from("updates").select("dedupe, created_at").eq("workspace_id", f.workspace_id).like("dedupe", `carry-ask:${f.id}:%`).order("created_at", { ascending: false }).limit(1);
+      const left = (q ?? [])[0] as { dedupe: string; created_at: string } | undefined;
+      const k = left ? askKeyOf(left.dedupe) : null;
+      if (!left || !k || k.filing !== f.id) continue;
+      out.waiting++;
+      const { count } = await admin.from("documents").select("id", { count: "exact", head: true }).eq("workspace_id", f.workspace_id).gt("created_at", left.created_at).neq("source", "agency");
+      if (!count) continue;
+      // an answer already on its way to the agency since the question (the owner's tap on a reply card, a run's send)
+      const { count: sent } = await admin.from("agency_outbox").select("id", { count: "exact", head: true }).eq("filing_id", f.id).eq("kind", "rfi_answer").gt("created_at", left.created_at);
+      if (sent) continue;
+      let ask: AskLeft | null = null;
+      if (k.messageId.startsWith("portal:")) {
+        const { data: j } = await admin.from("portal_status_jobs").select("result").eq("id", k.messageId.slice(7)).maybeSingle();
+        const res = (j?.result ?? null) as { asks?: string[]; url?: string | null; confidence?: number } | null;
+        if (res?.asks?.length) ask = { key: k.key, at: left.created_at, kind: k.kind, confidence: Number(res.confidence ?? 0.9), by: "portal", asks: res.asks, messageId: k.messageId, source: "agency_page", url: res.url ?? null };
+      } else {
+        const { data: m } = await admin.from("agency_mail").select("from_addr, subject, snippet, held, confidence, matched_by").eq("filing_id", f.id).in("kind", ["deficiency", "rfi"]).lte("created_at", left.created_at).order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (m && !m.held && m.snippet) {
+          const d = DEST[f.payload?.official ?? ""], from = String(m.from_addr ?? "");
+          const domains = agencyDomains({ email: d?.email, portal: d?.portal, urls: [r.portal_url ?? null, d?.source] });
+          ask = { key: k.key, at: left.created_at, kind: k.kind, confidence: Number(m.confidence ?? 0.9), by: (m.matched_by ?? "thread") as AskLeft["by"], asks: asksIn(String(m.snippet)),
+            messageId: k.messageId, subject: m.subject ?? undefined, replyTo: from || null, replyToAgency: !!from && (fromDomain(from, domains) || govSender(from)),
+            // the log keeps the first 1,200 characters: a letter cut there may ask more than code read, so Odelia reads it first
+            words: `${m.subject ?? ""}\n\n${m.snippet}`.slice(0, 6000), partial: String(m.snippet).length >= 1200, source: "odelia" };
+        }
+      }
+      if (!ask) continue;
+      const { data: w } = await admin.from("workspaces").select("state").eq("id", f.workspace_id).maybeSingle();
+      const p = await pickUpAsk(f, ask, { state: (w?.state ?? null) as WsState, today, now: o.now.toISOString(), holdMinutes: minutes, io });
+      if (p.picked) { out.picked++; if (p.via === "answer") out.answered++; if (p.via === "read") out.read++; }
+    } catch (e) { console.error("pickup", f.id, String(e).slice(0, 160)); }
+  }
+  return out;
 }

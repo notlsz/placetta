@@ -15,7 +15,25 @@ that day.
 The checks file is what keeps the app's claims current: for each (page, quote) found, the day it was last seen. A plan
 row claims a requirement only while its quote was seen within the last 90 days (src/plan/ask.ts); after that, or when a
 re-read no longer finds it, the row abstains and names who to ask. Run this at least monthly."""
-import datetime, hashlib, html, json, os, re, subprocess, sys, tempfile, time
+import datetime, hashlib, html, json, os, re, subprocess, sys, tempfile, time, urllib.parse
+
+
+def proof_key(read, quote):
+    """cyrb53 of the page and the quote over UTF-16 code units, base 36: src/plan/ask.ts proofKey, the same keys."""
+    M = 0xFFFFFFFF
+    imul = lambda a, b: (a * b) & M
+    b = (read + "\n" + quote).encode("utf-16-le")
+    h1, h2 = 0xdeadbeef, 0x41c6ce57
+    for i in range(0, len(b), 2):
+        c = b[i] | (b[i + 1] << 8)
+        h1 = imul(h1 ^ c, 2654435761); h2 = imul(h2 ^ c, 1597334677)
+    h1 = imul(h1 ^ (h1 >> 16), 2246822507); h1 ^= imul(h2 ^ (h2 >> 13), 3266489909)
+    h2 = imul(h2 ^ (h2 >> 16), 2246822507); h2 ^= imul(h1 ^ (h1 >> 13), 3266489909)
+    n = 4294967296 * (2097151 & h2) + (h1 & M)
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"; out = ""
+    while True:
+        n, r = divmod(n, 36); out = d[r] + out
+        if not n: return out
 
 WEBFETCH = set("""sj-business-tax sj-building-ti sj-fire-systems sj-sign sj-building-final scc-plan-check
 ac-health-permit oak-zoning oak-business-tax ma-dua ma-food-manager ma-allergen ma-tax nyc-cb-notice ny-dos-1336 ny-dos-pub
@@ -23,6 +41,25 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # 217 countries (src/visas/world.ts, 2026-12-21): refuse curl from here; each sentence read word for word with WebFetch
+    "https://eservices.mhaiss.gov.na/visaonarrival": "2026-12-21",
+    "https://france-visas.gouv.fr/en/web/france-visas/ghana": "2026-12-21",
+    "https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/": "2026-12-21",
+    "https://visa.visitsaudi.com/": "2026-12-21",
+    "https://www.gov.bw/visa-applications/visa-application-tourism-visa": "2026-12-21",
+    "https://www.gov.kz/org/mfa-amman/press/article/details/254014?lang=en": "2026-12-21",
+    "https://www.mre.gov.py/visas-de-arribo-new/": "2026-12-21",
+    # Cyprus's short-stay visa (src/visas/world.ts, 2026-12-20): refuses curl; each sentence read word for word with WebFetch
+    "https://mfa.gov.cy/types-of-visa": "2026-12-20",
+    # South Korea's K-ETA (the foreign ministry's page, which this session's shell can't reach): read word for word with WebFetch
+    "https://mofa.go.kr/il-en/wpge/m_11422/contents.do": "2026-12-20",
+    # food trucks (src/forms/mobileFood.ts): each sentence read word for word with WebFetch on 2026-12-18
+    "https://admin.publichealth.lacounty.gov/eh/business/food-trucks-carts.htm": "2026-12-18",
+    "https://nyc-business.nyc.gov/nycbusiness/description/mobile-food-vending-license": "2026-12-18",
+    "https://nyc-business.nyc.gov/nycbusiness/description/restricted-area-permit": "2026-12-18",
+    "https://cd.kingcounty.gov/en/dept/dph/certificates-permits-licenses/food-business-permits/mobile-food-business-permit": "2026-12-18",
+    "https://media.southernnevadahealthdistrict.org/download/eh/2021/plan-review/applications/snhd-application-packet-food-non-permanent.pdf": "2026-12-18",
+    "https://www.maricopa.gov/3977/Mobile-Food-Establishments": "2026-12-18",
     # San José's outdoor dining guide (src/forms/finish.ts, sj-sidewalk-seating): the city's site gives curl a 403; the
     # sentence was read in two halves through WebFetch, whose quotes stop at 125 characters
     "https://www.sanjoseca.gov/your-government/departments-offices/planning-building-code-enforcement/planning-division/start-a-new-project-or-use/planning-guides/conversion-of-parking-to-outdoor-uses-dining": "2026-12-06",
@@ -193,13 +230,32 @@ def decode(data):
         return data.decode("utf-8", errors="replace")
 
 
+# A link to one of a site's pages that ended on the site's home page: the page was not read. Poland's Biznes.gov.pl sent
+# every address to its home page for a night's service break (2026-12-16, "Przerwa serwisowa"), in words WALL did not
+# hold, the third notice in a week a list of words missed. A home page or a language's root asked for itself is a page
+# like any other. The same rule as sentHome in src/qa/sweep.ts: the two readers judge the same pages.
+HOME = re.compile(r"^/?(?:[a-z]{2}(?:-[a-z]{2})?/?)?(?:(?:index|home|default)(?:\.\w+)?)?$", re.I)
+SENT_HOME = set()
+
+
+def sent_home(asked, landed):
+    a, l = urllib.parse.urlsplit(asked), urllib.parse.urlsplit(landed or "")
+    host = lambda h: (h or "").lower().removeprefix("www.")
+    return bool(l.netloc) and host(a.hostname) == host(l.hostname) and bool(HOME.match(l.path)) and not HOME.match(a.path)
+
+
 def text_of(url, ua=UA, lang=None):
     with tempfile.NamedTemporaryFile(delete=False) as t:
         path = t.name
-    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code}", url], capture_output=True, text=True)
+    r = subprocess.run(["curl", "-sS", "-L", "--compressed", "--max-time", "40", "-A", ua, *(["-H", "Accept-Language: " + lang] if lang else []), "-o", path, "-w", "%{http_code} %{url_effective}", url], capture_output=True, text=True)
     data = open(path, "rb").read(); os.unlink(path)
-    if not r.stdout.startswith("200"):
-        return None, r.stdout
+    code, _, landed = r.stdout.partition(" ")
+    if sent_home(url, landed):
+        SENT_HOME.add(url)
+    else:
+        SENT_HOME.discard(url)
+    if not code.startswith("200"):
+        return None, code
     if data[:4] == b"%PDF":
         with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as t:
             t.write(data); pdf = t.name
@@ -219,10 +275,13 @@ def text_of(url, ua=UA, lang=None):
 WALL = re.compile(r"verifying your browser|radware|perfdrive|access denied|request rejected|attention required|just a moment|are you a robot|captcha|enable javascript|incident id|"
                   # a site answering 200 with its stand-in while it is down: French customs' "Portail de secours" stood where
                   # the EORI page is on 2026-12-09 and was read as "the sentence is gone"
-                  r"portail de secours|temporarily unavailable|(?:under|down for|en cours de) maintenance|"
+                  r"portail de secours|temporarily (?:unavailable|offline|out of service)|(?:under|down for|en cours de) maintenance|"
+                  # an agency that took its systems offline: Mississippi's MDES answered every address with "MDES Services are
+                  # Offline ... will remain unavailable until further notice" from 2026-12-15, held here only by the page's length
+                  r"(?:services?|systems?|website|site|portal) (?:is|are) (?:currently |temporarily )?offline|(?:taken|took|brought) [^.]{0,80}offline|unavailable until further notice|"
                   # the same stand-in in the site's own language: Poland's Biznes.gov.pl answered 200 with "Prace serwisowe:
                   # Strona Biznes.gov.pl jest czasowo niedostępna" on 2026-12-11 and its KRS sentence was called gone
-                  r"prace serwisowe|czasowo niedost\u0119pn|przerwa techniczna|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|"
+                  r"prac(?:e|ami|ach) serwisow|przerw(?:a|y|ie|\u0119) (?:serwisow|techniczn|konserwacyjn)|(?:czasowo|tymczasowo|b\u0119dzie|jest) niedost\u0119pn|wartungsarbeiten|vor\u00fcbergehend nicht (?:verf\u00fcgbar|erreichbar)|"
                   r"temporairement indisponible|(?:en|em|in) (?:mantenimiento|manuten\u00e7\u00e3o|manutenzione)|temporalmente (?:no disponible|fuera de servicio)|"
                   r"temporariamente indispon\u00edvel|temporaneamente non disponibile|tijdelijk niet beschikbaar|"
                   r"\u30e1\u30f3\u30c6\u30ca\u30f3\u30b9\u4e2d|\u7cfb\u7edf\u7ef4\u62a4|\u7cfb\u7d71\u7dad\u8b77|\u7f51\u7ad9\u7ef4\u62a4|\uc810\uac80 ?\uc911|bak\u0131m \u00e7al\u0131\u015fmas\u0131", re.I)
@@ -251,12 +310,12 @@ GATE = re.compile(r"start (?:again )?from the (?:home|top|main) ?page|(?:go|retu
                   r"(?:session|link) (?:has )?(?:expired|timed out)|direct (?:links?|access) (?:to this page )?(?:is|are) not (?:allowed|permitted)|トップページから|ホームページから", re.I)
 
 
-def walled(text):
+def walled(text, url=None):
     """A page that answered 200 with a bot wall, an empty shell or the site's own "not found" page: a few hundred
     characters, or a wall's own words on a short page. On 2026-12-01 these were read as "the sentence is gone" and 12
     rules stopped claiming over a wall; on 2026-12-03 a not-found page was read the same way (36 sentences)."""
     t = re.sub(r"\s+", " ", text or "").strip()
-    return len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or (len(t) < 3000 and bool(GATE.search(t))) or not_found(text)
+    return url in SENT_HOME or len(t) < 1500 or (len(t) < 6000 and bool(WALL.search(t))) or (len(t) < 3000 and bool(GATE.search(t))) or not_found(text)
 
 
 SITES = {}
@@ -278,7 +337,7 @@ def whole_site(url, status, fetch=None):
 
 def unread_note(url, status, text, today, seen):
     """Why a page wasn't read today, for a sentence carried on the day it was last seen."""
-    why = (f"the whole site answered HTTP {status[:3]}, its home page too," if whole_site(url, status) else "HTTP " + status) if text is None else NOT_FOUND_NOTE if not_found(text) else "a bot wall or an empty page"
+    why = (f"the whole site answered HTTP {status[:3]}, its home page too," if whole_site(url, status) else "HTTP " + status) if text is None else NOT_FOUND_NOTE if not_found(text) else "the link ended on the site's home page" if url in SENT_HOME else "a bot wall or an empty page"
     return f"{why} on {today}; last seen {seen}"
 
 
@@ -378,6 +437,41 @@ def states(text, lacks):
     return m.group(0) if m else None
 
 
+def last_look(log, fetch, today, wait=0):
+    """One more read, when the run ends, of each page that answered 404 or 410 for a sentence found there before.
+    Arizona's Corporation Commission answered 404 at six addresses (31 sentences, all found earlier that day) while
+    its home page still answered, on the evening of 2026-12-16; minutes later every address gave 503 and "The requested
+    service is temporarily unavailable. It is either overloaded or under maintenance.", and within the hour the pages
+    were back with their sentences. A site going into maintenance looks, for a while, like a site that moved its
+    pages, and a run takes most of an hour, so the pages are asked again at its end. `fetch(url, ua)` returns
+    (text, status). Found: read today. Answering anything but not-found now (a 503, a wall, a timeout, or its home
+    page gone too): carried in those words, not listed as moved. Still not found, or a real page without the
+    sentence: left as it was, for someone to find where it went. Returns the entries it looked at."""
+    gone = [e for e in log if "last seen" in e.get("note", "") and e["note"].startswith(("HTTP 404", "HTTP 410"))]
+    if gone and wait:
+        time.sleep(wait)
+    pages = {}
+    for e in gone:
+        url = e["read"]
+        if url not in pages:
+            m = re.match(r"(https?://[^/]+)", url)
+            SITES.pop(m.group(1) + "/", None)  # the home page is asked again too
+            pages[url] = fetch(url, UA)
+        text, status = pages[url]
+        seen = e["note"].rsplit("last seen ", 1)[1]
+        if text is not None and norm(e["quote"]) in norm(text):
+            n = norm(text); k = n.index(norm(e["quote"]))
+            del e["note"]
+            e.update(checked=today, method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(e["quote"])) + 80])
+        elif text is None:
+            why = f"the whole site answered HTTP {status[:3]}, its home page too," if whole_site(url, status, fetch) else "HTTP " + status
+            e["note"] = f"{why} on {today}; last seen {seen}"
+        elif not_found(text) or url in SENT_HOME or walled(text, url):
+            why = NOT_FOUND_NOTE if not_found(text) else "the link ended on the site's home page" if url in SENT_HOME else "a bot wall or an empty page"
+            e["note"] = f"{why} on {today}; last seen {seen}"
+    return gone
+
+
 def merged(log, before, partial):
     """A read of a few proofs (fewer than half the log: a run checking the ones it just added) keeps every other entry
     the log already holds, so the checks file written from it still lets the app claim them. A full read (npm run
@@ -431,7 +525,7 @@ def main():
         # a real page without the sentence may be the same page in another language (OWN_LANGUAGE): asked in its own,
         # then in English, past the site's cache when it has to be, each reading fetched once however many sentences
         # the page carries
-        if text is not None and not walled(text) and norm(p["quote"]) not in norm(text):
+        if text is not None and not walled(text, url) and norm(p["quote"]) not in norm(text):
             def in_language(lang, new):
                 if (url, lang, new) not in spoken:
                     spoken[(url, lang, new)] = text_of(fresh(url) if new else url, UA, lang)
@@ -449,7 +543,7 @@ def main():
         if text is not None and norm(p["quote"]) in norm(text):
             n = norm(text); k = n.index(norm(p["quote"]))
             entry.update(method="curl", found=True, sha256=hashlib.sha256(n.encode()).hexdigest()[:16], context=n[max(0, k - 80):k + len(norm(p["quote"])) + 80])
-        elif was.get("found") and was.get("checked", "") > max(BROWSER_SEEN.get(url, ""), WEBFETCH_SEEN.get(url, "")) and (url in BROWSER_SEEN or url in WEBFETCH_SEEN or p["id"] in WEBFETCH or p["id"].split(":")[0] in WEBFETCH) and was.get("method") == "curl" and (text is None or walled(text)):
+        elif was.get("found") and was.get("checked", "") > max(BROWSER_SEEN.get(url, ""), WEBFETCH_SEEN.get(url, "")) and (url in BROWSER_SEEN or url in WEBFETCH_SEEN or p["id"] in WEBFETCH or p["id"].split(":")[0] in WEBFETCH) and was.get("method") == "curl" and (text is None or walled(text, url)):
             # a page listed as read by WebFetch or in a browser that curl has since read itself: the later day curl saw
             # the sentence stands (until 2026-12-05 a day curl couldn't read it set the row back to the listed day,
             # weeks older, and the claim aged from there)
@@ -461,7 +555,7 @@ def main():
             prev = before.get((url, p["quote"]), {})
             on = WEBFETCH_SEEN.get(url) or (prev.get("checked", "2026-10-18") if prev.get("method") == "webfetch" else "2026-10-18")
             entry.update(checked=on, method="webfetch", found=True, note=listed_note(status, text, today, on, "read with WebFetch"))
-        elif (text is None or walled(text)) and before.get((url, p["quote"]), {}).get("found"):
+        elif (text is None or walled(text, url)) and before.get((url, p["quote"]), {}).get("found"):
             # the page couldn't be read today (a bot wall, a timeout): that is not evidence the sentence is gone, so the
             # day it was last seen stands, and the claim ages out MAX_PROOF_AGE days after it unless a read finds it again
             prev = before[(url, p["quote"])]
@@ -470,12 +564,15 @@ def main():
             entry.update(method="curl", found=False, note=f"HTTP {status}" if text is None else "sentence not on the fetched page")
             bad.append(p["id"])
         log.append(entry)
+    # pages that answered not found are asked once more now the run is over (last_look): a site on its way into
+    # maintenance answers 404 before it answers 503
+    last_look(log, text_of, today, wait=120)
     log = merged(log, before_all, len(proofs) < len(before_all) / 2)
     json.dump(log, open(out_path, "w"), indent=1, ensure_ascii=False)
     checks = {}
     for e in log:
         if e["found"]:
-            k = e["read"] + "\n" + e["quote"]
+            k = proof_key(e["read"], e["quote"])
             checks[k] = max(checks.get(k, ""), e["checked"])
     json.dump(dict(sorted(checks.items())), open(checks_path, "w"), indent=0, ensure_ascii=False)
     carried = [e["id"] for e in log if "last seen" in e.get("note", "")]

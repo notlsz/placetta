@@ -9,7 +9,7 @@
 
    Adding a lesson to docs/LESSONS.md? Add its detector here in the same commit: a lesson nothing checks is a mistake
    waiting to happen again. Run: npm run test:edges [-- --json out.json --md out.md] */
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { dirname, relative, resolve } from "node:path";
 import { FORMS, formById } from "../src/forms/registry";
@@ -21,6 +21,7 @@ import ts from "typescript";
 import { deadOverrides } from "./css-order.mjs";
 import { deadBoundaries } from "./dead-boundary.mjs";
 import { asciiTails } from "./ascii-tail.mjs";
+import { clashes } from "./class-clash.mjs";
 
 type Level = "error" | "warn";
 type Finding = { detector: string; lesson: string; level: Level; where: string; what: string; fix?: string };
@@ -380,6 +381,25 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
   console.log(`model-key: ${actions} uses of Claude's action, each after a key check unless reported`);
 }
 
+/* 16b. A workflow's push to main that the repo's own hook refuses (LESSONS 2026-12-18 "the world watch's reading was
+        refused by the repo's own hook"): npm ci or npm install turns on .githooks (package.json postinstall), whose
+        pre-push takes main only with PLACETTA_PUSH=checked, so a workflow that installs and then pushes to main without
+        saying it is checked fails at its push every time. */
+{
+  const L = "2026-12-18: the world watch's reading was refused by the repo's own hook";
+  let pushes = 0;
+  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
+    const file = `.github/workflows/${f}`, text = readFileSync(file, "utf8"), lines = text.split("\n");
+    if (!/\bnpm (?:ci|install|i)\b/.test(text)) continue;
+    lines.forEach((line, i) => {
+      if (/^\s*#/.test(line) || !/\bgit push\b[^\n]*\b(?:HEAD:main|HEAD:refs\/heads\/main|origin main)\b/.test(line)) return;
+      pushes++;
+      if (!/PLACETTA_PUSH=checked/.test(line) && !/--no-verify/.test(line)) add("hook-push", L, "error", `${file}:${i + 1}`, "a push to main after npm installed the repo's hooks, without PLACETTA_PUSH=checked: .githooks/pre-push refuses it every run", "run the checks the push depends on first, then push with PLACETTA_PUSH=checked git push ...");
+    });
+  }
+  console.log(`hook-push: ${pushes} workflow pushes to main after an install, each saying it is checked unless reported`);
+}
+
 /* 17. A \b beside a letter outside ASCII (LESSONS 2026-12-06 "a \b beside 身份证号, über or até never matched"): in
        every regular expression the app, the filer and the server functions write as a literal, no alternative starts
        or ends with a letter outside ASCII (中, é, ж) next to a \b, which holds there only beside an ASCII letter. */
@@ -524,6 +544,61 @@ const lineOf = (off: { fields: { id: string; line: string; label: { en: string }
       `add ${f} to ${missing.join(" and ")}`);
   }
   console.log(`filer-image: ${seen.size} files the worker imports read, ${outside.size} outside worker/`);
+}
+
+/* push-guard: a push to main goes through scripts/push.sh, and the hook that says so stays in place.
+   2026-12-16: a bare `git push origin HEAD:main` put the visas page on main with two dead media rules and a dead \b,
+   all three caught by this file, which was not run; 2026-12-07 was the same push with a hand-kept list. */
+{
+  const L = "2026-12-16: a bare push put three edge-finder errors on main; push.sh, which runs them, was not used";
+  const read = (f: string) => (existsSync(f) ? readFileSync(f, "utf8") : "");
+  const hook = read(".githooks/pre-push"), push = read("scripts/push.sh"), pkg = read("package.json");
+  if (!/refs\/heads\/main/.test(hook) || !/PLACETTA_PUSH/.test(hook) || !/exit 1/.test(hook)) add("push-guard", L, "error", ".githooks/pre-push", "the hook no longer refuses a push to main that didn't come from scripts/push.sh", "restore it: a push whose remote ref is refs/heads/main exits 1 unless PLACETTA_PUSH=checked");
+  if (!/PLACETTA_PUSH=checked git push/.test(push) || !/test:ci-local/.test(push)) add("push-guard", L, "error", "scripts/push.sh", "push.sh no longer runs test:ci-local, or no longer marks its push for the hook", "it runs npm run test:ci-local on the rebased tree, then pushes with PLACETTA_PUSH=checked");
+  if (!/"postinstall":[^\n]*core\.hooksPath \.githooks/.test(pkg)) add("push-guard", L, "error", "package.json", "npm install no longer turns the hooks on (core.hooksPath .githooks)", "postinstall sets git config core.hooksPath .githooks");
+  console.log("push-guard: the pre-push hook, push.sh and the install step read");
+}
+
+/* class-clash: two components styling two different blocks under one class name (LESSONS 2026-12-23 "two blocks took the
+   same class name, twice in a day"). The rule and what counts as a block are in class-clash.mjs. */
+{
+  const L = "2026-12-23: two blocks took the same class name, twice in a day";
+  const css: Record<string, string> = {}, tsx: Record<string, string> = {};
+  const walk = (d: string) => { for (const e of readdirSync(d, { withFileTypes: true })) { const p = `${d}/${e.name}`; if (e.isDirectory()) walk(p); else if (p.endsWith(".css")) css[p] = readFileSync(p, "utf8"); else if (p.endsWith(".tsx")) tsx[p] = readFileSync(p, "utf8"); } };
+  walk("src");
+  for (const c of clashes(css, tsx)) add("class-clash", L, "error", c.b, `.${c.name} is a block here and another one in ${c.a} (rules in ${c.sheets.join(" and ")}): each wears the other's styles`, "give the newer block a name of its own");
+  // the check itself still sees the pair that shipped it
+  if (clashes({ a: ".wl { display: flex; } .wl-body { padding: 0 }", b: ".wl { margin: 0 } .wl-view { width: 100% }" }, { x: '<summary className="wl"><div className="wl-body" /></summary>', y: '<section className={"wl" + (n ? " needs" : "")}><button className="wl-view" /></section>' }).length !== 1)
+    add("class-clash", L, "error", "scripts/class-clash.mjs", "it no longer finds the clash it was written for", "fix clashes()");
+  console.log(`class-clash: ${Object.keys(css).length} stylesheets and ${Object.keys(tsx).length} components read`);
+}
+
+/* tick-keeps: every definition of public.tick() after the first runs all that the one before it ran (LESSONS 2026-12-23
+   "two sessions each rewrote tick()"). A migration that means to drop one says so: -- tick drops: <name>. */
+{
+  const L = "2026-12-23: two sessions each rewrote tick(), and the later copy would have dropped the other's line";
+  const dir = "supabase/migrations"; let was: { file: string; calls: Set<string> } | null = null, n = 0;
+  for (const file of readdirSync(dir).filter(x => x.endsWith(".sql")).sort()) {
+    const sql = readFileSync(`${dir}/${file}`, "utf8"), def = /create or replace function public\.tick\(\)[\s\S]*?\nend \$\$;/.exec(sql)?.[0]; if (!def) continue;
+    const calls = new Set([...[...def.matchAll(/perform public\.(\w+)\(/g)].map(m => m[1]), ...[...def.matchAll(/base \|\| '([\w-]+)'[\s\S]*?body := '(\{[^']*\})'/g)].map(m => `${m[1]} ${m[2]}`)]); n++;
+    if (was) for (const c of was.calls) if (!calls.has(c) && !new RegExp(`-- tick drops:[^\\n]*${c.replace(/[^\w ]+/g, ".*")}`).test(sql)) add("tick-keeps", L, "error", file, `tick() here no longer runs "${c}", which ${was.file} had it run`, "copy the newest tick() in supabase/migrations and add to it, or say -- tick drops: " + c.split(" ")[0]);
+    was = { file, calls };
+  }
+  console.log(`tick-keeps: ${n} definitions of tick() read, the last runs ${was?.calls.size ?? 0} things`);
+}
+
+/* idle-deploy: a deploy workflow that can end green having deployed nothing (LESSONS 2026-12-23 "the portal worker ran code
+   from before December 3 for three weeks"). A step that runs when its secret is missing has to fail the job. */
+{
+  const L = "2026-12-23: the portal worker ran code from before December 3 for three weeks behind a green deploy";
+  const dir = ".github/workflows"; let n = 0;
+  for (const f of readdirSync(dir).filter(x => /^deploy-.*\.ya?ml$/.test(x))) {
+    n++;
+    for (const step of readFileSync(`${dir}/${f}`, "utf8").split(/\n {6}- (?=name:|uses:|run:|if:)/).slice(1)) if (/\bif:[^\n]*(?:env|secrets)\.\w+ == ''/.test(step) && !/exit 1/.test(step))
+      add("idle-deploy", L, "error", `${dir}/${f}`, `the step "${/name: (.*)/.exec(step)?.[1] ?? "?"}" ends green when a secret is missing, so nothing is deployed and nobody is told`, "fail the job there (exit 1), and end it green only when the thing deployed says which commit it runs");
+  }
+  if (!/healthz/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8")) || !/identical\|ahead/.test(readFileSync(`${dir}/deploy-filer.yml`, "utf8"))) add("idle-deploy", L, "error", `${dir}/deploy-filer.yml`, "it no longer asks the worker which commit it runs", "read .commit from /healthz and compare it");
+  console.log(`idle-deploy: ${n} deploy workflows read`);
 }
 
 /* report */

@@ -1,0 +1,183 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+const q = new URLSearchParams(location.search);
+const W = +(q.get("w") || 1600), H = +(q.get("h") || 1600);
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = +(q.get("exp") || 1.0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(+(q.get("fov") || 21), W / H, 1, 300);
+cam.position.set(+(q.get("cx") || 19), +(q.get("cy") || 14), +(q.get("cz") || 21));
+cam.lookAt(+(q.get("tx") || 0.6), +(q.get("ty") || 2.7), +(q.get("tz") || 0));
+
+const M = (c, r = 0.78, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: 0, ...o });
+const add = (mesh, x, y, z, parent = scene) => { mesh.position.set(x, y, z); mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh; };
+const box = (w, h, d, r, m) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 5, Math.min(r, w / 2 - 1e-3, h / 2 - 1e-3, d / 2 - 1e-3)), m);
+const cyl = (rt, rb, h, m, s = 40) => new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, s), m);
+
+// palette: Placetta's page (oat, sage, sky, clay) on warm creams
+const C = { plaza: 0xE8DFD1, walk: 0xDDD3C3, wall: 0xF3EADB, band: 0xE4D6C1, roof: 0xD5C6AF, frame: 0x2A2926, wood: 0xA9744C, clay: 0xD97757,
+  cream: 0xF8F0E4, glass: 0xFFD7A1, green: 0x5F9A80, leaf: 0x6FA287, pot: 0xC97A52, ink: 0x1F1E1D, white: 0xFBF8F3, sky: 0x6A9BCC, oat: 0xE3DACC, ok: 0x2F6B45 };
+
+// the plaza and the sidewalk: a darker plinth under a light top, and a soft shadow under it all
+add(box(12.4, 0.6, 10.2, 0.3, M(+(q.get("plinth") || 0xD6CBB9))), 0, -0.32, 0.6);
+add(box(12.2, 0.1, 10.0, 0.05, M(C.plaza)), 0, 0.0, 0.6);
+{ const sc = document.createElement("canvas"); sc.width = sc.height = 256; const c = sc.getContext("2d");
+  const gr = c.createRadialGradient(128, 128, 20, 128, 128, 128); gr.addColorStop(0, "rgba(40,30,20,0.55)"); gr.addColorStop(0.55, "rgba(40,30,20,0.22)"); gr.addColorStop(1, "rgba(40,30,20,0)");
+  c.fillStyle = gr; c.fillRect(0, 0, 256, 256);
+  const st = new THREE.CanvasTexture(sc); const sh = new THREE.Mesh(new THREE.PlaneGeometry(16.5, 14), new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: +(q.get("ao") || 0.55) }));
+  sh.rotation.x = -Math.PI / 2; sh.position.set(0.4, -0.66, 0.9); sh.renderOrder = -1; scene.add(sh); }
+add(box(11.8, 0.05, 3.2, 0.02, M(C.walk)), 0, 0.02, 3.95);
+for (let i = -5.6; i <= 5.6; i += 1.6) add(box(0.04, 0.052, 3.1, 0.01, M(0xD3C8B6)), i, 0.03, 3.95);
+// a street lamp at the corner and a tree behind
+add(cyl(0.07, 0.09, 3.6, M(C.frame, 0.5)), -5.5, 1.8, 4.9);
+add(box(0.62, 0.14, 0.62, 0.06, M(C.frame, 0.5)), -5.5, 3.66, 4.9);
+add(box(0.46, 0.3, 0.46, 0.08, M(0xFFE7B8, 0.3, { emissive: 0xFFC46B, emissiveIntensity: 0.9 })), -5.5, 3.45, 4.9);
+add(cyl(0.16, 0.2, 1.6, M(0x8A6346, 0.9)), 4.9, 0.8, -3.5);
+{ const t1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25, 1), M(C.leaf, 0.9, { flatShading: true })); add(t1, 4.9, 2.4, -3.5); t1.rotation.set(0.4, 0.2, 0);
+  const t2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.85, 1), M(0x7DB093, 0.9, { flatShading: true })); add(t2, 5.4, 3.2, -3.0); }
+
+// the building
+const B = new THREE.Group(); scene.add(B);
+add(box(7.4, 4.7, 4.8, 0.16, M(C.wall)), 0, 2.35, -1.6, B);
+add(box(7.75, 0.34, 5.15, 0.1, M(C.band)), 0, 4.62, -1.6, B);
+add(box(7.5, 0.22, 4.9, 0.08, M(C.roof)), 0, 4.88, -1.6, B);
+add(box(1.4, 0.7, 1.1, 0.12, M(0xCBC1B1)), 2.2, 5.3, -2.6, B);
+add(box(0.9, 0.45, 0.8, 0.1, M(0xC3B8A6)), -2.4, 5.2, -2.9, B);
+// side wall: a small window with warm light
+add(box(0.14, 1.3, 1.6, 0.05, M(C.frame)), 3.72, 1.7, -1.6, B);
+add(box(0.16, 1.1, 1.4, 0.04, M(C.glass, 0.2, { emissive: 0xFFB45E, emissiveIntensity: 0.55 })), 3.73, 1.7, -1.6, B);
+// storefront
+const zf = 0.82;
+add(box(6.1, 2.55, 0.16, 0.06, M(C.frame, 0.5)), -0.15, 1.35, zf, B);
+const glass = M(C.glass, 0.18, { emissive: 0xFFB45E, emissiveIntensity: 0.62 });
+const room = document.createElement("canvas"); room.width = 1024; room.height = 660;
+{ const c = room.getContext("2d");
+  c.fillStyle = "#FFE3B8"; c.fillRect(0, 0, 1024, 660);
+  c.fillStyle = "#F7CF95"; c.fillRect(0, 430, 1024, 230);
+  c.fillStyle = "#E9B57A"; c.fillRect(560, 300, 420, 150); c.fillStyle = "#D99E62"; c.fillRect(560, 290, 420, 22);
+  c.fillStyle = "#C98F57"; for (const x of [600, 690, 780, 870]) c.fillRect(x, 230, 40, 60);
+  for (const x of [150, 420, 760]) { c.strokeStyle = "#5B4636"; c.lineWidth = 5; c.beginPath(); c.moveTo(x, 0); c.lineTo(x, 120); c.stroke();
+    c.fillStyle = "#3C3129"; c.beginPath(); c.moveTo(x - 46, 160); c.lineTo(x + 46, 160); c.lineTo(x + 26, 116); c.lineTo(x - 26, 116); c.closePath(); c.fill();
+    c.fillStyle = "#FFF4D6"; c.beginPath(); c.ellipse(x, 166, 40, 10, 0, 0, Math.PI * 2); c.fill(); }
+  c.fillStyle = "#B98257"; c.fillRect(140, 430, 260, 22); c.fillRect(260, 452, 20, 140);
+  c.fillStyle = "#8E5F43"; c.beginPath(); c.arc(170, 360, 44, 0, Math.PI * 2); c.fill(); c.fillRect(126, 400, 88, 120);
+  c.beginPath(); c.arc(372, 352, 46, 0, Math.PI * 2); c.fill(); c.fillRect(326, 394, 92, 126);
+  c.fillStyle = "#6FA287"; c.beginPath(); c.arc(60, 470, 60, 0, Math.PI * 2); c.fill(); }
+const rt = new THREE.CanvasTexture(room); rt.colorSpace = THREE.SRGBColorSpace;
+const win = M(0xffffff, 0.12, { map: rt, emissive: 0xffffff, emissiveMap: rt, emissiveIntensity: 0.55 });
+add(box(3.35, 2.15, 0.17, 0.04, win), -1.35, 1.36, zf + 0.01, B);
+add(box(0.08, 2.15, 0.2, 0.02, M(C.frame, 0.5)), -1.35, 1.36, zf + 0.03, B);
+add(box(1.35, 2.3, 0.2, 0.05, M(C.wood, 0.6)), 1.75, 1.2, zf + 0.03, B);
+add(box(0.95, 1.05, 0.21, 0.04, glass), 1.75, 1.62, zf + 0.04, B);
+add(cyl(0.045, 0.045, 0.5, M(0xC9A35C, 0.3, { metalness: 0.6 })), 2.25, 1.05, zf + 0.2, B);
+const oc = document.createElement("canvas"); oc.width = 512; oc.height = 256;
+{ const c = oc.getContext("2d"); c.fillStyle = "#FBF8F3"; c.fillRect(0, 0, 512, 256); c.fillStyle = "#2F6B45";
+  c.textAlign = "center"; c.textBaseline = "middle"; c.font = "700 112px Georgia, serif"; c.fillText("OPEN", 256, 104); c.font = "600 64px 'Noto Serif CJK SC'"; c.fillText("营业中", 256, 200); }
+const ot = new THREE.CanvasTexture(oc); ot.colorSpace = THREE.SRGBColorSpace;
+add(box(0.78, 0.4, 0.05, 0.04, M(C.white, 0.5)), 1.75, 1.66, zf + 0.17, B);
+const op = new THREE.Mesh(new THREE.PlaneGeometry(0.72, 0.36), new THREE.MeshStandardMaterial({ map: ot, roughness: 0.6 })); op.position.set(1.75, 1.66, zf + 0.2); B.add(op);
+add(box(6.4, 0.18, 0.5, 0.06, M(C.band)), -0.15, 0.09, zf + 0.12, B);
+// the permit, posted in the window
+add(box(0.55, 0.72, 0.04, 0.03, M(C.white, 0.5)), -2.45, 1.75, zf + 0.12, B);
+add(box(0.42, 0.1, 0.045, 0.02, M(C.green, 0.5)), -2.45, 1.98, zf + 0.13, B);
+for (const [w, y] of [[0.36, 1.8], [0.3, 1.68], [0.33, 1.56]]) add(box(w, 0.035, 0.05, 0.01, M(0xCFC8BC)), -2.45, y, zf + 0.13, B);
+// awning: clay and cream stripes
+const aw = new THREE.Group(); aw.position.set(-0.15, 2.86, zf + 0.05); aw.rotation.x = 0.5; B.add(aw);
+const n = 10, sw = 6.3 / n;
+for (let i = 0; i < n; i++) {
+  const m = M(i % 2 ? C.cream : C.clay, 0.85);
+  add(box(sw + 0.002, 0.07, 1.45, 0.02, m), -3.15 + sw * (i + 0.5), 0, 0.72, aw);
+  add(box(sw + 0.002, 0.26, 0.07, 0.02, m), -3.15 + sw * (i + 0.5), -0.12, 1.43, aw);
+}
+// the sign, in both languages
+const cv = document.createElement("canvas"); cv.width = 1600; cv.height = 280;
+const g2 = cv.getContext("2d"); g2.fillStyle = "#1F1E1D"; g2.fillRect(0, 0, 1600, 280);
+g2.fillStyle = "#F6EBD9"; g2.textBaseline = "middle";
+g2.font = "600 132px 'Noto Serif CJK SC'"; g2.textAlign = "right"; g2.fillText("面馆", 690, 146);
+g2.fillStyle = "#D97757"; g2.fillRect(760, 96, 6, 100);
+g2.fillStyle = "#F6EBD9"; g2.font = "500 104px Georgia, serif"; g2.textAlign = "left"; g2.fillText("Noodle House", 840, 150);
+const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+add(box(4.7, 0.92, 0.2, 0.08, M(C.ink, 0.6)), -0.15, 3.72, zf + 0.02, B);
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 0.79), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.18 }));
+sign.position.set(-0.15, 3.72, zf + 0.125); B.add(sign);
+for (const x of [-2.1, 1.8]) add(cyl(0.03, 0.03, 0.5, M(C.frame)), x, 4.3, zf + 0.03, B);
+
+// the sidewalk: plants, a table for two, the menu board
+const plant = (x, z, s = 1) => {
+  add(cyl(0.34 * s, 0.27 * s, 0.6 * s, M(C.pot, 0.8)), x, 0.3 * s, z);
+  const f = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62 * s, 1), M(C.leaf, 0.9, { flatShading: true }));
+  add(f, x, 0.6 * s + 0.5 * s, z); f.rotation.set(0.3, 0.7, 0);
+  const f2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42 * s, 1), M(0x7DB093, 0.9, { flatShading: true }));
+  add(f2, x + 0.18 * s, 0.6 * s + 0.95 * s, z - 0.05);
+};
+plant(-3.55, 1.55); plant(3.15, 1.5, 0.9);
+const table = (x, z) => {
+  add(cyl(0.5, 0.5, 0.07, M(C.white, 0.5)), x, 0.95, z);
+  add(cyl(0.05, 0.05, 0.9, M(C.frame, 0.4)), x, 0.48, z);
+  add(cyl(0.28, 0.32, 0.05, M(C.frame, 0.4)), x, 0.03, z);
+  for (const [dx, dz, ry] of [[-0.78, 0.05, Math.PI / 2], [0.78, -0.05, -Math.PI / 2]]) {
+    const ch = new THREE.Group(); ch.position.set(x + dx, 0, z + dz); ch.rotation.y = ry; scene.add(ch);
+    add(box(0.5, 0.07, 0.48, 0.03, M(C.clay, 0.7)), 0, 0.6, 0, ch);
+    add(box(0.5, 0.55, 0.07, 0.03, M(C.clay, 0.7)), 0, 0.92, -0.22, ch);
+    for (const [lx, lz] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]]) add(cyl(0.025, 0.025, 0.6, M(C.frame)), lx, 0.3, lz, ch);
+  }
+};
+table(-1.45, 2.85);
+const board = new THREE.Group(); board.position.set(0.85, 0, 2.55); board.rotation.y = -0.35; scene.add(board);
+for (const s of [1, -1]) { const p = add(box(0.72, 1.05, 0.06, 0.03, M(C.ink, 0.7)), 0, 0.5, s * 0.16, board); p.rotation.x = s * 0.17; }
+for (const [w, y] of [[0.42, 0.78], [0.5, 0.62], [0.36, 0.48]]) add(box(w, 0.04, 0.02, 0.01, M(0xEDE6DA)), 0, y, 0.21, board).rotation.x = 0.17;
+
+// Placetta: the permits arrive approved, each with its check
+const permit = (x, y, z, ry, rz, band) => {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(-0.05, ry, rz); scene.add(g);
+  add(box(1.5, 1.95, 0.12, 0.09, M(C.white, 0.45)), 0, 0, 0, g);
+  add(box(1.5, 0.38, 0.13, 0.08, M(band, 0.6)), 0, 0.78, 0.005, g);
+  for (const [w, yy] of [[1.0, 0.35], [0.82, 0.16], [0.95, -0.03], [0.6, -0.22]]) add(box(w, 0.06, 0.13, 0.02, M(0xE1DBD0)), -0.12 + (w - 1) / 2, yy, 0.01, g);
+  const ck = new THREE.Group(); ck.position.set(0.38, -0.6, 0.1); g.add(ck);
+  add(box(0.56, 0.56, 0.12, 0.12, M(C.ok, 0.5)), 0, 0, 0, ck);
+  const a = add(box(0.1, 0.24, 0.06, 0.03, M(C.white, 0.4)), -0.08, -0.02, 0.07, ck); a.rotation.z = 0.75;
+  const b = add(box(0.1, 0.42, 0.06, 0.03, M(C.white, 0.4)), 0.07, 0.04, 0.07, ck); b.rotation.z = -0.62;
+  return g;
+};
+const P = q.get("permits") !== "0";
+if (P) {
+  // placed on screen: [x, y] in -1..1, the distance from the camera, then the turn and tilt
+  const L = JSON.parse(q.get("pn") || "[[-0.62,0.5,30,0.72,0.1],[-0.34,0.72,32,0.8,-0.06],[-0.82,0.78,34,0.66,0.13]]");
+  const bands = [C.green, C.sky, C.clay, 0xD9A441, C.green];
+  cam.updateMatrixWorld();
+  L.forEach(([nx, ny, d, ry, rz], i) => {
+    const dir = new THREE.Vector3(nx, ny, 0.5).unproject(cam).sub(cam.position).normalize();
+    const p = cam.position.clone().add(dir.multiplyScalar(d));
+    permit(p.x, p.y, p.z, ry, rz, bands[i % bands.length]);
+  });
+}
+
+// light: a warm sun, a cool sky, the shop glowing from inside
+scene.add(new THREE.HemisphereLight(0xFFF7EA, 0xCDBBA3, 1.25));
+const sun = new THREE.DirectionalLight(0xFFF0DA, 2.6); sun.position.set(-9, 18, 13);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 9; sun.shadow.blurSamples = 20; sun.shadow.bias = -0.0004;
+Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 60 }); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xDCE7FF, 0.55); fill.position.set(14, 6, 4); scene.add(fill);
+const inner = new THREE.PointLight(0xFFB060, 6, 7, 1.6); inner.position.set(-0.5, 1.6, 1.8); scene.add(inner);
+
+renderer.render(scene, cam);
+// where the plaza lands on screen, to frame it
+const bb = new THREE.Box3(); scene.updateMatrixWorld(true);
+const ndc = []; const pb = new THREE.Box3().setFromObject(scene.children[0]);
+for (const x of [pb.min.x, pb.max.x]) for (const y of [pb.min.y, pb.max.y]) for (const z of [pb.min.z, pb.max.z]) ndc.push(new THREE.Vector3(x, y, z).project(cam));
+const roofTop = new THREE.Vector3(0, 5.6, -1.6).project(cam);
+window.probe = { plazaX: [Math.min(...ndc.map(v => v.x)), Math.max(...ndc.map(v => v.x))].map(v => +v.toFixed(2)), plazaY: [Math.min(...ndc.map(v => v.y)), Math.max(...ndc.map(v => v.y))].map(v => +v.toFixed(2)), roofTop: [+roofTop.x.toFixed(2), +roofTop.y.toFixed(2)] };
+window.done = true;
+</script>
+</body></html>

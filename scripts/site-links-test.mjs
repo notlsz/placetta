@@ -249,6 +249,25 @@ for (const w of WIDTHS) for (const lang of ["en", "zh"]) {
   ok(`${w}px ${lang}: ${stories.length} stories read whole`);
 }
 
+/* ------------------------------------------------------------ 4b. the government page is spaced the same in Chinese
+   legal.css indents every Chinese list item 50px for its own documents (html[lang^="zh"] li); on /government.html that
+   pushed whole rows right in Chinese only, and every check run in English passed (LESSONS, 2026-12-14). Its English and
+   Chinese articles are written from one template, so each block keeps the same padding, indent and list margins. */
+for (const w of WIDTHS) {
+  const at = {};
+  for (const lang of ["en", "zh"]) {
+    const p = await page(w, lang);
+    await p.goto(BASE + "/government.html", { waitUntil: "networkidle" });
+    at[lang] = await p.evaluate(() => [...document.querySelectorAll("article:not([hidden]) :is(section, div, figure, form, fieldset, label, ul, ol, li, p, h2, h3)")]
+      .map(e => { const s = getComputedStyle(e), t = e.tagName.toLowerCase(); return [`${t}${e.className ? "." + String(e.className).split(" ")[0] : ""}`, s.paddingLeft, s.paddingRight, s.textIndent, /^(li|ul|ol|p)$/.test(t) ? s.marginLeft : "-"].join(" "); }));
+    await p.context().close();
+  }
+  const off = at.en.length !== at.zh.length ? [`${at.en.length} blocks in English, ${at.zh.length} in Chinese`]
+    : at.en.flatMap((x, i) => x === at.zh[i] ? [] : [`${x} in English, ${at.zh[i].split(" ").slice(1).join(" ")} in Chinese`]);
+  if (off.length) fail(`${w}px /government.html`, `Chinese is spaced differently from English: ${off.slice(0, 3).join("; ")}`);
+  else ok(`${w}px: /government.html is spaced the same in Chinese as in English (${at.en.length} blocks)`);
+}
+
 /* ------------------------------------------------------------ 5. a question asked in any footer lands on Odelia's answer
    The footer's box (claude.com's "How can I help you today?", for permits, Dec 7) is a plain form to the home page,
    which answers it as it answers the hero's box: the plan window opens with the city and the business named, and the
@@ -281,15 +300,16 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
    and those pages still wore the navy palette the landing left on Dec 3. Every page but the landing family, the 404, the
    help center and the guides (each with a header of its own) now wears site/nav.css's bar and the landing's colours. */
 {
+  // a search engine's verification file (yandex_*.html, naver*.html, google*.html) is the engine's bare page, not one of ours
   const SKIP = new Set(["index.html", "zh.html", "zh-hant.html", "more.html", "404.html", "assistants.html"]);
-  const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n)).map(n => "/" + n),
+  const pages = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !SKIP.has(n) && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n),
     ...readdirSync(join(SITE, "customers")).filter(n => existsSync(join(SITE, "customers", n, "index.html"))).map(n => `/customers/${n}/index.html`)];
-  const LINKS = ["/how-it-works", "/customers", "/pricing", "/faq"];
+  const LINKS = ["/how-it-works", "/customers", "/visas", "/pricing", "/faq"];  // the Visas menu's panel (.dd-p) is not counted (Dec 20)
   let bad = 0;
   for (const pg of pages) {
     const h = readFileSync(join(SITE, pg), "utf8"), i = h.indexOf('<div class="snw">'), j = h.indexOf("</div><!-- /snw -->", i);
     const bar = i < 0 || j < 0 ? "" : h.slice(i, h.indexOf("</header>", i));
-    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
+    const links = [...bar.matchAll(/<nav[^>]*>([\s\S]*?)<\/nav>/g)][0]?.[1].replace(/<div class="dd-p">[\s\S]*?<\/div><\/div><\/div>/, "").match(/href="([^"]+)"/g)?.map(x => x.slice(6, -1)) ?? [];
     const why = !bar ? "no shared header" : !/href="\/nav\.css"/.test(h) || !/src="\/nav\.js"/.test(h) ? "nav.css or nav.js not linked"
       : JSON.stringify(links) !== JSON.stringify(LINKS) ? `links ${links.join(", ")}` : !/href="\/app\/"/.test(bar) || !/href="\/#top"/.test(bar) ? "no Log in or Get my plan" : "";
     if (why) { bad++; fail(`${pg}: the site's header`, why); }
@@ -301,14 +321,15 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
   if (off.length || !landing.bg) fail("the landing's palette", `${off.join(", ")} differ from the landing's --bg ${landing.bg} and --ink ${landing.ink}`);
   else ok(`the info and customer pages use the landing's colours (--bg ${landing.bg}, --ink ${landing.ink})`);
   // every page in standards mode: the landing and its Chinese copies had no doctype since they were written, so they
-  // drew in quirks mode (Lighthouse, best practices); and muted text readable (WCAG AA, 4.5:1) on the page and its cards
-  const noDoctype = [...readdirSync(SITE).filter(n => n.endsWith(".html")).map(n => "/" + n), ...pages.filter(x => x.startsWith("/customers/"))]
+  // drew in quirks mode (Lighthouse, best practices); and muted text readable (WCAG AA, 4.5:1) on the page and its cards,
+  // the government page's own grays included (its small gray text was first written at 3.3:1 and nothing caught it: LESSONS 2026-12-14)
+  const noDoctype = [...readdirSync(SITE).filter(n => n.endsWith(".html") && !/^(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(n)).map(n => "/" + n), ...pages.filter(x => x.startsWith("/customers/"))]
     .filter(pg => !/^<!doctype html>/i.test(readFileSync(join(SITE, pg), "utf8").trimStart()));
   if (noDoctype.length) fail("every page starts <!doctype html>", noDoctype.join(", "));
   else ok("every page starts <!doctype html>, so none draws in quirks mode");
   const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const dim = [["landing.css", "html\\.hv\\{[\\s\\S]*?--muted"], ["legal.css", "--muted"], ["customers.html", "--muted"]].flatMap(([f, k]) => {
+  const dim = [["landing.css", "html\\.hv\\{[\\s\\S]*?--muted"], ["legal.css", "--muted"], ["customers.html", "--muted"], ["government.css", "--fg2"], ["government.css", "--fg3"]].flatMap(([f, k]) => {
     const m = tok(f, k); return ["#FAFAF9", "#F2F1EF", "#F1F0EF"].filter(bg => !m || ratio(m, bg) < 4.5).map(bg => `${f} --muted ${m} on ${bg}: ${m ? ratio(m, bg).toFixed(2) : "none"}:1`);
   });
   if (dim.length) fail("muted text reads at 4.5:1", dim.join("; "));
@@ -329,12 +350,12 @@ for (const [from, lang, q, want] of [["/customers", "en", "Milk tea shop in San 
       else if (w < 1024) {
         await p.click(".snav .mnb");
         const m = await p.evaluate(() => { const s = document.getElementById("snSheet"); return { open: !s.hidden, links: s.querySelectorAll("nav a").length, langs: s.querySelectorAll("[data-lang]").length, cta: !!s.querySelector(".cta") }; });
-        if (!m.open || m.links !== 6 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
+        if (!m.open || m.links !== 7 || m.langs < 2 || !m.cta) fail(where, `the menu ${JSON.stringify(m)}`);
         else ok(`${where}: the menu opens with its links, the language and Get my plan${r.text !== null ? ", the wordmark over the text" : ""}`);
       } else {
         await p.click(".snav .sl [data-lang='zh']"); await p.waitForTimeout(150);
-        const zh = await p.evaluate(() => [...document.querySelectorAll(".snav nav a")].map(a => a.textContent).join("|"));
-        if (zh !== "运作方式|客户案例|价格|常见问题") fail(where, `in Chinese the links read ${zh}`);
+        const zh = await p.evaluate(() => [...document.querySelectorAll(".snav nav a")].filter(a => !a.closest(".dd-p")).map(a => a.textContent).join("|"));
+        if (zh !== "运作方式|客户案例|签证|价格|常见问题") fail(where, `in Chinese the links read ${zh}`);
         else ok(`${where}: the links, then the same links in Chinese`);
         await p.click(".snav .sl [data-lang='en']");
       }

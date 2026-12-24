@@ -22,6 +22,14 @@ import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+/** A step that failed, in one line: what Playwright says first, and from its log what stood in the way (what covered the
+ *  button, or that it was hidden, moving or not there). CI's one failure in a night said only "Timeout 30000ms exceeded"
+ *  (2026-12-24), and 26 more tries here never showed why. */
+const why = e => {
+  const [first, ...log] = String(e?.message ?? e).replace(/\u001b\[\d+m/g, "").split("\n").map(l => l.replace(/^\s*-?\s*/, "").trim()).filter(Boolean);
+  const said = [...new Set(log.filter(l => /intercepts pointer events|not (visible|stable|enabled|attached)|outside of the viewport|resolved to|waiting for|detached/.test(l)))].slice(-4);
+  return first + (said.length ? ` [${said.join("; ").slice(0, 500)}]` : "");
+};
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -382,6 +390,41 @@ const back1 = () => last(() => /Taken back:/.test(document.body.innerText));
   return problems;
 }
 
+/** "Stop" sent while she works (src/voiceStop.ts): it stops the job at once, as the Stop button does, and she says how
+ *  far it got; until 2026-12-16 it was queued behind the job it meant to stop ("Queued. Odelia starts it when ..."). */
+async function stopWhileWorking(browser, viewport) {
+  const problems = [];
+  const ctx = await browser.newContext({ viewport, locale: "en-US" });
+  const page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`));
+  await page.goto(BASE + "?xmas=0");
+  await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 3; i++) { const s = page.getByRole("button", { name: /^(Skip|Skip tour|跳过)$/ }).first(); if (await s.isVisible().catch(() => false)) { await s.click(); await page.waitForTimeout(300); } else break; }
+  const toChat = page.locator('a[href$="/app/odelia"]').first();
+  if (await toChat.isVisible().catch(() => false)) { await toChat.click(); await page.waitForTimeout(800); }
+  const box = page.getByPlaceholder(/Ask Odelia/).first();
+  await box.waitFor({ state: "visible", timeout: 10000 });
+  await box.click(); await box.fill(MESSAGES[0]); await box.press("Enter");
+  const working = await page.locator(".sendb.stop").first().waitFor({ state: "visible", timeout: 8000 }).then(() => true, () => false);
+  if (!working) { problems.push("she never started working on the first message"); await ctx.close(); return problems; }
+  await page.waitForTimeout(700);
+  await box.click(); await box.fill("stop"); await box.press("Enter");
+  const said = await page.waitForFunction(() => /Stopped (after \d+ steps?\. The last: |before the first step\.)/.test(document.body.innerText), null, { timeout: 8000 }).then(() => true, () => false);
+  if (!said) problems.push(`"stop" sent while she worked didn't stop her and say where it stood (${(await page.evaluate(() => document.body.innerText)).slice(-300).replace(/\s+/g, " ")})`);
+  if (await page.evaluate(() => /Queued\. Odelia starts it/.test(document.body.innerText))) problems.push(`"stop" was queued behind the job it meant to stop`);
+  const idle = await page.locator(".sendb.stop").first().waitFor({ state: "hidden", timeout: 8000 }).then(() => true, () => false);
+  if (!idle) problems.push("she was still working after \"stop\"");
+  if (process.env.VOICE_SHOTS) await page.screenshot({ path: `${process.env.VOICE_SHOTS}/stop-${viewport.width}.png` });
+  // and nothing she was working on carried on: no answer to the first message arrives later
+  const before = await page.evaluate(() => document.body.innerText.length);
+  await page.waitForTimeout(3000);
+  const after = await page.evaluate(() => document.body.innerText);
+  if (/Stopped/.test(after) && after.length > before + 400) problems.push("more of the stopped job's answer appeared after it was stopped");
+  await ctx.close();
+  return problems;
+}
+
 /** Shanghainese (the founder, Dec 6: "also allow 上海language"): chosen, it's heard where a browser can hear it and
  *  said plainly where it can't. Chrome's recognizer has no Wu, so the take listens for Mandarin and the screen says so;
  *  Apple's lists wuu-CN, and where it turns it down after all the take goes on in Mandarin, said the same way. */
@@ -499,18 +542,18 @@ async function presence(browser, viewport) {
     if (await live.waitFor({ timeout: 12000 }).then(() => true, () => false)) {
       await live.click();
       const hers = await page.waitForFunction(() => {
-        const win = document.querySelector(".obr-win");
-        const tag = [...document.querySelectorAll(".od-frame:not(.od-out) .od-tag")].find(t => t.textContent === "Odelia");
-        if (!win || !tag) return false;
-        const f = tag.parentElement.getBoundingClientRect(), w = win.getBoundingClientRect();
-        return f.left <= w.left && f.right >= w.right && !!document.querySelector(".od-cur.od-on");
+        // her pill on the window's top edge (Dec 22): her name and what she's doing, and her cursor on the page
+        const win = document.querySelector(".obr-win"), pill = document.querySelector(".obr-who:not(.you)");
+        if (!win || !pill || !/Odelia/.test(pill.textContent) || !pill.querySelector(".obr-st")?.textContent.trim()) return false;
+        const p = pill.getBoundingClientRect(), w = win.getBoundingClientRect();
+        return p.top < w.top && p.bottom > w.top && Math.abs((p.left + p.right) / 2 - (w.left + w.right) / 2) < 2 && !!document.querySelector(".od-cur.od-on");
       }, null, { timeout: 8000 }).then(() => true, () => false);
-      if (!hers) problems.push("her browser wasn't ringed with her name, with her cursor on the page, while she filled");
+      if (!hers) problems.push("her browser didn't show her pill on its top edge, saying what she's doing, with her cursor on the page, while she filled");
       const take = page.locator(".obr button", { hasText: /^Take control$/ }).first();
       if (await take.count()) {
         await take.click();
-        const yours = await page.waitForFunction(() => [...document.querySelectorAll(".od-frame.od-you:not(.od-out) .od-tag")].some(t => t.textContent === "You") && !document.querySelector(".od-cur.od-on"), null, { timeout: 6000 }).then(() => true, () => false);
-        if (!yours) problems.push("taking control didn't ring the window with \"You\" and send her cursor away");
+        const yours = await page.waitForFunction(() => /You're in control/.test(document.querySelector(".obr-who.you")?.textContent ?? "") && !document.querySelector(".od-cur.od-on"), null, { timeout: 6000 }).then(() => true, () => false);
+        if (!yours) problems.push("taking control didn't turn her pill to \"You're in control\" and send her cursor away");
       }
     } else problems.push("the live filing never offered her browser");
   } else problems.push("couldn't reach her browser in the sample (no filing to approve)");
@@ -532,6 +575,26 @@ async function report(browser, viewport) {
   const open = page.getByRole("button", { name: "License report" }).first();
   await open.waitFor({ timeout: 10000 }).catch(() => problems.push("Licenses has no License report button"));
   if (problems.length) { await ctx.close(); return problems; }
+  // the Licenses page's summary (Dec 17): the five counts add up to the rows, the bar is those counts, and a count
+  // pressed shows only its rows and pressed again shows them all
+  const sum = await page.evaluate(async () => {
+    const out = [], q = s => [...document.querySelectorAll(".page.permits " + s)], rows = () => new Set(q(".lg-row").map(r => r.dataset.key.split(":")[0])).size;
+    const keys = q(".lg-key"), n = keys.map(k => +k.querySelector("b").textContent), all = rows();
+    // four views: all, and the three that split it (needs you, in progress, approved)
+    if (keys.length !== 4 || n[0] !== all || n[1] + n[2] + n[3] !== all) out.push(`the views' counts (${n.join(", ")}) don't split the ${all} licenses on the page`);
+    const segs = q(".lg-bar i").map(i => +i.style.flexGrow);
+    if (segs.reduce((a, b) => a + b, 0) !== all) out.push("the bar isn't drawn from the counts");
+    if (!/^\d+ of \d+ approved\.|^All \d+ approved\./.test(q(".lg-sum-big")[0]?.textContent ?? "")) out.push("the summary doesn't say how many are approved");
+    const k = keys.slice(1).find(x => !x.disabled && +x.querySelector("b").textContent < all);
+    if (k) {
+      k.click(); await new Promise(r => setTimeout(r, 150));
+      if (rows() !== +k.querySelector("b").textContent || k.getAttribute("aria-selected") !== "true") out.push("a view chosen doesn't show only its licenses");
+      keys[0].click(); await new Promise(r => setTimeout(r, 150));
+      if (rows() !== all) out.push("All doesn't bring every license back");
+    }
+    return out;
+  });
+  problems.push(...sum);
   await open.click();
   await page.waitForSelector(".lr-root .lr-row", { timeout: 10000 }).catch(() => problems.push("the report opened with no license on it"));
   for (const mode of ["English", "中文", "EN + 中文"]) {
@@ -547,17 +610,29 @@ async function report(browser, viewport) {
         // a rule is a border on the top or bottom of anything that isn't a control, or an <hr>
         if (e.tagName === "HR" || (!e.closest("input, select, button, .select") && ["Top", "Bottom"].some(s => parseFloat(cs[`border${s}Width`]) > 0 && cs[`border${s}Style`] !== "none"))) { out.push(`ruled: ${e.tagName.toLowerCase()}.${e.className}`); break; }
       }
-      // the bare minimum: no panel behind the summary, no card behind a license, and one progress bar that adds up
-      for (const sel of [".lr-sum", ".lr-row"]) { const cs = getComputedStyle(root.querySelector(sel)); if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.boxShadow !== "none") out.push(`${sel} has a box behind it`); }
+      // one cover and nothing else boxed (Dec 17): no card behind a license or a section, and one progress bar that adds up
+      for (const sel of [".lr-sum", ".lr-row", ".lr-lv", ".lr-after"]) { const cs = getComputedStyle(root.querySelector(sel)); if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.boxShadow !== "none") out.push(`${sel} has a box behind it`); }
+      const cover = root.querySelector(".lr-cover"), cv = cover && cover.getBoundingClientRect(), paperL = root.querySelector(".lr-after").getBoundingClientRect().left;
+      // the report is a white sheet on a grey desk (Dec 17, second pass): the paper is white, the desk around it isn't
+      const sheet = getComputedStyle(root.querySelector(".lr-paper")).backgroundColor, desk = getComputedStyle(root).backgroundColor;
+      if (sheet !== "rgb(255, 255, 255)" || desk === sheet) out.push("the report isn't a white sheet on its desk");
+      if (!cover || getComputedStyle(cover).backgroundColor !== "rgba(0, 0, 0, 0)") out.push("the top of the sheet has a block of its own");
+      else if (!cover.contains(root.querySelector("h1")) || !cover.contains(root.querySelector(".lr-figs"))) out.push("the cover doesn't hold the business and the four numbers");
+      else if (Math.abs(root.querySelector("h1").getBoundingClientRect().left - paperL) > 1) out.push("the sheet's title doesn't start on its text's left edge");
+      else if (cv.left < 0 || cv.right > W) out.push("the cover runs off the screen");
       const segs = [...root.querySelectorAll(".lr-prog i")], bar = root.querySelector(".lr-prog")?.getBoundingClientRect(), fig = root.querySelector(".lr-figs").getBoundingClientRect();
-      if (!bar || segs.length < 1 || bar.height < 8 || Math.abs(bar.left - fig.left) > 1 || Math.abs(bar.right - fig.right) > 1) out.push("the progress bar is missing, thin, or off the numbers' edges");
-      else if (segs.some(e => e.getBoundingClientRect().width < 8)) out.push("a part of the progress bar is too small to see");
+      if (!bar || segs.length < 1 || bar.height < 4 || Math.abs(bar.left - fig.left) > 1 || Math.abs(bar.right - fig.right) > 1) out.push("the progress bar is missing, thin, or off the numbers' edges");
+      else if (segs.some(e => e.getBoundingClientRect().width < 5)) out.push("a part of the progress bar is too small to see");
       const wide = W > 720;
       for (const row of root.querySelectorAll(".lr-row")) {
         const c = row.querySelector(".lr-chip")?.getBoundingClientRect(), f = row.querySelector(".lr-fee")?.getBoundingClientRect(), m = row.querySelector(".lr-main").getBoundingClientRect(), name = row.querySelector("h3").textContent.slice(0, 32);
         if (!c || !f) { out.push(`${name}: no badge or no line beside it`); continue; }
-        if (wide ? Math.abs(c.right - f.right) > 1 || m.right > c.left - 8 : Math.abs(c.left - m.left) > 1 || (f.height < 30 && Math.abs((c.top + c.bottom) / 2 - (f.top + f.bottom) / 2) > 2)) out.push(`${name}: the badge and the line with it are out of place`);
+        // a license is one line across: the badge in its own column, the fee ending on the paper's edge, both on the row's middle
+        const mid = (x) => (x.top + x.bottom) / 2, rr = row.getBoundingClientRect();
+        if (wide ? m.right > c.left - 8 || c.right > f.left - 4 || Math.abs(f.right - rr.right) > 1 || Math.abs(mid(c) - mid(f)) > 2 || Math.abs(mid(c) - mid(rr)) > 2
+          : Math.abs(c.left - m.left) > 1 || (f.height < 30 && Math.abs(mid(c) - mid(f)) > 2)) out.push(`${name}: the badge and the line with it are out of place`);
       }
+      if (wide && new Set([...root.querySelectorAll(".lr-row .lr-chip")].map(e => Math.round(e.getBoundingClientRect().left))).size !== 1) out.push("the badges don't line up down the page");
       const dd = [...root.querySelectorAll(".lr-figs dd")];
       if (dd.length !== 4 || new Set(dd.map(e => getComputedStyle(e).fontSize)).size !== 1 || new Set(dd.map(e => Math.round(e.parentElement.getBoundingClientRect().width))).size !== 1) out.push("the four numbers aren't four of one size in columns of one width");
       const shown = [...root.querySelectorAll(".lr-dl")].filter(e => e.getBoundingClientRect().width > 0).length;
@@ -583,7 +658,7 @@ async function statusPage(browser, viewport) {
   await page.goto(BASE);
   await page.waitForSelector("#root > *", { timeout: 15000 });
   await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
-  const step = async (what, f) => { if (problems.length) return; try { await f(); } catch (e) { problems.push(`${what}: ${e.message.split("\n")[0]}`); } };
+  const step = async (what, f) => { if (problems.length) return; try { await f(); } catch (e) { problems.push(`${what}: ${why(e)}`); } };
   let url = "", viewer;
   await step("opening the sheet", async () => {
     await page.getByRole("button", { name: "Store tools" }).click();
@@ -643,10 +718,35 @@ async function statusPage(browser, viewport) {
   return problems;
 }
 
+/** The store in photographs (src/road): led in from its street, through opening day, to today, never cut short by news about
+ *  something else, then every license in its place, a thing touched in the picture, and nothing at all running once it
+ *  stands still. */
+async function stepInside(browser, viewport) {
+  const problems = [], ctx = await browser.newContext({ viewport, locale: "en-US", reducedMotion: "no-preference" }), page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`)); page.on("console", m => { if (m.type() === "error" && /\[placetta\]/.test(m.text())) problems.push(m.text().slice(0, 200)); });
+  await page.addInitScript(() => { window.__seen = []; window.__gl = 0; const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (/webgl/.test(k) && this.closest?.(".rd")) window.__gl++; return get.call(this, k, ...a); }; new MutationObserver(l => { for (const m of l) for (const e of m.addedNodes) if (e.classList?.contains("rd-cam")) window.__seen.push(`${e.dataset.view}${e.dataset.day ? `, ${e.dataset.day}` : ""}`); }).observe(document, { childList: true, subtree: true }); });
+  await page.goto(BASE); await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
+  try {
+    await page.locator(".rd-stage").scrollIntoViewIfNeeded({ timeout: 15000 }); await page.waitForFunction(() => window.__seen.at(-1) === "whole, today", null, { timeout: 30000 });
+    const seen = (await page.evaluate(() => window.__seen)).join(" > "); // its street in one picture or two (one that comes after the store is left out), then opening day, then today, each once
+    if (!/^(photo > ){1,2}whole, opening > whole, today$/.test(seen)) problems.push(`the way in was ${seen}`);
+    const still = async what => { await page.waitForTimeout(1100); const s = await page.evaluate(() => ({ layers: document.querySelectorAll(".rd-cam").length, moving: document.querySelector(".rd-stage").getAnimations({ subtree: true }).length })); if (s.layers !== 1 || s.moving) problems.push(`${what}: ${s.layers} pictures and ${s.moving} movements left standing still`); };
+    await still("in the store"); const n = await page.locator(".rd-seg").count();
+    for (let i = 0; i < n; i++) { await page.locator(".rd-seg").nth(i).click(); await page.waitForTimeout(140); } await still("after going through every license fast");
+    await page.locator(".rd-step.next").click(); await page.waitForFunction(() => window.__seen.at(-1) === "open, opening", null, { timeout: 8000 }); if (!(await page.locator(".rd-behind").count())) problems.push("behind the counter, the street isn't in the window");
+    await page.locator(".rd-back").click(); await page.waitForFunction(() => /^whole/.test(window.__seen.at(-1)), null, { timeout: 8000 }); await still("back in the whole store");
+    // the counter, a little left of the middle and below it: at any width that is the counter or the seats, and both have a license
+    const box = await page.locator(".rd-host").boundingBox(); await page.mouse.click(box.x + box.width * .62, box.y + box.height * .72); await page.waitForTimeout(900); if (await page.locator(".rd-back").count() === 0) problems.push("touching the counter leads nowhere");
+    if (await page.evaluate(() => window.__gl)) problems.push("something in the view asked for a graphics card");
+  } catch (e) { problems.push(`${e.message.split("\n")[0]} (seen: ${await page.evaluate(() => window.__seen?.join(" > ")).catch(() => "?")})`); }
+  await ctx.close(); return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
-  const results = await Promise.all(SCREENS.map(s => check(browser, s).then(r => ({ s, r }), e => ({ s, r: { problems: [`the check itself failed: ${e.message.split("\n")[0]}`], poked: 0, canvases: 0 } }))));
+  const results = await Promise.all(SCREENS.map(s => check(browser, s).then(r => ({ s, r }), e => ({ s, r: { problems: [`the check itself failed: ${why(e)}`], poked: 0, canvases: 0 } }))));
   for (const { s, r } of results) {
     const ok = r.problems.length === 0;
     if (!ok) failed++;
@@ -654,44 +754,54 @@ for (let run = 1; run <= RUNS; run++) {
   }
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await statusPage(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await statusPage(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Status pages work in the sample: link, password, request, change, revoke, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
-  console.log(`${problems.length ? "FAIL" : "ok  "}  The license report: nothing ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Licenses and its report: the summary adds up, the report a white sheet, nothing on it ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Documents takes any file and renames it, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await dictation(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await dictation(viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take, listens in the language written, and learns from corrections, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await voiceApproval(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await voiceApproval(viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  "Approve" said aloud reads back, then approves through the button's path, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await stopWhileWorking(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  "Stop" sent while she works stops the job at once and says where it stands, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Shanghainese is heard where a browser can, and said plainly where it can't, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 860 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await presence(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await presence(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Odelia's cursor presses her way there, her name on what she works on, and lets go, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 900 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await stepInside(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Into the store from its street, through every license, and still when it stands still, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

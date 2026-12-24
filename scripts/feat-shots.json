@@ -1,0 +1,128 @@
+{
+  "home": "ca3ad449f88106ee",
+  "licenses": "395d560515cf0869",
+  "report": "857b6783a92bafe1",
+  "form": "d2d0e761c2795e55",
+  "size": {
+    "home-en.webp": [
+      1280,
+      652
+    ],
+    "home-next-en.webp": [
+      1280,
+      1304
+    ],
+    "licenses-en.webp": [
+      1280,
+      892
+    ],
+    "form-en.webp": [
+      1280,
+      785
+    ],
+    "report-en.webp": [
+      1520,
+      1101
+    ],
+    "home-en-m.webp": [
+      960,
+      880
+    ],
+    "home-next-en-m.webp": [
+      960,
+      1760
+    ],
+    "licenses-en-m.webp": [
+      960,
+      1066
+    ],
+    "form-en-m.webp": [
+      960,
+      1077
+    ],
+    "report-en-m.webp": [
+      960,
+      1026
+    ],
+    "home-zh.webp": [
+      1280,
+      664
+    ],
+    "home-next-zh.webp": [
+      1280,
+      1328
+    ],
+    "licenses-zh.webp": [
+      1280,
+      891
+    ],
+    "form-zh.webp": [
+      1280,
+      779
+    ],
+    "report-zh.webp": [
+      1520,
+      1100
+    ],
+    "home-zh-m.webp": [
+      960,
+      900
+    ],
+    "home-next-zh-m.webp": [
+      960,
+      1800
+    ],
+    "licenses-zh-m.webp": [
+      960,
+      1052
+    ],
+    "form-zh-m.webp": [
+      960,
+      1029
+    ],
+    "report-zh-m.webp": [
+      960,
+      1024
+    ],
+    "home-hant.webp": [
+      1280,
+      664
+    ],
+    "home-next-hant.webp": [
+      1280,
+      1328
+    ],
+    "licenses-hant.webp": [
+      1280,
+      891
+    ],
+    "form-hant.webp": [
+      1280,
+      779
+    ],
+    "report-hant.webp": [
+      1520,
+      1100
+    ],
+    "home-hant-m.webp": [
+      960,
+      900
+    ],
+    "home-next-hant-m.webp": [
+      960,
+      1800
+    ],
+    "licenses-hant-m.webp": [
+      960,
+      1052
+    ],
+    "form-hant-m.webp": [
+      960,
+      1028
+    ],
+    "report-hant-m.webp": [
+      960,
+      1024
+    ]
+  }
+}

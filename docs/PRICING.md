@@ -80,8 +80,9 @@ Grandfathering is unchanged: legacy workspaces keep their plans. A simple-model 
 - Never charged without the owner's approval of that exact price and kind. The billing function works the quote out
   again on approval (`simpleApproval`) and refuses it if it differs by a cent.
 - Charged only from its own Stripe price, named by an env var below, and only when Stripe's amount, currency and
-  interval match exactly (`simplePriceOk`). The code never creates these prices. When the env var is missing or the
-  price differs, the card and the sheet say the team sends a quote, a team task is opened, and nothing is charged.
+  interval match exactly (`simplePriceOk`). The code creates one of these prices, the $149 license, once and only when
+  there is none (`ensureLicensePrice`, 2026-12-24), and no other. When the env var is missing or the price differs, the
+  card and the sheet say the team sends a quote, a team task is opened, and nothing is charged.
 - The database enforces it too: on the simple model a filing goes in only when its own charge is paid, authorized with a
   saved card (outcome pricing), or recorded as included at $0, or the workspace has 10 or more stores on the plan (`can_file_app`, policy "members request filings
   they can file").
@@ -109,10 +110,77 @@ license reuses its existing $999 price. `node scripts/stripe-outcome-prices.mjs`
 `--create` and a test-mode key (`sk_test_`) it creates them in test mode and refuses a live key.
 | `STRIPE_PRICE_RENEWAL` | Placetta renewal | $99.00 | one time |
 
+### What Stripe's page says (2026-12-16)
+
+Stripe's checkout headline is the total for every store ("$5,364.00 per year" for three), with one store's price in
+small type on the line under it. The founder: "don't make it say the price of multiple stores, still say per store."
+So the checkout for the store plan now carries a line above Stripe's button (`custom_text.submit.message`,
+`planCheckoutText` in src/pricing.ts) that says one store's price first, in bold, then the count and the total, then
+the renewal terms word for word as the app showed them, in English or Chinese as the app is:
+"**$149 a store a month, billed yearly ($1,788 a store).** 3 stores: $5,364 a year. Renews every year at the same
+price until you turn auto-renew off in Settings, Billing." The subscription's description (Stripe's customer portal)
+names one store's price and no count. Every number is computed from the same constants Stripe's price is checked
+against, so the line can add to Stripe's own and never differ from it (`supabase/functions/billing/money_test.ts`).
+Two things only the founder can do, in Stripe's dashboard, since the code never edits a product: keep "a store" in
+each product's name as the table above has it, and give each product the description "$149 a store a month, billed
+yearly. The quantity is your number of stores." ("$179 a store a month" on the monthly one). Stripe prints the
+description under the name.
+
 Until each exists, its item falls back to a team quote. The webhook needs no new event: license payments come in on
 `checkout.session.completed` (metadata `kind=license`) and the store plan on the subscription events (metadata
-`plan=store`, or `plan=store_monthly` for the monthly plan). The code never creates these prices: the billing function
-checks each one against src/pricing.ts (amount, USD, interval) and quotes through the team when it's missing or different.
+`plan=store`, or `plan=store_monthly` for the monthly plan). Except the $149 license (`ensureLicensePrice`), the code never
+creates these prices: the billing function checks each one against src/pricing.ts (amount, USD, interval) and quotes
+through the team when it's missing or different.
+
+## Paying before an account (2026-12-24)
+
+The store plan is sold on the website, at `/start`, as a visa is on `/visas`: what they're opening, one card with the
+two ways to pay, what's due today and one button to Stripe. No account first. Before this a stranger went through 16
+screens to reach a price they could pay (docs/LESSONS.md, 2026-12-24).
+
+| Step | What happens | Where |
+| --- | --- | --- |
+| The page | Opens on their store (`?kind=milk-tea-shop&city=los-angeles`, or `?for=` with their words, `&stores=3`, `&billing=month`). Every price, the renewal terms and the consent line are read from src/pricing.ts and src/contract.ts when the site is built, and the build stops if they would differ from the checkout's | `scripts/seo/start-page.mjs`, `site/start.js` |
+| The order | One to 50 stores, yearly or monthly, the renewal box ticked. The approved Stripe price only: missing or different, nobody can pay and the team gets a task. Nothing is charged for a license here | `supabase/functions/buy` (`checkout`; `express` for Apple Pay, Google Pay and Link on the page) |
+| Paid | Kept once (`store_starts`) by the webhook, by the payer arriving, or by the hourly look at Stripe, whichever is first. The payer gets one email with their way in and the terms; the team gets a task that closes when the workspace opens | `buy/record.ts`, migration `20261224010000_store_starts` |
+| Opened | A password, the Terms and the date of birth, then their workspace with the store in it and the plan on. The key is Stripe's checkout id, which only the payer's browser and email have; it opens one workspace, once. An email address alone never opens a plan | `src/cloud/paidStart.ts`, `store_start_claim` |
+
+What it holds to: the box for the renewal terms is ticked by the person before anything is opened (California's
+Automatic Renewal Law), and what they agreed to and when is on the payment. The stores paid for stay on the bill until
+that many are in the workspace (`billing.stores_bought`). A bank debit that clears days later opens nothing until it
+does. No discount and no promotion code. The page says what isn't in the price, and that a term already paid for isn't
+refunded, before anyone pays.
+
+When our payment function gives no answer at all (it can't be reached, or, for about 40 minutes after a push that changes
+it, it isn't there yet: the site goes live in minutes, the functions after CI), the page says nothing was charged and
+offers the other door: an account (`/app/?account=1`), their store in it, and the app's own pay screen.
+
+A link for a chat: `https://www.placetta.com/start?for=milk tea shop in Tampa` opens on that store.
+
+How it's doing, by day: `select * from public.site_store_funnel_daily order by day desc;` (saw their plan, opened the pay
+page, agreed, pressed Pay, paid). Test: `npm run test:pay` (17 situations, CI's `pay` job).
+
+### The ways in, and what Stripe shows (2026-12-24)
+
+Every way in ends on the visitor's own plan, with its price and "Have Odelia file them" on it, and that button opens
+`/start` on the same store. Held by `npm run test:buy`.
+
+| Way in | Presses to their plan | Presses to Stripe |
+| --- | --- | --- |
+| Home page, a line typed | 1 | 4 |
+| A business's guide | 1 (was a form of three fields, then a password form in 53 US cities) | 4 |
+| A city's guide | 2, the one question it can't answer | 5 |
+| A link with their own words (`/app/?line=`) | 0 (was a sign-in form) | 3 |
+| The app, opened with nothing | 2 (was a sign-in form) | 5 |
+
+- **Stripe's page** says Placetta, with its icon and colour, though the account behind it carries another business's name
+  (`openCheckout`), and the card statement says PLACETTA (`ensureCardNames`, `statement_descriptor_suffix`). Stripe's own
+  receipts still read Faramir until the account's public name is changed in Stripe's dashboard.
+- **An address mistyped on Stripe's page** is asked about when they are back, before an account is made on it, and Stripe is
+  told the right one, so receipts and the notice before a renewal arrive.
+- **Early access** never holds someone who paid: their checkout is their code (`store_start_admit`).
+- **Counted**: `site_store_funnel_daily` also says who saw their plan in the app and who left Stripe unpaid;
+  `site_kpi_daily.people` is the sessions with a click, a scroll or a field in them, apart from crawlers.
 
 ## Grandfathering
 

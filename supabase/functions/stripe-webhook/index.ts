@@ -5,6 +5,13 @@ import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { client, webhookSecret } from "../_shared/stripe_catalog.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { handle } from "./handler.ts";
+import { visaFromSession, type Data } from "../visa/order.ts";
+import { recordVisa } from "../visa/record.ts";
+import { serviceFromSession } from "../service/order.ts";
+import { recordService } from "../service/record.ts";
+import { startFromSession } from "../buy/logic.ts";
+import { recordStart } from "../buy/record.ts";
+import visaData from "../../../site/data/visas.json" with { type: "json" };
 import { reconcile, STRIPE_VERSION, type CardPurchase } from "../_shared/issuing.ts";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
@@ -20,6 +27,14 @@ async function cardStatus(cardId: string, status: "inactive" | "canceled") {
   // a single-use card Stripe already canceled after its one payment refuses "inactive": that's fine
   if (!r?.ok && status === "canceled") console.error("issuing: card close failed", r?.status ?? "no answer");
 }
+/** One line of the website's event log for a checkout: what it was for and how much, never who. */
+function siteEvent(o: Record<string, unknown>, name: "purchase" | "checkout_left") {
+  const m = (o.metadata ?? {}) as Record<string, string>, ok = (x?: string) => typeof x === "string" && /^[a-z0-9-]{8,36}$/i.test(x);
+  const usd = Math.round(Number(o.amount_total ?? 0)) / 100, kind = String(m.kind ?? (o.mode === "subscription" ? "plan" : "payment")).slice(0, 24);
+  return { session: ok(m.pl_sid) ? m.pl_sid : `stripe-${String(o.id ?? "").slice(-24)}`, visitor: ok(m.pl_vid) ? m.pl_vid : null,
+    first_source: typeof m.pl_src === "string" ? m.pl_src.slice(0, 80) : null, path: `/${name === "purchase" ? "paid" : "left"}/${kind}`, name, label: kind,
+    data: { usd, kind, mode: String(o.mode ?? ""), ...(m.interval ? { interval: String(m.interval).slice(0, 8) } : {}), ...(m.to ? { to: String(m.to).slice(0, 8) } : {}), ...(m.tier ? { tier: String(m.tier).slice(0, 16) } : {}), ...(m.ngo ? { ngo: true } : {}) }, country: null, device: null };
+}
 const money = (c: number) => `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0 })}`;
 const cardOf = (o: Record<string, unknown>) => { const c = o.card as string | { id?: string } | undefined; return typeof c === "string" ? c : c?.id ?? ""; };
 
@@ -31,6 +46,17 @@ Deno.serve((req) => handle(req, {
   } },
   env,
   secret: () => webhookSecret(env, configStore(admin)),
+  // a paid visa order from /visas: recorded once, with its task and its two emails (../visa/record.ts)
+  visaPaid: async (o) => { const v = visaFromSession(o); if (v) await recordVisa(admin, env, v, visaData as unknown as Data); },
+  // a paid one-click service: the same way (../service/record.ts)
+  servicePaid: async (o) => { const v = serviceFromSession(o); if (v) await recordService(admin, env, v); },
+  // the store plan paid on /start: kept once, with the payer's email and the team's task (../buy/record.ts)
+  startPaid: async (o) => { const p = startFromSession(o); if (p) await recordStart(admin, env, p); },
+  // every paid checkout, into the website's event log: what was bought, for how much, and, when the page sent them, the
+  // visitor and the source that first brought them (site/track.js), so revenue is credited to its channel
+  sold: async (o) => { await admin.from("site_events").insert(siteEvent(o, "purchase")); },
+  // and every one that ran out unpaid, the same way: the last step before a payment is counted like the rest of the page
+  left: async (o) => { await admin.from("site_events").insert(siteEvent(o, "checkout_left")); },
   paymentIntentMeta: async (id) => env("STRIPE_SECRET_KEY") ? ((await client(env).get(`payment_intents/${encodeURIComponent(id)}`))?.metadata ?? null) : null,
   issuing: {
     // the purchase a single-use card was made for, and whether the authority behind it is still live: the Autopilot

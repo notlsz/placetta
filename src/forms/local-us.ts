@@ -127,6 +127,12 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("Apply online at least six weeks before opening, with your business account, location ID and federal tax ID, once a certified food safety manager is on staff.", "在开业前至少六周在线申请，需提供商业账户、营业地点编号和联邦税号，并已有一名持证食品安全经理。"),
     url: "https://sf.gov/get-health-permit-open-restaurant-bar-or-other-retail-food-location", info: "https://www.sfdph.org/dph/EH/Food/Permits/default.asp",
     fee: 470, feeNote: B("$470 application fee with the first inspection. The annual restaurant license fee is waived as of 2026.", "申请费 470 美元，含首次检查。自 2026 年起餐厅年度执照费豁免。"), checked: "page", fields: [],
+    // the Treasurer & Tax Collector bills the health department's licences once a year (its Licenses and Permits page
+    // names Public Health first among the departments it collects for, and says a licence whose fee is waived to $0
+    // still gets its certificate); the department's fee schedule lists restaurants under "Annual License Fees" for
+    // the licence year April 1 to March 31 (read 2026-12-23). The permit page itself states no term.
+    renews: B("Every year by March 31.", "每年 3 月 31 日前。"),
+    renewsProof: { quote: "License renewal fees are due on March 31 each year.", read: "https://sftreasurer.org/business/taxes-fees/licenses-and-permits", checked: "2026-12-23" },
   },
   {
     id: "sf-sign", form: "Sign and awning permit (PermitSF)", title: B("Sign and awning permit", "招牌及雨篷许可"),
@@ -804,6 +810,12 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("After the rough plumbing, pre-final and final inspections (book each at least 48 hours ahead), complete the permit application; the permit is issued once the fees are paid.", "完成管道粗验、预终检和终检（每次至少提前 48 小时预约）后填写许可申请，缴清费用即签发许可证。"),
     url: "https://health.alamedacountyca.gov/alameda-county-plan-check-guide-for-retail-food-facilities/", info: "https://deh.acgov.org/operations-assets/docs/plancheck/plan_check.pdf",
     fee: null, feeNote: B("Set by the county's fee schedule.", "按县收费表计算。"), checked: "page", fields: [],
+    // the department's billing page calls its permit fees annual, with no proration, and names food and beverage
+    // establishments first among the programs it bills (read 2026-12-16); the plan check guide, the food FAQ, the fee
+    // schedule and the change of ownership guide state no term and no day, so no date is read from this line and
+    // Odelia asks for the one printed on the permit
+    renews: B("Every year, by the date printed on the permit.", "每年续期，日期以许可证所印为准。"),
+    renewsProof: { quote: "Annual Permit Fees are non-refundable and non-transferrable to new owners or new locations.", read: "https://health.alamedacountyca.gov/billing-fees-permits/", checked: "2026-12-16" },
   },
 
   /* ------------------------------------------------- Sacramento and Sacramento County ------------------------------------------------- */
@@ -1167,7 +1179,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "va-vec", form: "VEC FC-27 Report to Determine Liability", title: B("Unemployment insurance employer registration", "失业保险雇主登记"),
     agency: B("Virginia Employment Commission", "弗吉尼亚州就业委员会"), level: "state", where: "VA", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
-    how: B("A business with employees in Virginia must by law register with the VEC: online through iFile and iReg, or by mailing the FC-27.", "在弗吉尼亚州雇有员工的企业依法须向就业委员会登记：通过 iFile 和 iReg 在线办理，或邮寄 FC-27 表。"),
+    how: B("A business with employees in Virginia must by law register with the VEC: online through Employer Self Service (ESS), or by mailing the FC-27.", "在弗吉尼亚州雇有员工的企业依法须向就业委员会登记：通过雇主自助服务系统（Employer Self Service，ESS）在线办理，或邮寄 FC-27 表。"),
     url: "https://vec.virginia.gov/tax-filing-registration", pdf: "https://vec.virginia.gov/sites/default/files/documents/fc_27new.pdf", info: "https://vec.virginia.gov/node/382",
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
   },

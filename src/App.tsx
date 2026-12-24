@@ -1,5 +1,6 @@
 import { nOf } from "./count.ts";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { instantLane } from "./instantLane";
 import { ZhButtons } from "./hant";
 import { filingKindOf, IN_PLAN } from "./overage.ts";
@@ -9,18 +10,22 @@ import { expediteStep } from "./expedite";
 import { expediteOptions, extraFee } from "./forms/expedite";
 import { speakTag } from "./langs";
 import { audit, demoAgent, dropApproval, setApp, setFact, setField, type AgentBackend, type AgentEvent, type Reply, type Request, type Step } from "./agent";
-import { blockersSay, confirmChange, readyToFile } from "./core";
+import { blockersSay, readyToFile, takenBack } from "./core";
+import { confirmFact } from "./storeContact";
 import { openLocations } from "./replicate";
-import { emptyBook } from "./memory";
+import { emptyBook, keepChat } from "./memory";
 import { chipsOf, keepRecall, recallFrom, SAMPLE_ME } from "./recall";
+import { tempChat } from "./odeliaMemory/tempChat";
 import { AgentPanel } from "./AgentPanel";
 import { OdeliaHere } from "./OdeliaHere";
 import { Composer } from "./Composer";
 import { HOLD_MINUTES, holdOf, holdsNow, startHold, undoHold } from "./hold";
 import { saidApprove, voicePick, type Said } from "./voiceApprove";
-import { saidUndo, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
+import { saidUndo, undoByName, undoAloud, undoApplies, type HeldSend, type SaidUndo, type Took, type VoiceBatch } from "./voiceUndo";
+import { saidStop, stoppedSaid } from "./voiceStop";
 import { finishWork, stampFilings } from "./finish";
 import { cardFiles, SENDS_MAIL } from "./sendFiles";
+import { replyBody, replyFiling, replyRefused, replySaid } from "./agentReply";
 import { TABS, hrefOf, plainClick, readRoute, setRoute } from "./route";
 import { AppCtx, type CloudCtx, type Ctx, type OdeliaTab, type PermitsTab, type Sending, type Signed, type Tab, type View } from "./ctx";
 import { formById } from "./forms/registry";
@@ -50,11 +55,13 @@ import { B, same, type Application, type Approval, type Bi, type Doc, type Licen
 import { FindLicenses, Overview, PageHead, Permits, Tabs, UpdatesPage } from "./pages";
 import { connectAsk, openIntegrations, Settings } from "./Settings";
 import { showPlace } from "./showPlace";
-import { navAsk, placeName, plainZh } from "./appPlaces";
+import { navAsk, placeName, plainZh, sampleAnswer } from "./appPlaces";
+import { openStore, thingAsk } from "./openThing";
 import { firstAsk } from "./storeAsk";
 import { WHATS_NEW } from "./termsNew";
 import { Stores } from "./Stores";
-import { WorkPage } from "./Work";
+import { TasksPanel } from "./TasksPanel";
+import { needCount } from "./taskBoard";
 import { ReplayDrawer } from "./Watch";
 import { inChat, keepRun } from "./replay";
 import { PlaybooksPage } from "./Playbooks";
@@ -85,6 +92,7 @@ import { normalize, withServer, type CloudSession } from "./cloud/session";
 import { Plans } from "./cloud/Plans";
 import { Queue, QueueLocked } from "./cloud/Ops";
 import { PartnerPage, usePartnerMe } from "./Partner";
+import { byHand } from "./whiteGlove.ts";
 /* Owner controls: Plan first, Ask me first, Always allow, business rules and Undo (src/autonomy.ts, src/rewind.ts) */
 import { approvePlan, autoOk, markSecond, secondStep, workPrompt } from "./autonomy";
 import { autopilotOn } from "./autopilot";
@@ -94,9 +102,12 @@ import { ownerApprove } from "./cloud/owners";
 /* Team review: comments, @mentions, Assigned to and the Mine filter (src/Comments.tsx, src/collab.ts) */
 import { CollabCtx, useCollab } from "./Comments";
 import { TrustSync } from "./TrustShare";
+import { NetworkSync } from "./OdeliaNetwork";
+import * as net from "./cloud/networkApi";
 import { copyText } from "./clipboard";
 import { lastReply } from "./speech";
 import { placesDue, placesOnto } from "./placesOnConnect";
+import { placesWaiting } from "./connectorFacts";
 import type { PlaceRecord } from "./connectorFacts";
 
 const KEY = "placetta-api-key", KEY_MODEL = "placetta-api-model";
@@ -222,6 +233,21 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const [slimPref, setSlimPref] = useState(() => readFlag("placetta-side-slim"));
   useEffect(() => writeFlag("placetta-side-slim", slimPref), [slimPref]);
   const [view, setView] = useState<View>(() => readRoute().view);
+  /* On Home, on a screen 700px wide or more, the Ask Odelia box stands under the greeting (src/pages.tsx, #hm-ask), as
+     Claude's and ChatGPT's do (the founder, Dec 19: "make it 9.5 like anthropic and openai"); everywhere else, and on a
+     phone, it's the dock at the bottom. The slot is found once Home has drawn it. */
+  const [homeSlot, setHomeSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const wide = window.matchMedia("(min-width: 700px)");
+    const find = () => setHomeSlot(wide.matches ? document.getElementById("hm-ask") : null);
+    find();
+    const mo = typeof MutationObserver !== "undefined" ? new MutationObserver(find) : null;
+    const root = document.querySelector(".content") ?? document.body;
+    mo?.observe(root, { childList: true, subtree: true });
+    wide.addEventListener?.("change", find);
+    return () => { mo?.disconnect(); wide.removeEventListener?.("change", find); };
+  }, [view]);
   // the tab open on Permits or Odelia (and the category asked of Settings), from the address
   const [sub, setSub] = useState<string | undefined>(() => readRoute().sub);
   // the reply's first sentence shows as a toast only when no chat is on screen (the panel or the Odelia chat page)
@@ -280,6 +306,18 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const canQueue = !!(cloud?.me.staff || cloud?.me.staff_email), canHq = !!cloud?.hq.length || !cloud;
   // a partner account (src/Partner.tsx) gets a nav entry; anyone signed in can open /app/partner to sign up
   const partnerMe = usePartnerMe(!!cloud);
+  // what waits on the Placetta team, counted beside Queue for a member of it: asked on arrival, when they come back to the
+  // tab and every three minutes (a customer's filing a specialist files has no other way to reach them while email is off)
+  const [teamOpen, setTeamOpen] = useState(0);
+  useEffect(() => {
+    if (!canQueue || !cloud) return;
+    let live = true;
+    const ask = () => { if (!document.hidden) void api.teamWaiting().then(n => { if (live) setTeamOpen(n); }).catch(() => {}); };
+    ask();
+    const t = window.setInterval(ask, 180_000);
+    document.addEventListener("visibilitychange", ask);
+    return () => { live = false; clearInterval(t); document.removeEventListener("visibilitychange", ask); };
+  }, [canQueue, !!cloud, view === "queue"]);   // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if ((view === "queue" && !canQueue) || (view === "hq" && !canHq)) { setView("overview"); setSub(undefined); setRoute("overview", undefined, true); }
     else if (view !== "settings") setRoute(view, sub, true);
@@ -287,6 +325,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /** A sidebar link: a real address (open in a new tab, copy, bookmark), handled in place on a plain click. */
   const navLink = (v: View, s?: string) => ({ href: hrefOf(v, s), onClick: (e: React.MouseEvent) => { if (!plainClick(e)) return; e.preventDefault(); go(v, s); } });
   useEffect(() => { if (cloud?.notice) say(cloud.notice); }, [cloud, say]);
+  /* the day free use ends, as people write a day: "December 19", "12 月 19 日" (src/cloud/session.ts graceUntil) */
+  const grace = cloud?.graceUntil ? (lang === "zh" ? `${Number(cloud.graceUntil.slice(5, 7))} 月 ${Number(cloud.graceUntil.slice(8, 10))} 日` : new Date(cloud.graceUntil + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "UTC" })) : "";
 
   /* the workspace: the sample, or the account's saved one with the server's facts laid on top */
   const [ws, setWs] = useState<Workspace>(() => (cloud ? { ...cloud.initial, audit: cloud.audit } : SAMPLE_WS));
@@ -404,17 +444,23 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   const placesKey = (ws.stores ?? []).map(s => s.id).join(",") + "|" + (ws.meta?.placesRead ?? []).length;
   useEffect(() => {
     if (!cloud || cloud.role === "viewer" || api.PREVIEW) return;
-    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind));
+    const due = placesDue(ws, integrations.filter(i => i.status === "connected").map(i => i.kind), nowIso().slice(0, 10));
     const key = due.join(",") + "|" + placesKey;
     if (!due.length || placesReading.current === key) return;
     placesReading.current = key;
     void (async () => {
-      const got: PlaceRecord[] = [], read: string[] = [];
+      const got: PlaceRecord[] = [], shut: PlaceRecord[] = [], read: string[] = [];
       for (const source of due) {
-        try { const r = await api.integration<{ places: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
+        try { const r = await api.integration<{ places: PlaceRecord[]; closed?: PlaceRecord[] }>(cloud.wsId, "places_read", { source }); got.push(...(r.places ?? [])); shut.push(...(r.closed ?? [])); read.push(source); } catch { /* not this time: read again on the next load */ }
       }
       if (!read.length || serverRun.current) return;
-      setWs(w => placesOnto(w, got, read, nowIso()).ws);
+      // locations that are no store here yet wait on Stores (src/FoundPlaces.tsx): said once, when they're found
+      const n = placesWaiting(placesOnto(wsRef.current, got, read, nowIso(), shut).ws).length;
+      // a store an app now marks closed: said once, and settled on its page (src/placesClosed.ts)
+      const shutNow = (placesOnto(wsRef.current, got, read, nowIso(), shut).ws.stores ?? []).filter(st => st.closedApp && !(wsRef.current.stores ?? []).find(x => x.id === st.id)?.closedApp);
+      setWs(w => placesOnto(w, got, read, nowIso(), shut).ws);
+      if (shutNow.length) say(lang === "zh" ? `${shutNow.map(st => st.closedApp!.source + " 显示" + st.name.zh + "已关闭").join("，")}。请在门店页面确认。` : `${shutNow.map(st => `${st.closedApp!.source} marks ${st.name.en} closed`).join(", ")}. Settle it on ${shutNow.length === 1 ? "its" : "each store's"} page.`);
+      if (n > placesWaiting(wsRef.current).length) say(lang === "zh" ? `找到 ${n} 个尚未添加的地点，已放在“门店”页。` : `Found ${n === 1 ? "a location" : `${n} locations`} you haven't added. ${n === 1 ? "It's" : "They're"} on Stores.`);
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cloud, integrations, placesKey]);
@@ -501,6 +547,9 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   /* Whose memory (src/recall.ts): the signed-in person, or the sample's one person, so the demo remembers too. */
   const me = cloud?.me.id ?? SAMPLE_ME;
   const abort = useRef<AbortController | null>(null);
+  /* "Stop" while she works (src/voiceStop.ts): the chat run's steps so far, and what she says once it is stopped */
+  const runSteps = useRef<Step[]>([]);
+  const stoppedWords = useRef<Bi | null>(null);
   useEffect(() => {
     if (cloud && !api.PREVIEW) {
       const m = wsRef.current.meta, loc = m?.city ? { city: m.city, region: m.region } : undefined;
@@ -533,9 +582,13 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     readFile: path => api.downloadDoc(path),
     // the agency's own PDF of an official form (get_official_form), through the forms function: browsers can't fetch .gov
     officialPdf: async url => new Uint8Array(await (await api.officialForm(url)).arrayBuffer()),
+    // the open web (src/webTools.ts); the preview has no server behind it
+    ...(api.PREVIEW ? {} : { browse: (body: Record<string, unknown>) => api.browse(cloud.wsId, body), world: (cc: string) => api.worldFacts(cc) }),
     // connected apps' own MCP servers (src/mcp.ts); none in the preview
     mcpTools: async () => (api.PREVIEW ? [] : (await api.integration<{ tools: McpTool[] }>(cloud.wsId, "mcp_tools")).tools),
     me: cloud.me.id,
+    // Odelia Network: the businesses connected with this one, read fresh at each call
+    peers: async () => (await net.netList(cloud.wsId)).peers,
     setting: (key, value) => {
       const v = value.trim().toLowerCase();
       if (key === "theme" && (v === "light" || v === "dark" || v === "system")) { saveTheme(v); return v; }
@@ -684,6 +737,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const upd = (f: (m: Turn) => Partial<Turn>) => setFeed(ms => ms.map(m => (m.id === aid && m.kind === "turn" ? { ...m, ...f(m) } : m)));
     let said = "";
     const ctl = new AbortController(); abort.current = ctl;
+    runSteps.current = []; stoppedWords.current = null;
     // every moment of a run in the browser, for the replay of the jobs it worked (src/replay.ts); the chat shows the steps
     const moments: Step[] = [];
     let onServer = false, firstAt = "";
@@ -693,7 +747,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     const onEvent = (e: AgentEvent) => {
       if (e.type === "step") {
         moments.push(e.step.at ? e.step : { ...e.step, at: nowIso() });
-        if (inChat(e.step)) { setStep(e.step); upd(m => ({ steps: [...m.steps, e.step], active: m.steps.length })); }
+        if (inChat(e.step)) { runSteps.current.push(e.step); setStep(e.step); upd(m => ({ steps: [...m.steps, e.step], active: m.steps.length })); }
       }
       else if (e.type === "update") setWs(rec ? rec.wrap(e.patch) : e.patch);
       else if (e.type === "draft") { if (e.text && !firstAt) firstAt = nowIso(); upd(() => ({ draft: e.text })); }
@@ -710,8 +764,11 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         // timed for What Odelia did this month (src/monthly.ts); a server run is timed in agent_runs
         if ("text" in req && !onServer) { const done = nowIso(); setWs(w => ({ ...w, runs: [...(w.runs ?? []), { id: `run-${aid}-${Date.now().toString(36)}`, prompt: req.text.slice(0, 200), created_at: askedAt, first_text_at: firstAt || done, done_at: done, status: "done" }].slice(-60) })); }
         if ("text" in req && modelRef.current) history.current.push({ role: "user", content: req.text }, { role: "assistant", content: said });
-        // past chats, kept per person so the agent can search them later (Settings, Memory)
-        if ("text" in req && cloud && said) { const me = cloud.me.id, at = nowIso(); setWs(w => ({ ...w, chats: { ...(w.chats ?? {}), [me]: [...(w.chats?.[me] ?? []), { at, role: "you" as const, text: req.text.slice(0, 2000) }, { at, role: "agent" as const, text: said.slice(0, 2000) }].slice(-300) } })); }
+        // past chats, kept per person: the agent can search them later (Settings, Memory), and Tasks lists each one
+        // under Resolved to look back on (src/taskBoard.ts conversations). The sample keeps its own under its one
+        // person. A chat marked "don't remember this chat" is kept nowhere (src/memory.ts keepChat): it used to be
+        // appended here all the same, where a later search of past chats could find it.
+        if ("text" in req && said) { const who = cloud?.me.id ?? SAMPLE_ME, at = nowIso(), temp = tempChat(), you = req.text; setWs(w => { const chats = keepChat(w.chats, who, you, said, at, { temp }); return chats === w.chats ? w : { ...w, chats }; }); }
       }
     };
     const m = modelRef.current;
@@ -750,8 +807,16 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         }
       }
     } catch (err) {
-      const code = (err as { code?: string })?.code ?? ((err as Error)?.name === "AbortError" ? "cancelled" : "upstream_error");
-      if (code === "cancelled") upd(m2 => ({ reply: { text: [B("Stopped.", "已停止。")] }, active: -1, steps: m2.steps }));
+      // a stop is an AbortError, whose DOMException carries its own numeric code (20): read the name first, or every Stop
+      // in this browser said "I couldn't reach the agent" (docs/LESSONS.md, 2026-12-16)
+      const own = (err as { code?: unknown })?.code;
+      const code = (err as Error)?.name === "AbortError" ? "cancelled" : typeof own === "string" ? own : "upstream_error";
+      if (code === "cancelled") {
+        // stopped by "stop" said or sent while she worked: where the work stands, spoken when she speaks
+        const w = stoppedWords.current;
+        upd(m2 => ({ reply: { text: [w ?? B("Stopped.", "已停止。")] }, active: -1, steps: m2.steps }));
+        if (w) said = w[lang];
+      }
       else if (api.LIMITS.includes(code)) {
         // the allowance or a rate limit: say exactly why, and open the way to keep going
         const zh: Record<string, string> = {
@@ -825,14 +890,34 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     // "Approve", "批准" said aloud: read back, then the same approve() as the button (src/voiceApprove.ts)
     if (voice) { const v = saidApprove(q); if (v) { voiceRef.current(v, q); return; } }
     // "Undo", "don't send it", "撤销" said aloud while a send waits out its window: taken back, as the Undo button does
-    // (src/voiceUndo.ts); with nothing to take back it's an ordinary message
-    if (voice) { const u = saidUndo(q); if (u && undoRef.current(u, q)) return; }
+    // (src/voiceUndo.ts), or one by its name ("undo the seller's permit", "撤销销售许可证"); with nothing to take back it's
+    // an ordinary message
+    if (voice) { const u = saidUndo(q) ?? undoByName(q); if (u && undoRef.current(u, q)) return; }
+    // "Stop", "cancel", "停下" as the whole message while she works: the Stop button's own call, at once, never queued
+    // behind the job it means to stop (src/voiceStop.ts)
+    if (saidStop(q) && stopChatRef.current()) return;
     // "Connect my Gmail": the connection page with that app found, where connecting is a deliberate tap, not a model's call
     const app = connectAsk(q);
     if (app) { openIntegrations(go, app); say(lang === "zh" ? `已为您找到 ${app}。点“连接”即可。` : `Here's ${app}. Tap Connect.`); return; }
+    // "Show me the Flushing store's sign permit", "打开圣何塞店": that one license's drawer, or that store, at once, by
+    // the workspace's own names (src/openThing.ts); a name two things share stays hers, to ask which
+    const thing = thingAsk(q, wsRef.current);
+    if (thing) {
+      const zhSaid = lang === "zh" || /[㐀-鿿]/.test(q);
+      if (thing.kind === "app") {
+        const a = wsRef.current.apps.find(x => x.id === thing.id);
+        if (a) { setDrawer({ id: a.id, tab: a.status === "ready" ? "form" : a.preview ? "fees" : "check", edit: false }); say(zhSaid ? `已为您打开：${a.name.zh}。` : `Here: ${a.name.en}.`); return; }
+      } else {
+        const st = (wsRef.current.stores ?? []).find(x => x.id === thing.id);
+        if (st) { openStore(st.id); go("stores"); say(zhSaid ? `已为您打开：${st.name.zh}。` : `Here: ${st.name.en}.`); return; }
+      }
+    }
     // "Where do I change my password", "open billing": taken there at once and pointed at (src/appPlaces.ts navAsk)
     const place = navAsk(q);
-    if (place && (!place.account || cloud)) {
+    // an account place asked for on the sample: what it is and that it opens in an account, at once (sampleAnswer)
+    const notHere = place && !cloud ? sampleAnswer(place, lang === "zh" || /[㐀-鿿]/.test(q)) : null;
+    if (notHere) { say(notHere); return; }
+    if (place && (!place.account || place.sample || cloud)) {
       void showPlace({ place: place.id, open: place.opens && /\b(change|reset|update|turn on|add|invite)\b|改|修改|更改|重置|开启|邀请|添加/i.test(plainZh(q)) }, go);
       // answered in the language asked (a Chinese ask on an English page too)
       say(lang === "zh" || /[㐀-鿿]/.test(q) ? "已为您打开，并标出了位置。" : `Here: ${placeName(place)}.`); return;
@@ -867,6 +952,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     run({ text: q }, q, voice);
   }, [run, say, lang, cloud, plan, pushTurn]);   // eslint-disable-line react-hooks/exhaustive-deps
   const voiceRef = useRef<(v: Said, shown: string) => void>(() => undefined);
+  const stopChatRef = useRef<() => Bi | null>(() => null);
   const undoRef = useRef<(u: SaidUndo, shown: string) => boolean>(() => false);
   const takeBackRef = useRef<(id: string, how: "stop" | "undo", quiet?: boolean) => Promise<Took>>(() => Promise.resolve("failed"));
   const batchRef = useRef<VoiceBatch | null>(null);   // the last approvals given aloud, for "undo" (src/voiceUndo.ts)
@@ -1032,6 +1118,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const st = v?.filing.agent_state, last = v?.filing.agent_log?.at(-1);
       return !v
         ? B(`Approved. Odelia couldn't start sending the ${app.name.en.toLowerCase()} just now; ask her to try again in a minute.`, `已批准。Odelia 暂时无法开始提交${app.name.zh}，请稍后让她重试。`)
+        // a specialist has it (file/index.ts toWhiteGlove): who files it and by when they start, as the filing says it
+        : st === "handoff" && last && byHand(v.filing) ? B(`Approved. ${last.en}`, `已批准。${last.zh}`)
         : st === "handoff"
         ? B(`Approved. Placetta checks the first filings of each form before Odelia sends them on her own, and the ${app.name.en.toLowerCase()} is in that check. It goes once checked, usually within a business day.`, `已批准。Odelia 自动提交每种表格的前几份时，快哉会先核对，${app.name.zh}正在核对中，核对后即发送，通常在一个工作日内。`)
         : st === "needs_you" && last ? B(`One step needs you first: ${last.en}`, `需要您先完成一步：${last.zh}`)
@@ -1208,20 +1296,33 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       } catch (e) { const er = e as api.ApiError; say((lang === "zh" && er.message_zh) || er.message); }
       return;
     }
+    if (a.kind === "change" && a.change?.op === "odelia_ask") {
+      // an ask to a connected business's Odelia, drafted by Odelia: anyone on the team but a viewer sends it
+      if (!cloud) { setWs(dropApproval(id)); say(lang === "zh" ? "Odelia 网络需要账户。" : "Odelia Network needs an account."); return; }
+      if (cloud.role === "viewer") { say(lang === "zh" ? "查看者不能发送请求。" : "Viewers can't send asks."); return; }
+      const c = a.change;
+      try {
+        await net.netAsk(cloud.wsId, c.link, c.body);
+        setWs(x => audit("you", B("Asked a connected Odelia", "向已连接的 Odelia 提出请求"), a.title)(dropApproval(id)(x)));
+        say(lang === "zh" ? `已发送给${c.to}的 Odelia。对方所有者回复后，答复会出现在动态中。` : `Sent to ${c.to}'s Odelia. Their answer shows in Updates once their owner replies.`);
+      } catch (e) { say((e as Error).message); }
+      return;
+    }
     if (a.kind === "change" && a.change?.op === "replicate") {
       // one approval opens every new location (src/replicate.ts); an account records it, and only an owner may
       if (cloud && !ownerOk()) return;
       const c = a.change, today = daysFromNow(0);
       setWs(x => audit("you", B("Opened new locations like a store", "按现有门店开设新门店"), a.title, same(c.targets.map(t => t.place).join("; ")))(dropApproval(a.id)(openLocations(x, c.source, c.targets, today))));
       if (cloud) void api.recordReplication(cloud.wsId, c.source, c.targets.map(t => t.place)).catch(() => {});
-      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性填写各店的地址、面积和开业日期。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. Add each one's address, square footage and opening date there in one form. Nothing is filed until each filing is approved.");
+      say(lang === "zh" ? "新门店已开设。请在“门店”中一次性补齐各店还缺的信息。在每项申请获批之前，什么都不会提交。" : "The new locations are open in Stores. What they still need from you is one form there. Nothing is filed until each filing is approved.");
       return;
     }
     if (a.kind === "change" && a.change) {
       const c = a.change;
       // a business fact or the business's name, asked for from outside the app: only an owner saves it
-      if ((c.op === "set_fact" || c.op === "rename_business") && cloud && !ownerOk()) return;
-      setWs(confirmChange(a));
+      if ((c.op === "set_fact" || c.op === "rename_business" || (c.op === "move_store" && c.via)) && cloud && !ownerOk()) return;
+      // a phone, hours or address confirmed reaches the store it is for and its open forms (items 81, 85 and 86)
+      setWs(x => confirmFact(x, a));
       say(lang === "zh" ? "已更改。" : "Done. It's changed.");
       return;
     }
@@ -1272,7 +1373,19 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       if (gone) { say(lang === "zh" ? "要发送的文件已不在“文件”中。请让 Odelia 重新起草。尚未发送任何内容。" : "A file it sends is no longer in Documents. Ask Odelia to draft it again. Nothing was sent."); return; }
       // only the owner's own mailbox can carry the files, and a reply that says "attached" must not go without them: said
       // at the tap, before the undo window, and the card stays until one is connected
-      if (files.length && !mail) { say(lang === "zh" ? `这封邮件附有${files.map(d => d.name).join("、")}。请先在“设置”中连接邮箱，然后再批准。尚未发送任何内容。` : `This one carries ${files.map(d => d.name).join(", ")}. Connect your email in Settings, then approve it. Nothing was sent.`); return; }
+      // with no mailbox, a reply to the agency about a filing made as their agent goes from Odelia's address, held for the
+      // undo window on the filing (src/agentReply.ts); anything else waits for the mailbox, and says why
+      if (files.length && !mail) {
+        const inLang = (x: Bi) => lang === "zh" ? x.zh : x.en, names = files.map(d => d.name), fid = cloud ? replyFiling(a, filingsRef.current) : null, req = replyBody(a, files);
+        if (!cloud || !fid || !req) { say(inLang(replyRefused(null, names))); return; }
+        try {
+          const { reply } = await api.replyAsAgent(cloud.wsId, fid, req);
+          setWs(x => audit("you", B("Approved; Odelia sends it as your agent", "已批准，Odelia 以代理人身份发送"), a.title, same(reply.to))(dropApproval(id)(x)));
+          say(inLang(replySaid(reply)));
+          void refresh();
+        } catch (e) { const er = e as api.ApiError; say(inLang(replyRefused(er?.code === "forbidden" ? B(er.message, er.message_zh ?? er.message) : null, names))); }
+        return;
+      }
       if (holdFirst(a, sig)) return;
       const to = a.data?.find(f => f.id === "to")?.value ?? "", body = a.data?.find(f => f.id === "msg")?.value ?? "";
       const subject = a.data?.find(f => f.id === "subject")?.value || a.title.en;
@@ -1357,6 +1470,16 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       }
       batch.over = true;
     })();
+  };
+  /* "Stop" while she works (src/voiceStop.ts): the chat's run stops as the Stop button stops it, and she says how far it
+     got and what is still counting down. Nothing running: null, and the words are Odelia's as usual. */
+  stopChatRef.current = () => {
+    if (!busyRef.current || !abort.current || abort.current.signal.aborted) return null;
+    const left = [...holdsNow().map(h => h.title), ...filingsRef.current.filter(f => f.agent_state === "held").map(f => f.title)];
+    const w = stoppedSaid({ steps: runSteps.current.map(x => x.label), left });
+    stoppedWords.current = w;
+    abort.current.abort();
+    return w;
   };
   /* Undo by voice (src/voiceUndo.ts): what this tab holds goes through undoHold, what the server holds through the file
      function's undo, as the Undo button does; one whose window just closed is stopped the way the Stop button does it. */
@@ -1550,11 +1673,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       const f = filingsRef.current.find(x => x.id === id);
       try {
         await (how === "undo" ? api.undoFiling : api.stopFiling)(cloud.wsId, id);
-        if (f) setWs(x => {
-          const back = [...x.closed].reverse().find(a => a.kind === "file" && a.app === f.app_id);
-          const w2 = setApp(f.app_id, { status: "ready", next: how === "undo" ? B("Undone before it was sent. Approve again when you're ready", "已在发送前撤销，准备好后可再次批准") : B("Stopped before it was sent. Approve again when you're ready", "已在发送前停止，准备好后可再次批准") })(x);
-          return back ? { ...w2, approvals: [back, ...w2.approvals.filter(a => a.id !== back.id)], closed: w2.closed.filter(a => a.id !== back.id) } : w2;
-        });
+        if (f) setWs(takenBack(f.app_id, how));
         await refresh();
         if (!quiet) say(how === "undo" ? (lang === "zh" ? "已撤销，没有发出任何内容。" : "Undone. Nothing was sent.") : (lang === "zh" ? "已停止，没有任何内容发给机构。" : "Stopped. Nothing reached the agency."));
         return "back";
@@ -1566,7 +1685,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       wsId: cloud.wsId, plan, billing, filings, integrations, logins, workspaces: cloud.workspaces, hq: cloud.hq, termsHold,
       openPlans: r => { if (!ownerOk()) return; setPlans(r ?? "start"); },
       portal: async () => { if (!ownerOk()) return; try { goTo((await api.billingPortal(cloud.wsId)).url); } catch (e) { fail(e); } },
-      startPlan: async (stores: number, interval: PlanInterval = "year") => { if (!ownerOk()) return; try { goTo((await api.planCheckout(cloud.wsId, stores, interval)).url); } catch (e) { fail(e); } },
+      startPlan: async (stores: number, interval: PlanInterval = "year") => { if (!ownerOk()) return; try { goTo((await api.planCheckout(cloud.wsId, stores, interval, lang === "zh" ? "zh" : "en")).url); } catch (e) { fail(e); } },
       buyPack: async () => { if (!ownerOk()) return; try { goTo((await api.buyPack(cloud.wsId)).url); } catch (e) { if ((e as api.ApiError).code === "plan_required") setPlans("start"); else fail(e); } },
       connect: async (kind, extra) => { if (!ownerOk()) return; try { goTo((await api.connectUrl(cloud.wsId, kind, extra)).url); } catch (e) { if ((e as api.ApiError).code === "not_configured") say(lang === "zh" ? "这个连接即将开放。在此之前，可把机构来信转发到 support@placetta.com，团队会帮您添加。" : "This connection opens soon. Until then, forward agency emails to support@placetta.com and the team adds them for you."); else fail(e); } },
       connectHook: async (kind, url, secret) => { if (!ownerOk()) return false; try { await api.integration(cloud.wsId, "hook_connect", { kind, url, secret: secret || undefined, lang }); setIntegrations(await api.listIntegrations(cloud.wsId)); say(lang === "zh" ? "已连接，测试消息已发到群里。" : "Connected. A test message is in the group."); return true; } catch (e) { fail(e); return false; } },
@@ -1615,7 +1734,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
       cancelFiling: async id => { if (!ownerOk()) return; try { await api.cancelFiling(id); await refresh(); } catch (e) { fail(e); } },
       stopFiling: id => takeBack(id, "stop"),
       // Odelia's browser (src/OdeliaBrowser.tsx) opens with it and says where it stands, so no toast repeats it
-      takeControl: async id => { try { await api.takeControl(cloud.wsId, id); await refresh(); } catch (e) { fail(e); } },
+      takeControl: async (id, at) => { try { await api.takeControl(cloud.wsId, id, at); await refresh(); } catch (e) { fail(e); } },
       // the undo window (src/hold.ts, supabase/functions/file): Undo while it's held, or Send now
       undoFiling: id => takeBack(id, "undo"),
       sendFilingNow: async id => { if (!ownerOk()) return; try { await api.sendFilingNow(cloud.wsId, id); await refresh(); say(lang === "zh" ? "好的，现在发送。" : "Sending it now."); } catch (e) { fail(e); } },
@@ -1641,6 +1760,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
     lang, t, b, setLang, ws: view_, busy, live: step, uploading,
     mode: model ? model.kind : "demo", apiName, apiModels: localModels, deep, setDeep, voiceOn, setVoiceOn,
     stop: () => abort.current?.abort(),
+    stopSaid: () => stopChatRef.current(),
     applyKey: (key, id, remember) => {
       const L = localRef.current; if (!L) return;
       setModel(L.apiModel(key, id)); setApiName(L.API_MODELS.find(x => x.id === id)?.label ?? id);
@@ -1738,7 +1858,8 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
 
   /* page */
   const unread = updates.filter(u => !u.read).length;
-  const waitingJobs = (view_.jobs ?? []).filter(j => j.status === "waiting" && !j.children?.length).length + queued.length;
+  // the Tasks tab counts what needs the owner: Home's number and the panel's Important, one count (src/taskBoard.ts)
+  const waitingJobs = needCount(view_, daysFromNow(0));
   const permitsTab: PermitsTab = PERMITS_TABS.includes(sub as PermitsTab) ? (sub as PermitsTab) : "todo";
   const odeliaTab: OdeliaTab = ODELIA_TABS.includes(sub as OdeliaTab) ? (sub as OdeliaTab) : "chat";
   const leadsDueN = view_.leads?.length ? leadsDue(view_, daysFromNow(0)).length : 0;
@@ -1757,7 +1878,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         ...(odeliaTab === "updates" ? [{ id: "updates", label: t("nav_updates"), count: unread }] : []),
       ]} />
       {odeliaTab === "chat" && <AgentPanel feed={feed} tts={tts} mode="page" asked={asked} />}
-      {odeliaTab === "work" && <WorkPage />}
+      {odeliaTab === "work" && <TasksPanel />}
       {odeliaTab === "playbooks" && <PlaybooksPage />}
       {odeliaTab === "updates" && <UpdatesPage />}
       {odeliaTab === "ideas" && <IdeasPage />}
@@ -1839,7 +1960,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
         <li><a {...navLink("finances")} aria-current={view === "finances" ? "page" : undefined} title={slim ? (lang === "zh" ? "财务" : "Finances") : undefined}><I.card /><span>{lang === "zh" ? "财务" : "Finances"}</span><em className="nav-beta">Beta</em></a></li>
         {canHq && (moreOpen || phone || !SIDE_MORE) && <li><a {...navLink("hq")} aria-current={view === "hq" ? "page" : undefined} title={slim ? t("nav_hq") : undefined}><I.hq /><span>{t("nav_hq")}</span></a></li>}
         {!!partnerMe && <li><a {...navLink("partner")} aria-current={view === "partner" ? "page" : undefined} title={slim ? b(B("Partner", "合作伙伴")) : undefined}><I.user /><span>{b(B("Partner", "合作伙伴"))}</span></a></li>}
-        {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span></a></li>}
+        {(cloud?.me.staff || cloud?.me.staff_email) && <li><a {...navLink("queue")} aria-current={view === "queue" ? "page" : undefined} title={slim ? t("nav_queue") : undefined}><I.queue /><span>{t("nav_queue")}</span>{teamOpen && view !== "queue" ? <em>{teamOpen}</em> : null}</a></li>}
       </ul>
       {phone && <>
         <p className="nav-h">{t("nav_more")}</p>
@@ -1868,6 +1989,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
   return (
     <AppCtx.Provider value={ctx}><CollabCtx.Provider value={collab}>
       {cloud && <TrustSync />}
+      {cloud && <NetworkSync />}
       <div className={"shell" + (dock ? " docked" : "") + (phone ? " phone" : "") + (slim ? " slim" : "")}>
         {side}
         {phone && navOpen && <div className="navscrim" onClick={() => setNavOpen(false)} />}
@@ -1896,7 +2018,7 @@ export default function App({ cloud }: { cloud?: CloudSession }) {
           )}
           <main className={"content" + (view === "overview" ? " wash" : "") + (chatPage ? " chatpage" : "")} ref={main}>{page}</main>
           {!panelOpen && !chatPage && view === "settings" && <div className="dockbar here-only"><OdeliaHere feed={feed} onOpenChat={openChat} reply /></div>}
-          {!panelOpen && !chatPage && view !== "settings" && <div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className="pn-never dock-never"><I.lock />{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}</p>}</div>}
+          {!panelOpen && !chatPage && view !== "settings" && ((dock: React.ReactElement) => (homeSlot ? createPortal(dock, homeSlot) : dock))(<div className="dockbar"><OdeliaHere feed={feed} onOpenChat={openChat} /><Composer variant="dock" tts={tts} asked={asked} lastReply={replyCtx} showLive={view !== "overview" && view !== "find"} starters={false} />{<p className={"pn-never dock-never" + (grace ? " grace" : "")}><I.lock /><span>{lang === "zh" ? "未经您同意，绝不签名、付款或提交。" : "Nothing is signed, paid or submitted without you."}{grace && <> {lang === "zh" ? `Odelia 免费用到 ${grace}。` : `Odelia is free here until ${grace}.`} <button type="button" className="lnk" onClick={() => go("settings", "billing")}>{lang === "zh" ? "开通门店方案" : "Start the store plan"}</button></>}</span></p>}</div>)}
           {toast && <div className="toast" role="status">{toast}</div>}
           {phone && (
             <nav className="tabbar" aria-label={t("nav_more")}>

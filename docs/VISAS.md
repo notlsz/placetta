@@ -290,3 +290,282 @@ switches on a notReady form (`supabase/functions/file/logic.ts` selfFileScope).
 3. Dump the proofs and run the reader on them; merge what it found into `scripts/eval/proof-log.json` and
    `src/forms/proofChecks.json` (or run `npm run proof:read`, which re-reads everything).
 4. `npm run test:lessons`: the eight "visa:" properties must hold.
+
+## A page for travellers (2026-12-16)
+
+The founder: "make a new page visas still under placetta but we can sell to tourists", then "Make it look exceptional
+like anthropic.com, airbnb.com and ivisa.com and sunday.ai and bfl.ai. Maximize conversions." `site/visas.html`
+(/visas), built by `scripts/seo/build.mjs` in the government page's kit, with `site/visas.css` and `site/visas.js`.
+
+**What it is.** One line, then a sky that holds the tool: a search (passport, destination, one button), six shortcuts,
+and a boarding pass that prints the visa with the government's own sentence, a link to it, and a stamp with the day it
+was last read. Under the pass, one field: an email, to have Odelia prepare it. Below: three figures and the official
+sites the answers are read on, eight pictured places and every country as a list, three steps, on your own against
+with Odelia, the questions, a last button. On a phone the search comes back as a bar at the thumb.
+
+**Where the answers come from.** `site/data/visas.json`, which `npm run site:visas` writes from this library: only
+routes current today, every passport a traveller can hold (217, the app's own list of countries), and for the four
+countries that restrict paid advice their own rule (the page then links the government's page and prepares nothing).
+The build runs it; `node scripts/visa-site.mjs --check` fails when the committed file names a route the library no
+longer vouches for. The count on the page is read from that file: 124 countries, not "170+", until 170 are verified.
+The pass and its words are drawn by `site/visas.js` in the browser and by the build for the example the page opens on
+(the same function, so they cannot differ). A link can carry a trip: `/visas?to=JP&from=CN`.
+
+**What the page promises** is what is true: Odelia finds the route and prepares the application, the traveller submits
+on the government's portal and pays the government, nobody can promise a visa. A request is a row in plan_requests
+(source "visas": the email, the passport, the place, the route; never a passport number).
+
+**Figures.** Every figure on the page is counted from the data or already published elsewhere on the site: the count
+of countries (from `site/data/visas.json`), the About page's own "31,000+ businesses since 2016", and 0 passport
+numbers asked for. An approval rate and a count of client companies are not there yet: the site's proof rule holds a
+claim until its record is on file. The figures row (`proof.nums` in the page's block of `scripts/seo/build.mjs`) takes
+a line the day it is. What a line needs: for a rate, how many applications and approvals, whose (Placetta's, or the
+team's since 2016, worded as the About page words its businesses) and over what period, and a source for any
+comparison with others; for client companies, the list, and whether they agreed to be counted.
+
+**Pictures.** The sky is the site's own (`site/media/customers-sky`). The 3D pictures are Microsoft's Fluent emoji
+(MIT, `site/img/visas/LICENSE`). The flags are flag-icons' (MIT), painted small by `scripts/visa-flags.mjs`
+(`site/img/flags/s/`, one for each passport and place; `--check` names any that is missing). No flag is drawn for
+Taiwan, so the page reads the same in mainland China: that row shows the name alone. The card a shared link shows is
+`site/media/og-visas.jpg`, taken from the page by `scripts/visa-og.mjs`.
+
+**Checked by** `npm run test:visas` (scripts/visas-page-test.mjs: a real browser, under the site's
+Content-Security-Policy, nothing sent) and `npm run test:seo`. Compared with the five sites in docs/COMPARE-ALL.md.
+
+**Open, and the founder's.** A price for travellers (none is printed; the page says checking is free and any fee is
+quoted first). Who answers a request (nothing answers a row automatically yet, and the page says one business day).
+Whether the header should keep the business links here (they are hidden on this page so a traveller has one thing to
+do; the phone's menu keeps them).
+
+## Paid orders (2026-12-17)
+
+The founder: "make everything working and we are able to charge money like airbnb on there, and make it work and
+compatible with all countries on earth". /visas now takes payment.
+
+**What is sold** (`src/visas/sell.ts`). Odelia prepares the application on the government's own form: Standard $49,
+ready in 2 business days; Express $89, the next business day. The price is Placetta's fee alone; the government's fee
+is shown in its own currency and paid to the government. If Odelia can't prepare it, the fee is refunded in full.
+
+**Every country on earth.** Each of the 217 passports can pick each of the 217 destinations. Where a route is checked
+(124 countries), the page shows it and, if it is something applied for, its price. Where nothing is checked for that
+passport (93 countries have no checked route yet, and some passports on checked ones), the order is "check and
+prepare": Standard only, Odelia reads the government's own rule first, and the fee comes back in full if no visa is
+needed or she can't prepare it.
+
+**Never sold.**
+- To or from a country under a whole-country United States embargo: the OFAC list the world map reads twice a day
+  (Cuba, Iran and North Korea, read 2026-12-17). `npm run site:visas -- --check` fails when the file's list and
+  OFAC's differ, so a deploy can't sell on a stale list.
+- The UK, Canada, Australia and New Zealand: their law restricts paid immigration advice (ADVISER_RULES).
+- The United States: Placetta is in California, where completing a federal immigration form for pay is an immigration
+  consultant's work (Business and Professions Code 22441) and needs a $100,000 bond filed with the Secretary of State
+  first (22443.1). Selling US visas waits for that bond, or for a licensed partner.
+- A route with nothing to prepare: visa-free entry, a visa given only at the border.
+
+**How a payment runs (one press, since the same day).** The founder: "one-click checkout. as few steps, as few details
+needed from customers as possible". The pay form has nothing to type: two speeds, each with the business day it is
+ready ("Ready by Monday, December 21", the same day the order's email names: counted in UTC on both sides), the price
+itemized, and one button that says the amount. On a phone a bar at the thumb carries the same button once a trip is
+chosen. Stripe's page takes the email with the payment; no payment method is named in the session, so that page shows
+every one the account has on (cards, Apple Pay and Google Pay where the device has them, Link, and the local ones
+Stripe picks by country), and a wallet there is one tap.
+
+**One tap on /visas itself (2026-12-21, the founder: "add one-click checkout like amazon").** Above the button to
+Stripe's page, Apple Pay, Google Pay or Link pay right on /visas, as Amazon's Buy Now: Stripe's Express Checkout
+Element on a Checkout Session the `visa` function's `express` action makes (`visaExpressParams`: the hosted session's
+line, price and metadata, `ui_mode: elements`, made with Stripe API version `EXPRESS_VERSION` on that one call, plus
+`metadata[via]=express`). The wallet gives the email; Stripe brings the traveller to /visas-thanks with the session id,
+and the webhook or the receipt records it exactly as a hosted Checkout (order_test.ts: same amount, same metadata,
+recorded the same way). The session is made only once the trip and passport are chosen, once per trip and speed;
+Stripe.js loads only then, from js.stripe.com (never bundled). The site's policy allows js.stripe.com in script-src,
+js.stripe.com and hooks.stripe.com in frame-src, api.stripe.com in connect-src, and Permissions-Policy
+`payment=(self "https://js.stripe.com")` (vercel.json, carried to Cloudflare). The function registers both placetta.com
+domains with Stripe for wallets once (`payment_method_domains`, remembered as `wallet_domains` in `stripe_config`).
+It needs `STRIPE_PUBLISHABLE_KEY` in the function's secrets: without it, or with no wallet on the device, it answers
+`express: false` and the page keeps the one button to Stripe's page, as before.
+
+The page sends the trip (passport, destination, route, speed) to the
+`visa` function, which checks it against the same `site/data/visas.json` the page draws (never the page's word for a
+price) and opens Stripe Checkout for one line. Stripe returns the buyer to /visas-thanks, which reads the order back.
+The order is recorded once, by the webhook or by the thank-you page asking Stripe, whichever comes first
+(`visa_order_record`), with a task in the team's queue (`team_tasks`, kind `visa_order`), an email to the traveler and
+one to the team (ORDERS_ALERT_TO, or the intent alert address), and a Slack line if ORDERS_SLACK_WEBHOOK is set. No
+passport number is asked for anywhere: the traveler types it on the government's site.
+
+**Trip details, right after paying (2026-12-18).** The founder: "users should be able to come on visa page, get any
+visa they need asap. we automate everything." The thank-you page asks the trip at once, in one short form: the name
+as on the passport, date of birth, a phone (WhatsApp or WeChat), arrival and departure, why, and where they stay. The
+`visa` function's `details` action checks it (`tripDetails`, supabase/functions/visa/order.ts: real dates, arriving
+today or later, no passport number anywhere) and `visa_order_details` keeps it on the order and its team task, once,
+and marks the order preparing; the team is emailed the details. No more writing to the traveler to ask. From the page
+to a prepared application: pick where you're going (the passport is guessed from the browser), press pay, one minute
+of trip details. Still by hand: preparing the application on the government's form, until a traveler's order runs as
+an Odelia job.
+
+**The team's part, per order.** The trip details are on the task when the traveler gave them; only when they didn't,
+write to ask. Prepare it on the government's own form. Mark it with `visa_order_set(ref, 'preparing' | 'ready' | 'refunded')`.
+If it can't be prepared, or no visa is needed, refund the fee in Stripe and mark it refunded.
+
+**Not live until** the migration `20261217110000_visa_orders.sql` is applied and main deploys the `visa` function. Until
+the migration is applied, the function refuses to open Checkout ("Visa orders aren't open yet. Nothing was charged."),
+so no one can pay for an order that can't be recorded.
+
+## Prepared on the spot, with no account (2026-12-20)
+
+The founder: "make filing visas work without even logging in." Until today a paid order's trip details went to the
+team, who prepared the application by hand. Now Odelia prepares it the moment the details are in.
+
+**The thank-you page asks what the form asks, in the fewest steps** (the founder, the same night: "make tell us your
+trip 9.5, as few steps as possible"). In sight: seven fields and two taps, in two groups, "As on your passport"
+(surname, given names, a Female/Male switch, date of birth) and "Your trip" (arriving, leaving, why as chips with
+Tourism chosen, where you stay, a phone), then "Prepare my application". Everything else the form asks is folded into
+one optional row, "Fill more of the form now". The full list, in the form's order: surname and given names as on the passport, sex,
+date and place of birth, the passport's issue and expiry dates, a phone, arrival and departure, why, where they stay,
+the airport (optional), job and employer, home address. Never the passport number. `tripDetails`
+(supabase/functions/visa/order.ts) checks each: a passport already out of date is refused, an issue date can't be in
+the future.
+
+**Odelia prepares it at once** (`src/visas/prepare.ts`, `prepareVisa`). The `details` action answers with the
+application: the government's own online form where Placetta has its address (`portal` on the route in
+site/data/visas.json, written by `npm run site:visas` from src/forms/visaPortals.ts), or the page that says where to
+apply; all 18 lines of the form, answered in order, each with a copy button; what to have at hand (the passport page,
+a photo, and for business the invitation letter); and the steps. A line nobody gave is marked for the traveler, never
+guessed. A passport that runs out before the trip, or under six months after it, is flagged first. The same text goes
+to the traveler's inbox (the address Stripe took) and to the team, marked "prepared, check it".
+
+**Still the traveler's, by design.** The passport number, typed on the government's page; the declaration; the fee,
+paid to the government; a CAPTCHA. Placetta never presses submit on a government form for a traveler (the brief's
+rule, and each portal's terms on applying for someone else aren't read yet).
+
+**Still the team's.** A "check and prepare" order (no route checked for that passport: Odelia reads the rule first),
+and an order whose route has left the published data. The order stays `preparing` until the team marks it `ready`
+(`visa_order_set` is staff only); the traveler already has the application.
+
+One list of lines: the app's portal forms take theirs from `VISA_LINES` in the same file, so the app and /visas can't
+ask different questions. Tested in supabase/functions/visa/order_test.ts (every one of the 33 portal routes answered
+line for line, the passport number never filled) and `npm run test:visas` (the page, end to end, with the real
+function).
+
+## Competitors as leads, governments as the source (2026-12-21)
+
+The founder: "then read from competitor sites that does visas". Competitors' visa pages (visaatlas.org links each
+country's official pages) were used only to find the government's or embassy's own page; every route is quoted from
+that page and read (proof-log.json), never from the competitor, because /visas says "checked at the source". Eleven
+more, 176 with the Vatican added on main the same day: Algeria, Cameroon, Guinea, Libya, Mali (its Washington embassy, for US citizens), the Marshall
+Islands, Mauritania, Niger, Palau, Sierra Leone and Yemen. Afghanistan has an official e-visa page (its consulate in
+Dubai) but is left out until the founder decides: the fee goes to the Taliban-run authority, a US sanctions question.
+42 are left; most official pages refused our reader or didn't answer (Kuwait, Ukraine, Tunisia, Guatemala, Honduras,
+Nicaragua, Djibouti, the DR Congo, Tajikistan, Togo, Gambia, Equatorial Guinea, Madagascar, the Isle of Man).
+
+## 28 more checked (2026-12-21)
+
+The founder: "check against 217+ countries and territories and make it work". 164 destinations now have a checked
+route, from 130, each quoted from the government's own page and read (scripts/eval/proof-log.json): Israel (ETA-IL),
+Kazakhstan, Saudi Arabia, the UAE (its visa-free table, by passport), Bahrain, Aruba, Curaçao, Sint Maarten and the
+Caribbean Netherlands (the Dutch Caribbean visa), Montenegro, North Macedonia, Bosnia and Herzegovina, Albania, Kosovo
+(by passport), Monaco (Schengen), Ecuador, Bolivia, Paraguay (visa on arrival, by passport), Botswana, Namibia, Jersey
+and Guernsey (the UK visa), the Faroe Islands and Greenland (Denmark's visa for them), French Polynesia and New
+Caledonia (France's), the Cayman Islands and Bermuda; then Andorra (no visa of its own; a two-entry Schengen visa to
+reach it), Gibraltar (a Schengen visa, since the 2026 treaty), the Turks and Caicos Islands, Saint Lucia, Senegal and
+Kyrgyzstan (its e-Visa). The territories among them joined the visa library's country list (`src/visas/countries.ts`),
+so a person can name them. 53 are still "check and prepare" (Cuba, Iran and North Korea are
+blocked, not unchecked); their governments' pages refused our reader or weren't found: Kuwait, Guatemala, Ukraine,
+Tunisia, Tajikistan, Madagascar, the Isle of Man and the Falklands among them. They are next.
+
+## More countries checked (2026-12-20)
+
+The founder: "make it work for as many countries as possible." Six more destinations have a checked visit route, so
+/visas answers them at once instead of "check and prepare": 130 countries, from 124.
+- Iceland and Liechtenstein: the Schengen visa. They were always in the EU glossary's sentence the route quotes (the
+  four EFTA states in Schengen); `SCHENGEN_STATES` had left them out.
+- Cyprus: its own short-stay visa (Category C), 90 days in six months (mfa.gov.cy, read with WebFetch).
+- Ireland: the Short Stay 'C' visa, tourist or business, applied for online on AVATS (ireland.ie).
+- Costa Rica: tourist entry by nationality group, up to 180 days for the first (the Tourism Board's entry page,
+  quoting the immigration directorate's groups).
+- South Korea: K-ETA for visa-free nationals before flying (the foreign ministry's page, read with WebFetch). The
+  page shows it to every passport with its "who" sentence; which passports are visa-free isn't in the library yet.
+
+Read and not added: the UAE's visa on arrival. Its old u.ae address now answers 404 and the new one
+(…/Visa-information/…) draws the sentence in script, so the only read was a cached copy. Kazakhstan's 57-country
+sentence is from 2022 and the e-government page now says 54. Saudi Arabia's embassy page redirects to a start page.
+
+## Ready on its own, and checked for accuracy (2026-12-20)
+
+The founder: "make the flow super automated and make it high accuracy, super fast." Pay, give the trip, and the order
+is ready in the same minute when nothing needs a person.
+
+**Accuracy, before anything is prepared** (`tripDetails`, `prepareVisa`):
+- Names in the passport's own Latin letters. A name in another script (陈, Иванова, 김) is refused with "Write your name
+  in the Latin letters printed on your passport". Accents are dropped and letters capitalised the way the passport's
+  machine-readable lines and every portal write them: Núñez-O'Brien becomes NUNEZ-O'BRIEN.
+- A passport already out of date is refused; one ending before the trip ends, or under six months after it, is flagged.
+- The trip against the visa: a business trip on a visa not shown to cover business, a study trip, a transit on a visa
+  that isn't for transit, each goes to the team to check against the government's page before the traveler applies.
+
+**Ready on its own** (`supabase/migrations/20261220100000_visa_ready.sql`, `visa_order_prepared`): when Odelia answered
+every line of the government's own online form (all but the passport number), the traveler's email is on it and
+nothing was flagged, the order goes from preparing to ready at once and its team task becomes a spot check. Anything
+else stays preparing, the task says "finish", and the page says "Prepared. The team checks one thing first". Never a
+refunded order, never moved back from ready, and only the visa function can call it (supabase/tests/visa_ready.sql).
+
+**What stays the traveler's.** Placetta prepares; the traveler submits on the government's site, types the passport
+number and pays the government's fee. Filing for them would need three things the brief and the law leave to the
+founder: an approval for every live submission, each portal's terms on applying for someone else, and, for any US
+form, California's immigration consultant bond.
+
+## The search's two fields as dropdowns (Dec 20)
+
+Passport and Going to on /visas open a panel under the field, as Anthropic's and Airbnb's do (site/visas-pick.js, styles
+at the end of site/visas.css). The native selects stay as the source of truth: the script draws over them and sets them,
+so the page works without it and the build still writes them. Going to opens on the places travelers holding your
+passport go most this season, from the founder's research of Dec 20 (outbound tables for 18 markets, seasonal lists for
+the world, the United States and China); only the order is used, no number is shown. Typing searches the names in both
+languages. Each popular country has a Fluent 3D icon (site/img/visas/i-xx.webp, MIT); the rest show their flag. On a
+phone the panel is a sheet over the page. Checked in scripts/visas-page-test.mjs, section 5b.
+
+## A price for each destination (Dec 20, waiting for the founder's approval of the numbers)
+
+The founder asked for "custom pricing for each travel destination". Each sellable route is priced by the kind of visa
+it is (src/visas/sell.ts `VISA_PRICES`, `visaKind`): a travel authorization (ETA, K-ETA, EASE) $29 Standard and $49
+Express; an eVisa $49 and $89, as before; an embassy or consulate visa (Schengen, China, Brazil, Ireland) $99 and
+$179, since it takes a document list, a cover letter and the appointment prepared. A trip Odelia checks first stays
+$49 at Standard only. scripts/visa-site.mjs writes `price: [Standard, Express]` on each route and `check` at the top
+of site/data/visas.json; the page, the country pages ("From $29") and the checkout read it, and the checkout puts the
+kind in the Stripe metadata (`price_kind`), so a paid session is matched against its kind's price. A session from
+before has no kind and is checked against the eVisa's. Tests: order_test.ts ("each destination has its own price"),
+scripts/visas-page-test.mjs.
+
+And by country (Dec 20, the founder: "have it alter based on the country"): `COUNTRY_PRICES` in src/visas/sell.ts gives
+a destination its own price where its visa is more or less work than its kind's usual. China's visit visa is $119 and
+$199 (an invitation or itinerary and more documents); India's, Vietnam's, Türkiye's, Egypt's and Indonesia's eVisas are
+$39 and $69 (short forms bought in volume). The checkout checks a paid session against its kind and destination; one
+from before per-destination prices is checked against the old flat price of its speed. The government's fee is never
+in Placetta's price and is named beside it.
+
+## Every country and territory, and the nonprofit rate (2026-12-21)
+
+- Destinations are every ISO 3166 place and Kosovo (251): the passports' countries plus `src/visas/territories.ts`.
+  A territory names whose rule applies (`of`) and is checked when ordered; Guam, Puerto Rico, the Virgin Islands, the
+  Northern Marianas and the Minor Outlying Islands are held like the United States (federal entry). Vatican City is
+  entered only through Rome, so it offers Italy's routes, with Bulgaria's foreign ministry page as the source (`VIA`).
+- The nonprofit rate: 25% off Placetta's fee (`NGO_OFF`, never the government's) for staff of a nonprofit, NGO or
+  humanitarian organization, named at checkout. The team confirms it before preparing; refund in full when it can't.
+  The checkout charges the discounted amount and the webhook refuses any other.
+
+## The sweep, and a checkout already open (2026-12-23)
+
+The founder: "ensure odelia can automate a pipeline after a purchase she works on it directly", "capable of generating
+hundreds of visas per day".
+
+- **After the payment, the server finishes the order.** Every three minutes (`visa_tick`) the visa function takes what is
+  due, 25 at a time, five side by side, about 500 an hour: a trip that is in with no application mailed is prepared and
+  mailed, and tried again when the email fails (twelve times); a traveler who paid and left gets the link back to their
+  trip after an hour and once more after a day. Once an hour Stripe's paid visa checkouts are compared with
+  `visa_orders`. The order's first email carries the link to the trip too.
+- **What still bounds a day.** The mail provider's plan (an order sends about four emails), and the "check and prepare"
+  orders, which a person reads the rule for. The traveler still submits, types the passport number and pays the
+  government.
+- **The press opens a page already made.** Making the Stripe page took 0.65 to 1.4 seconds after the press (measured on the
+  live function, 2026-12-23). Now it is asked for once the pay button has been on the screen for 0.7 seconds, or at the
+  first touch, and kept for that exact choice (`ready()`, site/visas.js; test:visas, 1a).
+

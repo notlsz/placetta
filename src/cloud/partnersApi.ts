@@ -15,9 +15,9 @@ export const PARTNER_API = `${((import.meta.env.VITE_SUPABASE_URL as string | un
 
 export type PartnerKind = "franchisor" | "master_franchisee" | "broker" | "landlord" | "investor" | "accountant" | "bookkeeper" | "chamber" | "consultancy" | "other";
 export type PartnerStatus = "pending" | "approved" | "declined" | "paused";
-/** The commission that applies: the partner's own, else the default (15% of the plan, 10% of license fees), for `months`. */
+/** The commission that applies: the partner's own, else the default (20% of the plan, 20% of license fees, 36 months), for `months`. */
 export type PartnerTerms = { plan_pct: number; fee_pct: number; months: number; plan_default?: boolean; fee_default?: boolean };
-export const DEFAULT_TERMS: PartnerTerms = { plan_pct: 15, fee_pct: 10, months: 12, plan_default: true, fee_default: true };
+export const DEFAULT_TERMS: PartnerTerms = { plan_pct: 20, fee_pct: 20, months: 36, plan_default: true, fee_default: true };
 export type PartnerMe = {
   id: string; org_name: string; kind: PartnerKind; contact_name: string | null; website: string | null; status: PartnerStatus;
   code: string | null; share_pct: number | null; share_months: number; created_at: string; approved_at: string | null; terms?: PartnerTerms;
@@ -73,6 +73,10 @@ export const partnerLookup = (code: string) => rpc<{ org_name: string; kind: Par
 export const referralClaim = (ws: string, code: string, touchedAt: string, consent: boolean) =>
   rpc<ReferralInfo>("referral_claim", { ws, p_code: code, p_touched_at: touchedAt, p_consent: consent });
 export const referralFor = (ws: string) => rpc<ReferralInfo>("referral_for", { ws });
+/** A friend's code at sign-up, when no partner holds it (supabase/migrations/20261217090000_rewards.sql). */
+export const friendClaim = (ws: string, code: string, touchedAt: string) => rpc<boolean>("friend_claim", { ws, p_code: code, p_touched_at: touchedAt });
+/** This workspace's own invite code, made on first ask (owners only). */
+export const friendCode = (ws: string) => rpc<string>("friend_code", { ws });
 export const referralConsentSet = (ws: string, consent: boolean) => rpc<ReferralInfo>("referral_consent_set", { ws, p_consent: consent });
 
 export const partnerAdminList = () => rpc<PartnerAdminRow[]>("partner_admin_list");

@@ -37,8 +37,10 @@ const bodyOf = h => { const i = h.search(/<body\b/i); return (i >= 0 ? h.slice(i
 const metaOf = (h, attr, name) => (h.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`)) ?? [])[1];
 const linkOf = (h, rel) => (h.match(new RegExp(`<link rel="${rel}" href="([^"]*)"`)) ?? [])[1];
 const lds = h => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const fileFor = url => { const p = new URL(url).pathname; const map = { "/trust": "/trust.html", "/customers": "/customers.html", "/zh": "/zh.html", "/zh-hant": "/zh-hant.html" }; const q = map[p] ?? p; return "site" + (q.endsWith("/") ? q + "index.html" : q); };
-const urlFor = file => ORIGIN + file.slice(4).replace(/index\.html$/, "").replace(/^\/trust\.html$/, "/trust").replace(/^\/customers\.html$/, "/customers").replace(/^\/zh\.html$/, "/zh").replace(/^\/zh-hant\.html$/, "/zh-hant");
+// a page's address is its file without ".html" (Cloudflare Pages answers /x.html with a 308 to /x; scripts/seo/config.mjs,
+// prettyUrls), and a folder's page is its folder; the file an address is served from is the reverse
+const fileFor = url => { const p = new URL(url).pathname; const q = p.endsWith("/") ? p + "index.html" : /\.[a-z0-9]+$/i.test(p) ? p : p + ".html"; return "site" + q; };
+const urlFor = file => ORIGIN + file.slice(4).replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
 const DATE = /^\d{4}-\d\d-\d\d(T[\d:.]+(Z|[+-]\d\d:\d\d)?)?$/;
 const today = new Date().toISOString().slice(0, 10);
 
@@ -71,7 +73,7 @@ group("sitemap index split by type, every URL live, dated and canonical", () => 
     else if (!existsSync(fileFor(u))) bad.push("missing " + u);
   }
   check("every sitemap URL is on the origin, dated and has a file", !bad.length, bad.slice(0, 5));
-  check("sitemaps hold the website and the guides", sitemapUrls.has(ORIGIN + "/") && sitemapUrls.has(ORIGIN + "/about.html") && sitemapUrls.has(ORIGIN + "/guides/") && sitemapUrls.size > 1000, sitemapUrls.size);
+  check("sitemaps hold the website and the guides", sitemapUrls.has(ORIGIN + "/") && sitemapUrls.has(ORIGIN + "/about") && sitemapUrls.has(ORIGIN + "/guides/") && sitemapUrls.size > 1000, sitemapUrls.size);
 });
 
 const data = JSON.parse(read("site/guides/data.json"));
@@ -81,7 +83,7 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("llms.txt states the real city count", t.includes(`${cov.cities} cities in ${cov.countries} countries`) && !/\b66 cities\b/.test(t), (t.match(/\d+ cities/g) || []).join(","));
   check("llms.txt states the real form count", t.includes(`${cov.official_forms} official forms`));
   const links = [...t.matchAll(/\]\((https?:[^)]+)\)/g)].map(m => m[1]);
-  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync(fileFor(u.replace(/\.md$/, ".html"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
+  const off = links.filter(u => !u.startsWith(ORIGIN + "/")), missing = links.filter(u => u.startsWith(ORIGIN) && !/\.(txt|json)$/.test(u) && !/\/(feed|rss)\.xml$/.test(u) && !existsSync("site" + new URL(u).pathname) && !existsSync(fileFor(u.replace(/\.md$/, ".html").replace(/\/index\.html$/, "/"))));   // .md copies and the feeds are made at build (scripts/agent-ready.mjs) from pages that must exist
   check("llms.txt links are on the origin", !off.length, off.slice(0, 3));
   check("llms.txt links all resolve", !missing.length, missing.slice(0, 3));
   // What an AI agent is told Placetta costs (the MCP server's pricing tool) is the landing page's own price table.
@@ -89,7 +91,10 @@ group("llms.txt and llms-full.txt match the real coverage", () => {
   check("the landing page's price table was read", tiers.length >= 4 && tiers.some(x => x[1] === "Free"), JSON.stringify(tiers));
   check("the prices agents are told are the landing page's, row for row", tiers.every(([name, price]) => prices.includes(JSON.stringify(name)) && prices.includes(JSON.stringify(price))) && (prices.match(/"name": \[/g) || []).length === tiers.length, JSON.stringify(tiers));
   check("llms.txt and agents.txt say which MCP tools need no sign-in", /No sign-in for permit plans/.test(t) && /start_plan/.test(read("site/agents.txt")) && /"required": false/.test(read("site/.well-known/mcp/server-card.json")));
-  check("llms.txt links About, editorial policy and pricing", t.includes("/about.html") && t.includes("/editorial.html") && t.includes("## Pricing"));
+  check("llms.txt links About, editorial policy and pricing", t.includes(`(${ORIGIN}/about)`) && t.includes(`(${ORIGIN}/editorial)`) && t.includes("## Pricing"));
+  // the host takes 20,000 files and drops the guides' Markdown copies, so neither file names one (docs/LESSONS.md,
+  // 2026-12-18: every guide named a copy that answered 404)
+  check("llms.txt and agents.txt name no Markdown copy of a guide", !/\/guides\/[^)\s,]*\.md\b/.test(t) && !/\/guides\/[^)\s,]*\.md\b/.test(read("site/agents.txt")));
   check("llms-full.txt has the guides", full.split("\n### ").length > 100);
 });
 
@@ -121,9 +126,63 @@ group("every page is in sync with npm run seo", () => {
 
 /* ------------------------------------------------------------ every page */
 function walk(d, out = []) { for (const f of readdirSync(d)) { const p = d + "/" + f; if (statSync(p).isDirectory()) { if (f !== "app" && f !== "sponsors") walk(p, out); } else if (p.endsWith(".html")) out.push(p); } return out; }
-const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f));
+// a search engine's verification file (yandex_*.html, naver*.html, google*.html) is its own bare page, not one of ours
+const files = walk("site").filter(f => !/\/404\.html$/.test(f) && !/^site\/(app|legal)\//.test(f) && !/^site\/(yandex_[0-9a-f]+|naver[0-9a-f]+|google[0-9a-f]+)\.html$/.test(f));
 const pages = new Map(files.map(f => [f, read(f)]));
 const hostRe = /https?:\/\/(?:www\.)?placetta\.com/g;
+
+/* Cloudflare Pages answers /x.html with a 308 to /x. A canonical, hreflang, og:url, JSON-LD address or sitemap entry
+   that names the .html address points search and answer engines at a redirect: two signals that disagree, and hreflang
+   that doesn't land is dropped (docs/LESSONS.md, 2026-12-18; 16,000 pages named one for a week). */
+/* The founder, 2026-12-18: "make sure all 12,000 pages are linked to our guide search". The hub's lists hold about 1,700;
+   its search (site/guides/search-<l>.json) must reach every guide page in the sitemaps, in each script. */
+group("the guides' search reaches every page in the sitemaps", () => {
+  const idx = l => new Set(JSON.parse(read(`site/guides/search-${l}.json`)).map(r => r[1]));
+  const en = idx("en"), zh = idx("zh"), hant = idx("zh-hant");
+  const locs = readdirSync("site/sitemaps").filter(f => /^guides-/.test(f)).flatMap(f => [...read("site/sitemaps/" + f).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].slice((ORIGIN + "/guides/").length)));
+  const off = locs.filter(u => !(u.startsWith("zh-hant/") ? hant : u.startsWith("zh/") ? zh : en).has(u) && !zh.has(u));
+  check(`every sitemap page is in the search (${locs.length} pages)`, locs.length > 10000 && !off.length, off.slice(0, 5));
+  check("every search result is a page that exists", [...en, ...zh, ...hant].every(u => existsSync(fileFor(ORIGIN + "/guides/" + u))));
+  check("each hub loads its own script's index", ["", "zh/", "zh-hant/"].every((p, i) => read(`site/guides/${p}index.html`).includes(`data-index="/guides/search-${["en", "zh", "zh-hant"][i]}.json"`)) && !read("site/guides/index.html").includes("@@SEARCH_N@@"));
+});
+/* The founder, 2026-12-19: "Start with your agent", as shopify.com has it. The hero's button hands any AI agent
+   /SKILL.md, which connects the MCP server the server card names and uses only tools it lists. */
+group("Start with your agent: the button, the guide it hands over, and the server the guide names", () => {
+  const sk = read("site/SKILL.md"), card = JSON.parse(read("site/.well-known/mcp/server-card.json")), url = card.transport.url;
+  check("the hero carries no agent button (the founder, 2026-12-19: delete it); agents find the guide in llms.txt", ["site/index.html", "site/zh.html", "site/zh-hant.html"].every(f => !read(f).includes('id="hAgent"')));
+  check("SKILL.md has a name and description, and names the server card's address", /^---\nname: placetta\ndescription: .{40,}\n---/.test(sk) && sk.includes(url) && url === ORIGIN + "/mcp");
+  const tools = new Set(card.tools.map(x => x.name)), named = [...sk.matchAll(/`([a-z_]+)`/g)].map(m => m[1]).filter(x => x.includes("_") || ["quote", "pricing"].includes(x));
+  check("every tool the guide names is on the server", named.length >= 4 && named.every(n => tools.has(n)), named.filter(n => !tools.has(n)));
+  check("llms.txt points agents at the guide", read("site/llms.txt").includes("/SKILL.md"));
+});
+/* The founder, 2026-12-18: a sponsor clickable for companies interested in sponsoring. Every strip ends with it. */
+group("every sponsors strip asks the next sponsor in, and the page it opens takes the request", () => {
+  const strips = [...pages].filter(([, h]) => h.includes('class="sponsors"')), off = strips.filter(([, h]) => !/<a class="sp-you" href="\/sponsor\.html(?:\?lang=zh)?"/.test(h)).map(([f]) => f);
+  check(`every sponsors strip ends with Become a sponsor (${strips.length} pages)`, strips.length > 1000 && !off.length, off.slice(0, 5));
+  const sp = read("site/sponsor.html");
+  check("the sponsor page has its form, in English and Chinese, kept as source sponsor", (sp.match(/data-sp-form/g) || []).length === 2 && (sp.match(/data-sp-quick/g) || []).length === 2 && read("site/sponsor.js").includes('source: "sponsor"'));
+  check("the sponsor page prints no price and no reader count", !/\$\d|visitors|readers a month|monthly readers/i.test(sp.replace(/<script[\s\S]*?<\/script>/g, "")));
+});
+/* The founder, 2026-12-20: a partner page like Anthropic's, OpenAI's and Stripe's, giving revenue share to whoever brings
+   clients. Its only numbers are the program's own terms, which must match what the partner dashboard pays. */
+group("the partner page takes requests and states the program's own terms", () => {
+  const pt = read("site/partners.html"), api = read("src/cloud/partnersApi.ts");
+  check("by application only: one application form per language, kept as source partner, asking role, website, volume and markets", (pt.match(/data-pt-form/g) || []).length === 2 && !pt.includes("data-pt-quick") && /name="role"[^>]*required/.test(pt) && /name="website"[^>]*required/.test(pt) && /name="markets"[^>]*required/.test(pt) && pt.includes("By application only.") && read("site/partners.js").includes('source: "partner"'));
+  check("the founder's line over the partners' marks, in both languages", pt.includes("We partner with Fortune 500s and hyper-scaling companies across 100+ industries.") && pt.includes("我们与财富 500 强企业和高速成长的公司合作，覆盖 100 多个行业。"));
+  check("20% for three years, as the dashboard's default terms and the database's", /plan_pct: 20, fee_pct: 20, months: 36/.test(api) && /plan_pct = 20, fee_pct = 20/.test(read("supabase/migrations/20261220120000_partner_terms_20.sql")) && pt.includes("You earn 20% of what it pays Placetta, for three years.") && pt.includes("三年内，它付给快哉的每一笔费用，您都获得 20%。"));
+  check("six ways to partner, each with its icon, in both languages", (pt.match(/<li><img src="\/img\/services\//g) || []).length === 12);
+  check("the hero's dashboard is labelled an illustration", pt.includes("Illustration: the standard terms applied to list prices") && pt.includes("示意图：按标准条款和公开价格计算"));
+});
+group("every address the engines read is the page itself, not a redirect", () => {
+  const SAME = new RegExp(ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/[^\"'<>\\s)]*\\.html\\b");
+  const off = [...pages].filter(([, h]) => SAME.test(h)).map(([f]) => f);
+  check(`no page names an address on the site ending in .html (${pages.size} pages)`, !off.length, off.slice(0, 5));
+  const texts = ["site/llms.txt", "site/llms-full.txt", "site/agents.txt", "site/robots.txt", "site/sitemap.xml", "site/guides/urls.txt", ...readdirSync("site/sitemaps").map(f => "site/sitemaps/" + f)];
+  const offText = texts.filter(f => existsSync(f) && SAME.test(read(f)));
+  check("no sitemap, llms file or IndexNow list names one", !offText.length, offText);
+  check("an address ending in .html is still a page of its own (the links inside pages keep it)", existsSync(fileFor(ORIGIN + "/about")) && fileFor(ORIGIN + "/about") === "site/about.html" && urlFor("site/guides/index.html") === ORIGIN + "/guides/");
+  check("Vercel would answer at the same addresses (cleanUrls)", JSON.parse(read("vercel.json")).cleanUrls === true);
+});
 
 group(`every page (${files.length}): one h1, title, description, canonical, cards, JSON-LD, one origin`, () => {
   const bad = {};
@@ -132,7 +191,7 @@ group(`every page (${files.length}): one h1, title, description, canonical, card
     const v = visible(h), b = bodyOf(v);
     const h1 = (b.match(/<h1\b/g) ?? []).length; if (h1 !== 1) note("one visible h1", `${f} (${h1})`);
     const title = (h.match(/<title>([^<]*)<\/title>/) ?? [])[1] ?? ""; if (title.length < 10 || title.length > 130) note("title 10-130 chars", `${f} "${title}"`);
-    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="zh-(CN|Hant)"/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
+    const desc = metaOf(h, "name", "description") ?? ""; const zh = /<html lang="(zh-(CN|Hant)|ja|ko)"/.test(h), lo = zh ? 18 : 40; if (desc.length < lo || desc.length > 320) note("description 40-320 chars (18 for Chinese)", `${f} (${desc.length})`);
     if ((h.match(/<meta name="description"/g) ?? []).length !== 1 || (h.match(/<link rel="canonical"/g) ?? []).length !== 1) note("one description and one canonical", f);
     const canon = linkOf(h, "canonical"); if (canon !== urlFor(f)) note("canonical is the page's own URL on the origin", `${f} ${canon}`);
     const robots = metaOf(h, "name", "robots") ?? ""; if (sitemapUrls.has(urlFor(f)) && /noindex/.test(robots)) note("no noindex on a sitemap page", f);
@@ -195,7 +254,8 @@ group("landing page readable without JavaScript", () => {
   check("no copy left for the script to fill (empty or 'x')", !empty.length, empty.slice(0, 3).map(m => m[0]));
   const faq = (b.match(/<div class="faq" id="faqList">([\s\S]*?)<\/div>\s*<\/div>\s*<\/section>/) ?? [])[1] ?? "";
   check("FAQ is in the HTML", (faq.match(/class="fq/g) ?? []).length >= 5);
-  check("description meta says what Placetta is", /^Placetta (gets|is)/.test(metaOf(h, "name", "description") ?? ""));
+  // the description names Placetta and what it does; since 2026-12-19 it opens with the owner's outcome (the founder's wording)
+  check("description meta says what Placetta is", /\bPlacetta (finds|gets|is)\b/.test(metaOf(h, "name", "description") ?? ""));
   check("crawlable links to the content", ["/guides/", "/about.html", "/help/"].every(p => b.includes(`href="${p}"`)) && (b.match(/href="\/guides\/[^"]+"/g) ?? []).length >= 10);
   check("hero poster preloaded", h.includes('rel="preload" as="image" href="/media/hero-poster.webp"'));
   check("social card image exists", existsSync("site/media/og-home.png") && existsSync("site/guides/og.png"));
@@ -228,7 +288,7 @@ group("landing page readable without JavaScript", () => {
     check("the landing script hangs nothing on an event that may be over when it runs", !/(^|[^.\w])addEventListener\("load", [^)]*\)(?![^\n]*true\))|addEventListener\("DOMContentLoaded"/m.test(js.replace(/^const when(Parsed|Loaded) = .*$/gm, "")) && /const whenLoaded = /.test(js) && /const whenParsed = /.test(js));
     check("the loader starts at the first paint, a touch or key, a hidden tab, or 2.5 s, and says when the scripts are done", /first-contentful-paint/.test(late) && /pointerdown/.test(late) && /visibilityState === "hidden"/.test(late) && /setTimeout\(go, 2500\)/.test(late) && /placetta:late/.test(late) && /async = false/.test(late));
     check("an early plan request is held by the loader, and the landing script looks at the box already entered wherever it listens for focus", /addEventListener\("submit", hold, true\)/.test(late) && /requestSubmit/.test(late) && (js.match(/addEventListener\("focus(in)?"/g) || []).length === (js.match(/if \(entered\(/g) || []).length, `${(js.match(/addEventListener\("focus(in)?"/g) || []).length} focus listeners, ${(js.match(/if \(entered\(/g) || []).length} looks at the box already entered`); }
-  check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${(h.match(/<title>([^<]*)</) ?? [])[1]}";`));
+  check("document.title in the script matches the <title>", read("site/landing.js").includes(`: "${((h.match(/<title>([^<]*)</) ?? [])[1] ?? "").replace(/&amp;/g, "&")}";`));
   check("the home page stays light (under 400 KB)", h.length < 400_000, h.length);
   const more = pages.get("site/more.html") ?? read("site/more.html");
   check("/more.html carries the sections that left the home page, readable without JavaScript", ["studies", "numbers", "plans", "trust", "cost", "industries", "together", "agencies", "cn", "experts"].every(id => more.includes(`id="${id}"`)) && /<div class="plans" id="tiers"><div class="plan/.test(more));
@@ -245,7 +305,7 @@ group("help and trust pages readable without JavaScript", () => {
 });
 
 group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates", () => {
-  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|forms\/|answers\/|business\/|permits\/|states\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
+  const guides = [...pages.keys()].filter(f => /^site\/guides\/(?!zh\/|zh-hant\/|forms\/|answers\/|compare\/|business\/|permits\/|states\/|(?:de|fr|el|it|es|ja|ko|vi|cs|ru)\/)[^/]+\/(?!index)[^/]+\.html$/.test(f));
   const bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
   for (const f of guides) {
     const h = pages.get(f), b = bodyOf(h);
@@ -261,12 +321,17 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   }
   // no two indexed guides in a city with the same filings and the same official facts on what differs by kind of business
   // (src/forms/kinds.ts: a milk tea shop's guide with a fact of its own is its own page, not the restaurant's again)
+  // except the kinds searched for by their own name (scripts/build-guides.mts SEARCHED; the founder, 2026-12-20): "coffee
+  // shop permits in {city}" is its own question, so its page is indexed with the kind's own note even when its filings
+  // are a restaurant's
+  const SEARCHED = /^(coffee-shop|bakery|nail-salon|food-truck|milk-tea-shop|grocery-store|dessert-shop)\.html$/;
+  const kindKey = (f) => { const n = f.split("/").pop(); return SEARCHED.test(n) ? "|" + n : ""; };
   const seen = new Map();
   for (const f of guides) {
     const h = pages.get(f); if (/noindex/.test(metaOf(h, "name", "robots") ?? "")) continue;
     const facts = (h.match(/<section class="kinds"[^>]*data-facts="([^"]*)"/) ?? [, ""])[1];
     if (facts && [...h.matchAll(/<div class="kfact"><h3>[^<]+<\/h3><p>[^<]+<\/p><blockquote lang="en">“[^”]+”<\/blockquote><p class="src">[^<]*<a href="https?:\/\//g)].length !== facts.split(",").length) note("every fact on what differs is quoted, with its official link", f);
-    const k = f.split("/")[2] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + facts;
+    const k = f.split("/")[2] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + facts + kindKey(f);
     if (seen.has(k)) note("no indexed near-duplicates", `${f} = ${seen.get(k)}`); seen.set(k, f);
   }
   const zh = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/")).slice(0, 200);
@@ -279,19 +344,34 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
   // answer first, the shared filings in a table, each city's own in another, and never an indexed copy of another page
   const stateBiz = [...pages.keys()].filter(f => /^site\/guides\/states\/[^/]+\/[^/]+\.html$/.test(f));
   check(`${stateBiz.length} business-in-a-state guides`, stateBiz.length >= 100 && pages.has("site/guides/states/california/restaurant.html"));
+  // Dec 18: every state has its hub (27 had the registry's filings and no page), and no hub adds up fees nobody pays
+  // together ("The fixed government fees add up to about $2,290" summed an LLC's and a corporation's formation).
+  const hubs = [...pages.keys()].filter(f => /^site\/guides\/states\/[a-z-]+\.html$/.test(f));
+  check(`a hub for every US state and the District (${hubs.length})`, hubs.length === 51, hubs.length);
+  const summed = hubs.filter(f => /fees add up/.test(pages.get(f)));
+  check("no state hub adds up the fees of filings no one business files together", !summed.length, summed.slice(0, 4).join(" | "));
+  // a food business's page in a state with no city guide lists the state's own food filing, or isn't built
+  const bare = stateBiz.filter(f => /\/(restaurant|coffee-shop|bakery)\.html$/.test(f) && !/id="cities"[^>]*>[\s\S]*?<table/.test(pages.get(f).slice(Math.max(0, pages.get(f).indexOf('id="cities"')))) && pages.has(f.replace(/[^/]+$/, "retail-store.html"))
+    && (() => { const ids = h => [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]); const a = ids(pages.get(f)), r = new Set(ids(pages.get(f.replace(/[^/]+$/, "retail-store.html")))); return a.every(x => r.has(x)); })());
+  check("a restaurant's page in a state with no city guide has a food filing a store doesn't", !bare.length, bare.slice(0, 4).join(" | "));
   const sb = {}; const sbNote = (k, f) => { (sb[k] ??= []).push(f); };
   const sbSeen = new Map();
   for (const f of stateBiz) {
     const h = pages.get(f), b = bodyOf(h), dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = dek.split(/\s+/).length;
     if (words < 20 || words > 90) sbNote("state guide: opening answer is a 20-90 word passage", `${f} (${words})`);
-    if ((b.match(/<table/g) ?? []).length < 2) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    // a state with no full city guide (Dec 18) has the shared filings' table alone, and says the local ones come on top
+    const statewide = !/id="cities"[^>]*>[\s\S]*?<table/.test(b.slice(b.indexOf('id="cities"') - 1 >= 0 ? b.indexOf('id="cities"') : b.length));
+    if ((b.match(/<table/g) ?? []).length < (statewide ? 1 : 2)) sbNote("state guide: the shared filings and each city's own, in tables", f);
+    if (statewide && !/Local filings depend on the address and come on top of these\./.test(b)) sbNote("state guide: one with no city table says the local filings come on top", f);
+    if (statewide && /\bcount(y|ies)\b/i.test(dek)) sbNote("state guide: one with no city table never says county (Louisiana has parishes, Alaska boroughs)", f);
     if (!/<a href="\/guides\/[^/"]+\/[^/"]+\.html">/.test(b)) sbNote("state guide: links to its city guides", f);
     const alt = (h.match(/<link rel="alternate" hreflang="zh-CN" href="([^"]+)"/) ?? [])[1];
     if (!alt || !existsSync(fileFor(alt))) sbNote("state guide: has its Chinese page", f);
     const noindex = /<meta name="robots" content="noindex/.test(h);
     if (noindex && !/The same filings as <a href="\/guides\/states\//.test(h)) sbNote("state guide: a noindexed one points to the one indexed", f);
     if (noindex) continue;
-    const k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    let k = f.split("/")[3] + ":" + [...h.matchAll(/<li id="s\d+">[\s\S]*?<a href="([^"]+)"/g)].map(m => m[1]).join(",") + "|" + ((h.match(/data-facts="([^"]*)"/) ?? [, ""])[1]) + "|" + ((b.match(/id="cities"[\s\S]*?<\/table>/) ?? [""])[0].replace(/<[^>]+>/g, "|"));
+    k += kindKey(f);
     if (sbSeen.has(k)) sbNote("state guide: no indexed near-duplicates", `${f} = ${sbSeen.get(k)}`); sbSeen.set(k, f);
   }
   for (const [k, fs] of Object.entries(sb)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
@@ -305,6 +385,28 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
     if (m.has(ti)) sameTitle.push(`${f} = ${m.get(ti)}`); else m.set(ti, f);
   }
   check("no two indexed guide pages in a language share a title", sameTitle.length === 0, `${sameTitle.length}: ${sameTitle.slice(0, 4).join(" | ")}`);
+  // Dec 17: the plan box under every page opened "This guide covers the city", on a state's page, a form's and an answer's too
+  const cityLine = [...pages.keys()].filter(f => /^site\/guides\/(states|forms|answers|business|permits)\//.test(f) && /This guide covers the city/.test(pages.get(f)));
+  check("only a city's pages say the guide covers the city", !cityLine.length, `${cityLine.length}: ${cityLine.slice(0, 3).join(" | ")}`);
+  // Dec 18: a form page's title is what a person types. Until then it led with the form's official name: half the
+  // English ones ran past 87 characters, 117 were cut off mid-name ("Food handler card (Rules of the Albuquerque Food
+  // Service and Retail Ordinance, Part 16(B), each food…: how to file it") and 328 put a state's name in lower case
+  // ("How to file the washington business license").
+  {
+    const un = x => x.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
+    const ft = [...pages].filter(([f]) => /^site\/guides\/forms\/[^/]+\.html$/.test(f)).map(([f, h]) => [f, un((h.match(/<title>([^<]*) \| Placetta<\/title>/) ?? [])[1] ?? "")]);
+    const len = ft.map(([, x]) => x.length).sort((a, b) => a - b), median = len[len.length >> 1];
+    check(`form titles: the middle one fits a result line (${median} characters)`, median <= 68, median);
+    const cut = ft.filter(([, x]) => x.includes("…"));
+    check("form titles: almost none is cut off", cut.length <= 3, `${cut.length}: ${cut.slice(0, 3).map(x => x[0]).join(" | ")}`);
+    const low = ft.filter(([, x]) => /^[a-z]/.test(x) || /^How to file the [a-z]/.test(x));
+    check("form titles: none starts in lower case or lowers a proper noun", !low.length, low.slice(0, 3).map(x => x.join(": ")).join(" | "));
+    const cite = ft.filter(([, x]) => /^[^:]*\b(Ordinance|Part \d+\(|\d+ M\.R\.S\.|§)/.test(x));
+    check("form titles: none leads with a statute's citation", !cite.length, cite.slice(0, 3).map(x => x.join(": ")).join(" | "));
+    const zt = [...pages].filter(([f]) => /^site\/guides\/zh\/forms\/[^/]+\.html$/.test(f)).map(([f, h]) => [f, un((h.match(/<title>([^<]*) \| Placetta<\/title>/) ?? [])[1] ?? "")]);
+    const enFirst = zt.filter(([, x]) => /^[A-Za-z][A-Za-z ,.'()/&-]{24,}[：:]/.test(x));
+    check("Chinese form titles lead with the Chinese name, not the form's English one", !enFirst.length, `${enFirst.length}: ${enFirst.slice(0, 3).map(x => x.join(": ")).join(" | ")}`);
+  }
   // Until Dec 9 (bug hunt): Los Angeles County's and Orange County's air permit pages shared a description; 40 Chinese
   // form pages had a title with no Chinese in it, cut off after the form's long English name; and 102 form pages in each
   // language said "Where it applies: ORC" (or LOU, SNHD, MOCO, JAL, EU, BD, CA-ON, CH-BE), a library code where a place's name goes.
@@ -333,7 +435,7 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
 // .com address, so no plan request went out): the landing pages' own rule, run on real addresses
 group("the lead sheet takes ordinary email addresses", () => {
   for (const f of ["site/landing.js"]) {
-    const m = /function contactOk\(\)\{[\s\S]*?return (\/\^[^\n]*?\$\/)\.test\(Q\.email\.trim\(\)\);/.exec(read(f));
+    const m = /function contactOk\(\)\{[\s\S]*?return (\/\^[^\n]*?\$\/)\.test\(mailTidy\(Q\.email\)\);/.exec(read(f));
     check(`${f}: the lead sheet's email rule is found`, !!m);
     if (!m) continue;
     const re = new RegExp(m[1].slice(1, -1));
@@ -354,6 +456,9 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   check("vercel.json CSP: font-src and style-src allow no Google host", csp.length >= 2 && csp.every(v => !GOOGLE.test(v) && /font-src 'self'/.test(v)), csp.join(" | "));
   try { execFileSync("node", ["scripts/fonts.mjs", "--check"], { stdio: "pipe" }); check("site/fonts is what npm run fonts writes", true); }
   catch (e) { check("site/fonts is what npm run fonts writes", false, String(e.stderr || e.message)); }
+  // the landing page's pictures of the product are taken from the screens as they are now (docs/LESSONS.md, 2026-12-17)
+  try { execFileSync("node", ["scripts/feat-shots.mjs", "--check"], { stdio: "pipe" }); check("the landing page's product pictures match their screens", true); }
+  catch (e) { check("the landing page's product pictures match their screens", false, String(e.stderr || e.message)); }
   // the Latin faces and the Chinese ones (fonts-zh.css, linked where a page opens in Chinese and added by hant.js)
   const latin = read("site/fonts/fonts.css"), css = latin + read("site/fonts/fonts-zh.css") + read("site/fonts/fonts-zh-web.css");
   const urls = [...css.matchAll(/url\(([^)]+)\)/g)].map(m => m[1]);
@@ -387,7 +492,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("the sheet a Chinese page waits for is under 8 KB: five faces of the device's own fonts, no file but the headline's", zhCss.length < 8000 && own.length === 7 && own.filter(b => /url\(/.test(b)).length === 1 && ["Noto Sans SC';[^}]*font-weight: 400", "Noto Sans SC';[^}]*font-weight: 500", "Noto Sans SC';[^}]*font-weight: 600", "Noto Serif SC';[^}]*font-weight: 400", "Noto Serif SC';[^}]*font-weight: 500"].every(x => own.filter(b => new RegExp(`font-family: '${x};\\s*src: local\\(`).test(b) && !/unicode-range|url\(/.test(b)).length === 1), `${zhCss.length} bytes, ${own.length} faces`);
     const hj = read("site/hant.js");
     check("hant.js adds the downloadable slices only when a device face finds no font, and before the small sheet", hj.includes("document.fonts.load(f, \"\\u7684\")") && hj.includes("ref.parentNode.insertBefore(l, ref)") && /\.then\(function \(got\) \{[\s\S]{0,160}webFonts\(\);?\s*\}, webFonts\)/.test(hj) && !/<link[^>]*fonts-zh-web\.css/.test(read("site/zh.html") + read("site/zh-hant.html")));
-    check("the app, which waits for nothing on its first screen, links the slices before the device faces", /fonts-zh-web\.css" \/>\s*<link rel="stylesheet" href="\/fonts\/fonts-zh\.css"/.test(read("index.html")));
+    check("the app, which waits for nothing on its first screen, adds the slices before the device faces, after that screen, and no page of it waits for 760 KB of rules", /\["\/fonts\/fonts-zh-web\.css", "\/fonts\/fonts-zh\.css"\]/.test(read("src/main.tsx")) && !/<link[^>]*fonts-zh/.test(read("index.html")));
     check(`each of the ${slices.length} Chinese faces names the device's own font before its file`, slices.length > 400 && slices.every(b => /src:\s*local\('[^']+'\)[^;]*,\s*url\(files\//.test(b)), slices.find(b => !/src:\s*local\(/.test(b))?.slice(0, 120));
     const sans = slices.filter(b => b.includes("'Noto Sans SC'")), w = n => sans.filter(b => new RegExp(`font-weight:\\s*${n}\\b`).test(b));
     check("the Chinese sans takes PingFang SC on Apple devices and Microsoft YaHei on Windows, at each weight they have", w(400).every(b => b.includes("local('PingFangSC-Regular')") && b.includes("local('Microsoft YaHei')")) && w(500).every(b => b.includes("local('PingFangSC-Medium')")) && w(600).every(b => b.includes("local('PingFangSC-Semibold')") && b.includes("local('Microsoft YaHei Bold')")));
@@ -481,7 +586,7 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
   // (docs/LESSONS.md, "ten photos ahead of the first screen")
   {
     const c = read("site/customers.html"), slides = [...c.matchAll(/(?:ph|sky):"(\/media\/customers-[a-z]+\.jpg)"/g)].map(m => m[1]);
-    check("each of the Customers hero's ten photos has its AVIF, a third of the JPEG or less on the whole", slides.length === 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
+    check("each of the Customers hero's photos has its AVIF, a third of the JPEG or less on the whole", slides.length >= 10 && slides.every(u => existsSync("site" + u.replace(/\.jpg$/, ".avif"))) && slides.reduce((n, u) => n + statSync("site" + u.replace(/\.jpg$/, ".avif")).size, 0) < slides.reduce((n, u) => n + statSync("site" + u).size, 0) / 3);
     check("only the panel on screen asks for its photos while the page loads; the rest wait for the load event", c.includes("(picsIn || n === k ? 'style=\"' + bgCSS(src) : 'data-bg=\"' + src + '\" style=\"')") && /window\.addEventListener\("load", function\(\)\{ setTimeout\(latePics, 0\); \}\)/.test(c) && c.includes("SLIDES.map(panelHTML)"));
     const first = /var SLIDES = \[\s*\{[^\n]*?ph:"([^"]+)\.jpg"[^\n]*?sky:"([^"]+)\.jpg"/.exec(c);
     check("the Customers page preloads the first panel's two photos, as AVIF", !!first && [first[1], first[2]].every(u => c.includes(`<link rel="preload" as="image" href="${u}.avif" type="image/avif" fetchpriority="high">`)));
@@ -506,9 +611,15 @@ group("fonts are self-hosted: no Google Fonts host in site/, index.html or src/"
     check("the landing reads typed Chinese in the page's script, and the Traditional page reads the Traditional plan files", /const typedZh = s => \(HANT_PAGE && window\.PlacettaHant/.test(js) && js.includes('fetch("/guides/plan/index" + MN_JSON)') && js.includes('fetch("/guides/plan/" + c[0] + MN_JSON)') && ["mnFold(typedZh(text))", "fold(typedZh(typed))", "fold(typedZh(q))"].every(x => js.includes(x)));
     const alias = /const ALIAS = \{([\s\S]*?)\};/.exec(js)?.[1] ?? "", keys = [...alias.matchAll(/"([^"]*[\u4e00-\u9fff][^"]*)":/g)].map(m => m[1]);
     check("every Chinese city name people type is in the table in both scripts", keys.length > 40 && keys.every(k => keys.includes(toHant(k))), keys.filter(k => !keys.includes(toHant(k))).join(", "));
+    // a guide kept out of search has no Traditional file: a link to it opens the Simplified one, turned as it loads
+    const asTwins = x => x.replace(/\/guides\/zh(\/[a-z0-9/-]+(?:\.html)?)#script=hant/g, "/guides/zh-hant$1");
     const plans = readdirSync("site/guides/plan").filter(f => f.endsWith(".json") && !f.endsWith(".hant.json"));
-    const off = plans.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) !== hantData(read(`site/guides/plan/${f}`)));
-    check(`each of the ${plans.length} plan files has its Traditional twin (.hant.json), linking the Traditional guides`, plans.length > 100 && !off.length && read("site/guides/plan/los-angeles.hant.json").includes("/guides/zh-hant/") && !read("site/guides/plan/los-angeles.hant.json").includes('"/guides/zh/'), off.slice(0, 5).join(", "));
+    const off = plans.filter(f => !existsSync(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`) || asTwins(read(`site/guides/plan/${f.replace(/\.json$/, ".hant.json")}`)) !== hantData(read(`site/guides/plan/${f}`)));
+    check(`each of the ${plans.length} plan files has its Traditional twin (.hant.json), linking the Traditional guides`, plans.length > 100 && !off.length && read("site/guides/plan/los-angeles.hant.json").includes("/guides/zh-hant/") && !asTwins(read("site/guides/plan/los-angeles.hant.json")).includes('"/guides/zh/'), off.slice(0, 5).join(", "));
+    const hidden = [...pages.keys()].filter(f => f.startsWith("site/guides/zh/") && /<meta name="robots" content="noindex/.test(pages.get(f))), twin = f => f.replace("site/guides/zh/", "site/guides/zh-hant/");
+    const paths = new Set(hidden.map(f => "/guides/zh-hant/" + f.slice("site/guides/zh/".length).replace(/\.html$/, ""))), dead = [];
+    for (const [f, h] of pages) if (h.includes("/guides/zh-hant/")) for (const [, u] of h.matchAll(/(?:href="|"url":"|"item":")(?:https:\/\/www\.placetta\.com)?(\/guides\/zh-hant\/[a-z0-9/-]+)/g)) if (paths.has(u)) dead.push(`${f} ${u}`);
+    check(`the ${hidden.length} Chinese guides kept out of search have no Traditional file, and nothing links to one`, hidden.length > 100 && !hidden.some(f => existsSync(twin(f))) && !dead.length, dead.slice(0, 3).join(", "));
     const g = read("site/guides/zh-hant/miami/restaurant.html");
     check("a Traditional guide loads guides.hant.js, the guides' script in Traditional", g.includes('src="/guides/guides.hant.js"') && !g.includes('src="/guides/guides.js"') && read("site/guides/guides.hant.js") === hantScript(read("site/guides/guides.js")));
     const hj = read("site/hant.js");
@@ -601,9 +712,10 @@ group("the landing wears the Harvey layer: near-black ink, the proof in equal ce
   }
   check("the figure is hidden when its flag is off", /querySelectorAll\("#case \.pf-big\[data-flag\]"\)\.forEach\(e => \{ e\.hidden = !PROOF\[e\.dataset\.flag\]/.test(read("site/landing.js")));
   check("the product rises out of the hero's lower edge, so it starts inside the first screen", /\.hero\.l10\{padding-bottom:150px!important\}/.test(l14) && /main>#how\.sps\{margin-top:-130px!important/.test(l14));
-  for (const f of ["site/index.html", "site/zh.html"]) {
-    const h = read(f), shots = [...h.matchAll(/<img class="ft-(en|zh)" src="(img\/feat\/[a-z]+-(en|zh)\.webp)"/g)];
-    check(`${f}: four real product screens, each in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 8 && shots.every(m => m[1] === m[3] && existsSync("site/" + m[2])), shots.length);
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), shots = [...h.matchAll(/<picture class="ft-(en|zh)( o[23])?"><source media="\(max-width:767px\)" srcset="(img\/feat\/[a-z0-9-]+-(en|zh|hant)-m\.webp)" width="(\d+)" height="(\d+)"><img src="(img\/feat\/[a-z0-9-]+-(en|zh|hant)\.webp)"/g)];
+    const zh = f.includes("hant") ? "hant" : "zh";
+    check(`${f}: four real product screens and Home's next two cards, each for a phone and a desktop, in English and Chinese, every file on disk`, h.includes('id="does"') && shots.length === 12 && shots.every(m => m[4] === m[8] && m[4] === (m[1] === "en" ? "en" : zh) && existsSync("site/" + m[3]) && existsSync("site/" + m[7])), shots.length);
   }
   check("the proof is four equal cells, the plans three", /#case #tsGrid\{display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(layer) && /#ready \.rd-g\{display:grid!important;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(layer));
 });
@@ -624,8 +736,13 @@ group("the landing stands on white: no dark ground, no blank box, and the hero s
   const drawn = [...layer.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(m => /border(-top|-bottom)?:1px solid|box-shadow:[^;]*inset 0 0 0 1px|box-shadow:0 1px 0/.test(m[2])).map(m => m[1].trim().slice(0, 60));
   check("the layer draws no rule", !drawn.length, drawn.join(" | "));
   check("a customer and a source stand on the ground with no card; the window, a ready plan and a partner are the containers", /#case figure\.tq97,html\.hv body #case figure\.ck97\{background:#fff!important;box-shadow:none!important;border:0!important/.test(layer) && /\.sp-win\{background:#fff!important/.test(layer) && /\.pt97c \.pt97l\{min-height:0!important/.test(layer));
-  const paint = js.slice(js.indexOf("function paintApp(){"), js.indexOf("function vLoop("));
-  check("the product window is never blank: the question is asked and every license is on it from the first paint", /const n = ask\.length;/.test(paint) && /card\.classList\.add\("asked", "go"\)/.test(paint) && /row\.classList\.remove\("pre"\)/.test(paint) && !/classList\.toggle\("typing"/.test(paint));
+  // Dec 23, land21: the window is the tea house. The question, the first line, the whole drawing and all eight days are
+  // in the page itself, so it is full before any script runs; the script only colors in what is approved
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), app = h.slice(h.indexOf('id="thApp"'), h.indexOf('id="mnApp"'));
+    check(`${f}: the product window is never blank: the question, the first line, the shop's drawing and all eight permits are in the page`, /id="appAsk"[^>]*>[^<]{10,}</.test(app) && /class="tea-h"[^>]*>[^<]{6,}</.test(app) && [0, 1, 2, 3, 4, 5, 6, 7].every((k) => app.includes(`class="pt p${k}`) && app.includes(`data-k="${k}"`)), app.length);
+  }
+  check("the shop's drawing is the one its script makes, and it asks nothing of the reader's network", (() => { execFileSync("node", ["scripts/tea-house.mjs", "--check"], { stdio: "pipe" }); return !/<image|href="http/.test(read("site/index.html").split("<!-- tea-house -->")[1].split("<!-- /tea-house -->")[0]); })());
   for (const [f, h1, close] of [["site/index.html", "Your brand, open<br><em>in every city you dream of.</em>", "Your next city is waiting."], ["site/zh.html", "把品牌开到<br><em>您想去的每一座城市。</em>", "下一座城市在等您。"]]) {
     const h = read(f);
     check(`${f}: the headline is where the brand ends up, and the close is the next city`, h.includes(`<h1 data-i18n="hero.h1">${h1}</h1>`) && h.includes(close));
@@ -696,6 +813,108 @@ group("every footer asks Odelia about permits, and /customers' footer speaks Chi
   check("/customers' script puts them in", /footer \[data-i18n\]"\)\.forEach\(function\(e\)\{ var v = FOOT\[/.test(cust) && /footer \[data-i18n-ph\]/.test(cust));
 });
 
+// Placetta for government stays short (the founder, 2026-12-16: "make it shorter. instead of so long. short, sharp,
+// concise", an hour after a re-pitch that added three parts to thirteen and took none away). Seven parts in each
+// language, a form of four required boxes, and the questions in its structured data are the questions on the page.
+group("the government page is short", () => {
+  const h = read("site/government.html");
+  for (const l of ["en", "zh"]) {
+    const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
+    const parts = (art.match(/<section\b/g) ?? []).length, need = (art.match(/<input[^>]* required>/g) ?? []).length, qs = (art.match(/<details>/g) ?? []).length;
+    check(`${l}: seven parts at most`, at > 0 && parts > 3 && parts <= 7, `${parts} sections`);
+    check(`${l}: the hero's box and four boxes on the form are all a buyer must fill`, need === 5, `${need} required`);
+    check(`${l}: seven questions at most`, qs > 0 && qs <= 7, `${qs} questions`);
+  }
+  const ld = [...h.matchAll(/<script type="application\/ld\+json">([^<]+)<\/script>/g)].map(m => JSON.parse(m[1])).find(x => x["@type"] === "FAQPage");
+  const en = h.slice(h.indexOf('<article data-block="en"'), h.indexOf("</article>")), shown = [...en.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m => m[1].replace(/&amp;/g, "&"));
+  check("the questions in the structured data are the ones on the page", !!ld && ld.mainEntity.length === shown.length && ld.mainEntity.every((q, i) => q.name === shown[i]), `${ld?.mainEntity.length} listed, ${shown.length} shown`);
+});
+
+// The services page: sixteen services in each language, each with its own picture, and every picture is in the repo
+// (the founder, 2026-12-16: "for each of the 16 services add a custom designed emoji").
+group("the services page shows sixteen services, each with its own picture", () => {
+  const h = read("site/services.html");
+  for (const l of ["en", "zh"]) {
+    const at = h.indexOf(`<article data-block="${l}"`), art = h.slice(at, h.indexOf("</article>", at));
+    const pics = [...art.matchAll(/<li><img src="\/img\/services\/([a-z]+)\.webp" alt="" width="320" height="320"/g)].map(m => m[1]);
+    check(`${l}: sixteen services, sixteen different pictures`, pics.length === 16 && new Set(pics).size === 16, `${pics.length} pictures, ${new Set(pics).size} different`);
+    check(`${l}: every picture is in site/img/services`, pics.every(p => existsSync(`site/img/services/${p}.webp`)), pics.filter(p => !existsSync(`site/img/services/${p}.webp`)).join(", "));
+  }
+});
+
+// Dec 18: the answers in German, French, Greek, Italian and Spanish for businesses entering the US
+// (scripts/guides-world.mts). A search engine shows each reader the page in their language only if every version names
+// every other and is named back; the opening is the answer; every link out is the agency's own; no English is left on the
+// page but the official names; and the engines can find them all (their own sitemap, llms-full.txt).
+group("the answers in five more languages: each names every other, answers first, links only agencies", () => {
+  const LANGS = ["de", "fr", "el", "it", "es", "ja", "ko", "vi", "cs", "ru"], bad = {}; const note = (k, f) => { (bad[k] ??= []).push(f); };
+  const map = read("site/sitemaps/guides-languages.xml"), full = read("site/llms-full.txt");
+  const altsOf = h => Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map(m => [m[1], m[2]]));
+  let answers = 0;
+  for (const l of LANGS) {
+    check(`${l}: a hub`, pages.has(`site/guides/${l}/index.html`));
+    const files = [...pages.keys()].filter(f => f.startsWith(`site/guides/${l}/`) && !f.endsWith("index.html") && f.endsWith(".html"));
+    check(`${l}: twelve answers`, files.length === 12, files.length);
+    for (const f of [...files, `site/guides/${l}/index.html`]) {
+      const h = pages.get(f), b = bodyOf(h), url = urlFor(f), alts = altsOf(h);
+      if (!h.startsWith(`<!doctype html>\n<html lang="${l}">`)) note("the page says its language", f);
+      if (linkOf(h, "canonical") !== url) note("canonical is the page itself", f);
+      if (alts[l] !== url) note("names itself among the alternates", f);
+      if (!map.includes(`<loc>${url}</loc>`) || !full.includes(url)) note("in its sitemap and llms-full.txt", f);
+      for (const x of LANGS) if (!alts[x]) note(`names its ${x} version`, f);
+      // every alternate is a real page that names this one back
+      for (const [code, href] of Object.entries(alts)) {
+        if (code === "x-default" || /^zh-(HK|TW|MO)$/.test(code)) continue;
+        const g = fileFor(href); if (!existsSync(g)) { note("every alternate exists", `${f} ${code}`); continue; }
+        if (!read(g).includes(`hreflang="${l}" href="${url}"`)) note("every alternate names it back", `${f} <- ${g}`);
+      }
+      if (f.endsWith("index.html")) continue;
+      answers++;
+      if (!alts.en || !alts["zh-CN"] || alts["x-default"] !== alts.en) note("an answer names its English and Chinese page, English as x-default", f);
+      // Japanese is written without spaces: its opening answer is measured in characters, about 3.3 to a word. Vietnamese
+      // puts a space between syllables, and most words are two: about 1.4 spaces to a word
+      const dek = strip((b.match(/<p class="dek">([\s\S]*?)<\/p>/) ?? [])[1] ?? ""), words = l === "ja" ? Math.round(dek.length / 3.3) : l === "vi" ? Math.round(dek.split(/\s+/).length / 1.4) : dek.split(/\s+/).length;
+      if (words < 20 || words > 90) note("opening answer is a 20-90 word passage", `${f} (${words})`);
+      const out = [...b.matchAll(/<a href="(https?:\/\/[^"]+)"/g)].map(m => m[1]).filter(u => !u.startsWith(ORIGIN) && !/rel="sponsored/.test(b.slice(b.indexOf(u) - 5, b.indexOf(u) + u.length + 40)));
+      const sponsored = new Set([...b.matchAll(/<a href="(https?:\/\/[^"]+)" rel="sponsored/g)].map(m => m[1]));
+      if (out.filter(u => !sponsored.has(u)).some(u => !/^https:\/\/([a-z0-9-]+\.)*(gov|fda\.gov)\//.test(u))) note("every link out is an agency's own (.gov)", `${f} ${out.filter(u => !sponsored.has(u) && !/\.gov\//.test(u)).slice(0, 2).join(" ")}`);
+      const text = strip(b);
+      for (const en of ["Get my plan", "The agency's site", "Sponsored by", "Questions and answers", "Updated ", "Free to start"]) if (text.includes(en)) note("no English words left on the page", `${f}: ${en}`);
+    }
+    // the facts are the library's: the trademark fee and the 5472 penalty, in each language's own number format
+    const tm = files.find(f => /marke|marque|marchio|marca|sima|shohyo|sangpyo|nhan-hieu|znamk|tovarn/.test(f)), f5472 = files.find(f => /5472/.test(f));
+    check(`${l}: the trademark answer states $350 a class`, !!tm && /350/.test(strip(pages.get(tm))));
+    check(`${l}: the Form 5472 answer states the $25,000 penalty`, !!f5472 && /25[.,\s\u202f\u00a0]?000/.test(strip(pages.get(f5472))));
+  }
+  check(`${answers} answers in five languages`, answers === LANGS.length * 12, answers);
+  // Greek was drawn by the device's fallback font until Inter's greek face was served (2026-12-18): on a device whose
+  // fallback lacks it the accents stood apart from their letters. Every letter of every page here is in a face we serve.
+  const ranges = [...read("site/fonts/fonts.css").matchAll(/font-family: 'Inter';[\s\S]*?unicode-range: ([^;]+);/g)].flatMap(m => m[1].split(",").map(r => r.trim().replace(/^U\+/, "").split("-").map(x => parseInt(x, 16)))).map(([a, b]) => [a, b ?? a]);
+  // Chinese, Japanese and Korean letters are drawn by the system CJK font every phone and computer ships; only the language menu shows them here
+  const uncovered = new Set();
+  for (const l of LANGS) for (const c of strip(bodyOf(pages.get(`site/guides/${l}/index.html`)))) { const n = c.codePointAt(0); if (n > 0x7f && /\p{L}/u.test(c) && !/[\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangul}]/u.test(c) && !ranges.some(([a, b]) => n >= a && n <= b)) uncovered.add(`${l}:${c}`); }
+  check("every letter on the five languages' pages is in a face the site serves (Inter's greek included)", uncovered.size === 0, [...uncovered].slice(0, 12).join(" "));
+  // and the English and Chinese answers they translate name them, in every script
+  for (const en of ["us-trademark-for-foreign-companies", "fda-food-facility-registration", "de-minimis-800-exemption-status"])
+    for (const dir of ["answers", "zh/answers", "zh-hant/answers"]) {
+      const f = `site/guides/${dir}/${en}.html`, alts = pages.has(f) ? altsOf(pages.get(f)) : {};
+      check(`${dir}/${en} names the five languages`, LANGS.every(x => alts[x]), Object.keys(alts).join(","));
+    }
+  for (const [k, fs] of Object.entries(bad)) check(k, false, `${fs.length}: ${fs.slice(0, 4).join(" | ")}`);
+});
+
+// The footer's links on a phone stand in two columns, filled downwards (site/landing.css, ".flinks" under 1024px). A
+// thirteenth link opened a third column on 2026-12-16 and the first was squeezed until "Customers" left its box, so the
+// rows are counted against the links here.
+group("the footer's links fit two columns on a phone", () => {
+  const css = read("site/landing.css"), rows = +(/\.flinks\{display:grid!important;[^}]*grid-template-rows:repeat\((\d+),auto\);grid-auto-flow:column/.exec(css)?.[1] ?? 0);
+  for (const f of ["site/index.html", "site/zh.html", "site/zh-hant.html"]) {
+    const h = read(f), at = h.indexOf('<div class="flinks">'), box = h.slice(at, h.indexOf('<div class="fcomp"', at));
+    const n = (box.match(/<(?:a|button|span)\b/g) ?? []).length;
+    check(`${f}: ${n} links in ${rows} rows of two columns`, at > 0 && n > 8 && rows > 0 && n <= rows * 2, `${n} links, ${rows} rows`);
+  }
+});
+
 // One template for every customer story (the founder, 2026-12-09: "use same layout/style for all case studies pages.
 // like anthropic"): each page under site/customers/ has the cover, the facts row, the two parts and the related row,
 // and the related row holds four stories, so it never leaves one tile alone (a sixth story left five, Dec 9). A story
@@ -709,6 +928,58 @@ group("every customer story is on one template, with a full related row", () => 
     check(`${d}: the related row holds four stories`, n(/class="st-card"/g) === 4, n(/class="st-card"/g));
   }
   const bs = read("site/customers/blankspace/index.html"), cust = read("site/customers.html");
+});
+
+// The legal pages' bare rules reach into every page that loads legal.css (LESSONS, 2026-12-16, the visas page): an
+// <article> inside a wide page takes the documents' 56px and 72px of padding, a <ul> laid out with flex runs as a
+// column with an 8px gap, and a <b> in a line takes the documents' ink. A wide page holds its two language articles and
+// no other, and a list the visas page lays out with flex says which way it runs.
+// The host (Cloudflare Pages, free plan) takes 20,000 files and refuses the whole deploy past that: on 2026-12-21 the
+// build reached 20,073 and nothing deployed for hours while every suite passed (docs/LESSONS.md). site/ is most of the
+// build; the app, the trip preview and the Markdown copies add about 690 (19,908 built from 19,218 that day). Fails
+// with room to spare, so the limit is met here and not on the live site.
+/* What a page about one filing offers (scripts/guides-offer.mts, 2026-12-23): the published price or nothing, a request
+   that says what happens next, a city only where the filing is a city's, and renewal days that match the calendar. */
+group("a page about one filing offers that filing, at the published price", () => {
+  const src = read("src/pricing.ts"), usd = k => +(src.match(new RegExp(`\\b${k}: (\\d+)`)) ?? [])[1], P = { file: usd("licenseOnApprovalUsd"), complex: usd("complexOnApprovalUsd"), renewal: usd("renewalUsd") };
+  const forms = [...pages.keys()].filter(f => /^site\/guides\/(zh\/)?forms\/[^/]+\.html$/.test(f)), wrong = [], sold = [], quiet = [];
+  for (const f of forms) {
+    const h = pages.get(f), id = f.replace(/^.*\/|\.html$/g, ""), box = (h.match(/<section class="convert"[\s\S]*?<\/section>/) ?? [""])[0], offer = /data-file="/.test(box);
+    if (offer) sold.push(id);
+    if (/^(uscis|uspto)-/.test(id) && (offer || /Get it done for|快哉代办<\/a>/.test(h))) quiet.push(id);
+    const said = [...strip(box).matchAll(/\$(\d[\d,]*)|(\d[\d,]*) 美元/g)].map(m => +(m[1] ?? m[2]).replace(/,/g, ""));
+    if (offer && (!said.length || said.some(n => ![P.file, P.complex, P.renewal].includes(n)))) wrong.push(`${f} ${said}`);
+    if (offer && !/data-done-h="[^"]+" data-done-p="[^"]*\{email\}[^"]*" data-done-a="[^"]+"/.test(box)) wrong.push(`${f} says nothing after the request`);
+    if (/class="cv-(pick|go)|data-file="/.test(box) && !/private company, not a government agency|私营公司，不是政府机构/.test(box)) wrong.push(`${f} doesn't say Placetta is a private company`);
+    if (offer && !new RegExp(`"price":(${P.file}|${P.complex}),"priceCurrency":"USD"`).test(h)) wrong.push(`${f} has no price for machines`);
+  }
+  check(`${sold.length} filing pages offer their filing at $${P.file} or $${P.complex} (a renewal $${P.renewal}), the prices in src/pricing.ts, and say what happens after the request`, sold.length > 1500 && !wrong.length, wrong.slice(0, 4).join(" | "));
+  check("immigration petitions and trademarks are never offered at a filing's price", !quiet.length, quiet.slice(0, 5).join(", "));
+  const cityless = ["fda-food-facility-registration", "renew-fda-food-facility-registration", "get-an-ein-without-an-ssn", "form-5472-foreign-owned-llc"].filter(x => { const h = pages.get(`site/guides/answers/${x}.html`) ?? ""; return !h || /Get my plan for |plan for your [a-z ]+ in /.test(h); });
+  check("a federal question never offers a plan for one city", !cityless.length, cityless.join(", "));
+  const yes = [...pages.keys()].filter(f => /^site\/guides\/[a-z-]+\/index\.html$/.test(f)).filter(f => { const m = pages.get(f).match(/<h3>Do I need a business license in [^<]*<\/h3><p>([^<]*)/); return m && /^Yes\. The filing is the [^,]*(food|liquor|retail|restaurant)/i.test(m[1]); });
+  check("no city says yes to a business licence and names one for food or shops", !yes.length, yes.slice(0, 5).join(", "));
+  for (const [l, dir, ics] of [["en", "", "renewal-deadlines"], ["zh", "zh/", "renewal-deadlines-zh"]]) {
+    const h = pages.get(`site/guides/${dir}renewal-deadlines.html`) ?? "", days = [...h.matchAll(/<tr id="[^"]+"><td><time datetime="(\d{4}-\d\d-\d\d)">/g)].map(m => m[1]);
+    const cal = existsSync(`site/guides/${ics}.ics`) ? read(`site/guides/${ics}.ics`) : "", evs = [...cal.matchAll(/DTSTART;VALUE=DATE:(\d{8})/g)].map(m => m[1]);
+    check(`${l}: ${days.length} renewal days in date order, the same days in the calendar file, its lines within 75 bytes`, days.length >= 50 && days.every((d, i) => !i || d >= days[i - 1]) && evs.join() === days.map(d => d.replace(/-/g, "")).join() && cal.split("\r\n").every(x => Buffer.byteLength(x) <= 75) && h.includes(`href="/guides/${ics}.ics"`));
+  }
+  const js = read("site/guides/guides.js");
+  check("a saved request tells the team by the row's id, and a filing's request never sends its reader to the paywall", /if \(r\.ok\) tell\(row\)/.test(js) && /JSON\.stringify\(Object\.assign\(\{ lead: row\.client_id \}/.test(js) && /if \(!file\) go\(\)/.test(js));
+});
+
+group("the build stays under the host's 20,000 files", () => {
+  const n = readdirSync("site", { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
+  check(`site/ holds ${n} files; with the app and the copies about ${n + 690} of 20,000`, n + 690 <= 19950, String(n));
+});
+
+group("a wide page keeps clear of the legal pages' bare rules", () => {
+  for (const f of ["site/government.html", "site/visas.html"]) {
+    const n = (read(f).match(/<article\b/g) || []).length;
+    check(`${f}: its two language articles and no other`, n === 2, n);
+  }
+  const loose = [...read("site/visas.css").matchAll(/([^{}]*\bul\b[^{}]*)\{([^}]*display:flex[^}]*)\}/g)].filter(m => !/flex-direction/.test(m[2])).map(m => m[1].trim());
+  check("visas.css: a list laid out with flex states its direction", !loose.length, loose.join(" | "));
 });
 
 for (const r of results) console.log("  " + r);

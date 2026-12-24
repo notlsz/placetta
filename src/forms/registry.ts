@@ -1,13 +1,16 @@
 import TIMES from "./times.json";
 import { B, type Bi } from "../bi";
 import type { Level } from "../model";
-import { WORLD_FORMS, businessNamesOut, drop, unaccent, worldPlaces } from "./world";
+import { WORLD_FORMS, businessNamesOut, drop, placeTypos, unaccent, worldPlaces } from "./world";
 import { LOCAL_US } from "./local-us";
 import { BEACHHEAD } from "./beachhead";
 import { TOP_CITIES } from "./topcities";
 import { PROOF } from "./proof";
 import { countyFor, losAngelesSaid, usPlace } from "./usplace";
 import { MORE_US } from "./more-us";
+import { MOBILE_FOOD_FORMS } from "./mobileFood";
+import { LA_TX_FORMS } from "./la-tx";
+import { NY_CA_FORMS } from "./ny-ca";
 import { MARKETS_US } from "./markets-us";
 import { LINES } from "./lines";
 import { PLAIN } from "./plain";
@@ -30,7 +33,7 @@ import { NATIONS_FIXES, NATIONS_FORMS } from "./nations";
 import { MIDWEST_FORMS } from "./states/midwest";
 import { applyEntities, buildState, sElection } from "./entities";
 import { applyKinds } from "./entityKinds";
-import { ENTITY_STATES } from "./entity-data";
+import { ENTITY_STATES } from "./entityStates";
 import { MIDATLANTIC_FORMS } from "./states/midatlantic";
 import { VISA_FORMS } from "./visa";
 import { VISA_PORTAL_FORMS } from "./visaPortals";
@@ -40,6 +43,7 @@ import { SOUTH_FORMS } from "./states/south";
 import { SHEET_PAPERS } from "./sheetPapers";
 import { STANDING } from "./foreignStanding";
 import { servedOut } from "./served";
+import { late } from "../lateWords";
 
 /* The official forms library: the real government forms, by number, with the agency, how it's filed, the official
    links and fee, and (for the forms Placetta fills) the fields line by line as printed. Sources are the agencies' own
@@ -63,6 +67,7 @@ export type Needs = { food?: boolean; employees?: boolean; imports?: boolean; al
   terrace?: boolean;
   shows?: boolean;   // regular live entertainment, by its own words (live music, a band, a DJ, karaoke, comedy, a jazz bar): Los Angeles's Police Commission permit for café entertainment and shows, San Francisco's Limited Live Performance permit (liveShows, src/plan/preview.ts)
   assembly?: boolean;   // enough seats, by its own words or records, for the city's place of assembly permit (src/plan/seats.ts ASSEMBLY_AT)
+  truck?: boolean;    // a food truck or cart itself, not a stall at an event: the vehicle's own health permit (src/forms/mobileFood.ts)
   mobile?: boolean;   // a food truck or cart: no premises of its own, so the steps issued for a building, its use or its lease leave its plan (FIXED_PREMISES)
   services?: boolean;   // sells a professional service and no goods (a law firm, an accountant, a consultant): California's seller's permit, which CDTFA issues to those who sell or lease tangible personal property, leaves its plan
   untaxed?: boolean; untaxedNY?: boolean;   // and that service is one Texas and New York don't tax (a law firm, a consultant, a realtor, a tutor), or New York alone (an accounting office: Texas taxes the bookkeeping and payroll work such offices often do): their sales tax permit leaves its plan (untaxedNeeds, src/plan/preview.ts)
@@ -190,9 +195,6 @@ export type EntityFiling = {
 
 const F = (id: string, line: string, en: string, zh: string, options?: string[], hint?: Bi): FormField => ({ id, line, label: B(en, zh), ...(options ? { options } : {}), ...(hint ? { hint } : {}) });
 const ALL: Segment[] = ["restaurant", "retail", "seller", "warehouse"];
-const STORES: Segment[] = ["restaurant", "retail"];
-/** The Department of Buildings' Place of Assembly page (nyc-paco), read 2026-12-09. */
-const NYC_PACO = "https://www.nyc.gov/site/buildings/property-or-business-owner/place-of-assembly-certificate-of-operation.page";
 
 export const FORMS: OfficialForm[] = [
   /* ------------------------------- federal ------------------------------- */
@@ -428,386 +430,11 @@ export const FORMS: OfficialForm[] = [
     url: "https://hazmatonline.phmsa.dot.gov/services/", info: "https://www.phmsa.dot.gov/registration/registration-overview", fee: null, renews: B("Every year by June 30.", "每年 6 月 30 日前。"), checked: "page", fields: [],
   },
 
-  /* --------------------------- New York State --------------------------- */
-  {
-    id: "ny-dos-1336", form: "DOS-1336-f", title: B("Articles of Organization (New York LLC)", "组织章程（纽约州 LLC）"),
-    agency: B("New York Department of State, Division of Corporations", "纽约州务院公司处"), level: "state", where: "NY", segments: ALL, needs: { newEntity: true }, method: "online", order: 12,
-    how: B("Filed online with the Department of State, or mailed.", "向纽约州务院在线提交或邮寄。"),
-    url: "https://dos.ny.gov/limited-liability-company-articles-organization", info: "https://dos.ny.gov/limited-liability-company-articles-organization",
-    fee: 200, takes: B("A few business days online; expedite is extra.", "在线约数个工作日，加急另收费。"), renews: B("Biennial statement every two years ($9).", "每两年提交一次双年报（9 美元）。"), checked: "page",
-    fields: [F("name", "First", "Name of the limited liability company", "有限责任公司名称"), F("county", "Second", "County where the office will be located", "办公室所在县"), F("process", "Third", "Address for the Secretary of State to mail process to", "州务卿转送法律文书的地址"), F("agent", "Optional", "Registered agent name and address", "注册代理人姓名与地址"), F("organizer", "Signature", "Organizer name and signature", "组织人姓名与签名")],
-  },
-  {
-    id: "ny-dos-pub", form: "Certificate of Publication", title: B("LLC publication within 120 days", "LLC 成立公告（120 天内）"),
-    agency: B("New York Department of State, Division of Corporations", "纽约州务院公司处"), level: "state", where: "NY", segments: ALL, needs: { newEntity: true }, method: "pdf_mail", order: 13,
-    how: B("Publish a notice in two newspapers chosen by the county clerk for six weeks, then file the certificate with the affidavits.", "在县书记官指定的两份报纸上连续刊登六周，然后提交证明及刊登宣誓书。"),
-    url: "https://dos.ny.gov/certificate-publication-domestic-limited-liability-company-0", info: "https://dos.ny.gov/certificate-publication-domestic-limited-liability-company-0", takes: B("No standard time published; paid expedited processing within 24 hours ($25).", "未公布标准处理时间；付费加急可在 24 小时内处理（25 美元）。"), takesSource: "https://dos.ny.gov/certificate-publication-domestic-limited-liability-company-0 (2026-10-09)",
-    fee: 50, feeNote: B("Plus the newspapers' charges, which vary by county.", "另付报社刊登费，各县不同。"), checked: "page", fields: [],
-  },
-  {
-    id: "ny-dtf-17", form: "DTF-17", title: B("Application for Registration as a Sales Tax Vendor (Certificate of Authority)", "销售税经营者登记申请（授权证书）"),
-    agency: B("New York State Department of Taxation and Finance", "纽约州税务与财政局"), level: "state", where: "NY", segments: ALL, unless: ["untaxed", "untaxedNY"], method: "online", order: 20,
-    how: B("Apply online through New York Business Express at least 20 days before your first sale. Display the certificate at each location.", "首笔销售前至少 20 天通过 New York Business Express 在线申请，并在每个门店张贴证书。"),
-    url: "https://www.businessexpress.ny.gov/", info: "https://www.tax.ny.gov/bus/st/register.htm", pdf: "https://www.tax.ny.gov/pdf/current_forms/st/dtf17att_fill_in.pdf",
-    fee: 0, takes: B("Usually about two weeks.", "通常约两周。"), checked: "page",
-    fields: [F("legal", "Part 1", "Legal name and DBA", "法定名称与营业名称"), F("ein", "Part 1", "Federal EIN", "联邦 EIN"), F("addr", "Part 2", "Business location address", "营业地址"), F("start", "Part 2", "Date you begin selling", "开始销售日期"), F("naics", "Part 3", "NAICS code and what you sell", "NAICS 代码与销售内容"), F("people", "Part 4", "Responsible persons: owners and officers", "责任人：股东与高管")],
-    attach: [B("Schedule of locations (DTF-17-ATT) for more than one store", "多家门店需附门店清单（DTF-17-ATT）")],
-  },
-  {
-    id: "ny-dol-100", form: "NYS-100", title: B("New employer registration for unemployment insurance and withholding", "新雇主失业保险与预扣税登记"),
-    agency: B("New York State Department of Labor", "纽约州劳工部"), level: "state", where: "NY", segments: ALL, needs: { employees: true }, method: "online", order: 60,
-    how: B("Register online once you pay wages in New York.", "在纽约州支付工资后在线登记。"),
-    url: "https://dol.ny.gov/register-unemployment-insurance-0", pdf: "https://dol.ny.gov/system/files/documents/2021/02/nys100-1.pdf", info: "https://dol.ny.gov/register-unemployment-insurance-0", fee: 0, checked: "page", fields: [],
-  },
-  {
-    id: "ny-wcb", form: "Workers' compensation and disability (DBL/PFL) coverage", title: B("Proof of workers' comp and disability/paid family leave insurance", "工伤保险与残疾/带薪家庭假保险证明"),
-    agency: B("New York State Workers' Compensation Board", "纽约州工伤赔偿委员会"), level: "state", where: "NY", segments: ALL, needs: { employees: true }, method: "insurer", order: 61,
-    how: B("Buy the policies from an insurer; the insurer reports coverage to the Board. Agencies ask for the certificates.", "向保险公司购买保单，由保险公司向委员会报备。各机构会要求出示保险证明。"),
-    url: "https://www.wcb.ny.gov/content/main/coverage-requirements.jsp", info: "https://www.wcb.ny.gov/content/main/coverage-requirements.jsp", fee: null, checked: "page", fields: [],
-  },
-
-  /* ---------------------------- New York City ---------------------------- */
-  {
-    id: "nyc-fse", form: "Food Service Establishment Permit", title: B("Food Service Establishment Permit", "餐饮服务场所许可证"),
-    agency: B("NYC Department of Health and Mental Hygiene", "纽约市卫生与心理健康局"), level: "city", where: "NYC", segments: ["restaurant"], method: "portal", order: 75,
-    how: B("Apply on NYC Business. The Health Department inspects before issuing; letter grades follow.", "在 NYC Business 申请，卫生局检查合格后发证，之后实行字母评级。"),
-    url: "https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit", info: "https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit", renews: B("Every year.", "每年续期一次。"), takes: B("You may open 22 days after applying, even before the pre-permit inspection.", "提交申请 22 天后即可开业，即使尚未进行发证前检查。"), takesSource: "https://nyc-business.nyc.gov/nycbusiness/description/food-service-establishment-permit (2026-10-09)",
-    fee: 280, checked: "page",
-    fields: [F("legal", "Business", "Legal name and trade name", "法定名称与营业名称"), F("addr", "Premises", "Premises address", "场所地址"), F("owner", "Owner", "Owner or officers", "所有人或高管"), F("fpc", "Supervisor", "Food Protection Certificate number of a supervisor", "主管的食品保护证书编号"), F("seats", "Operation", "Seats and hours", "座位数与营业时间")],
-    attach: [B("Food Protection Certificate", "食品保护证书"), B("Certificate of Occupancy or letter of no objection", "占用证或无异议函"), B("Lease", "租约")],
-  },
-  {
-    id: "nyc-fpc", form: "Food Protection Certificate", title: B("Food Protection Certificate (course and exam)", "食品保护证书（课程与考试）"),
-    agency: B("NYC Department of Health and Mental Hygiene", "纽约市卫生与心理健康局"), level: "city", where: "NYC", segments: ["restaurant"], method: "online", order: 70,
-    how: B("Free online course, then an in-person exam. A certified supervisor must be on site whenever you are open.", "免费在线课程，之后线下考试。营业时必须有持证主管在场。"),
-    url: "https://www.nyc.gov/site/doh/business/health-academy/food-protection-online-free.page", info: "https://www.nyc.gov/site/doh/business/health-academy/food-protection-online-free.page", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Certificate arrives 2 to 6 weeks after the exam.", "考试后 2 至 6 周收到证书。"), takesSource: "https://www.nyc.gov/assets/doh/downloads/pdf/hany/food-protection-course-faq.pdf (2026-10-09)",
-    fee: 24.6, feeNote: B("The exam fee; the course is free.", "考试费用；课程免费。"), checked: "page", fields: [],
-  },
-  {
-    id: "nyc-sign", form: "Sign permit (DOB NOW: Build)", title: B("Sign permit", "招牌许可证"),
-    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: STORES, needs: { signage: true }, method: "portal", order: 80,
-    how: B("Filed in DOB NOW by a registered design professional or licensed sign hanger.", "由注册设计专业人员或持证招牌安装商在 DOB NOW 提交。"),
-    url: "https://www.nyc.gov/site/buildings/property-or-business-owner/sign-permit.page", info: "https://www.nyc.gov/site/buildings/property-or-business-owner/sign-permit.page", fee: null, checked: "page", fields: [],
-  },
-  {
-    id: "nyc-co", form: "Certificate of Occupancy check", title: B("Certificate of Occupancy for the use", "符合用途的占用证"),
-    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant", "retail", "warehouse"], method: "portal", order: 15,
-    how: B("Check the space's existing CO allows your use; a change of use needs an alteration filing and an amended CO.", "核对场所现有占用证是否允许您的用途；改变用途需提交改建申请并更新占用证。"),
-    url: "https://www.nyc.gov/site/buildings/property-or-business-owner/certificate-of-occupancy.page", info: "https://www.nyc.gov/site/buildings/property-or-business-owner/certificate-of-occupancy.page", fee: null, checked: "page", fields: [],
-  },
-  // a dining room for 75 or more (life-assembly): the Department of Buildings' own page, read through curl and again word
-  // for word by proof-read.py on 2026-12-09 (the autonomy builder, docs/AUTONOMY.md item 1). A step only when the words or
-  // the records say 75 seats or more (needs.assembly, src/plan/seats.ts); otherwise said as a condition.
-  {
-    id: "nyc-paco", form: "Place of Assembly Certificate of Operation (PACO, DOB NOW: Build)", title: B("Place of Assembly Certificate of Operation", "公共集会场所运营证（PACO）"),
-    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant"], needs: { assembly: true }, method: "portal", order: 84,
-    how: B("A room where 75 or more members of the public gather indoors to eat or drink needs this certificate, applied for in DOB NOW: Build; the Department inspects before the first one, and within a year the Fire Department's annual Place of Assembly Permit follows.", "室内有 75 人或以上公众聚集用餐或饮酒的场所须取得此证书，在 DOB NOW: Build 申请；建筑局在首次签发前检查，一年内还须取得消防局每年一次的公共集会场所许可。"),
-    url: "https://www.nyc.gov/site/buildings/industry/dob-now-build-resources-laa.page", info: NYC_PACO,
-    fee: null, feeNote: B("Set by the Department of Buildings' fees for the filing.", "按建筑局的申请收费标准计算。"), checked: "page", fields: [],
-    renews: B("Issued for one year; the Fire Department's Place of Assembly Permit then renews every year after its inspection", "有效期一年；此后由消防局每年检查后续发公共集会场所许可"),
-    proof: { read: NYC_PACO, quote: "A Place of Assembly Certificate of Operation (PACO) is required for premises where 75 or more members of the public gather indoors", checked: "2026-12-09" },
-    plain: B("New York City's certificate that a room where 75 or more people eat or drink is safe to fill.", "纽约市证明可容纳 75 人以上用餐或饮酒的场所安全的证书。"),
-  },
-  {
-    id: "nyc-dob-alt", form: "Alteration permit (DOB NOW: Build)", title: B("Building permit for the build-out (DOB alteration)", "装修建筑许可证（建筑局改建许可）"),
-    agency: B("NYC Department of Buildings", "纽约市建筑局"), level: "city", where: "NYC", segments: ["restaurant", "retail", "warehouse"], needs: { buildout: true }, method: "portal", order: 52,
-    how: B("Department of Buildings work permits are required for most construction; a registered design professional (PE or RA) files the alteration in DOB NOW: Build, and a change of use also amends the Certificate of Occupancy.", "大多数施工都须取得建筑局工程许可；由注册专业人员（PE 或 RA）在 DOB NOW: Build 提交改建申请，改变用途时还须修改占用证。"),
-    url: "https://www.nyc.gov/site/buildings/industry/dob-now-build-resources-laa.page", info: "https://www.nyc.gov/site/buildings/property-or-business-owner/renovating-kitchens-bathrooms.page",
-    fee: null, feeNote: B("Set by the Department of Buildings' fees for the work.", "按建筑局的工程收费标准计算。"), checked: "page", fields: [],
-    plain: B("The city's permit to build out the space, filed by your architect or engineer.", "市政府的场所装修许可，由您的建筑师或工程师提交。"),
-  },
-  {
-    id: "nyc-cb-notice", form: "30-day notice to the community board", title: B("Community board notice for the liquor license", "酒类执照社区委员会通知"),
-    agency: B("Your community board (required by the State Liquor Authority)", "所在社区委员会（纽约州酒类管理局要求）"), level: "city", where: "NYC", segments: ["restaurant"], needs: { alcohol: true }, method: "pdf_mail", order: 70,
-    how: B("An on-premises license applicant tells its community board it intends to apply 30 days before filing with the SLA, and sends proof of that notice with the application.", "申请堂饮酒类执照者须在向酒类管理局提交前 30 天通知所在社区委员会，并随申请附上已通知的证明。"),
-    url: "https://sla.ny.gov/community-board-faqs", info: "https://sla.ny.gov/community-board-faqs",
-    fee: 0, takes: B("Notify the board 30 days before filing.", "提交前 30 天通知。"), takesDays: 30, takesSource: "https://sla.ny.gov/community-board-faqs (2026-10-18)", checked: "page", fields: [],
-    plain: B("New York City makes you tell the local community board 30 days before you apply for a liquor license.", "纽约市要求在申请酒类执照前 30 天通知当地社区委员会。"),
-  },
-  {
-    id: "ny-sla-rw", form: "On-Premises Retail License application (Restaurant Wine, rev-01/22/25)", title: B("Restaurant wine license (beer and wine)", "餐厅葡萄酒执照（啤酒与葡萄酒）"),
-    agency: B("New York State Liquor Authority", "纽约州酒类管理局"), level: "state", where: "NYC", segments: ["restaurant"], needs: { alcohol: true }, method: "pdf_mail", order: 71,
-    how: B("The SLA's license for a restaurant with a kitchen and a full menu to serve beer and wine, not spirits, on the premises. Serving spirits takes an On-Premises Liquor license instead.", "纽约州酒类管理局为有厨房和完整菜单的餐厅发放的执照，可在店内供应啤酒和葡萄酒，但不含烈酒。供应烈酒须改申请堂饮酒类执照（On-Premises Liquor）。"),
-    url: "https://sla.ny.gov/restaurant-license-quick-reference-0", info: "https://ht.nyc-business.nyc.gov/nycbusiness/description/restaurant-wine-license",
-    fee: 1060, feeNote: B("$960 for the 2-year license in New York City's counties plus a $100 filing fee (SLA fee chart).", "纽约市各县 2 年期执照费 960 美元，另加 100 美元申请费（酒类管理局收费表）。"),
-    renews: B("Every 2 years.", "每 2 年。"), checked: "page", fields: [],
-    after: [{ form: "nyc-cb-notice", label: B("Community board notified 30 days before", "已提前 30 天通知社区委员会") }],
-    plain: B("The state license to serve beer and wine with meals.", "州政府发放的随餐供应啤酒和葡萄酒的执照。"),
-  },
-  {
-    id: "nyc-crt", form: "Commercial Rent Tax", title: B("Commercial Rent Tax registration and returns", "商业租金税登记与申报"),
-    agency: B("NYC Department of Finance", "纽约市财政局"), level: "city", where: "NYC", segments: ALL, needs: { manhattan: true }, method: "online", order: 85,
-    how: B("Only for Manhattan spaces south of 96th Street above the rent threshold.", "仅适用于曼哈顿 96 街以南且租金超过门槛的场所。"),
-    url: "https://nyc-business.nyc.gov/nycbusiness/description/commercial-rent-tax", info: "https://nyc.gov/site/finance/business/business-commercial-rent-tax-crt.page", fee: 0, checked: "page", fields: [],
-  },
-
-  /* ------------------------------ California ------------------------------ */
-  {
-    id: "ca-llc-1", form: "Form LLC-1", title: B("Articles of Organization (California LLC)", "组织章程（加州 LLC）"),
-    agency: B("California Secretary of State", "加州州务卿"), level: "state", where: "CA", segments: ALL, needs: { newEntity: true }, method: "online", order: 12,
-    how: B("Filed online in bizfile Online.", "在 bizfile Online 在线提交。"),
-    url: "https://bizfileonline.sos.ca.gov/", info: "https://www.sos.ca.gov/business-programs/business-entities/forms", takes: B("Online filings are currently reviewed about 3 days after receipt (mail about 8 days), per the Oct 8, 2026 queue.", "截至 2026 年 10 月 8 日，网上提交约在收到后 3 天内开始审核（邮寄约 8 天）。"), takesSource: "https://www.sos.ca.gov/business-programs/business-entities/processing-times (2026-10-09)", fee: 70,
-    renews: B("Statement of Information (LLC-12, $20) within 90 days, then every two years.", "90 天内提交信息声明（LLC-12，20 美元），之后每两年一次。"), checked: "page",
-    fields: [F("name", "1", "Limited liability company name", "有限责任公司名称"), F("office", "2a", "Initial street address of designated office in California", "加州指定办公室街道地址"), F("mail", "2b", "Initial mailing address, if different", "邮寄地址（如不同）"), F("agent", "3", "Agent for service of process", "法律文书送达代理人"), F("mgmt", "4", "Management", "管理方式", ["One manager", "More than one manager", "All LLC member(s)"])],
-  },
-  {
-    id: "ca-llc-5", form: "Form LLC-5", title: B("Application to Register a Foreign LLC", "外州/外国 LLC 注册申请"),
-    agency: B("California Secretary of State", "加州州务卿"), level: "state", where: "CA", segments: ALL, needs: { foreignEntity: true }, method: "online", order: 12,
-    how: B("Filed in bizfile Online with a certificate of good standing from the home state or country.", "在 bizfile Online 提交，并附注册地出具的存续证明。"),
-    url: "https://bizfileonline.sos.ca.gov/", info: "https://www.sos.ca.gov/business-programs/business-entities/forms", takes: B("Online filings are currently reviewed about 3 days after receipt (mail about 8 days), per the Oct 8, 2026 queue.", "截至 2026 年 10 月 8 日，网上提交约在收到后 3 天内开始审核（邮寄约 8 天）。"), takesSource: "https://www.sos.ca.gov/business-programs/business-entities/processing-times (2026-10-09)", fee: 70, checked: "page", fields: [],
-  },
-  {
-    id: "ca-ftb-3522", form: "FTB 3522", title: B("LLC annual tax ($800)", "LLC 年度税（800 美元）"),
-    agency: B("California Franchise Tax Board", "加州特许经营税务委员会"), level: "state", where: "CA", segments: ALL, method: "online", order: 88,
-    how: B("Paid every year by every LLC registered or doing business in California.", "所有在加州注册或经营的 LLC 每年缴纳。"),
-    url: "https://www.ftb.ca.gov/pay/", pdf: "https://www.ftb.ca.gov/forms/2026/2026-3522.pdf", info: "https://www.ftb.ca.gov/file/business/types/limited-liability-company/index.html",
-    fee: 800, renews: B("Every year, by the 15th day of the 4th month of the tax year.", "每年税务年度第 4 个月 15 日前。"), checked: "page", fields: [],
-  },
-  {
-    id: "ca-cdtfa", form: "CDTFA seller's permit (online registration)", title: B("Seller's permit", "销售许可证"),
-    agency: B("California Department of Tax and Fee Administration", "加州税费管理局（CDTFA）"), level: "state", where: "CA", segments: ALL, unless: ["services"], method: "online", order: 20,
-    how: B("Register online before your first sale; one permit for each location.", "首笔销售前在线登记，每个门店一张。"),
-    url: "https://onlineservices.cdtfa.ca.gov/", info: "https://cdtfa.ca.gov/services/registration.htm", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Often issued the same day.", "通常可当天发放。"), takesSource: "https://cdtfa.ca.gov/formspubs/pub107/applying-for-a-sellers-permit.htm (2026-10-09)", fee: 0, feeNote: B("Free. CDTFA may ask for a security deposit.", "免费。CDTFA 可能要求缴纳保证金。"), checked: "page",
-    fields: [F("legal", "Business", "Ownership type, legal name and FEIN", "所有权类型、法定名称与 FEIN"), F("addr", "Location", "Business location in California", "加州营业地址"), F("sells", "Activity", "What you sell (NAICS)", "销售内容（NAICS）"), F("people", "Owners", "Officers, members or managers", "高管、成员或经理"), F("start", "Sales", "Start date and expected monthly taxable sales", "开始日期与预计月应税销售额")],
-  },
-  {
-    id: "ca-edd-de1", form: "DE 1", title: B("Registration Form for Commercial Employers", "商业雇主登记表"),
-    agency: B("California Employment Development Department", "加州就业发展局（EDD）"), level: "state", where: "CA", segments: ALL, needs: { employees: true }, method: "online", order: 60,
-    how: B("Register in e-Services for Business within 15 days of paying over $100 in wages.", "支付工资超过 100 美元后 15 天内在 e-Services for Business 登记。"),
-    url: "https://edd.ca.gov/en/payroll_taxes/save_time_and_register_online/", pdf: "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1.pdf", info: "https://edd.ca.gov/en/payroll_taxes/step-3-register-for-a-payroll-tax-account/", takes: B("Mail-in registration takes about 10 to 14 days; online is faster.", "邮寄登记约需 10 至 14 天；网上登记更快。"), takesSource: "https://edd.ca.gov/en/payroll_taxes/step-3-register-for-a-payroll-tax-account/ (2026-10-09)", fee: 0, checked: "page", fields: [],
-  },
-  {
-    id: "ca-abc", form: "Retail alcoholic beverage license (Type 41 on-sale beer and wine; Type 47 with spirits)", title: B("Alcoholic beverage license", "酒类销售执照"),
-    agency: B("California Department of Alcoholic Beverage Control", "加州酒类饮料管理局"), level: "state", where: "CA", segments: ["restaurant", "retail"], needs: { alcohol: true }, method: "in_person", order: 71,
-    // re-read on ABC's own FAQ 2026-10-18: a Type 41 is "On-Sale Beer & Wine – Eating Place"; on-sale general (Type 47)
-    // licenses are limited by county population, which is why many are bought by transfer; ABC's own figure for the
-    // investigation is 55 to 65 days, never under 30 (the 3-to-6-month figure was San Francisco's guide, for the whole
-    // process). The notice is posted at the premises for 30 days.
-    how: B("A restaurant serving beer and wine applies for a Type 41 (on-sale beer and wine, eating place); spirits take a Type 47, whose number is capped by county population, so many are bought from an existing holder by transfer. The notice of application is posted at the premises for 30 days.", "供应啤酒和葡萄酒的餐厅申请 41 类执照（堂饮啤酒和葡萄酒，餐饮场所）；含烈酒须申请 47 类，其数量按县人口设上限，因此多数须向现有持照人受让。申请公告须在场所张贴 30 天。"),
-    url: "https://www.abc.ca.gov", info: "https://www.abc.ca.gov/licensing/frequently-asked-questions",
-    fee: null, feeNote: B("Set by ABC for the license type and county.", "按执照类型和所在县由酒类管理局核定。"), // ABC's own pages give two figures (read 2026-11-09, growth PR #33; the founder chose to quote both): the FAQ says
-    // 55 to 65 days for the investigation; the License Application Requirements page says most investigations take 45 to
-    // 50 days and an original license averages about 90 days. takesDays stays on the FAQ's figure. The second page:
-    // https://www.abc.ca.gov/licensing/apply-for-a-new-license/license-application-requirements/
-    takes: B("ABC's FAQ puts the investigation at about 55 to 65 days, and the license can't issue in under 30; its application requirements page says most investigations take 45 to 50 days and an original license averages about 90 days. San Francisco's guide plans 3 to 6 months for the whole process.", "酒类管理局常见问题称调查约需 55 至 65 天，且不少于 30 天不得发证；其申请要求页面称多数调查需 45 至 50 天，新执照平均约 90 天。旧金山指南建议整个流程预留 3 至 6 个月。"), takesDays: 65,    takesSource: "https://www.abc.ca.gov/licensing/frequently-asked-questions (2026-10-18)", checked: "page", fields: [],
-    proof: { quote: "Most investigations take approximately 55-65 days, and by law the license cannot be issued for a minimum of 30 days.", checked: "2026-10-18", read: "https://www.abc.ca.gov/licensing/frequently-asked-questions" },
-    // ABC's license fees page gives the fee as yearly (read 2026-12-13): the first year's fee keeps the license active
-    // "for approximately one year from the date of issuance", and the renewal notice comes "prior to the license
-    // expiration date"; no page gives a day, so no date is read from this line and Odelia asks for the one printed
-    // on the license
-    renews: B("Every year, by the date printed on the license.", "每年续期，日期以执照所印为准。"),
-    renewsProof: { quote: "Annual fees are charged each year and must be paid to keep a license active for the following year.", read: "https://www.abc.ca.gov/licensing/license-fees/", checked: "2026-12-13" },
-    plain: B("The state license to sell or serve alcohol. It takes months, so it's filed early.", "州政府发放的酒类销售或供应执照。办理需要数月，要尽早申请。"),
-  },
-  {
-    id: "ca-sb54", form: "SB 54 producer registration", title: B("Packaging producer registration (EPR)", "包装生产者登记（生产者延伸责任）"),
-    agency: B("CalRecycle, through Circular Action Alliance", "加州资源回收局（经 Circular Action Alliance）"), level: "state", where: "CA", segments: ["seller", "retail", "restaurant"], needs: { imports: true }, method: "portal", order: 47,
-    how: B("A producer of packaged goods sold in California applies to participate in Circular Action Alliance's plan, submits an independent producer application, or obtains a small producer exemption; CalRecycle's PEPRS portal or the PRO takes the registration and the reports.",
-      "在加州销售包装商品的生产者须申请加入 Circular Action Alliance 的计划、提交独立生产者申请，或取得小型生产者豁免；登记和申报通过加州资源回收局的 PEPRS 系统或生产者责任组织提交。"),
-    url: "https://calrecycle.ca.gov/packaging/packaging-epr/producerguidance/", info: "https://calrecycle.ca.gov/packaging/packaging-epr/producerguidance/", fee: null, checked: "page", fields: [],
-    plain: B("California's packaging law (SB 54): the brand joins the producer organization, applies on its own, or claims the small producer exemption.", "加州包装法（SB 54）：品牌加入生产者组织、单独申请，或申请小型生产者豁免。"),
-    // read 2026-10-21 with curl (the furniture set's second pass); the typo "Actional" is CalRecycle's own
-    proof: { quote: "Producers must apply to participate in the PRO (Circular Actional Alliance) plan, submit an independent producer application, or obtain a small producer exemption.", checked: "2026-10-21", read: "https://calrecycle.ca.gov/packaging/packaging-epr/producerguidance/" },
-  },
-  {
-    id: "ca-prop65", form: "Proposition 65 warnings (no filing)", title: B("Proposition 65 warning labels", "65 号提案警示标签"),
-    agency: B("California Office of Environmental Health Hazard Assessment", "加州环境健康危害评估办公室"), level: "state", where: "CA", segments: ["seller", "retail"], method: "none", order: 93,
-    how: B("Nothing is filed. Businesses with 10 or more employees warn before exposing Californians to listed chemicals, including online at checkout.", "无需申报。雇员 10 人以上的企业在让加州消费者接触列名化学物质前须给出警示，网上销售也需在结账处提示。"),
-    url: "https://www.p65warnings.ca.gov/business-resources/frequently-asked-questions-businesses", info: "https://www.p65warnings.ca.gov/", fee: 0, checked: "page", fields: [],
-  },
-
-  /* ------------------------ Los Angeles city/county ------------------------ */
-  {
-    id: "la-btrc", form: "Business Tax Registration Certificate (BTRC)", title: B("City of Los Angeles business tax registration", "洛杉矶市营业税登记证"),
-    agency: B("City of Los Angeles Office of Finance", "洛杉矶市财政办公室"), level: "city", where: "LA", segments: ALL, method: "online", order: 22,
-    how: B("Register online within 30 days of starting business in the city.", "在市内开业后 30 天内在线登记。"),
-    url: "https://finance.lacity.gov/register-new-business", info: "https://finance.lacity.gov/tax-education/new-business-registration/how-register-btrc", takes: B("Temporary certificate issued immediately; permanent one mailed in 4 to 6 weeks.", "临时证书即时发放；正式证书 4 至 6 周内寄出。"), takesSource: "https://finance.lacity.gov/tax-education/new-business-registration/how-register-btrc (2026-10-09)", fee: null, feeNote: B("Tax depends on the business class and gross receipts.", "税额取决于业务类别和营业总额。"), renews: B("Renew every year.", "每年续期。"), checked: "page", fields: [],
-  },
-  {
-    id: "lac-plan-check", form: "Retail Food Facility Plan Review Service Request (Rev 11/2025)", title: B("Food facility plan check", "食品设施图纸审查"),
-    agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant", "retail"], needs: { buildout: true }, needsBy: { retail: { food: true } }, method: "portal", order: 50,
-    how: B("Submit plans before building out; approval comes before the public health permit.", "装修施工前提交图纸，获批后才能申请公共卫生许可证。"),
-    url: "http://publichealth.lacounty.gov/eh/i-want-to/submit-electronic-plan.htm", pdf: "http://publichealth.lacounty.gov/eh/docs/inspection/retail-food-facility-plan-review-service-request.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/retail-plan-check.htm", takes: B("Plan review within 20 working days.", "图纸审核在 20 个工作日内完成。"), takesSource: "http://publichealth.lacounty.gov/eh/docs/retailplanchecknew.pdf (2026-10-09)", fee: null, checked: "page",
-    fields: [
-      F("request_date", "Date of Request", "Date of request", "申请日期"),
-      F("contact", "Person Submitting: Name", "Person submitting the plans (receives the returned plans)", "提交图纸的人（接收退回的图纸）"),
-      F("contact_title", "Person Submitting: Title", "Title of the person submitting", "提交人职务"),
-      F("contact_phone", "Person Submitting: Phone #", "Phone of the person submitting", "提交人电话"),
-      F("contact_email", "Person Submitting: Email", "Email of the person submitting", "提交人电子邮箱"),
-      F("site", "Food Facility Information: Business Name/DBA, Address", "Food facility name (DBA) and address", "食品设施名称（DBA）及地址"),
-      F("facility_phone", "Food Facility Information: Phone #", "Food facility phone", "食品设施电话"),
-      F("facility_email", "Food Facility Information: Email", "Food facility email", "食品设施电子邮箱"),
-      F("owner", "Business Owner/Corporation Name", "Business owner or corporation name", "业主或公司名称"),
-      F("owner_phone", "Business Owner: Phone #", "Owner's phone", "业主电话"),
-      F("owner_address", "Business Owner: Address", "Owner's address", "业主地址"),
-      F("owner_email", "Business Owner: Email", "Owner's email", "业主电子邮箱"),
-      F("scope", "Section 1", "Type of plan review", "图纸审查类型", ["Review of NEW construction plans for a food facility", "Review of REMODELING plans for an existing food facility", "Existing food facility, new owner", "Review of Fire Rebuild Plans for a food facility"]),
-      F("built_before_2004", "Section 2", "Was the food facility constructed before 1/1/2004?", "该食品设施是否建于 2004 年 1 月 1 日之前？", ["Yes", "No"]),
-      F("prepackaged_only", "Section 2", "Prepackaged foods only?", "是否仅销售预包装食品？", ["Yes", "No"]),
-      F("reusable_tableware", "Section 2", "Does the facility have re-usable tableware?", "设施是否使用可重复使用的餐具？", ["Yes", "No"]),
-      F("common_restroom", "Section 2", "Does the facility have a common-use restroom?", "设施是否有共用洗手间？", ["Yes", "No"]),
-      F("common_janitorial", "Section 2", "Does the facility have a common-use janitorial facility?", "设施是否有共用清洁间？", ["Yes", "No"]),
-      F("php_number", "For Remodeling Only", "Current Public Health Permit/License number (remodels only)", "现有公共卫生许可证编号（仅限改建）"),
-      F("remodel_operation", "For Remodeling Only", "Open or closed during the remodel (remodels only)", "改建期间是否继续营业（仅限改建）", ["The Facility will remain open during remodeling", "The Facility will remain closed during remodeling"]),
-      F("remodel_scope", "For Remodeling Only", "Scope of the remodel (remodels only)", "改建范围说明（仅限改建）"),
-      F("square_footage", "Section 3", "Facility type and size (fee line)", "设施类型与面积（收费档）", ["Restaurant/Caterer - NEW: 500 Sq. Ft. or less - $1,044.00", "Restaurant/Caterer - NEW: 501 - 1,999 Sq. Ft. - $1,530.00", "Restaurant/Caterer - Remodel: 501 - 1,999 Sq. Ft. - $1,530.00", "Restaurant/Caterer - NEW: 2,000 - 3,999 Sq. Ft. - $1,865.00", "Restaurant/Caterer - Remodel: 2,000 - 3,999 Sq. Ft. - $1,865.00", "Restaurant/Caterer - NEW: 4,000 - 9,999 Sq. Ft. - $2,276.00", "Restaurant/Caterer - Remodel: 4,000 - 9,999 Sq. Ft. - $2,276.00", "Restaurant/Caterer - NEW: 10,000 Sq. Ft. or more - $2,723.00", "Restaurant/Caterer - Remodel: 10,000 Sq. Ft. or more - $2,723.00", "Restaurant/Caterer - Remodel: 300 Sq. Ft. or less - $315.00", "Restaurant/Caterer - Remodel: 301 - 500 Sq. Ft. - $1,044.00", "Food Market - NEW: 25 - 50 Sq. Ft. - $858.00", "Food Market - NEW: 51 - 1,999 Sq. Ft. - $1,119.00", "Food Market - NEW: 2,000 - 5,999 Sq. Ft. - $1,232.00", "Food Market - Remodel: 2,000 - 5,999 Sq. Ft. - $1,232.00", "Food Market - Remodel: 300 Sq. Ft. or less - $315.00", "Food Market - Remodel: 301 - 1,999 Sq. Ft. - $1,119.00"]),
-    ], attach: [B("Scaled floor plan, equipment and finish schedules", "按比例绘制的平面图、设备与装修清单"), B("Menu", "菜单")],
-  },
-  {
-    id: "lac-health-permit", form: "Public Health Permit/License Application", title: B("Public health permit (food facility)", "公共卫生许可证（食品设施）"),
-    agency: B("Los Angeles County Department of Public Health, Environmental Health", "洛杉矶县公共卫生局环境卫生处"), level: "county", where: "LAC", segments: ["restaurant", "retail"], needsBy: { retail: { food: true } }, method: "pdf_mail", order: 76,
-    how: B("Apply after plan approval and before opening; an inspector visits first.", "图纸获批后、开业前申请，需先通过现场检查。"),
-    url: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", pdf: "http://publichealth.lacounty.gov/eh/docs/permit/Public-Health-Permit-License-Application.pdf", info: "http://publichealth.lacounty.gov/eh/inspection/how-to-obtain-restaurant-food-facility-permit.htm", fee: null, renews: B("Every year by June 30.", "每年 6 月 30 日前。"),
-    // the county's own notice (2021, on deferring that year's invoices) states the standing rule; its payments page bills each fiscal year the same way
-    renewsProof: { quote: "Each year, businesses are required to renew their annual health permit by June 30.", read: "https://publichealth.lacounty.gov/eh/posts/2021/07/29/annual-invoicing-deferred-sept-30-2021.htm", checked: "2026-12-05" }, checked: "page",
-    fields: [
-      F("application_date", "Date of Application", "Date of application", "申请日期"),
-      F("first_operation_date", "First Date of Operation", "First date of operation", "首次营业日期"),
-      F("application_type", "Select One", "New business or change of ownership", "新开业或所有权变更", ["New Business", "Change of Ownership"]),
-      F("business_type", "Business Type", "Business type (one application per type)", "业务类型（每种类型须单独申请）", ["Food Facility", "Mobile Food Facility", "Shared Kitchen Complex", "Vending Machine", "Certified Farmers Market", "Other"]),
-      F("business_name", "Legal Name of Business (DBA)", "Business name (DBA)", "营业名称（DBA）"),
-      F("business_address", "Business Street Address, Unit, City, Zip", "Business address", "营业地址"),
-      F("business_phone", "Phone", "Business phone", "营业电话"),
-      F("business_email", "Email Address (for Reports & Communications)", "Business email (inspection reports are sent here)", "营业电子邮箱（检查报告发送至此）"),
-      F("website", "Website address", "Website (N/A if none)", "网站（如无请填 N/A）"),
-      F("open_time", "Hours of Operation: Open", "Opening time", "开门时间", undefined, B("One time for every day, or seven times Mon to Sun separated by semicolons (Closed for a day off); 24 hours if always open.", "每天相同则填一个时间，否则按周一至周日填七个时间并以分号分隔（休息日填 Closed）；全天营业填 24 hours。")),
-      F("close_time", "Hours of Operation: Closed", "Closing time", "打烊时间", undefined, B("One time for every day, or seven times Mon to Sun separated by semicolons.", "每天相同则填一个时间，否则按周一至周日填七个时间并以分号分隔。")),
-      F("ownership_type", "Ownership Information: Type", "Type of ownership", "所有权类型", ["Individual/Sole Proprietorship", "Partnership", "LP", "LLP", "Corporation", "LLC"]),
-      F("owner1", "Owner 1: Name", "Owner 1 (the person, or the company for an LLC or corporation)", "所有人 1（个人，或 LLC/公司名称）"),
-      F("owner1_phone", "Owner 1: Phone", "Owner 1 phone", "所有人 1 电话"),
-      F("owner1_email", "Owner 1: Email", "Owner 1 email", "所有人 1 电子邮箱"),
-      F("owner2", "Owner 2", "Owner 2, if any (name, phone, email)", "所有人 2（如有；姓名、电话、电子邮箱）"),
-      F("emergency_contact", "Emergency Contact: Name", "Emergency contact name", "紧急联系人姓名"),
-      F("emergency_phone", "Emergency Contact: Phone", "Emergency contact phone", "紧急联系人电话"),
-      F("emergency_email", "Emergency Contact: Email", "Emergency contact email", "紧急联系人电子邮箱"),
-      F("billing_address", "Billing Information", "Billing address (or same as the business address)", "账单地址（或与营业地址相同）"),
-      F("print_name", "Print Name", "Name of the person signing", "签署人姓名"),
-      F("signer_title", "Title", "Title of the person signing", "签署人职务"),
-    ],
-  },
-  {
-    id: "la-ladbs", form: "Application for Building Permit and Certificate of Occupancy", title: B("Building permit and Certificate of Occupancy", "建筑许可证与占用证"),
-    agency: B("Los Angeles Department of Building and Safety", "洛杉矶建筑与安全局（LADBS）"), level: "city", where: "LA", segments: ["restaurant", "retail", "warehouse"], needs: { buildout: true }, method: "portal", order: 52,
-    how: B("Tenant improvements and changes of use go through plan check; a new use gets a new Certificate of Occupancy.", "租户装修和用途变更需图纸审查；新用途需取得新的占用证。"),
-    url: "https://dbs.lacity.gov/services/plan-review-permitting/building-permits", info: "https://dbs.lacity.gov/services/plan-review-permitting/building-permits", takes: B("Plans are returned within weeks, depending on workload.", "图纸视工作量在数周内返还。"), takesSource: "https://dbs.lacity.gov/services/plan-review-permitting/plan-check-permit/regular-plan-check (2026-10-09)", fee: null, checked: "page", fields: [],
-  },
-  {
-    id: "la-alcohol-cup", form: "Conditional Use Permit for alcohol sales", title: B("Conditional use permit to sell alcohol", "酒类销售有条件使用许可"),
-    agency: B("Los Angeles Department of City Planning", "洛杉矶市规划局"), level: "city", where: "LA", segments: ["restaurant", "retail"], needs: { alcohol: true }, method: "in_person", order: 70,
-    how: B("The city's restaurant checklist requires a Conditional Use Permit from City Planning to serve alcohol, alongside the state ABC license; it usually takes at least 4 to 5 months.", "洛杉矶市餐厅清单要求供应酒类须向市规划局申请有条件使用许可，并另取得州酒类执照；通常至少需要 4 至 5 个月。"),
-    url: "https://planning.lacity.gov", info: "https://business.lacity.gov/sites/g/files/wph1606/files/2021-02/Restaurant_Bar%20Checklist_0.pdf",
-    fee: null, takes: B("Typically at least 4 to 5 months.", "通常至少 4 至 5 个月。"), takesDays: 150, takesSource: "https://business.lacity.gov/sites/g/files/wph1606/files/2021-02/Restaurant_Bar%20Checklist_0.pdf (2026-10-18)", checked: "page", fields: [],
-    plain: B("Los Angeles's own zoning approval to sell alcohol at the address, on top of the state license.", "洛杉矶市对该地址销售酒类的分区批准，州执照之外另需办理。"),
-  },
-  {
-    id: "la-lafd-ops", form: "LAFD operational fire permits", title: B("Fire permits for high-piled storage and hazardous materials", "高堆货物与危险品消防许可证"),
-    agency: B("Los Angeles Fire Department, Fire Prevention Bureau", "洛杉矶消防局防火处"), level: "city", where: "LA", segments: ["warehouse", "retail"], needs: { hazmat: true }, method: "portal", order: 78,
-    how: B("Needed when storage or batteries cross fire code thresholds; inspected before issue.", "储存或电池数量超过消防规范门槛时需要，发证前检查。"),
-    url: "https://lafd.org/operational-fire-permits", info: "https://lafd.org/operational-fire-permits", renews: B("Every year.", "每年续期一次。"), fee: null, checked: "page", fields: [],
-  },
-  {
-    id: "la-cupa-hmbp", form: "Hazardous Materials Business Plan (CERS)", title: B("Hazardous materials business plan", "危险品业务计划"),
-    agency: B("Los Angeles Fire Department CUPA", "洛杉矶消防局 CUPA"), level: "city", where: "LA", segments: ["warehouse"], needs: { hazmat: true }, method: "portal", order: 79,
-    how: B("Filed in the California Environmental Reporting System when stored materials reach reporting amounts.", "储存量达到申报标准时在加州环境报告系统（CERS）提交。"),
-    url: "https://lafd.org/fire-prevention/cupa/hazardous-materials", info: "https://lafd.org/hmbp-threshold-reporting-guidance", fee: null, renews: B("Certify every year.", "每年认证。"), checked: "page", fields: [],
-  },
-
-  /* -------------------------------- Texas -------------------------------- */
-  {
-    id: "tx-205", form: "Form 205", title: B("Certificate of Formation (Texas LLC)", "成立证书（德州 LLC）"),
-    agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, needs: { newEntity: true }, method: "online", order: 12,
-    how: B("Filed online in SOSDirect, or by mail or fax.", "通过 SOSDirect 在线提交，也可邮寄或传真。"),
-    url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/205_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-205-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 300, checked: "page",
-    fields: [F("name", "Article 1", "Entity name", "实体名称"), F("agent", "Article 2", "Registered agent and Texas registered office", "注册代理人与德州注册办公室"), F("gov", "Article 3", "Governing authority: managers or members, with names and addresses", "管理方式：经理或成员，及其姓名地址"), F("purpose", "Article 4", "Purpose", "经营目的"), F("organizer", "Organizer", "Organizer name and address", "组织人姓名与地址")],
-  },
-  {
-    id: "tx-304", form: "Form 304", title: B("Application for Registration of a Foreign LLC", "外州/外国 LLC 注册申请"),
-    agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, needs: { foreignEntity: true }, method: "online", order: 12,
-    how: B("Filed in SOSDirect; the application itself states that the company exists as a valid foreign filing entity, and the instructions ask for no certificate with it.", "通过 SOSDirect 提交；申请表本身即声明公司为有效的外州申报实体，填表说明未要求另附存续证明。"),
-    url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/304_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-304-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 750, checked: "page", fields: [],
-  },
-  {
-    id: "tx-503", form: "Form 503", title: B("Assumed Name Certificate (DBA)", "假定名称证书（DBA）"),
-    agency: B("Texas Secretary of State", "德州州务卿"), level: "state", where: "TX", segments: ALL, method: "online", order: 14,
-    how: B("Filed when the store trades under a name other than the legal name.", "门店使用与法定名称不同的名称经营时提交。"),
-    url: "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf", pdf: "https://www.sos.texas.gov/sites/default/files/form-library/documents/503_boc_1.pdf", info: "https://www.sos.texas.gov/business/form-503-instructions", takes: B("No standard time published; paid expedited service typically takes 2 to 3 business days.", "未公布标准处理时间；付费加急服务通常需 2 至 3 个工作日。"), takesSource: "https://www.sos.texas.gov/business/fee-schedule/texas-express (2026-12-03)", fee: 25, renews: B("Valid up to 10 years.", "最长有效 10 年。"), checked: "page", fields: [],
-  },
-  {
-    id: "tx-ap201", form: "AP-201", title: B("Texas Sales and Use Tax Permit Application", "德州销售与使用税许可证申请"),
-    agency: B("Texas Comptroller of Public Accounts", "德州审计长办公室"), level: "state", where: "TX", segments: ALL, unless: ["untaxed"], method: "online", order: 20,
-    how: B("Apply online in eSystems before your first sale; one permit for each location.", "首笔销售前通过 eSystems 在线申请，每个门店一张。"),
-    url: "https://comptroller.texas.gov/taxes/permit/", info: "https://comptroller.texas.gov/taxes/permit/", renews: B("Does not expire.", "永久有效，无需续期。"), takes: B("Permit arrives in about 2 to 3 weeks.", "约 2 至 3 周收到许可证。"), takesSource: "https://comptroller.texas.gov/taxes/permit/ (2026-10-09)", fee: 0, feeNote: B("Free. A security may be required.", "免费，可能需要缴纳担保金。"), checked: "page", fields: [],
-  },
-  {
-    id: "tx-franchise", form: "Franchise Tax Report and Public Information Report (05-102)", title: B("Franchise tax annual report", "特许经营税年度报告"),
-    agency: B("Texas Comptroller of Public Accounts", "德州审计长办公室"), level: "state", where: "TX", segments: ALL, method: "online", order: 89,
-    how: B("Filed every year by May 15, even when no tax is due.", "每年 5 月 15 日前申报，即使无需缴税。"),
-    url: "https://comptroller.texas.gov/taxes/franchise/", info: "https://comptroller.texas.gov/taxes/franchise/", fee: 0, renews: B("Every year by May 15.", "每年 5 月 15 日前。"), checked: "page", fields: [],
-  },
-  {
-    id: "tx-twc", form: "Employer registration (unemployment tax)", title: B("Unemployment tax account", "失业保险税账户"),
-    agency: B("Texas Workforce Commission", "德州劳动力委员会"), level: "state", where: "TX", segments: ALL, needs: { employees: true }, method: "online", order: 60,
-    how: B("Register online once you pay wages in Texas.", "在德州支付工资后在线登记。"),
-    url: "https://www.twc.texas.gov/services/register-tax", info: "https://www.twc.texas.gov/services/register-tax", takes: B("Account number issued instantly online.", "网上登记后即时获得账号。"), takesSource: "https://www.twc.texas.gov/services/register-tax (2026-10-09)", fee: 0, checked: "page", fields: [],
-  },
-
-  {
-    id: "tx-food-manager", form: "Certified Food Manager certificate (DSHS-licensed exam)", title: B("Certified food manager", "注册食品经理"),
-    agency: B("Texas Department of State Health Services", "德州卫生服务部"), level: "state", where: "TX", segments: ["restaurant"], needs: { food: true }, method: "online", order: 40,
-    how: B("At least one manager passes an exam from a DSHS-licensed certified food manager program. Local health departments require a certified food manager on site whenever the place is open.", "至少一名经理通过德州卫生服务部认可的注册食品经理考试。当地卫生部门要求营业期间始终有一名注册食品经理在场。"),
-    url: "https://www.dshs.texas.gov/food-managers", info: "https://www.dshs.texas.gov/food-managers",
-    fee: null, feeNote: B("Set by the exam provider.", "由考试机构定价。"), renews: B("Every 5 years.", "每 5 年。"), checked: "page", fields: [],
-  },
-  {
-    id: "tx-food-handler", form: "Accredited food handler course (each food employee)", title: B("Food handler certificates for staff", "员工食品从业人员证书"),
-    agency: B("Texas Department of State Health Services", "德州卫生服务部"), level: "state", where: "TX", segments: ["restaurant"], needs: { food: true, employees: true }, method: "online", order: 42,
-    how: B("Every employee who works with unpackaged food, equipment or food-contact surfaces finishes an accredited food handler course within 30 days of hire. Certified food managers are exempt.", "凡接触未包装食品、设备或食品接触面的员工，须在入职 30 天内完成经认可的食品从业人员课程。注册食品经理可免。"),
-    url: "https://www.dshs.texas.gov/food-handlers", info: "https://www.dshs.texas.gov/food-handlers/faq.aspx",
-    fee: null, feeNote: B("Set by each accredited course.", "由各认可课程定价。"), renews: B("Valid to the date on the card, or 2 years if none.", "有效期以证书所载为准；未载明的为 2 年。"), checked: "page", fields: [],
-  },
-
-  /* -------------------------------- Houston -------------------------------- */
-  {
-    id: "hou-co", form: "Certificate of Occupancy (HPW Code 1106)", title: B("Certificate of Occupancy", "占用证"),
-    agency: B("City of Houston, Houston Permitting Center", "休斯顿市许可中心"), level: "city", where: "HOU", segments: ["restaurant", "retail", "warehouse"], method: "pdf_mail", order: 54,
-    how: B("Form CE-1045-A, emailed to Occupancy Inspections (Occupancy.Inspections@houstontx.gov); iPermits is only for paying afterwards. Needed for a new tenant use or change of use inside city limits.", "填写 CE-1045-A 表，电邮至占用检查科（Occupancy.Inspections@houstontx.gov）；iPermits 仅用于事后缴费。市内新租户用途或用途变更时需要。"),
-    url: "https://www.houstonpermittingcenter.org/hpwcode1106", pdf: "https://www.houstonpermittingcenter.org/media/941/download", info: "https://www.houstonpermittingcenter.org/hpwcode1106", fee: null, checked: "page", fields: [],
-  },
-  {
-    id: "hou-sign", form: "On-premises sign permit (HPW Code 1112)", title: B("Sign permit", "招牌许可证"),
-    agency: B("City of Houston, Sign Administration", "休斯顿市招牌管理处"), level: "city", where: "HOU", segments: STORES, needs: { signage: true }, method: "portal", order: 80,
-    how: B("Filed with the Houston Permitting Center before the sign goes up.", "安装招牌前向休斯顿许可中心提交。"),
-    url: "https://www.houstonpermittingcenter.org/hpwcode1112", pdf: "https://www.houstonpermittingcenter.org/media/6006/download", info: "https://houstonpermittingcenter.org/building-code-enforcement/sign-administration", renews: B("Every year.", "每年续期一次。"), takes: B("About 4 to 11 business days.", "约 4 至 11 个工作日。"), takesSource: "https://www.houstonpermittingcenter.org/hpwcode1112 (2026-10-09)", fee: null, checked: "page", fields: [],
-  },
-  {
-    id: "hou-buildout", form: "Buildout Permit (HPW Code 1148)", title: B("Buildout permit (building permit for the space)", "装修许可证（场所建筑许可）"),
-    agency: B("City of Houston, Houston Permitting Center", "休斯顿市许可中心"), level: "city", where: "HOU", segments: ["restaurant", "retail", "warehouse"], needs: { buildout: true }, method: "portal", order: 52,
-    how: B("For building out empty space in a commercial building: plan review and inspections, with the Fire Marshal and the Health Department reviewing where the work calls for it. The permit stays on site until final approval.", "适用于商业建筑内空置场所的装修：须经图纸审查和检查，视工程需要由消防署和卫生局审查。许可证须留在现场直至最终验收。"),
-    url: "https://www.houstonpermittingcenter.org/hpwcode1148", info: "https://www.houstonpermittingcenter.org/hpwcode1148",
-    fee: null, feeNote: B("A $33.56 admin fee plus the city fee schedule's permit and plan review fees.", "33.56 美元行政费，另按市收费表缴纳许可费和图纸审查费。"), checked: "page", fields: [],
-    plain: B("The city's permit to build out the space, reviewed and inspected before you open.", "市政府的场所装修许可，开业前须经审查和检查。"),
-  },
-  {
-    id: "hou-plan-review", form: "Food establishment plan review", title: B("Food establishment plan review", "食品场所图纸审查"),
-    agency: B("Houston Health Department", "休斯顿卫生局"), level: "city", where: "HOU", segments: ["restaurant", "retail"], needs: { buildout: true }, needsBy: { retail: { food: true } }, method: "portal", order: 50,
-    how: B("Submit plans before building or remodeling a food establishment.", "新建或改建食品场所前提交图纸。"),
-    url: "https://www.houstonhealth.org/food-permits/opening-food-establishment", info: "https://www.houstonhealth.org/food-permits/opening-food-establishment", takes: B("No standard time published; expedited review in 1 to 2 business days.", "未公布标准处理时间；加急审核需 1 至 2 个工作日。"), takesSource: "https://www.houstonhealth.org/media/4206/download (2026-10-09)", fee: null, checked: "page", fields: [],
-  },
-  {
-    id: "hou-food-dealer", form: "Food Dealer permit (HHD1003)", title: B("Food dealer permit", "食品经营许可证"),
-    agency: B("Houston Health Department", "休斯顿卫生局"), level: "city", where: "HOU", segments: ["restaurant", "retail"], needsBy: { retail: { food: true } }, method: "pdf_mail", order: 76,
-    how: B("The operating permit, issued after plan review and inspection. The application is emailed to Food-COO@houstontx.gov.", "经营许可证，图纸审查和检查合格后发放。申请表电邮至 Food-COO@houstontx.gov。"),
-    url: "https://www.houstonpermittingcenter.org/hhd1003", pdf: "https://www.houstonhealth.org/media/14901/download", info: "https://www.houstonpermittingcenter.org/hhd1003", takes: B("Up to 15 business days.", "最多 15 个工作日。"), takesSource: "https://www.houstonpermittingcenter.org/hhd1003 (2026-10-09)", fee: null, renews: B("Every year.", "每年。"), checked: "page", fields: [],
-  },
-  {
-    id: "hou-fire", form: "Fire prevention permits", title: B("Fire permits for hazardous materials and high-piled storage", "危险品与高堆货物消防许可证"),
-    agency: B("Houston Fire Department, Fire Marshal's Office", "休斯顿消防局消防署"), level: "city", where: "HOU", segments: ["warehouse", "retail"], needs: { hazmat: true }, method: "in_person", order: 78,
-    how: B("Needed when storage or batteries cross fire code thresholds.", "储存或电池数量超过消防规范门槛时需要。"),
-    url: "https://www.houstontx.gov/fire/formsandpermits", info: "https://www.houstonpermittingcenter.org/fire-marshal-office", renews: B("Every year.", "每年续期一次。"), fee: null, checked: "page", fields: [],
-  },
+  ...NY_CA_FORMS,
+  ...LA_TX_FORMS,
 ];
 
-FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS);
+FORMS.push(...WORLD_FORMS, ...LOCAL_US, ...MORE_US, ...MARKETS_US, ...BEACHHEAD, ...TOP_CITIES, ...FURNITURE_FORMS, ...US_GAPS, ...INTL_FORMS, ...FINISH_FORMS, ...SECTOR_FORMS, ...TRADE_FORMS, ...EXPANSION_FORMS, ...MACAU_FORMS, ...HKMO_FORMS, ...VERIFY_FORMS, ...NATIONS_FORMS, ...MOBILE_FOOD_FORMS);
 // each region's state filings (src/forms/states), one line each
 FORMS.push(...MIDATLANTIC_FORMS);
 FORMS.push(...VISA_FORMS, ...VISA_PORTAL_FORMS);   // the agency's own form for a visa route (src/forms/visa.ts): reference only, opened by picking a visa
@@ -1067,7 +694,7 @@ export const BURGER_WORDS = String.raw`(?:\b|(?<=\b(?:cheese|veggie|vegan|veg|be
  *  a restaurant, and its maker a food plant with FDA's food facility registration). */
 export const SANDWICH = String.raw`(?<!\b(?:panneaux?|pannell[io]|panel(?:es)?)\s)sandwich(?!\s*(?:pane(?:ls?|el|elen|ele|aux)|platten?|elements?|boards?|signs?|structures?|composites?|cladding|construction|walls?|roofs?)\b)`;
 /** What a place that makes or serves food says it serves, read with accents off and in Simplified (segmentOf). */
-const FOOD_PLACE = new RegExp(String.raw`\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen(?!er|ware)|bakery|bakeries|hot ?pot|malatang|noodle|dessert(?!e)|ice cream|bubble ?(?:tea|waffle)s?|boba(?!th)|cafe(?!e)|\bbar\b|\bpub\b|tavern(?!ier|y\b)|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza(?!zz)|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|\bramen|\bsushi(?!l)|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|${BURGER_WORDS}|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|${SANDWICH}|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|\bpho\b|banh mi|\bgrill\b|\bbar (?:and|&) grille\b|gastropub|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (?:shop|joint|spot|stop|bar|place|house)\b|(?:fried|hot|rotisserie) chicken|chicken (?:wings?|shop|joint|spot|place|restaurant|house|tenders?)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|falafel|\bgyros?\b|\barepas?\b|\boysters?\b|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|\b(?:thai|indian|japanese|malaysian|katsu|green|red|yellow) curry\b|biryani|tandoori|\bsoup\b|food hall|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|快餐|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|冰淇淋|冰激凌|冰淇凌|冰激淋|雪糕|冷饮|冰室|糖水|刨冰|冰沙|冰粉|冻酸奶|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜(?![市场場篮刀板籽种园地苗])|烤鸭|烧腊|烧味|便当|[凉涼]皮|煎饼|牛杂|豆花|鸡排|盐酥鸡|[云雲]吞|馄饨|车仔面|饭堂|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)|\bristorant[ei]\b|\bb(?:a|ae)ckerei(?:en)?\b|\btortillerias?\b|\bcarnicerias?\b|レストラン|カフェ|喫茶|居酒屋|ラーメン|식당|음식점|카페|레스토랑|베이커리|빵집|분식|치킨|횟집|고깃집`);
+const FOOD_PLACE = late(String.raw`\bteas?\b|teahouse|tearoom|teashop|matcha|coffee|restaurant|food|kitchen(?!er|ware)|bakery|bakeries|hot ?pot|malatang|noodle|dessert(?!e)|ice cream|bubble ?(?:tea|waffle)s?|boba(?!th)|cafe(?!e)|\bbar\b|\bpub\b|tavern(?!ier|y\b)|brewery|creperie|\bcrepes?\b|patisserie|boulangerie|brasserie|bistro|trattoria|pizzeria|pizza(?!zz)|osteria|taqueria|\btacos?\b|panaderia|pasteleria|izakaya|\bramen|\bsushi(?!l)|\bdeli\b|\bdiner\b|eatery|juice|smoothie|dumpling|\bbbq\b|barbecue|steakhouse|${BURGER_WORDS}|kebab|shawarma|gelato|gelateria|heladeria|\bdoner\b|donut|doughnut|bagel|${SANDWICH}|canteen|cafeteria|catering|\bcakes?\b|cupcake|cheesecake|pastr(?:y|ies)|\bbread\b|\bpies?\b|macarons?|\bcookies?\b|churros?|pretzels?|\bwaffles?\b|\bpoke\b|\bacai\b|tamales?|mooncakes?|dim sum|\bpho\b|banh mi|\bgrill\b|\bbar (?:and|&) grille\b|gastropub|\b(?:chicken|buffalo|hot|bbq|boneless|fried) wings\b|\bwings (?:and|&) (?:fries|beer|rings)\b|\bwing (?:shop|joint|spot|stop|bar|place|house)\b|(?:fried|hot|rotisserie) chicken|chicken (?:wings?|shop|joint|spot|place|restaurant|house|tenders?)|hot ?dog (?:stands?|carts?|shops?|joints?|places?|spots?|trucks?|restaurants?|stops?|houses?|kiosks?|vendors?)\b|hot ?dogs\b|\bsalads?\b(?!\s+(?:spinners?|tongs))|empanadas?|falafel|\bgyros?\b|\barepas?\b|\boysters?\b|\bcurry (?:house|shop|restaurant|place|kitchen|spot|joint|bar|stand|truck|cafe|hut)s?\b|\b(?:thai|indian|japanese|malaysian|katsu|green|red|yellow) curry\b|biryani|tandoori|\bsoup\b|food hall|披萨|比萨(?:店|饼|餐|馆|铺)|炸鸡|汉堡(?:店|包|餐|馆|铺|王)|鸡翅|热狗|沙拉(?:店|馆|吧|铺|餐)|河粉|越南粉|肠粉|粉店|快餐|奶茶|茶|咖啡|餐|火锅|麻辣烫|面(?:馆|条|食|店|包|点|档)|(?:拉|削|肉|酱|凉|担|干|汤|捞|拌|冷|烩|炒|煮|鸡|虾|鱼|蟹|粉)面|米线|米粉|螺蛳粉|酸辣粉|甜品|冰淇淋|冰激凌|冰淇凌|冰激淋|雪糕|冷饮|冰室|糖水|刨冰|冰沙|冰粉|冻酸奶|烘焙|食|酒吧|蛋糕|糕点|西饼|饼店|月饼|饼干|点心|包子|饺子|小吃|烧烤|烤肉|串串|卤味|菜馆|饭馆|饭店|酒楼|酒家|排档|(?:川|湘|粤|鲁|闽|徽|东北|家常|私房|客家|潮州|潮汕|本帮|上海|西北|云南|台湾|江西|贵州|新疆|淮扬)菜(?![市场場篮刀板籽种园地苗])|烤鸭|烧腊|烧味|便当|[凉涼]皮|煎饼|牛杂|豆花|鸡排|盐酥鸡|[云雲]吞|馄饨|车仔面|饭堂|粥|寿司|(?:日本|日式|韩国|韩式|泰国|泰式|越南|法式|意式|西班牙)料理|料理(?:店|馆)|\bristorant[ei]\b|\bb(?:a|ae)ckerei(?:en)?\b|\btortillerias?\b|\bcarnicerias?\b|レストラン|カフェ|喫茶|居酒屋|ラーメン|식당|음식점|카페|레스토랑|베이커리|빵집|분식|치킨|횟집|고깃집`);
 /** The bakeries, cafés, tea houses, eateries, sweet shops and bars named in the other languages Placetta speaks (35 of
  *  them, site/locale.js), written with accents off (segmentOf reads them so; the first screen's chips and a form's kind
  *  read the line both ways). Until 2026-12-10 the food test read English, Chinese, Spanish, French, Italian, German and
@@ -1164,12 +791,12 @@ export const WORLD_POURS = String.raw`\bhospod(?:a|y|e|u|ou)\b|\bhospudk[aeyu]\b
  *  boulangerie bakes what it sells, so a form calls it a retail bakery (NAICS 311811, src/plan/prefill.ts). A pizza pie
  *  or a pot pie is a meal, not a bakery's. */
 const BAKES_NAMED = /(?<!\b(?:pizza|pot) )\bpies?\b(?!\s+(?:charts?|tins?|plates?|dishes|pans?|crusts? (?:suppl|machines?)))|panader[ií]as?|pasteler[ií]as?|boulangeries?/i;
-export const BAKES = new RegExp(`${BAKES_NAMED.source}|${WORLD_BAKES}|${ZH_BAKES}`, "i");
+export const BAKES = late(`${BAKES_NAMED.source}|${WORLD_BAKES}|${ZH_BAKES}`, "i");
 /** The sweets more places that serve food are named for, which the first screen's chip reads as desserts (KINDS,
  *  src/plan/line.ts) and a form as a dessert shop (src/plan/prefill.ts). Read case and accents either way. */
 const SWEET_NAMED = /\bfro-?yo\b|\bfrozen yogh?urt\b|\byogh?urt (?:shops?|bars?|cafes?|places?|spots?|stores?|stands?|trucks?|parlou?rs?)\b|paleter[ií]as?|\bpaletas?\b|never[ií]as?|\bcreamer(?:y|ies)\b|\bshaved? ice\b|\bsnow ?cones?\b|\bmochi\b|\bkolaches?\b|\bmacarons?\b|\bcinnamon rolls?\b/i;
 const SWEET_WORDS = new RegExp(`${SWEET_NAMED.source}|${WORLD_SWEETS}|${ZH_SWEETS}`, "i");
-export const SWEETS = new RegExp(`${SWEET_WORDS.source}|${BAKES.source}`, "i");
+export const SWEETS = late(`${SWEET_WORDS.source}|${BAKES.source}`, "i");
 /** The meals more places that serve food are named for, and what those places call themselves: the Yelp food categories
  *  and the Food Code's own words that the lists above lacked. One list for the plan's food test (segmentOf), the first
  *  screen's Restaurant chip and a form's kind (MEALS, src/plan/line.ts), and a truck's or a cart's food (MOBILE,
@@ -1195,7 +822,7 @@ export const MEAL_KITS = String.raw`\bmeal[- ]?kits?\b(?!\s+(?:containers?|bags?
  *  buys, rents or uses (catering supplies, equipment, vans, software, staffing) and a banquet hall or salón de
  *  banquetes, which may only rent the room, are not read as one. */
 export const CATERING = String.raw`\bcaterers?\b|\bcatering\b(?!\s+(?:suppl(?:y|ies)|equipment|vans?|vehicles?|uniforms?|disposables|software|apps?|platforms?|staff(?:ing)?|agenc(?:y|ies)|consult\w*|classes|courses?|jobs?))|\bcatering(?:service|firma|unternehmen|betrieb)\b|\bparty-?service\b|(?<!\bsal[oó]n(?:es)? (?:de |para )|\bsal[oó]n(?:es)? de eventos y )\bbanquetes\b(?!\s+(?:salon|hall))|\bservicios? de (?:catering|banquetes|buffet)\b|\bbuf[eê]s? (?:para (?:festas|eventos)|em domic[ií]lio)\b|\bservi[cç]o de buf[eê]\b|\btraiteurs?\b(?!\s+(?:equipment|suppl\w*|software))|케이터링|출장 ?뷔페|ケータリング|仕出し|外[烩燴]|到[会會](?:服[务務]|厨师|廚師)|宴[会會]承[办辦]|酒席承[办辦]|包[办辦](?:酒席|宴席)|上[门門](?:宴席|做席)`;
-export const EATS = new RegExp(`${EATS_NAMED.source}|${WORLD_EATS}|${ZH_EATS}|${MEAL_PREP}|${MEAL_KITS}|${CATERING}`, "i");
+export const EATS = late(`${EATS_NAMED.source}|${WORLD_EATS}|${ZH_EATS}|${MEAL_PREP}|${MEAL_KITS}|${CATERING}`, "i");
 /** The drinking places the lists above lacked: a drinking place on a form (DRINKS, src/plan/line.ts), one that sells
  *  alcohol (ALCOHOL, src/plan/preview.ts), and a food establishment like any bar. Until 2026-12-09 a saloon, a taproom, a
  *  biergarten, a cidery or a meadery started no plan, and the first three sold no alcohol on the plan; a speakeasy did
@@ -1221,14 +848,14 @@ const BARS = String.raw`(?<!\b(?:${SOFT_BAR}|${DISH_BAR}|${SERVICE_BAR}|${GOODS_
  *  store, with no liquor license and no food permit. A firm that promotes, plays at, guards, lights or furnishes a
  *  nightclub is none. */
 const DRINKING_PLACES = String.raw`${BARS}|\bpubs\b(?!\s+crawls?)|\bdrinking (?:places?|establishments?)\b|\bjuke joints?\b|\bhonky[- ]?tonks?\b|\bnight ?clubs?\b(?!\s+(?:promot\w*|djs?|disc jockeys?|security|bouncers?|lighting|sound|furniture|design\w*|equipment|suppl\w*|photograph\w*|cleaning|insurance|marketing|consult\w*|staffing|software|apps?|tickets?|ticketing|guides?|tours?|reviews?|directory|listings?|magazines?|wear|apparel|dress(?:es)?|outfits?|fashion|clothing|shoes|music|mix(?:es)?|radio|games?)\b)|\bdiscoth[eè]ques?\b|\bbares\b|\bdiscotec(?:as?|he)\b|\bboates?\b|\bdanceterias?\b|\bcasas? noturnas?\b|\bbirrer[ií](?:as?|e)\b|\blocal[ei] notturn[oi]\b|\bbo[iî]tes? de nuit\b|\bnachtclubs?\b|\bdiskothek(?:en)?\b|\b(?:wein|wijn|vin|cocktail|bier|whiske?y|sport|tapas|hotel|strand|karaoke|piano)bar(?:s|en|er)?\b|\bnattklubb(?:ar|en|er)?\b|\bnatklub(?:ber|ben)?\b|\bpubar\b|\bv(?:æ|ae)rtshus(?:e|et)?\b|\by[öo]kerho(?:t)?\b|\bpubi(?:t)?\b|\bbaarit\b|\bgece kul[uü](?:b[uü]|pleri)(?![a-zıçşğöü])|\bbarlar(?:[ıi])?(?![a-zıçşğöü])|\b(?:kelab|klub) malam\b|\bdiskotek\b|\bh[oộ]p [đd][eê]m\b|\bv[uũ] tr[uư][oơờ]ng\b|ночн(?:о[йи]|ые|ого|ых) клуб(?:ы|а|ов)?|(?<![а-яё])(?:бары|пабы)(?![а-яё])|ملهى ليلي|ملاهي ليلية|حانة|حانات|नाइट ?क्लब|पब(?![\u0900-\u097F])|পানশালা|নাইট ?ক্লাব|ไนท์คลับ|ผับ|บาร์(?!บี|เบอร์|โค้ด)|ナイトクラブ|居酒屋|이자카야|(?<![ァ-ヶー])バー(?![ァ-ヶー])|(?:ワイン|ショット|カクテル|スポーツ|ダイニング|ビア|ビール|ウイスキー|ウィスキー|ジャズ|ダーツ|オーセンティック|ホテル|カラオケ|シガー|ミュージック)バー(?![ァ-ヶー])|(?<!(?<!通)宵)夜店|夜总会|夜總會|清吧|酒馆|酒館|酒廊|迪厅|迪廳|慢摇吧|慢搖吧|啤酒屋|나이트 ?클럽|(?:와인|칵테일|위스키|스포츠|재즈|루프탑) ?바(?![가-힣])|펍(?![가-힣])|주점(?![가-힣])|(?:실내)?포차(?![가-힣])|포장마차|መጠጥ ቤት`;
-export const POURS = new RegExp(`${POURS_NAMED.source}|${DRINKING_PLACES}|${WORLD_POURS}`, "i");
+export const POURS = late(`${POURS_NAMED.source}|${DRINKING_PLACES}|${WORLD_POURS}`, "i");
 /** A plural "bars" that serves food or soft drinks, counted as a food place as the singular is: "Espresso bars", "Raw
  *  bars", "Salad bars" (not gold, granola or nail bars). */
-const COUNTER_BARS = new RegExp(String.raw`(?<!\b(?:${SERVICE_BAR}|${GOODS_BAR})\s)\bbars\b(?!\s+(?:(?:${BAR_NOT_PLACE})|of\b))`);
+const COUNTER_BARS = late(String.raw`(?<!\b(?:${SERVICE_BAR}|${GOODS_BAR})\s)\bbars\b(?!\s+(?:(?:${BAR_NOT_PLACE})|of\b))`);
 /** Whether these words (lowercase, accents off) name a place that makes, serves or sells food or drink. */
 /** The cafés and tea houses named in the other languages Placetta speaks (WORLD_CAFES, WORLD_TEAS). */
-const WORLD_DRINKS = new RegExp(`${WORLD_CAFES}|${WORLD_TEAS}`, "i");
-const TEA_COFFEE_STORE = new RegExp(TEA_COFFEE_STORES, "i"), TEA_COFFEE_STORES_ALL = new RegExp(TEA_COFFEE_STORES, "gi");
+const WORLD_DRINKS = late(`${WORLD_CAFES}|${WORLD_TEAS}`, "i");
+const TEA_COFFEE_STORE = late(TEA_COFFEE_STORES, "i"), TEA_COFFEE_STORES_ALL = late(TEA_COFFEE_STORES, "gi");
 /** A store named for the food it sells, which serves none: the store lists above, and the stores that say "food" (a
  *  health food store, a natural foods store, an Asian food market, a food co-op). Until 2026-12-10 the "food" in
  *  FOOD_PLACE, read anywhere, made each of them a restaurant, and a "Seafood market" too: New York City's food service
@@ -1236,7 +863,7 @@ const TEA_COFFEE_STORE = new RegExp(TEA_COFFEE_STORES, "i"), TEA_COFFEE_STORES_A
  *  food store licence; 食品店 and 食杂店 (食) likewise. */
 const FOOD_WORD_STORES = String.raw`\bfoods? (?:stores?|markets?|marts?|co-?ops?|cooperatives?|emporiums?|outlets?|grocers?|grocer(?:y|ies))\b|\b(?:health|natural|whole|organic|specialty|speciality|gourmet|fine|frozen|bulk|imported|international|asian|european|latin|halal|kosher) foods? shops?\b`;
 const BARE_FOOD = /foods?|食/g;
-const FOOD_STORE = new RegExp([GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CANDY_STORES, DAIRY_STORES, SPECIALTY_STORES, CONVENIENCE_STORES, TORTILLA_STORES, FOOD_WORD_STORES].join("|"), "i"), FOOD_STORES_ALL = new RegExp(FOOD_STORE.source, "gi");
+const FOOD_STORE = late([GROCERY_STORES, MEAT_STORES, FISH_STORES, PRODUCE_STORES, CANDY_STORES, DAIRY_STORES, SPECIALTY_STORES, CONVENIENCE_STORES, TORTILLA_STORES, FOOD_WORD_STORES].join("|"), "i"), FOOD_STORES_ALL = late(FOOD_STORE.source, "gi");
 const servesFood = (t: string) => FOOD_PLACE.test(t) || SWEETS.test(t) || EATS.test(t) || POURS.test(t) || WORLD_DRINKS.test(t) || COUNTER_BARS.test(t);
 
 /** A business whose words name food but which doesn't make, serve or sell it: software, an agency, a consultant, a
@@ -1253,7 +880,8 @@ const servesFood = (t: string) => FOOD_PLACE.test(t) || SWEETS.test(t) || EATS.t
  *  "Consulente per ristoranti", "Equipos para panadería", "Konsultan restoran", "Tư vấn nhà hàng", 식당 컨설팅 and
  *  レストラン向けソフトウェア got a restaurant's health permit, plan review and food handler steps. */
 const WORLD_NOT_FOOD = String.raw`\b(?:consultor(?:es|as?)?|asesor(?:es|as?)?|assessoria|consulen(?:te|ti|za|ze)|berat(?:er|erin|ung)|[a-z]+(?:beratung|berater|software|maschinen|bedarf|reinigung)|adviseurs?|advies(?:bureau)?|konsult(?:ant|anter|ent|ointi|ing)?|radgiv(?:ning|ere)|konsultan|perunding|konsultasyon|tagapayo|dan[ıi]smanl[ıi]k|ushauri|(?:^|(?:dich vu|cong ty|chuyen) )tu van (?!(?:restaurant|cafe|bakery|kitchen|grill|pho|bistro)\b)|contabilidad|contabilidade|contadores?|comptab[a-z]*|commercialista|contabilita|buchhaltung|steuerberat[a-z]*|boekhoud[a-z]*|regnskap|redovisning|kirjanpito|akuntan[a-z]*|pembukuan|ke toan|muhasebe|uhasibu|limpieza|limpeza|nettoyage|pulizi[ae]|reinigung|schoonmaak|rengoring|stadning|siivous|kebersihan|paglilinis|dich vu ve sinh|ve sinh cong nghiep|temizlik|usafi|mantenimiento|manutencao|entretien|manutenzione|wartung|onderhoud|huolto|reparacion(?:es)?|reparacao|conserto|reparation|riparazion[ei]|reparatur(?:en)?|reparatie|perbaikan|tamir[a-z]*|equipos? (?:de|para|industrial(?:es)?)\b|equipamentos?|equipements?|materiel|attrezzature|macchin(?:e|ari)|maquinas?|maquinaria|apparatuur|utrustning|utstyr|laitteet|peralatan|kagamitan|thiet bi|ekipman[a-z]*|vifaa|logiciels|ohjelmisto|perangkat lunak|aplikasi|phan mem|yaz[ıi]l[ıi]m|programu|pemasaran|periklanan|tiep thi|quang cao|diseno (?:de interiores|grafico|web)|design d'interieur|thiet ke noi that|capacitacion|treinamento|formazione|schulungen?|pelatihan)\b|(?<![а-я])(?:консалтинг|консульт[а-я]*|программн[а-я]*|маркетинг|реклам[а-я]*|уборк[а-я]*|клининг|ремонт[а-я]*|оборудовани[а-я]*|бухгалтер[а-я]*)|استشار|برمجيات|تسويق|إعلان|اعلان|تنظيف|صيانة|معدات|محاسب|परामर्श|सलाहकार|सॉफ्टवेयर|मार्केटिंग|विज्ञापन|सफाई|उपकरण|मरम्मत|ที่ปรึกษา|ซอฟต์แวร์|การตลาด|โฆษณา|ทำความสะอาด|อุปกรณ์|ซ่อม|บัญชี|コンサル|ソフトウェア|アプリ(?!コ)|マーケティング|広告|会計|会计|税理士|清掃|清扫|修理|設備|设备|機器(?!人)|机器(?!人)|器材|内装|顾问|컨설팅|마케팅|대행|소프트웨어|광고|청소|수리(?!취)|인테리어|장비|회계|세무`;
-export const NOT_FOOD_PLACE = new RegExp(String.raw`\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|restor(?:e|es|ed|ing|ation|ations)\b|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|interior design\w*|(?:tent|party|event) rentals?|team ?building|(?:internet|cyber|net|pc|lan|computer) ?cafes?|blog\w*|vlog\w*|influencers?|food critics?|catering (?:suppl(?:y|ies)|vans?|vehicles?|uniforms?|disposables)|(?:food(?:[- ]?service)?|restaurant|catering|traiteur|bakery|coffee|espresso|tea|beverage|drinks?|ice cream|pizza|juice|candy|meat|dairy|brewery|brewing|winery|winemaking|distillery|distilling|beer|wine) (?:packaging|equipment|machines?|machinery|containers?|labels?|appliances?|utensils?|displays?)|(?:brewery|winery|distillery|wine|beer|pub|bar) (?:tours?|crawls?)|(?:(?:coffee|tea|espresso) (?:mugs?|cups?|grinders?|makers?|filters?|kettles?|presses|tumblers?|scales?|accessor(?:y|ies))|tea (?:towels?|lights?|tree (?:oil|soaps?|shampoos?))|(?<!\b(?:afternoon|high|cream) )tea sets?)(?! (?:cafe|bistro|restaurant|house|room|lounge|diner|bakery|kitchen|bar|eatery|parlou?r|garden)\b)|tea ceremony (?:class(?:es)?|lessons?|schools?|instructors?|teachers?|workshops?)|cafe racers?(?= (?:motorcycles?|motorbikes?|bikes?|garages?|parts|builds?|builders?|customs?|conversions?|kits?|seats?|clubs?|shops?|stores?)\b))\b|\b(?:${SERVICE_BAR}) bars?\b|\bbar (?:${BAR_NOT_PLACE})\b|\b(?:pet|(?<!\b(?:hot|corn|chili|chilli|chili cheese)[- ]?)dog|doggie|doggy|puppy|cat|kitty|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|\b(?:consultori[ao]s?|asesori[ao]s?|fotografia|publicidad|mercadotecnia|conseil|photographie|publicite|logiciel)\b|${WORLD_NOT_FOOD}|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具|茶器|茶道(?:教室|课|班)|咖啡杯|咖啡器具|(?:冰淇淋|冰激凌|雪糕|冰沙|咖啡|奶茶|豆浆|面包|榨汁|制冰|饮料|爆米花|棉花糖)机|营销|广告|设计公司|设计工作室|摄影|策划|博主|自媒体|检测|清洁公司|保洁|维修|餐具|便当盒(?!饭)|(?:煎饼|饭)锅|(?:便当|饭|餐|点心|烤肉|烧烤|煎饼|包子|豆花|鸡排|[云雲]吞|馄饨|[凉涼]皮|牛杂|烤鸭|烤鱼|烤串|[牛羊]肉串|章鱼烧|鸡蛋仔|[铁鐵]板烧|[关關]东煮|手抓饼|[卷捲]饼|蛋[挞撻]|冰粉|酸奶|果汁|奶昔|豆[浆漿]|小[笼籠]包?|生煎|[夹夾][馍饃]|臭豆腐)(?:盒|礼盒)?(?:架|[炉爐]|机(?!场)|模具|设备|器具|用品|包装)`);
+export const NOT_FOOD_PLACE = late(String.raw`\b(?:software|saas|apps?|platforms?|pos (?:system|software)|consult(?:ing|ancy|ants?)|marketing|advertising|(?:staffing|recruit\w*|talent|design|creative|travel|insurance) agenc(?:y|ies)|photograph\w*|videograph\w*|tutor\w*|recruit\w*|staffing|repair\w*|remodel\w*|renovat\w*|restor(?:e|es|ed|ing|ation|ations)\b|(?:general|building|construction|kitchen|renovation) contractors?|cleaning (?:services?|company|companies|business)|equipment (?:rental|repair|sales|leasing)|interior design\w*|(?:tent|party|event) rentals?|team ?building|(?:internet|cyber|net|pc|lan|computer) ?cafes?|blog\w*|vlog\w*|influencers?|food critics?|catering (?:suppl(?:y|ies)|vans?|vehicles?|uniforms?|disposables)|(?:food(?:[- ]?service)?|restaurant|catering|traiteur|bakery|coffee|espresso|tea|beverage|drinks?|ice cream|pizza|juice|candy|meat|dairy|brewery|brewing|winery|winemaking|distillery|distilling|beer|wine) (?:packaging|equipment|machines?|machinery|containers?|labels?|appliances?|utensils?|displays?)|(?:brewery|winery|distillery|wine|beer|pub|bar) (?:tours?|crawls?)|(?:(?:coffee|tea|espresso) (?:mugs?|cups?|grinders?|makers?|filters?|kettles?|presses|tumblers?|scales?|accessor(?:y|ies))|tea (?:towels?|lights?|tree (?:oil|soaps?|shampoos?))|(?<!\b(?:afternoon|high|cream) )tea sets?)(?! (?:cafe|bistro|restaurant|house|room|lounge|diner|bakery|kitchen|bar|eatery|parlou?r|garden)\b)|tea ceremony (?:class(?:es)?|lessons?|schools?|instructors?|teachers?|workshops?)|cafe racers?(?= (?:motorcycles?|motorbikes?|bikes?|garages?|parts|builds?|builders?|customs?|conversions?|kits?|seats?|clubs?|shops?|stores?)\b))\b|\b(?:${SERVICE_BAR}) bars?\b|\bbar (?:${BAR_NOT_PLACE})\b|\b(?:pet|(?<!\b(?:hot|corn|chili|chilli|chili cheese)[- ]?)dog|doggie|doggy|puppy|cat|kitty|animal|bird|fish|horse)s? (?:food|treats?|bakery|bakeries|biscuits?|chews?)\b|\b(?:consultori[ao]s?|asesori[ao]s?|fotografia|publicidad|mercadotecnia|conseil|photographie|publicite|logiciel)\b|${WORLD_NOT_FOOD}|软件|咨询|培训|招聘|装修|面试|面部|面膜|茶几|茶具|茶器|茶道(?:教室|课|班)|咖啡杯|咖啡器具|(?:冰淇淋|冰激凌|雪糕|冰沙|咖啡|奶茶|豆浆|面包|榨汁|制冰|饮料|爆米花|棉花糖)机|营销|广告|设计公司|设计工作室|摄影|策划|博主|自媒体|检测|清洁公司|保洁|维修|餐具|便当盒(?!饭)|(?:煎饼|饭)锅|(?:便当|饭|餐|点心|烤肉|烧烤|煎饼|包子|豆花|鸡排|[云雲]吞|馄饨|[凉涼]皮|牛杂|烤鸭|烤鱼|烤串|[牛羊]肉串|章鱼烧|鸡蛋仔|[铁鐵]板烧|[关關]东煮|手抓饼|[卷捲]饼|蛋[挞撻]|冰粉|酸奶|果汁|奶昔|豆[浆漿]|小[笼籠]包?|生煎|[夹夾][馍饃]|臭豆腐)(?:盒|礼盒)?(?:架|[炉爐]|机(?!场)|模具|设备|器具|用品|包装)`);
+const NOT_FOOD_ALL = late(NOT_FOOD_PLACE.source, "g");
 /** Whether a food word in these words only names what another business serves (NOT_FOOD_PLACE), read part by part. A
  *  business that names two trades ("catering and event staffing", "coffee shop with a mobile app", 奶茶店和美甲) still
  *  makes or serves food: until Dec 9 one service word anywhere took the food steps away from a caterer, a coffee shop
@@ -1267,7 +895,7 @@ export function onlyNamesFood(text: string, food: (part: string) => boolean): bo
   let covered = false;
   for (let i = parts.length - 1; i >= 0; i--) {
     const part = parts[i];
-    if (NOT_FOOD_PLACE.test(part)) { if (food(part.replace(new RegExp(NOT_FOOD_PLACE.source, "g"), " "))) covered = true; continue; }
+    if (NOT_FOOD_PLACE.test(part)) { if (food(part.replace(NOT_FOOD_ALL, " "))) covered = true; continue; }
     if (!covered && food(part)) return false;
   }
   return true;
@@ -1416,7 +1044,8 @@ const CLARK_UNINCORPORATED = /\b(paradise|spring valley|enterprise|winchester|su
 export function placesOf(place: string): Where[] {
   // a place's name inside a business's name isn't where it is: "Texas BBQ restaurant in Los Angeles" gets no Texas steps
   // (src/forms/world.ts, businessNamesOut); "Hollywood, LA" is Los Angeles, not Louisiana (src/forms/usplace.ts, losAngelesSaid)
-  const where = businessNamesOut(unaccent(losAngelesSaid(place)));
+  // and a slip of the finger is the place meant, as the plan reads it (worldPlaces): "Brookyln" is Brooklyn's steps
+  const where = businessNamesOut(unaccent(losAngelesSaid(placeTypos(place).text)));
   const w = where.toLowerCase();
   const world = worldPlaces(where);
   const abroad = !!world.country && world.country.code !== "US";

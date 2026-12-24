@@ -30,6 +30,14 @@ begin
     'Friday 3pm is due Monday 3pm', public.one_business_day(timestamp '2026-10-16 15:00' at time zone tz) = timestamp '2026-10-19 15:00' at time zone tz,
     'Saturday is due by Monday evening', public.one_business_day(timestamp '2026-10-17 11:00' at time zone tz) = timestamp '2026-10-19 18:00' at time zone tz,
     'Sunday is due by Monday evening', public.one_business_day(timestamp '2026-10-18 23:00' at time zone tz) = timestamp '2026-10-19 18:00' at time zone tz);
+  -- never on a holiday (20261224050000_specialist_late): Christmas Eve 2026 is a Thursday, so the answer is due on Monday
+  res := res || jsonb_build_object(
+    'Christmas Eve is due the Monday after', public.one_business_day(timestamp '2026-12-24 19:00' at time zone tz) = timestamp '2026-12-28 19:00' at time zone tz,
+    'Christmas Day is due by Monday evening', public.one_business_day(timestamp '2026-12-25 09:00' at time zone tz) = timestamp '2026-12-28 18:00' at time zone tz,
+    'the holidays are the app''s own (src/holidays.ts)', (select string_agg(d::date::text, ' ' order by d) from generate_series(date '2026-01-01', date '2028-12-31', interval '1 day') d where public.us_holiday(d::date))
+      = '2026-01-01 2026-01-19 2026-02-16 2026-05-25 2026-06-19 2026-07-03 2026-07-04 2026-09-07 2026-11-11 2026-11-26 2026-12-25 '
+     || '2027-01-01 2027-01-18 2027-02-15 2027-05-31 2027-06-18 2027-06-19 2027-07-04 2027-07-05 2027-09-06 2027-11-11 2027-11-25 2027-12-24 2027-12-25 2027-12-31 '
+     || '2028-01-01 2028-01-17 2028-02-21 2028-05-29 2028-06-19 2028-07-04 2028-09-04 2028-11-10 2028-11-11 2028-11-23 2028-12-25');
 
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims', json_build_object('sub', m, 'role', 'authenticated', 'aal', 'aal1')::text, true);

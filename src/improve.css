@@ -1,0 +1,89 @@
+/* Settings > Improve Odelia (src/Improve.tsx): a page from a workbook. Six pictures choose the sentence; the sentence
+   is set large in the page's serif, and its blanks are part of it: typed ones in a highlighter's yellow, picked ones
+   in blue and green, each a solid color. A three-part gauge under the page fills as the blanks get exact. */
+.imp { display: flex; flex-direction: column; gap: 28px; max-width: 680px;
+  --imp-typed: #FFF0B3; --imp-typed-on: #FFE480; --imp-where: #DCEBFB; --imp-weight: #DDF1E4; --imp-good: #2F7A4F; --imp-warn: #C98A1B; }
+:root[data-theme="dark"] .imp { --imp-typed: #4A3F14; --imp-typed-on: #5E5019; --imp-where: #1D3147; --imp-weight: #1C3A2A; --imp-good: #7CC79A; --imp-warn: #E0B052; }
+.imp-card { display: flex; flex-direction: column; gap: 14px; padding: 20px; border-radius: 20px; background: var(--card, #fff); box-shadow: inset 0 0 0 1px var(--line); }
+.imp-book { gap: 22px; padding: 16px 16px 20px; }
+
+/* the six pictures */
+.imp-kinds { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 4px; }
+.imp-kind { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 12px 4px 10px; border: 0; border-radius: 14px; background: none; font: inherit; color: var(--ink2); cursor: pointer; transition: background-color .15s, transform .15s; }
+.imp-kind span { font-size: 12.5px; line-height: 16px; text-align: center; text-wrap: balance; }
+.imp-kind:hover { background: var(--mist2); }
+.imp-kind.on { background: var(--mist2); color: var(--ink); }
+.imp-kind.on span { font-weight: 500; }
+.imp-emo { display: block; flex: none; width: 44px; height: 44px; background: center / contain no-repeat; transition: transform .2s cubic-bezier(.2, .9, .3, 1.4); }
+.imp-kind:hover .imp-emo, .imp-kind.on .imp-emo { transform: translateY(-2px) scale(1.08); }
+.imp-emo-wrong { background-image: url(./assets/improve/wrong.webp); }
+.imp-emo-asked { background-image: url(./assets/improve/asked.webp); }
+.imp-emo-slow { background-image: url(./assets/improve/slow.webp); }
+.imp-emo-missing { background-image: url(./assets/improve/missing.webp); }
+.imp-emo-screen { background-image: url(./assets/improve/screen.webp); }
+.imp-emo-idea { background-image: url(./assets/improve/idea.webp); }
+
+/* the sentence */
+.imp-story { margin: 0; padding: 0 8px; font-size: 25px; line-height: 46px; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+html:not([lang^="zh"]) .imp-story { font-family: var(--serif); }
+html[lang^="zh"] .imp-story { font-size: 22px; line-height: 44px; letter-spacing: 0; }
+.imp-blank, .imp-pick { padding: 3px 8px; border-radius: 8px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.imp-blank { outline: none; background: var(--imp-typed); cursor: text; transition: background-color .15s; }
+.imp-blank[data-empty] { background: none; box-shadow: inset 0 -2px 0 var(--line2, rgba(0, 0, 0, .22)); border-radius: 0; }
+.imp-blank[data-empty]::before { content: attr(data-ph); color: var(--ink3); pointer-events: none; }
+.imp-blank:focus-visible { background: var(--imp-typed-on); box-shadow: none; border-radius: 8px; }
+.imp-blank[data-empty]:focus-visible::before { opacity: .55; }
+.imp-pick { position: relative; white-space: normal; cursor: pointer; }
+.imp-pick.where { background: var(--imp-where); }
+.imp-pick.weight { background: var(--imp-weight); }
+.imp-last { white-space: nowrap; }
+.imp-pick svg { display: inline-block; width: 16px; height: 16px; margin-left: 4px; vertical-align: -1px; color: var(--ink2); }
+.imp-pick select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border: 0; opacity: 0; font: 400 16px/1.4 system-ui, sans-serif; cursor: pointer; }
+.imp-pick:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+/* under the page: how exact it is, and Send */
+.imp-foot { display: flex; align-items: center; gap: 16px; padding: 0 8px; }
+.imp-meter { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 40px; }
+.imp-meter p { margin: 0; font-size: 13.5px; line-height: 20px; color: var(--ink2); }
+.imp-gauge { display: flex; flex: none; gap: 3px; }
+.imp-gauge i { width: 18px; height: 6px; border-radius: 3px; background: var(--line); transition: background-color .2s; }
+.imp-meter[data-score="1"] .imp-gauge i:nth-child(1), .imp-meter[data-score="2"] .imp-gauge i:nth-child(-n+2) { background: var(--imp-warn); }
+.imp-meter[data-score="3"] .imp-gauge i { background: var(--imp-good); }
+.imp-meter[data-score="3"] p { color: var(--imp-good); }
+.settings .imp-foot .sbtn, .settings .imp-act .sbtn { flex: none; height: 44px; padding: 0 22px; border-radius: 999px; font-size: 15px; }
+
+/* her answer */
+.imp-verdict { gap: 10px; padding: 24px; }
+.imp-seal { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 19px; line-height: 26px; color: var(--ink); }
+.imp-seal b { font-weight: 600; }
+.imp-tick { display: grid; place-items: center; flex: none; width: 24px; height: 24px; color: var(--imp-good); animation: imp-pop .32s cubic-bezier(.2, .9, .3, 1.3) both; }
+.imp-verdict.no .imp-tick { color: var(--ink3); }
+.imp-tick svg { width: 22px; height: 22px; }
+.imp-why, .imp-next { margin: 0; max-width: 58ch; font-size: 15px; line-height: 23px; color: var(--ink); }
+.imp-next { color: var(--ink2); }
+.imp-act { display: flex; gap: 8px; margin-top: 6px; }
+@keyframes imp-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+/* what happens next, after she has checked it: three plain stages, the current one in ink */
+.imp-track { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.imp-track li { display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 18px; color: var(--ink3); }
+.imp-track li::before { content: ""; height: 4px; border-radius: 2px; background: var(--line); }
+.imp-track li.done { color: var(--ink2); }
+.imp-track li.done::before { background: var(--imp-good); }
+.imp-track li.now { color: var(--ink); font-weight: 500; }
+.imp-track li.now::before { background: var(--ink); }
+
+/* what they've told her */
+.imp-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 8px; background: var(--mist2); font-size: 12.5px; font-weight: 500; line-height: 1; color: var(--ink2); white-space: nowrap; }
+.imp-chip.queued { background: var(--imp-typed); color: var(--ink); }
+.imp-chip.shipped { background: var(--imp-weight); color: var(--ink); }
+.imp-sent .sg-tx b { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+
+@media (max-width: 639px) {
+  .imp-book { padding: 12px 10px 16px; gap: 18px; }
+  .imp-kinds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .imp-story { padding: 0 6px; font-size: 21px; line-height: 40px; }
+  html[lang^="zh"] .imp-story { font-size: 20px; line-height: 40px; }
+  .imp-foot { flex-direction: column; align-items: stretch; gap: 12px; padding: 0 6px; }
+  .settings .imp-foot .sbtn { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .imp-tick { animation: none; } .imp-gauge i, .imp-emo, .imp-kind, .imp-blank { transition: none; } .imp-kind:hover .imp-emo, .imp-kind.on .imp-emo { transform: none; } }

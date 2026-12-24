@@ -3,9 +3,9 @@
 // protocol revisions, the token, scopes, rate limits, the audit of every call, and one workspace's token never reading
 // another's.
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
-import { ANON_PER_DAY, type Audit, type Deps, handle, PER_TOKEN, sha256, STATELESS, type Token } from "./logic.ts";
+import { ANON_PER_DAY, type Audit, type Deps, handle, ORDERS_PER_IP_HOUR, PER_TOKEN, sha256, STATELESS, type Token } from "./logic.ts";
 // @ts-types="./tools.d.ts"
-import { checkArgs, getPrompt, listResources, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type FilingRow } from "./tools.js";
+import { checkArgs, getPrompt, listResources, ORDER_TOOLS, page, PROMPTS, PUBLIC_TOOLS, readResource, RESOURCE_TEMPLATES, resourceScope, runMcpTool, ToolError, TOOLS, type FilingRow } from "./tools.js";
 import { McpClient, type Net } from "../_shared/mcp.ts";
 
 const A = "11111111-1111-1111-1111-111111111111", B = "22222222-2222-2222-2222-222222222222";
@@ -32,7 +32,7 @@ const filingsOf: Record<string, FilingRow[]> = {
   [B]: [{ app_id: "b1", title: B2("Health permit B"), agency: null, status: "submitted", confirmation_number: "B-SECRET", submitted_at: "2026-10-01", decided_at: null, updated_at: "2026-10-01" }],
 };
 
-function server(o: { limited?: boolean; open?: boolean; dayLimit?: boolean } = {}) {
+function server(o: { limited?: boolean; open?: boolean; dayLimit?: boolean; order?: Deps["order"]; orderCap?: number } = {}) {
   const tokens = new Map<string, Token>();
   const audits: Audit[] = [], reads: string[] = [], usage: string[] = [], limits: string[] = [];
   const ready = (async () => {
@@ -43,13 +43,14 @@ function server(o: { limited?: boolean; open?: boolean; dayLimit?: boolean } = {
   })();
   const deps: Deps = {
     auth: async (h) => { await ready; return tokens.get(h) ?? null; },
-    limit: (key, max, secs) => { limits.push(`${key}:${max}:${secs}`); return Promise.resolve(!o.limited && !(o.dayLimit && key.startsWith("mcp-anon-day:"))); },
+    limit: (key, max, secs) => { limits.push(`${key}:${max}:${secs}`); return Promise.resolve(!o.limited && !(o.dayLimit && key.startsWith("mcp-anon-day:")) && !(o.orderCap !== undefined && key.startsWith("mcp-order:") && limits.filter((l) => l.startsWith(key + ":")).length > o.orderCap)); },
     workspace: (id) => { reads.push(`ws:${id}`); return Promise.resolve(id === A ? { name: "Lucky Leaf", state: stateA } : id === B ? { name: "Quiet Noodle", state: stateB } : null); },
     filings: (id) => { reads.push(`filings:${id}`); return Promise.resolve(filingsOf[id] ?? []); },
     audit: (a) => { audits.push(a); return Promise.resolve(); },
     tools: TOOLS, run: runMcpTool, isToolError: (e) => e instanceof ToolError, check: checkArgs,
     today: () => "2026-10-22", origins: ["https://claude.ai"],
     x: { page, RESOURCE_TEMPLATES, listResources, resourceScope, readResource, PROMPTS, getPrompt },
+    orderTools: ORDER_TOOLS, ...(o.order ? { order: o.order } : {}),
     // open: as deployed, the public tools answer with no token; OAuth on, so a protected call's 401 names where to sign in
     ...(o.open ? { public: PUBLIC_TOOLS, usage: (tool: string, decision: string) => { usage.push(`${decision} ${tool}`); },
       oauth: { base: "https://www.placetta.com/mcp", consent: "https://www.placetta.com/app/", limit: () => Promise.resolve(true), register: () => Promise.resolve(null), client: () => Promise.resolve(null), exchange: () => Promise.resolve({ error: "invalid_grant" }), refresh: () => Promise.resolve({ error: "invalid_grant" }) } as Deps["oauth"] } : {}),
@@ -65,14 +66,14 @@ const call = (name: string, args: Record<string, unknown>, id = 1) => ({ jsonrpc
 const json = async (r: Response) => await r.json() as { result?: Record<string, unknown>; error?: { code: number; message: string; data?: unknown } };
 const structured = async (r: Response) => (await json(r)).result as { structuredContent: Record<string, unknown>; isError: boolean; content: { text: string }[] };
 
-Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists the twelve read-only tools and reads its workspace", async () => {
+Deno.test("Placetta's own MCP client connects (initialize, 2025-11-25), lists its fourteen tools (one that orders) and reads its workspace", async () => {
   const s = server();
   const c = new McpClient({ url: s.URL_, net: s.net, token: () => Promise.resolve(KEY_A) });
   await c.connect();
   assertEquals([c.protocol, c.session, c.stateless, (c.serverInfo as { name: string }).name], ["2025-11-25", null, false, "placetta"]);
   const tools = await c.listTools();
-  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "regulated_license", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
-  assert(tools.every((t) => t.read_only), "every tool is annotated read only");
+  assertEquals(tools.map((t) => t.name), ["appeals", "compliance_status", "filing_status", "inspections", "plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "status_timeline", "store_readiness", "upcoming_deadlines", "visa_routes"]);
+  assert(tools.every((t) => t.read_only === !ORDER_TOOLS.has(t.name)), "every tool is read only but request_order, which Placetta's own client must ask before calling");
   const r = await c.callTool("compliance_status", {});
   assert(!r.is_error && /Flushing, Main St/.test(r.text) && /Upload the landlord's consent/.test(r.text) && !/Oakland/.test(r.text), r.text);
   const deadlines = JSON.parse((await c.callTool("upcoming_deadlines", { days: 60 })).text);
@@ -129,7 +130,7 @@ Deno.test("cross-tenant: workspace A's token never reads workspace B, whatever t
 Deno.test("scopes, argument checks, rate limits, origins, and every call audited", async () => {
   const s = server();
   const list = await json(await s.post({ jsonrpc: "2.0", id: 1, method: "tools/list" }, auth(KEY_PLAN)));
-  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview", "pricing", "regulated_license", "start_plan", "visa_routes"]);
+  assertEquals((list.result!.tools as { name: string }[]).map((t) => t.name), ["plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "visa_routes"]);
   const denied = await json(await s.post(call("filing_status", {}), auth(KEY_PLAN)));
   assert(denied.error?.code === -32602 && /scope/.test(denied.error.message), JSON.stringify(denied));
   const bad = await structured(await s.post(call("upcoming_deadlines", { days: "30" }), auth(KEY_A)));
@@ -211,8 +212,8 @@ Deno.test("pagination and error shapes: opaque cursors, an invalid cursor is -32
   const bad = await json(await s.post(rpc("tools/list", { cursor: "not-a-cursor" }), auth(KEY_A)));
   assertEquals([bad.error!.code, (bad.error!.data as { code: string }).code], [-32602, "invalid_cursor"]);
   const all = await json(await s.post(rpc("tools/list"), auth(KEY_A)));
-  assert(!("nextCursor" in all.result!), "five tools fit on one page");
-  assert((all.result!.tools as { outputSchema?: unknown; annotations: { readOnlyHint: boolean } }[]).every((t) => t.outputSchema && t.annotations.readOnlyHint));
+  assert(!("nextCursor" in all.result!), "every tool fits on one page");
+  assert((all.result!.tools as { outputSchema?: unknown; annotations: { readOnlyHint: boolean } }[]).every((t) => t.outputSchema && t.annotations.readOnlyHint === !ORDER_TOOLS.has((t as unknown as { name: string }).name)));
   // a long list pages: 120 items, 50 a page
   const p1 = page(Array.from({ length: 120 }, (_, i) => i), undefined);
   const p2 = page(Array.from({ length: 120 }, (_, i) => i), p1.next);
@@ -233,9 +234,9 @@ Deno.test("no token (lazy authentication): an agent connects, lists every tool, 
   assert(/Without signing in/.test(String((await json(init)).result!.instructions)), "the instructions say what works before sign-in");
   const list = await json(await s.post({ jsonrpc: "2.0", id: 2, method: "tools/list" }));
   const tools = list.result!.tools as { name: string; securitySchemes: { type: string }[] }[];
-  assertEquals(tools.length, 12, "every tool is listed, so calling a protected one can start sign-in");
+  assertEquals(tools.length, 14, "every tool is listed, so calling a protected one can start sign-in");
   for (const t of tools) assertEquals(t.securitySchemes.map((x) => x.type), PUBLIC_TOOLS.has(t.name) ? ["noauth", "oauth2"] : ["oauth2"], t.name);
-  assertEquals([...PUBLIC_TOOLS].sort(), ["plan_preview", "pricing", "regulated_license", "start_plan", "visa_routes"]);
+  assertEquals([...PUBLIC_TOOLS].sort(), ["plan_preview", "pricing", "quote", "regulated_license", "request_order", "start_plan", "visa_routes"]);
 
   const plan = await structured(await s.post(call("plan_preview", { business: "bubble tea shop", place: "Flushing, NY" })));
   assert(!plan.isError && (plan.structuredContent.permits as unknown[]).length > 3, JSON.stringify(plan.structuredContent).slice(0, 200));
@@ -285,4 +286,50 @@ Deno.test("no token: a token that doesn't work is still a 401, a signed-in call 
   const r = await capped.post(call("plan_preview", { business: "cafe", place: "Austin, TX" }));
   assertEquals([r.status, ((await r.json()).error.data as { code: string }).code], [429, "rate_limited"]);
   assertEquals((await capped.post({ jsonrpc: "2.0", id: 1, method: "tools/list" })).status, 200, "listing isn't a tool call");
+});
+
+Deno.test("selling to agents: quote prices the whole job, request_order saves an order only when ordering is on, never charges, and is rate-limited", async () => {
+  // off (AGENT_ORDERS=off): the quote works, an order is refused with the start link to give instead
+  const off = server({ open: true });
+  const q = await structured(await off.post(call("quote", { business: "bubble tea shop", place: "Flushing, NY", stores: 3 })));
+  assert(!q.isError, JSON.stringify(q.content).slice(0, 300));
+  const t = q.structuredContent.totals as Record<string, number>;
+  assert(t.placetta_first_year_usd === t.placetta_license_fees_usd + t.store_plan_first_year_usd && t.due_today_usd === 0, JSON.stringify(t));
+  assertEquals((q.structuredContent.store_plan as { first_year_usd: number }).first_year_usd, 3 * 1788);
+  assert(/^PQ-/.test(String(q.structuredContent.quote_id)) && new URL(String((q.structuredContent.order as { start_url: string }).start_url)).pathname === "/app/");
+  const chain = await structured(await off.post(call("quote", { business: "restaurant", place: "Austin, TX", stores: 12, billing: "month" })));
+  assertEquals((chain.structuredContent.totals as Record<string, number>).placetta_license_fees_usd, 0, "10+ stores: new licenses are included");
+  const bad = await structured(await off.post(call("quote", { business: "cafe", place: "somewhere" })));
+  assert(bad.isError && /state/.test(bad.content[0].text));
+  const order = { business: "bubble tea shop", place: "Flushing, NY", stores: 2, company: "Lucky Leaf Tea LLC", contact_email: "owner@luckyleaf.test", contact_name: "Ming", agent: "Example buying agent" };
+  const refused = await structured(await off.post(call("request_order", order)));
+  assertEquals([refused.isError, (refused.structuredContent.error as { code: string }).code], [true, "orders_off"]);
+
+  // on: a row in the shape plan_requests takes, an answer that says nothing is charged, and a person must approve
+  const saved: Record<string, unknown>[] = [];
+  const on = server({ open: true, order: (row) => { saved.push(row); return Promise.resolve(true); } });
+  const ok = await structured(await on.post(call("request_order", order)));
+  assert(!ok.isError, JSON.stringify(ok.content).slice(0, 300));
+  assert(/^PO-[A-Z2-9]{4}-[A-Z2-9]{4}$/.test(String(ok.structuredContent.order_ref)), String(ok.structuredContent.order_ref));
+  assertEquals([ok.structuredContent.status, ok.structuredContent.charged_today_usd], ["received", 0]);
+  assert(!("row" in ok.structuredContent), "the saved row never goes back to the agent");
+  assertEquals(saved.length, 1);
+  const row = saved[0];
+  assertEquals([row.source, row.email, row.company, row.locations, row.contact_method], ["agent:mcp", "owner@luckyleaf.test", "Lucky Leaf Tea LLC", "2", "email"]);
+  assert(/^[0-9a-f-]{36}$/.test(String(row.client_id)));
+  const noEmail = await structured(await on.post(call("request_order", { ...order, contact_email: "not an email" })));
+  assert(noEmail.isError && saved.length === 1, "a bad email is refused and nothing is saved");
+  const missing = await structured(await on.post(call("request_order", { business: "cafe", place: "Austin, TX" })));
+  assert(missing.isError && saved.length === 1, "company and contact_email are required");
+
+  // the database is down: the agent hears it, nothing pretends to be received
+  const down = server({ open: true, order: () => Promise.resolve(false) });
+  const failed = await json(await down.post(call("request_order", order)));
+  assertEquals(failed.error!.code, -32603);
+
+  // a loop can't fill the team's queue
+  const capped = server({ open: true, order: () => Promise.resolve(true), orderCap: ORDERS_PER_IP_HOUR });
+  let last: Response | null = null;
+  for (let i = 0; i <= ORDERS_PER_IP_HOUR; i++) last = await capped.post(call("request_order", order));
+  assertEquals(last!.status, 429);
 });

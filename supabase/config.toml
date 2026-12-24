@@ -6,6 +6,13 @@ project_id = "esquxzcfsylffuijvzec"
 [functions.stripe-webhook]
 verify_jwt = false
 
+[functions.intent]
+verify_jwt = false
+
+# What visitors do on the website (site/track.js): sent by pages, which have no session.
+[functions.events]
+verify_jwt = false
+
 [functions.oauth-callback]
 verify_jwt = false
 
@@ -63,4 +70,26 @@ verify_jwt = false
 
 # AWS Marketplace: the fulfillment URL (AWS's buyers), EventBridge, the monitor and the app. It checks its own keys.
 [functions.aws-marketplace]
+verify_jwt = false
+
+[functions.gift]
+verify_jwt = false
+
+[functions.visa]
+verify_jwt = false
+
+[functions.service]
+verify_jwt = false
+
+# billing answers a signed-in person or the database's own key (the outcome sweep, tick()), and checks both itself. With the
+# gateway's check on, the sweep never got in, and no license approved by an agency was ever charged (2026-12-24).
+[functions.billing]
+verify_jwt = false
+
+# The store plan paid on /start, before there is an account; its "claim" checks the session itself.
+[functions.buy]
+verify_jwt = false
+
+# The world researcher: only pg_cron calls it, with the monitor key it checks itself.
+[functions.research]
 verify_jwt = false

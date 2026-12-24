@@ -1,5 +1,6 @@
 import { B, type Bi } from "./bi";
 import type { Application } from "./model";
+import { federalHolidays } from "./holidays.ts";
 
 /* ------------------------------------------------------------------ *
  * When Odelia isn't sure, a person is. Town pairs its AI with named CPAs
@@ -38,9 +39,9 @@ export function unsureAbout(app: Pick<Application, "abstain" | "notes" | "filed"
 
 const NY = "America/New_York";
 function parts(t: Date) {
-  const f = new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", weekday: "short" });
+  const f = new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
   const p = Object.fromEntries(f.formatToParts(t).map(x => [x.type, x.value]));
-  return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second, wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday) };
+  return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute, s: +p.second };
 }
 /** New York local time to UTC (the offset read at that moment, so daylight saving is right). */
 function fromNy(y: number, mo: number, d: number, h: number, mi: number, s: number): Date {
@@ -49,17 +50,16 @@ function fromNy(y: number, mo: number, d: number, h: number, mi: number, s: numb
   const off = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - guess;
   return new Date(guess - off);
 }
-/** When a specialist answers by: the same rule as the database's one_business_day (migration
- *  20261017210200_specialist_reviews). A weekday: the same time the next weekday. Saturday or Sunday: Monday 6pm. */
+/** When a specialist answers by: the same rule as the database's one_business_day (20261224050000_specialist_late.sql).
+ *  Asked on a business day: the same time on the next one. Asked on a weekend or a federal holiday: 6pm on the next one. */
 export function oneBusinessDay(at: Date): Date {
-  const p = parts(at);
-  const day = new Date(Date.UTC(p.y, p.mo - 1, p.d));
-  if (p.wd === 6 || p.wd === 0) {
-    const add = p.wd === 6 ? 2 : 1, m = new Date(day.getTime() + add * 864e5);
-    return fromNy(m.getUTCFullYear(), m.getUTCMonth() + 1, m.getUTCDate(), 18, 0, 0);
-  }
-  const add = p.wd === 5 ? 3 : 1, n = new Date(day.getTime() + add * 864e5);
-  return fromNy(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), p.h, p.mi, p.s);
+  const p = parts(at), iso = (d: Date) => d.toISOString().slice(0, 10);
+  const off = (d: Date) => d.getUTCDay() === 0 || d.getUTCDay() === 6 || federalHolidays(d.getUTCFullYear()).has(iso(d));
+  const today = new Date(Date.UTC(p.y, p.mo - 1, p.d));
+  let n = new Date(today.getTime() + 864e5);
+  while (off(n)) n = new Date(n.getTime() + 864e5);
+  const [h, mi, s] = off(today) ? [18, 0, 0] : [p.h, p.mi, p.s];
+  return fromNy(n.getUTCFullYear(), n.getUTCMonth() + 1, n.getUTCDate(), h, mi, s);
 }
 
 /** "by Tue, Nov 3, 6:00 PM ET", in either language. */
