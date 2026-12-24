@@ -143,6 +143,27 @@ what went wrong, the fix is checked, and the fix ships to everyone.
 | An owner says what to improve | An exact, keyed ask, checked the moment it is sent | `src/feedback.ts`, Settings, Improve Odelia | The builder takes the heaviest first (docs/AUTONOMY.md); the release marks it Shipped for everyone who asked |
 | Every 4 hours | One change that takes a step off the owner | The autonomy builder (docs/AUTONOMY.md) | Everyone |
 
+**Molds (built 2026-12-23, `worker/filer/src/mold.ts`).** The founder asked for "templates and tricks that allows each
+following run to start with a mold that self improves and corrects itself on as few parts as needed". A finished filing
+leaves, for each page, the questions it asked and which approved line answered each one; never an answer, and nothing in
+the business's own words. The next business starts from that:
+- its own approved answers are poured in by code, in whatever order the page asks today;
+- the model is asked only about what the mold can't answer, on that page only, and then the mold goes on;
+- what changed goes back into the mold; a question only some businesses are asked stays; a part no filing has met for
+  eight runs is dropped;
+- a page nobody has filed (`sight`) starts from the boxes asked in an approved line's own words, or in words that confirmed
+  filings anywhere proved mean one (`filer_lexicon()`), and only on a page that names nobody but the business. Nothing is
+  sent, and nothing agreed to, from first sight.
+Measured on made-up forms on one machine with a stand-in model (`test/gymkit.ts`; 24 forms, two businesses that share no
+answer, then one change by the agency), never on an agency's live site:
+
+| | Before | With molds |
+|---|---|---|
+| Second business, filed exactly | 20 of 24, one sent with the first one's answer | 24 of 24 |
+| Model steps, second business | 4.4 | 0 |
+| Model steps after the agency changes one question | 6.3 | 0.6 |
+| A form nobody has filed: model steps (60 forms) | 9.7 | 3.5, 60 of 60 exact |
+
 **The form is always the government's own.** A template here is never a document Placetta wrote. It is the agency's
 PDF, downloaded from the agency, plus a map of which answer goes on which of its lines (`src/forms/maps`), or the
 agency's portal where a form exists only online. What improves with each filing is the map and what is known about
@@ -249,3 +270,10 @@ notary or an in-person visit. Odelia names those at the start of a job and hands
   (`src/feedbackShipped.ts`) and the builder's step (docs/AUTONOMY.md). No dependency. Caught before any commit:
   `normalizeState` keeps named fields only, so what an owner sent would have vanished on the next load
   (`npm run test:invariants` holds it, and the feedback test saves and loads one).
+- 2026-12-23: molds (above): a second business files from the first one's mold with no model step, and a page nobody has
+  filed starts from its own words. Found on the way: the worker that is live hadn't been deployed since before December 7,
+  so none of the filing improvements since then were running (docs/LESSONS.md); the nightly run now checks.
+- 2026-12-23 (later): the gym's second room, the filings Placetta sells on the platforms agencies run
+  (`worker/filer/test/worlds.ts`): 15 of 36 exact at first, 90 of 90 unseen ones after, 89 again by a second business. Two
+  approved lines that say the same (the owner is also the contact; two dates in one month) are told apart by the question
+  each box asks (`mold.ts` `whichLine`), and where it can't be told the next business is asked, never guessed for.

@@ -2,7 +2,7 @@
 // stand-in model, which uses only what the page state shows it. Not a test itself.
 import type { Model, StepInput, ToolCall } from "../src/model.ts";
 import type { Store } from "../src/store.ts";
-import type { Filing, LogEntry } from "../src/types.ts";
+import type { Filing, LogEntry, Skill } from "../src/types.ts";
 
 export const b = (s: string) => ({ en: s, zh: s });
 export const V: Record<string, string> = {
@@ -43,8 +43,8 @@ export class One implements Store {
     return { ...this.f };
   }
   async login() { return null; }
-  async skill() { return null; }
-  async saveSkill() {}
+  async skill(): Promise<Skill | null> { return null; }
+  async saveSkill(_s: Skill) {}
   async skillFailed() { return { disabled: false }; }
   async selfFiled() { return 99; }
   async download() { return new TextEncoder().encode("%PDF-1.4 test"); }
@@ -55,18 +55,30 @@ export class One implements Store {
   async takeHeld() { return false; }
 }
 
-/** The stand-in: reads only the page state, does the next unfinished thing, then presses on. */
+/** The stand-in: reads only the page state, does the next unfinished thing, then presses on. vals: what this business
+ *  approved; also: other words a form may ask for one of them in, with the label it was approved under. */
 export class Eyes implements Model {
   calls = 0; tried = new Map<string, number>();
+  readonly vals: Record<string, string>; readonly also: Record<string, string>;
+  constructor(vals: Record<string, string> = V, also: Record<string, string> = {}) { this.vals = vals; this.also = also; }
   async next(i: StepInput): Promise<ToolCall> {
     this.calls++;
-    const s = i.state, low = (x: string) => x.toLowerCase().replace(/[:*]|\((required|optional)\)/g, "").trim();
+    const s = i.state, low0 = (x: string) => x.toLowerCase().replace(/[:*]|\((required|optional)\)/g, "").trim(), V = this.vals;
+    const low = (x: string) => { const y = low0(x), at = Object.keys(this.also).find((k) => y === k || y === `${k} yes` || y === `${k} no`); return at ? y.replace(at, this.also[at].toLowerCase()) : y; };
     const m = /Confirmation number: (\S+)/.exec(s.text);
     if (m) return { name: "done", input: { confirmation_number: m[1], summary: "Filed" } };
     const go = (sel: string, n = 2) => { const k = `${s.url} ${sel}`; const t = (this.tried.get(k) ?? 0) + 1; this.tried.set(k, t); return t <= n; };
     for (const c of s.controls) {
       const said = low(`${c.label}`);
       const q = low(c.group ?? "");
+      // one part of a date: its month, day or year, as the box takes it
+      const part = !!q && !/^(checkbox|radio)$/.test(c.type) && /^(month|day|year)$/.test(said) ? Object.entries(V).find(([l]) => q === low(l)) : undefined;
+      if (part) {
+        const [mm, dd, yy] = part[1].split("/"), opt = said === "month" ? (c.options ?? []).find((o) => o.toLowerCase() === new Date(2026, Number(mm) - 1, 1).toLocaleString("en-US", { month: "long" }).toLowerCase()) : undefined;
+        const v = opt ?? (said === "month" ? mm : said === "day" ? dd : yy), has = c.value.trim();
+        if ((has && (Number(has) === Number(said === "month" ? mm : said === "day" ? dd : yy) || has.toLowerCase() === v.toLowerCase())) || !go(c.selector)) continue;
+        return c.type === "select" ? { name: "select", input: { selector: c.selector, option: v } } : { name: "fill", input: { selector: c.selector, value: v } };
+      }
       const f = Object.entries(V).find(([l, v]) => said === low(l) || said === low(`${l}: ${v}`) || (!!q && q === low(l) && said === low(v)));
       if (!f) continue;
       const [, v] = f;
@@ -74,7 +86,7 @@ export class Eyes implements Model {
       if (low(c.shown ?? c.value) === low(v) || (c.type === "date" && c.value) || !go(c.selector)) continue;
       return c.type === "select" ? { name: "select", input: { selector: c.selector, option: v } } : { name: "fill", input: { selector: c.selector, value: v } };
     }
-    const next = [...s.buttons.map((x) => ({ ...x })), ...s.links].find((x) => /submit|continue|start application/i.test(x.text) && go(x.selector, 3));
+    const next = [...s.buttons.map((x) => ({ ...x })), ...s.links].find((x) => /submit|continue|^next\b|start application/i.test(x.text) && go(x.selector, 3));
     if (next) return { name: "click", input: { selector: next.selector } };
     if (go("wait", 4)) return { name: "wait", input: { ms: 1500 } };
     return { name: "need_person", input: { question: "I can't find what to do on this page.", question_zh: "找不到下一步。" } };

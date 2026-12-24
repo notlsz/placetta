@@ -255,6 +255,7 @@ html[lang^="zh"] .cv-copy h2{letter-spacing:0;line-height:1.3}
 .btn:disabled{opacity:.6;cursor:progress}
 .cv-fine{margin:0;font-size:13px;color:var(--muted);text-align:center}
 .cv-err{margin:0;font-size:14px;color:#B3261E}
+.cv-fix{display:inline;padding:0;border:0;background:none;font:inherit;font-weight:500;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .sum .btn{margin-top:14px;width:100%}
 
 /* sticky call to action on phones */

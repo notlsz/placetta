@@ -2,7 +2,7 @@
 // scroll it to the line, walk a calendar that won't take typing, type key by key where a page only hears keys, and answer
 // the page's own "Are you sure?". Nothing here decides a value: each is given the approved one and picks exactly that, or
 // says it couldn't (test/hands.test.ts).
-import type { ElementHandle, Frame, JSHandle, Locator, Page } from "playwright-core";
+import type { ElementHandle, Frame, JSHandle, Locator, Page, Request } from "playwright-core";
 import { dateOf, type Ymd } from "./derive.ts";
 
 const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
@@ -38,9 +38,39 @@ export async function whereOn(page: Page, loc: Locator): Promise<{ x: number; y:
   return x >= 0 && x <= 1 && y >= 0 && y <= 1 ? { x, y } : null;
 }
 
-/** Until the page has finished answering what was just done: nothing on it changed for a moment, or time's up. A page that
- *  does nothing costs that moment, not a fixed wait. */
+/** The page's own requests to its server that are still on their way, since the last thing she did on it. */
+const flights = new WeakMap<Page, { since: number; open: Map<Request, number>; endless: Set<string> }>();
+const siteOf = (url: string) => { try { return new URL(url).hostname.split(".").slice(-2).join("."); } catch { return ""; } };
+/** She is about to answer or press something: what the page asks its server from now on is about that. */
+export function acting(page: Page): void {
+  const f = flights.get(page);
+  if (f) { f.since = Date.now(); return; }
+  const mine = { since: Date.now(), open: new Map<Request, number>(), endless: new Set<string>() };
+  flights.set(page, mine);
+  // scripts' requests, and a page or a frame going somewhere; never pictures, styles or a counter's beacon
+  page.on("request", (r) => { if (/^(xhr|fetch|document)$/.test(r.resourceType()) && siteOf(r.url()) === siteOf(page.url())) mine.open.set(r, Date.now()); });
+  const gone = (r: Request) => void mine.open.delete(r);
+  page.on("requestfinished", gone); page.on("requestfailed", gone);
+}
+const pathOf = (r: Request) => r.url().replace(/[?#].*$/, "");
+/** Until the agency's server has answered what the page asked it because of the last thing done, as a person waits for
+ *  the spinner. State portals draw the whole form again after a choice, and what is typed in the meantime is lost (the
+ *  gym's portals, 2026-12-23). A page that asks nothing costs nothing; one kind of request that outlives the wait is one
+ *  the page keeps open on purpose, and isn't waited for again. */
+export async function settled(page: Page, most = 10_000): Promise<void> {
+  const f = flights.get(page); if (!f) return;
+  // a round trip to the page, after its own timers have had a turn: a request it set off has been reported by then
+  await page.evaluate(() => new Promise<void>((r) => setTimeout(() => setTimeout(r, 0), 0))).catch(() => undefined);
+  const waits = () => [...f.open].filter(([r, at]) => at >= f.since - 5 && !f.endless.has(pathOf(r)));
+  const until = Date.now() + most; let any = false;
+  while (waits().length) { any = true; if (Date.now() > until) { for (const [r] of waits()) f.endless.add(pathOf(r)); return; } await sleep(25); }
+  if (any) await page.waitForLoadState("domcontentloaded", { timeout: 5000 }).catch(() => undefined);
+}
+
+/** Until the page has finished answering what was just done: its server has replied, and nothing on it changed for a
+ *  moment, or time's up. A page that does nothing costs that moment, not a fixed wait. */
 export async function quiet(at: Page | Frame, still = 90, most = 900): Promise<void> {
+  await settled("mainFrame" in at ? at : at.page());
   await at.evaluate(([s, m]) => new Promise<void>((done) => {
     let t = setTimeout(end, s); const cap = setTimeout(end, m);
     const o = new MutationObserver(() => { clearTimeout(t); t = setTimeout(end, s); });
@@ -92,6 +122,15 @@ export async function clearCover(loc: Locator): Promise<string | null> {
   return null;
 }
 
+/** Whether a person can see a line: one in a list shut to nothing has its own size and none of it shows (Ant Design keeps
+ *  two such copies of a list's first lines, for screen readers, and pressing one chooses nothing). */
+const inSight = (o: Locator) => o.evaluate((el) => {
+  for (let e: Element | null = el.parentElement ?? (el.getRootNode() as ShadowRoot).host ?? null; e; e = e.parentElement ?? (e.getRootNode() as ShadowRoot).host ?? null) {
+    const b = e.getBoundingClientRect(); if ((b.height < 2 || b.width < 2) && /hidden|clip|auto|scroll/.test(getComputedStyle(e).overflow)) return false;
+  }
+  return true;
+}).catch(() => false);
+
 /** The shown list's option whose words are exactly the value, pressed. False when none is (or nothing opened). */
 export async function pickOption(at: Page | Frame, value: string, waitMs = 4000): Promise<boolean> {
   const want = norm(value), opts = at.locator(OPTION), until = Date.now() + waitMs;
@@ -107,9 +146,71 @@ export async function pickOption(at: Page | Frame, value: string, waitMs = 4000)
   for (let i = 0; i < texts.length; i++) {
     if (norm(texts[i]) !== want) continue;
     const o = opts.nth(i);
-    if (await o.isVisible().catch(() => false)) { await clearCover(o); if (await o.click({ timeout: 5000 }).then(() => true, () => false)) return true; }
+    if (await o.isVisible().catch(() => false) && await inSight(o)) { await clearCover(o); if (await o.click({ timeout: 5000 }).then(() => true, () => false)) return true; }
   }
   return false;
+}
+
+/** What can be seen right now, kept by the browser and never written on the page. */
+export const seenNow = (at: Page | Frame) => at.evaluateHandle(() => {
+  const s = new WeakSet<Element>();
+  for (const e of Array.from(document.querySelectorAll("body *"))) if (e.getClientRects().length && getComputedStyle(e).visibility !== "hidden") s.add(e);
+  return s;
+}).catch(() => null);
+
+/** The one line that came into view since `before` and says exactly the value, pressed; the list is scrolled to its end
+ *  for it. Many portals draw their lists from bare elements that say nothing about being a list (Element UI and Ant
+ *  Design, all over Asia; the gym's portals, 2026-12-23), so what tells them apart is that the press opened them. "two"
+ *  when more than one line says it. */
+export async function pressNew(at: Page | Frame, before: JSHandle<WeakSet<Element>>, value: string, waitMs = 2500): Promise<"pressed" | "none" | "two"> {
+  const want = norm(value), until = Date.now() + waitMs;
+  for (let last = -1, still = 0; ;) {
+    const h = await at.evaluateHandle(([was, w]) => {
+      const say = (e: Element) => (e.textContent ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+      const shut = (e: Element) => { for (let p = e.parentElement; p; p = p.parentElement) { const b = p.getBoundingClientRect(); if ((b.height < 2 || b.width < 2) && /hidden|clip|auto|scroll/.test(getComputedStyle(p).overflow)) return true; } return false; };
+      const on = (e: Element) => e.getClientRects().length > 0 && e.getBoundingClientRect().height > 2 && getComputedStyle(e).visibility !== "hidden" && !shut(e);
+      const hit = Array.from(document.querySelectorAll("body *")).filter((e) => !was.has(e) && on(e) && say(e) === w && !/^(SCRIPT|STYLE|OPTION)$/.test(e.tagName));
+      // the innermost element of each line that says it
+      const lines = hit.filter((e) => !hit.some((x) => x !== e && e.contains(x)));
+      return lines.length === 1 ? lines[0] : lines.length > 1 ? "two" : null;
+    }, [before, want] as const).catch(() => null);
+    const el = h?.asElement() as ElementHandle<Element> | null | undefined;
+    if (el) return await el.click({ timeout: 4000 }).then(() => "pressed" as const, () => "none" as const);
+    if (h && await h.jsonValue().catch(() => null) === "two") return "two";
+    // not among the lines drawn so far: the list that opened is scrolled on, or still filling
+    const top = await at.evaluate((was) => {
+      const box = Array.from(document.querySelectorAll("body *")).find((e) => !was.has(e) && e.scrollHeight > e.clientHeight + 4 && e.clientHeight > 40 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+      if (!box) return -1; box.scrollTop += Math.max(20, box.clientHeight * 0.8); return box.scrollTop;
+    }, before).catch(() => -1);
+    if (top !== last) { last = top; still = 0; } else if (++still > 6 && Date.now() > until) return "none";
+    if (Date.now() > until + 15_000) return "none";
+    await sleep(top >= 0 && still === 0 ? 40 : 120);
+  }
+}
+
+/** Whether a list's box, or the small part of the page it is drawn in, says the choice now. */
+const holds = (loc: Locator, value: string) => loc.evaluate((el, w) => {
+  const said = (e: Element) => `${(e as HTMLInputElement).value ?? ""} ${e.textContent ?? ""} ${Array.from(e.querySelectorAll("input")).map((x) => x.value).join(" ")}`.replace(/\s+/g, " ").toLowerCase();
+  for (let e: Element | null = el, i = 0; e && i < 4 && !e.matches("form, body"); e = e.parentElement, i++) if (said(e).includes(w)) return true;
+  return false;
+}, norm(value), { timeout: 3000 }).catch(() => false);
+
+/** A box that takes no typing and opens a list of its own: pressed, its exact line pressed, and the box read back. */
+export async function chooseShown(loc: Locator, value: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const at = await docOf(loc), over = await clearCover(loc);
+  if (over) return { ok: false, error: over };
+  const before = await seenNow(at);
+  if (!before) return { ok: false, error: "That box didn't open. Look at the page again." };
+  // a box drawn see-through over its own picture is pressed where it stands
+  await loc.click({ timeout: 5000 }).catch(() => loc.click({ timeout: 3000, force: true }));
+  const got = await pressNew(at, before, value);
+  void before.dispose().catch(() => undefined);
+  if (got !== "pressed") {
+    await loc.page().keyboard.press("Escape").catch(() => undefined);
+    return { ok: false, error: got === "two" ? `More than one choice says "${value}". Call need_person with the choices it shows.` : `That list has no choice that is exactly "${value}". Call need_person with the choices it shows.` };
+  }
+  await sleep(120);
+  return await holds(loc, value) ? { ok: true } : { ok: false, error: "That box didn't keep the choice. Look at the page again." };
 }
 
 /** A dropdown drawn from plain elements: opened, then its exact option pressed; not there, its own search box is typed
@@ -119,8 +220,13 @@ export async function chooseDrawn(loc: Locator, value: string): Promise<{ ok: tr
   const none = { ok: false as const, error: `That dropdown has no choice that is exactly "${value}". Call need_person with the choices it shows.` };
   const over = await clearCover(loc);
   if (over) return { ok: false, error: over };
+  const before = await seenNow(at);
   await loc.click({ timeout: 10_000 });
-  let done = await pickOption(at, value);
+  // lines that say what they are, else whatever the press brought into view
+  let done = await pickOption(at, value, 1500);
+  if (!done && before) done = (await pressNew(at, before, value)) === "pressed";
+  if (!done) done = await pickOption(at, value);
+  void before?.dispose().catch(() => undefined);
   if (!done) {
     const search = at.locator('[role="listbox"], [role="dialog"], [role="presentation"], [aria-expanded="true"]').first();
     // the box that took the focus, or a search box beside the open list
@@ -141,10 +247,12 @@ export async function chooseDrawn(loc: Locator, value: string): Promise<{ ok: tr
     }
   }
   if (!done) { await loc.page().keyboard.press("Escape").catch(() => undefined); return none; }
-  // read it back: the control says the choice, or (where its words are its label) its list closed on it
-  const says = norm(await loc.textContent({ timeout: 2000 }).catch(() => ""));
+  // read it back: the control, or the small part of the page drawn around it, says the choice; or (where its words are its
+  // label) its list closed on it
+  await sleep(60);
+  const says = await holds(loc, value);
   const open = await loc.getAttribute("aria-expanded", { timeout: 1000 }).catch(() => null);
-  return says.includes(norm(value)) || open === "false" ? { ok: true } : { ok: false, error: "That dropdown didn't keep the choice. Look at the page again." };
+  return says || open === "false" ? { ok: true } : { ok: false, error: "That dropdown didn't keep the choice. Look at the page again." };
 }
 
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];

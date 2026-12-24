@@ -141,6 +141,14 @@
   document.querySelectorAll("[data-track]").forEach(a => a.addEventListener("click", () => track("guides_cta", { where: a.dataset.track })));
   const SUPA = "https://esquxzcfsylffuijvzec.supabase.co", KEY = "sb_publishable_Ub54H3S-bU8WDuY7toMtzg_S1ieEO_p";
   const INDUSTRY = { "Milk tea": "fb", Coffee: "fb", Restaurant: "fb", "Bakery and desserts": "fb", Grocery: "fb", Retail: "retail" };
+  /* An address one slip from a real one (gmail.con): asked about once, the right one a tap away (as site/landing.js mailSlip). */
+  const mailSlip = v => {
+    const m = /^(\S+)@([^\s@]+)$/.exec(v.trim()); if (!m) return "";
+    const was = m[2].toLowerCase(), d = was.replace(/\.(con|cmo|ocm|comm|vom|xom|cim|coom)$/, ".com");
+    const near = { gmail: "gmial gmai gmal gnail gamil gmaill gmil ggmail gmali gmsil", hotmail: "hotmial hotmal hotmai hotmaill hotmil homail", yahoo: "yaho yahooo yhoo", outlook: "outlok outloo outlookk otlook", icloud: "iclod icoud iclould" };
+    const name = d.replace(/\.com$/, ""), fix = Object.keys(near).find(k => near[k].split(" ").includes(name)), to = fix ? fix + ".com" : d;
+    return to === was ? "" : m[1] + "@" + to;
+  };
   /* The team hears of a request the minute it's saved (supabase/functions/intent, 2026-12-23): until then a lead from
      any of the guides sat in the table with nobody told. It sends the saved row's id, and the server reads the row. A
      visitor with Global Privacy Control or Do Not Track on sends the id alone: no session, no page. */
@@ -153,7 +161,7 @@
   // a renewal date that has passed since the page was built comes off it
   document.querySelectorAll("[data-due]").forEach(x => { const t = new Date(), p = n => String(n).padStart(2, "0"); if (x.dataset.due < t.getFullYear() + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate())) x.remove(); });
   document.querySelectorAll("form[data-lead]").forEach(form => {
-    let started = false;
+    let started = false, seen = "";
     form.addEventListener("input", () => { if (!started) { started = true; track("lead_form_start"); } }, { once: false });
     form.addEventListener("submit", e => {
       e.preventDefault();
@@ -161,6 +169,13 @@
       const email = String(f.email || "").trim(), company = String(f.company || "").trim();
       const bad = !company ? (form.dataset.errCompany || (zh ? "请填写品牌或公司名称。" : "Add your brand or company name.")) : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? (form.dataset.errEmail || (zh ? "请填写有效的邮箱。" : "Enter a valid email address.")) : "";
       if (bad) { err.textContent = bad; err.hidden = false; return; }
+      const slip = seen === email ? "" : mailSlip(email);
+      if (slip) {
+        seen = email; err.textContent = zh ? "您要填的是 " : WORLD ? "" : "Did you mean ";
+        const b = document.createElement("button"); b.type = "button"; b.className = "cv-fix"; b.textContent = slip;
+        b.addEventListener("click", () => { form.elements.email.value = slip; err.hidden = true; form.requestSubmit(); });
+        err.append(b, zh ? " 吗？" : "?"); err.hidden = false; track("lead_email_slip"); return;
+      }
       err.hidden = true;
       const addr = String(f.address || "").trim(), city = String(f.city || "").trim();
       const market = (addr && city && !addr.toLowerCase().includes(city.toLowerCase()) ? addr + ", " + city : addr || city).slice(0, 200), p = new URLSearchParams(location.search), utm = {};
