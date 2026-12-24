@@ -15286,3 +15286,28 @@ Where a frame happened to end in that last bit, nothing took it. The test had sa
 Rule: what runs toward a place ends on it, not near it: the last bit is taken whole. A test that fails one time in ten is
 telling the truth about one visit in ten until someone has shown otherwise, and a chance is tried hundreds of times on a
 clock of our own, not once on the machine's.
+
+## 2026-12-24: the visa answer said "nothing to prepare" to people who had something to prepare
+What was wrong, hours after the page began to say whether a passport needs a visa: it sold Russia's e-visa to Chinese
+travelers, who have entered without one since December 2025, and Paraguay's to Americans, because those governments' lists of
+who may use the e-visa name them. It told 173 passports that Sri Lanka's visa is given at the border, when that government asks
+for the ETA before the trip. And "Nothing to prepare before you go" stood over places that ask every visitor for a form
+online first.
+Why: a list of who may apply was read as a list of who must. Where two readings of the record differed, the stricter was
+kept, with "on arrival" counted as stricter than "an authorization": for the traveler it is the looser of the two, the one
+that says to do nothing. And the question asked was "do I need a visa", when the traveler's is "what do I do before I fly".
+Rule: of two rules that disagree, the page keeps the one that leaves the traveler with something to do, or says it is being
+read; never the one that sends them to the airport empty-handed. A government's list is used for what it is a list of.
+An answer that says nothing is needed has to have looked at everything that could be, and says so where it hasn't.
+
+## 2026-12-24: what was sold as checked by Odelia was checked by nobody (caught before anyone paid)
+What was wrong: for 8,890 trips /visas sells "Odelia checks and prepares it", and its emails said she "is reading the
+government's own rule for your passport now". Nothing read anything: the order became a task for the team. And whatever was
+prepared lived in one open tab. The page said "it's in your inbox too" with the mail switched off, so a traveler who paid,
+sent the trip and closed the page had nothing. An order's twelve tries at the email were used up in the first hour, so
+turning the mail on later would have sent nothing either.
+Why: each step was tested up to the one after it, with the mail on in every test, and the last step, what the customer has in
+hand, was a sentence on a page and not a check.
+Rule: a paid order is followed to what the customer holds when it is over, with everything off that is off in production.
+What we say she is doing is a call in the code. A page says "in your inbox" only when the email went, and what was paid for
+is on the customer's own device before that.

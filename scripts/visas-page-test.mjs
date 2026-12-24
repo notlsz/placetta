@@ -19,7 +19,7 @@
 
    Before it: npm run site:visas && npm run seo (and, on a fresh checkout, npm run beam && npm run site:check).
    Playwright: $PLAYWRIGHT, then the project's, then the filer's playwright-core (what CI installs). */
-import { prepareVisa } from "../src/visas/prepare.ts";
+import { prepareVisa, preparedText } from "../src/visas/prepare.ts";
 import VISA_JSON from "../site/data/visas.json" with { type: "json" };
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
@@ -57,14 +57,25 @@ let pass = 0, fail = 0; const ok = (c, m, more = "") => { if (c) pass++; else { 
   ok(["standard", "express"].every((k) => tierOf(k)[0] === pageT[k] && tierOf(k)[1] === pageD[k]), "the page's prices and days are the server's", JSON.stringify([pageT, pageD, tierOf("standard"), tierOf("express")]));
   // every passport to every place: the page's copy of the rule against the one the checkout reads (2026-12-24)
   const lib = join(mkdtempSync(join(tmpdir(), "need-")), "n.mjs");
-  await build({ stdin: { contents: 'export { answerFor, needOf, sells } from "./src/visas/need.ts";', resolveDir: ROOT, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: lib, logLevel: "error" });
-  const { answerFor, sells } = await import(lib), page = globalThis.__visaAnswer;
+  await build({ stdin: { contents: 'export { answerFor, govSays, needOf, sells } from "./src/visas/need.ts"; export { arrivalCard, ARRIVAL_CARDS } from "./src/visas/arrival.ts";', resolveDir: ROOT, loader: "ts" }, bundle: true, platform: "node", format: "esm", outfile: lib, logLevel: "error" });
+  const { answerFor, sells, govSays, arrivalCard, ARRIVAL_CARDS } = await import(lib), page = globalThis.__visaAnswer;
   const places = [...d.places, ...d.more.map((m) => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: 1 } : {}) }))];
   const plain = (a) => JSON.stringify([a.st, a.r?.id ?? null, a.r0?.id ?? null, a.also?.id ?? null, a.days ?? null, a.needs ?? null, !!a.move, !!a.none]);
   let pairs = 0; const off = [], count = {};
   for (const p of places) for (const who of ["", ...d.passports.map((x) => x[0])]) { pairs++; const a = page(p, who, d.need), b = answerFor(p, who, d.need); if (plain(a) !== plain(b)) off.push(`${who} to ${p.code}: ${plain(a)} / ${plain(b)}`); if (who && who !== p.code) { const k = sells(b) && !p.advise ? "sold" : b.st ?? "shown"; count[k] = (count[k] ?? 0) + 1; } }
   ok(!off.length && pairs > 54000, `every passport to every place (${pairs}): the page's answer is the checkout's`, off.slice(0, 4).join("; "));
   console.log("     " + JSON.stringify(count));
+  // the form every visitor fills in before landing, and what a government's own page settles: the same two rules on both
+  // sides, said only where they hold (Sri Lanka's ETA sentence isn't shown to a passport the record says needs a visa)
+  const offC = [], offG = []; let cards = 0, govs = 0;
+  for (const p of places) for (const [who] of d.passports) {
+    const c = globalThis.__visaCard(d, p.code, who), c2 = arrivalCard(p.code, who), g = globalThis.__visaGov(d.need, who, p.code), g2 = govSays(d.need, who, p.code), st = answerFor(p, who, d.need).st;
+    if (c) cards++; if (g && st !== "own") govs++;   // a route of its own that names the passport is quoted instead
+    if ((c && c[0]) !== (c2 ? c2.say.en : null) || (c && c[2]) !== (c2 ? c2.url : null)) offC.push(`${who} to ${p.code}`);
+    if ((g && g[0]) !== (g2 ? g2.say.en : null) || (g && !["eta", "free", "need", "own"].includes(st) && st !== null)) offG.push(`${who} to ${p.code} (${st})`);
+  }
+  ok(!offC.length && cards > 2400 && Object.values(ARRIVAL_CARDS).every((c) => c.url.startsWith("https://") && c.read.startsWith("https://")), `the arrival form is named to the same ${cards} trips by the page and by Odelia, each with the government's own address`, offC.slice(0, 4).join("; "));
+  ok(!offG.length && govs > 170, `a government's own words stand beside ${govs} answers, and only beside the answer they give`, offG.slice(0, 4).join("; "));
 }
 const open = async (w, h, lang = "en", opt = {}) => {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, locale: opt.locale || "en-US", reducedMotion: opt.calm ? "reduce" : "no-preference", hasTouch: !!opt.touch });
@@ -79,7 +90,9 @@ const open = async (w, h, lang = "en", opt = {}) => {
   // what a country's government says, for a place with no checked route (world_says): Haiti has a sentence, the rest don't
   p.says = [];
   await p.route("**/rest/v1/rpc/world_says", (r) => { const cc = JSON.parse(r.request().postData() || "{}").p_cc; p.says.push(cc);
-    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(cc !== "HT" ? [] : [
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(cc === "KW" || cc === "SR" ? [
+      { cc, topic: "visit", kind: "fee", say_en: "A visit visa costs KWD 3.", say_zh: "访问签证费用为 3 科威特第纳尔。", quote: "Visit visa | KWD 3", url: "https://www.moi.gov.kw/fees", agency_en: "MOI", agency_zh: "MOI", read_at: "2026-12-23" },
+      { cc, topic: "visit", kind: "time", say_en: "It is issued within 3 working days.", say_zh: "3 个工作日内签发。", quote: "3 working days", url: "https://www.moi.gov.kw/fees", agency_en: "MOI", agency_zh: "MOI", read_at: "2026-12-23" }] : cc !== "HT" ? [] : [
       { cc, topic: "work", say_en: "Working more than 90 days needs a work permit.", say_zh: "工作超过 90 天须办理工作许可。", quote: "x", url: "https://cfihaiti.com/x", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" },
       { cc, topic: "visit", say_en: "Tourists can stay up to 90 days.", say_zh: "游客最长可停留 90 天。", quote: "Tourists can stay in Haiti for up to 90 days <b>.", url: "https://cfihaiti.com/visa-permits", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" }]) }); });
   p.visa = [];
@@ -231,9 +244,45 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
   ok(o.ngo === 1 && o.org === "Red Cross" && o.to === "KH", "and the next press pays, with the organization named on the order", JSON.stringify(o));
   await p.context().close();
 }
+{ // 1b3. a trip Odelia checks first: she reads that government's pages from the moment it is paid, and what she finds shows on
+  // the thank-you page by itself; the application is made with it, kept on the device and saved as a file. No email in it
+  const p = await open(390, 844, "en", { touch: true }), at = { read: false, team: false, sent: 0, asked: 0 };
+  const checked = { at: "2026-12-24T19:00:00Z", page: "https://www.gov.br/mre/en/visas", facts: [
+    { kind: "rule", say_en: "United States passport holders need a visitor visa for Brazil.", say_zh: "持美国护照者前往巴西须办理访客签证。", quote: "Nationals of the United States <b>need</b> a visa.", url: "https://www.gov.br/mre/en/visas", agency_en: "Foreign ministry", agency_zh: "外交部" },
+    { kind: "fee", say_en: "The visa costs US$80.90.", say_zh: "签证费用为 80.90 美元。", quote: "Fee: US$ 80.90", url: "https://www.gov.br/mre/en/fees", agency_en: "Foreign ministry", agency_zh: "外交部" }] };
+  await p.route("**/functions/v1/visa", (r) => { const x = JSON.parse(r.request().postData() || "{}"), j = (o) => r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(o) });
+    if (x.action === "receipt") { at.asked++; return j({ ok: true, order: { ref: "PV-7KQM-R2XN", route: "check", to: "BR", from: "US", tier: "standard", cents: 4900, due: "2026-12-28", status: "paid", checked: at.read ? checked : null, checking: !at.read && !at.team } }); }
+    if (x.action !== "details") return j({ ok: true });
+    at.sent++; const d = x.details, pr = prepareVisa({ route: { name: ["Visa for Brazil", "巴西签证"], url: at.read ? checked.page : "", agency: ["", ""] }, passport: ["United States", "美国"], email: "ada@example.com", trip: { ...d, name: `${d.given} ${d.surname}` }, checked: at.read ? checked : null });
+    return j({ ok: true, prepared: pr, mailed: false, text: preparedText(pr, 0, "Brazil", "PV-7KQM-R2XN") }); });
+  const go = () => p.goto(BASE + "/visas-thanks.html?session_id=cs_test_checkedtrip0001", { waitUntil: "networkidle" }); await go(); await p.waitForTimeout(700);
+  const see = () => p.evaluate(() => { const r = [...document.querySelectorAll("[data-visa-thanks]")].find((x) => x.offsetParent), c = r.querySelector("[data-check]"), q = r.querySelector("[data-prep]"), g = r.querySelector("[data-prep-go]"), on = (e) => !!e && e.checkVisibility();
+    return { h: on(c) && c.querySelector("h2").innerText, says: [...c.querySelectorAll("li")].map((e) => [e.querySelector("p").innerText, e.querySelector("a").href, e.querySelectorAll("b").length]), bar: on(c.querySelector("[data-check-bar]")), text: on(c) && c.innerText.replace(/\s+/g, " "), form: on(r.querySelector("[data-trip-form]")), prep: on(q) && q.querySelector("h2").innerText, lines: q.querySelectorAll(".vt-ans > div").length, go: on(g) && g.href, save: on(q.querySelector("[data-prep-save]")), all: r.innerText.replace(/\s+/g, " "), over: document.documentElement.scrollWidth - innerWidth }; });
+  const a = await see(); ok(a.h === "Odelia is reading Brazil's government pages" && a.bar && a.form && !a.says.length && a.over <= 0 && /You're going to Brazil\./.test(a.all), "a trip she checks first: the page says she is reading that government's pages, with the trip form under it", JSON.stringify(a).slice(0, 300));
+  const f = p.locator("[data-trip-form]:visible");
+  await f.locator("input[name=surname]").fill("LOVELACE"); await f.locator("input[name=given]").fill("ADA"); await f.locator(".vt-seg label").first().click(); await f.locator("input[name=born]").fill("1990-05-04"); await f.locator("input[name=phone]").fill("+1 415 555 0100"); await f.locator("input[name=arrive]").fill("2027-02-10"); await f.locator("input[name=leave]").fill("2027-02-20"); await f.locator("input[name=stay]").fill("Copacabana Palace");
+  await f.locator("button[type=submit]").click(); await p.waitForTimeout(700);
+  const b1 = await see(); ok(b1.prep === "Your answers are ready" && b1.lines === 18 && !b1.go && b1.save && at.sent === 1, "the trip sent before she has finished: every line answered, and no button to a page that isn't known yet", JSON.stringify([b1.prep, b1.lines, b1.go, b1.save, at.sent]));
+  at.read = true; await p.waitForTimeout(11000);
+  const c1 = await see(); ok(c1.h === "What Brazil's government says" && !c1.bar && c1.says.length === 2 && c1.says.every(([, u, n]) => /^https:\/\/www\.gov\.br\//.test(u) && !n) && /December 24/.test(c1.text), "what she found shows by itself: each sentence, the government's own words and its page", JSON.stringify(c1.says));
+  ok(c1.go === checked.page && at.sent === 2 && !/inbox|emails it/i.test(c1.all), "and the application is made again with her page in it, promising no email", JSON.stringify([c1.go, at.sent]));
+  const [dl] = await Promise.all([p.waitForEvent("download"), p.locator("[data-prep-save]:visible").click()]), kept = readFileSync(await dl.path(), "utf8");
+  ok(dl.suggestedFilename() === "placetta-visa-PV-7KQM-R2XN.txt" && /What the government's own pages say:\n- United States passport holders need a visitor visa/.test(kept) && /Surname, as in the passport: LOVELACE/.test(kept), "it is saved as a file the traveler keeps, rule and answers in it", dl.suggestedFilename());
+  await go(); await p.waitForTimeout(900);
+  const e1 = await see(); ok(!e1.form && e1.lines === 18 && e1.go === checked.page && e1.says.length === 2 && at.sent === 2, "opened again on the same device, the application is still there and nothing is asked twice", JSON.stringify([e1.form, e1.lines, e1.go, at.sent]));
+  // she couldn't confirm it: a person reads it, by the day the order names
+  at.read = false; at.team = true; await p.evaluate(() => localStorage.clear()); await go(); await p.waitForTimeout(700); const n = at.asked;
+  const t1 = await see(); ok(t1.h === "Our team is reading this one" && /by Monday, December 28\./.test(t1.text) && !t1.bar && t1.form, "where she couldn't confirm it the page says a person reads it, and by when", t1.text);
+  await p.waitForTimeout(10500); ok(at.asked === n, "and stops asking", String(at.asked - n));
+  ok(p.errs.length === 0, "no script error on any of it", p.errs.join(" | "));
+  await p.context().close();
+}
 { // 1c. every country: a checked route, check and prepare, the law's stop, or an embargo
   const p = await open(1280, 800, "en", { q: "?to=kw&from=cn" });
   ok((await txt(p, ".vz-name")) === "You need a visa for Kuwait" && await p.locator(p.art + " [data-out] form[data-visa-buy]").isVisible(), "a country with no checked route yet can still be ordered: Kuwait");
+  // what that government says about its visa, beside an answer that rests on the record: a row each, with its page, and the record still named
+  await p.waitForTimeout(400); const kw = await p.evaluate((a) => [...document.querySelectorAll(a + " .vz-facts > div")].map((e) => [e.querySelector("dt").innerText, e.querySelector("dd").innerText.replace(/\s+/g, " "), (e.querySelector("a") || {}).href]), p.art);
+  ok(JSON.stringify(kw) === JSON.stringify([["Government fee", "A visit visa costs KWD 3. moi.gov.kw", "https://www.moi.gov.kw/fees"], ["How long", "It is issued within 3 working days. moi.gov.kw", "https://www.moi.gov.kw/fees"]]) && /public record of entry rules says so/.test(await txt(p, ".vz-proof")), "a visa needed and no route here: that government's own fee and time stand beside it, each with its page", JSON.stringify(kw));
   // each kind of answer, drawn as itself: the words a traveler reads, and a price only where there is something to prepare
   const T = async (from, to) => { await p.selectOption(p.art + " [data-from]", from); await p.selectOption(p.art + " [data-to]", to); await p.waitForTimeout(260);
     return p.evaluate((a) => { const o = document.querySelector(a + " [data-out]"); return { t: o.querySelector(".vz-name").innerText, all: o.innerText.replace(/\s+/g, " "), pay: (o.querySelector(".vz-pay") || {}).textContent || "", form: !!o.querySelector("form[data-visa-form]"), bar: document.querySelector(a + " .vz-bar").classList.contains("vz-bar-buy"), left: /[{}]/.test(o.innerText) }; }, p.art); };
@@ -247,14 +296,24 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     ["US", "KZ", "You don't need a visa", /QazETA.*Voluntary until June 30, 2027.*Nothing to pay/, ""],
     ["US", "TR", "You don't need a visa", /enter Türkiye without one for a short visit/, ""],
     ["PK", "TR", "You need a visa for Türkiye", /Have Odelia check and prepare it/, "Pay $49"],
-    ["US", "NP", "You get this visa on arrival", /at the border.*Nothing to prepare before you go/, ""],
+    ["US", "NP", "You get this visa on arrival", /at the border.*No visa to prepare before you go/, ""],
+    // the free form asked of every visitor, with the government's own address, and not of the one passport it leaves out
+    ["US", "TH", "You don't need a visa", /Before landing Everyone fills in Thailand's arrival card.*tdac\.immigration\.go\.th.*Nothing to pay/, ""],
+    ["SG", "MY", "You don't need a visa", /^(?!.*MDAC).*Nothing to pay/, ""],
+    // what a government's own page settles, where the two readings of the record don't
+    ["US", "LK", "You need a travel authorization, not a visa", /\(ETA\) before they travel.*Immigration and Emigration asks for the ETA before you travel/, ""],
+    ["US", "BR", "You need a visa for Brazil", /Brazil's foreign ministry: since April 10, 2025/, "Pay $49"],
+    ["CN", "PH", "You don't need a visa", /Up to 14 days.*etravel\.gov\.ph.*The Philippines' foreign ministry: since January 16, 2026/, ""],
+    ["DE", "NA", "You get this visa on arrival", /Apply up to 90 days of Visa on Arrival.*eservices\.mhaiss\.gov\.na/, ""],
+    // on Russia's e-visa list, and let in without a visa by today's record: read first, never sold
+    ["CN", "RU", "Odelia reads this one first", /That's free/, ""],
     ["GB", "US", "You need a travel authorization, not a visa", /\(ESTA\) before they travel.*stop there/, ""],
     ["US", "GB", "UK electronic travel authorisation (ETA)", /83 countries and territories.*stop there/, ""],
     ["US", "GG", "You need a travel authorization, not a visa", /\(UK ETA\)/, ""],
     ["US", "MV", "You get this visa on arrival", /for the Maldives at the border/, ""],
     ["CN", "HK", "You need a travel permit, not a visa", /Exit-Entry Permit for Travelling to and from Hong Kong and Macau/, ""],
     ["IL", "DZ", "Entry on this passport is barred or suspended", /barred or suspended for Israel passport holders/, ""],
-    ["US", "SR", "Odelia reads this one first", /changed lately, or isn't on record.*That's free/, ""],
+    ["US", "SR", "Odelia reads this one first", /changed lately, or isn't on record.*That's free.*Government fee A visit visa costs/, ""],
     ["US", "BM", "Odelia reads this one first", /That's free/, ""],
   ]) { const g = await T(from, to); ok(g.t === name && want.test(g.all) && g.pay === pay && g.bar === !!pay && !g.left, `${from} to ${to}: ${name}${pay ? ", " + pay : ", nothing sold"}`, JSON.stringify(g).slice(0, 420)); }
   ok(p.visa.filter((x) => x.action === "checkout" || x.action === "express").every((x) => !["US>FR", "DE>FR", "US>KZ", "US>TR", "US>NP", "US>GB", "GB>US", "CN>HK", "IL>DZ", "US>SR"].includes(x.from + ">" + x.to)), "no order is ever made ready for a trip with nothing to prepare", JSON.stringify(p.visa.slice(-4)));

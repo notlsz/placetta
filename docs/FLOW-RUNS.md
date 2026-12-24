@@ -398,8 +398,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the place. The app's "Get a visa" sheet says the answer before it lists a route. New walks: `test:tea` (51),
   `test:orphans`, and the nightly issue "Visa rules that moved" (quality.yml). The five presses on "Pay $67" on Dec 21
   (Cambodia, the nonprofit rate) were the organization's name left empty: the page said so under the button, in a line that
-  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). Left open: Brazil's e-visa for US, Canadian
-  and Australian passports is "read first" until its page is in the library; arrival cards aren't mentioned anywhere.
+  read like a label. The field itself asks now, on the screen and in focus (`test:visas`). A second pass
+  the same day: what a government's own page settles (Sri Lanka's ETA, Brazil for Americans, Canadians and Australians, the
+  Philippines for Chinese and Indians), e-visas no longer sold to a passport let in without one (China to Russia), and the free
+  form twelve governments ask of every visitor before landing, on the page, in Odelia's answers and as the last step of what
+  she prepares (docs/VISAS.md, "Before landing"). Left open: those pages aren't in the read log yet, so the nightly re-read
+  doesn't watch them. A third: a trip sold as "Odelia checks and prepares it" (8,890 of them) is read by her, on that
+  government's own pages and for that passport, from the moment it is paid, and shows on the thank-you page by itself; the
+  prepared application stays on the traveler's device and saves as a file, so nothing about it needs the email
+  (docs/VISAS.md, "A trip Odelia checks, read by herself").
 - 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
   same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,

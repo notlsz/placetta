@@ -6,6 +6,9 @@
 //   POST {..., wait: true}      answer when it is done, not when it has started
 //   POST {..., wait: true, dry: true}   keep nothing, and hand back what each model said; tune: {extract, review} adds
 //                               words to either reading's instructions, {fast: true} has the small model do the first
+//   POST {check: {session, to, from}}   a trip someone paid Odelia to check (visa_check_start, migration 20261224060000):
+//                               that country's visit rules read for that one passport, and what holds up put on the order.
+//                               With wait: true and no session it keeps nothing and answers with what it found
 // WORLD_DAILY_USD (default 10) is the most it spends on models in a day; past it, nothing runs until midnight UTC. A first
 // look at every country (1,688 of them) costs at most about $110 in all, so about eleven days at that; after it, only pages that
 // changed and topics 60 days old ask a model.
@@ -15,7 +18,8 @@ import { costOf, type Usage } from "../_shared/ai_cost.ts";
 import { ANTHROPIC_MODELS, callModel } from "../_shared/llm.ts";
 import { Reader } from "../_shared/web/open.ts";
 import { serverNet } from "../browse/net.ts";
-import { AGAIN, ASK, isTopic, research, type Fact, type IO, type Report, type Topic } from "./logic.ts";
+import { AGAIN, ASK, isTopic, research, visitLens, type Fact, type IO, type Report, type Topic } from "./logic.ts";
+import { MOST_FACTS, pageOf } from "../../../src/visas/checked.ts";
 import HOSTS from "./hosts.json" with { type: "json" };
 import STARTS from "./starts.json" with { type: "json" };
 
@@ -104,12 +108,38 @@ async function run(cc: string, topic: Topic, id: number, ask: boolean, dry = fal
   return rep;
 }
 
+const nameOf = (cc: string) => { try { return NAMES.of(cc === "MAC" ? "MO" : cc) ?? cc; } catch { return cc; } };
+/** A paid trip, read for its passport (src/visas/checked.ts). The daily cap is the schedule's own; a paid order isn't held
+ *  back by it, and the database starts one at most three times. */
+async function checkTrip(to: string, from: string, session: string | null, tune: Tune = {}) {
+  const s = starts[to] ?? {}, it = io(tune); let kept: Fact[] = [], rep: Report | null = null;
+  // what is already held about visiting this country is read for this passport too: its pages are where to begin
+  const { data: near } = await admin.from("world_facts").select("url").eq("cc", to).eq("topic", "visit").is("gone_at", null).limit(12);
+  it.held = () => Promise.resolve([]);
+  it.save = ({ facts }) => { kept = facts.slice(0, MOST_FACTS); return Promise.resolve(kept.length); };
+  try { rep = await research(it, { cc: to, country: nameOf(to), topic: "visit", known: knownOf(to), ask: true, lens: visitLens(nameOf(to), nameOf(from)),
+    starts: [...new Set([...(near ?? []).map((x) => String(x.url)), ...(s.visit ?? []), ...(s.visa ?? [])])].slice(0, 8) }); }
+  catch (e) { console.error("research: check", to, from, String(e).slice(0, 300)); }
+  const checked = { at: new Date().toISOString(), page: pageOf(kept), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh })),
+    ...(rep ? { usd: Math.round(rep.usd * 1000) / 1000, read: rep.read, note: rep.note ?? "" } : { note: "it broke" }) };
+  if (session) { const { error } = await admin.rpc("visa_order_checked", { p_session: session, p_checked: checked }); if (error) console.error("research: visa_order_checked", error.message); }
+  return checked;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   const { data: ok } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (ok !== true) return json(401, { error: "Bad key." });
   if (env("WORLD_RESEARCH") === "off") return json(200, { idle: "off" });
-  const body = await req.json().catch(() => ({})) as { cc?: unknown; topic?: unknown; wait?: unknown; dry?: unknown; last?: unknown; tune?: Record<string, unknown> };
+  const body = await req.json().catch(() => ({})) as { cc?: unknown; topic?: unknown; wait?: unknown; dry?: unknown; last?: unknown; tune?: Record<string, unknown>; check?: { session?: unknown; to?: unknown; from?: unknown } };
+  if (body.check) {
+    const { to, from, session } = body.check, sid = typeof session === "string" && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(session) ? session : null;
+    if (![to, from].every((x) => /^[A-Z]{2,3}$/.test(String(x ?? "")))) return json(400, { error: "Name the trip: to and from." });
+    const going = checkTrip(String(to), String(from), sid);
+    if (body.wait === true) return json(200, await going);
+    (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(going);
+    return json(202, { started: "check" });
+  }
   const cc = /^[A-Z]{2,3}$/.test(String(body.cc ?? "")) ? String(body.cc) : null, topic = isTopic(body.topic) ? body.topic : null;
   const { data, error } = await admin.rpc("world_next", { p_cap: cap(), p_cc: cc, p_topic: topic });
   if (error) { console.error("world_next", error.message); return json(500, { error: "Couldn't take the next one." }); }

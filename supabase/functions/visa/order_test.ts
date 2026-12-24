@@ -203,12 +203,31 @@ Deno.test("prepared with no account: every portal route's form answered line for
     assert(!pass.value && pass.yours, `${r.id}: the passport number is the traveler's`);
     assert(pr.attach.some((a) => /invitation/.test(a[0])), `${r.id}: a business trip lists the invitation letter`);
   }
+  // the visa isn't the last thing asked: India's e-Arrival card is the last step, with the government's own address, in
+  // the email too; a country with no such form keeps its own last step
+  const inR = portals.find((x) => x.p.code === "IN")!, last = preparedFor({ route: inR.r.id, to: "IN", from: "US" }, t, data, "mei@example.com")!;
+  assert(/^Before landing: .*e-Arrival card/.test(last.steps.at(-1)![0]) && /^落地前：/.test(last.steps.at(-1)![1]) && /^https:\/\/indianvisaonline\.gov\.in\//.test(last.steps.at(-1)![2] ?? ""), "India: the arrival card is the last step");
+  assert(/6\. Before landing: .*https:\/\/indianvisaonline\.gov\.in\/earrival\//.test(preparedText(last, 0, "India", "PV-AAAA-BBBB")), "and the email says it, with the address");
+  const keR = portals.find((x) => x.p.code === "KE")!;
+  assert(preparedFor({ route: keR.r.id, to: "KE", from: "US" }, t, data, "mei@example.com")!.steps.every((s) => !/Before landing/.test(s[0])), "Kenya: nothing said about a form it doesn't ask for");
   // a route with no online form still says where to apply and answers what it can
   const consular = data.places.flatMap((p) => p.routes.filter((r) => r.sell && !r.portal && !r.only).map((r) => ({ p, r })))[0];
   const pc = preparedFor({ route: consular.r.id, to: consular.p.code, from: "CN" }, t, data, null)!;
   assert(!pc.where.online && pc.where.url === consular.r.url && pc.lines.find((l) => l.id === "vp_email")!.yours, "no email given: that line is the traveler's, never guessed");
-  // a check order and an unknown route: the team prepares those
-  assertEquals(preparedFor({ route: "check", to: "AF", from: "CN" }, t, data, null), null);
+  // a trip Odelia checks first: the traveler's own lines at once, and what that government says as soon as she has read it.
+  // It is never called ready by itself, and until there is a page no step sends anyone to a page that isn't there
+  const kw = preparedFor({ route: "check", to: "KW", from: "CN" }, t, data, "mei@example.com")!;
+  assert(kw.where.url === "" && !kw.rule && !kw.ready && !kw.where.online && kw.lines.length === VISA_LINES.length && kw.steps.every((s) => !/page, above/.test(s[0])), "before she has read it: the lines, no page, no rule");
+  const read = { at: "2026-12-24T19:00:00Z", page: "https://www.moi.gov.kw/visas", facts: [{ kind: "rule", say_en: "Chinese citizens apply for a visit visa online.", say_zh: "中国公民须在线申请访问签证。", quote: "Visit visas are applied for online.", url: "https://www.moi.gov.kw/visas", agency_en: "Ministry of Interior", agency_zh: "内政部" },
+    { kind: "fee", say_en: "It is free.", say_zh: "免费。", quote: "Free", url: "http://not-https.example/x", agency_en: "x", agency_zh: "x" }] };
+  const kr = preparedFor({ route: "check", to: "KW", from: "CN", checked: read }, t, data, "mei@example.com")!;
+  assert(kr.where.url === read.page && kr.rule?.length === 1 && !kr.ready && /page, above/.test(kr.steps[0][0]), "read: her page and the government's sentence, and only from an https page");
+  const said = preparedText(kr, 0, "Kuwait", "PV-AAAA-BBBB");
+  assert(/What the government's own pages say:\n- Chinese citizens apply for a visit visa online\. https:\/\/www\.moi\.gov\.kw\/visas/.test(said) && !/not-https/.test(said) && !/undefined|\n\n\n\n/.test(preparedText(kw, 1, "科威特", "PV-AAAA-BBBB")), "the email says it with the page, and one with nothing read yet has no hole in it");
+  // where a government's own page settles the trip (GOV_SAYS), that page is there from the start
+  assert(/gov\.br\//.test(preparedFor({ route: "check", to: "BR", from: "US" }, t, data, null)!.where.url), "Brazil for an American: the foreign ministry's page at once");
+  assertEquals(preparedFor({ route: "check", to: "ZZ", from: "CN" }, t, data, null), null);
+  // an unknown route: the team prepares it
   assertEquals(preparedFor({ route: "nope", to: consular.p.code, from: "CN" }, t, data, null), null);
   // the email: both languages, the form's address, never a passport number line with a value
   const text = preparedText(preparedFor({ route: portals[0].r.id, to: portals[0].p.code, from: "CN" }, t, data, "mei@example.com")!, 0, "Vietnam", "PV-AAAA-BBBB");

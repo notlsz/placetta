@@ -88,6 +88,8 @@ const SERVES: Record<string, string> = {
   // e-visas and visas on arrival for the nationalities the portal lists; anyone else applies at a mission
   "tr-evisa": "ea", "eg-evisa": "ea", "in-evisa": "ea", "mn-evisa": "ea", "la-evisa": "ea", "tt-evisa": "ea", "lr-voa": "ea", "kg-evisa": "ea", "kh-evisa": "ea",
   "sa-evisa": "a", "id-visitor-voa": "a",
+  // the visa a Brazilian consulate gives; the three nationalities that apply online have a visa of their own
+  "br-visit-visa": "v",
   // business visas only: a visitor's is another one
   "et-business": "", "pk-business-voa": "",
 };

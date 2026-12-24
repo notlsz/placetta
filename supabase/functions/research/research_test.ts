@@ -1,6 +1,7 @@
 // What the world researcher keeps, and what it throws away (logic.ts). No network: a small world of pages and a model
 // that answers what each test tells it to.
-import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, toldBy, unfit, verified, wholeOf } from "./logic.ts";
+import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, toldBy, unfit, verified, visitLens, wholeOf } from "./logic.ts";
+import { checkedOf, pageOf } from "../../../src/visas/checked.ts";
 import { type Net, Reader } from "../_shared/web/open.ts";
 
 const eq = (a: unknown, b: unknown, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}\n got ${JSON.stringify(a)}\nwant ${JSON.stringify(b)}`); };
@@ -163,6 +164,18 @@ Deno.test("between two askings a look only reads its pages again, and a sentence
   const none = world({}, [], {}), n = await research(none.it, calm); eq([n.outcome, n.asked, none.asked], ["thin", false, []], "nothing held, and asked lately: nothing to do");
   const moved = world({ "https://orc.gov.gh/": page("<p>The registry's fees have changed. See the new schedule of fees for company registration.</p>") }, one, { search: "" }), m = await research(moved.it, calm);
   eq([m.gone, moved.asked.length > 0], [1, true]);
+});
+
+Deno.test("a trip someone paid to have checked: both readings and the search are asked for that passport, and a page that said little is not enough", async () => {
+  const lens = visitLens("Ghana", "China"), told: string[] = [], VISA = "Holders of Chinese passports need a visa before travel to Ghana, applied for at a Ghana mission.";
+  const w = world({ "https://mfa.gov.gh/visa": page(`<p>${VISA}</p>`), "https://ghanaembassy.gov.gh/visa": page("<p>A single entry visa to Ghana costs USD 60 and the visa fee is paid at the mission.</p>") }, [], { search: "https://ghanaembassy.gov.gh/visa",
+    pick: (u) => ({ facts: u.includes("Chinese passports") ? [pick({ line: Number(/n="(\d+)"[^>]*>\n[^<]*Chinese passports/.exec(u)?.[1]), tells: "rule", quote: VISA, en: "Chinese passport holders need a visa before they travel to Ghana, from a Ghana mission.", zh: "持中国护照者赴加纳前须在加纳使领馆办理签证。" })]
+      : [pick({ line: Number(/n="(\d+)"[^>]*>\n[^<]*USD 60/.exec(u)?.[1]), tells: "fee", quote: "A single entry visa to Ghana costs USD 60 and the visa fee is paid at the mission.", en: "A single-entry visa to Ghana costs USD 60, paid at the mission.", zh: "加纳单次入境签证费用为 60 美元，在使领馆缴纳。" })] }), check: yes(1) });
+  const ask = w.it.ask, find = w.it.search; w.it.ask = (s, u, tool, role) => { told.push(s); return ask(s, u, tool, role); }; w.it.search = (p) => { told.push(p); return find(p); };
+  const r = await research(w.it, { cc: "GH", country: "Ghana", topic: "visit", starts: ["https://mfa.gov.gh/visa"], known: KNOWN, ask: true, lens });
+  ok(r.searched && r.kept === 2, `it went on to search after one sentence, and kept both (${r.kept})`); ok(told.length >= 5 && told.every((x) => x.includes("a passport of China coming to Ghana")), "every reader is told whose passport it is");
+  eq(pageOf(w.saved.at(-1)!.facts), "https://ghanaembassy.gov.gh/visa", "of two pages with a sentence each, the one that says what it costs");
+  ok(checkedOf({ at: "2026-12-24", page: "", facts: w.saved.at(-1)!.facts })?.facts.length === 2 && checkedOf({ facts: [] }) === null && checkedOf(null) === null && checkedOf({ facts: [{ say_en: "x", say_zh: "x", quote: "x", url: "javascript:alert(1)" }] }) === null, "what the order keeps is cleaned on its way out");
 });
 
 Deno.test("when the known pages say nothing it searches, and reads only what the government publishes", async () => {

@@ -584,8 +584,14 @@ Odelia's answers and on the app's "Get a visa" sheet:
    January 12, 2025 (MIT, src/visas/need.LICENSE.txt) and kept only where the index read again in December 2026 still says
    the same, or where a government's page in the library settles it. Checked against the three complete lists, the record
    agreed on every passport they name and the record has settled: 181 of 181.
+   Where the two readings disagree and a government's own page settles it, that page's words are given in the record's
+   place, with the page (`GOV_SAYS`): Sri Lanka's ETA is asked for before the trip and not at the border, Americans,
+   Canadians and Australians need a visa for Brazil, and Chinese and Indian travelers enter the Philippines without one for
+   14 days.
 4. **Neither**: "Odelia reads this one first", free. The rule moved between the two readings, or no record has a line for the
-   place (982 pairs, and the small territories).
+   place (975 pairs, and the small territories). So is a trip where a government's list of who may use its e-visa names a
+   passport that today's record lets in without one (Chinese travelers to Russia, Americans to Paraguay): a list of who may
+   apply isn't a list of who must.
 
 | Answer | What the page says | Sold |
 |---|---|---|
@@ -601,6 +607,24 @@ it answers: an e-visa for listed nationalities (Türkiye, Egypt, India, Laos, Mo
 e-visa or a visa on arrival, a K-ETA or ETA-IL only where it says an authorization, Indonesia's and Saudi Arabia's only for the
 nationalities on their lists, Ethiopia's and Pakistan's business visas never for a visitor.
 
+**Before landing** (src/visas/arrival.ts, 2026-12-24). Twelve governments ask their visitors to fill in a form online before they
+land, visa or none: Thailand's TDAC, the SG Arrival Card, Malaysia's MDAC (not asked of Singaporeans), All Indonesia, the
+Philippines' eTravel, Korea's e-Arrival card, China's arrival card (online or at the border), Taiwan's TWAC, India's e-Arrival
+card, Cambodia's e-Arrival, the Dominican Republic's E-Ticket and New Zealand's NZTD. The answer says so on /visas, in Odelia's
+words, on the app's sheet and on that country's page, with the government's own address, and it is the last step of an
+application Odelia prepares. Placetta never charges for one: several of these governments warn of sites that do. Where a
+country isn't on that list the page says that some countries ask for one, and doesn't guess which.
+
+**What that government says, beside the answer.** Where a visa is needed and no route here is this passport's, and where a rule
+moved, the page shows up to three of the sentences the world researcher keeps for that country (`world_says`, topic visit): its
+fee, how long it takes, what else to know, a row each with the page it stands on. The record is still named as what the answer
+rests on. The visit topic goes to the front of the researcher's line with 20261224060000_visa_check.sql: 209 of 211 countries had
+never been looked at for it.
+
+**What isn't in the read log yet.** The twelve forms' pages and the four `GOV_SAYS` sentences were read on 2026-12-24 in the
+search engine's copy, not by the reader that stamps a proof. So they carry no "seen at source" stamp or day, and the nightly
+re-read doesn't watch them. Next: open each with the reader (`npm run proof:read`) and move them into the library as routes.
+
 **Dates that matter.** Read on 2026-12-24: K-ETA's exemption for 22 countries runs to December 31, 2027 (k-eta.go.kr). China's
 visa-free entry runs to December 31, 2028 for 49 countries. The EU's ETIAS hasn't started and has no date. Kazakhstan's QazETA
 is free and voluntary until June 30, 2027, so it isn't sold (`HOLD`). Malaysia's visa-free entry for Indian passports ends on
@@ -613,5 +637,30 @@ government lists added today are proofs like any other, re-read with the rest.
 **Jersey and Guernsey** take the United Kingdom's visa, applied for on GOV.UK, so its rule on paid advice goes with them: they
 are shown and not sold.
 
-What would still raise it: the government's own list for the next twenty destinations (Brazil's e-visa for Americans is one that
-costs orders today: it is "read first"), and what each place asks of visa-free visitors before they land (arrival cards).
+What would still raise it: the government's own list for the next twenty destinations, Brazil's e-visa as a route of its own (it
+is sold as "checks and prepares it" until its page has a proof), and the arrival forms' pages in the read log.
+
+## A trip Odelia checks, read by herself (2026-12-24)
+
+"Odelia checks and prepares it", $49, is what a passport that needs a visa is offered where the library has no route for it:
+8,890 of the trips on /visas. Until today such an order was a task for the team and an email, and the email is off. Now:
+
+1. The moment it is paid, and at the latest three minutes later (`visa_check_start`, called by the thank-you page's own read
+   and by `visa_tick`), the world researcher reads that government's pages for that passport (`check` in
+   supabase/functions/research, `visitLens` in its logic.ts). The rules are the ones every country's facts are kept by: the
+   government's own site, the words on the page, the numbers in the sentence, and a second reading that agrees.
+2. What holds up goes on the order (`visa_orders.checked`, src/visas/checked.ts) and shows on the thank-you page by itself:
+   each sentence, the government's own words, the page. Nothing in it is about the traveler, and the page's read by its
+   session id never carries their details, only the order's.
+3. The trip can be sent before she has finished. Every line of the form is answered at once, and the application is made again
+   with her page and rule in it when she has.
+4. Three tries, six minutes apart. Where nothing holds up, the page says a person reads it and by which day, and the team's
+   task is as it was. The order is never called ready by itself: the team goes over it.
+
+**No email needed.** The prepared application stays on the traveler's device (localStorage, 200 days) and is saved as a file on
+a press, so closing the page no longer loses it, on every visa and not only these. The page says "in your inbox" only when the
+email went. With the mail off an order waits without using up its tries (`visa_order_wait`) and goes out within the hour once
+`RESEND_API_KEY` is set.
+
+To try the reading on any trip without an order: POST `{"check": {"to": "BR", "from": "US"}, "wait": true}` to the research
+function with the monitor key, from SQL. It keeps nothing and answers with what it found and what it cost.
