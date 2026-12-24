@@ -284,7 +284,12 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Trademark Law on gov.cn (`major:cn-trademark`, last seen 2026-12-16): the 2013 page answers not found; find the
   law's Article 18 on gov.cn, cnipa.gov.cn or the National People's Congress's law database and re-read it there
   (the market regulator's copy, gkml.samr.gov.cn/nsjg/tssps/202004/t20200420_314426.html, did not answer this
-  task's reader on 2026-12-23: not read). Maryland's Articles of Organization (`md-llc`) came off the same day: the
+  task's reader on 2026-12-23: not read). On the list since 2026-12-24: Mississippi's employer FAQ (`ms-mdes-ui`,
+  last seen 2026-12-13). It hasn't moved: the department's notice (mdes.ms.gov/important-update) says a cyberattack
+  took "our website at mdes.ms.gov and all online employment, unemployment, and tax services" offline, with no date
+  for their return; the site is three pages and the tax portal answers 521. The row still says "filed online". When
+  the site is back, re-read the FAQ at its address and take the row off the list; if the department publishes
+  another way for a new employer to register meanwhile, put that in the row with its sentence. Maryland's Articles of Organization (`md-llc`) came off the same day: the
   department's rebuilt site holds a new revision (Charter Legal I Rev. 05/2026, dat.maryland.gov/media/155), with
   other boxes than the August 2024 one the app filled; the new one is the copy the app fills now, mapped box by box
   and looked at filled, and its fee is quoted from it ("Standard Filing • Fee: $100 • Processing time: 6 to 8
@@ -409,6 +414,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
+  same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). 2 of 14 schedules late (the heartbeat 3.4 h, the sentinel 3 h); the watch's two checks were run
+  here. CI passed on aff17277. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk; its three
+  causes stay fixed (`test:abroad` 38 of 38 on CI's Chromium). The walk: every Step 1 suite, `test:registry`,
+  `test:accuracy` and `test:leads` passed; `test:qa:sample` on b15d20f1 did not: 12 findings, the Stores flow
+  stopped at both widths in both languages ("Timeout 12000ms exceeded") and four flows beside it timed out. Cause,
+  measured: "Step inside" drawn on the processor where there is no graphics card, the first look 8.8 s and twelve
+  more 3.8 to 4.6 s each with the page held. d6fc1d0 (the pay session, 06:53 UTC) gives such a machine no picture;
+  this run's own version of that was dropped. Brought over: a flow that stops now says how long the page went
+  without answering (scripts/qa-walk.mjs; a property; added to that lesson and its row). Walked on the fix: 0
+  findings over 17 flows and 1,678 screens. The re-read (2,610 sentences, 2,471 found today by curl): one sentence
+  had left its page. Virginia's Employment Commission renamed iFile/iReg: "The fastest and easiest way to register
+  is through ESS." The row says Employer Self Service now, with that sentence, read today. Mississippi's employer
+  FAQ answers 404: the department took its site and tax services offline after a cyberattack (Open work, moved
+  pages). Seven pages newly refused the reader (Berlin 2, Vienna, Brunei, Senegal, Uzbekistan 2): last-seen days
+  kept. Not widened: today's widening was done at 00:48.
 - 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
   renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
   11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the

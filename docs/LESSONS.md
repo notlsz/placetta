@@ -15065,6 +15065,11 @@ Rule: a picture nobody needs in order to act is not drawn where drawing it stops
 then is a page that is slow now and then: time the step it stops on (frames in two seconds, the longest task) before running
 it again. The same day the store became photographs (the entry on three rounds, below), which no processor has to draw, so a
 computer without a card has its picture back, and the same eight presses in `test:crash` hold it to that.
+Rule: a picture nobody needs in order to act is not drawn where drawing it stops them from acting (`noCard`, src/road/
+RoadView.tsx: the words and the bar say all of it). A test that fails now and then is a page that is slow now and then:
+time the step it stops on (frames in two seconds, the longest task) before running it again. The nightly walk times it
+itself (the fixing task, the same night: its Stores flow stopped 4 of 4 on the same picture and said only "Timeout 12000ms
+exceeded"): a flow that stops now says how long the page went without answering (`__qaFroze`, scripts/qa-walk.mjs).
 
 ## 2026-12-24: two sessions built the way to pay on the same evening
 What was wrong: this one and another each built paying without an account, with its own function, table and card. Hours of

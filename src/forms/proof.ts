@@ -193,7 +193,7 @@ export const PROOF: Record<string, Proof> = {
   "ga-tax": at("https://dor.georgia.gov/taxes/business-taxes/tax-registration", "must register for a sales and use tax number and certificate of registration regardless of whether all sales will be online"),
   "ga-food-manager": p("https://dph.georgia.gov/document/document/envhealthfoodfoodservice-rulespdf/download", "Enough certified food safety managers must be present whenever the establishment is in operation."),
   "va-tax": p("https://www.tax.virginia.gov/register-business-virginia", "While all new businesses are required to register with us online, the following reasons may prevent you from doing so:"),
-  "va-vec": p("https://vec.virginia.gov/node/382", "The fastest and easiest way to register is through iFile/iReg ."),
+  "va-vec": p("https://vec.virginia.gov/node/382", "The fastest and easiest way to register is through ESS ."),
   "va-food-manager": p("https://www.vdh.virginia.gov/environmental-health/food-safety-in-virginia/cfpm/", "Only facilities that meet the criteria for exemption in 12VAC5-421-55 B. or § 35.1-25 . will not need to have a CFPM."),
   "ffx-bpol": p("https://www.fairfaxcounty.gov/topics/starting-business-step-3-license-taxes", "All businesses with a physical location in Fairfax County — including home-based businesses — must have a business license"),
   "ffx-nonrup": p("https://www.fairfaxcounty.gov/plan2build/node/204", "A Non-RUP shall be deemed to authorize and is required for both the initial and continued occupancy and use of the building or land"),
