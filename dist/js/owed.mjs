@@ -44,7 +44,7 @@ export function owed(s) {
   const h = s.late === "u3" ? 0 : LATE[s.late], never = s.late === "none", w = s.what, cancel = w === "cancelled", no = n => (R.note = n, R), pay = (full, half, state) => (R.full = full, R.half = half, R.amt = half ? full / 2 : full, R.state = state, R);
   R.refund = never; if (!L) return no("nolaw");
   if (L === "US") {
-    if (w !== "bumped") { R.promise = PROMISE[s.air?.code] || 0; if (never) return no(cancel ? "usfare" : "us"); if (!R.promise || h < 3 || s.why === "tower") return no("us"); if (s.why === "weather") { R.state = "maybe"; return R.note = "usweather", R; } if (s.why === "unsaid" || s.why === "own") { R.state = "maybe"; return R.note = "usask", R; } R.state = "costs"; return R.note = "uspromise", R; }
+    if (w !== "bumped") { R.promise = PROMISE[s.air?.code] || 0; if (never) return no(cancel ? "usfare" : "usgave"); if (!R.promise || h < 3 || s.why === "tower") return no("us"); if (s.why === "weather") { R.state = "maybe"; return R.note = "usweather", R; } if (s.why === "unsaid" || s.why === "own") { R.state = "maybe"; return R.note = "usask", R; } R.state = "costs"; return R.note = "uspromise", R; }
      const dom = s.to.country === "US", big = never || h >= (dom ? 2 : 4); R.upto = true; return pay(big ? 2150 : 1075, false, "yes"); }
   if (L === "CA") {
     if (w === "bumped") return pay(never || h >= 9 ? 2400 : h >= 6 ? 1800 : 900, false, "yes");

@@ -29,4 +29,5 @@ $("#tform").addEventListener("input", set); $("#tform").addEventListener("submit
 print(sorted(set(re.findall(r'(?:href|src)="(?!https?:|mailto:|#|data:)([^"]*)"',s))))
 open(R+'tmp/art/index.html','w',encoding='utf8').write(s)
 for f in ['style.css','js/board.mjs','fonts/overpass.woff2','img/icon.svg','img/icon.png']+sorted(set(re.findall(r'src="(img/[^"]+)"',s))): shutil.copy(R+'side/dist/'+f,R+'tmp/art/'+f)
+os.rename(R+'tmp/art/img/note.webp',R+'tmp/art/img/reply.webp'); h=open(R+'tmp/art/index.html',encoding='utf8').read().replace('img/note.webp','img/reply.webp'); open(R+'tmp/art/index.html','w',encoding='utf8').write(h)
 css=open(R+'tmp/art/style.css',encoding='utf8').read()+'\n#tform a.btn{display:grid;place-items:center;text-decoration:none}\n'; open(R+'tmp/art/style.css','w',encoding='utf8').write(css)
