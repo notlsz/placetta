@@ -1,6 +1,20 @@
 # Both Mothers
 
-> Finds the wedding dates two families' calendars both call good in 2027 and 2028, and writes a letter to each mother in her own language. The dates are free. Both letters cost $29 once.
+> Writes a wedding invitation in two families' languages, each in the formal words that language uses: English, Chinese (Traditional and Simplified), Vietnamese, Korean, Hindi, Spanish, Japanese and Hebrew. Both cards, with print files and one link for every guest, cost $29 once. Proofs for each mother are free.
+
+## Wording, line by line
+
+- [Chinese wedding invitation wording, line by line in English](https://bothmothers.placetta.pages.dev/chinese-wedding-invitation)
+- [Vietnamese wedding invitation wording, line by line in English](https://bothmothers.placetta.pages.dev/vietnamese-wedding-invitation)
+- [Korean wedding invitation wording, line by line in English](https://bothmothers.placetta.pages.dev/korean-wedding-invitation)
+- [Hindi wedding card wording, line by line in English](https://bothmothers.placetta.pages.dev/hindi-wedding-invitation)
+- [Spanish wedding invitation wording, line by line in English](https://bothmothers.placetta.pages.dev/spanish-wedding-invitation)
+- [Japanese wedding invitation wording, line by line in English](https://bothmothers.placetta.pages.dev/japanese-wedding-invitation)
+- [Hebrew wedding invitation wording, line by line in English](https://bothmothers.placetta.pages.dev/hebrew-wedding-invitation)
+
+## Wedding dates
+
+The dates page finds the days two families' wedding calendars both call good in 2027 and 2028. It is free.
 
 Calendars: Chinese almanac, Hindu panchang, Vietnamese almanac, Korean 손 없는 날, Japanese rokuyo, Jewish, Greek Orthodox, Catholic, Muslim.
 

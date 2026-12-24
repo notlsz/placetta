@@ -7,9 +7,9 @@ const E={zh:{c:"#A30E1E",f:"#8E0B19",i:"#54060E",l:"#F0D2A0",bg:"#5E0811",bt:"#F
 let SH=null;const clamp=v=>v<0?0:v>1?1:v,soft=p=>{p=clamp(p);return p*p*(3-2*p)},out=p=>{p=clamp(p);return 1-Math.pow(1-p,3)},back=p=>{p=clamp(p);return p<=0?0:p>=1?1:1+2.1*Math.pow(p-1,3)+1.1*Math.pow(p-1,2)};
 const BITS=Array.from({length:30},(_,i)=>{const r=k=>{const v=Math.sin(i*91.7+k*233.3)*43758.5453;return v-Math.floor(v)};return{a:r(1)*Math.PI*2,v:.4+r(2)*.8,s:9+r(3)*13,q:r(4)*6.3,w:(r(5)-.5)*10,k:i%4}});
 /* everything the drawing needs, loaded once: the finished letter, the seal, the lettering for her name */
-async function ready(q){const st=Object.assign({},DR.S[q.t],DR.S[q.t][q.lang]),to=String(q.hi||"").split(/[,،，、]/)[0].trim(),fam=st.font,w=st.tw||st.weight||400;
- await Promise.all([DR.sheet(st.css),st.tcss?DR.sheet(st.tcss):0]);await DR.need([[w+' 90px "'+fam+'"',to+String(q.from||"")]]);
- return{e:E[q.t],t:q.t,foil:foil(q.letter,DR.S[q.t]),to,from:String(q.from||""),rtl:/[\u0590-\u08ff]/.test(to),font:z=>w+" "+z+'px "'+fam+'", sans-serif',letter:q.letter,im:await DR.pic(q.t==="zh"?"xi":q.t).catch(()=>null)}}
+async function ready(q){const st=q.st||Object.assign({},DR.S[q.t],DR.S[q.t][q.lang]),to=String(q.hi||"").split(/[,،，、]/)[0].trim(),fam=st.font,w=st.tw||st.weight||400;
+ await Promise.all([DR.sheet(st.css),st.tcss?DR.sheet(st.tcss):0]);await DR.need([[(st.it?"italic ":"")+w+' 90px "'+fam+'"',to+String(q.from||"")]]);
+ return{e:q.e||E[q.t],t:q.t,z:q.im?250:0,foil:foil(q.letter,q.st||DR.S[q.t]),to,from:String(q.from||""),rtl:/[\u0590-\u08ff]/.test(to),font:z=>(st.it?"italic ":"")+w+" "+z+'px "'+fam+'", "Noto Serif TC", sans-serif',letter:q.letter,im:q.im||await DR.pic(q.t==="zh"?"xi":q.t).catch(()=>null)}}
 /* where the letter is gold: its edge, and its ink on the dark papers. Light runs across it once when it opens. */
 const M=[540,720];function foil(cv,st){try{const m=document.createElement("canvas");[m.width,m.height]=M;const c=m.getContext("2d",{willReadFrequently:true});c.drawImage(cv,0,0,...M);const d=c.getImageData(0,0,...M),a=d.data,n=parseInt(st.paper.slice(1),16),dark=((n>>16)*.3+(n>>8&255)*.59+(n&255)*.11)<110;for(let i=0,p=0;p<a.length;p+=4,i++){const x=i%M[0],y=i/M[0]|0,e=x<4||y<4||x>=M[0]-4||y>=M[1]-4,l=a[p]*.3+a[p+1]*.59+a[p+2]*.11;a[p+3]=e?255:dark?Math.max(0,Math.min(255,(l-95)*2.6)):0;a[p]=a[p+1]=a[p+2]=255}c.putImageData(d,0,0);const t=document.createElement("canvas");[t.width,t.height]=M;return{m,t}}catch(e){return null}}
 function glint(c,s,p){const f=s.foil;if(!f||p<=0||p>=1)return;const g=f.t.getContext("2d"),x=-420+1500*p,k=g.createLinearGradient(x,0,x+260,150);k.addColorStop(0,"rgba(255,255,255,0)");k.addColorStop(.42,"rgba(255,246,222,.55)");k.addColorStop(.5,"rgba(255,255,255,1)");k.addColorStop(.58,"rgba(255,246,222,.55)");k.addColorStop(1,"rgba(255,255,255,0)");g.globalCompositeOperation="source-over";g.clearRect(0,0,...M);g.fillStyle=k;g.fillRect(0,0,...M);g.globalCompositeOperation="destination-in";g.drawImage(f.m,0,0);c.save();c.globalCompositeOperation="lighter";c.globalAlpha=.85*Math.min(1,5*p,5*(1-p));c.drawImage(f.t,0,0,W,H);c.restore()}
@@ -33,17 +33,17 @@ function draw(c,cw,ch,t,s,o){o=o||{};const e=s.e,k=cw/W,x=110,y=236,w=860,h=1030
  /* the closed flap, over everything */
  if(cos>=0){c.save();if(cos>.98){body();c.clip()}c.fillStyle=e.f;curve(fd*cos);c.closePath();c.fill();c.strokeStyle=e.l;c.lineWidth=6;curve(fd*cos-3);c.stroke();c.restore()}
  /* the seal, and what it leaves */
- const sc=t<.15?1+t/.15*.16:Math.max(0,1.16*(1-(t-.15)/.17)),sy=y+fd*Math.max(cos,.2)-(s.t==="zh"?62:20);
- if(sc>0){c.save();c.translate(cx,sy);c.scale(sc,sc);const z=s.t==="zh"?258:360;if(s.im)c.drawImage(s.im,-z/2,-z/2,z,z);c.restore()}
+ const sc=t<.15?1+t/.15*.16:Math.max(0,1.16*(1-(t-.15)/.17)),sy=y+fd*Math.max(cos,.2)-(s.z?58:s.t==="zh"?62:20);
+ if(sc>0){c.save();c.translate(cx,sy);c.scale(sc,sc);const z=s.z||(s.t==="zh"?258:360);if(s.im)c.drawImage(s.im,-z/2,-z/2,z,z);c.restore()}
  if(t>.17&&t<1.25){const T=t-.17,al=clamp((1.08-T)/.4),K=[e.l,"#E6C48F","#F6EEE2","#D9A06C"];c.globalAlpha=al;for(const b of BITS){const r=b.v*430*(1-Math.exp(-3.4*T));c.save();c.translate(cx+Math.cos(b.a)*r,y+fd-20+Math.sin(b.a)*r+150*T*T);c.rotate(b.q+b.w*T);c.fillStyle=K[b.k];c.beginPath();c.ellipse(0,0,b.s,b.s*(.35+.5*Math.abs(Math.cos(b.q+6*T))),0,0,Math.PI*2);c.fill();c.restore()}c.globalAlpha=1}
  c.restore()}
 /* a canvas that holds one envelope. set() gives it a letter; open() plays it once; tapping plays it again. */
 function box(cv,o){o=Object.assign({shadow:1},o);let s=null,open=!!o.open,run=0,t0=0,idle=0,job=0,want=false;const still=root.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches,g=()=>cv.getContext("2d");
  const paint=t=>{draw(g(),cv.width,cv.height,t,s,{shadow:o.shadow,idle:t===0&&idle?idle:0});cv.classList.toggle("open",t>=DUR)};
  const step=n=>{if(!run)return;const t=(n-t0)/1000;paint(Math.min(t,END));if(t>=DUR&&!open){open=true;o.done&&o.done()}if(t<END)requestAnimationFrame(step);else run=0};
- const play=()=>{if(!s){want=true;return}idle=0;if(still){run=0;open=true;paint(DUR);o.done&&o.done();return}run=1;open=false;requestAnimationFrame(n=>{t0=n;step(n)})};
+ const play=()=>{if(!s){want=true;return}idle=0;if(still){run=0;open=true;paint(END);o.done&&o.done();return}run=1;open=false;requestAnimationFrame(n=>{t0=n;step(n)})};
  const nod=n=>{if(run||open||!s||!o.nod)return;idle=n/1000%6+.001;paint(0);requestAnimationFrame(nod)};
- async function set(q){const j=++job,n=await ready(q);if(j!==job)return;const first=!s;s=n;if(cv.width!==q.letter.width||cv.height!==q.letter.height){cv.width=q.letter.width;cv.height=q.letter.height}if(want){want=false;play();return}if(!run)paint(open?DUR:0);if(first&&o.nod&&!open&&!still)requestAnimationFrame(nod)}
+ async function set(q){const j=++job,n=await ready(q);if(j!==job)return;const first=!s;s=n;if(cv.width!==q.letter.width||cv.height!==q.letter.height){cv.width=q.letter.width;cv.height=q.letter.height}if(want){want=false;play();return}if(!run)paint(open?END:0);if(first&&o.nod&&!open&&!still)requestAnimationFrame(nod)}
  return{set,open:play,get isOpen(){return open},shut(){run=0;open=false;if(s)paint(0)}}}
 root.BM_ENV={ready,draw,box,DUR,END,E,W,H};
 })(window);
