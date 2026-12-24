@@ -197,8 +197,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: San Francisco's health permit,
-  then Miami's and Henderson's licence pages with WebFetch. Done: Alameda County's health permit (2026-12-17:
+  build-out, not a licence that renews: off this list. Next: Miami's and Henderson's licence pages with WebFetch.
+  Done: San Francisco's health permit (2026-12-24: yearly by March 31, on the Treasurer & Tax Collector's Licenses
+  and Permits page, "License renewal fees are due on March 31 each year.", the page naming Public Health among the
+  departments it bills for and saying a licence waived to $0 still gets its certificate; the department's fee
+  schedule of 9-1-26 lists restaurants under "Annual License Fees" for April 1 to March 31 at $0; the permit page
+  and the restaurant guide state no term. The site refuses a browser's user agent and answers curl's own, which
+  the reader tries second); Alameda County's health permit (2026-12-17:
   yearly, on the Environmental Health Department's billing page, "Annual Permit Fees are non-refundable and
   non-transferrable to new owners or new locations.", the page naming food and beverage establishments first among
   the programs it bills; its plan check guide, food FAQ, fee schedule and change of ownership guide state no term,
@@ -402,6 +407,18 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
+  renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
+  11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the
+  researcher) at the start. 3 of 14 schedules late (the heartbeat 3.9 h, the log export 3.4 h, the sentinel 3.5 h);
+  the watch's two checks were run here. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk
+  (Iceland and South Korea, /snow.js, the Settings step), each fixed by yesterday's runs; the next walk (07:43 UTC)
+  closes it or says what is left. Its browser stage was not walked again here: the 20:48 run walked it clean on
+  CI's Chromium and the one commit since changes only the researcher's server code. "Production probe failing"
+  (#288) waits on the founder's decision already listed. The walk: every Step 1 suite passed. No re-read this run:
+  the sources carry today's date by the reader's clock (Dec 23, Eastern). Widened (Open work, renewal rules): San
+  Francisco's Health Permit to Operate renews every year by March 31, from the Treasurer & Tax Collector's own
+  sentence, found by the reader with curl; Odelia now dates its renewal instead of leaving the line empty.
 - 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
   production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
   and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the
