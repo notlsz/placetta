@@ -137,7 +137,7 @@ dialog .btn{margin-top:14px;width:100%}.fine{margin-top:14px;font-size:15px;line
   .months{grid-template-columns:minmax(0,1fr);gap:14px}.month{padding:18px 14px 14px}.month button,.month span{font-size:16px}
   #peek{width:100vw;height:100dvh;max-width:none;border-radius:0}#peek .cap{padding-left:16px}#peek .cap .btn{padding:0 12px;font-size:15px}
   dialog form{padding:24px 20px 22px}dialog h2{font-size:27px}
-  .show .cap{gap:14px;padding:9px 10px 9px 16px}.show .cap p{font-size:15px;text-wrap:balance}.show .cap .btn{width:auto;min-height:44px;padding:0 16px}.wide{display:none}.thin{display:inline}
+  .show .cap{gap:14px;padding:9px 10px 9px 16px}.show .cap p{font-size:15px;text-wrap:balance}.show .cap .btn{flex:none;width:auto;min-height:44px;padding:0 16px;white-space:nowrap}.wide{display:none}.thin{display:inline}
   .show .offer{right:0;bottom:0;width:100%;border-radius:22px 22px 0 0;box-shadow:0 -8px 0 rgba(20,20,20,.12);padding:20px 16px calc(12px + env(safe-area-inset-bottom))}.offer h2{font-size:26px}.offer form{display:grid;gap:10px}.offer .btn{width:100%}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
