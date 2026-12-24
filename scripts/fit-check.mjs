@@ -929,6 +929,18 @@ const STATES = [
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
   { name: "stores-copy", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="copy"]'); } },
+  // the one form for the locations a copy opened: address, size, seats, date, and the phone and hours where their forms
+  // ask (docs/AUTONOMY.md item 102)
+  { name: "stores-copy-details", go: async p => {
+    await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {});
+    if (!(await click(p, '.stl-own[data-open="copy"]'))) return false;
+    const box = p.locator("textarea").filter({ visible: true }).first(); if (!(await box.count())) return false;
+    await box.fill("Austin, TX\nBoston, MA"); await p.waitForTimeout(1500);
+    const go = p.getByRole("button", { name: /^Open \d location/ }).first(); if (!(await go.count()) || await go.isDisabled()) return false;
+    await go.click(); await p.waitForTimeout(1500);
+    const form = p.locator("section.bulk.rep"); if (!(await form.count())) return false;
+    await form.scrollIntoViewIfNeeded(); await settle(p); return true;
+  } },
   { name: "stores-every-check", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="checks"]'); } },
   { name: "stores-share-link", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="share"]'); } },
   { name: "stores-questionnaire", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="answer"]'); } },

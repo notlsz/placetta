@@ -14946,3 +14946,17 @@ person's own requests, read next, showed that no checkout had been sent; the ref
 Why: two events close in time were read as one, before the second was traced.
 Rule: before naming a cause, follow that one session's requests from start to end. Until then, say what was seen and
 that the cause isn't known.
+
+## 2026-12-24: the store's phone went on the contractor's line
+What was wrong: once a store had a phone, from a connected app or typed on its page, it went on every empty line of its forms
+that said "phone" and named no owner, cell or fax: "Contractor: Name, Number & Street Name, City & Zip Code, Phone Number",
+"Architect: ... Phone", "Bookkeeper/accountant address and phone number", "Signer's phone". Its hours went into "Please
+describe in detail your day-to-day business operations (include business hours)" and into "Hours of Operation: Open:
+Opening time" and "Closing time" whole, the week's hours in one time of the day.
+Why: the rule for a store's line was "says phone, and not one of these people", and the list of people was short. It was
+only checked on lines that were the store's own; nobody looked at the lines it also matched, form by form, in one city.
+Rule: a rule that fills is read against every line it matches on real forms before it ships (a copied restaurant's forms in
+Los Angeles, San José and Austin), not only the lines it was meant for. A form's line that names another person or firm, or
+asks a name beside the phone, is never the store's phone (`NOT_FORM_PHONE`); a line that asks more than the week's hours,
+one day's, or one time of the day is never the store's hours (`NOT_FORM_HOURS`, src/connectorFacts.ts). A remembered fact's
+label keeps its own reading (factStores says whose it is).
