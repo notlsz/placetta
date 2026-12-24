@@ -179,6 +179,7 @@ html,body{background:#fff}
 .sign svg{display:block;width:29vw;height:29vw}
 }
 
+.guest .start,.guest #play,.guest .go,.guest .real,.guest .under{display:none!important}
 </style>
 </head>
 <body data-shop="">
@@ -653,12 +654,12 @@ const on = (what, d) => {
 };
 const coach = s => { if (set("coach", s)) table.classList.toggle("coached", !!s); };
 const land = () => { shake = 1; Snd.clang(); buzz(30); for (const i of [0, 2, 6, 8]) { const m = mid(i); spray(m.x, m.y, 7, q * 1.3, "#ffb37a"); } pour(BROTH[0], P.x + P.s / 2, P.y + P.s / 2); start(); };
-const start = () => { game = new Round(on, { teach: !taught }); arrived = shown = 0; grid = 1; heap = null; for (const k in say) if (k !== "coach") delete say[k]; show(taught ? "play" : "teach"); coach(taught ? "Go!" : "The middle boils hardest. Tap it to drop the beef in."); if (taught) later(.9, () => coach("")); Snd.simmer(.12); label(); if (held === "key") cells[4].focus(); };
+const start = () => { game = new Round(on, { teach: !taught }); arrived = shown = 0; grid = 1; heap = null; for (const k in say) if (k !== "coach") delete say[k]; show(taught ? "play" : "teach"); coach(taught ? "Go!" : "The middle boils hardest. Tap it to drop the beef in."); if (taught) later(.9, () => coach("")); Snd.simmer(.12); label(); if (held === "key") cells[4].focus(); tell({ started: true }); };
 const finish = clean => { show("over"); coach(clean ? `Clean pot! +${RULES.clean}` : "Time!"); if (clean) later(.2, () => arrived = game.score); Snd.gong(); Snd.simmer(0); buzz([40, 60, 80]); later(1.25, results); };
 const results = () => {
   const s = game.score, n = game.lifted.length, top = s >= best; if (top) { best = s; try { localStorage.setItem("hot-pot-minute", s); } catch (_) {} } coach(""); show("end"); awayTo = 1; table.scrollTop = 0;
   $("rank").textContent = rank(s); $("points").textContent = `Score ${s}`; const bits = [`${n} lifted`]; if (game.lost) bits.push(`${game.lost} overcooked`); if (game.raw) bits.push(`${game.raw} raw`); $("tally").textContent = bits.join(", ") + (!s ? "." : top ? ". That’s the score to beat." : `. The score to beat is ${best.toLocaleString("en-US")}.`);
-  setHeap(); if (held === "key") $("again").focus();
+  setHeap(); tell({ score: s, lifted: n, lost: game.lost, raw: game.raw }); if (held === "key" && !document.body.classList.contains("guest")) $("again").focus();
 };
 const setHeap = () => { const b = table.getBoundingClientRect(), e = $("heap").getBoundingClientRect(), w = min(e.width * .94, e.height * 1.27, 520), deep = w * (BOWL * 1.12), y = e.bottom - b.top - deep - max(0, e.height - w * 1.02) / 2; heap = { x: e.left - b.left + e.width / 2, y, w, score: game.score, food: pile(game.lifted, w, min(w * .62, y - (e.top - b.top) - w * .06)), t: heap ? heap.t : 0, said: heap ? heap.said : 0, live: true }; still = 0; };
 
@@ -709,6 +710,11 @@ $("print").addEventListener("click", () => {
 });
 if (document.body.dataset.shop) { $("name-in").value = document.body.dataset.shop; named(document.body.dataset.shop); }
 
+
+/* Added when the game joined Day Rate's own pages: the page around it can start a round, hear the score and set the name. */
+const tell = m => { try { if (parent !== self) parent.postMessage({ hotpot: m }, "*"); } catch (_) {} };
+addEventListener("message", e => { const m = e.source === parent && parent !== self && e.data && e.data.hotpot; if (!m) return; if (m.guest !== undefined) { document.body.classList.toggle("guest", !!m.guest); layout(); } if (typeof m.name === "string") named(m.name); if (m.go) { if (m.fresh) taught = false; again({ detail: 1 }); } if (m.look) window.scrollTo(0, 0); });
+tell({ ready: true });
 </script>
 </body>
 </html>

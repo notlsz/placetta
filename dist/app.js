@@ -37,7 +37,7 @@ const settle = (pop = true) => { const d = day, p = num(d), i = Math.round((utc(
   scrub.max = n; scrub.value = Math.max(0, i); scrub.setAttribute("aria-valuetext", `${md(d)}, $${p}`); $("#live").textContent = `${fmt(d, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}, $${p}`;
   $("#prev").disabled = d <= S.today; $("#next").disabled = d >= S.to;
   const f = free(d), nx = f ? d : nextFree(d); for (const b of [$("#go")]) { b.textContent = f ? t("hire", { p }) : !shown ? t("hire", { p: num(landing()) }) : nx ? t(d < S.from ? "gone" : "taken", { d: md(nx) }) : t("wall"); }
-  $("#go2").textContent = t("hire", { p: num(landing()) });
+  $("#go2").textContent = t("hire", { p: num(landing()) }); const by = S.wait === undefined || !f && shown ? 0 : Math.min(OFFER.due(S.wait), OFFER.end(f ? d : landing())); $("#soon").textContent = by ? t(S.wait ? "soon_n" : "soon", { n: S.wait, w: OFFER.when(by) }) : "";
   if (pop && !calm) { const g = $(".tag", top); g.classList.remove("pop"); void g.offsetWidth; g.classList.add("pop"); } };
 const lay = () => { well.textContent = ""; if (day < S.to) { back = make(add(day, 1)); well.append(back); } else back = null; top = make(day); $(".page", top).classList.add("top-page"); well.append(top); };
 /** Tears one page off. to: which day lies under it. */
@@ -99,7 +99,7 @@ $("#form").addEventListener("submit", async e => { e.preventDefault(); err(); co
 
 /* ---- begin ---- */
 // the shop's own rehearsals sit before the first day on sale, and stay off the front page
-const load = async () => { if (!self.TILL) return; const r = await ask("?days").catch(() => null); if (r?.to) Object.assign(S, { today: r.today, from: r.from, to: r.to, taken: r.taken || {}, jobs: (r.jobs || []).filter(j => j.day > "2026-12-23") }); };
+const load = async () => { if (!self.TILL) return; const r = await ask("?days").catch(() => null); if (r?.to) Object.assign(S, { wait: OFFER.line(r), today: r.today, from: r.from, to: r.to, taken: r.taken || {}, jobs: (r.jobs || []).filter(j => j.day > "2026-12-23") }); };
 const draw = () => { $("#gift").textContent = t(S.today <= "2026-12-25" ? "gift_now" : "gift"); qa(); jobs(); wall(); $("#prev").setAttribute("aria-label", t("prev")); $("#next").setAttribute("aria-label", t("next")); scrub.setAttribute("aria-label", t("scrub")); lay(); settle(false); if (sheet.open) form(); };
 if (self.DEMO) Object.assign(S, self.DEMO);
 start(draw);
