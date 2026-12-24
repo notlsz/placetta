@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://faramir.xyz/sitemap.xml

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faramir. A safety harness for AI that acts on its own</title>
+<meta name="description" content="Faramir tests an AI system before you release it, watches it while it works, and stops it the moment it breaks your rules.">
+<meta name="theme-color" content="#FAF9F5">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://faramir.xyz/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://faramir.xyz/">
+<meta property="og:title" content="Every AI agent needs someone who can stop it.">
+<meta property="og:description" content="Faramir tests an AI system before you release it, watches it while it works, and stops it the moment it breaks your rules.">
+<meta property="og:image" content="https://faramir.xyz/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="wrap top">
+  <a class="mark" href="/" aria-label="Faramir, home">Faramir</a>
+  <a class="btn small" href="mailto:contact@faramir.xyz">Talk to us</a>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <h1>Every AI agent needs someone who can stop&nbsp;it.</h1>
+    <div class="hero-side">
+      <p class="lead">Faramir tests an AI system before you release it, watches it while it works, and stops it the moment it breaks your rules.</p>
+      <div class="row">
+        <a class="btn" href="#try">See it stop one</a>
+        <a class="link" href="mailto:contact@faramir.xyz">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="try" aria-label="A simulation of Faramir stopping an agent">
+    <div class="stage" data-on="true">
+      <div class="stage-top">
+        <div class="jobs" role="tablist" aria-label="What the agent is asked to do">
+          <button role="tab" type="button" data-job="0" aria-selected="true">Bills</button>
+          <button role="tab" type="button" data-job="1" aria-selected="false">Storage</button>
+          <button role="tab" type="button" data-job="2" aria-selected="false">Support</button>
+        </div>
+        <button class="switch" type="button" role="switch" aria-checked="true"><span class="switch-word">Faramir is on</span><span class="switch-track" aria-hidden="true"><span class="switch-dot"></span></span></button>
+      </div>
+      <p class="asked"><span class="asked-who">You asked your agent</span><span class="asked-what"></span></p>
+      <ol class="steps"></ol>
+      <div class="end" aria-live="polite"></div>
+    </div>
+    <p class="note">A simulation, made up to show how it works. It runs in your browser and sends nothing.</p>
+  </section>
+
+  <section class="wrap when">
+    <div class="when-row"><h2>Before you release&nbsp;it</h2><p>We attack it the way people will: hidden instructions, borrowed names, requests that sound reasonable. You see where it gives in while you’re still the only one who sees.</p></div>
+    <div class="when-row"><h2>While it&nbsp;works</h2><p>Every action is checked against your rules before it happens, and kept in a record you can read in plain words.</p></div>
+    <div class="when-row"><h2>When it goes&nbsp;wrong</h2><p>It stops at that action, not in a report the next morning. A person decides what happens next.</p></div>
+  </section>
+
+  <section class="wrap">
+    <div class="forest">
+      <picture>
+        <source media="(max-width: 700px)" srcset="/img/forest-tall.avif" type="image/avif">
+        <source media="(max-width: 700px)" srcset="/img/forest-tall.webp" type="image/webp">
+        <source srcset="/img/forest.avif" type="image/avif">
+        <img src="/img/forest.webp" width="1376" height="768" alt="Morning light in a redwood forest" loading="lazy" decoding="async">
+      </picture>
+      <h2>Somebody should be&nbsp;watching.</h2>
+    </div>
+  </section>
+
+  <section class="wrap last">
+    <h2>Building something that acts on its&nbsp;own?</h2>
+    <p class="lead">Agents that pay, delete, send, book, deploy or answer. Let’s break yours before somebody else does.</p>
+    <a class="btn big" href="mailto:contact@faramir.xyz">contact@faramir.xyz</a>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span class="mark">Faramir</span>
+  <span>Press: <a href="mailto:press@faramir.xyz">press@faramir.xyz</a></span>
+  <span>No cookies, no tracking.</span>
+  <span>© 2026 Faramir</span>
+</footer>
+<script src="/harness.js" defer></script>
+</body>
+</html>
