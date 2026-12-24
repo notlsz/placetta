@@ -1523,7 +1523,8 @@ function visaDestPage(p) {
       : a.st === "no" || a.st === "permit" ? a.st : a.st === "changed" || (a.st === null && !a.needs) ? "read" : "need";
     who[k].push(c); if (k === "free" && n && n.days) stays[n.days] = (stays[n.days] || 0) + 1;
   }
-  const usual = +(Object.entries(stays).sort((a, b) => b[1] - a[1])[0] || [0])[0], ownList = p.routes.find(r => r.only && r.free && r.only.length > 5) || p.routes.find(r => r.full);
+  // "most for up to 90 days" only where that stay is on record for most of them: on many pages it was for five of eighty
+  const top = Object.entries(stays).sort((a, b) => b[1] - a[1])[0], usual = top && top[1] * 2 > who.free.length ? +top[0] : 0, ownList = p.routes.find(r => r.only && r.free && r.only.length > 5) || p.routes.find(r => r.full);
   const BIG = ["US", "CN", "IN", "GB", "DE", "FR", "CA", "AU", "JP", "KR", "BR", "MX", "ID", "VN", "PH", "TH", "MY", "SG", "TW", "HK", "RU", "TR", "SA", "AE", "NG", "PK", "BD"];
   const some = (k, l, n = 6) => { const big = BIG.filter(c => who[k].includes(c)).slice(0, n); return l === "zh" ? passName(big, l) : big.map(c => VISA_JS.__visaThe(passName([c], l))).join(", ").replace(/, ([^,]+)$/, " and $1"); };
   const count = (k, l, en, one, zh) => !who[k].length ? "" : l === "zh" ? `${who[k].length} 种护照${zh}${some(k, l) ? `，包括${some(k, l)}` : ""}。` : ` ${who[k].length} ${who[k].length === 1 ? one : en}${some(k, l) ? `, among them ${some(k, l)}` : ""}.`;

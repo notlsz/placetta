@@ -15312,7 +15312,8 @@ Why: each step was tested up to the one after it, with the mail on in every test
 hand, was a sentence on a page and not a check.
 Rule: a paid order is followed to what the customer holds when it is over, with everything off that is off in production.
 What we say she is doing is a call in the code. A page says "in your inbox" only when the email went, and what was paid for
-is on the customer's own device before that.
+is on the customer's own device before that. What waits for a person reaches one by a way that works today.
+
 ## 2026-12-24: twelve seconds after a push, the plan page said it was broken
 What was wrong: the live page a visitor's plan opens on, looked at 12 seconds after Cloudflare said the new version was up, showed
 "Something on this page broke". The page itself was the new one; one of its parts (`typos-….js`) wasn't on the server
@@ -15323,4 +15324,24 @@ counted as a reload.
 Rule: what a new version needs may arrive after the page that asks for it. The page loads itself again at once, then after
 3, 6 and 12 seconds, saying it is opening all the while, and only then says it broke (src/cloud/later.ts). Look at the live
 page right after a push, not only once it has settled: that is when the next visitor comes too.
-is on the customer's own device before that. What waits for a person reaches one by a way that works today.
+
+## 2026-12-24: "most for up to 90 days", said of 87 passports when the number was known for five
+What was wrong: a country's visa page tells how many passports need no visa there and how long most of them may stay. On 19
+pages the second half wasn't so. Thailand's said "87 passports need no visa, most for up to 90 days": the record had that number
+for five of them.
+Why: the commonest number was taken from the passports that have one, and the sentence was about all of them. Every fact on the
+page was checked against its source; the word that counted them wasn't.
+Rule: a word that counts (most, many, all, usually) is a number too. It is worked out from everything the sentence is about, and
+left out where the record doesn't cover more than half.
+
+## 2026-12-24: asked about one passport, she read the page about all of them (caught in trial, before a customer's trip)
+What was wrong, on ten trips read on production as a test: for a Pakistani passport to Türkiye she kept two sentences on how
+long a passport must be valid, one thing said twice, and a third on refunds. For a Nigerian to Thailand she kept a line about
+translating papers. A row naming their own country was never looked for. Both would have been shown as "What the government says"
+and called read. For Japan, Korea and Kuwait, whose sites turn programs away or need a browser, she had nothing at all.
+Why: she looked for "visa", "fee" and "time", which are on every row, and not for the traveler's country, by the names their own
+language gives it. "Read" meant that something was found, not that the question was answered. And one Chinese sentence in three
+had an English comma in it.
+Rule: a question about one of many looks for that one, by every name it goes by (research/nationals.ts). A thing is called
+answered only when what was asked is in it; anything less is shown as part of an answer, and a person has the rest. What a page
+won't let a program read may be found in a search of that government's own pages; then it says so and asks the reader to open it.

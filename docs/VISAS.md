@@ -679,7 +679,19 @@ reads this one first, free", took an email, and nobody could write back. Now the
   passport, topic "trip"), and a paid order for the same trip starts with it;
 - where she can't confirm it on the government's own pages, the page says so and asks for an email for the team.
 
-A reading costs three to five cents. One address may start six an hour and everyone together 150 a day, and a trip where
+**What counts as an answer.** Ten trips read on production on 2026-12-24 showed how a reading goes wrong, and it now works so:
+
+- She starts from the pages the library already reads for that country, then what is held about visiting it, then the visa office's
+  own (`checkTrip`), and looks for the traveler's passport by every name it goes by: the country's name in 41 languages and what
+  its people are called (`nationals.ts`), so one row among 190 is found. 30 places whose rules another government sets are read on
+  that government's pages (`UNDER`: Réunion on France's, Christmas Island on Australia's).
+- The second reading says of each sentence whether it answers the question: does this passport need a visa, or which one. With no
+  such sentence the reading is `part` of one: shown, said to be so, read again after two days, and never given to a paid order.
+- Where no page she could open answers it (Japan's and Korea's ministries turn programs away or need a browser), she searches that
+  government's own pages and keeps the passages the search cites from them, through the same two readings. The page says "Found by
+  Odelia in a search of its own pages. Open the page to confirm."
+
+A reading costs three to ten cents. One address may start six an hour and everyone together 150 a day, and a trip where
 nothing was found is tried twice a day at most, so a robot can't run up the bill.
 
 **Who waits for a person.** `select jsonb_pretty(public.people_waiting())` lists every paid order she couldn't finish, every plan

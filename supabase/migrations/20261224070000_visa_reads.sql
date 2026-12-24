@@ -3,9 +3,10 @@
 -- mail off. Now one press has the world researcher read that government's own pages for that passport, and the page shows what
 -- they say about a minute later.
 --   visa_reads               one row a trip (place and passport): being read, read (with the sentences, their quotes and
---                            pages: src/visas/checked.ts) or nothing found. Nothing about who asked.
---   visa_read_ask(to, from, ip)   what stands for a trip, starting a reading when there is none: an answer holds 21 days; a
---                            trip is tried twice a day at most, one address starts 6 an hour, and everyone together 150 a day
+--                            pages: src/visas/checked.ts), read in part (sentences that hold, none of which says whether this
+--                            passport needs a visa) or nothing found. Nothing about who asked.
+--   visa_read_ask(to, from, ip)   what stands for a trip, starting a reading when there is none: an answer holds 21 days, a
+--                            part of one 2; a trip is tried twice a day at most, one address starts 6 an hour, and everyone together 150 a day
 --                            (about $5 of reading), so a robot can't run up the bill.
 --   visa_read_done(to, from, checked)   the researcher's answer.
 --   world_says(cc, from)     what anyone may read, now with what was found for that passport.
@@ -16,7 +17,7 @@
 create table if not exists public.visa_reads (
   to_code text not null check (to_code ~ '^[A-Z]{2,3}$'),
   from_code text not null check (from_code ~ '^[A-Z]{2,3}$'),
-  state text not null default 'reading' check (state in ('reading', 'read', 'none')),
+  state text not null default 'reading' check (state in ('reading', 'read', 'part', 'none')),
   checked jsonb check (checked is null or (jsonb_typeof(checked) = 'object' and length(checked::text) <= 16000)),
   tries smallint not null default 1,
   asks int not null default 1,
@@ -37,7 +38,7 @@ begin
   if p_to !~ '^[A-Z]{2,3}$' or p_from !~ '^[A-Z]{2,3}$' then raise exception 'Name the trip.'; end if;
   perform pg_advisory_xact_lock(hashtextextended('visa_read:' || p_to || '>' || p_from, 0));
   select * into r from public.visa_reads where to_code = p_to and from_code = p_from;
-  if r.state = 'read' and r.ended_at > now() - interval '21 days' then
+  if (r.state = 'read' and r.ended_at > now() - interval '21 days') or (r.state = 'part' and r.ended_at > now() - interval '2 days') then
     update public.visa_reads set asks = asks + 1 where to_code = p_to and from_code = p_from;
     return jsonb_build_object('state', 'read', 'checked', r.checked - 'usd' - 'note' - 'read');
   end if;
@@ -48,7 +49,7 @@ begin
   if not public.rate_hit('visa_read:' || coalesce(nullif(p_ip, ''), 'unknown'), 6, 3600) or not public.rate_hit('visa_read:all', 150, 86400) then return jsonb_build_object('state', 'busy'); end if;
   insert into public.visa_reads as v (to_code, from_code) values (p_to, p_from)
     on conflict (to_code, from_code) do update set state = 'reading', asks = v.asks + 1, started_at = now(),
-      tries = case when v.started_at > now() - interval '20 hours' and v.state <> 'read' then v.tries + 1 else 1 end;
+      tries = case when v.started_at > now() - interval '20 hours' and v.state not in ('read', 'part') then v.tries + 1 else 1 end;
   perform net.http_post(url := 'https://esquxzcfsylffuijvzec.supabase.co/functions/v1/research', headers := jsonb_build_object('Content-Type', 'application/json', 'x-monitor-key', key),
     body := jsonb_build_object('check', jsonb_build_object('to', p_to, 'from', p_from, 'keep', true)), timeout_milliseconds := 30000);
   return jsonb_build_object('state', 'reading');
@@ -56,10 +57,13 @@ end $$;
 
 create or replace function public.visa_read_done(p_to text, p_from text, p_checked jsonb) returns void
 language plpgsql security definer set search_path = '' as $$
-declare got boolean := jsonb_typeof(p_checked -> 'facts') = 'array' and jsonb_array_length(p_checked -> 'facts') > 0;
+declare got text;
 begin
   if jsonb_typeof(p_checked) <> 'object' or length(p_checked::text) > 16000 then raise exception 'Bad answer.'; end if;
-  insert into public.visa_reads as v (to_code, from_code, state, checked, ended_at, asks) values (p_to, p_from, case when got then 'read' else 'none' end, case when got then p_checked end, now(), 0)
+  -- read means answered: a sentence that says whether this passport needs a visa, or which one. A fee alone is part of one
+  select case when count(*) = 0 then 'none' when bool_or(x -> 'answers' = 'true'::jsonb) then 'read' else 'part' end into got
+    from jsonb_array_elements(case when jsonb_typeof(p_checked -> 'facts') = 'array' then p_checked -> 'facts' else '[]'::jsonb end) x;
+  insert into public.visa_reads as v (to_code, from_code, state, checked, ended_at, asks) values (p_to, p_from, coalesce(got, 'part'), case when got <> 'none' then p_checked end, now(), 0)
     on conflict (to_code, from_code) do update set state = excluded.state, checked = coalesce(excluded.checked, v.checked), ended_at = now();
 end $$;
 
@@ -83,20 +87,31 @@ begin
 end $$;
 
 -- What anyone may read of a country, as before (20261223150000_world_facts.sql), and for a passport what was found when a
--- traveler on it asked about this place in the last three weeks: topic "trip", first
+-- traveler on it asked about this place in the last three weeks: topic "trip", first. `via` search: the words are a search
+-- engine's copy of the page; `answers`: the sentence says whether that passport needs a visa
 drop function if exists public.world_says(text);
 create or replace function public.world_says(p_cc text, p_from text default null)
-returns table (cc text, topic text, kind text, say_en text, say_zh text, quote text, url text, agency_en text, agency_zh text, read_at timestamptz)
+returns table (cc text, topic text, kind text, say_en text, say_zh text, quote text, url text, agency_en text, agency_zh text, read_at timestamptz, via text, answers boolean)
 language sql stable security definer set search_path = '' as $$
-  select r.to_code, 'trip', x ->> 'kind', x ->> 'say_en', x ->> 'say_zh', x ->> 'quote', x ->> 'url', x ->> 'agency_en', x ->> 'agency_zh', r.ended_at
+  select r.to_code, 'trip', x ->> 'kind', x ->> 'say_en', x ->> 'say_zh', x ->> 'quote', x ->> 'url', x ->> 'agency_en', x ->> 'agency_zh', r.ended_at, x ->> 'via', coalesce(x -> 'answers' = 'true'::jsonb, false)
     from public.visa_reads r cross join lateral jsonb_array_elements(r.checked -> 'facts') x
-   where p_from is not null and r.to_code = p_cc and r.from_code = p_from and r.state = 'read' and r.ended_at > now() - interval '21 days'
+   where p_from is not null and r.to_code = p_cc and r.from_code = p_from and ((r.state = 'read' and r.ended_at > now() - interval '21 days') or (r.state = 'part' and r.ended_at > now() - interval '2 days'))
   union all
-  (select f.cc, f.topic, f.kind, f.say_en, f.say_zh, f.quote, f.url, f.agency_en, f.agency_zh, f.read_at from public.world_facts f
+  (select f.cc, f.topic, f.kind, f.say_en, f.say_zh, f.quote, f.url, f.agency_en, f.agency_zh, f.read_at, null::text, null::boolean from public.world_facts f
     where f.cc = p_cc and f.gone_at is null and f.read_at > now() - interval '60 days' order by f.read_at desc, f.id limit 60);
 $$;
 revoke execute on function public.world_says(text, text) from public;
 grant execute on function public.world_says(text, text) to anon, authenticated, service_role;
+
+-- One Chinese sentence in three was kept with an English comma or bracket between its characters. New ones are set as print
+-- sets them (research/logic.ts zhMarks); these are put right where they stand. A comma inside a number stays
+do $$ declare m text[]; begin
+  foreach m slice 1 in array array[[',', '，'], [';', '；'], [':', '：'], ['\?', '？'], ['!', '！']] loop
+    update public.world_facts set say_zh = regexp_replace(regexp_replace(say_zh, '([一-龥）”」])\s*' || m[1] || '\s*', '\1' || m[2], 'g'), '\s*' || m[1] || '\s*([一-龥（“「])', m[2] || '\1', 'g')
+      where say_zh ~ ('[一-龥）”」]\s*' || m[1] || '|' || m[1] || '\s*[一-龥（“「]');
+  end loop;
+  update public.world_facts set say_zh = regexp_replace(say_zh, '\s*\(([^()]*[一-龥][^()]*)\)\s*', '（\1）', 'g') where say_zh ~ '\([^()]*[一-龥][^()]*\)';
+end $$;
 
 -- Who waits for a person, for the GitHub issue that says so (.github/workflows/waiting.yml): with the mail off nobody heard of
 -- a paid order she couldn't finish, a buyer who never opened what they paid for, or a question left on a page. What it is,

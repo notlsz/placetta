@@ -54,7 +54,9 @@
       "now_wn": "About a minute. What she finds shows here by itself.",
       "got_t": "What {g} government says",
       "got_p": "Read by Odelia on its own pages, for {f} passport holders.",
+      "got_s": "Found by Odelia in a search of its own pages, for {f} passport holders. Open the page to confirm.",
       "got_a": "Want Odelia to prepare it? Leave your email.",
+      "got_o": "These pages don't say whether you need a visa. Leave your email and our team confirms it, free.",
       "non_t": "Odelia couldn't confirm it on the government's own pages. Leave your email and our team reads it, free.",
       "per_t": "You need a travel permit, not a visa",
       "per_p": "From {f} to {c} you travel on this: {p}. Placetta doesn't prepare it.",
@@ -160,7 +162,9 @@
       "now_wn": "约一分钟，查到后会自动显示在这里。",
       "got_t": "{c}政府的规定",
       "got_p": "以下来自其官方页面，针对{f}护照。",
+      "got_s": "Odelia 在其官方页面的搜索结果中查到，针对{f}护照。请打开原文确认。",
       "got_a": "需要 Odelia 代为准备吗？留下邮箱。",
+      "got_o": "这些页面没有写明你是否需要签证。留下邮箱，由我们的团队免费确认。",
       "non_t": "Odelia 没能在官方页面上确认。留下邮箱，由我们的团队免费查阅。",
       "per_t": "你需要的是通行证，不是签证",
       "per_p": "从{f}前往{c}，使用：{p}。快哉不代办。",
@@ -319,10 +323,10 @@
       const K = { free: "free", arrival: "arr", eta: "eta", no: "no", changed: "chg", permit: "per" }[st];
       // a visa on arrival the library has read on that government's page: its own sentence, and what it says to bring
       const there = st === "arrival" && v.r0 && (v.r0.on || "").includes("a") ? v.r0 : null, more = (there ? `<div><dt>${W.stay}</dt><dd>${esc(there.stay[l])}</dd></div>` : "") + (st === "changed" ? rows : "") + card;
-      main = `<div class="vz-main vz-main-say vz-say-${st}"><h2 class="vz-name">${say(got ? "got_t" : K + "_t")}</h2><p class="vz-who">${say(got ? "got_p" : v.move ? "move_p" : K + "_p", { p: v.permit || "", e: v.eta ? (l ? "（" + v.eta + "）" : " (" + v.eta + ")") : "" })}</p>`
+      main = `<div class="vz-main vz-main-say vz-say-${st}"><h2 class="vz-name">${say(got ? "got_t" : K + "_t")}</h2><p class="vz-who">${say(got ? (got.some(x => x.via) ? "got_s" : "got_p") : v.move ? "move_p" : K + "_p", { p: v.permit || "", e: v.eta ? (l ? "（" + v.eta + "）" : " (" + v.eta + ")") : "" })}</p>`
         + (st === "free" ? `<dl class="vz-facts">${v.days ? `<div><dt>${W.free_k}</dt><dd>${say("free_d", { n: v.days })}</dd></div>` : ""}<div><dt>${W.stay}</dt><dd>${v.move ? W.move_g : W.free_g}</dd></div>${card}</dl>` : more && st !== "no" && st !== "permit" ? `<dl class="vz-facts">${more}</dl>` : "")
         + (v.also ? `<p class="vz-also"><a href="${esc(v.also.url)}" target="_blank" rel="noopener">${esc(v.also.name[l])}</a> ${esc(v.also.stay[l])}</p>` : "") + (st === "changed" ? "" : lines) + `</div>`;
-      if (got) proof = quoted(got.find(x => x.kind === "rule") || got[0]);
+      if (got) proof = quoted(got.find(x => x.answers) || got.find(x => x.kind === "rule") || got[0]);
       else if ((told.length && st !== "changed") || there) proof = quoted(told[0] || there);
       else if (st !== "changed" && st !== "permit" && !v.move) proof = record();
       else if (page) proof = `<div class="vz-proof">${page}</div>`;
@@ -357,7 +361,7 @@
     // a trip nobody has an answer for: one press, and she reads that government's pages while the traveler waits
     else if (st === "changed" && v.asks && v.asks.state === "reading") ask = `<div class="vz-ask vz-ask-now" role="status"><div class="vz-ask-h"><p class="vz-ask-t">${say("now_w")}</p><p class="vz-ask-s">${W.now_wn}</p></div><p class="vz-run" aria-hidden="true"><i></i></p></div>`;
     else if (st === "changed" && v.from && !v.asks) ask = `<div class="vz-ask"><div class="vz-ask-h"><p class="vz-ask-t">${W.now_t}</p><p class="vz-ask-s">${say("now_n")}</p></div><button type="button" class="gv-btn" data-read-now>${W.now_b}</button></div>`;
-    else ask = `<form class="vz-ask" data-visa-form novalidate>${st && st !== "changed" ? `<div class="vz-ask-h"><p class="vz-ask-t">${st === "arrival" ? W.nil_a : W.nil_t}</p><p class="vz-ask-s">${st === "arrival" ? W.nil_ap : W.nil_p}</p></div>` : `<p class="vz-ask-t">${got ? W.got_a : st === "changed" && v.asks ? W.non_t : st ? W.nil_ask : r ? W.ask_t : W.none_ask}</p>`}`
+    else ask = `<form class="vz-ask" data-visa-form novalidate>${st && st !== "changed" ? `<div class="vz-ask-h"><p class="vz-ask-t">${st === "arrival" ? W.nil_a : W.nil_t}</p><p class="vz-ask-s">${st === "arrival" ? W.nil_ap : W.nil_p}</p></div>` : `<p class="vz-ask-t">${got ? (got.some(x => x.answers) ? W.got_a : W.got_o) : st === "changed" && v.asks ? W.non_t : st ? W.nil_ask : r ? W.ask_t : W.none_ask}</p>`}`
       + `<div class="vz-ask-f"><label class="vz-vh" for="${id}">${W.email}</label><input id="${id}" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="${W.email_ph}" value="${esc(v.email || "")}">`
       + `<button class="gv-btn" type="submit">${st ? W.nil_btn : r ? W.btn : W.none_btn}</button></div>`
       + `<p class="vz-ask-n">${W.note}</p><p class="gv-status" role="status" aria-live="polite"></p></form>`;
@@ -468,7 +472,7 @@
      stands as it is. With a passport it also gives what Odelia found when somebody on that passport asked about this place
      in the last three weeks (topic "trip"), so the next one doesn't have to ask. */
   const SAID = {}, READS = {};
-  const factOf = x => ({ kind: String(x.kind || "rule"), say: [String(x.say_en), String(x.say_zh)], quote: String(x.quote), url: x.url, host: hostOf(x.url) });
+  const factOf = x => ({ kind: String(x.kind || "rule"), say: [String(x.say_en), String(x.say_zh)], quote: String(x.quote), url: x.url, host: hostOf(x.url), via: x.via === "search", answers: x.answers === true });
   const hostOf = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.host.replace(/^www\./, "") : ""; } catch { return ""; } };
   function says(code, from) {
     const key = code + ">" + (from || "");

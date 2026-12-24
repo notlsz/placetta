@@ -22,6 +22,9 @@ import { Reader } from "../_shared/web/open.ts";
 import { serverNet } from "../browse/net.ts";
 import { AGAIN, ASK, isTopic, research, visitLens, type Fact, type IO, type Report, type Topic } from "./logic.ts";
 import { MOST_FACTS, pageOf } from "../../../src/visas/checked.ts";
+import { PASSPORT_AS } from "../../../src/visas/need.ts";
+import { nationals, UNDER } from "./nationals.ts";
+import VISAS from "../../../site/data/visas.json" with { type: "json" };
 import HOSTS from "./hosts.json" with { type: "json" };
 import STARTS from "./starts.json" with { type: "json" };
 
@@ -76,6 +79,15 @@ function io(tune: Tune = {}): IO {
       const found = blocks.filter((b) => b.type === "web_search_tool_result" && Array.isArray(b.content)).flatMap((b) => (b.content as { url?: unknown }[]).map((x) => x?.url).filter((u): u is string => typeof u === "string"));
       return { text, found, usd: costOf(r.model, r.data.usage as Usage | undefined) };
     },
+    async cited(prompt) {
+      const model = env("AGENT_MODEL_FAST") ?? ANTHROPIC_MODELS.fast, tools = { search: { type: "web_search_20250305", name: "web_search", max_uses: 4 }, fetch: {}, pageTools: [] };
+      const r = await callModel(env, { payload: { model, max_tokens: 1800, tools: [tools.search], messages: [{ role: "user", content: prompt }] }, role: "watch", research: true, beta: null, publicOnly: true }, model, tools, fetch);
+      if (!r.ok || !r.data) { console.error("research: cited", r.model, r.status); return null; }
+      // the passage itself, as the search engine has it, and its page: never the model's own sentence about it
+      const passages = ((r.data.content ?? []) as { type: string; citations?: { url?: unknown; title?: unknown; cited_text?: unknown }[] | null }[]).flatMap((b) => b.type === "text" ? b.citations ?? [] : [])
+        .flatMap((c) => typeof c.url === "string" && typeof c.cited_text === "string" ? [{ url: c.url, title: String(c.title ?? ""), text: c.cited_text }] : []);
+      return { passages: passages.filter((p, i) => passages.findIndex((o) => o.text === p.text) === i).slice(0, 26), usd: costOf(r.model, r.data.usage as Usage | undefined) };
+    },
     async save({ seen, gone, facts }) {
       const now = new Date().toISOString();
       if (seen.length) await admin.from("world_facts").update({ read_at: now }).in("id", seen);
@@ -111,18 +123,28 @@ async function run(cc: string, topic: Topic, id: number, ask: boolean, dry = fal
 }
 
 const nameOf = (cc: string) => { try { return NAMES.of(cc === "MAC" ? "MO" : cc) ?? cc; } catch { return cc; } };
+type Lib = { places: { code: string; routes: { url: string; portal?: string }[] }[]; need: { gov: Record<string, string[]>; eta: Record<string, string[]> } };
+/** A foreign ministry whose site doesn't say it is a government's, for a traveler's question only (hosts.json leaves the
+ *  countries out where Placetta helps nobody open a business). */
+const MINISTRY: Record<string, string[]> = { RU: ["mid.ru", "kdmid.ru"] };
+/** The pages the visa library already reads for a country (site/data/visas.json): where one passport's question starts. */
+const libraryPages = (cc: string, from: string): string[] => { const v = VISAS as unknown as Lib, p = v.places.find((x) => x.code === cc), g = v.need.gov[`${from}>${cc}`] ?? v.need.gov[`*>${cc}`];
+  return [...new Set([...(g ? [g[2]] : []), ...(p?.routes ?? []).flatMap((r) => [r.url, r.portal ?? ""]), v.need.eta[cc]?.[1] ?? ""])].filter((u) => /^https:/.test(u)); };
 /** A paid trip, read for its passport (src/visas/checked.ts). The daily cap is the schedule's own; a paid order isn't held
  *  back by it, and the database starts one at most three times. */
 async function checkTrip(to: string, from: string, session: string | null, keep: boolean, tune: Tune = {}) {
-  const s = starts[to] ?? {}, it = io(tune); let kept: Fact[] = [], rep: Report | null = null;
+  const s = starts[to] ?? {}, it = io(tune), lib = libraryPages(to, from); let kept: Fact[] = [], rep: Report | null = null;
+  // Réunion's rule is on France's pages, and a Greenlander's passport is Danish
+  const by = UNDER[to], held = PASSPORT_AS[from], country = nameOf(to) + (by ? ` (${nameOf(by[0])})` : ""), passport = held ? `${nameOf(held)}, held by someone from ${nameOf(from)}` : nameOf(from);
+  const known = new Set([...knownOf(to), ...(MINISTRY[to] ?? []), ...(by?.[1] ?? []), ...lib.map((u) => new URL(u).hostname.toLowerCase().replace(/^www\./, ""))]);
   // what is already held about visiting this country is read for this passport too: its pages are where to begin
   const { data: near } = await admin.from("world_facts").select("url").eq("cc", to).eq("topic", "visit").is("gone_at", null).limit(12);
   it.held = () => Promise.resolve([]);
   it.save = ({ facts }) => { kept = facts.slice(0, MOST_FACTS); return Promise.resolve(kept.length); };
-  try { rep = await research(it, { cc: to, country: nameOf(to), topic: "visit", known: knownOf(to), ask: true, lens: visitLens(nameOf(to), nameOf(from)),
-    starts: [...new Set([...(near ?? []).map((x) => String(x.url)), ...(s.visit ?? []), ...(s.visa ?? [])])].slice(0, 8) }); }
+  try { rep = await research(it, { cc: to, country, topic: "visit", known, ask: true, lens: visitLens(country, passport, nationals(held ?? from, nameOf(held ?? from))),
+    starts: [...new Set([...lib, ...(near ?? []).map((x) => String(x.url)), ...(s.visit ?? []), ...(s.visa ?? [])])].slice(0, 8) }); }
   catch (e) { console.error("research: check", to, from, String(e).slice(0, 300)); }
-  const checked = { at: new Date().toISOString(), page: pageOf(kept), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh })),
+  const checked = { at: new Date().toISOString(), page: pageOf(kept), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, answers, via }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, ...(answers ? { answers } : {}), ...(via ? { via } : {}) })),
     ...(rep ? { usd: Math.round(rep.usd * 1000) / 1000, read: rep.read, note: rep.note ?? "" } : { note: "it broke" }) };
   if (session) { const { error } = await admin.rpc("visa_order_checked", { p_session: session, p_checked: checked }); if (error) console.error("research: visa_order_checked", error.message); }
   // for the next traveler on this passport too: a trip read for /visas, and one a paid order had read when it found something

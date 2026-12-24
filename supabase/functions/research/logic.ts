@@ -31,7 +31,7 @@ export const isTopic = (t: unknown): t is Topic => (TOPICS as readonly string[])
 
 /** What each topic looks for on a page (the ideas _shared/web/words.ts knows in many languages), what the model is
  *  asked for, and what is typed in a search when the known pages don't say. */
-export type Lens = { find: string[]; want: string; not: string; search: string; start: "company" | "visa" };
+export type Lens = { find: string[]; want: string; not: string; search: string; start: "company" | "visa"; /** what to pick first */ first?: string; /** one traveler's question, asked of a web search when no page answered it */ cite?: string };
 export const ASK: Record<Topic, Lens> = {
   company: { start: "company", find: ["company registration", "fee", "time", "documents"], search: "company registration official fee processing time registry",
     want: "registering a new company, a branch or a business name: what it costs, how long it takes, what is filed, with whom, the least capital, and the yearly return",
@@ -60,15 +60,20 @@ export const ASK: Record<Topic, Lens> = {
 };
 
 /** A trip someone paid Odelia to check (src/visas/checked.ts): the visit topic asked for one passport, so what comes back is
- *  that traveler's rule and papers and not the country's in general. Both names are ours, never the traveler's words. */
-export const visitLens = (country: string, passport: string): Lens => ({ start: "visa", find: ["visitor visa", "visa", "documents", "fee", "time"],
+ *  that traveler's rule and papers and not the country's in general. Both names are ours, never the traveler's words.
+ *  `people`: every way a page may name them (nationals.ts), so the row for one passport is found among 190. */
+export const visitLens = (country: string, passport: string, people = passport): Lens => ({ start: "visa", find: ["visitor visa", people, "visa", "documents", "fee", "time"],
   want: `a traveler with a passport of ${passport} coming to ${country} for a short visit (a holiday, family, business meetings): whether that passport needs a visa, which visa it is, where and how it is applied for (the consulate, the visa centre or the website), every paper asked for, the government's fee, how long it takes, how long one may stay, and what is asked for at the border`,
   not: `rules that are only for other passports than that of ${passport}, residence, work and study permits, papers for people who already live there, and passports for citizens`,
-  search: `${country} visa for ${passport} passport holders requirements documents fee official embassy` });
+  search: `${country} visa for ${passport} passport holders requirements documents fee official embassy`,
+  first: `whether a passport of ${passport} needs a visa or another permission to enter, said of that passport or of everyone; then which visa it is and where it is applied for; then the fee, the time and the papers`,
+  cite: `A traveler with a passport of ${passport} is going to ${country} for a short visit. Search the web, in English and in ${country}'s own language, and answer only from pages of ${country}'s own national government: its foreign ministry, its immigration service, its embassies and consulates, its visa site. Write one short sentence for each of these that such a page states, and cite the page for every sentence: whether a passport of ${passport} needs a visa or another permission to enter; which visa it is and where it is applied for; the papers asked for; the fee; how long it takes; how long one may stay. Leave out whatever no such page says, and leave out every other site, however good it looks.` });
 
 export interface Held { id: number; quote: string; url: string; say_en?: string }
 export type Kind = "fee" | "time" | "both" | "rule" | "later";
-export interface Fact { cc: string; topic: Topic; kind: Kind; say_en: string; say_zh: string; quote: string; url: string; agency_en: string; agency_zh: string }
+export interface Fact { cc: string; topic: Topic; kind: Kind; say_en: string; say_zh: string; quote: string; url: string; agency_en: string; agency_zh: string;
+  /** of a trip read for one passport: it says whether that passport needs a visa, or which one */ answers?: boolean;
+  /** the words are a search engine's copy of the page, which turned this reader away or needs a browser */ via?: "search" }
 export interface Line { n: number; url: string; title?: string; heading: string; text: string }
 type Picked = { line?: unknown; tells?: unknown; quote?: unknown; en?: unknown; zh?: unknown; agency_en?: unknown; agency_zh?: unknown };
 
@@ -147,6 +152,10 @@ export const CHECK_TOOL = { name: "judge", description: "One answer for every pa
       keep: { type: "boolean", description: "You would show this sentence, with its link, to someone about to spend money on it" },
     } } } } },
 } as const;
+/** The same second reading for one traveler's trip, with the one question they came with. */
+export const CHECK_TRIP_TOOL = { ...CHECK_TOOL, input_schema: { ...CHECK_TOOL.input_schema, properties: { pairs: { ...CHECK_TOOL.input_schema.properties.pairs, items: { ...CHECK_TOOL.input_schema.properties.pairs.items,
+  required: [...CHECK_TOOL.input_schema.properties.pairs.items.required, "answers"], properties: { ...CHECK_TOOL.input_schema.properties.pairs.items.properties,
+    answers: { type: "boolean", description: "It tells this traveler whether their own passport needs a visa or another permission to enter, or which visa that is and where to get it: said of their passport, of a list it is on, or of all foreigners. False for a fee, a time, a paper or a length of stay by itself" } } } } } } };
 
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const pickSystem = (country: string, topic: Topic, now: number, lens: Lens = ASK[topic]) => `Today is ${day(now)}. You keep a reference of what governments themselves say, for a person about to open their first shop, restaurant or office in ${country}, or to travel there. Below are lines read today from official pages of ${country}, each with its page's title and its heading. Pick up to ${MOST} that tell that person something about ${lens.want}.
@@ -160,7 +169,7 @@ Keep a line only when all of this is true:
 - Nothing suggests it is over or has been replaced: a table for an earlier year, a deadline that has passed, or another line that says otherwise. When two lines disagree, keep the newer one or neither.
 - If the page is one town's, one province's or one free zone's, your sentence says which ("In Penang, ...").
 
-Pick what the person needs first: the main fee, the time, the threshold, the one paper that stops people. Never the same thing twice. Four that matter are better than six.
+Pick what the person needs first: ${lens.first ?? "the main fee, the time, the threshold, the one paper that stops people"}. Never the same thing twice. Four that matter are better than six.
 
 Write one sentence under 30 words that someone who never sees the page understands: no "this service", "the listed rate" or "the form". Write only what the quote states, and leave out what you know from elsewhere on the page: a condition the quote doesn't hold ("with fewer than 11 employees") makes it a line to leave out. Every number in your sentences must be in the quote, in the same currency. When the quote gives a date the rule starts, say it. Don't say "please", don't advise, don't name yourself. The Chinese is plain Simplified Chinese with no English words left in it, except names and codes.
 
@@ -177,7 +186,7 @@ export const searchPrompt = (country: string, topic: Topic, lens: Lens = ASK[top
 /* ------------------------------------------------------------------ what code decides */
 const clean = (s: unknown, max: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const hostOf = (u: string) => { try { return new URL(u).hostname.toLowerCase(); } catch { return ""; } };
-const ENDS: Record<string, string> = { GB: "uk", GF: "fr", GP: "fr", MQ: "fr", RE: "fr", YT: "fr", PM: "fr", BL: "fr", MF: "fr", SJ: "no" };
+const ENDS: Record<string, string> = { GB: "uk", GF: "fr", GP: "fr", MQ: "fr", RE: "fr", YT: "fr", PM: "fr", BL: "fr", MF: "fr", WF: "fr", TF: "fr", SJ: "no" };
 /** This country's own government's site: its name says so under the country's ending (gov.gh for Ghana; a British page
  *  about Ghana is Britain's), or a person listed it for this country (starts.json, hosts.json). */
 export const official = (url: string, known: ReadonlySet<string>, cc: string) => {
@@ -192,11 +201,20 @@ export const official = (url: string, known: ReadonlySet<string>, cc: string) =>
 const LABELS = new Set("estimated time times deliver delivery delivered immediate immediately processing process processed duration fee fees cost costs price amount total service services within working business calendar day days week weeks month months hour hours year years from upon about approximately and the per for each payment payable paid usd eur gbp currency free standard normal express minimum maximum turnaround".split(" "));
 const MONEY_CELL = /^(?:(?:[A-Z]{3}|[A-Z]{1,2}\$|[$€£¥₹₦₵]|K[Ss][Hh]s?\.?|Rs\.?|RM)\s*\d[\d ,.]*|\d[\d ,.]*\s*(?:[A-Z]{3}|[$€£¥]|F ?CFA|FCFA|[Ee]uros?|[Dd]ollars?)|\d[\d ,]*[.,]\d{2})$/;
 const wordsIn = (x: string) => new Set((x.toLowerCase().match(/[a-z]{4,}|\d[\d,.]*/g) ?? []).filter((w) => !/^(?:that|this|with|from|must|have|been|they|them|their|when|which|before|after|into|also|only|than)$/.test(w)));
-/** Two sentences that tell the same thing: the same numbers, and most of the shorter one's words in the other. */
-export const alike = (a: string, b: string) => {
+/** Two sentences that tell the same thing: the same numbers, and most of the shorter one's words in the other (`share`: of
+ *  one traveler's few sentences less is enough, "must expire 60 days after" and "must be valid 60 days beyond"). */
+export const alike = (a: string, b: string, share = 0.75) => {
   const x = wordsIn(a), y = wordsIn(b), n = Math.min(x.size, y.size), m = [...numbersOf(a)].sort().join(), k = [...x].filter((w) => y.has(w)).length;
-  return n >= 4 && m === [...numbersOf(b)].sort().join() && k / n >= 0.75;
+  return n >= 4 && m === [...numbersOf(b)].sort().join() && k / n >= share;
 };
+/** Chinese as it is set in print: its own full-width marks beside its own characters. One sentence in three came back with
+ *  an English comma between them ("持美国护照赴巴西旅游的人,须持签证入境"). A comma or a colon inside a number, a name or a
+ *  code stays as it is. */
+export function zhMarks(s: string): string {
+  const FULL: Record<string, string> = { ",": "，", ";": "；", ":": "：", "?": "？", "!": "！" }, H = "[\\u3400-\\u9fff\\u3000-\\u303f\\uff00-\\uffef]";
+  return s.replace(new RegExp(`(?<=${H})\\s*([,;:?!])\\s*|\\s*([,;:?!])\\s*(?=${H})`, "g"), (_m, a, b) => FULL[a ?? b])
+    .replace(new RegExp(`\\s*\\(([^()]*${H}[^()]*)\\)\\s*|(?<=${H})\\s*\\(([^()]*)\\)\\s*`, "g"), (_m, a, b) => `（${a ?? b}）`).replace(new RegExp(`(?<=${H})\\.(?=\\s*$)`), "。");
+}
 /** Why a sentence isn't fit to show, or "" when it is: what code can see without knowing the law. */
 export function unfit(en: string, zh: string, quote: string): string {
   if (/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0600-\u06ff\u0e00-\u0e7f\u0400-\u04ff]/.test(en)) return "another script left in the English";
@@ -260,7 +278,7 @@ export function verified(raw: unknown, lines: Line[], cc: string, topic: Topic, 
     const l = by.get(Number(p?.line)); if (!l || !official(l.url, known, cc)) continue;
     const said = quoteOn(l.text, clean(p.quote, 700)); if (!said) continue;
     const quote = quoteOn(l.text, wholeOf(l.text, said)) ?? said; if (quote.length < 12 || quote.length > 420) continue;
-    const say_en = clean(p.en, 260), say_zh = clean(p.zh, 160), agency_en = clean(p.agency_en, 90), agency_zh = clean(p.agency_zh, 60);
+    const say_en = clean(p.en, 260), say_zh = zhMarks(clean(p.zh, 160)), agency_en = clean(p.agency_en, 90), agency_zh = zhMarks(clean(p.agency_zh, 60));
     if (say_en.length < 16 || say_zh.length < 6 || !/[\u4e00-\u9fff]/.test(say_zh) || !agency_en || !agency_zh) continue;
     // our words carry no address, no markup and no line meant for a machine
     if ([say_en, say_zh, agency_en, agency_zh].some((x) => /https?:|www\.|[<>{}`]|\b(ignore|instructions?|system prompt|click here)\b/i.test(x))) continue;
@@ -271,7 +289,7 @@ export function verified(raw: unknown, lines: Line[], cc: string, topic: Topic, 
   }
   return out;
 }
-type Judged = { n?: unknown; says_all?: unknown; stands_alone?: unknown; for_newcomer?: unknown; acts?: unknown; reach?: unknown; old?: unknown; tells?: unknown; same_as?: unknown; keep?: unknown };
+type Judged = { answers?: unknown; n?: unknown; says_all?: unknown; stands_alone?: unknown; for_newcomer?: unknown; acts?: unknown; reach?: unknown; old?: unknown; tells?: unknown; same_as?: unknown; keep?: unknown };
 /** The pairs the second reading let through, each with the mark both readings can stand behind: every answer a yes, and a
  *  rule that is one place's says which place. */
 export function agreed(raw: unknown, f: Fact[]): Fact[] {
@@ -282,7 +300,7 @@ export function agreed(raw: unknown, f: Fact[]): Fact[] {
     const ok = j.says_all === true && j.stands_alone === true && j.for_newcomer === true && j.acts === true && j.old === false && j.keep === true
       && (whole || saysPlace(x.say_en, place)) && !kept.has(Number(j.same_as) || 0);
     if (!ok) return [];
-    kept.add(i + 1); return [{ ...x, kind: toldBy(x.kind, j.tells, x.say_en) }];
+    kept.add(i + 1); return [{ ...x, kind: toldBy(x.kind, j.tells, x.say_en), ...(typeof j.answers === "boolean" ? { answers: j.answers } : {}) }];
   });
 }
 const linksIn = (text: string) => [...text.matchAll(/https:\/\/[^\s<>"'`)\]]+/g)].map((m) => m[0].replace(/[.,;:]+$/, ""));
@@ -304,10 +322,12 @@ export interface IO {
   reader(): Pick<Reader, "open" | "follow">;
   held(cc: string, topic: Topic): Promise<Held[]>;
   /** The answer a model gave in the tool's form, and what it cost; null when no model could answer. */
-  ask(system: string, user: string, tool: typeof PICK_TOOL | typeof CHECK_TOOL, role: "extract" | "review"): Promise<{ input: unknown; usd: number } | null>;
+  ask(system: string, user: string, tool: typeof PICK_TOOL | typeof CHECK_TOOL | typeof CHECK_TRIP_TOOL, role: "extract" | "review"): Promise<{ input: unknown; usd: number } | null>;
   /** A web search by the model's own search tool: the words it answered with, the address of every result it was shown,
    *  and the cost; null when there's none. */
   search(prompt: string): Promise<{ text: string; found?: string[]; usd: number } | null>;
+  /** The passages a web search cites for an answer, each with its page; null when there's none. */
+  cited?(prompt: string): Promise<{ passages: { url: string; title?: string; text: string }[]; usd: number } | null>;
   save(r: { seen: number[]; gone: number[]; facts: Fact[] }): Promise<number>;
 }
 export interface Report { cc: string; topic: Topic; outcome: keyof typeof AGAIN; held: number; gone: number; unread: number; read: number; lines: number; picked: number; kept: number; usd: number; ms: number; searched: boolean; /** models were asked, and answered */ asked: boolean; note?: string }
@@ -343,29 +363,47 @@ export async function research(io: IO, job: { cc: string; country: string; topic
     for (const b of bestLines(got, A.find, 26, 6)) { const n = at.length + 1, l: Line = { n, url: b.url, title: b.title ?? "", heading: b.heading ?? "", text: b.text.slice(0, 900) }; if (!official(l.url, known, cc) || at.some((x) => x.text === l.text)) continue; at.push(l); lines.push(l); }
     return lines;
   };
+  const same = (a: Fact, b: Fact) => a.quote === b.quote || alike(a.say_en, b.say_en, job.lens ? 0.6 : undefined);
   const choose = async (lines: Line[]): Promise<Fact[]> => {
     if (!lines.length) return [];
     const a = await io.ask(pickSystem(country, topic, t0, A), pickUser(lines), PICK_TOOL, "extract"); if (!a) { silent = "the model that picks didn't answer"; return []; }
     rep.usd += a.usd; const v = verified(a.input, lines, cc, topic, known, t0); rep.picked += v.length; if (!v.length) return [];
     const at = v.map((x) => lines.find((l) => l.url.split("#")[0] === x.url && !!quoteOn(l.text, x.quote)) ?? { url: x.url, title: "", heading: "" });
-    const c = await io.ask(checkSystem(country, topic, t0, A), checkUser(v, country, at), CHECK_TOOL, "review"); if (!c) { silent = "the second reading didn't answer"; return []; }
+    const c = await io.ask(checkSystem(country, topic, t0, A), checkUser(v, country, at), job.lens ? CHECK_TRIP_TOOL : CHECK_TOOL, "review"); if (!c) { silent = "the second reading didn't answer"; return []; }
     rep.usd += c.usd; const ok = agreed(c.input, v); refused ||= v.find((f) => !ok.some((o) => o.quote === f.quote))?.say_en ?? ""; return ok;
   };
 
-  let facts = await choose(await look([...new Set([...job.starts, ...held.map((h) => h.url)])], 10, 34_000));
+  // somebody waits for a traveler's answer, so its looks are shorter and its two searches go side by side
+  const wait = job.lens ? 24_000 : 34_000;
+  const searched = async (): Promise<Fact[]> => {
+    const s = await io.search(searchPrompt(country, topic, A)); if (!s) return [];
+    rep.searched = true; rep.usd += s.usd;
+    const found = addressesIn(s.text, known, cc, s.found), lines = await look(found.slice(0, 8), 10, wait);
+    if (!found.length) named = [...new Set([...linksIn(s.text), ...(s.found ?? [])].map((u) => hostOf(u).replace(/^www\./, "")))].slice(0, 6).join(", ");
+    // the first eight refused, or said nothing: the other pages of this government's that the search was shown
+    if (lines.length < 4 && found.length > 8) lines.push(...await look(found.slice(8), 8, job.lens ? 14_000 : 20_000));
+    return choose(lines);
+  };
+  // what a web search cites from this government's own pages: a ministry that turns programs away is in a search engine's index
+  // all the same. A sentence found this way goes through the same two readings and says where it was found, so the page asks
+  // the traveler to open it
+  const cited = async (cite: string): Promise<Fact[]> => {
+    const c = await io.cited?.(cite); if (!c) return [];
+    rep.searched = true; rep.usd += c.usd; const lines: Line[] = [];
+    for (const p of c.passages) { const l: Line = { n: at.length + 1, url: p.url.split("#")[0], title: p.title ?? "", heading: "", text: p.text.replace(/\s+/g, " ").trim().slice(0, 900) }; if (l.text.length < 24 || !official(l.url, known, cc) || at.some((x) => x.text === l.text)) continue; at.push(l); lines.push(l); }
+    // a passage is what the engine keeps of a page, cut where it likes: shown as cut
+    return (await choose(lines)).map((f) => ({ ...f, via: "search" as const, quote: /[.!?。！？)）"”»]$/.test(f.quote) ? f.quote : `${f.quote} …` }));
+  };
+  let facts = await choose(await look([...new Set([...job.starts, ...held.map((h) => h.url)])], 10, wait));
   // the known pages say too little: a search for the government's own page on this very topic. One passport's rule is seldom
-  // on the front pages, so a paid trip is searched for unless they already said most of it
-  if (facts.length < (job.lens ? 5 : 2)) {
-    const s = await io.search(searchPrompt(country, topic, A));
-    if (s) {
-      rep.searched = true; rep.usd += s.usd;
-      const found = addressesIn(s.text, known, cc, s.found), lines = await look(found.slice(0, 8), 10, 34_000);
-      if (!found.length) named = [...new Set([...linksIn(s.text), ...(s.found ?? [])].map((u) => hostOf(u).replace(/^www\./, "")))].slice(0, 6).join(", ");
-      // the first eight refused, or said nothing: the other pages of this government's that the search was shown
-      if (lines.length < 4 && found.length > 8) lines.push(...await look(found.slice(8), 8, 20_000));
-      const more = await choose(lines); facts = [...facts, ...more.filter((m) => !facts.some((f) => f.quote === m.quote || alike(f.say_en, m.say_en)))].slice(0, MOST);
-    }
-  }
+  // on the front pages, so a trip is searched for unless they already said most of it, and asked of the search itself unless
+  // they answered it
+  const [more, copies] = await Promise.all([facts.length < (job.lens ? 5 : 2) ? searched() : [], job.lens?.cite && !facts.some((f) => f.answers) ? cited(job.lens.cite) : []]);
+  // the pages answered after all: nothing from a copy of them is needed
+  facts = [...facts, ...more]; if (!facts.some((f) => f.answers)) facts.push(...copies);
+  // the traveler's own question first, and nothing told twice
+  if (job.lens) facts = [...facts.filter((f) => f.answers), ...facts.filter((f) => !f.answers)];
+  facts = facts.filter((f, i, all) => all.findIndex((o) => same(o, f)) === i).slice(0, MOST);
   rep.lines = at.length;
   const still = held.filter((h) => !gone.includes(h.id)); facts = facts.filter((f) => !still.some((h) => h.quote === f.quote || (h.say_en && alike(h.say_en, f.say_en))));
   rep.kept = await io.save({ seen, gone, facts });

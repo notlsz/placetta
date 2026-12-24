@@ -4,7 +4,7 @@
 do $test$
 declare
   res jsonb := '{}'::jsonb; ok boolean; m jsonb; n int; i int; u uuid := gen_random_uuid(); inst uuid := '00000000-0000-0000-0000-000000000000';
-  found_ jsonb := '{"at": "2026-12-24", "page": "https://a.gov.sr/x", "facts": [{"kind": "rule", "say_en": "An e-visa is needed.", "say_zh": "须办电子签证。", "quote": "E-visa required", "url": "https://a.gov.sr/x", "agency_en": "MFA", "agency_zh": "外交部"}], "usd": 0.04, "note": "x", "read": 9}';
+  found_ jsonb := '{"at": "2026-12-24", "page": "https://a.gov.sr/x", "facts": [{"kind": "rule", "say_en": "An e-visa is needed.", "say_zh": "须办电子签证。", "quote": "E-visa required", "url": "https://a.gov.sr/x", "agency_en": "MFA", "agency_zh": "外交部", "answers": true}], "usd": 0.04, "note": "x", "read": 9}';
 begin
   insert into vault.secrets(name, secret) select 'monitor_key', 'k-test' where not exists (select 1 from vault.secrets where name = 'monitor_key');
   delete from net.http_request_queue; delete from public.rate_hits;
@@ -25,6 +25,21 @@ begin
   m := public.visa_read_ask('SR', 'US', '4.4.4.4'); perform public.visa_read_done('SR', 'US', '{"facts": []}');
   res := res || jsonb_build_object('nothing found twice: no third try today', m = '{"state": "reading"}' and public.visa_read_ask('SR', 'US', '5.5.5.5') = '{"state": "none"}' and (select count(*) = 3 from net.http_request_queue));
 
+  -- only a fee: true, shown, and no answer to what was asked. It says so, is read again in two days, and never stands in for a
+  -- paid order's own reading
+  perform public.visa_read_done('LR', 'US', '{"facts": [{"kind": "fee", "say_en": "The fee is US$50.", "say_zh": "费用 50 美元。", "quote": "USD 50", "url": "https://a.gov.lr/x", "via": "search"}]}');
+  m := public.visa_read_ask('LR', 'US', '6.6.6.6');
+  res := res || jsonb_build_object('part of an answer is shown as part of one', m ->> 'state' = 'read' and (select state = 'part' from public.visa_reads where to_code = 'LR')
+    and (select bool_and(not answers and via = 'search') and count(*) = 1 from public.world_says('LR', 'US') where topic = 'trip'));
+  update public.visa_reads set ended_at = now() - interval '3 days', started_at = now() - interval '3 days' where to_code = 'LR';
+  select count(*) into n from public.world_says('LR', 'US') where topic = 'trip'; m := public.visa_read_ask('LR', 'US', '6.6.6.6');
+  res := res || jsonb_build_object('and read again after two days', n = 0 and m = '{"state": "reading"}');
+  perform public.visa_read_done('LR', 'US', '{"facts": [{"kind": "fee", "say_en": "The fee is US$50.", "answers": false}]}');
+  delete from net.http_request_queue;
+  perform public.visa_order_record('cs_reads_0', 'PV-RDSA-BBB4', 4900, 'check', 'LR', 'US', 'standard', null, 'a@b.test', 'en', '2027-04-20', 'Liberia');
+  ok := public.visa_check_start('cs_reads_0');
+  res := res || jsonb_build_object('a paid order isn''t given part of an answer: it is read for', ok and public.visa_order_by_session('cs_reads_0') -> 'checked' = 'null'::jsonb and (select count(*) = 1 from net.http_request_queue));
+
   -- a robot: six an hour from one address, and a ceiling for everyone
   n := 0; for i in 1..9 loop if public.visa_read_ask('GH', 'A' || chr(64 + i), '9.9.9.9') ->> 'state' = 'reading' then n := n + 1; end if; end loop;
   res := res || jsonb_build_object('one address starts six an hour', n = 6);
@@ -38,6 +53,8 @@ begin
   perform public.visa_order_record('cs_reads_1', 'PV-RDSA-BBB2', 4900, 'check', 'KW', 'CN', 'standard', null, 'a@b.test', 'en', '2027-04-20', 'Kuwait');
   ok := public.visa_check_start('cs_reads_1');
   res := res || jsonb_build_object('a paid trip already read has its answer at once', ok and public.visa_order_by_session('cs_reads_1') -> 'checked' ->> 'page' = 'https://a.gov.kw/x' and (select count(*) = 0 from net.http_request_queue));
+
+  res := res || jsonb_build_object('an answer says it is one', (select bool_and(answers) and count(*) = 1 from public.world_says('KW', 'CN') where topic = 'trip'));
 
   -- who waits for a person: only what needs one, and nobody's name, address or email
   res := res || jsonb_build_object('an order she has answered waits for nobody yet', not public.people_waiting()::text ~ 'KW');

@@ -67,11 +67,14 @@
     var box = root.querySelector("[data-check]"); if (!box) return;
     var l = zh ? 1 : 0, facts = (o.checked && o.checked.facts) || [], to = nameOf(o.to, l), pass = nameOf(o.from, l), st = facts.length ? "read" : o.checking ? "reading" : "team";
     if (box.dataset.state === st && !box.hidden) return;
+    // found in a search engine's copy of the page, or no sentence yet that settles the visa itself: said, never glossed over
+    var more = !facts.length ? "" : (facts.some(function (f) { return f.via; }) ? (zh ? "其中有来自搜索结果的内容，请打开原文确认。" : " Some of it comes from a search of those pages: open each one to confirm.") : "")
+      + (facts.some(function (f) { return f.answers; }) ? "" : (zh ? "签证本身由我们的团队确认，" + day(o.due, zh) + "前写信给你。" : " Our team confirms the visa itself and writes to you by " + day(o.due, zh) + "."));
     box.dataset.state = st; box.hidden = false;
     box.querySelector("[data-check-bar]").hidden = st !== "reading";
     box.querySelector("[data-check-h]").textContent = st === "read" ? (zh ? to + "政府的规定" : "What " + whose(to) + " government says")
       : st === "reading" ? (zh ? "Odelia 正在查阅" + to + "政府的官方页面" : "Odelia is reading " + whose(to) + " government pages") : (zh ? "由团队查阅这项规定" : "Our team is reading this one");
-    box.querySelector("[data-check-p]").textContent = st === "read" ? (zh ? day(o.checked.at.slice(0, 10), zh) + "在其官方页面查阅，针对" + pass + "护照。" : "Read on its own pages for " + (/^[AEIOU]/.test(pass) && !/^(United|European)/.test(pass) ? "an " : "a ") + pass + " passport on " + day(o.checked.at.slice(0, 10), zh) + ".")
+    box.querySelector("[data-check-p]").textContent = st === "read" ? (zh ? day(o.checked.at.slice(0, 10), zh) + "在其官方页面查阅，针对" + pass + "护照。" : "Read on its own pages for " + (/^[AEIOU]/.test(pass) && !/^(United|European)/.test(pass) ? "an " : "a ") + pass + " passport on " + day(o.checked.at.slice(0, 10), zh) + ".") + more
       : st === "reading" ? (zh ? "只查该国政府自己的网站，针对" + pass + "护照。需要一两分钟，查到后会自动显示在这里。" : "Its own sites only, for your " + pass + " passport. It takes a minute or two, and what she finds shows here by itself.")
       : (zh ? "Odelia 没能在官方页面上确认针对" + pass + "护照的规定，因此由团队查阅。" + day(o.due, zh) + "前你会收到我们的回复。" : "Odelia couldn't confirm the rule for your " + pass + " passport on the government's own pages, so a person reads it. You'll hear from us by " + day(o.due, zh) + ".");
     var ul = box.querySelector("[data-check-list]"); ul.textContent = "";

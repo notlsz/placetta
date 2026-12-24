@@ -46,7 +46,7 @@ export type Prepared = {
   /** every line of the form, answered, in the form's order; `yours` marks a line the traveler writes themselves */
   lines: { id: string; label: Pair; value: string; yours?: Pair }[];
   /** what the government's own pages say for this passport, when the trip was one Odelia read first (src/visas/checked.ts) */
-  rule?: { say: Pair; quote: string; url: string }[];
+  rule?: { say: Pair; quote: string; url: string; /** found in a search engine's copy of the page */ via?: "search" }[];
   /** what to have at hand while filling it in */
   attach: Pair[];
   /** the steps, in order, ending where Placetta stops: the traveler submits and pays on the government's page. A third
@@ -109,6 +109,8 @@ export function prepareVisa(o: {
     if (t.expires <= end) warn.push(["Your passport runs out before the trip ends. Renew it before applying: no visa is issued on it.", "护照在行程结束前到期。请先换发护照再申请：过期护照无法签发签证。"]);
     else if (months(end, t.expires) < 6) warn.push(["Your passport runs out less than six months after the trip. Many countries refuse entry on that: check the government's page, or renew first.", "护照在行程结束后不足六个月到期。许多国家会因此拒绝入境：请查看政府官方页面，或先换发护照。"]);
   }
+  // she read that government's pages and none of them says whether this passport needs a visa: a person settles that first
+  if (o.checked && !o.checked.facts.some((f) => f.answers)) warn.push(["Those pages don't say whether your passport needs a visa. Our team confirms it and writes to you before you apply.", "这些页面没有写明你的护照是否需要签证。团队会先行确认，并在你申请前写信告知。"]);
   // what the visa is for, checked against why they're going: a trip the route doesn't say it covers is the team's to look at
   if (t.purpose === "business" && !o.route.business && !/business|商务/i.test(`${o.route.name[0]} ${o.route.name[1] ?? ""}`))
     warn.push(["Odelia couldn't confirm this visa covers a business trip. The team checks the government's page before you apply, and writes if another visa fits.", "Odelia 无法确认此签证是否涵盖商务出行。团队会在你申请前核对政府官方页面，如有更合适的签证会写信告知。"]);
@@ -133,7 +135,7 @@ export function prepareVisa(o: {
   if (o.card) steps.push([`Before landing: ${o.card.say.en}`, `落地前：${o.card.say.zh}`, o.card.url]);
   return {
     where: { url: o.route.portal || o.route.url, online, agency: [o.route.agency[0], o.route.agency[1] ?? o.route.agency[0]] },
-    ...(o.checked ? { rule: o.checked.facts.map((f) => ({ say: [f.say_en, f.say_zh] as Pair, quote: f.quote, url: f.url })) } : {}),
+    ...(o.checked ? { rule: o.checked.facts.map((f) => ({ say: [f.say_en, f.say_zh] as Pair, quote: f.quote, url: f.url, ...(f.via ? { via: f.via } : {}) })) } : {}),
     lines, attach, steps, warn, filled: by.filter((l) => l.value).length, of: by.length,
     ready: online && by.every((l) => l.value) && !warn.length,
   };
@@ -144,7 +146,7 @@ export function preparedText(p: Prepared, l: 0 | 1, place: string, ref: string):
   const head = l ? `你的${place}签证申请已由 Odelia 准备好（订单 ${ref}）。` : `Odelia has prepared your ${place} visa application (order ${ref}).`;
   const where = !p.where.url ? "" : l ? `${p.where.online ? "政府在线表格" : "政府官方页面"}：${p.where.url}` : `${p.where.online ? "The government's online form" : "The government's page"}: ${p.where.url}`;
   // what that government says for this passport, each sentence with the page it is on
-  const rule = p.rule?.length ? `${l ? "政府官方页面的规定：" : "What the government's own pages say:"}\n${p.rule.map((r) => `- ${r.say[l]} ${r.url}`).join("\n")}` : "";
+  const rule = p.rule?.length ? `${l ? "政府官方页面的规定：" : "What the government's own pages say:"}\n${p.rule.map((r) => `- ${r.say[l]} ${r.url}${r.via ? (l ? "（来自搜索结果，请打开原文确认）" : " (found in a search: open it to confirm)") : ""}`).join("\n")}` : "";
   const rows = p.lines.map((x) => `${x.label[l]}${l ? "：" : ": "}${x.value || x.yours![l]}`).join("\n");
   const steps = p.steps.map((s, i) => `${i + 1}. ${s[l]}${s[2] ? ` ${s[2]}` : ""}`).join("\n");
   const warn = p.warn.map((w) => w[l]).join("\n");
