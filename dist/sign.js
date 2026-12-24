@@ -1,7 +1,7 @@
 // What both pages share: the big sign, the words for a morning, the shopfront as a picture to send.
 export const C = window.NO, zh = C.lang === "zh", T = (e, z) => (zh ? z : e), L = zh ? "zh-CN" : "en-US", $ = (s, p = document) => p.querySelector(s), $$ = (s, p = document) => p.querySelectorAll(s), money = (c) => "$" + Math.round(c / 100);
 export const say = (t) => { const x = $("#toast"); x.textContent = t; x.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => (x.hidden = true), 6000); };
-const told = {}; export const ping = (n) => { if (C.preview || told[n]) return; told[n] = 1; try { navigator.sendBeacon(`${C.api}?n=${n}`); } catch {} }; // plain daily totals, nothing about who
+const told = {}, local = /^(localhost|127\.)/.test(location.hostname) && !C.api.startsWith(location.origin); export const ping = (n) => { if (C.preview || local || told[n]) return; told[n] = 1; try { navigator.sendBeacon(`${C.api}?n=${n}`); } catch {} }; // plain daily totals, nothing about who
 export const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 export const copy = async (b, t) => { const was = b.textContent; try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } b.textContent = T("Copied", "已复制"); setTimeout(() => (b.textContent = was), 1800); };
 
