@@ -235,7 +235,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   landing = block(landing, "head", head({ path: "/", title: LANDING_TITLE.en, desc: HOME_DESC.en, ld: [orgLd(), websiteLd(SEARCH_PATH), page, service, faqLd],
     // the headline's fonts, on tablets and wider: in the fallback serif the headline took an extra line at 1280px and the demo
     // jumped 30px when Newsreader arrived (CLS 0.14, 2026-12-09); phones keep their bytes for the hero image
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/street.webp" fetchpriority="high">\n${FONT_PRELOAD}\n${HREFLANG}\n<link rel="alternate" type="text/plain" title="llms.txt" href="${ORIGIN}/llms.txt">\n${YANDEX}` }), "</title>");
   landing = versioned(landing.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.en)}</title>`));
   // crawlable links to the content for anything that doesn't run the page's script (people with it see the page as before)
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
@@ -273,7 +273,7 @@ const HOME_DESC = { en: "Chinese brand opening in the USA? Placetta gets every l
   const faqLd = { "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/zh#faq", inLanguage: "zh-CN", mainEntity: FAQ.map(f => ({ "@type": "Question", name: strip(f[0][1]), acceptedAnswer: { "@type": "Answer", text: strip(f[1][1]) } })) };
   const wp = { ...webPageLd({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, d, extra: { mainEntity: { "@id": ORIGIN + "/#service" }, primaryImageOfPage: OG_IMAGE } }), inLanguage: "zh-CN" };
   page = block(page, "head", head({ path: "/zh", title: LANDING_TITLE.zh, desc: HOME_DESC.zh, zh: true, locale: "zh_CN", ld: [orgLd(), websiteLd(SEARCH_PATH), wp, faqLd],
-    extra: `<link rel="preload" as="image" href="/media/hero-poster.webp" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
+    extra: `<link rel="preload" as="image" href="/media/street.webp" fetchpriority="high">\n${HERO_PRELOAD}\n${HREFLANG}` }), "</title>");
   page = versioned(page.replace(/<title>[^<]*<\/title>/, `<title>${esc(LANDING_TITLE.zh)}</title>`));
   const data = JSON.parse(readFileSync("site/guides/data.json", "utf8"));
   const zlinks = [["/guides/zh/", "开店许可指南"], ...data.cities.slice(0, 12).map(c => [c.url.replace(ORIGIN, "").replace("/guides/", "/guides/zh/"), `${c.city} 开店许可指南`]), ["/help/", "帮助中心"], ["/trust", "信任中心"], ["/about.html", "关于快哉"], ["/stats.html", "实测结果"]];
@@ -1351,24 +1351,25 @@ const VISA_STRIP = [...new Map(visaHas(["JP", "VN", "FR", "US", "TR", "ID", "IN"
 const VISA = {
   en: {
     eye: "Placetta Visas", h1: "Your visa, ready before your bags are",
-    lead: "See the visa that fits your passport and your trip, quoted from the government's own page. Odelia prepares it for you.",
+    lead: "See whether your passport needs a visa, and which one, from the government's own page. Odelia prepares it for you.",
     fine: "Placetta is a private company, not a government agency. You apply on the government's own site, and you can always do that yourself.",
     example: { to: "VN" },
     pick: { from: "Passport", fromPh: "Your passport", to: "Going to", toPh: "Where to?", btn: "Check my visa", try: "Popular destinations" },
     proof: { h: "Every answer shows its source.", h2: "Nothing is guessed.", hosts: n => `Read on ${n} official sites, these among them`,
       nums: [[String(VISA_DATA.countries), "countries checked at the source, and read again every night"],
-        [String(VISA_DATA.countries + VISA_DATA.more.length), "destinations you can order a visa for: the rest are read for your passport when you order"],
+        [String(VISA_DATA.countries + VISA_DATA.more.length), "destinations: first whether your passport needs a visa at all, then what it takes"],
         ["31,000+", `businesses the team has worked with since 2016. <a href="/about">About us</a>`],
         ["0", "passport numbers asked for. You type yours on the government's own site"]] },
     places: { h: "Where to next?", p: "Pick a place and its visa prints at the top of the page.", all: n => `All ${n} countries` },
     how: { h: "Three steps.", h2: "One of them is yours.", step: n => `Step ${n}`, rows: [
-      ["step-map", "Say where you're going", "Your passport and your destination. That's all she needs to start."],
+      ["step-map", "Say where you're going", "Your passport and your destination. The page says first whether you need a visa at all."],
       ["step-source", "Odelia reads the source and prepares it", "She finds the visa that fits on the government's own page and prepares the application from what you told her."],
       ["step-pen", "You approve and send", "You check it, add your passport number yourself, and submit on the government's own site. The fee goes straight to the government."]] },
     cmp: { h: "You can do this yourself.", h2: "Here is what Odelia takes off your hands.", a: "On your own", b: "With Odelia",
       diy: ["Find the real government site among the look-alikes", "Work out which visa fits your passport and your trip", "Read the rules in a language that may not be yours", "Fill in every field yourself"],
       odelia: ["The official application, never a look-alike", "The visa that fits, with the sentence that says so", "Explained in English or Chinese", "Your application prepared for you to check"] },
     faq: { h: "Questions travellers ask", groups: [["", [
+      ["Do I need a visa at all?", "Choose your passport and your destination and the page says so first, before any price. Where a government publishes its own list of who needs none, the answer comes from that list. Everywhere else it comes from a public record of entry rules, used only where it said the same in January 2025 and in December 2026, with a link to the government's page. Where a rule moved lately, Odelia reads it for you, free."],
       ["Is Placetta a government site?", "No. Placetta is a private company. Odelia works from each government's own pages and links you to them, and the visa is always applied for on the government's own site."],
       ["Which countries can I go to?", `Every country. ${VISA_DATA.countries} are checked against the government's own page and read again every night. For the other ${VISA_DATA.more.length}, Odelia reads that government's rule for your passport when you order, and if you don't need a visa your fee comes back in full.`],
       ["Do you submit the application for me?", "Not today. Odelia prepares your answers and you submit them on the government's portal. We'll say so here when that changes."],
@@ -1381,25 +1382,26 @@ const VISA = {
     end: { h: "The trip is the fun part.", h2: "Leave the form to Odelia.", cta: "Check my visa" },
   },
   zh: {
-    eye: "快哉签证", h1: "行李还没收好，签证材料已经备齐",
-    lead: "马上看到适合你的护照和行程的签证，原文引自该国政府官网，Odelia 替你准备好。",
+    eye: "快哉签证", h1: "行李还没收好，<span class=\"keep\">签证材料已经备齐</span>",
+    lead: "先看你的护照要不要签证、要哪一种，依据来自该国政府官网，Odelia 替你准备好。",
     fine: "快哉是一家私营公司，不是政府机构。签证在该国政府的官方网站申请，你也可以随时自行办理。",
     example: { to: "TH", from: "CN" },
     pick: { from: "护照", fromPh: "选择护照", to: "目的地", toPh: "去哪里？", btn: "查签证", try: "热门目的地" },
     proof: { h: "每个答案都附官方原文。", h2: "从不凭猜测。", hosts: n => `答案来自 ${n} 个官方网站，以下是其中一部分`,
       nums: [[String(VISA_DATA.countries), "个国家已按官方来源核对，每晚重新核对"],
-        [String(VISA_DATA.countries + VISA_DATA.more.length), "个目的地可下单办理签证：其余目的地在下单时按你的护照核对"],
+        [String(VISA_DATA.countries + VISA_DATA.more.length), "个目的地：先告诉你这本护照要不要签证，再说怎么办"],
         ["31,000+", `家企业：团队自 2016 年以来服务过的数量。<a href="/about">关于我们</a>`],
         ["0", "我们索要护照号码的次数。号码由你自己在政府网站填写"]] },
     places: { h: "下一站去哪？", p: "点选一个目的地，它的签证会显示在页面顶部。", all: n => `全部 ${n} 个国家` },
     how: { h: "三步完成。", h2: "只有一步需要你。", step: n => `第 ${n} 步`, rows: [
-      ["step-map", "告诉她你要去哪里", "你的护照和目的地，有这些她就能开始。"],
+      ["step-map", "告诉她你要去哪里", "选好护照和目的地，页面先告诉你到底要不要签证。"],
       ["step-source", "Odelia 查阅官方原文并准备材料", "她在该国政府的官方页面找到适合你的签证，并根据你提供的信息准备好申请表。"],
       ["step-pen", "你确认并提交", "你核对一遍，自己填上护照号码，在该国政府的官方网站提交。费用直接付给政府。"]] },
     cmp: { h: "你当然可以自己办。", h2: "这些事，Odelia 替你省掉。", a: "自己办", b: "交给 Odelia",
       diy: ["在众多仿冒网站中找到真正的政府官网", "弄清哪种签证适合你的护照和行程", "阅读可能不是你母语的规定", "每一栏都自己填"],
       odelia: ["只用官方申请入口，绝不是仿冒网站", "适合你的签证，并附上原文依据", "用中文或英文讲清楚", "申请材料替你准备好，等你核对"] },
     faq: { h: "旅客常问的问题", groups: [["", [
+      ["我到底要不要签证？", "选好护照和目的地，页面会先告诉你，然后才有价格。政府公布了免签名单的，依据就是那份名单；其他地方依据公开的入境规定记录，且只采用 2025 年 1 月与 2026 年 12 月两次一致的内容，并附上政府官方页面的链接。规定最近有变化的，由 Odelia 免费替你查阅。"],
       ["快哉是政府网站吗？", "不是。快哉是一家私营公司。Odelia 依据各国政府的官方页面工作并附上链接，签证始终在该国政府的官方网站申请。"],
       ["可以去哪些国家？", `所有国家。其中 ${VISA_DATA.countries} 个已按政府官方页面核对，并且每晚重新核对。其余 ${VISA_DATA.more.length} 个，Odelia 会在你下单时查阅该国政府针对你护照的规定；如果你不需要签证，服务费全额退还。`],
       ["你们替我提交申请吗？", "目前不替。Odelia 为你准备好答案，由你在政府的官方系统提交。以后有变化，我们会在这里说明。"],
@@ -1425,8 +1427,8 @@ const visaBody = l => {
   const first = i ? passports.filter(p => p[0] === "CN") : [];
   const flag = (c, n) => `<img class="vz-flag" src="${visaFlag(c)}" alt="" width="${n}" height="${n * .75}" loading="lazy" decoding="async">`;
   // the example the page opens on, drawn by the browser's own function so the two never differ
-  const to = visaPlace(v.example.to), from = v.example.from && VISA_DATA.passports.find(p => p[0] === v.example.from), fits = VISA_JS.__visaFits(to, v.example.from || "");
-  const example = VISA_JS.__visaPass({ l: i, lang: l, example: true, from: from ? { code: from[0], name: from[1 + i] } : null, to: { code: to.code, name: to.name[i] }, r: fits[0] || null, also: fits[1] || null, depends: !!fits[0] && !fits[0].only, advise: null }, VISA_JS.__visaWords[l]);
+  const to = visaPlace(v.example.to), from = v.example.from && VISA_DATA.passports.find(p => p[0] === v.example.from), said = VISA_JS.__visaAnswer(to, v.example.from || "", VISA_DATA.need);
+  const example = VISA_JS.__visaPass({ l: i, lang: l, example: true, from: from ? { code: from[0], name: from[1 + i] } : null, to: { code: to.code, name: to.name[i] }, ...said, r: said.r || null, also: said.also || null, depends: !!said.r && !said.r.only, advise: null }, VISA_JS.__visaWords[l]);
   const strip = VISA_STRIP.map(([c, host]) => `<li>${flag(c, 20)}<span>${esc(host)}</span></li>`).join("");
   return `<section class="vz-hero"><div class="gv-w vz-top">
 <p class="vz-eye">${v.eye}</p>
@@ -1494,7 +1496,7 @@ ${v.faq.groups.map(([, qs]) => `<div class="gv-faq-g">${qs.map(([q, a]) => `<det
 };
 infoPage({
   file: "site/visas.html", path: "/visas.html", title: "Travel visas, prepared for you", titleZh: "旅行签证，替你备好", type: "WebPage",
-  desc: `Placetta Visas: pick your passport and destination, see the visa that fits quoted from the government's own page, and have Odelia prepare the application. ${VISA_DATA.countries} countries checked at the source.`,
+  desc: `See whether your passport needs a visa, and which one, from the government's own page. Odelia prepares it for you. ${VISA_DATA.countries} countries checked at the source.`,
   en: visaBody("en"), zh: visaBody("zh"), wide: true, image: ORIGIN + "/media/og-visas.jpg",
   headExtra: `\n<link rel="preload" as="image" href="/media/customers-sky.avif" type="image/avif" fetchpriority="high">\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n<script src="/visas.js" defer></script>\n<script src="/visas-pick.js" defer></script>\n`,
   extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + "/visas.html#faq", mainEntity: VISA.en.faq.groups.flatMap(([, qs]) => qs).map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
@@ -1507,27 +1509,57 @@ infoPage({
    button into the visas page with the destination chosen. One page per destination, never per passport: the rule is
    the destination's, and 217 passport copies of it would be the thin pages search engines drop. */
 function visaDestPage(p) {
-  const L = l => l === "zh" ? 1 : 0, nm = l => p.name[L(l)];
+  const L = l => l === "zh" ? 1 : 0, nm = l => p.name[L(l)], the = VISA_JS.__visaThe(p.name[0]); // "enters the Bahamas"
   const fee = (r, l) => r.fee ? `${r.fee[1]} ${r.fee[0].toLocaleString(l === "zh" ? "zh-CN" : "en-US")}` : (l === "zh" ? "见官方页面" : "On the official page");
   const passName = (codes, l) => codes.map(c => { const x = VISA_DATA.passports.find(q => q[0] === c); return x ? x[1 + L(l)] : c; }).join(l === "zh" ? "、" : ", ");
-  const forWho = (r, l) => r.only ? (l === "zh" ? `仅限${passName(r.only, l)}护照。` : `For ${passName(r.only, l)} passports only.`) : r.notFor ? (l === "zh" ? `不适用于${passName(r.notFor, l)}护照。` : `Not for ${passName(r.notFor, l)} passports.`) : "";
+  const forWho = (r, l) => r.only ? (r.only.length > 12 ? (l === "zh" ? `适用于 ${r.only.length} 种护照，见上方名单。` : `For ${r.only.length} passports, listed above.`) : l === "zh" ? `仅限${passName(r.only, l)}护照。` : `For ${passName(r.only, l)} passports only.`) : r.notFor ? (l === "zh" ? `不适用于${passName(r.notFor, l)}护照。` : `Not for ${passName(r.notFor, l)} passports.`) : "";
+  /* Who needs one, passport by passport (2026-12-24): the same answer the search gives (site/visas.js ANSWER), said once
+     as short lists, so "do I need a visa for France with a Brazilian passport" is on the page a search engine reads. */
+  const who = { free: [], auth: [], arrival: [], need: [], permit: [], no: [], read: [] }, stays = {};
+  for (const [c] of VISA_DATA.passports) {
+    if (c === p.code) continue;
+    const a = VISA_JS.__visaAnswer(p, c, VISA_DATA.need), n = VISA_JS.__visaNeed(VISA_DATA.need, c, p.code), mine = a.st === null || a.st === "own";
+    const k = a.st === "free" || (a.st === "own" && a.r.free) ? "free" : a.st === "eta" || (mine && a.r && a.r.auth && (a.needs || a.st === "own")) ? "auth" : a.st === "arrival" || a.needs === "arr_too" ? "arrival"
+      : a.st === "no" || a.st === "permit" ? a.st : a.st === "changed" || (a.st === null && !a.needs) ? "read" : "need";
+    who[k].push(c); if (k === "free" && n && n.days) stays[n.days] = (stays[n.days] || 0) + 1;
+  }
+  const usual = +(Object.entries(stays).sort((a, b) => b[1] - a[1])[0] || [0])[0], ownList = p.routes.find(r => r.only && r.free && r.only.length > 5) || p.routes.find(r => r.full);
+  const BIG = ["US", "CN", "IN", "GB", "DE", "FR", "CA", "AU", "JP", "KR", "BR", "MX", "ID", "VN", "PH", "TH", "MY", "SG", "TW", "HK", "RU", "TR", "SA", "AE", "NG", "PK", "BD"];
+  const some = (k, l, n = 6) => { const big = BIG.filter(c => who[k].includes(c)).slice(0, n); return l === "zh" ? passName(big, l) : big.map(c => VISA_JS.__visaThe(passName([c], l))).join(", ").replace(/, ([^,]+)$/, " and $1"); };
+  const count = (k, l, en, one, zh) => !who[k].length ? "" : l === "zh" ? `${who[k].length} 种护照${zh}${some(k, l) ? `，包括${some(k, l)}` : ""}。` : ` ${who[k].length} ${who[k].length === 1 ? one : en}${some(k, l) ? `, among them ${some(k, l)}` : ""}.`;
+  const needs = l => l === "zh"
+    ? (who.free.length ? `${who.free.length} 种护照短期前往${nm(l)}无需签证${usual ? `，多数可停留最长 ${usual} 天` : ""}${some("free", l) ? `，包括${some("free", l)}` : ""}。` : `目前记录中没有护照可以免签前往${nm(l)}。`)
+      + count("auth", l, "", "", "无需签证，但须在线办理旅行许可") + count("arrival", l, "", "", "可办理落地签证") + count("need", l, "", "", "须在出行前取得签证")
+    : (who.free.length ? `${who.free.length} ${who.free.length === 1 ? "passport needs" : "passports need"} no visa for a short visit to ${the}${usual ? `, most for up to ${usual} days` : ""}${some("free", l) ? `, among them ${some("free", l)}` : ""}.` : `No passport on record enters ${the} without a visa${who.auth.length ? " or an authorization" : ""}.`)
+      + count("auth", l, "need an online travel authorization instead of a visa", "needs an online travel authorization instead of a visa", "") + count("arrival", l, "can get a visa on arrival", "can get a visa on arrival", "") + count("need", l, "need one before they travel", "needs one before it travels", "");
+  const lists = l => [["free", "No visa for a short visit", "短期访问无需签证"], ["auth", "An online authorization, not a visa", "须在线办理旅行许可，无需签证"], ["arrival", "A visa on arrival", "可办理落地签证"], ["need", "A visa before you travel", "出行前须取得签证"], ["permit", "A travel permit, not a visa", "使用通行证，而非签证"], ["no", "Entry barred or suspended, by the public record", "公开记录显示禁止或暂停入境"], ["read", "Odelia reads this one first, free", "由 Odelia 先行查阅，不收费"]].filter(([k]) => who[k].length)
+    .map(([k, en, zh], i) => `<details${i ? "" : " open"}><summary>${l === "zh" ? zh : en}<small>${who[k].length}</small></summary><p>${esc(passName(who[k], l))}</p></details>`).join("");
   const day = (iso, l) => new Date(iso + "T12:00:00Z").toLocaleDateString(l === "zh" ? "zh-CN" : "en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const main = p.routes.find(r => !r.only) || p.routes[0];
   // a place entered only through another (Vatican City, through Italy): whose rules apply first, then that country's visa
   const via = l => p.via ? p.via[L(l) ? 7 : 6] + (L(l) ? "" : " ") : "", rn = l => p.via ? p.via[1 + L(l)] : nm(l);
-  const answer = l => via(l) + (l === "zh"
-    ? `${rn(l)}的${main.name[1]}由${main.agency[1]}签发。${main.who[1]}${main.stay[1]}${main.fee ? `政府规费为 ${fee(main, l)}。` : ""}${main.online ? "可以在线申请。" : ""}${p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : ""}是否需要签证取决于你的护照；快哉的 Odelia 可以替你核查并准备。`
-    : `${rn(l)}'s ${main.name[0]} is issued by ${/^the /i.test(main.agency[0]) ? main.agency[0].replace(/^The /, "the ") : "the " + main.agency[0]}. ${main.who[0]} ${main.stay[0]}${main.fee ? ` The government fee is ${fee(main, l)}.` : ""}${main.online ? " You apply online." : ""}${p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""} Whether you need it depends on your passport; Odelia checks and prepares it for you.`);
+  // the visa itself, in a sentence: what is applied for, from whom, for how much
+  const visa = l => { const n = main.name[L(l)], by = main.agency[0].replace(/^The /, "the "), f = main.fee ? fee(main, l) : "";
+    return l === "zh"
+      ? (main.free ? `${n}。${main.who[1]}${main.stay[1]}` : `要办理的是${n}，由${main.agency[1]}签发${f ? `，政府规费 ${f}` : ""}${main.online ? "，可在线申请" : ""}。${main.stay[1]}`) + (p.routes.length > 1 ? `我们核实了 ${p.routes.length} 种途径，见下表。` : "")
+      : (main.free ? `${n}. ${main.who[0]} ${main.stay[0]}` : `What you apply for is the ${n}, from ${/^the /i.test(by) ? by : "the " + by}${f ? `, for a government fee of ${f}` : ""}${main.online ? ", online" : ""}. ${main.stay[0]}`) + (p.routes.length > 1 ? ` We have verified ${p.routes.length} routes, in the table below.` : ""); };
+  const answer = l => via(l) + needs(l) + (l === "zh" ? "" : " ") + visa(l);
   const faq = l => [
-    [l === "zh" ? `去${nm(l)}需要什么签证？` : `What visa do I need for ${nm(l)}?`, answer(l)],
-    [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the ${nm(l)} visa?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
+    [l === "zh" ? `去${nm(l)}需要签证吗？` : `Do I need a visa for ${the}?`, needs(l)],
+    [l === "zh" ? `去${nm(l)}办什么签证？` : `What visa do I apply for to visit ${the}?`, via(l) + visa(l)],
+    [l === "zh" ? `${nm(l)}签证由谁签发？` : `Who issues the visa for ${the}?`, p.routes.map(r => l === "zh" ? `${r.name[1]}：${r.agency[1]}（${r.url}）。` : `${r.name[0]}: ${r.agency[0]} (${r.url}).`).join(" ")]];
   const body = l => `<div class="vd">
 <p class="vd-crumb"><a href="/visas.html">${l === "zh" ? "旅行签证" : "Travel visas"}</a></p>
 <h1>${l === "zh" ? `${esc(nm(l))}签证要求` : `${esc(nm(l))} visa requirements`}</h1>
 <p class="vd-answer">${esc(answer(l))}</p>
 <p class="vd-meta">${l === "zh" ? `依据官方页面，核对于 ${day(main.seen, l)}` : `Checked against the official page on ${day(main.seen, l)}`}</p>
-<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? `让 Odelia 准备${esc(nm(l))}签证` : `Have Odelia prepare my ${esc(nm(l))} visa`}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return l === "zh" ? `${lo} 美元起。Odelia 无法准备时全额退款，从不索要护照号码。` : `From $${lo}. Your fee back in full if Odelia can't prepare it. We never ask for your passport number.`; })()}</span></div>
-<h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(nm(l))}`}</h2>
+<div class="vd-cta"><a class="gv-btn" href="/visas.html?to=${p.code.toLowerCase()}">${l === "zh" ? "查我的护照" : "Check my passport"}</a><span>${(() => { const ps = p.routes.filter(r => r.sell && r.price).map(r => r.price[0]), lo = ps.length ? Math.min(...ps) : VISA_DATA.check; return p.advise ? (l === "zh" ? "查询免费。这个国家的签证快哉不收费代办，我们为你指向政府的官方页面。" : "Checking is free. Placetta doesn't prepare this one for a fee: we show you the government's own page.") : l === "zh" ? `查询免费。如果需要签证，由 Odelia 代为准备，${lo} 美元起，无法准备时全额退款。` : `Checking is free. If you need one, Odelia prepares it from $${lo}, and your fee comes back in full if she can't.`; })()}</span></div>
+<h2>${l === "zh" ? `谁去${esc(nm(l))}需要签证` : `Who needs a visa for ${esc(the)}`}</h2>
+<div class="vd-who">${lists(l)}</div>
+<p class="vd-meta">${(() => { const d1 = day(VISA_DATA.need.read[0], l), d2 = day(VISA_DATA.need.read[1], l), own = ownList && ownList.agency[L(l)];
+    return l === "zh" ? `${ownList ? `${ownList.free ? "免签名单" : "旅行许可名单"}依据${esc(own)}的官方页面，读取于 ${day(ownList.seen, l)}；其余依据` : "依据"}公开的入境规定记录，${d1}与${d2}两次一致。规定可能变化，预订前请再看一眼政府页面。`
+      : `${ownList ? `The ${ownList.free ? "visa-free" : "authorization"} list is the government's own (${esc(own)}), read on ${day(ownList.seen, l)}. The rest is` : "This is"} the public record of entry rules, the same on ${d1} and ${d2}. Rules can change: look at the government's page before you book.`; })()}</p>
+<h2>${l === "zh" ? `${esc(nm(l))}的签证途径` : `Visa routes for ${esc(the)}`}</h2>
 <div class="vd-scroll"><table class="vd-table"><thead><tr><th>${l === "zh" ? "签证" : "Visa"}</th><th>${l === "zh" ? "适用于" : "Who it's for"}</th><th>${l === "zh" ? "签发机构" : "Issued by"}</th><th>${l === "zh" ? "政府规费" : "Government fee"}</th><th>${l === "zh" ? "在线申请" : "Online"}</th><th>${l === "zh" ? "官方页面" : "Official page"}</th></tr></thead><tbody>
 ${p.routes.map(r => `<tr><td>${esc(r.name[L(l)])}</td><td>${esc(r.who[L(l)])} ${esc(forWho(r, l))}</td><td>${esc(r.agency[L(l)])}</td><td>${esc(fee(r, l))}</td><td>${r.online ? (l === "zh" ? "是" : "Yes") : (l === "zh" ? "见官方页面" : "See the official page")}</td><td><a href="${esc(r.url)}" target="_blank" rel="noopener" translate="no">${esc(r.host)}</a></td></tr>`).join("\n")}
 </tbody></table></div>
@@ -1540,7 +1572,7 @@ ${p.via ? `<figure class="vd-quote"><blockquote cite="${esc(p.via[3])}" translat
 </div>`;
   const path = `/visas/${visaSlug(p)}`;
   infoPage({ file: `site${path}.html`, path, title: `${p.name[0]} visa requirements`, titleZh: `${p.name[1]}签证要求`, type: "WebPage", wide: true,
-    desc: answer("en").slice(0, 155),
+    desc: answer("en").length <= 155 ? answer("en") : answer("en").slice(0, 155).replace(/[\s,]+\S*$/, ""),
     headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/visas.css">\n`,
     en: body("en"), zh: body("zh"),
     extraLd: [{ "@context": "https://schema.org", "@type": "FAQPage", "@id": ORIGIN + path + "#faq", mainEntity: faq("en").map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }] });

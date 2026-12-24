@@ -80,6 +80,21 @@ export function checkWorkspace(ws: Workspace, today: string, storeId?: string): 
   });
 }
 
+/* Whether the person asked for what the check finds to be planned too, or only for the check. The model decided this alone
+   until 2026-12-24, and once in four nights it added a renewal nobody asked for to "tell me only what needs me" (the
+   production probe, docs/FLOW-RUNS.md). Words that ask for work, in the languages people write to her in; a bare yes is
+   an answer to her own offer. Anything else is a check: what it found is said, and starting it is theirs to ask for. */
+const FIX_WORDS = new RegExp([
+  String.raw`\b(renew(?!s\b|al dates?\b|als? (is|are) due)\w*|fix\w*|add|start|begin|plan|handle|prepare|sort (it|them|this|that|these|those|everything) out|take care of|deal with|do (it|them|that|those|everything)|bring \S+( \S+)? (current|up to date))\b`,
+  "续(期|上|办)|续展|補辦|补办|办理|辦理|修复|修復|解决|解決|安排|加入|添加|加上|搞定|弄好|准备好|準備好|(?<!需要我|要我|需要|要)[处處]理",
+  String.raw`\b(renuev|renov|arregl|añad|agreg|enc[aá]rg|prep[aá]r|soluciona|adicion|cuid[ae]|corrig|résou|renouvel|ajout|occupe|prépar|erneuer|verlänger|hinzu|kümmer|vorbereit|beheb|rinnov|aggiung|occupat|sistem|gia hạn|thêm|xử lý|chuẩn bị)`,
+  "更新して|追加|手配|準備して|対応して|갱신해|추가|처리해|준비해",
+].join("|"), "iu");
+const BARE_YES = /^\s*(yes|yep|yeah|sure|ok(ay)?|go ahead|please( do)?|do it|sounds good|s[ií]|oui|sim|ja|sì|vâng|好(的|呀|啊)?|行|可以|是的?|对|嗯|はい|お願いします|네|예)[\s,.!，。！]*(please|thanks|thank you|谢谢|謝謝)?[\s.!。！]*$/iu;
+/** "Which permits renew this quarter?" asks; "can you renew them?" asks for it to be done. */
+const QUESTION = /^\s*((which|what|when|where|how|who|why|is|are|do|does|did|has|have)\b|哪|什么|什麼|何时|何時|几时|有没有)[^.!。！]*[?？]\s*$/iu;
+export const asksForFixes = (request: string): boolean => /^\s*\/(go|apply)\b/i.test(request) || BARE_YES.test(request) || (FIX_WORDS.test(request) && !QUESTION.test(request));
+
 /** What the check found, planned: an expired license becomes a renewal application on its own store, and a renewal
  *  date that isn't on the calendar is added. Nothing is filed; asking twice adds nothing twice. */
 export function planFixes(ws: Workspace, results: StoreCheck[]): { ws: Workspace; added: number; renewals: Bi[]; dates: Bi[] } {

@@ -41,6 +41,14 @@ cbp-5106 cbp-301 cbp-ace fda-ffr ca-cdph-pfr ca-edd-de1 co-tax co-ui tx-twc chi-
 cup-license cup-building dly-license dly-building fre-business-tax tor-license gln-brc mil-license smc-health-permit ca-abc""".split())
 # pages that refuse curl, read word for word through WebFetch (asked whether the exact sentence is on the page), by day
 WEBFETCH_SEEN = {
+    # who needs no visa (src/visas/world.ts, 2026-12-24): the EU's Annex II, China's list of 50, Japan's of
+    # 74 and the United Kingdom's ETA list of 83, each read whole with WebFetch, name by name
+    "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:02018R1806-20251230": "2026-12-24",
+    "https://s.nia.gov.cn/mps/zcjd/202507/t20250750_1011.html": "2026-12-24",
+    "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html": "2026-12-24",
+    "https://www.gov.kz/org/mfa/press/article/details/253813?lang=en": "2026-12-24",
+    "https://www.k-eta.go.kr/portal/board/viewboarddetail.do?bbsSn=332884&tmpltNm=notice&locale=EN": "2026-12-24",
+    "https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-eta-national-list": "2026-12-24",
     # 217 countries (src/visas/world.ts, 2026-12-21): refuse curl from here; each sentence read word for word with WebFetch
     "https://eservices.mhaiss.gov.na/visaonarrival": "2026-12-21",
     "https://france-visas.gouv.fr/en/web/france-visas/ghana": "2026-12-21",

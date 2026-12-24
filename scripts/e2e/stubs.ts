@@ -340,7 +340,9 @@ function telegram(req: Request, path: string, body: any): Response {
 
 type Block = Record<string, any>;
 export type Ctx = { payload: any; prompt: string; round: number; results: { name: string; content: string; is_error: boolean }[]; toolNames: string[] };
-export type Turn = { tool: string; input: Record<string, unknown> | ((c: Ctx) => Record<string, unknown>); say?: string; delayMs?: number } | { text: string | ((c: Ctx) => string); delayMs?: number } | { error: number; delayMs?: number };
+type Call = { tool: string; input: Record<string, unknown> | ((c: Ctx) => Record<string, unknown>) };
+/** One call, several in one round (tools), words, or a refusal. */
+export type Turn = Call & { say?: string; delayMs?: number } | { tools: Call[] | ((c: Ctx) => Call[]); say?: string; delayMs?: number } | { text: string | ((c: Ctx) => string); delayMs?: number } | { error: number; delayMs?: number };
 export type Script = { name: string; match: (prompt: string) => boolean; turns: Turn[] };
 export const scripts: Script[] = [];
 export type ModelCall = { script: string | null; round: number; payload: any; beta: string | null; reply: any; streamed?: boolean };
@@ -430,10 +432,10 @@ async function anthropic(req: Request, path: string, body: any): Promise<Respons
       modelCalls.push({ script: script.name, round, payload: body, beta: req.headers.get("anthropic-beta"), reply: null });
       return json(turn.error, { type: "error", error: { type: turn.error === 529 ? "overloaded_error" : "api_error", message: turn.error === 529 ? "Overloaded" : "Internal server error" } });
     }
-    if ("tool" in turn) {
-      if (!toolNames.includes(turn.tool)) stubErrors.push(`anthropic: script ${script.name} wants tool ${turn.tool}, which wasn't offered (${toolNames.join(", ")})`);
-      const input = typeof turn.input === "function" ? turn.input(ctx) : turn.input;
-      content = [...(turn.say ? [{ type: "text", text: turn.say }] : []), { type: "tool_use", id: rid("toolu_"), name: turn.tool, input }];
+    if ("tool" in turn || "tools" in turn) {
+      const calls = "tool" in turn ? [turn] : typeof turn.tools === "function" ? turn.tools(ctx) : turn.tools;
+      for (const c of calls) if (!toolNames.includes(c.tool)) stubErrors.push(`anthropic: script ${script.name} wants tool ${c.tool}, which wasn't offered (${toolNames.join(", ")})`);
+      content = [...(turn.say ? [{ type: "text", text: turn.say }] : []), ...calls.map((c) => ({ type: "tool_use", id: rid("toolu_"), name: c.tool, input: typeof c.input === "function" ? c.input(ctx) : c.input }))];
       stop = "tool_use";
     } else {
       content = [{ type: "text", text: typeof turn.text === "function" ? turn.text(ctx) : turn.text }];
@@ -445,6 +447,10 @@ async function anthropic(req: Request, path: string, body: any): Promise<Respons
   return body.stream === true ? streamOf(reply) : json(200, reply);
 }
 
+/** How a streamed answer arrives: the pause between its events, the words in a piece of text and the letters in a piece
+ *  of a tool call's input. The flows run it fast; the processor-time budget (cpu.ts) at the pace of a real answer. */
+export const pace = { ms: 2, words: 4, letters: 40 };
+
 /** The same reply as the Messages API streams it: text in a few pieces, a tool call's input as pieces of JSON, the
  *  stop reason and usage at the end, a little apart, as the real thing arrives. */
 function streamOf(reply: { content: Block[]; stop_reason: string; usage: Record<string, number> } & Record<string, unknown>): Response {
@@ -454,18 +460,18 @@ function streamOf(reply: { content: Block[]; stop_reason: string; usage: Record<
     if (b.type === "text") {
       parts.push(ev("content_block_start", { index, content_block: { type: "text", text: "" } }));
       const words = String(b.text).split(/(?<= )/);
-      for (let i = 0; i < words.length; i += 4) parts.push(ev("content_block_delta", { index, delta: { type: "text_delta", text: words.slice(i, i + 4).join("") } }));
+      for (let i = 0; i < words.length; i += pace.words) parts.push(ev("content_block_delta", { index, delta: { type: "text_delta", text: words.slice(i, i + pace.words).join("") } }));
     } else if (b.type === "tool_use") {
       parts.push(ev("content_block_start", { index, content_block: { ...b, input: {} } }));
       const raw = JSON.stringify(b.input ?? {});
-      for (let i = 0; i < raw.length; i += 40) parts.push(ev("content_block_delta", { index, delta: { type: "input_json_delta", partial_json: raw.slice(i, i + 40) } }));
+      for (let i = 0; i < raw.length; i += pace.letters) parts.push(ev("content_block_delta", { index, delta: { type: "input_json_delta", partial_json: raw.slice(i, i + pace.letters) } }));
     } else parts.push(ev("content_block_start", { index, content_block: b }));
     parts.push(ev("content_block_stop", { index }));
   });
   parts.push(ev("message_delta", { delta: { stop_reason: reply.stop_reason, stop_sequence: null }, usage: { output_tokens: reply.usage.output_tokens } }), ev("message_stop", {}));
   const enc = new TextEncoder();
   return new Response(new ReadableStream({
-    async start(c) { for (const p of parts) { c.enqueue(enc.encode(p)); await new Promise((r) => setTimeout(r, 2)); } c.close(); },
+    async start(c) { for (const p of parts) { c.enqueue(enc.encode(p)); await new Promise((r) => setTimeout(r, pace.ms)); } c.close(); },
   }), { status: 200, headers: { "content-type": "text/event-stream" } });
 }
 
@@ -484,14 +490,17 @@ function dns(_req: Request, u: URL): Response {
 
 const HOSTS: Record<string, Rec["service"]> = { "cloudflare-dns.com": "dns", "dns.google": "dns", "api.anthropic.com": "anthropic", "api.telnyx.com": "telnyx", "media.telnyx.com": "telnyx", "api.linqapp.com": "linq", "cdn.linqapp.com": "linq", "graph.facebook.com": "whatsapp", "lookaside.fbsbx.com": "whatsapp", "api.postmarkapp.com": "postmark", "files.resend.test": "resend", "api.stripe.com": "stripe", "api.resend.com": "resend", "api.telegram.org": "telegram" };
 
-/** GET https://app.placetta.test/app/forms/<file>.pdf: the copy the site serves, from public/forms/; 404 otherwise. */
+/** GET https://app.placetta.test/app/forms/<file>.pdf or /app/data/<file>.json: the copy the site serves, from public/;
+ *  404 otherwise. (Until 2026-12-24 the data was a 404 here, so no test saw what loading the places costs a run.) */
 async function siteForm(path: string): Promise<Response> {
-  const m = /^\/app\/forms\/([\w.-]+\.pdf)$/.exec(path);
-  if (!m) return new Response("Not found", { status: 404 });
+  const m = /^\/app\/((?:forms\/[\w.-]+\.pdf)|(?:data\/[a-z0-9-]+\.json))$/.exec(path);
+  // a function goes on quietly without a file the site doesn't have, and every test after it tests something else
+  const none = () => { stubErrors.push(`the site was asked for ${path}, which it doesn't have`); return new Response("not found", { status: 404 }); };
+  if (!m) return none();
   try {
-    const bytes = await Deno.readFile(new URL(`../../public/forms/${m[1]}`, import.meta.url));
-    return new Response(bytes, { status: 200, headers: { "content-type": "application/pdf" } });
-  } catch { return new Response("Not found", { status: 404 }); }
+    const bytes = await Deno.readFile(new URL(`../../public/${m[1]}`, import.meta.url));
+    return new Response(bytes, { status: 200, headers: { "content-type": m[1].endsWith(".pdf") ? "application/pdf" : "application/json" } });
+  } catch { return none(); }
 }
 
 export function patchFetch(local: (u: URL) => boolean) {

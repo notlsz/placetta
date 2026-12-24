@@ -22,6 +22,14 @@ import { mkdtempSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+/** A step that failed, in one line: what Playwright says first, and from its log what stood in the way (what covered the
+ *  button, or that it was hidden, moving or not there). CI's one failure in a night said only "Timeout 30000ms exceeded"
+ *  (2026-12-24), and 26 more tries here never showed why. */
+const why = e => {
+  const [first, ...log] = String(e?.message ?? e).replace(/\u001b\[\d+m/g, "").split("\n").map(l => l.replace(/^\s*-?\s*/, "").trim()).filter(Boolean);
+  const said = [...new Set(log.filter(l => /intercepts pointer events|not (visible|stable|enabled|attached)|outside of the viewport|resolved to|waiting for|detached/.test(l)))].slice(-4);
+  return first + (said.length ? ` [${said.join("; ").slice(0, 500)}]` : "");
+};
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i < 0 ? d : args[i + 1]; };
@@ -650,7 +658,7 @@ async function statusPage(browser, viewport) {
   await page.goto(BASE);
   await page.waitForSelector("#root > *", { timeout: 15000 });
   await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
-  const step = async (what, f) => { if (problems.length) return; try { await f(); } catch (e) { problems.push(`${what}: ${e.message.split("\n")[0]}`); } };
+  const step = async (what, f) => { if (problems.length) return; try { await f(); } catch (e) { problems.push(`${what}: ${why(e)}`); } };
   let url = "", viewer;
   await step("opening the sheet", async () => {
     await page.getByRole("button", { name: "Store tools" }).click();
@@ -738,7 +746,7 @@ async function stepInside(browser, viewport) {
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
-  const results = await Promise.all(SCREENS.map(s => check(browser, s).then(r => ({ s, r }), e => ({ s, r: { problems: [`the check itself failed: ${e.message.split("\n")[0]}`], poked: 0, canvases: 0 } }))));
+  const results = await Promise.all(SCREENS.map(s => check(browser, s).then(r => ({ s, r }), e => ({ s, r: { problems: [`the check itself failed: ${why(e)}`], poked: 0, canvases: 0 } }))));
   for (const { s, r } of results) {
     const ok = r.problems.length === 0;
     if (!ok) failed++;
@@ -746,47 +754,47 @@ for (let run = 1; run <= RUNS; run++) {
   }
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await facts(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Business facts reads a PDF, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await statusPage(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await statusPage(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Status pages work in the sample: link, password, request, change, revoke, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await report(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Licenses and its report: the summary adds up, the report a white sheet, nothing on it ruled or boxed, everything in place, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await documents(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Documents takes any file and renames it, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await dictation(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await dictation(viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Dictation keeps the whole take, listens in the language written, and learns from corrections, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await voiceApproval(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await voiceApproval(viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  "Approve" said aloud reads back, then approves through the button's path, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 800 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
-  const problems = await stopWhileWorking(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await stopWhileWorking(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  "Stop" sent while she works stops the job at once and says where it stands, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1440", { width: 1440, height: 900 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await shanghainese(viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Shanghainese is heard where a browser can, and said plainly where it can't, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 860 }], ["mobile 390", { width: 390, height: 844 }]]) {
-  const problems = await presence(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  const problems = await presence(browser, viewport).catch(e => [`the check itself failed: ${why(e)}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Odelia's cursor presses her way there, her name on what she works on, and lets go, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }

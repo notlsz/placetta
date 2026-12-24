@@ -8,6 +8,8 @@
    visa given only at the border), nor where the country's law reserves paid immigration advice to licensed advisers
    (the page shows the government's own page there and stops). Fee back in full if Odelia can't prepare it. */
 
+import { FULL, PASSPORT_AS, type NeedRoute } from "./need.ts";
+
 export type VisaTier = "standard" | "express";
 export const VISA_TIERS: Record<VisaTier, { usd: number; days: number; name: { en: string; zh: string }; when: { en: string; zh: string } }> = {
   standard: { usd: 49, days: 2, name: { en: "Standard", zh: "标准" }, when: { en: "Ready in 2 business days", zh: "2 个工作日内备好" } },
@@ -33,7 +35,7 @@ export const visaKindOf = (k: unknown): VisaKind | null => (k === "authorization
 export function visaKind(r: { id: string; name: string[] | { en: string }; online?: number }): VisaKind {
   if (r.id === "check") return "check";
   const name = Array.isArray(r.name) ? r.name[0] : r.name.en;
-  if (/authori[sz]ation|\beta\b|etas|\bease\b|k-eta|nzeta|esta\b/i.test(name + " " + r.id.replace(/-/g, " "))) return "authorization";
+  if (/authori[sz]ation|\beta\b|etas|\bease\b|k-eta|nzeta|qazeta|esta\b/i.test(name + " " + r.id.replace(/-/g, " "))) return "authorization";
   return r.online || /\be-?visa\b/i.test(name + " " + r.id.replace(/-/g, " ")) ? "evisa" : "embassy";
 }
 /* And by country (the founder, 2026-12-20: "have it alter based on the country"): where a destination's visa is more or
@@ -63,19 +65,55 @@ type Route = { id: string; name: string[] | { en: string }; online?: number };
 const en = (r: Route) => (Array.isArray(r.name) ? r.name[0] : r.name.en);
 /** Entry that needs nothing applied for. An electronic travel authorization is still something to prepare. */
 const EXEMPT = /visa-free|visa-exempt|no-visa|no-tourist|waiver|tourist-free/;
-const EXEMPT_NAME = /^(no visa|visa-free|visa-exempt|visa exemption|visa exempt|entry without)/i;
+const EXEMPT_NAME = /^(no visa|visa-free|visa-exempt|visa exemption|visa exempt|entry without)|\bvisa-free (with|entry)|\bentry without a/i;
 /** A visa only given at the border, with nothing to fill in beforehand. */
 const ARRIVAL = /\bvoa\b|on arrival|at the border|permit on arrival/i;
 /** Something applied for: a visa, an electronic authorization, a pre-registration, a permit. */
 const APPLIED = /visa|\beta\b|etas|ease|authori[sz]ation|permit|schengen/i;
 
+const AUTHORIZATION = /authori[sz]ation|\beta\b|etas|ease|qazeta/i;
+/** An electronic authorization: asked for online even by a passport that needs no visa. */
+export const visaAuthorization = (r: Route): boolean => AUTHORIZATION.test(en(r) + " " + r.id);
+/** Entry with no visa and nothing to apply for. */
+export const visaFree = (r: Route): boolean => (EXEMPT.test(r.id) || EXEMPT_NAME.test(en(r))) && !visaAuthorization(r);
+
+/* Whose route it is, by what the public record says a passport needs there (src/visas/need.ts): v an embassy's visa,
+   e an e-visa, a one given on arrival, t an online authorization, f nothing. Before 2026-12-24 a route with no list of
+   its own was offered to every passport: Korea's K-ETA, which only visa-free visitors use, to Chinese travellers, and
+   Türkiye's and Egypt's e-visas to nationalities those portals refuse. The ones below answer to a list on the
+   government's site that the library doesn't carry name by name. */
+const SERVES: Record<string, string> = {
+  // for visitors who need no visa: the authorization stands in for it
+  "kr-k-eta": "t", "il-eta": "t", "cv-ease": "tf", "kz-qazeta": "t",
+  // e-visas and visas on arrival for the nationalities the portal lists; anyone else applies at a mission
+  "tr-evisa": "ea", "eg-evisa": "ea", "in-evisa": "ea", "mn-evisa": "ea", "la-evisa": "ea", "tt-evisa": "ea", "lr-voa": "ea", "kg-evisa": "ea", "kh-evisa": "ea",
+  "sa-evisa": "a", "id-visitor-voa": "a",
+  // business visas only: a visitor's is another one
+  "et-business": "", "pk-business-voa": "",
+};
+/** The letters above, for one route: its own entry, or what its kind serves. An embassy's visa isn't for a passport that
+ *  gets one at the border. */
+export const visaServes = (r: Route): string =>
+  SERVES[r.id] ?? (visaFree(r) ? "f" : visaAuthorization(r) ? "vaet" : r.online || /\be-?visa\b/i.test(en(r) + " " + r.id.replace(/-/g, " ")) || /online/i.test(en(r)) ? "vea" : "ve");
+
+/** Routes nothing is charged for, and why. Kazakhstan's QazETA is free and voluntary until June 30, 2027; from July 1 it
+ *  is required of visa-free visitors, and the records will call it an authorization ("t"): take it out of here then. */
+export const HOLD = new Set(["kz-qazeta"]);
 /** Whether a route is something Odelia prepares and Placetta charges for. */
 export function visaSellable(r: Route, place?: { advise?: unknown }): boolean {
-  if (place?.advise) return false;
-  const name = en(r), authorization = /authori[sz]ation|\beta\b|etas|ease/i.test(name + " " + r.id);
-  if ((EXEMPT.test(r.id) || EXEMPT_NAME.test(name)) && !authorization) return false;
+  if (place?.advise || HOLD.has(r.id)) return false;
+  const name = en(r);
+  if (visaFree(r)) return false;
   if ((ARRIVAL.test(r.id.replace(/-/g, " ")) || ARRIVAL.test(name)) && !r.online) return false;
   return !!r.online || APPLIED.test(name + " " + r.id);
+}
+
+/** A library route with the marks the rule reads (src/visas/need.ts answerFor): the page's data carries them
+ *  (scripts/visa-site.mjs), and so do Odelia's answers (src/visas/index.ts visitNeed). A list names a country; the people
+ *  of its territories hold its passport. */
+export function visaMarks(r: Route & { only?: string[]; notFor?: string[] }, place?: { advise?: unknown }): NeedRoute {
+  const only = r.only && r.only.length > 5 ? [...new Set([...r.only, ...Object.keys(PASSPORT_AS).filter((c) => r.only!.includes(PASSPORT_AS[c]))])] : r.only;
+  return { id: r.id, on: visaServes(r), ...(only ? { only } : {}), ...(r.notFor ? { notFor: r.notFor } : {}), ...(visaFree(r) ? { free: 1 } : visaAuthorization(r) ? { auth: 1 } : {}), ...(FULL.has(r.id) ? { full: 1 } : {}), ...(visaSellable(r, place) ? { sell: 1 } : {}) };
 }
 
 /** Odelia reads the government's own rule for a trip Placetta hasn't checked yet, and prepares what it asks for. One

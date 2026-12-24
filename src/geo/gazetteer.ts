@@ -16,10 +16,13 @@
    It weighs the parts of an address together (what the code at the end could be, given the parts before it), instead of
    taking the first pattern that matches.
 
-   The database (public/data/places-v1.json, about 360 KB gzipped) isn't in any bundle: Odelia's server is near its size
+   The database (public/data/places-v2.json, about 380 KB gzipped) isn't in any bundle: Odelia's server is near its size
    limit (docs/LESSONS.md, 2026-12-09). The browser and the server load it once (preloadGazetteer); a Node script reads it
    from the repo the first time it's asked. Until it has loaded, only the small part below (SUBDIVISION_CODES) is known,
-   and every reader falls back to the lists it had before. */
+   and every reader falls back to the lists it had before.
+
+   It comes already filed by name (scripts/places/index-gazetteer.mjs), and a shelf is opened when a name on it is asked
+   for: filing all 38,000 here cost every server start 140 ms (docs/LESSONS.md, 2026-12-24). */
 
 import { SUBDIVISION_CODES } from "./subdivisionCodes";
 
@@ -27,38 +30,65 @@ import { SUBDIVISION_CODES } from "./subdivisionCodes";
  *  "BE", "KA"), "" when the source gives none. */
 export type GazPlace = { name: string; country: string; region: string; pop: number };
 export type GazRegion = { country: string; code: string; name: string };
-type Data = { v: number; sources: string[]; regions: Record<string, string>; cities: Record<string, string>; counties: Record<string, string> };
+type Row = GazRegion & { row: string };
+/** As the file holds it. places, named and counties: rows by shelf (shelfOf), under headings ("=FR|IDF", "=CN", "=NJ").
+ *  places: name|pop, and the name as compared where that isn't the name in small letters; regions: each country's
+ *  divisions, code|name|other|zh; named: a division's place in its country's list; counties: the name as compared. */
+type Data = { v: number; sources: string[]; places: Record<string, string>; regions: Record<string, string>; named: Record<string, string>; counties: Record<string, string> };
 
+/** Letters, digits and signs of plain English only (no accent, no ` for an apostrophe): nothing to fold. */
+const PLAIN = /^[\x00-\x5f\x61-\x7f]*$/;
 /** A name as places are compared: accents off, the letters that don't decompose folded, "St." and "Saint" alike. */
-export const placeKey = (s: string): string => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l")
-  .replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[’‘`]/g, "'").toLowerCase().replace(/[.]/g, " ").replace(/\s+/g, " ").trim()
+export const placeKey = (s: string): string => (PLAIN.test(s ?? "") ? (s ?? "") : s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i").replace(/[øØ]/g, "o").replace(/[łŁ]/g, "l")
+  .replace(/ß/g, "ss").replace(/[æÆ]/g, "ae").replace(/[’‘`]/g, "'")).toLowerCase().replace(/[.]/g, " ").replace(/\s+/g, " ").trim()
   .replace(/^(st|ste|saint|sainte|san|santa)\s+/, (_m, w: string) => (w === "st" ? "saint" : w === "ste" ? "sainte" : w) + " ")
   .replace(/^(mt|mount)\s+/, "mount ").replace(/^(ft|fort)\s+/, "fort ").normalize("NFC");
 
-let DB: { places: Map<string, GazPlace[]>; regions: Map<string, GazRegion[]>; byCountry: Map<string, GazRegion[]>; counties: Map<string, string[]>; sources: string[] } | null = null;
+/** The shelf a name as compared is on: its first two letters, or its first character in another script. */
+export const shelfOf = (key: string): string => key.slice(0, key.charCodeAt(0) > 0x7f ? 1 : 2);
+
+let DB: Data | null = null;
 let version = 0;
+type Shelves<T> = Map<string, Map<string, T[]>>;
+let PLACES: Shelves<GazPlace> = new Map(), NAMED: Shelves<GazRegion> = new Map(), COUNTIES: Shelves<string> = new Map(), REGIONS = new Map<string, Row[]>();
 
 /** Takes the database in (the JSON the build writes). Later calls replace it. */
 export function loadGazetteer(data: Data): void {
-  if (!data || data.v !== 1) throw new Error("places database: unknown version");
-  const places = new Map<string, GazPlace[]>(), regions = new Map<string, GazRegion[]>(), byCountry = new Map<string, GazRegion[]>(), counties = new Map<string, string[]>();
-  const push = <T>(m: Map<string, T[]>, k: string, v: T) => { if (!k) return; const l = m.get(k); if (l) l.push(v); else m.set(k, [v]); };
-  for (const [country, rows] of Object.entries(data.cities)) for (const row of rows.split(";")) {
-    const [name, region, pop] = row.split("|");
-    if (name) push(places, placeKey(name), { name, country, region: region ?? "", pop: Number(pop) || 1 });
-  }
-  for (const l of places.values()) l.sort((a, b) => b.pop - a.pop);
-  for (const [country, rows] of Object.entries(data.regions)) for (const row of rows ? rows.split(";") : []) {
-    const [code, name, other, zh] = row.split("|"), r: GazRegion = { country, code, name };
-    push(byCountry, country, r);
-    for (const n of new Set([name, other, zh].filter(Boolean).map(placeKey))) push(regions, n, r);
-    // "Maharashtra" and "Maharashtra State", "Gyeonggi Province" and "Gyeonggi", "Région Île-de-France": the bare name too
-    const bare = placeKey(name).replace(/\s+(state|province|region|prefecture|oblast|county|district|governorate|department|territory)$/, "").replace(/^(region|state|province) (of )?/, "");
-    if (bare && bare !== placeKey(name)) push(regions, bare, r);
-  }
-  for (const [state, rows] of Object.entries(data.counties)) for (const n of rows.split(";")) push(counties, placeKey(n), state);
-  DB = { places, regions, byCountry, counties, sources: data.sources };
+  if (!data || data.v !== 2) throw new Error("places database: unknown version");
+  DB = data; PLACES = new Map(); NAMED = new Map(); COUNTIES = new Map(); REGIONS = new Map();
   version++;
+}
+
+/** One shelf, opened the first time a name on it is asked for: its rows, read under their headings. */
+function opened<T>(from: Record<string, string>, open: Shelves<T>, shelf: string, read: (row: string, under: string[], add: (key: string, value: T) => void) => void): Map<string, T[]> {
+  let m = open.get(shelf);
+  if (m) return m;
+  const names = m = new Map<string, T[]>(), add = (k: string, v: T) => { const l = names.get(k); if (l) l.push(v); else names.set(k, [v]); };
+  let under: string[] = [];
+  for (const row of Object.hasOwn(from, shelf) ? from[shelf].split(";") : []) { if (row[0] === "=") under = row.slice(1).split("|"); else read(row, under, add); }
+  open.set(shelf, m);
+  return m;
+}
+const placesOn = (db: Data, shelf: string) => {
+  const fresh = !PLACES.has(shelf), m = opened<GazPlace>(db.places, PLACES, shelf, (row, [country, region], add) => { const [name, pop, key] = row.split("|"); add(key ?? name.toLowerCase(), { name, country, region, pop: Number(pop) }); });
+  if (fresh) for (const l of m.values()) if (l.length > 1) l.sort((a, b) => b.pop - a.pop);   // most people first
+  return m;
+};
+const divisionsOn = (db: Data, shelf: string) => opened<GazRegion>(db.named, NAMED, shelf, (row, [country], add) => { const r = regionsOf(country)[Number(row)]; for (const k of divisionKeys(r.row)) if (shelfOf(k) === shelf) add(k, r); });
+const countiesOn = (db: Data, shelf: string) => opened<string>(db.counties, COUNTIES, shelf, (key, [state], add) => add(key, state));
+/** Every name a division goes by, as compared: its name, its other English name, its Chinese name, and the bare name
+ *  ("Maharashtra" for "Maharashtra State", "Gyeonggi" for "Gyeonggi Province", "Île-de-France" for "Région ..."). */
+export function divisionKeys(row: string): string[] {
+  const [, name, other, zh] = row.split("|"), all = [...new Set([name, other, zh].filter(Boolean).map(placeKey))], whole = placeKey(name);
+  const bare = whole.replace(/\s+(state|province|region|prefecture|oblast|county|district|governorate|department|territory)$/, "").replace(/^(region|state|province) (of )?/, "");
+  if (bare && bare !== whole) all.push(bare);
+  return all.filter(Boolean);
+}
+/** A country's first-level divisions. */
+function regionsOf(country: string): Row[] {
+  let l = REGIONS.get(country);
+  if (!l) { l = DB && Object.hasOwn(DB.regions, country) && DB.regions[country] ? DB.regions[country].split(";").map(row => { const [code, name] = row.split("|"); return { country, code, name, row }; }) : []; REGIONS.set(country, l); }
+  return l;
 }
 
 /** Whether the database has loaded. */
@@ -79,15 +109,15 @@ function nodeLoad() {
   if (g.process.env?.PLACETTA_NO_PLACES_DB === "1") return;
   try {
     const fs = g.process.getBuiltinModule("node:fs") as { readFileSync(p: string, e: string): string; existsSync(p: string): boolean };
-    const file = g.process.env?.PLACETTA_PLACES_DB ?? `${g.process.cwd?.() ?? "."}/public/data/places-v1.json`;
+    const file = g.process.env?.PLACETTA_PLACES_DB ?? `${g.process.cwd?.() ?? "."}/public/data/places-v2.json`;
     if (fs.existsSync(file)) loadGazetteer(JSON.parse(fs.readFileSync(file, "utf8")));
   } catch { /* the lists alone, as before */ }
 }
 
 let loading: Promise<boolean> | null = null;
-/** Fetches and loads the database once (the browser: /app/data/places-v1.json; Odelia's server: the same file on the
+/** Fetches and loads the database once (the browser: /app/data/places-v2.json; Odelia's server: the same file on the
  *  site). Resolves false, and leaves the readers on their lists, when it can't be fetched in time. */
-export function preloadGazetteer(url = "/app/data/places-v1.json", ms = 8000): Promise<boolean> {
+export function preloadGazetteer(url = "/app/data/places-v2.json", ms = 8000): Promise<boolean> {
   if (gazetteerLoaded()) return Promise.resolve(true);
   if (loading) return loading;
   loading = (async () => {
@@ -106,14 +136,18 @@ export function preloadGazetteer(url = "/app/data/places-v1.json", ms = 8000): P
 }
 
 /** The places a name is, most people first ("Kingston": Jamaica's, Ontario's, New York's ...). */
-export const placesNamed = (name: string): GazPlace[] => { nodeLoad(); return DB?.places.get(placeKey(name)) ?? []; };
+export const placesNamed = (name: string): GazPlace[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? placesOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 /** Every name the database holds, places and divisions, as compared (placeKey): what a slip of the finger is read against
  *  (src/geo/typos.ts). Empty until it has loaded. */
-export const nameKeys = (): string[] => { nodeLoad(); return DB ? [...DB.places.keys(), ...DB.regions.keys()] : []; };
+export const nameKeys = (): string[] => {
+  nodeLoad();
+  const db = DB;
+  return db ? [...Object.keys(db.places).flatMap(s => [...placesOn(db, s).keys()]), ...Object.keys(db.named).flatMap(s => [...divisionsOn(db, s).keys()])] : [];
+};
 /** The first-level divisions a name or code is ("Ontario", "Maharashtra", 安大略省), in any country. */
-export const regionsNamed = (name: string): GazRegion[] => { nodeLoad(); return DB?.regions.get(placeKey(name)) ?? []; };
+export const regionsNamed = (name: string): GazRegion[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? divisionsOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 /** The states a US county's name is in ("Los Angeles County": CA). A name without "County" isn't a county here. */
-export const countyStates = (name: string): string[] => { nodeLoad(); return DB?.counties.get(placeKey(name)) ?? []; };
+export const countyStates = (name: string): string[] => { nodeLoad(); if (!DB) return []; const k = placeKey(name); return k ? countiesOn(DB, shelfOf(k)).get(k) ?? [] : []; };
 
 /** The countries whose own ISO 3166-1 code is also a US state's or territory's postal code. */
 export const CODE_CLASH = new Set(["AL", "AR", "AS", "AZ", "CA", "CO", "DE", "GA", "GU", "ID", "IL", "IN", "KY", "LA", "MA", "MD", "ME", "MN", "MO", "MP", "MS", "MT", "NC", "NE", "PA", "PR", "SC", "SD", "TN", "VA", "VI"]);
@@ -124,7 +158,7 @@ export function isSubdivision(country: string, code: string): boolean {
   const c = code.toUpperCase();
   if ((OTHER_CODES[country] ?? []).includes(c)) return true;
   nodeLoad();
-  if (DB) return (DB.byCountry.get(country) ?? []).some(r => r.code === c);
+  if (DB) return regionsOf(country).some(r => r.code === c);
   return (SUBDIVISION_CODES[country] ?? "").split(" ").includes(c);
 }
 

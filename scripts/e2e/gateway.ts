@@ -241,7 +241,9 @@ export function startGateway(sql: Sql, restPort: number, /** the real auth serve
         const headers = new Headers(req.headers);
         if (!headers.get("authorization") && headers.get("apikey")) headers.set("authorization", `Bearer ${headers.get("apikey")}`);
         headers.delete("host");
-        const res = await fetch(`http://127.0.0.1:${restPort}${u.pathname.slice("/rest/v1".length)}${u.search}`, { method: req.method, headers, body: req.body, redirect: "manual" });
+        const body = req.body ? await req.arrayBuffer() : undefined, go = () => fetch(`http://127.0.0.1:${restPort}${u.pathname.slice("/rest/v1".length)}${u.search}`, { method: req.method, headers, body, redirect: "manual" });
+        // PostgREST closes a connection nobody has used for 30 seconds; one closed as it is picked up again is asked afresh
+        const res = await go().catch((e) => { if (/connection (reset|closed)|broken pipe/i.test(String((e as Error)?.cause ?? e))) return go(); throw e; });
         return new Response(res.body, { status: res.status, headers: res.headers });
       }
       if (authUrl && u.pathname.startsWith("/auth/v1/")) {

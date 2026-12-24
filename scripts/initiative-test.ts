@@ -3,6 +3,7 @@
 import { agencyAddress, businessDays, chaseMail, contactFor, contactsOf, holderOf, morning, morningUpdate, plain, weekday, MAX_ASKS, type Chase, type Contact } from "../src/initiative";
 import { autoOk, HANDS_OFF, routineBlock as routeBlockForTest, setAutonomy, withControls, addRule, AUTONOMY, runMode } from "../src/autonomy";
 import { byWhen, oneBusinessDay, unsureAbout, withSpecialist } from "../src/escalate";
+import { federalHolidays } from "../src/holidays";
 import { attachReply, fromAsked, newToken, refOf, replyPrompt, REF_RE as SERVER_REF } from "../supabase/functions/_shared/chase";
 import { REF_RE, newToken as appToken, chaseRef } from "../src/initiative";
 import { normalizeState, addApproval } from "../src/core";
@@ -190,6 +191,10 @@ export function initiativeTests(ok: Ok, eq: Eq) {
     eq(oneBusinessDay(new Date("2026-11-04T19:00:00Z")).toISOString(), "2026-11-05T19:00:00.000Z", "a Wednesday: the same time Thursday");
     eq(oneBusinessDay(new Date("2026-10-30T19:00:00Z")).toISOString(), "2026-11-02T20:00:00.000Z", "Friday 3pm before the clocks change: Monday 3pm New York time");
     eq(oneBusinessDay(new Date("2026-03-07T15:00:00Z")).toISOString(), "2026-03-09T22:00:00.000Z", "a Saturday: Monday 6pm, after the clocks change");
+    eq(oneBusinessDay(new Date("2026-12-25T00:00:00Z")).toISOString(), "2026-12-29T00:00:00.000Z", "Christmas Eve 7pm New York: Monday 7pm, not Christmas Day");
+    eq(oneBusinessDay(new Date("2026-12-25T14:00:00Z")).toISOString(), "2026-12-28T23:00:00.000Z", "Christmas Day: Monday 6pm");
+    // the days themselves, the ones the database's copy is held to (supabase/tests/specialist.sql)
+    eq([...federalHolidays(2027)].sort().join(" "), "2027-01-01 2027-01-18 2027-02-15 2027-05-31 2027-06-18 2027-06-19 2027-07-04 2027-07-05 2027-09-06 2027-11-11 2027-11-25 2027-12-24 2027-12-25 2027-12-31", "2027's holidays, on their day and the day they are observed");
     ok(/^by Thu, Nov 5, 2:00 PM ET$/.test(byWhen("2026-11-05T19:00:00.000Z").en) && /美东时间/.test(byWhen("2026-11-05T19:00:00.000Z").zh), "the time is said in New York time", byWhen("2026-11-05T19:00:00.000Z"));
     eq(unsureAbout({ abstain: true, source: { label: "", url: "" } }, "The board of appeals must hear a variance"), ["no_source", "judgment"], "a row with no current source, and an agency asking for a variance, are a specialist's");
     eq(unsureAbout({ source: { label: "", url: "" } }, "Please send the lease"), [], "an ordinary ask isn't");

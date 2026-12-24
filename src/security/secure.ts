@@ -1,3 +1,4 @@
+import { breath } from "../breath";
 import { B, same, type Bi } from "../bi";
 import { audit } from "../core";
 import type { Workspace } from "../model";
@@ -167,6 +168,7 @@ export function secureTools(tools: Tool[], s: Shield, o: { get?: () => Workspace
         if (AUDITED.has(d.code)) o.apply?.(audit("agent", B("Refused a step by Placetta's rules", "按快哉的规则拒绝了一步操作"), same(name), same(why.slice(0, 240))));
         throw new Error(why);
       }
+      await breath();   // reading what the model wrote for an attack, then the work itself (src/breath.ts)
       let out: unknown;
       try { out = await t.execute(args); }
       catch (e) { s.log({ tool: name, scope: d.scope, input_hash: await hashing, decision: "error", reason: String((e as Error)?.message ?? e).slice(0, 300) }); throw e; }
