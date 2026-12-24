@@ -1,5 +1,3 @@
-# Bureau of Firsts
+# Moved
 
-The built site for https://bureauoffirsts.placetta.pages.dev. It shares no history with `main` and is never merged into it.
-
-The pictures come from Microsoft's Fluent Emoji (MIT). Typefaces: Abril Fatface, Libre Caslon Text, Schibsted Grotesk, Share Tech Mono, Mrs Saint Delafield and Noto Serif SC (all SIL Open Font License).
+This shop is now Buck: https://buck.placetta.pages.dev (branch `buck`). This branch only forwards the first address there.
