@@ -100,7 +100,7 @@ $("#form").addEventListener("submit", async e => { e.preventDefault(); err(); co
 /* ---- begin ---- */
 // the shop's own rehearsals sit before the first day on sale, and stay off the front page
 const load = async () => { if (!self.TILL) return; const r = await ask("?days").catch(() => null); if (r?.to) Object.assign(S, { wait: OFFER.line(r), today: r.today, from: r.from, to: r.to, taken: r.taken || {}, jobs: (r.jobs || []).filter(j => j.day > "2026-12-23") }); };
-const draw = () => { $("#gift").textContent = t(S.today <= "2026-12-25" ? "gift_now" : "gift"); qa(); jobs(); wall(); $("#prev").setAttribute("aria-label", t("prev")); $("#next").setAttribute("aria-label", t("next")); scrub.setAttribute("aria-label", t("scrub")); lay(); settle(false); if (sheet.open) form(); };
+const draw = () => { { const now = S.today <= "2026-12-25"; $("#present").hidden = !now; $("#gift").hidden = now; $("#present").textContent = t("gift_now"); $("#gift").textContent = t("gift"); } qa(); jobs(); wall(); $("#prev").setAttribute("aria-label", t("prev")); $("#next").setAttribute("aria-label", t("next")); scrub.setAttribute("aria-label", t("scrub")); lay(); settle(false); if (sheet.open) form(); };
 if (self.DEMO) Object.assign(S, self.DEMO);
 start(draw);
 (async () => { const q = load(); await Promise.race([Promise.all([q, document.fonts?.ready]), new Promise(r => setTimeout(r, 1600))]); const from = day = S.today; draw(); const want = /^#(\d{4}-\d\d-\d\d)$/.exec(location.hash)?.[1]; await new Promise(r => setTimeout(r, calm ? 0 : 420)); if (queue || day !== from) return shown = true; await go(want && want > S.today && want <= S.to ? want : landing(), 105); shown = true;

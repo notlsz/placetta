@@ -1,0 +1,17 @@
+/* A present: who it's about, what they're like, one button. */
+html:has(.gift){background:#ffd24d}
+.gift{background:#ffd24d;color:#141414}
+.g-main{display:grid;grid-template:"h b" auto "s b" auto "f b" auto "f p" 1fr/minmax(0,500px) minmax(0,1fr);column-gap:84px;padding:118px max(24px,calc(50vw - 580px)) 80px;align-items:start}
+.g-main h1{grid-area:h;font-size:clamp(44px,5.6vw,76px);line-height:1;letter-spacing:-.01em;text-wrap:balance}
+.g-sub{grid-area:s;margin-top:18px;font-size:20px;line-height:1.42;max-width:26em;text-wrap:pretty}
+.box{grid-area:b;width:100%;height:auto;align-self:start;overflow:visible}
+#tag{transform-origin:228px 108px}#tag.sway{animation:sway .7s cubic-bezier(.3,1.5,.5,1)}@keyframes sway{0%{transform:rotate(0)}30%{transform:rotate(5deg)}65%{transform:rotate(-2.500deg)}100%{transform:none}}
+#g-form{grid-area:f;margin-top:22px}#g-form label{display:block;font-weight:700;font-size:18px;margin:18px 0 8px}#g-form input,#g-form textarea{display:block;width:100%;margin:0;border:0;border-radius:14px;background:#fffefb;color:#141414;font:500 18px/1.4 Onest,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;padding:14px 16px;outline-offset:2px;resize:vertical}#g-form input{height:56px}#g-form ::placeholder{color:#857b62;opacity:1}
+#g-form .btn{width:100%;margin-top:18px}#g-form .err{margin:12px 0 0;font-weight:700}#g-form .fine{margin-top:12px;font-size:14px;line-height:1.42}
+.proof{grid-area:p;display:flex;align-items:center;gap:18px;margin-top:34px;color:inherit;font-weight:700;font-size:18px;line-height:1.35;text-underline-offset:4px;text-wrap:balance}.proof img{flex:none;width:150px;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
+.gift footer{background:none}
+@media(max-width:900px){
+  .g-main{display:block;padding:84px 18px 40px;max-width:520px}.g-main h1{font-size:clamp(38px,10.6vw,56px)}.g-sub{margin-top:12px;font-size:18px}
+  .box{display:block;width:min(100%,360px,38svh);min-width:236px;margin:14px auto 0}#g-form{margin-top:8px}#g-form label{margin:14px 0 7px;font-size:17px}#g-form textarea{min-height:84px}
+  .proof{margin-top:32px}.proof img{width:120px}.gift footer{padding-left:18px;padding-right:18px}
+}

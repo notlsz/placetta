@@ -43,7 +43,9 @@ const picture = async (s, name, tag = true) => { const c = document.createElemen
   g.textAlign = "center"; g.font = `${heavy}44px ${slab}`; g.fillText(t("h1"), 540, 1236); g.font = `500 30px ${sans}`; g.fillText(self.HOME || location.host, 540, 1290); return c; };
 
 const words = () => { document.documentElement.lang = L === "en" ? "en" : L === "zh" ? "zh-CN" : "zh-Hant"; $$("[data-t]").forEach(e => e.textContent = t(e.dataset.t)); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L)); };
-const start = draw => { const set = l => { L = l; words(); draw(); }; $$(".lang button").forEach(b => b.addEventListener("click", () => { keep(b.dataset.l, "localStorage"); keep(b.dataset.l, "sessionStorage"); set(b.dataset.l); })); self.KIT.use = l => { if (W[l] && !W[kept()] && l !== L) { keep(l, "sessionStorage"); set(l); } }; set(first()); };
+/** On the device a day was bought on, the way back to it. */
+const back = () => { let m = ""; try { m = localStorage.getItem("mine") || ""; } catch (_) {} const top = $(".top"); if (!top || !/^cs_/.test(m) || $("#card")) return; const a = $(".yours", top) || document.createElement("a"); a.className = "yours"; a.href = "/mine.html#" + m; a.textContent = t("yours"); if (!a.isConnected) $(".lang", top).before(a); };
+const start = draw => { const set = l => { L = l; words(); back(); draw(); }; $$(".lang button").forEach(b => b.addEventListener("click", () => { keep(b.dataset.l, "localStorage"); keep(b.dataset.l, "sessionStorage"); set(b.dataset.l); })); self.KIT.use = l => { if (W[l] && !W[kept()] && l !== L) { keep(l, "sessionStorage"); set(l); } }; set(first()); };
 const ask = async (q, body) => { const r = await fetch(self.TILL + q, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}); return { status: r.status, ...(await r.json().catch(() => ({}))) }; };
 self.KIT = { $, $$, esc, utc, iso, add, num, color, t, md, month, weekday, lunar, face, picture, start, ask, fmt, get L() { return L; }, W };
 }

@@ -1,6 +1,7 @@
 // One box, one button: what should it make for you? Shown when somebody has just seen what it can do.
 {
 const { $, esc, num, t, ask, add, md } = KIT; const DAY = 864e5, PT = { timeZone: "America/Los_Angeles" };
+const HERE = location.pathname.split("/").pop().replace(/\.html$/, "");
 const S = { from: "", to: "2027-03-31", taken: {}, by: null, day: null }, watch = [];
 const hourIn = (x, z) => +new Intl.DateTimeFormat("en-US", { ...z, hour: "numeric", hourCycle: "h23" }).format(x), dateIn = (x, z) => new Intl.DateTimeFormat("en-CA", { ...z, year: "numeric", month: "2-digit", day: "2-digit" }).format(x);
 /** It wakes at 5:11 in the morning and 3:11 in the afternoon in California, and does up to two jobs each time. */
@@ -21,10 +22,10 @@ const mount = (el, o) => {
   const say = () => { const p = S.day ? num(S.day) : 1, q = S.day ? free(add(S.day, 1)) : null; $("h2", el).textContent = t(o.h || "o_h"); $(".why", el).textContent = t(o.why || "o_p", { w: S.by ? when(S.by) : t("o_soon") }); btn.textContent = t("o_b", { p }); $(".fine", el).textContent = t(q ? "o_fine" : "o_fine1", { p, q: q ? num(q) : "", d: S.day ? md(S.day) : "" }); box.placeholder = (KIT.W[KIT.L][o.ideas || "o_ideas"])[k % 4]; box.setAttribute("aria-label", t(o.h || "o_h")); };
   setInterval(() => { k++; if (!box.value) box.placeholder = (KIT.W[KIT.L][o.ideas || "o_ideas"])[k % 4]; }, 2600); watch.push(say); say();
   $("form", el).addEventListener("submit", async e => { e.preventDefault(); err(); const job = box.value.trim(); if (!job) { err(t("o_need")); return box.focus(); } if (!self.TILL || !S.day) return err(t("f_err")); btn.disabled = true; btn.textContent = t("f_wait");
-    const r = await ask("", { hire: S.day, name: o.name?.() || t("you"), job, private: true, lang: KIT.L }).catch(() => ({})); if (r.url) { try { sessionStorage.setItem("gift", ""); } catch (_) {} return location.assign(r.url); }
+    const r = await ask("", { hire: S.day, name: o.name?.() || t("you"), job, private: true, lang: KIT.L, from: HERE }).catch(() => ({})); if (r.url) { try { sessionStorage.setItem("gift", ""); } catch (_) {} return location.assign(r.url); }
     btn.disabled = false; if (r.why === "taken" || r.why === "not_open") { await load(); err(S.day ? t("o_gone", { p: num(S.day) }) : t("f_err")); } else { say(); err(t("f_err")); } });
   return { say, focus: () => box.focus({ preventScroll: true }) };
 };
 addEventListener("pageshow", e => { if (e.persisted) location.reload(); });   // back from Stripe: a live button again
-self.OFFER = { load, mount, when, due, end, line, S };
+self.OFFER = { load, mount, when, due, end, line, free, S };
 }

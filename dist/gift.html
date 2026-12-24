@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Still need a present?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="An AI will make a little game about anyone you like. The first one is $1, the next is $2.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Day Rate"><meta property="og:title" content="Still need a present?"><meta property="og:description" content="An AI will make a little game about anyone you like. The first one is $1, the next is $2."><meta property="og:url" content="https://dayrate.placetta.pages.dev/gift"><meta property="og:image" content="https://dayrate.placetta.pages.dev/practice/gift-share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="preload" as="font" type="font/woff2" href="fonts/alfa-slab-one-latin1.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/onest-latin1.woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gift.css">
+</head>
+<body class="gift">
+<header class="top"><a class="logo" href="./" data-t="title">Day Rate</a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div></header>
+<main class="g-main">
+  <h1 id="g-h" data-t="p_h">Still need a present?</h1>
+  <p class="g-sub" id="g-sub"></p>
+  <svg class="box" viewBox="0 0 440 372" role="img" aria-labelledby="tag-name">
+    <defs><pattern id="paper" width="118" height="104" patternUnits="userSpaceOnUse" patternTransform="rotate(-9)"><g fill="#c61f0e" font-family="Alfa Slab One,Georgia,serif" font-size="46"><text x="4" y="44">1</text><text x="52" y="50">24</text><text x="-6" y="98">31</text><text x="66" y="100">7</text></g></pattern></defs>
+    <ellipse cx="206" cy="352" rx="186" ry="15" fill="#e0b02c"/>
+    <path d="M44 150h324v190a10 10 0 0 1-10 10H54a10 10 0 0 1-10-10z" fill="#e2301c"/><path d="M44 150h324v190a10 10 0 0 1-10 10H54a10 10 0 0 1-10-10z" fill="url(#paper)"/><path d="M44 162h324v12H44z" fill="#a81707" opacity=".55"/>
+    <path d="M180 150h52v200h-52z" fill="#fffefb"/><path d="M222 150h10v200h-10z" fill="#e2dccb"/><path d="M180 162h52v10h-52z" fill="#d3ccb8"/>
+    <rect x="28" y="104" width="356" height="60" rx="10" fill="#f0452e"/><path d="M28 146h356v8a10 10 0 0 1-10 10H38a10 10 0 0 1-10-10z" fill="#d22a16"/><path d="M178 104h56v60h-56z" fill="#fffefb"/><path d="M223 104h11v60h-11z" fill="#e2dccb"/>
+    <g fill="#fffefb"><path d="M200 104C150 108 78 98 74 58c-3-32 36-40 66-16 28 22 48 44 60 62z"/><path d="M212 104c50 4 122-6 126-46 3-32-36-40-66-16-28 22-48 44-60 62z"/></g><g fill="#d8d1bd"><path d="M192 98C162 92 112 84 110 64c-1-13 15-14 30-4 22 14 40 26 52 38z"/><path d="M220 98c30-6 80-14 82-34 1-13-15-14-30-4-22 14-40 26-52 38z"/></g>
+    <rect x="183" y="76" width="46" height="38" rx="13" fill="#fffefb"/><path d="M216 78h1a12 12 0 0 1 12 12v12a12 12 0 0 1-12 12h-4c5-10 6-24 3-36z" fill="#e2dccb"/>
+    <g id="tag"><path d="M226 108C262 128 268 160 284 186" fill="none" stroke="#141414" stroke-width="3.500" stroke-linecap="round"/><g transform="rotate(-6 300 246)"><path d="M190 214l30-28h196a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H220l-30-28z" fill="#0000001f" transform="translate(4 7)"/><path d="M190 214l30-28h196a10 10 0 0 1 10 10v104a10 10 0 0 1-10 10H220l-30-28z" fill="#fffefb"/><circle cx="288" cy="203" r="7" fill="#ffd24d"/><text x="312" y="238" text-anchor="middle" font-family="Onest,PingFang SC,Microsoft YaHei,sans-serif" font-weight="700" font-size="20" fill="#5d5a52" id="tag-for">For</text><text x="312" y="284" text-anchor="middle" font-family="Alfa Slab One,Noto Serif SC,Songti SC,serif" font-size="42" fill="#141414" id="tag-name">Dad</text></g></g>
+  </svg>
+  <form id="g-form" novalidate>
+    <label for="g-who" data-t="p_who"></label><input id="g-who" maxlength="40" autocomplete="off" enterkeyhint="next">
+    <label for="g-what" data-t="p_what"></label><textarea id="g-what" rows="3" maxlength="600"></textarea>
+    <p class="err" id="g-err" role="alert" hidden></p>
+    <button class="btn" id="g-pay"></button>
+    <p class="fine" id="g-fine"></p>
+  </form>
+  <a class="proof" href="hotpot" id="g-proof"><img src="practice/hotpot.jpg" alt="" width="800" height="600" loading="lazy"><span data-t="p_proof"></span></a>
+</main>
+<footer><p data-t="foot"></p><p><a href="terms.html" data-t="terms">Terms</a><a href="privacy.html" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></p></footer>
+<script src="config.js"></script>
+<script src="words.js"></script>
+<script src="kit.js"></script>
+<script src="offer.js"></script>
+<script src="gift.js"></script>
+</body>
+</html>

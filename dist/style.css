@@ -21,6 +21,7 @@ a{color:inherit}
 .btn:active{transform:scale(.97)}
 
 .top{position:absolute;z-index:5;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 max(24px,calc(50vw - 580px))}
+.top .yours{display:inline-flex;align-items:center;min-height:44px;margin:0 22px 0 auto;color:inherit;font-weight:700;font-size:16px;text-underline-offset:4px;white-space:nowrap}
 .logo{font:400 22px/44px var(--slab);text-decoration:none}
 .lang{display:flex;margin-right:-10px}.lang button{width:44px;height:44px;border:0;background:none;border-radius:12px;font-weight:700;font-size:16px;opacity:.55}.lang button[aria-pressed=true]{opacity:1}
 
