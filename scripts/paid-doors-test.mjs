@@ -28,6 +28,12 @@ if (/paid: true/.test(pay)) { bad++; console.log("FAIL  the app opens a workspac
    key alone, so a form Placetta never mapped was never worked out on the server, and nothing said so (docs/LESSONS.md,
    2026-12-23). */
 const config = readFileSync(new URL("../supabase/config.toml", import.meta.url), "utf8"), own = new Set([...config.matchAll(/\[functions\.([\w-]+)\]\s*(?:#[^\n]*\n\s*)*verify_jwt = false/g)].map(m => m[1]));
+/* A function named in config.toml with nothing under its name takes the default, which turns every visitor away. A merge
+   left the checkout's name that way once, with git saying nothing (2026-12-23, caught before it shipped): the $99 button
+   would have refused every buyer. */
+const empty = [...config.matchAll(/^\[functions\.([\w-]+)\]([^[]*)/gm)].filter(m => !/^\s*\w+\s*=/m.test(m[2])).map(m => m[1]), shops = ["service", "visa", "gift", "stripe-webhook"].filter(f => !own.has(f));
+if (empty.length) { bad++; console.log(`FAIL  config.toml names ${empty.join(", ")} and says nothing about it: a merge dropped its setting`); }
+if (shops.length) { bad++; console.log(`FAIL  ${shops.join(", ")}: a buyer has no account, and this function would refuse them (verify_jwt = false)`); } else console.log("ok    every checkout answers a buyer who has no account");
 let inside = 0;
 for (const f of readdirSync(DIR)) for (const file of f === "_shared" || existsSync(`${DIR}${f}/index.ts`) ? readdirSync(`${DIR}${f}`).filter(x => /\.ts$/.test(x) && !/_test\.ts$|\.test\.ts$/.test(x)) : []) {
   const code = readFileSync(`${DIR}${f}/${file}`, "utf8");

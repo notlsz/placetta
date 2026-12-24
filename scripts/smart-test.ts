@@ -4,7 +4,8 @@ import { normalizeState } from "../src/core";
 import { FORMS } from "../src/forms/registry";
 import { LINES } from "../src/forms/lines";
 import { B, same, type Application, type Approval, type Store, type Workspace } from "../src/model";
-import { attachFor, basisLine, cityOf, openingLine, openingPath, parseDate, preflight, suggestions } from "../src/smart";
+import { previewPlan } from "../src/plan/preview";
+import { attachFor, basisLine, cityOf, gist, openingLine, openingPath, parseDate, preflight, suggestions, why } from "../src/smart";
 
 let fails = 0;
 const ok = (cond: unknown, m: string, extra?: unknown) => { if (cond) console.log("ok  ", m); else { console.error("FAIL", m, extra ?? ""); fails++; } };
@@ -116,6 +117,25 @@ const f = (label: string, value: string) => ({ id: label, label: same(label), va
   ok(p5.errors.some(e => e.label.en === "To") && p5.warnings.some(w => w.label.en === "Message"), "a message with no address and a promised approval", p5);
   const p6 = preflight(ws(), { ...msg, data: [f("To", "mei@goldenox.com"), f("Message", "We expect the permit in about two weeks.")] }, TODAY);
   ok(!p6.errors.length && !p6.warnings.length, "a plain message passes", p6);
+}
+
+/* ---------------- what a license needs, said in a line ---------------- */
+{
+  const g = (en: string, zh = en) => { const x = gist(B(en, zh)); return `${x.en}|${x.zh}`; };
+  const said: [string, string, string][] = [
+    ["CONTACT PERSON: Name, Contact Phone Number, E-mail Address, Relation, Address", "联系人：姓名、电话、邮箱、关系、地址", "Contact person|联系人"],
+    ["Line 2a: Mailing address (street, city, ST ZIP)", "第 2a 行：邮寄地址（街道、城市、州、邮编）", "Mailing address|邮寄地址"],
+    ["Scope of Work: Square footage", "Scope of Work：面积（平方英尺）", "Scope of Work|面积"],
+    ["Floor plan, to scale", "平面图，按比例", "Floor plan|平面图"], ["C. Ortiz", "C. Ortiz", "C. Ortiz|C. Ortiz"], ["EIN", "EIN", "EIN|EIN"],
+  ];
+  for (const [en, zh, want] of said) ok(g(en, zh) === want, `"${en.slice(0, 34)}" is said as ${want}`, g(en, zh));
+  // over real plans: a line fits beside a button, names nothing by its number on the form, and shouts at nobody
+  const odd = new Set<string>(); let n = 0, wide = 0;
+  for (const kind of ["Milk tea shop", "Restaurant with a bar", "Nail salon", "Gym"]) for (const place of ["San Jose, CA", "New York, NY", "Austin, TX", "Miami, FL", "Chicago, IL", "Paris, France", "Tokyo, Japan", "Hong Kong"]) for (const a of previewPlan(kind, place, "2027-06-01", { today: TODAY }).apps) {
+    const x = why(a, ws({ apps: [a] })); n++; wide = Math.max(wide, x.en.length);
+    if (/^Needs from you/.test(x.en) && (x.en.length > 100 || x.zh.length > 48 || /\b(?:Line|Box|Item|Page|Article) \d|第 ?\d+[a-z]? ?行|[A-Z]{5,} [A-Z]{4,}|[:：].*[:：]|…/.test(`${x.en} ${x.zh.replace("需要您提供：", "")}`))) odd.add(`${x.en} | ${x.zh}`);
+  }
+  ok(n > 200 && !odd.size, `${n} real licenses say what they need in one plain line (the longest, ${wide} characters)`, [...odd].slice(0, 6));
 }
 
 /* ---------------- opening path ---------------- */

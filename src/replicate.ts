@@ -33,6 +33,7 @@ import { businessKey } from "./forms/businessKeys";
 import type { Concept } from "./forms/meaning";
 import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
 import { seatsLine } from "./plan/seatsLines";
+import { seatsSaid } from "./plan/seats";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
 export type ReplicaRow = {
@@ -412,8 +413,13 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   for (const a of apps) a.checklist = a.checklist.map(c => (c.dep && ids.has(c.dep) ? { ...c, dep: ids.get(c.dep) } : c));
   // the city's place of assembly permit, there because of this location's own seats: why, on the step (seatsStep.ts)
   const at = seats ? assemblyAt(src.what, place, seats) : undefined;
+  // with no count for this location, the original's words ("120-seat restaurant") may have put it there: said so on the
+  // step, and marked, so the location's own count under the city's takes it back (docs/AUTONOMY.md item 101)
+  const said = seats ? undefined : seatsSaid(src.what), byWords = said !== undefined ? assemblyAt(src.what, place, said) : undefined;
   const seated = at ? apps.map(a => (a.official === at.form && !a.abstain && a.source.quote
-    ? { ...a, next: assemblyWhy(B("this location's own count", "本门店填写的座位数"), seats!, at.people, a.agency, a.source.quote) } : a)) : apps;
+    ? { ...a, next: assemblyWhy(B("this location's own count", "本门店填写的座位数"), seats!, at.people, a.agency, a.source.quote) } : a))
+    : byWords ? apps.map(a => (a.official === byWords.form && !a.abstain && a.source.quote
+      ? { ...a, seatsWords: said, next: assemblyWhy(B("the business's own words", "业务描述"), said!, byWords.people, a.agency, a.source.quote) } : a)) : apps;
   const filled = fillFrom(seated, src, place, o.facts, srcApps);
 
   // the opening estimate: the same critical path as every store's, on a copy of the workspace with this store in it

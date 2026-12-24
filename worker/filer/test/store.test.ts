@@ -88,6 +88,13 @@ test("every store operation goes through a filer function or Storage, never a ta
   assert.ok(f.calls.every((c) => c.fn.startsWith("filer_") || ["claim_agent_filing", "filing_agent_step", "take_held_filing"].includes(c.fn)));
 });
 
+test("the words confirmed filings proved: a line, or none where two lines were meant; anything else in a row is dropped", async () => {
+  const f = fake({ filer_lexicon: { data: [{ question: "legal name of entity", line: "Legal name" }, { question: "name", line: null }, { question: "", line: "City" }, { line: "City" }, { question: "zip", line: 5 }] } });
+  const s = new SupabaseStore("https://x.supabase.co", "k", f.client);
+  assert.deepStrictEqual([...await s.lexicon()], [["legal name of entity", "Legal name"], ["name", null], ["zip", null]]);
+  assert.deepStrictEqual(f.calls.map((c) => c.fn), ["filer_lexicon"]);
+});
+
 test("a document the database refuses to list is removed from storage again", async () => {
   const f = fake({ filer_save_doc: { error: { message: "path_outside_filing" } } });
   const s = new SupabaseStore("https://x.supabase.co", "k", f.client);

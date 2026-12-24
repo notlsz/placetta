@@ -5,6 +5,7 @@ import { previewPlan } from "../src/plan/preview";
 import { businessKey } from "../src/forms/businessKeys";
 import { compareTable, COVERAGE_SAY, fillByMeaning, missingFacts, openDoes, openLocations, parseTargets, planTarget, priceSay, readReplicateAsk, replicate, REPLICATE_ASK, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type TargetPlan } from "../src/replicate";
 import { applyChange, normalizeState, isBlank as isBlankV } from "../src/core";
+import { seatsSet } from "../src/plan/seatsStep";
 import { openingOf } from "../src/smart";
 import { SIMPLE } from "../src/pricing";
 import { B, same } from "../src/bi";
@@ -225,6 +226,33 @@ export function replicateTests(ok: Ok, eq: Eq) {
     eq(paco(setLocationFacts(bare, { [id]: { seats: "40" } }, D), id).length, 0, "40 seats: kept, no permit");
     eq(setLocationFacts(bare, { [id]: { sqft: "900" } }, D).stores!.find(s => s.id === id)!.seats, undefined, "left blank stays blank");
     ok(paco(setLocationFacts(bare, { [id]: { seats: "90" } }, "2027-09-01"), id).length === 0, "the agency's sentence unread for 90 days: no step (fail closed)");
+    // A copy that starts from the original's words (docs/AUTONOMY.md item 101): "120-seat restaurant" put the permit in the
+    // copy's plan; the location's own count under the city's takes it back with why, at or over it keeps it for good
+    {
+      const ww: Workspace = { ...wr, meta: { ...wr.meta!, what: "120-seat restaurant" } };
+      const cp = openLocations(ww, "sanjose", [{ place: "New York, NY" }], D), cid = cp.stores!.find(s => s.replica)!.id;
+      const p0 = paco(cp, cid)[0];
+      ok(!!p0 && p0.seatsWords === 120 && /business's own words says 120, and NYC Department of Buildings asks for this at 75 or more/.test(p0.next?.en ?? ""), "copied with no count: the words' 120 put the permit in, and the step says so", p0?.next);
+      ok(!paco(openLocations(ww, "sanjose", [{ place: "New York, NY", seats: "90" }], D), cp.stores!.find(s => s.replica)!.id).some(a => a.seatsWords !== undefined), "copied with its own count: nothing is marked as the words'");
+      const low = seatsSet(cp, cid, 40, D), lowE = low.ws.audit.find(e => e.action.en === "Taken out of the plan");
+      ok(paco(low.ws, cid).length === 0 && !low.ws.stores!.find(s => s.id === cid)!.apps!.includes(p0.id) && low.removed.length === 1 && low.added.length === 0,
+        "the store's own 40 is under New York City's 75: the step is taken back, from the store's plan too", low.removed);
+      ok(!!lowE && lowE.actor === "agent" && /says 40, and NYC Department of Buildings asks for this at 75 or more: "/.test(lowE.detail?.en ?? "") && /only because the business's words say 120 seats/.test(lowE.detail?.en ?? "") && /移出/.test(lowE.detail?.zh ?? ""),
+        "the audit trail says why, in both languages: the store's count, the city's count and its words, and the words that had put it there", lowE?.detail);
+      eq(paco(setLocationFacts(cp, { [cid]: { seats: "40" } }, D), cid).length, 0, "the same from the copy's one form");
+      eq(paco(seatsSet(low.ws, cid, 90, D).ws, cid).length, 1, "a higher count later puts it back by itself");
+      const hi = seatsSet(cp, cid, 90, D), ph = paco(hi.ws, cid)[0];
+      ok(paco(hi.ws, cid).length === 1 && ph.seatsWords === undefined && /seats on file for .* says 90/.test(ph.next?.en ?? "") && hi.removed.length === 0 && hi.added.length === 0, "the store's 90 is over: the step stays, now said as the store's count", ph?.next);
+      eq(paco(seatsSet(hi.ws, cid, 40, D).ws, cid).length, 1, "and once the store's own count holds it, a lower count never takes it out");
+      const set = (x: Workspace, f: (a: Workspace["apps"][number]) => Workspace["apps"][number]) => ({ ...x, apps: x.apps.map(a => (a.id === p0.id ? f(a) : a)) });
+      for (const [label, x] of [
+        ["waiting for approval", set(cp, a => ({ ...a, status: "ready" }))], ["filed", set(cp, a => ({ ...a, status: "filing" }))],
+        ["a filled copy", set(cp, a => ({ ...a, versions: [{ n: 1, at: D, hash: "h", answers: {}, changed: [], read: { ok: true, checked: 0, problems: [] } }] }))],
+        ["a receipt", set(cp, a => ({ ...a, receipt: "doc-1" }))],
+        ["added by the owner or Odelia (no words mark)", set(cp, a => { const { seatsWords: _w, ...r } = a; return r; })],
+      ] as const) eq(paco(seatsSet(x, cid, 40, D).ws, cid).length, 1, `${label}: never taken back`);
+      eq(paco(seatsSet(cp, "sanjose", 40, D).ws, cid).length, 1, "another store's count never touches the copy's step");
+    }
     ok(openDoes(replicate(wr, "sanjose", ["New York, NY"], { today: D })!).some(x => /guests seated/.test(x.en)), "the approval card says seats are asked");
     ok(!openDoes(replicate(w, "sanjose", ["Dallas, TX"], { today: D })!).some(x => /guests seated/.test(x.en)), "and doesn't where they aren't");
   }

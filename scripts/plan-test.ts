@@ -452,6 +452,7 @@ import { kindFactsAt, kindsOf } from "../src/forms/kinds";
 import { firstWorkspace } from "../src/plan/start";
 import { seatsCarried, seatsCarry } from "../src/plan/seatsLines";
 import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
+import { docSeats } from "../src/plan/seatsDoc";
 {
   const T = "2026-12-14";
   const start = (what: string, city: string, state: string, months = 4) => firstWorkspace({ what, city, state, lang: "en", months, address: `500 Main St, ${city}, ${state}`, now: new Date("2026-12-14T12:00:00Z") }).state;
@@ -524,6 +525,24 @@ import { seatsApplied, seatsSet, seatsSteps } from "../src/plan/seatsStep";
   const oneStore = { ...seat(sf, "80"), apps: [...sf.apps, health("draft", [F("seats", "Number of seats")], "sfh")] };
   eq(seatsCarry(oneStore, oneStore.stores![0].id, undefined, new Set(["sfh"])).ws.apps.find(a => a.id === "sfh")!.fields[0].value, "80", "one store: the Seats fact fills its forms");
   eq(seatsCarry(withForms([health("draft", [F("seats", "Number of seats")])]), "ny", undefined).lines, [], "no count on file: nothing filled");
+  // Seats read off a floor plan with several stores (docs/AUTONOMY.md item 118): the store the plan names takes the count
+  const plan = (seats: string, more: { label: string; value: string }[] = []) => [{ label: "Seats", value: seats, quote: `Seating: ${seats}` }, ...more.map(m => ({ ...m, quote: m.value }))];
+  const byApp = withForms([health("draft", [F("seats", "Number of seats")])]);
+  const pa = docSeats(byApp, { name: "pell-plan.pdf", app: "nyh" }, plan("90"));
+  eq([pa.kind, pa.kind === "store" && pa.store.id, pa.kind === "store" && pa.n, pa.kind === "store" && pa.by], ["store", "ny", 90, "application"], "a plan uploaded to the New York store's health permit: its 90 seats are that store's");
+  const pd = docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "9 Pell St, New York, NY" }]));
+  eq([pd.kind, pd.kind === "store" && pd.store.id, pd.kind === "store" && pd.by], ["store", "ny", "address"], "a plan whose printed address is 9 Pell St: the New York store's");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "9 Pell Street, New York, NY 10013" }])).kind, "store", "the same place written more fully is still that store");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90")).kind, "whose", "a plan that names no store: nobody's, she asks whose");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "77 Elm St, Boston, MA 02110" }])).kind, "whose", "an address that is no store's here: never put on a store");
+  eq(docSeats(byApp, { name: "plan.pdf", app: "nyh" }, plan("90", [{ label: "Address", value: "500 Main St, San Francisco, CA" }])).kind, "whose", "the application names one store and the address another: nobody's");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90"), "ny").kind, "store", "in the New York store's own job, a plan that names no other is that store's");
+  eq(docSeats(two, { name: "plan.pdf" }, plan("90", [{ label: "Address", value: "500 Main St, San Francisco, CA" }]), "ny").kind, "whose", "in the New York store's job, a plan of the San Francisco store is never put on New York");
+  eq(docSeats({ ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, seats: 90 } : s)) }, { name: "p", app: undefined }, plan("90"), "ny").kind, "same", "the same count already on the store: nothing changes");
+  const pdif = docSeats({ ...two, stores: two.stores.map(s => (s.id === "ny" ? { ...s, seats: 70 } : s)) }, { name: "p" }, plan("90"), "ny");
+  eq([pdif.kind, pdif.kind === "differs" && pdif.had], ["differs", 70], "a count the owner set is never overwritten by a document: both go to the person");
+  eq([docSeats(sf, { name: "p" }, plan("90")).kind, docSeats(two, { name: "p" }, plan("90 inside, 20 outside"), "ny").kind, docSeats(two, { name: "p" }, [...plan("90"), ...plan("60")], "ny").kind, docSeats(two, { name: "p" }, [{ label: "Hand sinks", value: "2", quote: "2" }], "ny").kind],
+    ["none", "none", "none", "none"], "one store (the Seats fact counts), a count that isn't a number, two counts in one plan, or no seats: nothing here");
 }
 // Live music an app lists, after the plan (docs/AUTONOMY.md item 34, 2026-12-18): Google Business Profile's "Live music" for
 // a store puts its city's entertainment permit in that store's plan by itself, with the app's words and the agency's.

@@ -185,8 +185,11 @@ export class Reader {
   private hosts = new Map<string, Promise<"ok" | "private" | "unreachable">>();
   private lastAt = new Map<string, number>();
   private net: Net;
-  private o: { lang?: string; perSite?: number; ms?: number };
-  constructor(net: Net, o: { lang?: string; perSite?: number; ms?: number } = {}) { this.net = net; this.o = o; }
+  private o: { lang?: string; perSite?: number; ms?: number; page?: number; bytes?: number };
+  private bytes = 0;
+  /** page: the largest web page taken apart. bytes: how much of them in all; past it, a page is too large. A page's words
+   *  cost the server's own time (Supabase gives one call two seconds of it), which waiting for a site doesn't. */
+  constructor(net: Net, o: { lang?: string; perSite?: number; ms?: number; page?: number; bytes?: number } = {}) { this.net = net; this.o = o; }
 
   private async turn<T>(host: string, f: () => Promise<T>): Promise<T> {
     const max = this.o.perSite ?? 3;
@@ -274,6 +277,7 @@ export class Reader {
       }
       if (wordish) { const t = wordText(b, this.net); return t ? say("ok", { http, kind: "word", doc: { url: u.href, title: t.split("\n")[0]?.slice(0, 160) ?? "", lang: "", text: t, folded: "", links: [], frames: [], needsBrowser: false } }) : say("file", { http, kind: "word" }); }
       if (/^(image|audio|video|font)\//.test(ct) || /zip|msword|ms-excel|spreadsheetml|presentationml|octet-stream/.test(ct)) return say("file", { http });
+      if (b.length > (this.o.page ?? MAX_HTML) || (this.bytes += b.length) > (this.o.bytes ?? Infinity)) return say("too_large", { http });
       const t = textOf(b, ct);
       if (/^text\/plain/.test(ct) || /json/.test(ct)) return say("ok", { http, kind: "text", doc: { url: u.href, title: "", lang: "", text: t.slice(0, 400_000), folded: "", links: [], frames: [], needsBrowser: false } });
       // "this page has moved" written in the page itself

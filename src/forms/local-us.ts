@@ -127,6 +127,12 @@ export const LOCAL_US: OfficialForm[] = [
     how: B("Apply online at least six weeks before opening, with your business account, location ID and federal tax ID, once a certified food safety manager is on staff.", "在开业前至少六周在线申请，需提供商业账户、营业地点编号和联邦税号，并已有一名持证食品安全经理。"),
     url: "https://sf.gov/get-health-permit-open-restaurant-bar-or-other-retail-food-location", info: "https://www.sfdph.org/dph/EH/Food/Permits/default.asp",
     fee: 470, feeNote: B("$470 application fee with the first inspection. The annual restaurant license fee is waived as of 2026.", "申请费 470 美元，含首次检查。自 2026 年起餐厅年度执照费豁免。"), checked: "page", fields: [],
+    // the Treasurer & Tax Collector bills the health department's licences once a year (its Licenses and Permits page
+    // names Public Health first among the departments it collects for, and says a licence whose fee is waived to $0
+    // still gets its certificate); the department's fee schedule lists restaurants under "Annual License Fees" for
+    // the licence year April 1 to March 31 (read 2026-12-23). The permit page itself states no term.
+    renews: B("Every year by March 31.", "每年 3 月 31 日前。"),
+    renewsProof: { quote: "License renewal fees are due on March 31 each year.", read: "https://sftreasurer.org/business/taxes-fees/licenses-and-permits", checked: "2026-12-23" },
   },
   {
     id: "sf-sign", form: "Sign and awning permit (PermitSF)", title: B("Sign and awning permit", "招牌及雨篷许可"),

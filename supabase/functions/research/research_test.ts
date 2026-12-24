@@ -1,6 +1,6 @@
 // What the world researcher keeps, and what it throws away (logic.ts). No network: a small world of pages and a model
 // that answers what each test tells it to.
-import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, toldBy, unfit, verified } from "./logic.ts";
+import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, toldBy, unfit, verified, wholeOf } from "./logic.ts";
 import { type Net, Reader } from "../_shared/web/open.ts";
 
 const eq = (a: unknown, b: unknown, m = "") => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${m}\n got ${JSON.stringify(a)}\nwant ${JSON.stringify(b)}`); };
@@ -14,6 +14,20 @@ Deno.test("numbers are read one way however a country writes them", () => {
   ok(!numbersStand("It costs US$50.", "Pay the fee of USD 500."), "50 is not 500"); ok(!numbersStand("It takes 5 days.", "It is processed quickly."), "a number the page doesn't state");
   ok(numbersStand("最低投资额为 1 亿韩元。", "Minimum Investment Amount | KRW 100 million") && numbersStand("It needs KRW 100 million.", "KRW 100 million"), "a hundred million in both languages"); ok(!numbersStand("需 1 亿韩元。", "KRW 10 million"), "ten million is not a hundred");
   ok(numbersStand("自 2026 年 5 月 25 日起，40 个国家免签 30 天。", "With effect from 25.05.2026, nationals of the following 40 countries: 30 days") && numbersStand("自 2027 年 1 月 7 日起。", "From 7 January 2027, the procedure changes") && !numbersStand("自 2027 年 2 月 7 日起。", "From 7 January 2027"), "a date, however it is written");
+});
+
+Deno.test("a number the page writes as a word is a number, in the languages the pages are in", () => {
+  for (const [say, quote] of [["A new business files monthly in its first 2 years.", "Existenzgründer müssen in den ersten zwei Jahren monatlich eine Voranmeldung abgeben."], ["The office decides within thirty days.", "L'administration répond dans un délai de trente jours."], ["Registration takes 10 days.", "La inscripción se resuelve en diez días hábiles."], ["It takes 15 days.", "The deadline is 十五日以内です。"], ["It takes 30 days.", "自受理之日起三十日内作出决定"], ["Two people are needed.", "須有兩名股東"], ["The visa is decided in 60 days.", "Срок рассмотрения составляет не более шестидесяти дней"], ["It takes 5 working days.", "Rozpatrzenie trwa do pięciu dni roboczych"]] as const) ok(numbersStand(say, quote), `${say} / ${quote}`);
+  ok(!numbersStand("It takes 3 days.", "in den ersten zwei Jahren"), "another number"); ok(!numbersStand("It costs 6 euros.", "Die sechste Änderung"), "a word inside a word"); ok(!numbersStand("It takes 1 day.", "一般情况下当场办理"), "一 inside a word is no number"); eq([...numbersOf("within trente days")], [], "our own words are held to figures and English");
+});
+
+Deno.test("a quote is shown whole: the sentence or the row it stands in", () => {
+  const p = "La DPAE est obligatoire. Elle doit être adressée à l'Urssaf au plus tôt dans les 8 jours précédant la date de l'embauche. Un reçu est délivré.\n- Smic mensuel | 1 897,35 € | 1 501,94 €\nFin";
+  eq(wholeOf(p, "au plus tôt dans les 8 jours précédant la date de l'embauche"), "Elle doit être adressée à l'Urssaf au plus tôt dans les 8 jours précédant la date de l'embauche."); eq(wholeOf(p, "1 897,35 €"), "Smic mensuel | 1 897,35 € | 1 501,94 €"); eq(wholeOf(p, "not there"), "not there");
+  eq(wholeOf("x ".repeat(300) + "the fee is GHS 585 " + "y ".repeat(300), "the fee is GHS 585"), "the fee is GHS 585", "a sentence too long to show stays as it was quoted");
+  const at = [{ n: 1, url: "https://orc.gov.gh/", heading: "", text: "Welcome. To incorporate a company, pay the incorporation and filing fee of GHS 585 at the in-house bank. Bring your ID." }], [f] = verified({ facts: [pick({ quote: "filing fee of GHS 585" })] }, at, "GH", "company", KNOWN, NOW);
+  eq(f.quote, "To incorporate a company, pay the incorporation and filing fee of GHS 585 at the in-house bank.");
+  eq(verified({ facts: [pick({ quote: "Smic mensuel", en: "The monthly minimum wage is EUR 1,897.35.", zh: "每月最低工资为1,897.35欧元。" })] }, [{ n: 1, url: "https://orc.gov.gh/", heading: "", text: p }], "GH", "hire", KNOWN, NOW).length, 0, "a row made whole shows the second amount the sentence leaves out");
 });
 
 /** The second reading's answer for these pairs: yes to all of it, with what `o` says otherwise. */
@@ -46,8 +60,9 @@ Deno.test("what a fact tells is held to its words, so a deadline is never how lo
 
 Deno.test("the second reading decides: one no is a no, silence is a no, and one place's rule names the place", () => {
   const f = keep(pick({})); eq(agreed(yes(1), f).length, 1); eq(agreed({ pairs: [] }, f).length, 0); eq(agreed(undefined, f).length, 0); eq(agreed({ yes: [1] }, f).length, 0, "an answer in another form"); eq(agreed({ pairs: [null, 3] }, f).length, 0); eq(agreed(yes({ n: "1" }), f).length, 1);
-  for (const no of [{ says_all: false }, { stands_alone: false }, { for_newcomer: false }, { acts: false }, { old: true }, { old: undefined }, { keep: false }, { reach: "Temerloh" }, { reach: "" }, { says_all: undefined }]) eq(agreed(yes({ n: 1, ...no }), f).length, 0, JSON.stringify(no));
+  for (const no of [{ says_all: false }, { stands_alone: false }, { for_newcomer: false }, { acts: false }, { old: true }, { old: undefined }, { keep: false }, { reach: "Temerloh" }, { reach: "" }, { reach: "the capital district only" }, { says_all: undefined }]) eq(agreed(yes({ n: 1, ...no }), f).length, 0, JSON.stringify(no));
   const local = keep(pick({ en: "In Accra, incorporating a company costs GHS 585." })); eq(agreed(yes({ n: 1, reach: "Accra" }), local).length, 1, "a town's rule that says it is the town's");
+  ok(saysPlace("In Dubai's DDA free zone, a company costs AED 3,500.", "Dubai Development Authority free zone") && !saysPlace("In a free zone, a company costs AED 3,500.", "Dubai Development Authority free zone") && saysPlace("In England, a food business registers.", "England, Wales and Northern Ireland"), "a place is named by a word of its own name, not by 'zone' or 'province'");
   const two = [...f, { ...f[0], quote: "x", say_en: "A new company pays GHS 585." }]; eq(agreed(yes(1, { n: 2, same_as: 1 }), two).length, 1, "the same thing once"); eq(agreed(yes({ n: 1, keep: false }, { n: 2, same_as: 1 }), two).length, 1, "unless the first one went");
 });
 
