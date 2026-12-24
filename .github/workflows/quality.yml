@@ -80,6 +80,18 @@ jobs:
 
           $(cat registry-proposals.md)"
           if [ -n "$n" ]; then gh issue edit "$n" -R "$GITHUB_REPOSITORY" -b "$body"; else gh issue create -R "$GITHUB_REPOSITORY" -t "Registry proposals from research" -b "$body"; fi
+      # the filing worker that's live is the one on main (scripts/filer-behind.mjs): for weeks it wasn't, and a warning on
+      # a green run was all that said so (docs/LESSONS.md, 2026-12-23). One open issue until it's current.
+      - name: The "live filing worker" issue
+        if: always()
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          set +e; say=$(node scripts/filer-behind.mjs); code=$?; set -e; echo "$say"
+          n=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --search "The live filing worker is behind main in:title" --json number -q '.[0].number' || true)
+          if [ "$code" = 0 ]; then [ -n "$n" ] && gh issue close "$n" -R "$GITHUB_REPOSITORY" -c "$say"; exit 0; fi
+          [ "$code" = 1 ] || exit 0
+          if [ -n "$n" ]; then gh issue edit "$n" -R "$GITHUB_REPOSITORY" -b "$say"; else gh issue create -R "$GITHUB_REPOSITORY" -t "The live filing worker is behind main" -b "$say"; fi
       - name: Fail on a high finding
         if: steps.qa.outcome == 'failure'
         run: exit 1

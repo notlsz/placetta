@@ -182,6 +182,14 @@ test("a visa portal's passport number is the applicant's line, in every language
 
 // Found by the bug-to-property sweep, 2026-12-05: SECRET's \b is ASCII-only, so "паспорт" never matched; Portuguese
 // "passaporte" isn't Italian "passaporto"; German compounds ("Reisepassnummer", "Passnummer") have no boundary after
+test("a name asked for as in the passport is a name, in every language; the number beside it is still the applicant's", () => {
+  for (const label of ["Surname (as in passport)", "Middle and given name (as in passport)", "Full name as shown in your passport", "Nom (tel qu'il figure sur le passeport)", "Apellidos (como en el pasaporte)", "Sobrenome (como no passaporte)", "Nachname laut Reisepass", "护照上的姓名", "Фамилия (как в паспорте)", "Họ và tên (như trên hộ chiếu)", "Tên (theo hộ chiếu)"]) {
+    const c = control({ label }); assert.equal(mustStop(page({ controls: [c] })), null, label); assert.ok(!secretControl(c), `${label}: its value isn't covered`);
+  }
+  for (const label of ["Số hộ chiếu", "หมายเลขหนังสือเดินทาง", "여권번호", "パスポート番号", "Pasaport numarası", "Nomor paspor", "Numer paszportu", "رقم جواز السفر", "Passport number (as in passport)", "Name and passport no.", "Numéro du passeport", "Passport", "护照号码", "Номер паспорта"]) assert.equal(mustStop(page({ controls: [control({ label })] }))?.reason, "secret_number", label);
+  for (const label of ["Ngày cấp hộ chiếu", "Ngày hết hạn hộ chiếu", "Loại hộ chiếu", "วันหมดอายุหนังสือเดินทาง", "Pasaport geçerlilik tarihi", "تاريخ انتهاء جواز السفر"]) assert.equal(mustStop(page({ controls: [control({ label })] })), null, `${label}: a date or a kind is hers to fill`);
+});
+
 // "reisepass". The filer typed on into the applicant's passport number, unmasked, in all three.
 test("a passport number box stops the filer in Russian, Portuguese and German; the passport's dates don't", () => {
   for (const label of ["Номер паспорта", "Серия и номер паспорта", "НОМЕР ЗАГРАНПАСПОРТА", "Número do passaporte", "Nº do passaporte", "Passnummer", "Reisepassnummer", "Nummer des Reisepasses", "Pass-Nr.", "Kinderreisepass Nr."]) {

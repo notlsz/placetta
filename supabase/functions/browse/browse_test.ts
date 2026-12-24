@@ -3,6 +3,7 @@
 // quote proven or not. A made-up web, no network.
 import { deepStrictEqual as eq, ok } from "node:assert";
 import { asked, handle, type Deps } from "./logic.ts";
+import { serverNet } from "./net.ts";
 
 const LONG = "This page explains what the office does and when it is open to the public. ".repeat(6);
 const PAGES: Record<string, { status?: number; body: string }> = {
@@ -14,6 +15,12 @@ const PAGES: Record<string, { status?: number; body: string }> = {
 const net: Deps["net"] = { guard: async () => "ok", fetch: (async (u: string | URL | Request) => { const p = PAGES[String(u)]; return new Response(p?.body ?? "", { status: p ? p.status ?? 200 : 404, headers: { "content-type": "text/html" } }); }) as typeof fetch };
 const WS = "00000000-0000-4000-8000-000000000001";
 const run = (b: Record<string, unknown>, browser: Deps["browser"] = null) => handle(asked(b)!, { net, browser }, WS) as Promise<Record<string, any>>;
+
+Deno.test("the PDFs of one call share a number of pages: read one after another, each takes what is left", async () => {
+  const got: number[] = []; let open = 0, most = 0;
+  const net = serverNet(fetch, 50, async (b, n) => { open++; most = Math.max(most, open); got.push(n!); await new Promise((r) => setTimeout(r, 2)); open--; return { text: "x", pages: b[0] }; });
+  const all = await Promise.all([30, 90, 5].map((n) => net.pdf!(new Uint8Array([n])))); eq(got, [50, 20], "the second reads the 20 pages left"); eq([all[0]?.pages, all[1]?.pages, all[2], most], [30, 90, null, 1], "with none left, a file that can't be read here; never two at once");
+});
 
 Deno.test("read: each page's lines about the question, and a plain reason for the one that refused", async () => {
   const r = await run({ action: "read", urls: ["https://a.gov/fees", "https://b.gov/x"], find: ["fee"] });
