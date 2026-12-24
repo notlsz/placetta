@@ -159,47 +159,47 @@
   <button class="gBack" id="gBack" type="button" hidden>返回</button><button class="gBack gSound" id="gSound" type="button" hidden>声音：开</button><div class="giftBar"><button class="btn" id="gOpen" type="button">打开</button></div>
 </section>
 
+<!--take-->
+<div class="take" id="take" hidden><div class="tk">
+  <div class="tkBloom" aria-hidden="true"></div>
+  <canvas class="tkMoon" width="16" height="16" aria-hidden="true"></canvas><canvas class="tkMoon" width="16" height="16" aria-hidden="true"></canvas><canvas class="tkMoon" width="16" height="16" aria-hidden="true"></canvas>
+  <p class="tkRun" aria-hidden="true"></p>
+  <span class="tkName" aria-hidden="true">大宝</span><span class="tkName" aria-hidden="true">二宝</span><span class="tkName" aria-hidden="true">小宝</span>
+  <div class="tkSay" data-k="1"><h2 class="tkBig"><span class="nb">没错，</span><span class="nb">月亮在跟着你走。</span></h2><p class="tkWhen">你人生的每一晚，它都在。</p></div>
+  <div class="tkSay" data-k="2"><p class="tkWhen">你离家的第一晚<br>2026年2月25日，成都</p><h2 class="tkBig"><span class="nb">你出去，</span><span class="nb">抬头看。</span></h2></div>
+  <div class="tkSay" data-k="3"><p class="tkWhen">同一晚<br>2026年2月25日，悉尼</p><h2 class="tkBig"><span class="nb">妈，</span><span class="nb">这边的月亮</span><span class="nb">是倒着的。</span></h2><a class="txt" href="#maker" data-tpl="far">从两座城市开始</a></div>
+  <div class="tkSay" data-k="4"><p class="tkWhen">你来敲门的那一晚<br>2021年2月15日，哈尔滨</p><h2 class="tkBig"><span class="nb">六个小时的车，</span><span class="nb">你就为了给我</span><span class="nb">送碗汤。</span></h2></div>
+  <div class="tkSay" data-k="5"><p class="tkWhen">我们相遇的那一晚<br>2019年10月17日，上海</p><h2 class="tkBig"><span class="nb">那趟末班车，</span><span class="nb">你是故意</span><span class="nb">没赶上的。</span></h2></div>
+  <div class="tkSay" data-k="6"><p class="tkWhen">你们让我当上妈妈的那几晚<br>2014、2017、2022 年，杭州</p><h2 class="tkBig"><span class="nb">就三个晚上。</span><span class="nb">从那以后，</span><span class="nb">再没睡过整觉。</span></h2><a class="txt" href="#maker" data-tpl="mom">从他们的生日开始</a></div>
+  <div class="tkSay tkLast" data-k="7"><h2 class="tkBig"><span class="nb">你心里，</span><span class="nb">已经有一晚了。</span></h2>
+    <form id="ask2" class="ask" novalidate><div class="when" data-when2></div><div class="where" data-where2></div><button class="btn light" type="submit">看那晚的月亮</button><p class="err" role="alert" hidden></p></form></div>
+</div></div>
+<div class="takeRoom" id="takeRoom" hidden></div>
+<!--/take-->
 <section class="panel night" id="tonightGift">
   <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="一条礼物链接正在打开：时间往回走，2017年11月26日的月亮升起来，整片星空在四周展开，然后浮现几行字"></canvas><p class="run" aria-hidden="true"></p><p class="uSay" aria-hidden="true"></p></div></div>
   <div><h2>让 TA 在那一晚的星空下，听到你</h2><p class="lead">发一条链接。时间往回走，月亮升起来，那一晚的星星在 TA 四周亮起。然后，TA 听到你的声音，你每说一句，月亮就亮一下。现在就能发过去，到那天才打开。</p><div class="pair"><button class="btn" id="sample2" type="button">打开一份听听</button><a class="btn glass" href="#start">挑你们的那一晚</a></div></div>
 </section>
-
-<section class="scene" id="scene"><a href="#maker" data-tpl="met"><img src="/p/zh/wall.webp" width="1800" height="1200" alt="晨光里的一面墙，挂着同一晚的三张图：那晚的月亮，那晚的星空，还有 2027 年的每一轮月亮"></a></section>
-
 <section class="wall three" id="three">
-  <h2>一个夜晚，三张图</h2>
-  <div class="hang trio" id="trio"></div>
-  <p class="lead">三张一起 $25，单要一张 $15。都是文件，付款后马上归你，各种常见相框的尺寸都有。不喜欢就退款。</p>
+  <a class="shot" href="#maker" data-tpl="met"><picture><source media="(min-width:901px)" srcset="/p/zh/wide.webp" width="2400" height="1280"><img src="/p/zh/wall.webp" width="1800" height="1200" loading="lazy" alt="晨光里的一面墙，挂着同一晚的三张图：那晚的月亮，那晚的星空，还有 2027 年的每一轮月亮"></picture></a>
+  <div class="onWall"><h2>然后，挂到墙上</h2><p class="lead">月亮、整片星空，还有 2027 年的每一晚月亮，圈出你们的日子。都是文件，什么相框都配得上，照相馆或图文店当天就能印好。</p></div>
 </section>
 
-<section class="wall" id="ideasWall">
-  <h2>送给你心里的那个人</h2>
-  <div class="hang" id="hang"></div>
-</section>
-
-<section class="panel dawn">
-  <a class="pic" href="#maker" data-tpl="mom"><img src="/p/zh/mom.webp" width="720" height="900" alt="一张粉色的图，三个孩子三个月亮，写着“你们让我当上妈妈的那几晚”" loading="lazy"></a>
-  <div><h2>三个孩子，三个月亮</h2><p class="lead">把每个孩子出生那一晚放在一张图上，最多六个，价钱一样。只记得农历生日也没关系。</p><a class="btn ink" href="#maker" data-tpl="mom">从他们的生日开始</a></div>
-</section>
-
-<section class="panel sunset">
-  <div><h2>海上生明月，天涯共此时</h2><p class="lead">同一晚，同一轮月亮。从旧金山湾区和从悉尼看过去，正好倒过来。把两座城市放在一张图上，每个月亮都按它在那里真实悬挂的样子来画。</p><a class="btn ink" href="#maker" data-tpl="far">从两座城市开始</a></div>
-  <a class="pic" href="#maker" data-tpl="far"><img src="/p/zh/far.webp" width="720" height="900" alt="一张橙色的图，同一轮中秋月，从圣何塞和从悉尼看过去，正好颠倒" loading="lazy"></a>
+<section class="price" id="price">
+  <canvas id="dayMoon" width="16" height="16" aria-hidden="true"></canvas>
+  <h2>先看，不要钱。<br>送出去，$25。</h2>
+  <div class="deal">
+    <div><h3>一整晚，$25</h3><p>一条链接，打开就是那片星空，里面有你的声音。三张图都有，还有一张折好就能送的卡片。</p></div>
+    <div><h3>只要一张图，$15</h3><p>月亮、星空、全年月亮，任选一张，配一条像礼物一样打开的链接，和一张卡片。</p></div>
+  </div>
+  <a class="btn light" href="#start" data-pick>挑你们的那一晚</a>
+  <p class="promise">30 天内不喜欢，全额退款。</p>
 </section>
 
 <section class="real">
-  <h2>月面由 NASA 测绘，光由我们点亮。</h2>
+  <h2><span class="nb">月面由 NASA 测绘，</span><span class="nb">光由我们点亮。</span></h2>
   <img class="strip" src="/p/month.webp" width="1920" height="260" alt="2026年12月的八个月亮，从一弯细眉到满月再到残月" loading="lazy">
-  <p class="lead">每一座环形山都来自 NASA 的月球勘测轨道飞行器。你选好日期，我们就算出当时太阳在哪里、月亮有多远、在你的城市上空是什么倾角。我们拿 NASA 2026 年逐小时的数据核对过，亮面比例最多只差万分之一。月亮四周是 8,874 颗真实的星星，不用望远镜能看到的都在，每一颗都在它那一晚的位置上。中文页面画的是中国古代的星官，北斗、心宿、织女都找得到。</p>
-</section>
-
-<section class="steps">
-  <h2>今晚就上墙</h2>
-  <ol>
-    <li><h3>做图</h3><p>付完款，你的手机当场把文件画好。</p></li>
-    <li><h3>冲印</h3><p>把文件发给照相馆。2026年12月，美国 Walgreens 的 11 × 14 海报标价 $12.99，当天可取。</p></li>
-    <li><h3>挂起来</h3><p>尺寸就是店里现成相框的尺寸。</p></li>
-  </ol>
+  <p class="lead">每一座环形山，都在 NASA 测出的位置上。照亮它们的，是那一天太阳所在的方向；月亮的倾角，就是它挂在你的城市上空的样子。四周是不用望远镜就能看到的 8,874 颗星，北斗、心宿、织女都找得到。</p>
 </section>
 
 <section class="qa" id="questions">
@@ -208,9 +208,7 @@
   <details><summary>能拿到什么？</summary><p>$25 是一整晚：一条礼物链接，打开就是真实的星空，星空下是你的声音；还有月亮、星空、2027 三张图，手机壁纸，和一张打印出来就能当面送的卡片。用比较新的手机或电脑，还能把它做成影片，直接发在聊天里。$15 是三张里任选一张，加礼物链接和卡片。每张图付款后马上拿到文件，适合 8 × 10、11 × 14、12 × 18、16 × 20、20 × 30、24 × 36 英寸和 A4、A3、A2 相框，还有一份家用打印 PDF。我们不寄实物。</p></details>
   <details><summary>谁能听到我录的话？</summary><p>只有你，和拿到礼物链接的人。付款之前，录音只留在你的手机里；付款之后，我们把它存在不公开的文件夹里，链接打开时才能播放。随时可以在你的页面上去掉，去掉就删除了。不想开口也没关系，写下来，字会在星空下一行一行浮现。</p></details>
   <details><summary>能到那天才打开吗？</summary><p>能。现在就把链接发过去，选好打开的时间：生日零点、跨年零点，哪天几点都行。在那之前，对方只看得到一个慢慢变圆的月亮和倒计时。</p></details>
-  <details><summary>真的是那一晚的月亮吗？</summary><p>是的。月相、倾角、大小，连月亮轻轻摆动时多露出来的那道边，都按你的日期和城市来算。画的是那一晚月亮升到最高的时刻；要是它只在白天露面，就画白天那一刻。</p></details>
-  <details><summary>那些星星是真的吗？</summary><p>是真的。不用望远镜能看到的每一颗星，都在它当时在你城市上空的位置上，还有当时在天上的行星和身后的银河。画的是晚上十点；如果那时月亮还没出来，就取离十点最近、月亮在天上的那个时刻。知道具体时间就填上，我们按那一刻来画。只有一处不是原样：月亮画得比真实大好几倍，好让你一眼找到它。</p></details>
-  <details><summary>举起手机是怎么回事？</summary><p>点一下按钮，举起手机，星空会跟着手机转，像隔着一扇窗。不管你站在哪里，一开始都正对着月亮，要抬多高才看得到，和那一晚一样。“今晚”那一页跟着手机的指南针走，月亮就在真月亮的大致方向。在电脑上就用鼠标拖动。</p></details>
+  <details><summary>真的是那一晚吗？</summary><p>是的。按你的日期和城市，我们算出月相、倾角、大小，还有不用望远镜能看到的每一颗星当时的位置，和那时在天上的行星。知道具体时间就填上，我们按那一刻来画。只有一处不是原样：星空里的月亮画得比真实大好几倍，好让你一眼找到它。</p></details>
   <details><summary>如果那晚是新月呢？</summary><p>那你的月亮就是暗的，只有一点从地球反射过去的微光。我们照实画。这样的图很安静，也很美。</p></details>
   <details><summary>买了以后还能改吗？</summary><p>文字和天色随时能改。日期和城市以购买时为准。</p></details>
   <details><summary>对方不喜欢怎么办？</summary><p>付款前你就能看到整张图。要是还不喜欢，不管什么原因，30 天内写信到 <a href="mailto:support@placetta.com">support@placetta.com</a>，全额退款。</p></details>
@@ -219,7 +217,7 @@
 </main>
 
 <footer class="foot"><p>月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p><p><a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh/77">AI 开的店</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/" lang="en">English</a></p></footer>
-<div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>挑你们的那一晚</span><span>$15 起</span></a></div>
+<div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>挑你们的那一晚</span><span>先看不要钱</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
 <dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="你的图"><video id="sVid" playsinline controls hidden></video><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button" autofocus>保存</button><button class="btn plain" id="sLink" type="button">复制链接</button><button class="txt" id="sClose" type="button">关闭</button></dialog>
 <script>window.WHM={api:true,payLink:"https://buy.stripe.com/00wfZj5GW7S433Zbew0x203",nightLink:"https://buy.stripe.com/bJe00l2uKdcoawr5Uc0x204"}</script><script type="module" src="/app.js"></script>
