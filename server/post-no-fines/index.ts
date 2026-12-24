@@ -1,7 +1,7 @@
 // Post No Fines on Supabase: core.ts with the real Stripe and email behind it. Run table.sql once, then deploy index.ts, core.ts, rules.js and lock.js (both from site/), JWT checking off.
 import { type Deps, type Mail, serve } from "./core.ts";
 const env = (k: string) => Deno.env.get(k) || undefined;
-const PAGE = env("PNF_PAGE") ?? "https://www.placetta.com/postnofines/", DATA = env("PNF_DATA") ?? "https://post-no-fines.placetta.pages.dev/data.json", REPLY = "support@placetta.com";
+const PAGE = env("PNF_PAGE") ?? "https://www.placetta.com/postnofines/", DATA = env("PNF_DATA") ?? "https://post-no-fines.placetta.pages.dev/data.json", REPLY = "support@placetta.com", FILES = new URL("./", DATA).href;
 
 async function stripe(method: "GET" | "POST", path: string, p?: Record<string, string>) {
   const r = await fetch(`https://api.stripe.com/v1/${path}`, { method, signal: AbortSignal.timeout(20000),
@@ -17,7 +17,7 @@ const send = async (url: string, headers: Record<string, string>, body: unknown)
 const from = () => { const m = env("MAIL_FROM") ?? ""; return `Post No Fines <${/<([^<>\s]+)>/.exec(m)?.[1] ?? m}>`; };
 let held: { at: number; d: unknown } | null = null;
 const deps: Deps = {
-  now: () => Date.now(), page: PAGE, ready: () => !!env("STRIPE_SECRET_KEY"), mailReady: () => !!(via() && env("MAIL_FROM")),
+  now: () => Date.now(), page: PAGE, files: FILES, ready: () => !!env("STRIPE_SECRET_KEY"), mailReady: () => !!(via() && env("MAIL_FROM")),
   stripe: { get: (path) => stripe("GET", path), post: (path, p) => stripe("POST", path, p) },
   data: async () => { if (!held || Date.now() - held.at > 6e5) { const r = await fetch(DATA, { signal: AbortSignal.timeout(15000) }); if (!r.ok) throw new Error(`data ${r.status}`); held = { at: Date.now(), d: await r.json() }; } return held.d; },
   mail: (m: Mail) => via() === "postmark"

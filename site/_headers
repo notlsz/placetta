@@ -30,6 +30,9 @@
 /share/*
   ! Cache-Control
   Cache-Control: public, max-age=86400
+/pay/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
 /wall/*
   ! Referrer-Policy
   Referrer-Policy: no-referrer

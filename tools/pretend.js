@@ -15,7 +15,7 @@ const turn = f => (line = line.then(async () => {                           // o
   }
   const r = await f(db, S, s); write(JSON.stringify({ last: s.last, crews: [...db.crews], people: [...db.all], orders: [...S] })); return r;
 })).catch(e => { line = Promise.resolve(); throw e; });
-export const pretend = (u, o = {}) => turn((db, S) => serve(new Request(new URL(u, location.href), { method: o.method ?? 'GET', body: o.body }), { now: Date.now, page: new URL('./', location.href).href, ready: () => true, mailReady: () => false, mail: async () => true, data: () => D, later: () => {}, db,
+export const pretend = (u, o = {}) => turn((db, S) => serve(new Request(new URL(u, location.href), { method: o.method ?? 'GET', body: o.body }), { now: Date.now, page: new URL('./', location.href).href, files: '', ready: () => true, mailReady: () => false, mail: async () => true, data: () => D, later: () => {}, db,
   stripe: {
     get: async p => { const id = /sessions\/([^?]+)/.exec(p)?.[1]; if (!id) return { data: [], has_more: false }; if (!S.has(id)) throw new Error('No such checkout.session'); return S.get(id); },
     post: async (p, x) => {

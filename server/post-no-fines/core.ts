@@ -8,7 +8,7 @@ import { codeOf } from "./lock.js";
 type Any = any;
 export type Mail = { to: string; subject: string; text: string; html: string };
 export type Deps = {
-  now: () => number; page: string; ready: () => boolean; mailReady: () => boolean; mail: (m: Mail) => Promise<boolean>;
+  now: () => number; page: string; files: string; ready: () => boolean; mailReady: () => boolean; mail: (m: Mail) => Promise<boolean>;
   stripe: { get: (path: string) => Promise<Any>; post: (path: string, p: Record<string, string>) => Promise<Any> };
   data: () => Promise<Any>; later: (p: Promise<unknown>) => void;
   db: { crew: (code: string) => Promise<Any>; open: (row: Any) => Promise<void>; people: (code: string) => Promise<Any[]>; add: (rows: Any[]) => Promise<Any[]>; change: (code: string, id: string, patch: Any) => Promise<Any>; clear: (before: string) => Promise<void>; flood: (after: string) => Promise<boolean> };
@@ -156,16 +156,16 @@ async function buy(b: Any, d: Deps, ip: string) {
   const back = had ? link(d, k) : before ? link(d, before.id) : d.page + DIR[l] + (city && l < 4 ? `${city.id}/` : ""), what = eats ? say(T.name, l).replace("{}", where) : say(T.nameP, l);
   const p: Record<string, string> = {
     mode: "payment", locale: LOCALE[l], "line_items[0][quantity]": "1", "line_items[0][price_data][currency]": "usd", "line_items[0][price_data][unit_amount]": String(price),
-    "line_items[0][price_data][product_data][name]": what, "line_items[0][price_data][product_data][description]": eats ? say(T.about, l).replace("{}", () => a.name || say(T.yours, l)).replace(/\{\}(?=[^{}]*$)/, String(n)) : say(T.aboutP, l).replace("{}", () => a.name || say(T.yours, l)), "line_items[0][price_data][product_data][images][0]": `${d.page}share-${CODE[l]}.jpg`,
+    "line_items[0][price_data][product_data][name]": what, "line_items[0][price_data][product_data][description]": eats ? say(T.about, l).replace("{}", () => a.name || say(T.yours, l)).replace(/\{\}(?=[^{}]*$)/, String(n)) : say(T.aboutP, l).replace("{}", () => a.name || say(T.yours, l)), "line_items[0][price_data][product_data][images][0]": `${d.files}pay/${eats ? "wall" : "list"}-${CODE[l]}.jpg`,
     "metadata[kind]": KIND, "metadata[a]": pack(a), "metadata[l]": String(l), "payment_intent_data[metadata][kind]": KIND, "payment_intent_data[description]": `Post No Fines 2027. ${k ? `${say(T.mine, l)} ${link(d, k)}` : `Lost your page? ${d.page}wall/`}`,
     "custom_text[submit][message]": `${say(eats ? T.submit : T.submitP, l)}\n\n${PLAIN}`, success_url: `${d.page}wall/#{CHECKOUT_SESSION_ID}`, cancel_url: back,
   };
   if (k) p["metadata[k]"] = k;
   if (before) { p["metadata[from]"] = before.id; if (before.email) p.customer_email = before.email; }
-  const extra = { wechat: { "payment_method_options[wechat_pay][client]": "web" }, look: { "branding_settings[display_name]": "Post No Fines", "branding_settings[button_color]": "#000000", "branding_settings[background_color]": "#ffc62b" } } as Record<string, Record<string, string>>;
+  const extra = { wechat: { "payment_method_options[wechat_pay][client]": "web" }, icon: { "branding_settings[icon][type]": "url", "branding_settings[icon][url]": `${d.files}icons/mark.png` }, look: { "branding_settings[display_name]": "Post No Fines", "branding_settings[button_color]": "#000000", "branding_settings[background_color]": "#ffc62b" } } as Record<string, Record<string, string>>;
   for (let i = 0; ; i++) {
     try { const s = await d.stripe.post("checkout/sessions", Object.assign({}, p, ...Object.values(extra))); return json({ url: s.url }); }
-    catch (e) { const m = String((e as Error).message), k = /wechat/i.test(m) ? "wechat" : /branding/i.test(m) ? "look" : ""; if (k && extra[k] && i < 4) delete extra[k]; else throw e; }
+    catch (e) { const m = String((e as Error).message), k = /wechat/i.test(m) ? "wechat" : /icon/i.test(m) && extra.icon ? "icon" : /branding/i.test(m) ? (extra.icon ? "icon" : "look") : ""; if (k && extra[k] && i < 4) delete extra[k]; else throw e; }
   }
 }
 async function open(id: string, d: Deps) {

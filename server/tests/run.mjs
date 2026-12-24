@@ -1,16 +1,16 @@
 // Walks buyers through the checkout against a pretend Stripe and mailbox. node server/tests/run.mjs   (Supabase runs Deno: deno run -A server/tests/run.mjs)
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { END, PROOF, serve, sweep } from "../post-no-fines/core.ts";
 import { codeOf, crewOf, lock, readLink, unlock } from "../post-no-fines/lock.js";
 import { fakedb } from "./fakedb.mjs";
 import { wall } from "../post-no-fines/rules.js";
 const at = (p) => new URL(p, import.meta.url), read = (p) => readFileSync(at(p), "utf8"), BASE = JSON.parse(read("../../site/data.json"));
 let pass = 0; const fails = []; const is = (name, ok, got) => { if (ok) pass++; else { fails.push(name); console.log("FAIL", name, typeof got === "string" ? got.slice(0, 500) : JSON.stringify(got)?.slice(0, 500) ?? ""); } };
-const PAGE = "https://shop.test/";
+const PAGE = "https://shop.test/", FILES = "https://post-no-fines.placetta.pages.dev/";
 function world(o = {}) {
   const w = { t: Date.parse(o.now ?? "2026-12-24T20:00:00Z"), D: structuredClone(BASE), sessions: new Map(), pis: new Map(), made: [], sent: [], receipts: [], jobs: [], reject: o.reject ?? [], mailFails: false };
   const full = (s) => ({ ...s, payment_intent: s.payment_intent ? w.pis.get(s.payment_intent) : null });
-  w.db = fakedb(() => w.t); w.d = { now: () => w.t, db: w.db, page: PAGE, ready: () => !o.noKey, mailReady: () => !o.noMail, mail: async (m) => { if (w.mailFails) return false; w.sent.push(m); return true; }, data: async () => w.D, later: (p) => w.jobs.push(p),
+  w.db = fakedb(() => w.t); w.d = { now: () => w.t, db: w.db, page: PAGE, files: FILES, ready: () => !o.noKey, mailReady: () => !o.noMail, mail: async (m) => { if (w.mailFails) return false; w.sent.push(m); return true; }, data: async () => w.D, later: (p) => w.jobs.push(p),
     stripe: {
       post: async (path, p) => {
         w.made.push([path, p]);
@@ -38,7 +38,7 @@ let w = world(), r = await w.buy(), p = last(w);
 is("sent to Stripe", r.status === 200 && r.url.startsWith("https://checkout.stripe.com/"), r);
 is("$49 once", p.mode === "payment" && p["line_items[0][price_data][unit_amount]"] === "4900" && p["line_items[0][price_data][currency]"] === "usd" && p["line_items[0][quantity]"] === "1");
 is("labelled as ours", p["metadata[kind]"] === "post_no_fines" && p["payment_intent_data[metadata][kind]"] === "post_no_fines"); is("page opens after paying, id kept out of logs", p.success_url === PAGE + "wall/#{CHECKOUT_SESSION_ID}");
-is("back to the page they were on", p.cancel_url === PAGE + "san-francisco/"); is("says what it is", /San Francisco/.test(p["line_items[0][price_data][product_data][name]"]) && p["line_items[0][price_data][product_data][description]"].startsWith("For your restaurant: one link that gets the crew") && p["line_items[0][price_data][product_data][description]"].includes(`plus ${count} notices`), p["line_items[0][price_data][product_data][description]"]);
+is("Stripe's page shows what the money buys, from a file that exists", p["line_items[0][price_data][product_data][images][0]"] === FILES + "pay/wall-en.jpg" && ["en", "zh", "hant", "es", "vi", "ko"].every((c) => ["wall", "list"].every((k) => existsSync(new URL(`../../site/pay/${k}-${c}.jpg`, import.meta.url)))) && p["branding_settings[icon][url]"] === FILES + "icons/mark.png" && existsSync(new URL("../../site/icons/mark.png", import.meta.url)), p); is("back to the page they were on", p.cancel_url === PAGE + "san-francisco/"); is("says what it is", /San Francisco/.test(p["line_items[0][price_data][product_data][name]"]) && p["line_items[0][price_data][product_data][description]"].startsWith("For your restaurant: one link that gets the crew") && p["line_items[0][price_data][product_data][description]"].includes(`plus ${count} notices`), p["line_items[0][price_data][product_data][description]"]);
 is("refund and private company stated before paying", /30 days/.test(p["custom_text[submit][message]"]) && /private company, not a government agency/.test(p["custom_text[submit][message]"]));
 is("the legal line is on the payment page too", p["custom_text[submit][message]"].endsWith("THIS OFFER IS NOT BEING MADE BY AN AGENCY OF THE GOVERNMENT."));
 is("Stripe's limits", Object.entries(p).every(([k, v]) => typeof v === "string" && (!k.startsWith("metadata[") || v.length <= 500) && (!k.startsWith("custom_text") || v.length <= 1200)));
