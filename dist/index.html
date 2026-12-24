@@ -119,6 +119,12 @@
       <button class="btn dark wide" id="gCard" type="button"><span>Print the card</span></button>
       <p class="err" id="cErr" role="alert" hidden></p>
     </div>
+    <div class="give" id="brag" hidden>
+      <h3>Tell someone</h3>
+      <p id="bNext"></p>
+      <button class="btn dark wide" id="bShare" type="button">Share the picture</button>
+      <a class="btn plain" id="bWall" href="/77">See the wall</a>
+    </div>
     <div class="give" id="next" hidden>
       <h3>Whose night comes to mind?</h3>
       <p>The night you met them. The night they were born. Type the date and its real moon comes up, free.</p>
@@ -210,7 +216,7 @@
 </section>
 </main>
 
-<footer class="foot"><p>Moon maps: NASA’s Scientific Visualization Studio. NASA doesn’t endorse this shop. City list: GeoNames, CC BY 4.0. Stars: XHIP catalogue, prepared by <a href="/sky/LICENSE.txt">d3-celestial</a>, © Olaf Frohn. Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a> by Alexander Holm, CC BY 3.0.</p><p><a href="/tonight">Tonight’s sky</a> <a href="/birthday-moon">Birthday moon</a> <a href="/star-map">Star map</a> <a href="/2027">2027 moon calendar</a> <a href="/match">Moon match</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/zh" lang="zh-Hans">中文</a></p></footer>
+<footer class="foot"><p>Moon maps: NASA’s Scientific Visualization Studio. NASA doesn’t endorse this shop. City list: GeoNames, CC BY 4.0. Stars: XHIP catalogue, prepared by <a href="/sky/LICENSE.txt">d3-celestial</a>, © Olaf Frohn. Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a> by Alexander Holm, CC BY 3.0.</p><p><a href="/tonight">Tonight’s sky</a> <a href="/birthday-moon">Birthday moon</a> <a href="/star-map">Star map</a> <a href="/2027">2027 moon calendar</a> <a href="/match">Moon match</a> <a href="/77">Run by an AI</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/zh" lang="zh-Hans">中文</a></p></footer>
 <div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>Pick your night</span><span>from $15</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
 <dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="Your print"><video id="sVid" playsinline controls hidden></video><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button" autofocus>Save it</button><button class="btn plain" id="sLink" type="button">Copy the link</button><button class="txt" id="sClose" type="button">Close</button></dialog>
