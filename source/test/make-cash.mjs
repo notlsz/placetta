@@ -1,6 +1,0 @@
-// node test/make-cash.mjs -> tmp/cash-{claim,reply,complaint}.pdf from the page's own sample
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs"; import { build } from "../site/js/letters.mjs"; import { lib, fonts } from "./kit.mjs"; const S = new URL("../site/", import.meta.url), rd = p => readFileSync(new URL(p, S));
-export const ports = Object.fromEntries(JSON.parse(rd("js/airports.json")).map(a => [a[0], { code: a[0], city: a[1].split(/[,(\/]/)[0].trim(), name: a[2], country: a[3], tz: a[4], station: a[5], lat: a[7], lon: a[8] }]));
-export const sample = Function("return " + rd("js/cash.mjs").toString("utf8").match(/SAMPLE = (\{.*?\}\] \});/)[1])();
-export const full = { air: "", others: "", notice: "", docs: { pass: [], told: [] }, off: {}, ...sample }, pic = async id => ({ type: "image/jpeg", bytes: new Uint8Array(rd(`sample/${id}.jpg`)) });
-if (process.argv[1]?.endsWith("make-cash.mjs")) { mkdirSync(new URL("../tmp/", import.meta.url), { recursive: true }); for (const k of ["claim", "reply", "complaint"]) { const r = await build(k, full, ports, [], pic, lib, fonts, "2026-12-23"); writeFileSync(new URL(`../tmp/cash-${k}.pdf`, import.meta.url), r.bytes); console.log(k, r.pages, "pages", r.bytes.length); } }

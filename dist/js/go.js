@@ -1,2 +1,0 @@
-// Links sent before the front page changed still open the check they were made for.
-(function () { var q = new URLSearchParams(location.search), f = q.get("f") || "", zh = document.documentElement.lang.indexOf("zh") === 0; if (q.has("m") || q.has("r") || f === "ll" || f === "hfp" || f === "line" || f === "group" || location.hash === "#stuck") location.replace((zh ? "abroad-zh" : "abroad") + location.search + (location.hash || (f === "line" || f === "group" ? "#stuck" : ""))); })();
