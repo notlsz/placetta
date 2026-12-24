@@ -46,6 +46,13 @@ const CMD = {
   "secret scan (gitleaks)": ["bash", ["scripts/secret-scan-local.sh"]],
 };
 for (const k of Object.keys(CMD)) if (!skip.has(k) && !only.size) tests.unshift(k);
+// CI installs package-lock.json's packages; a machine that has others tests something CI doesn't run, and can stop before
+// what CI would find (2026-12-24: a package added that day was missing here, and its error hid a failing test behind it)
+const behind = Object.entries(JSON.parse(readFileSync(new URL("../package-lock.json", import.meta.url), "utf8")).packages).filter(([k, v]) => k.startsWith("node_modules/") && !v.link && !v.optional).flatMap(([k, v]) => {
+  let have = "missing"; try { have = JSON.parse(readFileSync(new URL(`../${k}/package.json`, import.meta.url), "utf8")).version; } catch { /* missing */ }
+  return have === v.version ? [] : [`${k.slice(13)} ${have} (CI: ${v.version})`];
+});
+if (behind.length) console.log(`note ${behind.length} packages here aren't the ones CI installs, so a pass or a failure here may not be CI's: ${behind.slice(0, 8).join(", ")}. Fix: npm ci`);
 const run = t => new Promise(res => {
   const t0 = Date.now();
   const p = t === DB ? spawn("bash", ["scripts/test-db-local.sh"], { stdio: ["ignore", "pipe", "pipe"] })

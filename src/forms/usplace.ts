@@ -166,8 +166,10 @@ const ZIP: Record<string, ZipRow> = {
 };
 const ZIP_STATE: Record<string, string> = { "30": "GA", "31": "GA", "97": "OR" };
 
-/** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. */
-const ZH_CITY: Record<string, string> = {
+/** Chinese names for the places in the table (and the states they're in), so "加州罗兰岗" reads as Rowland Heights, CA. The
+ *  first screen's reader (src/plan/line.ts, zhTown) reads them too: every US city the website offers is here or in
+ *  ZH_CITIES (src/geo/zhCities.ts), held by npm run test:places. */
+export const ZH_CITY: Record<string, string> = {
   // a town whose Chinese name holds a bigger city's comes first, since the first name found wins (北拉斯维加斯 holds 拉斯维加斯)
   迈阿密海滩: "Miami Beach, FL", 北拉斯维加斯: "North Las Vegas, NV", 南旧金山: "South San Francisco, CA",
   罗兰岗: "Rowland Heights, CA", 哈仙达岗: "Hacienda Heights, CA", 钻石吧: "Diamond Bar, CA", 核桃市: "Walnut, CA", 圣盖博: "San Gabriel, CA", 阿凯迪亚: "Arcadia, CA", 阿卡迪亚: "Arcadia, CA",
@@ -178,6 +180,10 @@ const ZH_CITY: Record<string, string> = {
   李堡: "Fort Lee, NJ", 爱迪生: "Edison, NJ", 泽西市: "Jersey City, NJ", 普莱诺: "Plano, TX", 糖城: "Sugar Land, TX", 休斯顿: "Houston, TX", 达拉斯: "Dallas, TX",
   德卢斯: "Duluth, GA", 亨德森: "Henderson, NV", 拉斯维加斯: "Las Vegas, NV", 贝尔维尤: "Bellevue, WA", 西雅图: "Seattle, WA", 昆西: "Quincy, MA", 波士顿: "Boston, MA",
   罗克维尔: "Rockville, MD", 洛克维尔: "Rockville, MD", 费尔法克斯: "Fairfax, VA", 安嫩代尔: "Annandale, VA",
+  // the rest of the US cities the website has guides for (2026-12-24)
+  华盛顿特区: "Washington, DC", 坦帕: "Tampa, FL", 奥兰多: "Orlando, FL", 萨克拉门托: "Sacramento, CA", 沙加缅度: "Sacramento, CA", 帕洛阿尔托: "Palo Alto, CA",
+  格伦代尔: "Glendale, CA", 圣马特奥: "San Mateo, CA", 阿灵顿: "Arlington, VA", 明尼阿波利斯: "Minneapolis, MN", 哥伦布: "Columbus, OH", 底特律: "Detroit, MI",
+  夏洛特: "Charlotte, NC", 纳什维尔: "Nashville, TN", 盐湖城: "Salt Lake City, UT",
 };
 export const ZH_STATE: Record<string, string> = { 加州: "CA", 加利福尼亚: "CA", 德州: "TX", 德克萨斯: "TX", 纽约州: "NY", 新泽西: "NJ", 华盛顿州: "WA", 内华达: "NV", 马萨诸塞: "MA", 麻省: "MA", 佐治亚: "GA", 乔治亚: "GA", 伊利诺伊: "IL", 宾夕法尼亚: "PA", 宾州: "PA", 佛罗里达: "FL", 佛州: "FL", 马里兰: "MD", 弗吉尼亚: "VA", 夏威夷: "HI", 犹他: "UT", 亚利桑那: "AZ",
   // last, so each wins over the shorter name inside it: 弗吉尼亚 in 西弗吉尼亚, 加州 in 阿拉斯加州 and 内布拉斯加州 (until

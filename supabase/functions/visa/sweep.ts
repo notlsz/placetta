@@ -7,6 +7,8 @@ import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { preparedText, type Prepared } from "../../../src/visas/prepare.ts";
 import { preparedFor, tripAt, visaFromSession, type Data, type TripDetails } from "./order.ts";
 import { recordVisa } from "./record.ts";
+import { startFromSession } from "../buy/logic.ts";
+import { recordStart } from "../buy/record.ts";
 
 type Rpc = { rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: { message: string } | null }> };
 export type Deps = { db: Rpc; env: (k: string) => string | undefined; data: Data; site: string; f?: typeof fetch };
@@ -74,7 +76,12 @@ export async function reconcile(d: Deps, stripe: { get(path: string): Promise<un
   for (let i = 0; i < pages; i++) {
     const r = await stripe.get(`checkout/sessions?status=complete&limit=100&created[gte]=${Math.floor(now / 1000) - 26 * 3600}${after ? `&starting_after=${encodeURIComponent(after)}` : ""}`) as { data?: Session[]; has_more?: boolean };
     const list = r.data ?? [];
-    for (const s of list) { const v = visaFromSession(s); if (v) { await recordVisa(d.db as never, d.env, v, d.data, d.f ?? fetch); seen++; } }
+    for (const s of list) {
+      const v = visaFromSession(s), p = v ? null : startFromSession(s as Record<string, unknown>);
+      if (v) { await recordVisa(d.db as never, d.env, v, d.data, d.f ?? fetch); seen++; }
+      // the store plan paid on /start: a webhook that never came is still a paid plan
+      if (p) { await recordStart(d.db as never, d.env, p, d.f ?? fetch); seen++; }
+    }
     if (!r.has_more || !list.length) break;
     after = String(list[list.length - 1].id);
   }

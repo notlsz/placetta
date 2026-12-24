@@ -103,6 +103,7 @@
     "test:links": "node scripts/clean-links-test.mjs",
     "test:paid": "node scripts/paid-doors-test.mjs",
     "test:signin": "node scripts/signin-walk.mjs",
+    "test:pay": "node scripts/pay-walk.mjs",
     "check:signin": "node scripts/check-signin.mjs",
     "test:fast": "node scripts/fast-site-test.mjs",
     "test:minify": "node scripts/minify-test.mjs",

@@ -43,9 +43,12 @@ for (const r of v.rewrites) {
 }
 writeFileSync(join(dist, "_redirects"), lines.join("\n") + "\n");
 
-// _headers: Vercel's "/((?!app/).*)" (every page but the app) becomes "/*", and "/app/*" detaches it with "!".
+// _headers: Vercel's "/((?!app/).*)" (every page but the app) becomes "/*", and "/app/*" detaches with "!" each header it
+// sets itself, or Pages would send both (2026-12-24: the site's Cross-Origin-Opener-Policy lets a wallet open its window,
+// the app's doesn't).
 const blocks = [];
 let appCsp = "";
+let appOnly = {};   // every header the app's rule sets: the app's own, in place of the site's
 let siteCsp = "";
 const common = {};
 for (const h of v.headers) {
@@ -53,7 +56,7 @@ for (const h of v.headers) {
   const rows = h.headers.map((x) => `  ${x.key}: ${x.value}`);
   if (src === "/(.*)") { for (const x of h.headers) common[x.key] = x.value; src = "/*"; }
   else if (src === "/((?!app/).*)") { siteCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/*"; }
-  else if (src === "/app/(.*)") { appCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/app/*"; rows.unshift("  ! Content-Security-Policy"); }
+  else if (src === "/app/(.*)") { appCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/app/*"; for (const x of h.headers) { appOnly[x.key] = x.value; rows.unshift(`  ! ${x.key}`); } }
   else {
     // A narrower rule that sets one of the site-wide headers again takes it over: Pages would otherwise send both values
     // joined with a comma, and a browser keeps to both (/pull-list/ may ask for the camera, and may read the catalog of the
@@ -79,6 +82,7 @@ writeFileSync(join(root, "functions", "_generated.js"), `// Written by scripts/c
 export const PROXIES = ${JSON.stringify(proxies, null, 2)};
 export const COMMON_HEADERS = ${JSON.stringify(common, null, 2)};
 export const APP_CSP = ${JSON.stringify(appCsp)};
+export const APP_HEADERS = ${JSON.stringify(appOnly, null, 2)};
 export const SITE_CSP = ${JSON.stringify(siteCsp)};
 `);
 

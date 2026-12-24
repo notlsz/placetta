@@ -34,6 +34,8 @@ export type Deps = {
   visaPaid?: (o: Obj) => Promise<void>;
   /** a paid one-click service (kind "service"): the same, for src/services/sell.ts (../service/record.ts) */
   servicePaid?: (o: Obj) => Promise<void>;
+  /** a store plan paid on /start before there is an account (kind "store_start"): kept once for its buyer to open (../buy/record.ts) */
+  startPaid?: (o: Obj) => Promise<void>;
   /** Any paid checkout, for the website's event log (site_events): never holds up or fails the payment's own work. */
   sold?: (o: Obj, type: string) => Promise<void>;
   /** a PaymentIntent's metadata (a refund names its PaymentIntent, not the Checkout that made it) */
@@ -109,6 +111,9 @@ export async function handle(req: Request, d: Deps): Promise<Response> {
     } else if (event.type.startsWith("checkout.session.") && o.metadata?.kind === "service") {
       // a one-click service: no workspace either; recorded only once Stripe calls it paid, at its price
       if (d.servicePaid) await d.servicePaid(o);
+    } else if (event.type.startsWith("checkout.session.") && o.metadata?.kind === "store_start") {
+      // paid before there is a workspace: kept once Stripe calls it paid (startFromSession checks), opened by its buyer
+      if (d.startPaid) await d.startPaid(o);
     } else if (event.type.startsWith("checkout.session.")) await applyCheckoutSession(d.db, o, event.type);
     else if (event.type.startsWith("customer.subscription.")) await applySubscription(d.db, o, event.type, createdAt, d.env);
     else if (event.type.startsWith("invoice.")) await applyInvoice(d.db, o, event.type, createdAt);

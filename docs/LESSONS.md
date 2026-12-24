@@ -14889,3 +14889,60 @@ Why: the pictures were judged one by one, each at its best. The bare room still 
 yet, and it was exposed for the patch of sun by the window.
 Rule: the state a person sees first is looked at first, at full size, and scored on its own. An empty room is lit by daylight
 only, exposed for itself and balanced to it (`empty` in src/road/gl.ts); the lamps bring their warmth when they hang there.
+## 2026-12-23: the only press on Pay went nowhere, and said so in one small line
+What was wrong: on a phone, someone pressed Start on the app's pay screen without the renewal box ticked. The answer was
+one line of small print under the button, off their screen. Nothing was sent to Stripe, and they left.
+Why: the button checked the box and stopped, and the sign-up screens did the same by greying their button out, which says
+even less. Nothing tested the press a person makes first: the one before reading the box.
+Rule: a button is never dead, and never answers out of sight. Pressed too early, it brings what it waits for into view,
+says why there, and goes on by itself once it's done (site/start.js `point`, src/cloud/Paywall.tsx, TermsCheck `ask`).
+
+## 2026-12-24: sixteen screens before anyone could pay
+What was wrong: from the plan on the homepage to Stripe took 16 screens and 18 presses, with a password, a date of birth,
+four setup questions and the visitor's own store asked for again on the way. The price card on the homepage had no way
+to pay at all: its button opened an email form. Nobody had walked it as a stranger, so nobody had counted.
+Why: each screen was added for its own good reason, and every test began signed in.
+Rule: the way from a stranger's first press to Stripe is walked and counted (three screens at most), and nothing is asked
+before the money that can be asked after it. A price on the site has a way to pay it beside it.
+
+## 2026-12-24: cities the site offers and the app couldn't read
+What was wrong: the site has plans for 55 US cities. In Chinese the app read 25 of them: 在泽西市开奶茶店 started no
+account, and 在纽约市开奶茶店 named one 市奶茶店. In English 21 needed their state, which the site never passed on. Found
+before anyone paid, by reading back every city and business the site offers.
+Why: two lists of Chinese city names, one for plans and one for the first screen, and no test that the second reads what
+the site sends. 市 after a city was left in the business's name.
+Rule: a list the site offers from is read back whole by the code that receives it. The first screen reads the plans' own
+names (`zhTown`, src/plan/line.ts), and the site sends the state with the city.
+
+## 2026-12-24: a pinned card hid its own button (caught before it shipped)
+What was wrong: beside a long plan on a laptop, the pay card was pinned to the top of the window. It was taller than the
+window, so its button sat below the edge and stayed there through the whole scroll.
+Why: it was looked at in one tall window. The bar with the price also stepped aside as soon as an edge of the card showed.
+Rule: a pinned block is pinned only where its button fits on the screen with it (a min-height in the media query), and
+what decides whether a button is in view watches that button, nearly all of it, clear of the header.
+
+## 2026-12-24: two things about paying that a page on this machine can't show (caught before it shipped)
+What was wrong: every page was sent with `Cross-Origin-Opener-Policy: same-origin`, which cuts a page off from the windows it
+opens. Google Pay outside Chrome and Link pay in a window of their own, so on `/visas`, and on the new `/start`, that wallet
+could open and never answer. And `/start` handed Stripe the email from the homepage's form, which Stripe's page doesn't let
+anyone correct: a "gmail.con" there would have sent the receipt and the way in to no one.
+Why: the walks run on a plain local server with a stand-in for Stripe. It sends none of the site's headers, and it lets
+the email be typed over.
+Rule: before a page takes money, read what the live host adds to it (vercel.json) against the payment company's own
+troubleshooting page, and send a payment company only what the payer can still correct there. The site's pages let their
+own windows answer (`same-origin-allow-popups`); the app, which opens agencies' pages, stays closed.
+
+## 2026-12-24: a page would have gone live forty minutes before what it calls (caught before it shipped)
+What was wrong: the website is live minutes after a push, and server functions wait for CI, about forty minutes. The pay
+page calls a new function, so for that long every press on Pay would have ended in an error with no way on.
+Why: each part was tested with the other one there. The order they go live in was written down
+(deploy-functions.yml), and nobody asked what a visitor sees in between.
+Rule: a page that calls a new function works, or has another way through, while that function isn't there yet. The walk
+answers the call the way Supabase does for a missing function, and goes on to the end by the other door.
+
+## 2026-12-23: the founder was told a cause the logs didn't show
+What was wrong: a refused billing call in the logs was reported as "a signed-in person's checkout very likely failed". The
+person's own requests, read next, showed that no checkout had been sent; the refusal had nothing to do with it.
+Why: two events close in time were read as one, before the second was traced.
+Rule: before naming a cause, follow that one session's requests from start to end. Until then, say what was seen and
+that the cause isn't known.

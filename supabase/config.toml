@@ -81,6 +81,10 @@ verify_jwt = false
 [functions.service]
 verify_jwt = false
 
+# The store plan paid on /start, before there is an account; its "claim" checks the session itself.
+[functions.buy]
+verify_jwt = false
+
 # The world researcher: only pg_cron calls it, with the monitor key it checks itself.
 [functions.research]
 verify_jwt = false
