@@ -41,7 +41,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .frame::before{content:"";position:absolute;inset:.35% .2% auto;height:.45%;min-height:1px;background:rgba(255,255,255,.2)}
 .mat{background:#FFFDF7;padding:3.1%;box-shadow:inset 0 5px 9px rgba(28,30,60,.22),inset 0 0 0 1px rgba(28,30,60,.12)}
 .mat canvas,.mat img{display:block;width:100%;height:auto;aspect-ratio:2.1;background:#F7F2E6;box-shadow:0 0 0 1px rgba(28,30,60,.16)}
-.hero .frame{width:min(980px,100%);margin:34px auto 0}
+/* The real frame, in the printer's own measurements: 16.25 x 9.75 in outside, 13 x 6.5 in of paper behind the mat. */
+.real{position:relative;aspect-ratio:16.25/9.75;box-shadow:0 2px 4px rgba(70,35,0,.3),0 30px 54px -14px rgba(70,35,0,.46);transition:box-shadow .25s}
+.real canvas{position:absolute;left:10%;top:16.667%;width:80%;height:66.666%;background:#F7F2E6}
+.real img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .25s}
+.real.bare{box-shadow:none}.real.bare img{opacity:0}
+.real.bare canvas{box-shadow:0 1px 3px rgba(70,35,0,.3),0 20px 40px -14px rgba(70,35,0,.4)}
+.hero .real{width:min(860px,100%);margin:28px auto 0}
 
 .form{width:min(980px,100%);margin:38px auto 0;text-align:center}
 .made{font:400 clamp(21px,2vw,27px)/1.25 var(--face);margin-bottom:12px}
@@ -87,6 +93,15 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .btn.blue:hover{background:#263791}
 .btn.blue:active{box-shadow:0 1px 0 #101A4C}
 .btn.small{font-size:17px;padding:13px 20px;border-radius:12px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:16px;border:0;margin:36px auto 0;padding:0;width:min(820px,100%);min-inline-size:0}
+.way{display:grid;grid-template-columns:1fr auto;align-items:baseline;align-content:start;gap:4px 16px;background:#fff;border-radius:18px;padding:20px 22px;text-align:left;cursor:pointer;transition:background .15s}
+.way input{position:absolute;opacity:0;pointer-events:none}
+.way b{font-size:20px;line-height:1.3}
+.way strong{font:400 28px/1 var(--face)}
+.way span{grid-column:1/-1;color:var(--soft);font-size:16.5px;line-height:1.45}
+.way:has(:checked){background:var(--sun)}.way:has(:checked) span{color:var(--ink)}
+.way:has(:focus-visible){outline:3px solid var(--red);outline-offset:3px}
+.inks button[data-wood=white] i{border:2px solid #CDBF9F;border-radius:9px}
 .buy{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .buy .rule{font:400 clamp(24px,2.5vw,31px)/1.2 var(--face)}
 :lang(zh-Hans) .buy .rule,:lang(zh-Hant) .buy .rule{font-weight:900}
@@ -107,7 +122,7 @@ section{padding-block:clamp(64px,8vw,112px)}
 .spot .two{align-items:end;grid-template-columns:1fr 1.3fr}
 .spot .words{align-self:center;padding-bottom:clamp(54px,7vw,100px)}
 .stage{position:relative;padding-bottom:0}
-.stage .frame{width:92%;margin-inline:auto}
+.stage .real{width:96%;margin-inline:auto}
 .reg{position:relative;width:46%;margin:7% auto -3%;aspect-ratio:1400/1240}
 .reg img{width:100%;height:100%;display:block}
 .reg b{position:absolute;left:28.2%;top:27.5%;width:43.5%;height:13.4%;display:grid;place-items:center;font:400 clamp(15px,2.1vw,27px)/1 "Share Tech Mono",monospace;color:var(--sun);overflow:hidden;white-space:nowrap}
@@ -145,6 +160,8 @@ dialog .row{margin-top:18px;justify-content:space-between}
 
 .mine{padding-block:20px 40px;text-align:center}
 .mine .frame{width:min(1000px,100%);margin:32px auto 0}
+.mine .real{width:min(940px,100%);margin:32px auto 0}
+.full{grid-column:1/-1}
 .mine>p{margin-top:12px;font-size:20px;color:var(--soft)}
 .do{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:44px}
 .card{background:#fff;border-radius:22px;padding:28px;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
@@ -166,18 +183,19 @@ dialog .row{margin-top:18px;justify-content:space-between}
 .doc p{margin-top:8px}
 .lost{text-align:center;padding-block:80px 120px}.lost .btn{margin-top:28px}
 
-@media (min-width:1180px){.hero .say{max-width:none}.hero .say h1{font-size:49px;white-space:nowrap}:lang(zh-Hans) .hero .say h1,:lang(zh-Hant) .hero .say h1{font-size:45px}.hero .say p{margin-top:10px;max-width:760px;text-wrap:balance}.hero .frame{width:min(800px,100%);margin-top:22px}.form{margin-top:22px}}
+@media (min-width:1180px){.hero .say{max-width:none}.hero .say h1{font-size:49px;white-space:nowrap}:lang(zh-Hans) .hero .say h1,:lang(zh-Hant) .hero .say h1{font-size:45px}.hero .say p{margin-top:10px;max-width:760px;text-wrap:balance}.hero .real{width:clamp(640px,calc((100vh - 452px)*1.667),790px);margin-top:20px}.form{margin-top:22px}}
 @media (max-width:860px){
   body{font-size:17px}
   .top{padding-block:12px}.brand{font-size:31px}.langs{gap:14px;font-size:15px}
   .hero{padding-bottom:44px}
-  .hero .frame{margin-top:22px}
+  .hero .real{width:calc(100% + 24px);margin:20px -12px 0}
+  .ways{grid-template-columns:1fr;gap:12px;margin-top:30px}
   .pin{position:sticky;top:6px;z-index:4}
   .form{margin-top:24px}
   .line{line-height:1.8}
   .two,.spot .two{grid-template-columns:1fr;gap:34px}
   .spot .words{padding-bottom:0}
-  .stage .frame{width:100%}.reg{width:62%}.reg b{font-size:clamp(17px,5.6vw,30px)}
+  .stage .real{width:100%}.reg{width:62%}.reg b{font-size:clamp(17px,5.6vw,30px)}
   .list{grid-template-columns:1fr 1fr;gap:28px 16px}.shot{height:170px;padding:12px}.list h3{font-size:18px}.list p{font-size:16px}
   .qa,.do{grid-template-columns:1fr}
   .bar{gap:0}.bar span{display:none}.bar .btn{width:100%}

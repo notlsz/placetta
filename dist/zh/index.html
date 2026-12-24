@@ -31,7 +31,7 @@
 <main>
 <div class="hero in">
   <div class="say"><h1><span class="ph">第一单，</span><span class="ph">值得裱起来。</span><span class="ph">哪怕它只是</span><span class="ph">一条到账通知。</span></h1><p>老店的收银台上方，总贴着收到的第一张钱。你的第一单只是手机响了一声，没东西可贴。所以我们替你刻一张。</p></div>
-  <div class="frame pin"><div class="mat"><canvas id="note" width="2100" height="1000" role="img"></canvas></div></div>
+  <div class="real pin bare" id="real"><canvas id="note" width="1820" height="910" role="img"></canvas><img id="wood" src="../frame-oak.webp" width="1800" height="1080" alt=""></div>
   <form class="form" id="form" autocomplete="off" novalidate>
     <p class="made" id="made" hidden>这张是我们替你刻的，哪个字不对都可以改。</p>
     <p class="my"><label>这是我的 <select id="kind"><option value="sale">第一单</option><option value="commission">第一份约稿</option><option value="paycheck">第一份工资</option><option value="gig">第一场演出</option><option value="tip">第一笔小费</option><option value="dollar">第一桶金</option></select></label></p>
@@ -39,14 +39,19 @@
     <div class="tools">
       <div class="tool"><span>图案</span><button type="button" class="now" id="picnow" aria-expanded="false" aria-controls="picker"><img alt="" width="46" height="46"></button></div>
       <div class="tool"><span>油墨</span><div class="inks" id="inks"></div></div>
+      <div class="tool" id="woods" hidden><span>相框</span><div class="inks" id="woodlist"></div></div>
       <div class="tool"><button type="button" class="text" id="signit">签个名</button></div>
     </div>
     <div class="picker" id="picker" hidden><input type="search" id="find" placeholder="找图案：奶茶、衣服、软件" aria-label="找图案：奶茶、衣服、软件"><div class="pics" id="pics"></div></div>
+    <fieldset class="ways" id="ways" hidden><legend class="skip">想要哪一种？</legend>
+      <label class="way"><input type="radio" name="way" value="frame" checked><b>装好框，收到就能挂</b><strong id="wayframe"></strong><span>实木框、透明亚克力面，背后装好挂钩。美国境内免运费。</span></label>
+      <label class="way"><input type="radio" name="way" value="files"><b>只要文件</b><strong id="wayfiles"></strong><span>自己打印，在哪个国家都行，想印几次都可以。</span></label>
+    </fieldset>
     <div class="buy">
       <p class="rule" id="rule">印多少，就卖多少。</p>
       <button type="submit" class="btn" id="pay">印我的第一单，$6.50</button>
       <p class="oops" id="oops" role="alert" hidden></p>
-      <p class="calm">只付一次，几秒就好，30 天内可以反悔。</p>
+      <p class="calm" id="calm">只付一次，几秒就好，30 天内可以反悔。</p>
       <button type="button" class="text" id="specimen">先存一张免费样张</button>
     </div>
   </form>
@@ -56,8 +61,8 @@
   <div class="frame"><div class="mat"><canvas id="number1" width="1400" height="667" role="img"></canvas></div></div>
 </div></section>
 <section class="spot"><div class="in two">
-  <div class="words"><h2><span class="ph">第一单，</span><span class="ph">就该挂在这儿。</span></h2><p>收银台上方，书桌前，烤箱旁边。在家打印，或者去照相馆冲一张，配个框。生意淡的日子，抬头看看它。</p></div>
-  <div class="stage"><div class="frame"><div class="mat"><canvas id="onwall" width="1400" height="667" aria-hidden="true"></canvas></div></div><div class="reg"><img src="../register.webp" alt="" width="1400" height="1240" loading="lazy" id="regpic"><b id="window"></b></div></div>
+  <div class="words"><h2><span class="ph">第一单，</span><span class="ph">就该挂在这儿。</span></h2><p id="spotp">收银台上方，书桌前，烤箱旁边。在家打印，或者去照相馆冲一张，配个框。生意淡的日子，抬头看看它。</p></div>
+  <div class="stage"><div class="real"><canvas id="onwall" width="1300" height="650" aria-hidden="true"></canvas><img id="wood2" src="../frame-oak.webp" width="1800" height="1080" alt="" loading="lazy"></div><div class="reg"><img src="../register.webp" alt="" width="1400" height="1240" loading="lazy" id="regpic"><b id="window"></b></div></div>
 </div><div class="counter"></div></section>
 <section class="press"><div class="in">
   <h2><span class="ph">印好以后，</span><span class="ph">你会拿到</span></h2>
@@ -71,7 +76,7 @@
   <div class="frame"><div class="mat"><canvas id="blanknote" width="1400" height="667" role="img" aria-label="保存空白票"></canvas></div></div>
 </div></section>
 <section class="hang" id="wall" hidden><div class="in"><h2>墙上的</h2><p>主人同意我们挂出来的。</p><div class="notes" id="notes"></div></div></section>
-<section><div class="in"><h2>你可能想问</h2><div class="qa"><div><h3>这是真钱吗？</h3><p>不是。不能花，也不像任何国家的钱。它是个纪念。</p></div><div><h3>第一单只有 1 块，或者有 900 块呢？</h3><p>用美元算：不到 $5 收 $5，超过 $49 只收 $49，别的货币也有对应的上下限。票面上永远写真实的金额。</p></div><div><h3>那是好多年前的事了。</h3><p>那更好。去邮箱里翻出第一笔订单，用那天的日期。</p></div><div><h3>可以送人吗？</h3><p>可以，很适合当开业礼物。写上对方的店名和第一位客人，签名空着，让 TA 在打印出来的票上自己签。</p></div><div><h3>一定要开店吗？</h3><p>不用。摆过的柠檬水摊、第一份约稿、第一场演出、第一份工资，只要是第一次有人付钱给你，都算。</p></div><div><h3>会寄东西给我吗？</h3><p>不寄。付完几秒就能拿到文件，不用等快递。</p></div><div><h3>不喜欢怎么办？</h3><p>30 天内，在你的票那一页按退款，钱会自动全额退回原来的卡。</p></div><div><h3>谁能看到客人的名字？</h3><p>只有你，除非你把它挂到我们的墙上。写个昵称就够了。</p></div></div></div></section>
+<section><div class="in"><h2>你可能想问</h2><div class="qa"><div><h3>这是真钱吗？</h3><p>不是。不能花，也不像任何国家的钱。它是个纪念。</p></div><div><h3>第一单只有 1 块，或者有 900 块呢？</h3><p>用美元算：不到 $5 收 $5，超过 $49 只收 $49，别的货币也有对应的上下限。票面上永远写真实的金额。</p></div><div><h3>那是好多年前的事了。</h3><p>那更好。去邮箱里翻出第一笔订单，用那天的日期。</p></div><div><h3>可以送人吗？</h3><p>可以，很适合当开业礼物。写上对方的店名和第一位客人，签名空着，让 TA 在打印出来的票上自己签。</p></div><div><h3>一定要开店吗？</h3><p>不用。摆过的柠檬水摊、第一份约稿、第一场演出、第一份工资，只要是第一次有人付钱给你，都算。</p></div><div id="q-mail"><h3>会寄东西给我吗？</h3><p>不寄。付完几秒就能拿到文件，不用等快递。</p></div><div id="q-like"><h3>不喜欢怎么办？</h3><p>30 天内，在你的票那一页按退款，钱会自动全额退回原来的卡。</p></div><div><h3>谁能看到客人的名字？</h3><p>只有你，除非你把它挂到我们的墙上。写个昵称就够了。</p></div></div></div></section>
 <section class="last"><div class="in"><h2><span class="ph">第一次，</span><span class="ph">只有一次。</span></h2><a class="btn" href="#form">印我的</a></div></section>
 </main>
 <footer><div class="in"><p>“开张”由 Placetta Inc. 运营，1881 Page Mill Road, Palo Alto, CA 94304。 <a href="mailto:support@placetta.com">support@placetta.com</a></p><nav><a href="terms">条款</a><a href="privacy">隐私</a></nav><p>图案取自微软的 Fluent Emoji。</p></div></footer>

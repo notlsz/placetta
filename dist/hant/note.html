@@ -28,9 +28,11 @@
 <div class="mine" id="wait"><h1 id="waith">正在印你的票。</h1><p id="waitp" hidden></p><p id="waitb" hidden><a class="btn" href="./">去印一張</a></p></div>
 <div class="mine" id="mine" hidden>
   <h1>剛印好，還熱著。</h1><p id="serial"></p>
-  <div class="frame"><div class="mat"><canvas id="note" width="2100" height="1000" role="img"></canvas></div></div>
+  <div class="frame" id="plain"><div class="mat"><canvas id="note" width="2100" height="1000" role="img"></canvas></div></div>
+  <div class="real" id="real" hidden><canvas id="print" width="1820" height="910" role="img"></canvas><img id="wood" width="1800" height="1080" alt=""></div>
   <div class="do">
-    <div class="card sun" id="firstcard" hidden style="grid-column:1/-1"><h2>你是我們的第一位客人。</h2><p id="firstp">能把你的店名印在我們自己的第 1 號票上嗎？印上就一直留著。</p><div class="row" id="firstrow"><button class="pill" id="firsty">可以，印吧</button><button class="text" id="firstn">不用了</button></div></div>
+    <div class="card sun full" id="parcel" hidden><h2 id="parcelh"></h2><p id="parcelp" aria-live="polite"></p><div class="row" id="trackrow" hidden><a class="pill" id="track" target="_blank" rel="noopener noreferrer">查快遞</a></div></div>
+    <div class="card sun full" id="firstcard" hidden><h2>你是我們的第一位客人。</h2><p id="firstp">能把你的店名印在我們自己的第 1 號票上嗎？印上就一直留著。</p><div class="row" id="firstrow"><button class="pill" id="firsty">可以，印吧</button><button class="text" id="firstn">不用了</button></div></div>
     <div class="card"><h2>打印</h2>
       <h3>照相館沖印</h3><p>圖片文件，照相館或打印店都能用。</p><div class="row"><button class="pill" data-sheet="8x10">8 × 10 in</button><button class="pill" data-sheet="5x7">5 × 7 in</button></div>
       <h3>自己打印</h3><p>PDF 文件，打印時選“實際大小”。</p><div class="row"><button class="pill" data-pdf="letter">Letter</button><button class="pill" data-pdf="a4">A4</button></div></div>

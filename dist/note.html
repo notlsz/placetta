@@ -27,9 +27,11 @@
 <div class="mine" id="wait"><h1 id="waith">Your note is on the press.</h1><p id="waitp" hidden></p><p id="waitb" hidden><a class="btn" href="./">Make a note</a></p></div>
 <div class="mine" id="mine" hidden>
   <h1>Hot off the press.</h1><p id="serial"></p>
-  <div class="frame"><div class="mat"><canvas id="note" width="2100" height="1000" role="img"></canvas></div></div>
+  <div class="frame" id="plain"><div class="mat"><canvas id="note" width="2100" height="1000" role="img"></canvas></div></div>
+  <div class="real" id="real" hidden><canvas id="print" width="1820" height="910" role="img"></canvas><img id="wood" width="1800" height="1080" alt=""></div>
   <div class="do">
-    <div class="card sun" id="firstcard" hidden style="grid-column:1/-1"><h2>You're our first customer. Ever.</h2><p id="firstp">May we print your shop's name on our own note, No. 1? It stays there for good.</p><div class="row" id="firstrow"><button class="pill" id="firsty">Yes, print it</button><button class="text" id="firstn">No, leave it off</button></div></div>
+    <div class="card sun full" id="parcel" hidden><h2 id="parcelh"></h2><p id="parcelp" aria-live="polite"></p><div class="row" id="trackrow" hidden><a class="pill" id="track" target="_blank" rel="noopener noreferrer">Track it</a></div></div>
+    <div class="card sun full" id="firstcard" hidden><h2>You're our first customer. Ever.</h2><p id="firstp">May we print your shop's name on our own note, No. 1? It stays there for good.</p><div class="row" id="firstrow"><button class="pill" id="firsty">Yes, print it</button><button class="text" id="firstn">No, leave it off</button></div></div>
     <div class="card"><h2>Print it</h2>
       <h3>For a photo counter</h3><p>A picture file for the machine at the pharmacy, or any print shop.</p><div class="row"><button class="pill" data-sheet="8x10">8 × 10 in</button><button class="pill" data-sheet="5x7">5 × 7 in</button></div>
       <h3>For your own printer</h3><p>A PDF. Choose &quot;actual size&quot; when you print.</p><div class="row"><button class="pill" data-pdf="letter">Letter</button><button class="pill" data-pdf="a4">A4</button></div></div>
