@@ -1,0 +1,11 @@
+{
+  "name": "post-no-fines",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:cloudflare": "node build.mjs",
+    "test": "node tests/rules.mjs && node --no-warnings server/tests/run.mjs"
+  }
+}

@@ -1,0 +1,28 @@
+# Post No Fines (placetta.com/postnofines), once a day without anyone asking. It works on the side branch post-no-fines, never on main: reads
+# every official notice from the agencies' own sites, rebuilds what changed, runs the shop's tests, commits, and visits the checkout once, which
+# writes to the restaurants whose signs changed. If the tests fail nothing is committed and the shop stays as it was yesterday.
+name: Post No Fines, daily
+on:
+  schedule:
+    - cron: "23 13 * * *"   # 5:23 am in California (6:23 in summer)
+  workflow_dispatch:
+concurrency: { group: post-no-fines, cancel-in-progress: false }
+permissions: { contents: write }
+jobs:
+  day:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { ref: post-no-fines }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - run: pip install --break-system-packages -q pypdf==6.* pikepdf pymupdf numpy pillow opencc-python-reimplemented
+      - run: mkdir -p out && bash daily.sh
+      - name: Keep today's files
+        run: |
+          git config user.name "placetta-bot"; git config user.email "bot@placetta.com"
+          git add -A site official server
+          git diff --cached --quiet || { git commit -qm "Official files checked $(date -u +%F)"; git push -q origin HEAD:post-no-fines; }
+      - name: Write to the restaurants whose signs changed
+        run: sleep 240 && curl -fsS --retry 3 https://esquxzcfsylffuijvzec.supabase.co/functions/v1/post-no-fines

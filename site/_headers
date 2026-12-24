@@ -1,0 +1,38 @@
+/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://post-no-fines.placetta.pages.dev https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://post-no-fines.placetta.pages.dev; font-src 'self' https://post-no-fines.placetta.pages.dev; img-src 'self' data: blob: https://post-no-fines.placetta.pages.dev; connect-src 'self' https://esquxzcfsylffuijvzec.supabase.co https://post-no-fines.placetta.pages.dev https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+/fonts/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/official/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+/own/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+/page/*
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+/cell/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/thumb/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/art/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/share/*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/wall/*
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+/crew/*
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer

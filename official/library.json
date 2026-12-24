@@ -1,0 +1,4690 @@
+{
+ "day": "2026-12-23",
+ "files": {
+  "berkeley-hours/en": {
+   "key": "berkeley-hours",
+   "lang": "en",
+   "url": "https://berkeleyca.gov/sites/default/files/documents/Fair%20Workweek%20Public%20Notice_City%20of%20Berkeley_January%202024%20%28English%29.pdf",
+   "sha": "70b78b48aeacf02dff47ac862eb14ff97fc143cb5bbcb59e66a44ef92ca517bb",
+   "bytes": 111641,
+   "chars": 2733,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " Language Interpretation Available PLEASE POST WHERE EMPLOYEES CAN READ EASILY VIOLATORS SUBJECT TO PENALTIES OFFICIAL NOTICE Berkeley Fair Workweek Ordinance O",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "berkeley-hours/es": {
+   "key": "berkeley-hours",
+   "lang": "es",
+   "url": "https://berkeleyca.gov/sites/default/files/documents/Fair%20Workweek%20Public%20Notice_City%20of%20Berkleey_January%202024%20%28Spanish%29.pdf",
+   "sha": "d2c0c7a6c1860d1320e12bb79230d77895a986ab5f4df7ff839f802a0f5d2062",
+   "bytes": 112332,
+   "chars": 2989,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " Interpretación de idiomas disponible COLOQUE ESTA PUBLICACIÓN EN DONDE LOS EMPLEADOS PUEDAN LEERLA FÁCILMENTE INFRACTORES SUJETOS A SANCIONES AVISO OFICIAL Ord",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "berkeley-hours/hant": {
+   "key": "berkeley-hours",
+   "lang": "hant",
+   "url": "https://berkeleyca.gov/sites/default/files/documents/Fair%20Workweek%20Public%20Notice_City%20of%20Berkeley_January%202024%20%28Simplified%20Chinese%29.pdf",
+   "sha": "5da0382655d207a195fbea895fe87f282b76a8a84d8198ac6089f926f186ef63",
+   "bytes": 251527,
+   "chars": 1035,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " 可應要求提供語言口譯服務 请张贴发布在雇员易于阅读之处 违规者将受到处罚 官方公告 柏克萊市公平工作週條例 自 2024 年 1 月 12 日起生效 有關《公平工作週條例》的完整要求，請參閱《柏克萊市政法規》第 13.102 章。 工作安排提前通知：雇主必須在每位員工上班第一天或之前以書面形式向其提供其工作時間表的初",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-chem/en": {
+   "key": "ca-chem",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/Access_En.pdf",
+   "sha": "a3d3c524cbdc1837627ce8a95f9b1135026d3d77aa6fe6b3d9451fea258df8e6",
+   "bytes": 207223,
+   "chars": 904,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " ACCESS TO MEDICAL AND EXPOSURE RECORDS www.dir.ca.gov BY CAL/OSHA REGULATION - GENERAL INDUSTRY SAFETY ORDER 3204 - YOU HAVE THE RIGHT TO SEE AND COPY: • Your ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-chem/es": {
+   "key": "ca-chem",
+   "lang": "es",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/Access_Sp.pdf",
+   "sha": "67fbcad3bd6da12c98c3806969770eceda15def80a2e33ee39ab5ce3da431a87",
+   "bytes": 257459,
+   "chars": 1191,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " _________________________________________________________________________________ ACCESO A LOS ARCHIVOS MÉDICOS Y REGISTROS DE LA EXPOSICIÓN A SUSTANCIAS TÓXIC",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-emergency/en": {
+   "key": "ca-emergency",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/s500pstr.pdf",
+   "sha": "688f601a24d50fd1d432ced9d01cf43ae57043d683d85e4a9c4ee4cb4dfa23b8",
+   "bytes": 221725,
+   "chars": 261,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "EMERGENCYEMERGENCY AMBULANCE: FIRE — RESCUE: HOSPITAL: PHYSICIAN: ALTERNATE: POLICE: CAL/OSHA: Posting is required by Title 8 Section 1512 (e), California Code ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-ff/en": {
+   "key": "ca-ff",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/iwc/MW-2024-FF-SUPPLEMENT.pdf",
+   "sha": "973d4d7768db3ef0b8f12f9af7f49933c942f76448807b71b70290dee0044cad",
+   "bytes": 213831,
+   "chars": 2292,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " Amends General PLEASE POST NEXT TO YOUR IWC INDUSTRY OR OCCUPATION ORDER OFFICIAL NOTICE California Minimum Wage MW-2024 SUPPLEMENT FOR FAST FOOD RESTAURANT EM",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-injury/en": {
+   "key": "ca-injury",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dwc/NoticePoster.pdf",
+   "sha": "18df52616ddd56be8ad60127d74183598a1a1aa27b8349e2dfb0d46a5ecdb058",
+   "bytes": 229920,
+   "chars": 11724,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " STATE OF CALIFORNIA - DEPARTMENT OF INDUSTRIAL RELATIONS Division of Workers' Compensation Notice to Employees--Injuries Caused By Work You may be entitled to ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/en": {
+   "key": "ca-mw",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027.pdf",
+   "sha": "962bf93a280bf67435a585b8f9ab752417d21d374af66fb1f43e396f0de42e92",
+   "bytes": 271620,
+   "chars": 5012,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " Amends General PLEASE POST NEXT TO YOUR IWC INDUSTRY OR OCCUPATION ORDER OFFICIAL NOTICE California Minimum Wage MW-2027 Every employer, regardless of the numb",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/es": {
+   "key": "ca-mw",
+   "lang": "es",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027-Spanish.pdf",
+   "sha": "f74a15b0d870694193aebc4fa8e3b8c9b92790e764a6472b8c679334912ad16f",
+   "bytes": 274937,
+   "chars": 5934,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Las consultas relacionadas con la aplicación y el cumplimiento deberán dirigirse a la Oficina de la Comisionada Laboral. Para obtener la dirección y el número d",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/hant": {
+   "key": "ca-mw",
+   "lang": "hant",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027-Traditional-Chinese.pdf",
+   "sha": "31799cd5be8d8509a1ec1f2bd30d6039d58a70e2e4825e1ca026ca6c2779dd5d",
+   "bytes": 431994,
+   "chars": 2242,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "有關執行本規定的任何問題，應向勞工專員辦公室諮詢。欲查詢最近辦公室的地址與電話號碼，可訪問互聯網（www.dir.ca.gov/DLSE/dlse.html）查詢，或於互聯 網或其他名錄中搜尋「California Labor Commissioner's Office」（加州勞工專員辦公室）。勞工專員辦公室設於下列城",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/ko": {
+   "key": "ca-mw",
+   "lang": "ko",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027-Korean.pdf",
+   "sha": "0f200689d7b9b30ceb2418800c9dadeb2cae8661a4a321ba64cd542466a15cae",
+   "bytes": 458554,
+   "chars": 2834,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "집행에 관한 문의 사항은 노동 커미셔너 사무소(Labor Commissioner's Office)로 문의해야 합니다. 가장 가까운 사무소의 주소 및 전화번호는 인터넷 웹사이트www.dir.ca.gov/DLSE/dlse.html에서 확인하거나, 인터넷 또는 기타 디렉토리에서 “캘리포니아 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/tl": {
+   "key": "ca-mw",
+   "lang": "tl",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027-Tagalog.pdf",
+   "sha": "0b9d8cca23bf74e762841054f3da76eb643fb770416bc5af579f002a343082fc",
+   "bytes": 254481,
+   "chars": 6307,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Maaaring maghain ng mga katanungan tungkol sa pagpapatupad ng batas sa Tanggapan ng Komisyoner sa Paggawa. Para malaman ang address at numero ng telepono ng tan",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/vi": {
+   "key": "ca-mw",
+   "lang": "vi",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027-Vietnamese.pdf",
+   "sha": "c1b939946af70254d810b8114abc1b2a715eb762d5632c30d16765f185310d29",
+   "bytes": 378815,
+   "chars": 5441,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Các câu hỏi về việc thực thi nên được gửi đến Văn Phòng Ủy Viên Lao Động. Để biết địa chỉ và số điện thoại của văn phòng gần nhất, vui lòng truy cập www.dir.ca.",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-mw/zh": {
+   "key": "ca-mw",
+   "lang": "zh",
+   "url": "https://www.dir.ca.gov/IWC/MW-2027-Simplified-Chinese.pdf",
+   "sha": "4e636cf58df1ed57dce4d164f0947595538daa1947f6146cd8b28863d02fd457",
+   "bytes": 287742,
+   "chars": 2318,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     793,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "有关执法的问题，请咨询劳工专员办公室。如需查询距离您最近的办公室的地址和电话号码，可访问 www.dir.ca.gov/DLSE/dlse.html，或在互联网上或任何其 他名录中搜索“California Labor Commissioner's Office”（加州劳工专员办公室）。劳工专员在以下城市设有办公室：贝",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-payday/en": {
+   "key": "ca-payday",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dlse/PaydayNotice.pdf",
+   "sha": "d29af354850a030958cb2d1c151b0752cf4cb0d3fe221331e6baa2a42fdc4d96",
+   "bytes": 54819,
+   "chars": 295,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " State of California Department of Industrial Relations Division of Labor Standards Enforcement PAYDAY NOTICE REGULAR PAYDAYS FOR EMPLOYEES OF__________________",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-psl/en": {
+   "key": "ca-psl",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/DLSE/Publications/Paid_Sick_Days_Poster_Template_(11_2014).pdf",
+   "sha": "f718a901c1fe115a88035e78c9b2d6e912d48372264f79e163134802c1811744",
+   "bytes": 153217,
+   "chars": 2347,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Division of Labor Standards Enforcement Labor Commissioner's Office THIS POSTER MUST BE DISPLAYED WHERE EMPLOYEES CAN EASILY READ IT (Poster may be printed on 8",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-psl/es": {
+   "key": "ca-psl",
+   "lang": "es",
+   "url": "https://www.dir.ca.gov/dlse/publications/Spanish-Paid-Sick-Leave-poster.pdf",
+   "sha": "226be3280bab0650646c846cb191835badbbbb96661849af6f9dfb298e389c64",
+   "bytes": 177653,
+   "chars": 2705,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " División del Cumplimiento de Normas Laborales Oficina de la Comisionada Laboral ESTE ANUNCIO DEBE EXHIBIRSE DONDE LOS EMPLEADOS PUEDAN LEERLO (El anuncio puede",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-psl/ko": {
+   "key": "ca-psl",
+   "lang": "ko",
+   "url": "https://www.dir.ca.gov/dlse/publications/Korean-Paid-Sick-Leave-poster.pdf",
+   "sha": "86d6c2708527a6d616a9254204b83f8c45d8d87fe94431a255c89e9af1d98f2a",
+   "bytes": 268005,
+   "chars": 1110,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "근로기준감독국 노동 감독관 사무소 이 포스터는 반드시 피고용인이 쉽게 읽을 수 있는 곳에 게시해야 합니다. (포스터는 8 ½” x 11” 표준 문서 크기로 인쇄하십시오) 건강한 일터/건강한 가족법: 캘리포니아 유급병가 (수정에 의한 효력발효: 2026/1/1) 자격: • 2015년 7월",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-psl/tl": {
+   "key": "ca-psl",
+   "lang": "tl",
+   "url": "https://www.dir.ca.gov/dlse/publications/Tagalog-Paid-Sick-Leave-poster.pdf",
+   "sha": "b67200a034052a45c6f9174bdb050d2d390fe32b9c1bb16081942628e2a14781",
+   "bytes": 162731,
+   "chars": 3112,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " Dibisyon ng Pagpapatupad ng Mga Pamantayan sa Pagtatrabaho Tanggapan ng Komisyoner ng Pagtatrabaho KAILANGANG IPAKITA ANG POSTER NA ITO KUNG SAAN MADALING MABA",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-psl/vi": {
+   "key": "ca-psl",
+   "lang": "vi",
+   "url": "https://www.dir.ca.gov/dlse/publications/Vietnamese_Paid_Sick_Leave%20poster.pdf",
+   "sha": "883d666311ab79691f997f8cd22b7d8949f4a5b947b87cdea37c987609f26311",
+   "bytes": 217089,
+   "chars": 2620,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Phòng Thực thi tiêu chuẩn lao động Văn phòng Ủy viên lao động POSTER NÀY CẦN ĐƯỢC ĐẶT Ở NƠI NHÂN VIÊN CÓ THỂ DỄ DÀNG QUAN SÁT (Poster có thể được in trên giấy k",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-psl/zh": {
+   "key": "ca-psl",
+   "lang": "zh",
+   "url": "https://www.dir.ca.gov/dlse/publications/Chinese-Simplified-Paid-Sick-Leave-poster.pdf",
+   "sha": "445e39af587f7e336b68e602bb422ec0c826cc4ed23827f4b69433dc02dde555",
+   "bytes": 254763,
+   "chars": 831,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "劳工标准执行分部 劳工专员办公室 此海报必须展示在员工易于阅读的地方 （海报可打印在 8 1/2“ x 11” 信纸大小的纸张上） 健康工作场所/健康家庭法案：加州带薪病假 （2026 年 1 月 1 日修订生效） 权利： • 在 2015 年 7 月 1 日或之后，在入职后一年内在加州工作 30 天或以上的员工有权享",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-safety/en": {
+   "key": "ca-safety",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/shpstreng012000.pdf",
+   "sha": "2cc05945c52cda503e6a3d45d154e5ddc4616571615fad009906276a38e2e397",
+   "bytes": 183583,
+   "chars": 10208,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "SAFETY AND HEALTH PROTECTION ON THE JOB State of California Department of Industrial Relations California law provides workplace safety and health protections f",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-safety/es": {
+   "key": "ca-safety",
+   "lang": "es",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/Spanish/shpstrspanish012000.pdf",
+   "sha": "3f20b9c9110b99961485d8121dba3461e6f38de229128e618ff6eb36dbce8792",
+   "bytes": 224516,
+   "chars": 11570,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "PROTECCIÓN DE SEGURIDAD Y SALUD EN EL TRABAJO Estado de California Departamento de Relaciones Industriales La ley de California provee protección a la salud y s",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-whistle/en": {
+   "key": "ca-whistle",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dlse/WhistleblowersNotice.pdf",
+   "sha": "bb17b4115c4c4ba8f33a09e6240e9526e08535a72bead285a6392622c59b6822",
+   "bytes": 163321,
+   "chars": 3484,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "The Labor Commissioner’s Oﬃce provides the model posting below which meets the requirements of Labor Code Section 1102.8(a)-(b) under AB 2299 (Ch. 105, Stats. 2",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-whistle/es": {
+   "key": "ca-whistle",
+   "lang": "es",
+   "url": "https://www.dir.ca.gov/dlse/whistleblowersnotice-Spanish.pdf",
+   "sha": "6ab3b1e93539f7ba2de834f2228e830bc60bbe5197cdee689f6eca9606948a26",
+   "bytes": 131290,
+   "chars": 3715,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "La Oficina de la Comisionada Laboral proporciona el modelo de anuncio a continuación que cumple con los requisitos de la Sección 1102.8(a)-(b) del Código Labora",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "ca-wo5/en": {
+   "key": "ca-wo5",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/IWC/IWCArticle05.pdf",
+   "sha": "e4522af25553e196a66f4a577860b9e1679aa085a99bd1180b158a9ecfe12644",
+   "bytes": 750513,
+   "chars": 57864,
+   "pages": 14,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " 1 OFFICIAL NOTICE INDUSTRIAL WELFARE COMMISSION ORDER NO. 5-2001 REGULATING WAGES, HOURS AND WORKING CONDITIONS IN THE PUBLIC HOUSEKEEPING INDUSTRY Effective J",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-alameda/en": {
+   "key": "city-alameda",
+   "lang": "en",
+   "url": "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-english.pdf",
+   "sha": "ae88a8a9a8add176e3c999239399ee0dc6a3636fa81230f27cb48ed02554b7c0",
+   "bytes": 353533,
+   "chars": 2177,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Official Notice City of Alameda Minimum Wage Rate $17.76* Per Hour Effective July 1, 2026 Beginning July 1, 2026 , an employee who performs at least two (2) hou",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-alameda/es": {
+   "key": "city-alameda",
+   "lang": "es",
+   "url": "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-spanish.pdf",
+   "sha": "ebe70a639814549295c1bae4d38a70f1638cb7a17a4c367a93555bc0cb67d715",
+   "bytes": 427593,
+   "chars": 2377,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Aviso oficial Salario mínimo en la ciudad de Alameda $ 17.76* Por hora a partir del 1 de julio de 2026 A partir del 1 de julio de 2026, un empleado que realice ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-alameda/ko": {
+   "key": "city-alameda",
+   "lang": "ko",
+   "url": "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-korean.pdf",
+   "sha": "d81ac12fc8af89ff6651eee1b80df75089771c452cfb200bb0b558622560e3d1",
+   "bytes": 468239,
+   "chars": 1534,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " 공식 통지 앨러미다시 최저 임금률 $17.76* 2026년 7월 1일부터 발효되는 시간당 임금 2026년 7월 1일부터 앨러미다시의 지리적 경계 내에서 특정 주당 근무 시간에 최소 두(2) 시간의 작업을 수행하는 직원은 시간당 $17.76 이상의 임금을 받아야 합니다. 이 최저 임금은",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-alameda/tl": {
+   "key": "city-alameda",
+   "lang": "tl",
+   "url": "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-tagalog.pdf",
+   "sha": "2246db90afb1b6d63d74b7b4d9b76444160de2047ced81a27f973c2ccf5d2cb4",
+   "bytes": 435850,
+   "chars": 2667,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " Opisyal na Paunawa Antas ng Minimum na Sahod sa Lungsod ng Alameda $17.76* Bawat Oras Epektibo sa Hulyo 1, 2026 Simula sa Hulyo 1, 2026, ang empleyadong nagtat",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-alameda/vi": {
+   "key": "city-alameda",
+   "lang": "vi",
+   "url": "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-vietnamese.pdf",
+   "sha": "3c5f8282272dd85621c233aaf7fdb5b51fbcc6df20feb56e1f312469caeb7afd",
+   "bytes": 411023,
+   "chars": 2353,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Thông Báo Chính Thức Mức Lương Tối Thiểu của Thành Phố Alameda $17,76* Mỗi Giờ Có Hiệu Lực Từ Ngày 1 Tháng 7 Năm 2026 Bắt đầu từ ngày 1 tháng 7 năm 2026, một ng",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-alameda/zh": {
+   "key": "city-alameda",
+   "lang": "zh",
+   "url": "https://www.alamedaca.gov/files/assets/public/v/1/departments/alameda/econ-dev-amp-comm-services/business/minimum-wage/2026-min-wage/2026-notice-chinese.pdf",
+   "sha": "23ca39e4d9688eb43713fe79159dfd8a24e4bcc10e1cd8dc8de2e8b721f78548",
+   "bytes": 441942,
+   "chars": 1425,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "正式通知 阿拉米达市最低工资率 $17.76* 每小时，2026 年 7 月 1 日生效 自 2026 年 7 月 1 日起，在阿拉米达市地理范围内，只要在一个工作周内工作至少两 (2) 小时，雇员所 得工资即不得少于每小时 17.76 美元。无论雇主雇用人数多少，该最低工资率同样适用于所有雇员。 最低工资要求载于阿拉",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-berkeley/en": {
+   "key": "city-berkeley",
+   "lang": "en",
+   "url": "https://berkeleyca.gov/sites/default/files/2026-04/MinimumWagePublicNotice-July2026-English-ADA_0.pdf",
+   "sha": "79f9799160c5c74ca672cf7f4c012e755a0140bf7015b980c77e359ed8f2e5ad",
+   "bytes": 164548,
+   "chars": 2201,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Language Interpretation Available PLEASE POST WHERE EMPLOYEES CAN READ EASILY VIOLATORS SUBJECT TO PENALTIES OFFICIAL NOTICE To employers and employees working ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-berkeley/es": {
+   "key": "city-berkeley",
+   "lang": "es",
+   "url": "https://berkeleyca.gov/sites/default/files/2026-04/MinimumWagePublicNotice-July2026-Spanish-ADA_0.pdf",
+   "sha": "95a6644e8357260797395d80302eef03e2caa5373e2e5eb49365b573fd17e1af",
+   "bytes": 166104,
+   "chars": 2715,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Disponemos de servicios para interpretación de lenguaje COLOQUE ESTA PUBLICACIÓN EN DONDE LOS EMPLEADOS PUEDAN LEERLA FÁCILMENTE INFRACTORES SUJETOS A SANCIONES",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-berkeley/zh": {
+   "key": "city-berkeley",
+   "lang": "zh",
+   "url": "https://berkeleyca.gov/sites/default/files/2026-04/MinimumWagePublicNotice-July2026-SimplifiedChinese-ADA_0.pdf",
+   "sha": "466b77f6a73700435bbbfe6e83aa5826c29de314efa4e85326d2114b13740700",
+   "bytes": 232238,
+   "chars": 3177,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Language Interpretation Available PLEASE POST WHERE EMPLOYEES CAN READ EASILY VIOLATORS SUBJECT TO PENALTIES OFFICIAL NOTICE To employers and employees working ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-burlingame/multi": {
+   "key": "city-burlingame",
+   "lang": "multi",
+   "url": "https://burlingame.org/DocumentCenter/View/10316",
+   "sha": "7b311d762c41b54f2953a86cedb3e787727f6d09b8939fd493b2b71decb63283",
+   "bytes": 324937,
+   "chars": 3129,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " City of Burlingame MINIMUM WAGE NOTICE Post where employees can read easily. Failure to post this notice may result in penalties. $18.47 per hour por hora 中文 k",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-cupertino/en": {
+   "key": "city-cupertino",
+   "lang": "en",
+   "url": "https://www.cupertino.gov/files/assets/city/v/2/departments/documents/economic-development/official-notice-english-2027-final.pdf",
+   "sha": "af12d48a154eb36cc04b12295d9c968206fbe8ad3405860cc52384a063f0ab9c",
+   "bytes": 339265,
+   "chars": 1417,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "- POST WHERE EMPLOYEES CAN READ EASILY - - VIOLATORS SUBJECT TO PENALTIES - OFFICIAL NOTICE Minimum Wage Rate $19.25 Per Hour CUPERTINO MINIMUM WAGE Effective D",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-cupertino/es": {
+   "key": "city-cupertino",
+   "lang": "es",
+   "url": "https://www.cupertino.gov/files/assets/city/v/2/departments/documents/economic-development/official-notice-spanish-2027-final.pdf",
+   "sha": "5e33b0366642e628f71f3a35121aecf5c9285c3b9bf5c3eaa6ba1ac75fd1a3b4",
+   "bytes": 367459,
+   "chars": 1655,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "- COLOCAR DONDE LOS EMPLEADOS PUEDAN LEER CON FACILIDAD - - INFRACTOR ES SUJETOS A SANCIONES - AVISO OFICIAL Régimen salarial mínimo $ 19.25 por hora SALARIO MÍ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-cupertino/hant": {
+   "key": "city-cupertino",
+   "lang": "hant",
+   "url": "https://www.cupertino.gov/files/assets/city/v/2/departments/documents/economic-development/official-notice-chinese-2027-final.pdf",
+   "sha": "d120bab495b6fd40257ea4811537a41c2955101832a6fd7d366d750ccae42d2a",
+   "bytes": 555491,
+   "chars": 641,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "- 請張貼在方便員工閱讀的地方 - - 違反者將受到懲處 - 官方公告 最低工資標準 每小時$19.25 库比蒂诺最低工資標準 生效日期：2027 年 1 月 1 日 2027 年 1 月 1 日起，凡需繳納库比蒂诺營業執照稅或在库比蒂诺設有工 廠、設施之雇主，必須向每名每週在库比蒂诺市工作至少兩（2）小時的員 工支付",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-daly-city/en": {
+   "key": "city-daly-city",
+   "lang": "en",
+   "url": "https://www.dalycity.org/DocumentCenter/View/13889/2027-Minimum-Wage-Poster_English",
+   "sha": "355fefa4d97f0a3154fbbf6e6b80cfe892be240ef0163a14031c556b95f8d5d0",
+   "bytes": 234757,
+   "chars": 1620,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": false,
+   "head": "CITY OFDALY CITY POST WHERE EMPLOYEE MAY READ EASILY - VIOLATORS SUBJECT TO PENALTIES - OFFICIAL NOTICE THE CITY OF DALY CITY MINIMUM WAGE RATE IS $18.1 per hou",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-daly-city/es": {
+   "key": "city-daly-city",
+   "lang": "es",
+   "url": "https://www.dalycity.org/DocumentCenter/View/13890/2027-Minimum-Wage-Poster_Spanish",
+   "sha": "46e1d7e72977c1fc232c093d3ec2fa1f0c3e34eb904dcddc8dc99f1ec34cbc78",
+   "bytes": 227324,
+   "chars": 1830,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": false,
+   "head": "CITY OFDALY CITY PUBLICAR DONDE EL EMPLEADO PUEDA LEER FÁCILMENTE - SI NO CUMPLE, SE LE APLICARA UNA MULTA - AVISO OFICIAL EL SALARIO MINIMO EN LA CIUDAD DE DAL",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-daly-city/tl": {
+   "key": "city-daly-city",
+   "lang": "tl",
+   "url": "https://www.dalycity.org/DocumentCenter/View/13891/2027-Minimum-Wage-Poster_Tagalog",
+   "sha": "350b821ced0efe9e7f7f0e80251237192f8784283d607bdba360711eaabfb197",
+   "bytes": 274062,
+   "chars": 1827,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": false,
+   "head": "CITY OFDALY CITY ILAGAY KUNG SAAN MADALING BASAHIN -PARUSA AY IPAPATAW SA PAGLABAG OPISYAL NA ABISO ANG PINAKAMABABANG PASAHOD SA CITY OF DALY CITYAY $18.1 kara",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-daly-city/zh": {
+   "key": "city-daly-city",
+   "lang": "zh",
+   "url": "https://www.dalycity.org/DocumentCenter/View/13888/2027-Minimum-Wage-Poster_Chinese",
+   "sha": "235d502333d33c61137b0ad1268496cbe79bdbc0dec22698c9605b3cba473903",
+   "bytes": 282933,
+   "chars": 156,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": false,
+   "head": "CITY OFDALY CITY 8 1 7 7 8.10 7 8 1 City of Daly City,Office of the City Manager 333 90th Street Daly City, CA 94015 (650) 991-8127 MinimumWage@dalycity.org www",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-east-palo-alto/en": {
+   "key": "city-east-palo-alto",
+   "lang": "en",
+   "url": "https://www.cityofepa.org/sites/default/files/fileattachments/community_amp_economic_development/page/13291/local_minimum_wage_notice_-_2027.pdf",
+   "sha": "c4a69ce99208f8ff74fb575a1b6f66da3f1794d0bad9a8522763e03aaf6b82cd",
+   "bytes": 151806,
+   "chars": 3646,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " East Palo Alto Government Center – 2415 University Avenue, East Palo Alto, CA 94303 – 650.853.3100 CITY OF EAST PALO ALTO POST WHERE EMPLOYEE MAY READ EASILY V",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-el-cerrito/en": {
+   "key": "city-el-cerrito",
+   "lang": "en",
+   "url": "http://www.elcerrito.gov/DocumentCenter/View/24099/2027-EC---Minimum-Wage-Notice---English",
+   "sha": "ad075f79dec0eb67ac3991e2ca072848ef5cf9c6e6449b03cfb1d0804c9df3e4",
+   "bytes": 49034,
+   "chars": 1714,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Version 10/2025 English - POST WHERE EMPLOYEES CAN READ EASILY - - VIOLATORS SUBJECT TO PENALTIES – Official Notice EL CERRITO MINIMUM WAGE RATE $19.36 Per Hour",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-el-cerrito/es": {
+   "key": "city-el-cerrito",
+   "lang": "es",
+   "url": "http://www.elcerrito.gov/DocumentCenter/View/24096/2027-EC---Minimum-Wage-Notice---Spanish",
+   "sha": "73c3f84b6e7ef7351ba2171d5ef993d1fef1160b46298d484aec5673233bb832",
+   "bytes": 53093,
+   "chars": 1932,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "- PUBLICAR DONDE LOS EMPLEADOS PUEDAN LEERLO FÁCILMENTE - - LOS INFRACTORES SERÁN PENADOS – Aviso Oficial SALARIO MÍNIMO DE EL CERRITO $19.36 Por hora Fecha de ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-el-cerrito/hant": {
+   "key": "city-el-cerrito",
+   "lang": "hant",
+   "url": "http://www.elcerrito.gov/DocumentCenter/View/24097/2027-EC---Minimum-Wage-Notice---Trad-CHINESE",
+   "sha": "3f98f69a74ed92a3a8799570e13c5d2ad567599768aa9317fb7152b6f1fd7eaa",
+   "bytes": 445805,
+   "chars": 653,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "- 公布在雇員易於閱讀處 - - 違者將受到處罰 - 正式通知 艾爾塞里托 最低工資標準 $19.36 每小時 生效日期：2027 年 1 月 1 日 自 2027 年 1 月 1 日起，在艾爾塞里托市地理範圍內特定每周工作至少兩（2）小時的雇員必須被支付 不低於每小時$$19.36 的工資。此最低工資標準同樣適用於所",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-el-cerrito/zh": {
+   "key": "city-el-cerrito",
+   "lang": "zh",
+   "url": "http://www.elcerrito.gov/DocumentCenter/View/24100/2027-EC---Minimum-Wage-Notice---Simp-Chinese",
+   "sha": "a84db1a7899d3613ecac2ed1036d6d3e16657dd884c0b02d1251f14c67394328",
+   "bytes": 501094,
+   "chars": 657,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Version 10/2025 – Simplified Chinese - 公布在雇员易于阅读处 - - 违者将受到处罚 – 正式通知 艾尔塞里托最低工资标 准 $19.36 每小时 生效日期：2027 年 1 月 1 日 自 2027 年 1 月 1 日起，在艾尔塞里托市地理范围内特定每周工作至少两（2）小时的雇员",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-emeryville/en": {
+   "key": "city-emeryville",
+   "lang": "en",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/2026-mwo-psl-workplace-poster-2025-english-11x17.pdf",
+   "sha": "0c508eb32e8e871ff753f7e4119f5d7cda990142904b96ed74e2d18361ff7f92",
+   "bytes": 63445,
+   "chars": 693,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Minimum Wage EMC 5-37.02 All Businesses Minimum Hourly Compensation: $20.34 Effective July 1, 2026 Paid Sick Leave EMC 5-37.03 Large Businesses (56 or More Empl",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-emeryville/es": {
+   "key": "city-emeryville",
+   "lang": "es",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/2026-mwo-psl-workplace-poster-2026-english-11x17_es.pdf",
+   "sha": "a49f4e35d95af11ae35a65ebf1ab663d731384b046c71b07b3e5179257eeca02",
+   "bytes": 124534,
+   "chars": 878,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     936,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " Empresas grandes (56 o más empleados) Cantidad mínima de horas de licencia por enfermedad remunerada disponibles para los empleados: ** 72 horas Empresas peque",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-emeryville/zh": {
+   "key": "city-emeryville",
+   "lang": "zh",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/2026-mwo-psl-workplace-poster-2026-english-11x17_ch.pdf",
+   "sha": "423a5f3a9a55ab036b5ef6d0ae18101c621b967a1bbbc29f3d9971bfef254b3b",
+   "bytes": 276855,
+   "chars": 383,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     936,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "最低工资 《市政法典》第5章之第37.02条 所有商户 每小时最低工资： $20.34 自2026年7月1 日起生效实施 带薪病假 《市政法典》第5章之第37.03条 大型企业 （雇员人数在56人或以上） 员工可享有的最低年度带薪病假小时数为： ** 72小时 小型商户 （雇员人数在55人或以下） 员工可享有的最低年度",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-foster-city/multi": {
+   "key": "city-foster-city",
+   "lang": "multi",
+   "url": "https://www.fostercity.org/DocumentCenter/View/5655/City-of-Foster-City---Minimum-Wage---Official-Notice-English-Spanish-Chinese-and-Tagalogpdf",
+   "sha": "eb754ad54f4a27e217b6270aa42916ab51617e567a3065a2dd3633232111770f",
+   "bytes": 221431,
+   "chars": 3129,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " City of Foster City MINIMUM WAGE NOTICE Post where employees can read easily. Failure to post this notice may result in penalties. $18.36 per hour por hora 中文 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-half-moon-bay/en": {
+   "key": "city-half-moon-bay",
+   "lang": "en",
+   "url": "https://www.halfmoonbay.gov/DocumentCenter/View/8167",
+   "sha": "7c4fba2ab2688e2ea0da9237aa86eaa4d69c7763b941cf76776e483bacc3ee5e",
+   "bytes": 219766,
+   "chars": 3138,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " City of Half Moon Bay MINIMUM WAGE NOTICE Post where employees can read easily. Failure to post this notice may result in penalties. $18.51 per hour por hora 中",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-hayward/en": {
+   "key": "city-hayward",
+   "lang": "en",
+   "url": "https://www.hayward-ca.gov/sites/default/files/2026-10/CMO-ED-Official-bulletin-English-2701.pdf",
+   "sha": "bc0e9effd88a87f74f2e8af8b0ef7c0390d72d3aa0d3ec4b1c06156c4c498b6e",
+   "bytes": 261311,
+   "chars": 1639,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " Please post where employees can read easily; violators subject to penalties OFFICIAL BULLETIN Hayward Minimum Wage Beginning January 1, 2027, an employee who p",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-hayward/es": {
+   "key": "city-hayward",
+   "lang": "es",
+   "url": "https://www.hayward-ca.gov/sites/default/files/2026-10/CMO-ED-Official-bulletin-Spanish-2701.pdf",
+   "sha": "0bfae6c0e86691004ce6215d76770c70d28c0d5354e2112c28cea1a9d9d2c444",
+   "bytes": 257305,
+   "chars": 1828,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Publique donde los empleados puedan leer fácilmente; infractores sujetos a sanciones BOLETÍN OFICIAL Salario Mínimo de Hayward A partir del 1 de Enero de 2027, ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-hayward/zh": {
+   "key": "city-hayward",
+   "lang": "zh",
+   "url": "https://www.hayward-ca.gov/sites/default/files/2026-10/CMO-ED-Official-bulletin-Chinese-2701.pdf",
+   "sha": "09443895d2884cbb19523c00d179a160fd3bc66b09709a6446fe2c4ac641958c",
+   "bytes": 268398,
+   "chars": 584,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " 请张贴在员工容易阅读的地方；违者将受处罚 官方公告 海沃市最低工资 2027 年 1 月 1 日开始,在海沃地理范围从事工作的雇员工资必须不低于以下最低工资 生效日期 (1 月 1 日) 小型雇主 (25 名或更少的员工) 大型雇主 (26 名或更多员工) 2027 $17.40 $18.39 2028 国家法律 $",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-la-county/en": {
+   "key": "city-la-county",
+   "lang": "en",
+   "url": "https://dcba.lacounty.gov/wp-content/uploads/2026/06/DCBA_Minimum-Wage-Poster_July-1-2026_June-30-2027_English.pdf",
+   "sha": "adc38fc318401f4fd8a577ea8ab0dec2769bfe2df48a477009696e3bd9e89c29",
+   "bytes": 264478,
+   "chars": 3160,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "THIS ORDINANCE COVERS EMPLOYEES WORKING IN UNINCORPORATED LOS ANGELES COUNTY, REGARDLESS OF IMMIGRATION OR WORK STATUS. This ordinance applies to employees who ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/en": {
+   "key": "city-los-angeles",
+   "lang": "en",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO-Notice-2026%208x11%20-%20English%20ADA260304.pdf",
+   "sha": "935595d4c9b9423422c3e3be968adab68b01062379ed4785e9b088740f764f33",
+   "bytes": 602608,
+   "chars": 2880,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "OFFICIAL NOTICE Post in a Conspicuous Place at any Workplace or Job Site. Violators Shall be Subject to Penalties. Los Angeles Minimum Wage Rate Effective July ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/es": {
+   "key": "city-los-angeles",
+   "lang": "es",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO-Poster-2026%208x11%20-%20Spanish_ADA.pdf",
+   "sha": "787c7a8fed099ae019ba1a17bdbd30491f8370fe4ba502fa87b9674d94d2042e",
+   "bytes": 237885,
+   "chars": 3306,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " AVISO OFICIAL Publicar en un lugar visible en cualquier lugar de trabajo o empleo. Los infractores estarán sujetos a sanciones. Salario Mínimo en Los Ángeles S",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/hant": {
+   "key": "city-los-angeles",
+   "lang": "hant",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO%20Notice%202026%208x11%20-%20Chinese%20%28T%29%20ADA_0.pdf",
+   "sha": "b0cd2805295b14299b86a49223c514a1c494aa6876da6941ee9300e232dbb602",
+   "bytes": 290590,
+   "chars": 1089,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " 張貼在任何工作場所或工作地點的醒目位置。違者將受到處罰。 正式通知 洛杉磯最低工資 2026年7月1日起生效的工資標準 每小時 $18.42 所有雇主都必須根據洛杉磯最低工資條例向員工支付新的最低工資。最低工資標準將根據洛杉磯最低工資條例第187.02節 每年進行調整。 生效日期： 所有雇主： 2023年7月1日 1",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/ko": {
+   "key": "city-los-angeles",
+   "lang": "ko",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO%20Notice%202026%208x11%20-%20Korean%20ADA_0.pdf",
+   "sha": "76bde902400ed2a19f2748453a386b2d7136fad0c4c5e750648fb0b4e022cfc9",
+   "bytes": 231209,
+   "chars": 1341,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "모든 직장이나 근무 현장에서 눈에 잘 띄는 곳에 게시하십시오. 위반 시 처벌 대상입니다. 공식 공지 로스엔젤레스 최저임금 2026년 7월 1일부터 적용되는 임금 시간당 18.42달러 모든 고용주는 로스앤젤레스 최저임 금 조례에 따라 직원에게 새로운 최저임금을 지급해야 합니다. 최저임금은",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/tl": {
+   "key": "city-los-angeles",
+   "lang": "tl",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO%20Notice%202026%208x11%20-%20Tagalog%20ADA.pdf",
+   "sha": "728ccc7771e09ab0672ecf8698ec3994f92619fb8c95f174a4a77f3085e46299",
+   "bytes": 185992,
+   "chars": 3994,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " Magpaskil sa isang kapansin-pansing lugar sa anumang lugar o site ng trabaho. Ang mga lumalabag ay sasailalim sa mga parusa. OPISYAL NA ABISO Minimum na Sahod ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/vi": {
+   "key": "city-los-angeles",
+   "lang": "vi",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO%20Notice%202026%208x11%20-%20Vietnamese%20ADA.pdf",
+   "sha": "177df0574b41cc94e93405991237c09a928390118e6553521cc5471d11af2c75",
+   "bytes": 246985,
+   "chars": 3137,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " Đăng ở vị trí dễ thấy tại bất kỳ nơi làm việc hoặc trang mạng việc làm nào.Người vi phạm sẽ phải chịu hình phạt. THÔNG BÁO CHÍNH THỨC Lương Tối Thiểu Tại Los A",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-los-angeles/zh": {
+   "key": "city-los-angeles",
+   "lang": "zh",
+   "url": "https://wagesla.lacity.gov/sites/g/files/wph1941/files/2026-04/MWO%20Notice%202026%208x11%20-%20Chinese%20%28S%29%20ADA_0.pdf",
+   "sha": "0fcec807da1a91b097e7910948fef45ada0db5d9ba78560d341cdd1b4d225af3",
+   "bytes": 288723,
+   "chars": 1089,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " 张贴在任何工作场所或工作地点的醒目位置。违者将受到处罚。 正式通知 洛杉矶最低工资 2026年7月1日起生效的工资标准 每小时 $18.42 所有雇主都 必须根据洛杉 矶最低工 资条例向 员工支付新的最低工 资。最低工 资标准将根据洛杉 矶最低工 资条例第 187.02节每年进行调整。 生效日期： 所有雇主： 202",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-malibu/en": {
+   "key": "city-malibu",
+   "lang": "en",
+   "url": "https://www.malibucity.org/DocumentCenter/View/37066/2026-Minimum-Wage-Poster",
+   "sha": "50d57c426956d3a4d66d4f200d4d3be2935dd642e36600c48e975f6b04e77e15",
+   "bytes": 1190986,
+   "chars": 7116,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "NOTICE TO EMPLOYEES Employers must give employees written information about their job and pay California Labor Code Section 2810.5 State of California Labor Com",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-menlo-park/en": {
+   "key": "city-menlo-park",
+   "lang": "en",
+   "url": "https://www.menlopark.gov/files/sharedassets/public/v/1/city-managers-office/documents/2027-local-minimum-wage-notice-for-employers-to-post.pdf",
+   "sha": "6c593b3976a6984cf64252254ff87e4f06683beeccfb92fe743f9986b2b5fb98",
+   "bytes": 251181,
+   "chars": 3120,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " City of Menlo Park MINIMUM WAGE NOTICE Post where employees can read easily. Failure to post this notice may result in penalties. $18.05 per hour por hora 中文 k",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-milpitas/en": {
+   "key": "city-milpitas",
+   "lang": "en",
+   "url": "https://www.milpitas.gov/DocumentCenter/View/9903/02-OfficialNotice---July-2026-English",
+   "sha": "339fd4182c1d141db0327434547e4f9b146e40bc24acfb563fb30563a3d28a13",
+   "bytes": 258476,
+   "chars": 1302,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "-POST WHERE EMPLOYEES CAN READ EASILY- -VIOLATORS SUBJECT TO PENALTIES- OFFICIAL NOTICE Minimum Wage Rate $18.50 Per Hour MILPITAS MINIMUM WAGE Effective Date: ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-milpitas/es": {
+   "key": "city-milpitas",
+   "lang": "es",
+   "url": "https://www.milpitas.gov/DocumentCenter/View/9900/02SP-OfficialNotice---July-2026-Spanish",
+   "sha": "e2677d0026ddc0e339eb284e6de700fd953770c4c2aa3b46b96140c3f38cda5e",
+   "bytes": 259297,
+   "chars": 1432,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " -PUBLIQUE DONDE LOS EMPLEADOS PUEDAN LEER FÁCILMENTE- -VIOLADORES ESTÁN SUJETOS A SANCIONES- AVISO OFICIAL Tasa del Salario Mínimo $18.50 Por Hora SALARIO MÍNI",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-milpitas/ko": {
+   "key": "city-milpitas",
+   "lang": "ko",
+   "url": "https://www.milpitas.gov/DocumentCenter/View/9905/02KR-OfficIalNotice---July-2026-Korean",
+   "sha": "45325d750bc03fe36b9dd9a35258080bd5e1e1153137e8c68610470c779f0832",
+   "bytes": 315668,
+   "chars": 567,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " -직원이 쉽게 볼 수 있는 곳에 게시하시오- -위반하는 경우 처벌- 공식 공지 최저 임금 시간당 $ 18.50 밀피타스 최저 임금 발효일: 2026 년 7 월 1 일 2026 년 7 월 1 일부터 시의 사업 허가 요건이 적용되거나 시에 사업 시설을 유지하는 고용주는 밀피타스에서 일주일",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-milpitas/tl": {
+   "key": "city-milpitas",
+   "lang": "tl",
+   "url": "https://www.milpitas.gov/DocumentCenter/View/9901/02TA-OfficialNotice---July-2026-Tagalog",
+   "sha": "ff0451ee084e61ea3bc389e82246d5b84bd6d5849b10334a64c0603efa86c2c3",
+   "bytes": 170089,
+   "chars": 1621,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "-I-POST KUNG SAAN MADALING MABABASA NG MGA EMPLEYADO- -ANG MGA LALABAG AY BIBIGYAN NG PARUSA- OPISYAL NA PAUNAWA Rate ng Minimum na Sahod $18.50 Kada Oras MINIM",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-milpitas/vi": {
+   "key": "city-milpitas",
+   "lang": "vi",
+   "url": "https://www.milpitas.gov/DocumentCenter/View/9902/02VI-OfficialNotice---July-2026-Vietnamese",
+   "sha": "94e45167ad218a221df3cfc8fbcce1b5f4435126cd09995f9113ecc819159583",
+   "bytes": 280499,
+   "chars": 1286,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "-HÃY ĐĂNG BÀI NÀY NHỮNG NƠI NHÂN VIÊN CÓ THỂ ĐỌC MỘT CÁCH DỄ DÀNG- -VI PHẠM SẼ BỊ PHẠT- THÔNG BÁO CHÍNH THỨC Mức lương tối thiểu $ 18.50 mỗi giờ Mức lương tối t",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-milpitas/zh": {
+   "key": "city-milpitas",
+   "lang": "zh",
+   "url": "https://www.milpitas.gov/DocumentCenter/View/9904/02CH-OfficialNotice---July-2026-Chinese",
+   "sha": "43e43941e612a85fcb75c84414742d32beff11b93fc5720cd396e6ef047e61fc",
+   "bytes": 280987,
+   "chars": 557,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "-请张贴在方便员工阅读的地方- -违者将受到处罚- 官方公告 最低工资标准 每小时 $18.50 苗必达市最低工资标准 生效日期：2026 年 7 月 1 日 2026 年 7 月 1 日起，凡需遵守苗必达市营业执照规定或在苗必达市拥有营业 设施的雇主，必须向每名每周在苗必达市工作两（2）小时及以上的雇员支 付至少每小",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-oakland/en": {
+   "key": "city-oakland",
+   "lang": "en",
+   "url": "https://www.oaklandca.gov/files/assets/city/v/1/workplace-employment-standards/documents/download-posters/minwage_measureff_english_posterset_2027.pdf",
+   "sha": "71eef7f802fd31e50b4b0556287c7ecaf5d1e7fbd7b8fe9ef89246ce5659222e",
+   "bytes": 235420,
+   "chars": 4130,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Oakland Citywide Minimum Wage Rate Effective January 1, 2027 City of Oakland Minimum Wage Ordinance 2027 Minimum Wage Notice NOTICE TO EMPLOYEES You must be pai",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-oakland/es": {
+   "key": "city-oakland",
+   "lang": "es",
+   "url": "https://www.oaklandca.gov/files/assets/city/v/1/workplace-employment-standards/documents/download-posters/city-of-oakland-minimum-wage-ordinance_es.pdf",
+   "sha": "79d3cbd3e09d3ff16b9a6899abce4b85e43bd487314f35654d0131b1c391340e",
+   "bytes": 244566,
+   "chars": 5131,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Tasa de salario mínimo para toda la Ciudad de Oakland Vigente a partir del 1 de enero de 2027 ¿Tiene preguntas o preocupaciones? Si tiene preguntas o considera ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-oakland/hant": {
+   "key": "city-oakland",
+   "lang": "hant",
+   "url": "https://www.oaklandca.gov/files/assets/city/v/1/workplace-employment-standards/documents/download-posters/city-of-oakland-minimum-wage-ordinance_ch.pdf",
+   "sha": "e2b98d6c9140488590cc152f8e8a8b1c83002f39e906c26088a17affae22ead1",
+   "bytes": 861562,
+   "chars": 1522,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "屋崙市最低⼯資費率 2027 年 1 ⽉ 1 ⽇⽣效 有任何疑問或疑慮？ 如有任何疑問，或是認為未獲得應得的⼯資、服務費或休假，請聯絡⼯作場所與就 業標準部： ⼯作場所和就業標準部 250 Frank H. Ogawa Plaza, Suite 3341, 3rd Floor | Oakland, CA 94612 電",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-oakland/vi": {
+   "key": "city-oakland",
+   "lang": "vi",
+   "url": "https://www.oaklandca.gov/files/assets/city/v/1/workplace-employment-standards/documents/download-posters/city-of-oakland-minimum-wage-ordinance-_-vm.pdf",
+   "sha": "f75a487c25d9d3169b7cb1d7d3029b4e2f1f176a48ceb94a421b035a8da6d277",
+   "bytes": 284730,
+   "chars": 4960,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "M ứ c L ươ ng T ố i Thi ể u Toàn Thành Ph ố Oakland Có Hiệu Lực Từ Ngày 1 Tháng 1 Năm 2027 S ắ c L ệ nh v ề M ứ c L ươ ng T ố i Thi ể u c ủ a Thành Ph ố Oakland",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-palo-alto/en": {
+   "key": "city-palo-alto",
+   "lang": "en",
+   "url": "https://www.paloalto.gov/files/assets/public/v/1/administrative-services/minimum-wage/2027/minimum-wage-notice-and-flyer.pdf",
+   "sha": "8d79271b8a20e6b83fe0fd43b814ecf632ea39ab86d79212d24c4f40d4942a0f",
+   "bytes": 692125,
+   "chars": 2524,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "P O S T W H E R E E M P L O Y EES C A N R E A D E A SI L Y | VI O L A T O RS S UB J E CT T O P E NA L T I E S PaloAlto.gov Palo Alto employers are required to p",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-palo-alto/es": {
+   "key": "city-palo-alto",
+   "lang": "es",
+   "url": "https://www.paloalto.gov/files/assets/public/v/1/administrative-services/minimum-wage/2027/minimum-wage-notice-and-flyer_spanish.pdf",
+   "sha": "738e718eee1c9204b42896893976ab4253e31d0627893d84ac23b3a16d76ce24",
+   "bytes": 692392,
+   "chars": 2806,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "POSTE DONDE LOS EMPLEADOS PUEDEN LEER FÁCILMENTE/ LOS VIOLADORES SON SUJETOS A SANCIONES PaloAlto.gov Los empleadores de Palo Alto están obligados a pagar a los",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-pasadena/en": {
+   "key": "city-pasadena",
+   "lang": "en",
+   "url": "https://www.cityofpasadena.net/planning/wp-content/uploads/sites/30/OFFICIAL-NOTICE-EFFECTIVE-JULY-1-2026-ENGLISH.pdf",
+   "sha": "456fc06fec89fd8afb65f824b622382a8ba17295399c2abe648854a58c30e504",
+   "bytes": 226731,
+   "chars": 2236,
+   "pages": 1,
+   "sizes": [
+    [
+     540,
+     720,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "japollar - POST WHERE EMPLOYEES CAN READ EASILY - - VIOLATORS SUBJECT TO PENALTIES - OFFICIAL NOTICE Minimum Wage Rate $18.57 Per Hour PA S A D E NA M I N I MUM",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-pasadena/es": {
+   "key": "city-pasadena",
+   "lang": "es",
+   "url": "https://www.cityofpasadena.net/planning/wp-content/uploads/sites/30/OFFICIAL-NOTICE-EFFECTIVE-JULY-1-2026-SPANISH.pdf",
+   "sha": "95144a900b3f94fbbf013ea89b01a6c54ed6542ba312c1be0610b1059b10f815",
+   "bytes": 228776,
+   "chars": 2552,
+   "pages": 1,
+   "sizes": [
+    [
+     540,
+     720,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Los empleadores son responsables de traducir este aviso en los idiomas que hablan el 5% o más de sus empleados. - COLOCAR DONDE LOS EMPLEADOS LO PUEDAN LEER CON",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-richmond/en": {
+   "key": "city-richmond",
+   "lang": "en",
+   "url": "https://www.ci.richmond.ca.us/DocumentCenter/View/82116",
+   "sha": "70f3c06a2a2df44272efa3272cabeae5ccb1396bd08a9511192792095c5d9c7c",
+   "bytes": 98438,
+   "chars": 1467,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " PLEASE POST WHERE EMPLOYEES CAN READ EASILY VIOLATORS SUBJECT TO PENALTY OFFICIAL NOTICE Richmond Minimum Wage Effective January 1, 2027 $19.61 Per Hour The mi",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-richmond/es": {
+   "key": "city-richmond",
+   "lang": "es",
+   "url": "https://www.ci.richmond.ca.us/DocumentCenter/View/82117",
+   "sha": "011794aaaedead6e402ce702a890cd62dbc3dcf06c386fae9ebf3d9875be4cdf",
+   "bytes": 112094,
+   "chars": 1640,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " POR FAVOR COLOCAR DONDE EMPLEADOS PUEDAN LEER FACILMENTE LOS DELINCUENTES SERAN SUJETOS A SANCIÓN NOTIFICACIÓN OFICIAL Salario Mínimo de la Ciudad de Richmond ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-carlos/en": {
+   "key": "city-san-carlos",
+   "lang": "en",
+   "url": "https://www.cityofsancarlos.org/Document%20Center/Business/Minimum%20Wage/2027_Official%20Notice.pdf",
+   "sha": "0bd312a0c88d52aa68bd7287706a838719fd674f6c0bca0725877fdc4a6dbaed",
+   "bytes": 197441,
+   "chars": 1438,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " - POST WHERE EMPLOYEES CAN READ EASILY - - VIOLATORS SUBJECT TO PENALTIES - OFFICIAL NOTICE Minimum Wage Rate $18.35 per hour SAN CARLOS MINIMUM WAGE Effective",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-carlos/es": {
+   "key": "city-san-carlos",
+   "lang": "es",
+   "url": "https://www.cityofsancarlos.org/Document%20Center/Business/Minimum%20Wage/2027_Official%20Notice_Spanish.pdf",
+   "sha": "acb757fa43397e2a77ec2c9814147649a08c6af70598c2e3dd637eefb292a6fc",
+   "bytes": 211983,
+   "chars": 1780,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " - PUBLICAR EN UN LUGAR BIEN VISIBLE PARA LOS EMPLEADOS - - LOS INFRACTORES ESTÁN SUJETOS A SANCIONES - AVISO OFICIAL Salario mínimo $18.35 por hora SALARIO MÍN",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-carlos/hant": {
+   "key": "city-san-carlos",
+   "lang": "hant",
+   "url": "https://www.cityofsancarlos.org/Document%20Center/Business/Minimum%20Wage/2027_Official%20Notice_Traditional%20Chinese.pdf",
+   "sha": "70ee972f0cee560fd5f4b99c5cb26197168c735bdc464c06d5ae0f7bff31d73c",
+   "bytes": 371849,
+   "chars": 609,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " - 請張貼在方便雇員閲讀的地點 - - 違規者將受到處罰 - 正式通告 最低工資 每小時 $18.35 聖卡洛斯最低工資 生效日期：2027 年 1 月 1 日 從2027年1月1日開始，須繳納聖卡洛斯市商業登記稅或在聖卡洛斯市設有設施的雇主必須向每 週在聖卡洛斯市工作至少兩(2)小時的每位雇員支付不低於每小時$18",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-diego/multi": {
+   "key": "city-san-diego",
+   "lang": "multi",
+   "url": "https://www.sandiego.gov/sites/default/files/2026-09/2027-minimum-wage-notice-5-languages-sept-2026.pdf",
+   "sha": "b1e55d9791b55c4f05a6eb2d2c64916b004396565e84b3f791249052da4ac3a3",
+   "bytes": 1953523,
+   "chars": 6999,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "OFFICIAL NOTICE Beginning January 1, 2027, employees who perform at least two (2) hours of work in one work week within the geographic boundaries of the City of",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-francisco/multi": {
+   "key": "city-san-francisco",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/2025_MWO_poster_June2025_DLZ5u8Y.pdf",
+   "sha": "0c3f74c64145c7c518fc82e15058ad45ed6d31854009dbbdf0254423030572c3",
+   "bytes": 376926,
+   "chars": 5625,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "OFFICIAL NOTICE Beginning July 1, 2026, employers must pay all employees who work in San Francisco (including temporary and part-time employees) at least $19.61",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-mateo-county/multi": {
+   "key": "city-san-mateo-county",
+   "lang": "multi",
+   "url": "https://www.smcgov.org/sites/default/files/2026-10/2027%20County%20Minimum%20Wage%20Notice_All%20Languages.pdf",
+   "sha": "020d40b94284756c706017d71c77655cf0696e657d2e5b1ff257f6e174b656a0",
+   "bytes": 291944,
+   "chars": 3197,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " County of San Mateo MINIMUM WAGE NOTICE Post where employees can read easily. Failure to post this notice may result in penalties. $18.58 per hour por hora 中文 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-san-mateo/multi": {
+   "key": "city-san-mateo",
+   "lang": "multi",
+   "url": "https://www.cityofsanmateo.org/DocumentCenter/View/107359",
+   "sha": "2157b6540df1fe932fc3acc3bb41dff194433ffde3d414d3eadd027bb6a23ee6",
+   "bytes": 348450,
+   "chars": 3386,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": " City of San Mateo MINIMUM WAGE NOTICE Post where employees can read easily. Failure to post this notice may result in penalties. $19.25 per hour por hora 中文 ka",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-santa-monica/en": {
+   "key": "city-santa-monica",
+   "lang": "en",
+   "url": "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_English%202026-06-09.pdf",
+   "sha": "c7f869f8e12615d79cf574f383128b0fb597764f4559c0e51d2b3302b06dcef9",
+   "bytes": 1442327,
+   "chars": 6364,
+   "pages": 4,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "POST WHERE EMPLOYEES CAN READ EASILY – VIOLATORS SUBJECT TO PENALTIES SANTA MONIC A’S MINIMUM WAGE OFFICIAL NOTICE FAILURE TO PAY THE SANTA MONICA MINIMUM WAGE ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-santa-monica/es": {
+   "key": "city-santa-monica",
+   "lang": "es",
+   "url": "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_Spanish%202026-06-09.pdf",
+   "sha": "816ef9ab7627ca46f25392be0cdbb5f6737e0195b17cb08c93083bf59dc419d3",
+   "bytes": 1060020,
+   "chars": 7462,
+   "pages": 4,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "FIJE DONDE EMPLEADOS PUEDAN LEERLO FACILMENTE – INFRACTORES SUJETOS A SANCIONES SALARIO MINIMO DE SANTA MONICA NOTIFICACION OFICIAL TRABAJO HONESTO. PAGO JUSTO.",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-santa-monica/hant": {
+   "key": "city-santa-monica",
+   "lang": "hant",
+   "url": "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_Traditional_Chinese.pdf",
+   "sha": "da515d5c1f594c0efd619625f0497b04e1aae8d9aa1c97c83f12e26e176f5ebd",
+   "bytes": 591066,
+   "chars": 1716,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "張貼于顯眼處以便從業人員閱覽；違者將受到處罰 聖莫尼卡市最低工資 $18.47 每小時 依據《聖莫尼卡市市政法》第 4.62 章最低工資條例，雇主應向在聖莫尼卡市地理範圍內某一具體工 作周中完成不低於兩個小時工作的從業人員（包括臨時和兼職從業人員）支付不低於本通知中顯示 的金額。這項最低工資標準將於每年7月根據以下的時",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-santa-monica/tl": {
+   "key": "city-santa-monica",
+   "lang": "tl",
+   "url": "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_Tagalog.pdf",
+   "sha": "c48b90ce401a6dca0ea655aadc7390f726a891c0e10fd3726546a6e0286354ef",
+   "bytes": 792439,
+   "chars": 5934,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "IPASKIL SA LUGAR NA MADALING MABABASA NG MGA EMPLEYADO – MAYROONG KAUKULANG PARUSA SA MGA LALABAG MINIMUM NA SUWELDO NG SANTA MONICA OPISYAL NA ABISO TAPAT NA P",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-santa-monica/vi": {
+   "key": "city-santa-monica",
+   "lang": "vi",
+   "url": "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_Vietnamese.pdf",
+   "sha": "d92e4a3f7d306e041801d53bc04423673bac32313ed15570dedfcb7185e8ac84",
+   "bytes": 592660,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "LÀM VIỆC TRUNG THỰC, HƯỞNG LƯƠNG CÔNG BẰNG. Mức lương tối thiểu tại Santa Monica ĐĂNG TẠI NHỮNG NƠI NGƯỜI LAO ĐỘNG CÓ THỂ ĐỌC DỄ DÀNG - NHỮNG NGƯỜI VI PHẠM SẼ B",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-santa-monica/zh": {
+   "key": "city-santa-monica",
+   "lang": "zh",
+   "url": "https://www.santamonica.gov/media/Minimum_Wage/Notifications/26-27%20Notices/2026-27_Notification_Simplified_Chinese.pdf",
+   "sha": "55d4f94da27c0aedbad61cee28998380f969877213e007f3d97d3fec22450544",
+   "bytes": 754701,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "张贴于显眼处以便从业人员阅览；违者将受到处罚 圣莫尼卡市最低工资 官方公告 未及时支付圣莫尼卡市最低工资 未遵守通知、公告及文件记录规定 报复从业人员 圣莫尼卡市最低工资 $ 18.47每小时 费率生效日期：2026年7月1日 依据《圣莫尼卡市市政法》第 4.62 章最低工资条例，雇主应向在圣莫尼卡市地理范围内某一具体",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-sonoma/en": {
+   "key": "city-sonoma",
+   "lang": "en",
+   "url": "https://storage.googleapis.com/proudcity/sonomaca/2026/11/sonoma_minimum_wage_english_2027-44796cc0.pdf",
+   "sha": "254171ffd43340f268aca8d2a8fbe31ee0eb4c3a45f845db35f505797dcc3d36",
+   "bytes": 197049,
+   "chars": 1540,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "*2.4% Increase from 2024 **2.5% Increase from 2025 ***3.4% Increase from 2026 SONOMA MINIMUM WAGE RATE $19.10 per hour Large Employers $17.97 per hour Small Emp",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-sonoma/es": {
+   "key": "city-sonoma",
+   "lang": "es",
+   "url": "https://storage.googleapis.com/proudcity/sonomaca/2026/11/sonoma_minimum_wage_spanish_2027-ee262b50.pdf",
+   "sha": "86d2a69d132d56163695eadb8af12bbd11e77a0b8aa693304c1f46d9d7192c20",
+   "bytes": 196838,
+   "chars": 1723,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "*2.4% Aumento del 2024 **2.5% Aumento del 2025 ***3.4% Aumento del 2026 SALARIO MÍNIMO DE SONOMA $19.10 por hora Empleadores grandes $17.97 por hora Empleadores",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-south-san-francisco/en": {
+   "key": "city-south-san-francisco",
+   "lang": "en",
+   "url": "https://www.ssfca.gov/files/assets/public/v/1/city-manager/documents/local-minimum-wage/8.5_-x-11_-english.pdf",
+   "sha": "942c937568908edab33da86985ac6b4f3e7991f24edb4d4940100680e199a222",
+   "bytes": 220633,
+   "chars": 1475,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Beginning January 1, 2027, employers who are subject to a City of South San Francisco Business License must pay each employee who performs at least two (2) hour",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-south-san-francisco/es": {
+   "key": "city-south-san-francisco",
+   "lang": "es",
+   "url": "https://www.ssfca.gov/files/assets/public/v/1/city-manager/documents/local-minimum-wage/8.5-x-11-spanish.pdf",
+   "sha": "5d1e8bcbd4ffdd621f0a8d8c0d732a5032a67ac4fedd13064b4eb1906a394fc0",
+   "bytes": 223785,
+   "chars": 1667,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "A partir del 1 de Enero de 2027, los empleadores sujetos a una Licencia Comercial de la Ciudad de South San Francisco deben pagar a cada empleado que realice al",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-south-san-francisco/hant": {
+   "key": "city-south-san-francisco",
+   "lang": "hant",
+   "url": "https://www.ssfca.gov/files/assets/public/v/1/city-manager/documents/local-minimum-wage/8.5_-x-11_-chi.pdf",
+   "sha": "89dfb31c5a6a0e06698899305660dc4307c2c1490bcc3a7999a4786083de9fb6",
+   "bytes": 574415,
+   "chars": 583,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "⾃ 2027 年 1 ⽉ 1 ⽇起，持有南三藩市營業執照的雇主必須向在南三藩市市地理邊界內 每週⼯作⾄少兩 (2) ⼩時的每位僱員⽀付不低於每⼩時 $18.75 美元的最低⼯資。 南三藩市政法規 (SSFMC) 第 8.71 章《最低⼯資條例》（簡稱「條例」）規定的最低⼯資 要求適⽤於每週⼯作兩 (2) ⼩時或以上的成",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "city-south-san-francisco/tl": {
+   "key": "city-south-san-francisco",
+   "lang": "tl",
+   "url": "https://www.ssfca.gov/files/assets/public/v/1/city-manager/documents/local-minimum-wage/8.5_-x-11_-tagolog.pdf",
+   "sha": "77ee93134085e2e4bd052c4cbebe967b8999f64c2c47444777cfcda10e84e8a4",
+   "bytes": 223352,
+   "chars": 1791,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": true,
+   "head": "Simula sa Enero 1, 2027, and mga employers na nasasakupan ng lisensiya sa Negosyo sa siyudad ng City of South San Francisco ay dapat bayaran ang bawat empleyado",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-leave/en": {
+   "key": "crd-leave",
+   "lang": "en",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/01/CFRA-and-Pregnancy-Leave_ENG.pdf",
+   "sha": "d7e3f2e254a2bb6ed548fe4cf434de55750946e604187031044af147323d8505",
+   "bytes": 363362,
+   "chars": 3767,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "FAMILY CARE & MEDICAL LEAVE & PREGNANCY DISABILITY LEAVE Under California law, an employee may have the right to take job-protected leave to care for their own ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-leave/es": {
+   "key": "crd-leave",
+   "lang": "es",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/09/CFRA-and-Pregnancy-Leave_SP.pdf",
+   "sha": "0c4f14d396c15e7414fc8ee9a66ef1bce7c90837e3a59e7750e95e4d342b4584",
+   "bytes": 510873,
+   "chars": 4308,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Bajo la ley de California, un empleado puede tener derecho a tomar una licencia con protección del empleo para cuidar de su propia condición de salud grave o de",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-leave/ko": {
+   "key": "crd-leave",
+   "lang": "ko",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/03/CFRA-and-Pregnancy-Leave_K.pdf",
+   "sha": "8d5ce44313217e6467810208bfed8b1d18f84867e3e528473bea47705d98f828",
+   "bytes": 499773,
+   "chars": 1691,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "가족 돌봄 및 의료 휴가 및 임신 장애 휴가 캘리포니아 법에 따르면 직원은 본인 또는 가족의 심각한 건강 문제를 돌보기 위해, 또는 신생아(출생, 입양, 위탁 보호) 와의 유대감을 형성하기 위해 직장 보호 휴가를 취할 권리가 있습니다. 마찬가지로 캘리포니아 법은 임신, 출산 또는 관련된",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-leave/tl": {
+   "key": "crd-leave",
+   "lang": "tl",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/03/CFRA-and-Pregnancy-Leave_TG.pdf",
+   "sha": "23016d02a4dbb0cc4b917fe1e34a4695a43dd56073a34b1ebe907bd8786cacb8",
+   "bytes": 331564,
+   "chars": 4915,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "PAGLIBAN PARA SA PAG-ALAGA SA PAMILYA & PANGMEDIKAL & PAGLIBAN PARA SA KAPANSANAN DAHIL SA PAGBUBUNTIS Sa ilalim ng batas ng California, ang isang empleyado ay ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-leave/vi": {
+   "key": "crd-leave",
+   "lang": "vi",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/03/CFRA-and-Pregnancy-Leave_VT.pdf",
+   "sha": "c3ae7dd5a6553ea4359b0b7f9e15f4589de0cd6dc5aeee35f3fba2abd43b2a63",
+   "bytes": 344080,
+   "chars": 4078,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "CHẾ ĐỘ NGHỈ CHĂM SÓC GIA ĐÌNH & NGHỈ Y TẾ & NGHỈ THAI SẢN DO KHÔNG ĐỦ KHẢ NĂNG LAO ĐỘNG Theo luật của California, một nhân viên có thể có quyền nghỉ có bảo hiểm",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-leave/zh": {
+   "key": "crd-leave",
+   "lang": "zh",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/03/CFRA-and-Pregnancy-Leave_CH.pdf",
+   "sha": "6adcdab8505b51d7a44d5f2dfbbae323475a239b5384c7f25ccef6e23e9e15e0",
+   "bytes": 807092,
+   "chars": 1386,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "家庭护理休假、 医疗休假及孕 期失能休假 根据加利福尼亚法律， 员工可能有权 请带薪工作保护假， 以照顾自身的严 重健康状况或患有严重健康状况的家 庭成员， 或与新生子女 （通过出生、 收 养或寄养） 建立亲子关系。 加州法律还 规定， 雇主应为因怀孕、 分娩或相关医 疗状况而无法工作的雇员提供休假和 工作保障及便利安",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-preg/en": {
+   "key": "crd-preg",
+   "lang": "en",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/01/Your-Rights-and-Obligations-as-a-Pregnant-Employee_ENG.pdf",
+   "sha": "3da4159a35612a7b760d53281f3948ab2a9ef9cf16e5e12e83d4b6812cb4daba",
+   "bytes": 223433,
+   "chars": 5967,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "YOUR RIGHTS AND OBLIGATIONS AS A PREGNANT EMPLOYEE IF YOU ARE PREGNANT, HAVE A PREGNANCY-RELATED MEDICAL CONDITION, OR ARE RECOVERING FROM CHILDBIRTH, PLEASE RE",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-preg/es": {
+   "key": "crd-preg",
+   "lang": "es",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/02/Your-Rights-and-Obligations-as-a-Pregnant-Employee_SP.pdf",
+   "sha": "f8e58039a0ff97d88e46d343ae8809801c33b0296d7dfc358df81506615fe635",
+   "bytes": 2240349,
+   "chars": 6132,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "SUS DERECHOS Y OBLIGACIONES COMO EMPLEADA EMBARAZADA SI ESTÁ EMBARAZADA, TIENE UNA CONDICIÓN MÉDICA RELACIONADA O SE ESTÁ RECUPERANDO DEL PARTO, LEA ESTE AVISO.",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-preg/ko": {
+   "key": "crd-preg",
+   "lang": "ko",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/Your-Rights-and-Obligations-as-a-Pregnant-Employee_KO.pdf",
+   "sha": "5d6b1a9b72a6a86b6abd0d0ddb6d78021f4309d427607540eb7c193ca6d83da0",
+   "bytes": 744915,
+   "chars": 2742,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " 귀하의 권리와 의무 임신한 직원으로서 임신한 경우, 임신 관련 의료 서비스를 받으십시오. 건강상의 문제가 있거나 출산 후 회복 중인 경우, 이 통지문을 읽어 보십시오. 귀하의 고용주*는 다음과 같은 의무가 있습니다. • 합리적으로 임신, 출산 또는 관련된 상태와 관련된 의료 요구를 수",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-preg/tl": {
+   "key": "crd-preg",
+   "lang": "tl",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/Your-Rights-and-Obligations-as-a-Pregnant-Employee_TG.pdf",
+   "sha": "910fd5d4a63ea9eecef59f79b29447a8d214cdccd263f80f83502ac29d0e3192",
+   "bytes": 218067,
+   "chars": 6983,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " ANG IYONG MGA KARAPATAN AT OBLIGASYON BILANG ISANG BUNTIS NA EMPLEYADO KUNG BUNTIS KA, MAGPAMEDICAL KA NA MAY KINALAMAN SA PAGBUBUNTIS KONDISYON, O GUMAGALING ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-preg/vi": {
+   "key": "crd-preg",
+   "lang": "vi",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/Your-Rights-and-Obligations-as-a-Pregnant-Employee_VI.pdf",
+   "sha": "99a3aa3d18fb018d2ac933745d23978679b1aa663b7cd2cb0b3c1304de6bb00d",
+   "bytes": 309090,
+   "chars": 5946,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " QUYỀN VÀ NGHĨA VỤ CỦA BẠN LÀ NHÂN VIÊN CÓ THAI NẾU BẠN CÓ THAI, HÃY CÓ CHĂM SÓC Y TẾ LIÊN QUAN ĐẾN THAI THAI TÌNH TRẠNG HOẶC ĐANG PHỤC HỒI SAU KHI SINH, VUI LÒ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-preg/zh": {
+   "key": "crd-preg",
+   "lang": "zh",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/Your-Rights-and-Obligations-as-a-Pregnant-Employee_CH.pdf",
+   "sha": "acf437753cda72d7303d1912dc5460324f5af723693e246187eb63d1e02e40f4",
+   "bytes": 558532,
+   "chars": 2091,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " 怀孕雇员 的权利和 义务 如果您身怀有孕， 有怀孕相 关的医疗状况， 或正在进行 产后恢复， 请阅读本通知。 您的雇主*有义务： • 合理满足您有关怀孕、 分娩或相关状况的医疗需求 （例如暂时 调整您 的工作岗位， 为您提供凳子或椅子 ， 或允许您更频繁地休 息 ）； • 出于您怀孕的医疗需要， 将您调到更轻松或更安",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-trans/en": {
+   "key": "crd-trans",
+   "lang": "en",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/11/The-Rights-of-Employees-who-are-Transgender-or-Gender-Nonconforming-Poster_ENG.pdf",
+   "sha": "9f8cae69a574ff9279fc60edd8f2edb49f7dacde8813ab2a17fbbaa9d57b66e3",
+   "bytes": 956537,
+   "chars": 5229,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "ph&fax THE RIGHTS OF EMPLOYEES WHO ARE TRANSGENDER OR GENDER NONCONFORMING CALIFORNIA LAW PROTECTS TRANSGENDER AND GENDER NONCONFORMING PEOPLE FROM DISCRIMINATI",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-trans/es": {
+   "key": "crd-trans",
+   "lang": "es",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/02/The-Rights-of-Employees-who-are-Transgender-or-Gender-Nonconforming-Poster_SP.pdf",
+   "sha": "2692d21fb478474432b727ec621ca512e1ca56cbd3345facb9978543b0110ac5",
+   "bytes": 252982,
+   "chars": 5603,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "LOS DERECHOS DE LOS EMPLEADOS TRANSGÉNERO O DE GÉNERO NO CONFORME LO QUE DEBE SABER ¿Quiere obtener más información? Visite: https://bit.ly/3hTG1EO Para obtener",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-trans/ko": {
+   "key": "crd-trans",
+   "lang": "ko",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/The-Rights-of-Employees-who-are-Transgender-or-Gender-Nonconforming-Poster_KO.pdf",
+   "sha": "3f4c2e2c821aed4af53a75eed5b943eb5d8c9bfb3fb932fb22c915fc9efd9f24",
+   "bytes": 692983,
+   "chars": 2345,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "ph&fax 직원의 권리 트랜스젠더 또는 성별 비순응자 캘리포니아 법은 트랜스젠더와 젠더를 보호합니다 차별, 괴롭힘, 그리고 직장에서의 보복. 이것들 보호는 민권부 (CRD)에 의해 시행됩니다. 당신이 알아야 할 사항 1. 캘리포니아 법은 트랜스젠더 및 성비순응 직원을 고용 차별로부터 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-trans/tl": {
+   "key": "crd-trans",
+   "lang": "tl",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/The-Rights-of-Employees-who-are-Transgender-or-Gender-Nonconforming-Poster_TL.pdf",
+   "sha": "22b23a3f6e4d1a6d41ef3a993897d3893d4ca82fa14a6d2ce5e222b75f3ac499",
+   "bytes": 250212,
+   "chars": 6561,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "ANG MGA KARAPATAN NG MGA EMPLEYADO NA TRANSGENDER O KASARIAN NA HINDI UMAAYON PINOPROTEKTAHAN NG BATAS NG CALIFORNIA ANG TRANSGENDER AT KASARIAN MGA TAONG HINDI",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-trans/vi": {
+   "key": "crd-trans",
+   "lang": "vi",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/The-Rights-of-Employees-who-are-Transgender-or-Gender-Nonconforming-Poster_VI.pdf",
+   "sha": "6ced2073802adc1752ee40f3f5d6ca9d34156616a8cc92d16b060abc9553aa7d",
+   "bytes": 172053,
+   "chars": 5341,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "QUYỀN CỦA NHÂN VIÊN BẠN CHUYỂN GIỚI HOẶC KHÔNG PHÙ HỢP GIỚI TÍNH LUẬT CALIFORNIA BẢO VỆ CHUYỂN GIỚI VÀ GIỚI TÍNH NHỮNG NGƯỜI KHÔNG PHÙ HỢP BẰNG CÁCH PHÂN BIỆT Đ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-trans/zh": {
+   "key": "crd-trans",
+   "lang": "zh",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/04/The-Rights-of-Employees-who-are-Transgender-or-Gender-Nonconforming-Poster_CH.pdf",
+   "sha": "6a4d89fce333ac0626fb500d9ddc675294ff1abc1bb9d659979b528d2d38c522",
+   "bytes": 577047,
+   "chars": 1797,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": ",so Cap~.tol Mall., S1U'te +100 Saaamento,, CA 958-14 雇员的权利谁是 跨性别者或非性别常规者 加州法律保护跨性别者和 非常规性别者在工作中 免受歧视、 骚扰和报复。 这些 保护措施由民权部 （CRD） 执行。 您需要知道的事情 1. 加州法律是否保护护跨性别和非常规",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-work/en": {
+   "key": "crd-work",
+   "lang": "en",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/01/Workplace-Discrimination-Poster_ENG.pdf",
+   "sha": "6b34b1bbabf6353dc9cc1bd0f41046ba79044f0602e6d0a0829b000801426638",
+   "bytes": 506651,
+   "chars": 6529,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "CALIFORNIA LAW PROHIBITS WORKPLACE DISCRIMINATION & HARASSMENT The California Civil Rights Department (CRD) enforces laws that protect you from illegal discrimi",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-work/es": {
+   "key": "crd-work",
+   "lang": "es",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/02/Workplace-Discrimination-Poster_SP.pdf",
+   "sha": "f2272be10c86b759769e0c8c449fe53ed6c3984a27c7c017bb609ca308e4bb2c",
+   "bytes": 365496,
+   "chars": 7226,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "LA LEY DE CALIFORNIA PROHÍBE LA DISCRIMINACIÓN Y ACOSO EN EL LUGAR DE TRABAJO El Departamento de Derechos Civiles de California (CRD) por sus siglas en inglés) ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-work/ko": {
+   "key": "crd-work",
+   "lang": "ko",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/12/Workplace-Discrimination-Poster_KO.pdf",
+   "sha": "a805e9e6a5a34a4381186a799ca40dd6be96e56128f73084490dc464cf2afc05",
+   "bytes": 982510,
+   "chars": 2597,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "캘리포니아 법률은 직장에서의 차별 및 괴롭힘을 금지합니다 캘리포니아 시민권부(CRD)는 실제 또는 인식된 다음 사항을 기반으로 한 고용 장소에서의 불법적인 차별 및 괴롭힘으로부터 귀하를 보호하는 법률을 시행합니다: • 혈통 • 나이 (40세 이상) • 피부색 • 장애 (신체적, 발달적,",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-work/tl": {
+   "key": "crd-work",
+   "lang": "tl",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/01/Workplace-Discrimination-Poster_TL.pdf",
+   "sha": "83cbc9d0fd75cd364f20d0f5c16c1fb9fcc5ed9eb628a6de45bded3d8b84018e",
+   "bytes": 2562247,
+   "chars": 7597,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "IPINAGBABAWAL NG BATAS NG CALIFORNIA SA LUGAR NG TRABAHO ANG DISKRIMINASYON & PANLILIGALIG Ang California Civil Rights Department (CRD) ay nagpapatupad ng mga b",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-work/vi": {
+   "key": "crd-work",
+   "lang": "vi",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2023/12/Workplace-Discrimination-Poster_VT.pdf",
+   "sha": "21476de188bb17e311a842e8f7ea77f3ca38084bcb487d786e2370148cc7237a",
+   "bytes": 2714984,
+   "chars": 6377,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "LUẬT CALIFORNIA CẤM CÁC HÀNH VI THÙ HẬN TẠI NƠI LÀM VIỆC PHÂN BIỆT ĐỐI XỬ VÀ QUẤY RỐI Sở Dân quyền California (CRD) thực thi các luật bảo vệ bạn khỏi sự phân bi",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "crd-work/zh": {
+   "key": "crd-work",
+   "lang": "zh",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2024/02/Workplace-Discrimination-Poster-CH.pdf",
+   "sha": "47fe31010bef9338f61400d95953cb2dab6d4a5c3847701c0430ec29ae848c4a",
+   "bytes": 2890969,
+   "chars": 2183,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "加利福尼亚州法律禁止工作场所 歧视和骚扰 加利福尼亚州民权部 （CRD） 执行法律， 保护您在就业中 免受基于以下您的实际或感知而产生非法歧视和骚扰： • 祖先 • 年龄（40岁及以上） • 肤色 • 残障（身体、 发育、 心理健康/精神和艾滋病毒/艾滋病） • 遗传信息 • 性别表达 • 性别认同 • 婚姻状况 • ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "edd/en": {
+   "key": "edd",
+   "lang": "en",
+   "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1857a.pdf",
+   "sha": "cebc916bfd838b6b9abab99abe18dbdba54af68b000640bb4bf51d936d35a8e5",
+   "bytes": 291614,
+   "chars": 1640,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Your employer is registered with and reporting wages to the Employment Development Department (EDD) as required by law. Wages are used for the following benefit",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "edd/es": {
+   "key": "edd",
+   "lang": "es",
+   "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1857as.pdf",
+   "sha": "b4843fdbc60c79c3a1c712b5d5693fb55c6678f2e84226af8c35a426a990b659",
+   "bytes": 523960,
+   "chars": 2112,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Ofrece un reemplazo de parte de sus ingresos cuando está desempleado o le han reducido sus horas de trabajo por causas ajenas a su voluntad. Debe cumplir con lo",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "edd/ko": {
+   "key": "edd",
+   "lang": "ko",
+   "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1857ak.pdf",
+   "sha": "c1aabe75923d7f21d24e9afe9a2eaf76f792212c1ff705836e9051c38daa5503",
+   "bytes": 541288,
+   "chars": 840,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "직원에게 알림 귀하의 고용주는 법에 의하여 고용개발부(EDD)에 등록하고 임금을 신고해야 합니다. 임금은 다음 혜택 프로그램을 위해 사용되고, 귀하는 이를 이용할 수 있습니다. 실업 보험 고용주 세금에서 모두 지급 자신의 귀책이 아닌 다른 사유로 실직하거나 근무 시간이 줄었을 때 부분 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "edd/tl": {
+   "key": "edd",
+   "lang": "tl",
+   "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1857at.pdf",
+   "sha": "844b485c2be9589c009588693655b8f3ad2dbcaf6912b1a61aef03c08ee79462",
+   "bytes": 460444,
+   "chars": 2102,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Abiso sa Mga Empleyado Ang iyong tagapag-empleyo ay nakarehistro sa at nag-uulat ng mga sahod sa Employment Development Department (EDD) gaya ng inaatas ng bata",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "edd/vi": {
+   "key": "edd",
+   "lang": "vi",
+   "url": "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de1857av.pdf",
+   "sha": "425cc21df0df4b2319bd57ab81f6fce6daa02e4550d70f1c9ebd3b4392819f29",
+   "bytes": 486466,
+   "chars": 1724,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Thông Báo Cho Nhân Viên Chủ lao động của quý vị đã đăng ký và báo cáo tiền lương cho Sở Phát Triển Việc Làm (EDD) theo yêu cầu của luật pháp. Tiền lương được sử",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-hours/en": {
+   "key": "emeryville-hours",
+   "lang": "en",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/development/documents/fair-workweek-ordinance/fair-work-week-poster.pdf",
+   "sha": "b80c64b2ec532e0622a75a701e894832937480fd9b299c1f6be1344a6dd11a40",
+   "bytes": 145246,
+   "chars": 2021,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Effective July 1, 2017 Fair Workweek Ordinance Emeryville Municipal Code, Chapter 39 of Title 5 Covered Employers: Retail Firms with 56 or more employees global",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-hours/es": {
+   "key": "emeryville-hours",
+   "lang": "es",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/development/documents/fair-workweek-ordinance/2017-fww-poster-spanish_final.pdf",
+   "sha": "317f151eab9a3e4ad91c2827035921bfe760e1094e9dbd2740d00a3bcda1fc42",
+   "bytes": 150531,
+   "chars": 2452,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Efectivo a partir del 1 de julio, 2017 Ordenanza sobre la Fair WorkWeek, Código Municipal de Emeryville, Capítulo 39 de Título 5 Empleadores Cubiertos: Firmas M",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-hours/zh": {
+   "key": "emeryville-hours",
+   "lang": "zh",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/development/documents/fair-workweek-ordinance/2017-fww-poster-mandarin_final.pdf",
+   "sha": "19121efecd215b63e46f1dad40598865b9bfe527821b2a99dadb7c7c358c59e1",
+   "bytes": 211233,
+   "chars": 802,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "2017年7月1号起开始生效 公平工作周法规 《Emeryville市法规》，第五标题 第三十九章 适用的雇主 全球雇员超过56名的零售业雇主 全球雇员超过56名，并在 Emeryville 市有20名以上员工的速食业雇主 雇主必须提前两周发布工作时间 新进员工开始工作前，雇主必须以书面形式，提供 一份可信的工作时间预",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-notice/en": {
+   "key": "emeryville-notice",
+   "lang": "en",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/2026-business-official-notice-english.pdf",
+   "sha": "45f89005d2764f70c29d4c80969de27ad3011125316e23dba09f4df531d94972",
+   "bytes": 330109,
+   "chars": 2871,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Page 1 of 2 DELIVER TO ALL CURRENT AND NEW EMPLOYEES –VIOLATORS MAY BE SUBJECT TO PENALTIES OFFICIAL NOTICE CITY OF EMERYVILLE MINIMUM WAGE & PAID SICK LEAVE Em",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-notice/es": {
+   "key": "emeryville-notice",
+   "lang": "es",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/2026-business-official-notice-english_es.pdf",
+   "sha": "87b1775483a43e88b50ec0850344648947af2b2a01a132656f925540c0f2624c",
+   "bytes": 318503,
+   "chars": 3327,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "(Página 1 de 2) DELIVER TO ALL CURRENT AND NEW EMPLOYEES –VIOLATORS MAY BE SUBJECT TO PENALTIES NOTIFICACIÓN OFICIAL SALARIO MÍNIMO Y LICENCIA POR ENFERMEDAD RE",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-notice/zh": {
+   "key": "emeryville-notice",
+   "lang": "zh",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/2026-business-official-notice-english_ch.pdf",
+   "sha": "07a5142b4c9f8759e3ed5c7525fd0b688369c7dcba24c8577fe9af9defebfc27",
+   "bytes": 317079,
+   "chars": 1056,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "（第1页/共2页） DELIVER TO ALL CURRENT AND NEW EMPLOYEES – VIOLATORS MAY BE SUBJECT TO PENALTIES 官方公告 埃默里维尔市 最低工资与带薪病假 《埃默里维尔市政法典》第5章第37节 生效日期：2026年7月1日 埃默里维尔市最低工资： 2",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-service/en": {
+   "key": "emeryville-service",
+   "lang": "en",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/development/documents/notices-and-posters/mandatory-bulletins/service-charge-poster-rev-061915-english_201506221256406941.pdf",
+   "sha": "7884d435463b419adecb5fd1dbc900a1c3c39055def0a4b8ffd2b2eb1b3df915",
+   "bytes": 53726,
+   "chars": 1012,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "THE CITY OF EMERYVILLE HAS NEW LABOR LAWS Administered by the City of Emeryville and specified by Emeryville Municipal Code 5-37. SERVICE CHARGE LAW EFFECTIVE J",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-service/es": {
+   "key": "emeryville-service",
+   "lang": "es",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/development/documents/notices-and-posters/mandatory-bulletins/workplace-hospitality-poster-spanish-062415.pdf",
+   "sha": "d48fe757f442570a89a74bed659321448244f4d6c700535439f1ec08d8728a2b",
+   "bytes": 138062,
+   "chars": 1228,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "LA CIUDAD DE EMERYVILLE TIENE NUEVAS LEYES LABORALES Administradas por la ciudad de Emeryville y especificadas por el Artículo 5-37 del Código Municipal de Emer",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "emeryville-service/zh": {
+   "key": "emeryville-service",
+   "lang": "zh",
+   "url": "https://www.emeryville.org/files/assets/city/v/1/development/documents/notices-and-posters/mandatory-bulletins/workplace-hospitality-poster-chinese-service-charge.pdf",
+   "sha": "929a87e3f2e0972e993bd7ade4e8ac7b2b8e98b3d3d4d95ad0adbd583d4322f7",
+   "bytes": 160642,
+   "chars": 392,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "爱莫利维尔市(EMERVILLE)已颁布最新劳工法例 由爱莫利维尔市执行，并由爱莫利维尔地方法规5-37订明。 服务费法 由 2015 年 7 月 2 日起生效 (EMC 5-37.04) 所有在收据上以（包括但不限于）〝服务费〞、〝送货费〞或 〝搬运费〞字眼 向顾客分开收取之指定金额， 必须清付 全额予实际提供服务之",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "harass/en": {
+   "key": "harass",
+   "lang": "en",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/12/Sexual-Harassment-Poster_ENG.pdf",
+   "sha": "ea7733399680e7218891ad2302cd2c19931e76cb8bdcc965b36871361a6085ad",
+   "bytes": 4139929,
+   "chars": 7457,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "SEXUAL HARASSMENT THE FACTS Sexual harassment is a form of discrimination based on sex/gender (including pregnancy, childbirth, or related medical conditions), ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "harass/es": {
+   "key": "harass",
+   "lang": "es",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/12/Sexual-Harassment-Poster_SP.pdf",
+   "sha": "48981f55037aa0db1a902a665f2cc3a79d8a357f176eaad024a77ec4f5ba486e",
+   "bytes": 4120854,
+   "chars": 8270,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "ACOSO SEXUAL LOS HECHOS El acoso sexual es una forma de discriminación por motivo del sexo/género (incluido el embarazo, el parto o las condiciones médicas rela",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "harass/ko": {
+   "key": "harass",
+   "lang": "ko",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/12/Sexual-Harassment-Poster_K.pdf",
+   "sha": "6006130399c72150dc17ed14c1af666a05eade23209bab0c03f165bbd7f8f1e5",
+   "bytes": 4150133,
+   "chars": 3212,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "성적 괴롭힘 성적 괴롭힘이란 성적 괴롭힘은 성/성별(임신, 출산 또는 관련 의학적 상태 포함), 성 정체성, 성별 표현 또는 성적 지향을 근거로 하는 차별의 유형입니다. 모든 성별의 개인은 성적 괴롭힘의 대상이 될 수 있습니다. 불법적인 성적 괴롭힘은 반드시 성적 열망이 동기가 되는 것",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "harass/tl": {
+   "key": "harass",
+   "lang": "tl",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/12/Sexual-Harassment-Poster_TG.pdf",
+   "sha": "79acf1b2b26989616df2deb504f87b4ba7d9f4f490e6f57770b23f75698503da",
+   "bytes": 4123356,
+   "chars": 9546,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "SEKSUWAL NA PANLILIGALIG MGA KATOTOHANAN Ang seksuwal na panliligalig ay isang uri ng diskriminasyon batay sa kasarian/gender (kasama ang pagbubuntis, pangangan",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "harass/vi": {
+   "key": "harass",
+   "lang": "vi",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/12/Sexual-Harassment-Poster_VT.pdf",
+   "sha": "b79639c33dd525fa40b45ac819a2caf5f573d12d98a29a72701e9e3abc1a875b",
+   "bytes": 4101368,
+   "chars": 7158,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "QUẤY RỐI TÌNH DỤC SỰ THẬT Quấy rối tình dục là một hình thức phân biệt đối xử dựa trên giới tính (bao gồm mang thai, sinh con hoặc các tình trạng y tế liên quan",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "harass/zh": {
+   "key": "harass",
+   "lang": "zh",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2022/12/Sexual-Harassment-Poster_CH.pdf",
+   "sha": "5a28ebfb24457839cd5950fe874471d72159483254140e9069d52a8a292c57de",
+   "bytes": 4168414,
+   "chars": 2444,
+   "pages": 2,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ],
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "性骚扰 事实说明 性骚扰是一种基于性/性别 （包括怀孕、 分娩或相关医 疗状况） 、 性别认同、 性别表达或性取向的歧视形式。 任何性别的人都可能成为性骚扰的对象。 非法性骚 扰不一定是出于性欲。 性骚扰可能涉及对同性的骚 扰， 这种骚扰与双方的性取向或性别认同无关。 有两种类型的性骚扰 1. “胁迫式”(Quid p",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-chance/en": {
+   "key": "la-chance",
+   "lang": "en",
+   "url": "https://bca.lacity.gov/Uploads/fciho/FCIHO%20Notice%20to%20Applicants%20for%20Private%20Employers%20-%20English%20ADA%20Final.pdf",
+   "sha": "1a69ec9c6ca9f1a5e49ca60ac9ff59440e3dacc1752b33b7eb77cbc8f16cca91",
+   "bytes": 73681,
+   "chars": 1788,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "CITY OF LOS ANGELES CALIFORNIA KAREN BASS MAYOR NOTICE TO APPLICANTS & EMPLOYEES FAIR CHANCE INITIATIVE FOR HIRING ORDINANCE This Employer is subject to the Fai",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-chance/es": {
+   "key": "la-chance",
+   "lang": "es",
+   "url": "https://bca.lacity.gov/Uploads/fciho/FCIHO%20Notice%20to%20Applicants%20for%20Private%20Employers%20-%20Spanish%20ADA%20Final.pdf",
+   "sha": "b4b28a22dd66322130b577b8dcd74f7db9af24eb21341ef792155cf6f6772a14",
+   "bytes": 84763,
+   "chars": 1929,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Form FCIHO, Rev. 01/24 CITY OF LOS ANGELES CALIFORNIA KAREN BASS MAYOR AVISO PARA SOLICITANTES Y EMPLEADOS ORDENANZA DE LA INICIATIVA DE OPORTUNIDAD JUSTA PARA ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-chance/hant": {
+   "key": "la-chance",
+   "lang": "hant",
+   "url": "https://bca.lacity.gov/sites/default/files/basic_page/fciho-notice-to-applicants-01.23.24-chinese-tra_ada.pdf",
+   "sha": "4eb617950c596386875b73dbb4d86a4e40c03c04e7a0e03bf7cf704068be9865",
+   "bytes": 471074,
+   "chars": 649,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " 洛杉磯市 加利福尼亞州 KAREN BASS 市長 致申請人和雇員的通知 公平機會招聘倡議條例 本雇主受公平機會招聘倡議條例 (FCIHO)（洛杉磯市政法規 189.00）的約束。 這些是您的權利 …… 1. 在向申請人發出有條件錄用通知之前，雇主不得詢問或查找申請人的犯罪記錄資訊* 。  這包括工作邀請和申 請，",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-chance/ko": {
+   "key": "la-chance",
+   "lang": "ko",
+   "url": "https://bca.lacity.gov/sites/default/files/basic_page/fciho-notice-to-applicants-01.23.24-korean_ada.pdf",
+   "sha": "a6c0e53c55c1891c8ac2522e27da7c38db81bb16bdf251e953133ca697ccefde",
+   "bytes": 402638,
+   "chars": 811,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "로스앤젤레스시 캘리포니아주 KAREN BASS 시장 지원자 및 직원 대상 공지 공정한 기회 이니셔티브 고용 조례 이 고용주는 공정한 기회 이니셔티브 고용 조례(FCIHO)(LAMC 189.00)를 준수합니다. 당신의 권리는 다음과 같습니다... 1. 고용주는 지원자에게 조건부 채용을 제",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-chance/tl": {
+   "key": "la-chance",
+   "lang": "tl",
+   "url": "https://bca.lacity.gov/sites/default/files/basic_page/fciho-notice-to-applicants-01.23.24-tagalog_ada.pdf",
+   "sha": "e77dfe47fb3f9d67454355e1f66b3642caaa303bdfa006ba04a93ca1828c454d",
+   "bytes": 187111,
+   "chars": 2182,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " LUNGSOD NG LOS ANGELES CALIFORNIA KAREN BASS MAYOR ABISO SA MGA APLIKANTE AT EMPLEYADO ORDINANSA SA INISYATIBA SA PAGKUHA NG TAUHAN NA MAY PATAS NA PAGKAKATAON",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-chance/zh": {
+   "key": "la-chance",
+   "lang": "zh",
+   "url": "https://bca.lacity.gov/sites/default/files/basic_page/fciho-notice-to-applicants-01.23.24-chinese-sim-ada.pdf",
+   "sha": "2e0340b48033fb8da004db53b2330b65307ed8b2594326fec9fa92c2ba0f1f0f",
+   "bytes": 240461,
+   "chars": 650,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " 洛杉矶市 加利福尼亚州 KAREN BASS 市长 致申请人和雇员的通知 公平机会招聘倡议条例 本雇主受公平机会招聘倡议条例(FCIHO)（洛杉矶市政法规189.00）的约束。 这些是您的权利…… 1. 在向申请人发出有条件录用通知之前，雇主不得询问或查找申请人的犯罪记录信息*。  这包括工作邀请和申请，或在任何谈",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-county-chance/en": {
+   "key": "la-county-chance",
+   "lang": "en",
+   "url": "https://dcba.lacounty.gov/wp-content/uploads/2024/08/FCOE-Official-Notice-Eng-Final-8.30.2024.pdf",
+   "sha": "79afcb489d5695d83389096b136f550bc965d670b5617530814aa027ba2ed290",
+   "bytes": 715256,
+   "chars": 0,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "la-county-chance/es": {
+   "key": "la-county-chance",
+   "lang": "es",
+   "url": "https://dcba.lacounty.gov/wp-content/uploads/2024/12/2024-12-Fair-Chance-Ordinance-Posting-SPANISH.pdf",
+   "sha": "5f1bac385aa1b6af10fb8c63383011f3cee80a3aca75bc535902354fc803230b",
+   "bytes": 670754,
+   "chars": 0,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "rights/en": {
+   "key": "rights",
+   "lang": "en",
+   "url": "https://www.dir.ca.gov/dlse/Know-Your-Rights-Notice/Know-Your-Rights-Notice-English.pdf",
+   "sha": "7460f822ae9be25b475801c50a9b50455f3e090cb2dd96179aaa94093c921396",
+   "bytes": 2020963,
+   "chars": 11477,
+   "pages": 6,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Page 1 Updated 12/17/26 California Workplace - Know Your Rights As a worker in California, you are entitled to know and exercise your workplace and constitution",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "rights/es": {
+   "key": "rights",
+   "lang": "es",
+   "url": "https://www.dir.ca.gov/dlse/Know-Your-Rights-Notice/Know-Your-Rights-Notice-Spanish.pdf",
+   "sha": "137c4dbd23fae82dbca7d3565fdda20349d0e958cdda3bef835a20dd92841137",
+   "bytes": 1643624,
+   "chars": 13357,
+   "pages": 6,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Página 1 Actualizado el 18/12/26 California: conozca sus derechos en el lugar de trabajo Como trabajador en California, usted tiene derecho a conocer y ejercer ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "san-diego-sick/en": {
+   "key": "san-diego-sick",
+   "lang": "en",
+   "url": "https://www.sandiego.gov/sites/default/files/esl_notice_english.pdf",
+   "sha": "af865d25dd0c11e0e579bb56f92505f55fca8dbade676708c2de63b4ac568834",
+   "bytes": 102938,
+   "chars": 2135,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "POST WHERE EMPLOYEES CAN EASILY READ VIOLATORS ARE SUBJECT TO PENALTIES OFFICIAL NOTICE SAN DIEGO EARNED SICK LEAVE Effective Date: July 11, 2016 Beginning July",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "san-diego-sick/es": {
+   "key": "san-diego-sick",
+   "lang": "es",
+   "url": "https://www.sandiego.gov/sites/default/files/esl_notice_spanish.pdf",
+   "sha": "7cb8cda382aaadcbf7a6f474ece4efa665eab8b7699ff29bce263bfa0a2f2d0e",
+   "bytes": 202694,
+   "chars": 2756,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "PUBLICAR donde los empleados PUEDAN LEER CON FACILIDAD LOS INFRACTORES ESTÁN SUJETOS A SANCIONES AVISO OFICIAL LICENCIA EN CASO DE ENFERMEDAD DE SAN DIEGO Fecha",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "san-diego-sick/hant": {
+   "key": "san-diego-sick",
+   "lang": "hant",
+   "url": "https://www.sandiego.gov/sites/default/files/esl_notice_chinese.pdf",
+   "sha": "af6a298d903de3433eaf96e0985472316951fd0292afdd5b8e8999caa518275d",
+   "bytes": 162499,
+   "chars": 807,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "發佈在員工易於閱讀之處 違反者須遭受處罰 官方公告 聖地牙哥市帶薪病假 費率生效日：2016 年 7 月 11 日 自 2016 年 7 月 11 日起，所有僱主必須向位於聖地牙哥市地理範圍內的、至少工作兩 (2) 小時的每位員 工（包括臨時和兼職員工）提供帶薪病假。 聖地牙哥市《帶薪病假及最低工資條例》、《聖地牙哥市",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "san-diego-sick/tl": {
+   "key": "san-diego-sick",
+   "lang": "tl",
+   "url": "https://www.sandiego.gov/sites/default/files/esl_notice_tagalog.pdf",
+   "sha": "a1c77c959dee5aeba39c3b9c02645419c7c75837d48b41267ef06d0ddf157c17",
+   "bytes": 92531,
+   "chars": 2656,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "IPASKIL SA LUGAR KUNG SAAN MADALING MABABASA NG MGA EMPLEYADO ANG MGA LUMALABAG AY MAY KAUKULANG PARUSA OPISYAL NA ABISO EARNED SICK LEAVE SA SAN DIEGO Petsa ng",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "san-diego-sick/vi": {
+   "key": "san-diego-sick",
+   "lang": "vi",
+   "url": "https://www.sandiego.gov/sites/default/files/esl_notice_vietnamese.pdf",
+   "sha": "8fc53330386e1d565728636d77bf1da9b55bd260fdaf58d9d4a2c1ababe3313b",
+   "bytes": 220192,
+   "chars": 2510,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "NIÊM YẾT TẠI NƠI MÀ NGƯỜI LAO ĐỘNG CÓ THỂ DỄ DÀNG ĐỌC NGƯỜI VI PHẠM SẼ BỊ CHỊU PHẠT THÔNG BÁO CHÍNH THỨC CHẾ ĐỘ NGHỈ BỆNH ĐƯỢC HƯỞNG LƯƠNG TẠI SAN DIEGO Ngày có",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-chain/multi": {
+   "key": "sf-chain",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/FRERO_Poster_2016_04_06_O5E4bRd.pdf",
+   "sha": "e679c44c72221cc85b0cfcc039268e218928dd242586a829692ba9bbbf898388",
+   "bytes": 178934,
+   "chars": 6873,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " As Covered Employers must post this Notice OFFICIAL NOTICE Formula Retail Employee Rights Ordinances Beginning on July 3, 2015, Formula Retail Establishments w",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-chance/multi": {
+   "key": "sf-chance",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/FCO_Poster_2026_Aug2026_WrkIPhX.pdf",
+   "sha": "08ff75a1290f2a046d5f5f8e99fa9dbfc5db09dcf492745494aadbc3b41ec78d",
+   "bytes": 759355,
+   "chars": 5799,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "正式通告 - 三藩市公平機會條例 請張貼在僱員容易看到的地方。未張貼此通知將會受到處罰。 根據三藩市《公平機會條例》(San Francisco Fair Chance Ordinance)，雇主在處理犯罪紀錄相關事宜時必須遵守嚴格規 定。全球擁有5名或以上員工的雇主必須遵守此條例。 • 雇主不可以在求職申請表中詢問有",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-emergency/multi": {
+   "key": "sf-emergency",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/Public20Health20Emergency20Leave20Poster207.2022_2Co7f4Y.pdf",
+   "sha": "bc506a44356dab30a299f9579cfa2663853fbb462dc221ec4f9c5cb1f4b36a03",
+   "bytes": 1821171,
+   "chars": 9901,
+   "pages": 4,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Covered Employers Must Post Where Employees Can Read Easily. City & County of San Francisco Public Health Emergency Leave Office of Labor Standards Enforcement ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-family/multi": {
+   "key": "sf-family",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/Family_Friendly_Workplace_Poster_Jan_2026_dqFw3rH.pdf",
+   "sha": "d2fa995634659d9a50a98f8e091b90719093c850a12ca0f9e6623a5462850ad9",
+   "bytes": 1293568,
+   "chars": 10185,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": " ó City & County of San Francisco Family Friendly Workplace Covered Employers Must Post Where Employees Can Read Easily. OFFICIAL NOTICE You may have the right ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-health/multi": {
+   "key": "sf-health",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/2027_HCSO_Poster_Dec2026_x023guz.pdf",
+   "sha": "076caf3ee3a4695184681cd858dc4dccd57f3f1ea1ebfbc1b33188ffa189db6d",
+   "bytes": 545327,
+   "chars": 5784,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "2027 年政府通知-醫療保障條例 (HCSO) 您可能有權享有雇主提供的醫療保健費 大多数三藩市雇员有权享有雇主提供的醫療保健費，符合条件如下: 在三藩市每周至少工作 8 小時 受聘約 3 個月(90天) 在全球範圍内擁有 20 名或以上雇員的企業或在全球擁有 50 名或以上雇員的非營利組織工作。 2027 年法定醫",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-military/en": {
+   "key": "sf-military",
+   "lang": "en",
+   "url": "https://media.api.sf.gov/documents/MLPPA_Poster_May2023_0_tC3NokE.pdf",
+   "sha": "f95e48a85d609be0df5d6a519fdc9796a2582c9bb643507ca1ead71f5552ad1a",
+   "bytes": 236198,
+   "chars": 3182,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "City & County of San Francisco Military Leave Pay Protection Act Post Where Employees Can Read Easily. If you are a member of the reserve corps of the United St",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-parent/multi": {
+   "key": "sf-parent",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/PPLO_poster_Jan2027_ch0H649.pdf",
+   "sha": "f4043807bcdfb501f20650fb91714ad0cbca44253ad531afeb0e229848e1c6c3",
+   "bytes": 623778,
+   "chars": 5041,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Ciudad y Condado de San Francisco Ordenanza de Licencia Paternal Pagada Aviso Oficial sobre los Derechos de Nuevos Padres o Madres Usted podría recibir una comp",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-parity/multi": {
+   "key": "sf-parity",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/Parity_in_Pay_Poster_November2025.pdf",
+   "sha": "d666214aeee893e2af0107dff608837cddd8c97569464d5377b86fb22daed899",
+   "bytes": 827403,
+   "chars": 4486,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "OFFICIAL NOTICE — Parity in Pay Ordinance - Employer Consideration of Salary History • Employers may not inquire about a job applicant’s prior salary or wages. ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "sf-sick/multi": {
+   "key": "sf-sick",
+   "lang": "multi",
+   "url": "https://media.api.sf.gov/documents/2025_Paid_Sick_Leave_poster_June2025.pdf",
+   "sha": "f9fc93937f49ab9a7c1bfe6ab5c80372b989d59f488063769f5c4118876d1d50",
+   "bytes": 1266457,
+   "chars": 5629,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     1008,
+     0
+    ],
+    [
+     612,
+     1008,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "The San Francisco Paid Sick Leave Ordinance requires employers to provide paid sick leave to all employees (including temporary and part-time workers) who perfo",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "survivor/en": {
+   "key": "survivor",
+   "lang": "en",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/07/Survivors-Right-to-Time-Off_English-B.pdf",
+   "sha": "6f995f8885cb7f9257e0b00f682beb6cdae6202eaacd2bff90a4acf149b50901",
+   "bytes": 1701520,
+   "chars": 5572,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "SURVIVORS OF VIOLENCE AND FAMILY MEMBERS OF VICTIMS RIGHT TO LEAVE AND ACCOMMODATIONS NOTICE Note: Employers must provide this information to workers when hired",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "survivor/es": {
+   "key": "survivor",
+   "lang": "es",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/07/Survivors-Right-to-Time-Off_Spanish-B.pdf",
+   "sha": "1a36a74bd25085e2b09103c04a264b7cc9b7cf32ff1d775e6ccacbcfc49bacde",
+   "bytes": 431207,
+   "chars": 6930,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "SOBREVIVIENTES DE VIOLENCIA Y FAMILIARES DE VÍCTIMAS: DERECHO A AUSENTARSE Y A ADAPTACIONES RAZONABLES SU DERECHO A AUSENTARSE DEL TRABAJO • Usted tiene derecho",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "survivor/ko": {
+   "key": "survivor",
+   "lang": "ko",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/07/Survivors-Right-to-Time-Off_Korean-B.pdf",
+   "sha": "7edc9f6fa56cd1c5079d07c463158bad74cbfc7a4ce1d17664a9e83ca129e53c",
+   "bytes": 338392,
+   "chars": 2541,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "폭력 생존자 및 피해자 가족의 휴가 및 편의 제공 권리용 휴가를 사용할 권리 • 배심원 의무 또는 소환장이나 법원 명령을 준수할 목적으로 법정에 증인으로 출두하기 위해 휴가를 사용할 권리가 있습니다. 모든 직원은 고용주의 규모와 관계없이 해당 권리를 갖습니다. • 폭력 피해자인 경우, ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "survivor/tl": {
+   "key": "survivor",
+   "lang": "tl",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/07/Survivors-Right-to-Time-Off_Tagalog-B.pdf",
+   "sha": "6ee4621c26294105ba64a9ad903700c4dcf2a06b62e1ab7c25ade28be53adb88",
+   "bytes": 383914,
+   "chars": 7516,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "KARAPATAN NG MGA NAKALIGTAS MULA SA KARAHASAN AT NG MGA MIYEMBRO NG PAMILYA NG MGA BIKTIMA NA LUMIBAN AT MGA AKOMODASYON ANG IYONG KARAPATANG MAGPAHINGA • May k",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "survivor/vi": {
+   "key": "survivor",
+   "lang": "vi",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/07/Survivors-Right-to-Time-Off_Vietnamese-B.pdf",
+   "sha": "ebd22c7331eaa8b5649a86ce21ace1e603c19bc0ce64f79625b3f679283681f1",
+   "bytes": 409433,
+   "chars": 5935,
+   "pages": 3,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "NHỮNG NGƯỜI TỪNG TRẢI QUA BẠO LỰC VÀ CÁC THÀNH VIÊN GIA ĐÌNH CỦA NẠN NHÂN CÓ QUYỀN ĐƯỢC NGHỈ PHÉP VÀ ĐƯỢC HỖ TRỢ QUYỀN ĐƯỢC NGHỈ PHÉP • Quý vị có quyền nghỉ làm",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "survivor/zh": {
+   "key": "survivor",
+   "lang": "zh",
+   "url": "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/07/Survivors-Right-to-Time-Off_Chinese-B.pdf",
+   "sha": "a1ca992815034b999a472856f3fe35842cb9d341ee604d3addaf54fb4436349c",
+   "bytes": 539842,
+   "chars": 2039,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "暴力幸存者和受害者家人休假 和获得便利的权利 您休假的权利 • 您有权休假去履行陪审职责， 或作为证 人出庭， 以遵守传票或法院命令。 无论雇 主的规模如何， 所有员工都有此权利。 • 如果您是暴力的受害者， 您有权休假以 获得救济 （如限制令） 来保护您或您孩子 的健康、 安全或福祉。 无论雇主的规模如 何， 所有员",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/en": {
+   "key": "traffick",
+   "lang": "en",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_ENG.pdf",
+   "sha": "18980e1adc9457df527e7838fcebb20e1b3139744a851926dd7677895c07c310",
+   "bytes": 99828,
+   "chars": 719,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "If you or someone you know is being forced to engage in any activity and cannot leave – whether it is commercial sex, housework, farm work, construction, factor",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/es": {
+   "key": "traffick",
+   "lang": "es",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_SP.pdf",
+   "sha": "2a5625546c889c9528895763f0d5ffe8344d5b78b278ac71ee7447760b56f4ee",
+   "bytes": 144316,
+   "chars": 894,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Si a usted, o a alguien que conoce, lo están forzando a hacer algo y no lo dejan ir – ya sea sexo por dinero, trabajo de hogar, de campo agrícola, construcción,",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/hant": {
+   "key": "traffick",
+   "lang": "hant",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_TCH.pdf",
+   "sha": "44578b1dec1e206a8b83bbae2307754335a30eac85c691ecfc8ddbab409c30c5",
+   "bytes": 155786,
+   "chars": 411,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "如果您或您認識的人被迫從事任何活動而無法離開 - 無論是性交易、 家務、農事、營建、工廠、零售或是餐廳工作，還是其他任何活動 - 請發簡訊233-733 (Be Free) 或是致電全國人口販賣專線電話 (National Human Trafficking Hotline)，電話是1-888-373-7888，或加州",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/ko": {
+   "key": "traffick",
+   "lang": "ko",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_KO.pdf",
+   "sha": "d2bb1b1ecd0efee9abaa85cf6573d46c0a96304be9874e438a909a38c959129c",
+   "bytes": 164476,
+   "chars": 475,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "여러분이나 여러분이 알고 있는 사람이 어떤 일(성매매, 집안일, 농장일, 그리고 공사장, 공장, 소매점, 식당에서 하는 일, 또는 다른 일들을 포함)을 하도록 강요를 받고 있고 그 일에서 벗어날 수 없는 경우에는 233-733(Be Free)로 문자메시지를 보내거나 전국 인신 매매 핫라",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/tl": {
+   "key": "traffick",
+   "lang": "tl",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_TAG.pdf",
+   "sha": "b892123dcadc6ce7734199d8012dd9d10126723e8883503be6f48be3d8393c75",
+   "bytes": 149417,
+   "chars": 1002,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Kung ikaw o ang isang kakilala mo ay pinupuwersang lumahok sa anumang aktibidad at hindi makaalis - ito man ay isang pangkomersiyong pakikipagtalik, gawaing-bah",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/vi": {
+   "key": "traffick",
+   "lang": "vi",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_VT.pdf",
+   "sha": "ddd8920e06313e0a9de845a1d8ab464092f5fb11adf7bc8d70f15462d10ec2eb",
+   "bytes": 198858,
+   "chars": 801,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Nếu quý vị hoặc người quý vị quen biết đang bị buộc phải làm bất cứ việc gì và không thoát ra được - dù là buôn bán tình dục, công việc nhà, công việc nông trại",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "traffick/zh": {
+   "key": "traffick",
+   "lang": "zh",
+   "url": "https://oag.ca.gov/sites/all/files/agweb/pdfs/ht/HTPoster_SCH.pdf",
+   "sha": "e5b24902c6a687ef0d6d297c17f40e31b5594841a67bf72979a036ef668f6d89",
+   "bytes": 165766,
+   "chars": 413,
+   "pages": 1,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "如果您本人或您认识的人被迫从事任何活动且无法脱身 – 无论是商业性交易、家务劳动、农场工作、建筑、工厂、 零售、餐馆工作还是任何其他活动 – 请发短信233-733 (Be Free) 或者拨打全美反人口贩运热线电话 (National Human Trafficking Hotline) 1-888-373-7888",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/en": {
+   "key": "us-eeoc",
+   "lang": "en",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-06/22-088_EEOC_KnowYourRights6.12.pdf",
+   "sha": "9d7c1a0e20518d6c1679c9215d597add8191fc1a9566a8a6895b026fba7ea63d",
+   "bytes": 450300,
+   "chars": 6803,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Know Your Rights: Workplace Discrimination is Illegal The U.S. Equal Employment Opportunity Commission (EEOC) enforces Federal laws that protect you from discri",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/es": {
+   "key": "us-eeoc",
+   "lang": "es",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-06/22-088_EEOC_KnowYourRightsSp6.12.pdf",
+   "sha": "3a13ca601a6ded15e43645ccbac8fefc954d3b80c64865beee4f758d0635c950",
+   "bytes": 395097,
+   "chars": 7572,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Conozca sus Derechos: La Discriminación en el Lugar de Trabajo es Ilegal La Comisión Para la Igualdad de Oportunidades en el Empleo (EEOC, por sus siglas en ing",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/hant": {
+   "key": "us-eeoc",
+   "lang": "hant",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-09/22-088_EEOC_KnowYourRights6.27%20-%20Chinese%20Traditional.pdf",
+   "sha": "85d24fed22358ca817cec70dbdc9f35899982a6c818e53de737a2c48060bfee9",
+   "bytes": 362856,
+   "chars": 2317,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "了解您的權益 ： 工作場所歧視是非法的 誰受到保護 ？ • 員工(現職和前任)， 包括經理 和臨時僱員 • 求職者 • 工會會員和工會會員申請者 哪些類型的就業歧視是非法的 ？ 根據 EEOC 的法律 無論您的移民身份如何 ， 雇主不得基於以下 原因歧視您: • 種族 • 膚色 • 宗教 • 國籍 • 性別 （包括懷孕",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/ko": {
+   "key": "us-eeoc",
+   "lang": "ko",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-09/22-088_EEOC_KnowYourRights6.12%20-%20Korean.pdf",
+   "sha": "4bfd17b0932bf7e51f86e876a5339107e801d7f597af52e7dd2d3e1a5382c7a8",
+   "bytes": 391456,
+   "chars": 2718,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "귀하의 권리: 직장 내 차별은 불법입니다 보호 대상자는 누구입니까? • 관리자 및 임시 직원을 포함한 직원 (현재 및 전직) • 구직자 • 노동조합원 및 조합원 구직신 청자 어떤 유형의 고용 차별이 불법입니까? EEOC의 법률에 따라 고용주는 다음과 같은 이유로 이민 상황에 관 계없이 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/tl": {
+   "key": "us-eeoc",
+   "lang": "tl",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-09/22-088_EEOC_KnowYourRights%20-%20Tagalog.pdf",
+   "sha": "62a46c57d2c0d4341f68b4a4a5936925591a56658553757333a98128d499ec31",
+   "bytes": 376109,
+   "chars": 8062,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Alamin ang Iyong Mga Karapatan: Ang Diskriminasyon sa Lugar ng Trabaho ay Ilegal Sino ang Protektado? • Mga empleyado (kasalukuyan at dating empleyado), kabilan",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/vi": {
+   "key": "us-eeoc",
+   "lang": "vi",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-09/22-088_EEOC_KnowYourRights6.12%20-%20Vietnamese.pdf",
+   "sha": "0df4fc14c242e5206202694ccc227600b38432205a27c8175c0d1db8f4c9eb03",
+   "bytes": 283314,
+   "chars": 6753,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "Nhận Biết Quyền Hạn Của Bạn: Phân Biệt Đối Xử Tại Nơi Làm Việc Là Bất Hợp Pháp Ai được bảo vệ? • Các nhân viên (hiện tại và trước đây), bao gồm cả các nhân viên",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-eeoc/zh": {
+   "key": "us-eeoc",
+   "lang": "zh",
+   "url": "https://www.eeoc.gov/sites/default/files/2023-09/22-088_EEOC_KnowYourRights%20-%20Simplified%20Chinese.pdf",
+   "sha": "8cd223701a596ad7b599b4bdbda20de8e48bf0fa7682563c018e90d1170c30b6",
+   "bytes": 430360,
+   "chars": 2455,
+   "pages": 2,
+   "sizes": [
+    [
+     612,
+     792,
+     0
+    ],
+    [
+     612,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "了解您的权利: 职场歧视是违法的 谁受保护？ • (现任或前） 雇员， 包括经理和 临时雇员 • 就业申请人 • 工会会员以及工会会籍申 请人 什么类型的就业歧视是违法的？ 在平等就业机会委员会’ 的法律下， 无论您的移民状态为何， 雇 主不能因为下列原因歧视您： • 种族 • 肤色 • 信仰 • 国籍 • 性别 （包",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-fmla/en": {
+   "key": "us-fmla",
+   "lang": "en",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/fmlaen.pdf",
+   "sha": "0429a0fdc4970f6a2617d5c57eeecf67764d5dfdaf51bd6af4ae43a74857d57c",
+   "bytes": 64610,
+   "chars": 4283,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "You do not have to share a medical diagnosis but must provide enough information to your employer so they can determine whether the leave qualifies for FMLA pro",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-fmla/es": {
+   "key": "us-fmla",
+   "lang": "es",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/fmlasp.pdf",
+   "sha": "5e971429f20a8fd476f0d7b2f165105f9b4d7ae1e0a3b42d6af6748b99e47017",
+   "bytes": 84460,
+   "chars": 5021,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "¿Cómo solicito una licencia de FMLA? En general, para solicitar una licencia de FMLA usted debe: • Seguir las políticas regulares de su empresa para solicitar l",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-lie/en": {
+   "key": "us-lie",
+   "lang": "en",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/eppac.pdf",
+   "sha": "8e350c0fb1c1a82b2dbcf7defa04d30a1d231febcea8493198ce263b19795942",
+   "bytes": 103137,
+   "chars": 1888,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "866-487-9243 dol.gov/agencies/whd PROHIBITIONS Employers are generally prohibited from requiring or requesting any employee or job applicant to take a lie detec",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-lie/es": {
+   "key": "us-lie",
+   "lang": "es",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/eppaspan.pdf",
+   "sha": "0dfd67b6858c4ac3ac11c19d6b901f5b217dcb9504690cc158995952ca538884",
+   "bytes": 94276,
+   "chars": 2426,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "866-487-9243 dol.gov/agencies/whd DIVISIÓN DE HORAS Y SALARIOS DEPARTAMENTO DE TRABAJO DE LOS EE.UU. DERECHOS DEL EMPLEADO LEY PARA LA PROTECCIÓN DEL EMPLEADO C",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-mw/en": {
+   "key": "us-mw",
+   "lang": "en",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/minwagep.pdf",
+   "sha": "2942fd7d91bc0c6380ce937f55d2f042db4b162cb9b10e20c22536272bce1b89",
+   "bytes": 176352,
+   "chars": 2940,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "OVERTIME PAY At least 1½ times the regular rate of pay for all hours worked over 40 in a workweek. CHILD LABOR An employee must be at least 16 years old to work",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-mw/es": {
+   "key": "us-mw",
+   "lang": "es",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/minwagespP.pdf",
+   "sha": "060d19aa64ffe9237f67a77ccbf611f3e3aa954bb34a2993e972789ae436463c",
+   "bytes": 159303,
+   "chars": 3825,
+   "pages": 1,
+   "sizes": [
+    [
+     793,
+     1225,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "1-866-487-9243 TTY: 1-877-889-5627 www.dol.gov/whd WH1088 SPA REV 07/16 PAGO POR SOBRETIEMPO Por lo menos tiempo y medio (1½) de la tasa regular de pago por tod",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-mw/ko": {
+   "key": "us-mw",
+   "lang": "ko",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/minwageKorean.pdf",
+   "sha": "3db653119872bf61b607d9c98ae11c921335c9209df600b2c2114398e41a96d8",
+   "bytes": 218333,
+   "chars": 1258,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "초과수당 작업주 당 40시간 이상 근무한 모든 시간에 대해 최소 정규 임금의 1배 반을 지불 아동 노동 근로자는 비농장 작업에 대해서는 최소 16세 이상, 노동장관이 위험 직업으로 지정한 비농장 작업을 하려면 최소 18세 이상이 되어야 합니다. 14세 및 15세의 미성년자는 비제조업, ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-mw/vi": {
+   "key": "us-mw",
+   "lang": "vi",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/minwageViet.pdf",
+   "sha": "23ee13def67e4f9582aee40d628f3d031dacc9390c7cc81ee327c4d458473503",
+   "bytes": 127440,
+   "chars": 3140,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "LƯƠNG PHU TRỘI Ít nhất bằng 1.5 lần mức lương căn bản cho những giờ làm việc trên 40 giờ trong một tuần làm việc. LAO ĐỘNG TRẺ EM Nhân viên phải ít nhất 16 ",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-mw/zh": {
+   "key": "us-mw",
+   "lang": "zh",
+   "url": "https://www.dol.gov/sites/dolgov/files/WHD/legacy/files/minwageChi.pdf",
+   "sha": "0963bc01e9a17b01be16e3db7451003f2d151d80579b869eb6601e241040a5cb",
+   "bytes": 226775,
+   "chars": 1049,
+   "pages": 1,
+   "sizes": [
+    [
+     792,
+     1224,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "加班费 对于一个工作周中超出40个小时的所有时间，必须支付基本工资的至少1.5倍。 童工 雇员必须达到至少16岁才能从事大多数非农场工作，且必须达到至少18岁才能 从事由劳工部长宣布为危害性的非农场工作。 14岁和15岁的青少年可在校外时间从事各类非制造、非采矿、非危害性工作， 并具有特定的工作时间限制。农业就业中适用",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-userra/en": {
+   "key": "us-userra",
+   "lang": "en",
+   "url": "https://www.dol.gov/sites/dolgov/files/VETS/files/USERRA-Poster.pdf",
+   "sha": "da7cbb4b20e70587f1ac27d096261ac1d668553d81d4e3ed9bfb0c9a0a227a59",
+   "bytes": 870776,
+   "chars": 5658,
+   "pages": 1,
+   "sizes": [
+    [
+     603,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "H H YOUR RIGHTS UNDER USERRA THE UNIFORMED SERVICES EMPLOYMENT AND REEMPLOYMENT RIGHTS ACT USERRA protects the job rights of individuals who voluntarily or invo",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  },
+  "us-userra/es": {
+   "key": "us-userra",
+   "lang": "es",
+   "url": "https://www.dol.gov/sites/dolgov/files/VETS/files/USERRA-Poster-Spanish-Language.pdf",
+   "sha": "33afff59f84df7a8d632c4cbfcb983dcda7bb3dbd6ce741d4680005f99463fa8",
+   "bytes": 5782039,
+   "chars": 74686,
+   "pages": 1,
+   "sizes": [
+    [
+     603,
+     792,
+     0
+    ]
+   ],
+   "enc": false,
+   "rate": null,
+   "head": "HH U.S. Department of Labor 1-866-487-2365 U.S. Department of Justice Office of Special Counsel 1-800-336-4590 ★ ★ YOUR RIGHTS UNDER USERRA THE UNIFORMED SERVIC",
+   "seen": "2026-12-23",
+   "since": "2026-12-23"
+  }
+ },
+ "rates": {}
+}

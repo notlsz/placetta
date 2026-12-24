@@ -1,0 +1,314 @@
+{
+"restaurants/en": [
+8.97,
+6.54
+],
+"boba-shops/en": [
+9.42,
+6.54
+],
+"coffee-shops/en": [
+8.19,
+6.54
+],
+"bakeries/en": [
+9.72,
+6.54
+],
+"nail-salons/en": [
+11.14,
+6.54
+],
+"hair-salons/en": [
+10.26,
+6.54
+],
+"contractors/en": [
+11.97,
+6.54
+],
+"auto-shops/en": [
+10.21,
+6.54
+],
+"laundries/en": [
+10.5,
+6.54
+],
+"cleaning-companies/en": [
+10.56,
+6.54
+],
+"markets/en": [
+8.08,
+6.54
+],
+"daycares/en": [
+10.67,
+6.54
+],
+"dental-offices/en": [
+13.28,
+6.89
+],
+"restaurants/zh": [
+8.32,
+8.32
+],
+"boba-shops/zh": [
+9.11,
+8.32
+],
+"coffee-shops/zh": [
+9.11,
+8.32
+],
+"bakeries/zh": [
+10.12,
+8.32
+],
+"nail-salons/zh": [
+9.11,
+8.32
+],
+"hair-salons/zh": [
+10.12,
+8.32
+],
+"contractors/zh": [
+9.11,
+8.32
+],
+"auto-shops/zh": [
+10.12,
+8.32
+],
+"laundries/zh": [
+10.12,
+8.32
+],
+"cleaning-companies/zh": [
+9.11,
+8.32
+],
+"markets/zh": [
+10.12,
+8.32
+],
+"daycares/zh": [
+10.12,
+8.32
+],
+"dental-offices/zh": [
+10.12,
+8.32
+],
+"restaurants/hant": [
+8.32,
+8.32
+],
+"boba-shops/hant": [
+9.11,
+8.32
+],
+"coffee-shops/hant": [
+9.11,
+8.32
+],
+"bakeries/hant": [
+10.12,
+8.32
+],
+"nail-salons/hant": [
+9.11,
+8.32
+],
+"hair-salons/hant": [
+10.12,
+8.32
+],
+"contractors/hant": [
+9.11,
+8.32
+],
+"auto-shops/hant": [
+10.12,
+8.32
+],
+"laundries/hant": [
+10.12,
+8.32
+],
+"cleaning-companies/hant": [
+9.11,
+8.32
+],
+"markets/hant": [
+10.12,
+8.32
+],
+"daycares/hant": [
+10.12,
+8.32
+],
+"dental-offices/hant": [
+10.12,
+8.32
+],
+"restaurants/es": [
+9.33,
+8.44
+],
+"boba-shops/es": [
+10.15,
+8.44
+],
+"coffee-shops/es": [
+11,
+8.44
+],
+"bakeries/es": [
+8.79,
+8.44
+],
+"nail-salons/es": [
+10.48,
+8.44
+],
+"hair-salons/es": [
+10.07,
+8.44
+],
+"contractors/es": [
+10.76,
+8.44
+],
+"auto-shops/es": [
+9.73,
+8.44
+],
+"laundries/es": [
+9.1,
+8.44
+],
+"cleaning-companies/es": [
+8.93,
+8.44
+],
+"markets/es": [
+11.35,
+8.44
+],
+"daycares/es": [
+9.7,
+8.44
+],
+"dental-offices/es": [
+11.13,
+8.44
+],
+"restaurants/vi": [
+9.68,
+9.56
+],
+"boba-shops/vi": [
+11.72,
+9.56
+],
+"coffee-shops/vi": [
+11.09,
+9.56
+],
+"bakeries/vi": [
+9.94,
+9.56
+],
+"nail-salons/vi": [
+9.56,
+9.56
+],
+"hair-salons/vi": [
+10.91,
+9.56
+],
+"contractors/vi": [
+10.67,
+9.56
+],
+"auto-shops/vi": [
+10.11,
+9.56
+],
+"laundries/vi": [
+11.5,
+9.56
+],
+"cleaning-companies/vi": [
+9.56,
+9.56
+],
+"markets/vi": [
+9.79,
+9.56
+],
+"daycares/vi": [
+10.61,
+9.56
+],
+"dental-offices/vi": [
+11.79,
+9.56
+],
+"restaurants/ko": [
+7.56,
+6.28
+],
+"boba-shops/ko": [
+7.56,
+6.28
+],
+"coffee-shops/ko": [
+8.36,
+6.28
+],
+"bakeries/ko": [
+8.41,
+6.28
+],
+"nail-salons/ko": [
+10.89,
+6.28
+],
+"hair-salons/ko": [
+9.23,
+6.28
+],
+"contractors/ko": [
+10.09,
+6.28
+],
+"auto-shops/ko": [
+10.28,
+6.28
+],
+"laundries/ko": [
+9.28,
+6.28
+],
+"cleaning-companies/ko": [
+9.26,
+6.28
+],
+"markets/ko": [
+10.9,
+6.28
+],
+"daycares/ko": [
+8.43,
+6.28
+],
+"dental-offices/ko": [
+8.41,
+6.28
+]
+}
