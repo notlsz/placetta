@@ -44,7 +44,9 @@ function days(){const pool=(S.m==="w"?V.wkd:V.ok).filter(i=>B.year(i)===S.y),n=p
  $("#ka").textContent=B.CALS[S.a];$("#kb").textContent=B.CALS[S.b];$("#ka").parentNode.classList.toggle("same",S.a===S.b);$("#kb").hidden=$("#kc").hidden=false;
  let h="";for(let m=0;m<12;m++){const f=B.index(S.y+"-"+String(m+1).padStart(2,"0")+"-01"),len=new Date(Date.UTC(S.y,m+1,0)).getUTCDate(),pad=B.wday(f);h+='<div class="mon"><h3>'+X.months[m]+'</h3><div class="wk">'+X.week.map(x=>"<i aria-hidden=true>"+x+"</i>").join("")+'<span style="grid-column:span '+(pad||1)+'"'+(pad?"":" hidden")+"></span>";
   for(let d=0;d<len;d++){const i=f+d,a=V.A[i]>=2,b=V.B[i]>=2,off=(S.m==="w"&&!we(i))||i<today,c=off?"off":a&&b?"ab":a?"a":b?"b":"";h+='<button type="button" data-i="'+i+'" class="'+c+'" aria-pressed="'+(i===S.i)+'" aria-label="'+X.aria(B.date(i),a&&b?X.ariaBoth:a?X.ariaOne(B.CALS[S.a]):b?X.ariaOne(B.CALS[S.b]):X.ariaNone)+'">'+(d+1)+"</button>"}h+="</div></div>"}
- $("#year").innerHTML=h}
+ $("#year").innerHTML=h;
+ /* on a phone the good days come first, as a short list; the whole year is one tap away */
+ $("#good").innerHTML=pool.filter(i=>i>=today).slice(0,14).map(i=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===S.i)+'">'+X.day(B.date(i))+"</button>").join("")}
 /* ---- one day */
 function day(){const i=S.i,o=opt(),both=V.A[i]>=2&&V.B[i]>=2;$("#dd").textContent=X.day(B.date(i));$("#dy").textContent=X.yearLine(B.year(i),both);
  [0,1].forEach(k=>{const t=T(k),r=B.ask(t,i,o),y=r.l>=2;$("#s"+k).className="say"+(y?k?" b":" a":"");$("#s"+k).innerHTML='<img src="'+base+"i/"+t+'.webp" alt=""><div><small>'+B.CALS[t]+"</small><b>"+esc(r.t)+"</b><p>"+esc(r.s)+"</p></div>"});
@@ -89,7 +91,7 @@ function ics(){const i=good(),z=s=>B.key(s).replace(/-/g,""),n=[S.n[0].trim(),S.
 function buy(){if(!names())return;save();if(C.preview){S.paid="preview";all();note(C.preview.open);$("#letters").scrollIntoView();return}if(!C.link){note(X.closed);return}const u=new URL(C.link);u.searchParams.set("client_reference_id",[S.a,S.b,B.key(good()),lang(0),lang(1),S.city.replace(/\W/g,"")].join("_").slice(0,200));location.href=u.href}
 /* ---- wiring */
 function all(){work();venn();days();day();forms();soon();save()}
-function pick(i,open){S.i=i;if(B.year(i)!==S.y){S.y=B.year(i);days()}else $$("#year button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));day();forms();soon();save();if(open)$("#day").classList.add("open")}
+function pick(i,open){S.i=i;if(B.year(i)!==S.y){S.y=B.year(i);days()}else $$("#year button,#good button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.i===i));day();forms();soon();save();if(open)$("#day").classList.add("open")}
 const opts=B.ORDER.map(t=>'<option value="'+t+'">'+B.CALS[t]+"</option>").join("");$("#a").innerHTML=$("#b").innerHTML=opts;$("#city").innerHTML=B.CITIES.map(c=>'<option value="'+c[0]+'">'+X.cityName(c[0])+"</option>").join("");
 ["a","b"].forEach((id,k)=>$("#"+id).addEventListener("change",e=>{const v=e.target.value;setPair(k?S.a:v,k?v:S.b);S.y=2027;all();if(!D.a)try{history.replaceState(null,"","#"+S.a+"-"+S.b)}catch(x){}}));
 $("#city").addEventListener("change",e=>{S.city=e.target.value;all()});
@@ -106,7 +108,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-y],[data-m
 $("#dgo").addEventListener("click",e=>{const t=e.currentTarget.dataset.to;if(t==="letters"){$("#day").classList.remove("open");$("#letters").scrollIntoView()}else pick(+t,false)});
 $("#dx").addEventListener("click",()=>$("#day").classList.remove("open"));addEventListener("keydown",e=>{if(e.key==="Escape")$("#day").classList.remove("open")});
 document.addEventListener("pointerdown",e=>{const d=$("#day");if(d.classList.contains("open")&&!d.contains(e.target)&&!e.target.closest("[data-i]"))d.classList.remove("open")});
-$("#go").addEventListener("click",buy);$("#pdf").addEventListener("click",print);$("#ics").addEventListener("click",ics);$("#holdx").addEventListener("click",()=>$("#hold").hidden=true);$("#keep").addEventListener("click",()=>{const q=Q();q.cityKey=S.city;q.x={h:S.h,w:S.w,wk:S.wk,births:S.births,yes:S.yes};const u=location.origin+location.pathname+"?s="+S.paid+"#k-"+BM_CARD.pack(q);copy(u).then(()=>note(X.copied),()=>note(u))});
+$("#go").addEventListener("click",buy);$("#go2").addEventListener("click",buy);
+$("#whole").addEventListener("click",e=>{const b=e.currentTarget,on=$("#days").classList.toggle("whole");b.setAttribute("aria-expanded",on);b.textContent=on?b.dataset.on:b.dataset.off});
+/* on a phone the buy button stays within reach while the letters are on screen */
+if(window.IntersectionObserver){const v={l:0,b:0},r=$("#reach"),upd=()=>{const f=document.activeElement;r.hidden=!(v.l&&!v.b)||!!S.paid||!!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))};new IntersectionObserver(e=>{v.l=e[e.length-1].isIntersecting;upd()},{rootMargin:"-50% 0px -49% 0px"}).observe($("#letters"));new IntersectionObserver(e=>{v.b=e[e.length-1].isIntersecting||e[e.length-1].boundingClientRect.top<0;upd()}).observe($("#buy"));document.addEventListener("focusin",upd);document.addEventListener("focusout",()=>setTimeout(upd,60))}
+$("#pdf").addEventListener("click",print);$("#ics").addEventListener("click",ics);$("#holdx").addEventListener("click",()=>$("#hold").hidden=true);$("#keep").addEventListener("click",()=>{const q=Q();q.cityKey=S.city;q.x={h:S.h,w:S.w,wk:S.wk,births:S.births,yes:S.yes};const u=location.origin+location.pathname+"?s="+S.paid+"#k-"+BM_CARD.pack(q);copy(u).then(()=>note(X.copied),()=>note(u))});
 $$(".price").forEach(e=>e.textContent="$"+(C.price||29));
 if(C.name&&C.link){const z=$("#stripe");if(z){z.textContent=X.stripe(C.name,C.seller);z.hidden=false}}
 all();if(back&&back.k>=0&&S.paid){mark(back.k,true);const go=()=>$("#allh").scrollIntoView({block:innerWidth>1000?"center":"start",behavior:"instant"});go();setTimeout(go,400);setTimeout(go,1100);[0,1].forEach(k=>EN[k].open())}else if(q&&!back)note(X.paid);
