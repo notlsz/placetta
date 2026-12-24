@@ -14889,6 +14889,7 @@ Why: the pictures were judged one by one, each at its best. The bare room still 
 yet, and it was exposed for the patch of sun by the window.
 Rule: the state a person sees first is looked at first, at full size, and scored on its own. An empty room is lit by daylight
 only, exposed for itself and balanced to it (`empty` in src/road/gl.ts); the lamps bring their warmth when they hang there.
+
 ## 2026-12-23: the only press on Pay went nowhere, and said so in one small line
 What was wrong: on a phone, someone pressed Start on the app's pay screen without the renewal box ticked. The answer was
 one line of small print under the button, off their screen. Nothing was sent to Stripe, and they left.
