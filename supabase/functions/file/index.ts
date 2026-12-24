@@ -54,7 +54,7 @@ import { agencyLetter, envelopeName, faxEvent, kitLetter, kitSendAt, lobAddress,
 import { pingWorker } from "./wake.ts";
 import { queueReply, REPLY_SAID } from "./reply.ts";
 import { feeAuthority, type Authority } from "../_shared/issuing.ts";
-import { client as stripeClient } from "../_shared/stripe_catalog.ts";
+import { CARD_NAME, client as stripeClient } from "../_shared/stripe_catalog.ts";
 import { appOriginsSetting } from "../_shared/public_url.ts";
 
 const env = () => envFrom((k) => Deno.env.get(k));
@@ -332,7 +332,7 @@ async function sendCheck(g: Filing, d: Dest, to: NonNullable<ReturnType<typeof m
   if (!file) return await fail("there's no card on file for the business.", "企业没有登记银行卡。");
   const pi = await stripeClient(stripeEnv).post("payment_intents", {
     amount: String(cents), currency: "usd", customer: file.customer, payment_method: file.pm, off_session: "true", confirm: "true",
-    description: `Agency fee to ${payee}, mailed by check by Placetta`.slice(0, 200), "metadata[purchase_id]": purchase, "metadata[workspace_id]": g.workspace_id, "metadata[filing_id]": g.id,
+    description: `Agency fee to ${payee}, mailed by check by Placetta`.slice(0, 200), statement_descriptor_suffix: CARD_NAME, "metadata[purchase_id]": purchase, "metadata[workspace_id]": g.workspace_id, "metadata[filing_id]": g.id,
   }, `check-charge-${purchase}`).catch(() => null);
   if (!pi || pi.status !== "succeeded") return await fail("the card on file was declined, so nothing was mailed.", "登记的银行卡被拒，未寄出。");
   const { data: w } = await admin.from("workspaces").select("name").eq("id", g.workspace_id).maybeSingle();

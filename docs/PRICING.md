@@ -80,8 +80,9 @@ Grandfathering is unchanged: legacy workspaces keep their plans. A simple-model 
 - Never charged without the owner's approval of that exact price and kind. The billing function works the quote out
   again on approval (`simpleApproval`) and refuses it if it differs by a cent.
 - Charged only from its own Stripe price, named by an env var below, and only when Stripe's amount, currency and
-  interval match exactly (`simplePriceOk`). The code never creates these prices. When the env var is missing or the
-  price differs, the card and the sheet say the team sends a quote, a team task is opened, and nothing is charged.
+  interval match exactly (`simplePriceOk`). The code creates one of these prices, the $149 license, once and only when
+  there is none (`ensureLicensePrice`, 2026-12-24), and no other. When the env var is missing or the price differs, the
+  card and the sheet say the team sends a quote, a team task is opened, and nothing is charged.
 - The database enforces it too: on the simple model a filing goes in only when its own charge is paid, authorized with a
   saved card (outcome pricing), or recorded as included at $0, or the workspace has 10 or more stores on the plan (`can_file_app`, policy "members request filings
   they can file").
@@ -129,8 +130,9 @@ description under the name.
 
 Until each exists, its item falls back to a team quote. The webhook needs no new event: license payments come in on
 `checkout.session.completed` (metadata `kind=license`) and the store plan on the subscription events (metadata
-`plan=store`, or `plan=store_monthly` for the monthly plan). The code never creates these prices: the billing function
-checks each one against src/pricing.ts (amount, USD, interval) and quotes through the team when it's missing or different.
+`plan=store`, or `plan=store_monthly` for the monthly plan). Except the $149 license (`ensureLicensePrice`), the code never
+creates these prices: the billing function checks each one against src/pricing.ts (amount, USD, interval) and quotes
+through the team when it's missing or different.
 
 ## Paying before an account (2026-12-24)
 
@@ -158,7 +160,29 @@ offers the other door: an account (`/app/?account=1`), their store in it, and th
 A link for a chat: `https://www.placetta.com/start?for=milk tea shop in Tampa` opens on that store.
 
 How it's doing, by day: `select * from public.site_store_funnel_daily order by day desc;` (saw their plan, opened the pay
-page, agreed, pressed Pay, paid). Test: `npm run test:pay` (15 situations, CI's `pay` job).
+page, agreed, pressed Pay, paid). Test: `npm run test:pay` (17 situations, CI's `pay` job).
+
+### The ways in, and what Stripe shows (2026-12-24)
+
+Every way in ends on the visitor's own plan, with its price and "Have Odelia file them" on it, and that button opens
+`/start` on the same store. Held by `npm run test:buy`.
+
+| Way in | Presses to their plan | Presses to Stripe |
+| --- | --- | --- |
+| Home page, a line typed | 1 | 4 |
+| A business's guide | 1 (was a form of three fields, then a password form in 53 US cities) | 4 |
+| A city's guide | 2, the one question it can't answer | 5 |
+| A link with their own words (`/app/?line=`) | 0 (was a sign-in form) | 3 |
+| The app, opened with nothing | 2 (was a sign-in form) | 5 |
+
+- **Stripe's page** says Placetta, with its icon and colour, though the account behind it carries another business's name
+  (`openCheckout`), and the card statement says PLACETTA (`ensureCardNames`, `statement_descriptor_suffix`). Stripe's own
+  receipts still read Faramir until the account's public name is changed in Stripe's dashboard.
+- **An address mistyped on Stripe's page** is asked about when they are back, before an account is made on it, and Stripe is
+  told the right one, so receipts and the notice before a renewal arrive.
+- **Early access** never holds someone who paid: their checkout is their code (`store_start_admit`).
+- **Counted**: `site_store_funnel_daily` also says who saw their plan in the app and who left Stripe unpaid;
+  `site_kpi_daily.people` is the sessions with a click, a scroll or a field in them, apart from crawlers.
 
 ## Grandfathering
 

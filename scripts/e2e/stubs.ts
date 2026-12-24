@@ -151,6 +151,9 @@ export const stripeState = {
   } as Record<string, any>,
   coupons: new Map<string, any>(),
   subscriptions: new Map<string, any>(),
+  /** checkouts opened here, as Stripe keeps them: a test pays one (status, payment_status, subscription) and asks again */
+  sessions: new Map<string, any>(),
+  customers: new Map<string, any>(),
   invoiceItems: [] as any[],
 };
 
@@ -206,9 +209,33 @@ function stripe(req: Request, path: string, raw: string): Response {
     if (p.customer && p.customer_email) return stripeError(400, "You may only specify one of these parameters: customer, customer_email.");
     if (p.customer_creation && p.mode !== "payment") return stripeError(400, "customer_creation can only be used in payment mode.");
     for (const d of list(p.discounts)) if (d.coupon && !stripeState.coupons.has(d.coupon)) return stripeError(400, `No such coupon: '${d.coupon}'`);
+    // the page named as Placetta's own is a parameter of 2025-09-30.clover; an older version doesn't know it
+    if (p.branding_settings && version < "2025-09-30") return stripeError(400, "Received unknown parameter: branding_settings", "branding_settings");
+    if (p.subscription_data?.billing_mode && p.mode !== "subscription") return stripeError(400, "You can not pass `subscription_data` in `payment` mode.", "subscription_data");
+    if (p.payment_intent_data && p.mode !== "payment") return stripeError(400, "You can not pass `payment_intent_data` in `subscription` mode.", "payment_intent_data");
     const id = rid("cs_test_");
-    return json(200, { id, object: "checkout.session", url: `https://checkout.stripe.com/c/pay/${id}`, mode: p.mode, metadata: p.metadata ?? {}, client_reference_id: p.client_reference_id ?? null });
+    const cs = { id, object: "checkout.session", url: `https://checkout.stripe.com/c/pay/${id}`, mode: p.mode, status: "open", payment_status: "unpaid", metadata: p.metadata ?? {}, client_reference_id: p.client_reference_id ?? null, customer_email: p.customer_email ?? null };
+    stripeState.sessions.set(id, cs);
+    return json(200, cs);
   }
+  if (req.method === "GET" && (m = /^\/v1\/checkout\/sessions\/([^/]+)$/.exec(path))) {
+    const s = stripeState.sessions.get(decodeURIComponent(m[1]));
+    return s ? json(200, s) : stripeError(404, `No such checkout.session: ${m[1]}`, "session");
+  }
+  if (req.method === "GET" && path === "/v1/checkout/sessions") return json(200, { object: "list", data: [...stripeState.sessions.values()].filter((s) => s.status === "complete").reverse(), has_more: false });
+  if (req.method === "POST" && (m = /^\/v1\/subscriptions\/([^/]+)$/.exec(path))) {
+    const s = stripeState.subscriptions.get(decodeURIComponent(m[1]));
+    if (!s) return stripeError(404, `No such subscription: '${m[1]}'`, "id");
+    s.metadata = { ...s.metadata, ...(p.metadata ?? {}) };
+    return json(200, s);
+  }
+  if (req.method === "POST" && (m = /^\/v1\/customers\/([^/]+)$/.exec(path))) {
+    const c = stripeState.customers.get(decodeURIComponent(m[1])) ?? { id: m[1], object: "customer", metadata: {} };
+    c.metadata = { ...c.metadata, ...(p.metadata ?? {}) }; if (p.email) c.email = p.email; stripeState.customers.set(c.id, c);
+    return json(200, c);
+  }
+  // the ways to pay, all on already: nothing to switch
+  if (req.method === "GET" && path === "/v1/payment_method_configurations") return json(200, { object: "list", data: [] });
   if (req.method === "POST" && path === "/v1/billing_portal/sessions") {
     if (!p.customer) return stripeError(400, "Missing required param: customer.", "customer");
     return json(200, { id: rid("bps_"), object: "billing_portal.session", url: `https://billing.stripe.com/p/session/${rid("")}` });

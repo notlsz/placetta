@@ -148,6 +148,14 @@ add("form-email-slip", "R7", "An address one slip from a real one (gmail.con) is
   return fails(two.flatMap((f, i) => [...slips.filter(([v, to]) => f(v) !== to).map(([v]) => `${i ? "guides" : "landing"}: ${v} -> ${f(v) || "nothing"}`), ...real.filter(v => f(v)).map(v => `${i ? "guides" : "landing"}: ${v} questioned`)]));
 });
 
+add("form-email-keyboard", "R7", "An address typed on a Chinese keyboard (lin＠qq。com) is put right before it's checked, in both forms, and nothing else is changed", () => {
+  const guides = read("scripts/guides.js"), line = /const mailTidy = v => (.*);\n/.exec(guides)?.[1] ?? "";
+  const two = [new Function(`${fn("mailTidy")}; return mailTidy;`)(), new Function(`return v => ${line};`)()] as ((v: string) => string)[];
+  const said: [string, string][] = [["lin＠qq。com", "lin@qq.com"], [" lin @ qq.com ", "lin@qq.com"], ["lin@qq，com", "lin@qq,com"], ["lin@qq.com。", "lin@qq.com"], ["ｌｉｎ@163.com", "lin@163.com"], ["Lin.Wu+shop@gmail.com", "Lin.Wu+shop@gmail.com"], ["", ""]];
+  const used = [/mailTidy\(Q\.email\)/.test(landing) && /mailTidy\(M\.val\)/.test(landing), /mailTidy\(String\(f\.email/.test(guides)];
+  return fails([...used.map((u, i) => (u ? "" : `${i ? "guides" : "landing"}: not used where the form is read`)).filter(Boolean), ...two.flatMap((f, i) => said.filter(([v, to]) => f(v) !== to).map(([v, to]) => `${i ? "guides" : "landing"}: "${v}" -> "${f(v)}", not "${to}"`))]);
+});
+
 add("wizard-plan-preview-anywhere", "R5 R6", "\"Your plan will cover\" names nothing that exists only in the US (states, certificates of occupancy)", () => {
   const Q = { industry: "fb", hq: "cn" };
   const items = new Function("Q", `${fn("planItems")}; return planItems();`)(Q) as [string, string][];

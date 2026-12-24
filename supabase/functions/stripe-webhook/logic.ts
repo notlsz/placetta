@@ -23,6 +23,14 @@ export async function verified(raw: string, header: string, secret: string, nowS
   return parts.filter((p) => p.startsWith("v1=")).some((p) => same(p.slice(3), sig));
 }
 
+/** Whether a checkout is Placetta's. The same Stripe account takes payments for other shops, whose events reach this webhook
+ *  too (each marks its own with a brand): counted as ours, a mug sold elsewhere was a Placetta sale in every number read
+ *  from the website's log. Ours name the workspace or the headquarters they are for, or one of the things sold with no
+ *  account (a visa, a gift card, a one-time service, a store plan bought first). */
+const SOLD_FIRST = new Set(["visa", "gift", "service", "store_start"]);
+// deno-lint-ignore no-explicit-any
+export const isOurs = (o: Record<string, any>): boolean => !o.metadata?.brand && !!(o.metadata?.workspace_id || o.metadata?.hq_email || SOLD_FIRST.has(o.metadata?.kind));
+
 /** What a checkout event fulfils. A checkout is fulfilled once its money is in: "completed" when it's paid then, else
  *  "async_payment_succeeded" when a delayed method (a bank debit) clears. "completed" while unpaid fulfils nothing
  *  paid for (it may still record the customer); "async_payment_failed" fulfils nothing. Each event id is applied once

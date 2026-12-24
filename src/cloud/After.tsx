@@ -8,14 +8,15 @@ import { placeSource } from "../suggestions";
 import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
-import { consumeHandoff, payFirst, readHandoff } from "./handoff";
+import { consumeHandoff, keepHandoff, payFirst, readHandoff, type Handoff } from "./handoff";
 import { firstPlanClock } from "../plan/prefill";
-import { ownWords, parsePlace, placeLabel, readLine, SELLS, STATES, streetIn, zipIn } from "../plan/line";
+import { parsePlace, placeLabel, placeRead, readLine, SELLS, STATES, streetIn, whatSaid, zhPlace, zipIn } from "../plan/line";
 import { placeGuess } from "../forms/world";
 import { firstWorkspace } from "../plan/start";
 import { MoreStep } from "./MoreStep";
 import { PlanBuild } from "./PlanBuild";
 import { useWorld } from "./useWorld";
+import { track } from "../track";
 import type { Read } from "../intakeParse";
 import { intakeQuestions, type Intake } from "../plan/intake";
 import { phoneConsent } from "../consent";
@@ -45,7 +46,7 @@ export { McpConsent } from "./McpConsent";
  *  screen asks, with the line already in it. */
 export function settledLine(line: string, lang: Lang): { what: string; city: string; state: string; address: string; open: boolean } | null {
   if (!line.trim()) return null;
-  const read = readLine(line), at = parsePlace(read.place), own = ownWords(line);
+  const read = readLine(line), at = parsePlace(read.place), own = whatSaid(line);
   const what = own && own.length <= 60 ? own : SELLS.find(x => x.en === read.sell)?.[lang === "zh" ? "zh" : "en"] ?? "";
   if (!what || !at || !STATES.some(([c]) => c === at.state)) return null;
   const street = streetIn(line), zip = zipIn(line);
@@ -68,29 +69,106 @@ export async function openFromLine(line: string, lang: Lang): Promise<string | n
 
 // food and beverage on the website is a restaurant here until onboarding asks which kind (milk tea, coffee, bakery)
 const VISITOR_SELL: Record<string, string> = { fb: "Restaurant" };
+/** What someone came with, for the plan before the account: the website's answers, or the words in the link they opened
+ *  (/app/?line=: an AI assistant's answer, a partner's plan box, a message from us), read as the first screen reads them.
+ *  With nothing at all, the plan asks (PlanAsk). Until 2026-12-24 a link's words, and the app opened cold, met a sign-in. */
+const arrived = (): Handoff => {
+  const h = readHandoff();
+  if (h) return { ...h, place: placeRead(h.place, h.near) || h.place };
+  const line = embedLine(), r = readLine(line), what = whatSaid(line);
+  return { email: "", brand: "", near: "", other: "", when: -1, line: what && r.place ? line : "", sell: r.sell || what, place: placeRead(r.place) || r.place || (what ? "" : placeRead(line)) };
+};
+/** Their store in one line, the way they would say it ("Milk tea shop in San Jose, CA", 加州圣何塞 奶茶店), in the first form
+ *  that the first screen reads back as the same business in the same place; "" when none does, and it asks. */
+function sayStore(sell: string, place: string, lang: Lang): string {
+  const chip = SELLS.find(x => x.en === sell), what = chip ? chip[lang === "zh" ? "zh" : "en"] : sell, at = parsePlace(place), zh = zhPlace(place);
+  if (!what || !at) return "";
+  const ways = lang !== "zh" ? [`${what.charAt(0).toUpperCase()}${what.slice(1)} in ${place}`] : [...(zh ? [`${zh} ${what}`, `在${zh}开${what}`] : []), `${place} ${what}`, `${what}，${place}`];
+  return ways.find(x => { const b = parsePlace(readLine(x).place); return !!b && b.city === at.city && b.state === at.state && !!whatSaid(x); }) ?? "";
+}
+
+/* The one thing missing, asked before an account: a city's page knows where and not what, a page about a rule neither. One
+   tap on a chip answers, and the plan is the next screen. */
+function PlanAsk({ lang, sell, place, onSay, onAccount }: { lang: Lang; sell: string; place: string; onSay: (sell: string, place: string) => void; onAccount: () => void }) {
+  const L = (x: Bi) => x[lang], zh = lang === "zh";
+  const at = parsePlace(place);
+  const [what, setWhat] = useState("");
+  const [where, setWhere] = useState(at ? "" : place);
+  const [err, setErr] = useState("");
+  const src = useMemo(() => placeSource(lang), [lang]);
+  useEffect(() => { track("plan_ask", { what: sell ? 0 : 1, where: at ? 0 : 1 }); }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+  const city = at ? (zh ? zhPlace(place) ?? placeLabel(place) : placeLabel(place)) : "";
+  const go = (said = what) => {
+    const w = sell || SELLS.find(x => x[lang] === said)?.en || whatSaid(said), p = at ? place : placeRead(where) || placeRead(readLine(said).place);
+    // "Paris" was the city and not the shop's name: asked again, with the city settled
+    if (sell && p && parsePlace(p)?.city.toLowerCase() === sell.toLowerCase()) { onSay("", p); return; }
+    if (!w) { setErr(L(B("Say what you're opening, like \"milk tea shop\" or \"packaging factory\".", "请说明您要开办什么业务，例如“奶茶店”或“包装工厂”。"))); return; }
+    if (!p) { setErr(L(B("Add the city and state, like Flushing, NY, or the city and country, like Paris, France.", "请填写城市和州，例如 Flushing, NY；或城市和国家，例如 法国巴黎。"))); document.getElementById("ask-where")?.focus(); return; }
+    onSay(w, p);
+  };
+  return (
+    <div className="gate-card wide" data-plan-ask="">
+      <h1>{sell ? L(B("Where are you opening?", "您要开在哪里？")) : city ? L(B(`What are you opening in ${city}?`, `您要在${/^[A-Za-z0-9]/.test(city) ? " " + city + " " : city}开办什么业务？`)) : L(B("What are you opening, and where?", "您要开办什么业务？开在哪里？"))}</h1>
+      <p className="gate-sub">{L(B("Your plan is next: every license, in order, with the fees. Free, no account.", "下一步就是您的计划：全部执照按顺序列出，附费用。免费，无需注册。"))}</p>
+      <form className="onb" onSubmit={e => { e.preventDefault(); go(); }}>
+        {!sell && (
+          <label className="q">
+            <span className="sr">{L(B("What you're opening", "开办什么业务"))}</span>
+            <input id="ask-what" className="onb-line" value={what} onChange={e => { setWhat(e.target.value); setErr(""); }} placeholder={L(B("Hot pot restaurant", "火锅店"))} autoFocus autoComplete="off" />
+          </label>
+        )}
+        {!sell && !what && (
+          <div className="chips ex">
+            {SELLS.slice(0, 8).map(x => <button key={x.en} type="button" className="chip" onClick={() => { setWhat(x[lang]); setErr(""); if (at || where.trim()) go(x[lang]); }}>{x[lang]}</button>)}
+          </div>
+        )}
+        {!at && (
+          <label className="q">
+            <span>{L(B("City and state, or city and country", "城市和州，或城市和国家"))}</span>
+            <SuggestInput id="ask-where" lang={lang} value={where} onValue={v => { setWhere(v); setErr(""); }} source={src} placeholder="Flushing, NY" />
+          </label>
+        )}
+        <div className="pv-act pv-ask">
+          <button type="button" className="pv-link" onClick={onAccount}>{L(B("I have an account", "已有账户"))}</button>
+          <button type="submit" className="sbtn ink big" disabled={(!sell && !what.trim()) || (!at && !where.trim() && !readLine(what).place)}>{L(B("See my plan", "查看我的计划"))}</button>
+        </div>
+      </form>
+      {err && <p className="gate-err" role="alert">{err}</p>}
+    </div>
+  );
+}
+
 export function PlanFirst({ lang, children }: { lang: Lang; children: React.ReactNode }) {
-  const [hand] = useState(readHandoff);
-  const read = useWorld(hand?.place ?? "");   // the country's own pages, read by the researcher: the plan is drawn again once they answer
+  const [hand] = useState(arrived);
+  const [said, setSaid] = useState(() => ({ line: hand.line, sell: hand.sell === "other" ? hand.other : hand.sell || VISITOR_SELL[hand.industry ?? ""] || "", place: hand.place }));
+  const read = useWorld(said.place);   // the country's own pages, read by the researcher: the plan is drawn again once they answer
   const plan = useMemo(() => {
-    if (!hand) return null;
-    const said = settledLine(hand.line, lang);   // the whole line, as they typed it: more than its parts
-    if (said) return { ws: firstWorkspace({ what: said.what, city: said.city, state: said.state, lang, brand: hand.brand, months: said.open ? 0 : null, address: said.address, intake: {} }).state, place: `${said.city}, ${said.state}`, say: hand.line };
-    const at = parsePlace(hand.place) ?? parsePlace(readLine(hand.place).place);
+    const whole = settledLine(said.line, lang);   // the whole line, as they typed it: more than its parts
+    if (whole) return { ws: firstWorkspace({ what: whole.what, city: whole.city, state: whole.state, lang, brand: hand.brand, months: whole.open ? 0 : null, address: whole.address, intake: {} }).state, place: `${whole.city}, ${whole.state}`, say: said.line };
+    const at = parsePlace(said.place) ?? parsePlace(readLine(said.place).place);
     if (!at) return null;
-    const sell = hand.sell === "other" ? hand.other : hand.sell || VISITOR_SELL[hand.industry ?? ""] || "";
-    const chip = SELLS.find(x => x.en === sell);
-    const what = chip ? chip[lang === "zh" ? "zh" : "en"] : sell;
+    const chip = SELLS.find(x => x.en === said.sell);
+    const what = chip ? chip[lang === "zh" ? "zh" : "en"] : said.sell;
     if (!what) return null;
     try {
       const months = hand.when >= 0 ? WHEN[hand.when]?.months ?? null : null;
-      return { ws: firstWorkspace({ what, city: at.city, state: at.state, lang, brand: hand.brand, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state, place: `${at.city}, ${at.state}`, say: lang === "zh" ? `${what}，${at.city}, ${at.state}` : `${what} in ${at.city}, ${at.state}` };
+      return { ws: firstWorkspace({ what, city: at.city, state: at.state, lang, brand: hand.brand, months, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state, place: `${at.city}, ${at.state}`, say: sayStore(what, `${at.city}, ${at.state}`, lang) || `${what}${lang === "zh" ? "，" : " in "}${at.city}, ${at.state}` };
     } catch { return null; }
-  }, [hand, lang, read]);   // eslint-disable-line react-hooks/exhaustive-deps
-  const [open, setOpen] = useState(!!plan);
-  if (!plan || !open) return <>{children}</>;
+  }, [hand, said, lang, read]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const [open, setOpen] = useState(true);
+  const shown = open && !!plan;
+  useEffect(() => {
+    if (!shown || !plan) return;
+    track("plan_shown");
+    // what the plan settled goes on with them: the pay page, and the account that opens on it, ask neither again
+    if (!said.line) keepHandoff({ sell: said.sell, market: plan.place, line: sayStore(said.sell, plan.place, lang) }, lang);
+    else if (!readHandoff()) keepHandoff({ sell: "", market: plan.place, line: said.line }, lang);
+  }, [shown]);   // eslint-disable-line react-hooks/exhaustive-deps
+  if (!open) return <>{children}</>;
+  if (!plan) return <PlanAsk lang={lang} sell={said.sell} place={said.place} onSay={(sell, place) => setSaid({ line: "", sell, place })} onAccount={() => setOpen(false)} />;
   return <PlanBuild lang={lang} ws={plan.ws} place={plan.place} busy={false} err="" visitor
     onBack={() => { location.href = "/"; }} onNext={() => setOpen(false)} onSkip={() => setOpen(false)}
-    onStart={() => { payFirst(hand?.line || plan.say); location.href = `/start?lang=${lang}`; }} />;
+    onStart={() => { payFirst(plan.say, readLine(plan.say).sell || said.sell); location.href = `/start?lang=${lang}`; }} />;
 }
 
 /* Onboarding in four quick answers: the name, what it sells (tap a chip), where (one "City, state" field with suggestions)
@@ -233,7 +311,10 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
   // "I already have stores": the free check instead of the one line (src/StoresCheck.tsx)
   const [mode, setMode] = useState<"plan" | "existing">("plan");
   const read = readLine(line);
-  const sellNow = f.sell || read.sell || (line.trim() && !read.sell ? "other" : "");
+  // their own words for what it is ("Hot pot restaurant", "奶茶店"), so Odelia knows exactly what she's licensing; a city
+  // alone says where and not what
+  const own = useMemo(() => whatSaid(line), [line]);
+  const sellNow = f.sell || read.sell || (own ? "other" : "");
   // the place as typed, then as read: a slip of the finger is read as the place meant ("Toronot" is Toronto, "Flushng"
   // is Flushing), on the device, as they type (src/forms/world.ts, placeGuess). When the reading was a guess, the line
   // below asks once, with one tap to keep it, take the next likeliest place or type another; the guess holds unanswered.
@@ -244,8 +325,6 @@ export function Onboard({ lang, email, agreedAtSignup = false, note, line: given
   const [placeOk, setPlaceOk] = useState("");
   const [placeEdit, setPlaceEdit] = useState(false);
   const askPlace = !!guess && !guess.sure && placeOk !== placeNow && !placeEdit;
-  // their own words for what it is ("Hot pot restaurant", "奶茶店"), so Odelia knows exactly what she's licensing
-  const own = ownWords(line);
   const otherNow = f.other || (sellNow === "other" ? own : "");
   const whenNow = f.when >= 0 ? f.when : read.open ? 3 : 4;
   const [busy, setBusy] = useState(false);

@@ -6,8 +6,9 @@ import { addApproval } from "./core";
 import { Pill, Select } from "./ui";
 import { fmtDay, inDays } from "./time";
 import { EstimateDate, HingeLine } from "./OpeningEstimate";
-import { COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
+import { contactAsked, COVERAGE_SAY, coveredCities, daysSay, feesSay, missingFacts, openDoes, parseTargets, priceSay, replicate, seatsAsked, seatsTyped, setLocationFacts, sourceFacts, type LocationFacts, type ReplicaKind, type TargetPlan } from "./replicate";
 import { storeSeats } from "./plan/seatsStep";
+import { contactClean } from "./storeContact";
 import { DrawCopy } from "./Drawings";
 import "./replicate.css";
 
@@ -194,6 +195,8 @@ const cleanFacts = (f?: LocationFacts): LocationFacts => {
   if (f?.sqft?.trim()) out.sqft = f.sqft.trim().slice(0, 20);
   if (seatsTyped(f?.seats)) out.seats = String(seatsTyped(f?.seats));
   if (f?.opening && /^\d{4}-\d{2}-\d{2}$/.test(f.opening)) out.opening = f.opening;
+  // a phone or hours that can't be one (contactClean) is left out, as an empty box is: the store's page still takes it
+  for (const k of ["phone", "hours"] as const) { const v = f?.[k] ? contactClean(k, f[k]!) : null; if (v) out[k] = v; }
   return out;
 };
 
@@ -205,6 +208,7 @@ export function ReplicaFacts() {
   const [facts, setFacts] = useState<Record<string, LocationFacts>>({});
   if (!need.length) return null;
   const asks = new Set(need.filter(s => seatsAsked(ws, s)).map(s => s.id));
+  const contact = new Map(need.map(s => [s.id, contactAsked(ws, s)] as const)), more = [...contact.values()].some(x => x.length);
   const set = (id: string, k: keyof LocationFacts, v: string) => setFacts(f => ({ ...f, [id]: { ...f[id], [k]: v } }));
   const save = () => {
     const clean = Object.fromEntries(Object.entries(facts).map(([id, f]) => [id, cleanFacts(f)]).filter(([, f]) => Object.keys(f).length));
@@ -220,7 +224,7 @@ export function ReplicaFacts() {
   return (
     <section className="bulk rep">
       <header className="bulk-h"><h2>{zh ? `${need.length} 家新门店的信息` : `Details for ${need.length} new location${need.length === 1 ? "" : "s"}`}</h2></header>
-      <p className="bulk-sub">{zh ? (asks.size ? "只需填写下面的空格，其余已按原门店的资料预填。不确定座位数可留空。" : "每家店只需填写地址、面积和开业日期，其余已按原门店的资料预填。") : (asks.size ? "Only the empty boxes. Everything else is prefilled from the store it copies. Leave the guests blank if you don't know yet." : "Only each location's address, square footage and opening date. Everything else is prefilled from the store it copies.")}</p>
+      <p className="bulk-sub">{zh ? (asks.size || more ? `只需填写下面的空格，其余已按原门店的资料预填。${more ? "不确定的可留空。" : "不确定座位数可留空。"}` : "每家店只需填写地址、面积和开业日期，其余已按原门店的资料预填。") : (asks.size || more ? `Only the empty boxes. Everything else is prefilled from the store it copies. ${more ? "Leave any you don't know yet blank." : "Leave the guests blank if you don't know yet."}` : "Only each location's address, square footage and opening date. Everything else is prefilled from the store it copies.")}</p>
       <fieldset className="rep-form">
         <legend className="sr">{zh ? "门店信息" : "Location details"}</legend>
         {need.map(s => {
@@ -232,7 +236,13 @@ export function ReplicaFacts() {
               {miss.includes("sqft") ? <input aria-label={zh ? "面积（平方英尺）" : "Square feet"} placeholder={zh ? "面积（平方英尺）" : "Square feet"} inputMode="numeric" value={facts[s.id]?.sqft ?? ""} onChange={e => set(s.id, "sqft", e.target.value)} /> : <span className="rep-have">{s.replica?.sqft}</span>}
               {asks.has(s.id) ? <input aria-label={zh ? "室内座位数" : "Guests seated"} placeholder={zh ? "室内座位数" : "Guests seated"} inputMode="numeric" value={facts[s.id]?.seats ?? ""} onChange={e => set(s.id, "seats", digits(e.target.value))} />
                 : asks.size > 0 && <span className={"rep-have" + (s.seats ? "" : " rep-gap")}>{s.seats ? (zh ? `${s.seats} 座` : `${s.seats} seats`) : ""}</span>}
-              {miss.includes("opening") ? <input aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[s.id]?.opening ?? ""} onChange={e => set(s.id, "opening", e.target.value)} /> : <span className="rep-have">{s.plannedOpen}</span>}
+              {miss.includes("opening") ? <input className="rep-open" aria-label={zh ? "开业日期" : "Opening date"} type="date" value={facts[s.id]?.opening ?? ""} onChange={e => set(s.id, "opening", e.target.value)} /> : <span className="rep-have rep-open">{s.plannedOpen}</span>}
+              {!!contact.get(s.id)?.length && (
+                <div className="rep-contact">
+                  {contact.get(s.id)!.includes("phone") && <input aria-label={zh ? "门店电话" : "Store phone"} placeholder={zh ? "门店电话" : "Store phone"} inputMode="tel" autoComplete="off" value={facts[s.id]?.phone ?? ""} onChange={e => set(s.id, "phone", e.target.value)} />}
+                  {contact.get(s.id)!.includes("hours") && <input aria-label={zh ? "营业时间" : "Opening hours"} placeholder={zh ? "营业时间，如 周一至周五 8 至 18 点" : "Hours, like Mon to Fri 8 to 6"} autoComplete="off" value={facts[s.id]?.hours ?? ""} onChange={e => set(s.id, "hours", e.target.value)} />}
+                </div>
+              )}
             </div>
           );
         })}

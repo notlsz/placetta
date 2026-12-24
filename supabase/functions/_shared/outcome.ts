@@ -15,6 +15,7 @@
 // Authentication required (SCA): the owner gets Stripe's hosted pay link. A refused card: the existing dunning
 // (billing_payment_apply and the owner's notice), and Stripe's own retries; invoice.paid settles it (stripe_apply.ts).
 // Placetta never sees a card number: the card is saved and charged by Stripe.
+import { CARD_NAME } from "./stripe_catalog.ts";
 
 // deno-lint-ignore no-explicit-any
 export type Obj = Record<string, any>;
@@ -93,7 +94,7 @@ export async function collect(d: Deps, c: Claimed): Promise<string> {
     let inv: Obj;
     if (c.stripe_ref?.startsWith("in_")) inv = await s.get(`invoices/${encodeURIComponent(c.stripe_ref)}`);
     else {
-      inv = await s.post("invoices", { customer: c.customer, collection_method: "charge_automatically", auto_advance: "false", pending_invoice_items_behavior: "exclude",
+      inv = await s.post("invoices", { customer: c.customer, collection_method: "charge_automatically", auto_advance: "false", pending_invoice_items_behavior: "exclude", statement_descriptor: CARD_NAME,
         default_payment_method: c.payment_method, description: `${c.outcome === "rejected" ? "License, rejected not through Placetta's fault" : "License, approved"}: ${name(c)}`.slice(0, 200), ...meta }, `outcome-inv-${c.id}`);
       await must(d.rpc("license_outcome_invoice", { p_id: c.id, p_invoice: String(inv.id) }));
     }

@@ -65,6 +65,8 @@ export function makeStripe(o: { gateway: string; deliver?: (raw: string, sig: st
       if (b.customer && b.customer_email) return no(400, "You may only specify one of these parameters: customer, customer_email.");
       if (embedded ? !b.return_url || b.success_url || b.cancel_url || b.custom_text || b.locale : !b.success_url || b.return_url) return no(400, embedded ? "elements checkouts take return_url and nothing the hosted page draws" : "Missing required param: success_url.");
       if (Object.values(b.metadata ?? {}).some((v) => String(v).length > 500)) return no(400, "Metadata values can have up to 500 characters");
+      // the page's own name and colour came with one version of the API; an older one refuses them
+      if (b.branding_settings && (headers.get("stripe-version") ?? "") < "2025-09-30") return no(400, "Received unknown parameter: branding_settings");
       if (String(b.custom_text?.submit?.message ?? "").length > 1200) return no(400, "custom_text is too long");
       const s = { id: id("cs_test_"), object: "checkout.session", ...b, metadata: b.metadata ?? {}, status: "open", payment_status: "unpaid", customer: b.customer ?? null, subscription: null } as any;
       sessions.set(s.id, s);
@@ -74,6 +76,7 @@ export function makeStripe(o: { gateway: string; deliver?: (raw: string, sig: st
     if (method === "GET" && (m = /^checkout\/sessions\/(.+)$/.exec(path))) return sessions.has(m[1]) ? json(200, shown(sessions.get(m[1]))) : no(404, "No such checkout.session");
     if ((m = /^subscriptions\/(.+)$/.exec(path))) { const s = subs.get(m[1]); if (!s) return no(404, "No such subscription"); if (method === "POST" && b.metadata) Object.assign(s.metadata, b.metadata); return json(200, s); }
     if (method === "POST" && (m = /^subscription_items\/(.+)$/.exec(path))) { const it = [...subs.values()].flatMap((s) => s.items.data).find((x: any) => x.id === m![1]); if (!it) return no(404, "No such subscription item"); it.quantity = Number(b.quantity); return json(200, it); }
+    if (method === "POST" && (m = /^customers\/(.+)$/.exec(path))) return json(200, { id: m[1], email: b.email ?? null });
     if (method === "GET" && /^(customers|payment_methods)/.test(path)) return json(200, { id: "cus_x", data: [], invoice_settings: {} });
     return no(404, `Unrecognized request URL (${method}: /v1/${path})`);
   }

@@ -89,10 +89,11 @@
     return l ? k[2] + "，" + (us ? "" : c[6]) + c[2] : cap(k[1]) + " in " + c[1] + (us ? (st && !c[1].endsWith(st) ? ", " + st : "") : ", " + c[5]);
   }
   const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[.,，。、]/g, " ").replace(/\s+/g, " ").trim();
-  /** The business and city a link's words name (/start?for=milk tea shop in los angeles), the longest name first. */
+  /** The business and city a link's words name (/start?for=milk tea shop in los angeles), the longest name first. The app
+   *  calls some of them by one word ("Coffee", 奶茶), and says that word when their plan was drawn there. */
   function named(text) {
     const f = " " + fold(text) + " ", best = rows => { let b = "", n = 0; for (const [id, words] of rows) for (const w of words) { const x = fold(w); if (x.length > n && (/[^\x00-\x7f]/.test(x) ? f.includes(x) : f.includes(" " + x + " "))) { b = id; n = x.length; } } return b; };
-    return { city: best(idx.cities.map(c => [c[0], [c[1], c[2], ...c[3]]])), kind: best(idx.kinds.map(k => [k[0], [k[1], k[2]]])) };
+    return { city: best(idx.cities.map(c => [c[0], [c[1], c[2], ...c[3]]])), kind: best(idx.kinds.map(k => [k[0], [k[1], k[2], k[6], k[7]]])) };
   }
   function choices() {
     roots.forEach((r, i) => {
@@ -118,7 +119,7 @@
       ks.parentElement.classList.toggle("none", !S.kind); cs.parentElement.classList.toggle("none", !S.city);
       text($("[data-h]"), c && k ? put(W.h, { k: name, c: c[1 + l] }) : first[i].h);
       text($("[data-lead]"), kd ? put(got.partial ? W.part : W.lead, { n: kd.f.length, a: kd.k }) : first[i].lead);
-      text($("[data-title]"), c && k ? put(W.title, { k: l ? name : cap(name), c: c[1 + l] }) : S.typed && !c && !k ? S.typed : first[i].title);
+      text($("[data-title]"), c && k ? put(W.title, { k: l ? name : cap(name), c: c[1 + l] }) : S.typed && !(c && k) ? S.typed : first[i].title);
       list($("[data-list]"), $("[data-rows]"), kd, got, l, W);
       // the money: what's due, the terms the box agrees to, and the same amount on both buttons
       const due = "$" + num(C.unit * S.stores), go = $("[data-go]"), pay = put(go.dataset.t, { p: due });
@@ -293,7 +294,7 @@
   fetch("/guides/plan/index.json").then(r => (r.ok ? r.json() : null)).then(j => {
     if (!j || !j.cities || !j.kinds) return;
     idx = j; choices();
-    if (S.typed && !S.kind && !S.city) Object.assign(S, named(S.typed));   // words with no slugs: the app's free plan, a link's "for"
+    if (S.typed && !S.kind && !S.city) { Object.assign(S, named(S.typed)); if (!S.kind && was && was.sell && was.typed === S.typed) S.kind = named(was.sell).kind; }   // words with no slugs: the app's free plan, a link's "for"
     if (S.city && !cityOf()) S.city = ""; if (S.kind && !kindOf()) S.kind = "";
     if (S.city) plan(S.city).then(draw);
     draw();
