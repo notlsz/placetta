@@ -13,21 +13,23 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Browser, Locator, Page } from "playwright-core";
-import { heldBy, APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
-import { composedFields, composedValue, dateOf, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
+import { heldBy, APPLICANT_SIGNIN_MSG, confirmPattern, declarationLines, DECLARATION_MSG, einFillOk, passportDetail, fieldFor, humanCheck, inertScriptLink, secretControl, isFinal, mustStop, noChoice, onPage, OPT_OUT_LOG, optOutQuestion, paymentControl, onPortal, optionFor, reviewMismatch, staffMay, stopBesidesCard, stopLinesFilled, type From, type PageState } from "./guards.ts";
+import { typedCheck } from "./checks.ts";
+import { dateOrder, dateIn, composedFields, composedValue, dateOf, deriveValue, derivedOption, partsCover, type Derived, type Part } from "./derive.ts";
 import { type Model, TOOLS } from "./model.ts";
 import { actionKey, answerTier, guardRefused, pageTier, summarize, tierOf, type Why } from "./cascade.ts";
 import type { CallCost } from "./llm.ts";
 import { assertOnly, capture, expiresAt, restore, SIGN_IN_FAILED } from "./session.ts";
 import { CAPTCHA_ASK_REF, CAPTCHA_PARKED_MSG, CAPTCHA_ROUTE_MSG, captchaQuestion, CHANNEL_DAYS, isChoice, midRunAction } from "../../../supabase/functions/file/captcha.ts";
-import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick, puzzleBox } from "./page.ts";
-import { chooseDrawn, clearCover, during, focusAt, pickDay, pickOption, quiet, whereOn, wontPress } from "./hands.ts";
+import { captchaAnswered, headingOf, locate, pageState, staffGuard, tick, puzzleBox, wordsOn } from "./page.ts";
+import { acting, chooseDrawn, chooseShown, clearCover, during, focusAt, pickDay, pickOption, pressNew, quiet, seenNow, settled, whereOn, wontPress } from "./hands.ts";
 import type { Signer } from "./signed.ts";
 import { spotOf, type Spot } from "./spot.ts";
 import { around, canvasShare, needsEyes, onCanvas, picture, type Picture, showsPrivate, spotRefusal } from "./sight.ts";
 import { finalOn, type FormSteps, guideLines, navOn, pageOutline, payOn, type Playbook } from "./playbooks.ts";
 import { analogLines, type Analog, type Want } from "./nearest.ts";
 import { caseOf, knownLines, leaks } from "./cases.ts";
+import { answeredBy, asks, forEveryone, goOf, lay, leftOn, type Lexicon, movedOn, remold, type Sheet, sheetFor, sheetsOf, sight, whichLine } from "./mold.ts";
 import { backoffMinutes, heal, type KeyLock, portalDown, receiptCheck, receiptLine, keptAfterTyping } from "./heal.ts";
 import type { HumanCheck, Store, Taught } from "./store.ts";
 import { harden, linkAllowed, safeConfirm, wipe, withTimeout, type Blocked } from "./sandbox.ts";
@@ -42,7 +44,7 @@ import type { Act, Bi, Filing, Login, Result, Skill, TraceStep } from "./types.t
 import { reviewSkill } from "./skillcheck.ts";
 import { cardLineOk, type CardDetails, type CardOutcome, type CardPart, CARD_PARTS, guardStore, optionCandidates, pageAmount, partValue, redactDeep, redactText, scrubPage, secretsOf } from "./card.ts";
 import { ACCOUNT_MSG, accountNote, accountPage, codeControl, codeToPhone, emailControl, newPassword, phoneCodeMsg, profileValue, termsControl } from "./account.ts";
-import { makesAccount, type Stop } from "./guards.ts";
+import { codeSent, type Control, makesAccount, type Stop } from "./guards.ts";
 import type { AccountSetup } from "./store.ts";
 import type { AccountKind } from "../../../supabase/functions/file/accounts.ts";
 import { IDENTITY_HOSTS } from "../../../supabase/functions/file/accounts.ts";
@@ -124,8 +126,14 @@ export type Config = {
   playbookOf?(host: string, official: string): { playbook: Playbook; form: FormSteps } | null;
   /** With no playbook for the portal: the closest form of the same kind elsewhere, as an outline only (nearest.ts). */
   analogOf?(want: Want): Analog | null | Promise<Analog | null>;
+  /** On a page no filing has been through: the boxes asked in an approved line's own words, or in words confirmed filings
+   *  elsewhere proved mean one, are filled by code first, and the model gets what's left (mold.ts sight). The words come
+   *  from here; without it, a new page is the model's whole. */
+  lexiconOf?(): Lexicon | Promise<Lexicon>;
   allowUnverified?: boolean;                          // FILER_ALLOW_UNVERIFIED=1: staff are watching a playbook's first run
   startUrl?(host: string): string;
+  /** How long a check that can pass by itself is given before a person is called (run.ts passedItself; default 6 s). */
+  selfPassMs?: number;
   dryRun: boolean; twoKey: number; maxSteps: number; maxMs: number; holdMs: number; pollMs: number;
   beforeSubmitClick?(f: Filing): Promise<void>;        // tests: kill the run right after submit_clicked_at
   /** The countdown before the final Submit, in which Stop or Take control keeps it from going in (default none;
@@ -216,6 +224,7 @@ export function controlPending(f: { agent_log?: { kind: string; ref?: string }[]
   return asked >= 0 && !l.slice(asked + 1).some((e) => e.kind === "resume" || e.kind === "control_refused" || (e.kind === "need_person" && e.ref === "control"));
 }
 const WANTED = "The owner took control.";
+const THEIRS = "The owner set this by hand while they had the browser. Leave it as it is and go on.";
 const CONTROL_MSG = { en: "You have control of Odelia's browser. Do what you need on the agency's page, then tap Hand back: she carries on from the page as you leave it.",
   zh: "您已接管 Odelia 的浏览器。在机构页面上完成您要做的事，然后点“交还”：她会从您停下的页面继续。" };
 
@@ -277,6 +286,10 @@ function guideOf(ctx: Pick<Ctx, "pb" | "analog" | "known">): string[] | undefine
   const lines = [...base, ...(ctx.known?.length ? [...(base.length ? [""] : []), ...ctx.known] : [])];
   return lines.length ? lines : undefined;
 }
+/** What a page says while it's still drawing itself. */
+const LOADING = /\b(loading|please wait|one moment|processing|cargando|chargement|wird geladen|carregando|caricamento|laden)\b|加载中|載入中|请稍候|読み込み中|로딩|загрузка|جاري التحميل|đang tải/i;
+/** Words on a page that make its Next an agreement: she doesn't press it from a page she has only just met. */
+const AGREES = /\b(by (clicking|pressing|continuing|proceeding|selecting)|i (hereby )?(agree|certify|declare|accept|acknowledge)|under penalty of perjury)\b|点击(继续|下一步)即表示/i;
 const urlKey = (u: string) => { try { const x = new URL(u); return x.origin + x.pathname; } catch { return u; } };
 /** An address on a person's identity service (ID.me, Login.gov, IRS Secure Access). */
 const identityUrl = (u: string) => { try { return IDENTITY_HOSTS.test(new URL(u).hostname); } catch { return false; } };
@@ -298,6 +311,7 @@ type Ctx = {
   dir: string;                                         // this run's own folder, deleted when it ends
   pb: { playbook: Playbook; form: FormSteps } | null; seen?: string; pages?: number;
   drift?: string[];                                    // recorded selectors found again by their words this run
+  pressedOn?: PageState | null;                        // the page as it was before the last press, until the next look at it
   taught?: Taught | null;                              // the portal's taught playbook this run follows
   analog?: Analog | null;                              // no steps for this portal: another portal's same kind of form, as an outline
   known?: string[];                                    // where earlier runs of this form here stopped (cases.ts knownLines)
@@ -319,6 +333,7 @@ type Ctx = {
   /** While the worker makes the business's account (makeAccount): its row, email, when it started, whether the
    *  registration was sent and the account verified, and whether it's made. */
   account?: { setup: string; email: string; since: string; registered: boolean; verified: boolean; done: boolean };
+  selfWaited?: string; lettersTyped?: string;          // a check that may pass by itself was given its time here; the letters a person typed, as last seen
   /** her page live, to watch while she works (live.ts), and where on it she is; the owner's ask for the browser, seen by
    *  the run's own watcher between and during steps; what they changed by hand while they had it */
   watchUrl?: string; at?: { x: number; y: number } | null; wanted?: boolean; theirs?: Set<string>;
@@ -336,6 +351,9 @@ type Ctx = {
   /** What this run typed for an approved date or phone number in the form's own way (27.03.1990 for 1990-03-27), by
    *  field: the review check finds it on the page as typed. In memory only, never in a trace or a log. */
   typed?: Record<string, string[]>;
+  /** The answers given on the page being worked on, by box (a set of choices is one): what `kept` reads back before she
+   *  goes on. In memory only; emptied when the page is another one. */
+  given?: { page: string; by: Map<string, { act: Act; value?: string; label: string; shows?: string }> };
 };
 /** A value allowed as a part or rendering of an approved date or phone number (derive.ts), or null. */
 const derivedOf = (from: From): Derived | null => ("part" in from && "field" in from ? from : null);
@@ -538,16 +556,18 @@ export class Worker {
         ? { key, name: taught.body.name, enabled: true, uses: taught.runs, fails_in_a_row: 0, last_seconds: null, best_seconds: null, body: { version: taught.body.version, steps: taught.body.trace, ...(taught.body.playbook.confirm ? { confirm: { pattern: taught.body.playbook.confirm } } : {}) } }
         : await store.skill(key);
       let res: Result | null = null;
-      if (skill?.enabled && !resumed) {
+      if (taught && skill && !resumed) {
         const r = await this.replay(ctx, skill);
         if ("end" in r) res = r.end;
-        else if (!r.ok && /^The owner took control/.test(r.error)) { /* not the steps' fault: drive hands it over */ }
-        else if (!r.ok) {
-          ctx.replayFailed = true;
-          if (!taught) {
-            const { disabled } = await store.skillFailed(key);
-            if (disabled) await store.teamTask(ctx.f, "skill_broken", `Replay of ${key} failed 3 times in a row; it's switched off. Check the portal.`);
-          }
+        else if (!r.ok && r.error !== WANTED) ctx.replayFailed = true;   // the owner asking for the browser isn't the steps' fault: drive hands it over
+      }
+      const mold = !taught && skill?.enabled ? skill : null;
+      if (!res && (mold || (this.c.lexiconOf && !taught))) {
+        res = await this.cast(ctx, mold, resumed ? "The person finished their step on this page; carry on from here." : undefined);
+        // a filing that ended badly on learned steps counts against them; three in a row and they're switched off
+        if (mold && res.kind === "handoff" && ["limit", "left_portal", "review_differs"].includes(res.reason)) {
+          const { disabled } = await store.skillFailed(key);
+          if (disabled) await store.teamTask(ctx.f, "skill_broken", `Filings from the learned steps of ${key} failed 3 times in a row; they're switched off. Check the portal.`);
         }
       }
       res ??= await this.drive(ctx, resumed ? "The person finished their step on this page; carry on from here." : skill?.enabled ? "The recorded steps stopped matching this page; carry on from here." : undefined);
@@ -745,11 +765,59 @@ export class Worker {
 
   /** What a kept value leaves behind: the recorded step, what was typed for the review page, and the line in the log. */
   private async filled(ctx: Ctx, selector: string, action: "fill" | "select", from: From, value: string, loc: Locator, optOut = false): Promise<Exec> {
-    const st = await pageState(ctx.page).catch(() => null);
-    ctx.trace.push({ action, selector, ...fromTrace(from), url: urlKey(st?.url ?? ctx.page.url()), heading: st ? headingOf(st) : "", at: Date.now() });
+    const st = await pageState(ctx.page).catch(() => null), c = st?.controls.find((x) => x.selector === selector);
+    ctx.trace.push({ action, selector, ...this.lineTrace(ctx, c, value, from), url: urlKey(st?.url ?? ctx.page.url()), heading: st ? headingOf(st) : "", at: Date.now(), ...(c ? { q: asks(c) } : {}) });
+    if (st && !optOut) this.gave(ctx, st, { action, selector }, c, from.label, value, c?.value);
     keepTyped(ctx, from, value);
     ctx.f = await this.c.store.step(ctx.f, optOut ? log(OPT_OUT_LOG.en, OPT_OUT_LOG.zh, "fill", "opt_out") : { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value), ...(await this.spot(ctx, loc)) });
     return { ok: true };
+  }
+
+  /** An answer given on this page, remembered until something is pressed (kept). `shows`: what its box said right after;
+   *  one that says nothing then (a box that turns each pick into a tag beside it) has nothing to lose. */
+  private gave(ctx: Ctx, st: PageState, act: Act & { selector: string }, c: Control | undefined, label: string, value?: string, shows?: string) {
+    const page = `${urlKey(st.url)}|${headingOf(st)}`;
+    if (ctx.account || (act.action !== "check" && !shows?.trim())) return;
+    if (ctx.given?.page !== page) ctx.given = { page, by: new Map() };
+    ctx.given.by.set(c?.type === "radio" ? `radio ${c.name || c.group || act.selector}` : act.selector, { act, value, label, shows });
+  }
+
+  /** Before she goes on: every answer she gave on this page is still in it. A page that redraws itself after an answer
+   *  (ASP.NET on many state portals, PrimeFaces, Livewire) drops what was typed while it was away, and says nothing until
+   *  the review page, or never. A dropped answer is given again, twice at most; what still won't stay is said. (The gym's
+   *  portals, 2026-12-23: one filing in twelve on a slow machine.) */
+  private async kept(ctx: Ctx, st: PageState): Promise<string | null> {
+    const page = `${urlKey(st.url)}|${headingOf(st)}`;
+    if (ctx.given?.page !== page || !ctx.given.by.size) return null;
+    for (let round = 0; ; round++) {
+      await quiet(ctx.page);
+      const now = await pageState(ctx.page).catch(() => null);
+      if (!now || `${urlKey(now.url)}|${headingOf(now)}` !== page) return null;
+      const lost: { act: Act; value?: string; label: string }[] = [], same = (a?: string, b?: string) => (a ?? "").replace(/\s+/g, " ").trim().toLowerCase() === (b ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+      for (const g of ctx.given.by.values()) {
+        const c = now.controls.find((x) => x.selector === (g.act as { selector: string }).selector);
+        if (!c || c.off || ctx.theirs?.has(`${page}|${c.selector}`)) continue;
+        if (g.act.action === "check" ? c.checked !== undefined && c.checked !== g.act.on
+          : !c.drawn && c.tag === "select" ? c.shown !== "(filled)" && !same(c.shown, g.value)
+          : c.drawn ? !same(c.value, g.shows) : !c.value) lost.push(g);
+      }
+      if (!lost.length) return null;
+      if (round >= 2) return `the page didn't keep: ${lost.slice(0, 5).map((g) => g.label).join("; ")}. Look at those boxes again; if they stay empty call need_person.`;
+      for (const g of lost) {
+        const n = ctx.trace.length, r = await this.exec(ctx, g.act, g.value);
+        ctx.trace.length = Math.min(n, ctx.trace.length);   // the same answer, not another step
+        if ("end" in r || !r.ok) break;
+        await quiet(ctx.page);
+      }
+    }
+  }
+
+  /** What a recorded step says about whose line it was (mold.ts whichLine): with two approved lines saying the same, the
+   *  one the box asks about, or none, so the next business is asked. */
+  private lineTrace(ctx: Ctx, c: Control | undefined, value: string, from: From) {
+    const t = fromTrace(from) as { field?: string; part?: Part }, at = ctx.page.url();
+    const w = whichLine(c, value, t.field, ctx.f.payload, (f) => !!t.part && !!c && [deriveValue, derivedOption].some((how) => how(f.value, t.part!, c, [c], at, dateOrder(f, at)) === value));
+    return w === "unsure" ? { ...t, field: undefined, ask: true } : w ? { ...t, ...w } : t;
   }
 
   private async exec(ctx: Ctx, a: Act, valueOverride?: string): Promise<Exec> {
@@ -757,18 +825,21 @@ export class Worker {
     if (ctx.f.status === "canceled") return { end: { ...STOPPED, trace: ctx.trace } };
     // the owner is asking for the browser: nothing more is typed or pressed (drive and replay hand it over next)
     if (ctx.wanted) return { ok: false, error: WANTED };
+    // the page has its server's reply to the last answer first: what is typed while it's away is lost
+    await settled(page); acting(page);
     const st = await pageState(page);
     await this.proof(ctx, st);
     // a payment page Placetta's card may pay (payStop): only what else on it is the person's stops the run
     const stop = await this.payStop(ctx, st, this.stopOf(ctx, st));
-    if (stop && !(await this.waived(ctx, stop, st))) return { end: await this.handBack(ctx, stop.reason, { en: stop.en, zh: stop.zh }) };
+    if (stop && !(a.action !== "click" && this.fillsFirst(ctx, st, stop)) && !(await this.waived(ctx, stop, st))) return { end: await this.handBack(ctx, stop.reason, { en: stop.en, zh: stop.zh }) };
     const loc = locate(page, a.selector).first();
     if (!(await loc.count())) return { ok: false, error: `No element for ${a.selector}` };
-    if (a.action !== "click" && ctx.theirs?.has(`${urlKey(st.url)}|${headingOf(st)}|${a.selector}`)) return { ok: false, error: "The owner set this by hand while they had the browser. Leave it as it is and go on." };
+    if (a.action !== "click" && ctx.theirs?.has(`${urlKey(st.url)}|${headingOf(st)}|${a.selector}`)) return { ok: false, error: THEIRS };
     if (ctx.watchUrl) ctx.at = await whereOn(page, loc);
     const p = ctx.f.payload;
-    const rec = (x: Act) => ctx.trace.push({ ...x, url: urlKey(st.url), heading: headingOf(st), at: Date.now() });
-    const control = st.controls.find((c) => c.selector === a.selector);
+    const control = st.controls.find((c) => c.selector === a.selector), q = control ? asks(control) : "";
+    const rec = (x: Act) => ctx.trace.push({ ...x, url: urlKey(st.url), heading: headingOf(st), at: Date.now(), ...(q ? { q } : {}), ...(x.action === "click" ? { left: leftOn(st) } : {}) });
+    if (control && a.action !== "click" && typedCheck(control) && !codeSent(st)) return { ok: false, error: "That box is the agency's check for people: a person answers it, never you. Fill the rest, then press the button that goes on." };
     if (a.action === "fill") {
       if (a.card) {
         // the fee: only on a page that asks for it, with the server's yes for this filing (payReady)
@@ -800,7 +871,8 @@ export class Worker {
       }
       // the browser's own date box holds yyyy-mm-dd only, and throws on anything else, which ended the run as if the site had
       // failed (the gym, 2026-12-23): the approved day is written the way that box takes it
-      const picker = control?.type === "date" && !control.drawn ? dateOf(value) : null;
+      const lineOf = (v: string) => p.fields?.find((x) => x.value.trim() === v.trim()), dayOf = (v: string) => { const f = lineOf(v); return f ? dateIn(f, st.url) : dateOf(v); };
+      const picker = control?.type === "date" && !control.drawn ? dayOf(value) : null;
       if (picker && !ctx.account && fieldFor(value, p, { ...control!, type: "text" }, st.controls, st.url)) value = `${picker.y}-${String(picker.m).padStart(2, "0")}-${String(picker.d).padStart(2, "0")}`;
       const from = ctx.account ? profileValue(value, p) : fieldFor(value, p, control, st.controls, st.url);
       // already set to this value: nothing typed, nothing logged, and the model is told so (drive)
@@ -823,11 +895,22 @@ export class Worker {
         return await this.filled(ctx, a.selector, "fill", from, value, loc);
       }
       // a date box only its calendar fills: the approved day is walked to and pressed, then read back
-      const day = dateOf(p.fields?.find((x) => x.label.en === fromTrace(from).field)?.value ?? value) ?? dateOf(value);
+      const day = dayOf(p.fields?.find((x) => x.label.en === fromTrace(from).field)?.value ?? value) ?? dayOf(value);
       if (day && await loc.evaluate((el) => (el as HTMLInputElement).readOnly === true && !(el as HTMLInputElement).disabled).catch(() => false)) {
         if (!(await pickDay(loc, day).catch(() => false))) return { ok: false, error: "That date is chosen on the page's own calendar, and the approved day couldn't be reached on it. Call need_person." };
         return await this.filled(ctx, a.selector, "fill", from, value, loc);
       }
+      // a box that takes no typing because it opens a list of its own (Element UI, Ant Design): chosen, not typed
+      if (!day && await loc.evaluate((el) => (el as HTMLInputElement).readOnly === true && !(el as HTMLInputElement).disabled).catch(() => false)) {
+        const r = await chooseShown(loc, value);
+        if (!r.ok) return r;
+        return await this.filled(ctx, a.selector, "fill", from, value, loc);
+      }
+      // a box that suggests choices as it is typed in: what was on the page before tells its lines from the rest. A combobox
+      // that opens a dialog is a date box with a calendar beside it (Austria's trade register): it takes typing and
+      // suggests nothing.
+      const suggests = await loc.evaluate((el) => (el.getAttribute("role") === "combobox" && !/^(dialog|grid)$/.test(el.getAttribute("aria-haspopup") ?? "")) || ["list", "both"].includes(el.getAttribute("aria-autocomplete") ?? "")).catch(() => false);
+      const doc = (await (await loc.elementHandle({ timeout: 2000 }).catch(() => null))?.ownerFrame()) ?? ctx.page, was = suggests ? await seenNow(doc) : null;
       try { await loc.fill(value, { timeout: 10_000 }); }
       catch (e) {
         const why = await loc.isEditable({ timeout: 2000 }).then((ed) => (ed ? "it didn't respond" : "it's disabled or read-only right now"), () => "it isn't visible right now");
@@ -837,10 +920,9 @@ export class Worker {
       }
       // A type-ahead box (USWDS combo box, FinCEN's tax ID type and country): typing alone chooses nothing, so pick the
       // list's option whose text is exactly the approved value; none exact goes back to the model as this step's error.
-      // A combobox that opens a dialog is a date box with a calendar beside it (Austria's trade register): it takes typing
-      // and suggests nothing.
-      if (await loc.evaluate((el) => (el.getAttribute("role") === "combobox" && !/^(dialog|grid)$/.test(el.getAttribute("aria-haspopup") ?? "")) || ["list", "both"].includes(el.getAttribute("aria-autocomplete") ?? "")).catch(() => false)) {
-        const picked = await pickOption((await (await loc.elementHandle())?.ownerFrame()) ?? ctx.page, value);
+      if (suggests) {
+        const picked = await pickOption(doc, value, 1500) || (was && (await pressNew(doc, was, value)) === "pressed") || await pickOption(doc, value);
+        void was?.dispose().catch(() => undefined);
         if (!picked) return { ok: false, error: `That box suggests choices, and none of them is exactly "${value}". Call need_person with the choices it shows.` };
       } else {
         // read the box back: a value the page cleared or cut short is this step's error now, not a mismatch found on the
@@ -858,7 +940,11 @@ export class Worker {
           ? "That box didn't keep what was typed: it's empty now. The page may want another answer chosen first, or a different format; look at its hint, and if it stays empty call need_person."
           : `That box kept only the first ${kept.kept} characters of the approved value: it takes no more. Don't shorten or reword the value; call need_person and say the box is too short for it.` };
       }
-      rec({ action: "fill", selector: a.selector, ...fromTrace(from) });
+      // out of the box, as a person's next click is: a page that checks or looks something up when a box is left does it
+      // now, and not while the next one is being typed in
+      if (!suggests) await loc.blur({ timeout: 1500 }).catch(() => undefined);
+      rec({ action: "fill", selector: a.selector, ...this.lineTrace(ctx, control, value, from) });
+      this.gave(ctx, st, { action: "fill", selector: a.selector }, control, from.label, value, suggests ? await loc.inputValue({ timeout: 1000 }).catch(() => "") : value);
       keepTyped(ctx, from, value);
       ctx.f = await this.c.store.step(ctx.f, { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, value), ...(await this.spot(ctx, loc)) });
       return { ok: true };
@@ -874,13 +960,20 @@ export class Worker {
         if (!r.ok) return r;
         return await this.filled(ctx, a.selector, "select", from, opt.trim(), loc, !!a.optOut);
       }
+      // the model saw a list where the page has a box that opens one
+      if (await loc.evaluate((el) => el.tagName !== "SELECT").catch(() => false)) {
+        const r = await chooseShown(loc, opt.trim());
+        if (!r.ok) return r;
+        return await this.filled(ctx, a.selector, "select", from, opt.trim(), loc, !!a.optOut);
+      }
       const options = await loc.locator("option").allTextContents();
       const match = options.find((o) => o.trim().toLowerCase() === opt.trim().toLowerCase());
       if (!match) return { ok: false, error: "No such option." };
       const now = await loc.evaluate((el) => (el as HTMLSelectElement).selectedOptions?.[0]?.textContent ?? "").catch(() => "");
       if (now.trim().toLowerCase() === match.trim().toLowerCase()) return { ok: true, same: from.label };
       await loc.selectOption({ label: match.trim() });
-      rec({ action: "select", selector: a.selector, ...fromTrace(from) });
+      rec({ action: "select", selector: a.selector, ...this.lineTrace(ctx, control, opt, from) });
+      if (!a.optOut) this.gave(ctx, st, { action: "select", selector: a.selector }, control, from.label, match.trim(), match);
       keepTyped(ctx, from, match.trim());
       ctx.f = await this.c.store.step(ctx.f, a.optOut ? log(OPT_OUT_LOG.en, OPT_OUT_LOG.zh, "fill", "opt_out") : { ...log(`Filled ${from.label}`, `已填写 ${from.label}`, "fill"), value: shown(from.label, match.trim()), ...(await this.spot(ctx, loc)) });
       return { ok: true };
@@ -908,7 +1001,10 @@ export class Worker {
       if (control && typeof control.checked === "boolean" && control.checked === a.on) return { ok: true, same: control.label || control.name || a.selector };
       if (await loc.isVisible().catch(() => false)) { const over = await clearCover(loc); if (over && /cookies/.test(over)) return { ok: false, error: over }; }
       await tick(loc, a.on);
-      rec(a);
+      // which approved line this choice answers, so the next business's own answer is chosen and never this one's
+      const field = control ? answeredBy(control, a.on, p) : null;
+      rec({ action: "check", selector: a.selector, on: a.on, ...(field ? { field } : {}) });
+      if (control) this.gave(ctx, st, { action: "check", selector: a.selector, on: a.on }, control, field ?? control.group ?? control.label);
       return { ok: true };
     }
     if (a.action === "upload") {
@@ -929,13 +1025,19 @@ export class Worker {
     }
     // click. The words on what's clicked decide whether it sends the application, whatever kind of selector picked it:
     // a "Submit" link or an element chosen by its id gets the same final-submit guard as a "Submit" button.
-    const text = a.selector.startsWith("button:") && !a.selector.includes("@@") ? a.selector.slice(7) : a.selector.startsWith("link:") && !a.selector.includes("@@") ? a.selector.slice(5)
-      : await loc.evaluate((el) => (el.textContent || (el as HTMLInputElement).value || el.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim()).catch(() => "");
+    // Every word on it counts, read with the names of its icons and without them (page.ts spoken): "Filesend" is a File
+    // button with a paper plane, and words kept from screen readers are on the button all the same.
+    const on = await wordsOn(loc), named = a.selector.startsWith("button:") && !a.selector.includes("@@") ? a.selector.slice(7) : a.selector.startsWith("link:") && !a.selector.includes("@@") ? a.selector.slice(5) : "";
+    const text = named || on.read, words = [...new Set([text, on.read, on.all])].filter(Boolean);
     // a button the guide shows only opening the next form ("Schedule Inspection" on AB+C's list) isn't a send; the
     // guide's own send button always is
     // The nav exception is decided from the browser's own page (pageState), never from what the model says the page is.
     // Never after a submit was pressed (a second send is the fee or its confirmation: the person's), and only if the
     // page read again just before the click is still the same page with the same answer: fail closed.
+    // the answers given on this page are still in it, or are given again
+    const dropped = await this.kept(ctx, st);
+    if (dropped) return { ok: false, error: `Not pressed yet: ${dropped}` };
+    ctx.given = undefined;   // the press takes them in: a box it empties (Add another) isn't one that lost its answer
     // greyed out: a moment for the page to check what was typed, then said plainly instead of pressed for nothing
     if (await loc.isDisabled({ timeout: 1000 }).catch(() => false)) {
       for (let i = 0; i < 12 && await loc.isDisabled({ timeout: 1000 }).catch(() => false); i++) await sleep(250);
@@ -951,7 +1053,7 @@ export class Worker {
       const again = await pageState(page).catch(() => null);
       nav = !!again && urlKey(again.url) === urlKey(st.url) && navOn(ctx.pb?.playbook, again, text);
     }
-    const final = !!text && !nav && (isFinal(text) || finalOn(ctx.pb?.playbook, st, text));
+    const final = !nav && words.some((w) => isFinal(w) || finalOn(ctx.pb?.playbook, st, w));
     // Making the business's account: the only thing sent is the account itself, from the account's own pages. Its
     // send isn't the filing's: no review page, no two-key, and submit_clicked_at stays the filing's.
     if (ctx.account) {
@@ -995,6 +1097,7 @@ export class Worker {
     if (next) await page.goto(next, { waitUntil: "domcontentloaded", timeout: 30_000, referer: st.url }).catch(() => undefined);
     await page.waitForLoadState("domcontentloaded").catch(() => undefined);
     rec({ action: "click", selector: a.selector, ...(final ? { submit: true } : {}) });
+    ctx.pressedOn = st;
     // after the saved password went in: past the sign-in page (signed in), or still on it with words of a refusal (a
     // sign-in failure: the saved session is dropped at the end of the run)
     if (ctx.sess?.typed && !ctx.sess.signedIn && !ctx.sess.failed) {
@@ -1146,11 +1249,15 @@ export class Worker {
    *  last tab) names review "entered": a value this run typed itself, through the guard that types only approved
    *  values, counts as confirmed; any other approved value must still be on the page. */
   private unconfirmed(ctx: Ctx, st: PageState): string[] {
-    const missing = reviewMismatch(st.text, ctx.f.payload, ctx.typed);
+    // the agency's own words for each choice made this run, so its Yes or No is read beside the question that asked it
+    const asked: Record<string, string[]> = {};
+    for (const t of ctx.trace) if ((t.action === "check" || t.action === "select") && t.field && t.q) (asked[t.field] ??= []).push(t.q);
+    const missing = reviewMismatch(st.text, ctx.f.payload, ctx.typed, asked, st.url);
     if (ctx.pb?.playbook.review !== "entered") return missing;
     // a value typed whole, or a date or phone number typed in parts that cover it all (day, month and year)
     const parts = new Map<string, string[]>();
     // a name approved in parts and typed whole covers each part
+    for (const t of ctx.trace) if (t.action === "check" && t.on && t.field) parts.set(t.field, ["whole"]);   // a choice made
     for (const t of ctx.trace) if ((t.action === "fill" || t.action === "select") && t.field) for (const f of composedFields(ctx.f.payload, t.field)) parts.set(f, [...(parts.get(f) ?? []), f === t.field ? (t.part ?? "whole") : "whole"]);
     const valueOf = (label: string) => ctx.f.payload.fields?.find((f) => f.label.en === label)?.value ?? "";
     return missing.filter((label) => !(parts.has(label) && partsCover(parts.get(label)!, valueOf(label))));
@@ -1390,17 +1497,66 @@ export class Worker {
     const stop = reason === "payment" ? mustStop(st, ctx.f.payload) : stopBesidesCard(st, ctx.f.payload);
     const moved = `${urlKey(st.url)}|${headingOf(st)}` !== at;
     if (reason === "payment") return moved && stop?.reason !== "payment" && !payOn(ctx.pb?.playbook, st);
-    if (reason === "captcha") return stop?.reason !== "captcha" || await captchaAnswered(ctx.page);
+    if (reason === "captcha") return stop?.reason !== "captcha" || await this.answered(ctx, st);
     if (reason === "code" || reason === "secret_number") return stop?.reason !== reason || stopLinesFilled(reason, st, ctx.f.payload);
     if (reason === "declaration") return moved || declarationLines(st).every((c) => c.checked);
     return moved && stop?.reason !== reason;
   }
   /** The stop the person just finished, on the same page: let it pass once what they did is there. */
   private async waived(ctx: Ctx, stop: { reason: string }, st: PageState): Promise<boolean> {
+    if (stop.reason === "captcha" && await this.passedItself(ctx, st)) return true;
     if (!ctx.waive || ctx.waive.reason !== stop.reason || ctx.waive.at !== `${urlKey(st.url)}|${headingOf(st)}`) return false;
-    if (stop.reason === "captcha") return await captchaAnswered(ctx.page);
+    if (stop.reason === "captcha") return await this.answered(ctx, st);
     if (stop.reason === "declaration") return declarationLines(st).every((c) => c.checked);
     return (stop.reason === "code" || stop.reason === "secret_number") && stopLinesFilled(stop.reason, st, ctx.f.payload);
+  }
+  /** A check for people on a page with boxes still to fill: she fills them first and calls the person when only the check is
+   *  left. They wait for nothing, and their answer is seconds old when it's sent (a CAPTCHA's lasts about two minutes:
+   *  until 2026-12-23 they were called first, and a long form after it could outlast their answer). Never on a page that
+   *  asks for a password or a person's own number, nor while an account is being made. */
+  private fillsFirst(ctx: Ctx, st: PageState, stop: { reason: string } | null): boolean {
+    if (stop?.reason !== "captcha" || ctx.account || ctx.f.submit_clicked_at) return false;
+    const mine = st.controls.filter((c) => !c.off && !typedCheck(c) && c.type !== "file" && c.type !== "search");
+    if (mine.some((c) => c.type === "password" || secretControl(c))) return false;
+    const answered = new Set(mine.filter((c) => c.checked).map((c) => c.group || c.name));
+    return mine.some((c) => c.type === "radio" ? !answered.has(c.group || c.name) : c.type !== "checkbox" && !c.value);
+  }
+  /** Has a person done the human check on this page? A widget says so itself; the letters of a picture are done once they
+   *  are typed and stand still from one look to the next. */
+  private async answered(ctx: Ctx, st: PageState): Promise<boolean> {
+    const c = humanCheck(st);
+    if (!c) return true;
+    if (c.ask !== "type" && c.ask !== "sum") return await captchaAnswered(ctx.page, c.family ? [c.family.id] : undefined);
+    if (c.family && c.family.id !== "image" && await captchaAnswered(ctx.page, [c.family.id])) return true;
+    const typed = st.controls.filter((x) => !!typedCheck(x)).map((x) => x.value.trim()), now = typed.join("|"), was = ctx.lettersTyped;
+    ctx.lettersTyped = now;
+    return typed.length > 0 && typed.every((v) => v.length >= (c.ask === "sum" ? 1 : 3)) && was === now;
+  }
+  /** Some checks pass a visitor by themselves (Turnstile's own verdict, a proof of work the page computes): such a widget
+   *  is given a few seconds, once a page, before anyone is called. Nothing on it is touched, and one that asks for
+   *  something is the person's as before. */
+  private async passedItself(ctx: Ctx, st: PageState): Promise<boolean> {
+    const c = humanCheck(st);
+    if (!c?.family?.itself) return false;
+    const key = `${urlKey(st.url)}|${headingOf(st)}`, ids = [c.family.id];
+    if (ctx.selfWaited !== key) {
+      ctx.selfWaited = key;
+      for (const t0 = Date.now(); Date.now() - t0 < (this.c.selfPassMs ?? 6000);) {
+        if (ctx.wanted) break;
+        if (await captchaAnswered(ctx.page, ids)) { ctx.f = await this.c.store.step(ctx.f, log("The agency's check for people passed by itself; nothing for you to do.", "机构网站的真人验证已自动通过，您无需操作。", "quiet", "check_passed")); break; }
+        await sleep(200);
+      }
+    }
+    return await captchaAnswered(ctx.page, ids);
+  }
+  /** What on this page is a person's to do: the fee included, unless Placetta's card may pay it (payStop), and nothing they
+   *  have already done (waived). fee: it's the agency's payment page. The model's loop and the molds go by the one answer. */
+  private async standing(ctx: Ctx, st: PageState): Promise<{ stop: { reason: string; en: string; zh: string } | null; fee: boolean }> {
+    const own = this.stopOf(ctx, st);
+    // the guide's fee page goes to the person even before any card field shows, unless the card may pay it
+    const fee0 = (own && !(await this.waived(ctx, own, st)) ? own : null) ?? (payOn(ctx.pb?.playbook, st) ? { reason: "payment" as const, ...PAY } : null);
+    // never while making the account: the card is only for a filing's fee
+    return { stop: ctx.account ? fee0 : await this.payStop(ctx, st, fee0), fee: fee0?.reason === "payment" };
   }
   private async takeBack(id: string): Promise<boolean> {
     const s = this.c.store as Store & { takeHeld?(id: string): Promise<boolean> };
@@ -1551,6 +1707,118 @@ export class Worker {
 
   // ---------------------------------------------------------------- replay and drive
 
+  /** Whether the last press moved the page on, written on its recorded step at the next look (mold.ts sheetsOf). */
+  private moved(ctx: Ctx, st: PageState) {
+    const last = ctx.trace.at(-1);
+    if (ctx.pressedOn && last?.action === "click" && last.moved === undefined) last.moved = movedOn(ctx.pressedOn, st);
+    ctx.pressedOn = null;
+  }
+
+  /** The filing poured into what earlier ones left behind (mold.ts). On each page: this business's own answers go in where
+   *  its sheet says, the model is asked only about what the sheet can't answer, and only until that page is behind her.
+   *  A page no filing has been through starts from the words themselves (sight). Everything a person decides, and every
+   *  page that isn't plain filling, is the loop's below (drive), as before. */
+  private async cast(ctx: Ctx, skill: Skill | null, note?: string): Promise<Result> {
+    const sheets = sheetsOf(skill?.body.steps ?? []), p = ctx.f.payload, met = new Map<Sheet | string, number>();
+    const words = this.c.lexiconOf ? await Promise.resolve(this.c.lexiconOf()).catch(() => null) : null;
+    let from = 0, last: PageState | null = null, asked = 0;
+    for (let n = 0; n < 150; n++) {
+      if (Date.now() - ctx.t0 > this.c.maxMs) break;
+      const now = await this.c.store.reload(ctx.f.id).catch(() => ctx.f);
+      if (now.status === "canceled") { ctx.f = now; return { ...STOPPED, trace: ctx.trace }; }
+      if (ctx.watchUrl && ctx.f.handoff_url !== ctx.watchUrl) ctx.f = await this.c.store.step(ctx.f, null, { handoff_url: ctx.watchUrl });
+      const st = await this.drawn(ctx), heading = headingOf(st);
+      this.moved(ctx, st);
+      if (ctx.f.submit_clicked_at) {
+        const said = skill?.body.confirm ? safeConfirm(skill.body.confirm.pattern)?.exec(st.text)?.[1] : undefined;
+        if (said) return await this.done(ctx, said, asked ? "Submitted from the steps Odelia had learned, with what changed worked out" : "Submitted by replaying the recorded steps", !asked);
+      }
+      const { stop, fee } = await this.standing(ctx, st);
+      const plain = !controlPending(now) && (!stop || this.fillsFirst(ctx, st, stop)) && !blockedPage(st) && !pageInjection(st);
+      const hit = plain ? sheetFor(st, sheets, heading, from) : null;
+      // a payment page is worked only from steps a finished filing left, never on first sight
+      const met1 = !hit && plain && !fee && words && !ctx.f.submit_clicked_at ? sight(st, p, heading, words) : null;
+      const sheet = hit?.sheet ?? (met1?.parts.length ? met1 : null);
+      const key = hit?.sheet ?? `${urlKey(st.url)}|${heading}`, times = met.get(key) ?? 0;
+      let error = "";
+      if (sheet && times < 3 && (!last || movedOn(last, st))) {
+        met.set(key, times + 1);
+        const r = await this.pour(ctx, sheet, !!hit);
+        if ("end" in r) { if (r.end.kind === "needs_you" && r.end.reason === "resumed") { last = null; continue; } return r.end; }
+        if (hit) from = hit.at + (r.ok ? 1 : 0);
+        last = st;
+        if (r.ok) continue;
+        error = r.error;
+      } else if (sheet && last && !movedOn(last, st)) error = "Odelia filled this page and pressed on, but the page is still here: look for what it says is missing or wrong.";
+      // this page is the model's, and only this page
+      const here = await pageState(ctx.page).catch(() => st);
+      asked++;
+      const r = await this.drive(ctx, [note, error].filter(Boolean).join(" ") || undefined, sheets.length || words ? (x) => movedOn(here, x) : undefined);
+      note = undefined;
+      if (r.kind !== "patched") return r;
+      note = r.note;   // the owner had the browser: what they changed is said to whoever works the page next
+      last = null;
+    }
+    return { kind: "handoff", reason: "limit", trace: ctx.trace, message: { en: "Placetta couldn't finish on the agency's site.", zh: "快哉未能在机构网站上完成。" } };
+  }
+
+  /** The page once it has drawn itself: a page that still shows nothing to work, only that it's loading, is watched until
+   *  it does (no model call to say "wait"). A page that really has nothing on it costs half a second. */
+  private async drawn(ctx: Ctx): Promise<PageState> {
+    const t0 = Date.now();
+    for (;;) {
+      const st = await pageState(ctx.page);
+      if (st.controls.length || st.buttons.some((b) => !b.off) || st.frames.length || ctx.f.submit_clicked_at || ctx.wanted) return st;
+      const most = LOADING.test(st.text) || st.text.length < 40 ? 12_000 : 500;
+      if (Date.now() - t0 > most) return st;
+      await sleep(80);
+    }
+  }
+
+  /** One page's sheet filled with this business's answers, then the button that goes on. Not ok: what the page still asks,
+   *  in words the model reads. known: a finished filing left this sheet; otherwise it was read off the page just now, and
+   *  nothing that sends or agrees is pressed from it. */
+  private async pour(ctx: Ctx, sheet: Sheet, known: boolean): Promise<Exec> {
+    const p = ctx.f.payload, done = new Map<string, number>(), failed: string[] = [];
+    const start = await pageState(ctx.page);
+    for (let round = 0; round < 10; round++) {
+      const st = round ? await pageState(ctx.page) : start;
+      if (round && movedOn(start, st)) return { ok: false, error: "" };   // an answer moved the page on by itself: the next look is a new page
+      const { todo } = lay(sheet, st, p, done);
+      if (!todo.length) break;
+      for (const t of todo) {
+        done.set(t.key, (done.get(t.key) ?? 0) + 1);
+        const r = await this.exec(ctx, t.act, t.value);
+        if ("end" in r) return r;
+        if (!r.ok && r.error === WANTED) return r;
+        if (!r.ok && r.error === THEIRS) continue;
+        if (!r.ok) { failed.push(t.act.action === "click" ? r.error : `${t.key.replace(/^\d+\|/, "")} (${r.error})`); continue; }
+        if (!r.same) ctx.replayed++;
+        if (t.was) await this.drifted(ctx, t.was, t.act.selector);
+      }
+      await quiet(ctx.page);
+    }
+    const st = await pageState(ctx.page), open = [...new Set([...failed, ...lay(sheet, st, p, done).open])];
+    if (open.length) return { ok: false, error: `Odelia already filled what she knows on this page. What is still open: ${open.slice(0, 12).join("; ").slice(0, 900)}. Answer those from the approved values; leave a box that isn't required empty when no approved value answers it; then go on.` };
+    const go = goOf(known ? sheet : null, st);
+    if (!go) return { ok: false, error: "This page's lines are filled. Find how it goes on." };
+    if (!known && (isFinal(go.text) || finalOn(ctx.pb?.playbook, st, go.text) || wontPress(go.text) || AGREES.test(st.text))) return { ok: false, error: "This page's lines are filled." };
+    const r = await this.exec(ctx, { action: "click", selector: go.selector });
+    if ("ok" in r && r.ok) {
+      ctx.replayed++;
+      if (known && sheet.go && sheet.go.selector !== go.selector) await this.drifted(ctx, sheet.go.selector, go.selector);
+    }
+    return r;
+  }
+
+  /** The same line of the form, found under another name than it was recorded by: in the filing's log and, once a run,
+   *  a task for the team. The finished run records the new name (mold.ts remold). */
+  private async drifted(ctx: Ctx, was: string, now: string) {
+    if (ctx.drift?.some((d) => d === `${was} -> ${now}`)) return;
+    ctx.drift = [...(ctx.drift ?? []), `${was} -> ${now}`];
+    ctx.f = await this.c.store.step(ctx.f, log("The agency's page changed a little; found the same field again by its words", "机构页面略有变化，已按文字重新找到同一字段", "drift", `${was} -> ${now}`.slice(0, 200)));
+  }
+
   private async replay(ctx: Ctx, skill: Skill): Promise<Exec> {
     const p = ctx.f.payload;
     for (const r0 of skill.body.steps) {
@@ -1577,15 +1845,14 @@ export class Worker {
         const healed = heal(s0.selector, st, s0.action);
         if (!healed || !(await locate(ctx.page, healed).count())) return { ok: false, error: "page changed" };
         s = { ...s0, selector: healed };
-        ctx.drift = [...(ctx.drift ?? []), `${s0.selector} -> ${healed}`];
-        ctx.f = await this.c.store.step(ctx.f, log("The agency's page changed a little; found the same field again by its words", "机构页面略有变化，已按文字重新找到同一字段", "drift", `${s0.selector} -> ${healed}`.slice(0, 200)));
+        await this.drifted(ctx, s0.selector, healed);
       }
       const own = (x: { fact?: string; field?: string }) => (p.fields ?? []).find((f) => (x.fact && factKey(f) === x.fact) || (!!x.field && f.label.en === x.field));
       const approved = (s.action === "fill" || s.action === "select") && (s.field || s.fact) ? own(s)?.value : undefined;
       // a part of a date or phone number (its day, its area code), written for the field as this run's page shows it
       const here = st.controls.find((c) => c.selector === s.selector);
       const value = approved !== undefined && (s.action === "fill" || s.action === "select") && s.part
-        ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls, st.url) : derivedOption(approved, s.part as Part, here, st.controls, st.url)) ?? undefined : undefined)
+        ? (here ? (s.action === "fill" ? deriveValue(approved, s.part as Part, here, st.controls, st.url, dateOrder(own(s)!, st.url)) : derivedOption(approved, s.part as Part, here, st.controls, st.url, dateOrder(own(s)!, st.url))) ?? undefined : undefined)
         // a name approved in parts and typed whole ("Ana Luísa Ferreira Costa" in "Full name"), joined again for this page
         : approved === undefined && s.action === "fill" && (s.part === "name_whole" || s.part === "name_position") && s.field && here ? composedValue(p, s.field, s.part, here, st.controls, st.url) ?? undefined
         : approved;
@@ -1651,7 +1918,8 @@ export class Worker {
     try { return await Promise.race([p, asked]); } finally { on = false; }
   }
 
-  private async drive(ctx: Ctx, note?: string): Promise<Result> {
+  /** until: the page this was asked about is behind her (cast): the rest isn't the model's. */
+  private async drive(ctx: Ctx, note?: string, until?: (st: PageState) => boolean): Promise<Result> {
     const recent: string[] = [];
     // The cascade (cascade.ts), for a model that takes a tier per step: the fast model unless the page, or its answer on
     // the page, goes to the strong one; once a page went strong it stays strong until the page changes.
@@ -1676,24 +1944,25 @@ export class Worker {
       if (controlPending(now)) {
         const r = await this.yieldTo(ctx, now);
         if (r === "refused") { /* she goes on: the log says why */ }
-        else if (typeof r === "string") { note = r; continue; }
+        else if (typeof r === "string") { if (until) return { kind: "patched", trace: ctx.trace, note: r }; note = r; continue; }
         else return r;
       }
       if (ctx.watchUrl && ctx.f.handoff_url !== ctx.watchUrl) ctx.f = await this.c.store.step(ctx.f, null, { handoff_url: ctx.watchUrl });
       const st = await pageState(ctx.page);
-      // The guide's fee page goes to the person even before any card field shows, unless Placetta's card may pay it.
+      this.moved(ctx, st);
+      if (until?.(st)) return { kind: "patched", trace: ctx.trace };
       // making the account, a jump the sandbox refused to an ID.me or Login.gov sign-in is the site asking for a person
       if (ctx.account && ctx.blocked?.some((b) => b.kind === "navigation" && identityUrl(b.detail))) return await this.identityBack(ctx);
-      const own = this.stopOf(ctx, st);
-      const fee0 = (own && !(await this.waived(ctx, own, st)) ? own : null) ?? (payOn(ctx.pb?.playbook, st) ? { reason: "payment" as const, ...PAY } : null);
-      // never while making the account: the card is only for a filing's fee
-      const stop = ctx.account ? fee0 : await this.payStop(ctx, st, fee0);
-      if (fee0?.reason === "payment" && !stop && ctx.pay?.ok && !ctx.paid) {
+      const { stop, fee } = await this.standing(ctx, st);
+      if (fee && !stop && ctx.pay?.ok && !ctx.paid) {
         note = `This is the agency's payment page. Placetta is authorized to pay this fee, up to $${(ctx.pay.limitCents / 100).toFixed(2)}, with its single-use card. Fill each card line with fill_card (number, expiry, security code, and the cardholder name and billing address lines the page asks for; never fill or select a card value any other way), then press the agency's pay button once.`;
       }
-      if (stop) {
+      const later = this.fillsFirst(ctx, st, stop);
+      if (later) note = [note, "This page has a check for people (a CAPTCHA). Leave it alone: fill everything else on the page, then press the button that goes on, and the person is asked to do the check at that moment."].filter(Boolean).join(" ");
+      if (stop && !later) {
         const r = await this.handBack(ctx, stop.reason, { en: stop.en, zh: stop.zh });
-        if (r.kind === "needs_you" && r.reason === "resumed") continue;
+        // the person did their part: a filing with a mold goes on from it, not from the model
+        if (r.kind === "needs_you" && r.reason === "resumed") { if (until) return { kind: "patched", trace: ctx.trace }; continue; }
         return r;
       }
       // A page with instructions aimed at an AI (in sight, or in text hidden from a person) isn't the agency talking to
@@ -1966,8 +2235,8 @@ export class Worker {
       await store.notify(g, { en: `Submitted: ${f.title.en}`, zh: `已提交：${f.title.zh}` }, { en: `Confirmation ${res.confirmation}.`, zh: `确认号 ${res.confirmation}。` });
     } else if (res.kind === "stopped") {
       // the customer stopped it; the database already says so, and nothing was submitted
-    } else if (res.kind === "needs_you" || res.kind === "account_made") {
-      // already recorded by handBack (account_made never ends a run: makeAccount carries on to the filing)
+    } else if (res.kind === "needs_you" || res.kind === "account_made" || res.kind === "patched") {
+      // already recorded by handBack (account_made and patched never end a run: makeAccount and cast carry on)
     } else if (res.kind === "review") {
       const g = await store.step(f, null, { agent_state: "handoff" });
       await store.teamTask(g, "review", `Review the agency's review page for ${f.payload.official} before Placetta submits (Documents, review-page.png).`);
@@ -1997,11 +2266,13 @@ export class Worker {
 
   private async learn(key: string, f: Filing, res: Extract<Result, { kind: "submitted" }>, old: Skill | null, hosts: string[] = []) {
     const pattern = (res as unknown as { pattern?: string }).pattern;
-    const steps = res.trace.filter((s) => !s.handback);
+    // this run put back into what earlier ones left (mold.ts): what changed is replaced, what other businesses are asked
+    // stays, and nothing of this business is in it
+    const { steps, changed } = remold(old?.body.steps ?? [], forEveryone(res.trace.filter((s) => !s.handback), f.payload));
     const skill: Skill = {
       key, name: `${f.payload.form?.en ?? f.payload.official} on ${key.split(":")[1]}`, enabled: true, uses: (old?.uses ?? 0) + 1, fails_in_a_row: 0,
       last_seconds: res.seconds, best_seconds: Math.min(res.seconds, old?.best_seconds ?? Infinity),
-      body: { version: (old?.body.version ?? 0) + (res.replayed ? 0 : 1), steps, confirm: pattern ? { pattern } : old?.body.confirm },
+      body: { version: (old?.body.version ?? 0) + (changed.length || !old ? 1 : 0), steps, confirm: pattern ? { pattern } : old?.body.confirm },
     };
     // a replay of the same steps teaches nothing new; a new recording that adds a host, a payment step or a recipient line
     // waits, switched off, for the team's review (skillcheck.ts)

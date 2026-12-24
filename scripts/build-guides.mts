@@ -1430,6 +1430,11 @@ ${more.html}
   const formDesc = (f: OfficialForm, l: L) => { const name = t(f.title, l); return l === "zh" ? `${t(f.agency, l)}的${name}：谁需要办、如何办理、费用、所需时间${f.fields.length ? "和表格逐行说明" : ""}。` : `${name} from ${t(f.agency, l)}: who files it, how, the fee and how long it takes${f.fields.length ? ", with each line of the form" : ""}.`; };
   formDescs[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formDesc(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
   formTitles[l] = (() => { const n = new Map<string, number>(); for (const x of FORMS) { const k = formPlainTitle(x, l); n.set(k, (n.get(k) ?? 0) + 1); } return n; })();
+  /* The renewal Placetta sells in one tap (scripts/seo/fda.mjs, its own page): said where people read about that form, with
+     the free way beside it. After the FDA's deadline the page itself says what is left to do. */
+  const oneTap = (ids: string[]) => !ids.includes("fda-ffr") ? "" : l === "zh"
+    ? `<section class="note" data-due="2026-12-31"><h2>2026 年续期截止 12 月 31 日</h2><p>10 月 1 日之前注册的设施今年都须续期，否则注册失效。<a href="/zh/fda-renewal" data-track="guide_fda_renewal">交给快哉办理，99 美元</a>，也可以在 FDA 官网免费自行办理。</p></section>\n`
+    : `<section class="note" data-due="2026-12-31"><h2>The 2026 renewal closes December 31</h2><p>Every facility registered before October 1 renews this year, or its registration expires. <a href="/fda-renewal" data-track="guide_fda_renewal">Have Placetta do it for $99</a>, or do it yourself, free, on the FDA's site.</p></section>\n`;
   for (const f of FORMS) {
     const name = t(f.title, l);
     const plain = formPlainTitle(f, l);
@@ -1455,7 +1460,7 @@ ${f.plain ? `<section><h2>${l === "zh" ? "这是什么" : "What it is"}</h2><p>$
 ${f.takes ? `<div><dt>${l === "zh" ? "所需时间" : "How long it takes"}</dt><dd>${esc(t(f.takes, l))}</dd></div>` : ""}
 ${f.renews ? `<div><dt>${l === "zh" ? "续期" : "Renewal"}</dt><dd>${esc(t(f.renews, l))}</dd></div>` : ""}
 </dl>
-${agencySays(f, l)}${rushTable(f, l)}${f.after?.length ? `<section><h2>${l === "zh" ? "先办这一项" : "File this one first"}</h2><ul class="links">${f.after.map(x => formById(x.form)).filter((x): x is OfficialForm => !!x).map(x => `<li><a href="${formPath(x, l)}">${esc(t(x.title, l))}</a></li>`).join("")}</ul></section>` : ""}
+${oneTap([f.id])}${agencySays(f, l)}${rushTable(f, l)}${f.after?.length ? `<section><h2>${l === "zh" ? "先办这一项" : "File this one first"}</h2><ul class="links">${f.after.map(x => formById(x.form)).filter((x): x is OfficialForm => !!x).map(x => `<li><a href="${formPath(x, l)}">${esc(t(x.title, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${f.foreign ? `<section class="note"><h2>${l === "zh" ? "股东在境外时" : "When the owner is abroad"}</h2><p>${esc(t(f.foreign, l))}</p></section>` : ""}
 ${f.fields.length ? `<section><h2>${l === "zh" ? "表格逐行说明" : "The form, line by line"}</h2><table class="lines"><thead><tr><th scope="col">${l === "zh" ? "行" : "Line"}</th><th scope="col">${l === "zh" ? "填写内容" : "What goes there"}</th></tr></thead><tbody>${f.fields.map(x => `<tr><th scope="row">${esc(x.line)}</th><td>${esc(t(x.label, l))}${x.options ? `<small>${esc(x.options.join(" / "))}</small>` : ""}${x.hint ? `<small>${esc(t(x.hint, l))}</small>` : ""}</td></tr>`).join("")}</tbody></table></section>` : ""}
 ${f.attach?.length ? `<section><h2>${l === "zh" ? "需要附上" : "What to attach"}</h2><ul class="plain">${f.attach.map(a => `<li>${esc(t(a, l))}</li>`).join("")}</ul></section>` : ""}
@@ -1506,7 +1511,7 @@ ${users.length ? `<aside class="rail"><div class="rail-in"><p class="rail-h">${l
     const items = forms.map(f => `<li><h3><a href="${formPath(f, l)}">${esc(t(f.title, l))}</a></h3><p class="by">${esc(t(f.agency, l))}<span>${esc(where(f, l))}</span></p><p>${esc(t(f.how, l))}</p>${facts(f, l)}<p class="src"><a href="${esc(f.url)}" rel="noopener">${l === "zh" ? "机构官网" : "The agency's site"}</a></p></li>`).join("");
     const body = `${hero(q, clean(short), [`${UI.updated[l]} ${day(l)}`, l === "zh" ? "来源：各机构官网" : "Sources: the agencies' own sites", ...checkedBit(forms, l)])}
 <div class="cols wrap"><div class="main">
-${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
+${a.cost ? "" : oneTap(a.forms.slice(0, 1))}${forms.length ? `<section><h2>${l === "zh" ? (a.cost ? "每项申请及费用" : "相关表格") : (a.cost ? "Every filing and its fee" : "The forms involved")}</h2><ol class="cards">${items}</ol></section>` : ""}
 ${a.source ? `<p class="src"><a href="${esc(a.source.url)}" rel="noopener">${esc(a.source.name[l])}</a></p>\n` : ""}${a.sources?.length ? `<section><h2>${l === "zh" ? "官方来源" : "Official sources"}</h2><ul class="links">${a.sources.map(x => `<li><a href="${esc(x.url)}" rel="noopener">${esc(x.name[l])}</a> <span class="by">${l === "zh" ? "核对于" : "checked"} ${seenDay(x.checked, l)}</span></li>`).join("")}</ul></section>\n` : ""}${rel.length ? `<section class="more"><h2>${l === "zh" ? "完整指南" : "Full guides"}</h2><ul class="links">${rel.map(g => `<li><a href="${guidePath(g, l)}">${esc(guideLabel(g, l))}</a></li>`).join("")}</ul></section>` : ""}
 ${sourcing(l, true)}
 </div>

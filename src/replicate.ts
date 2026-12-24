@@ -32,6 +32,8 @@ import { answersOnFile, conceptOfLabel } from "./forms/draft";
 import { businessKey } from "./forms/businessKeys";
 import type { Concept } from "./forms/meaning";
 import { assemblyAt, assemblyWhy, seatsSet } from "./plan/seatsStep";
+import { seatsLine } from "./plan/seatsLines";
+import { seatsSaid } from "./plan/seats";
 
 export type ReplicaKind = "same" | "covered" | "new" | "not_needed";
 export type ReplicaRow = {
@@ -88,10 +90,6 @@ export const seatsTyped = (v: string | undefined): number | undefined => {
   const m = /^(\d{1,5}|\d{1,2},\d{3})$/.exec((v ?? "").normalize("NFKC").trim()), n = m ? Number(m[1].replace(",", "")) : 0;
   return n > 0 ? n : undefined;
 };
-/** A line that asks only for the seats inside ("Number of seats", "Seating capacity", "Number of dining seats inside"),
- *  never one that asks for them with something else ("Seats and hours") or for the tables outside. */
-const seatsLine = (f: Field) => !/hours|outside|outdoor/i.test(f.label.en)
-  && (conceptOfLabel(f.id, f.label.en) === "seats" || /\bseats inside\b|\bindoor seats\b|^seating capacity\b/i.test(f.label.en));
 /** Whether to ask how many a location seats: only where the count decides a permit there or one of its forms asks. */
 const asksSeats = (what: string, address: string, apps: Application[]) => !!assemblyAt(what, address) || apps.some(a => a.fields.some(seatsLine));
 export type ReplicaTarget = { place: string } & LocationFacts;
@@ -415,8 +413,13 @@ export function planTarget(w: Workspace, src: SourceFacts, place: string, o: { t
   for (const a of apps) a.checklist = a.checklist.map(c => (c.dep && ids.has(c.dep) ? { ...c, dep: ids.get(c.dep) } : c));
   // the city's place of assembly permit, there because of this location's own seats: why, on the step (seatsStep.ts)
   const at = seats ? assemblyAt(src.what, place, seats) : undefined;
+  // with no count for this location, the original's words ("120-seat restaurant") may have put it there: said so on the
+  // step, and marked, so the location's own count under the city's takes it back (docs/AUTONOMY.md item 101)
+  const said = seats ? undefined : seatsSaid(src.what), byWords = said !== undefined ? assemblyAt(src.what, place, said) : undefined;
   const seated = at ? apps.map(a => (a.official === at.form && !a.abstain && a.source.quote
-    ? { ...a, next: assemblyWhy(B("this location's own count", "本门店填写的座位数"), seats!, at.people, a.agency, a.source.quote) } : a)) : apps;
+    ? { ...a, next: assemblyWhy(B("this location's own count", "本门店填写的座位数"), seats!, at.people, a.agency, a.source.quote) } : a))
+    : byWords ? apps.map(a => (a.official === byWords.form && !a.abstain && a.source.quote
+      ? { ...a, seatsWords: said, next: assemblyWhy(B("the business's own words", "业务描述"), said!, byWords.people, a.agency, a.source.quote) } : a)) : apps;
   const filled = fillFrom(seated, src, place, o.facts, srcApps);
 
   // the opening estimate: the same critical path as every store's, on a copy of the workspace with this store in it
@@ -673,7 +676,7 @@ export function setLocationFacts(w: Workspace, byStore: Record<string, LocationF
     // the address first: it says which city's count the seats are held to
     if (f.address?.trim()) out = { ...out, stores: out.stores!.map(x => (x.id === id ? { ...x, address: f.address!.trim() } : x)) };
     const seats = seatsTyped(f.seats);
-    if (seats) out = seatsSet(out, id, seats, today).ws;
+    if (seats) out = seatsSet(out, id, seats, today, false).ws;
     const s = out.stores!.find(x => x.id === id)!;
     if (!s.replica) continue;
     const src = sourceFacts(out, s.replica.source);

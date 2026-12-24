@@ -252,36 +252,48 @@ export const plain = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").t
 const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
 
 export type Passage = { text: string; heading?: string; score: number; about?: string[] };
-type Group = { name: string; words: { t: string; cjk: boolean; parts: string[]; own: boolean }[]; idea: string | null };
-const readyWords = new Map<string, Group["words"]>();
-const ready = (t: string, own: boolean) => { const p = plain(t); return { t: CJK.test(p) ? p.replace(/\s+/g, "") : p, cjk: CJK.test(p), parts: p.split(" "), own }; };
+type Word = { t: string; at: string; cjk: boolean; parts: string[]; own: boolean };
+/** One thing looked for: its spellings, sorted by how a line is asked for them. Hundreds of single words are looked up
+ *  by the line's own words, not one after another through the line: a site's 300,000-letter page took a third of a second
+ *  of the server's two (docs/LESSONS.md, 2026-12-23). */
+type Group = { name: string; idea: string | null; whole: Set<string>; stems: Set<string>; stemMin: number; stemMax: number; phrases: Word[]; cjk: Word[] };
+const readyWords = new Map<string, Word[]>();
+const ready = (t: string, own: boolean): Word => { const p = plain(t), cjk = CJK.test(p), w = cjk ? p.replace(/\s+/g, "") : p; return { t: w, at: ` ${w} `, cjk, parts: p.split(" "), own }; };
+/** a word of six letters or more is also found with another ending: license, licenses; стоимость, стоимости */
+const stemOf = (w: string) => (w.length >= 6 ? w.slice(0, Math.max(5, w.length - 2)) : "");
 /** What to look for: each thing asked, with every spelling of the idea it names (words.ts). */
 export function groupsOf(find: string[]): Group[] {
   return [...new Set(find.map((f) => String(f ?? "").trim()).filter(Boolean))].slice(0, 16).flatMap((f) => {
     if (!plain(f)) return [];
     const idea = ideaOf(f);
     if (idea && !readyWords.has(idea)) readyWords.set(idea, IDEAS[idea].map((w) => ready(w, false)).filter((w) => w.t));
-    return [{ name: f, idea, words: [ready(f, true), ...(idea ? readyWords.get(idea)! : [])] }];
+    const words = [ready(f, true), ...(idea ? readyWords.get(idea)! : [])], single = words.filter((w) => !w.cjk && w.parts.length === 1).map((w) => w.t), stems = new Set(single.map(stemOf).filter(Boolean)), size = [...stems].map((x) => x.length);
+    return [{ name: f, idea, whole: new Set(single), stems, stemMin: Math.min(99, ...size), stemMax: Math.max(0, ...size), phrases: words.filter((w) => !w.cjk && w.parts.length > 1), cjk: words.filter((w) => w.cjk && w.t.length >= 2) }];
   });
 }
+/** A line made ready to be asked: its words with a space around each, the same without spaces for scripts that use none,
+ *  and the set of them. */
+type Said = { p: string; tight: string; words: string[]; has: Set<string> };
+const said = (l: string): Said => { const p = ` ${plain(l)} `, words = p.slice(1, -1).split(" "); return { p, tight: CJK.test(l) ? p.replace(/\s+/g, "") : "", words, has: new Set(words) }; };
 /** How well a line says one thing looked for: 0 when it doesn't. */
-function hits(g: Group, p: string, tight: string): number {
+function hits(g: Group, l: Said): number {
   let best = 0;
-  for (const w of g.words) {
+  find: for (const x of l.has) {
+    if (g.whole.has(x)) { best = 1.2; break; }
+    for (let n = g.stemMin; n <= g.stemMax && n <= x.length; n++) if (g.stems.has(x.slice(0, n))) { best = 1.2; break find; }
+  }
+  for (const w of g.phrases) {
     let s = 0;
-    if (w.cjk) { if (w.t.length >= 2 && tight.includes(w.t)) s = 1.4 + Math.min(1, w.t.length / 6); }
-    else if (w.parts.length > 1) {
-      if (p.includes(` ${w.t} `)) s = 1 + 0.5 * w.parts.length;
-      else if (w.own) { const k = w.parts.filter((x) => x.length > 2 && wordIn(p, x)).length, need = w.parts.filter((x) => x.length > 2).length; if (need && k === need) s = 0.8 + 0.3 * k; else if (need > 2 && k >= need - 1) s = 0.5 + 0.2 * k; }
-    } else if (wordIn(p, w.t)) s = 1.2;
+    if (l.has.has(w.parts[0]) && l.p.includes(w.at)) s = 1 + 0.5 * w.parts.length;
+    else if (w.own) { const k = w.parts.filter((x) => x.length > 2 && wordIn(l, x)).length, need = w.parts.filter((x) => x.length > 2).length; if (need && k === need) s = 0.8 + 0.3 * k; else if (need > 2 && k >= need - 1) s = 0.5 + 0.2 * k; }
     if (s > best) best = s;
   }
+  if (l.tight) for (const w of g.cjk) { const s = 1.4 + Math.min(1, w.t.length / 6); if (s > best && l.tight.includes(w.t)) best = s; }
   return best;
 }
 /** How well some short words (a link, a title) speak about one thing: 0 when they don't. */
-export const says = (words: string, g: Group): number => { const p = ` ${plain(words)} `; return hits(g, p, CJK.test(words) ? p.replace(/\s+/g, "") : ""); };
-/** the word itself, or for a word of five letters or more, another ending of it (license, licenses; стоимость, стоимости) */
-const wordIn = (p: string, w: string) => p.includes(` ${w} `) || (w.length >= 6 && p.includes(` ${w.slice(0, Math.max(5, w.length - 2))}`));
+export const says = (words: string, g: Group): number => hits(g, said(words));
+const wordIn = (l: Said, w: string) => l.has.has(w) || (!!stemOf(w) && l.words.some((x) => x.startsWith(stemOf(w))));
 const MONEY = /[$€£¥₹₩₫₽₺₴₦₱฿₡₲₵₸₼₾]|\b(?:USD|EUR|GBP|[A-Z]{2}\$|[A-Z]{3})\s?\d|\d[\d.,\s]*\s?(?:USD|EUR|GBP|[A-Z]{3}\b|kr\b|zł|Kč|Ft\b|лв|руб|грн|сом|元|円|원|บาท|đồng|đ(?!\p{L})|ريال|درهم|دينار|جنيه|₪)/u;
 /** The page's own lines about these things, best first, each exactly as it stands and with the heading over it. One word
  *  finds the idea in the page's own language (words.ts). A heading or a table's first row that matches brings the lines
@@ -293,9 +305,9 @@ export function passages(text: string, find: string[], n = 6, max = 700): Passag
   const own = groups.map((g) => plain(g.name)).filter(Boolean);
   let head = "", headScore = 0, headAbout: string[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const l = lines[i], isHead = l.startsWith("## "), p = ` ${plain(l)} `, tight = CJK.test(l) ? p.replace(/\s+/g, "") : "";
+    const l = lines[i], isHead = l.startsWith("## "), it = said(l);
     let score = 0; const about: string[] = [];
-    for (const g of groups) { const h = hits(g, p, tight); if (h) { score += h; about.push(g.name); } }
+    for (const g of groups) { const h = hits(g, it); if (h) { score += h; about.push(g.name); } }
     if (isHead) { head = l.slice(3); headScore = score; headAbout = about; }
     // a line under a heading that names what is asked is about it too, when it gives a number or an amount
     const under = !isHead && !score && headScore > 0 && /\d/.test(l) ? headScore * 0.55 : 0;

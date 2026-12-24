@@ -49,6 +49,10 @@ headless runs were a tenth of its traffic. A push that changes nothing the site 
 - [docs/WORLD.md](docs/WORLD.md): what works in every country and what is verified in which. Read it before saying a
   place "works", and before touching how a place is read (`src/geo/allCountries.ts`, `worldPlaces`, `src/plan/line.ts`).
 
+- [scripts/store-light/README.md](scripts/store-light/README.md): the light in the store's view (`src/road`, "Step
+  inside" on Stores). After any change to a shape in `src/road/shop.ts` or `kit.ts`, run `npm run store:light`;
+  `npm run test:road` fails until you do.
+
 - [docs/SECURITY.md](docs/SECURITY.md): what must never ship to the browser.
 
 - [docs/TRIP.md](docs/TRIP.md): Trip by Tor, the founder's travel agency, vendored in `trip/` and served at /trip/ as a

@@ -1,0 +1,82 @@
+/* /fda-renewal (scripts/seo/fda.mjs), on the government page's type and buttons (government.css). Two columns that share
+   a center, one white card for the order, and room instead of lines. */
+.fr-two{display:grid;gap:40px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.fr-two{grid-template-columns:minmax(0,1fr) 400px;gap:80px;align-items:center}}
+.fr-hero{padding-block:40px 72px}
+@media (min-width:1024px){.fr-hero{padding-block:88px 112px}}
+.fr-say h1{max-width:11em;margin-top:14px}
+html[lang^="zh"] .gv .fr-say h1,html[lang^="zh"] .gv .fr-thanks h1{font-family:var(--serif);word-break:keep-all}
+.fr-say .gv-lead{margin-top:22px;max-width:29em}
+.fr-card{background:#FFFFFF;border-radius:28px;padding:32px;box-shadow:0 1px 2px rgba(20,20,19,.05),0 18px 48px rgba(20,20,19,.09)}
+.fr-open[hidden],.fr-closed[hidden]{display:none}
+.gv .fr-left{display:flex;align-items:baseline;gap:12px;font-size:20px;line-height:1;font-weight:500;color:var(--fg)}
+.fr-left b{font:400 76px/1 var(--serif);letter-spacing:-.03em;color:var(--clay);font-variant-numeric:lining-nums tabular-nums}
+.fr-left b:empty{display:none}
+.gv .fr-until{margin-top:12px;font-size:14px;line-height:20px;color:var(--fg3)}
+.fr-qty{display:flex;align-items:center;justify-content:space-between;margin-top:28px;font-size:16px;line-height:44px;color:var(--fg)}
+.fr-step{display:flex;align-items:center;gap:6px}
+.fr-step button{width:44px;height:44px;padding:0;border:0;border-radius:999px;background:var(--tile);color:var(--fg);font:400 22px/44px var(--sans);cursor:pointer}
+.fr-step button:disabled{opacity:.4;cursor:default}
+.fr-step button:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.fr-step output{min-width:36px;text-align:center;font-size:18px;line-height:44px;font-weight:500;font-variant-numeric:tabular-nums}
+.gv .fr-pay{width:100%;height:56px;margin-top:20px;gap:7px;font-size:17px}
+.gv .fr-pay span{line-height:1}
+.gv .fr-back{margin-top:16px;font-size:14px;line-height:20px;color:var(--fg2);text-align:center;text-wrap:balance}
+.gv .fr-err{margin-top:14px;font-size:14px;line-height:20px;color:#A83A22}
+.fr-closed p{font-size:18px;line-height:27px;margin-bottom:22px}
+.fr-sec{padding-block:44px}
+@media (min-width:1024px){.fr-sec{padding-block:64px}}
+.fr-sec h2{margin-bottom:32px}
+.fr-honest{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.fr-honest h2{margin:0}
+.fr-honest p{font-size:18px;line-height:29px;color:var(--fg2);max-width:36em}
+@media (min-width:900px){.fr-honest{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:80px;align-items:center}}
+.fr-3{display:grid;gap:36px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:768px){.fr-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}}
+.fr-n{display:block;font:400 44px/1 var(--serif);color:var(--clay);font-variant-numeric:lining-nums}
+.fr-3 h3{margin-top:18px}
+.fr-3 p{margin-top:8px;font-size:16px;line-height:25px;color:var(--fg2)}
+.gv .fr-have{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin:0}
+@media (min-width:640px){.gv .fr-have{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1024px){.gv .fr-have{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.fr-have div{background:var(--tile);border-radius:20px;padding:24px}
+.fr-have dt{font-size:17px;line-height:24px;font-weight:500;color:var(--fg)}
+.gv .fr-have dd{margin:6px 0 0;font-size:15px;line-height:23px;color:var(--fg2)}
+.fr-faq{max-width:760px}
+.fr-faq summary{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:60px;font-size:18px;line-height:26px;font-weight:500;color:var(--fg);cursor:pointer;list-style:none}
+.fr-faq summary::-webkit-details-marker{display:none}
+.fr-faq summary::after{content:"+";flex:none;width:20px;text-align:center;font-size:22px;font-weight:300;line-height:26px;color:var(--fg3)}
+.fr-faq details[open] summary::after{content:"\2212"}
+.fr-faq summary:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:8px}
+.fr-faq details p{padding:0 40px 20px 0;font-size:16px;line-height:26px;color:var(--fg2)}
+.fr-end{padding-bottom:104px}
+.fr-end h2{margin:0;font-size:clamp(34px,4vw,54px)}
+
+/* after paying */
+.fr-thanks{max-width:720px;padding-block:48px 104px}
+.gv .fr-thanks h1{font-size:clamp(34px,4.4vw,50px)}
+.fr-thanks>.gv-lead{margin-top:18px}
+.gv .fr-ref{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:20px;font-size:16px;line-height:24px;color:var(--fg2)}
+.gv .fr-ref[hidden]{display:none}
+.fr-ref b{font-weight:500;color:var(--fg)}
+.gv .fr-note{margin-top:28px;font-size:16px;line-height:25px;color:var(--fg2)}
+.fr-thanks fieldset{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);border:0;margin:32px 0 0;padding:0;min-width:0}
+@media (min-width:600px){.fr-thanks fieldset{grid-template-columns:repeat(2,minmax(0,1fr))}.fr-wide{grid-column:1/-1}}
+.fr-thanks legend{padding:0;margin-bottom:14px;font-size:19px;line-height:26px;font-weight:500;color:var(--fg)}
+.fr-f{display:block}
+.fr-f span{display:block;margin-bottom:6px;font-size:14px;line-height:20px;color:var(--fg2)}
+.fr-f input{display:block;width:100%;height:50px;padding:0 16px;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(20,20,19,.18);font:400 16px/1.3 var(--sans);color:var(--fg);-webkit-appearance:none;appearance:none}
+.fr-f input:focus-visible{outline:2px solid var(--fg);outline-offset:1px}
+.fr-check{display:flex;align-items:flex-start;gap:12px;margin-top:4px;font-size:16px;line-height:24px;color:var(--fg);cursor:pointer}
+form>.fr-check{margin-top:28px}
+.fr-check input{flex:none;width:22px;height:22px;margin:1px 0 0;accent-color:var(--fg)}
+.fr-add{display:inline-flex;align-items:center;height:44px;margin-top:18px;padding:0 20px;border:0;border-radius:999px;background:var(--tile);color:var(--fg);font:500 15px/1 var(--sans);cursor:pointer}
+.fr-add[hidden]{display:none}
+.fr-thanks .fr-pay{max-width:260px}
+.fr-thanks section h2{margin-top:36px}
+.fr-thanks section h3{margin-top:36px;margin-bottom:14px}
+.fr-thanks section .gv-lead{margin-top:14px}
+.gv ol.fr-first{display:grid;gap:14px;counter-reset:n}
+.fr-first li{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:baseline;font-size:16px;line-height:25px;color:var(--fg);counter-increment:n}
+.fr-first li::before{content:counter(n);font:400 22px/1 var(--serif);color:var(--clay)}
+.fr-help{margin-top:44px;font-size:15px}

@@ -53,16 +53,24 @@ permit and licenses business". Three parts:
   day it was read. The first 113 cover 71 countries and were read by hand on 2026-12-23. Every number in our sentence is
   in the page's sentence (`npm run test:world`), and `npm run world:read` opens every page again and looks for it.
 - **The researcher** (`supabase/functions/research`, migration 20261223150000_world_facts.sql): 211 countries and
-  territories by eight topics, 1,688 looks. `tick()` starts one six times an hour. It first reads again the sentences it
-  holds (no model, no cost); with fewer than three standing it reads the government's pages (`starts.json`, then the
-  pages they lead to), and searches only when those say too little. A small model picks lines; code throws out any whose
-  quote isn't word for word on the page, whose numbers aren't in the quote, whose words need the page to be understood
-  (`unfit`), or whose site isn't that country's own government's (its name under the country's ending, `starts.json`, or
-  `hosts.json`: `npm run research:hosts`). A stronger model then answers for each: does the quote say all of it, does it
-  stand alone, is it for a newcomer, is it the whole country's rule or one town's, has it changed since. One no and it
-  goes. To see what each model said without keeping anything: POST `{"cc": "KE", "topic": "food", "wait": true, "dry": true}`
-  with the monitor key. Russia, Belarus, Iran, North Korea, Syria and Cuba
-  are not looked at.
+  territories by eight topics, 1,688 looks. `tick()` starts one six times an hour, and each starts one more when it is
+  done. It first reads again the sentences it holds (no model, no cost); with fewer than three standing it reads the
+  government's pages (`starts.json`: the registry's, the visa office's, and for the bigger countries the tax office's, the
+  labour office's and the food authority's own, each opened by this reader before it was listed; then the pages they lead
+  to), and
+  pays for a search only when those say too little. It reads the pages the search named, and when those don't open, the
+  government's other pages among its results. A model picks lines; code makes each quote the whole sentence or row it
+  stands in, and throws out any that isn't word for word on the page, whose numbers aren't in the quote (as figures, or as
+  words in 17 languages), whose words need the page to be understood (`unfit`), whose amount is in a table that is an
+  earlier year's by its own name (`dated`), or whose site isn't that country's own government's (its name under the
+  country's ending, `starts.json`, or `hosts.json`: `npm run research:hosts`). A second reading, which knows nothing of
+  the first and is told what day it is, then answers for each: does the quote say all of it, does it stand alone, is it for a newcomer, would
+  knowing it change what they do, is it the whole country's rule or one town's, is it still so. One no and it goes. A sum
+  is called the step's fee, and a time the office's, only when both models call it that; otherwise the sentence stays as a
+  rule. A run that found nothing says why in `world_runs.note` (which sites didn't open, or what wasn't agreed). To see
+  what each model said without keeping anything: POST `{"cc": "KE", "topic": "food", "wait": true, "dry": true}` with the
+  monitor key; `"tune": {"extract": "...", "review": "..."}` adds words to either reading's instructions, so a change is
+  compared on real pages before it is deployed. Russia, Belarus, Iran, North Korea, Syria and Cuba are not looked at.
 - **Who reads them**: a plan for a place whose forms the registry doesn't hold shows them with "Read it on" and the
   page's name (`src/plan/preview.ts` `told`), and Odelia gets them with `visa_options` and `license_rules`
   (`government_says`). The website's /visas shows a place's `visit` facts when the library holds no checked route for it
@@ -72,8 +80,10 @@ permit and licenses business". Three parts:
 A look asks its models at most once in 60 days for a country and a topic, or when a sentence it held has left its page;
 in between it only reads its pages again, which costs nothing.
 
-Money: `WORLD_DAILY_USD` (default 5, at most 20) is the most it spends on models in a UTC day; a run is counted from its
-start, so one cut short counts too. `WORLD_RESEARCH=off` stops it. What each run did and cost: `world_runs`.
+Money: `WORLD_DAILY_USD` (default 10, at most 20) is the most it spends on models in a UTC day; a run is counted from its
+start, so one cut short counts too. A look costs about 4 cents when its known pages say enough and up to 10 when it has
+to search, so the first look at everything is about $110 at most, over about eleven days. One look may take apart 4.5 MB of web pages
+and 40 PDF pages: Supabase stops a call at two seconds of its processor's time, and a run stopped there saves nothing. `WORLD_RESEARCH=off` stops it. What each run did and cost: `world_runs`.
 
 Not covered, and said so in the plan: a page that refuses her or asks for a person; a page that is blank without scripts
 (the researcher has no browser); a PDF over 1.6 MB; a law's whole text. A fact is what one page says, not the law: the
