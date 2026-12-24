@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /note
+Disallow: /zh/note
+Disallow: /hant/note
