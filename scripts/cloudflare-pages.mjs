@@ -56,8 +56,9 @@ for (const h of v.headers) {
   else if (src === "/app/(.*)") { appCsp = h.headers.find((x) => x.key === "Content-Security-Policy")?.value ?? ""; src = "/app/*"; rows.unshift("  ! Content-Security-Policy"); }
   else {
     // A narrower rule that sets one of the site-wide headers again takes it over: Pages would otherwise send both values
-    // joined with a comma (/pull-list/ may ask for the camera, and no other page may).
-    for (const x of h.headers) if (x.key in common && common[x.key] !== x.value) rows.unshift(`  ! ${x.key}`);
+    // joined with a comma, and a browser keeps to both (/pull-list/ may ask for the camera, and may read the catalog of the
+    // store a visitor types in; no other page may do either).
+    for (const x of h.headers) if ((x.key in common && common[x.key] !== x.value) || x.key === "Content-Security-Policy") rows.unshift(`  ! ${x.key}`);
     src = toPages(src);
   }
   blocks.push([src, rows]);
