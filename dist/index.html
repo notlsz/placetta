@@ -98,7 +98,7 @@
   <div class="wallside"><div class="frame"><canvas id="ySheet" width="16" height="20" role="img" aria-label="Your print"></canvas></div>
     <div class="views"><div class="seg" id="yParts" role="radiogroup" aria-label="Which print to save"></div><button class="btn white" id="yStand" type="button" hidden>Stand under it</button></div></div>
   <div class="edit">
-    <h2>It’s yours. Go hang the moon.</h2>
+    <h2 id="yHead">It’s yours. Go hang the moon.</h2>
     <p class="lead" id="yLead">Send it, print it, or do both.</p>
     <div class="note" id="inApp" hidden><p>You’re inside an app’s own browser, which can’t save files well. Open this page in Safari or Chrome to save everything at once.</p><button class="btn plain" id="inAppCopy" type="button">Copy the link</button></div>
     <div class="give" id="give">
@@ -110,6 +110,11 @@
       <p>Print this card on plain paper and fold it twice, with the moon facing out. Their phone opens the gift from inside it.</p>
       <button class="btn dark wide" id="gCard" type="button"><span>Print the card</span></button>
       <p class="err" id="cErr" role="alert" hidden></p>
+    </div>
+    <div class="give" id="next" hidden>
+      <h3>Whose night comes to mind?</h3>
+      <p>The night you met them. The night they were born. Type the date and its real moon comes up, free.</p>
+      <a class="btn dark wide" id="nextGo" href="/">Find their moon</a>
     </div>
     <h3 id="yFiles">Your prints</h3>
     <p id="ySize">Pick the size of your frame, or take them all.</p>

@@ -98,7 +98,7 @@
   <div class="wallside"><div class="frame"><canvas id="ySheet" width="16" height="20" role="img" aria-label="你的图"></canvas></div>
     <div class="views"><div class="seg" id="yParts" role="radiogroup" aria-label="保存哪一张图"></div><button class="btn white" id="yStand" type="button" hidden>站到星空下</button></div></div>
   <div class="edit">
-    <h2>是你的了，去挂上吧。</h2>
+    <h2 id="yHead">是你的了，去挂上吧。</h2>
     <p class="lead" id="yLead">发出去，印出来，或者两样都要。</p>
     <div class="note" id="inApp" hidden><p>你在 App 自带的浏览器里，它存文件不方便。用 Safari 或 Chrome 打开本页，就能一次全部保存。</p><button class="btn plain" id="inAppCopy" type="button">复制链接</button></div>
     <div class="give" id="give">
@@ -110,6 +110,11 @@
       <p>用普通纸把这张卡片打印出来，对折两次，月亮朝外。对方用手机扫一扫里面的码，礼物就打开了。</p>
       <button class="btn dark wide" id="gCard" type="button"><span>打印卡片</span></button>
       <p class="err" id="cErr" role="alert" hidden></p>
+    </div>
+    <div class="give" id="next" hidden>
+      <h3>你想起了谁的那一晚？</h3>
+      <p>你们相遇的那一晚，TA 出生的那一晚。输入日期，那晚真实的月亮就会升起来，看是免费的。</p>
+      <a class="btn dark wide" id="nextGo" href="/">去找那轮月亮</a>
     </div>
     <h3 id="yFiles">你的图</h3>
     <p id="ySize">按相框尺寸挑一张，或者全部保存。</p>
