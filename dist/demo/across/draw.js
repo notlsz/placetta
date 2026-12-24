@@ -1,6 +1,6 @@
 // The printed page: drawn at 300 dots an inch in the browser, then wrapped in a PDF. Works for any alphabet the phone can show.
 import { cells, clue } from "./weave.js";
-export const SIZE = { letter: { w: 2550, h: 3300, pt: [612, 792] }, a4: { w: 2480, h: 3508, pt: [595.28, 841.89] } };
+export const SIZE = { letter: { w: 2550, h: 3300, pt: [612, 792] }, a4: { w: 2480, h: 3508, pt: [595.28, 841.89] }, frame: { w: 2400, h: 3000, pt: [576, 720] } };
 const F = (w, s) => `${w} ${s}px Franklin, "Helvetica Neue", Arial, sans-serif`;
 function wrap(g, t, w) { const out = []; let l = ""; for (const x of t.split(/[ \n\t]+/)) { const n = l ? l + " " + x : x; if (g.measureText(n).width <= w || !l) { l = n; while (g.measureText(l).width > w && l.length > 1) { let k = l.length - 1; while (k > 1 && g.measureText(l.slice(0, k)).width > w) k--; out.push(l.slice(0, k)); l = l.slice(k); } } else { out.push(l); l = x; } } if (l) out.push(l); return out; }
 export function grid(g, p, x, y, s, letters) { g.textBaseline = "alphabetic"; for (const [k, c] of cells(p)) { const [a, b] = k.split(",").map(Number), X = x + a * s, Y = y + b * s; g.fillStyle = "#fff"; g.fillRect(X, Y, s, s); g.strokeStyle = "#101010"; g.lineWidth = Math.max(3, s * 0.035); g.strokeRect(X, Y, s, s); g.fillStyle = "#101010"; if (c.n) { g.font = F(600, s * 0.25); g.textAlign = "left"; g.fillText(c.n, X + s * 0.09, Y + s * 0.28); } if (letters) { g.font = F(800, s * 0.6); g.textAlign = "center"; g.fillText(c.a, X + s / 2, Y + s * 0.82); } } }
@@ -17,6 +17,15 @@ export async function page(p, { size = "letter", answers = false } = {}) {
   const room = bottom - (top + p.h * s + 130 + Math.max(...L.map((x) => x.h))), gy = top + Math.max(0, room * 0.18); grid(g, p, (W - p.w * s) / 2, gy, s, answers); const cy = gy + p.h * s + 130 + Math.max(0, room * 0.12);
   L.forEach(({ L: ws }, i) => { let yy = cy + f, x = m + i * (cw + gap); g.textAlign = "left"; g.fillStyle = "#101010"; g.font = F(900, f * 1.35); g.fillText(i ? "Down" : "Across", x, yy); yy += f * 1.75; for (const [q, ls] of ws) { g.font = F(800, f); g.fillText(q.n, x, yy); g.font = F(500, f); for (const l of ls) { g.fillText(l, x + f * 1.75, yy); yy += f * 1.26; } yy += f * 0.42; } });
   return c;
+}
+const even = (g, t, iw) => { const ws = t.split(/[ \n\t]+/); let best = null, bw = Infinity; for (let i = 1; i < ws.length; i++) { const a = ws.slice(0, i).join(" "), b = ws.slice(i).join(" "), w = Math.max(g.measureText(a).width, g.measureText(b).width); if (w < bw && w <= iw) (bw = w), (best = [a, b]); } return best; };
+/** The solved puzzle on colored paper, 8 by 10 inches, for a frame. */
+export async function keepsake(p, { paper = "#a6efc2" } = {}) {
+  await Promise.all([600, 800, 900].map((w) => document.fonts.load(F(w, 40), "Aa1"))).catch(() => {});
+  const { w: W, h: H } = SIZE.frame, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d"), m = 210, iw = W - m * 2; g.fillStyle = paper; g.fillRect(0, 0, W, H); g.fillStyle = "#101010"; g.textAlign = "center";
+  let ts = 250, tl; const t = p.title || "A crossword"; do { g.font = F(900, ts); tl = g.measureText(t).width <= iw ? [t] : even(g, t, iw); } while (!tl && (ts -= 8) > 70); tl ??= wrap(g, t, iw);
+  let y = m + ts * 0.74; for (const l of tl) { g.fillText(l, W / 2, y); y += ts * 0.98; } y -= ts * 0.98; const by = p.from ? H - m : H - m + 40, room = [y + 150, by - (p.from ? 150 : 40)], s = Math.min(190, iw / p.w, (room[1] - room[0]) / p.h);
+  grid(g, p, (W - p.w * s) / 2, room[0] + (room[1] - room[0] - p.h * s) / 2, s, true); if (p.from) { g.fillStyle = "#101010"; g.textAlign = "center"; g.font = F(700, 62); g.fillText(`From ${p.from}`, W / 2, by); } return c;
 }
 /** Canvases to a PDF, one page each. */
 export async function pdf(list, size) {

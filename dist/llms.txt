@@ -1,0 +1,12 @@
+# Never Opened
+
+> A shop window that sells one finished, unlaunched small company at a time. A new one opens every night at 6 PM Pacific for $499, and the price drops a dollar a minute to a $49 floor. The first to pay owns it, and it is never sold again.
+
+Each company comes as one download: code, name, design, words, tests, launch pictures, and a page that builds the owner's copy with no code. None of them has ever had a customer or earned anything, and the site says so.
+
+- 14 Across: Type a few things only you know about someone, and they turn into a real crossword. It sells for $12, prints on any printer and solves on a phone, where the last letter opens your message. The customer’s own browser does the work, so there’s no server to pay for.
+
+- [The window](https://neveropened.placetta.pages.dev/)
+- [中文](https://neveropened.placetta.pages.dev/zh/)
+- [Terms, including refunds](https://neveropened.placetta.pages.dev/terms/)
+- Live price and what is still for sale, as JSON: https://esquxzcfsylffuijvzec.supabase.co/functions/v1/never-opened?now
