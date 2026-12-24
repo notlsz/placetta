@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>How to prove you wrote it, for free</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Accused of using AI on a paper you wrote in Word? Find the save stamps in your file, show them, and ask the right questions. Free, step by step."><link rel="icon" type="image/png" href="icon.png"><link rel="stylesheet" href="style.css"><style>main{max-width:44em;margin:auto;padding:120px max(20px,5vw) 90px;display:grid;gap:16px}h1{font-size:clamp(40px,6vw,60px)}h2{font-size:28px;margin-top:22px}a{color:var(--leaf)}footer a{color:#fff}ol{margin:0;padding-inline-start:1.4em;display:grid;gap:14px}ol li::marker{font-weight:800;color:var(--leaf)}code{font:500 .94em/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--sky);border-radius:6px;padding:2px 6px}.letter{background:var(--wheat);box-shadow:none}.letter p{font-size:18px}</style></head><body>
+<header class="top"><a class="brand" href="./"><img src="icon.png" width="40" height="40" alt=""><span>Count the Rings</span></a></header>
+<main><h1>How to prove you wrote it, for free</h1>
+<p class="lead">If you wrote your paper in Microsoft Word, the file kept a record of you doing it. You can find that record and show it yourself in about half an hour.</p>
+<h2>First, find your deadline</h2><p>It’s in the message you got or in your school’s academic integrity policy. Many schools give you only days. If your school has a student advocate or ombuds office, write to them today.</p>
+<h2>Then, find the stamps</h2>
+<ol><li><b>Leave the original alone.</b> Find the exact file you handed in and make a copy. Every save changes a file, so do everything below on the copy.</li>
+<li><b>Open the file up.</b> A Word file is a folder in disguise. On the copy, change the end of the name from <code>.docx</code> to <code>.zip</code> and open it. Go into the folder named <code>word</code> and open <code>document.xml</code> in a web browser.</li>
+<li><b>Search for</b> <code>rsidR</code>. The eight characters after <code>rsidR</code> or <code>rsidRDefault</code> are a stamp. Word gives new text a new stamp each time you save, so each different value is a separate batch of writing. Skip <code>rsidRPr</code>, which marks formatting.</li>
+<li><b>Count them.</b> You can do that by hand, or <a href="accused">open the file here</a>. The count, the picture and the words in each batch are free, and the file never leaves your device.</li>
+<li><b>Take pictures.</b> Screenshot two or three paragraphs where the stamp changes in the middle of a sentence. That’s you going back and rewriting.</li></ol>
+<h2>Add everything else you have</h2><p>Version history from OneDrive or Google Docs is better than stamps, because it has dates. Older copies, notes, sources you marked up and messages about the paper all help.</p>
+<h2>Say what it can’t show</h2><p>The stamps don’t have dates, and they can’t show who was typing. Text copied in from another document has one stamp even if you wrote it. Say so yourself, and the rest will be easier to believe.</p>
+<h2>Send this</h2><div class="paper letter"><p>Dear Professor,
+
+I wrote this paper myself, and I’d like to show you how.
+
+The Word file I handed in keeps a record of each batch of text as it was saved. I’ve attached pictures of it, and you can check it in your own copy in about two minutes.
+
+Could you tell me which tool was used, what score it gave and which passages it marked? I’d also like 15 minutes to walk you through my sources and how the paper changed.
+
+Thank you for looking at this.
+
+[Your name]</p></div>
+<h2>Where this comes from</h2><p>How Word makes these stamps was tested by <a href="https://doi.org/10.2218/ijdc.v18i1.870">Spennemann and Singh in the International Journal of Digital Curation</a>. <a href="https://doi.org/10.1007/s10805-019-09358-w">Johnson and Davies in the Journal of Academic Ethics</a> used them to investigate a case of cheating. In November 2026, the <a href="https://www.caineprize.com/press">Caine Prize for African Writing</a> confirmed its winner after a review that included metadata from his drafts. Turnitin’s own <a href="https://guides.turnitin.com/hc/en-us/articles/28477544839821-Turnitin-s-AI-writing-detection-capabilities-FAQs">help page</a> says its AI score should not be the sole basis for action against a student.</p>
+<h2>If you’d rather not do it by hand</h2><p>For $29, once, we make the evidence file for you: your whole paper shaded batch by batch, the list of stamps, the steps for checking it, the reply, the appeal and the questions to expect. You can take the money back for 30 days. <a href="accused">Start with the free scan</a>.</p>
+<p class="note">This is general information, not legal advice.</p></main>
+<footer><a href="./">Count the Rings</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></footer></body></html>

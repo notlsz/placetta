@@ -1,0 +1,60 @@
+/* The print. One layout that fits every size, drawn to a canvas for the page and the JPG, and with a small pen that writes the same drawing as vectors for the PDF. */
+(function (root, make) { if (typeof module === "object" && module.exports) module.exports = make(require("./rings.js")); else root.Poster = make(root.Rings); })(typeof self !== "undefined" ? self : this, function (Rings) {
+  const COLORS = [
+    { id: "sky", bg: "#bfe9ff", ink: "#0e2a1d", pal: {} },
+    { id: "forest", bg: "#0d6b45", ink: "#fff3d6", pal: { bark: "#4a2a17", side: "#2c180c", leaf: ["#8fe79b", "#4fcb7d"] } },
+    { id: "night", bg: "#16244d", ink: "#ffeab8", pal: { wood: ["#fff2cc", "#ffe8ae", "#ffdf94"], line: "#c08a3e", bark: "#e9a63a", side: "#a8691c", rim: "#ffd27a", crack: "#a86f2a", leaf: ["#8fd6ff", "#4fa9ea"] } },
+    { id: "blossom", bg: "#ffc9d9", ink: "#5a1230", pal: { wood: ["#fff3ee", "#ffe6e0", "#ffd9d3"], line: "#d9647f", bark: "#8a2a4a", side: "#5a1230", rim: "#f59ab0", crack: "#b34a68", leaf: ["#ff7a9e", "#e14f79"] } },
+    { id: "sun", bg: "#ffd84d", ink: "#3a2306", pal: { wood: ["#fff6de", "#ffedc2", "#ffe4a8"], line: "#c77b22", bark: "#7a4526", side: "#4f2d17", rim: "#f0ac4e" } },
+    { id: "ink", bg: "#ffffff", ink: "#141414", pal: { wood: ["#ffffff", "#ffffff", "#ffffff"], line: "#141414", bark: "#141414", side: "#141414", rim: "#ffffff", crack: "#141414", leaf: ["#141414", "#4a4a4a"], hot: "#ffd84d" } }
+  ];
+  const IN = 1, MM = 1 / 25.4;
+  const SIZES = [["8 × 10 in", 8, 10], ["11 × 14 in", 11, 14], ["16 × 20 in", 16, 20], ["18 × 24 in", 18, 24], ["24 × 36 in", 24, 36], ["A4", 210 * MM, 297 * MM], ["A3", 297 * MM, 420 * MM], ["A2", 420 * MM, 594 * MM]].map(([name, w, h]) => ({ name, w: w * IN, h: h * IN })), PHONE = { name: "phone", w: 1290, h: 2796, px: true };
+  const FAM = `"National Park","PingFang SC","PingFang TC","Hiragino Sans","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif`;
+  const font = (w, s) => `${w} ${s}px ${FAM}`;
+  /* Breaks a line at spaces, and between characters in Chinese and Japanese, keeping closing marks with the character before them. */
+  function wrap(c, t, max) { const bits = t.trim().match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef][，。、；：！？）」』》”’…]*|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/gu) || [], out = []; let l = ""; for (const b of bits) { if (l && c.measureText((l + b).trimEnd()).width > max) { out.push(l.trimEnd()); l = b.trimStart(); } else l += b; } if (l.trim()) out.push(l.trimEnd()); return out; }
+  /* o: { title, name, count (words such as "612 rings"), plan, color, grow, site, phone } */
+  function lay(c, W, H, o) {
+    const m = W * .085, room = W - 2 * m, tall = H / W; let s = W * .1, lines; const title = (o.title || "").trim();
+    c.font = font(800, s); for (;;) { c.font = font(800, s); lines = title ? wrap(c, title, room) : []; if (s < W * .034 || (lines.length <= (s > W * .062 ? 2 : 3) && lines.every(l => c.measureText(l).width <= room))) break; s *= .94; } lines = lines.slice(0, 4);
+    /* even lines, so no word is left alone at the end */
+    if (lines.length > 1) { let lo = room * .4, hi = room; const k = lines.length; for (let i = 0; i < 9; i++) { const v = (lo + hi) / 2, t = wrap(c, title, v); t.length <= k && t.every(l => c.measureText(l).width <= v) ? hi = v : lo = v; } const t = wrap(c, title, hi); if (t.length === k) lines = t; }
+    let f = W * .036; c.font = font(600, f); const nm = (o.name || "").trim(), gap = W * .04; while (f > W * .02 && (nm ? c.measureText(nm).width + gap : 0) + c.measureText(o.count).width > room) { f *= .95; c.font = font(600, f); }
+    const foot = H - m * (o.phone ? 1.9 : 1) - (o.site ? W * .045 : 0), lead = s * 1.04, top = foot - f * 1.75 - lead * lines.length, head = o.phone ? H * .27 : m * .72, A = top - head - W * .02, R = Math.min(W * (tall > 1.3 ? .405 : .385), A / 2.62), y = head + (A - 2.62 * R) / 2 + 1.42 * R;
+    return { m, s, lines, f, foot, lead, top, R, x: W / 2, y, nm };
+  }
+  function words(c, W, H, o, L) {
+    const ink = o.color.ink; c.fillStyle = ink; c.textBaseline = "alphabetic"; c.textAlign = "left"; c.font = font(800, L.s); L.lines.forEach((t, i) => c.fillText(t, L.m - L.s * .03, L.top + L.lead * (i + 1) - L.s * .12));
+    c.font = font(600, L.f); if (L.nm) { c.fillText(L.nm, L.m, L.foot); c.textAlign = "right"; c.fillText(o.count, W - L.m, L.foot); c.textAlign = "left"; } else c.fillText(o.count, L.m, L.foot);
+    if (o.site) { c.font = font(600, W * .024); c.globalAlpha = .75; c.fillText(o.site, L.m, H - L.m * .72); c.globalAlpha = 1; }
+  }
+  function draw(c, W, H, o) { c.fillStyle = o.color.bg; c.fillRect(0, 0, W, H); const L = lay(c, W, H, o); Rings.draw(c, o.plan, { x: L.x, y: L.y, R: L.R, sprig: true, pal: o.color.pal, grow: o.grow, hot: o.hot, gap: 2.6 / L.R }); words(c, W, H, o, L); return L; }
+
+  /* ---------- files ---------- */
+  const MAX = 16.6e6; /* iPhones refuse a canvas bigger than this */
+  const pixels = z => { if (z.px) return [z.w, z.h]; const k = Math.min(300, Math.sqrt(MAX / (z.w * z.h))); return [Math.round(z.w * k), Math.round(z.h * k), Math.round(k)]; };
+  async function jpg(z, o) {
+    const [w, h, dpi] = pixels(z), cv = document.createElement("canvas"); cv.width = w; cv.height = h; draw(cv.getContext("2d", { alpha: false }), w, h, { ...o, phone: z.px }); const b = await new Promise(r => cv.toBlob(r, "image/jpeg", .94)); cv.width = cv.height = 1; if (!b) throw new Error("canvas"); if (!dpi) return b;
+    /* tell print shops how big it is meant to be */
+    const u = new Uint8Array(await b.arrayBuffer()); if (u[2] === 0xff && u[3] === 0xe0 && u[6] === 0x4a) { u[13] = 1; u[14] = u[16] = dpi >> 8; u[15] = u[17] = dpi & 255; } return new Blob([u], { type: "image/jpeg" });
+  }
+  /* Speaks just enough of the canvas language for rings.js, and writes PDF drawing orders. */
+  function pen() {
+    const out = [], n = v => String(Math.round(v * 100) / 100), rgb = h => [1, 3, 5].map(i => n(parseInt(h.slice(i, i + 2), 16) / 255)).join(" "); let p = "", at = [0, 0], st = { f: "#000000", s: "#000000", w: 1 }; const stack = [];
+    return { pen: true, out, get fillStyle() { return st.f; }, set fillStyle(v) { st.f = v; }, get strokeStyle() { return st.s; }, set strokeStyle(v) { st.s = v; }, get lineWidth() { return st.w; }, set lineWidth(v) { st.w = v; }, set lineJoin(v) { out.push("1 j"); }, set lineCap(v) { out.push("1 J"); },
+      save() { stack.push({ ...st }); out.push("q"); }, restore() { st = stack.pop(); out.push("Q"); }, translate(x, y) { out.push(`1 0 0 1 ${n(x)} ${n(y)} cm`); }, rotate(a) { const c = Math.cos(a).toFixed(5), s = Math.sin(a).toFixed(5); out.push(`${c} ${s} ${-s} ${c} 0 0 cm`); }, scale(a, b) { out.push(`${a} 0 0 ${b} 0 0 cm`); },
+      beginPath() { p = ""; }, moveTo(x, y) { p += `${n(x)} ${n(y)} m `; at = [x, y]; }, lineTo(x, y) { p += `${n(x)} ${n(y)} l `; at = [x, y]; }, closePath() { p += "h "; },
+      quadraticCurveTo(a, b, x, y) { const [u, v] = at; p += `${n(u + 2 / 3 * (a - u))} ${n(v + 2 / 3 * (b - v))} ${n(x + 2 / 3 * (a - x))} ${n(y + 2 / 3 * (b - y))} ${n(x)} ${n(y)} c `; at = [x, y]; }, bezierCurveTo(a, b, c, d, x, y) { p += `${n(a)} ${n(b)} ${n(c)} ${n(d)} ${n(x)} ${n(y)} c `; at = [x, y]; },
+      fill() { out.push(`${rgb(st.f)} rg ${p}f`); }, stroke() { out.push(`${rgb(st.s)} RG ${n(st.w)} w ${p}S`); }, paint(lined) { out.push(lined ? `${rgb(st.f)} rg ${rgb(st.s)} RG ${n(st.w)} w ${p}B` : `${rgb(st.f)} rg ${p}f`); } };
+  }
+  async function pdf(z, o, PDFLib) {
+    const W = 1000, H = W * z.h / z.w, k = z.w * 72 / W, doc = await PDFLib.PDFDocument.create(), pg = doc.addPage([z.w * 72, z.h * 72]), a = pen(), cv = document.createElement("canvas"), c = cv.getContext("2d"), L = lay(c, W, H, o);
+    a.out.push(`q ${k.toFixed(6)} 0 0 ${(-k).toFixed(6)} 0 ${(z.h * 72).toFixed(3)} cm`); a.fillStyle = o.color.bg; a.beginPath(); a.moveTo(-5, -5); a.lineTo(W + 5, -5); a.lineTo(W + 5, H + 5); a.lineTo(-5, H + 5); a.closePath(); a.fill(); Rings.draw(a, o.plan, { x: L.x, y: L.y, R: L.R, sprig: true, pal: o.color.pal, gap: .26 / (L.R / W * z.w * 25.4) }); a.out.push("Q");
+    pg.node.addContentStream(doc.context.register(doc.context.flateStream(a.out.join("\n"))));
+    /* words are placed as a sharp picture, so every alphabet comes out right */
+    const y0 = Math.max(0, L.top - L.s * .3), hh = H - y0, q = Math.min(z.w * 300 / W, Math.sqrt(12e6 / (W * hh))); cv.width = Math.round(W * q); cv.height = Math.round(hh * q); c.setTransform(q, 0, 0, q, 0, -y0 * q); words(c, W, H, o, L); pg.drawImage(await doc.embedPng(cv.toDataURL("image/png")), { x: 0, y: 0, width: z.w * 72, height: hh * k });
+    doc.setTitle(o.title || "Rings"); doc.setCreator("Count the Rings"); doc.setProducer("Count the Rings"); if (o.name) doc.setAuthor(o.name); return new Blob([await doc.save()], { type: "application/pdf" });
+  }
+  return { COLORS, SIZES, PHONE, draw, jpg, pdf, pixels, wrap, font };
+});

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accused of using AI? Count the rings</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="See how a Word file was really written. Free, and the file never leaves your device.">
+<meta property="og:title" content="You already handed in the evidence.">
+<meta property="og:description" content="Accused of using AI? Your Word file kept a record of you writing it. Open it and count the rings.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://count-the-rings.placetta.pages.dev/og-accused.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#bfe9ff">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="fonts/national-park-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./"><canvas id="mark" width="80" height="80" aria-hidden="true"></canvas><span data-t="name">Count the Rings</span></a><div class="lang" role="group" aria-label="Language"><button type="button" data-l="en" lang="en">EN</button><button type="button" data-l="zh" lang="zh-CN">简</button><button type="button" data-l="hant" lang="zh-Hant">繁</button></div></header>
+<main>
+
+<section class="hero" id="hero">
+  <div class="say">
+    <h1 data-t="h1">You already handed in the&nbsp;evidence.</h1>
+    <p class="sub" data-t="sub">Accused of using AI? Your Word file kept a record of you writing it. Open it and count the rings.</p>
+    <label class="btn" for="file"><span data-t="open">Open your Word file</span></label>
+    <input type="file" id="file" class="sr" accept=".docx,.docm,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    <p class="err" id="err" role="alert" hidden></p>
+    <p class="note" data-t="note">Free to look. Your file never leaves this device.</p>
+  </div>
+  <div class="slab"><canvas id="demo" role="img" aria-label="A slice of a tree with 59 rings"></canvas></div>
+  <p class="cap" data-t="cap">A real paper from before ChatGPT, with 59 rings.</p>
+</section>
+
+<section class="result" id="result" hidden aria-live="polite">
+  <div class="say">
+    <p class="big" id="r-n"></p>
+    <h1 id="r-h"></h1>
+    <p class="sub" id="r-p"></p>
+    <p class="rank" id="r-rank" hidden></p>
+    <div class="acts"><a class="btn" id="r-buy" href="#get" hidden></a><button type="button" class="btn soft" id="r-save"></button><label class="btn soft" for="file" data-t="again">Open another file</label></div>
+  </div>
+  <div class="mine"><canvas id="mine" role="img"></canvas>
+    <div class="read" id="read" hidden><label for="scrub" id="read-n"></label><input type="range" id="scrub" min="1" max="1" value="1"><p id="read-t"></p><p class="hint" data-t="touch">Touch a ring to read the words you typed then.</p></div>
+  </div>
+</section>
+
+<section class="facts" id="facts" hidden><h2 data-t="facts_h">Your professor can see this too</h2><div id="fact-list"></div></section>
+
+<section class="plan" id="plan" hidden>
+  <div><h2 data-t="plan_h">Do these today</h2><div id="plan-list"></div></div>
+  <div><h2 data-t="letter_h">Send this today</h2><div class="paper letter"><p id="free-letter" lang="en"></p></div><button type="button" class="btn soft copy" data-copy="free-letter" data-t="copy">Copy</button></div>
+</section>
+
+<section class="desk" id="desk" hidden>
+  <h2 id="d-h" data-t="paid_h">Thank you. Now make your evidence file.</h2>
+  <div id="d-open" hidden><p class="sub" data-t="paid_open">Open the same Word file again to go on.</p><label class="btn" for="file" data-t="open">Open your Word file</label></div>
+  <form id="d-form" hidden novalidate>
+    <div class="fld"><label for="b-name" data-t="b_name">Your name</label><input id="b-name" maxlength="80" autocomplete="name"></div>
+    <div class="fld"><label for="b-course" data-t="b_course">Course or project</label><input id="b-course" maxlength="120"></div>
+    <div class="fld"><label for="b-who" data-t="b_who">Who will read it?</label><select id="b-who"></select></div>
+    <div class="fld"><label for="b-to" data-t="b_to">Their name</label><input id="b-to" maxlength="80"></div>
+    <div class="acts"><button type="submit" class="btn" id="b-make" data-t="b_make">Make my evidence file</button><label class="btn soft" for="b-old" data-t="b_old">Add an older copy, if you have one</label><input type="file" id="b-old" class="sr" accept=".docx"></div>
+    <p id="old-list"></p>
+    <p class="err" id="d-err" role="alert" hidden></p>
+  </form>
+  <div id="d-done" hidden>
+    <div class="acts"><button type="button" class="btn" id="d-get" data-t="b_get">Download the PDF</button></div>
+    <div class="letters">
+      <div><h3 data-t="l_reply">The reply to send today</h3><div class="paper letter"><p id="t-reply" lang="en"></p></div><button type="button" class="btn soft copy" data-copy="t-reply" data-t="copy">Copy</button></div>
+      <div><h3 data-t="l_appeal">If it goes to an appeal</h3><div class="paper letter"><p id="t-appeal" lang="en"></p></div><button type="button" class="btn soft copy" data-copy="t-appeal" data-t="copy">Copy</button></div>
+    </div>
+    <h3 data-t="l_ask">Questions to expect</h3><div id="t-ask" class="asks"></div>
+  </div>
+  <div id="d-keep" hidden><p data-t="keep">Keep this page’s address. It opens your order again for 90 days, on any device.</p><button type="button" class="plain" id="d-back" data-t="back">Take my $29 back</button><p id="d-back-t" role="status"></p></div>
+</section>
+
+<section class="share" id="share" hidden>
+  <div class="card"><canvas id="card" width="1080" height="1350" role="img"></canvas></div>
+  <div class="say"><h2 data-t="save_h">Show off your rings</h2><label class="sr" for="s-name">Title</label><input id="s-name" maxlength="28"><div class="cols" id="cols"></div><button type="button" class="btn" id="s-go" data-t="save">Save the picture</button></div>
+</section>
+
+<section class="why" id="why">
+  <h2 data-t="why_h">Every save leaves a ring</h2>
+  <p class="lead" data-t="why_p"></p>
+  <div class="two"><figure><canvas id="one"></canvas><figcaption><b data-t="one">Pasted in</b><span data-t="one_n">1 ring</span></figcaption></figure><figure><canvas id="many"></canvas><figcaption><b data-t="many">Written and rewritten</b><span data-t="many_n">59 rings</span></figcaption></figure></div>
+</section>
+
+<section class="study" id="study">
+  <h2 data-t="st_h">Word files used to be full of rings</h2>
+  <p class="lead" id="st-p"></p>
+  <div class="bars" id="bars" role="img"></div>
+  <p class="fine"><span data-t="st_f"></span> <a href="papers.csv" data-t="data">Open the data</a></p>
+</section>
+
+<section class="pack" id="get">
+  <div class="say">
+    <h2 data-t="pk_h">What your professor gets</h2><p class="lead" data-t="pk_p"></p>
+    <div class="four"><div><h3 data-t="pk1_h"></h3><p data-t="pk1"></p></div><div><h3 data-t="pk2_h"></h3><p data-t="pk2"></p></div><div><h3 data-t="pk3_h"></h3><p data-t="pk3"></p></div><div><h3 data-t="pk4_h"></h3><p data-t="pk4"></p></div></div>
+    <p class="price" data-t="price">$29, once</p><p class="pp" data-t="price_p"></p>
+    <a class="btn" id="buy" hidden data-t="buy">Get it for $29</a><label class="btn" id="start" for="file" data-t="start">Open your Word file to start</label><p class="note" id="soon" data-t="soon" hidden></p>
+  </div>
+  <div class="paper page" id="page"><p class="tag" data-t="sample">Sample page</p><div id="page-in" lang="en"></div><a class="whole" id="whole" href="sample.pdf" target="_blank" rel="noopener" data-t="whole">See the whole sample file</a></div>
+</section>
+
+<section class="faq" id="faq"><h2 data-t="faq_h">Good questions</h2><div class="qa" id="qa"></div></section>
+
+<section class="end" id="end"><canvas id="last" aria-hidden="true"></canvas><h2 data-t="end_h">Ten seconds, and you’ll know.</h2><label class="btn" for="file" data-t="open">Open your Word file</label></section>
+</main>
+<footer><a href="guide.html" data-t="guide">Free guide</a><a href="terms.html" data-t="terms">Terms</a><a href="privacy.html" data-t="privacy">Privacy</a><a href="mailto:support@placetta.com">support@placetta.com</a></footer>
+<div class="over" id="over" hidden><p data-t="drop">Drop it here</p></div>
+<script src="js/config.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/words.js"></script>
+<script src="lib/fflate.js"></script>
+<script src="js/read.js"></script>
+<script src="js/rings.js"></script>
+<script src="js/study.js"></script>
+<script src="js/letters.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

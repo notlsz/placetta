@@ -1,0 +1,94 @@
+@font-face{font-family:"National Park";font-weight:200 800;font-display:swap;src:url(fonts/national-park-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"National Park";font-weight:200 800;font-display:swap;src:url(fonts/national-park-latin.woff2) format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+/* National Park by Andrea Herstowski and others, Source Serif 4 by Frank Grießhammer: SIL Open Font License 1.1 */
+:root{color-scheme:light;--sky:#bfe9ff;--ink:#0e2a1d;--leaf:#0d6b45;--deep:#0a5437;--sun:#ffd84d;--wheat:#ffe8bd;--mint:#cdf3da;--soft:#2f4a3d;--w:1180px;--g:max(20px,5vw)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:500 18px/1.5 "National Park","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+:lang(zh-Hant) body,html[lang=zh-Hant] body{font-family:"National Park","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif}
+h1,h2,h3,p,figure{margin:0}h1,h2,h3,.big,.btn,.price,.brand,b{font-weight:800}
+h1{font-size:clamp(44px,6.4vw,92px);line-height:.98;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(34px,4.4vw,60px);line-height:1.02;letter-spacing:-.018em;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;letter-spacing:-.005em}
+html:lang(zh) h1,html:lang(zh) h2{letter-spacing:0;line-height:1.16}html:lang(zh) h1{font-size:clamp(40px,5.4vw,76px)}html:lang(zh) h2{font-size:clamp(30px,3.6vw,48px)}
+.lead,.sub{font-size:clamp(19px,1.7vw,23px);line-height:1.45;max-width:34em;text-wrap:pretty}
+.note,.fine,.cap{font-size:16px;line-height:1.5;color:var(--soft)}
+section,footer{padding:clamp(72px,9vw,136px) max(var(--g),calc((100vw - var(--w))/2))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 28px;border:0;border-radius:18px;background:var(--leaf);color:#fff;font-size:20px;font-weight:800;line-height:1.1;font-family:inherit;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:var(--deep)}.btn.soft{background:#fff;color:var(--ink)}.btn.soft:hover{background:var(--wheat)}
+.btn:active{transform:translateY(2px)}:focus-visible,#file:focus-visible+*{outline:4px solid var(--sun);outline-offset:3px}.hero:has(#file:focus-visible) label.btn{outline:4px solid var(--sun);outline-offset:3px}
+.acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.err{font-size:18px;font-weight:700;background:var(--sun);border-radius:14px;padding:14px 18px;max-width:30em}
+canvas{display:block}
+
+.top{position:absolute;z-index:3;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;height:84px;padding:0 max(var(--g),calc((100vw - var(--w))/2))}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;line-height:1;color:var(--ink);text-decoration:none}.top .brand,.top .lang button{color:var(--top,var(--ink))}.top .lang button[aria-pressed=true]{color:var(--ink)}.brand canvas{width:40px;height:40px}
+.lang{display:flex;align-items:center;gap:4px}.lang button{min-width:44px;height:44px;border:0;border-radius:12px;background:none;font-size:17px;font-weight:700;line-height:1;font-family:inherit;color:var(--ink);cursor:pointer}.lang button[aria-pressed=true]{background:#fff}
+
+.hero{position:relative;background:var(--sky);min-height:min(100svh,900px);display:grid;align-items:center;overflow:clip;padding-block:120px 72px}
+.hero .say{position:relative;z-index:1;max-width:min(560px,46vw);display:grid;gap:26px;justify-items:start}
+.slab{position:absolute;inset:0}.slab canvas{position:absolute;width:100%;height:100%}
+.hero .sub{max-width:18.5em}@media(min-width:861px){.hero h1{font-size:clamp(46px,5.3vw,76px)}}.hero .cap{position:absolute;z-index:1;left:max(var(--g),calc((100vw - var(--w))/2));bottom:26px;color:var(--ink)}
+
+.result{background:var(--sky);min-height:min(100svh,900px);padding-block:120px 72px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center}
+.result .say{display:grid;gap:20px;justify-items:start}.result h1{font-size:clamp(34px,4.2vw,58px)}
+.big{font-size:clamp(64px,9.4vw,136px);line-height:.9;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.rank{background:#fff;border-radius:16px;padding:14px 20px;font-size:18px;font-weight:700}
+.mine canvas{width:100%;aspect-ratio:1;touch-action:pan-y;cursor:pointer}
+.read{display:grid;gap:6px;min-height:148px}.read label{font-weight:800;font-size:18px}.read .hint{font:500 16px/1.4 "National Park","PingFang SC","Microsoft YaHei",sans-serif;color:var(--soft)}.read p{font:400 18px/1.5 "Source Serif 4",Georgia,"Songti SC",serif;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+input[type=range]{appearance:none;width:100%;height:36px;background:none;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:9px;background:#fff}input[type=range]::-moz-range-track{height:12px;border-radius:9px;background:#fff}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:32px;height:32px;margin-top:-10px;border-radius:12px;background:var(--leaf);border:0}input[type=range]::-moz-range-thumb{width:32px;height:32px;border-radius:12px;background:var(--leaf);border:0}
+
+.facts{background:var(--wheat);padding-block:clamp(48px,6vw,84px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px clamp(28px,5vw,72px)}.facts h2{font-size:clamp(28px,3.2vw,42px)}
+#fact-list{display:grid;gap:14px}#fact-list b{display:block;font-size:22px;line-height:1.3}#fact-list span{display:block;color:var(--soft)}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(28px,5vw,72px)}.plan>div{display:grid;gap:24px;align-content:start;justify-items:start}.plan h2{font-size:clamp(28px,3.2vw,42px)}#plan-list{display:grid;gap:22px}
+.paper{background:#fff;border-radius:10px;box-shadow:0 2px 0 #e7d3a4,0 18px 40px #7a452622}
+.plan .btn.soft,.share .btn.soft{background:var(--sky)}.plan .btn.soft:hover{background:var(--wheat)}.letter{padding:26px 28px;width:100%}.letter p{white-space:pre-line;font:400 17px/1.55 "Source Serif 4",Georgia,serif}
+
+.desk{background:var(--mint);display:grid;gap:28px}.desk h2{max-width:16em}
+.desk form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 24px;max-width:860px}.fld label{font-weight:700}.desk form .acts,.desk form>p{grid-column:1/-1}
+.desk input:not([type=file]),.desk select,#s-name{appearance:none;width:100%;height:58px;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:0 18px;font-size:18px;font-weight:500;line-height:1.2;font-family:inherit;margin:0}
+.fld{display:grid;gap:8px}.letters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-block:36px}.letters>div{display:grid;gap:14px;align-content:start;justify-items:start}.letters .letter{min-height:100%}
+.asks{display:grid;gap:18px;margin-top:14px;max-width:46em}.plain{border:0;background:none;padding:10px 0;font-size:17px;font-weight:700;line-height:1.2;font-family:inherit;color:var(--leaf);cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+
+.share{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(28px,6vw,96px);align-items:center;background:#fff}.share canvas{width:100%;height:auto;border-radius:26px}.share .say{display:grid;gap:22px;justify-items:start}.share #s-name{background:var(--sky);max-width:420px;margin:0}
+.cols{display:flex;gap:10px}.cols button{width:48px;height:48px;border:0;border-radius:14px;cursor:pointer}.cols button[data-w]{border:2px solid #cfe0d6}.cols button[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px var(--ink)}
+
+.why{background:#fff}.why .lead,.study .lead{margin-top:20px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:48px}.two figure{background:var(--sky);border-radius:28px;padding:clamp(14px,2.4vw,32px)}.two canvas{width:100%;aspect-ratio:1}
+.two figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:clamp(17px,1.9vw,24px);line-height:1.2;margin-top:8px}
+.study{background:var(--sun)}.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(4px,1vw,14px);align-items:end;margin-top:48px}
+.bars div{display:grid;grid-template-rows:340px auto;gap:10px;text-align:center;font-weight:700}.bars i{align-self:end;display:block;border-radius:12px 12px 4px 4px;background:#7a4526;position:relative;min-height:6px}.bars .after i{background:var(--leaf)}
+.bars i b{position:absolute;inset:auto 0 100%;padding-bottom:6px;font-size:clamp(15px,1.9vw,24px);font-style:normal;line-height:1}.bars span{font-size:clamp(12px,1.3vw,17px);line-height:1}
+.study .fine a{color:var(--ink);font-weight:700;text-underline-offset:4px}.study .fine{margin-top:28px;max-width:52em;color:var(--ink)}
+
+.pack{background:var(--wheat);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,80px);align-items:center}.pack .say{display:grid;gap:20px;justify-items:start}
+.four{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 32px;margin-block:12px 8px}.four p{margin-top:6px;color:var(--soft)}.price{font-size:44px;line-height:1}.pp{max-width:30em}
+.page{padding:clamp(22px,2.6vw,38px);font:400 14px/1.62 "Source Serif 4",Georgia,serif;position:relative}.page h4{font:800 22px/1.15 "National Park",sans-serif;margin:0 0 10px}.page p{margin:0 0 10px}.page .tag{font:700 13px/1 "National Park","PingFang SC",sans-serif;color:var(--soft);margin-bottom:16px}
+.page .whole{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font:700 17px/1.2 "National Park","PingFang SC","Microsoft YaHei",sans-serif;color:var(--leaf);text-underline-offset:4px}.page mark,.t0,.t1,.t2{color:inherit;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 0}.t0{background:#ffe3ad}.t1{background:#cbeaff}.t2{background:#c8f0d5}
+
+.faq .qa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px clamp(28px,5vw,72px);margin-top:44px}.qa a{color:var(--leaf);font-weight:700;text-underline-offset:4px}.qa p{margin-top:8px;color:var(--soft);text-wrap:pretty}
+.end{background:var(--leaf);color:#fff;text-align:center;display:grid;gap:30px;justify-items:center;padding-block:clamp(56px,7vw,100px) clamp(80px,9vw,130px)}.end canvas{width:min(300px,60vw);aspect-ratio:1}.end .btn{background:var(--sun);color:var(--ink)}.end .btn:hover{background:#ffe27a}
+footer{background:var(--leaf);color:#fff;padding-block:0 40px;display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;justify-content:center;font-size:16px}footer a{color:#fff;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}footer a:hover{text-decoration:underline}
+.tree .hero h1,.tree .hero .sub,.tree .hero .note,.tree .hero .cap{color:var(--say,var(--ink))}.tree .hero h1{font-size:clamp(56px,7.4vw,108px)}html:lang(zh) .tree .hero h1{font-size:clamp(48px,6.2vw,88px)}.tree .hero.named h1{font-size:clamp(46px,5.6vw,80px)}@media(min-width:861px){.tree .hero.named .say{max-width:min(500px,36vw)}}.tree .hero .btn{background:var(--btn,var(--leaf));color:var(--btnt,#fff)}
+.wait{background:var(--sky);min-height:min(100svh,900px);display:grid;place-items:center;text-align:center}
+.tree .result .sub{max-width:24em}.tree .result h1{font-size:clamp(34px,4.2vw,58px)}label.plain{display:inline-flex;align-items:center;min-height:44px}
+.maker,.gifted{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,96px);align-items:center;background:var(--wheat)}.gifted{background:var(--mint);min-height:min(100svh,900px);padding-top:120px}.maker .say,.gifted .say{display:grid;gap:22px}
+.frame canvas{width:100%;max-width:560px;margin:auto;aspect-ratio:4/5;border:clamp(8px,1.1vw,14px) solid #fff;box-shadow:0 2px 0 #d8bd86,0 26px 54px -10px #7a452666}
+.maker input:not([type=file]),.maker select,.gifted input{appearance:none;width:100%;height:58px;border:0;border-radius:14px;background:#fff;color:var(--ink);padding:0 18px;font-size:18px;font-weight:500;line-height:1.2;font-family:inherit;margin:0}.fld .lab{font-weight:700}
+.maker .cols{flex-wrap:wrap}.maker .cols button{width:54px;height:54px}.maker .cols button[data-w]{border:0}.maker .cols button[aria-pressed=true]{box-shadow:0 0 0 4px var(--wheat),0 0 0 8px var(--ink)}.pay{display:grid;gap:16px;justify-items:start;margin-top:8px}.pay .fld{width:100%}.keep{font-size:16px;color:var(--soft)}.keep p{max-width:32em}
+.wall{background:#fff}.tree .wall:not([hidden])+.why{padding-top:0}.wall .head{max-width:760px}.wall .lead{margin-top:18px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,44px);margin-block:56px 52px}.three canvas{width:100%;aspect-ratio:4/5;border:clamp(7px,.9vw,12px) solid #fff;box-shadow:0 0 0 1px #0e2a1d14,0 24px 48px -12px #0e2a1d40}.wall .foot{display:grid;gap:20px;justify-items:start}.wall .btn.soft{background:var(--sky)}.wall .btn.soft:hover{background:var(--wheat)}
+.gift{background:var(--mint);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(32px,6vw,96px);align-items:center}.gift .say{display:grid;gap:22px;justify-items:start}.card5 canvas{width:100%;max-width:400px;margin:auto;aspect-ratio:5/7;border-radius:10px;box-shadow:0 2px 0 #0e2a1d22,0 24px 48px -12px #0e2a1d55}
+.acc{background:var(--leaf);color:#fff;display:grid;gap:22px;justify-items:start}.acc .btn{background:var(--sun);color:var(--ink)}.acc .btn:hover{background:#ffe27a}.tree .faq{background:#fff}
+.over{position:fixed;inset:0;z-index:9;background:var(--sun);display:grid;place-items:center}.over p{font-size:clamp(44px,8vw,110px);font-weight:800}
+[hidden]{display:none!important}
+
+@media(max-width:860px){
+  body{font-size:17px}.hero{min-height:0;padding-block:104px 0;align-items:start}.hero .say{gap:20px;max-width:none}.hero .sub{max-width:none}.slab{position:relative;inset:auto;height:101vw;margin:14px calc(-1*var(--g)) 0}.hero .cap{position:relative;left:auto;bottom:auto;padding:0 0 24px;margin-top:0;text-align:center}
+  .result,.facts,.plan,.pack,.share,.letters,.maker,.gifted,.gift{grid-template-columns:minmax(0,1fr)}.gifted{padding-top:104px}.three{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*var(--g));padding:4px var(--g) 40px;margin-block:36px 8px;scrollbar-width:none}.three canvas{flex:0 0 76%;scroll-snap-align:center}.card5 canvas{max-width:320px}.tree .result .say{display:contents}.tree .result{gap:16px}.tree .result #r-h{margin-top:-6px}.tree .result .mine{order:2}.tree .result #r-p{order:3;margin-top:8px}.tree .result .acts{order:4}.tree .result label.plain{order:5}.result{padding-block:104px 48px}.desk form,.faq .qa{grid-template-columns:minmax(0,1fr)}.share .card{max-width:360px}
+  .bars div{grid-template-rows:230px auto}.btn{width:auto;max-width:100%}
+}
+@media(max-width:560px){.four{grid-template-columns:minmax(0,1fr)}.acts .btn,.hero .btn,.pack .btn,.end .btn,.share .btn,.wall .btn,.gift .btn,.acc .btn,.pay .btn,.tree .result .btn,.wall .acts,.pay .acts,.gifted .btn{width:100%}.maker .cols{justify-content:space-between;gap:6px}.maker .cols button{width:46px;height:46px}.two figcaption{flex-direction:column;align-items:flex-start;gap:2px}.top{height:72px}.brand{font-size:19px}.brand canvas{width:34px;height:34px}.lang{gap:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
