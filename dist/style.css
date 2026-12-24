@@ -153,4 +153,6 @@ input::placeholder{color:#767c81;opacity:1}
 @media(max-width:560px){.route{grid-template-columns:minmax(0,1fr)}.skyq div{grid-template-columns:minmax(0,1fr)}#laws .rules{grid-template-columns:minmax(0,1fr);gap:2px}#laws .rules dd{margin-bottom:16px}#fans .btn{width:100%}}
 .due .soft{color:#000}
 .build .next h4{margin:0;font-size:17px;line-height:1.3;font-weight:800}.build .next li p{margin-top:2px}.build .next .link{margin-inline-end:18px}
+.paper .more{font:600 15px/1.45 Overpass,"PingFang SC","Microsoft YaHei",sans-serif;margin-top:16px}
 .ccy{max-width:160px;margin-bottom:18px}.btn:disabled{background:#c6cbcf;color:#565b60;cursor:default}
+.do .btn{background:#000;color:#fff}#cardflow:has(#answer:not([hidden])) #over{display:none}

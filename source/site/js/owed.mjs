@@ -4,8 +4,11 @@ export const LAW = {
   EU: { cur: "EUR", name: "Regulation (EC) No 261/2004", t: "European Union, air passenger rights", z: "欧盟航空旅客权利（英文）", u: "https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm", wait: 14, up: 60 },
   UK: { cur: "GBP", name: "UK261", t: "UK Civil Aviation Authority, delays", z: "英国民航局，航班延误（英文）", u: "https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/", wait: 14, up: 56 },
   CA: { cur: "CAD", name: "Air Passenger Protection Regulations", t: "Canada, Air Passenger Protection Regulations", z: "加拿大航空旅客保护条例（英文）", u: "https://laws-lois.justice.gc.ca/eng/regulations/SOR-2019-150/page-3.html", wait: 30, up: 30 },
-  US: { cur: "USD", name: "14 CFR Part 250", t: "US Department of Transportation, bumping", z: "美国交通部，超售规定（英文）", u: "https://www.transportation.gov/individuals/aviation-consumer-protection/bumping-oversales", wait: 0, up: 0 }
+  US: { cur: "USD", name: "14 CFR Part 250", t: "US Department of Transportation, bumping", z: "美国交通部，超售规定（英文）", u: "https://www.transportation.gov/individuals/aviation-consumer-protection/bumping-oversales", wait: 30, up: 30 },
+  USD: { cur: "USD", name: "Airline Cancellation and Delay Dashboard", t: "US Department of Transportation, what airlines promise", z: "美国交通部，各航空公司的承诺（英文）", u: "https://www.transportation.gov/airconsumer/airline-cancellation-delay-dashboard" }
 };
+// What US airlines promise for delays of their own making, from the Department's table: 2 meals after three hours and a hotel overnight, 1 meals only.
+export const PROMISE = { AA: 2, DL: 2, UA: 2, WN: 2, B6: 2, AS: 2, F9: 1 };
 export const FEE = { firm: "AirHelp", cut: .35, court: .5, u: "https://airhelp.com/en/price-list/" };
 export const WHATS = ["late", "missed", "cancelled", "bumped"], NOTICE = ["d0", "d7", "d14"], WHY = ["broken", "crew", "own", "weather", "tower", "unsaid"];
 // How late at the last airport on the ticket, in hours: the lower end of each answer. "none" never flew.
@@ -40,7 +43,9 @@ export function owed(s) {
   const L = law(s.from, s.to, s.air), dist = km(s.from, s.to), R = { law: L, cur: LAW[L]?.cur || "", state: "no", note: "", amt: 0, full: 0, half: false, upto: false, care: false, refund: false, dist };
   const h = s.late === "u3" ? 0 : LATE[s.late], never = s.late === "none", w = s.what, cancel = w === "cancelled", no = n => (R.note = n, R), pay = (full, half, state) => (R.full = full, R.half = half, R.amt = half ? full / 2 : full, R.state = state, R);
   R.refund = never; if (!L) return no("nolaw");
-  if (L === "US") { if (w !== "bumped") return no("us"); const dom = s.to.country === "US", big = never || h >= (dom ? 2 : 4); R.upto = true; return pay(big ? 2150 : 1075, false, "yes"); }
+  if (L === "US") {
+    if (w !== "bumped") { R.promise = PROMISE[s.air?.code] || 0; if (never) return no(cancel ? "usfare" : "us"); if (!R.promise || h < 3 || s.why === "tower") return no("us"); if (s.why === "weather") { R.state = "maybe"; return R.note = "usweather", R; } if (s.why === "unsaid" || s.why === "own") { R.state = "maybe"; return R.note = "usask", R; } R.state = "costs"; return R.note = "uspromise", R; }
+     const dom = s.to.country === "US", big = never || h >= (dom ? 2 : 4); R.upto = true; return pay(big ? 2150 : 1075, false, "yes"); }
   if (L === "CA") {
     if (w === "bumped") return pay(never || h >= 9 ? 2400 : h >= 6 ? 1800 : 900, false, "yes");
     if (cancel && s.notice === "d14") return no("early"); if (!never && h < 3) return no("short");
