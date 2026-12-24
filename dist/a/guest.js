@@ -7,7 +7,7 @@ q.lang=Z?Z.script:"en";const tz=(B.CITIES.find(c=>c[0]===q.cityKey)||B.CITIES[0]
 const d=B.date(q.i),who=[q.na,q.nb].filter(Boolean).join(Z?"和":" and ");
 $("#gh").textContent=who?Z?who+(Z.script==="hant"?"要結婚了":"要结婚了"):who+(q.na&&q.nb?" are":" is")+" getting married":$("#gh").textContent;if(who)document.title=who;
 $("#gp").textContent=(Z?d.getUTCFullYear()+"年"+Z.app.day(d):B.nice(q.i))+(place?(Z?"，":", ")+place:"");
-let any=0;[["#g0",q.a,"a"],["#g1",q.b,"b"]].forEach(([s,t,c])=>{const r=B.ask(t,q.i,{tz,city:q.cityKey});if(r.l<2)return;any++;$(s).className="say "+c;$(s).innerHTML='<img src="i/'+t+'.webp" alt=""><div><small>'+esc(B.CALS[t])+"</small><b>"+esc(r.t)+"</b><p>"+esc(r.s)+"</p></div>"});if(!any)$("#gw").hidden=true;
+let any=0;[["#g0",q.a,"a"],["#g1",q.b,"b"]].forEach(([s,t,c])=>{const r=B.ask(t,q.i,{tz,city:q.cityKey});if(r.l<2)return;any++;$(s).className="say "+c;$(s).innerHTML='<img src="o/'+t+'.webp" alt=""><div><small>'+esc(B.CALS[t])+"</small><b>"+esc(r.t)+"</b><p>"+esc(r.s)+"</p></div>"});if(!any)$("#gw").hidden=true;
 const pl=C.player($("#g"),()=>q);pl.load();
 const inApp=/MicroMessenger|Instagram|FBAN|FBAV|FB_IAB|Line\/|KAKAOTALK|BytedanceWebview|musical_ly|xhsdiscover/i.test(navigator.userAgent);
 $("#gcal").addEventListener("click",()=>{const z=i=>B.key(i).replace(/-/g,""),e=s=>s.replace(/([,;\\])/g,"\\$1");const pv=window.BM_CONFIG&&BM_CONFIG.preview;if(inApp||pv){$("#gm").textContent=pv?pv.cal:Z?Z.app.inapp:"Open this page in Safari or Chrome to add it.";$("#gm").hidden=false;return}

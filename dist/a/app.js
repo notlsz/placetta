@@ -36,7 +36,8 @@ const today=B.index(new Date().getFullYear()+"-"+String(new Date().getMonth()+1)
 function work(){const o=opt();V.A=B.levels(S.a,o);V.B=B.levels(S.b,o);V.ok=[];for(let i=Math.max(0,today);i<B.J.n;i++)if(V.A[i]>=2&&V.B[i]>=2)V.ok.push(i);V.wkd=V.ok.filter(we);
  if(S.i==null||S.i>=B.J.n||S.i<0){const p=V.wkd.length?V.wkd:V.ok;S.i=p.find(i=>i>=90&&B.wday(i)===6)??p[0]??90;S.y=B.year(S.i)}}
 /* ---- two mothers */
-function venn(){$("#ta").textContent=THE[S.a];$("#tb").textContent=THE[S.b];$("#a").value=S.a;$("#b").value=S.b;$("#ia").src=base+"i/"+S.a+".webp";$("#ib").src=base+"i/"+S.b+".webp";const n=V.wkd.length;$("#n").textContent=n;$("#n").className=n>99?"tri":"";$("#nt").textContent=X.count(n);$("#venn").style.setProperty("--g",(.67-.1*Math.min(1,Math.sqrt(n/90))).toFixed(3))}
+const WD=[.806,.295,.532,.504,.573,.466,.558,.489,.538,.554];
+function venn(){$("#ta").textContent=THE[S.a];$("#tb").textContent=THE[S.b];$("#a").value=S.a;$("#b").value=S.b;$("#ia").src=base+"o/"+S.a+".webp";$("#ib").src=base+"o/"+S.b+".webp";const n=V.wkd.length;$("#n").textContent=n;$("#n").style.setProperty("--w",[...String(n)].reduce((a,c)=>a+WD[c],0).toFixed(3));$("#nt").textContent=X.count(n);$("#venn").style.setProperty("--ta",B.ORDER.indexOf(S.a)*30+"deg");$("#venn").style.setProperty("--tb",B.ORDER.indexOf(S.b)*-30+30+"deg");$("#venn").style.setProperty("--g",(.67-.1*Math.min(1,Math.sqrt(n/90))).toFixed(3))}
 /* ---- the year */
 function days(){const pool=(S.m==="w"?V.wkd:V.ok).filter(i=>B.year(i)===S.y),n=pool.length;$("#dh").textContent=X.head(n,S.m==="w",S.y);
  $$("[data-y]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.y===S.y));$$("[data-m]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===S.m));
@@ -49,7 +50,7 @@ function days(){const pool=(S.m==="w"?V.wkd:V.ok).filter(i=>B.year(i)===S.y),n=p
  $("#good").innerHTML=pool.filter(i=>i>=today).slice(0,14).map(i=>'<button type="button" data-i="'+i+'" aria-pressed="'+(i===S.i)+'">'+X.day(B.date(i))+"</button>").join("")}
 /* ---- one day */
 function day(){const i=S.i,o=opt(),both=V.A[i]>=2&&V.B[i]>=2;$("#dd").textContent=X.day(B.date(i));$("#dy").textContent=X.yearLine(B.year(i),both);
- [0,1].forEach(k=>{const t=T(k),r=B.ask(t,i,o),y=r.l>=2;$("#s"+k).className="say"+(y?k?" b":" a":"");$("#s"+k).innerHTML='<img src="'+base+"i/"+t+'.webp" alt=""><div><small>'+B.CALS[t]+"</small><b>"+esc(r.t)+"</b><p>"+esc(r.s)+"</p></div>"});
+ [0,1].forEach(k=>{const t=T(k),r=B.ask(t,i,o),y=r.l>=2;$("#s"+k).className="say"+(y?k?" b":" a":"");$("#s"+k).innerHTML='<img src="'+base+"o/"+t+'.webp" alt=""><div><small>'+B.CALS[t]+"</small><b>"+esc(r.t)+"</b><p>"+esc(r.s)+"</p></div>"});
  const g=$("#dgo");if(both){g.textContent=X.write;g.dataset.to="letters"}else{const p=S.m==="w"?V.wkd:V.ok,nx=p.find(x=>x>i)??p[p.length-1];if(nx==null){g.hidden=true;return}g.textContent=X.next(B.date(nx));g.dataset.to=nx}g.hidden=false}
 const good=()=>V.A[S.i]>=2&&V.B[S.i]>=2?S.i:((V.wkd.length?V.wkd:V.ok).find(x=>x>=S.i)??V.wkd[0]??V.ok[0]);
 /* ---- the letters */
@@ -59,7 +60,7 @@ function forms(){[0,1].forEach(k=>{const m=L[T(k)],l=lang(k),s=$("#lang"+k);s.in
  $("#lh").textContent=X.tell(B.date(good()));paid()}
 /* each letter waits in its envelope and opens when it comes into view; a tap plays it again */
 const EN=[0,1].map(k=>BM_ENV.box($("#cv"+k)));if(window.IntersectionObserver)[0,1].forEach(k=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>EN[k].open(),k&&innerWidth>760?620:220)}},{threshold:.55});o.observe($("#cv"+k));$("#cv"+k).addEventListener("click",()=>{EN[k].shut();setTimeout(()=>EN[k].open(),260)})});else EN.forEach(e=>e.open());
-let job=0;async function letters(){if(good()==null)return;const j=++job;for(const k of[0,1]){const c=document.createElement("canvas");try{await DR.draw(c,T(k),lang(k),ctx(k),{scale:.86,preview:!S.paid})}catch(e){continue}if(j!==job)return;const v=$("#cv"+k),x=ctx(k),m=L[T(k)][lang(k)];EN[k].set({t:T(k),lang:lang(k),hi:x.hi||m.hi,from:m.bye(x),letter:c});v.setAttribute("aria-label",X.letter(L[T(k)][lang(k)].n,B.date(good())))}}
+let job=0;async function letters(){if(good()==null)return;const j=++job;for(const k of[0,1]){const c=document.createElement("canvas");try{await DR.draw(c,T(k),lang(k),ctx(k),{scale:.86,preview:!S.paid,again(){if(j===job)letters()}})}catch(e){continue}if(j!==job)return;const v=$("#cv"+k),x=ctx(k),m=L[T(k)][lang(k)];EN[k].set({t:T(k),lang:lang(k),hi:x.hi||m.hi,from:m.bye(x),letter:c});v.setAttribute("aria-label",X.letter(L[T(k)][lang(k)].n,B.date(good())))}}
 /* ---- the save-the-date */
 const Q=()=>{const x=ctx(0),y=ctx(1),hi=S.a==="hi"||S.b==="hi";return{a:S.a,b:S.b,la:lang(0),lb:lang(1),i:good(),na:x.a,nb:y.a,where:S.where.trim(),city:S.where.trim()||(hi?X.cityName(S.city):""),cityKey:hi?S.city:"",lang:P?BM_L10N.script:"en"}};
 const CD=window.BM_CARD&&$("#card")?BM_CARD.player($("#card"),Object.assign(Q,{opt:()=>({preview:!S.paid})})):null;

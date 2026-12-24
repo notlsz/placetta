@@ -3,21 +3,25 @@
 "use strict";
 const B=root.BM,W=1080,H=1440;
 const S={
- zh:{paper:"#C4122F",ink:"#FFD978",font:"LXGW WenKai TC",css:"LXGW+WenKai+TC",title:"Ma Shan Zheng",tcss:"Ma+Shan+Zheng",ttw:400,v:1},
- hi:{paper:"#FFB000",ink:"#6B0A28",font:"Tiro Devanagari Hindi",css:"Tiro+Devanagari+Hindi"},
- vi:{paper:"#FFDDE8",ink:"#A80F38",font:"Playfair Display",css:"Playfair+Display:wght@500;700",weight:500,tw:700},
- ko:{paper:"#E4F1FF",ink:"#17337D",font:"Gowun Batang",css:"Gowun+Batang:wght@400;700",tw:700},
- ja:{paper:"#FFFFFF",ink:"#262626",font:"Shippori Mincho",css:"Shippori+Mincho:wght@500;700",weight:500,tw:700,v:1},
- he:{paper:"#FFFFFF",ink:"#1D3DB8",font:"Frank Ruhl Libre",css:"Frank+Ruhl+Libre:wght@400;700",tw:700},
- el:{paper:"#D9F0FF",ink:"#0A3C8A",font:"GFS Didot",css:"GFS+Didot"},
- ca:{paper:"#EFE6FF",ink:"#43196F",font:"Cormorant Garamond",css:"Cormorant+Garamond:wght@600;700",weight:600,tw:700,big:1.12},
- ar:{paper:"#0A6A4D",ink:"#FFE293",font:"Amiri",css:"Amiri:wght@400;700",tw:700,ur:{font:"Noto Nastaliq Urdu",css:"Noto+Nastaliq+Urdu:wght@400;700",lh:2.15,k:.8}},
- no:{paper:"#FFDE00",ink:"#000000",font:"Rethink Sans",css:"Rethink+Sans:wght@500;700",weight:500,tw:700,title:"Bagel Fat One",tcss:"Bagel+Fat+One",ttw:400,hans:{font:'Noto Sans SC", "Chiron GoRound TC',css:"Chiron+GoRound+TC:wght@500;700;900",title:"Chiron GoRound TC",tcss:"Noto+Sans+SC:wght@500;700;900&text="+encodeURIComponent("，。、：；？！“”"),ttw:900},hant:{font:"Chiron GoRound TC",css:"Chiron+GoRound+TC:wght@500;700;900",title:"Chiron GoRound TC",tcss:"",ttw:900}}};
+ zh:{paper:"#8E0C1A",ink:"#F0D2A0",font:"LXGW WenKai TC",css:"LXGW+WenKai+TC",title:"Ma Shan Zheng",tcss:"Ma+Shan+Zheng",ttw:400,v:1,en:{font:"Marcellus",css:"Marcellus",title:"Noto Serif TC",tcss:"Noto+Serif+TC:wght@500",ttw:500}},
+ hi:{paper:"#F8EEDF",ink:"#64102A",font:"Tiro Devanagari Hindi",css:"Tiro+Devanagari+Hindi"},
+ vi:{paper:"#F5DDD0",ink:"#8A0E22",font:"Playfair Display",css:"Playfair+Display:wght@500;700",weight:500,tw:700},
+ ko:{paper:"#E4E8DD",ink:"#1C2C52",font:"Gowun Batang",css:"Gowun+Batang:wght@400;700",tw:700},
+ ja:{paper:"#FBF8F2",ink:"#231C18",font:"Shippori Mincho",css:"Shippori+Mincho:wght@500;700",weight:500,tw:700,v:1},
+ he:{paper:"#F7F1E6",ink:"#1A2D5C",font:"Frank Ruhl Libre",css:"Frank+Ruhl+Libre:wght@400;700",tw:700},
+ el:{paper:"#122A4E",ink:"#F3E9D6",font:"GFS Didot",css:"GFS+Didot"},
+ ca:{paper:"#F6ECE2",ink:"#3E1B4A",font:"Cormorant Garamond",css:"Cormorant+Garamond:wght@600;700",weight:600,tw:700,big:1.12},
+ ar:{paper:"#0B4434",ink:"#F0D2A0",font:"Amiri",css:"Amiri:wght@400;700",tw:700,ur:{font:"Noto Nastaliq Urdu",css:"Noto+Nastaliq+Urdu:wght@400;700",lh:2.15,k:.8}},
+ no:{paper:"#5E1024",ink:"#F5DFC0",font:"Marcellus",css:"Marcellus",hans:{font:"Noto Serif SC",css:"Noto+Serif+SC:wght@500;700",weight:500,tw:700},hant:{font:"Noto Serif TC",css:"Noto+Serif+TC:wght@500;700",weight:500,tw:700}}};
 const img={},loaded={};
 const base=()=>root.BM_BASE||"";
-const pic=t=>img[t]||(img[t]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=base()+"i/"+t+".webp"}));
-function sheet(css){if(loaded[css])return;loaded[css]=1;const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+css+"&display=swap";document.head.appendChild(l);return new Promise(r=>{l.onload=l.onerror=r;setTimeout(r,4000)})}
-async function fonts(st,text){await Promise.all([sheet(st.css),st.tcss&&sheet(st.tcss)]);const w=[st.weight||400,st.tw||st.weight||400];const all=[...w.map(q=>document.fonts.load(q+' 40px "'+st.font+'"',text))];if(st.title)all.push(document.fonts.load((st.ttw||400)+' 40px "'+st.title+'"',text));await Promise.race([Promise.all(all).catch(()=>{}),new Promise(r=>setTimeout(r,5000))])}
+const pic=t=>img[t]||(img[t]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=base()+"o/"+t+".webp"}));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* one request for each lettering, and everyone who needs it waits for the same one */
+function sheet(css){return loaded[css]||(loaded[css]=new Promise(r=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family="+css+"&display=swap";l.onload=l.onerror=r;setTimeout(r,4000);document.head.appendChild(l)}))}
+/* waits up to five seconds. On a slower line it gives back a watch that says when the lettering has come, so the drawing can be done again. */
+async function need(list){const all=()=>Promise.all(list.map(([f,t])=>document.fonts.load(f,t))).then(r=>r.every(a=>a.length),()=>false);let ok=false;await Promise.race([all().then(v=>ok=v),wait(5000)]);return ok?null:async()=>{for(let i=0;i<16;i++){await wait(1500);if(await Promise.race([all(),wait(8000)]))return true}return false}}
+async function fonts(st,text){await Promise.all([sheet(st.css),st.tcss&&sheet(st.tcss)]);return need([...new Set([st.weight||400,st.tw||st.weight||400])].map(q=>[q+' 40px "'+st.font+'"',text]).concat(st.title?[[(st.ttw||400)+' 40px "'+st.title+'"',st.also||text]]:[]))}
 /* ---- vertical writing, right to left */
 const PU="，。、；：！？",RO="「」『』（）ー〜";
 function runs(s){const o=[];const re=/[A-Za-z0-9\u00C0-\u024F&.'’\- ]+|[\s\S]/g;let m;while((m=re.exec(s)))if(/^[A-Za-z0-9\u00C0-\u024F&]/.test(m[0]))o.push({l:m[0].trim()});else if(m[0]!==" ")o.push({c:m[0]});return o}
@@ -29,17 +33,19 @@ function wrap(ctx,s,w){const cj=/[\u3000-\u9fff\uac00-\ud7af]/.test(s)&&!/ /.tes
  if(L.length>1&&!cj){const a=L[L.length-1];if(!a.includes(" ")){const q=L[L.length-2].split(" ");if(q.length>3){L[L.length-1]=q.pop()+" "+a;L[L.length-2]=q.join(" ")}}}return L}
 function cords(ctx,y,cols,amp){ctx.lineWidth=7;ctx.lineCap="round";cols.forEach((c,i)=>{ctx.strokeStyle=c;ctx.beginPath();const o=(i-(cols.length-1)/2)*9;ctx.moveTo(-20,y+o);ctx.bezierCurveTo(300,y+o-amp,430,y+o+amp,540,y+o);ctx.bezierCurveTo(650,y+o-amp,780,y+o+amp,1100,y+o);ctx.stroke()})}
 function bow(ctx,x,y,a,b){const p=(c,s)=>{ctx.strokeStyle=c;ctx.lineWidth=15;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+s*60,y-120,x+s*200,y-90,x+s*150,y-10);ctx.bezierCurveTo(x+s*120,y+30,x+s*40,y+20,x,y);ctx.stroke();ctx.beginPath();ctx.moveTo(x,y);ctx.bezierCurveTo(x+s*30,y+44,x+s*66,y+66,x+s*66,y+112);ctx.stroke()};p(a,-1);p(b,1);ctx.fillStyle=b;ctx.beginPath();ctx.arc(x,y,17,0,7);ctx.fill()}
+/* a gilt edge, as on a good card */
+function gild(c){const g=c.createLinearGradient(0,0,W,H);[[0,"#F7E4BC"],[.16,"#C2924F"],[.3,"#F5DDAC"],[.46,"#B07F3E"],[.6,"#EBCB96"],[.74,"#FFF1D2"],[.86,"#B98848"],[1,"#E6C48F"]].forEach(s=>g.addColorStop(...s));c.save();c.strokeStyle=g;c.lineWidth=16;c.strokeRect(0,0,W,H);c.restore()}
 function stars(ctx,c){ctx.fillStyle=c;for(let r=0;r<13;r++)for(let q=0;q<10;q++){const x=q*120+(r%2?60:0),y=r*120+20;ctx.beginPath();for(let k=0;k<16;k++){const a=k*Math.PI/8,R=k%2?20:34;ctx.lineTo(x+Math.cos(a)*R,y+Math.sin(a)*R)}ctx.fill()}}
 async function draw(cv,t,lang,x,o){let fitSize=0,fitOver=0;
  o=o||{};const P=root.BM_LETTERS[t][lang],st=Object.assign({},S[t],S[t][lang]),scale=o.scale||1;const lines=x.words||P.lines(x),hi=(x.hi||P.hi),bye=P.bye(x);
- await fonts(st,[P.title,P.top||"",hi,...lines,P.end,bye,"0123456789"].join(" "));const im=await pic(t).catch(()=>null);
+ const late=await fonts(st,[P.title,P.top||"",hi,...lines,P.end,bye,"0123456789"].join(" "));if(late){if(o.again)late().then(v=>v&&o.again());else await late()}const im=await pic(t).catch(()=>null);
  cv.width=W*scale;cv.height=H*scale;const c=cv.getContext("2d");c.scale(scale,scale);c.fillStyle=st.paper;c.fillRect(0,0,W,H);
- const f=(sz,w)=>(w||st.weight||400)+" "+sz+'px "'+st.font+'", "Noto Sans", sans-serif';const vertical=st.v&&(lang==="hant"||lang==="hans"||lang==="ja");
- if(t==="ar")stars(c,"#0C7657");
+ const f=(sz,w)=>(w||st.weight||400)+" "+sz+'px "'+st.font+'", "Noto Serif TC", "Noto Sans", sans-serif';const vertical=st.v&&(lang==="hant"||lang==="hans"||lang==="ja");
+ if(t==="ar")stars(c,"#0E503E");
  if(t==="zh"){c.strokeStyle=st.ink;c.lineWidth=5;c.strokeRect(44,44,W-88,H-88);c.lineWidth=2;c.strokeRect(58,58,W-116,H-116)}
  if(vertical){
   c.fillStyle=st.ink;const top=130;
-  if(t==="ja"){cords(c,1210,["#D7263D","#D7263D","#D7263D","#E0AE3C","#E0AE3C"],26);if(im)c.drawImage(im,540-165,1080,330,330)}
+  if(t==="ja"){cords(c,1210,["#A8101F","#A8101F","#A8101F","#D3A766","#D3A766"],26);if(im)c.drawImage(im,540-165,1080,330,330)}
   else if(im)c.drawImage(im,540-165,1030,330,330);
   c.fillStyle=st.ink;const TS=t==="zh"?138:118;c.font=st.title?(st.ttw||400)+" "+TS+'px "'+st.title+'"':f(TS,st.tw);const tc=vcols(c,P.title,TS,900,0);vdraw(c,tc[0],W-165,top,TS);
   const bottom=t==="ja"?1030:1010,h=bottom-top,left=t==="ja"?90:100,right=W-290;let sz=50,all,step;
@@ -49,10 +55,10 @@ async function draw(cv,t,lang,x,o){let fitSize=0,fitOver=0;
  }else{
   const rtl=!!P.rtl,mx=94,w=W-2*mx;c.direction=rtl?"rtl":"ltr";c.fillStyle=st.ink;let y;
   if(t==="hi"){if(im)c.drawImage(im,540-190,48,380,380);c.textAlign="center";c.textBaseline="middle";c.font='400 66px "Tiro Devanagari Hindi"';c.fillText("श्री",540,242);y=490}
-  else if(t==="ko"){if(im)c.drawImage(im,540-180,10,360,360);cords(c,340,["#2F6BFF","#2F6BFF","#E63B4E","#E63B4E"],16);bow(c,540,340,"#2F6BFF","#E63B4E");c.fillStyle=st.ink;y=520}
+  else if(t==="ko"){if(im)c.drawImage(im,540-180,10,360,360);cords(c,340,["#1F3F8A","#1F3F8A","#A8101F","#A8101F"],16);bow(c,540,340,"#1F3F8A","#A8101F");c.fillStyle=st.ink;y=520}
   else if(t==="vi"){if(im)c.drawImage(im,540-155,50,310,310);y=400}
   else if(t==="ar"){if(im)c.drawImage(im,540-140,110,280,280);y=420}
-  else if(t==="zh"||t==="ja"){if(t==="ja")cords(c,260,["#D7263D","#D7263D","#D7263D","#E0AE3C","#E0AE3C"],22);if(im)c.drawImage(im,540-140,t==="ja"?80:100,280,280);y=t==="ja"?400:420}
+  else if(t==="zh"||t==="ja"){if(t==="ja")cords(c,260,["#A8101F","#A8101F","#A8101F","#D3A766","#D3A766"],22);if(im)c.drawImage(im,540-140,t==="ja"?80:100,280,280);y=t==="ja"?400:420}
   else if(t==="no"){if(im)c.drawImage(im,540-180,50,360,360);y=440}
   else{if(im)c.drawImage(im,540-155,P.top?112:56,310,310);y=P.top?450:396}
   c.fillStyle=st.ink;c.textBaseline="alphabetic";c.textAlign="center";
@@ -64,7 +70,8 @@ async function draw(cv,t,lang,x,o){let fitSize=0,fitOver=0;
   const need=rows.reduce((a,r)=>a+r.length*sz*lh+sz*.42,0)+sz*1.75;y+=Math.max(0,(bottom-y-need)*.36);
   c.textAlign=rtl?"right":"left";const X=rtl?W-mx:mx;for(const r of rows){for(const s of r){y+=sz*lh;c.fillText(s,X,y)}y+=sz*.42}
   c.font=f(sz*1.45,st.tw);y+=sz*1.0;let bs=sz*1.45;while(c.measureText(bye).width>w&&bs>26){bs-=2;c.font=f(bs,st.tw)}c.fillText(bye,X,y);c.direction="ltr"}
- if(o.preview){await document.fonts.load('400 40px "Bagel Fat One"',"Both Mothers").catch(()=>{});c.save();c.globalAlpha=t==="zh"||t==="ar"?.17:t==="hi"||t==="no"?.1:.08;c.fillStyle=st.ink;c.font='400 150px "Bagel Fat One", sans-serif';c.textAlign="center";c.textBaseline="middle";c.translate(W/2,H/2);c.rotate(-.42);for(let r=-2;r<=2;r++)c.fillText("Both Mothers",r%2?170:-170,r*330);c.restore()}
+ gild(c);
+ if(o.preview){await document.fonts.load('400 40px "Marcellus"',"Both Mothers").catch(()=>{});c.save();c.globalAlpha=t==="zh"||t==="ar"?.17:t==="hi"||t==="no"?.1:.08;c.fillStyle=st.ink;c.font='400 150px "Marcellus", sans-serif';c.textAlign="center";c.textBaseline="middle";c.translate(W/2,H/2);c.rotate(-.42);for(let r=-2;r<=2;r++)c.fillText("Both Mothers",r%2?170:-170,r*330);c.restore()}
  cv.fit={size:fitSize,over:fitOver};return cv}
 const blob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type||"image/jpeg",q||.92));
 /* ---- a small PDF: one picture to a page, US Letter or A4 */
@@ -72,5 +79,5 @@ async function pdf(cvs,a4){const enc=new TextEncoder(),PW=a4?595:612,PH=a4?842:7
  obj(1,()=>add("<</Type/Catalog/Pages 2 0 R>>"));obj(2,()=>add("<</Type/Pages/Count "+n+"/Kids["+cvs.map((_,i)=>(3+i*3)+" 0 R").join(" ")+"]>>"));
  for(let i=0;i<n;i++){const b=new Uint8Array(await(await blob(cvs[i],"image/jpeg",.93)).arrayBuffer()),p=3+i*3,s=Math.min((PW-36)/W,(PH-36)/H),w=W*s,h=H*s,ct="q "+w.toFixed(2)+" 0 0 "+h.toFixed(2)+" "+((PW-w)/2).toFixed(2)+" "+((PH-h)/2).toFixed(2)+" cm /I Do Q";obj(p,()=>add("<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+PW+" "+PH+"]/Resources<</XObject<</I "+(p+1)+" 0 R>>>>/Contents "+(p+2)+" 0 R>>"));obj(p+1,()=>{add("<</Type/XObject/Subtype/Image/Width "+cvs[i].width+"/Height "+cvs[i].height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+b.length+">>stream\n");add(b);add("\nendstream")});obj(p+2,()=>add("<</Length "+ct.length+">>stream\n"+ct+"\nendstream"))}
  const x=len,N=3+n*3;add("xref\n0 "+N+"\n0000000000 65535 f \n"+Array.from({length:N-1},(_,i)=>String(offs[i+1]).padStart(10,"0")+" 00000 n \n").join("")+"trailer<</Size "+N+"/Root 1 0 R>>\nstartxref\n"+x+"\n%%EOF");return new Blob(parts,{type:"application/pdf"})}
-root.BM_DRAW={draw,blob,pdf,W,H,S,pic,sheet};
+root.BM_DRAW={draw,blob,pdf,W,H,S,pic,sheet,need};
 })(window);
