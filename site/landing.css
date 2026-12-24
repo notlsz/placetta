@@ -3145,7 +3145,7 @@ html[lang^="zh"] .c96ch b{font-family:var(--zhserif);font-weight:500;font-size:2
 }
 /* testimonial portraits wait for the stories to come near (the script adds .near at 600px) */
 #tsSec:not(.near) .tsbg,#tsSec:not(.near) .tsav{background-image:none!important}
-/* the phone film is its own portrait crop of the store front (media/hero-open-m.mp4) */
+/* the phone film is its own portrait crop of the store front (media/street-m.mp4) */
 @media (max-width:767px){.hvid{object-position:50% 55%}}
 /* phones: the live demo is the product card itself, full width, one surface. No phone drawn inside the phone, no
    browser dots, no blurred photo behind it, no grey band under it: the plan fills in where you read it, and the
@@ -3916,7 +3916,9 @@ html body .mbar{left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(
   border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,255,255,.76);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(15,27,51,.04),0 0 0 1px rgba(15,27,51,.05),0 14px 36px -14px rgba(15,27,51,.34);transform:translateY(calc(100% + 32px))}
 html body .mbar.show{transform:none}
-html body .mbar p{color:var(--ink)}
+/* the price on one line and the fee that follows it on the next: three tiny lines ending in "free" said less (2026-12-24) */
+html body .mbar p{color:var(--ink3,#6B6A66);font-size:12.5px;line-height:17px;white-space:pre-line}
+html body .mbar p::first-line{font-size:14px;font-weight:600;color:var(--ink)}
 html body .mbar .btn{border-radius:14px;min-height:44px}
 
 /* ===== Dec 2: what Odelia does, all of it open (Grok Bot's page shows every capability as a card with the product in
@@ -4535,6 +4537,10 @@ html.hv body .hero.l10 .hk10 span{color:rgba(255,255,255,.74)!important}
 html.hv body .hero.l10 h1{grid-column:1;grid-row:2/span 5;margin:0!important;max-width:none!important;font-family:var(--serif)!important;font-weight:300!important;font-size:clamp(46px,5.3vw,70px)!important;line-height:1.04!important;letter-spacing:-.015em!important;color:#fff!important;text-shadow:none!important;text-wrap:balance}
 html.hv body .hero.l10 h1 em{color:#fff!important;font-style:italic}
 html[lang^="zh"].hv body .hero.l10 h1{font-family:var(--zhserif)!important;font-weight:400!important;font-size:clamp(40px,4.6vw,60px)!important;line-height:1.16!important;letter-spacing:0!important}
+/* the second line is one line (2026-12-24): at 70px "of." stood alone on a third at nearly every laptop's width, and on a
+   phone the Chinese broke inside the word for city (npm run test:orphans looks for both, at every width) */
+.keep{white-space:nowrap}
+@media (min-width:1024px){html.hv body .hero.l10 h1 em{display:block;white-space:nowrap}}
 html.hv body .hero.l10 .hsub{grid-column:2;grid-row:2;display:block!important;margin:8px 0 0!important;max-width:none!important;font-size:19px!important;line-height:27px!important;letter-spacing:-.005em;color:rgba(255,255,255,.92)!important;text-shadow:none!important}
 html.hv body .hero.l10 .hsubm{display:none!important}
 html.hv body .hero.l10 .stwrap{display:contents!important}
@@ -4703,7 +4709,8 @@ html.hv body footer .fwm p{background:none!important;-webkit-background-clip:bor
   html.hv body .hero.l10 .hstack{text-align:left!important}
   html.hv body .hero.l10 .hk10{width:100%!important;align-self:stretch!important;justify-content:flex-start!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:baseline!important;margin-bottom:16px!important;white-space:nowrap}
   html.hv body .hero.l10 h1{font-size:clamp(38px,11.4vw,48px)!important;text-wrap:balance}
-  html[lang^="zh"].hv body .hero.l10 h1{font-size:clamp(32px,9.6vw,40px)!important}
+  html[lang^="zh"].hv body .hero.l10 h1{font-size:clamp(27px,8.7vw,40px)!important}
+  html[lang^="zh"].hv body .hero.l10 h1 em{white-space:nowrap}
   html.hv body .hero.l10 .hsub{display:none!important}
   html.hv body .hero.l10 .hsubm{display:block!important;max-width:none!important;width:100%!important;margin:16px 0 0!important;font-size:18px!important;line-height:25px!important;color:rgba(255,255,255,.92)!important;text-shadow:none!important;text-align:left!important;text-wrap:pretty}
   html.hv body .hero.l10 .starter{margin-top:20px!important;height:56px!important}
@@ -4773,7 +4780,7 @@ html.hv body #partners .pt97c h3{margin-bottom:28px!important}
 /* the crew: one quiet row, not a section of its own weight */
 html.hv body main>#crew#crew#crew{margin-top:clamp(56px,7vw,88px)!important}
 html.hv body #crew .h2{font-size:clamp(26px,2.6vw,34px)!important}
-html.hv body #crew .cr-row{margin-top:20px!important;transform:scale(.86);transform-origin:50% 0}
+html.hv body #crew .cr-row{margin-top:20px!important}
 @media (max-width:1023px){html.hv body .hero.l10 .hin{padding-top:112px!important}}
 @media (max-width:767px){html.hv body .hero.l10 .hin{padding-top:92px!important}}
 html.hv body #partners .pt97c{min-height:0!important;padding-bottom:28px!important}
@@ -4938,7 +4945,14 @@ html.hv body #case #cs10 .cs10k .howtry{line-height:24px}
 .fask svg{display:block;width:16px;height:16px}
 /* the slogan in Chinese is Su Shi's own couplet, the one our name comes from (一点浩然气，千里快哉风, Dec 7): set in the
    Chinese serif, as the English is in Newsreader, not in the bold sans every other footer line uses */
-html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;font-weight:400;font-size:24px;line-height:1.3;letter-spacing:.06em}
+html[lang^="zh"] .fslogan{font-family:"Noto Serif SC","Noto Serif SC Songti","Songti SC","STSong",serif;font-weight:400;font-size:clamp(20px,6.2vw,24px);line-height:1.3;letter-spacing:.06em}
+/* Chinese has no italic: a browser slants the characters by machine. The second half of a heading keeps its place on
+   its own line instead (2026-12-24: "比" ended the price's first line, slanted, away from the words it compares) */
+html[lang^="zh"] body :is(h1,h2,h3) em,html.hv[lang^="zh"] body .hero.l10 h1 em{font-style:normal!important}
+html[lang^="zh"] body #priceH em{display:block}
+/* the price in Chinese is four figures wide of the dollar sign's: on one line, never 149 美 over 元 (2026-12-24) */
+html[lang^="zh"] body #prV{white-space:nowrap;font-size:clamp(52px,16vw,64px)}
+@media (min-width:1024px){html[lang^="zh"] body #prV{font-size:clamp(60px,5.6vw,80px)}}
 
 /* The footer's foot: "Designed in USA" and the language picker (site/locale.js draws it and keeps its look), bottom
    right, the way OpenAI's and Anthropic's footers end. */
@@ -5048,12 +5062,14 @@ html.hv body #security .ctr::before{border-radius:0 0 32px 32px}
    Sierra's and Anthropic's lists stand on the ground. */
 html.hv body #life .lf19g{list-style:none;margin:clamp(40px,5vw,64px) 0 -44px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
 html.hv body #life .lf19g li{display:grid;grid-template-rows:subgrid;grid-row:span 3;row-gap:0;align-content:start;justify-items:start;margin:0;padding:0}
-html.hv body #life .lf19g svg{width:32px;height:32px;margin-bottom:18px;color:var(--ink)}
+/* each job is an object, not a line drawing (2026-12-24: scripts/art/life; the founder likes Pampam's and Airbnb's) */
+html.hv body #life .lf19g img{display:block;width:84px;height:84px;margin:0 0 14px -4px}
 html.hv body #life .lf19g h3{margin:0;font-family:var(--serif);font-weight:400;font-size:clamp(21px,2vw,26px);line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
 html[lang^="zh"].hv body #life .lf19g h3{font-family:var(--zhserif);letter-spacing:0;line-height:1.3}
 html.hv body #life .lf19g p{margin:10px 0 44px;max-width:30ch;font-size:15px;line-height:1.5;color:var(--ink2);text-wrap:pretty}
 html.hv body #life .sub{max-width:46ch}
 @media (min-width:768px){html.hv body #life .lf19g{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 40px;margin-bottom:-56px}html.hv body #life .lf19g p{margin-bottom:56px}}
+@media (min-width:1024px){html.hv body #life .lf19g img{width:104px;height:104px;margin:0 0 18px -6px}}
 
 /* land20 (2026-12-16): the sample plan as a route (the founder: "make this visual look exceptional ... right now it
    looks like shit", of the phone's list of eight green "Approved"s in a grey box). Each license is a stop on one line,
@@ -5252,7 +5268,7 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
  .teas.open .tea-od{bottom:118px}
 }
 @container tea (min-width:760px){
- .teas{height:clamp(540px,53cqw,636px)}
+ .teas{height:clamp(540px,min(53cqw,100svh - 128px),636px)}
  #thApp .tea-id{padding:28px 32px 0}
  #thApp .tea-t{position:relative;z-index:1;width:38cqw;padding:clamp(28px,5cqw,64px) 0 0 32px}
  #thApp .tea-ask{white-space:nowrap}
@@ -5267,6 +5283,16 @@ html.hv body #how.sps #spCard.tea.mine{background:#fff!important;color:inherit;b
  .teas:not(.open)[style*="--at: 0"] .tea-od,.teas:not([style*="--at"]) .tea-od{left:calc(20px + (100% - 20px - 39.6cqw)*.0625);opacity:1}
  .teas.open .tea-od{left:calc(100% + 1.5cqw - 64cqw + 32cqw);bottom:122px}
 }
+/* it holds still while the plan runs (2026-12-24; the founder: "scroll on landing page animation slower on mobile and
+   laptop"): the card rests between the header and the foot of the screen for nine steps of scroll, one a permit and one
+   for the open shop, and a phone too short for all of it keeps the headline, the shop and the path in view. --ch is the
+   card's height (landing.js, vMeasure). A visitor's own plan is read, not played, and an older browser, no script or
+   less motion asked for has no run. */
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled){
+ .sp-stage:not(:has(>.sp-pin>.mine))::after{content:"";display:block;height:calc(9*clamp(104px,15svh,148px))}
+ .sp-stage:not(:has(>.sp-pin>.mine))>.sp-pin{position:sticky;top:min(calc((100svh + 68px - var(--ch,668px))/2),calc(100svh - var(--ch,668px) - 12px))}
+}
+@media (prefers-reduced-motion:no-preference) and (scripting:enabled) and (max-width:767px){.sp-stage:not(:has(>.sp-pin>.mine))::after{height:calc(9*clamp(88px,14svh,124px))}}
 /* the window is the page's own width now: the shop needs the room */
 @media (min-width:1000px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{width:auto;max-width:none;margin:0!important;border-radius:24px}html.hv body #how.sps #spCard.tea.mine{max-width:1000px;margin:0 auto!important}}
 @media (max-width:999px){html.hv body #how.sps .sp-stage{padding:0!important}html.hv body #how.sps #spCard.tea{max-width:none;border-radius:20px}}
