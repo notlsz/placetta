@@ -59,6 +59,11 @@ export function keepHandoff(x: { sell: string; market: string; line: string }, l
   } catch { /* storage blocked */ }
 }
 
+/** The name they gave their store on its plan (src/road/Ahead.tsx): the account that opens on it has it already. */
+export function keepBrand(company: string) {
+  try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as Saved | null; if (s?.v === 1) localStorage.setItem(KEY, JSON.stringify({ ...s, company: company.trim().slice(0, 120) })); } catch { /* storage blocked */ }
+}
+
 /** Once the workspace exists the answers are used up; the agent starts on the next screen. */
 export function consumeHandoff() {
   try { localStorage.removeItem(KEY); sessionStorage.setItem(AUTO, "1"); } catch { /* storage blocked */ }

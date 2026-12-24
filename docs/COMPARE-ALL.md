@@ -601,6 +601,14 @@ graphics card: into the store, every license in turn, opening day, then standing
 
 The last line went up: that is the price of photographs, paid once.
 
+**Over a visitor's plan (December 24).** Someone who asks what it takes to open a tea shop, a café, a bakery or a restaurant
+sees it before they have an account (`src/road/Ahead.tsx`, over the list in `src/cloud/PlanBuild.tsx`). While Odelia finds
+the licenses the store is a drawing on a bare shop; when the list is whole it is the day it opens. They type its name and it
+goes up over the door, and the account they make has it already, paid or free. It is the same photograph for everyone, 87 KB
+with its code, a third of a second after the plan, and nothing on the page moves to make room for it. A truck, a kitchen
+with no door, a salon, a clinic, a factory and an importer get the list without it: it would be somebody else's shop
+(`ahead.ts`). Held by `npm run test:buy`, `npm run test:pay` ("the name they put on the sign") and `npm run test:road`.
+
 Weakest today: it is one room for every store that sells food or drink, and the same room without its kitchen for the
 rest; a salon or a clinic deserves its own. It is always a clear afternoon. Many streets outside city centers have no
 free photograph yet, and then the window shows only light; the next step is the owner's own picture of the place, with

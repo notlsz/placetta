@@ -56,11 +56,14 @@ function pens(day: Day, m: Marked): SVGSVGElement | null {
   return s.childElementCount ? s : null;
 }
 
+/** How large a name is written so it fits its sign: a Chinese character is as wide as it is high, an i is a third of it. */
+const fit = (name: string, most: number, wide: number) => Math.min(most, wide / Math.max(3, [...name].reduce((s, c) => s + (/[\u2E80-\uFFEF]/.test(c) ? 1.04 : /[A-Z]/.test(c) ? .7 : /[ilj.,' ]/.test(c) ? .3 : .52), 0)));
+const sign = (e: HTMLElement, name: string) => { e.style.fontSize = `${fit(name, 86, 1050)}px`; e.textContent = name; };
 /** A word or a paper laid on a flat thing in the photograph. */
 const lay = (e: HTMLElement, w: number, h: number, q: Quad) => { e.style.width = `${w}px`; e.style.height = `${h}px`; e.style.transform = onto(w, h, q); return e; };
 function written(v: View, day: Day, m: Marked, words: Words): HTMLElement[] {
-  const out: HTMLElement[] = [], real = (q: number) => day.all || !!day.parts.get(q)?.real, fit = (name: string, most: number, wide: number) => Math.min(most, wide / Math.max(3, [...name].reduce((s, c) => s + (/[\u2E80-\uFFEF]/.test(c) ? 1.04 : /[A-Z]/.test(c) ? .7 : /[ilj.,' ]/.test(c) ? .3 : .52), 0)));
-  if (m.sign && faces(m.sign)) { const e = node("rd-sign"); e.dataset.real = String(real(P.sign)); e.style.fontSize = `${fit(words.name, 86, 1050)}px`; e.textContent = words.name; out.push(lay(e, 1200, 140, m.sign)); }
+  const out: HTMLElement[] = [], real = (q: number) => day.all || !!day.parts.get(q)?.real;
+  if (m.sign && faces(m.sign)) { const e = node("rd-sign"); e.dataset.real = String(real(P.sign)); sign(e, words.name); out.push(lay(e, 1200, 140, m.sign)); }
   if (m.menu && v !== "front" && faces(m.menu)) { const e = node("rd-menu"); e.dataset.real = String(real(P.build)); e.style.fontSize = `${fit(words.name, 74, 470)}px`; e.textContent = words.name; const seen = node("rd-clear"); if (m.clear) seen.style.clipPath = `path(evenodd, "${m.clear}")`; seen.append(lay(e, 552, 310, m.menu)); out.push(seen); }
   m.frames?.forEach((q, i) => { const t = words.papers[i], b = m.parts[P.frame + i]; if (!t || !b || !faces(q)) return; const e = node("rd-paper"); e.dataset.stack = ""; e.dataset.real = String(real(P.frame + i)); if (real(P.frame + i)) e.style.background = m.paper?.[i] ?? "#E9E4DA"; const a = node("rd-paper-t"), c = node("rd-paper-f"), d = node("rd-paper-l"); a.textContent = t.title; c.textContent = t.from; d.textContent = t.line; e.append(a, c, d); out.push(lay(e, 300, 400, q)); });
   return out;
@@ -86,6 +89,8 @@ export type Stage = {
   /** Slide it along under a finger, as far as there is picture. Answers how far it went. */
   pan(dx: number): number;
   frame(): Frame | null;
+  /** Another name on the sign, as it is typed. */
+  name(name: string): void;
   /** Laid again after the stage changed its size. */
   size(): Frame | null; free(): void;
 };
@@ -114,6 +119,7 @@ export function stage(host: HTMLElement, calm: () => boolean): Stage {
     },
     pan(dx) { if (!now) return 0; const f = now.frame, x = Math.max(wide() - W * f.k, Math.min(0, f.x + dx)), went = x - f.x; if (went) { now.el.getAnimations().forEach(a => a.finish()); put(now, { ...f, x }); } return went; },
     frame() { return now?.frame ?? null; },
+    name(name) { const e = now?.el.querySelector<HTMLElement>(".rd-sign"); if (e) sign(e, name); },
     size() { if (now) { now.el.getAnimations().forEach(a => a.cancel()); put(now, aim(now.box, wide(), tall(), now.most, now.ih)); } return now?.frame ?? null; },
     free() { gone = true; turn++; host.replaceChildren(); now = null; },
   };

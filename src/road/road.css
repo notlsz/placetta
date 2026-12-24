@@ -53,6 +53,17 @@
 .rd-from a { color: inherit; text-decoration: none; }
 .rd-from a:hover { text-decoration: underline; }
 
+/* the store somebody is planning, over its list (Ahead.tsx): the picture, and on it the field its name is typed in. It lies on
+   a photograph, so it is the same white in the dark */
+.rd-ahead { height: clamp(236px, 40vw, 340px); margin: 22px 0 0; }
+.rd-ahead::after { height: 88px; background: linear-gradient(to top, rgba(8, 10, 14, .46), rgba(8, 10, 14, .2) 52%, transparent); }
+.rd-ahead input.rd-name { position: absolute; z-index: 2; left: 14px; bottom: 14px; box-sizing: border-box; width: 236px; max-width: calc(100% - 124px); height: 44px; padding: 0 18px; border: 0; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 500; line-height: 1; color: #161512; }
+/* the sign-in pages lay glass over every field of theirs, by a longer name than this one's */
+.gate .gate-card .rd-ahead input.rd-name:not([type="checkbox"]):not([type="radio"]) { background: #fff; box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rd-ahead input.rd-name::placeholder { color: #77736B; font-weight: 400; opacity: 1; }
+.rd-ahead input.rd-name:focus { outline: 2px solid #4D73A3; outline-offset: 2px; }
+.rd-ahead .rd-from { bottom: 27px; }
+
 /* what is next, in words, and the one thing to do about it */
 .rd-now { display: grid; grid-template-columns: minmax(0, 1fr) 148px; align-items: center; gap: 12px 24px; min-height: 76px; }   /* the button's column stays when there is no button */
 .rd-tx { display: grid; min-width: 0; }
@@ -100,6 +111,7 @@
   .rd-at { left: 12px; max-width: calc(100% - 24px); bottom: 46px; } .rd-from { left: 14px; right: auto; align-items: flex-start; font-size: 11px; line-height: 15px; bottom: 11px; }
   .rd-over { top: 12px; left: 12px; right: 12px; }
   .rd-total { display: none; }
+  .rd-stage.rd-ahead { height: 236px; margin: 18px 0 0; } .rd-ahead::after { height: 88px; } .rd-ahead .rd-from { left: auto; right: 16px; bottom: 28px; }
   .rd-pin span { max-width: 232px; }
 }
 @media (prefers-reduced-motion: reduce) { .rd-see img, .rd-pin, .rd-day button, .rd-seg i { transition: none; } }

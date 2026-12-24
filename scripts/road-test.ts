@@ -5,6 +5,7 @@ import { roadOf, firstRoad, type Road } from "../src/road/road.ts";
 import { FRAMES, P, brief, kindOf, layoutOf, type View } from "../src/road/parts.ts";
 import { GLASS, H, TRACE, W, aim, back, behind, closer, css, faces, hang, lookAt, onto, tagOf, type About, type Box, type Frame, type Quad } from "../src/road/look.ts";
 import { hasStreet, placeOf, streetOf, whereFrom } from "../src/road/where.ts";
+import { pictured } from "../src/road/ahead.ts";
 import { shopOf } from "./store-photo/shop.ts";
 import views from "./store-photo/views.json";
 import { SAMPLE_WS } from "../src/sample.ts";
@@ -98,6 +99,13 @@ const marks = Object.fromEntries(VIEWS.map(v => [v, JSON.parse(readFileSync(`${P
   eq([await placeOf({ id: "b", address: "2 Broken Rd, Reno, NV" }, ask), await placeOf({ id: "c", address: "San Jose, CA" }, ask), await placeOf({ id: "d", address: "4 Main St, Reno, NV" }, () => Promise.reject(new Error("down"))), await placeOf({ id: "e", address: "5 Main St, Reno, NV" })], [null, null, null, null], "junk, a city alone, a server that is away, nobody to ask: no street, and the store is still there"); eq(asked.length, 2, "and nobody is asked about a city"); asked = [];
   eq(["41-28 Main St, Flushing, NY 11355", "North First Street, San Jose, CA (sample)", "南京西路 1266 号，上海", "", undefined].map(streetOf), ["41-28 Main St", "North First Street", "南京西路 1266 号", "", ""], "a street is called what its owner wrote"); eq([hasStreet("San Jose, CA"), hasStreet("95113"), hasStreet("41-28 Main St, Flushing")], [false, false, true], "a city or a ZIP isn't a street"); eq([whereFrom(null), whereFrom([]), whereFrom({ shots: "x" })], [null, null, null], "nothing is made of nothing");
   const files = readdirSync("src/road/samples").sort(), credits = readFileSync("src/road/samples/README.md", "utf8"); for (const f of files.filter(x => x.endsWith(".avif"))) ok(credits.includes(f), `${f} is credited where it is kept`);
+}
+// ---- over a visitor's plan: a picture of their store, only where the photographs could be of it
+{
+  const plan = (what: string, why: "sells" | "imports" | "manufactures" = "sells", stage: "opening" | "open" = "opening") => pictured({ firstPlan: { at: "", what, where: "", apps: 1, why }, stores: [{ stage } as Store] });
+  eq(["Milk tea", "boba shop", "Coffee", "café", "Bakery and desserts", "Restaurant", "Mexican restaurant", "ramen shop", "Hot pot", "ice cream parlor", "pizzeria", "奶茶", "奶茶店", "咖啡", "烘焙甜品", "餐厅", "火锅店", "川菜馆子饭店", "面馆"].filter(x => !plan(x)), [], "a tea shop, a café, a bakery and a restaurant, in both languages, open on a picture of the store");
+  eq(["food truck", "taco truck", "coffee cart", "ghost kitchen", "catering", "home bakery", "Nail salon", "dental clinic", "Retail", "Furniture", "Packaging factory", "tea importer", "Packaged food importer", "restaurant equipment supplier", "coffee vending machines", "online cake shop", "餐车", "云厨房", "茶叶进口", "美甲店", "牙科诊所", "家具", "预包装食品进口商"].filter(x => plan(x)), [], "a truck, a kitchen with no door, a salon, a clinic, a factory and an importer aren't shown somebody else's shop");
+  eq([plan("Milk tea", "manufactures"), plan("Milk tea", "imports"), plan("Milk tea", "sells", "open"), pictured({})], [false, false, false, false], "nor is a maker, an importer, a store already open, or no plan at all");
 }
 // ---- free to run, private, and still: the browser asks nobody but for the pictures it shows, and does nothing between two of them
 {

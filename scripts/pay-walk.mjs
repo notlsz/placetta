@@ -175,10 +175,12 @@ const WALKS = {
   async guide() {   // from a guide, in one press; and an address mistyped on Stripe's page
     const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
     ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, "[data-plan-build=done]") && /licenses to open in San Jose, CA/.test(await text(p)) && !(await p.locator("#gate-email, #gate-pw").count()), (await text(p)).slice(0, 300));
+    await p.locator(".rd-name").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/road/Ahead.tsx)
     await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store", await appear(p, V + ".st-row") && /Your restaurant, open in San Jose/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
     ok("guide: to Stripe", await toStripe(p)); await payAt(p, "jane.typo@gmail.con");
     ok("guide: back from Stripe, the mistyped address is asked about before an account is made on it", await appear(p, "#gate-pw", 25000) && /Did you mean jane\.typo@gmail\.com/.test(await text(p)), (await text(p)).slice(0, 400)); await shot(p, "15-mistyped");
     await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
+    ok("guide: and the workspace has the name they put on the sign, not one made from their words", (await owned("jane.typo@gmail.com"))[0]?.name === "Harbor Bowl", JSON.stringify(await owned("jane.typo@gmail.com")));
     ok("guide: Stripe is told the right one too, so the receipts and renewal notices arrive", (await stripe()).asked.some(x => x.method === "POST" && /^customers\//.test(x.path) && x.body.email === "jane.typo@gmail.com")); await end("guide");
   },
   async held() {   // early access is on: whoever hasn't paid waits, and whoever has doesn't

@@ -3815,4 +3815,8 @@ Open:
   the specialist's own browser (tested in Chromium on a page built eight ways: label, wrapping label, placeholder, table,
   select, radio group, date, a framework's field and a frame; passport and agreement fields untouched; submit never
   pressed; expires after 12 hours). Walked in staff-ops at 1280, 768 and 375 in both languages.
-
+- 2026-12-24 (founder: "get me customers", "make everything photorealistic"): a visitor's plan opens on a picture of their own
+  store, drawn while the licenses are found and finished when the list is, with a field for its name, which goes up on the
+  sign and on to the account. The answer over the list now keeps its place while the list is found: the page used to climb
+  as rows came in and drop 20 to 65 pixels when they were done. Walked at 390 and 1280 in both languages (test:buy, 127
+  checks), through Stripe to a workspace of that name (test:pay, 126), and measured at 375, 768, 1024 and 1280.
