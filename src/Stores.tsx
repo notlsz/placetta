@@ -296,6 +296,7 @@ function StoreSeats({ s }: { s: Store }) {
     setEdit(false);
     const carried = seatsCarried(r.lines);
     if (carried) say(b(carried));
+    for (const a of r.removed) say(b(a.why));
     for (const a of r.added) say(b(a.why));
   };
   if (edit) return (

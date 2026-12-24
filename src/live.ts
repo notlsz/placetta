@@ -161,7 +161,7 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { seatsApplied, storeSeats } from "./plan/seatsStep";
+import { seatsApplied, storeSeats, wordsUndone, type SeatsRemoved } from "./plan/seatsStep";
 import { docSeats } from "./plan/seatsDoc";
 import { seatsCarried, seatsCarry, type SeatsLine } from "./plan/seatsLines";
 import { showsApplied } from "./plan/showsStep";
@@ -639,15 +639,20 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   // store's plan by itself, with why on it and in the audit trail, and what was added goes back with the tool's answer
   // With a store whose count just changed (`was`, its count before), the count goes on that store's open forms too
   // (src/plan/seatsLines.ts, item 100): every empty line that asks for seats, and the old count Placetta wrote there.
-  const seatsNow = (storeId?: string, was?: number): { added_to_plan?: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; seats_on_forms?: string[]; say?: string } => {
+  const seatsNow = (storeId?: string, was?: number): { added_to_plan?: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; taken_out_of_plan?: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; seats_on_forms?: string[]; say?: string } => {
     const carried = storeId ? seatsCarry(get(), storeId, was) : { lines: [] as SeatsLine[] };
     if (storeId && carried.lines.length) { apply(w => seatsCarry(w, storeId, was).ws); for (const l of carried.lines) made.apps.add(l.application); }
     const onForms = carried.lines.length ? { seats_on_forms: [...new Set(carried.lines.map(l => l.name.en))] } : {};
+    // a copy's permit only the original's words put there, held to this store's own count now (item 101)
+    const w0 = get(), undone = storeId ? wordsUndone(w0, storeId) : { ws: w0, removed: [] as SeatsRemoved[] };
+    if (storeId && undone.ws !== w0) apply(w => wordsUndone(w, storeId).ws);
+    const back = undone.removed.length ? { taken_out_of_plan: undone.removed.map(r => ({ application_id: r.app, store_id: r.store, official_form_id: r.form, seats: r.seats, why: r.why[lang] })) } : {};
+    const backSay = undone.removed.length ? ` Tell the person in one sentence that ${undone.removed.length === 1 ? "this step was" : "these steps were"} taken out of the plan and why (taken_out_of_plan: the store's count, the city's, and that only the business's words had put it there). Nothing was filed.` : "";
     const added = seatsApplied(get(), daysFromNow(0)).added;
-    if (!added.length) return carried.lines.length ? { ...onForms, say: seatsCarried(carried.lines)![lang] } : {};
+    if (!added.length) return carried.lines.length || backSay ? { ...onForms, ...back, say: `${carried.lines.length ? seatsCarried(carried.lines)![lang] : ""}${backSay}`.trim() } : {};
     apply(w => seatsApplied(w, daysFromNow(0)).ws);
     for (const a of added) made.apps.add(a.app);
-    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })), ...onForms,
+    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })), ...onForms, ...back,
       say: `Tell the person in one sentence that this step was added to the plan and why (the seats and the city's count), with the agency's words.${carried.lines.length ? ` ${seatsCarried(carried.lines)!.en}` : ""} Nothing was filed.` };
   };
   // the job this run's set_plan calls keep updating: for a store's bot, its store's part from the start

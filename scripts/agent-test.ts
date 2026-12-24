@@ -4188,6 +4188,16 @@ async function seatsArrive() {
     "update_store seats 90: its empty seats line takes 90 From Stores, the line someone typed and the other store's form stay, and the tool says where", { out: fo.parsed, nyh: seatOf("nyh"), nyt: seatOf("nyt"), sfh: seatOf("sfh") });
   const f2 = await agent({ ws: f.w, prompt: "Actually 60.", script: [() => ask(["update_store", { store_id: "ny", seats: 60 }]), () => say("Changed to 60.")] });
   ok(f2.w.apps.find(a => a.id === "nyh")!.fields[0].value === "60", "corrected to 60: the 90 Placetta wrote follows it");
+  // a copy whose permit only the original's words put there (item 101): update_store's count under the city's takes it back
+  {
+    const rb = replicaBakery(), rw = { ...rb, meta: { ...rb.meta!, what: "120-seat restaurant" } };
+    const cp = openLocations(rw, "sanjose", [{ place: "New York, NY" }], "2026-12-21"), cid = cp.stores!.find(s => s.replica)!.id;
+    const has = (x: typeof cp) => x.apps.some(a => a.official === "nyc-paco" && x.stores!.find(s => s.id === cid)!.apps!.includes(a.id));
+    const u = await agent({ ws: cp, prompt: "The New York store seats 40.", script: [() => ask(["update_store", { store_id: cid, seats: 40 }]), () => say("Saved; its Place of Assembly certificate is out of the plan.")] });
+    const out = callNamed(u, "update_store")[0].parsed as { taken_out_of_plan?: { official_form_id: string; why: string }[]; say?: string } | undefined;
+    ok(has(cp) && !has(u.w) && out?.taken_out_of_plan?.[0]?.official_form_id === "nyc-paco" && /only because the business's words say 120/.test(out.taken_out_of_plan[0].why) && /taken out of the plan/.test(String(out.say)),
+      "update_store 40 on a copy: the permit the words put there is taken back, and the tool says why", out);
+  }
   // a floor plan of the second store (item 118): read with review_documents, its seats go on the store it names
   const planText = "FLOOR PLAN. 9 Pell St, New York, NY. Dining room seating: 90";
   const planDoc = (id: string, name: string, appId?: string) => ({ id, name, kind: "pdf" as const, size: 100, by: "you" as const, at: "2026-12-20T00:00:00Z", tag: same("Uploaded"), ...(appId ? { app: appId } : {}) });
