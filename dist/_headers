@@ -1,4 +1,5 @@
 /*
+  X-Robots-Tag: all
   Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src https://esquxzcfsylffuijvzec.supabase.co; form-action 'self'; base-uri 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
@@ -8,3 +9,21 @@
   Cache-Control: public, max-age=86400
 /fonts/*
   Cache-Control: public, max-age=604800, immutable
+/for
+  X-Robots-Tag: noindex
+/in
+  X-Robots-Tag: noindex
+/yours
+  X-Robots-Tag: noindex
+/zh/for
+  X-Robots-Tag: noindex
+/zh/in
+  X-Robots-Tag: noindex
+/zh/yours
+  X-Robots-Tag: noindex
+/hant/for
+  X-Robots-Tag: noindex
+/hant/in
+  X-Robots-Tag: noindex
+/hant/yours
+  X-Robots-Tag: noindex

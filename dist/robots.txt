@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://nightmarket.placetta.pages.dev/sitemap.xml
