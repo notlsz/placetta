@@ -1179,7 +1179,7 @@ export const LOCAL_US: OfficialForm[] = [
   {
     id: "va-vec", form: "VEC FC-27 Report to Determine Liability", title: B("Unemployment insurance employer registration", "失业保险雇主登记"),
     agency: B("Virginia Employment Commission", "弗吉尼亚州就业委员会"), level: "state", where: "VA", segments: [R, T, S, W], needs: { employees: true }, method: "online", order: 60,
-    how: B("A business with employees in Virginia must by law register with the VEC: online through iFile and iReg, or by mailing the FC-27.", "在弗吉尼亚州雇有员工的企业依法须向就业委员会登记：通过 iFile 和 iReg 在线办理，或邮寄 FC-27 表。"),
+    how: B("A business with employees in Virginia must by law register with the VEC: online through Employer Self Service (ESS), or by mailing the FC-27.", "在弗吉尼亚州雇有员工的企业依法须向就业委员会登记：通过雇主自助服务系统（Employer Self Service，ESS）在线办理，或邮寄 FC-27 表。"),
     url: "https://vec.virginia.gov/tax-filing-registration", pdf: "https://vec.virginia.gov/sites/default/files/documents/fc_27new.pdf", info: "https://vec.virginia.gov/node/382",
     fee: null, feeNote: NO_FEE, checked: "page", fields: [],
   },

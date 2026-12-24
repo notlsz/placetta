@@ -132,9 +132,12 @@ await visitor(390, "a link with their words", async (p, { open, shot }) => {
   ok(!/line=/.test(p.url()), "a link with their words: the address is tidied", p.url());
   await open("/app/?line=" + encodeURIComponent("洛杉矶 餐厅")); await plan(p, "a newer link, in Chinese", 0, 0, /Los Angeles, CA|洛杉矶/);
 });
-await visitor(390, "a link in words of its own", async (p, { open }) => {
-  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a boba shop", 0, 0, /Tampa, FL/); await toPay(p, "a boba shop", /milk tea shop, open in Tampa/);
-  await open("/app/?line=" + encodeURIComponent("Packaging factory in Fresno, CA")); await plan(p, "a business with no guide", 0, 0, /Fresno, CA/); await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/);
+await visitor(390, "a link in words of its own", async (p, { open, shot }) => {
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a boba shop", 0, 0, /Tampa, FL/);
+  // their own store on the day it opens, over the list: the name goes up on the sign as it's typed, and on to the account
+  await p.locator('.rd-ahead .rd-cam[data-day="opening"] .rd-sign').waitFor({ timeout: 15000 }); await p.fill(".rd-name", "Lucky Panda Tea"); await p.waitForTimeout(150); const sign = await p.locator(".rd-ahead .rd-cam").last().locator(".rd-sign").innerText(), kept = await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff") || "{}").company);
+  ok(sign === "Lucky Panda Tea" && kept === sign && await fits(p) <= 0, "a boba shop: the name they type is on the sign over the door, and kept for the account", `${sign} | ${kept}`); await shot("sign"); await toPay(p, "a boba shop", /milk tea shop, open in Tampa/);
+  await open("/app/?line=" + encodeURIComponent("Packaging factory in Fresno, CA")); await plan(p, "a business with no guide", 0, 0, /Fresno, CA/); ok(!(await p.locator(".rd-ahead").count()), "a factory: no picture of somebody else's shop"); await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/);
   await p.waitForFunction(() => [...document.querySelectorAll("[data-start] [data-title]")].some(x => x.offsetParent && /Packaging factory in Fresno, CA/.test(x.textContent)), null, { timeout: 8000 }); ok(true, "a business with no guide, in a town with none: their own words are over the price");
 });
 await visitor(1280, "a link that only names a city", async (p, { open }) => {
