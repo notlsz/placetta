@@ -6092,6 +6092,35 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
   });
 }
 
+/* 2026-12-24: two properties added that day read site/guides/plan/index.json, which is built and never committed. CI builds
+   the guides first; the nightly walk didn't, so its test:lessons stopped on a missing file before one property ran. In
+   every workflow, a job that runs a check reading a built guides file builds the guides before it. */
+{
+  const pkg = JSON.parse(readFileSync("package.json", "utf8")).scripts as Record<string, string>;
+  const builds = /guides:build|npm run (?:-s )?guides\b|seo:all|npm run (?:-s )?seo\b/;
+  const expand = (name: string, seen = new Set<string>()): string[] => { if (seen.has(name) || !pkg[name]) return []; seen.add(name); return [pkg[name], ...[...pkg[name].matchAll(/npm run (?:-s )?([\w:-]+)/g)].flatMap(m => expand(m[1], seen))]; };
+  const buildsThem = (name: string) => builds.test(`npm run ${name}`) || expand(name).some(c => builds.test(c));
+  // the script files a stage runs that read a file under site/guides/ without asking whether it is there
+  const readers = (name: string) => buildsThem(name) ? [] : [...new Set(expand(name).flatMap(c => [...c.matchAll(/scripts\/[\w./-]+\.(?:ts|mjs)/g)].map(m => m[0])))].filter(f => {
+    try { return readFileSync(f, "utf8").split("\n").some(l => /["'`]site\/guides\//.test(l) && /readFileSync|\bread\(/.test(l) && !/existsSync/.test(l)); } catch { return false; } });
+  const runs: [string, string, string, string, boolean][] = [];
+  for (const f of readdirSync(".github/workflows").filter(f => /\.ya?ml$/.test(f))) {
+    const wf = readFileSync(`.github/workflows/${f}`, "utf8"), jobs = wf.slice(Math.max(0, wf.search(/^jobs:/m))).split(/^(?=  [\w-]+:\s*$)/m);
+    for (const job of jobs) {
+      const lines = job.split("\n"); let built = false;
+      for (const l of lines) {
+        if (/^\s*#/.test(l)) continue;
+        const names = [...[...l.matchAll(/npm run (?:-s )?"?([\w:-]+)/g)].map(m => m[1]), ...(/for t in ([^;]+); do/.exec(l)?.[1].trim().split(/\s+/) ?? [])];
+        for (const n of names) { if (buildsThem(n)) built = true; else for (const r of readers(n)) runs.push([f, lines[0].trim(), n, r, built]); }
+        if (builds.test(l)) built = true;
+      }
+    }
+  }
+  forEvery("fresh checkout: every workflow job that runs a check reading a built guides file builds the guides before it (ci.yml, flows-nightly.yml)",
+    runs.some(r => r[0] === "flows-nightly.yml") && runs.some(r => r[0] === "ci.yml") ? runs : [["", "", "", "the checks that read site/guides/ weren't found in ci.yml and flows-nightly.yml", false] as [string, string, string, string, boolean]],
+    ([f, job, n, r, built]) => built || `${f}, ${job} npm run ${n}: ${r} reads site/guides/ and nothing built it first (npm run beam && npm run site:check && npm run guides:build)`);
+}
+
 /* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
    cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
    every kind of business there holds licenses, in the words each page hands over. */

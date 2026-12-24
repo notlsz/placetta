@@ -383,6 +383,24 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   it (docs/PRICING.md). /why, in three languages, is the case for Placetta in a minute, with nothing on it that can't be
   checked. The Traditional info pages are Traditional from header to footer. New walk: `npm run test:doors` (120). Five
   lessons (docs/LESSONS.md, 2026-12-24).
+- 2026-12-24, the fixing task (20:48 UTC): the nightly walk stopped on `test:lessons` for a reason of its own, not the
+  product's: two properties added this morning read `site/guides/plan/index.json`, which is built and never committed,
+  and the walk never built it (CI does), so the suite stopped on a missing file before one property ran (#281, the
+  15:13 UTC walk on 9a5d2c6). The walk now builds what the deploy builds before its stages (`npm run beam && npm run
+  site:check && npm run guides:build`, flows-nightly.yml), and a property holds it over every workflow: a job that
+  runs a check reading a built guides file builds the guides first (it named the walk's `test:lessons` on the workflow
+  as it was). Lesson and row added (docs/LESSONS.md, 2026-12-24, "two new properties read a built file"). The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). CI's last finished run on main passed (52d4726; eaea8cc was still running). 1 of 14 schedules late
+  (the sentinel, 4.4 h); the watch's two checks were run here. The whole walk passed here once the guides were built
+  (sectors, agent 4,814, lessons 740 properties, home, smart, edges, invariants, jurisdictions; types, 1,100 deno
+  tests, the build, the leak test). The re-read: 2,616 proofs, 2,458 found today with curl, 51 by WebFetch and 12 in a
+  browser on their listed days, 95 not readable today (last-seen day kept), none missing its sentence; the two pages
+  that answer not found are the two already under Open work (`ms-mdes-ui`, `major:cn-trademark`). Gold cases: 236, 227
+  with curl, 9 by WebFetch, none missing. Seen once and not explained: in the second of three full runs before the
+  push, `test:site-links` said "375px /guides/zh/#compare: the page opened -13034px from the part"; it passed in the
+  first run and alone on the same tree, so it reads as the machine being busy (the suite took 559 s), and the next run
+  that sees it should measure it. Not widened: today's widening was the 00:48 run's.
 - 2026-12-24, the fixing task (08:48 UTC): Virginia's renamed registration site was still the old one in the address
   the filer opens and in a gold case; both fixed, and the gold cases are now re-read with the library. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,

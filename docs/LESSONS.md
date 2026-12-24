@@ -15467,3 +15467,15 @@ Why: 18px is less than the difference between two fonts, and a visitor's phone p
 Rule: a fact in a narrow box is written short enough to keep a quarter of the box free, and what qualifies it (the time
 zone) goes in its label. A browser test that measures words starts its browser with --font-render-hinting=none, as
 visitors' browsers do. A suite that is new to CI is tried there from a side branch first: that is what found this.
+## 2026-12-24: two new properties read a built file, and the nightly walk stopped before one of them ran
+What was wrong: the two properties added with the plan handoff ("every city the website offers", "a city alone says where
+and not what") read `site/guides/plan/index.json`, which the build writes and the repository doesn't hold. CI builds the
+guides before `npm run test:lessons`; the nightly walk (.github/workflows/flows-nightly.yml) never did. Its
+`test:lessons` stopped on the missing file at 15:13 UTC, so not one of 725 properties was checked that night, and
+"Nightly flow walk failing" (#281) stayed open on a product that had nothing wrong.
+Why: the same mistake as 2026-12-23 ("a new check passed on a built tree"), one step along. That rule was written for a
+check that names a file; these checks read one, and they were run where CI runs them, not everywhere the suite runs.
+Rule: a suite runs in every workflow that names it, and each of those builds what the suite reads. A job that runs a
+check reading a file under site/guides/ builds the guides first (`npm run beam && npm run site:check && npm run
+guides:build`), and a property holds that over every workflow, so the next check that reads a built file is caught in
+CI on the push that adds it.
