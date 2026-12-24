@@ -28,7 +28,7 @@
   /* ---------- words ---------- */
   function say() {
     W = WORDS[L]; document.documentElement.lang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[L]; document.title = W.name;
-    $$("[data-t]").forEach(e => { e.textContent = W[e.dataset.t]; }); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
+    $$("[data-t]").forEach(e => { e.textContent = W[e.dataset.t]; }); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L)); $("file").setAttribute("aria-label", W.open);
     $("st-p").textContent = fill(W.st_p, { n: num(STUDY.n), b: STUDY.code }); $("study").hidden = !STUDY.n; bars();
     $("qa").replaceChildren(...W.faq.map(([q, a, to, name]) => { const d = el("div"), p = el("p", "", a); if (to) { const l = el("a", "", name); l.href = to; p.append(" ", l); } d.append(el("h3", "", q), p); return d; }));
     $("plan-list").replaceChildren(...W.plan.map(([q, a]) => { const d = el("div"); d.append(el("h3", "", q), el("p", "", a)); return d; }));

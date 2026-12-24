@@ -27,9 +27,9 @@
 
   /* ---------- the page people write on ----------
      Each character remembers the save it arrived in, which is what Word does inside a file. A pause saves. */
-  const letter = c => /[\p{L}\p{N}]/u.test(c), blank = () => ({ on: false, text: "", ids: [], cur: 1, dirty: false, seed: Math.random() * 4e9 >>> 0, R: 0, n: 0, told: false }); let live = blank(), nap = 0, demo = null, typing = false;
+  const letter = c => /[\p{L}\p{N}]/u.test(c), blank = () => ({ on: false, text: "", ids: [], cur: 1, dirty: false, seed: Math.random() * 4e9 >>> 0, R: 0, n: 0, since: 0, told: false }); let live = blank(), nap = 0, offer = 0, mode = "", demo = null, typing = false;
   const batches = v => { const m = new Map(); for (let i = 0; i < v.text.length; i++) if (letter(v.text[i])) m.set(v.ids[i], (m.get(v.ids[i]) || 0) + 1); return [...m].filter(([, n]) => n >= 2).sort((a, b) => a[0] - b[0]); };
-  function splice(v, i, cut, add) { v.text = v.text.slice(0, i) + add + v.text.slice(i + cut); v.ids.splice(i, cut, ...Array(add.length).fill(v.cur)); v.dirty = true; }
+  function splice(v, i, cut, add) { v.text = v.text.slice(0, i) + add + v.text.slice(i + cut); v.ids.splice(i, cut, ...Array(add.length).fill(v.cur)); v.dirty = true; v.since += add.length; }
   function change(next) { const a = live.text, m = Math.min(a.length, next.length); let i = 0, j = 0; while (i < m && a[i] === next[i]) i++; while (j < m - i && a[a.length - 1 - j] === next[next.length - 1 - j]) j++; if (a.length === next.length && i === a.length) return false; splice(live, i, a.length - i - j, next.slice(i, next.length - j)); return true; }
   function paint(caret = -1) {
     const b = $("back"), t = live.text, out = []; let i = 0; const tone = id => id === 1 || (id === live.cur && live.dirty) ? -1 : (id - 2) % 6;
@@ -39,8 +39,12 @@
   function status(s) { $("d-save").textContent = s; }
   function save() {
     clearTimeout(nap); if (!live.dirty) return; const now = batches(live), fresh = now.some(([id]) => id === live.cur); if (!fresh) { if (live.on) status(live.n ? fill(W.saved, { n: num(live.n) }) : W.ready); if (now.length !== live.n) { live.n = now.length; grown(); } return; }
-    live.dirty = false; live.cur++; live.n = now.length; paint(); status(fill(W.saved, { n: num(live.n) })); grown(); if (live.on) { if (live.n >= 3 && !live.told) { live.told = true; tick("tree-lines"); } tip(); keep("draft", { text: live.text, ids: live.ids, cur: live.cur, seed: live.seed, at: Date.now() }); if (D && D.live) adopt(); }
+    live.dirty = false; live.since = 0; live.cur++; live.n = now.length; paint(); status(fill(W.saved, { n: num(live.n) })); grown(); if (live.on) { if (live.n >= 3 && !live.told) { live.told = true; tick("tree-lines"); } settle(); }
   }
+  function settle() { tip(); clearTimeout(offer); if ($("tip").hidden) offer = setTimeout(() => { if (live.on && live.n && !live.dirty) tip(false, true); }, 2600); keep("draft", { text: live.text, ids: live.ids, cur: live.cur, seed: live.seed, at: Date.now() }); if (D && D.live) adopt(); }
+  /* Text pasted in arrives in one go, so it is one ring. One tap gives each sentence its own, and the card says so. */
+  const parts = t => [...t.matchAll(/[^.!?。！？…\n]+(?:[.!?。！？…]+["'”’）)\]]*|\n|$)/gu)].filter(m => (m[0].match(/[\p{L}\p{N}]/gu) || []).length >= 2), lump = () => live.on && live.n > 0 && live.n < 3 && parts(live.text).length >= 3 && Math.max(...batches(live).map(x => x[1])) > (/[\u3400-\u9fff]{3}/.test(live.text) ? 14 : 50);
+  function split() { for (const m of parts(live.text)) { live.cur++; for (let i = m.index; i < m.index + m[0].length; i++) live.ids[i] = live.cur; } live.cur++; live.n = batches(live).length; paint(); status(fill(W.saved, { n: num(live.n) })); grown(); settle(); }
   /* The tree gets one ring wider. It starts exactly as big as it was, then grows. */
   let turn = 0; function grown(k0) {
     const cv = $("live"); if (!cv.offsetParent) return; const me = ++turn;
@@ -51,9 +55,9 @@
     const at = k => { const [c, w, h] = fit(cv), m = Math.min(w, h), g = mix(g0, 1, k), R = m * .405 * mix(was / g0, to, k); Rings.draw(c, plan, { x: w / 2, y: h * .525, R, grow: g, sprig: true, crack: n > 2, gap: 2.2 / R }); }; run(k0 ? 0 : 650, k => { if (me !== turn) return false; at(k0 || k); });
   }
   const lines = v => { const out = []; let a = 0; for (let i = 0; i <= v.text.length; i++) if (i === v.text.length || v.text[i] === "\n") { const ids = new Set(); for (let j = a; j < i; j++) if (letter(v.text[j]) && !(v.dirty && v.ids[j] === v.cur)) ids.add(v.ids[j]); out.push(ids.size); a = i + 1; } return out; };
-  function tip(sample) {
-    const t = $("tip"), k = Math.max(0, ...lines(live)), love = k >= 4, show = sample || live.n >= 3, was = t.hidden; if (!show) { t.hidden = true; return; }
-    $("tip-h").textContent = love ? W.t_love : fill(W.t_grow, { n: count(live.n) }); $("tip-p").textContent = love ? fill(W.t_love_p, { k: num(k) }) : W.t_grow_p; $("tip-b").textContent = sample ? W.t_try : W.t_btn; t.hidden = false; if (was && !CALM) { t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; } clear();
+  function tip(sample, now) {
+    const t = $("tip"), k = Math.max(0, ...lines(live)), love = k >= 4, all = !sample && lump(), show = sample || all || live.n >= 3 || now || (!t.hidden && live.n > 0), was = t.hidden, b2 = $("live-b"); mode = sample ? "try" : all ? "split" : "hang"; b2.hidden = !show || !!sample; t.classList.toggle("quiet", mode === "hang"); if (!show) { t.hidden = true; return; }
+    $("tip-h").textContent = all ? W.t_lump : love ? W.t_love : fill(W.t_grow, { n: count(live.n) }); $("tip-p").textContent = all ? W.t_lump_p : love ? fill(W.t_love_p, { k: num(k) }) : W.t_grow_p; $("tip-b").textContent = sample ? W.t_try : all ? W.t_lump_b : W.t_btn; b2.textContent = $("tip-b").textContent; t.hidden = false; if (was && !CALM) { t.style.animation = "none"; void t.offsetWidth; t.style.animation = ""; } clear();
   }
   /* A long letter never slides under the floating card: the paper ends above it. */
   function clear() { const s = $("ink").parentNode, t = $("tip"), r = document.createRange(); s.style.marginBottom = ""; if (!live.on || t.hidden || innerWidth <= 860) return; r.selectNodeContents($("back")); const a = s.getBoundingClientRect(), over = a.bottom - t.getBoundingClientRect().top; if (over > 0 && r.getBoundingClientRect().height + 34 > a.height - over) { s.style.marginBottom = `${Math.ceil(over) + 6}px`; const i = $("ink"); if (i.selectionEnd > i.value.length - 2) { i.scrollTop = i.scrollHeight; $("back").scrollTop = i.scrollTop; } } }
@@ -67,15 +71,15 @@
   }
   function begin(focus = true) {
     if (visit) { visit = null; history.replaceState(null, "", location.pathname + location.search); mood(); say(); } if (live.on) { if (focus) $("ink").focus({ preventScroll: true }); return; }
-    demo = null; clearTimeout(nap); live = blank(); live.on = true; clear(); $("ink").value = ""; $("d-name").textContent = W.d_mine; status(W.ready); $("tip").hidden = true; paint(); grown(); if (focus) $("ink").focus({ preventScroll: true });
+    demo = null; clearTimeout(nap); live = blank(); live.on = true; clearTimeout(offer); $("live-b").hidden = true; clear(); $("ink").value = ""; $("d-name").textContent = W.d_mine; status(W.ready); $("tip").hidden = true; paint(); grown(); if (focus) $("ink").focus({ preventScroll: true });
   }
   const write = () => { go($("stage"), innerWidth <= 860 ? "start" : "center"); begin(); };
-  function restore(d) { demo = null; live = { ...blank(), on: true, told: true, text: d.text, ids: d.ids.slice(0, d.text.length), cur: d.cur, seed: d.seed }; while (live.ids.length < live.text.length) live.ids.push(live.cur); live.n = batches(live).length; $("ink").value = live.text; $("d-name").textContent = W.d_mine; status(live.n ? fill(W.saved, { n: num(live.n) }) : W.ready); paint(); grown(1); tip(); }
+  function restore(d) { demo = null; live = { ...blank(), on: true, told: true, text: d.text, ids: d.ids.slice(0, d.text.length), cur: d.cur, seed: d.seed }; while (live.ids.length < live.text.length) live.ids.push(live.cur); live.n = batches(live).length; $("ink").value = live.text; $("d-name").textContent = W.d_mine; status(live.n ? fill(W.saved, { n: num(live.n) }) : W.ready); paint(); grown(1); tip(false, live.n > 0); }
 
   /* ---------- words on the page ---------- */
   function say() {
     W = TREE[L]; document.documentElement.lang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[L]; document.title = W.title;
-    $$("[data-t]").forEach(e => { e.textContent = W[e.dataset.t]; }); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L)); $("ink").placeholder = W.ink; $("ink").setAttribute("aria-label", W.ink); const acc = TILL || !PREVIEW ? `accused?lang=${L}` : "accused.html"; ["n-acc", "a-go", "f-acc"].forEach(i => { $(i).href = acc; });
+    $$("[data-t]").forEach(e => { e.textContent = W[e.dataset.t]; }); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L)); $("ink").placeholder = W.ink; $("ink").setAttribute("aria-label", W.ink); $("file").setAttribute("aria-label", W.open); const acc = TILL || !PREVIEW ? `accused?lang=${L}` : "accused.html"; ["n-acc", "a-go", "f-acc"].forEach(i => { $(i).href = acc; });
     const mineNow = open && !guest && order; $("h1").textContent = mineNow ? W.p_h : guest ? W.rg_h : visit ? (visit.name ? fill(W.v_h, { x: visit.name }) : W.v_h0) : W.h1; $("sub").textContent = mineNow ? (D ? W.p_edit : W.p_open) : guest ? W.rg_p : visit ? fill(W.v_p, { t: visit.title || W.v_t0, n: count(visit.n) }) : W.sub;
     $$(".three article").forEach((a, i) => { const [h, p, price, b] = W.k[i]; a.querySelector("h3").textContent = h; const ps = a.querySelectorAll("p"); ps[0].textContent = p; ps[1].textContent = price; a.querySelector(".btn").textContent = b; a.querySelector("canvas").setAttribute("aria-label", h); });
     const seen = $("show").dataset.seen; $("tale0").replaceChildren(...W.tale.flatMap(([v, t]) => v ? tint(t, "v" + (v - 1) % 6 + (seen ? "" : " wait0"), v) : [el("span", "", t)])); $("pop-n").textContent = fill(W.a_n, { n: 12 });
@@ -165,7 +169,7 @@
     D = { live: true, paras: paras.filter(s => s.length), rings: [], words: Reader.count(live.text), letters: Reader.letters(live.text), minutes: null, stock: false, author: "", text: live.text.trim() }; D.rings = batches(live).map(([id, n], i) => ({ id, n, i, words: Reader.count(pieces(D, id)) })); G = sprout(D); P = Rings.plan(soft(G.sizes), live.seed); F = null; if (!$("maker").hidden) shown(); if (open && order && !PREVIEW) keep("tree", pack());
   }
   function hang(was) {
-    save(); if (live.n < 2 && !was) { write(); return; } adopt(); worded = was?.worded ?? !!letterOf(); const y = String(new Date().getFullYear());
+    save(); if (!live.n && !was) { write(); return; } adopt(); worded = was?.worded ?? !!letterOf(); const y = String(new Date().getFullYear());
     if (was || !$("m-name").dataset.live) { $("m-title").value = was?.title ?? ""; $("m-line").value = was?.line ?? ""; $("m-name").value = was?.name ?? y; $("m-name").dataset.live = 1; } if (was?.color >= 0) pick(was.color); show(false); go($("maker"));
   }
   /* a text short enough to sit under its tree */
@@ -233,8 +237,9 @@
   $$(".lang button").forEach(b => b.addEventListener("click", () => { lang(b.dataset.l); try { localStorage.setItem("lang", L); } catch (_) {} }));
   $("file").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; take(f); });
   const ink = $("ink"); ink.addEventListener("focus", () => { if (!live.on) begin(false); }); ink.addEventListener("pointerdown", () => { if (!live.on) begin(false); }); ink.addEventListener("scroll", () => { $("back").scrollTop = ink.scrollTop; }); ink.addEventListener("compositionstart", () => { typing = true; clearTimeout(nap); }); ink.addEventListener("compositionend", () => { typing = false; nap = setTimeout(save, 850); });
-  ink.addEventListener("input", () => { if (!live.on) return; if (!change(ink.value)) return; status(W.typing); paint(); clear(); clearTimeout(nap); if (!ink.value) { live.cur++; live.dirty = false; live.n = 0; live.ids = []; grown(); $("tip").hidden = true; status(W.ready); keep("draft", null); return; } if (typing) return; nap = setTimeout(save, 850); });
-  $("tip-b").addEventListener("click", () => live.on ? hang() : write()); ["go-top", "go-write", "go-letter", "go-end"].forEach(i => $(i).addEventListener("click", write)); $("k-print").addEventListener("click", () => { if (D) go($("maker")); else if (live.on && live.n >= 2) hang(); else write(); });
+  ink.addEventListener("input", () => { if (!live.on) return; if (!change(ink.value)) return; status(W.typing); paint(); clear(); clearTimeout(nap); clearTimeout(offer); if (!ink.value) { live.cur++; live.dirty = false; live.n = 0; live.ids = []; grown(); $("tip").hidden = $("live-b").hidden = true; status(W.ready); keep("draft", null); return; } if (typing) return; const at = live.text[ink.selectionEnd - 1] || ""; if (live.since > (/[\u3400-\u9fff]/.test(live.text) ? 45 : 120) && /[\s.,!?;:，。！？；：]/.test(at)) return save(); nap = setTimeout(save, 850); });
+  ink.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (!typing) save(); } }); ink.addEventListener("paste", () => { setTimeout(() => { if (!typing) save(); }, 60); });
+  ["tip-b", "live-b"].forEach(i => $(i).addEventListener("click", () => mode === "split" ? split() : live.on ? hang() : write())); ["go-top", "go-write", "go-letter", "go-end"].forEach(i => $(i).addEventListener("click", write)); $("k-print").addEventListener("click", () => { if (D) go($("maker")); else if (live.on && live.n) hang(); else write(); });
   let deep = 0; const has = e => [...(e.dataTransfer?.types || [])].includes("Files");
   addEventListener("dragenter", e => { if (has(e)) { deep++; $("over").hidden = false; } }); addEventListener("dragleave", e => { if (has(e) && --deep <= 0) { deep = 0; $("over").hidden = true; } }); addEventListener("dragover", e => { if (has(e)) e.preventDefault(); });
   addEventListener("drop", e => { if (!has(e)) return; e.preventDefault(); deep = 0; $("over").hidden = true; take(e.dataTransfer.files[0]); });

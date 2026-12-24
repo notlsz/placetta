@@ -7,7 +7,7 @@ en: {
   open: "Open your Word file", write: "Start writing", note: "Nothing you write is sent to us.",
   v_h: "{x} wrote a tree.", v_h0: "Your friend wrote a tree.", v_p: "{t} has {n}. What have you written?", v_t0: "It",
   d_name: "Dear Mom", d_mine: "Your page", ink: "Write to someone. Each time you pause, we save, and a ring grows.", ready: "Ready", typing: "Writing", saved: "Saved, ring {n}", w_n: "{n} words", w_1: "1 word",
-  t_love: "You couldn’t leave this line alone.", t_love_p: "It took {k} saves.", t_grow: "{n} so far.", t_grow_p: "Keep going, or hang it up.", t_btn: "Hang it up", t_try: "Try it yourself",
+  t_love: "You couldn’t leave this line alone.", t_love_p: "It took {k} saves.", t_grow: "{n} so far.", t_grow_p: "Keep going, or hang it up.", t_btn: "Hang it up", t_try: "Try it yourself", t_lump: "That came in all at once.", t_lump_p: "So it’s one ring. Give each sentence its own?", t_lump_b: "Yes, grow them",
   script: [[null, "Dear Mom,\n\nYou read every draft."], ["draft", " I ever wrote"], [null, " Especially the bad ones."], ["wrote", ", twice"], [null, "\n\nI finished it tonight. This is what it grew into."], [null, "\n\nLove, Nora"]],
   proof: "We tried it on 3,389 real Word files, and 96 in 100 grew a tree.",
   k_h: "Keep it, give it, or prove it.",
@@ -49,7 +49,7 @@ zh: {
   open: "打开我的 Word 文件", write: "现在就写", note: "你写的字不会发给我们。",
   v_h: "{x}写了一棵树。", v_h0: "你的朋友写了一棵树。", v_p: "{t}有 {n}。你写过什么？", v_t0: "它",
   d_name: "写给妈妈", d_mine: "你的这一页", ink: "写给一个人吧。你每停一下，我们就保存一次，长出一圈年轮。", ready: "可以写了", typing: "正在写", saved: "已保存，第 {n} 圈", w_n: "{n} 字", w_1: "1 字",
-  t_love: "这一句，你一直放不下。", t_love_p: "分 {k} 次才写完。", t_grow: "已经有 {n}了。", t_grow_p: "接着写，或者把它挂起来。", t_btn: "挂上墙", t_try: "我也来写",
+  t_love: "这一句，你一直放不下。", t_love_p: "分 {k} 次才写完。", t_grow: "已经有 {n}了。", t_grow_p: "接着写，或者把它挂起来。", t_btn: "挂上墙", t_try: "我也来写", t_lump: "这些字是一次进来的。", t_lump_p: "所以只有一圈。要让每句话各长一圈吗？", t_lump_b: "每句一圈",
   script: [[null, "妈：\n\n每一稿你都读过。"], ["\n\n", "我写的"], [null, "写得差的那些，你读得最认真。"], ["都读过", "两遍"], [null, "\n\n今晚终于写完了。它长成了这个样子。"], [null, "\n\n知夏"]],
   proof: "我们试了 3,389 份真实的 Word 文件，每 100 份里有 96 份长成了树。",
   k_h: "留给自己，送给别人，或者拿来作证。",
@@ -118,6 +118,9 @@ TREE.hant = {
  "t_grow_p": "接著寫，或者把它掛起來。",
  "t_btn": "掛上牆",
  "t_try": "我也來寫",
+ "t_lump": "這些字是一次進來的。",
+ "t_lump_p": "所以只有一圈。要讓每句話各長一圈嗎？",
+ "t_lump_b": "每句一圈",
  "script": [
   [
    null,

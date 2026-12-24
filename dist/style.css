@@ -83,4 +83,5 @@ footer{background:var(--leaf);color:#fff;padding-block:0 40px;display:flex;flex-
   .result,.facts,.plan,.pack,.share,.letters{grid-template-columns:minmax(0,1fr)}.result{padding-block:36px 48px}.desk form,.faq .qa{grid-template-columns:minmax(0,1fr)}.share .card{max-width:360px}.bars div{grid-template-rows:230px auto}.btn{max-width:100%}
 }
 @media(max-width:560px){.four{grid-template-columns:minmax(0,1fr)}.acts,.acts .btn,.btn.big,.pack .btn,.end .btn,.share .btn{width:100%}.two figcaption{flex-direction:column;align-items:flex-start;gap:2px}.top .in{height:66px;gap:10px}.top .btn{display:none}.brand{font-size:18px;gap:7px}.brand canvas,.brand img{width:32px;height:32px}.lang button{min-width:40px}}
+@media(max-width:350px){.brand{font-size:16px;gap:5px}.brand canvas,.brand img{width:28px;height:28px}.lang button{min-width:34px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
