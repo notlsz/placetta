@@ -15,9 +15,9 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 .board{background:var(--board);color:#fff;padding:0 var(--gut) clamp(20px,2.4vw,34px);min-height:100svh;display:flex;flex-direction:column}
 .bar{display:flex;align-items:center;justify-content:space-between;height:66px;flex:none;font-weight:700;font-size:20px}
 .bar a{text-decoration:none;display:flex;align-items:center;min-height:44px}
-.letters{font:900 26.7vw/.75 var(--sans);font-stretch:62%;color:var(--glo);text-transform:uppercase;display:flex;justify-content:space-between;letter-spacing:-.012em;margin:0 -.012em 0 -.03em;white-space:nowrap;user-select:none;padding:.02em 0 .05em}
+.letters{font:900 26.7vw/.75 var(--sans);font-stretch:62%;color:var(--glo);text-transform:uppercase;display:flex;justify-content:space-between;letter-spacing:-.012em;margin:0 -.012em 0 -.0407em;white-space:nowrap;user-select:none;padding:.02em 0 .05em}
 .letters.one{justify-content:center;font-size:35vw}
-:lang(zh-Hans) .letters{font:900 22.5vw/1 SignZh,var(--sans);margin:-.05em -.03em .04em -.055em}
+:lang(zh-Hans) .letters{font:900 22.5vw/1 SignZh,var(--sans);margin:-.05em -.008em .04em -.0615em}
 :lang(zh-Hans) .letters.one{font-size:29.6vw}
 .card{background:var(--paper);color:var(--ink);border-radius:14px;flex:1;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(24px,3.4vw,52px);padding:clamp(20px,2.5vw,36px);align-items:stretch}
 .say{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-width:0}
@@ -112,8 +112,8 @@ body:has(>.plain){min-height:100svh;display:flex;flex-direction:column}body>.pla
 
 @media (max-width:820px){
   body{font-size:19px}.board{min-height:0;padding-bottom:var(--gut)}.bar{height:60px}
-  .letters{flex-direction:column;font-stretch:100%;font-size:31.2vw;letter-spacing:-.02em;gap:.04em;margin:0 -.02em;padding-bottom:.09em}.letters.one{font-size:30vw}
-  :lang(zh-Hans) .letters{font-size:44.5vw;line-height:.98;transform:scaleY(.6);transform-origin:0 0;margin:-1vw 0 -33vw}:lang(zh-Hans) .letters.one{font-size:29.6vw;margin-bottom:-11vw}
+  .letters{flex-direction:column;font-stretch:100%;font-size:calc((100vw - 2*var(--gut))*.366);letter-spacing:-.02em;gap:.04em;margin:0 -.02em 0 -.0446em;padding-bottom:.09em}.letters.one{font-size:calc((100vw - 2*var(--gut))*.345);margin:0}
+  :lang(zh-Hans) .letters{font-size:calc((100vw - 2*var(--gut))*.519);line-height:.98;transform:scaleY(.6);transform-origin:0 0;margin:-.02em 0 -.785em -.023em}:lang(zh-Hans) .letters.one{font-size:calc((100vw - 2*var(--gut))*.335);margin:-.02em 0 -.36em}
   .card{padding:18px 20px 22px;grid-template-columns:minmax(0,1fr);gap:30px}.say{gap:14px}.intro{gap:8px}h1.hand{font-size:clamp(28px,7.9vw,40px)}.what{font-size:18px;line-height:1.36}
   .price{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}.price b{font-size:min(23.5vw,150px);grid-row:1/span 2}.price s{font-size:24px;justify-self:start;align-self:end}.price .tick{align-self:start;word-break:keep-all}.price b:last-child{align-self:center}.tick{font-size:17px}.price .at{font-size:20px;align-self:end}.bidding .what{display:block}
   .go .btn{width:100%}.go{gap:12px}.once{text-align:center}.last .tick{width:100%;text-align:center}.bid output{font-size:25vw}
@@ -127,7 +127,7 @@ body:has(>.plain){min-height:100svh;display:flex;flex-direction:column}body>.pla
 @media (max-width:360px){.sw button{width:38px;height:38px}}
 /* a short screen: the sign goes wide instead of tall, so the button is on the first screen */
 @media (min-width:821px) and (max-height:870px){
-  .bar{height:58px}.letters{font-stretch:100%;font-size:17.1vw;letter-spacing:-.02em}.letters.one{font-size:17.1vw}
+  .bar{height:58px}.letters{font-stretch:100%;font-size:17.1vw;letter-spacing:-.02em;margin:0 -.0267em 0 -.0742em}.letters.one{font-size:17.1vw}
   :lang(zh-Hans) .letters,:lang(zh-Hans) .letters.one{font-size:22.5vw;transform:scaleY(.6);transform-origin:0 0;margin-bottom:-8.7vw}
   .card{padding-top:clamp(16px,1.8vw,26px);padding-bottom:clamp(16px,1.8vw,26px)}.say{gap:12px}.intro{gap:8px}.price b{font-size:clamp(84px,8vw,124px)}.fascia input{height:64px}.pic{min-height:210px}.board{padding-bottom:20px}
 }
