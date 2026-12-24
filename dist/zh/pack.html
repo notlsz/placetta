@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>你的钱 | 开张</title>
+<meta name="description" content="票面上是你的名字，写着你答应的事：奶茶一杯，机场接送一次，道歉一回。">
+<meta name="theme-color" content="#FFF6E3">
+<link rel="icon" href="../icon.png" type="image/png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="开张">
+<meta property="og:title" content="你的钱 | 开张">
+<meta property="og:description" content="票面上是你的名字，写着你答应的事：奶茶一杯，机场接送一次，道歉一回。">
+<meta property="og:image" content="https://buck.placetta.pages.dev/money-zh.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preload" href="../fonts/abril.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../song.css" data-song>
+</head>
+<body data-root="../" data-lang="zh">
+<header class="in top"><a class="brand" href="./">开张</a></header>
+<main class="in">
+<div class="mine" id="wait"><h1 id="waith">正在印</h1><p id="waitp" hidden></p><p id="waitb" hidden><a class="btn" href="./">去印点钱</a></p></div>
+<div class="mine" id="mine" hidden>
+  <h1>刚印好，还热着。</h1><p id="serial"></p>
+  <form class="form works" id="works" autocomplete="off" novalidate hidden>
+    <canvas class="wad" id="note" width="1720" height="920" role="img"></canvas>
+    <p class="line" id="line"><label><span class="skip">谁来兑现</span><input id="f-bank" maxlength="40" enterkeyhint="done" placeholder="小满茶铺" aria-label="谁来兑现"></label>凭票即付<span id="goods"><span style="white-space:nowrap"><label><span class="skip">值什么</span><input id="f-promise" maxlength="48" enterkeyhint="done" placeholder="珍珠奶茶一杯" aria-label="值什么"></label>，</span><span style="white-space:nowrap">有效期至<label><input id="f-until" type="date" aria-label="最后一天"></label>。</span></span></p>
+    <div class="tools">
+      <div class="tool"><span>图案</span><button type="button" class="now" id="picnow" aria-expanded="false" aria-controls="picker"><img alt="" width="46" height="46"></button></div>
+      <div class="tool"><span>油墨</span><div class="inks" id="inks"></div></div>
+      <div class="tool"><label class="many"><span>印多少</span> <select id="many"></select></label></div>
+    </div>
+    <div class="picker" id="picker" hidden><input type="search" id="find" placeholder="找图案：奶茶、衣服、软件" aria-label="找图案：奶茶、衣服、软件"><div class="pics" id="pics"></div></div>
+    <div class="buy"><div class="pair"><button type="button" class="btn" data-strap="letter">用 Letter 纸打印</button><button type="button" class="btn blue" data-strap="a4">用 A4 纸打印</button></div>
+      <p class="oops" id="oops" role="alert" hidden></p><p class="calm" id="papers"></p><p class="calm">打印时选“实际大小”，用你手边最厚的纸，沿着标记裁开。</p></div>
+  </form>
+  <div class="do">
+    <div class="card sun full" id="printcard" hidden><h2>打印这一张</h2><p>打印时选“实际大小”，用你手边最厚的纸，沿着标记裁开。</p><div class="row"><button class="pill" data-sheet="letter">Letter</button><button class="pill" data-sheet="a4">A4</button></div></div>
+    <div class="card sky full" id="sendcard" hidden><h2>没有打印机？发一张</h2><p>点一张票，当图片发出去。</p><div class="sheet6" id="sheet6"></div></div>
+    <div class="card sun full" id="howcard" hidden><h2>店里怎么用</h2><div class="steps"><div><h3>每单送一张。</h3><p>下次来才能用，所以得有下次。</p></div><div><h3>用掉就收回。</h3><p>在对账单上把编号划掉，它是文件的最后一页。</p></div><div><h3>月底数一数。</h3><p>这么多人，是一张纸请回来的。</p></div></div></div>
+    <div class="card"><h2>告诉大家</h2><p>一张图，贴橱窗、放菜单、发朋友圈都行。</p><div class="row"><button class="pill" data-tell="square">方图</button><button class="pill" data-tell="tall">竖图</button></div></div>
+    <div class="card"><h2>改主意了？</h2><p id="refundp"></p><div class="row" id="refundrow"><button class="text" id="refund">退款</button></div></div>
+  </div>
+  <p style="margin-top:34px" id="keep">把这一页的地址存好，它就是你这台印钞机的钥匙。收据里也有。</p><p><button class="text" id="copylink">复制这一页的地址</button></p>
+</div>
+</main>
+<footer><div class="in"><p>“开张”由 Placetta Inc. 运营，1881 Page Mill Road, Palo Alto, CA 94304。 <a href="mailto:support@placetta.com">support@placetta.com</a></p><nav><a href="terms">条款</a><a href="privacy">隐私</a></nav></div></footer>
+<dialog class="view" id="view"><p id="viewhow"></p><img id="viewimg" alt=""><div class="row"><button type="button" class="text" id="viewclose">关闭</button></div></dialog>
+<script type="module" src="../pack.js"></script>
+</body>
+</html>

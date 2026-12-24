@@ -184,7 +184,54 @@ dialog .row{margin-top:18px;justify-content:space-between}
 .doc p{margin-top:8px}
 .lost{text-align:center;padding-block:80px 120px}.lost .btn{margin-top:28px}
 
-@media (min-width:1180px){.hero .say{max-width:none}.hero .say h1{font-size:49px;white-space:nowrap}:lang(zh-Hans) .hero .say h1,:lang(zh-Hant) .hero .say h1{font-size:45px}.hero .say p{margin-top:10px;max-width:760px;text-wrap:balance}.hero .real{width:clamp(640px,calc((100vh - 452px)*1.667),790px);margin-top:20px}.hero .real.solo{width:clamp(640px,calc((100vh - 452px)*2),880px)}.form{margin-top:22px}}
+/* The front page: a wad of notes, who it's for, and what it's good for. */
+.wad{display:block;width:min(860px,100%);aspect-ratio:1/.535;margin:18px auto 0}
+.tabs{border:0;padding:0;margin:0 auto;width:min(560px,100%);min-inline-size:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tabs label{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border-radius:16px;padding:15px 20px;cursor:pointer;transition:background .15s}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs b{font-size:19px;line-height:1.2;white-space:nowrap}
+.tabs strong{font:400 25px/1 var(--face)}
+.tabs label:has(:checked){background:var(--sun)}
+.tabs label:has(:focus-visible){outline:3px solid var(--red);outline-offset:3px}
+.wayp{margin-top:11px;color:var(--soft);text-wrap:balance}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:20px}
+.chips button{display:inline-flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:8px 14px 8px 10px;font-weight:700;font-size:16.5px;line-height:1.2;transition:background .15s}
+.chips img{width:26px;height:26px;display:block}
+.chips button:hover,.chips button[aria-pressed=true]{background:var(--sun)}
+.six{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin:20px auto 0;text-align:left}
+.one{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:7px 14px 7px 10px;transition:background .15s}
+.one.on{background:var(--sun)}
+.one button{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.one img{width:34px;height:34px;display:block}
+.one input{flex:1;min-width:0;border:0;background:none;font:400 20px/1.3 var(--read);padding:8px 0;outline:0;text-overflow:ellipsis}
+.one input::placeholder{color:#8790BD;opacity:1}
+.one input.bad{color:var(--press)}.one:has(.bad){background:#FFD9D0}
+.wet{margin:16px auto 0;max-width:36em;color:var(--press);font-weight:700}
+.pair{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px}
+.fan{background:var(--sun);overflow:hidden}
+.fan .two{grid-template-columns:1fr 1.25fr}
+.fan canvas{display:block;width:116%;margin-inline:-6% -10%;aspect-ratio:1/.7}
+.facts .in{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
+.facts h3,.steps h3{font:400 27px/1.15 var(--face)}
+:lang(zh-Hans) .facts h3,:lang(zh-Hant) .facts h3,:lang(zh-Hans) .steps h3,:lang(zh-Hant) .steps h3{font-weight:900;font-size:24px}
+.facts p{margin-top:12px;color:var(--soft)}
+.lone{max-width:860px;text-align:center}
+.lone p{margin:18px auto 0;font-size:clamp(18px,1.55vw,21px);max-width:34em;text-wrap:pretty}
+.lone .btn{margin-top:28px}
+.once{background:var(--sky)}
+.many{display:flex;align-items:center;gap:10px}
+.many select{appearance:none;border:0;border-radius:12px;font-weight:800;padding:9px 34px 9px 14px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231C2B72' stroke-width='2.2'/%3E%3C/svg%3E") right 13px center/12px no-repeat;cursor:pointer}
+.works .pair{gap:14px}
+.line input[readonly]{border-color:transparent}
+.sheet6{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;width:100%;margin-top:18px}
+.sheet6 button{display:block;transition:transform .15s;box-shadow:0 1px 2px rgba(70,35,0,.3),0 10px 22px -10px rgba(70,35,0,.4)}
+.sheet6 button:hover{transform:translateY(-3px)}
+.sheet6 canvas{display:block;width:100%;height:auto}
+.sheet6 button[aria-busy=true]{opacity:.6}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:100%;margin-top:18px}
+.card .steps h3{margin-top:0}.steps p{text-wrap:balance}
+
+@media (min-width:1180px){.hero .say{max-width:none}.hero .say h1{font-size:49px;white-space:nowrap}:lang(zh-Hans) .hero .say h1,:lang(zh-Hant) .hero .say h1{font-size:45px}.hero .say p{margin-top:10px;max-width:760px;text-wrap:balance}.hero .real{width:clamp(640px,calc((100vh - 452px)*1.667),790px);margin-top:20px}.hero .real.solo{width:clamp(640px,calc((100vh - 452px)*2),880px)}.form{margin-top:22px}.hero .wad{width:clamp(560px,calc((100vh - 456px)*1.87),860px);margin-top:10px}.wad+.form{margin-top:10px}}
 @media (max-width:860px){
   body{font-size:17px}
   .top{padding-block:12px}.brand{font-size:31px}.langs{gap:14px;font-size:15px}
@@ -193,7 +240,7 @@ dialog .row{margin-top:18px;justify-content:space-between}
   .ways{grid-template-columns:1fr;gap:12px;margin-top:30px}
   .pin{position:sticky;top:6px;z-index:4}
   .form{margin-top:24px}
-  .line{line-height:1.8}
+  .line{line-height:1.8;text-wrap:balance}
   .two,.spot .two{grid-template-columns:1fr;gap:34px}
   .spot .words{padding-bottom:0}
   .stage .real{width:100%}.reg{width:62%}.reg b{font-size:clamp(17px,5.6vw,30px)}
@@ -202,5 +249,14 @@ dialog .row{margin-top:18px;justify-content:space-between}
   .bar{gap:0}.bar span{display:none}.bar .btn{width:100%}
   .buy .btn{width:100%}
   .blank .btn,.blank input{width:100%}
+  .wad{width:calc(100% + 16px);margin:16px -8px 0}.wad+.form{margin-top:12px}
+  .hero .wad{position:sticky;top:0;z-index:4;background:linear-gradient(var(--cream) 94%,#FFF6E300)}
+  .tabs{gap:9px}.tabs label{padding:13px 13px;border-radius:14px;gap:6px}.tabs b{font-size:16px}.tabs strong{font-size:21px}
+  .chips{gap:7px}.chips button{font-size:15.5px;padding:7px 11px 7px 8px;gap:6px}.chips img{width:24px;height:24px}
+  .six{grid-template-columns:1fr;gap:8px}.one{padding-right:10px}.one input{font-size:16.5px}
+  .fan .two,.facts .in,.steps{grid-template-columns:1fr}.facts .in{gap:34px}.steps{gap:20px}
+  .fan canvas{width:calc(100% + 40px);margin-inline:-20px}
+  .sheet6{grid-template-columns:1fr 1fr;gap:10px}
+  .works .pair{width:100%}.works .pair .btn{width:100%}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>第一单，值得裱起来 | 开张</title>
-<meta name="description" content="把你的第一单刻成一张能挂墙上的票子：你的店名、第一位客人、一分不差的金额。印多少，就卖多少。">
+<title>印自家的钱 | 开张</title>
+<meta name="description" content="票面上是你的名字，写着你答应的事：奶茶一杯，机场接送一次，道歉一回。">
 <meta name="theme-color" content="#FFF6E3">
 <link rel="icon" href="../icon.png" type="image/png">
 <link rel="apple-touch-icon" href="../icon.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="开张">
-<meta property="og:title" content="第一单，值得裱起来 | 开张">
-<meta property="og:description" content="把你的第一单刻成一张能挂墙上的票子：你的店名、第一位客人、一分不差的金额。印多少，就卖多少。">
-<meta property="og:image" content="https://buck.placetta.pages.dev/card-zh.jpg">
+<meta property="og:title" content="印自家的钱 | 开张">
+<meta property="og:description" content="票面上是你的名字，写着你答应的事：奶茶一杯，机场接送一次，道歉一回。">
+<meta property="og:image" content="https://buck.placetta.pages.dev/money-zh.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,61 +26,50 @@
 <link rel="stylesheet" href="../song.css" data-song>
 </head>
 <body data-root="../" data-lang="zh">
-<a class="skip" href="#form">这是我的 …</a>
+<a class="skip" href="#form">印自家的钱。</a>
 <header class="in top"><a class="brand" href="./">开张</a><nav class="langs" aria-label="Language"><a href="../" lang="en" hreflang="en">English</a><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans" aria-current="true">简体</a><a href="../hant/" lang="zh-Hant" hreflang="zh-Hant">繁體</a></nav></header>
 <main>
 <div class="hero in">
-  <div class="say"><h1><span class="ph">第一单，</span><span class="ph">值得裱起来。</span><span class="ph">哪怕它只是</span><span class="ph">一条到账通知。</span></h1><p>老店的收银台上方，总贴着收到的第一张钱。你的第一单只是手机响了一声，没东西可贴。所以我们替你刻一张。</p></div>
-  <div class="real pin bare solo" id="real"><canvas id="note" width="1820" height="910" role="img"></canvas><img id="wood" src="../frame-oak.webp" width="1800" height="1080" alt=""></div>
+  <div class="say"><h1>印自家的钱。</h1><p>值一杯奶茶、一趟机场接送，或者一句道歉，你说了算。</p></div>
+  <canvas class="wad" id="note" width="1720" height="920" role="img"></canvas>
   <form class="form" id="form" autocomplete="off" novalidate>
-    <p class="made" id="made" hidden>这张是我们替你刻的，哪个字不对都可以改。</p>
-    <p class="my"><label>这是我的 <select id="kind"><option value="sale">第一单</option><option value="commission">第一份约稿</option><option value="paycheck">第一份工资</option><option value="gig">第一场演出</option><option value="tip">第一笔小费</option><option value="dollar">第一桶金</option></select></label></p>
-    <p class="line" id="line"><span style="white-space:nowrap"><label><input id="f-date" type="date" min="1850-01-01" aria-label="第一单的日期"></label>，</span><label><span class="skip">客人在哪儿</span><input id="f-place" maxlength="28" placeholder="法拉盛" aria-label="客人在哪儿"></label>的<label><span class="skip">第一位客人怎么称呼</span><input id="f-who" maxlength="28" placeholder="阿玲" aria-label="第一位客人怎么称呼"></label>付给<label><span class="skip">你的店名</span><input id="f-shop" maxlength="40" required placeholder="陈记糖水铺" aria-label="你的店名"></label><span class="money"><select id="f-cur" aria-label="货币"><option value="usd">US$</option><option value="eur">€</option><option value="gbp">£</option><option value="cad">CA$</option><option value="aud">AU$</option><option value="sgd">S$</option><option value="cny">CN¥</option><option value="hkd">HK$</option><option value="twd">NT$</option><option value="jpy">JP¥</option><option value="inr">₹</option></select><input id="f-amount" inputmode="decimal" maxlength="12" aria-label="付了多少"></span>，买了<span style="white-space:nowrap"><label><span class="skip">买了什么</span><input id="f-what" maxlength="48" placeholder="一碗杨枝甘露" aria-label="买了什么"></label>。</span></p>
+    <p class="made" id="made" hidden>这张是你的，哪个字都可以改。</p>
+    <fieldset class="tabs"><legend class="skip">印给谁？</legend>
+      <label><input type="radio" name="item" value="mint" checked><b>给我的店</b><strong id="pricemint"></strong></label>
+      <label><input type="radio" name="item" value="gift"><b>图个乐</b><strong id="pricegift"></strong></label>
+    </fieldset>
+    <p class="wayp" id="wayp">想印多少印多少，一直能用。每单送一张。</p>
+    <p class="line" id="line"><label><span class="skip">谁来兑现</span><input id="f-bank" maxlength="40" enterkeyhint="done" placeholder="小满茶铺" aria-label="谁来兑现"></label>凭票即付<span id="goods"><span style="white-space:nowrap"><label><span class="skip">值什么</span><input id="f-promise" maxlength="48" enterkeyhint="done" placeholder="珍珠奶茶一杯" aria-label="值什么"></label>，</span><span style="white-space:nowrap">有效期至<label><input id="f-until" type="date" aria-label="最后一天"></label>。</span></span></p>
+    <div class="chips" id="chips" role="group" aria-label="试试"></div>
+    <div class="six" id="six" hidden></div>
+    <p class="wet" id="wet" hidden>如果店里卖酒，先问清楚再送。比如在加州，有酒牌的店不能白送酒。</p>
     <div class="tools">
-      <div class="tool"><span>图案</span><button type="button" class="now" id="picnow" aria-expanded="false" aria-controls="picker"><img alt="" width="46" height="46"></button></div>
-      <div class="tool"><span>油墨</span><div class="inks" id="inks"></div></div>
-      <div class="tool" id="woods" hidden><span>相框</span><div class="inks" id="woodlist"></div></div>
-      <div class="tool"><button type="button" class="text" id="signit">签个名</button></div>
+      <div class="tool" id="pictool"><span>图案</span><button type="button" class="now" id="picnow" aria-expanded="false" aria-controls="picker"><img alt="" width="46" height="46"></button></div>
+      <div class="tool" id="inktool"><span>油墨</span><div class="inks" id="inks"></div></div>
+      <div class="tool" id="signtool" hidden><button type="button" class="text" id="signit">签个名</button></div>
     </div>
     <div class="picker" id="picker" hidden><input type="search" id="find" placeholder="找图案：奶茶、衣服、软件" aria-label="找图案：奶茶、衣服、软件"><div class="pics" id="pics"></div></div>
-    <fieldset class="ways" id="ways" hidden><legend class="skip">想要哪一种？</legend>
-      <label class="way"><input type="radio" name="way" value="frame" checked><b>装好框，收到就能挂</b><strong id="wayframe"></strong><span>实木框、透明亚克力面，背后装好挂钩。美国境内免运费。</span></label>
-      <label class="way"><input type="radio" name="way" value="files"><b>只要文件</b><strong id="wayfiles"></strong><span>自己打印，在哪个国家都行，想印几次都可以。</span></label>
-    </fieldset>
     <div class="buy">
-      <p class="rule" id="rule">印多少，就卖多少。</p>
-      <button type="submit" class="btn" id="pay">印我的第一单，$6.50</button>
+      <p class="rule" id="rule">只付一次，一直能印。</p>
+      <button type="submit" class="btn" id="pay">随便印，$49</button>
       <p class="oops" id="oops" role="alert" hidden></p>
-      <p class="calm" id="calm">只付一次，几秒就好，30 天内可以反悔。</p>
-      <button type="button" class="text" id="specimen">先存一张免费样张</button>
+      <p class="calm" id="calm">一家店，送什么、哪天到期随时能改，想印多少都行。30 天内可以反悔。</p>
+      <div class="pair"><button type="button" class="text" id="specimen">先存一张免费样张</button><button type="button" class="text" id="link">复制这张票的链接</button></div>
     </div>
   </form>
 </div>
-<section class="ours"><div class="in two">
-  <div><h2 id="oursh"><span class="ph">我们自己的，</span><span class="ph">还空着。</span></h2><p id="oursp">第 1 号留给我们自己的第一单。我们 2026 年 12 月 23 日开张，到现在一张都没卖出去。如果你印的是第一张，你的店名就会印在我们这张上，永远不改。</p></div>
-  <div class="frame"><div class="mat"><canvas id="number1" width="1400" height="667" role="img"></canvas></div></div>
+<section class="fan"><div class="in two">
+  <div><h2 id="fanh"><span class="ph">优惠券进垃圾桶，</span><span class="ph">钱进钱包。</span></h2><p id="fanp"></p></div>
+  <canvas id="fan" width="1500" height="1050" aria-hidden="true"></canvas>
 </div></section>
-<section class="spot"><div class="in two">
-  <div class="words"><h2><span class="ph">第一单，</span><span class="ph">就该挂在这儿。</span></h2><p id="spotp">收银台上方，书桌前，烤箱旁边。在家打印，或者去照相馆冲一张，配个框。生意淡的日子，抬头看看它。</p></div>
-  <div class="stage"><div class="real"><canvas id="onwall" width="1300" height="650" aria-hidden="true"></canvas><img id="wood2" src="../frame-oak.webp" width="1800" height="1080" alt="" loading="lazy"></div><div class="reg"><img src="../register.webp" alt="" width="1400" height="1240" loading="lazy" id="regpic"><b id="window"></b></div></div>
-</div><div class="counter"></div></section>
-<section class="press"><div class="in">
-  <h2><span class="ph">印好以后，</span><span class="ph">你会拿到</span></h2>
-  <div class="list"><div id="shots" style="display:contents"><div><div class="shot a" id="shot0"></div><h3>打印文件</h3><p>8×10、5×7、A4 和 Letter，连小字都看得清。</p></div><div><div class="shot b" id="shot1"></div><h3>发朋友圈的图</h3><p>横的、方的、竖的，配上那条你本来就想发的动态。</p></div><div><div class="shot c" id="shot2"></div><h3>给第一位客人的一份</h3><p>那天 TA 也在场，发给 TA 看看。</p></div><div><div class="shot d" id="shot3"><span class="no">B 00000002</span></div><h3>一个编号</h3><p>只属于你。印过一次，就不再用第二次。</p></div></div></div>
-</div></section>
-<section class="blank" id="blank"><div class="in two">
-  <div><h2><span class="ph">还没开张？</span><span class="ph">先挂一张空白的。</span></h2><p>名字那栏空着，发出去。第一个来买的人，名字就印上去。这个免费，也让大家多一个抢着当第一位客人的理由。</p>
-    <div class="row"><input id="blankshop" maxlength="40" placeholder="你的店名" aria-label="你的店名"></div>
-    <div class="row"><button type="button" class="btn blue" id="blanksave">保存空白票</button><button type="button" class="text" id="blankcopy">复制一段配文</button></div>
-  </div>
-  <div class="frame"><div class="mat"><canvas id="blanknote" width="1400" height="667" role="img" aria-label="保存空白票"></canvas></div></div>
-</div></section>
-<section class="hang" id="wall" hidden><div class="in"><h2>墙上的</h2><p>主人同意我们挂出来的。</p><div class="notes" id="notes"></div></div></section>
-<section><div class="in"><h2>你可能想问</h2><div class="qa"><div><h3>这是真钱吗？</h3><p>不是。不能花，也不像任何国家的钱。它是个纪念。</p></div><div><h3>第一单只有 1 块，或者有 900 块呢？</h3><p>用美元算：不到 $5 收 $5，超过 $49 只收 $49，别的货币也有对应的上下限。票面上永远写真实的金额。</p></div><div><h3>那是好多年前的事了。</h3><p>那更好。去邮箱里翻出第一笔订单，用那天的日期。</p></div><div><h3>可以送人吗？</h3><p>可以，很适合当开业礼物。写上对方的店名和第一位客人，签名空着，让 TA 在打印出来的票上自己签。</p></div><div><h3>一定要开店吗？</h3><p>不用。摆过的柠檬水摊、第一份约稿、第一场演出、第一份工资，只要是第一次有人付钱给你，都算。</p></div><div id="q-mail"><h3>会寄东西给我吗？</h3><p>不寄。付完几秒就能拿到文件，不用等快递。</p></div><div id="q-like"><h3>不喜欢怎么办？</h3><p>30 天内，在你的票那一页按退款，钱会自动全额退回原来的卡。</p></div><div><h3>谁能看到客人的名字？</h3><p>只有你，除非你把它挂到我们的墙上。写个昵称就够了。</p></div></div></div></section>
-<section class="last"><div class="in"><h2><span class="ph">第一次，</span><span class="ph">只有一次。</span></h2><a class="btn" href="#form">印我的</a></div></section>
+<section class="facts" id="facts"><div class="in"><div><h3>每张都有编号</h3><p>用掉一张就收回来，把编号划掉。复印的那张号码早就没了。月底一数，就知道有多少人回来过。</p></div><div><h3>小字都写好了</h3><p>截止日期按加州的要求，用 10 磅以上的大字印在正面。票上写明是赠送，不出售，不兑现金。</p></div><div><h3>什么都不用装</h3><p>没有 App，没有积分，收银台上不用多摆一台平板。会员软件一个月大约 45 美元，这个只付一次，49 美元。</p></div></div></section>
+<section class="ours" id="proof"><div class="in lone"><h2><span class="ph">1958 年，</span><span class="ph">一家加油站</span><span class="ph">就这么干了。</span></h2><p>多伦多的 Canadian Tire 开始给司机发自家印的票子，后来成了加拿大历史最久的会员计划。你从一张纸开始就行。</p></div></section>
+<section><div class="in"><h2>你可能想问</h2><div class="qa"><div><h3>这样可以吗？</h3><p>它就是一张打扮成钞票的优惠券。图案是我们自己画的，不像任何国家的钱，每一张上都写着“不是钱”。</p></div><div><h3>可以送啤酒吗？</h3><p>不一定。比如在加州，有酒牌的店不能白送酒，也不能拿赠品搭着酒卖。送咖啡、甜品、理发都行，要送酒就先问问当地的酒类管理部门。</p></div><div><h3>能拿来抽奖吗？</h3><p>不建议。在加州，只有登记过的非营利机构才能卖抽奖券，别的州也各有规定。我们这里每一张都中奖，谁都不会空手回去。</p></div><div><h3>怎么打印？</h3><p>彩色打印机就行，一张纸六张票，沿着标记裁开。也可以把文件发给打印店，让他们整叠裁好。纸越厚，越像钱。</p></div><div><h3>一家店能印多少？</h3><p>想印多少都行。送什么、用什么图、哪天到期，随时能改，编号会接着往下排。</p></div><div><h3>会寄给我吗？</h3><p>暂时不寄。付完几秒就能拿到文件。</p></div><div><h3>不喜欢怎么办？</h3><p>30 天内，在你的页面上按退款，全额自动退回原来的卡。</p></div></div></div></section>
+<section class="once"><div class="in lone"><h2>刚做成第一单？</h2><p>那一单只有一次。我们把它单独刻成一张票，上面有第一位客人的名字。</p><a class="btn blue" href="first">裱起我的第一单</a></div></section>
+<section class="last"><div class="in"><h2><span class="ph">说到，</span><span class="ph">就要做到。</span></h2><a class="btn" href="#form">印我的</a></div></section>
 </main>
 <footer><div class="in"><p>“开张”由 Placetta Inc. 运营，1881 Page Mill Road, Palo Alto, CA 94304。 <a href="mailto:support@placetta.com">support@placetta.com</a></p><nav><a href="terms">条款</a><a href="privacy">隐私</a></nav><p>图案取自微软的 Fluent Emoji。</p></div></footer>
-<div class="bar" id="bar"><span id="barrule">印多少，就卖多少。</span><button type="submit" form="form" class="btn small" id="pay2">印我的第一单，$6.50</button></div>
+<div class="bar" id="bar"><span id="barrule">只付一次，一直能印。</span><button type="submit" form="form" class="btn small" id="pay2">随便印，$49</button></div>
 <dialog id="signpad"><h2>签个名</h2><p>用手指或鼠标写。也可以空着，打印出来再用真笔签。</p><canvas class="pad" id="pad" width="1200" height="480"></canvas><div class="row"><button type="button" class="text" id="padclear">擦掉</button><button type="button" class="btn small" id="paddone">好了</button></div></dialog>
 <dialog class="view" id="view"><p id="viewhow"></p><img id="viewimg" alt=""><div class="row"><button type="button" class="text" id="viewclose">关闭</button></div></dialog>
 <script type="module" src="../home.js"></script>

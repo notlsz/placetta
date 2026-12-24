@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Frame your first buck, even if it was just an email | Buck</title>
+<meta name="description" content="We engrave your first sale into a note you can hang on the wall: your shop, your first customer, the exact amount. It costs what's printed on it.">
+<meta name="theme-color" content="#FFF6E3">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Buck">
+<meta property="og:title" content="Frame your first buck, even if it was just an email | Buck">
+<meta property="og:description" content="We engrave your first sale into a note you can hang on the wall: your shop, your first customer, the exact amount. It costs what's printed on it.">
+<meta property="og:image" content="https://buck.placetta.pages.dev/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://buck.placetta.pages.dev/first">
+<link rel="alternate" hreflang="en" href="https://buck.placetta.pages.dev/first">
+<link rel="alternate" hreflang="zh-Hans" href="https://buck.placetta.pages.dev/zh/first">
+<link rel="alternate" hreflang="zh-Hant" href="https://buck.placetta.pages.dev/hant/first">
+<link rel="alternate" hreflang="x-default" href="https://buck.placetta.pages.dev/first">
+<link rel="preload" href="fonts/abril.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-root="" data-lang="en">
+<a class="skip" href="#form">This was my first …</a>
+<header class="in top"><a class="brand" href="./">Buck</a><nav class="langs" aria-label="Language"><a href="first" lang="en" hreflang="en" aria-current="true">English</a><a href="zh/first" lang="zh-Hans" hreflang="zh-Hans">简体</a><a href="hant/first" lang="zh-Hant" hreflang="zh-Hant">繁體</a></nav></header>
+<main>
+<div class="hero in">
+  <div class="say"><h1>Frame your first buck, even if it was just an email.</h1><p>Shops tape the first dollar they ever earn above the register. Yours came as a notification, so there was nothing to tape. We engrave it for you.</p></div>
+  <div class="real pin bare solo" id="real"><canvas id="note" width="1820" height="910" role="img"></canvas><img id="wood" src="frame-oak.webp" width="1800" height="1080" alt=""></div>
+  <form class="form" id="form" autocomplete="off" novalidate>
+    <p class="made" id="made" hidden>We engraved this one for you. Change any word that's wrong.</p>
+    <p class="my"><label>This was my first <select id="kind"><option value="sale">sale</option><option value="commission">commission</option><option value="paycheck">paycheck</option><option value="gig">gig</option><option value="tip">tip</option><option value="dollar">dollar</option></select></label></p>
+    <p class="line" id="line">On <span style="white-space:nowrap"><label><input id="f-date" type="date" min="1850-01-01" aria-label="Date of the first sale"></label>,</span> <label><span class="skip">First customer's first name</span><input id="f-who" maxlength="28" placeholder="Maya" aria-label="First customer's first name"></label> of <label><span class="skip">Where they were</span><input id="f-place" maxlength="28" placeholder="Austin" aria-label="Where they were"></label> paid <label><span class="skip">Your shop's name</span><input id="f-shop" maxlength="40" required placeholder="Kettle &amp; Crumb" aria-label="Your shop's name"></label> <span class="money"><select id="f-cur" aria-label="Currency"><option value="usd">US$</option><option value="eur">€</option><option value="gbp">£</option><option value="cad">CA$</option><option value="aud">AU$</option><option value="sgd">S$</option><option value="cny">CN¥</option><option value="hkd">HK$</option><option value="twd">NT$</option><option value="jpy">JP¥</option><option value="inr">₹</option></select><input id="f-amount" inputmode="decimal" maxlength="12" aria-label="How much they paid"></span> for <span style="white-space:nowrap"><label><span class="skip">What they bought</span><input id="f-what" maxlength="48" placeholder="one oat flat white" aria-label="What they bought"></label>.</span> </p>
+    <div class="tools">
+      <div class="tool"><span>Picture</span><button type="button" class="now" id="picnow" aria-expanded="false" aria-controls="picker"><img alt="" width="46" height="46"></button></div>
+      <div class="tool"><span>Ink</span><div class="inks" id="inks"></div></div>
+      <div class="tool" id="woods" hidden><span>Frame</span><div class="inks" id="woodlist"></div></div>
+      <div class="tool"><button type="button" class="text" id="signit">Sign it</button></div>
+    </div>
+    <div class="picker" id="picker" hidden><input type="search" id="find" placeholder="Find a picture: coffee, app, ring" aria-label="Find a picture: coffee, app, ring"><div class="pics" id="pics"></div></div>
+    <fieldset class="ways" id="ways" hidden><legend class="skip">How would you like it?</legend>
+      <label class="way"><input type="radio" name="way" value="frame" checked><b>Framed, ready to hang</b><strong id="wayframe"></strong><span>Solid wood, clear acrylic, hanger on the back. Delivered free in the US.</span></label>
+      <label class="way"><input type="radio" name="way" value="files"><b>Just the files</b><strong id="wayfiles"></strong><span>Print it yourself, anywhere in the world, as often as you like.</span></label>
+    </fieldset>
+    <div class="buy">
+      <p class="rule" id="rule">It costs what's printed on it.</p>
+      <button type="submit" class="btn" id="pay">Print my note for $6.50</button>
+      <p class="oops" id="oops" role="alert" hidden></p>
+      <p class="calm" id="calm">Pay once. Ready in seconds. 30 days to change your mind.</p>
+      <button type="button" class="text" id="specimen">Save a free specimen</button>
+    </div>
+  </form>
+</div>
+<section class="ours"><div class="in two">
+  <div><h2 id="oursh">Ours is still blank.</h2><p id="oursp">Note No. 1 is kept for our own first sale. We opened on December 23, 2026, and haven't sold a thing yet. If yours is the first note off the press, your shop's name goes on ours for good.</p></div>
+  <div class="frame"><div class="mat"><canvas id="number1" width="1400" height="667" role="img"></canvas></div></div>
+</div></section>
+<section class="spot"><div class="in two">
+  <div class="words"><h2>It goes where first dollars go.</h2><p id="spotp">Above the register, over the desk, beside the oven. Print it at home or at a photo counter, put it in a frame, and look up at it on the slow days.</p></div>
+  <div class="stage"><div class="real"><canvas id="onwall" width="1300" height="650" aria-hidden="true"></canvas><img id="wood2" src="frame-oak.webp" width="1800" height="1080" alt="" loading="lazy"></div><div class="reg"><img src="register.webp" alt="" width="1400" height="1240" loading="lazy" id="regpic"><b id="window"></b></div></div>
+</div><div class="counter"></div></section>
+<section class="press"><div class="in">
+  <h2>What comes off the press</h2>
+  <div class="list"><div id="shots" style="display:contents"><div><div class="shot a" id="shot0"></div><h3>Print files</h3><p>8 × 10, 5 × 7, A4 and Letter, sharp enough to read the tiny words.</p></div><div><div class="shot b" id="shot1"></div><h3>Pictures to post</h3><p>Wide, square and tall, for the post you were going to write anyway.</p></div><div><div class="shot c" id="shot2"></div><h3>A copy for customer No. 1</h3><p>They were there too. Send them theirs.</p></div><div><div class="shot d" id="shot3"><span class="no">No. 2</span></div><h3>A serial number</h3><p>Yours alone. Once it's printed, it's never used again.</p></div></div></div>
+</div></section>
+<section class="blank" id="blank"><div class="in two">
+  <div><h2>No sale yet? Hang a blank one.</h2><p>Leave the name empty and post it. Whoever buys from you first gets printed on it. It's free, and it gives somebody a reason to be your first customer.</p>
+    <div class="row"><input id="blankshop" maxlength="40" placeholder="Your shop's name" aria-label="Your shop's name"></div>
+    <div class="row"><button type="button" class="btn blue" id="blanksave">Save my blank note</button><button type="button" class="text" id="blankcopy">Copy a post to go with it</button></div>
+  </div>
+  <div class="frame"><div class="mat"><canvas id="blanknote" width="1400" height="667" role="img" aria-label="Save my blank note"></canvas></div></div>
+</div></section>
+<section class="hang" id="wall" hidden><div class="in"><h2>On the wall</h2><p>Notes whose owners said we could.</p><div class="notes" id="notes"></div></div></section>
+<section><div class="in"><h2>Fair questions</h2><div class="qa"><div><h3>Is this real money?</h3><p>No. You can't spend it, and it doesn't look like any country's money. It's a keepsake.</p></div><div><h3>What if my first sale was $1, or $900?</h3><p>Under $5 costs $5. Over $49 costs $49. The note always shows the real amount.</p></div><div><h3>It was years ago.</h3><p>Even better. Search your inbox for the first order and use that day.</p></div><div><h3>Can I give it to somebody?</h3><p>Yes, it makes a good opening-day present. Type their shop and their first customer, leave the signature empty, and let them sign the print.</p></div><div><h3>Does it have to be a shop?</h3><p>No. A lemonade stand, a commission, a gig, a first paycheck. If somebody paid you for the first time, it counts.</p></div><div id="q-mail"><h3>Do you mail anything?</h3><p>No. You get the files seconds after you pay, so there's nothing to wait for.</p></div><div id="q-like"><h3>What if I don't like it?</h3><p>Press the refund button on your note's page within 30 days. The whole amount goes back to your card by itself.</p></div><div><h3>Who sees my customer's name?</h3><p>Only you, unless you hang the note on our wall. A first name is plenty.</p></div></div></div></section>
+<section class="last"><div class="in"><h2>You only get one first.</h2><a class="btn" href="#form">Print mine</a></div></section>
+</main>
+<footer><div class="in"><p>Buck is run by Placetta Inc., 1881 Page Mill Road, Palo Alto, CA 94304. <a href="mailto:support@placetta.com">support@placetta.com</a></p><nav><a href="terms">Terms</a><a href="privacy">Privacy</a></nav><p>Pictures drawn from Microsoft's Fluent Emoji.</p></div></footer>
+<div class="bar" id="bar"><span id="barrule">It costs what's printed on it.</span><button type="submit" form="form" class="btn small" id="pay2">Print my note for $6.50</button></div>
+<dialog id="signpad"><h2>Sign it</h2><p>Use your finger or your mouse. Or leave it empty and sign the print with a real pen.</p><canvas class="pad" id="pad" width="1200" height="480"></canvas><div class="row"><button type="button" class="text" id="padclear">Clear</button><button type="button" class="btn small" id="paddone">Done</button></div></dialog>
+<dialog class="view" id="view"><p id="viewhow"></p><img id="viewimg" alt=""><div class="row"><button type="button" class="text" id="viewclose">Close</button></div></dialog>
+<script type="module" src="first.js"></script>
+</body>
+</html>
