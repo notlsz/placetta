@@ -1,5 +1,5 @@
 /* the family pages: on top of style.css */
-.fav .say{position:relative;z-index:1}.fav .stage{margin-top:-8px}.fav .stage img{object-fit:contain}.fav .stage img.wide{object-fit:cover}.fav #cv{background:center/contain no-repeat}.fav #hero{padding-bottom:64px}
+.fav .say{position:relative;z-index:1}.fav .stage{margin-top:-8px}.fav .stage img{object-fit:contain}.fav .stage img.wide{object-fit:cover;aspect-ratio:1/.84;object-position:54% 50%}.fav #cv{background:center/contain no-repeat}.fav #hero{padding-bottom:64px}
 .nm{font-family:var(--head);font-weight:400;font-size:24px}html:lang(zh) .nm{font-weight:900;font-size:22px}
 #name{font-size:24px}
 .more{display:grid;gap:14px;max-height:0;overflow:hidden;opacity:0;visibility:hidden;margin:-14px -4px 0;padding:0 4px;transition:max-height .4s,opacity .3s,margin .4s}.named .more{max-height:260px;opacity:1;visibility:visible;margin-top:0;padding-bottom:4px}

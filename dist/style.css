@@ -133,3 +133,5 @@ dialog{border:0;padding:0;margin:auto;background:none;max-width:min(560px,calc(1
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 #listL a:focus-visible{outline-offset:-3px}
 input:placeholder-shown{text-overflow:ellipsis}
+/* the four prices share their rows, so the numbers and the words under them stay level however the words wrap */
+@supports (grid-template-rows:subgrid){.pick button[role]{display:grid;grid-row:span 2;grid-template-rows:subgrid;row-gap:7px;justify-items:center;align-items:start;height:auto;padding:20px 6px}@media(max-width:900px){.pick button[role]{padding:15px 6px}}}
