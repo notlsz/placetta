@@ -15100,3 +15100,12 @@ Why: a type-only import is erased in a bundle, so it was thought to cost nothing
 with every file Deno can reach from it, types and all. Its tests passed, and its size wasn't measured until push.sh did.
 Rule: a file the server reads as it is imports nothing from the app, not even a type, and says so at its top. After changing
 one, run `npm run test:ci-local -- --only functions` (a minute), not only the function's tests.
+## 2026-12-24: two pushes held up by the tests' own plumbing
+What was wrong: a push stopped after forty minutes because `test:pay` "failed": it was never meant to run there. A comment in
+ci.yml said it isn't called as "npm run test:pay", and the push's own reader of that file ran every suite named so, in
+comments too. The next one stopped in CI at "Address already in use": the walk's stand-in gateway listens on port 54321,
+which is in the range the system hands to outgoing connections, and one of the stack's own connections to its database
+had been given that number.
+Why: both work nearly every time, so neither had been read again.
+Rule: a file read by a program is read for what it does, never for what its comments say (scripts/ci-local.mjs drops them). A
+test's fixed port is under 32768, where no outgoing connection is ever put (`freePort`, scripts/e2e/infra.ts; 24321).

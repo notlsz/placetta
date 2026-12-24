@@ -165,8 +165,8 @@ const WALKS = {
     const { p, end } = await person({ width: 1280 }), mail = "someone.else@example.com"; await p.goto(first.link);
     ok("a used link: says the plan is open already, and doesn't say whose", await p.waitForTimeout(2500).then(async () => !(await text(p)).includes("stranger@goldenox.example")), (await text(p)).slice(0, 300));
     const s = await session(p); ok("a used link: signs no one in", !s);
-    const r = await (await fetch(`http://127.0.0.1:54321/auth/v1/signup`, { method: "POST", headers: { apikey: env.anon, "content-type": "application/json" }, body: JSON.stringify({ email: mail, password: "a-long-passphrase-9" }) })).json();
-    const call = (path, body) => fetch(`http://127.0.0.1:54321${path}`, { method: "POST", headers: { apikey: env.anon, authorization: `Bearer ${r.access_token}`, "content-type": "application/json" }, body: JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json().catch(() => null) }));
+    const r = await (await fetch(`http://127.0.0.1:24321/auth/v1/signup`, { method: "POST", headers: { apikey: env.anon, "content-type": "application/json" }, body: JSON.stringify({ email: mail, password: "a-long-passphrase-9" }) })).json();
+    const call = (path, body) => fetch(`http://127.0.0.1:24321${path}`, { method: "POST", headers: { apikey: env.anon, authorization: `Bearer ${r.access_token}`, "content-type": "application/json" }, body: JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json().catch(() => null) }));
     await call("/rest/v1/rpc/confirm_age", { p_adult: true }).catch(() => null);
     const w = await call("/rest/v1/rpc/create_workspace", { p_name: "Thief", p_state: {}, p_authorized: true }), ws = w.j?.id ?? w.j;
     const c = await call("/functions/v1/buy", { action: "claim", session_id: new URL(first.link).searchParams.get("paid"), workspace_id: typeof ws === "string" ? ws : "00000000-0000-4000-8000-000000000000" });
