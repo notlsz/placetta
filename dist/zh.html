@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>那晚的月亮：把那一晚真实的星空送给 TA</title>
-<meta name="description" content="输入日期和城市，看看那一晚真实的月亮，再站到那片星空底下。农历生日也能查。今晚就能送出去：可以印出来挂上墙，也可以发一条像礼物一样打开的链接。$15 起。">
+<meta name="description" content="输入日期和城市，看看那一晚真实的月亮，在那片星空下录几句话。农历生日也能查。今晚就能送出去：发一条像礼物一样打开的链接，也可以印出来挂上墙。$15 起。">
 <meta name="theme-color" content="#15205C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="你记得那一晚。我们留着月亮。">
@@ -27,13 +27,14 @@
 <section class="hero" id="start">
   <div class="heroMoon"><canvas id="heroMoon" width="16" height="16" role="img" aria-label="今晚的月亮"></canvas></div>
   <div class="heroText">
-    <h1>你记得那一晚。<br>我们留着月亮。</h1>
-    <p class="lead">输入日期，那一晚真实的月亮就会升起来。今晚就能送出去，$15 起。</p>
+    <h1>你记得那一晚。<br>我们留着月亮。</h1><script>{const d=new Date(),n=d.getDate();if(/^\/(zh)?$/.test(location.pathname)&&d.getMonth()===11&&n>19&&n<26)document.currentScript.previousElementSibling.innerHTML="现在送 TA 一轮月亮，<br>还来得及。"}</script>
+    <p class="lead">挑你们相遇的那一晚，TA 会在那片星空下听见你。$25，单张图 $15。</p>
     <form id="ask" class="ask" novalidate>
       <div class="when" data-when></div>
       <div class="where" data-where></div>
       <button class="btn light" type="submit">看那晚的月亮</button>
       <p class="err" role="alert" hidden></p>
+      <button class="btn glass" id="sample" type="button">先打开一份听听</button>
       <p class="soon" data-soon></p>
     </form>
   </div>
@@ -82,6 +83,7 @@
     <div class="ideas" id="ideas"></div>
     <div class="lab" id="skyLab">颜色</div>
     <div class="skies" id="skies" role="radiogroup" aria-labelledby="skyLab"></div>
+    <div class="say" id="say" hidden></div>
     <div class="buy">
       <div class="offer" id="offer" role="radiogroup" aria-label="选一种"></div>
       <button class="btn dark" id="buy" type="button"><span data-what></span><span data-cost></span></button>
@@ -104,6 +106,7 @@
     <div class="give" id="give">
       <h3>今晚就送出去</h3>
       <p id="gWhat"></p>
+      <div class="say" id="gSay" hidden></div>
       <p class="lab" id="gWhenLab">什么时候打开？</p>
       <div class="seg when" id="gWhen" role="radiogroup" aria-labelledby="gWhenLab"></div>
       <input class="field" id="gAt" type="datetime-local" aria-label="打开的日期和时间" hidden>
@@ -148,17 +151,17 @@
   <button class="gBack" id="gBack" type="button" hidden>返回</button><button class="gBack gSound" id="gSound" type="button" hidden>声音：开</button><div class="giftBar"><button class="btn" id="gOpen" type="button">打开</button></div>
 </section>
 
+<section class="panel night" id="tonightGift">
+  <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="一条礼物链接正在打开：时间往回走，2017年11月26日的月亮升起来，整片星空在四周展开，然后浮现几行字"></canvas><p class="run" aria-hidden="true"></p><p class="uSay" aria-hidden="true"></p></div></div>
+  <div><h2>让 TA 在那一晚的星空下，听到你</h2><p class="lead">发一条链接。时间往回走，月亮升起来，那一晚的星星在 TA 四周亮起。然后，TA 听到你的声音，你每说一句，月亮就亮一下。现在就能发过去，到那天才打开。</p><div class="pair"><button class="btn" id="sample2" type="button">打开一份听听</button><a class="btn glass" href="#start">挑你们的那一晚</a></div></div>
+</section>
+
 <section class="scene" id="scene"><a href="#maker" data-tpl="met"><img src="/p/zh/wall.webp" width="1800" height="1200" alt="晨光里的一面墙，挂着同一晚的三张图：那晚的月亮，那晚的星空，还有 2027 年的每一轮月亮"></a></section>
 
 <section class="wall three" id="three">
   <h2>一个夜晚，三张图</h2>
   <div class="hang trio" id="trio"></div>
   <p class="lead">三张一起 $25，单要一张 $15。都是文件，付款后马上归你，各种常见相框的尺寸都有。不喜欢就退款。</p>
-</section>
-
-<section class="panel night" id="tonightGift">
-  <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="一条礼物链接正在打开：时间往回走，2017年11月26日的月亮升起来，然后整片星空在四周展开"></canvas><p class="run" aria-hidden="true"></p></div></div>
-  <div><h2>发给 TA 一片能站进去的星空</h2><p class="lead">发一条链接。时间往回走，月亮升起来，下面是你写的话。然后对方举起手机，那一晚真实的星星就在四周。现在就能发，到了那天才打开。</p><div class="pair"><button class="btn" id="tryNow" type="button">先试试今晚的星空</button><a class="btn glass" href="#start">挑你们的那一晚</a></div></div>
 </section>
 
 <section class="wall" id="ideasWall">
@@ -194,8 +197,9 @@
 <section class="qa" id="questions">
   <h2>问答</h2>
   <details><summary>我只记得农历生日，可以吗？</summary><p>可以。选日期时点“农历”，我们会换成公历，图上两种日期都写。1901 到 2099 年都能查，闰月也算。</p></details>
-  <details><summary>能拿到什么？</summary><p>$25 是一整晚：月亮、星空、2027 三张图，手机壁纸，一条能站进星空里的礼物链接，还有一张打印出来就能当面送的卡片。$15 是三张里任选一张，加礼物链接和卡片。每张图付款后马上拿到文件，适合 8 × 10、11 × 14、12 × 18、16 × 20、20 × 30、24 × 36 英寸和 A4、A3、A2 相框，还有一份家用打印 PDF。我们不寄实物。</p></details>
-    <details><summary>能到那天才打开吗？</summary><p>能。现在就把链接发过去，选好打开的时间：生日零点、跨年零点，哪天几点都行。在那之前，对方只看得到一个慢慢变圆的月亮和倒计时。</p></details>
+  <details><summary>能拿到什么？</summary><p>$25 是一整晚：一条礼物链接，打开就是真实的星空，星空下是你的声音；还有月亮、星空、2027 三张图，手机壁纸，和一张打印出来就能当面送的卡片。$15 是三张里任选一张，加礼物链接和卡片。每张图付款后马上拿到文件，适合 8 × 10、11 × 14、12 × 18、16 × 20、20 × 30、24 × 36 英寸和 A4、A3、A2 相框，还有一份家用打印 PDF。我们不寄实物。</p></details>
+  <details><summary>谁能听到我录的话？</summary><p>只有你，和拿到礼物链接的人。付款之前，录音只留在你的手机里；付款之后，我们把它存在不公开的文件夹里，链接打开时才能播放。随时可以在你的页面上去掉，去掉就删除了。不想开口也没关系，写下来，字会在星空下一行一行浮现。</p></details>
+  <details><summary>能到那天才打开吗？</summary><p>能。现在就把链接发过去，选好打开的时间：生日零点、跨年零点，哪天几点都行。在那之前，对方只看得到一个慢慢变圆的月亮和倒计时。</p></details>
   <details><summary>真的是那一晚的月亮吗？</summary><p>是的。月相、倾角、大小，连月亮轻轻摆动时多露出来的那道边，都按你的日期和城市来算。画的是那一晚月亮升到最高的时刻；要是它只在白天露面，就画白天那一刻。</p></details>
   <details><summary>那些星星是真的吗？</summary><p>是真的。不用望远镜能看到的每一颗星，都在它当时在你城市上空的位置上，还有当时在天上的行星和身后的银河。画的是晚上十点；如果那时月亮还没出来，就取离十点最近、月亮在天上的那个时刻。知道具体时间就填上，我们按那一刻来画。只有一处不是原样：月亮画得比真实大好几倍，好让你一眼找到它。</p></details>
   <details><summary>举起手机是怎么回事？</summary><p>点一下按钮，举起手机，星空会跟着手机转，像隔着一扇窗。不管你站在哪里，一开始都正对着月亮，要抬多高才看得到，和那一晚一样。“今晚”那一页跟着手机的指南针走，月亮就在真月亮的大致方向。在电脑上就用鼠标拖动。</p></details>
@@ -206,7 +210,7 @@
 </section>
 </main>
 
-<footer class="foot"><p>月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。</p><p><a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/" lang="en">English</a></p></footer>
+<footer class="foot"><p>月面数据：NASA 科学可视化工作室。NASA 没有为本店背书。城市数据：GeoNames，CC BY 4.0。星星和星官：XHIP 星表，由 <a href="/sky/LICENSE.txt">d3-celestial</a> 整理，© Olaf Frohn。钢琴音色：<a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a>，Alexander Holm 录制，CC BY 3.0。</p><p><a href="/zh/tonight">今晚的星空</a> <a href="/zh/birthday-moon">生日月相</a> <a href="/zh/star-map">星空图</a> <a href="/zh/2027">2027 月亮历</a> <a href="/zh/match">月亮测试</a> <a href="/zh/terms">条款</a> <a href="/zh/privacy">隐私</a> <a href="/" lang="en">English</a></p></footer>
 <div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>挑你们的那一晚</span><span>$15 起</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
 <dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="你的图"><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button">保存</button><button class="btn plain" id="sLink" type="button">复制链接</button><button class="txt" id="sClose" type="button">关闭</button></dialog>

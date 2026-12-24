@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>We Hung the Moon: the real sky from your night, as a gift</title>
-<meta name="description" content="Type a date and a city. See the real moon that hung there that night, stand under every star around it, and give it tonight: as prints, and as a link that opens like a gift. From $15.">
+<meta name="description" content="Type a date and a city. See the real moon that hung there that night, say a few words under its stars, and give it tonight: as a link that opens like a gift, and as prints. From $15.">
 <meta name="theme-color" content="#15205C">
 <meta property="og:type" content="website">
 <meta property="og:title" content="You remember the night. We kept the moon.">
@@ -27,13 +27,14 @@
 <section class="hero" id="start">
   <div class="heroMoon"><canvas id="heroMoon" width="16" height="16" role="img" aria-label="The Moon as it looks tonight"></canvas></div>
   <div class="heroText">
-    <h1>You remember the night.<br>We kept the moon.</h1>
-    <p class="lead">Type a date and the real moon from that night comes up. Give it tonight, from $15.</p>
+    <h1>You remember the night.<br>We kept the moon.</h1><script>{const d=new Date(),n=d.getDate();if(/^\/(zh)?$/.test(location.pathname)&&d.getMonth()===11&&n>19&&n<26)document.currentScript.previousElementSibling.innerHTML="It’s not too late<br>to give the moon."}</script>
+    <p class="lead">Pick the night you met. They’ll hear your voice under its real moon and stars. $25, or $15 for a print.</p>
     <form id="ask" class="ask" novalidate>
       <div class="when" data-when></div>
       <div class="where" data-where></div>
       <button class="btn light" type="submit">Show me that moon</button>
       <p class="err" role="alert" hidden></p>
+      <button class="btn glass" id="sample" type="button">Open one first, with sound</button>
       <p class="soon" data-soon></p>
     </form>
   </div>
@@ -82,6 +83,7 @@
     <div class="ideas" id="ideas"></div>
     <div class="lab" id="skyLab">Color</div>
     <div class="skies" id="skies" role="radiogroup" aria-labelledby="skyLab"></div>
+    <div class="say" id="say" hidden></div>
     <div class="buy">
       <div class="offer" id="offer" role="radiogroup" aria-label="What to get"></div>
       <button class="btn dark" id="buy" type="button"><span data-what></span><span data-cost></span></button>
@@ -104,6 +106,7 @@
     <div class="give" id="give">
       <h3>Give it tonight</h3>
       <p id="gWhat"></p>
+      <div class="say" id="gSay" hidden></div>
       <p class="lab" id="gWhenLab">When should it open?</p>
       <div class="seg when" id="gWhen" role="radiogroup" aria-labelledby="gWhenLab"></div>
       <input class="field" id="gAt" type="datetime-local" aria-label="The day and time it opens" hidden>
@@ -148,17 +151,17 @@
   <button class="gBack" id="gBack" type="button" hidden>Back</button><button class="gBack gSound" id="gSound" type="button" hidden>Sound on</button><div class="giftBar"><button class="btn" id="gOpen" type="button">Open it</button></div>
 </section>
 
+<section class="panel night" id="tonightGift">
+  <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="A gift link opening: the years run back, the moon from November 26, 2017 comes up, the view widens to the whole sky, and a few written lines come up"></canvas><p class="run" aria-hidden="true"></p><p class="uSay" aria-hidden="true"></p></div></div>
+  <div><h2>Your voice, under the stars of that night</h2><p class="lead">Text them a link. The years run back, the moon comes up, and the stars of that night come out all around them. Then they hear you, and the moon glows as you speak. Send it now, and it can stay sealed until the day.</p><div class="pair"><button class="btn" id="sample2" type="button">Open one, with sound</button><a class="btn glass" href="#start">Pick your night</a></div></div>
+</section>
+
 <section class="scene" id="scene"><a href="#maker" data-tpl="met"><img src="/p/wall.webp" width="1800" height="1200" alt="A wall in morning light with three framed prints of one night: its moon, its sky, and every moon of 2027"></a></section>
 
 <section class="wall three" id="three">
   <h2>One night, three prints</h2>
   <div class="hang trio" id="trio"></div>
   <p class="lead">Take all three for $25, or any one for $15. They’re files, so they’re yours the moment you pay, in every standard frame size. If you don’t love them, you get your money back.</p>
-</section>
-
-<section class="panel night" id="tonightGift">
-  <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="A gift link opening: the years run back, the moon from November 26, 2017 comes up, and the view widens to the whole sky"></canvas><p class="run" aria-hidden="true"></p></div></div>
-  <div><h2>Text them a night they can stand under</h2><p class="lead">Send a link. The years run back and the moon comes up with your words under it. Then they lift their phone, and the real stars of that night are all around them. Send it now, and it can stay sealed until the day.</p><div class="pair"><button class="btn" id="tryNow" type="button">Try it with tonight’s sky</button><a class="btn glass" href="#start">Pick your night</a></div></div>
 </section>
 
 <section class="wall" id="ideasWall">
@@ -193,8 +196,9 @@
 
 <section class="qa" id="questions">
   <h2>Questions</h2>
-  <details><summary>What do I get?</summary><p>For $25, the whole night: the moon, the sky and 2027 as prints, phone wallpapers, a gift link that opens onto the real stars, and a card to print and hand over. For $15, any one of the three prints, a gift link and the card. Every print comes as files, right away, for 8 × 10, 11 × 14, 12 × 18, 16 × 20, 20 × 30, 24 × 36, A4, A3 and A2 frames, with a PDF for your home printer. Nothing is mailed to you.</p></details>
-    <details><summary>Can it open on the day?</summary><p>Yes. Send the link now and choose when it opens: Christmas morning, a birthday, any day and time. Until then they see a moon that grows a little every hour, and a countdown.</p></details>
+  <details><summary>What do I get?</summary><p>For $25, the whole night: a gift link that opens onto the real stars with your voice under them, the moon, the sky and 2027 as prints, phone wallpapers, and a card to print and hand over. For $15, any one of the three prints, a gift link and the card. Every print comes as files, right away, for 8 × 10, 11 × 14, 12 × 18, 16 × 20, 20 × 30, 24 × 36, A4, A3 and A2 frames, with a PDF for your home printer. Nothing is mailed to you.</p></details>
+  <details><summary>Who can hear what I record?</summary><p>You, and anyone who has the gift link. Until you pay, the recording stays on your phone. After that we keep it in a private folder, so the link can play it. Take it out on your page any time and it’s deleted. If you’d rather not speak, write it, and your words come up under the stars one line at a time.</p></details>
+  <details><summary>Can it open on the day?</summary><p>Yes. Send the link now and choose when it opens: Christmas morning, a birthday, any day and time. Until then they see a moon that grows a little every hour, and a countdown.</p></details>
   <details><summary>Is it really the moon from that night?</summary><p>Yes. The phase, the tilt, the size and the wobble that shows a little more of one edge are all worked out for your date and city. We show the moment the moon stood highest that night. If it was only up in daylight, we show that.</p></details>
   <details><summary>Are those the real stars?</summary><p>Yes. Every star you could see without a telescope stands where it stood over your city, with the planets that were up and the Milky Way behind them. We show ten in the evening, or the nearest dark hour when the moon was up. If you know the exact time, add it and we’ll use that. The one thing we change is size: the moon is drawn several times larger than life, so you can find it.</p></details>
   <details><summary>How does holding the phone up work?</summary><p>Tap the button and lift your phone. The sky moves with it, the way a window would. You start out facing the moon wherever you are, and how high you have to look is real. Tonight’s page goes by your compass instead, so its moon sits about where the real one is. On a computer, drag instead.</p></details>
@@ -205,7 +209,7 @@
 </section>
 </main>
 
-<footer class="foot"><p>Moon maps: NASA’s Scientific Visualization Studio. NASA doesn’t endorse this shop. City list: GeoNames, CC BY 4.0. Stars: XHIP catalogue, prepared by <a href="/sky/LICENSE.txt">d3-celestial</a>, © Olaf Frohn.</p><p><a href="/tonight">Tonight’s sky</a> <a href="/birthday-moon">Birthday moon</a> <a href="/star-map">Star map</a> <a href="/2027">2027 moon calendar</a> <a href="/match">Moon match</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/zh" lang="zh-Hans">中文</a></p></footer>
+<footer class="foot"><p>Moon maps: NASA’s Scientific Visualization Studio. NASA doesn’t endorse this shop. City list: GeoNames, CC BY 4.0. Stars: XHIP catalogue, prepared by <a href="/sky/LICENSE.txt">d3-celestial</a>, © Olaf Frohn. Piano: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand</a> by Alexander Holm, CC BY 3.0.</p><p><a href="/tonight">Tonight’s sky</a> <a href="/birthday-moon">Birthday moon</a> <a href="/star-map">Star map</a> <a href="/2027">2027 moon calendar</a> <a href="/match">Moon match</a> <a href="/terms">Terms</a> <a href="/privacy">Privacy</a> <a href="/zh" lang="zh-Hans">中文</a></p></footer>
 <div class="bar" id="bar0" hidden><a class="btn dark" id="pick0" href="#start"><span>Pick your night</span><span>from $15</span></a></div>
 <div class="bar" id="bar" hidden><button class="btn dark" id="buy2" type="button"><span data-what></span><span data-cost></span></button></div>
 <dialog class="save" id="save" aria-labelledby="sTip"><img id="sPic" alt="Your print"><p id="sTip"></p><button class="btn dark wide" id="sGo" type="button">Save it</button><button class="btn plain" id="sLink" type="button">Copy the link</button><button class="txt" id="sClose" type="button">Close</button></dialog>
