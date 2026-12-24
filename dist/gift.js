@@ -11,5 +11,7 @@ setInterval(() => { if (document.hidden || name() || what.value || document.acti
 $("#g-form").addEventListener("submit", async e => { e.preventDefault(); err(); const n = name(), about = what.value.trim(), S = OFFER.S; if (!n) { err(t("p_need")); return who.focus(); } if (!about) { err(t("p_need2")); return what.focus(); } if (!self.TILL || !S.day) return err(t("f_err"));
   busy = pay.disabled = true; pay.textContent = t("f_wait"); const day = S.day, r = await ask("", { hire: day, name: n, job: t("p_job", { n, a: about }), private: true, lang: KIT.L, from: KIT.L === "en" ? "gift" : "liwu" }).catch(() => ({})); if (r.url) { try { sessionStorage.setItem("gift", day); localStorage.setItem("gift", day); } catch (_) {} return location.assign(r.url); }
   busy = pay.disabled = false; if (r.why === "taken" || r.why === "not_open") { await OFFER.load(); draw(); err(OFFER.S.day ? t("o_gone", { p: num(OFFER.S.day) }) : t("f_err")); } else { draw(); err(t("f_err")); } });
+// somebody who has just put a name in one of the samples has it here already
+try { const [n = "", i = ""] = location.hash.slice(1).split("/").map(decodeURIComponent); who.value = n.replace(/\s+/g, " ").trim().slice(0, 40); if (/^[012]$/.test(i)) k = +i; } catch (_) {}
 start(draw); document.fonts?.ready.then(tag); OFFER.load().then(draw);
 }
