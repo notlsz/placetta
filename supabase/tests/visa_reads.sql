@@ -1,6 +1,6 @@
 -- A trip nobody has an answer for is read while the traveler waits (20261224070000_visa_reads.sql): one reading a trip, what it
--- found for everyone on that passport for three weeks, a ceiling on how many may start, a paid order that starts with what is
--- known, and who waits for a person, with nobody's name in it. Run with scripts/test-db.sh (ends by raising TEST_RESULTS).
+-- found for everyone on that passport for three weeks, a ceiling on how many may start and a space between two of them
+-- (20261224080000_visa_reads_apart.sql), a paid order that starts with what is known, and who waits for a person, with nobody's name in it. Run with scripts/test-db.sh (ends by raising TEST_RESULTS).
 do $test$
 declare
   res jsonb := '{}'::jsonb; ok boolean; m jsonb; n int; i int; u uuid := gen_random_uuid(); inst uuid := '00000000-0000-0000-0000-000000000000';
@@ -12,6 +12,18 @@ begin
   res := res || jsonb_build_object('asked: she starts reading, for that trip and nothing else', m = '{"state": "reading"}'
     and (select count(*) = 1 and bool_and(body = '{"check": {"to": "SR", "from": "US", "keep": true}}'::jsonb and url like '%/functions/v1/research') from net.http_request_queue));
   res := res || jsonb_build_object('asked again while she reads: the same reading', public.visa_read_ask('SR', 'US', '2.2.2.2') = '{"state": "reading"}' and (select count(*) = 1 from net.http_request_queue));
+  -- two at once would share one instance's two seconds: the second waits for its turn, and its page is told she is reading
+  m := public.visa_read_ask('GH', 'US', '2.2.2.2');
+  res := res || jsonb_build_object('another trip in the same ten seconds waits its turn, and isn''t counted', m = '{"state": "reading"}' and (select count(*) = 1 from net.http_request_queue) and not exists (select 1 from public.visa_reads where to_code = 'GH'));
+  update public.visa_reads set started_at = now() - interval '11 seconds' where to_code = 'SR';
+  m := public.visa_read_ask('GH', 'US', '2.2.2.2');
+  res := res || jsonb_build_object('and begins at the next asking', m = '{"state": "reading"}' and (select count(*) = 2 from net.http_request_queue) and exists (select 1 from public.visa_reads where to_code = 'GH'));
+  -- one that was stopped halfway says nothing: started again for the same visitor, once
+  update public.visa_reads set started_at = now() - interval '100 seconds' where to_code = 'GH'; perform public.visa_read_ask('GH', 'US', '2.2.2.2'); select count(*) into n from net.http_request_queue;
+  update public.visa_reads set started_at = now() - interval '111 seconds' where to_code = 'GH'; m := public.visa_read_ask('GH', 'US', '2.2.2.2'); select count(*) into i from net.http_request_queue; ok := n = 2 and i = 3 and m = '{"state": "reading"}';
+  update public.visa_reads set started_at = now() - interval '111 seconds' where to_code = 'GH'; m := public.visa_read_ask('GH', 'US', '2.2.2.2');
+  res := res || jsonb_build_object('one stopped halfway is started again after 110 seconds, and not a third time', ok and m = '{"state": "none"}' and (select count(*) = 3 from net.http_request_queue));
+  delete from public.visa_reads where to_code = 'GH'; delete from net.http_request_queue where body -> 'check' ->> 'to' = 'GH';
   perform public.visa_read_done('SR', 'US', found_);
   m := public.visa_read_ask('SR', 'US', '3.3.3.3');
   res := res || jsonb_build_object('read: everyone on that passport has it, without what it cost us', m ->> 'state' = 'read' and m -> 'checked' -> 'facts' -> 0 ->> 'say_en' = 'An e-visa is needed.' and not m::text ~ 'usd|note' and (select count(*) = 1 from net.http_request_queue));
@@ -21,7 +33,7 @@ begin
   res := res || jsonb_build_object('three weeks later it is read again, and not said meanwhile', n = 0 and m = '{"state": "reading"}' and (select count(*) = 2 from net.http_request_queue));
 
   -- nothing found: twice a day at most, then the page asks for an email instead
-  perform public.visa_read_done('SR', 'US', '{"facts": []}');
+  perform public.visa_read_done('SR', 'US', '{"facts": []}'); update public.visa_reads set started_at = now() - interval '1 minute';
   m := public.visa_read_ask('SR', 'US', '4.4.4.4'); perform public.visa_read_done('SR', 'US', '{"facts": []}');
   res := res || jsonb_build_object('nothing found twice: no third try today', m = '{"state": "reading"}' and public.visa_read_ask('SR', 'US', '5.5.5.5') = '{"state": "none"}' and (select count(*) = 3 from net.http_request_queue));
 
@@ -40,10 +52,13 @@ begin
   ok := public.visa_check_start('cs_reads_0');
   res := res || jsonb_build_object('a paid order isn''t given part of an answer: it is read for', ok and public.visa_order_by_session('cs_reads_0') -> 'checked' = 'null'::jsonb and (select count(*) = 1 from net.http_request_queue));
 
+  res := res || jsonb_build_object('a trip asked for while a paid one has just begun waits too', public.visa_read_ask('GH', 'BE', '7.7.7.7') = '{"state": "reading"}' and not exists (select 1 from public.visa_reads where to_code = 'GH'));
+  update public.visa_orders set check_at = now() - interval '1 minute';
+
   -- a robot: six an hour from one address, and a ceiling for everyone
-  n := 0; for i in 1..9 loop if public.visa_read_ask('GH', 'A' || chr(64 + i), '9.9.9.9') ->> 'state' = 'reading' then n := n + 1; end if; end loop;
+  n := 0; for i in 1..9 loop update public.visa_reads set started_at = now() - interval '11 seconds' where started_at > now() - interval '11 seconds'; if public.visa_read_ask('GH', 'A' || chr(64 + i), '9.9.9.9') ->> 'state' = 'reading' then n := n + 1; end if; end loop;
   res := res || jsonb_build_object('one address starts six an hour', n = 6);
-  insert into public.rate_hits(key) select 'visa_read:all' from generate_series(1, 150);
+  insert into public.rate_hits(key) select 'visa_read:all' from generate_series(1, 150); update public.visa_reads set started_at = now() - interval '11 seconds' where started_at > now() - interval '11 seconds';
   res := res || jsonb_build_object('and everyone together 150 a day', public.visa_read_ask('GH', 'ZW', '8.8.8.8') = '{"state": "busy"}');
   begin perform public.visa_read_ask('GH''; drop', 'US', null); ok := false; exception when others then ok := true; end;
   res := res || jsonb_build_object('a trip is two country codes', ok);

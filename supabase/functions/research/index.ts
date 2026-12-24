@@ -23,7 +23,7 @@ import { serverNet } from "../browse/net.ts";
 import { AGAIN, ASK, isTopic, research, visitLens, type Fact, type IO, type Report, type Topic } from "./logic.ts";
 import { MOST_FACTS, pageOf } from "../../../src/visas/checked.ts";
 import { PASSPORT_AS } from "../../../src/visas/need.ts";
-import { nationals, UNDER } from "./nationals.ts";
+import { LISTS, nationals, UNDER } from "./nationals.ts";
 import VISAS from "../../../site/data/visas.json" with { type: "json" };
 import HOSTS from "./hosts.json" with { type: "json" };
 import STARTS from "./starts.json" with { type: "json" };
@@ -112,9 +112,9 @@ async function run(cc: string, topic: Topic, id: number, ask: boolean, dry = fal
   const trace: unknown[] = [], it = io(dry ? tune : {});
   if (dry) { const real = it.ask; it.ask = async (a, b, tool, role) => { const r = await real(a, b, tool, role); trace.push({ [tool.name]: r?.input ?? null }); return r; }; const find = it.search; it.search = async (p) => { const r = await find(p); trace.push({ search: r?.text ?? null, found: r?.found ?? [] }); return r; }; it.save = ({ facts }) => { trace.push({ facts }); return Promise.resolve(facts.length); }; }
   try { rep = await research(it, { cc, country, topic, starts: urls, known: knownOf(cc), ask }); }
-  catch (e) { broke = true; console.error("research", cc, topic, String(e).slice(0, 300)); rep = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false, note: String(e).slice(0, 200) }; }
+  catch (e) { broke = true; console.error("research", cc, topic, String(e).slice(0, 300)); rep = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false, refused: [], note: String(e).slice(0, 200) }; }
   // the run was opened at what one usually costs (world_next): one that broke keeps that, since what it spent isn't known
-  const { usd, ...rest } = rep;
+  const { usd, refused: _no, ...rest } = rep;
   const { error } = await admin.from("world_runs").update({ outcome: rest.outcome, held: rest.held, gone: rest.gone, unread: rest.unread, read: rest.read, lines: rest.lines, picked: rest.picked, kept: rest.kept, ms: rest.ms, searched: rest.searched, note: rest.note ?? null, ...(broke ? {} : { usd }) }).eq("id", id);
   if (error) console.error("research: run", error.message);
   if (dry) return { ...rep, trace };
@@ -142,10 +142,12 @@ async function checkTrip(to: string, from: string, session: string | null, keep:
   it.held = () => Promise.resolve([]);
   it.save = ({ facts }) => { kept = facts.slice(0, MOST_FACTS); return Promise.resolve(kept.length); };
   try { rep = await research(it, { cc: to, country, topic: "visit", known, ask: true, lens: visitLens(country, passport, nationals(held ?? from, nameOf(held ?? from))),
-    starts: [...new Set([...lib, ...(near ?? []).map((x) => String(x.url)), ...(s.visit ?? []), ...(s.visa ?? [])])].slice(0, 8) }); }
+    starts: [...new Set([...(LISTS[to] ?? []), ...lib, ...(near ?? []).map((x) => String(x.url)), ...(s.visit ?? []), ...(s.visa ?? [])])].slice(0, 9) }); }
   catch (e) { console.error("research: check", to, from, String(e).slice(0, 300)); }
   const checked = { at: new Date().toISOString(), page: pageOf(kept), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, answers, via }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh, ...(answers ? { answers } : {}), ...(via ? { via } : {}) })),
-    ...(rep ? { usd: Math.round(rep.usd * 1000) / 1000, read: rep.read, note: rep.note ?? "" } : { note: "it broke" }) };
+    ...(rep ? { usd: Math.round(rep.usd * 1000) / 1000, read: rep.read, note: rep.note ?? "" } : { note: "it broke" }),
+    // only for whoever tries a trip by hand: what the second reading wouldn't sign
+    ...(rep && !session && !keep ? { refused: rep.refused.slice(0, 12), ms: rep.ms } : {}) };
   if (session) { const { error } = await admin.rpc("visa_order_checked", { p_session: session, p_checked: checked }); if (error) console.error("research: visa_order_checked", error.message); }
   // for the next traveler on this passport too: a trip read for /visas, and one a paid order had read when it found something
   if (keep || (session && kept.length)) { const { error } = await admin.rpc("visa_read_done", { p_to: to, p_from: from, p_checked: checked }); if (error) console.error("research: visa_read_done", error.message); }

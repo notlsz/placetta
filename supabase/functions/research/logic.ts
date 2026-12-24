@@ -31,7 +31,7 @@ export const isTopic = (t: unknown): t is Topic => (TOPICS as readonly string[])
 
 /** What each topic looks for on a page (the ideas _shared/web/words.ts knows in many languages), what the model is
  *  asked for, and what is typed in a search when the known pages don't say. */
-export type Lens = { find: string[]; want: string; not: string; search: string; start: "company" | "visa"; /** what to pick first */ first?: string; /** one traveler's question, asked of a web search when no page answered it */ cite?: string };
+export type Lens = { find: string[]; want: string; not: string; search: string; start: "company" | "visa"; /** what to pick first */ first?: string; /** every way a page or a sentence may name the traveler's own people (nationals.ts) */ people?: string; /** one traveler's question, asked of a web search when no page answered it */ cite?: string };
 export const ASK: Record<Topic, Lens> = {
   company: { start: "company", find: ["company registration", "fee", "time", "documents"], search: "company registration official fee processing time registry",
     want: "registering a new company, a branch or a business name: what it costs, how long it takes, what is filed, with whom, the least capital, and the yearly return",
@@ -62,7 +62,7 @@ export const ASK: Record<Topic, Lens> = {
 /** A trip someone paid Odelia to check (src/visas/checked.ts): the visit topic asked for one passport, so what comes back is
  *  that traveler's rule and papers and not the country's in general. Both names are ours, never the traveler's words.
  *  `people`: every way a page may name them (nationals.ts), so the row for one passport is found among 190. */
-export const visitLens = (country: string, passport: string, people = passport): Lens => ({ start: "visa", find: ["visitor visa", people, "visa", "documents", "fee", "time"],
+export const visitLens = (country: string, passport: string, people = passport): Lens => ({ start: "visa", people, find: ["visitor visa", people, "visa", "documents", "fee", "time"],
   want: `a traveler with a passport of ${passport} coming to ${country} for a short visit (a holiday, family, business meetings): whether that passport needs a visa, which visa it is, where and how it is applied for (the consulate, the visa centre or the website), every paper asked for, the government's fee, how long it takes, how long one may stay, and what is asked for at the border`,
   not: `rules that are only for other passports than that of ${passport}, residence, work and study permits, papers for people who already live there, and passports for citizens`,
   search: `${country} visa for ${passport} passport holders requirements documents fee official embassy`,
@@ -155,7 +155,7 @@ export const CHECK_TOOL = { name: "judge", description: "One answer for every pa
 /** The same second reading for one traveler's trip, with the one question they came with. */
 export const CHECK_TRIP_TOOL = { ...CHECK_TOOL, input_schema: { ...CHECK_TOOL.input_schema, properties: { pairs: { ...CHECK_TOOL.input_schema.properties.pairs, items: { ...CHECK_TOOL.input_schema.properties.pairs.items,
   required: [...CHECK_TOOL.input_schema.properties.pairs.items.required, "answers"], properties: { ...CHECK_TOOL.input_schema.properties.pairs.items.properties,
-    answers: { type: "boolean", description: "It tells this traveler whether their own passport needs a visa or another permission to enter, or which visa that is and where to get it: said of their passport, of a list it is on, or of all foreigners. False for a fee, a time, a paper or a length of stay by itself" } } } } } } };
+    answers: { type: "boolean", description: "True only when the sentence says for whom, and it is this traveler (their passport by name, a list or a group it is plainly on, or every foreigner), and says that they need a visa or another permission to enter, or that they enter without one. How a kind of visa is applied for, said without whose passports need it, is false: they may not need that visa at all. So is a fee, a time, a paper or a length of stay by itself" } } } } } } };
 
 const day = (t: number) => new Date(t).toISOString().slice(0, 10);
 export const pickSystem = (country: string, topic: Topic, now: number, lens: Lens = ASK[topic]) => `Today is ${day(now)}. You keep a reference of what governments themselves say, for a person about to open their first shop, restaurant or office in ${country}, or to travel there. Below are lines read today from official pages of ${country}, each with its page's title and its heading. Pick up to ${MOST} that tell that person something about ${lens.want}.
@@ -290,17 +290,21 @@ export function verified(raw: unknown, lines: Line[], cc: string, topic: Topic, 
   return out;
 }
 type Judged = { answers?: unknown; n?: unknown; says_all?: unknown; stands_alone?: unknown; for_newcomer?: unknown; acts?: unknown; reach?: unknown; old?: unknown; tells?: unknown; same_as?: unknown; keep?: unknown };
+/** Does our sentence say who it is about: the traveler's own people, or everyone who comes? "A unified e-visa is applied for
+ *  online" is about nobody, and shown to a Chinese traveler to Russia it read as "you need one" (2026-12-24). */
+export const saysWhom = (en: string, people = "") => /\b(?:all|every(?:one|body)?|any(?:one|body)?|each|foreigners?|travell?ers?|visitors|tourists|nationals?|citizens?|holders?|nationalit(?:y|ies))\b/i.test(en)
+  || people.split("|").some((x) => x.length > 2 && /^[\x20-\x7e]+$/.test(x) && new RegExp(`(?<![A-Za-z])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i").test(en));
 /** The pairs the second reading let through, each with the mark both readings can stand behind: every answer a yes, and a
- *  rule that is one place's says which place. */
-export function agreed(raw: unknown, f: Fact[]): Fact[] {
+ *  rule that is one place's says which place. `no` hears of each one it didn't, and why. */
+export function agreed(raw: unknown, f: Fact[], people = "", no: (x: Fact, why: string) => void = () => {}): Fact[] {
   const list = Array.isArray((raw as { pairs?: unknown })?.pairs) ? (raw as { pairs: Judged[] }).pairs : [], by = new Map(list.filter((j) => j && typeof j === "object").map((j) => [Number(j.n), j])), kept = new Set<number>();
   return f.flatMap((x, i) => {
-    const j = by.get(i + 1); if (!j) return [];
+    const j = by.get(i + 1); if (!j) { no(x, "no answer"); return []; }
     const place = clean(j.reach, 60), whole = /^(?:the )?(?:whole )?country$/i.test(place);
     const ok = j.says_all === true && j.stands_alone === true && j.for_newcomer === true && j.acts === true && j.old === false && j.keep === true
       && (whole || saysPlace(x.say_en, place)) && !kept.has(Number(j.same_as) || 0);
-    if (!ok) return [];
-    kept.add(i + 1); return [{ ...x, kind: toldBy(x.kind, j.tells, x.say_en), ...(typeof j.answers === "boolean" ? { answers: j.answers } : {}) }];
+    if (!ok) { no(x, [...(["says_all", "stands_alone", "for_newcomer", "acts", "keep"] as const).filter((k) => j[k] !== true), ...(j.old === false ? [] : ["old"]), ...(whole || saysPlace(x.say_en, place) ? [] : [`reach: ${place || "none"}`]), ...(kept.has(Number(j.same_as) || 0) ? ["same"] : [])].join(", ")); return []; }
+    kept.add(i + 1); return [{ ...x, kind: toldBy(x.kind, j.tells, x.say_en), ...(typeof j.answers === "boolean" ? { answers: j.answers && saysWhom(x.say_en, people) } : {}) }];
   });
 }
 const linksIn = (text: string) => [...text.matchAll(/https:\/\/[^\s<>"'`)\]]+/g)].map((m) => m[0].replace(/[.,;:]+$/, ""));
@@ -330,14 +334,14 @@ export interface IO {
   cited?(prompt: string): Promise<{ passages: { url: string; title?: string; text: string }[]; usd: number } | null>;
   save(r: { seen: number[]; gone: number[]; facts: Fact[] }): Promise<number>;
 }
-export interface Report { cc: string; topic: Topic; outcome: keyof typeof AGAIN; held: number; gone: number; unread: number; read: number; lines: number; picked: number; kept: number; usd: number; ms: number; searched: boolean; /** models were asked, and answered */ asked: boolean; note?: string }
+export interface Report { cc: string; topic: Topic; outcome: keyof typeof AGAIN; held: number; gone: number; unread: number; read: number; lines: number; picked: number; kept: number; usd: number; ms: number; searched: boolean; /** models were asked, and answered */ asked: boolean; note?: string; /** what the second reading wouldn't sign, and why */ refused: { say: string; why: string }[] }
 
 const readable = (p: Opened) => p.status === "ok" && !!p.doc && (p.doc.text.length + (p.doc.folded?.length ?? 0)) > 80;
 const wordsOf = (p: Opened) => `${p.doc?.text ?? ""}\n${p.doc?.folded ?? ""}`;
 
 export async function research(io: IO, job: { cc: string; country: string; topic: Topic; starts: string[]; known: ReadonlySet<string>; /** may models be asked: a first look, one 60 days on, or by hand (world_next) */ ask: boolean; /** asked for one passport (visitLens) */ lens?: Lens }): Promise<Report> {
   const { cc, country, topic, known } = job, t0 = io.now(), r = io.reader(), A = job.lens ?? ASK[topic];
-  const rep: Report = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false };
+  const rep: Report = { cc, topic, outcome: "failed", held: 0, gone: 0, unread: 0, read: 0, lines: 0, picked: 0, kept: 0, usd: 0, ms: 0, searched: false, asked: false, refused: [] };
   const end = (outcome: Report["outcome"], note?: string) => { rep.outcome = outcome; rep.ms = io.now() - t0; if (note) rep.note = note; return rep; };
 
   // what is held is looked for again, each page once. A page that can't be read today says nothing either way.
@@ -370,7 +374,7 @@ export async function research(io: IO, job: { cc: string; country: string; topic
     rep.usd += a.usd; const v = verified(a.input, lines, cc, topic, known, t0); rep.picked += v.length; if (!v.length) return [];
     const at = v.map((x) => lines.find((l) => l.url.split("#")[0] === x.url && !!quoteOn(l.text, x.quote)) ?? { url: x.url, title: "", heading: "" });
     const c = await io.ask(checkSystem(country, topic, t0, A), checkUser(v, country, at), job.lens ? CHECK_TRIP_TOOL : CHECK_TOOL, "review"); if (!c) { silent = "the second reading didn't answer"; return []; }
-    rep.usd += c.usd; const ok = agreed(c.input, v); refused ||= v.find((f) => !ok.some((o) => o.quote === f.quote))?.say_en ?? ""; return ok;
+    rep.usd += c.usd; const ok = agreed(c.input, v, A.people, (x, why) => rep.refused.push({ say: x.say_en, why })); refused ||= v.find((f) => !ok.some((o) => o.quote === f.quote))?.say_en ?? ""; return ok;
   };
 
   // somebody waits for a traveler's answer, so its looks are shorter and its two searches go side by side
@@ -390,7 +394,7 @@ export async function research(io: IO, job: { cc: string; country: string; topic
   const cited = async (cite: string): Promise<Fact[]> => {
     const c = await io.cited?.(cite); if (!c) return [];
     rep.searched = true; rep.usd += c.usd; const lines: Line[] = [];
-    for (const p of c.passages) { const l: Line = { n: at.length + 1, url: p.url.split("#")[0], title: p.title ?? "", heading: "", text: p.text.replace(/\s+/g, " ").trim().slice(0, 900) }; if (l.text.length < 24 || !official(l.url, known, cc) || at.some((x) => x.text === l.text)) continue; at.push(l); lines.push(l); }
+    for (const p of c.passages) { const l: Line = { n: at.length + 1, url: p.url.split("#")[0], title: p.title ?? "", heading: "", text: p.text.replace(/\*\*|__|`|(?:^|\n)\s*#{1,6}\s/g, " ").replace(/\s+/g, " ").trim().slice(0, 900) }; if (l.text.length < 24 || !official(l.url, known, cc) || at.some((x) => x.text === l.text)) continue; at.push(l); lines.push(l); }
     // a passage is what the engine keeps of a page, cut where it likes: shown as cut
     return (await choose(lines)).map((f) => ({ ...f, via: "search" as const, quote: /[.!?。！？)）"”»]$/.test(f.quote) ? f.quote : `${f.quote} …` }));
   };

@@ -1,7 +1,7 @@
 // What the world researcher keeps, and what it throws away (logic.ts). No network: a small world of pages and a model
 // that answers what each test tells it to.
-import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, toldBy, unfit, verified, visitLens, wholeOf, zhMarks } from "./logic.ts";
-import { nationals, UNDER } from "./nationals.ts";
+import { addressesIn, agreed, alike, checkSystem, checkUser, dated, ENOUGH, type Fact, type Held, type IO, kindOf, numbersOf, numbersStand, official, pickSystem, pickUser, research, saysPlace, saysWhom, toldBy, unfit, verified, visitLens, wholeOf, zhMarks } from "./logic.ts";
+import { LISTS, nationals, UNDER } from "./nationals.ts";
 import { groupsOf, passages } from "../_shared/web/read.ts";
 import VISAS from "../../../site/data/visas.json" with { type: "json" };
 import { checkedOf, pageOf } from "../../../src/visas/checked.ts";
@@ -194,6 +194,20 @@ Deno.test("a page that names 190 countries: the row for this traveler's passport
   for (const [code, name] of (VISAS as unknown as { passports: [string, string][] }).passports) { const w = nationals(code, name).split("|"); ok(w[0] === name && w.length >= 8 && !w.includes(code), `${code} ${w.length}`); }
 });
 
+Deno.test("an answer says whose passport it is about: how a visa is applied for, said for nobody, is none", () => {
+  const cn = nationals("CN", "China");
+  // China to Russia, read on production on 2026-12-24: shown as the answer, it told people who may enter without a visa how to buy one
+  for (const s of ["A unified e-visa is applied for online or in the Foreign Ministry app, between 86 and 4 days before the planned entry date.", "To stay in Thailand over 30 days, get a tourist visa from a Thai embassy or consulate first; it allows up to 60 days' stay.", "The e-Visa fee is US$80.90."]) ok(!saysWhom(s, cn), s);
+  for (const s of ["Chinese passport holders must get a visa before any visit to Japan.", "China and Russia let each other in without a visa for 30 days.", "Suriname replaced the visa with an Entry Fee; travelers need no visa but must pay it.", "Every foreigner needs a visa to enter.", "Mexican passport holders can enter Brazil without a visa."]) ok(saysWhom(s, cn), s);
+  const f = keep(pick({})), told = (o: Record<string, unknown>, say_en: string) => agreed(yes({ n: 1, ...o }), [{ ...f[0], say_en }], cn)[0]?.answers;
+  eq([told({ answers: true }, "Chinese citizens need a visa."), told({ answers: true }, "An e-visa is applied for online."), told({ answers: false }, "Chinese citizens pay US$50."), told({}, "Chinese citizens need a visa.")], [true, false, false, undefined], "both the second reading and the words themselves have to say so");
+  const no: string[] = []; agreed({ pairs: [{ ...yes(1).pairs[0], acts: false, reach: "Accra" }, { ...yes(2).pairs[0], old: true }] }, [f[0], f[0], f[0]], "", (_x, why) => no.push(why)); eq(no, ["acts, reach: Accra", "old", "no answer"], "whoever tries a trip by hand is told why a sentence wasn't signed");
+});
+
+Deno.test("the pages that list every nationality are a government's own, by their name", () => {
+  for (const [cc, urls] of Object.entries(LISTS)) for (const u of urls) ok(official(u, new Set(["u.ae"]), cc), `${cc} ${u}`);
+});
+
 Deno.test("a place whose rules another government sets is read on that government's pages, and only on those", () => {
   const known = (cc: string) => new Set([...KNOWN, ...(UNDER[cc]?.[1] ?? [])]);
   ok(official("https://immi.homeaffairs.gov.au/x", known("CX"), "CX") && !official("https://immi.homeaffairs.gov.au/x", known("FJ"), "FJ"), "Christmas Island is Australia's to say, Fiji isn't"); ok(official("https://www.france-visas.gouv.fr/x", known("PF"), "PF") && official("https://www.wallis-et-futuna.gouv.fr/x", KNOWN, "WF"), "French Polynesia is France's");
@@ -214,10 +228,11 @@ Deno.test("when no page she could open answers the traveler, she searches that g
   const lens = visitLens("Ghana", "China", nationals("CN", "China")), FEES = "A single entry visa to Ghana costs USD 60 and the visa fee is paid at the mission.", RULE = "Chinese passport holders must obtain a visa before travelling to Ghana, except holders of diplomatic", trip = { cc: "GH", country: "Ghana", topic: "visit" as const, starts: ["https://mfa.gov.gh/visa"], known: KNOWN, ask: true, lens };
   const fee = (u: string) => pick({ line: Number(/n="(\d+)"[^>]*>\n[^<]*USD 60/.exec(u)?.[1]), tells: "fee", quote: FEES, en: "A single-entry visa to Ghana costs USD 60, paid at the mission.", zh: "加纳单次入境签证费用为 60 美元，在使领馆缴纳。" });
   const rule = (u: string) => pick({ line: Number(/n="(\d+)"[^>]*>\n[^<]*must obtain a visa/.exec(u)?.[1]), tells: "rule", quote: RULE, en: "Chinese passport holders need a visa before they travel to Ghana.", zh: "持中国护照者赴加纳前须办理签证。" });
+  // the engine's copy may carry its own marks
   const run = (passages: { url: string; text: string }[], more: Record<string, string> = {}) => { const w = world({ "https://mfa.gov.gh/visa": page(`<p>${FEES}</p>`), ...more }, [], { search: Object.keys(more).join("\n"), pick: (u) => ({ facts: u.includes("must obtain") ? [rule(u)] : u.includes("USD 60") ? [fee(u)] : [] }) }), ask = w.it.ask; let asked = 0;
     w.it.ask = (s, u, tool, role) => tool.name === "judge" ? Promise.resolve({ input: yes({ n: 1, answers: u.includes("must obtain") }), usd: 0.01 }) : ask(s, u, tool, role); w.it.cited = (p) => { asked++; ok(p.includes("a passport of China") && p.includes("Ghana's own national government"), "asked for this passport, of this government"); return Promise.resolve({ passages, usd: 0.03 }); };
     return research(w.it, trip).then((r) => ({ r, asked, facts: w.saved.at(-1)!.facts })); };
-  const got = await run([{ url: "https://visaagent.example.com/ghana", text: `${RULE} passports. Call us.` }, { url: "https://beijing.mfa.gov.gh/visa#top", text: RULE }]);
+  const got = await run([{ url: "https://visaagent.example.com/ghana", text: `${RULE} passports. Call us.` }, { url: "https://beijing.mfa.gov.gh/visa#top", text: RULE.replace("must obtain a visa", "**must obtain a visa**") }]);
   eq([got.asked, got.facts.length], [1, 2]); eq([got.facts[0].answers, got.facts[0].via, got.facts[0].url, got.facts[0].quote], [true, "search", "https://beijing.mfa.gov.gh/visa", `${RULE} …`], "the answer leads, on the government's page, and is shown as the piece it is");
   eq([got.facts[1].kind, got.facts[1].via, got.facts[1].answers], ["fee", undefined, false], "what she read herself stays, and isn't called an answer"); eq(pageOf(got.facts), "https://beijing.mfa.gov.gh/visa", "the page to send the traveler to is the one that answers");
   const both = await run([{ url: "https://beijing.mfa.gov.gh/visa#top", text: `${RULE} passports from China` }], { "https://immigration.gov.gh/visa": page(`<p>${RULE} passports.</p>`) });

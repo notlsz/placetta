@@ -41,7 +41,7 @@ begin
   update public.visa_orders set sweeps = 12, created_at = now() - interval '2 hours' where stripe_session = 'cs_sweep_4';
   res := res || jsonb_build_object('never a refunded order, and never for ever', jsonb_array_length(public.visa_orders_due(25)) = 0);
 
-  -- a trip Odelia checks first (20261224060000_visa_check.sql): read by her at once, three tries six minutes apart
+  -- a trip Odelia checks first (20261224060000_visa_check.sql): read by her at once, three tries two and a half minutes apart
   delete from net.http_request_queue;
   insert into vault.secrets(name, secret) select 'monitor_key', 'k-test' where not exists (select 1 from vault.secrets where name = 'monitor_key');
   m := public.visa_order_by_session('cs_sweep_5');
@@ -50,7 +50,7 @@ begin
   res := res || jsonb_build_object('the reading starts, with the trip and nothing of the traveler', ok and not public.visa_check_start('cs_sweep_5') and not public.visa_check_start('cs_sweep_1')
     and (select count(*) = 1 and bool_and(url like '%/functions/v1/research' and body = '{"check": {"to": "VN", "from": "US", "session": "cs_sweep_5"}}'::jsonb) from net.http_request_queue));
   res := res || jsonb_build_object('nothing found: nothing changes, and she tries again', not public.visa_order_checked('cs_sweep_5', '{"facts": []}') and (select checked_at is null from public.visa_orders where stripe_session = 'cs_sweep_5'));
-  for i in 1..4 loop update public.visa_orders set check_at = now() - interval '7 minutes' where stripe_session = 'cs_sweep_5'; perform public.visa_tick(); end loop;
+  for i in 1..4 loop update public.visa_orders set check_at = now() - interval '151 seconds' where stripe_session = 'cs_sweep_5'; perform public.visa_tick(); end loop;
   res := res || jsonb_build_object('three tries, then it is the team''s, and the page says so', (select checks = 3 from public.visa_orders where stripe_session = 'cs_sweep_5')
     and (select count(*) = 3 from net.http_request_queue where url like '%/research') and not (public.visa_order_by_session('cs_sweep_5') ->> 'checking')::boolean);
   ok := public.visa_order_checked('cs_sweep_5', '{"at": "2026-12-24", "page": "https://a.gov.vn/x", "facts": [{"say_en": "A visa is needed."}], "usd": 0.04, "note": "not agreed: x"}');

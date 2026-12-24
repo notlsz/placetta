@@ -15356,3 +15356,30 @@ after the footer and not in it, and the headline's 3px was set by eye for an ear
 what stands side by side, never at what stands above what.
 Rule: a page has one left edge and one right edge, and the first and last thing on it stand on both. It is measured
 (scripts/orphans.mjs), on nine pages at eight widths. An offset set by eye is measured again when the words change.
+
+## 2026-12-24: the snow a returning visitor kept
+What was wrong: new snow and a new skier went live at 19:36 UTC, and whoever had opened the page in the four hours before went on
+seeing the old ones. The language button's new place in the footer was live too, and the edge would have gone on handing out
+yesterday's script for a day.
+Why: every file a page names is asked for by its content's hash, so a new one is a new address. A script that another script
+loads (`s.src = "/snow.js"`) was named by hand, with no hash, and kept for as long as the browser or the edge was told to.
+Rule: everything is asked for by its content, whoever names it (scripts/fast-site.mjs does the scripts now). After a deploy the
+question isn't only whether the new file is on the server, but what someone who was here this morning gets.
+
+## 2026-12-24: three readings in eight stopped halfway, with nothing said (caught in trial)
+What was wrong: eight trips were read at the same moment as a test, and three were cut off. A traveler would have waited three and
+a half minutes and been told she couldn't confirm it. The job that starts paid trips started four at once.
+Why: Supabase gives an instance two seconds of processor time, not a request, and requests that come together share one. One
+reading takes half a second to a second and a quarter; it had only ever been tried alone. And one that is cut off can't say so:
+the row went on saying "reading" for four minutes, longer than the page waits.
+Rule: what has a limit is tried by several at once. Heavy work starts ten seconds apart, and the page is told to wait its turn.
+What can stop without a word is started again soon enough to answer the person who is still there.
+
+## 2026-12-24: how to buy an e-visa, told to people who may not need one (caught in trial)
+What was wrong: asked about a Chinese passport to Russia, she found that government's e-visa page and called "A unified e-visa is
+applied for online" the answer. Every word is on the page. Chinese travelers have entered Russia without a visa since December
+2025, and a reader would have taken it for "you need one".
+Why: the question was whether a visa is needed, and "which visa it is and where to get it" had been allowed as an answer to it.
+Rule: an answer says for whom. A sentence that names neither the traveler's passport nor everyone who comes is a fact about a
+visa and not about them: shown as part of an answer, with the question still open (`saysWhom` in research/logic.ts, beside the
+second reading).

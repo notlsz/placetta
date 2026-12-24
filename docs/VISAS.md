@@ -654,7 +654,7 @@ is sold as "checks and prepares it" until its page has a proof), and the arrival
    session id never carries their details, only the order's.
 3. The trip can be sent before she has finished. Every line of the form is answered at once, and the application is made again
    with her page and rule in it when she has.
-4. Three tries, six minutes apart. Where nothing holds up, the page says a person reads it and by which day, and the team's
+4. Three tries, two and a half minutes apart. Where nothing holds up, the page says a person reads it and by which day, and the team's
    task is as it was. The order is never called ready by itself: the team goes over it.
 
 **No email needed.** The prepared application stays on the traveler's device (localStorage, 200 days) and is saved as a file on
@@ -685,13 +685,22 @@ reads this one first, free", took an email, and nobody could write back. Now the
   own (`checkTrip`), and looks for the traveler's passport by every name it goes by: the country's name in 41 languages and what
   its people are called (`nationals.ts`), so one row among 190 is found. 30 places whose rules another government sets are read on
   that government's pages (`UNDER`: Réunion on France's, Christmas Island on Australia's).
-- The second reading says of each sentence whether it answers the question: does this passport need a visa, or which one. With no
-  such sentence the reading is `part` of one: shown, said to be so, read again after two days, and never given to a paid order.
+- For 16 countries that list every nationality on one page she looks there first (`LISTS`).
+- The second reading says of each sentence whether it answers the question: does this traveler need a visa, or enter without one.
+  It has to say for whom (their passport, a list it is on, everyone who comes), and code checks that it does: how an e-visa is
+  applied for, said for nobody, isn't an answer. With no such sentence the reading is `part` of one: shown, said to be so, read again after two days, and never given to a paid order.
 - Where no page she could open answers it (Japan's and Korea's ministries turn programs away or need a browser), she searches that
   government's own pages and keeps the passages the search cites from them, through the same two readings. The page says "Found by
   Odelia in a search of its own pages. Open the page to confirm."
 
-A reading costs three to ten cents. One address may start six an hour and everyone together 150 a day, and a trip where
+**One at a time.** An instance has two seconds of processor time and a reading takes up to one and a quarter, so two never start
+within ten seconds of each other (`visa_reading_now`, 20261224080000_visa_reads_apart.sql). One that was stopped halfway is
+started again after 110 seconds, while the page still waits. A paid trip's three tries are two and a half minutes apart.
+
+To see why a trip has no answer, try it by hand (above, "wait": true): the reply's `refused` lists each sentence the second reading
+wouldn't sign and which of its questions it failed.
+
+A reading costs three to thirteen cents. One address may start six an hour and everyone together 150 a day, and a trip where
 nothing was found is tried twice a day at most, so a robot can't run up the bill.
 
 **Who waits for a person.** `select jsonb_pretty(public.people_waiting())` lists every paid order she couldn't finish, every plan

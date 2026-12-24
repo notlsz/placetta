@@ -39,3 +39,25 @@ export const UNDER: Record<string, [string, string[]]> = {
   TK: ["NZ", ["govt.nz", "tokelau.org.nz"]],
   ...Object.fromEntries(["AS", "UM", "GU", "MP"].map((c) => [c, ["US", ["as.gov", "americansamoa.gov", "cbp.gov", "dhs.gov", "state.gov", "fws.gov", "doi.gov"]]])),
 } as Record<string, [string, string[]]>;
+
+/** Where a government lists every nationality on one page, or in two: looked at first, since the row for one passport is what a
+ *  traveler asks for. Every host names itself a government's. Written from memory on 2026-12-24: one that has moved costs a
+ *  look and nothing else, and nothing is kept that isn't on the page. */
+export const LISTS: Record<string, string[]> = {
+  AE: ["https://u.ae/en/information-and-services/visa-and-emirates-id/do-you-need-an-entry-permit-or-a-visa-to-enter-the-uae"],
+  AL: ["https://punetejashtme.gov.al/en/regjimi-i-vizave-per-te-huajt/"],
+  AR: ["https://cancilleria.gob.ar/es/servicios/visas/regimen-de-visas"],
+  AZ: ["https://evisa.gov.az/en/countries"],
+  GE: ["https://geoconsul.gov.ge/HtmlPage/Html/View?id=956&lang=Eng"],
+  ID: ["https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa"],
+  IN: ["https://indianvisaonline.gov.in/evisa/tvoa.html"],
+  ME: ["https://www.gov.me/en/article/visa-regime"],
+  MX: ["https://www.inm.gob.mx/gobmx/word/index.php/paises-requieren-visa-para-mexico/", "https://www.inm.gob.mx/gobmx/word/index.php/paises-no-requieren-visa-para-mexico/"],
+  MY: ["https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/"],
+  PH: ["https://dfa.gov.ph/list-of-countries-for-21-day-visa"],
+  RS: ["https://www.mfa.gov.rs/en/citizens/travel-serbia/visa-regime"],
+  SG: ["https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements"],
+  TR: ["https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"],
+  UA: ["https://mfa.gov.ua/en/consular-affairs/entry-and-stay-foreigners-ukraine/visa-requirements-for-foreigners"],
+  ZA: ["https://www.dha.gov.za/index.php/immigration-services/exempt-countries"],
+};
