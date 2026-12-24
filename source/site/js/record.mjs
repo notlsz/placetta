@@ -12,12 +12,13 @@ export function flightNo(t) {
 const split = a => ({ own: a[0], weather: a[1], system: a[2] + a[3], plane: a[4], security: a[3] });
 export const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 /* One line of a file -> { from, to, time, late, gone, code, diverted, filed (as the airline put it), traced (with a late plane followed back), trail, tail, kind }
+   also: other flights on the same route, due within three hours of it, that landed less than an hour late: how many, and one of them
    kind: own, weather, system, plane (late plane, trail lost), mixed, security, blank (late, and no cause filed), diverted */
 export function open(r) {
-  const [from, to, dep, x] = r, o = { from, to, time: hhmm(dep), late: null, gone: false, code: "", diverted: false, filed: null, traced: null, trail: [], tail: "", kind: "" };
+  const [from, to, dep, x] = r, o = { from, to, time: hhmm(dep), late: null, gone: false, code: "", diverted: false, filed: null, traced: null, trail: [], tail: "", kind: "", also: null }, near = a => a ? { n: a[0], flight: a[1], time: hhmm(a[2]), late: a[3] } : null;
   if (x === "V") return { ...o, diverted: true, late: r[4] || null, kind: "diverted" };
-  if (typeof x === "string") return { ...o, gone: true, code: x, kind: { A: "own", B: "weather", C: "system", D: "security" }[x] };
-  o.late = x; o.filed = split(r[4]); o.traced = r[5] ? split(r[5]) : o.filed; o.trail = (r[6] || []).map(q => ({ flight: q[0], from: q[1], to: q[2], back: q[3], late: q[4], filed: split(q[5]) })); o.tail = r[7] || "";
+  if (typeof x === "string") return { ...o, gone: true, code: x, also: near(r[4]), kind: { A: "own", B: "weather", C: "system", D: "security" }[x] };
+  o.late = x; o.filed = split(r[4]); o.traced = r[5] ? split(r[5]) : o.filed; o.trail = (r[6] || []).map(q => ({ flight: q[0], from: q[1], to: q[2], back: q[3], late: q[4], filed: split(q[5]) })); o.tail = r[7] || ""; o.also = near(r[8]);
   const t = o.traced, half = x / 2; o.kind = !(t.own + t.weather + t.system + t.plane) ? "blank" : t.own >= half ? "own" : t.weather >= half ? "weather" : t.security >= half ? "security" : t.system >= half ? "system" : t.plane >= half ? "plane" : "mixed"; return o;
 }
 // Did the airline's own doing cost three hours or more? That's when its promises start.

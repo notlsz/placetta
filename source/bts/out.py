@@ -1,15 +1,15 @@
 # One small file per airline per day: every flight filed as an hour late or worse, cancelled or diverted, with the trail of a late plane.
-import polars as pl, glob, json, os, shutil, time; from collections import defaultdict
+import polars as pl, glob, json, os, shutil, time; from collections import defaultdict; from also import also
 R = "/home/claude/wpt/site/rec"; shutil.rmtree(R, ignore_errors=True); t0 = time.time(); K = ["carrier", "weather", "nas", "sec", "late"]; files = 0; size = 0; recs = 0
 for f in sorted(glob.glob("t_*.parquet")):
     d = pl.read_parquet(f); d0 = d["id"].min(); y, m = f[2:6], f[7:9]
     # `id` and `prev` count rows inside one month's run, which starts with the last days of the month before.
     src = pl.read_parquet(f, columns=["id", "day", "al", "no", "o", "t", "ad", *K, "prev", "tail"])
     want = d.filter((pl.col("ad") >= 60) | pl.col("gone") | pl.col("div"))
-    legs = {r[0]: r for r in src.filter(pl.col("ad") >= 15).iter_rows()}; by = defaultdict(lambda: defaultdict(list))
+    legs = {r[0]: r for r in src.filter(pl.col("ad") >= 15).iter_rows()}; by = defaultdict(lambda: defaultdict(list)); A = also(d)
     for r in want.select("id", "day", "al", "no", "o", "t", "sd", "ad", "gone", "code", "div", "dad", *K, "r" + K[0], "r" + K[1], "r" + K[2], "r" + K[3], "r" + K[4], "prev", "tail").iter_rows():
         id_, day, al, no, o, t, sd, ad, gone, code, div, dad, c, w, n, s, l, rc, rw, rn, rs, rl, prev, tail = r
-        if gone: rec = [o, t, int(sd), code]
+        if gone: rec = [o, t, int(sd), code] + ([A[id_]] if id_ in A else [])
         elif div: rec = [o, t, int(sd), "V", int(dad) if dad is not None else 0]
         else:
             rec = [o, t, int(sd), int(ad), [int(x) for x in (c, w, n, s, l)]]
@@ -22,6 +22,7 @@ for f in sorted(glob.glob("t_*.parquet")):
                     if q[11] < .5 * q[6]: break
                     p = q[12]
                 if ad >= 120: rec += [trail, tail or ""]
+            if id_ in A: rec += [0] * (8 - len(rec)) + [A[id_]]
         by[(al, str(day))][str(no)].append(rec); recs += 1
     for (al, day), v in by.items():
         os.makedirs(f"{R}/{al}", exist_ok=True); b = json.dumps(v, separators=(",", ":")).encode(); open(f"{R}/{al}/{day}.json", "wb").write(b); files += 1; size += len(b)

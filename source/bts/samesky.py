@@ -1,0 +1,12 @@
+# The numbers behind /same-sky: the same route on the same day, and one regional airline under three logos. Needs t_*.parquet (year.py) and gone_op.parquet (brand.py). Adds "same" to stats.json and writes same-sky.csv.
+import polars as pl, glob, json
+g = pl.concat([pl.read_parquet(f, columns=["day", "al", "o", "t", "gone", "code"]) for f in sorted(glob.glob("t_*.parquet"))], how="vertical_relaxed").filter(pl.col("gone")).with_columns(r=pl.min_horizontal("o", "t") + "-" + pl.max_horizontal("o", "t"))
+c = g.group_by("r", "day", "al").agg(n=pl.len(), A=(pl.col("code") == "A").sum(), B=(pl.col("code") == "B").sum(), C=(pl.col("code") == "C").sum(), D=(pl.col("code") == "D").sum()); two = c.filter(pl.len().over("r", "day") > 1).sort("day", "r", "al")
+two.select(date=pl.col("day").cast(pl.Utf8), route="r", airline="al", cancelled="n", carrier="A", weather="B", national_aviation_system="C", security="D").write_csv("/home/claude/wpt/site/same-sky.csv"); print("rows", len(two), "route-days", two.select("r", "day").n_unique())
+P = []
+for a, b in (("DL", "AA"), ("DL", "UA"), ("DL", "B6"), ("DL", "WN"), ("DL", "F9"), ("AA", "UA")):
+    j = c.filter(pl.col("al") == a).join(c.filter(pl.col("al") == b), on=["r", "day"], suffix="_b"); P.append([a, b, len(j), int(j["n"].sum()), int(j["n_b"].sum()), round(j["A"].sum() / j["n"].sum() * 100, 1), round(j["A_b"].sum() / j["n_b"].sum() * 100, 1), round(j["B"].sum() / j["n"].sum() * 100, 1), round(j["B_b"].sum() / j["n_b"].sum() * 100, 1)])
+j = c.filter(pl.col("al") == "DL").join(c.filter(pl.col("al") == "AA"), on=["r", "day"], suffix="_b"); clash = [len(j.filter((pl.col("A") == pl.col("n")) & (pl.col("B_b") == pl.col("n_b")))), len(j.filter((pl.col("B") == pl.col("n")) & (pl.col("A_b") == pl.col("n_b"))))]
+q = pl.read_parquet("gone_op.parquet"); one = lambda op, al: (lambda x: [len(x), round((x["code"] == "A").mean() * 100, 1)])(q.filter((pl.col("op") == op) & (pl.col("al") == al)))
+e = c.filter((pl.col("r") == "BOS-DCA") & (pl.col("day") == pl.date(2026, 1, 25))); E = {x["al"]: [x["n"], x["A"], x["B"]] for x in e.rows(named=True)}; assert E["AA"] == [18, 0, 18] and E["DL"] == [16, 16, 0], E
+f = "/home/claude/wpt/site/rec/stats.json"; S = json.load(open(f)); S["same"] = {"pairs": P, "clash": clash, "republic": {a: one("YX", a) for a in ("DL", "AA", "UA")}, "skywest": {a: one("OO", a) for a in ("DL", "AA", "UA", "AS")}, "jan25": E}; json.dump(S, open(f, "w")); print(json.dumps(S["same"]))
