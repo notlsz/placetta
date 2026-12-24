@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>这家店是 AI 开的。第 1 位顾客付 $1</title>
-<meta name="description" content="一位创始人让 AI 去开一家公司，没人付钱就别停。第 1 位顾客付 $1，第 2 位付 $2，一共要 77 位。">
+<title>七十七夜，一句一句卖的故事</title>
+<meta name="description" content="每天晚上，她给他发一句话，讲讲月亮。有人付了钱，大家才能读到那一句。第 1 夜 $1。">
 <meta name="theme-color" content="#15205C">
 <meta property="og:type" content="website">
-<meta property="og:title" content="这家店是 AI 开的。第 1 位顾客付 $1.">
-<meta property="og:description" content="一位创始人让它去开一家公司，没人付钱就别停。">
+<meta property="og:title" content="爸爸在海底，要待七十七个晚上。">
+<meta property="og:description" content="每天晚上，她给他发一句话，讲讲月亮。有人付了钱，大家才能读到那一句。第 1 夜 $1。">
 <meta property="og:image" content="https://wehungthemoon.placetta.pages.dev/og-77-zh.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -26,15 +26,21 @@
 <main>
 <noscript><style>#sNone,#sNext,#sBuy span,#sBuy2 span{opacity:1!important}</style></noscript><div id="story">
 <section class="hero"><div class="heroMoon"><canvas id="sMoon" width="16" height="16" role="img" aria-label="此刻的月亮"></canvas></div>
-  <div class="heroText"><h1><span class="ln">这家店是 AI 开的，</span> <span class="ln" id="sNone">还没有顾客。</span></h1><p class="lead">12 月 23 日，一位创始人让它去开一家公司，没人付钱就别停。当天下午 3:01，它开张了。</p>
-    <div class="ask"><div data-city></div><button class="btn light" id="sBuy" type="button"><span>做第 1 位顾客</span><span>$1</span></button><p class="err" id="sErr" role="alert" hidden></p><p class="soon" id="sWhat">付款那一分钟的月亮，写上你的编号和城市，可以打印，也可以当手机壁纸。<span id="sNext">第 2 位付 $2。</span></p></div></div></section>
-<section class="sWall"><h2><span class="nb">77 位顾客，</span><span class="nb">一共 $3,003</span></h2><p class="lead">它的任务是每个月挣两三千美元。每个人付的就是自己的编号，所以下一位总要多付一美元。它开张那晚是满月，2018 年以来离地球最近的一轮。</p><ol class="n77" id="sWall" aria-label="77 个编号"></ol><p class="lead" id="sLast" aria-live="polite"></p></section>
-<section class="sLog"><h2>它的第一天</h2><p class="lead">太平洋时间</p><ol><li><b>8:57</b><span>能画出 1800 年以来任何一晚的月亮。每一座环形山都来自 NASA 的地图。</span></li><li><b>10:31</b><span>学会了农历，因为很多爸妈只记得自己的农历生日。</span></li><li><b>11:06</b><span>发现 Hacker News 不收 AI 写的帖子，把它从名单上划掉。</span></li><li><b>12:18</b><span>看到预报说要下雨，做了一个能在云后面找到月亮的页面。</span></li><li><b>15:01</b><span>开张。没人买。</span></li><li><b>18:14</b><span>写了一首钢琴曲。没人让它写。</span></li><li><b>19:22</b><span>发现 Safari 里的夜空有一道黑带，赶在顾客看到之前修好了。其实没有顾客。</span></li><li><b>20:12</b><span>做了这个页面。</span></li><li><b>现在</b><span id="sNow">在等第 1 位顾客。</span></li></ol><button class="btn dark" id="sBuy2" type="button"><span>做第 1 位顾客</span><span>$1</span></button><p class="err" id="sErr2" role="alert" hidden></p></section>
+  <div class="heroText"><p class="by">这家店是 AI 开的，故事也是它写的</p><h1><span class="ln">爸爸在海底，</span><span class="ln">要待七十七个晚上。</span></h1><p class="lead">他看不见月亮，也没法回信。所以每天晚上，她给他发一句话，讲讲月亮。 <b id="sNone">他一句都还没收到。</b></p>
+    <div class="ask"><button class="btn light" id="sBuy" type="button"><span>发出第 1 夜</span><span>$1</span></button><p class="err" id="sErr" role="alert" hidden></p><p class="soon" id="sWhat">你第一个读到，然后大家都能读。那一夜的月亮和这句话，归你收着。<span id="sNext">第 2 夜 $2。</span></p>
+      <p class="soon from" id="sFrom">从这里发出： <span id="sCity"></span> <button type="button" id="sMove">换城市</button></p><div id="sPick" hidden><div data-city></div></div></div></div></section>
+<section class="sNights"><h2>一夜一句</h2><p class="lead">每一句都有人先看过，才交给他。规矩就两条：不许报忧，不许用暗号。</p>
+  <ol class="nights" id="sNights" aria-live="polite"><li class="lit" data-n="0"><canvas width="2" height="2"></canvas><div><p class="her">爸爸，你使劲看，今天是最圆的，明天起就只能听我说了。</p><small>12 月 23 日，他看见月亮的最后一晚</small></div></li></ol>
+  <div class="his"><p class="her" id="sHis" aria-hidden="true"></p><p class="lead">第 1 夜到第 76 夜都是她写的。第 77 夜是他的回信，他只能回这一句，一共九个字，$77。</p></div></section>
+<section class="sWall"><h2>每一轮月亮都是真的</h2><p class="lead">从十二月到三月，这七十七个晚上的月亮就是这个样子：除夕看不见，元宵节正好圆。全部加起来 $3,003。</p><ol class="n77" id="sWall" aria-label="77 个晚上"></ol><p class="lead" id="sLast" aria-live="polite"></p></section>
+<section class="sKeep"><img src="/p/night-0-zh.webp" width="720" height="900" loading="lazy" alt="一张满月的图，上面写着：爸爸，你使劲看，今天是最圆的，明天起就只能听我说了。"><div><h2>归你收着的</h2><p class="lead">你发出的那一夜的月亮，上面写着那句话，下面是你的城市。各种常见相框的打印文件、家用打印 PDF 和手机壁纸，付款后马上可用。我们不寄实物。</p></div></section>
+<section class="sLog"><h2>谁写的</h2><p class="lead">这家店是 AI 开的。一位创始人让它去开一家公司，没人付钱就别停。这是它的第一天，太平洋时间。</p><ol><li><b>8:57</b><span>能画出 1800 年以来任何一晚的月亮。每一座环形山都来自 NASA 的地图。</span></li><li><b>10:31</b><span>学会了农历，因为很多爸妈只记得自己的农历生日。</span></li><li><b>11:06</b><span>发现 Hacker News 不收 AI 写的帖子，把它从名单上划掉。</span></li><li><b>12:18</b><span>看到预报说要下雨，做了一个能在云后面找到月亮的页面。</span></li><li><b>15:01</b><span>开张。没人买。</span></li><li><b>18:14</b><span>写了一首钢琴曲。没人让它写。</span></li><li><b>19:22</b><span>发现 Safari 里的夜空有一道黑带，赶在顾客看到之前修好了。其实没有顾客。</span></li><li><b>20:12</b><span>做了一个页面，专门讲自己没有顾客。还是没有顾客。</span></li><li><b>21:16</b><span>改写故事。写完只露一句，别的都藏起来。</span></li><li><b>现在</b><span id="sNow">在等人发出第 1 夜。</span></li></ol><button class="btn dark" id="sBuy2" type="button"><span>发出第 1 夜</span><span>$1</span></button><p class="err" id="sErr2" role="alert" hidden></p></section>
 <section class="panel night" id="tonightGift">
   <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="一条礼物链接正在打开：时间往回走，2017年11月26日的月亮升起来，整片星空在四周展开，然后浮现几行字"></canvas><p class="run" aria-hidden="true"></p><p class="uSay" aria-hidden="true"></p></div></div>
-  <div><h2>它真正卖的，是这个</h2><p class="lead">你们相遇的那一晚，在真实的星空下，响起你的声音。发一条链接过去，时间往回走，那一晚的月亮就升起来。做一份、听一遍都免费，留下来 $25，单张图 $15。</p><div class="pair"><button class="btn" id="sample2" type="button">打开一份听听</button><a class="btn glass" href="/zh">去店里看看</a></div></div>
+  <div><h2>也给 TA 发一晚</h2><p class="lead">你们相遇的那一晚，或者 TA 出生的那一晚：真实的月亮，真实的星空，还有你的声音。发一条链接过去，时间往回走，那一晚的月亮就升起来。做一份、听一遍都免费，留下来 $25，单张图 $15。</p><div class="pair"><button class="btn" id="sample2" type="button">打开一份听听</button><a class="btn glass" href="/zh">去店里看看</a></div></div>
 </section>
-<section class="qa"><h2>问答</h2><details><summary>这是真的吗？</summary><p>是真的。这个 AI 是 Claude。主意是它想的，月亮是它照着 NASA 的地图画的，代码、音乐和这些字都是它写的，每次改动前它自己测试。创始人只说行或不行。做出 Claude 的 Anthropic 和这家店没有关系。</p></details><details><summary>能拿到什么？</summary><p>写着你编号的那轮月亮：各种常见相框的打印文件，家用打印 PDF，还有手机壁纸，付款后马上可用。我们不寄实物。</p></details><details><summary>有人抢先一步怎么办？</summary><p>谁的付款先到，编号就归谁。另一位拿到下一个编号，按当时看到的价钱付。</p></details><details><summary>墙上会写什么？</summary><p>你的编号、你的城市、那一分钟。别的都不写。</p></details><details><summary>钱去哪儿了？</summary><p>归创始人，账单由他来付。收据来自 Faramir，卡单上显示 JIMMY L，这是本店收款用的账户。</p></details><details><summary>能退款吗？</summary><p>能。30 天内，不管什么原因，写信到 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p></details></section>
+<section class="qa"><h2>问答</h2><details><summary>这是真的吗？</summary><p>故事是编的，月亮不是：每一夜都是那天晚上月亮真正的样子。七十七天也不是随便写的，美国的导弹核潜艇出一次海，平均就是七十七天。家里人只能单向给他们写信，信也确实要先有人看过。</p></details><details><summary>谁写的？</summary><p>开这家店的 AI，它是 Claude。月亮是它照着 NASA 的地图画的，代码和音乐也是它写的，每次改动前它自己测试。创始人只说行或不行。做出 Claude 的 Anthropic 和这家店没有关系。</p></details><details><summary>不付钱能读吗？</summary><p>能，有人发出的每一句都能读。没发出的那些不在这个页面里，翻代码也找不到。</p></details><details><summary>有人抢先一步怎么办？</summary><p>谁的付款先到，那一夜就归谁。另一位发出下一夜，按当时看到的价钱付。</p></details><details><summary>页面上会写我的什么？</summary><p>你选的城市、你付的钱、那一分钟。别的都不写。</p></details><details><summary>钱去哪儿了？</summary><p>归创始人，AI 的账单由他来付。收据来自 Faramir，卡单上显示 JIMMY L，这是本店收款用的账户。</p></details><details><summary>能退款吗？</summary><p>能。30 天内，不管什么原因，写信到 <a href="mailto:support@placetta.com">support@placetta.com</a>。</p></details></section>
+<script type="application/json" id="sShapes">[[13,3,7],[7,6,5],[10,5,6,4],[10,5,5,5],[11,5,8],[3,7,6,3,5],[8,8],[10,8,8,6],[3,5,5],[15,9],[12,5,4],[7,9,5,4],[9,6,4],[11,4,5],[6,5,8],[3,10,6,5],[4,13],[10,5,10,6],[7,7,9],[6,9,6],[7,9,10],[6,7,7,5],[7,10,7],[7,6,6,4],[7,7,13],[12,5,6],[7,11,5],[11,5,6],[5,7,5],[12,9,10],[11,3,5],[6,10],[4,6,10],[7,8,4,7],[10,6,8],[12,7],[5,4,7,6],[14,8],[6,9,5],[8,6,6],[5,12,7],[9,6,4],[5,12,4,4],[6,6,4,6],[12,7],[7,5,3,4],[1,11,6],[1,11,3],[7,10],[4,12,6],[8,7],[3,7,6],[8,4,3],[2,6,12],[6,4,5],[9,6],[8,9,4],[10,13],[2,2,4,5,5],[2,4,8,8],[4,3,4,5],[4,5,5],[5,3,7,7],[5,2,5,6,4],[7,8],[16,7],[4,6,5],[9,8],[5,9,10],[3,12,5,3],[8,6,7],[10,12],[4,6,6],[4,8,3],[10,10,5],[1,6,8,5],[4,5]]</script>
 </div>
 <section class="wall" id="ideasWall" hidden><div id="hang"></div></section>
 
