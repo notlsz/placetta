@@ -243,6 +243,11 @@ export async function redeemAccessCode(code: string): Promise<{ ok: boolean; rea
     return d?.ok === true ? { ok: true } : { ok: false, reason: d?.reason === "too_many" ? "too_many" : "invalid" };
   } catch { return { ok: false, reason: "invalid" }; }
 }
+/** Early access is on and this person has paid on /start: the checkout they came back with lets them in (store_start_admit). */
+export async function admitPaid(session: string | null): Promise<boolean> {
+  if (!session) return false;
+  try { return (await supabase().rpc("store_start_admit", { p_session: session })).data === true; } catch { return false; }
+}
 /** The waitlist, with an optional line about what they're opening; how many are ahead of them. */
 export async function joinWaitlist(note: string, lang: string): Promise<{ ok: boolean; ahead: number }> {
   try {

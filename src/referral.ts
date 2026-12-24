@@ -74,7 +74,8 @@ export function captureRef(now = Date.now()) {
     if (!ref && !st && !line) return;
     if (ref) { const t = touchesWith(read<unknown>(REF_KEY), ref, now); if (t.length) write(REF_KEY, t); }
     if (st) { const s = statusTouch(read<StatusTouch>(ST_KEY), st, now); if (s) write(ST_KEY, s); }
-    if (line && line.trim()) write(LINE_KEY, { line: line.trim().slice(0, 140), at: now });
+    // the newest words win: a link opened today isn't answered with what the website was told two days ago
+    if (line && line.trim()) { write(LINE_KEY, { line: line.trim().slice(0, 140), at: now }); write("placetta-handoff", null); }
     p.delete("ref"); p.delete("st"); p.delete("line");
     const q = p.toString();
     history.replaceState(history.state, "", location.pathname + (q ? "?" + q : "") + location.hash);

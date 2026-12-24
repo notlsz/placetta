@@ -36,6 +36,9 @@
 .rep-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
 .rep-row.seats { grid-template-columns: minmax(0, .8fr) minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); }
 .rep-row b { font-size: 13.5px; }
+/* a copy's phone and hours, where its forms ask (item 102): their own line under the address, the hours the wider */
+.rep-contact { grid-column: 2 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px; }
+.rep-contact > :only-child { grid-column: 1 / -1; }
 .rep-have { font-size: 13px; color: var(--ink2); overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
@@ -46,7 +49,8 @@
   .rep-tr span { display: flex; justify-content: space-between; gap: 12px; }
   .rep-tr span:not(:first-child)::before { content: attr(data-l); color: var(--ink3); font-weight: 500; }
   .rep-row, .rep-row.seats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .rep-row.seats:not(.none) > :last-child { grid-column: 1 / -1; }
+  .rep-row.seats:not(.none) > .rep-open { grid-column: 1 / -1; }
+  .rep-contact { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); }
   .rep-row.none > .rep-gap { display: none; }
   .rep-row b, .rep-row input:first-of-type, .rep-row .rep-have:first-of-type { grid-column: 1 / -1; }
 }

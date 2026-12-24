@@ -326,7 +326,7 @@ jobs:
         run: |
           PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
-  # A stranger pays for the store plan, from the homepage to an open workspace (scripts/pay-walk.mjs), in 15 situations:
+  # A stranger pays for the store plan, from the homepage to an open workspace (scripts/pay-walk.mjs), in 17 situations:
   # Supabase's own auth server, every migration, the real functions and a Stripe on the runner; no money, no account
   # anywhere. Called by its file, not as "npm run test:pay": a push runs every suite this file names that way
   # (scripts/ci-local.mjs), and this one needs Postgres, Deno and a browser together
@@ -353,6 +353,10 @@ jobs:
             PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           fi
           PG_BIN=$PG_BIN PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/pay-walk.mjs
+      # the home page, a guide, a link with someone's own words and the app opened with nothing, each to that store's plan and
+      # its pay page; and a mistyped address asked about, once, on every form (scripts/buy-walk.mjs)
+      - name: Every way in ends on the visitor's plan and its pay page
+        run: PLAYWRIGHT=$PWD/worker/filer/node_modules/playwright-core/index.mjs node scripts/buy-walk.mjs
   # docs/soc2/policies/secure-development.md and vulnerability-management.md
   security:
     runs-on: ${{ vars.RUNNER || 'ubuntu-24.04' }}

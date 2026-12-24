@@ -3,6 +3,8 @@ import { B, type Bi } from "../model";
 import type { Lang } from "../i18n";
 import * as api from "./api";
 import { GateBot } from "./GateBot";
+import { EmailFix } from "./EmailFix";
+import { fixEmail, okEmail, tidyEmail } from "../emailFix.ts";
 
 /* Someone who signed in by phone has no email on file, and deadlines, renewals and receipts go by email. Asked once,
    right after the first sign-in (src/cloud/Root.tsx); "Not now" is kept on this device. */
@@ -12,9 +14,11 @@ export function AddEmail({ lang, onDone, onSkip }: { lang: Lang; onDone: () => v
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState("");
+  const [asked, setAsked] = useState("");
   const save = async () => {
-    const to = email.trim();
-    if (!/\S+@\S+\.\S+/.test(to)) { setErr(L(B("Enter your email.", "请输入邮箱。"))); return; }
+    const to = tidyEmail(email), fix = fixEmail(to); if (to !== email) setEmail(to);
+    if (fix && (asked !== to || fix.sure)) { setAsked(to); setErr(""); return; }
+    if (!okEmail(to)) { setErr(L(B("Enter your email.", "请输入邮箱。"))); return; }
     setBusy(true); setErr("");
     try { if ((await api.addEmail(to)).sent) { setSent(true); setBusy(false); } else onDone(); }
     catch (e) {
@@ -32,9 +36,10 @@ export function AddEmail({ lang, onDone, onSkip }: { lang: Lang; onDone: () => v
       <p className="gate-sub">{sent ? L(B(`Open the link we sent to ${email.trim()} to confirm it. You can keep going meanwhile.`, `请打开发送至 ${email.trim()} 的链接完成确认。您可以先继续使用。`))
         : L(B("Renewal deadlines and receipts go by email, so none is missed.", "续期提醒和收据会发到邮箱，避免错过。"))}</p>
       {sent ? <button type="button" className="sbtn ink wide" autoFocus onClick={onDone}>{L(B("Continue", "继续"))}</button> : (
-        <form onSubmit={e => { e.preventDefault(); void save(); }}>
+        <form noValidate onSubmit={e => { e.preventDefault(); void save(); }}>
           <label className="sr" htmlFor="gate-add-email">{L(B("Email", "邮箱"))}</label>
           <input id="gate-add-email" type="email" inputMode="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" autoFocus />
+          <EmailFix value={email} lang={lang} now={!!asked && asked === email} onFix={setEmail} onAsked={setAsked} />
           <button type="submit" className="sbtn ink wide" disabled={busy}>{busy ? "…" : L(B("Continue", "继续"))}</button>
           <button type="button" className="sbtn quiet wide" disabled={busy} onClick={onSkip}>{L(B("Not now", "暂不填写"))}</button>
         </form>

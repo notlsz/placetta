@@ -5,7 +5,7 @@
 // asking Stripe, when the traveler arrives first. Either way it's recorded once, and the team and the traveler are told
 // once (visa_order_record says which call made it).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
-import { ensurePaymentMethodsDaily, client } from "../_shared/stripe_catalog.ts";
+import { cardNamed, client, ensurePaymentMethodsDaily, openCheckout } from "../_shared/stripe_catalog.ts";
 import { EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
 import { configStore } from "../_shared/stripe_db.ts";
 import { prepareAndTell, reconcile, sweep, type Deps } from "./sweep.ts";
@@ -90,7 +90,7 @@ Deno.serve(async (req) => {
     if (notReady) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
     try {
       await walletDomains(stripe);
-      const s = await stripe.post("checkout/sessions", visaExpressParams(o, SITE), undefined, EXPRESS_VERSION);
+      const s = await stripe.post("checkout/sessions", cardNamed(visaExpressParams(o, SITE)), undefined, EXPRESS_VERSION);
       return json(200, { ok: true, express: true, pk, client_secret: s.client_secret });
     } catch (e) {
       console.error("visa express:", (e as Error).message.slice(0, 200));
@@ -110,10 +110,8 @@ Deno.serve(async (req) => {
     (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(methods);
     try {
       // WeChat Pay on Stripe's page needs its web client named; if Stripe refuses that (WeChat Pay not on yet), the
-      // checkout goes ahead without it
-      const p = visaCheckoutParams(o, SITE);
-      const s = await stripe.post("checkout/sessions", { ...p, "payment_method_options[wechat_pay][client]": "web" })
-        .catch((e) => /wechat/i.test((e as Error).message) ? stripe.post("checkout/sessions", p) : Promise.reject(e));
+      // checkout goes ahead without it (openCheckout)
+      const s = await openCheckout(stripe, visaCheckoutParams(o, SITE), undefined, { "payment_method_options[wechat_pay][client]": "web" });
       return json(200, { ok: true, url: s.url });
     } catch (e) {
       console.error("visa checkout:", (e as Error).message.slice(0, 200));
