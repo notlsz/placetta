@@ -55,7 +55,7 @@ Two properties were narrowed on December 7. That day 3b9848aa2 made `injected` i
 
 Four more were narrowed on December 9, each to follow a change that day's commits made on purpose. The renewals property leaves out a licence whose renewal sentence the app's own `NEVER_RENEWS` rule reads as never coming back, such as "valid until canceled" (6bc10bbcd). The bar property no longer writes "Craft bar", which is now a crafting studio like a blowout or makeup bar (9e363d4f6). The state property gives Louisiana's "LA" no California ZIP, since "LA" with one is now Los Angeles (e5eca01f5). The kitchenware property no longer writes "Kitchen & Grill" before "store", "shop" or "outlet", since a grill store, shop or outlet now sells grills (0a81c1c4f). All four still fail on the code before their fix, on the same inputs as before.
 
-One was widened on December 10. Since a44184732 every script other than the Latin alphabet is kept off a US form, not only Chinese and Korean, so the fill_fields property expects a line in kana, Cyrillic or any other script to be named too. It still fails on the code before f90d9873e.
+One was widened on December 10. Since a44184732 every script other than the Latin alphabet is kept off a US form, not only Chinese and Korean, so the fill_fields property expects a line in kana, Cyrillic or any other script to be named too. It still fails on the code before f90d9873e. A second was widened on December 24. Since 35697a8de Las Vegas files the Southern Nevada "Mobile vendor health permit", so the food truck property counts a mobile vendor's permit as the vehicle's own, not only one named "mobile food". It still fails on the code before 8ed383469.
 
 ## October 2026 (556 bugs)
 

@@ -363,7 +363,8 @@ await forAll("plan: a food truck or cart gets the vehicle's permit, never a buil
 }), ({ what, where }) => {
   const names = previewPlan(what, where, undefined, T).apps.map(a => a.name.en);
   const fixed = names.filter(n => !/mobile/i.test(n) && /building permit|sign permit|\bsigns?\b.*permit|plan (check|review)|food (facility|establishment|service establishment) permit|health permit|build-?out/i.test(n));
-  return (!fixed.length && names.some(n => /mobile food/i.test(n))) || `${what} in ${where}: ${fixed.join("; ") || "no mobile food permit"}`;
+  // since 2026-12-18 (35697a8de) Las Vegas files the Southern Nevada "Mobile vendor health permit", so a vendor's permit counts too
+  return (!fixed.length && names.some(n => /mobile (?:food|vendor)/i.test(n))) || `${what} in ${where}: ${fixed.join("; ") || "no mobile food permit"}`;
 });
 
 // 2026-10-22 8ed383469: an address that names the county instead of a town ("..., Santa Clara County, CA") lost the county's steps
