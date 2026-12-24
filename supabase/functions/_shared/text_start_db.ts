@@ -32,7 +32,7 @@ export const textStartOn = (env: Env) => (env("ODELIA_TEXT_START") ?? "").trim()
  *  send, if any. The caller sends it back the way it came. */
 export async function startForStranger(admin: SupabaseClient, env: Env, o: { channel: StartChannel; handle: string; text: string; line?: string | null; now?: Date }): Promise<StartOut> {
   // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
-  if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v1.json`, 3000);
+  if (appOrigin(env)) await preloadGazetteer(`${appOrigin(env)}/app/data/places-v2.json`, 3000);
   const now = o.now ?? new Date();
   const out = await textStart({ channel: o.channel, handle: o.handle, text: o.text, now, countries: smsCountries(env), globalPerHour: Number(env("ODELIA_START_PER_HOUR")) || undefined }, {
     // a limit the database can't check counts as reached: nothing is sent on a guess

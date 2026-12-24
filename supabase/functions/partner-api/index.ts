@@ -66,7 +66,7 @@ async function saveOrder(row: Record<string, unknown>, answer: Record<string, un
 Deno.serve(async (req) => {
   try {
     // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
-    await preloadGazetteer(`${origin}/app/data/places-v1.json`, 3000);
+    await preloadGazetteer(`${origin}/app/data/places-v2.json`, 3000);
     return await handle(req, deps);
   } catch (e) {
     console.error("partner-api:", (e as Error).message?.slice(0, 200));

@@ -2,7 +2,7 @@
 // The run lease and the workspace save, against an in-memory table that applies each conditional update atomically,
 // the way Postgres does.
 import { deepStrictEqual as assertEquals, ok as assert, rejects } from "node:assert";
-import { claim, type LeasedRun, type RunsTable, saveOnto, stamp, stampAfter } from "./lease.ts";
+import { claim, landedOrBusy, type LeasedRun, type RunsTable, saveOnto, stamp, stampAfter } from "./lease.ts";
 
 type Row = LeasedRun & { id: string; [k: string]: unknown };
 const STALE = 180_000;
@@ -167,4 +167,59 @@ Deno.test("saving onto a busy workspace: re-applies on a clash, never writes ove
   assertEquals(await saveOnto(once, (w) => ({ n: w.n + 1 })), { n: 9 });
   assertEquals(saved, { n: 9 }, "applied onto the copy someone else saved, not over it");
   await rejects(saveOnto({ read: async () => null, write: async () => true, tries: 3 }, (w) => w), /gone/, "a workspace that's gone fails the save");
+});
+
+Deno.test("an instance about to be stopped passes the run on: the next one takes it, and nothing more comes from this one", async () => {
+  const start = stamp();
+  const { t, db } = table([fresh({ heartbeat_at: start, attempts: 0 })]);
+  const first = (await claim(t, "r1", start, STALE))!;
+  assert(await first.lease.write({ state: { rounds: 2 }, attempts: 0 }), "a round is saved");
+  // the round in the works when the warning comes: its write is on its way, and lands before the ticket is made
+  const late = first.lease.write({ steps: ["found the form"] });
+  const ticket = (await first.lease.pass())!;
+  assert(await late && ticket, "what was on its way is kept");
+  assertEquals([db.get("r1")!.steps, db.get("r1")!.heartbeat_at], [["found the form"], ticket]);
+  assert(first.lease.lost, "this instance is done with it");
+  assertEquals([await first.lease.write({ status: "done", reply: "twice" }, { running: true }), await first.lease.release({}), await first.lease.pass()], [false, null, null], "it can't finish it, hand it over or pass it on again");
+  const second = (await claim(t, "r1", ticket, STALE))!;
+  assertEquals([(second.run as unknown as { state: { rounds: number } }).state.rounds, second.run.attempts], [2, 1], "a fresh instance carries on from the last round, as its first try");
+  assert(await second.lease.write({ status: "done", reply: "once" }, { running: true }));
+  assertEquals(db.get("r1")!.reply, "once");
+});
+
+Deno.test("a run that has ended isn't passed on, so what follows its end still happens here", async () => {
+  const start = stamp();
+  for (const end of [{ status: "done", reply: "here" }, { status: "failed", error: "x" }, { status: "waiting" }]) {
+    const { t, db } = table([fresh({ heartbeat_at: start })]);
+    const { lease } = (await claim(t, "r1", start, STALE))!;
+    const [ended, ticket] = await Promise.all([lease.write(end, { running: true }), lease.pass()]);
+    assertEquals([ended, ticket, lease.lost], [true, null, false], end.status);
+    assert(await lease.write({ steps: [1] }), "and its own last writes still land");
+    assertEquals(db.get("r1")!.status, end.status);
+  }
+});
+
+Deno.test("a database that doesn't answer during the warning leaves the run with this instance", async () => {
+  const start = stamp();
+  const { t, db } = table([fresh({ heartbeat_at: start })]);
+  const { lease } = (await claim(t, "r1", start, STALE))!;
+  const update = t.update; t.update = () => Promise.resolve(null);
+  assertEquals([await lease.pass(), lease.lost], [null, false]);
+  t.update = update;
+  assert(await lease.write({ status: "done", reply: "still ours" }, { running: true }));
+  assertEquals(db.get("r1")!.reply, "still ours");
+});
+
+Deno.test("a warned instance waits for a round that waits on others, and not for one that eats the time it has left", async () => {
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)), took = async (p: Promise<void>) => { const t = performance.now(); await p; return performance.now() - t; };
+  assert(await took(landedOrBusy(wait(120), { most: 700, busy: 50 })) > 110, "an agency's page on its way: the round lands");
+  const idle = await took(landedOrBusy(new Promise(() => undefined), { most: 150, busy: 50 }));
+  assert(idle > 140 && idle < 260, `never longer than the most (${Math.round(idle)} ms)`);
+  // work in one piece, and work in small pieces between turns of the loop (as the PDF reader does it)
+  const spin = (ms: number) => { const t = performance.now(); while (performance.now() - t < ms); };
+  for (const piece of [40, 5]) {
+    let stop = false; const work = (async () => { while (!stop) { spin(piece); await wait(0); } })();
+    const t = await took(landedOrBusy(work, { most: 700, busy: 50 })); stop = true; await work;
+    assert(t < 260, `busy in pieces of ${piece} ms: left after ${Math.round(t)} ms`);
+  }
 });

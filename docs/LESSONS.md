@@ -15124,3 +15124,51 @@ Why: near, recent and free could add up to more than "it says it is this street"
 hadn't been looked at.
 Rule: what a ranking puts first is looked at, on ten real places, before anyone is shown it. What must be true is a
 condition, never a number that others can outweigh. A service that says "ask again in a second" is asked again.
+## 2026-12-24: a new customer's first request could never end in Houston or Seattle (caught before a customer met it)
+What was wrong: "We're opening a milk tea shop at ..., prepare every permit" fills all the shop's forms at the end of one
+run. Supabase stops an instance of a function at 2 seconds of processor time, and Houston's four forms take more. The next
+instance began again at the first form, and the next, until the person read "The agent stopped responding". Washington's,
+Las Vegas's and Texas's applications had died the same way in production on December 14, 16 and 23, one form at a time.
+Why: a run was saved between rounds and nowhere else, so whatever took longer than an instance could only start over. The
+runtime warns an instance shortly before it stops it, and nobody listened. And since December 16 the notes said that
+nothing here could measure processor time the way Supabase does. It can: its runtime is public, and answers the same.
+Rule: work that can be cut off is saved between its steps, and what carries it on does only the rest: a round between two
+tools, an ending between two forms (`half`, src/serverRun.ts). An instance that is warned, or has no room for the next
+form, hands its run on at once (agent-run, `leave`; src/breath.ts). Heavy steps let the event loop turn between them, or
+the warning can't be heard. Before a limit is called unmeasurable, look for the real thing that enforces it.
+
+## 2026-12-24: every start paid for tables, patterns and places that nobody looked at
+What was wrong: loading Odelia's server copy used 0.4 of an instance's 2 seconds, and reading one address 0.25 more, before
+a word was read. Every table was unpacked and parsed, every word list compiled and 38,000 places filed by name, on every
+start, for the two or three each run looks up.
+Why: each was written as a constant at the top of its module, which costs nothing in a browser that loads it once a day
+and everything in a function that starts for each request. What a module does as it loads shows up in no test.
+Rule: at the top of a module that a function loads, nothing is worked out. Big tables open at their first use
+(scripts/build-agent.mjs, `lazy`), a list of words compiles only the ones the text holds (`late`, src/lateWords.ts), a
+data file comes filed the way it is read (places-v2.json), and what never changes is worked out in the build.
+
+## 2026-12-24: a measurement that left out the thing it was for (caught before it was believed)
+What was wrong: the first processor-time test said an address cost nothing. Its stand-in for the site had no places file,
+so the function got a 404 and went on without it, and 140 ms an instance went uncounted. Hours later the old code looked
+faster than the new: its copy had no agency PDFs, so it had filled no forms.
+Why: what is missing makes a run faster, and the function is built to carry on without either file, quietly.
+Rule: a stand-in that is asked for a file it doesn't have fails the test that asked, and a number is believed only beside
+what was done for it: how many forms were filled, how many tools ran.
+
+## 2026-12-24: every run waited on a second function to hear that nothing was connected
+What was wrong: before her first model call, each run asked the integrations function for the tools of the business's
+connected apps, 0.6 seconds at the median. Most businesses have connected none.
+Why: the list was asked for where it is used, by a call that looked like reading a variable.
+Rule: a run's first reads say what there is, and another function is asked only for something that is there. What stands
+between a request and the first model call is counted (`npm run test:cpu` prints it, and fails on a call to integrations).
+
+## 2026-12-24: a check that added what nobody asked for
+What was wrong: asked to check the stores "and tell me only what needs me", Odelia started a renewal one night in four.
+Why: whether to add anything was a switch the model set, with "only when asked" in its description.
+Rule: what a tool changes only when the person asked is held by their words, in code (`asksForFixes`,
+src/storeAgent.ts), not by the model's reading of a description.
+
+## 2026-12-24: a greeting for people called Mei
+What was wrong: "Good afternoon, Christopher." ran off both sides of a phone, with half of Odelia's face.
+Why: the line was told not to shrink, and the sample's owner has a three-letter name.
+Rule: whatever holds a person's name is looked at with a long one.

@@ -675,7 +675,7 @@ function statusIO(start: (ws: string, prompt: string, title: Bi) => Promise<stri
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json(405, { error: "Use POST." });
   // the open places database, from the site, once per isolate (src/geo/gazetteer.ts)
-  if (APP) await preloadGazetteer(`${APP}/app/data/places-v1.json`, 3000);
+  if (APP) await preloadGazetteer(`${APP}/app/data/places-v2.json`, 3000);
   const { data: okKey } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (okKey !== true) return json(401, { error: "unauthorized" });
 

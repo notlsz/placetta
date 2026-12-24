@@ -58,37 +58,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Open work the walk shows (2026-12-03)
 
-- The production probe of 2026-12-14 (02:10 UTC, 2 of 4, issue #263), not fixed yet. One: "store-tools", asked "Check
-  every store we run against what its city requires, and tell me only what needs me.", came back with a renewal
-  application nobody asked for (`rn-st-fl-nyc-fse`). Only `planFixes` makes that id, and in a live run only when
-  the model sends `plan: true` to check_stores (src/live.ts); the prompt and the tool's description both say "only
-  when asked", so the rule is held by the model's reading alone and it slipped once (the check passed on December
-  11, 12 and 13). To do: hold it in code, the way `add` on plan_stores should be held too: `plan` counts only when
-  the person's own message asks to fix, renew or add (in every language the app speaks), and otherwise the tool
-  reads and says the fix is theirs to ask for; with a property in `npm run test:lessons`. Two, the cause found on
-  2026-12-16 (docs/LESSONS.md, "killed for CPU"): the follow-up run after the customer's answers "still going after
-  9 minutes" ("wa-bls" on December 14, "lv-food" at 04:51 and 20:01 UTC on December 16). The function's log for the
-  last one: its instance was shut down with "CPU Time exceeded" at 2,014 ms of CPU, 64 seconds in; the watchdog took
-  the run up 7 minutes later and that instance was shut down the same way in 10 seconds (2,063 ms). Supabase gives
-  an instance 2 seconds of CPU. Measured that day: instances of agent-run that ended normally had used 800 to 1,600
-  ms; loading agent.js (3.9 MB) costs 340 to 650 ms of CPU under deno on this task's machine; filling and reading
-  back one form costs 260 to 860 ms there for the largest PDFs (Las Vegas's packet 1.4 MB, Washington's 1.1 MB,
-  Nevada's two at 4.3 MB), before a single answer is written. So a run that fills a large form has no room, and a
-  customer's would stop the same way: about 25 minutes of "working" (8 tries, 3 minutes apart), then "The agent
-  stopped responding." To do, in this order, each measured on the function's own runtime before the next: (a) fill
-  and read back in a function of their own, called by agent-run, so the PDF's cost has its own 2 seconds and the
-  small bundle that does it loads in little (fill.ts, readback.ts, the maps; not agent.js); (b) a run whose instance
-  ended twice without a heartbeat at the same step stops there and says so, instead of six more tries; (c) a budget
-  in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
-  the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
-  nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
-  Again on 2026-12-23 (17:32 UTC probe, 3 of 4, issue #288): "tx-foreign-llc" (Texas Form 304, a 0.7 MB PDF, not
-  one of the large ones) "still going after 9 minutes". The function's log for 17:33 to 17:43 UTC: two instances of
-  agent-run shut down with "CPU Time exceeded", the second 27 seconds after it started and 19 seconds after it took
-  the run up. So the room is short on an ordinary form too. The decision is under "Waiting on the founder".
-- Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
-  runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
-  preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
 - The header's size (2026-12-10): it is 27,000 bytes on every page (both wordmarks' paths written out), so it arrives across
   the browser's first two reads. What that moved is fixed: the corner is drawn once its last button is in (`site/nav.css`,
   docs/LESSONS.md "half a header"), so the check can't fail on it. Still worth doing for the first paint: keep each
@@ -375,12 +344,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
   variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
   then the worker runs whatever commit Render last built.
-- A run killed for CPU, on production (Open work, first item, part two; issues #263 and #288): the probe's follow-up
-  run has stopped this way on Washington's, Las Vegas's and now Texas's form (December 14, 16 and 23), and a
-  customer's would too: about 25 minutes of "working", then "The agent stopped responding." The fix moves where
-  the server fills a form, and only production's own runtime can measure it, so the fixing task has held it back
-  since December 16 instead of shipping it unmeasured. Say "ship the fill split" (here or in the task's prompt) and
-  the next run builds it, pushes it when every suite passes, and reads the function's log on the probe after.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -432,6 +395,19 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   FAQ answers 404: the department took its site and tax services offline after a cyberattack (Open work, moved
   pages). Seven pages newly refused the reader (Berlin 2, Vienna, Brunei, Senegal, Uzbekistan 2): last-seen days
   kept. Not widened: today's widening was done at 00:48.
+- 2026-12-24, a customer's job ends however long it is (the founder: "make placetta and odelia 100,000x better", read as:
+  find what most stops a paying customer from getting a license through Odelia, and fix that first). It was the server:
+  Supabase stops an instance at 2 seconds of processor time, and a job that needs more never ended, because every fresh
+  instance began again from the start. That is what "Production probe failing" (#263, #288) had been saying since
+  December 14, and what an opening in Houston or Seattle, all its forms in one run, met every time on Supabase's own
+  runtime at production's limits. Now a run is saved between two tools and between two forms, an instance that is warned
+  hands it on, and the next does only the rest (docs/LESSONS.md, six entries of this date). The same job costs about a
+  third less, a dead one is taken up within a few minutes instead of nine, and nothing waits on the integrations function
+  when nothing is connected. `npm run test:cpu` runs nine jobs on that runtime at those limits, in CI now;
+  `npm run test:handover` cuts a run at every point and asks for the same end. Also fixed: checking the stores added
+  renewals nobody asked for, and Home's greeting ran off a phone for a long first name. The two probe issues close
+  themselves at the first whole probe after the deploy: if one is still open two days later, read the function's shutdown
+  lines for "CPUTime" before anything else. Not measured yet: production's own processor time after the change.
 - 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
   renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
   11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the

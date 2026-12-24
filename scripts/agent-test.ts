@@ -1305,7 +1305,12 @@ async function storeTools() {
     apps: [app("ein", "approved", { official: "irs-ss4" }), app("fse", "approved", { official: "nyc-fse" }), app("dtf", "review", { official: "ny-dtf-17" }), app("dba", "approved", { official: "tx-503" })],
     deadlines: [{ id: "dl-fse", date: day(-10), kind: "renewal", app: "fse", title: same("Renew the Food Service Establishment Permit") }],
   });
-  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and tell me only what needs me.", script: [
+  // the probe's own words, and a model that plans the fixes all the same (issue #263, 2026-12-14): nothing is added
+  for (const [prompt, want] of [["Check every store we run against what its city requires, and tell me only what needs me.", 0], ["按各城市的要求检查我们的每家门店，只告诉我需要我处理的。", 0], ["Which permits renew this quarter?", 0], ["Check our stores and start the renewals.", 2], ["Yes, please", 2], ["检查门店并安排续期", 2], ["Revisa las tiendas y renueva lo vencido", 2]] as [string, number][]) {
+    const q = await agent({ ws: base, svc, prompt, script: [() => ask(["check_stores", { plan: true }]), () => say("Checked.")] }), got = callNamed(q, "check_stores")[0].parsed!;
+    ok(got.added_to_plan === want && q.w.apps.length + q.w.deadlines.length === base.apps.length + base.deadlines.length + want && (want > 0) !== !!got.not_added, `"${prompt.slice(0, 48)}": ${want ? "what the check found is planned" : "a check adds nothing, whatever the model asks for"}`, { got: got.added_to_plan, not_added: got.not_added });
+  }
+  const r = await agent({ ws: base, svc, prompt: "Check every store we run against what its city requires, and add the renewals.", script: [
     () => ask(["check_stores", {}], ["store_checks", { only_problems: true }], ["where_we_stand", {}], ["where_we_stand", { place: "Texas" }], ["where_we_stand", { place: "Atlantis" }], ["check_stores", { store_id: "ghost" }]),
     () => ask(["check_stores", { plan: true }]),
     () => ask(["check_stores", { plan: true }]),

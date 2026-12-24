@@ -142,7 +142,7 @@ import { agencyKey, lessonUsable, placeKey, type Lesson } from "./learning";
 import { activeSkills, learnForm, prefill, putSkill, rulesBrief, savedLicenses, skillIndex } from "./skills";
 import { checkLead, goneQuiet, httpsUrl, lawfulNote, leadsDue, leadStats, MAX_UNANSWERED, moveLead, planFor, saveLeads, sentCount, stageOf as leadStageOf, STAGES, type LeadStage } from "./leadgen/leads";
 import { docx } from "./files";
-import { HELD_WORDS, checkWorkspace, cityOf, placeNames, planFixes, standingReport, whatOf, type HeldKind } from "./storeAgent";
+import { HELD_WORDS, asksForFixes, checkWorkspace, cityOf, placeNames, planFixes, standingReport, whatOf, type HeldKind } from "./storeAgent";
 import { locate } from "./geo/places";
 import { parseStoreList, planStores, toWorkspace } from "./plan";
 import { AREA_WORDS, checksFor, tally } from "./controls";
@@ -1027,7 +1027,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         S("searching", L("Checking every store against what its city requires", "按各城市要求检查每家门店"));
         const results = checkWorkspace(w, today, sid || undefined);
         let added = 0;
-        if (i.plan === true) {
+        // planned only when the person asked for that, whatever the model makes of it (src/storeAgent.ts asksForFixes)
+        const plan = i.plan === true && (x.request === undefined || asksForFixes(x.request));
+        if (plan) {
           added = planFixes(w, results).added;
           if (added) apply(w0 => audit("agent", L("Planned what the store check found", "按门店检查结果安排事项"), same(`${added} item${added === 1 ? "" : "s"}`))(planFixes(w0, results).ws));
         }
@@ -1044,7 +1046,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
               what: h.name.en, agency: h.agency.en, state: HELD_WORDS[h.kind].en, ...(h.date ? { date: h.date } : {}), ...(h.days !== undefined ? { days: h.days } : {}), ...(h.status ? { filing_status: h.status } : {}), source: h.source.url })),
           })),
           ...(expired.length ? { expired, say_first: "Your reply names each of these and says it expired, with its day, before anything else, and also when you ask questions with ask_owner: the reply is only what you write after your last tool call." } : {}),
-          ...(i.plan === true ? { added_to_plan: added } : {}),
+          ...(plan ? { added_to_plan: added } : i.plan === true ? { added_to_plan: 0, not_added: "They asked for the check, not for the renewals, so nothing was added. Say what it found; starting the renewals is theirs to ask for, in one line." } : {}),
           note: "Lead with what expired and what renews soonest. For anything not on file, ask the person in one message whether they hold it (with its agency), or read the city's records with city_records where it covers the city; never call it missing or held without a record.",
         };
       },

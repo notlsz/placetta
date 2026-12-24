@@ -6,7 +6,11 @@ again."
 
 ## What it is
 
-`public/data/places-v1.json` (763 KB, about 356 KB gzipped), served at `/app/data/places-v1.json`:
+`public/data/places-v2.json` (934 KB, about 410 KB gzipped), served at `/app/data/places-v2.json`. It is
+`places-v1.json`, the names as printed, put on shelves by the first letters of each name as compared: whoever loaded v1
+filed all 38,000 names before it could find one, 140 ms of the 2 seconds of processor time a server instance has, to look
+up two or three (2026-12-24). A shelf is opened when a name on it is asked for. v1 is kept as the source and for code
+deployed before; `npm run test:places` proves v2 finds what v1 does for every name. It holds:
 
 - 38,316 places: every US place of 1,000 people or more, and every place abroad of 15,000 or more, plus every capital
   and province seat. Each has its country, its first-level division and its population in thousands.
@@ -102,8 +106,11 @@ with a 3-second limit. Until it arrives, places are read by the lists alone, as 
     for f in *.tgz; do d=${f%-*}; mkdir -p $d; tar -xzf $f -C $d; done
     cd - && node scripts/places/build-gazetteer.mjs /tmp/places-src
 
-The script writes `public/data/places-v1.json` and `src/geo/subdivisionCodes.ts`. Bump the `v1` in the name, and the
-paths in `src/geo/gazetteer.ts`, when the shape changes.
+    node scripts/places/index-gazetteer.mjs
+
+The first script writes `public/data/places-v1.json` and `src/geo/subdivisionCodes.ts`, the second makes
+`places-v2.json` of it (the same bytes for the same v1; `npm run test:places` fails when they disagree). Bump the `v2` in
+the name, and the paths that read it, when the shape changes: functions deploy 50 minutes after the site.
 
 ## Tests
 
