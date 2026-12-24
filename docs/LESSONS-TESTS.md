@@ -849,3 +849,4 @@ Rules the code leaned on with no test. Each is now in `test:lessons`, proved on 
 | 2026-12-24: "with a US passport" was read as going to the US | Suite | `npm run test:visa-e2e`, "asked plainly": 14 questions in people's own order, case and language |
 | 2026-12-24: the opening plan was over in one flick | Browser | `npm run test:tea`: held still on a phone, a tablet and two laptops, at least 80px a permit, and thrown past in one go every permit is still seen for a quarter of a second or more |
 | 2026-12-24: the first picture was a mirror image, and the headline left one word behind | Browser | `npm run test:orphans`: every large line of text on six pages at eleven widths. The film has no test: scripts/art/street/README.md says what to look at |
+| 2026-12-24: main went red and nothing was slower | Suite | `npm run test:cpu` (CI, tenancy job): takes a yardstick on the runtime before each job, prints what it took, and sets the limit by it |

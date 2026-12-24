@@ -15253,3 +15253,14 @@ which Chinese type never is.
 Why: each was right at the one width, or the one moment, it was looked at.
 Rule: a film is looked at frame by frame at its start, its end and where it comes round, and read like a page. A large line
 of text is read at every width (npm run test:orphans).
+
+## 2026-12-24: main went red and nothing was slower
+What was wrong: the new check on a job's processor time (npm run test:cpu) failed seven of its eight jobs on CI's machine an
+hour after it passed where it was written, on a product that was faster than the day before. Nothing deployed until it was
+put right.
+Why: it brought production's limit to the machine's speed by timing a small mix of work by the clock on the wall, and the
+number that was compared with had been taken on a busy machine, where waiting counts as work. CI's machine came out 2.3
+times as fast as it is, and an instance on it got 456 ms instead of 880.
+Rule: a speed is taken with the same clock, in the same place and on the same kind of work as what it judges. The yardstick
+(scripts/e2e/yardstick.ts) is a function that never changes, run on Supabase's own runtime and read by the runtime's own
+count, before every job. A limit that only passed on the machine it was set on isn't set yet: it was tried on six of CI's.

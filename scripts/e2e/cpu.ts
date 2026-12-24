@@ -11,6 +11,7 @@
 //   --pace    the model writes at Claude's speed instead of at once
 //   --profile V8's profile of every instance, into dir; --agent: another build of agent.js (one with its names left in)
 import { ROOT, signJwt, startStack, userJwt } from "./infra.ts";
+import { writeYardstick } from "./yardstick.ts";
 const arg = (k: string) => { const i = Deno.args.indexOf("--" + k); return i < 0 ? "" : Deno.args[i + 1]; };
 const SERVICE_KEY = await signJwt({ role: "service_role" }), ANON_KEY = await signJwt({ role: "anon" }), APP = "https://app.placetta.test", PROXY = "http://127.0.0.1:24395/";
 const ENV: Record<string, string> = { SUPABASE_URL: "http://127.0.0.1:24321", SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: ANON_KEY, ANTHROPIC_API_KEY: "sk-ant-e2e", APP_ORIGINS: APP, OAUTH_STATE_SECRET: "e2e-oauth-state-secret-0123456789abcdef", SEND_HOLD_MINUTES: "0" };
@@ -42,25 +43,15 @@ async function runtimeBin(): Promise<string> {
 }
 type Inst = { used: number; reason: string; ms: number };
 const instances: Inst[] = [], born = new Map<string, number>();
-/** How long this machine takes over a small mix of a job's kind of work (data read, patterns and code met for the first
- *  time), in milliseconds: the limits below are production's, brought to this machine's speed. */
-function pace() {
-  const words = Array.from({ length: 600 }, (_, i) => `w${(i * 7919).toString(36)}`), text = words.join(" ").repeat(4), data = JSON.stringify(words.map((w, i) => ({ w, i, t: [w, w + i] })));
-  let best = Infinity;
-  for (let k = 0; k < 9; k++) {
-    const t = performance.now();
-    for (let i = 0; i < 40; i++) JSON.parse(data);
-    // never the same pattern or function twice: the engine keeps what it has compiled
-    for (let i = 0; i < 60; i++) new RegExp(`\\b(?:${words.slice(i, i + 200).join("|")}|k${k}x${i})\\b`, "gi").exec(text);
-    for (let i = 0; i < 60; i++) new Function("a", `let s = 0; ${words.slice(0, 40).map((w, j) => `if (a === "${w}${k}${i}") s += ${j};`).join(" ")} return s;`)("x");
-    best = Math.min(best, performance.now() - t);
-  }
-  return best;
-}
-/** This mix on the machine the numbers were set on, and what production's 2,000 ms are there: the same jobs took 1.9 times
- *  as long in production (its function logs, 2026-12-23) as on it. */
-const PACE = 50, FULL = 2000 / 1.9;
-const HERE = pace(), HARD = Number(arg("hard") || Math.round(FULL * HERE / PACE)), work = await Deno.makeTempDir({ dir: await Deno.stat("/dev/shm").then(() => "/dev/shm", () => undefined), prefix: "cpu-" });
+/** Production's 2,000 ms, in yardsticks (yardstick.ts): the limits below are production's, brought to this machine's speed
+ *  by what a yardstick costs on it. The jobs took 1.9 times as long in production (its function logs, 2026-12-23) as on the
+ *  machine the numbers were set on, where the function starts in 200 ms and a yardstick takes 435. A job costs the same
+ *  number of yardsticks wherever it runs: Las Vegas's answers 1.9 to 2.1 on six of CI's machines, of three kinds, the
+ *  fastest 1.6 times the slowest. (A mix timed by the clock on the wall gave the limit until 2026-12-24: 456 ms on a
+ *  machine whose share is 880, and main went red with nothing slower.) */
+const YARDS = 2000 / 1.9 / 435;
+let HARD = Number(arg("hard") || 0);
+const work = await Deno.makeTempDir({ dir: await Deno.stat("/dev/shm").then(() => "/dev/shm", () => undefined), prefix: "cpu-" });
 const bin = await runtimeBin().catch((e) => { console.log(`::warning::Nothing was measured: Supabase's runtime couldn't be fetched (${String((e as Error)?.message ?? e).slice(0, 200)}). A job's processor time is checked by nothing else (scripts/e2e/cpu.ts).`); Deno.exit(0); });
 /** The function packaged as the deploy packages it: its own files and what they import, with no node_modules beside them.
  *  Its calls to other companies go to the stand-ins here; everything else is the function as it is. */
@@ -80,11 +71,16 @@ await Deno.writeTextFile(`${work}/repo/supabase/functions/agent-run/metered.ts`,
 {
   const r = await new Deno.Command(bin, { cwd: `${work}/repo`, args: ["bundle", "--entrypoint", "supabase/functions/agent-run/metered.ts", "--output", `${work}/agent-run.eszip`], env: { DENO_DIR: `${work}/deno`, DENO_TLS_CA_STORE: "system" }, stdout: "piped", stderr: "piped" }).output();
   if (!r.success) throw new Error("packaging failed: " + new TextDecoder().decode(r.stderr).slice(-800));
+  await writeYardstick(ROOT, `${work}/yard`);
+  const y = await new Deno.Command(bin, { cwd: `${work}/yard`, args: ["bundle", "--entrypoint", "index.js", "--output", `${work}/yard.eszip`], env: { DENO_DIR: `${work}/deno`, DENO_TLS_CA_STORE: "system" }, stdout: "piped", stderr: "piped" }).output();
+  if (!y.success) throw new Error("packaging the yardstick failed: " + new TextDecoder().decode(y.stderr).slice(-800));
 }
 await Deno.mkdir(`${work}/main`); await Deno.mkdir(`${work}/events`);
 // the platform's part: an instance per request (as a cold one is), with the limits Supabase documents
-await Deno.writeTextFile(`${work}/main/index.ts`, `const z = await Deno.readFile("${work}/agent-run.eszip"), envVars = Object.entries(Deno.env.toObject());
-Deno.serve(async (req) => { const w = await (globalThis as any).EdgeRuntime.userWorkers.create({ servicePath: "agent-run", memoryLimitMb: 256, workerTimeoutMs: ${Number(arg("clock") || (on("pace") ? 60_000 : 9_000))}, noModuleCache: false, envVars: [...envVars, ["ODELIA_HEAVY_MS", req.headers.get("x-room")]], forceCreate: true, cpuTimeSoftLimitMs: Number(req.headers.get("x-limit")) / 2, cpuTimeHardLimitMs: Number(req.headers.get("x-limit")), maybeEszip: z, maybeEntrypoint: "file:///src/supabase/functions/agent-run/metered.ts" }); return await w.fetch(req); });`);
+await Deno.writeTextFile(`${work}/main/index.ts`, `const z = await Deno.readFile("${work}/agent-run.eszip"), yard = await Deno.readFile("${work}/yard.eszip"), envVars = Object.entries(Deno.env.toObject());
+Deno.serve(async (req) => {
+  if (new URL(req.url).pathname === "/yardstick") return await (await (globalThis as any).EdgeRuntime.userWorkers.create({ servicePath: "yardstick", memoryLimitMb: 256, workerTimeoutMs: 5000, noModuleCache: false, envVars: [], forceCreate: true, cpuTimeSoftLimitMs: 9000, cpuTimeHardLimitMs: 10000, maybeEszip: yard, maybeEntrypoint: "file:///src/index.js" })).fetch(req);
+  const w = await (globalThis as any).EdgeRuntime.userWorkers.create({ servicePath: "agent-run", memoryLimitMb: 256, workerTimeoutMs: ${Number(arg("clock") || (on("pace") ? 60_000 : 9_000))}, noModuleCache: false, envVars: [...envVars, ["ODELIA_HEAVY_MS", req.headers.get("x-room")]], forceCreate: true, cpuTimeSoftLimitMs: Number(req.headers.get("x-limit")) / 2, cpuTimeHardLimitMs: Number(req.headers.get("x-limit")), maybeEszip: z, maybeEntrypoint: "file:///src/supabase/functions/agent-run/metered.ts" }); return await w.fetch(req); });`);
 await Deno.writeTextFile(`${work}/events/index.ts`, `const m = new (globalThis as any).EventManager();
 for await (const d of m) if (d) { const k = d.event_type ?? Object.keys(d.event ?? {})[0], e = d.event?.[k] ?? d.event; console.log("@@" + JSON.stringify({ k, id: d.metadata?.execution_id, cpu: e?.cpu_time_used, reason: e?.reason, boot: e?.boot_time, msg: e?.msg ?? e?.exception })); }`);
 const er = new Deno.Command(bin, { args: ["start", "--ip", "127.0.0.1", "-p", "24601", "--main-service", `${work}/main`, "--event-worker", `${work}/events`, "--policy", "per_worker", ...(arg("profile") ? ["--inspect-wait=127.0.0.1:9400"] : [])], env: { ...ENV, DENO_DIR: `${work}/deno`, DENO_TLS_CA_STORE: "system" }, stdout: "piped", stderr: "piped" }).spawn();
@@ -116,7 +112,7 @@ async function profileNext(name: string) {
   await send("Profiler.enable"); await send("Profiler.setSamplingInterval", { interval: 250 }); await send("Profiler.start"); await send("Runtime.runIfWaitingForDebugger");
   profiling = async () => { profiling = null; const r = await send("Profiler.stop") as { profile: unknown }; await Deno.mkdir(arg("profile"), { recursive: true }); await Deno.writeTextFile(`${arg("profile")}/${name}.cpuprofile`, JSON.stringify(r.profile)); ws.close(); };
 }
-let label = "", limit = HARD, room = 0.45;
+let label = "", limit = 2000, room = 0.45;
 /** The gateway's requests to agent-run go to the runtime. */
 async function instance(req: Request): Promise<Response> {
   if (arg("profile")) profileNext(label || "run").catch((e) => console.error("profile", String(e)));
@@ -170,9 +166,21 @@ const heard = () => { first ||= performance.now() - asked; return true; };
   for (let i = 0; i < 300 && (alive > 0 || !instances.length); i++) await new Promise((x) => setTimeout(x, 200));
   console.log(`${"starting".padEnd(16)} ${"".padEnd(8)} ${instances.map((x) => x.used + " ms of CPU").join(" | ")}`);
 }
+/** What an instance gets here: production's limit at this machine's speed, by the middle one of the last three yardsticks,
+ *  one of them taken now (a shared machine is not as fast from one minute to the next). */
+const yards: number[] = [];
+async function paced(): Promise<number> {
+  if (arg("hard")) return HARD;
+  do {
+    const n = instances.length; await real("http://127.0.0.1:24601/yardstick", { method: "POST", body: "{}" }).then((r) => r.text());
+    for (let i = 0; i < 400 && (alive > 0 || instances.length === n); i++) await new Promise((x) => setTimeout(x, 50));
+    const [x] = instances.splice(n); if (!x?.used) throw new Error("the yardstick wasn't measured"); yards.push(x.used);
+  } while (yards.length < 3);
+  return Math.round(YARDS * yards.slice(-3).sort((a, b) => a - b)[1]);
+}
 /** One job in a business of its own: what the owner asks, then their answers. */
 async function job(c: (typeof CASES)[number], how: Run, tries = 1): Promise<void> {
-  limit = Math.round(HARD * (how.share ?? 1)); room = how.room ?? 0.45;
+  HARD = await paced(); limit = Math.round(HARD * (how.share ?? 1)); room = how.room ?? 0.45;
   const id = crypto.randomUUID(), email = `${c.id}.${id.slice(0, 8)}@probe.example`, jwt = await userJwt({ id, email }), ws = crypto.randomUUID();
   await sql`insert into auth.users (id, aud, role, email, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values (${id}, 'authenticated', 'authenticated', ${email}, now(), now(), now(), ${sql.json({ provider: "email", providers: ["email"] })}, '{}')`;
   await sql`insert into auth.identities (user_id, provider) values (${id}, 'email')`.catch(() => undefined);
@@ -246,7 +254,8 @@ async function job(c: (typeof CASES)[number], how: Run, tries = 1): Promise<void
   if (tries < 3) { console.log(`     again (${tries} of 3)`); return await job(c, how, tries + 1); }
   failed++;
 }
-console.log(`an instance here gets ${HARD} ms${arg("hard") ? "" : ", production's 2,000 at this machine's speed"}, and is warned at nine tenths of it`);
+HARD = await paced();
+console.log(`an instance here gets ${HARD} ms${arg("hard") ? "" : `, production's 2,000 at this machine's speed (a yardstick takes ${yards.join(", ")})`}, and is warned at nine tenths of it`);
 for (const r of RUNS) { const c = OPENING[r.id] || TOGETHER[r.id] ? CASES[0] : CASES.find((x) => x.id === r.id); if (!c) throw new Error(`no job called ${r.id}: scripts/probe/cases.ts has ${CASES.map((x) => x.id).join(", ")}`); await job(c, r); }
 // a stand-in asked for something it doesn't have: what was measured isn't what production does
 const missing = [...new Set([...stubs.stubErrors, ...gw.fnErrors])];
