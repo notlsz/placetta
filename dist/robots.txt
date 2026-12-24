@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://bothmothers.placetta.pages.dev/sitemap.xml

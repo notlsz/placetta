@@ -1,0 +1,55 @@
+# Both Mothers
+
+> Finds the wedding dates two families' calendars both call good in 2027 and 2028, and writes a letter to each mother in her own language. The dates are free. Both letters cost $29 once.
+
+Calendars: Chinese almanac, Hindu panchang, Vietnamese almanac, Korean 손 없는 날, Japanese rokuyo, Jewish, Greek Orthodox, Catholic, Muslim.
+
+All nine agree on one day in the two years: Tuesday, May 25, 2027.
+
+## Weekend days good for both, 2027 and 2028 (New York)
+
+- [Chinese and Hindu](https://bothmothers.placetta.pages.dev/chinese-hindu-wedding-dates): 8 in 2027, 5 in 2028
+- [Chinese and Vietnamese](https://bothmothers.placetta.pages.dev/chinese-vietnamese-wedding-dates): 20 in 2027, 10 in 2028
+- [Chinese and Korean](https://bothmothers.placetta.pages.dev/chinese-korean-wedding-dates): 6 in 2027, 7 in 2028
+- [Chinese and Japanese](https://bothmothers.placetta.pages.dev/chinese-japanese-wedding-dates): 12 in 2027, 5 in 2028
+- [Chinese and Jewish](https://bothmothers.placetta.pages.dev/chinese-jewish-wedding-dates): 16 in 2027, 8 in 2028
+- [Chinese and Greek Orthodox](https://bothmothers.placetta.pages.dev/chinese-greek-orthodox-wedding-dates): 32 in 2027, 15 in 2028
+- [Chinese and Catholic](https://bothmothers.placetta.pages.dev/chinese-catholic-wedding-dates): 29 in 2027, 18 in 2028
+- [Chinese and Muslim](https://bothmothers.placetta.pages.dev/chinese-muslim-wedding-dates): 29 in 2027, 24 in 2028
+- [Hindu and Vietnamese](https://bothmothers.placetta.pages.dev/hindu-vietnamese-wedding-dates): 5 in 2027, 2 in 2028
+- [Hindu and Korean](https://bothmothers.placetta.pages.dev/hindu-korean-wedding-dates): 2 in 2027, 5 in 2028
+- [Hindu and Japanese](https://bothmothers.placetta.pages.dev/hindu-japanese-wedding-dates): 8 in 2027, 4 in 2028
+- [Hindu and Jewish](https://bothmothers.placetta.pages.dev/hindu-jewish-wedding-dates): 8 in 2027, 6 in 2028
+- [Hindu and Greek Orthodox](https://bothmothers.placetta.pages.dev/hindu-greek-orthodox-wedding-dates): 15 in 2027, 16 in 2028
+- [Hindu and Catholic](https://bothmothers.placetta.pages.dev/hindu-catholic-wedding-dates): 16 in 2027, 16 in 2028
+- [Hindu and Muslim](https://bothmothers.placetta.pages.dev/hindu-muslim-wedding-dates): 15 in 2027, 14 in 2028
+- [Vietnamese and Korean](https://bothmothers.placetta.pages.dev/vietnamese-korean-wedding-dates): 4 in 2027, 4 in 2028
+- [Vietnamese and Japanese](https://bothmothers.placetta.pages.dev/vietnamese-japanese-wedding-dates): 5 in 2027, 2 in 2028
+- [Vietnamese and Jewish](https://bothmothers.placetta.pages.dev/vietnamese-jewish-wedding-dates): 13 in 2027, 0 in 2028
+- [Vietnamese and Greek Orthodox](https://bothmothers.placetta.pages.dev/vietnamese-greek-orthodox-wedding-dates): 18 in 2027, 7 in 2028
+- [Vietnamese and Catholic](https://bothmothers.placetta.pages.dev/vietnamese-catholic-wedding-dates): 16 in 2027, 8 in 2028
+- [Vietnamese and Muslim](https://bothmothers.placetta.pages.dev/vietnamese-muslim-wedding-dates): 17 in 2027, 10 in 2028
+- [Korean and Japanese](https://bothmothers.placetta.pages.dev/korean-japanese-wedding-dates): 5 in 2027, 6 in 2028
+- [Korean and Jewish](https://bothmothers.placetta.pages.dev/korean-jewish-wedding-dates): 6 in 2027, 7 in 2028
+- [Korean and Greek Orthodox](https://bothmothers.placetta.pages.dev/korean-greek-orthodox-wedding-dates): 14 in 2027, 14 in 2028
+- [Korean and Catholic](https://bothmothers.placetta.pages.dev/korean-catholic-wedding-dates): 15 in 2027, 15 in 2028
+- [Korean and Muslim](https://bothmothers.placetta.pages.dev/korean-muslim-wedding-dates): 14 in 2027, 17 in 2028
+- [Japanese and Jewish](https://bothmothers.placetta.pages.dev/japanese-jewish-wedding-dates): 14 in 2027, 14 in 2028
+- [Japanese and Greek Orthodox](https://bothmothers.placetta.pages.dev/japanese-greek-orthodox-wedding-dates): 27 in 2027, 24 in 2028
+- [Japanese and Catholic](https://bothmothers.placetta.pages.dev/japanese-catholic-wedding-dates): 30 in 2027, 26 in 2028
+- [Japanese and Muslim](https://bothmothers.placetta.pages.dev/japanese-muslim-wedding-dates): 31 in 2027, 27 in 2028
+- [Jewish and Greek Orthodox](https://bothmothers.placetta.pages.dev/jewish-greek-orthodox-wedding-dates): 29 in 2027, 30 in 2028
+- [Jewish and Catholic](https://bothmothers.placetta.pages.dev/jewish-catholic-wedding-dates): 31 in 2027, 35 in 2028
+- [Jewish and Muslim](https://bothmothers.placetta.pages.dev/jewish-muslim-wedding-dates): 32 in 2027, 35 in 2028
+- [Greek Orthodox and Catholic](https://bothmothers.placetta.pages.dev/greek-orthodox-catholic-wedding-dates): 69 in 2027, 82 in 2028
+- [Greek Orthodox and Muslim](https://bothmothers.placetta.pages.dev/greek-orthodox-muslim-wedding-dates): 65 in 2027, 68 in 2028
+- [Catholic and Muslim](https://bothmothers.placetta.pages.dev/catholic-muslim-wedding-dates): 84 in 2027, 77 in 2028
+- [Chinese](https://bothmothers.placetta.pages.dev/chinese-wedding-dates): 35 in 2027, 24 in 2028
+- [Hindu](https://bothmothers.placetta.pages.dev/hindu-wedding-dates): 19 in 2027, 19 in 2028
+- [Vietnamese](https://bothmothers.placetta.pages.dev/vietnamese-wedding-dates): 20 in 2027, 10 in 2028
+- [Korean](https://bothmothers.placetta.pages.dev/korean-wedding-dates): 17 in 2027, 18 in 2028
+- [Japanese](https://bothmothers.placetta.pages.dev/japanese-wedding-dates): 35 in 2027, 30 in 2028
+- [Jewish](https://bothmothers.placetta.pages.dev/jewish-wedding-dates): 38 in 2027, 40 in 2028
+- [Greek Orthodox](https://bothmothers.placetta.pages.dev/greek-orthodox-wedding-dates): 79 in 2027, 82 in 2028
+- [Catholic](https://bothmothers.placetta.pages.dev/catholic-wedding-dates): 90 in 2027, 92 in 2028
+- [Muslim](https://bothmothers.placetta.pages.dev/muslim-wedding-dates): 90 in 2027, 91 in 2028
