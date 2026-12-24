@@ -8,7 +8,9 @@
 //                               words to either reading's instructions, {fast: true} has the small model do the first
 //   POST {check: {session, to, from}}   a trip someone paid Odelia to check (visa_check_start, migration 20261224060000):
 //                               that country's visit rules read for that one passport, and what holds up put on the order.
-//                               With wait: true and no session it keeps nothing and answers with what it found
+//                               keep: true (visa_read_ask, migration 20261224070000): a trip somebody on /visas is
+//                               waiting for, put where the page finds it. With wait: true and neither it keeps nothing
+//                               and answers with what it found
 // WORLD_DAILY_USD (default 10) is the most it spends on models in a day; past it, nothing runs until midnight UTC. A first
 // look at every country (1,688 of them) costs at most about $110 in all, so about eleven days at that; after it, only pages that
 // changed and topics 60 days old ask a model.
@@ -111,7 +113,7 @@ async function run(cc: string, topic: Topic, id: number, ask: boolean, dry = fal
 const nameOf = (cc: string) => { try { return NAMES.of(cc === "MAC" ? "MO" : cc) ?? cc; } catch { return cc; } };
 /** A paid trip, read for its passport (src/visas/checked.ts). The daily cap is the schedule's own; a paid order isn't held
  *  back by it, and the database starts one at most three times. */
-async function checkTrip(to: string, from: string, session: string | null, tune: Tune = {}) {
+async function checkTrip(to: string, from: string, session: string | null, keep: boolean, tune: Tune = {}) {
   const s = starts[to] ?? {}, it = io(tune); let kept: Fact[] = [], rep: Report | null = null;
   // what is already held about visiting this country is read for this passport too: its pages are where to begin
   const { data: near } = await admin.from("world_facts").select("url").eq("cc", to).eq("topic", "visit").is("gone_at", null).limit(12);
@@ -123,6 +125,8 @@ async function checkTrip(to: string, from: string, session: string | null, tune:
   const checked = { at: new Date().toISOString(), page: pageOf(kept), facts: kept.map(({ kind, say_en, say_zh, quote, url, agency_en, agency_zh }) => ({ kind, say_en, say_zh, quote, url, agency_en, agency_zh })),
     ...(rep ? { usd: Math.round(rep.usd * 1000) / 1000, read: rep.read, note: rep.note ?? "" } : { note: "it broke" }) };
   if (session) { const { error } = await admin.rpc("visa_order_checked", { p_session: session, p_checked: checked }); if (error) console.error("research: visa_order_checked", error.message); }
+  // for the next traveler on this passport too: a trip read for /visas, and one a paid order had read when it found something
+  if (keep || (session && kept.length)) { const { error } = await admin.rpc("visa_read_done", { p_to: to, p_from: from, p_checked: checked }); if (error) console.error("research: visa_read_done", error.message); }
   return checked;
 }
 
@@ -131,11 +135,11 @@ Deno.serve(async (req) => {
   const { data: ok } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") ?? "" });
   if (ok !== true) return json(401, { error: "Bad key." });
   if (env("WORLD_RESEARCH") === "off") return json(200, { idle: "off" });
-  const body = await req.json().catch(() => ({})) as { cc?: unknown; topic?: unknown; wait?: unknown; dry?: unknown; last?: unknown; tune?: Record<string, unknown>; check?: { session?: unknown; to?: unknown; from?: unknown } };
+  const body = await req.json().catch(() => ({})) as { cc?: unknown; topic?: unknown; wait?: unknown; dry?: unknown; last?: unknown; tune?: Record<string, unknown>; check?: { session?: unknown; to?: unknown; from?: unknown; keep?: unknown } };
   if (body.check) {
     const { to, from, session } = body.check, sid = typeof session === "string" && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(session) ? session : null;
     if (![to, from].every((x) => /^[A-Z]{2,3}$/.test(String(x ?? "")))) return json(400, { error: "Name the trip: to and from." });
-    const going = checkTrip(String(to), String(from), sid);
+    const going = checkTrip(String(to), String(from), sid, body.check.keep === true);
     if (body.wait === true) return json(200, await going);
     (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(going);
     return json(202, { started: "check" });

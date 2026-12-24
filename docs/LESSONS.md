@@ -15305,7 +15305,9 @@ What was wrong: for 8,890 trips /visas sells "Odelia checks and prepares it", an
 government's own rule for your passport now". Nothing read anything: the order became a task for the team. And whatever was
 prepared lived in one open tab. The page said "it's in your inbox too" with the mail switched off, so a traveler who paid,
 sent the trip and closed the page had nothing. An order's twelve tries at the email were used up in the first hour, so
-turning the mail on later would have sent nothing either.
+turning the mail on later would have sent nothing either. The free half was the same: on one trip in five the page promised
+that Odelia "reads the government's own page and writes back", and nothing read it and nobody could write. And no person was
+told of any of it: the team's task sat in a table.
 Why: each step was tested up to the one after it, with the mail on in every test, and the last step, what the customer has in
 hand, was a sentence on a page and not a check.
 Rule: a paid order is followed to what the customer holds when it is over, with everything off that is off in production.
@@ -15321,3 +15323,4 @@ counted as a reload.
 Rule: what a new version needs may arrive after the page that asks for it. The page loads itself again at once, then after
 3, 6 and 12 seconds, saying it is opening all the while, and only then says it broke (src/cloud/later.ts). Look at the live
 page right after a push, not only once it has settled: that is when the next visitor comes too.
+is on the customer's own device before that. What waits for a person reaches one by a way that works today.

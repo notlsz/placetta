@@ -97,7 +97,11 @@ const open = async (w, h, lang = "en", opt = {}) => {
       { cc, topic: "visit", say_en: "Tourists can stay up to 90 days.", say_zh: "游客最长可停留 90 天。", quote: "Tourists can stay in Haiti for up to 90 days <b>.", url: "https://cfihaiti.com/visa-permits", agency_en: "CFI", agency_zh: "CFI", read_at: "2026-12-23" }]) }); });
   p.visa = [];
   await p.route("**/functions/v1/visa", (r) => { const body = JSON.parse(r.request().postData() || "{}"); p.visa.push(body); const o = p.visa.findLast((x) => x.action === "checkout") || {};
-    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "express" ? { ok: true, express: false } : body.action === "receipt"
+    r.fulfill({ contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body.action === "express" ? { ok: true, express: false }
+      // a trip read while the traveler waits: reading, then read for a United States passport and nothing found for others
+      : body.action === "ask" ? { ok: true, ...(p.visa.filter((x) => x.action === "ask" && x.from === body.from).length < 2 ? { state: "reading" } : body.from !== "US" ? { state: "none" } : { state: "read", checked: { at: "2026-12-24", page: "https://www.mfa.gov.sr/visa", facts: [
+        { kind: "rule", say_en: "United States citizens need an e-visa or an entry fee receipt before they travel.", say_zh: "美国公民出行前须取得电子签证或缴纳入境费。", quote: "Citizens of the USA need an e-visa or E-Tourist entry fee.", url: "https://www.mfa.gov.sr/visa", agency_en: "MFA", agency_zh: "外交部" },
+        { kind: "fee", say_en: "The entry fee is US$50.", say_zh: "入境费为 50 美元。", quote: "US$ 50", url: "https://www.vfsevisa.gov.sr/fees", agency_en: "MFA", agency_zh: "外交部" }, { kind: "rule", say_en: "x", say_zh: "x", quote: "x", url: "javascript:alert(1)" }] } }) } : body.action === "receipt"
       ? { ok: true, order: { ref: "PV-7KQM-R2XN", route: o.route, to: o.to, from: o.from, tier: o.tier, cents: ((VISA_JSON.places.find((x) => x.code === o.to)?.routes.find((x) => x.id === o.route)?.price || [49, 89])[o.tier === "express" ? 1 : 0]) * 100, due: "2026-12-21", status: "paid" } }
       // the application Odelia prepares from the details: the real function, on the published route (src/visas/prepare.ts)
       : body.action === "details" ? (() => { const pl = VISA_JSON.places.find((x) => x.code === o.to), rt = pl && pl.routes.find((x) => x.id === o.route), pass = VISA_JSON.passports.find((x) => x[0] === o.from) || ["", "", ""];
@@ -316,6 +320,16 @@ const txt = (p, sel) => p.evaluate(([a, s]) => { const e = document.querySelecto
     ["US", "SR", "Odelia reads this one first", /changed lately, or isn't on record.*That's free.*Government fee A visit visa costs/, ""],
     ["US", "BM", "Odelia reads this one first", /That's free/, ""],
   ]) { const g = await T(from, to); ok(g.t === name && want.test(g.all) && g.pay === pay && g.bar === !!pay && !g.left, `${from} to ${to}: ${name}${pay ? ", " + pay : ", nothing sold"}`, JSON.stringify(g).slice(0, 420)); }
+  // read while you wait: one press and no email; what she found stands where the record had nothing, each sentence with its page
+  await T("US", "SR"); await p.locator(p.art + " [data-read-now]").click(); await p.waitForTimeout(500);
+  const rd = await p.evaluate((a) => { const o = document.querySelector(a + " [data-out]"); return { t: o.querySelector(".vz-ask-t").innerText, run: !!o.querySelector(".vz-run"), form: !!o.querySelector("form") }; }, p.art);
+  ok(rd.t === "Odelia is reading Suriname's government pages" && rd.run && !rd.form, "a rule that moved, one press: she is reading that government's pages, with no email asked", JSON.stringify(rd));
+  await p.waitForTimeout(6800);
+  const rr = await T("US", "SR"), links = await p.evaluate((a) => [...document.querySelectorAll(a + " .vz-facts a")].map((e) => e.href), p.art);
+  ok(rr.t === "What Suriname's government says" && /for United States passport holders.*Good to know United States citizens need an e-visa.*Government fee The entry fee is US\$50\..*Citizens of the USA need an e-visa.*Want Odelia to prepare it/.test(rr.all) && !rr.pay && links.length === 2 && links.every((u) => u.startsWith("https://")), "and a moment later what it says, in the place of an answer nobody had, with nothing sold", JSON.stringify([rr.t, rr.all.slice(0, 500), links]));
+  await T("CN", "RU"); if (await p.locator(p.art + " [data-read-now]").count()) await p.locator(p.art + " [data-read-now]").click(); await p.waitForTimeout(7200); const rn = await T("CN", "RU");
+  ok(rn.t === "Odelia reads this one first" && /couldn't confirm it on the government's own pages/.test(rn.all) && rn.form, "where she can't confirm it, the page says so and a person reads it", rn.all.slice(0, 400));
+  ok(p.visa.filter((x) => x.action === "ask").every((x) => Object.keys(x).sort().join() === "action,from,to"), "what is sent is the trip and nothing about the traveler", JSON.stringify(p.visa.filter((x) => x.action === "ask")[0]));
   ok(p.visa.filter((x) => x.action === "checkout" || x.action === "express").every((x) => !["US>FR", "DE>FR", "US>KZ", "US>TR", "US>NP", "US>GB", "GB>US", "CN>HK", "IL>DZ", "US>SR"].includes(x.from + ">" + x.to)), "no order is ever made ready for a trip with nothing to prepare", JSON.stringify(p.visa.slice(-4)));
   await p.selectOption(p.art + " [data-from]", "CN");
   await p.selectOption(p.art + " [data-to]", "CU"); await p.waitForTimeout(300);

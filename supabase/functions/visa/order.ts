@@ -27,6 +27,15 @@ const NOT_NEEDED: Record<string, { error: string; zh: string }> = {
 const CHECK = (): Route => ({ id: CHECK_ROUTE, name: ["Visa check and preparation", "签证核查与准备"], agency: ["", ""], url: "" });
 export type VisaOrder = { route: Route; place: Place; from: string; fromName: string; tier: VisaTier; email: string | null; travel: string | null; lang: "en" | "zh"; ngo?: string | null; track?: Record<string, string> };
 
+/** The trip the page asks Odelia to read now, free (visa "ask"): only one whose rule moved or isn't on record, so nobody
+ *  has an answer to give yet. Null for any other: the page already says what is known. */
+export function askedTrip(b: Record<string, unknown>, data: Data): { to: string; from: string } | null {
+  const to = String(b.to ?? "").toUpperCase(), from = String(b.from ?? "").toUpperCase(), extra = data.more?.find((m) => m[0] === to);
+  const place: Place | undefined = data.places.find((p) => p.code === to) ?? (extra ? { code: to, name: [extra[1], extra[2]], routes: [], ...(extra[3] ? { advise: extra.slice(3) } : {}) } : undefined);
+  if (!place || place.advise || !data.need || !data.passports.some((p) => p[0] === from) || visaBlocked(data.blocked ?? {}, from, to)) return null;
+  return answerFor(place, from, data.need).st === "changed" ? { to, from } : null;
+}
+
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** The order from the page's request, checked against the published data, or why not. */
 export function visaOrder(b: Record<string, unknown>, data: Data, today = new Date().toISOString().slice(0, 10)): VisaOrder | { error: string; zh: string } {

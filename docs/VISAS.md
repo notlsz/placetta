@@ -664,3 +664,25 @@ email went. With the mail off an order waits without using up its tries (`visa_o
 
 To try the reading on any trip without an order: POST `{"check": {"to": "BR", "from": "US"}, "wait": true}` to the research
 function with the monitor key, from SQL. It keeps nothing and answers with what it found and what it cost.
+
+## Read while you wait (2026-12-24)
+
+One trip in five on /visas has no answer to give: the rule moved between the two readings of the record, or no record has a
+line for the place (10,693 of them can be read; the rest are under an embargo or a law on paid advice). The page said "Odelia
+reads this one first, free", took an email, and nobody could write back. Now the traveler presses "Read it now":
+
+- the visa function's `ask` (no order, no email, only the two country codes) goes to `visa_read_ask`
+  (20261224070000_visa_reads.sql), which starts the same reading a paid trip gets and answers "reading" until it is done;
+- the page asks again every six seconds and then shows what that government says, sentence by sentence with its pages, in the
+  place of the answer nobody had. Nothing is sold on it: a price needs an answer that is settled;
+- what was found is there for everyone on that passport for three weeks, before they press anything (`world_says` with the
+  passport, topic "trip"), and a paid order for the same trip starts with it;
+- where she can't confirm it on the government's own pages, the page says so and asks for an email for the team.
+
+A reading costs three to five cents. One address may start six an hour and everyone together 150 a day, and a trip where
+nothing was found is tried twice a day at most, so a robot can't run up the bill.
+
+**Who waits for a person.** `select jsonb_pretty(public.people_waiting())` lists every paid order she couldn't finish, every plan
+paid for and never opened, and every question left on a page in the last week: since when, by when, what to do, which table.
+Every half hour .github/workflows/waiting.yml asks whether anyone is waiting and opens an issue when someone new is, so GitHub
+writes to the owner with no mail of ours. The repository is public: the issue and its log say only that someone waits.

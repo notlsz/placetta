@@ -46,7 +46,16 @@
       "no_t": "Entry on this passport is barred or suspended",
       "no_p": "The public record shows entry to {c} barred or suspended for {f} passport holders. Ask its embassy before you book anything.",
       "chg_t": "Odelia reads this one first",
-      "chg_p": "The rule for {f} passport holders going to {c} changed lately, or isn't on record. Odelia reads the government's own page and writes back with what it says. That's free.",
+      "chg_p": "The rule for {f} passport holders going to {c} changed lately, or isn't on record. Odelia can read the government's own pages for you now. That's free.",
+      "now_t": "She reads it while you wait",
+      "now_n": "{g} own government pages, for a {f} passport. About a minute, no email.",
+      "now_b": "Read it now",
+      "now_w": "Odelia is reading {g} government pages",
+      "now_wn": "About a minute. What she finds shows here by itself.",
+      "got_t": "What {g} government says",
+      "got_p": "Read by Odelia on its own pages, for {f} passport holders.",
+      "got_a": "Want Odelia to prepare it? Leave your email.",
+      "non_t": "Odelia couldn't confirm it on the government's own pages. Leave your email and our team reads it, free.",
       "per_t": "You need a travel permit, not a visa",
       "per_p": "From {f} to {c} you travel on this: {p}. Placetta doesn't prepare it.",
       "not_on": "Yours isn't on {c}'s own list of passports that enter without a visa.",
@@ -143,7 +152,16 @@
       "no_t": "这本护照被禁止或暂停入境",
       "no_p": "公开记录显示，{c}禁止或暂停持{f}护照者入境。预订行程前，请先咨询其使馆。",
       "chg_t": "这一项由 Odelia 先替你查",
-      "chg_p": "持{f}护照前往{c}的规定最近有变化，或尚无记录。Odelia 会查阅该国政府的官方页面，把结果写信告诉你，不收费。",
+      "chg_p": "持{f}护照前往{c}的规定最近有变化，或尚无记录。Odelia 现在就可以替你查阅该国政府的官方页面，不收费。",
+      "now_t": "当场替你查",
+      "now_n": "针对{f}护照，只查{c}政府自己的页面。约一分钟，无需邮箱。",
+      "now_b": "现在就查",
+      "now_w": "Odelia 正在查阅{c}政府的官方页面",
+      "now_wn": "约一分钟，查到后会自动显示在这里。",
+      "got_t": "{c}政府的规定",
+      "got_p": "以下来自其官方页面，针对{f}护照。",
+      "got_a": "需要 Odelia 代为准备吗？留下邮箱。",
+      "non_t": "Odelia 没能在官方页面上确认。留下邮箱，由我们的团队免费查阅。",
       "per_t": "你需要的是通行证，不是签证",
       "per_p": "从{f}前往{c}，使用：{p}。快哉不代办。",
       "not_on": "{c}政府公布的免签名单中没有这本护照。",
@@ -274,7 +292,7 @@
   function PASS(v, W) {
     const r = v.r, l = v.l, id = "vz-email-" + v.lang, st = v.st;
     // the words of this trip: the passport, the place, and whatever else the line names
-    const say = (k, more) => { let t = W[k]; for (const [a, b] of Object.entries({ f: v.from ? v.from.name : "", c: l ? v.to.name : THE(v.to.name), ...(more || {}) })) t = t.split("{" + a + "}").join(b); return esc(t); };
+    const say = (k, more) => { let t = W[k]; for (const [a, b] of Object.entries({ f: v.from ? v.from.name : "", c: l ? v.to.name : THE(v.to.name), g: THE(v.to.name) + (/s$/.test(v.to.name) ? "'" : "'s"), ...(more || {}) })) t = t.split("{" + a + "}").join(b); return esc(t); };
     const page = v.page ? `<p class="vz-src"><a href="${esc(v.page)}" target="_blank" rel="noopener">${W.rec_go}</a></p>` : "";
     const month = iso => new Date(iso + "T00:00:00Z").toLocaleDateString(l ? "zh-CN" : "en-GB", { year: "numeric", month: "long", timeZone: "UTC" });
     // a government that has settled it itself (need.gov) is quoted in the record's place, with its own page
@@ -289,7 +307,9 @@
     const told = v.says || [], lines = told.slice(0, 2).map(x => `<p class="vz-say">${esc(x.say[l])}</p>`).join("");
     // beside an answer that rests on something else (a visa is needed, a rule that moved), they are rows of facts: what it
     // costs, how long it takes, what else to know, each with the page it stands on
-    const rows = told.filter(x => x.kind !== "later").map(x => `<div><dt>${x.kind === "fee" || x.kind === "both" ? W.fee : x.kind === "time" ? W.time : W.stay}</dt><dd>${esc(x.say[l])} <a href="${esc(x.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(x.host)}</a></dd></div>`).join("");
+    const rowsOf = list => list.filter(x => x.kind !== "later").map(x => `<div><dt>${x.kind === "fee" || x.kind === "both" ? W.fee : x.kind === "time" ? W.time : W.stay}</dt><dd>${esc(x.say[l])} <a href="${esc(x.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(x.host)}</a></dd></div>`).join("");
+    // a trip read first: what Odelia found when a traveler asked (READS), in the place of what the record can't say
+    const got = st === "changed" && v.asks && v.asks.state === "read" ? v.asks.facts : null, rows = rowsOf(got || told);
     const quoted = x => `<div class="vz-proof"><p class="vz-k">${W.src}</p><blockquote class="vz-q" cite="${esc(x.url)}" translate="no" data-no-hant>“${esc(x.quote)}”</blockquote><p class="vz-src">${W.read} <a href="${esc(x.url)}" target="_blank" rel="noopener" translate="no" data-no-hant>${esc(x.host)}</a></p></div>`;
     let main, proof = "";
     if (v.blocked) {
@@ -299,10 +319,11 @@
       const K = { free: "free", arrival: "arr", eta: "eta", no: "no", changed: "chg", permit: "per" }[st];
       // a visa on arrival the library has read on that government's page: its own sentence, and what it says to bring
       const there = st === "arrival" && v.r0 && (v.r0.on || "").includes("a") ? v.r0 : null, more = (there ? `<div><dt>${W.stay}</dt><dd>${esc(there.stay[l])}</dd></div>` : "") + (st === "changed" ? rows : "") + card;
-      main = `<div class="vz-main vz-main-say vz-say-${st}"><h2 class="vz-name">${say(K + "_t")}</h2><p class="vz-who">${say(v.move ? "move_p" : K + "_p", { p: v.permit || "", e: v.eta ? (l ? "（" + v.eta + "）" : " (" + v.eta + ")") : "" })}</p>`
+      main = `<div class="vz-main vz-main-say vz-say-${st}"><h2 class="vz-name">${say(got ? "got_t" : K + "_t")}</h2><p class="vz-who">${say(got ? "got_p" : v.move ? "move_p" : K + "_p", { p: v.permit || "", e: v.eta ? (l ? "（" + v.eta + "）" : " (" + v.eta + ")") : "" })}</p>`
         + (st === "free" ? `<dl class="vz-facts">${v.days ? `<div><dt>${W.free_k}</dt><dd>${say("free_d", { n: v.days })}</dd></div>` : ""}<div><dt>${W.stay}</dt><dd>${v.move ? W.move_g : W.free_g}</dd></div>${card}</dl>` : more && st !== "no" && st !== "permit" ? `<dl class="vz-facts">${more}</dl>` : "")
         + (v.also ? `<p class="vz-also"><a href="${esc(v.also.url)}" target="_blank" rel="noopener">${esc(v.also.name[l])}</a> ${esc(v.also.stay[l])}</p>` : "") + (st === "changed" ? "" : lines) + `</div>`;
-      if ((told.length && st !== "changed") || there) proof = quoted(told[0] || there);
+      if (got) proof = quoted(got.find(x => x.kind === "rule") || got[0]);
+      else if ((told.length && st !== "changed") || there) proof = quoted(told[0] || there);
       else if (st !== "changed" && st !== "permit" && !v.move) proof = record();
       else if (page) proof = `<div class="vz-proof">${page}</div>`;
     } else if (r && st !== "need") {
@@ -333,7 +354,10 @@
     else if (st === "no" || st === "permit") ask = `<div class="vz-ask vz-ask-x"><button type="button" class="gv-btn gv-ghost" data-choose>${W.again}</button></div>`;
     else if (!v.sent && (st === "need" || (!st && (!r || r.sell)) || (st === "own" && r.sell))) ask = BUY(v, W);
     else if (v.sent) ask = `<div class="vz-ask vz-ask-x vz-ask-ok"><p class="vz-ask-t">${TICK}<span>${W.ok}</span></p><button type="button" class="gv-btn gv-ghost" data-choose>${W.again}</button></div>`;
-    else ask = `<form class="vz-ask" data-visa-form novalidate>${st && st !== "changed" ? `<div class="vz-ask-h"><p class="vz-ask-t">${st === "arrival" ? W.nil_a : W.nil_t}</p><p class="vz-ask-s">${st === "arrival" ? W.nil_ap : W.nil_p}</p></div>` : `<p class="vz-ask-t">${st ? W.nil_ask : r ? W.ask_t : W.none_ask}</p>`}`
+    // a trip nobody has an answer for: one press, and she reads that government's pages while the traveler waits
+    else if (st === "changed" && v.asks && v.asks.state === "reading") ask = `<div class="vz-ask vz-ask-now" role="status"><div class="vz-ask-h"><p class="vz-ask-t">${say("now_w")}</p><p class="vz-ask-s">${W.now_wn}</p></div><p class="vz-run" aria-hidden="true"><i></i></p></div>`;
+    else if (st === "changed" && v.from && !v.asks) ask = `<div class="vz-ask"><div class="vz-ask-h"><p class="vz-ask-t">${W.now_t}</p><p class="vz-ask-s">${say("now_n")}</p></div><button type="button" class="gv-btn" data-read-now>${W.now_b}</button></div>`;
+    else ask = `<form class="vz-ask" data-visa-form novalidate>${st && st !== "changed" ? `<div class="vz-ask-h"><p class="vz-ask-t">${st === "arrival" ? W.nil_a : W.nil_t}</p><p class="vz-ask-s">${st === "arrival" ? W.nil_ap : W.nil_p}</p></div>` : `<p class="vz-ask-t">${got ? W.got_a : st === "changed" && v.asks ? W.non_t : st ? W.nil_ask : r ? W.ask_t : W.none_ask}</p>`}`
       + `<div class="vz-ask-f"><label class="vz-vh" for="${id}">${W.email}</label><input id="${id}" name="email" type="email" inputmode="email" autocomplete="email" required placeholder="${W.email_ph}" value="${esc(v.email || "")}">`
       + `<button class="gv-btn" type="submit">${st ? W.nil_btn : r ? W.btn : W.none_btn}</button></div>`
       + `<p class="vz-ask-n">${W.note}</p><p class="gv-status" role="status" aria-live="polite"></p></form>`;
@@ -432,27 +456,48 @@
     const n = data.need, a = ANSWER(p, who, n), from = who && passport(who), permit = n && n.permit[who + ">" + p.code];
     return { l, lang, example, from: from ? { code: from[0], name: from[1 + l] } : null, to: { code: p.code, name: p.name[l] }, ...a, r: a.r || null, also: a.also || null,
       page: a.st === "eta" && n.eta[p.code] ? n.eta[p.code][1] : a.r0 ? a.r0.url : null, eta: a.st === "eta" && n.eta[p.code] ? n.eta[p.code][0] : null, go: a.r && a.r.auth && n && n.eta[p.code] ? n.eta[p.code][1] : null, read: n ? n.read : ["", ""], permit: permit ? permit[l] : null, depends: !!a.r && !a.r.only, via: p.via ? [p.via[6 + l], p.via[3]] : null, advise: p.advise ? [p.advise[l], p.advise[2]] : null, sent: !!sent[p.code], email, tier,
+      asks: !example && a.st === "changed" ? READS[who + ">" + p.code] || null : null,
       card: example ? null : CARD(data, p.code, who), gov: a.st === "own" || a.st === "changed" ? null : GOV(n, who, p.code),
       blocked: example ? null : blockedOf(p, who, l),
-      says: !example && !p.advise && a.st !== "permit" && a.st !== "no" && (!p.routes.length || a.st === "need" || a.st === "changed") ? says(p.code) : null,
+      says: !example && !p.advise && a.st !== "permit" && a.st !== "no" && (!p.routes.length || a.st === "need" || a.st === "changed") ? says(p.code, a.st === "need" || a.st === "changed" ? who : "") : null,
       today: new Date().toISOString().slice(0, 10) };
   }
   /* What that government says about visiting, for a place with no checked route, a passport none of its routes here is for, or
      a rule that moved: the sentences Placetta's researcher found on its own pages and saw there in the last 60 days
-     (world_says, supabase/functions/research). Asked for once a place;
-     until it answers, or when it has nothing, the card stands as it is. */
-  const SAID = {};
-  function says(code) {
-    if (SAID[code]) return SAID[code];
-    SAID[code] = [];
-    const host = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.host.replace(/^www\./, "") : ""; } catch { return ""; } };
-    fetch(URL_.replace("plan_requests", "rpc/world_says"), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify({ p_cc: code }) })
+     (world_says, supabase/functions/research). Asked for once a trip; until it answers, or when it has nothing, the card
+     stands as it is. With a passport it also gives what Odelia found when somebody on that passport asked about this place
+     in the last three weeks (topic "trip"), so the next one doesn't have to ask. */
+  const SAID = {}, READS = {};
+  const factOf = x => ({ kind: String(x.kind || "rule"), say: [String(x.say_en), String(x.say_zh)], quote: String(x.quote), url: x.url, host: hostOf(x.url) });
+  const hostOf = u => { try { const x = new URL(u); return x.protocol === "https:" ? x.host.replace(/^www\./, "") : ""; } catch { return ""; } };
+  function says(code, from) {
+    const key = code + ">" + (from || "");
+    if (SAID[key]) return SAID[key];
+    SAID[key] = [];
+    fetch(URL_.replace("plan_requests", "rpc/world_says"), { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(from ? { p_cc: code, p_from: from } : { p_cc: code }) })
       .then(r => r.ok ? r.json() : [])
       .then(rows => {
-        const got = (Array.isArray(rows) ? rows : []).filter(x => x.topic === "visit" && host(x.url)).slice(0, 3).map(x => ({ kind: String(x.kind || "rule"), say: [String(x.say_en), String(x.say_zh)], quote: String(x.quote), url: x.url, host: host(x.url) }));
-        if (got.length) { SAID[code] = got; if (picked.to === code) for (const c of cards) draw(c); }
+        const all = (Array.isArray(rows) ? rows : []).filter(x => hostOf(x.url)), trip = all.filter(x => x.topic === "trip").map(factOf), got = all.filter(x => x.topic === "visit").slice(0, 3).map(factOf);
+        if (trip.length && !READS[from + ">" + code]) READS[from + ">" + code] = { state: "read", facts: trip };
+        SAID[key] = trip.length ? trip.slice(0, 4) : got;
+        if (SAID[key].length) redraw(from, code);
       }).catch(() => { /* the card says what it said */ });
-    return SAID[code];
+    return SAID[key];
+  }
+  const redraw = (from, to) => { if (picked.to === to && (!from || picked.from === from)) for (const c of cards) draw(c); };
+  /* One press and Odelia reads that government's own pages for this passport, free (the visa function's "ask"): asked again
+     every six seconds until she has, for three and a half minutes at most. What she found stays for the page's life. */
+  function readNow(card) {
+    const from = picked.from, to = picked.to, k = from + ">" + to, t0 = Date.now();
+    if (!from || !to || READS[k]) return;
+    READS[k] = { state: "reading" }; redraw(from, to); track("visa_read", { to, from });
+    const end = r => { READS[k] = r; redraw(from, to); track("visa_read_" + r.state, { to, from, ms: Date.now() - t0 }); if (picked.to === to && picked.from === from) show(card); };
+    const ask = () => fetch(VISA_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "ask", to, from }) }).then(r => r.json()).then(j => {
+      if (j && j.state === "reading" && Date.now() - t0 < 210000) { setTimeout(ask, 6000); return; }
+      const facts = j && j.state === "read" && j.checked && Array.isArray(j.checked.facts) ? j.checked.facts.filter(x => hostOf(x.url)).map(factOf) : [];
+      end(facts.length ? { state: "read", facts } : { state: "none" });
+    }).catch(() => end({ state: "none" }));
+    ask();
   }
   // a whole-country United States embargo on either side of the trip (the OFAC list, scripts/visa-site.mjs `blocked`)
   function blockedOf(p, who, l) {
@@ -526,7 +571,7 @@
         bar(c); wallets(c); if (c === card) soon(c);
       }
     });
-    out.addEventListener("click", e => { if (e.target.closest("[data-choose]")) askWhere(card); });
+    out.addEventListener("click", e => { if (e.target.closest("[data-choose]")) askWhere(card); if (e.target.closest("[data-read-now]")) readNow(card); });
     out.addEventListener("error", e => { if (e.target.tagName === "IMG") e.target.hidden = true; }, true);
     out.addEventListener("submit", e => {
       const f = e.target.closest("form[data-visa-form]"), b = e.target.closest("form[data-visa-buy]");

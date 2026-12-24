@@ -406,7 +406,9 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   doesn't watch them. A third: a trip sold as "Odelia checks and prepares it" (8,890 of them) is read by her, on that
   government's own pages and for that passport, from the moment it is paid, and shows on the thank-you page by itself; the
   prepared application stays on the traveler's device and saves as a file, so nothing about it needs the email
-  (docs/VISAS.md, "A trip Odelia checks, read by herself").
+  (docs/VISAS.md, "A trip Odelia checks, read by herself"). A fourth: the one trip in five with no answer on record is read on
+  the spot, one press and no email ("Read while you wait"), and .github/workflows/waiting.yml tells the owner through GitHub
+  when a paid order or a question waits for a person.
 - 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
   same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,

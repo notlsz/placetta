@@ -6,7 +6,7 @@
 // once (visa_order_record says which call made it).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { cardNamed, client, ensurePaymentMethodsDaily, openCheckout } from "../_shared/stripe_catalog.ts";
-import { EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
+import { askedTrip, EXPRESS_VERSION, preparedFor, tripDetails, visaCheckoutParams, visaExpressParams, visaFromSession, visaOrder, type Data } from "./order.ts";
 import { configStore } from "../_shared/stripe_db.ts";
 import { placeName, prepareAndTell, reconcile, sweep, type Deps } from "./sweep.ts";
 import { preparedText } from "../../../src/visas/prepare.ts";
@@ -28,9 +28,17 @@ Deno.serve(async (req) => {
   const fail = (status: number, message: string, zh: string) => json(status, { error: { message, message_zh: zh } });
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: h });
   if (req.method !== "POST") return fail(405, "Use POST.", "请使用 POST。");
-  if (!env("STRIPE_SECRET_KEY")) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
   const b = await req.json().catch(() => null) as Record<string, unknown> | null;
   if (!b) return fail(400, "Send JSON.", "请发送 JSON。");
+  // a trip nobody has an answer for yet: Odelia reads that government's own pages now, free, and the page asks again until
+  // she has (visa_read_ask, migration 20261224070000: what stands is given at once, and how many readings may start)
+  if (b.action === "ask") {
+    const t = askedTrip(b, data as unknown as Data);
+    if (!t) return fail(400, "This trip already has an answer on the page.", "这一行程在页面上已有答案。");
+    const { data: got, error } = await admin.rpc("visa_read_ask", { p_to: t.to, p_from: t.from, p_ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() });
+    return json(200, { ok: true, ...(error || !got ? { state: "none" } : got as Record<string, unknown>) });
+  }
+  if (!env("STRIPE_SECRET_KEY")) return fail(503, "Visa orders aren't open yet. Nothing was charged.", "签证订单尚未开放，未收取任何费用。");
   const stripe = client(env);
 
   // the database's three-minute job (visa_tick): what paid orders still need, and once an hour Stripe's list against ours

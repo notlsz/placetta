@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
+import { askedTrip, EXPRESS_VERSION, orderRef, preparedFor, visaCheckoutParams, visaExpressParams, visaEmails, visaFromSession, visaOrder, type Data, tripDetails } from "./order.ts";
 import { preparedText, VISA_LINES } from "../../../src/visas/prepare.ts";
 import { recordVisa } from "./record.ts";
 import { COUNTRY_PRICES, VISA_PRICES, VISA_TIERS, visaKind, visaPrice, visaSellable } from "../../../src/visas/sell.ts";
@@ -352,6 +352,13 @@ Deno.test("nothing is sold where the passport needs nothing, and never another n
   assertEquals([say("CN", "FR", "eu-schengen-visa"), say("CN", "JP", "check"), say("CN", "KR", "check"), say("PK", "TR", "check"), say("BR", "KR", "kr-k-eta"), say("US", "CN", "cn-visit"), say("US", "VN", "vn-evisa"), say("CN", "KW", "check")],
     ["eu-schengen-visa", "check", "check", "check", "kr-k-eta", "cn-visit", "vn-evisa", "check"], "the ones that do need one can be ordered");
 });
+Deno.test("read while you wait: only a trip nobody has an answer for, and never one the page answers, sells or can't touch", () => {
+  assertEquals(askedTrip({ to: "sr", from: "us" }, data), { to: "SR", from: "US" }); assertEquals(askedTrip({ to: "RU", from: "CN" }, data), { to: "RU", from: "CN" });
+  for (const [to, from] of [["FR", "US"], ["KW", "CN"], ["TH", "US"], ["GB", "RU"], ["US", "SR"], ["CU", "US"], ["SR", "IR"], ["SR", ""], ["", "US"], ["ZZ", "US"]]) assertEquals(askedTrip({ to, from }, data), null, `${from} to ${to}`);
+  let n = 0; for (const p of [...data.places.map((x) => x.code), ...(data.more ?? []).map((m) => m[0])]) for (const [f] of data.passports) if (askedTrip({ to: p, from: f }, data)) n++;
+  assert(n > 8000 && n < 12000, `${n} trips can be read on the spot`); console.log(`   ${n} trips can be read on the spot`);
+});
+
 Deno.test("every passport to every place: an order is taken exactly where the page offers one, for the route it names", () => {
   const places = [...data.places, ...(data.more ?? []).map((m) => ({ code: m[0], name: [m[1], m[2]], routes: [], ...(m[3] ? { advise: 1 } : {}) }))];
   let pairs = 0, sold = 0, wrong = 0; const first: string[] = [];
