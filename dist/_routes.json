@@ -1,0 +1,1 @@
+{ "version": 1, "include": ["/*"], "exclude": ["/till/*", "/art/*", "/fonts/*", "/app.js", "/style.css", "/icon-en.png", "/icon-zh.png", "/card-en.jpg", "/card-zh.jpg", "/card-hant.jpg"] }
