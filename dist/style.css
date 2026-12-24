@@ -159,3 +159,10 @@ input::placeholder{color:#767c81;opacity:1}
 /* stepping out of another app's browser, and pictures to press and hold */
 #out{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start;padding-block:36px 72px}#out svg{width:64px;height:64px;transform:rotate(-45deg)}#out h2{font-size:clamp(32px,5vw,48px)}#out p{margin:14px 0 24px;font-size:19px;max-width:34em}#out div div{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
 #hold img{max-width:100%;max-height:66dvh;border-radius:14px;-webkit-touch-callout:default;user-select:auto}#hold p{font-weight:700;font-size:19px}
+/* the boarding pass */
+.scan{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;min-height:76px;padding:12px 20px 10px;border-radius:8px;background:var(--btn);color:var(--onbtn);font-weight:800;font-size:21px;line-height:1.2;cursor:pointer}.scan input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.scan img{width:40px;height:40px;flex:none}.scan:focus-within{outline:3px solid currentColor;outline-offset:3px}.scan.busy{opacity:.72;pointer-events:none}
+.scan.small{min-height:52px;font-size:17px;padding:8px 18px 6px;background:#000;color:#fff}.scan.small img{width:28px;height:28px}.tools{align-items:center;flex-wrap:wrap}
+#fly .scans{margin-top:10px}.or{margin-top:26px;font-weight:800;font-size:19px}.scanmsg{margin-top:12px;font-weight:700;font-size:16px}
+#sign .stuck{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.skyq div{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) auto}@media(max-width:560px){.skyq div{grid-template-columns:repeat(2,minmax(0,1fr))}.skyq .btn{grid-column:1/-1}}
+.q+.scan{margin-top:14px}.later .btn{display:flex}.later .note{margin:10px 0 0}

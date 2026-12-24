@@ -3,7 +3,7 @@ import { W, fill, money, day } from "./words.mjs";
 import { PAY, HOME } from "./config.mjs";
 import * as wx from "./weather.mjs";
 import { facts, story, span, build, clean } from "./packet.mjs";
-import { SAMPLE, WEATHER } from "./sample.mjs"; import { inapp, stepOut } from "./ui.mjs"; import { F } from "./fly-words.mjs";
+import { SAMPLE, WEATHER } from "./sample.mjs"; import { inapp, stepOut } from "./ui.mjs"; import { F } from "./fly-words.mjs"; import { button, wire } from "./scan.mjs"; import { airline } from "./airlines.mjs";
 const L = document.documentElement.lang.startsWith("zh") ? "zh" : "en", w = W[L], c = w.c, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"]/g, q => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[q]);
 const mem = { get: k => { try { return JSON.parse(localStorage.getItem("wpt." + k)); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem("wpt." + k) : localStorage.setItem("wpt." + k, JSON.stringify(v)); } catch {} } };
@@ -28,7 +28,7 @@ const sel = (k, label, opts) => `<label class="fd"><span>${label}</span><select 
 const opt = (o, v) => Object.entries(o).map(([a, t]) => `<option value="${a}"${a === v ? " selected" : ""}>${esc(t)}</option>`).join("");
 const AIR = ["Alaska Airlines", "Allegiant Air", "American Airlines", "Avelo Airlines", "Breeze Airways", "Delta Air Lines", "Frontier Airlines", "Hawaiian Airlines", "JetBlue", "Southwest Airlines", "Spirit Airlines", "Sun Country Airlines", "United Airlines", "Air Canada", "Air China", "ANA", "British Airways", "Cathay Pacific", "China Eastern", "China Southern", "EVA Air", "Hainan Airlines", "Japan Airlines", "Korean Air", "Lufthansa"];
 function form() {
-  $("#f").innerHTML = `<div class="tools"><button type="button" class="link" data-do="demo">${c.demo}</button><button type="button" class="link" data-do="clear">${c.clear}</button></div>
+  $("#f").innerHTML = `<div class="tools">${button(F[L], "small")}<button type="button" class="link" data-do="demo">${c.demo}</button><button type="button" class="link" data-do="clear">${c.clear}</button></div>
 <section><h2>${c.s1}</h2><div class="fs">
 <label class="fd wide"><span>${c.card}</span><select id="card" name="card"><option value=""></option>${BANKS.map(b => `<optgroup label="${b}">${CARDS.filter(k => k.bank === b && k.h).map(k => `<option value="${k.id}">${esc(k.name)}${L === "zh" && k.nick ? ` (${k.nick})` : ""}</option>`).join("")}</optgroup>`).join("")}</select></label>
 ${inp("who", c.who, { a: 'autocomplete="name"' })}${inp("last4", c.last4, { a: 'inputmode="numeric" pattern="[0-9]*"' })}${inp("others", c.others, { h: c.othersH, cls: "wide" })}</div></section>
@@ -101,7 +101,7 @@ $("#f").addEventListener("input", e => {
   if (t.name === "from" || t.name === "to") return suggest(t);
   if (t.name in f) { f[t.name] = t.name === "last4" ? t.value.replace(/\D/g, "").slice(0, 4) : t.name === "airgave" ? t.value.replace(/[^\d.]/g, "") : t.value; if (t.name === "last4") t.value = f.last4; if (["airline", "flight", "plan", "who", "how", "why"].includes(t.name)) askair(); sum(); if (["plan", "real"].includes(t.name)) later(); }
 });
-$("#f").addEventListener("change", async e => { const t = e.target; if (t.type !== "file") return; const p = t.closest("[data-files]").dataset.files; for (const F of t.files) { try { const v = await read(F), id = uid(); await keep(id, v); list(p).push(id); } catch { toast(c.bad); } } sum(); files(); });
+$("#f").addEventListener("change", async e => { const t = e.target; if (t.type !== "file" || t.closest(".scan")) return; const p = t.closest("[data-files]").dataset.files; for (const F of t.files) { try { const v = await read(F), id = uid(); await keep(id, v); list(p).push(id); } catch { toast(c.bad); } } sum(); files(); });
 function suggest(t) {
   const q = t.value.trim().toLowerCase(), box = $("#" + t.name + "L"); f[t.name] = ""; const all = Object.values(ports), up = q.toUpperCase();
   const hit = q.length < 2 ? [] : [...all.filter(p => p.code === up), ...all.filter(p => p.code !== up && (p.city.toLowerCase().startsWith(q) || p.name.toLowerCase().includes(q) || p.code.startsWith(up)))].slice(0, 6);
@@ -127,5 +127,9 @@ else if (Q.has("paid") && L === "en" && mem.get("lang") === "zh") { mem.set("lan
 else if (/^cs_(live|test)_\w{10,}$/.test(Q.get("paid") || "")) { mem.set("paid", Q.get("paid")); history.replaceState(null, "", location.pathname); }
 ports = Object.fromEntries((await (await fetch("js/airports.json")).json()).map(a => [a[0], { code: a[0], city: a[1].split(/[,(\/]/)[0].trim(), name: a[2], country: a[3], tz: a[4], station: a[5] }]));
 try { slow = await (await fetch("js/faa.json")).json(); } catch {}
-if (card(location.hash.slice(1))?.h) f.card = location.hash.slice(1); if (!f.card) f.card = "chase-sapphire-preferred";
+if (card(location.hash.slice(1))?.h) f.card = location.hash.slice(1); if (!f.card) f.card = "chase-sapphire-preferred"; { const t = mem.get("stuck"); if (t && w.why[t.why]) { if (!f.who && !f.flight) f.why = t.why; mem.set("stuck", null); } }
+// What the boarding pass says goes in where nothing is typed yet; a fresh scan replaces it.
+const fromPass = (t, over) => { const [a, ...o] = t.names, set = (k, v) => { if (v && (over || !f[k])) f[k] = v; }; set("who", a); set("others", o.join(", ")); set("airline", airline(t.air)?.name || t.air); set("flight", t.flight); if (ports[t.from] && ports[t.to] && (over || !f.from && !f.to)) { f.from = t.from; f.to = t.to; } };
+{ const t = mem.get("pass"); if (t && !paid()) fromPass(t); }
+wire($("#f"), F[L], t => { fromPass(t, true); skyKey = ""; form(); sum(); weather(); });
 const go = () => { form(); sum(); weather(); }; inapp && !mem.get("here") && !paid() ? stepOut(F[L], go) : go();

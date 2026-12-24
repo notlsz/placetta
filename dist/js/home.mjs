@@ -33,6 +33,7 @@ function answer() {
   $("#d3").textContent = d ? fill(w.d3[0], { date: day(due.tell, L) }) : w.d3g[0]; $("#d3p").textContent = d ? fill(w.d3[1], { n: d.tell }) : w.d3g[1];
   $("#ask").hidden = true; $("#answer").hidden = false; $("#tool").hidden = true; $("#do").hidden = false;
   for (const a of document.querySelectorAll("a.go")) a.href = a.dataset.href + "#" + S.card;
+  for (const x of document.querySelectorAll(".later")) x.hidden = !can; store.set("stuck", can ? { card: S.card, why: S.why, on: today() } : null);
   $("#say").focus({ preventScroll: true }); $("#sign").scrollIntoView({ block: "start" });
 }
 const reset = k => { const o = ["bank", "card", "wait", "why"]; for (const x of o.slice(o.indexOf(k))) S[x] = ""; delete body.dataset.v; $("#ask").hidden = false; $("#answer").hidden = true; $("#tool").hidden = false; $("#do").hidden = !$("#do").dataset.keep; tool(); };
@@ -61,7 +62,7 @@ $("#send").addEventListener("click", async () => {
   if (navigator.share) { try { await navigator.share({ text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   try { await navigator.clipboard.writeText(text + " " + url); toast(w.copied); } catch { prompt("", text + " " + url); }
 });
-$("#cal").addEventListener("click", async () => { const { ics } = await import("./ics.mjs"); const k = card(S.card) || card("chase-sapphire-preferred"), d = deadlines(k, today()); ics([{ date: d.tell, title: L === "zh" ? "最后一天：通知银行航班延误" : "Last day to tell the bank about your flight delay", note: home() }], "claim-date"); });
+$("#cal").addEventListener("click", async () => { const { ics } = await import("./ics.mjs"); const k = card(S.card) || card("chase-sapphire-preferred"), d = deadlines(k, today()); const link = document.querySelector("a.go").href, soon = new Date(Date.parse(today()) + 3 * 864e5).toISOString().slice(0, 10); ics([{ date: soon, title: L === "zh" ? "把航班理赔申请写完" : "Finish your flight claim", note: (L === "zh" ? "用开始申请时的那部手机打开：" : "Open it on the phone you started on: ") + link, same: true }, { date: d.tell, title: L === "zh" ? "最后一天：通知银行航班延误" : "Last day to tell the bank about your flight delay", note: link }], "claim-dates"); });
 document.addEventListener("cards", () => { if (S.why) answer(); });
 const pre = card(body.dataset.card || location.hash.slice(1)); if (pre && $("#tool")) { S.bank = pre.bank; S.card = pre.id; if (!pre.h) { S.wait = "night"; S.why = "weather"; answer(); } }
 if (!S.why) tool();
