@@ -15079,6 +15079,22 @@ Why: a task that takes hours was started from main and compared with main again 
 Rule: on a task longer than an hour, `git fetch` and read `git log HEAD..origin/main --stat` before each part, not only at
 the push. When another change does the same thing, the one on main is the base and only what it lacks is brought over.
 
+## 2026-12-24: Virginia renamed the site that registers an employer, and three places kept the old name
+What was wrong: the Virginia Employment Commission replaced iFile/iReg, on the tax department's site, with its own Employer
+Self Service. The daily re-read saw the sentence leave the page ("The fastest and easiest way to register is through
+iFile/iReg" became "... through ESS"), so the row would have stopped claiming. But the step's words still said "online
+through iFile and iReg", the address the filer opens for it was still www.business.tax.virginia.gov, and a gold case still
+quoted the old sentence. The same day New York's unemployment page turned out to have dropped a gold case's sentence, nobody
+knows when: the gold cases had last been read on October 22. (Two runs of the fixing task found the sentence the same
+morning; the first to push fixed the step's words, and the filer's address and the gold case were still the old ones.)
+Why: a sentence is tied to its page, and nothing ties the names in it to the other places that repeat them. And the gold
+cases have a reader of their own (`npm run strict:read`) that no schedule ran: `test:accuracy` checks them against a log, and
+a log nobody refreshes always agrees with itself.
+Rule: when a sentence is reworded because the agency renamed or moved something, search the old name everywhere (the step's
+`how` and `url`, supabase/functions/file/destinations.ts, scripts/eval/strict) and add it to RETIRED in
+scripts/lessons-properties.ts, which fails while any of them still says it. `npm run proof:read` now reads the gold cases
+too, and a gold reading more than a week older than the library's fails `npm run test:lessons`. A log is evidence only as
+of the day its reader last ran: every log has a schedule or a check on its age.
 ## 2026-12-23: three rounds of making a drawing look like a photograph, when it could have been one
 What was wrong: the store's view was drawn by the visitor's own device, up to sixty times a second, and each round made that
 drawing dearer and a little closer to real. It was scored 9.5 inside and 8.5 outside, and the founder's answer was "make it

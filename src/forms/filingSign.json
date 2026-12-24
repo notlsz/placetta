@@ -483,7 +483,7 @@
 "va-tax": {"s":"typed","f":"esign","p":"none","site":"account.tax.virginia.gov","src":"https://www.tax.virginia.gov/register-business-virginia","chk":"2026-10-18"},
 "va-vdacs-mfg": {"s":"wet","f":"wet","p":"invoice","src":"https://www.vdacs.virginia.gov/pdf/manufacturedfoodpermitapplication.pdf","chk":"2026-10-28"},
 "va-vdacs-retail": {"s":"wet","f":"wet","p":"invoice","src":"https://www.vdacs.virginia.gov/pdf/retailfoodpermitapplication.pdf","chk":"2026-10-28"},
-"va-vec": {"s":"wet","f":"wet","p":"none","site":"www.business.tax.virginia.gov","src":"https://vec.virginia.gov/tax-filing-registration","chk":"2026-10-18"},
+"va-vec": {"s":"wet","f":"wet","p":"none","site":"employerselfservice.vec.virginia.gov","src":"https://vec.virginia.gov/tax-filing-registration","chk":"2026-12-24"},
 "visa-ag-evisa": {"s":"typed","f":"esign","p":"portal","site":"evisa.immigration.gov.ag","src":"https://immigration.gov.ag/visa-services/","chk":"2026-12-04"},
 "visa-bd-visa": {"s":"typed","f":"esign","p":"portal","site":"visa.gov.bd","src":"https://visa.gov.bd/","chk":"2026-12-04"},
 "visa-bf-short-stay": {"s":"typed","f":"esign","p":"portal","site":"applicant.visaburkina.bf","src":"https://www.visaburkina.bf/contacts/","chk":"2026-12-04"},

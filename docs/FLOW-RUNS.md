@@ -373,6 +373,21 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the fixing task (08:48 UTC): Virginia's renamed registration site was still the old one in the address
+  the filer opens and in a gold case; both fixed, and the gold cases are now re-read with the library. The watch: no
+  "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
+  baseline met). CI passed on 10a3e935. 2 of 14 schedules late (the watch 5.3 h, the log export 6 h); the watch's two
+  checks were run here. "Nightly flow walk failing" (#281) is still open because GitHub had not started today's walk
+  by 11:00 UTC: the whole walk was run here on CI's Chromium (sectors, agent, lessons, home, abroad 38 of 38, leads,
+  registry, accuracy, the sample QA walk: 0 findings over 17 flows and 1,678 screens), so the next walk should close
+  it. The re-read was run here too and found what the 04:48 run found (Virginia's sentence, Mississippi's 404); that
+  run pushed first, so its row, log and Open work entry are the base. What it lacked: the filer still opened
+  www.business.tax.virginia.gov for `va-vec` (now employerselfservice.vec.virginia.gov, from the Commission's "Register
+  a business online through Employer Self Service (ESS)", read today), and the Arlington gold case still quoted the
+  old sentence. The gold cases had not been re-read since October 22: read today (236, 225 with curl, 9 by WebFetch
+  on their listed days, 2 not read), New York's unemployment page no longer carried one's sentence, which now quotes
+  the one the library holds. `npm run proof:read` reads the gold cases too from now on. Lesson and three properties
+  added (docs/LESSONS.md, 2026-12-24, "Virginia renamed"). Not widened: today's widening was the 00:48 run's.
 - 2026-12-24, the fixing task (04:48 UTC): the nightly walk would have stopped on Stores; another session shipped the
   same fix while this one was checking its own, so main's is the base and only what it lacked went in. The watch: no
   "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places, 11 kinds, 5,324 plans,
