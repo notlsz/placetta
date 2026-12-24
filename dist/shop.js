@@ -42,7 +42,7 @@ function draw(force) {
 }
 
 /* the sign you can write on */
-function dress() { const c = cur.colors ?? []; $("#sw").innerHTML = c.map((x) => `<button type="button" role="radio" data-c="${x}" style="background:${x}" aria-label="${x}"></button>`).join(""); $("#sw").hidden = !c.length; $("#call").placeholder = cur.name; $("#call").value = mine.name ?? ""; $("#call").readOnly = !!cur.sold; name(); $("#glass iframe")?.remove(); glass(); }
+function dress() { const c = cur.colors ?? []; $("#sw").innerHTML = c.map((x) => `<button type="button" role="radio" data-c="${x}" style="background:${x}" aria-label="${x}"></button>`).join(""); $("#sw").hidden = !c.length; $("#call").placeholder = cur.name; $("#call").value = mine.name ?? ""; $("#call").readOnly = !!cur.sold; name(); $("#glass iframe")?.remove(); $$("#glass img").forEach((x) => (x.style.visibility = "")); glass(); }
 function name(save) {
   const n = (mine.name || cur.name).trim(), c = cur.colors?.includes(mine.color) ? mine.color : cur.colors?.[0]; $$("[data-name]").forEach((x) => put(x, n)); if (c) $("#store").style.setProperty("--c", c); $$("#sw button").forEach((b) => b.setAttribute("aria-checked", b.dataset.c === c));
   if (save) { try { localStorage.setItem("no:mine", JSON.stringify(mine)); } catch {} ping("name"); } // the shop in the window hears about it and repaints itself
@@ -50,7 +50,7 @@ function name(save) {
 $("#call").oninput = (e) => { mine.name = e.target.value.replace(/\s+/g, " ").trimStart().slice(0, 24); name(true); }; $("#call").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); }; $("#sw").onclick = (e) => { const c = e.target.dataset.c; if (c) { mine.color = c; name(true); } };
 function glass() { // the real shop, small, behind the glass
   if (!cur.live || navigator.connection?.saveData || $("#glass iframe")) return; const f = document.createElement("iframe"), w = innerWidth < 821 ? 1000 : 1280, box = $("#glass"); f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); f.title = cur.name;
-  const fit = () => { const k = box.clientWidth / w, up = cur.crop ?? 0; f.style.width = w + "px"; f.style.height = Math.ceil(box.clientHeight / k) + up + "px"; f.style.transform = `translateY(${-up * k}px) scale(${k})`; }; new ResizeObserver(fit).observe(box); f.onload = () => setTimeout(() => f.classList.add("on"), 120); f.src = $("#frame").dataset.demo || C.root + "demo/" + cur.id + "/" + (cur.demo?.[C.lang] ?? "index.html"); fit(); box.append(f);
+  const fit = () => { const k = box.clientWidth / w, up = cur.crop ?? 0; f.style.width = w + "px"; f.style.height = Math.ceil(box.clientHeight / k) + up + "px"; f.style.transform = `translateY(${-up * k}px) scale(${k})`; }; new ResizeObserver(fit).observe(box); f.onload = () => { try { f.contentDocument.documentElement.style.overflow = "hidden"; } catch {} requestAnimationFrame(() => { f.classList.add("on"); box.querySelectorAll("img").forEach((x) => (x.style.visibility = "hidden")); }); }; f.src = $("#frame").dataset.demo || C.root + "demo/" + cur.id + "/" + (cur.demo?.[C.lang] ?? "index.html"); fit(); box.append(f);
 }
 
 /* wait for less */
