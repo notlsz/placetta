@@ -46,9 +46,9 @@ const instances: Inst[] = [], born = new Map<string, number>();
 /** Production's 2,000 ms, in yardsticks (yardstick.ts): the limits below are production's, brought to this machine's speed
  *  by what a yardstick costs on it. The jobs took 1.9 times as long in production (its function logs, 2026-12-23) as on the
  *  machine the numbers were set on, where the function starts in 200 ms and a yardstick takes 435. A job costs the same
- *  number of yardsticks wherever it runs: Las Vegas's answers 2.00, 1.97 and 1.98 on three of CI's machines, one of them
- *  1.6 times as fast as the others. (A mix timed by the clock on the wall gave the limit until 2026-12-24: 456 ms on a
- *  machine whose share is 800, and main went red with nothing slower.) */
+ *  number of yardsticks wherever it runs: Las Vegas's answers 1.9 to 2.1 on six of CI's machines, of three kinds, the
+ *  fastest 1.6 times the slowest. (A mix timed by the clock on the wall gave the limit until 2026-12-24: 456 ms on a
+ *  machine whose share is 880, and main went red with nothing slower.) */
 const YARDS = 2000 / 1.9 / 435;
 let HARD = Number(arg("hard") || 0);
 const work = await Deno.makeTempDir({ dir: await Deno.stat("/dev/shm").then(() => "/dev/shm", () => undefined), prefix: "cpu-" });

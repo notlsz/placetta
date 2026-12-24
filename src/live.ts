@@ -12,7 +12,7 @@ import { priceFacts } from "./pricing";
 import { licenseResearchCase } from "./licenses/research";
 import { leadKeys, leadsFrom } from "./licenses/propose";
 import { learnWorld, WORLD_NOTE, type WorldRow, worldCode, worldSays } from "./world/facts";
-import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes } from "./visas";
+import { VISA_COUNTRIES, VISIT_COUNTRIES, adviserRule, caseSteps, countryOf, handling, nationalityIn, openCase, visaCountryName, visaRoutes, visitNeed } from "./visas";
 import { LICENSE_CURRENCY, LICENSE_PLACES, licenseSteps, MAJOR, majorIn } from "./licenses";
 import { DEFAULT_POLICY, SPEND_CATEGORIES, decide, suggestBudgets, type Budget, type Purchase, type SpendCategory } from "./spend.ts";
 import { canFill } from "./forms/canFill";
@@ -3233,17 +3233,22 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         if (!to) return { covered: false, note: `Couldn't tell which country "${place}" is in. Ask the person where the employee will work.`, countries_verified: VISA_COUNTRIES };
         const from = i.nationality ? countryOf(str(i.nationality)) ?? nationalityIn(str(i.nationality)).code : undefined;
         const purpose = i.purpose === "visit" ? "visit" as const : "work" as const, visit = purpose === "visit";
-        const today = daysFromNow(0), opts = visaRoutes({ to, from, today, purpose }), adv = visit ? undefined : adviserRule(to, today);
+        const today = daysFromNow(0), adv = visit ? undefined : adviserRule(to, today);
+        // a trip on a known passport: whether it needs a visa is said first, and only that passport's own route follows
+        const trip = visit && from && from !== to ? visitNeed(to, from, today) : undefined, opts = trip ? trip.named : visaRoutes({ to, from, today, purpose });
+        const needs = trip ? { passport_needs: { say_first: trip.say.en, rests_on: trip.record ? "the public record of entry rules (Passport Index), the same in January 2025 and December 2026: say so, and that the government's page has the last word" : trip.answer.st === "changed" ? "nothing yet: read the government's own page before answering" : "the government's own list or rule", ...(trip.page ? { government_page: trip.page } : {}) } } : {};
         const g = worldSays(to, [purpose], today), gov = g.length ? { government_says: g, government_says_note: WORLD_NOTE } : {};
-        if (!opts.length) { const oc = openCase(to, purpose); return { country: to, ...gov, country_name: visaCountryName(to).en, purpose, covered: false, note: `Placetta hasn't verified this country's ${visit ? "visitor visa" : "work visa routes"} at the government's own source yet. Say that plainly first. ${oc.how}`, case: { steps: oc.steps, done: oc.done, handled_by: oc.handled_by }, countries_verified: visit ? VISIT_COUNTRIES : VISA_COUNTRIES }; }
-        return { country: to, purpose, covered: true, nationality: from, ...gov,
+        // nothing to apply for, or a page to go to: the answer is whole without a route
+        if (trip && !opts.length && !["need", "changed"].includes(trip.answer.st ?? "")) return { country: to, purpose, covered: true, nationality: from, ...needs, ...gov, routes: [], note: "Say passport_needs.say_first, then what it rests on. There is no visa to prepare for this trip: never offer one or a fee." };
+        if (!opts.length) { const oc = openCase(to, purpose); return { country: to, ...needs, ...gov, country_name: visaCountryName(to).en, purpose, covered: false, note: `Placetta hasn't verified this country's ${visit ? "visitor visa" : "work visa routes"} at the government's own source yet. Say that plainly first. ${oc.how}`, case: { steps: oc.steps, done: oc.done, handled_by: oc.handled_by }, countries_verified: visit ? VISIT_COUNTRIES : VISA_COUNTRIES }; }
+        return { country: to, purpose, covered: true, nationality: from, ...needs, ...gov,
           routes: opts.map(x => ({ id: x.route.id, name: x.route.name.en, known_as: x.route.short, fits: x.route.who.en, employer: x.route.employer.en, agency: x.route.agency.en, source: x.route.url, says: x.route.proof.quote, seen: x.seen,
             fee: x.fee ? { amount: x.fee.amount, currency: x.fee.currency, note: x.fee.note?.en, says: x.fee.proof.quote } : "not stated in the library", takes: x.takes ? x.takes.text.en : "not stated in the library",
             only_for: x.route.only?.text.en, facts: x.facts.map(f => ({ fact: f.says.en, says: f.quote, source: f.source, seen: f.seen })),
             applies_in: x.route.countries ? "every EU member state except Denmark and Ireland; each sets its own salary threshold and runs its own application" : undefined,
             case: visit ? undefined : caseSteps(x, to, today) })),
           who_may_advise: adv ? { rule: adv.text.en, source: adv.url, says: adv.proof.quote, so: handling(to, today).text.en } : undefined,
-          note: visit ? "A visitor route doesn't allow working there, and whether a passport needs the visa depends on the nationality: the source decides, not memory." : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
+          note: visit ? `A visitor route doesn't allow working there. ${trip ? "Say passport_needs.say_first before anything else." : "Whether a passport needs the visa depends on the nationality: ask which passport they hold, then call this again with nationality."}` : "These are the routes verified at the source, not every route the country has. You prepare documents and track steps; nothing is filed or sent to the partner until the person approves. You are not a lawyer: when the choice between routes turns on the person's own case, say so." };
         }
       },
     },

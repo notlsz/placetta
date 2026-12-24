@@ -30,7 +30,7 @@ export function besideApp(root) {
   const held = n => existsSync(join(root, "site", n));
   const asked = [...page.matchAll(/\b(?:src|href)="\/([^"/?#]+)/g)].map(m => m[1]);
   const first = [...new Set([...asked, ...addedByApp(root), ...FETCHED])].filter(held);
-  // what those scripts name in turn: "/img/snow/odelia.webp" asks for img
+  // what those scripts name in turn: "/img/snow/ski.webp" asks for img
   const inTurn = first.filter(n => n.endsWith(".js") && statSync(join(root, "site", n)).isFile())
     .flatMap(n => [...readFileSync(join(root, "site", n), "utf8").matchAll(/["'`]\/([A-Za-z0-9._-]+)\//g)].map(m => m[1]));
   return [...new Set([...first, ...inTurn])].filter(held);

@@ -88,7 +88,7 @@ en:{
  "price.risk":"Not ready? Your plan preview is free: every license a store needs, with agency fees and timelines.", "price.an.l":"A store waiting on permits", "price.an.v":"$15,000<small class=\"pmper\">a month</small>", "price.an.s":"in rent, with no sales. The example store in \"The cost of waiting\".", "price.an.l2":"Placetta for one location, billed yearly", "price.an.v2":"$5,127", "price.an.s2":"One month of waiting costs more than two restaurant openings, each with a year of Placetta.", "price.m.h":"The math on waiting", "price.m.sub":"One month of waiting costs more than a restaurant opening and a full year with Odelia.", "price.m.bad":"Without Odelia", "price.m.good":"With Odelia", "price.m.s1":"Rent with no sales, for every month a permit runs late. The example store waited 8 months.", "price.m.s2":"A restaurant opening, 9 licenses at $149 and 2 plan reviews at $999 ($3,339), plus its first year on the store plan ($1,788).", "price.m.s3":"Each new license charged when it's approved, filed and tracked to approval", "price.ex.l":"A permit expediter, per restaurant", "price.ex.v":"$2,000 to $7,500", "price.ex.s":"Typical permit expediter fee per restaurant opening, before agency fees. <a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">Source: PermitPlace</a>", "price.ex.l2":"Placetta, a typical restaurant opening", "price.ex.v2":"$3,339", "price.ex.s2":"9 licenses at $149 and 2 building plan reviews at $999, each filed and tracked to approval. From Placetta's own plan for a restaurant in San José. Agency fees at cost.", "price.f1q":"Is the plan preview free?", "price.f1a":"Yes. Every license a store needs, with agency fees and timelines, costs nothing. You pay when you start the store plan or approve a filing.", "price.f2q":"Who pays government fees?", "price.f2a":"You pay each agency directly, through the payment link we send. Estimated fees are in your plan upfront.", "price.f3q":"What if a filing is rejected?", "price.f3a":"Odelia reads the agency's reason, corrects the application with you and resubmits it, and our team steps in when the agency needs a person. Nothing is filed without your approval.", "price.fine":"The store plan includes Odelia, with a monthly allowance per store. Government fees go straight to each agency at cost, and attorneys and customs brokers bill you directly.", "price.hq":"10 or more stores on the plan? Every new license is included. <a href=\"mailto:support@placetta.com?subject=Odelia%20for%20franchisors\" data-track=\"price_scale\">Book a demo</a>", "price.entry":"<b>Not ready for a plan?</b> Your plan preview is free: every license for any market, ready in minutes.",
  "bel.ya":"Approval", "bel.yf":"Filing", "bel.yr":"Rule", "bel.sa":"Granted by the agency", "bel.sf":"Odelia prepares and files it", "bel.sr":"Odelia checks you meet it", "bel.cases":"Example plans", "bel.crit2":"Sets the payout cycle", "bel.tag":"Case study", "bel.tabs":"Markets", "bel.crit":"Sets the launch date", "bel.src":"Source: ", "bel.srcs":"Sources: ", "bel.btn":"Plan my next markets",
  "mon.allm":"All markets", "mon.sample":"See a sample alert", "mon.none2":"No deadlines in this market in the next 6 months.", "mon.al.to":"To: your team", "mon.al.subj":"Action needed: {t}", "mon.al.note":"Sample alert built from a real, sourced rule change.", "mon.body3":"Every rule change in your markets, with what it means for your stores and what to do next.", "mon.app":"Placetta Monitor",
- "mbar.t":"$149 a store a month, new licenses $149 when approved, plan preview free",
+ "mbar.t":"$149 a store a month\nNew licenses $149, when approved",
  "cta.free":"Get your free plan",
  "mon.l.aff2":"Affects", "mon.due":"Deadline in {n} days", "mon.due1":"Deadline in 1 day", "mon.duet":"Deadline today", "mon.dayn":"days left", "mon.day1":"day left",
  "ts.tabs":"Stories",
@@ -193,7 +193,7 @@ zh:{
  "price.risk":"还没准备好？计划预览免费：门店所需的每一项执照，附机构规费与时间。", "price.an.l":"一家等待许可的门店", "price.an.v":"15,000 美元<small class=\"pmper\">每月</small>", "price.an.s":"房租照付，却没有营业收入（即“等待的代价”中的示例门店）。", "price.an.l2":"快哉单店套餐，按年计费", "price.an.v2":"5,127 美元", "price.an.s2":"多等一个月的损失，超过两家餐厅开业再各加一年快哉的费用。", "price.m.h":"等待的账单", "price.m.sub":"多等一个月的房租，就超过一家餐厅开业加上一整年 Odelia 的费用。", "price.m.bad":"没有 Odelia", "price.m.good":"有 Odelia", "price.m.s1":"许可每晚一个月，就多付一个月没有营业收入的房租。示例门店等了 8 个月。", "price.m.s2":"一家餐厅开业：9 项执照每项 149 美元，2 项图纸审查每项 999 美元（3,339 美元），加上首年门店方案（1,788 美元）。", "price.m.s3":"每项新执照在获批时收费，提交并跟踪至获批", "price.ex.l":"许可代办公司，每家餐厅", "price.ex.v":"2,000 至 7,500 美元", "price.ex.s":"许可代办公司的常见收费，每家餐厅一次开店，不含政府规费。<a href=\"https://permitplace.com/permit-expediter-cost-guide/\" target=\"_blank\" rel=\"noopener\">来源：PermitPlace</a>", "price.ex.l2":"快哉，一次典型的餐厅开业", "price.ex.v2":"3,339 美元", "price.ex.s2":"9 项执照每项 149 美元，2 项建筑图纸审查每项 999 美元，逐项提交并跟踪至获批。依据快哉为圣何塞一家餐厅制定的计划。机构规费按实际金额。", "price.f1q":"计划预览免费吗？", "price.f1a":"免费。门店所需的每一项执照，附机构规费与时间，不收任何费用。开通门店方案或批准申报时才付费。", "price.f2q":"政府规费由谁支付？", "price.f2a":"由您通过我们发送的付款链接直接支付给各机构。预估费用会提前列在计划中。", "price.f3q":"申请被退回怎么办？", "price.f3a":"Odelia 会读取机构给出的原因，与您一起修正后重新提交；如机构需要专人处理，由我们的团队接手。未经您批准，不会提交任何申请。", "price.fine":"门店方案包含 Odelia，每家门店每月有额度。政府规费按实际金额直接支付给各机构，律师和报关行直接向您收费。", "price.hq":"方案内有 10 家及以上门店？每项新执照全部包含。<a href=\"mailto:support@placetta.com?subject=Odelia%20for%20franchisors\" data-track=\"price_scale\">预约演示</a>", "price.entry":"<b>还没准备好订阅？</b>计划预览免费：任一市场的全部执照，几分钟即可生成。",
  "bel.ya":"审批", "bel.yf":"备案", "bel.yr":"合规", "bel.sa":"由机构批准", "bel.sf":"Odelia 准备并提交", "bel.sr":"Odelia 核对是否达标", "bel.cases":"示例方案", "bel.crit2":"决定付款周期", "bel.tag":"客户案例", "bel.tabs":"市场", "bel.crit":"决定上线时间", "bel.src":"来源：", "bel.srcs":"来源：", "bel.btn":"规划我的下一个市场",
  "mon.allm":"全部市场", "mon.sample":"查看提醒示例", "mon.none2":"该市场未来 6 个月没有截止日期。", "mon.al.to":"收件人：您的团队", "mon.al.subj":"需要处理：{t}", "mon.al.note":"示例提醒，内容来自真实且附来源的规则变化。", "mon.body3":"您所在市场的每项规则变化，附上对门店的影响和下一步建议。", "mon.app":"快哉监测",
- "mbar.t":"每家门店每月 149 美元，新执照获批时 149 美元，计划预览免费",
+ "mbar.t":"每家门店每月 149 美元\n新执照获批时 149 美元",
  "cta.free":"获取免费开店计划",
  "mon.l.aff2":"涉及", "mon.due":"距截止还有 {n} 天", "mon.due1":"距截止还有 1 天", "mon.duet":"今天截止", "mon.dayn":"天后截止", "mon.day1":"天后截止",
  "ts.tabs":"故事",
@@ -356,7 +356,7 @@ Object.assign(T.en, {"hc.hit": "A restaurant in {city} needs <b>{n} licenses and
   "pb.sh": "Never without you", "pb.s1": "Odelia never signs, attests, pays or submits without your approval", "pb.s1s": "You see each application first. Nothing is filed until you say so.", "pb.s2": "Odelia always says she's an AI agent", "pb.s2s": "Every time she calls an agency for you.", "pb.s3": "Every action on the record", "pb.s3s": "An append-only audit trail you can export as CSV.",
   "tr97.accs": "For your whole team, with every action on the record, exportable as CSV."});
 Object.assign(T.zh, {"hc.hit": "在 {city} 开一家餐厅，需要办理 <b>{n} 项执照和许可</b>。免费计划逐项列出，附办理机构、规费和时间。",
-  "pb.h": "您要付的费用", "pb.p1": "每家门店每月 149 美元", "pb.p1s": "按年计费，或按月 179 美元，可随时取消。", "pb.p2": "每项执照 149 美元，获批时才收取", "pb.p2s": "酒类执照、建筑图纸审查或进口许可每项 999 美元。如因我们的失误被退回，您无需付费。", "pb.p3": "没有点数，不按用量计费", "pb.p3s": "政府规费按实际金额，由您直接支付给各机构。",
+  "pb.h": "您要付的费用", "pb.p1": "每家门店每月 <span class=\"keep\">149 美元</span>", "pb.p1s": "按年计费，或按月 179 美元，可随时取消。", "pb.p2": "每项执照 149 美元，获批时才收取", "pb.p2s": "酒类执照、建筑图纸审查或进口许可每项 999 美元。如因我们的失误被退回，您无需付费。", "pb.p3": "没有点数，不按用量计费", "pb.p3s": "政府规费按实际金额，由您直接支付给各机构。",
   "pb.sh": "每一步都经过您", "pb.s1": "未经您批准，Odelia 绝不签署、声明、付款或提交", "pb.s1s": "每份申请先给您过目，您确认后才提交。", "pb.s2": "Odelia 始终表明自己是 AI 助手", "pb.s2s": "她每次替您致电机构时都会说明。", "pb.s3": "每个操作都有记录", "pb.s3s": "只增不改的审计记录，可导出为 CSV。",
   "tr97.accs": "适用于整个团队，每个操作都有记录，可导出为 CSV。"});
 /* land9 (Oct 29): the home page keeps the hero, proof, how it works, price, FAQ and the last call; the rest is on /more.html, one quiet row of links away */
@@ -538,12 +538,11 @@ document.getElementById("lBtn")?.addEventListener("click", e => { const m = docu
 
 /* ============ video-style sample plan ============ */
 const DUR = 18; let vt = RM ? DUR : -1.8, vPlaying = false, vVisible = false, vLast = 0;
-/* vMode: "wait" (empty, until it scrolls into view), "intro" (types the city and maps the licenses, a few seconds),
-   "scroll" (each license checks itself off as the visitor scrolls past, vt eased toward vTarget), "time" (the play
-   button: runs on its own clock, as before), "still" (reduced motion: the finished plan, nothing moves) */
+/* vMode: "wait" (empty, until it scrolls into view), "intro" (a moment on the question, after Restart), "scroll" (each
+   license checks itself off as the visitor scrolls, at a pace that can be read), "time" (the play button: runs on its
+   own clock), "still" (reduced motion: the finished plan, nothing moves) */
 let vMode = RM ? "still" : "wait", vTarget = 0;
-/* the intro runs on negative time: the line types itself (-INTRO to -INTRO+TYPE), then the rows land one by one with their dates */
-const INTRO = 1.8, TYPE = .8, vSeen = {v: false}, VSPD = 1.8;
+const INTRO = 1.8, vSeen = {v: false};
 const W0 = Date.UTC(2026, 10, 16); // week 1 of the sample plan starts Mon Nov 16, 2026, so week 16 ends in Mar 2027
 function wkDates(w){ const a = new Date(W0 + (w[0] - 1) * 6048e5), b = new Date(W0 + (w[1] * 7 - 1) * 864e5), zh = lang === "zh";
   if (zh) return `${a.getUTCMonth() + 1}月${a.getUTCDate()}日至${b.getUTCMonth() !== a.getUTCMonth() ? (b.getUTCMonth() + 1) + "月" : ""}${b.getUTCDate()}日`;
@@ -592,28 +591,52 @@ function paintApp(){
   if (thAt >= 0 && !RM && od.animate) od.animate([{transform: "none"}, {transform: "translateY(-30px) rotate(-5deg)", offset: .45}, {transform: "translateY(0) scale(1.08,.9)", offset: .86}, {transform: "none"}], {duration: 620, easing: "cubic-bezier(.35,0,.3,1)"});
   thAt = done;
 }
-document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; vMode = "time"; setPlay(false); vt = PLAN[+b.dataset.k].d + .01; paintApp(); });
+/* Where the plan is, counted in permits (2026-12-24): 3.4 is four tenths of the way from the third approval to the
+   fourth. The scroll and the play button both move along this, so each permit gets the same room and the same time,
+   however many weeks it takes. Two limits keep it slow enough to read, on a phone and on a laptop:
+     distance  the shop holds still under the header while the visitor scrolls 9 steps of about a seventh of a screen
+               each (site/landing.css, .sp-pin); all 8 used to go by in four tenths of one screen;
+     time      however fast the scroll, a permit takes about .8 s, .35 s when the scroll is far ahead. */
+const STOPS = [0, ...PLAN.map(r => r.d)], LASTP = PLAN.length, vClamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const vStep = v => { if (!(v > 0)) return 0; for (let k = 1; k <= LASTP; k++) if (v < STOPS[k]) return k - 1 + (v - STOPS[k - 1]) / (STOPS[k] - STOPS[k - 1]); return LASTP; };
+const vTime = u => { if (u >= LASTP) return DUR; const k = Math.floor(Math.max(0, u)); return STOPS[k] + (Math.max(0, u) - k) * (STOPS[k + 1] - STOPS[k]); };
+const vPin = document.querySelector("#how .sp-pin"), vStage = vPin && vPin.parentElement;
+let vRun = 0, vTop = 0, vFrom = 0, vHold = 0, vRaf = 0;
+// how far it holds, and where; the card's height is told to the stylesheet, which places it (a phone too short for all of it keeps its foot in view)
+function vMeasure(){ if (!vPin) return; vStage.style.setProperty("--ch", vPin.offsetHeight + "px"); const c = getComputedStyle(vPin); vRun = c.position === "sticky" ? vStage.offsetHeight - vPin.offsetHeight : 0; vTop = parseFloat(c.top) || 0; }
+const vHeld = () => vRun > 120;
+if (vPin) { vMeasure(); if ("ResizeObserver" in window) new ResizeObserver(vMeasure).observe(vPin); addEventListener("resize", vMeasure, {passive: true}); }
+document.getElementById("thPath")?.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const k = +b.dataset.k + 1;
+  if (vHeld()) { vMode = "scroll"; setPlay(false); scrollTo({top: scrollY + vStage.getBoundingClientRect().top - vTop + vRun * V_FULL * (k + .02) / LASTP, behavior: "smooth"}); vWake(); return; }
+  vMode = "time"; setPlay(false); vt = PLAN[k - 1].d + .01; paintApp(); });
+/** What moves next, if anything does; a frame is only asked for while something is left to play. */
 function vLoop(ts){
-  if (!vVisible) vLast = 0;
-  else if (vMode === "intro"){ if (vLast) vt += (ts - vLast) / 1000; vLast = ts; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
-  else if (vMode === "scroll"){ vLast = 0; const d = vTarget - vt; if (Math.abs(d) > .005){ vt += Math.sign(d) * Math.min(Math.abs(d), Math.max(.04, Math.abs(d) * .12)); paintApp(); } }
-  else if (vMode === "time" && vPlaying){ if (vLast) { vt += (ts - vLast) / 1000 * (vt < 0 ? 1 : VSPD); if (vt > DUR + 3) vt = -INTRO; } vLast = ts; paintApp(); }
-  else vLast = 0;
-  requestAnimationFrame(vLoop);
+  vRaf = 0; if (!vVisible) { vLast = 0; return; }
+  const dt = vLast ? vClamp((ts - vLast) / 1000, 0, .05) : 0; vLast = ts; let more = false;
+  if (vMode === "intro"){ vt += dt; more = true; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
+  else if (vMode === "scroll"){ const u = vStep(vt), d = vTarget - u, far = Math.abs(d); if (far > .002){ vt = vTime(u + Math.sign(d) * Math.min(far, dt * (1.25 + vClamp((far - 1.5) * .35, 0, 1.6)))); paintApp(); more = true; } }
+  else if (vMode === "time" && vPlaying){ more = true; const u = vStep(vt); if (vt < 0) vt += dt; else if (u < LASTP) { vt = vTime(u + dt * .45); vHold = 0; } else if ((vHold += dt) > 4) { vHold = 0; vt = -INTRO; } paintApp(); }
+  if (more) vWake(); else vLast = 0;
 }
+const vWake = () => { if (!vRaf && vVisible) vRaf = requestAnimationFrame(vLoop); };
 /* today's one thing: the cards change only while the picture is on screen */
 if ("IntersectionObserver" in window) new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("on", e.isIntersecting)), {threshold: .35}).observe(document.getElementById("ftDay"));
-/* the scroll moment: the shop's roof travelling from three quarters down the screen to a third down it runs the plan from
-   the first permit to the last, so nothing is approved before the shop it changes is on screen. A passive scroll listener
-   reads it only while the IntersectionObserver below says the card is on screen; nothing else on the page moves with it. */
-function vScrollTarget(){ const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
-  vTarget = Math.min(1, Math.max(0, (H * .74 - y) / (H * .4))) * DUR; }
-addEventListener("scroll", () => { if (vVisible && vMode === "scroll") vScrollTarget(); }, {passive: true});
+/* the scroll moment: from the point where the shop comes to rest to just before it goes on, the plan runs from the first
+   permit to the last, and the open shop holds for the last part. Where nothing is held (an older browser), the shop's roof
+   travelling up the screen runs it. A passive listener reads it only while the card is on the screen. */
+const V_FULL = .9;
+function vScrollTarget(){
+  if (vHeld()) { vTarget = vClamp((vTop - vStage.getBoundingClientRect().top) / vRun / V_FULL, 0, 1) * LASTP; return; }
+  const c = document.querySelector("#thApp .tea-scene"); if (!c) return; const y = c.getBoundingClientRect().top, H = innerHeight;
+  vTarget = vClamp((H * .8 - y) / (H * .72), 0, 1) * LASTP; }
+addEventListener("scroll", () => { if (!vVisible) return;
+  if (vMode === "time" && vHeld() && Math.abs(scrollY - vFrom) > 60) { vMode = "scroll"; setPlay(false); }   // the hand on the page leads again
+  if (vMode === "scroll") { vScrollTarget(); vWake(); } }, {passive: true});
 function setPlay(p){ vPlaying = p; const ic = document.getElementById("vIcon"), b = document.getElementById("vPlay"); if (!ic || !b) return;
   ic.innerHTML = p ? '<rect x="1" y="1" width="3.6" height="12" rx="1"/><rect x="8.4" y="1" width="3.6" height="12" rx="1"/>' : '<path d="M2 1.2v11.6a.8.8 0 0 0 1.2.7l9-5.8a.8.8 0 0 0 0-1.4l-9-5.8A.8.8 0 0 0 2 1.2z"/>';
   b.setAttribute("aria-label", t(p ? "aria.pause" : "aria.play")); }
-document.getElementById("vPlay")?.addEventListener("click", () => { if (vMode === "time") setPlay(!vPlaying); else { const run = vMode !== "intro"; vMode = "time"; setPlay(run); } });
-document.getElementById("vRestart")?.addEventListener("click", () => { vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); paintApp(); });
+document.getElementById("vPlay")?.addEventListener("click", () => { vFrom = scrollY; if (vMode === "time") setPlay(!vPlaying); else { const run = vMode !== "intro"; vMode = "time"; setPlay(run); } if (vPlaying && vStep(vt) >= LASTP) vt = 0; vWake(); });
+document.getElementById("vRestart")?.addEventListener("click", () => { vFrom = scrollY; vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); paintApp(); vWake(); });
 
 /* ============ cost of waiting: month visual + rent calculator ============ */
 let sIdx = 0, rent = 15000;
@@ -861,10 +884,10 @@ if (io && !RM) document.querySelectorAll(".rv").forEach(el => { if (el.getBoundi
 // the finished plan is the still frame; the first time it scrolls into view (motion allowed) it plays from the typed line
 // land10c: on the landing the sample plan rises out of the hero, so the question types itself as soon as its top strip shows
 const V_START = document.querySelector(".hero.l10") ? .08 : .3;
-new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
+new IntersectionObserver(es => es.forEach(e => { vVisible = e.isIntersecting; if (vVisible && !vSeen.v && e.intersectionRatio >= V_START){ vSeen.v = true; if (vMode === "wait"){ vt = 0; vMode = "scroll"; vScrollTarget(); paintApp(); } } if (vVisible && vMode === "scroll") vScrollTarget(); vWake(); }), {threshold: [0, V_START]}).observe(document.getElementById("spCard"));
 
 /* ============ sample-plan links ============ */
-document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); } });
+document.addEventListener("click", e => { if (e.target.closest('a[data-sec="sample"]')) { track("sample_plan_click", {}); vFrom = scrollY; vt = -INTRO; vMode = RM ? "time" : "intro"; setPlay(RM); vWake(); } });
 
 /* ============ plan request: 4 quick steps ============ */
 const MARKETS = [["Los Angeles, CA","加州洛杉矶"],["New York, NY","纽约"],["San Francisco Bay Area","旧金山湾区"],["Houston, TX","得州休斯顿"],["Seattle, WA","华盛顿州西雅图"],["Several markets","多个市场"]];
@@ -1174,7 +1197,9 @@ function updateMbar(){
   const inProg = !submitted && qStep >= 1 && qStep <= 3;
   document.getElementById("mbarT").textContent = mnBar ? mnBar.text : inProg ? t("mbar.r").replace("{n}", qStep + 1) : t("mbar.t");
   document.getElementById("mbarB").textContent = mnBar ? t("mn.go") : inProg ? t("mbar.rb") : t("mbar.b");
-  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && fin.top > innerHeight - 40);
+  // not over the tea house while it holds still: the path it would cover is the plan (2026-12-24)
+  const held = !mnBar && vHeld() && vStage.getBoundingClientRect().bottom > innerHeight * .8;
+  bar.classList.toggle("show", modal.hidden && hero.bottom < 0 && !held && fin.top > innerHeight - 40);
 }
 addEventListener("scroll", () => requestAnimationFrame(updateMbar), {passive:true});
 
@@ -2753,8 +2778,8 @@ Object.assign(T.en, {"pt97.wh": "Partnered with AWS.", "pt97.wp": "Amazon Web Se
 Object.assign(T.zh, {"pt97.wh": "携手 AWS。", "pt97.wp": "亚马逊云科技（AWS）是全球数以百万计企业所依托的云平台。"});
 /* the wedge (the founder, 2026-12-21): Chinese brands opening stores in the USA, said first on the homepage */
 Object.assign(T.en, {"hero.sub": "Built for Chinese brands opening stores in the USA: visas, licenses, permits, trademarks. Copy. Paste. Open.", "hero.subm": "Built for Chinese brands opening in the USA. Copy. Paste. Open."});
-Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，一次建成，处处开业。", "hero.subm": "专为中国品牌出海美国而建，一次建成，处处开业。"});
-applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); requestAnimationFrame(vLoop); updateResume(); startScene(); renderMap();
+Object.assign(T.zh, {"hero.sub": "专为中国品牌出海美国而建：签证、执照、许可、商标，<span class=\"keep\">一次建成，处处开业。</span>", "hero.subm": "专为中国品牌出海美国而建，<span class=\"keep\">一次建成，处处开业。</span>"});
+applyAll(); fitTable(); bindCounters(); setPlay(vPlaying); onScroll(); vWake(); updateResume(); startScene(); renderMap();
 (function signedIn(){
   // Someone already signed in to the app on this site sees "Open app" instead of "Log in".
   try {
