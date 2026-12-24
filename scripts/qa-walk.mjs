@@ -1324,12 +1324,17 @@ flow("settings", ["sample", "preview"], async w => {
     const mid = async i => { const r = await tabs.nth(i).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
     const opened = () => p.evaluate(() => [...document.querySelectorAll(".page.settings .set-tab")].findIndex(a => a.getAttribute("aria-current") === "page"));
     await p.evaluate(() => { window.__seen = []; window.addEventListener("placetta:settings-at", e => window.__seen.push(e.detail)); });
+    // The row opens 70 ms and a frame after the pointer stops, on the page's own clock: measured with three busy
+    // loops beside the browser on two CPUs, 110 to 250 ms after the last move reached the page. A fixed 220 ms read
+    // "opened 0 categories" now and then on such a machine while the right row opened a moment later
+    // (2026-12-23). So wait for the row itself, up to 1.5 s, then the same 220 ms for anything else that would open.
+    const settle = async want => { for (const t0 = Date.now(); Date.now() - t0 < 1500 && (await opened()) !== want;) await p.waitForTimeout(40); await p.waitForTimeout(220); };
     const [x1, y1] = await mid(1);
-    await p.mouse.move(x1, y1, { steps: 4 }); await p.waitForTimeout(220);
+    await p.mouse.move(x1, y1, { steps: 4 }); await settle(1);
     await w.expect((await opened()) === 1, "resting the pointer on a Settings category didn't open it");
     const last = (await tabs.count()) - 1, [x2, y2] = await mid(last);
     await p.evaluate(() => { window.__seen = []; });
-    await p.mouse.move(x2, y2, { steps: 20 }); await p.waitForTimeout(220);
+    await p.mouse.move(x2, y2, { steps: 20 }); await settle(last);
     const seen = await p.evaluate(() => window.__seen);
     await w.expect((await opened()) === last && seen.length === 1, `a sweep down Settings opened ${seen.length} categories on the way (${seen.join(", ")}), where only the last should open`);
     await w.look("settings opened by hover");

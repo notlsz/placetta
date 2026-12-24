@@ -33,6 +33,8 @@ const PROOF: Record<string, RegExp[]> = {
   // every action: the session, then access_for on the workspace; a recording only from the workspace's own folder
   "voice": [/auth\.getUser\(/, /accessRpc\(admin, ws, user\.id, jwt\)/, /startsWith\(`\$\{a\.ws\}\/`\)/],
   "forms": [/requireUser\(req\)/, /monitor_key_ok/],
+  // the open map around an address: a signed-in person, and nothing of theirs is kept (the key is the address's hash)
+  "street": [/requireUser\(req\)/, /print\(address\.toLowerCase\(\)\)/],
   // their own credential: a hashed token, a signed webhook, a signed state, the monitor key
   "calendar-feed": [/calendar_feeds"\)\.select\("workspace_id"\)\.eq\("token", token\)/],
   // a shared proof link's token, checked by the database (proof_doc: live, shares documents, this filing's own)
@@ -61,6 +63,9 @@ const PROOF: Record<string, RegExp[]> = {
   // paid visa orders from the website: anyone may buy, so no person is proven; the order is checked against the published
   // visa data and src/visas/sell.ts, and an order is read back only with the Stripe session id its buyer was given
   "visa": [/visaOrder\(b, data/, /SESSION\.test\(sid\)/, /visa_order_by_session/],
+  // one-click services from the website: anyone may buy; the order is checked against src/services/sell.ts, and an order
+  // is read back, and its facilities given, only with the Stripe session id its buyer was given
+  "service": [/serviceOrder\(b\)/, /SESSION\.test\(sid\)/, /service_order_by_session/],
   "intent": [/placetta\\.com\$\/\.test\(origin\)/, /parseBody\(body\)/, />= 30\) return ok\(429\)/],
   // what visitors do on the website (site/track.js): no person is proven; the page's origin, the batch checked and cut
   // to size, and a cap on each session's events

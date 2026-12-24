@@ -82,6 +82,10 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   in CI: load the bundle and fill the largest form under deno, and fail when the two together pass a line set from
   the function's own numbers. Not done by the fixing task on 2026-12-16: it moves where production fills a form, and
   nothing here measures CPU the way the function's host does, so it could not be confirmed before a push.
+  Again on 2026-12-23 (17:32 UTC probe, 3 of 4, issue #288): "tx-foreign-llc" (Texas Form 304, a 0.7 MB PDF, not
+  one of the large ones) "still going after 9 minutes". The function's log for 17:33 to 17:43 UTC: two instances of
+  agent-run shut down with "CPU Time exceeded", the second 27 seconds after it started and 19 seconds after it took
+  the run up. So the room is short on an ordinary form too. The decision is under "Waiting on the founder".
 - Home's greeting at 375px (2026-12-10, found by the autonomy builder): "Good afternoon, christopher." doesn't wrap and
   runs off both sides, the bot cut at the left (measured -13 to 388; "alessandra" -7 to 382, "michael" 9 to 366, in the
   preview build). The sample's "Mei" never shows it. Let the line wrap or shrink, and give the walk a long first name.
@@ -193,8 +197,13 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   Apply-Manage and Compliance pages; the payment page answers 403; try the municipal code, Title 6). San Antonio's
   food licensing pages (sanantonio.gov/Health/FoodLicensing and its FAQs) answer curl with 403: read them with WebFetch
   from a search's link. San José's fire protection system permit is a construction permit for the
-  build-out, not a licence that renews: off this list. Next: San Francisco's health permit,
-  then Miami's and Henderson's licence pages with WebFetch. Done: Alameda County's health permit (2026-12-17:
+  build-out, not a licence that renews: off this list. Next: Miami's and Henderson's licence pages with WebFetch.
+  Done: San Francisco's health permit (2026-12-24: yearly by March 31, on the Treasurer & Tax Collector's Licenses
+  and Permits page, "License renewal fees are due on March 31 each year.", the page naming Public Health among the
+  departments it bills for and saying a licence waived to $0 still gets its certificate; the department's fee
+  schedule of 9-1-26 lists restaurants under "Annual License Fees" for April 1 to March 31 at $0; the permit page
+  and the restaurant guide state no term. The site refuses a browser's user agent and answers curl's own, which
+  the reader tries second); Alameda County's health permit (2026-12-17:
   yearly, on the Environmental Health Department's billing page, "Annual Permit Fees are non-refundable and
   non-transferrable to new owners or new locations.", the page naming food and beverage establishments first among
   the programs it bills; its plan check guide, food FAQ, fee schedule and change of ownership guide state no term,
@@ -351,6 +360,17 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Waiting on the founder
 
+- The portal worker is not deployed from pushes (2026-12-23, issue #289): "Deploy filer" ended red on 1b27411db, the
+  first push since the job began checking that the worker runs the commit, with "RENDER_FILER_DEPLOY_HOOK isn't
+  set". One time: Render, placetta-filer, Settings, Deploy Hook, copy the URL; GitHub, Settings, Secrets and
+  variables, Actions, New repository secret `RENDER_FILER_DEPLOY_HOOK`. Or press Manual Deploy in Render now. Until
+  then the worker runs whatever commit Render last built.
+- A run killed for CPU, on production (Open work, first item, part two; issues #263 and #288): the probe's follow-up
+  run has stopped this way on Washington's, Las Vegas's and now Texas's form (December 14, 16 and 23), and a
+  customer's would too: about 25 minutes of "working", then "The agent stopped responding." The fix moves where
+  the server fills a form, and only production's own runtime can measure it, so the fixing task has held it back
+  since December 16 instead of shipping it unmeasured. Say "ship the fill split" (here or in the task's prompt) and
+  the next run builds it, pushes it when every suite passes, and reads the function's log on the probe after.
 - The fixing task's saved prompt lists the suites to run before a push (its Step 1 and Step 4) and leaves out
   `npm run test:accuracy` and `npm run test:registry`; on 2026-12-09 a push that passed the whole list failed the
   accuracy test in CI. The task runs both now because docs/LESSONS.md says so, but the prompt is the founder's: add
@@ -387,6 +407,34 @@ publish a claim about customers, or turn a failing check off to get a pass. What
 
 ## Log
 
+- 2026-12-24, the fixing task (00:48 UTC): nothing had stopped; San Francisco's health permit now carries its
+  renewal rule. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage check held (484 places,
+  11 kinds, 5,324 plans, baseline met). CI passed on 21019464 and was running on a80696a0 (another session's, the
+  researcher) at the start. 3 of 14 schedules late (the heartbeat 3.9 h, the log export 3.4 h, the sentinel 3.5 h);
+  the watch's two checks were run here. "Nightly flow walk failing" (#281) is still open from the Dec 23 walk
+  (Iceland and South Korea, /snow.js, the Settings step), each fixed by yesterday's runs; the next walk (07:43 UTC)
+  closes it or says what is left. Its browser stage was not walked again here: the 20:48 run walked it clean on
+  CI's Chromium and the one commit since changes only the researcher's server code. "Production probe failing"
+  (#288) waits on the founder's decision already listed. The walk: every Step 1 suite passed. No re-read this run:
+  the sources carry today's date by the reader's clock (Dec 23, Eastern). Widened (Open work, renewal rules): San
+  Francisco's Health Permit to Operate renews every year by March 31, from the Treasurer & Tax Collector's own
+  sentence, found by the reader with curl; Odelia now dates its renewal instead of leaving the line empty.
+- 2026-12-23, the fixing task (20:48 UTC): the Settings step that failed now and then was the walk's clock, and the
+  production probe was stopped by the CPU limit again. The watch: no "Jurisdiction watch failing" issue; the sweep
+  and its coverage check held (484 places, 11 kinds, 5,324 plans, baseline met). 3 of 14 schedules late (the
+  heartbeat and the sentinel 5.1 h, the log export 4.9 h); the watch's two checks were run here. "Nightly flow walk
+  failing" (#281) is still open from the 15:42 UTC walk, fixed by the last two runs; CI passed on b232a978 and was
+  running on b22765f9. Walked here on CI's Chromium (141.0.7390.37): `test:abroad` 38 of 38; `test:qa:sample` 1
+  finding over 17 flows and 1,676 screens, "a sweep down Settings opened 0 categories" (English, 1280), the third
+  sighting in two days. Reproduced this time: on fresh loads with three busy loops beside the browser the right row
+  opened, once, 110 to 250 ms after the pointer stopped, and the step read the page at a fixed 220 ms. The step now
+  waits for the row itself, up to 1.5 s, then 220 ms for anything else (four loaded walks, 0 findings; a lesson with
+  its row). "Production probe failing" (#288, 17:32 UTC, 3 of 4): Texas's Form 304 "still going after 9 minutes";
+  the function's log shows two instances of agent-run shut down with "CPU Time exceeded", the cause found on
+  December 16, now on an ordinary 0.7 MB form. Not fixed: the fix moves where production fills a form and can only
+  be measured there (Open work, first item; the decision is now under "Waiting on the founder"). The walk: every
+  Step 1 suite, `test:registry` and `test:accuracy` passed. No re-read this run: the sources already carry today's
+  date. Not widened: today's widening was done.
 - 2026-12-23, the fixing task (16:48 UTC): Home in Iceland and South Korea said when the shop would open, from steps
   nobody had read; it says no date now. The watch: no "Jurisdiction watch failing" issue; the sweep and its coverage
   check held (484 places, 11 kinds, 5,324 plans, baseline met). 1 of 14 schedules late (the jurisdiction watch itself,

@@ -140,6 +140,14 @@ add("wizard-step-numbers", "R7", "The form counts only the screens a person sees
   return fails(bad);
 });
 
+add("form-email-slip", "R7", "An address one slip from a real one (gmail.con) is asked about before it's sent, in both forms, and a real address never is", () => {
+  const guides = read("scripts/guides.js"), at = guides.indexOf("const mailSlip = v => {"), end = guides.indexOf("\n  };", at);
+  const two = [new Function(`${fn("mailSlip")}; return mailSlip;`)(), new Function(`${guides.slice(at, end + 5)} return mailSlip;`)()] as ((v: string) => string)[];
+  const slips: [string, string][] = [["a.b@gmail.con", "a.b@gmail.com"], ["a@gmial.com", "a@gmail.com"], ["a@gmai.con", "a@gmail.com"], ["a@QQ.con", "a@qq.com"], ["a@hotmal.com", "a@hotmail.com"], ["a@yahooo.com", "a@yahoo.com"], ["a@163.cmo", "a@163.com"]];
+  const real = ["a@gmail.com", "a@qq.com", "a@163.com", "a@acme.co", "a@acme.cm", "a@acme.om", "a@mail.com", "a@ymail.com", "a@gmx.com", "a@company.com.cn", "a@placetta.com", "a@yahoo.co.jp", "a@naver.com", "a@me.com", "a@live.com", "not an address"];
+  return fails(two.flatMap((f, i) => [...slips.filter(([v, to]) => f(v) !== to).map(([v]) => `${i ? "guides" : "landing"}: ${v} -> ${f(v) || "nothing"}`), ...real.filter(v => f(v)).map(v => `${i ? "guides" : "landing"}: ${v} questioned`)]));
+});
+
 add("wizard-plan-preview-anywhere", "R5 R6", "\"Your plan will cover\" names nothing that exists only in the US (states, certificates of occupancy)", () => {
   const Q = { industry: "fb", hq: "cn" };
   const items = new Function("Q", `${fn("planItems")}; return planItems();`)(Q) as [string, string][];

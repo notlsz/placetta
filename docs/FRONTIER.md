@@ -116,7 +116,14 @@ Not measured: any of this with a live model on a live agency site. The tests use
 | No published figure for accuracy | Skydive | The gym: any number of made-up forms, scored exactly |
 | Learns by playing | Groktimus | The same idea for forms: the gym plays, a failure is pinned |
 
+| Solves the check for you | Muse | Never. 22 families of check are recognized in 25 languages (worker/filer/src/checks.ts); she fills the page first, and a person slides, holds or ticks it from their phone in seconds |
+
 The scores are on local forms with a stand-in model that reads only what she reads. No live agency site is in them.
+
+**The second room (2026-12-23, `worker/filer/test/worlds.ts`).** The six filings Placetta sells, each on nine kinds of site
+agencies run, in an agency's words. The first run filed 15 of 36 exactly. After the fixes (docs/LESSONS.md), 90 nobody had
+looked at (`WORLDS=90 WORLDS_SEED=52000`): 90 exact, 89 of 90 again by a second business, none sent wrong, 19.6 model steps
+the first time and 0.9 the second, 9.4 s each.
 
 Measured 2026-12-23 on 200 forms neither version had seen (GYM_SEED=70000): the version before filed 79 exactly and 9 wrong; this
 one filed 200 exactly and none wrong, in 3.1 s each with the stand-in model.

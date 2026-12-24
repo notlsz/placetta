@@ -272,6 +272,8 @@ export type OpeningPath = {
   hinge: Hinge[];
   /** The critical chain, first step first: what has to finish before what. */
   chain: string[];
+  /** Days from today until each of the store's applications is in hand, at the usual times (src/road/road.ts). */
+  ends?: Record<string, number>;
 };
 /** One step the date hinges on: its time from today (calendar days, quickest, usual, longest) and where that time comes from. */
 export type Hinge = { app: string; name: Bi; agency: Bi; days: { fast: number; typical: number; slow: number }; timing: Timing; expedite?: { id: string; label: Bi } };
@@ -334,12 +336,32 @@ function remaining(a: Application, ev: Evidence, today: string): { days: Three; 
 
 const ON: Record<Status, NonNullable<OpeningPath["blocker"]>["on"]> = { approved: "agency", review: "agency", filing: "team", ready: "you", needs: "you", draft: "odelia", todo: "odelia", waiting: "someone_else" };
 
-function why(a: Application, w: Workspace): Bi {
+/** What a form calls something, the way you'd say it. "CONTACT PERSON: Name, Contact Phone Number, E-mail Address" is the
+ *  contact person, "Line 2a: Mailing address" a mailing address, "Floor plan, to scale" a floor plan: the rest is on the
+ *  form when they get there. */
+export function gist(x: Bi): Bi {
+  const own = /^(?:(?:lines?|box|item|part|section|page|article|question|field|step)\s+[\dIVXLC]+[a-z]?(?:\s*[-–/]\s*\d+[a-z]?)?|\(?[A-Z]{0,3}\d{1,3}[a-z]?|[A-Z](?=\s*[):]))\s*[.):]\s+/i, tidy = (t: string) => t.replace(/[\s.。?？!:：;；,，、]+$/, "");
+  const head = (t: string, cut: RegExp, least: number) => { const h = t.split(cut)[0].trim(); return h.length >= least ? h : t; };
+  let en = x.en.replace(/\s+/g, " ").trim(); for (let i = 0; i < 2; i++) en = en.replace(own, "");
+  en = head(head(en, /[:;(]|\s[–—-]\s/, 3), /,/, 6);
+  if (en.length > MOST_SAID) en = `${en.slice(0, en.lastIndexOf(" ", MOST_SAID - 1) > 14 ? en.lastIndexOf(" ", MOST_SAID - 1) : MOST_SAID - 1).replace(/(?:\s+(?:and|or|of|the|a|an|for|to|with|in|on|by|at|if|is|that|your|from))+$/i, "")}…`;
+  if (/[A-Z]{4}/.test(en) && en === en.toUpperCase()) en = en.charAt(0) + en.slice(1).toLowerCase();
+  let zh = x.zh.replace(/\s+/g, " ").trim().replace(/^第[^行栏项：:]{1,48}[行栏项]\s*[：:]?\s*/, ""); for (let i = 0; i < 2; i++) { const m = /^[\x20-\x7e]{1,48}[：:]\s*(?=.*[\u3400-\u9fff])/.exec(zh); if (m) zh = zh.slice(m[0].length); }
+  zh = head(head(zh, /[：:；;（(]/, 2), /[，,、]/, 2); if (zh.length > 16) { const of = zh.slice(zh.lastIndexOf("的") + 1); zh = of.length >= 2 && of.length < 16 ? of : `${zh.slice(0, 15)}…`; }
+  return B(tidy(en) || x.en, tidy(zh) || x.zh);
+}
+const MOST_SAID = 34;
+
+/** Why one application is where it is, in one line: what it needs from the owner, who has it, or that Odelia is on it. */
+export function why(a: Application, w: Workspace): Bi {
   const { empty, missing } = filingBlockers(a);
   if (a.status === "ready") return w.approvals.some(x => x.app === a.id) ? B("Waiting for your approval", "等待您批准") : B("Ready to approve", "可以批准了");
+  if (a.yours && missing.length) return a.yours === "insurance" ? B("Bought from an insurer, then uploaded here", "向保险公司购买后上传保单") : B("Your staff earn it with an approved course", "由员工通过认可的课程取得");
   if (missing.length || empty.length) {
-    const list = [...missing, ...empty].slice(0, 2);
-    return B(`Needs from you: ${list.map(x => x.en).join(", ")}${missing.length + empty.length > 2 ? " and more" : ""}`, `需要您提供：${list.map(x => x.zh).join("、")}${missing.length + empty.length > 2 ? " 等" : ""}`);
+    // two of them by name, the ones a name says plainly first, and the rest counted: a question is no name for anything
+    const all = [...missing, ...empty].map(x => ({ ...gist(x), asks: /[?？]\s*$/.test(x.en) || /…$|^(?:if|whether|does|do|is|are|has|have|will|did|can)\b/i.test(gist(x).en) })).filter((x, i, l) => l.findIndex(y => y.en === x.en) === i), named = all.filter(x => !x.asks).sort((x, y) => Number(x.en.includes(",")) - Number(y.en.includes(","))).slice(0, 2), more = all.length - named.length;
+    if (!named.length) return missing.length ? B(`Needs ${all.length} thing${all.length === 1 ? "" : "s"} from you`, `需要您提供 ${all.length} 项材料`) : B(`Needs ${all.length} answer${all.length === 1 ? "" : "s"} from you`, `需要您回答 ${all.length} 个问题`);
+    return B(`Needs from you: ${named.map(x => x.en).join(more ? ", " : " and ")}${more ? ` and ${more} more` : ""}`, `需要您提供：${named.map(x => x.zh).join(more ? "、" : "和")}${more ? ` 等 ${all.length} 项` : ""}`);
   }
   if (a.status === "review") return B(`With ${a.agency.en}`, `${a.agency.zh}审核中`);
   if (a.status === "filing") return B("Placetta's team is filing it", "快哉团队正在提交");
@@ -401,7 +423,8 @@ export function openingPath(s: Store, w: Workspace, today: string, ev: Evidence 
   const hinge: Hinge[] = ranked.filter((x, i) => i === 0 || (i === 1 && x.r.days.typical * 2 >= ranked[0].r.days.typical))
     .map(({ a, r }) => ({ app: a.id, name: a.name, agency: a.agency, days: r.days, timing: r.step.timing, ...(r.step.expedite ? { expedite: r.step.expedite } : {}) }));
   const range = far > 0 ? { fast: addDays(today, Math.min(fast, far)), slow: addDays(today, Math.max(slow, far)) } : null;
-  const out = { landing, blocker, guessed, basis, range, hinge, chain };
+  const ends = Object.fromEntries(apps.map(a => [a.id, finish.get(a.id)?.typical ?? 0]));
+  const out = { landing, blocker, guessed, basis, range, hinge, chain, ends };
   if (!s.plannedOpen) return { verdict: "no_date", slack: null, ...out };
   const slack = between(landing, s.plannedOpen);
   return { verdict: slack < 0 ? "late" : slack < 7 ? "tight" : "on_track", slack, ...out };
