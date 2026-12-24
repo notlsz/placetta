@@ -376,10 +376,11 @@ item in a row on one axis, one focus per screen).
     application belongs to, and the store of a deadline's application (src/autonomy.ts callStores), for every kind of
     action, so it stops that store's filings, fills and deadlines and nobody else's. It only ever stops more.
     Remainder: item 127.)
-104. A neighborhood the address doesn't spell, and other languages: "Tribeca phone" for "88 Mott St, New York, NY 10013"
-    needs a ZIP to neighborhood table the library doesn't hold (hoods.ts lists names, not ZIPs), and "teléfono de Queens"
-    or "Queens 전화" isn't read as a phone at all (factContactWhat reads English and Chinese). Add the words for phone and
-    hours in the languages Placetta speaks (site/locale.js), and a neighborhood only where a public ZIP list says it.
+104. A neighborhood the address doesn't spell: "Tribeca phone" for "88 Mott St, New York, NY 10013" needs a ZIP to
+    neighborhood table the library doesn't hold (hoods.ts lists names, not ZIPs); add one only where a public ZIP list
+    says it. (Other languages done 2026-12-24 21:00 UTC: "Teléfono de Queens", "Queens 매장 전화번호", "Öffnungszeiten San
+    Jose", "Queensの電話" and the phone and hours words of the languages site/locale.js lists name the store's phone or
+    hours and whose they are, src/contactWords.ts; a mobile, a fax, an owner's, a landlord's or staff's in them is no store's.)
 105. The rest of a store's bot's tools: check_stores, store_checks, where_we_stand and the other reads whose store_id is
     optional read every store when none is given, so a store's bot sees the other stores' gaps and may report them as its
     own. In a store's job, read its store when none is given, and leave the main Odelia's reads as they are.
@@ -621,6 +622,20 @@ item in a row on one axis, one focus per screen).
 
 ## Log
 
+- 2026-12-24 21:00 UTC (Dec 24 4 pm, Eastern), autonomy builder: a store's phone and hours remembered in another of
+  the languages Placetta speaks land on that store (item 104, its languages half; no open owner asks, the feedback query
+  read 0 rows; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on the founder, a key, a page that opens or item 38).
+  Before, factContactWhat read English and Chinese only, so "Teléfono de Queens", "Queens 매장 전화번호", "Номер
+  телефона Queens", "Öffnungszeiten San Jose" or "Queensの電話" stayed a fact in Context while the store and its open
+  forms kept the old number or hours, and the owner typed it again on each form (1 touch a form); "Téléphone de Queens"
+  read as a phone but named nobody, so it landed on no store either. Now src/contactWords.ts reads the phone and hours
+  words of the 36 languages in site/locale.js (whole words where the script has spaces, inside the word where it joins:
+  Korean, Thai, Arabic, the Indic scripts), takes them and their small words ("de", "del", "tienda", 매장, の) out to read
+  whose it is, and keeps a mobile, a fax, an owner's, a landlord's or staff's line or hours off every store (0 touches).
+  English and Chinese labels read as before. Tests: 24 in test:agent (17 fail without the change). No screen changed, so
+  no screenshots. Score 9.5: Sierra's and Decagon's agents take a customer's words in the customer's language; this
+  matches them for the two lines a store's forms ask most, fails safe (an unknown word changes nothing), and the ZIP to
+  neighborhood half stays open until a public list is read.
 - 2026-12-24 09:00 UTC (Dec 24 4 am, Eastern), autonomy builder: a Never on a store by place holds that store's filings
   (item 103; no open owner asks, the feedback query read 0 rows; items 1 to 5, 12, 16, 17, 76, 88 and 99 still wait on
   the founder, a key, a page that opens or item 38). Before, "Never file anything for the Queens store" was matched

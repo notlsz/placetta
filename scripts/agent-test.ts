@@ -4519,6 +4519,21 @@ async function contactByFactForStore() {
   }
   const hz = await go({ label: "皇后區營業時間", value: "MON-SUN 09:00-22:00" });
   ok(hz.w.stores![0].hours === "MON-SUN 09:00-22:00" && hz.w.stores![1].hours === undefined, "and its hours, in Traditional characters");
+  // item 104: the other languages Placetta speaks name a store's phone and hours too, and whose they are
+  for (const label of ["Teléfono de Queens", "Téléphone de Queens", "Telefone da loja de Queens", "Telefonnummer Flushing", "Номер телефона Queens", "Số điện thoại Queens", "Queens 매장 전화번호", "Queens โทรศัพท์", "Queensの電話"]) {
+    const r = await go({ label, value: NEW }), c = callNamed(r, "remember")[0];
+    ok(c.ok && c.parsed?.on_store === "Flushing, Main St" && c.parsed?.ask === undefined && r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW && r.w.stores![1].phone === OLD && line(r.w, "sj-health") === OLD, `"${label}" is the Flushing store's phone, in one call`, c.parsed);
+  }
+  for (const [label, id] of [["Horario de Queens", 0], ["Öffnungszeiten San Jose", 1], ["Orari di apertura Queens", 0], ["Giờ mở cửa San Jose", 1], ["法拉盛店の営業時間", 0]] as const) {
+    const r = await go({ label, value: "MON-SUN 09:00-22:00" });
+    ok(r.w.stores![id].hours === "MON-SUN 09:00-22:00" && r.w.stores![1 - id].hours === undefined, `"${label}" is that store's hours alone`, r.w.stores!.map(s => s.hours));
+  }
+  for (const label of ["Teléfono del propietario", "Celular", "Teléfono del arrendador", "Telefon des Vermieters", "휴대폰 번호", "Horario del personal", "携帯電話"]) {
+    const r = await go({ label, value: /Horario/.test(label) ? "MON-FRI 09:00-17:00" : NEW }, one), c = callNamed(r, "remember")[0];
+    ok(c.ok && r.w.stores![0].phone === OLD && r.w.stores![0].hours === undefined && line(r.w, "fl-health") === OLD && c.parsed?.on_store === undefined && c.parsed?.also_on_store === undefined, `"${label}" is someone else's, kept as a fact and never on the store`, c.parsed);
+  }
+  ok(factContactWhat("Teléfono") === "phone" && factContactWhat("전화번호") === "phone" && factContactWhat("Öffnungszeiten") === "hours" && factContactWhat("เวลาทำการ") === "hours" && factContactWhat("営業時間") === "hours" && !factStores(two, "Teléfono").names && !factStores(two, "영업시간").names, "a phone or hours in another language with no store named says nobody's in particular");
+  for (const label of ["Teléfono", "전화번호"]) { const r = await go({ label, value: NEW }, one); ok(r.w.stores![0].phone === NEW && line(r.w, "fl-health") === NEW, `"${label}" with one store is that store's`); }
   const el = st("el", "Elmhurst", "82-10 Broadway, Elmhurst, NY 11373", [], OLD), q2 = await go({ label: "Queens phone", value: NEW }, { ...two, stores: [fl, sj, el] });
   ok(q2.w.stores!.every(s => s.phone === OLD) && JSON.stringify(callNamed(q2, "remember")[0].parsed?.stores_not_changed) === JSON.stringify(["Flushing, Main St", "Elmhurst"]), "two stores in Queens: neither changes and she asks which of those two", callNamed(q2, "remember")[0].parsed);
   for (const label of ["Queens landlord phone", "法拉盛房东电话", "Queens Village phone", "Brooklyn phone", "Queens Blvd phone", "New York State phone"]) ok(!factToStore(one, label, NEW).what, `"${label}" is not the Flushing store's`);
