@@ -104,6 +104,10 @@
     <div class="give" id="give">
       <h3>Give it tonight</h3>
       <p id="gWhat"></p>
+      <p class="lab" id="gWhenLab">When should it open?</p>
+      <div class="seg when" id="gWhen" role="radiogroup" aria-labelledby="gWhenLab"></div>
+      <input class="field" id="gAt" type="datetime-local" aria-label="The day and time it opens" hidden>
+      <p class="fine" id="gTell" hidden></p>
       <button class="btn dark wide" id="gSend" type="button">Send it as a gift</button>
       <button class="btn plain" id="gSee" type="button">See how it opens</button>
       <h3>Something to unwrap</h3>
@@ -141,7 +145,7 @@
 
 <section class="gift" id="gift" hidden>
   <div class="stage"><canvas id="gSheet" role="img" aria-label="The moon from a night someone chose for you"></canvas><p class="run" aria-live="polite">Someone kept a moon for you.</p></div>
-  <button class="gBack" id="gBack" type="button" hidden>Back</button><div class="giftBar"><button class="btn" id="gOpen" type="button">Open it</button></div>
+  <button class="gBack" id="gBack" type="button" hidden>Back</button><button class="gBack gSound" id="gSound" type="button" hidden>Sound on</button><div class="giftBar"><button class="btn" id="gOpen" type="button">Open it</button></div>
 </section>
 
 <section class="scene" id="scene"><a href="#maker" data-tpl="met"><img src="/p/wall.webp" width="1800" height="1200" alt="A wall in morning light with three framed prints of one night: its moon, its sky, and every moon of 2027"></a></section>
@@ -154,7 +158,7 @@
 
 <section class="panel night" id="tonightGift">
   <div class="phone"><div class="stage"><canvas id="demo" role="img" aria-label="A gift link opening: the years run back, the moon from November 26, 2017 comes up, and the view widens to the whole sky"></canvas><p class="run" aria-hidden="true"></p></div></div>
-  <div><h2>Text them a night they can stand under</h2><p class="lead">Send a link. The years run back and the moon comes up with your words under it. Then they lift their phone, and the real stars of that night are all around them.</p><div class="pair"><button class="btn" id="tryNow" type="button">Try it with tonight’s sky</button><a class="btn glass" href="#start">Pick your night</a></div></div>
+  <div><h2>Text them a night they can stand under</h2><p class="lead">Send a link. The years run back and the moon comes up with your words under it. Then they lift their phone, and the real stars of that night are all around them. Send it now, and it can stay sealed until the day.</p><div class="pair"><button class="btn" id="tryNow" type="button">Try it with tonight’s sky</button><a class="btn glass" href="#start">Pick your night</a></div></div>
 </section>
 
 <section class="wall" id="ideasWall">
@@ -190,6 +194,7 @@
 <section class="qa" id="questions">
   <h2>Questions</h2>
   <details><summary>What do I get?</summary><p>For $25, the whole night: the moon, the sky and 2027 as prints, phone wallpapers, a gift link that opens onto the real stars, and a card to print and hand over. For $15, any one of the three prints, a gift link and the card. Every print comes as files, right away, for 8 × 10, 11 × 14, 12 × 18, 16 × 20, 20 × 30, 24 × 36, A4, A3 and A2 frames, with a PDF for your home printer. Nothing is mailed to you.</p></details>
+    <details><summary>Can it open on the day?</summary><p>Yes. Send the link now and choose when it opens: Christmas morning, a birthday, any day and time. Until then they see a moon that grows a little every hour, and a countdown.</p></details>
   <details><summary>Is it really the moon from that night?</summary><p>Yes. The phase, the tilt, the size and the wobble that shows a little more of one edge are all worked out for your date and city. We show the moment the moon stood highest that night. If it was only up in daylight, we show that.</p></details>
   <details><summary>Are those the real stars?</summary><p>Yes. Every star you could see without a telescope stands where it stood over your city, with the planets that were up and the Milky Way behind them. We show ten in the evening, or the nearest dark hour when the moon was up. If you know the exact time, add it and we’ll use that. The one thing we change is size: the moon is drawn several times larger than life, so you can find it.</p></details>
   <details><summary>How does holding the phone up work?</summary><p>Tap the button and lift your phone. The sky moves with it, the way a window would. You start out facing the moon wherever you are, and how high you have to look is real. Tonight’s page goes by your compass instead, so its moon sits about where the real one is. On a computer, drag instead.</p></details>
