@@ -52,7 +52,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
   // who does it, in a word or two (the full route is the row's title, as the approval card states it: src/approvalRoute.ts)
   const WHO: Record<Who, [string, string]> = {
     odelia: zh ? ["Odelia 提交", "Odelia 直接提交"] : ["Odelia files", "Odelia files it herself"],
-    online: zh ? ["Odelia 稍后提交", "在线提交开通后由 Odelia 提交"] : ["Odelia, later", "Odelia files it once online filing is on"],
+    online: zh ? ["快哉在线提交", "在机构网站提交，由 Odelia 或快哉专员代办"] : ["Filed online", "Filed on the agency's own site for you, by Odelia or a Placetta specialist"],
     team: zh ? ["快哉专员提交", "由快哉专员为您提交"] : ["Our specialist", "A Placetta specialist files it for you"],
     prepares: zh ? ["您来寄出", "Odelia 准备好，您来寄出或提交"] : ["You send", "Odelia prepares it, you send it"],
     you: zh ? ["您本人办", "需要您本人办理"] : ["Yours", "Yours to do, like a staff certificate or a visit in person"],
@@ -112,7 +112,7 @@ export function PlanBuild({ lang, ws, place, instant, busy, err, onBack, onNext,
           {f.opening && (f.hinge.length ? <HingeLine hinge={f.hinge} lang={lang} className="pv-note" lead={when} />
             : <p className="pv-note">{when}</p>)}
           {actions ?? <>
-          <div className={"pv-act" + (visitor ? " stick" : "")}>
+          <div className={"pv-act" + (visitor ? " stick" : "") + (visitor && onStart ? " two" : "")}>
             {visitor && onStart ? <button type="button" className="pv-link" disabled={busy} onClick={onNext} data-plan-next="">{zh ? "保存计划，免费" : "Save my plan, free"}</button>
               : <button type="button" className="pv-link" disabled={busy} onClick={onBack}>{zh ? "返回" : "Back"}</button>}
             <span className="pv-go">

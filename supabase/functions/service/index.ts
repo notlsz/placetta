@@ -3,7 +3,7 @@
 // the catalog, so the page never names a price Stripe charges; it's recorded when Stripe says it's paid, by the webhook
 // or here, whichever comes first, and the buyer and the team are told once.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
-import { client, ensurePaymentMethodsDaily } from "../_shared/stripe_catalog.ts";
+import { client, ensurePaymentMethodsDaily, openCheckout } from "../_shared/stripe_catalog.ts";
 import { configStore } from "../_shared/stripe_db.ts";
 import { sendEmail, systemMailReady } from "../_shared/email.ts";
 import { renewalDetails } from "../../../src/services/sell.ts";
@@ -39,9 +39,9 @@ Deno.serve(async (req) => {
     if (notReady) return fail(503, "Orders aren't open yet. Nothing was charged.", "订单尚未开放，未收取任何费用。");
     (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(ensurePaymentMethodsDaily(env, configStore(admin)).catch(() => null));
     try {
-      const p = serviceCheckoutParams(o, SITE);
-      const s = await stripe.post("checkout/sessions", { ...p, "payment_method_options[wechat_pay][client]": "web" })
-        .catch((e) => /wechat/i.test((e as Error).message) ? stripe.post("checkout/sessions", p) : Promise.reject(e));
+      // Stripe's page in Placetta's name, PLACETTA on the card statement, and WeChat Pay where Stripe takes it: whatever it
+      // refuses of those, the checkout goes ahead without (openCheckout)
+      const s = await openCheckout(stripe, serviceCheckoutParams(o, SITE), undefined, { "payment_method_options[wechat_pay][client]": "web" });
       return json(200, { ok: true, url: s.url });
     } catch (e) {
       console.error("service checkout:", (e as Error).message.slice(0, 200));

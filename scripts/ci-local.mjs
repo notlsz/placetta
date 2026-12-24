@@ -20,7 +20,8 @@ import { availableParallelism } from "node:os";
 const args = process.argv.slice(2);
 const opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1] ?? ""; };
 const skip = new Set(opt("skip").split(",").filter(Boolean)), only = new Set(opt("only").split(",").filter(Boolean));
-const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8");
+// CI's steps, never its comments: one said a suite is not run by name here, and by naming it ran it (Dec 24)
+const ci = readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8").split("\n").filter(l => !/^\s*#/.test(l)).join("\n");
 // tests that need the live model (keys) or a database aren't run here
 const NEEDS_MORE = new Set(["test:eval"]);
 const tests = [...new Set([...ci.matchAll(/npm run (test:[a-z0-9-]+)/g)].map(m => m[1]))]

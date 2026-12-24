@@ -797,3 +797,33 @@ function readPartAs(text: string): { what?: string; where?: string } {
   const what = businessOf(t, lang, place, r.sell, r.said);
   return { ...(what ? { what } : {}), ...(place ? { where: `${place.city}, ${place.state}` } : {}) };
 }
+
+/** What it is, in their own words, or "" when the line only says where: "Los Angeles, CA" and "洛杉矶" name a city and no
+ *  business. (Until 2026-12-24 a city alone was given a plan of eight licenses, for a business called Los Angeles.) */
+export function whatSaid(line: string): string {
+  const own = ownWords(line), plain = simp(own).toLowerCase();
+  if (!own || readLine(line).sell || BUSINESS.test(plain) || OTHER_BUSINESS.test(unaccent(plain))) return own;
+  if (cityWhole(own)) return "";
+  let left = plain;
+  for (const x of [line, own]) {
+    const far = farPlace(x), read = placeRead(x), p = far ?? (read ? parsePlace(read) : null);
+    if (!p) continue;
+    const place = `${p.city}, ${p.state}`;
+    for (const w of [place, p.city, STATES.find(([c]) => c === p.state)?.[1] ?? p.state, p.state, zhPlace(place), far?.name, far?.said]) if (w) left = left.split(simp(w).toLowerCase()).join(" ");
+    for (const [re, en] of ZH_CITIES) if (en === place) left = left.replace(new RegExp(re.source, "gi"), " ");
+  }
+  if (left === plain) return own;
+  left = left.replace(/united states|\busa?\b|美国|\b(city|state|the|in|at|of)\b|[在州市省,.，。]/g, " ").trim();
+  return /[a-z0-9㐀-鿿]{2}/.test(left) && !isCountryName(left) ? own : "";
+}
+
+/** Where the website says it is, as the plan reads a place. An address ("150 N First St, San Jose, CA") and a city named
+ *  alone ("San Jose") are read the way the one line reads them, and a neighborhood ("Midtown") falls back to the city
+ *  the page was about. Until 2026-12-24 only "San Jose, CA" was read, the website handed over "San Jose", and everyone who
+ *  asked for a plan in 53 US cities met a password form where the plan should have been. */
+export function placeRead(place: string, near = ""): string {
+  // "Midtown, New York" on New York City's page is in the city, not a town called Midtown in the state of the same name
+  const by = parsePlace(near), last = place.split(",").pop()!.trim().toLowerCase();
+  if (by && last && last === by.city.toLowerCase()) return near;
+  return [place, place && readLine(`shop at ${place}`).place, near].find(x => !!x && !!parsePlace(x)) ?? "";
+}

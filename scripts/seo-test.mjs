@@ -435,7 +435,7 @@ group("guides: answer first, quotable, tables, FAQ, hreflang, no thin duplicates
 // .com address, so no plan request went out): the landing pages' own rule, run on real addresses
 group("the lead sheet takes ordinary email addresses", () => {
   for (const f of ["site/landing.js"]) {
-    const m = /function contactOk\(\)\{[\s\S]*?return (\/\^[^\n]*?\$\/)\.test\(Q\.email\.trim\(\)\);/.exec(read(f));
+    const m = /function contactOk\(\)\{[\s\S]*?return (\/\^[^\n]*?\$\/)\.test\(mailTidy\(Q\.email\)\);/.exec(read(f));
     check(`${f}: the lead sheet's email rule is found`, !!m);
     if (!m) continue;
     const re = new RegExp(m[1].slice(1, -1));

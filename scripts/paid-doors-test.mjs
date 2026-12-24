@@ -54,4 +54,23 @@ for (const path of ["/start", "/visas"]) if (!/script-src[^;]*https:\/\/js\.stri
 // and the file the live host's function reads says the same (scripts/cloudflare-pages.mjs writes it on every build)
 const made = await import("../functions/_generated.js");
 if (made.COMMON_HEADERS["Cross-Origin-Opener-Policy"] !== header("/start", "Cross-Origin-Opener-Policy") || made.APP_HEADERS?.["Cross-Origin-Opener-Policy"] !== "same-origin" || made.APP_HEADERS["Content-Security-Policy"] !== header("/app/", "Content-Security-Policy")) { bad++; console.log("FAIL  functions/_generated.js is behind vercel.json: node scripts/cloudflare-pages.mjs"); }
+/* The same door, for the database: a job that calls a function (net.http_post) has the monitor's key and no person, so the
+   gateway must let it in or it must send a key of its own, and the function must read the monitor's key before it asks who
+   is signed in. billing did neither: the job that charges an approved license was refused every time it could have run
+   (docs/LESSONS.md, 2026-12-24). Only a function's or a job's last definition runs, so only that one is read. */
+const MIG = new URL("../supabase/migrations/", import.meta.url).pathname, last = new Map();
+for (const f of readdirSync(MIG).filter(x => x.endsWith(".sql")).sort()) {
+  const sql = readFileSync(MIG + f, "utf8").replace(/^\s*--.*$/gm, "");
+  for (const m of sql.matchAll(/create (?:or replace )?function (public\.\w+)[\s\S]*?\$(\w*)\$([\s\S]*?)\$\2\$/gi)) last.set(m[1], { f, code: m[3] });
+  for (const m of sql.matchAll(/cron\.schedule\(\s*'([\w-]+)'\s*,\s*'[^']*'\s*,\s*\$(\w*)\$([\s\S]*?)\$\2\$/gi)) last.set("cron " + m[1], { f, code: m[3] });
+}
+let jobs = 0;
+for (const [name, { f, code }] of last) for (const m of code.matchAll(/net\.http_post\(([\s\S]*?)\)\s*;/g)) {
+  const to = /functions\/v1\/([\w-]+)|base \|\| '([\w-]+)'/.exec(m[1]), fn = to && (to[1] ?? to[2]); if (!fn) continue;
+  jobs++;
+  if (!own.has(fn) && !/Authorization/.test(m[1])) { bad++; console.log(`FAIL  ${name} (${f}) calls ${fn}, whose gateway turns away a call with no key: verify_jwt = false in supabase/config.toml`); }
+}
+if (jobs < 8) { bad++; console.log(`FAIL  only ${jobs} of the database's own calls found: the pattern no longer reads them`); } else console.log(`ok    ${jobs} calls the database makes on its own, each let in`);
+const bill = readFileSync(`${DIR}billing/index.ts`, "utf8"), serve = bill.slice(bill.indexOf("Deno.serve("));
+if (!(serve.indexOf("monitor_key_ok") > 0 && serve.indexOf("monitor_key_ok") < serve.indexOf("auth.getUser("))) { bad++; console.log("FAIL  billing asks who is signed in before it reads the monitor's key: its own job has nobody signed in"); }
 console.log(bad ? `${bad} failed` : `${n} functions that cost money, each behind the plan`); process.exit(bad ? 1 : 0);

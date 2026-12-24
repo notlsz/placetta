@@ -88,7 +88,7 @@ export function firstRunTests(ok: Ok) {
   // the sentence builders, at one and at many
   const one = { ...fa, permits: 1, odelia: 1, online: 0, prepares: 0, you: 0, confirm: 0 } as FirstRun;
   ok(needLine(one).en === "You need 1 license or permit to open." && canFileLine(one)!.en === "Odelia can file it herself today.", "one permit reads as one", [needLine(one).en, canFileLine(one)!.en]);
-  ok(canFileLine({ ...fa, permits: 10, odelia: 3, online: 5 })!.en === "Odelia can file 3 of them herself today. 5 more once online filing is on.", "today and once online filing is on, said apart");
+  ok(canFileLine({ ...fa, permits: 10, odelia: 3, online: 5 })!.en === "Odelia can file 3 of them herself today. 5 more go in on the agency's own site, by her or a Placetta specialist.", "what she sends herself, and what is filed on the agency's site, said apart");
   ok(canFileLine({ ...fa, odelia: 0, online: 0 }) === null, "nothing Odelia files: no claim that she does");
 
   // filed anything: no longer the first run; the sample isn't one

@@ -8,11 +8,12 @@
 // here when the payer arrives first (record.ts). Never a payment the database can't keep.
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { accessRpc } from "../_shared/access.ts";
-import { client, ensureWebhook, verifiedSimplePrice } from "../_shared/stripe_catalog.ts";
+import { client, ensurePaymentMethodsDaily, ensureWebhook, openCheckout, verifiedSimplePrice } from "../_shared/stripe_catalog.ts";
 import { applySubscription } from "../_shared/stripe_apply.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { LIVE_SUB } from "../billing/logic.ts";
 import { EXPRESS_VERSION } from "../visa/order.ts";
+import { fixEmail } from "../../../src/emailFix.ts";
 import { planItemOf } from "../../../src/pricing.ts";
 import { finishedStart, type PaidStart, REFUSALS, SESSION, START_KIND, startCheckoutParams, startExpressParams, startFromSession, startOrder, type StartOrder } from "./logic.ts";
 import { recordStart } from "./record.ts";
@@ -90,7 +91,10 @@ Deno.serve(async (req) => {
       const p = await priced(o);
       if ("status" in p) return wallet ? json(200, { ok: true, express: false }) : fail(p.status, "not_now", p.en, p.zh);
       if (wallet) { const s = await stripe.post("checkout/sessions", startExpressParams(o, p.price, SITE), undefined, EXPRESS_VERSION); return json(200, { ok: true, express: true, pk, client_secret: s.client_secret }); }
-      const s = await stripe.post("checkout/sessions", startCheckoutParams(o, p.price, SITE));
+      // Stripe's page in Placetta's name and colour, never the account's other business (openCheckout); the ways to pay are
+      // switched on after the answer, so they never slow a checkout
+      const s = await openCheckout(stripe, startCheckoutParams(o, p.price, SITE));
+      (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(ensurePaymentMethodsDaily(env, configStore(admin)).catch(() => null));
       return json(200, { ok: true, url: s.url });
     } catch (e) {
       console.error(`buy ${b.action}:`, (e as Error).message.slice(0, 200));
@@ -126,6 +130,12 @@ Deno.serve(async (req) => {
       if (!c.ok) return no(c.code ?? "unknown");
       // later events name the workspace themselves; billing knows the subscription either way (stripe_apply wsOfSubscription)
       await stripe.post(`subscriptions/${encodeURIComponent(p.row.subscription)}`, { "metadata[workspace_id]": ws }).catch((e) => console.error("buy claim metadata:", (e as Error).message.slice(0, 160)));
+      // an address mistyped on Stripe's page ("...@gmail.con") takes no receipt: the account was made on the right one
+      // (src/emailFix.ts asked), and Stripe is told it
+      const customer = typeof sub.customer === "string" ? sub.customer : "";
+      if (customer && user.email && fixEmail(p.row.email ?? "")?.to.toLowerCase() === user.email.toLowerCase()) {
+        await stripe.post(`customers/${encodeURIComponent(customer)}`, { email: user.email }).catch((e) => console.error("buy claim email:", (e as Error).message.slice(0, 160)));
+      }
       await applySubscription(stripeDb(admin), { ...sub, metadata: { ...(sub.metadata ?? {}), workspace_id: ws } }, p.row.state === "opened" ? "customer.subscription.updated" : "customer.subscription.created", new Date().toISOString(), env);
       if (c.interval === "year") { const { error: e } = await admin.rpc("billing_term_apply", { p_ws: ws, p_years: 1 }); if (e) console.error("buy claim term:", e.message); }
       return json(200, { ok: true, workspace_id: ws, stores: c.stores, interval: c.interval });

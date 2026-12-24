@@ -8,6 +8,8 @@
      box is ticked says so at the box and goes on once it is; the price at Stripe is src/pricing.ts's and the terms are
      kept with the payment; after paying, a password opens a workspace with the store in it and the plan on;
      in Chinese too, by the month, for two stores; paid from the app's own pay screen; by a wallet on the page itself;
+     from a guide in one press; an address mistyped at Stripe is put right before an account is made on it; someone who has
+     paid is never held at early access;
      leaving Stripe keeps what was chosen; a webhook that never came, a bank that sends the money later and a Stripe that
      doesn't answer each end well; a paid link opens one workspace, once; an account that already exists gets the plan
      there; a browser that has paid is shown the way in, not the price; a pay page left open for hours still pays;
@@ -99,6 +101,7 @@ const WALKS = {
     const s = await last(), li = Object.values(s.line_items ?? {});
     const asked = (await stripe()).asked.filter(x => x.path === "checkout/sessions" && x.method === "POST").at(-1).body;
     ok("stranger: Stripe is asked for one store at the approved yearly price", Object.values(asked.line_items).map(x => `${x.price} ${x.quantity}`).join() === "price_plan 1" && asked.mode === "subscription", JSON.stringify(asked.line_items) + li.length);
+    ok("stranger: Stripe's page carries Placetta's name, whatever the account behind it is called", asked.branding_settings?.display_name === "Placetta", JSON.stringify(asked.branding_settings));
     ok("stranger: the renewal terms and when they were agreed to are kept with the payment", /Renews every year/.test(s.metadata.renewal_terms) && Math.abs(Date.now() - Date.parse(s.metadata.renewal_consent)) < 120000, JSON.stringify(s.metadata));
     ok("stranger: Stripe's own page says the price of one store first", /\$149 a store a month, billed yearly/.test(await p.locator("#msg").innerText()), await p.locator("#msg").innerText());
     await payAt(p, mail);
@@ -168,6 +171,26 @@ const WALKS = {
     const w = await call("/rest/v1/rpc/create_workspace", { p_name: "Thief", p_state: {}, p_authorized: true }), ws = w.j?.id ?? w.j;
     const c = await call("/functions/v1/buy", { action: "claim", session_id: new URL(first.link).searchParams.get("paid"), workspace_id: typeof ws === "string" ? ws : "00000000-0000-4000-8000-000000000000" });
     ok("a used link: can't put the plan on another workspace", c.status >= 400 && !(await owned(mail)).some(x => x.paid), JSON.stringify(c)); await end("a used link");
+  },
+  async guide() {   // from a guide, in one press; and an address mistyped on Stripe's page
+    const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
+    ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, "[data-plan-build=done]") && /licenses to open in San Jose, CA/.test(await text(p)) && !(await p.locator("#gate-email, #gate-pw").count()), (await text(p)).slice(0, 300));
+    await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store", await appear(p, V + ".st-row") && /Your restaurant, open in San Jose/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
+    ok("guide: to Stripe", await toStripe(p)); await payAt(p, "jane.typo@gmail.con");
+    ok("guide: back from Stripe, the mistyped address is asked about before an account is made on it", await appear(p, "#gate-pw", 25000) && /Did you mean jane\.typo@gmail\.com/.test(await text(p)), (await text(p)).slice(0, 400)); await shot(p, "15-mistyped");
+    await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
+    ok("guide: Stripe is told the right one too, so the receipts and renewal notices arrive", (await stripe()).asked.some(x => x.method === "POST" && /^customers\//.test(x.path) && x.body.email === "jane.typo@gmail.com")); await end("guide");
+  },
+  async held() {   // early access is on: whoever hasn't paid waits, and whoever has doesn't
+    await db("update public.app_settings set early_access = true where id returning 1");
+    try {
+      const { p, end } = await person(); await p.goto(base + "/start?kind=coffee-shop&city=seattle"); await appear(p, V + ".st-row"); await toStripe(p); await payAt(p, "early.payer@goldenox.example");
+      ok("early access: someone who paid is let in, with their plan on", await setPassword(p) && (await owned("early.payer@goldenox.example"))[0]?.paid === true, (await text(p)).slice(0, 300)); await end("early access, paid");
+      const q = await person(); await q.p.goto(base + "/app/?account=1"); await q.p.fill("#gate-email", "early.free@goldenox.example"); await q.p.locator("form button[type=submit]").first().click(); await appear(q.p, "#gate-pw");
+      await q.p.getByRole("button", { name: "Create an account", exact: true }).click(); await q.p.fill("#gate-pw", "a-long-passphrase-9"); await q.p.locator("#gate-agree").check(); await q.p.locator("form button[type=submit]").click();
+      for (let i = 0; i < 40 && !/early access/i.test(await text(q.p)); i++) { if (await q.p.locator("#age-date").count()) { await q.p.fill("#age-date", "1990-04-12"); await q.p.locator("form button[type=submit]").click(); } else if (await q.p.locator("[data-verified] .sbtn").count()) await q.p.locator("[data-verified] .sbtn").first().click(); await q.p.waitForTimeout(400); }
+      ok("early access: someone who hasn't is asked for a code", /early access/i.test(await text(q.p)) && !(await owned("early.free@goldenox.example")).length, (await text(q.p)).slice(0, 300)); await q.end("early access, not paid");
+    } finally { await db("update public.app_settings set early_access = false where id returning 1"); }
   },
   async exists() {   // they already have an account, with a workspace and no plan
     const mail = "early.owner@goldenox.example", { p, end } = await person({ width: 1280 });

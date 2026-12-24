@@ -3,7 +3,7 @@
 do $test$
 declare
   res jsonb := '{}'::jsonb; ok boolean; m jsonb; w1 uuid; w2 uuid; w3 uuid;
-  a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); inst uuid := '00000000-0000-0000-0000-000000000000';
+  a uuid := gen_random_uuid(); b uuid := gen_random_uuid(); c uuid := gen_random_uuid(); inst uuid := '00000000-0000-0000-0000-000000000000';
 begin
   insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values
     (inst, a, 'authenticated', 'authenticated', 'owner@starts.test', now(), now(), now(), '{}', '{}'), (inst, b, 'authenticated', 'authenticated', 'other@starts.test', now(), now(), now(), '{}', '{}');
@@ -53,6 +53,27 @@ begin
     ('funnel-s3', null, '/start', 'start_view', null, null), ('funnel-s1', 'funnel-v1', '/paid/store_start', 'purchase', 'store_start', '{"usd": 1788}'), ('funnel-s4', null, '/paid/visa', 'purchase', 'visa', '{"usd": 49}');
   res := res || jsonb_build_object('the funnel counts people, and only store plans as paid', (select (saw_their_plan, opened_pay_page, agreed_to_terms, pressed_pay, paid, paid_usd) = (1::bigint, 2::bigint, 1::bigint, 1::bigint, 1::bigint, 1788::numeric)
     from public.site_store_funnel_daily where day = now()::date));
+
+  -- two more columns (20261224040000_paid_is_let_in.sql): who saw their plan in the app, and who left Stripe unpaid
+  insert into public.site_events(session, visitor, path, name, label, data) values ('funnel-s5', 'funnel-v5', '/app/', 'plan_shown', null, null), ('funnel-s5', 'funnel-v5', '/app/', 'plan_shown', null, null),
+    ('funnel-s6', null, '/left/store_start', 'checkout_left', 'store_start', '{"usd": 1788}'), ('funnel-s7', null, '/left/visa', 'checkout_left', 'visa', '{"usd": 49}');
+  res := res || jsonb_build_object('the funnel counts who saw their plan in the app, and the store plans left at Stripe', (select (saw_plan_in_app, left_stripe_unpaid) = (1::bigint, 1::bigint) from public.site_store_funnel_daily where day = now()::date));
+  res := res || jsonb_build_object('someone who left Stripe is no visit of the website, and people are the sessions with a press in them', (select checkouts_left = 2 and people = 0 and sessions = (select count(distinct session) from public.site_events where at::date = now()::date and name not in ('purchase', 'checkout_left')) from public.site_kpi_daily where day = now()::date));
+
+  -- early access is on: the checkout they paid is the code. A stranger, an unknown checkout, one that ended and one opened already are not
+  update public.app_settings set early_access = true where id;
+  perform public.store_start_record('cs_test_startfour', 'sub_four', 'cus_four', 'late@starts.test', 1, 'year', '', 'en', 178800);
+  insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, created_at, updated_at, raw_app_meta_data, raw_user_meta_data) values (inst, c, 'authenticated', 'authenticated', 'late@starts.test', now(), now(), now(), '{}', '{}');
+  execute 'set local role authenticated'; perform set_config('request.jwt.claims', json_build_object('sub', c, 'role', 'authenticated')::text, true);
+  ok := not public.store_start_admit('cs_test_nothing') and not public.store_start_admit(null) and not public.store_start_admit('cs_test_startone') and not public.store_start_admit('cs_test_startthree') and not (public.access_status() ->> 'open')::boolean;
+  ok := ok and public.store_start_admit('cs_test_startfour');
+  ok := ok and (public.access_status() ->> 'open')::boolean;   -- its own statement: a status read beside the grant sees the moment before it
+  execute 'reset role';
+  res := res || jsonb_build_object('early access lets in someone who paid, by their own checkout, and nobody else', ok);
+  execute 'set local role anon'; perform set_config('request.jwt.claims', '{"role":"anon"}', true);
+  begin perform public.store_start_admit('cs_test_startfour'); ok := false; exception when others then ok := sqlerrm ~ 'permission denied'; end;
+  execute 'reset role';
+  res := res || jsonb_build_object('nobody signed out can ask', ok);
 
   -- nobody signed in can read or call any of it: only the server's functions, with the service role
   execute 'set local role authenticated';

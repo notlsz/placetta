@@ -14961,3 +14961,113 @@ Los Angeles, San José and Austin), not only the lines it was meant for. A form'
 asks a name beside the phone, is never the store's phone (`NOT_FORM_PHONE`); a line that asks more than the week's hours,
 one day's, or one time of the day is never the store's hours (`NOT_FORM_HOURS`, src/connectorFacts.ts). A remembered fact's
 label keeps its own reading (factStores says whose it is).
+## 2026-12-24: nobody could have paid, and every part of paying had passed its own tests
+What was wrong, found by opening the live pages and calling the live doors the way a buyer and the database do:
+- Stripe's page said "Faramir", with a blank shop icon and Stripe's own blue button. The account belongs to another
+  business name, and it had been a line on the founder's list since December 5. Everyone who pressed Pay on placetta.com
+  was asked for a card by a business they had never heard of.
+- The $149 license price didn't exist in Stripe, so the one thing Placetta mainly sells fell back to "the team sends you
+  a quote". The health check had said so every day.
+- The database's own job that charges an approved license (`outcome_sweep`) was refused twice over: Supabase's gateway
+  turns away a call with no key unless the function's config says it checks for itself, and `billing` then asked who was
+  signed in before it looked at the monitor's key. No approved license would ever have been charged.
+Why: each part was tested with the parts around it assumed. The job's logic had nine tests and none called it the way the
+database does. Two of the three were known and written down as someone else's to do, though code could do both.
+Rule: the way to a payment is walked end to end by the test (`npm run test:pay`) and by hand on the live pages, up to the
+card. A check that has said the same thing for a week is a task, not a report: first ask whether the code can do it. What a
+buyer sees on another company's page (the name, the icon, the words on their statement) is ours to set and is checked like
+a page of our own (`openCheckout`, `ensureCardNames`, `ensureLicensePrice`, _shared/stripe_catalog.ts). Every checkout is
+opened by `openCheckout`, and a test reads every function for one that isn't.
+The same account now takes payments for other shops too, and their events reach Placetta's webhook: a sale is Placetta's
+only when the checkout says it is (`isOurs`, stripe-webhook/logic.ts), or a mug sold elsewhere is our revenue.
+
+## 2026-12-24: people asked for a plan and were shown a password form
+What was wrong: after a guide's form in 53 US cities (all but Washington, DC, of the ones that take a state), and after any
+full street address, "Get my plan" opened "Save your license plan": a form for a password, and no plan. A page about no
+city always ended there. On the Chinese home page, where the box starts on WeChat, someone who left a WeChat ID was told
+"we will message you with your plan" and given no way to open it; nobody was told to message them.
+Why: the website handed over "San Jose" and the app reads a US place only with its state. The website's tests stop at the
+hand-over and the app's begin with a place written the app's way. When it couldn't read the place it said nothing and
+showed the next screen it had.
+Rule: what one side hands to another is written by the side that reads it: the guides' build asks the app's own reader for
+each place (`appPlace`) and stops if one can't be read. The reader takes what people write (an address, a city alone, a
+neighborhood with the page's city to fall back on: `placeRead`), and when something is still missing it asks that one
+question (`PlanAsk`) before it asks for an account. The plan opens at once however someone chose to be reached.
+`npm run test:buy` walks each way in, from the page to the plan and on to the pay page.
+
+## 2026-12-24: links that carry someone's own words opened a password form
+What was wrong: an AI assistant or a partner's plan box sends people to /app/?line=Bakery in Houston, TX. It opened "Your
+permit plan is one step away. Sign in". The app opened with nothing at all offered someone new no way to see anything.
+And when the words were only a city ("Los Angeles, CA"), the plan listed eight licenses for a business called Los Angeles.
+Rule: the plan comes before the account however someone arrives: the website's answers, a link's words, or nothing (then it
+asks). A place alone is where and not what (`whatSaid`). The plan's own store goes on to the pay page and to the account,
+said the way the first screen reads it back (`sayStore`).
+
+## 2026-12-24: on a phone, the plan could be paid for but not saved
+What was wrong: the free plan's three choices are "Save my plan, free", "I have an account" and "Have Odelia file them". On a
+phone the first wasn't there. Someone not ready to pay had one quiet link left, and it was for people with an account.
+Why: a rule hid the bar's first link on a phone, from when that link was Back. The new one took its place and its fate.
+The walk pressed the black button and measured the page's width; nothing asked whether the other two could be seen.
+Rule: a rule that hides something names it, never its place in a row. A screen with choices is tested for each choice being
+on it at every width (`visitor-plan`, scripts/fit-check.mjs), and pressed on a phone (`npm run test:buy`).
+
+## 2026-12-24: the plan said "once online filing is on", right above its price
+What was wrong: under every free plan: "Odelia can file 3 of them herself today. 7 more once online filing is on." Each of
+the seven read "Odelia, later". A filing on an agency's site is filed today: by Odelia, or by a Placetta specialist when
+she can't (`pick`, supabase/functions/file/logic.ts, since the specialists' route of December 1).
+Why: the sentence was true when it was written, and the route that made it untrue changed the approval card and the
+filing, not the plan. It had a test that held the old words in place.
+Rule: when what happens to a filing changes, every sentence that says what happens to it changes in the same push: the
+card, the drawer, the plan, the site. What a buyer reads beside a price says what is done for them today.
+
+## 2026-12-24: the links in sign-in emails open a page that was switched off
+What was wrong: a sign-in, a password reset or an invitation email links to https://placetta.vercel.app/app/, which has
+answered 402 (paused) since December 12. The code in the same email works, and nobody who uses the link gets in.
+Why: Supabase's own sign-in settings (Site URL and the list of addresses it may send people to) still name the old host.
+They live in Supabase's dashboard, not in the repo, so moving the site to its new host changed everything but them, and
+the deploy's token may not read them (docs/FLOW-RUNS.md, "Waiting on the founder").
+Rule: moving a host has a list of everything outside the repo that names it (Supabase Auth, Stripe, Google and Microsoft
+sign-in, the email provider, partners' forms), each opened afterwards the way a person would.
+
+## 2026-12-24: not one email had ever gone out, and the only alarm was one nobody could read
+What was wrong: nine weekly reports, one person to send them to, and "emailed to 0" on every one: no email provider was
+ever set up. So a buyer would have had no receipt from us, a deadline no reminder, a yearly plan no notice before it
+renews (its own terms promise one), and the people who left their address and asked for a plan reached nobody. The code did
+the right thing at each place, which was to skip the email quietly. The home page still said "I'll send you the plan".
+The daily check was no better: the same missing price filed a new "Billing health: 1 problem" every day, 56 of them.
+Why: "no provider: skip" was written once for each email and never once for all of them. Turning email on took two
+settings in two places. A check that files a task a day makes a list nobody reads.
+Rule: a promise made on a page has an alarm for when it can't be kept: the daily run keeps one open task, "Email is off",
+until it isn't (`standing`, _shared/standing.ts). A problem that lasts is one task, kept current and closed the day it is
+gone, never one a day. Turning a thing on takes one setting (`mailFrom` has a default; a provider's key is enough). A page
+says what happens when its button is pressed ("Save my plan"), and nothing a buyer needs hangs on an email arriving.
+
+## 2026-12-24: one of the first people to ask for a plan had typed an address that can't exist
+What was wrong: five requests had ever been made, two of them our own. One of the other three was typed "...@gmail.con", and
+so was the account that person made the same day. Every box in the app checked only that there was an @ and a dot. And an
+address typed on a Chinese keyboard (lin＠qq。com) was called invalid, to someone looking at a right one.
+Rule: an email box reads what was typed: what a keyboard left is put right, a likely slip is asked about once, and an
+address that can't exist is never sent or given an account (src/emailFix.ts in the app and on the site's own forms;
+`mailSlip` and `mailTidy` on the home page and the guides). One page asks one way, never twice. The address a buyer types on
+Stripe's page is asked about when they are back, and Stripe is told the right one.
+Also: the question is drawn under the box, and drawing it as the press landed moved the button from under the finger, so
+the press did nothing. What appears on leaving a field must not move what is being pressed, or must not need the press.
+
+## 2026-12-24: a picture that froze the page on a computer with no graphics card
+What was wrong: Stores, with "Step inside" in view, drew its picture on the processor where there is no graphics card. Each
+draw held the page for four to five seconds, one after another for a minute, and the building of it for ten more. Nothing
+could be pressed: "Store tools" didn't open in thirty seconds. CI's own machines have no card, so `test:crash` failed on a
+different press each time, once on main and once in a push, and was run again as if it were luck.
+Why: such a machine was given fewer and smaller pictures, and what one of them costs there was never measured. The failing
+press was on the sheet above the picture, so nothing pointed at the picture.
+Rule: a picture nobody needs in order to act is not drawn where drawing it stops them from acting (`noCard`, src/road/
+RoadView.tsx: the words and the bar say all of it). A test that fails now and then is a page that is slow now and then:
+time the step it stops on (frames in two seconds, the longest task) before running it again.
+
+## 2026-12-24: two sessions built the way to pay on the same evening
+What was wrong: this one and another each built paying without an account, with its own function, table and card. Hours of
+one were thrown away: whichever pushed second had to be taken apart and laid over the first, and the two would have sold the
+same plan on two different screens.
+Why: a task that takes hours was started from main and compared with main again only when it was pushed.
+Rule: on a task longer than an hour, `git fetch` and read `git log HEAD..origin/main --stat` before each part, not only at
+the push. When another change does the same thing, the one on main is the base and only what it lacks is brought over.

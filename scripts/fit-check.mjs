@@ -922,8 +922,9 @@ const STATES = [
   { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
   // Step inside (src/road, Dec 23): the store as it is today, on opening day, from behind its counter, and an open store's year
-  { name: "stores-inside-soon", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-day button:last-child"))) return false; await p.waitForTimeout(900); return true; } },
-  { name: "stores-inside-end", go: async p => { await open(p, "stores"); const l = p.locator(".rd-step.next"); if (!(await l.count())) return false; await holds(p, ".rd-step.next"); for (let i = 0; i < 40 && await l.isEnabled(); i++) { await l.click(); await holds(p, ".rd-step.next"); } await p.waitForTimeout(600); return true; } },
+  // the picture's own buttons: a machine with no graphics card isn't given the picture (RoadView noCard), so it's asked for here
+  { name: "stores-inside-soon", go: async p => { await p.evaluate(() => { document.documentElement.dataset.road = "hand"; }); await open(p, "stores"); if (!(await click(p, ".rd-day button:last-child"))) return false; await p.waitForTimeout(900); return true; } },
+  { name: "stores-inside-end", go: async p => { await p.evaluate(() => { delete document.documentElement.dataset.road; }); await open(p, "stores"); const l = p.locator(".rd-step.next"); if (!(await l.count())) return false; await holds(p, ".rd-step.next"); for (let i = 0; i < 40 && await l.isEnabled(); i++) { await l.click(); await holds(p, ".rd-step.next"); } await p.waitForTimeout(600); return true; } },
   { name: "stores-inside-year", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-stores button:first-child"))) return false; await p.waitForTimeout(900); return true; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
@@ -1120,11 +1121,38 @@ async function gate(W) {
   await ctx.close();
 }
 
+/** Someone who pressed for their plan on the website and has no account (with --signin): the one question the page couldn't
+ *  answer, the plan with its price and its three buttons, and saving it, with a slip in the address (src/cloud/After.tsx,
+ *  PlanFirst). The pay page itself is the website's (/start), measured with --site and walked by npm run test:pay. */
+async function visitor(W) {
+  const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", ...touchAt(W) });
+  await spa(ctx);
+  const p = await ctx.newPage(); p.setDefaultTimeout(6000);
+  const hand = async (market, sell, lang = "en") => {
+    await p.goto(URL_); await p.evaluate(([market, sell, lang]) => { localStorage.setItem("placetta-agent-lang", lang); localStorage.setItem("placetta-handoff", JSON.stringify({ v: 1, at: Date.now(), market, near: market, sell, plang: lang })); }, [market, sell, lang]);
+    await p.reload(); await p.locator("[data-plan-build=done], [data-plan-ask]").first().waitFor({ timeout: 15000 }); await settle(p);
+  };
+  const sold = async () => (await p.locator("[data-plan-start]").isVisible()) && (await p.locator("[data-plan-next]").isVisible()) && (await p.locator("[data-plan-skip]").isVisible());
+  const steps = [
+    ["visitor-ask-both", async () => { await hand("", ""); return (await p.locator("[data-plan-ask] #ask-where").count()) > 0; }],
+    ["visitor-ask", async () => { await hand("San Jose, CA", ""); return (await p.locator("[data-plan-ask]").count()) > 0; }],
+    ["visitor-plan-zh", async () => { await hand("San Jose, CA", "奶茶店", "zh"); return sold(); }],
+    ["visitor-plan", async () => { await hand("San Jose, CA", "milk tea shop"); return sold(); }],
+    ["visitor-save", async () => { await p.click("[data-plan-next]"); await p.locator("#gate-email").waitFor(); await p.fill("#gate-email", "jane@gmail.con"); await p.click("form button[type=submit]"); await p.locator(".email-fix").waitFor(); await settle(p); return true; }],
+  ];
+  for (const [name, go] of steps) {
+    if (!(await go().catch(e => { console.error(`  [${W}] ${name}: ${e.message.split("\n")[0]}`); return false; }))) { console.log(`  [${W}] ${name}: not reached, stopped`); unreached.push(`${W} ${name}`); break; }
+    if (!ONLY || name.includes(ONLY)) await record(p, W, name);
+  }
+  await ctx.close();
+}
+
 /** States that opened nothing, by how many widths: one skipped at every width was never measured (Dec 6: signed in,
  *  the Connections ways were "skipped" everywhere, because the workspace hadn't opened yet). */
 const skipped = new Map();
 for (const W of WIDTHS) {
-  if (SIGNIN) await gate(W);
+  if (SIGNIN && (!ONLY || ONLY.startsWith("visitor"))) await visitor(W);
+  if (SIGNIN && !ONLY.startsWith("visitor")) await gate(W);
   const ctx = await browser.newContext({ viewport: { width: W, height: HEIGHT }, reducedMotion: "reduce", permissions: ["microphone"], ...touchAt(W), ...(storage ? { storageState: storage } : {}) });
   if (!SITE) await spa(ctx);   // the website routes its own pages; the app's fallback would answer every one with /app/
   const p = await ctx.newPage();

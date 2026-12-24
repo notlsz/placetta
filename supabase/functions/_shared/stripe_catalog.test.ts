@@ -1,5 +1,5 @@
 // deno test supabase/functions/_shared/stripe_catalog.test.ts
-import { billingHealth, CATALOG, ensureWebhook, itemOf, priceId, verifiedSimplePrice, WEBHOOK_EVENTS } from "./stripe_catalog.ts";
+import { billingHealth, BRANDING, CARD_NAME, CATALOG, client, ensureCardNames, ensureLicensePrice, ensureWebhook, HOSTED_VERSION, hostedParams, itemOf, openCheckout, priceId, verifiedSimplePrice, VERSION, WEBHOOK_EVENTS } from "./stripe_catalog.ts";
 import { LEGACY_LOOKUPS, SIMPLE_PRICE_ENV, storePlanItemOf } from "../../../src/pricing.ts";
 import { deepStrictEqual as assertEquals, ok as assert } from "node:assert";
 
@@ -38,7 +38,9 @@ function fakeStripe(seed: { prices?: P[]; endpoints?: { id: string; url: string;
       const p = prices.find((x) => x.id === decodeURIComponent(path.slice(7)));
       return p ? ok(p) : missing();
     } else if (method === "POST" && path === "prices") {
-      throw new Error("the code must never make a price");
+      // the one price the code may make: a new license, at the approved amount (ensureLicensePrice)
+      if (body!.lookup_key !== "placetta_license_on_approval" || body!.unit_amount !== "14900") throw new Error("the code must never make a price");
+      const p = price("price_made", body!.lookup_key, Number(body!.unit_amount)); prices.push(p); out = p;
     } else if (method === "GET" && path === "webhook_endpoints") {
       return ok({ data: endpoints });
     } else if (method === "GET" && path.startsWith("webhook_endpoints/")) {
@@ -118,7 +120,7 @@ Deno.test("itemOf and storePlanItemOf know a price by its id or its lookup key",
 });
 
 Deno.test("the webhook: every event the app relies on", () => {
-  assertEquals(WEBHOOK_EVENTS, ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded"]);
+  assertEquals(WEBHOOK_EVENTS, ["checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted", "invoice.paid", "invoice.payment_failed", "charge.refunded", "checkout.session.expired"]);
 });
 
 Deno.test("the webhook: env secret, made and kept, events brought up to date, made again if deleted, a lost one replaced, a hand-made one left alone", async () => {
@@ -209,4 +211,85 @@ Deno.test("payment methods: each one off is turned on, one at a time; one refuse
   assert(await ensurePaymentMethodsDaily(env, st, f, day));
   assertEquals(await ensurePaymentMethodsDaily(env, st, f, day), null, "once a day");
   assertEquals((await ensurePaymentMethods(() => undefined, f)).config, null, "no key, no calls");
+});
+
+Deno.test("the $149 license price: made once, at the approved amount only when there is none; one that exists is never touched", async () => {
+  const env = envOf({ STRIPE_SECRET_KEY: "sk_live_x" }), none = fakeStripe({ prices: LIVE.filter((p) => p.lookup_key !== "placetta_license_on_approval") });
+  assertEquals(await verifiedSimplePrice("license", env, none.f), null, "today: no license can be charged");
+  assertEquals(await ensureLicensePrice(env, none.f), "created");
+  const made = none.calls.find((c) => c.method === "POST" && c.path === "prices")!.body!;
+  assertEquals([made.unit_amount, made.currency, made.lookup_key, made["product_data[statement_descriptor]"], made["recurring[interval]"]], ["14900", "usd", "placetta_license_on_approval", CARD_NAME, undefined]);
+  assertEquals(await verifiedSimplePrice("license", env, none.f), "price_made");
+  assertEquals(await ensureLicensePrice(env, none.f), "found", "and only once");
+  const had = fakeStripe({ prices: LIVE });
+  assertEquals(await ensureLicensePrice(env, had.f), "found");
+  assertEquals(await ensureLicensePrice(envOf({ STRIPE_SECRET_KEY: "sk", [SIMPLE_PRICE_ENV.license.env]: "price_hand" }), had.f), "env");
+  assertEquals(await ensureLicensePrice(envOf({}), had.f), "no_key");
+  assert(!had.calls.some((c) => c.method === "POST"));
+});
+
+Deno.test("a buyer's card statement says PLACETTA: a product with no words of its own gets them, one with words keeps them", async () => {
+  const products: Record<string, { statement_descriptor: string | null }> = { prod_plan: { statement_descriptor: null }, prod_other: { statement_descriptor: "MY OWN WORDS" } }, posts: string[] = [];
+  const f = (async (url: string | URL, init?: RequestInit) => {
+    const u = new URL(String(url)), path = u.pathname.replace("/v1/", "");
+    if (path === "prices") { const lk = u.searchParams.get("lookup_keys[]")!; return new Response(JSON.stringify({ data: [{ id: "price_" + lk, lookup_key: lk, product: lk.startsWith("placetta_store_plan") ? "prod_plan" : "prod_other" }] })); }
+    const id = path.slice("products/".length);
+    if (init?.method === "POST") { posts.push(`${id} ${decodeURIComponent(String(init.body))}`); products[id].statement_descriptor = CARD_NAME; }
+    return new Response(JSON.stringify(products[id]));
+  }) as typeof fetch;
+  const env = envOf({ STRIPE_SECRET_KEY: "sk_live_x" });
+  assertEquals((await ensureCardNames(env, f)).length, 1);
+  assertEquals(posts, ["prod_plan statement_descriptor=PLACETTA"]);
+  assertEquals(await ensureCardNames(env, f), [], "a second look changes nothing");
+});
+
+/** Stripe's checkout, refusing what `no` says of the parameters. */
+const till = (no: (p: Record<string, string>, version: string) => string | number | null) => {
+  const tries: { p: Record<string, string>; version: string; idem: string | null }[] = [];
+  const f = (async (_u: string, init?: RequestInit) => {
+    const h = init!.headers as Record<string, string>, p = Object.fromEntries(new URLSearchParams(String(init!.body)));
+    tries.push({ p, version: h["Stripe-Version"], idem: h["Idempotency-Key"] ?? null });
+    const r = no(p, h["Stripe-Version"]);
+    if (typeof r === "number") return new Response(JSON.stringify({ error: { message: "down" } }), { status: r });
+    return r ? new Response(JSON.stringify({ error: { message: r } }), { status: 400 }) : new Response(JSON.stringify({ id: "cs_1", url: "https://checkout.stripe.com/c/pay/cs_1" }));
+  }) as typeof fetch;
+  return { s: client(envOf({ STRIPE_SECRET_KEY: "sk" }), f), tries };
+};
+
+Deno.test("Stripe's page says Placetta, never another business's name; whatever Stripe refuses about the look, the sale goes on", async () => {
+  const pay = { mode: "payment", "line_items[0][price]": "price_p" }, sub = { mode: "subscription", "line_items[0][price]": "price_m" };
+  const good = till(() => null);
+  assertEquals((await openCheckout(good.s, pay, "k")).url, "https://checkout.stripe.com/c/pay/cs_1");
+  assertEquals(good.tries.length, 1);
+  assertEquals([good.tries[0].version, good.tries[0].p["branding_settings[display_name]"], good.tries[0].p["payment_intent_data[statement_descriptor_suffix]"]], [HOSTED_VERSION, "Placetta", "PLACETTA"]);
+  assert(BRANDING["branding_settings[icon][url]"].startsWith("https://www.placetta.com/"));
+  // a subscription can't carry the card's words, and keeps the billing every one before it has
+  const h = hostedParams(sub);
+  assert(!("payment_intent_data[statement_descriptor_suffix]" in h));
+  assertEquals(h["subscription_data[billing_mode][type]"], "classic");
+  // refused with the extra, then with the branding: the plain checkout still opens, each try under its own key
+  const picky = till((p) => p["payment_method_options[wechat_pay][client]"] ? "no WeChat" : p["branding_settings[display_name]"] ? "no branding" : null);
+  assertEquals((await openCheckout(picky.s, pay, "k", { "payment_method_options[wechat_pay][client]": "web" })).id, "cs_1");
+  assertEquals(picky.tries.map((t) => t.idem), ["k-x", "k-b", "k"]);
+  assertEquals(picky.tries[2].version, VERSION);
+  assertEquals(picky.tries[2].p, pay);
+  // an outage isn't a refusal: said at once, never tried three times
+  const down = till(() => 500);
+  await openCheckout(down.s, pay, "k").then(() => assert(false, "it opened"), (e) => assertEquals((e as { status?: number }).status, 500));
+  assertEquals(down.tries.length, 1);
+  // refused every way: the last reason is the caller's
+  const never = till(() => "No such price");
+  await openCheckout(never.s, pay, "k").then(() => assert(false, "it opened"), (e) => assertEquals((e as Error).message, "No such price"));
+  assertEquals(never.tries.length, 2);
+});
+
+Deno.test("no function opens Stripe's page any other way: a checkout added next month says Placetta too", () => {
+  // two sessions wrote checkouts on the same evening; the second was "Faramir" again (docs/LESSONS.md, 2026-12-24)
+  const root = new URL("../", import.meta.url), own: string[] = [];
+  const walk = (u: URL) => { for (const e of Deno.readDirSync(u)) { if (e.isDirectory) walk(new URL(`${e.name}/`, u)); else if (/\.ts$/.test(e.name) && !/[._]test\.ts$/.test(e.name)) {
+    const src = Deno.readTextFileSync(new URL(e.name, u)); for (const m of src.matchAll(/(?:post|stripe)\(\s*["'`]checkout\/sessions["'`]\s*,\s*([^\n]{0,40})/g)) own.push(`${e.name}: ${m[1]}`); } } };
+  walk(root);
+  // openCheckout itself, and the two wallet sheets drawn on our own pages (/visas, /start), which have no Stripe page to name
+  assertEquals(own.map((x) => x.split(":")[0]).sort(), ["index.ts", "index.ts", "stripe_catalog.ts"]);
+  assert(own.filter((x) => x.startsWith("index.ts")).every((x) => /ExpressParams\(/.test(x)), JSON.stringify(own));
 });

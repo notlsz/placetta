@@ -44,7 +44,8 @@ import { DECLARES, ownerOnly, signPath, SILENT, STATEMENT_WORDS } from "../src/f
 import { stillWaiting } from "../src/renewalNews";
 import { toldOf } from "../src/notice";
 import SIGN from "../src/forms/filingSign.json";
-import { readLine, readStart, readPart, parsePlace, farPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
+import { readLine, readStart, readPart, parsePlace, placeRead, farPlace, whatSaid, zhPlace, CITIES, SELLS, KINDS, BARE_NAMES } from "../src/plan/line";
+import { fixEmail, okEmail, PROVIDERS, REAL, tidyEmail } from "../src/emailFix.ts";
 import { simp, simpPlace } from "../src/zhFold";
 import { sectorNeeds, smokes } from "../src/forms/sectors";
 import { idNumber, carriesIdentifier } from "../src/guard";
@@ -86,7 +87,7 @@ import { printable, UNPRINTABLE } from "../src/forms/printable";
 import { writeAnswers, type FormMap, type Writer } from "../src/forms/boxes";
 import { newRound, notEnglish } from "../src/corrections";
 import { linesOf } from "../src/forms/fill";
-import { firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
+import { canFileLine, firstToFill, whoFiles, WHO_SAYS } from "../src/firstRun.ts";
 import { browserSeen, dollarsInWords, downPage, gatePage, holdsFee, notFoundPage, sentHome, sweepFinding } from "../src/qa/sweep";
 import { ENGLISH, OWN_LANGUAGE, freshAddress, sweepInLanguages } from "../src/qa/language";
 import { landingWorkspace, planLink, withoutLink, LINK_TYPES } from "../src/cloud/link";
@@ -6060,6 +6061,76 @@ forEvery("filing check: a line that asks no SSN or ID number keeps its number, a
     const rad = Math.min(r, (lines * 18 + 2 * y) / 2);
     // the first letter's corner (x, y in from the box's) is inside the quarter circle
     return (/width: max-content/.test(rule) && (x >= rad || y >= rad || Math.hypot(rad - x, rad - y) <= rad)) || `${lines} lines: a ${rad}px corner over ${x}px by ${y}px of padding`;
+  });
+}
+
+/* 2026-12-24: the website handed over "San Jose", the app reads "San Jose, CA", and everyone who asked for a plan in 53 US
+   cities was shown a password form. Every city the home page and the guides offer is read by the app, and the plan for
+   every kind of business there holds licenses, in the words each page hands over. */
+{
+  type Idx = { cities: [string, string, string, string[], number[], string, string, string, string][]; kinds: [string, string, string, string, string, string][] };
+  const idx = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8")) as Idx;
+  forEvery("handoff: every city the website offers is read by the app, and its plan has licenses in it, in both languages", idx.cities, c => {
+    const at = parsePlace(c[8]);
+    if (!at) return `"${c[8]}" (${c[1]}) isn't read as a place`;
+    if (placeRead(c[8]) !== c[8]) return `"${c[8]}" is handed on as "${placeRead(c[8])}"`;
+    // one kind of business a city, a different one each time, so every kind is planned somewhere
+    const k = idx.kinds[c[4][idx.cities.indexOf(c) % c[4].length]];
+    for (const [l, what] of [["en", k[4]], ["zh", k[5]]] as const) {
+      const apps = firstWorkspace({ what, city: at.city, state: at.state, lang: l, brand: "", months: null, notFormed: false, legal: "", owner: "", address: "", intake: {} }).state.apps;
+      if (!apps.length) return `no licenses for ${what} in ${c[8]}`;
+    }
+    return true;
+  });
+  const US = idx.cities.filter(c => c[5] === "United States").map(c => c[8]);
+  forEvery("handoff: an address, a city alone or a neighborhood is a place", US.flatMap(p => [[`150 N First St, ${p}`, "", p], [`150 N First St, ${p} 95113`, "", p], ["Midtown", p, p], ["", p, p], [`Midtown, ${p.split(",")[0]}`, p, p]]), ([typed, near, want]) => {
+    const a = parsePlace(placeRead(typed, near)), b = parsePlace(want);
+    return (!!a && !!b && a.city === b.city && a.state === b.state) || `"${typed}" near "${near}" read as "${placeRead(typed, near)}", not ${want}`;
+  });
+}
+
+/* 2026-12-24: "7 more once online filing is on" stood right above the price. A filing on an agency's site is filed today, by
+   Odelia or by a specialist. Whatever the counts, the plan's line puts nothing off to a later launch, in either language. */
+{
+  const n = [0, 1, 2, 7], cases = n.flatMap(odelia => n.flatMap(online => n.map(rest => ({ odelia, online, permits: odelia + online + rest })))).filter(f => f.permits > 0);
+  forEvery("plan: nothing on it is put off to a later launch", cases, f => {
+    const x = canFileLine(f as never);
+    if (!f.odelia && !f.online) return x === null || `claims something with nothing to file: ${x?.en}`;
+    if (!x) return "says nothing though some are filed for them";
+    if (/once|later|soon|when online|开通后|稍后|即将/i.test(x.en + x.zh)) return `put off: ${x.en} ${x.zh}`;
+    return (!f.online || (/agency's own site/.test(x.en) && /specialist/.test(x.en) && /专员/.test(x.zh))) || `doesn't say who files on the agency's site: ${x.en}`;
+  });
+}
+
+/* 2026-12-24: one of the first five people who asked for a plan, and one of the first 21 accounts, was typed "...@gmail.con",
+   and everything we sent them bounced. Every one-letter slip of every big mail service is read as the address they meant,
+   an ending that doesn't exist is never taken for one that does, and an address that reads right is never questioned. */
+{
+  const slips = (d: string) => { const at = d.lastIndexOf("."), n = d.slice(0, at), end = d.slice(at); return [...n].flatMap((_, i) => [n.slice(0, i) + n.slice(i + 1), n.slice(0, i) + n[i] + n.slice(i), i ? n.slice(0, i - 1) + n[i] + n[i - 1] + n.slice(i + 1) : n]).filter(x => x !== n).map(x => x + end); };
+  const long = PROVIDERS.filter(d => d.length >= 9);
+  forEvery("email: a letter dropped, doubled or swapped in a big mail service's name is asked about, with the right one", long.flatMap(d => slips(d).filter(x => !REAL.has(x) && !PROVIDERS.includes(x)).map(x => [x, d] as const)), ([typed, d]) => {
+    const f = fixEmail(`jane@${typed}`); return (f?.to === `jane@${d}` && !f.sure) || `jane@${typed}: ${JSON.stringify(f)}, not ${d}`;
+  });
+  forEvery("email: an ending that doesn't exist is never sent to, on anyone's domain", [...PROVIDERS.filter(d => d.endsWith(".com")).map(d => d.slice(0, -4)), "mybrand", "hot-pot.houston"].flatMap(n => ["con", "cmo", "vom", "xom", "comm", "coom", "ocm"].map(e => [n, e] as const)), ([n, e]) => {
+    const f = fixEmail(`jane@${n}.${e}`); return (f?.sure === true && f.to === `jane@${n}.com` && !okEmail(`jane@${n}.${e}`)) || `jane@${n}.${e}: ${JSON.stringify(f)}`;
+  });
+  const codes = [...new Set(allCountries().map(c => c.code.toLowerCase()))], own = ["com", "net", "org", "co", "io", "ai", "me", "cafe", "restaurant", "shop", "us", "gov", "edu", ...codes, ...codes.map(c => `com.${c}`), ...codes.map(c => `co.${c}`)].flatMap(e => [`lin@hotpot.${e}`, `lin@bakery-houston.${e}`]);
+  forEvery("email: an address that reads right is never questioned, in any country", [...PROVIDERS.map(d => `jane@${d}`), ...[...REAL].map(d => `jane@${d}`), ...own, "a@vip.qq.com", "a@yahoo.co.jp", "a@yahoo.ca", "a@hotmail.fr", "a@outlook.jp", "jane+shop@gmail.com"], x => (fixEmail(x) === null && okEmail(x) && tidyEmail(x) === x) || `${x}: ${JSON.stringify(fixEmail(x))} ${tidyEmail(x)}`);
+  forEvery("email: what a Chinese keyboard or a stray space leaves is put right, and only that", [["lin＠qq。com", "lin@qq.com"], [" lin @ qq.com ", "lin@qq.com"], ["lin@qq，com", "lin@qq.com"], ["lin@qq.com。", "lin@qq.com"], ["ｌｉｎ@qq.com", "lin@qq.com"], ["Lin.Wu@GMAIL.com", "Lin.Wu@gmail.com"], ["", ""], ["lin", "lin"]], ([a, b]) => (tidyEmail(a) === b && tidyEmail(b) === b) || `"${a}": "${tidyEmail(a)}", not "${b}"`);
+}
+
+/* 2026-12-24: "/app/?line=Los Angeles, CA" was given eight licenses for a business called Los Angeles. A place alone is where
+   and not what, for every city the website offers, in both languages; a business in it is still that business. */
+{
+  const idx = JSON.parse(readFileSync("site/guides/plan/index.json", "utf8")) as { cities: [string, string, string, string[], number[], string, string, string, string][]; kinds: [string, string, string, string, string, string][] };
+  forEvery("line: a city alone says where and not what, and a business in it still says what", idx.cities.flatMap((c, i) => { const k = idx.kinds[c[4][i % c[4].length]]; return [[c[8], ""], [c[8].split(",")[0] + ", " + c[8].split(", ").slice(1).join(", "), ""], [`${k[4]} in ${c[8]}`, "x"], [`在${c[2]}开${k[5]}`, "x"]] as const; }), ([line, want]) => {
+    const w = whatSaid(line); return (want ? !!w : w === "") || `"${line}" says ${w ? `"${w}"` : "nothing"}`;
+  });
+  // two counties and cities whose Chinese name is another town's (奥克兰 is Oakland first) are asked for again, never misread
+  forEvery("line: a store in one line is read back as the same business in the same place, or not at all", idx.cities.flatMap(c => c[4].flatMap(n => { const k = idx.kinds[n]; return [[`${k[4][0].toUpperCase()}${k[4].slice(1)} in ${c[8]}`, c[8], true], [`${zhPlace(c[8]) ?? c[8]} ${k[5]}`, c[8], false], [`在${zhPlace(c[8]) ?? c[8]}开${k[5]}`, c[8], false]] as const; })), ([line, place, must]) => {
+    const a = parsePlace(place)!, b = parsePlace(readLine(line).place);
+    if (!b) return !must || `"${line}" isn't read`;
+    return (a.city === b.city && a.state === b.state && !!whatSaid(line)) || (!must && b.city === "Oakland") || `"${line}" is read as ${readLine(line).place}`;
   });
 }
 
