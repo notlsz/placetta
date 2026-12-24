@@ -165,8 +165,8 @@ const WALKS = {
     const { p, end } = await person({ width: 1280 }), mail = "someone.else@example.com"; await p.goto(first.link);
     ok("a used link: says the plan is open already, and doesn't say whose", await p.waitForTimeout(2500).then(async () => !(await text(p)).includes("stranger@goldenox.example")), (await text(p)).slice(0, 300));
     const s = await session(p); ok("a used link: signs no one in", !s);
-    const r = await (await fetch(`http://127.0.0.1:54321/auth/v1/signup`, { method: "POST", headers: { apikey: env.anon, "content-type": "application/json" }, body: JSON.stringify({ email: mail, password: "a-long-passphrase-9" }) })).json();
-    const call = (path, body) => fetch(`http://127.0.0.1:54321${path}`, { method: "POST", headers: { apikey: env.anon, authorization: `Bearer ${r.access_token}`, "content-type": "application/json" }, body: JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json().catch(() => null) }));
+    const r = await (await fetch(`http://127.0.0.1:24321/auth/v1/signup`, { method: "POST", headers: { apikey: env.anon, "content-type": "application/json" }, body: JSON.stringify({ email: mail, password: "a-long-passphrase-9" }) })).json();
+    const call = (path, body) => fetch(`http://127.0.0.1:24321${path}`, { method: "POST", headers: { apikey: env.anon, authorization: `Bearer ${r.access_token}`, "content-type": "application/json" }, body: JSON.stringify(body) }).then(async x => ({ status: x.status, j: await x.json().catch(() => null) }));
     await call("/rest/v1/rpc/confirm_age", { p_adult: true }).catch(() => null);
     const w = await call("/rest/v1/rpc/create_workspace", { p_name: "Thief", p_state: {}, p_authorized: true }), ws = w.j?.id ?? w.j;
     const c = await call("/functions/v1/buy", { action: "claim", session_id: new URL(first.link).searchParams.get("paid"), workspace_id: typeof ws === "string" ? ws : "00000000-0000-4000-8000-000000000000" });
@@ -175,10 +175,12 @@ const WALKS = {
   async guide() {   // from a guide, in one press; and an address mistyped on Stripe's page
     const { p, end } = await person(); await p.goto(base + "/guides/san-jose/restaurant.html"); await p.locator(".promise a.btn").click();
     ok("guide: one press on a guide opens that store's plan, with no account", await appear(p, "[data-plan-build=done]") && /licenses to open in San Jose, CA/.test(await text(p)) && !(await p.locator("#gate-email, #gate-pw").count()), (await text(p)).slice(0, 300));
+    await p.locator(".rd-name").fill("Harbor Bowl");   // what they call it, typed on the sign over the plan (src/road/Ahead.tsx)
     await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/); ok("guide: and its button opens the pay page on that store", await appear(p, V + ".st-row") && /Your restaurant, open in San Jose/.test(await p.locator(V + "h1").innerText()), await p.locator(V + "h1").innerText());
     ok("guide: to Stripe", await toStripe(p)); await payAt(p, "jane.typo@gmail.con");
     ok("guide: back from Stripe, the mistyped address is asked about before an account is made on it", await appear(p, "#gate-pw", 25000) && /Did you mean jane\.typo@gmail\.com/.test(await text(p)), (await text(p)).slice(0, 400)); await shot(p, "15-mistyped");
     await p.locator(".email-fix button").click(); ok("guide: one tap, a password, and the workspace opens on the right one", await setPassword(p) && (await owned("jane.typo@gmail.com"))[0]?.paid === true && !(await owned("jane.typo@gmail.con")).length, (await text(p)).slice(0, 300));
+    ok("guide: and the workspace has the name they put on the sign, not one made from their words", (await owned("jane.typo@gmail.com"))[0]?.name === "Harbor Bowl", JSON.stringify(await owned("jane.typo@gmail.com")));
     ok("guide: Stripe is told the right one too, so the receipts and renewal notices arrive", (await stripe()).asked.some(x => x.method === "POST" && /^customers\//.test(x.path) && x.body.email === "jane.typo@gmail.com")); await end("guide");
   },
   async held() {   // early access is on: whoever hasn't paid waits, and whoever has doesn't

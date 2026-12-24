@@ -8,12 +8,28 @@
 .rd-stores button[aria-pressed="true"] { background: rgba(var(--e), .07); color: var(--ink); }
 .rd-wait { height: clamp(514px, calc(42vw + 148px), 688px); }
 .rd { position: relative; margin: 4px 0 28px; --rd-you: #E0A03C; --rd-blue: #5F8DBE; --rd-deep: #4D73A3; --rd-rest: rgba(var(--e), .12); }
-.rd-stage { position: relative; height: clamp(360px, 42vw, 540px); margin-top: 14px; overflow: hidden; border-radius: 18px; background: linear-gradient(to bottom, #A9BDD0 0, #CBD3D6 46%, #8E8B86 47%, #6F6C69 100%); isolation: isolate; }
-.rd-stage canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity .7s ease; touch-action: pan-y; cursor: grab; }
-.rd-stage canvas:active { cursor: grabbing; }
-.rd[data-ready] .rd-stage canvas { opacity: 1; }
+.rd-stage { position: relative; height: clamp(360px, 42vw, 540px); margin-top: 14px; overflow: hidden; border-radius: 18px; background: #C9C3B9; isolation: isolate; }
+.rd-host { position: absolute; inset: 0; overflow: clip; touch-action: pan-y; }   /* clip, not hidden: wider than the stage on purpose, and nothing may scroll it */
+.rd-tags { position: absolute; inset: 0; pointer-events: none; }
+.rd-tags > * { pointer-events: auto; }
+/* a photograph and what is drawn and written on it, all in its own pixels; stage.ts lays it on the stage */
+.rd-cam { position: absolute; top: 0; left: 0; width: 1640px; height: 1080px; transform-origin: 0 0; user-select: none; -webkit-user-select: none; }
+.rd-pic { position: absolute; inset: 0; display: block; width: 1640px; height: 1080px; max-width: none; pointer-events: none; }
+.rd-behind { position: absolute; max-width: none; height: auto; filter: brightness(1.14) saturate(.94) blur(1.1px); pointer-events: none; }
+.rd-pens { position: absolute; inset: 0; width: 1640px; height: 1080px; overflow: visible; fill: none; stroke-width: 2.1; stroke-linejoin: round; stroke-linecap: round; pointer-events: none; }
+.rd-clear { position: absolute; inset: 0; pointer-events: none; }
+.rd-sign, .rd-menu, .rd-paper { position: absolute; top: 0; left: 0; transform-origin: 0 0; overflow: hidden; pointer-events: none; backface-visibility: hidden; }
+.rd-sign, .rd-menu { display: flex; align-items: center; justify-content: center; font-family: var(--serif); line-height: 1; white-space: nowrap; color: #FFF7E9; }
+.rd-sign { letter-spacing: .01em; text-shadow: 0 0 14px rgba(255, 233, 196, .5), 0 3px 2px rgba(10, 16, 26, .5); }
+.rd-menu { color: #FBEFD9; text-shadow: 0 0 16px rgba(255, 226, 182, .35); }
+.rd-sign[data-real="false"], .rd-menu[data-real="false"] { color: rgba(74, 96, 120, .85); text-shadow: none; }
+.rd-paper { box-sizing: border-box; padding: 30px 24px; display: flex; flex-direction: column; color: #2B2E33; }
+.rd-paper[data-real="false"] { color: #2C6BC4; }
+.rd-paper-t { font-family: var(--serif); font-size: 31px; line-height: 35px; letter-spacing: -.01em; }
+.rd-paper-f { margin-top: 12px; font-size: 16px; line-height: 21px; opacity: .8; }
+.rd-paper-l { margin-top: auto; font-size: 17px; line-height: 22px; font-weight: 500; }
 /* over it: the way back to the whole room and which day it is, on one line; under it, its street and whose map it is */
-.rd-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 88px; background: linear-gradient(to top, rgba(8, 10, 14, .46), transparent); pointer-events: none; }
+.rd-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 112px; background: linear-gradient(to top, rgba(8, 10, 14, .54), rgba(8, 10, 14, .3) 46%, transparent); pointer-events: none; }
 .rd-over { position: absolute; z-index: 2; top: 14px; left: 14px; right: 14px; height: 36px; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
 .rd-over > * { pointer-events: auto; }
 .rd-back, .rd-day { height: 36px; border-radius: 99px; background: var(--card); box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); }
@@ -24,12 +40,29 @@
 .rd-day button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
 .rd-back:focus-visible, .rd-day button:focus-visible { outline: 2px solid var(--rd-deep); outline-offset: 2px; }
 .rd-at, .rd-from { position: absolute; z-index: 1; bottom: 14px; line-height: 18px; color: #fff; }
-.rd-at { left: 18px; max-width: calc(100% - 250px); display: flex; flex-direction: column; pointer-events: none; }
-.rd-at > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-at { left: 14px; max-width: calc(100% - 300px); display: flex; align-items: center; gap: 12px; height: 48px; pointer-events: none; }
+.rd-tell { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding-left: 4px; }
+.rd-tell > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-see { flex: none; width: 68px; height: 48px; padding: 0; border: 2px solid #fff; border-radius: 11px; overflow: hidden; background: none; box-shadow: 0 6px 18px -6px rgba(8, 10, 14, .6); cursor: pointer; pointer-events: auto; }
+.rd-see img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease; }
+.rd-see:hover img { transform: scale(1.06); }
+.rd-see:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .rd-street { font-size: 14px; font-weight: 500; }
 .rd-key { font-size: 12.5px; opacity: .86; }
-.rd-from { right: 18px; font-size: 11.5px; opacity: .82; white-space: nowrap; text-decoration: none; }
-.rd-from:hover { opacity: 1; text-decoration: underline; }
+.rd-from { right: 18px; display: flex; flex-direction: column; align-items: flex-end; font-size: 11.5px; opacity: .86; white-space: nowrap; }
+.rd-from a { color: inherit; text-decoration: none; }
+.rd-from a:hover { text-decoration: underline; }
+
+/* the store somebody is planning, over its list (Ahead.tsx): the picture, and on it the field its name is typed in. It lies on
+   a photograph, so it is the same white in the dark */
+.rd-ahead { height: clamp(236px, 40vw, 340px); margin: 22px 0 0; }
+.rd-ahead::after { height: 88px; background: linear-gradient(to top, rgba(8, 10, 14, .46), rgba(8, 10, 14, .2) 52%, transparent); }
+.rd-ahead input.rd-name { position: absolute; z-index: 2; left: 14px; bottom: 14px; box-sizing: border-box; width: 236px; max-width: calc(100% - 124px); height: 44px; padding: 0 18px; border: 0; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 500; line-height: 1; color: #161512; }
+/* the sign-in pages lay glass over every field of theirs, by a longer name than this one's */
+.gate .gate-card .rd-ahead input.rd-name:not([type="checkbox"]):not([type="radio"]) { background: #fff; box-shadow: 0 1px 2px rgba(8, 10, 14, .12), 0 8px 24px -10px rgba(8, 10, 14, .42); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.rd-ahead input.rd-name::placeholder { color: #77736B; font-weight: 400; opacity: 1; }
+.rd-ahead input.rd-name:focus { outline: 2px solid #4D73A3; outline-offset: 2px; }
+.rd-ahead .rd-from { bottom: 27px; }
 
 /* what is next, in words, and the one thing to do about it */
 .rd-now { display: grid; grid-template-columns: minmax(0, 1fr) 148px; align-items: center; gap: 12px 24px; min-height: 76px; }   /* the button's column stays when there is no button */
@@ -70,13 +103,15 @@
 .rd-total { flex: none; font-size: 13px; line-height: 18px; color: var(--ink2); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 720px) {
+  .rd-stage::after { height: 142px; }
   .rd-now { grid-template: auto 44px / minmax(0, 1fr); min-height: 0; }
   .rd-now > .pill { justify-self: start; }
   .rd-tx .rd-t { font-size: 22px; line-height: 28px; }
   .rd-stage { height: 430px; margin: 14px -16px 0; border-radius: 16px; }
-  .rd-at { left: 16px; max-width: calc(100% - 32px); bottom: 34px; } .rd-from { left: 16px; right: auto; font-size: 11px; bottom: 12px; }
+  .rd-at { left: 12px; max-width: calc(100% - 24px); bottom: 46px; } .rd-from { left: 14px; right: auto; align-items: flex-start; font-size: 11px; line-height: 15px; bottom: 11px; }
   .rd-over { top: 12px; left: 12px; right: 12px; }
   .rd-total { display: none; }
+  .rd-stage.rd-ahead { height: 236px; margin: 18px 0 0; } .rd-ahead::after { height: 88px; } .rd-ahead .rd-from { left: auto; right: 16px; bottom: 28px; }
   .rd-pin span { max-width: 232px; }
 }
-@media (prefers-reduced-motion: reduce) { .rd-stage canvas, .rd-pin, .rd-day button, .rd-seg i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rd-see img, .rd-pin, .rd-day button, .rd-seg i { transition: none; } }

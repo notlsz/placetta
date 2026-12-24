@@ -710,6 +710,31 @@ async function statusPage(browser, viewport) {
   return problems;
 }
 
+/** The store in photographs (src/road): led in from its street, through opening day, to today, never cut short by news about
+ *  something else, then every license in its place, a thing touched in the picture, and nothing at all running once it
+ *  stands still. */
+async function stepInside(browser, viewport) {
+  const problems = [], ctx = await browser.newContext({ viewport, locale: "en-US", reducedMotion: "no-preference" }), page = await ctx.newPage();
+  page.on("pageerror", e => problems.push(`uncaught: ${e.message}`)); page.on("console", m => { if (m.type() === "error" && /\[placetta\]/.test(m.text())) problems.push(m.text().slice(0, 200)); });
+  await page.addInitScript(() => { window.__seen = []; window.__gl = 0; const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { if (/webgl/.test(k) && this.closest?.(".rd")) window.__gl++; return get.call(this, k, ...a); }; new MutationObserver(l => { for (const m of l) for (const e of m.addedNodes) if (e.classList?.contains("rd-cam")) window.__seen.push(`${e.dataset.view}${e.dataset.day ? `, ${e.dataset.day}` : ""}`); }).observe(document, { childList: true, subtree: true }); });
+  await page.goto(BASE); await page.waitForSelector("#root > *", { timeout: 15000 });
+  await page.evaluate(() => { history.pushState({}, "", location.pathname.replace(/\/?$/, "/") + "stores"); dispatchEvent(new PopStateEvent("popstate")); });
+  try {
+    await page.locator(".rd-stage").scrollIntoViewIfNeeded({ timeout: 15000 }); await page.waitForFunction(() => window.__seen.at(-1) === "whole, today", null, { timeout: 30000 });
+    const seen = (await page.evaluate(() => window.__seen)).join(" > "); // its street in one picture or two (one that comes after the store is left out), then opening day, then today, each once
+    if (!/^(photo > ){1,2}whole, opening > whole, today$/.test(seen)) problems.push(`the way in was ${seen}`);
+    const still = async what => { await page.waitForTimeout(1100); const s = await page.evaluate(() => ({ layers: document.querySelectorAll(".rd-cam").length, moving: document.querySelector(".rd-stage").getAnimations({ subtree: true }).length })); if (s.layers !== 1 || s.moving) problems.push(`${what}: ${s.layers} pictures and ${s.moving} movements left standing still`); };
+    await still("in the store"); const n = await page.locator(".rd-seg").count();
+    for (let i = 0; i < n; i++) { await page.locator(".rd-seg").nth(i).click(); await page.waitForTimeout(140); } await still("after going through every license fast");
+    await page.locator(".rd-step.next").click(); await page.waitForFunction(() => window.__seen.at(-1) === "open, opening", null, { timeout: 8000 }); if (!(await page.locator(".rd-behind").count())) problems.push("behind the counter, the street isn't in the window");
+    await page.locator(".rd-back").click(); await page.waitForFunction(() => /^whole/.test(window.__seen.at(-1)), null, { timeout: 8000 }); await still("back in the whole store");
+    // the counter, a little left of the middle and below it: at any width that is the counter or the seats, and both have a license
+    const box = await page.locator(".rd-host").boundingBox(); await page.mouse.click(box.x + box.width * .62, box.y + box.height * .72); await page.waitForTimeout(900); if (await page.locator(".rd-back").count() === 0) problems.push("touching the counter leads nowhere");
+    if (await page.evaluate(() => window.__gl)) problems.push("something in the view asked for a graphics card");
+  } catch (e) { problems.push(`${e.message.split("\n")[0]} (seen: ${await page.evaluate(() => window.__seen?.join(" > ")).catch(() => "?")})`); }
+  await ctx.close(); return problems;
+}
+
 const browser = await chromium.launch();
 let failed = 0;
 for (let run = 1; run <= RUNS; run++) {
@@ -764,6 +789,11 @@ for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 860 }], 
   const problems = await presence(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
   if (problems.length) failed++;
   console.log(`${problems.length ? "FAIL" : "ok  "}  Odelia's cursor presses her way there, her name on what she works on, and lets go, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
+}
+for (const [name, viewport] of [["desktop 1280", { width: 1280, height: 900 }], ["tablet 768", { width: 768, height: 1024 }], ["mobile 375", { width: 375, height: 812 }]]) {
+  const problems = await stepInside(browser, viewport).catch(e => [`the check itself failed: ${e.message.split("\n")[0]}`]);
+  if (problems.length) failed++;
+  console.log(`${problems.length ? "FAIL" : "ok  "}  Into the store from its street, through every license, and still when it stands still, ${name}${problems.length ? "\n      " + problems.join("\n      ") : ""}`);
 }
 await browser.close();
 console.log(failed ? `\ntest:crash FAILED (${failed})` : "\ntest:crash: no error and no blank page");

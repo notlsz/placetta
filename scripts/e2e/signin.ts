@@ -6,7 +6,7 @@
 import { JWT_SECRET, signJwt, startStack } from "./infra.ts";
 import { makeStripe } from "./stripe.ts";
 const [authDir, dir, mode] = Deno.args, PAY = mode === "pay";
-const PROVIDERS = 54390, AUTH = 54391, CONTROL = 54392, APP = 54393;
+const PROVIDERS = 24390, AUTH = 24391, CONTROL = 24392, APP = 24393;
 const prov = new Deno.Command("node", { args: [new URL("./providers.mjs", import.meta.url).pathname, dir, String(PROVIDERS)], stdout: "null", stderr: "inherit" }).spawn();
 for (let i = 0; ; i++) { if (await fetch(`http://127.0.0.1:${PROVIDERS}/`).then((r) => r.json()).catch(() => null)) break; if (i > 100) throw new Error("providers didn't start"); await new Promise((r) => setTimeout(r, 100)); }
 
@@ -17,11 +17,11 @@ const stack = await startStack((s) => console.error("  " + s), {
     authEnv = {
       PATH: "/usr/bin:/bin", GOTRUE_DB_DRIVER: "postgres", DATABASE_URL: dbUrl.replace("postgres@", "supabase_auth_admin@") + "?sslmode=disable", GOTRUE_DB_NAMESPACE: "auth",
       GOTRUE_DB_MIGRATIONS_PATH: `${authDir}/etc/auth/migrations`,
-      GOTRUE_API_HOST: "127.0.0.1", PORT: String(AUTH), API_EXTERNAL_URL: "http://127.0.0.1:54321/auth/v1", GOTRUE_SITE_URL: `${app}/app/`, GOTRUE_URI_ALLOW_LIST: `${app}/**`,
+      GOTRUE_API_HOST: "127.0.0.1", PORT: String(AUTH), API_EXTERNAL_URL: "http://127.0.0.1:24321/auth/v1", GOTRUE_SITE_URL: `${app}/app/`, GOTRUE_URI_ALLOW_LIST: `${app}/**`,
       GOTRUE_JWT_SECRET: JWT_SECRET, GOTRUE_JWT_EXP: "3600", GOTRUE_JWT_AUD: "authenticated", GOTRUE_JWT_DEFAULT_GROUP_NAME: "authenticated", GOTRUE_JWT_ADMIN_ROLES: "service_role",
       GOTRUE_EXTERNAL_EMAIL_ENABLED: "true", GOTRUE_MAILER_AUTOCONFIRM: "true",   // as the live project is set (/auth/v1/settings, 2026-12-23)
-      GOTRUE_EXTERNAL_GOOGLE_ENABLED: "true", GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: "google-client", GOTRUE_EXTERNAL_GOOGLE_SECRET: "x", GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: "http://127.0.0.1:54321/auth/v1/callback",
-      GOTRUE_EXTERNAL_AZURE_ENABLED: "true", GOTRUE_EXTERNAL_AZURE_CLIENT_ID: "microsoft-client", GOTRUE_EXTERNAL_AZURE_SECRET: "x", GOTRUE_EXTERNAL_AZURE_REDIRECT_URI: "http://127.0.0.1:54321/auth/v1/callback", GOTRUE_EXTERNAL_AZURE_URL: "https://login.microsoftonline.com/common",
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: "true", GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: "google-client", GOTRUE_EXTERNAL_GOOGLE_SECRET: "x", GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: "http://127.0.0.1:24321/auth/v1/callback",
+      GOTRUE_EXTERNAL_AZURE_ENABLED: "true", GOTRUE_EXTERNAL_AZURE_CLIENT_ID: "microsoft-client", GOTRUE_EXTERNAL_AZURE_SECRET: "x", GOTRUE_EXTERNAL_AZURE_REDIRECT_URI: "http://127.0.0.1:24321/auth/v1/callback", GOTRUE_EXTERNAL_AZURE_URL: "https://login.microsoftonline.com/common",
       GOTRUE_EXTERNAL_PHONE_ENABLED: "true", GOTRUE_SMS_AUTOCONFIRM: "false", GOTRUE_SMS_PROVIDER: "twilio_verify", GOTRUE_SMS_MAX_FREQUENCY: "1s", GOTRUE_SMS_OTP_EXP: "600",
       GOTRUE_SMS_TWILIO_VERIFY_ACCOUNT_SID: "AC1", GOTRUE_SMS_TWILIO_VERIFY_AUTH_TOKEN: "x", GOTRUE_SMS_TWILIO_VERIFY_MESSAGE_SERVICE_SID: "VA1",
       GOTRUE_MFA_TOTP_ENROLL_ENABLED: "true", GOTRUE_MFA_TOTP_VERIFY_ENABLED: "true", GOTRUE_LOG_LEVEL: "warn", GOTRUE_RATE_LIMIT_OTP: "1000",
@@ -36,12 +36,12 @@ const srv = new Deno.Command(`${authDir}/bin/auth`, { args: ["serve"], env: auth
 for (let i = 0; ; i++) { if (await fetch(`http://127.0.0.1:${AUTH}/health`).then((r) => r.ok).catch(() => false)) break; if (i > 100) throw new Error("the auth server didn't start"); await new Promise((r) => setTimeout(r, 100)); }
 
 const service = await signJwt({ role: "service_role" }), anon = await signJwt({ role: "anon" });
-for (const [k, v] of Object.entries({ SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_SERVICE_ROLE_KEY: service, SUPABASE_ANON_KEY: anon, APP_URL: app, ANTHROPIC_API_KEY: "never-called", OPENAI_API_KEY: "never-called",
+for (const [k, v] of Object.entries({ SUPABASE_URL: "http://127.0.0.1:24321", SUPABASE_SERVICE_ROLE_KEY: service, SUPABASE_ANON_KEY: anon, APP_URL: app, ANTHROPIC_API_KEY: "never-called", OPENAI_API_KEY: "never-called",
   AZURE_SPEECH_KEY: "never-called", AZURE_SPEECH_REGION: "eastus" })) Deno.env.set(k, v);
 await sql`update public.app_settings set payments_on = true`;   // as live
 if (PAY) for (const [k, v] of Object.entries({ STRIPE_SECRET_KEY: "sk_test_local", STRIPE_PUBLISHABLE_KEY: "pk_test_local", SITE_ORIGIN: app, APP_ORIGINS: app, RESEND_API_KEY: "re_local", MAIL_FROM: "Placetta <hello@placetta.example>" })) Deno.env.set(k, v);
 const mail: { to: string[]; subject: string; text: string }[] = [];
-const stripe = makeStripe({ gateway: `http://127.0.0.1:${CONTROL}`, deliver: (raw, sig) => realFetch("http://127.0.0.1:54321/functions/v1/stripe-webhook", { method: "POST", headers: { "stripe-signature": sig, "content-type": "application/json" }, body: raw }) });
+const stripe = makeStripe({ gateway: `http://127.0.0.1:${CONTROL}`, deliver: (raw, sig) => realFetch("http://127.0.0.1:24321/functions/v1/stripe-webhook", { method: "POST", headers: { "stripe-signature": sig, "content-type": "application/json" }, body: raw }) });
 // any call to a paid service is counted, never made
 const paidCalls: string[] = [], realFetch = globalThis.fetch;
 globalThis.fetch = ((i: RequestInfo | URL, init?: RequestInit) => {

@@ -22,7 +22,7 @@ const telnyxKeys = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["
 const b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b)));
 const SERVICE_KEY = await signJwt({ role: "service_role" }), ANON_KEY = await signJwt({ role: "anon" });
 const ENV: Record<string, string> = {
-  SUPABASE_URL: "http://127.0.0.1:54321", SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: ANON_KEY,
+  SUPABASE_URL: "http://127.0.0.1:24321", SUPABASE_SERVICE_ROLE_KEY: SERVICE_KEY, SUPABASE_ANON_KEY: ANON_KEY,
   ANTHROPIC_API_KEY: "sk-ant-e2e", APP_ORIGINS: APP, RESEND_API_KEY: "re_e2e", MAIL_FROM: "Placetta <hello@placetta.test>",
   TELNYX_API_KEY: "KEY_e2e", TELNYX_PUBLIC_KEY: b64(await crypto.subtle.exportKey("raw", telnyxKeys.publicKey)), ODELIA_NUMBER: ODELIA,
   TELNYX_MESSAGING_PROFILE_ID: "mp_e2e", TELNYX_VOICE_CONNECTION_ID: "conn_e2e", TELNYX_ASSISTANT_ID: "assistant-e2e",
@@ -1226,7 +1226,7 @@ try {
     // the owner connects the bot: the token is checked, the webhook set with a fresh secret, nothing secret in the row
     const con = await call("integrations", { action: "bot_connect", workspace_id: ws, kind: "telegram_bot", bot_token: TG.token }, { jwt: owner.jwt });
     check("the owner connects the Telegram bot with its token", con.status === 200 && con.data?.account === "@GoldenOxOdeliaBot", con);
-    check("Placetta sets the bot's webhook to this workspace's address, with a secret", TG.webhook?.url === `http://127.0.0.1:54321/functions/v1/chat-events/telegram/${ws}` && /^[A-Za-z0-9_-]{40,}$/.test(TG.webhook?.secret ?? ""), TG.webhook);
+    check("Placetta sets the bot's webhook to this workspace's address, with a secret", TG.webhook?.url === `http://127.0.0.1:24321/functions/v1/chat-events/telegram/${ws}` && /^[A-Za-z0-9_-]{40,}$/.test(TG.webhook?.secret ?? ""), TG.webhook);
     const [row] = await sql`select account, meta::text m, secret_id from public.integrations where workspace_id = ${ws} and kind = 'telegram_bot'`;
     check("the token and the secret live only in the vault", !!row?.secret_id && !row.m.includes(TG.token.split(":")[1]) && !row.m.includes(TG.webhook?.secret ?? "x"), row);
     const secret = TG.webhook!.secret;
