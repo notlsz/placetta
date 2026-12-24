@@ -3,22 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nothing here | Days Without</title>
+<title>Days Without is closed</title>
 <meta name="robots" content="noindex">
+<link rel="preload" href="/fonts/leaguegothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/app.css">
+<style>
+@font-face{font-family:"League Gothic";src:url(/fonts/leaguegothic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Libre Franklin";src:url(/fonts/librefranklin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light;--head:"League Gothic","Haettenschweiler","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;background:linear-gradient(#a5cbb6 0 0) no-repeat bottom/100% 40%,#e4efe7;color:#000;font:400 19px/1.5 "Libre Franklin",system-ui,sans-serif}
+.sign{container-type:inline-size;width:min(100%,560px);padding:10px;border-radius:20px;background:#fff;box-shadow:0 9px 0 #86b39b}
+h1{margin:0;font:400 1em/1 var(--head)}
+.band{display:flex;align-items:center;height:16cqw;padding:0 calc(5.5cqw + 4px);border-radius:12px 12px 0 0;background:#007749;color:#fff;font-size:8.4cqw}
+.face{padding:6cqw 5.5cqw 5.5cqw;border:4px solid #007749;border-top:0;border-radius:0 0 12px 12px}
+.plates{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6cqw}
+.plate{display:grid;place-items:center;height:21cqw;border:3px solid #000;border-radius:1.8cqw;font:400 20cqw/1 var(--head)}
+.plate i{font-style:normal}
+p{margin:5cqw 0 0;text-wrap:balance}
+a{color:inherit;font-weight:700;text-underline-offset:4px;text-decoration-thickness:2px;white-space:nowrap}
+a:focus-visible{outline:4px solid #ffd100;outline-offset:3px}
+</style>
 </head>
 <body>
-<header class="wall lone">
-  <div class="in">
-    <div class="top"><a class="logo" href="/"><span>Days Without</span></a></div>
-    <div class="say">
-      <h1>There’s no page here</h1>
-      <p class="sub">The link may be missing its last few letters. If you’re a subscriber, open the private link you got when you paid, or write to <a href="mailto:jim.lau@placetta.com">jim.lau@placetta.com</a> and we’ll send it again.</p>
-      <a class="btn" href="/">See three jobs you can call about today</a>
-    </div>
+<main class="sign">
+  <h1 aria-label="Days Without is closed"><span class="band" aria-hidden="true"><span>Days Without is</span></span></h1>
+  <div class="face">
+    <div class="plates" aria-hidden="true"><span class="plate"><i>C</i></span><span class="plate"><i>L</i></span><span class="plate"><i>O</i></span><span class="plate"><i>S</i></span><span class="plate"><i>E</i></span><span class="plate"><i>D</i></span></div>
+    <p>Nothing is for sale here anymore. Questions? Write to <a href="mailto:jim.lau@placetta.com">jim.lau@placetta.com</a>.</p>
   </div>
-</header>
-<footer><div class="in"><span>Days Without, 1881 Page Mill Road, Palo Alto, CA 94304</span><nav><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="mailto:jim.lau@placetta.com">Write to us</a></nav></div></footer>
+</main>
 </body>
 </html>

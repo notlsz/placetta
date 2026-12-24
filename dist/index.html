@@ -3,79 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Days Without: the jobs companies can’t fill, for recruiters</title>
-<meta name="description" content="For agency recruiters. Find the US companies whose jobs have sat open 45 days or more, why, and what to say when you call. $99 a month.">
+<title>Days Without is closed</title>
+<meta name="robots" content="noindex">
 <link rel="preload" href="/fonts/leaguegothic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<meta property="og:title" content="They can’t fill it. You can.">
-<meta property="og:description" content="The US companies whose jobs have sat open 45 days or more, for agency recruiters.">
-<meta property="og:image" content="https://dayswithout.placetta.pages.dev/card.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="/app.css">
+<style>
+@font-face{font-family:"League Gothic";src:url(/fonts/leaguegothic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Libre Franklin";src:url(/fonts/librefranklin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{color-scheme:light;--head:"League Gothic","Haettenschweiler","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:32px 20px;background:linear-gradient(#a5cbb6 0 0) no-repeat bottom/100% 40%,#e4efe7;color:#000;font:400 19px/1.5 "Libre Franklin",system-ui,sans-serif}
+.sign{container-type:inline-size;width:min(100%,560px);padding:10px;border-radius:20px;background:#fff;box-shadow:0 9px 0 #86b39b}
+h1{margin:0;font:400 1em/1 var(--head)}
+.band{display:flex;align-items:center;height:16cqw;padding:0 calc(5.5cqw + 4px);border-radius:12px 12px 0 0;background:#007749;color:#fff;font-size:8.4cqw}
+.face{padding:6cqw 5.5cqw 5.5cqw;border:4px solid #007749;border-top:0;border-radius:0 0 12px 12px}
+.plates{display:grid;grid-template-columns:repeat(6,1fr);gap:1.6cqw}
+.plate{display:grid;place-items:center;height:21cqw;border:3px solid #000;border-radius:1.8cqw;font:400 20cqw/1 var(--head)}
+.plate i{font-style:normal}
+p{margin:5cqw 0 0;text-wrap:balance}
+a{color:inherit;font-weight:700;text-underline-offset:4px;text-decoration-thickness:2px;white-space:nowrap}
+a:focus-visible{outline:4px solid #ffd100;outline-offset:3px}
+</style>
 </head>
 <body>
-<header class="wall sell" id="top">
-  <div class="in">
-    <div class="top"><a class="logo" href="#top"><span>Days Without</span></a><a class="btn small" href="#price">$99 a month</a></div>
-    <div class="say">
-      <h1>They can’t fill it. You can.</h1>
-      <p class="sub">For recruiters. We read <span data-n="boards">8,178</span> companies’ own careers pages to find the jobs stuck open for 45 days or more. You get who’s stuck, why, and what to say.</p>
-      <div class="blank"><span>I place</span><span class="pick"><select id="desk" aria-label="Who you place"></select></span><span class="pick"><select id="area" aria-label="Where"></select></span><span class="pick" id="fieldbox" hidden><select id="field" aria-label="Industry"></select></span><span class="both"><span>for</span><span class="pick"><select id="cut" aria-label="Your fee"></select></span></span></div>
-    </div>
-    <div class="signs" id="signs"></div>
-    <div class="sum"><p id="sum"></p><a class="btn buy" id="all" href="#price">Get them all for $99 a month</a></div>
+<main class="sign">
+  <h1 aria-label="Days Without is closed"><span class="band" aria-hidden="true"><span>Days Without is</span></span></h1>
+  <div class="face">
+    <div class="plates" aria-hidden="true"><span class="plate"><i>C</i></span><span class="plate"><i>L</i></span><span class="plate"><i>O</i></span><span class="plate"><i>S</i></span><span class="plate"><i>E</i></span><span class="plate"><i>D</i></span></div>
+    <p>Nothing is for sale here anymore. Questions? Write to <a href="mailto:jim.lau@placetta.com">jim.lau@placetta.com</a>.</p>
   </div>
-</header>
-<main>
-  <section class="pad" id="call"><div class="in"><h2>These three are free. Call one today.</h2><div id="sheet"></div></div></section>
-  <section class="pad" id="rest" style="padding-top:0"><div class="in"><h2 id="resth"></h2><p class="lead" id="restp"></p>
-    <table class="rest"><thead><tr><th>Days</th><th>Job</th><th class="hide-s">Where</th><th>Your fee</th><th class="hide-s">Company</th></tr></thead><tbody id="restb"></tbody></table>
-    <p class="after"><a class="btn buy" href="#price">See who they are for $99 a month</a></p></div></section>
-  <section class="price" id="price"><div class="in pad"><div class="row">
-    <span class="plates" role="img" aria-label="$99"><span class="plate" aria-hidden="true"><i>$</i></span><span class="plate" aria-hidden="true"><i>9</i></span><span class="plate" aria-hidden="true"><i>9</i></span></span>
-    <div><h2>a month. One placement pays for about <span data-n="years">30</span> years of it.</h2>
-    <p>The average fee on this week’s list is <span data-n="avg">$36,600</span>, at 20%. You get ten companies to call every Monday, every stuck job on your desk, and the words for each call. Cancel any time.</p>
-    <a class="btn white buy" href="#price">Start with your desk</a>
-    <p class="fine">You pay on Stripe, where our account is named Faramir. If the list isn’t useful, ask within 14 days and get it all back.</p></div></div></div></section>
-  <section class="pad"><div class="in"><h2>The date job boards don’t show you</h2>
-    <div class="why"><p>The typical US job is filled in 39 days, SHRM found in 2026. Everything here has been open for 45 or more.</p>
-    <p>Job boards show the day a job was last reposted. We show the day the company first put it on its own site. That’s how you tell who’s stuck from who just started looking.</p>
-    <p>If a posting says no to agencies, we leave it out. That was <span data-n="noag">624</span> jobs this week.</p>
-    <p>When you open your page, every company you’re about to call is checked on its own site, right then.</p></div>
-    <div class="faq">
-      <details><summary>Are these ghost jobs?<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></summary><p>We work to keep them out. The count is how long a posting has been up, and some companies hire several people from one posting. A company has to have posted something new in the last 30 days, and a job that’s been up longer than 180 days is dropped, because those are often standing ads. No list can promise that a company will hire, so ask before you start a search.</p></details>
-      <details><summary>Where do the dates and the pay come from?<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></summary><p>From the company’s own hiring system, which is Greenhouse, Lever or Ashby. The date is the day the job was first published there, or created there on Lever. The pay is the range in the posting. Your fee is worked out from the middle of that range. Sales ranges often include commission, so if you charge on base pay alone, your fee will be lower.</p></details>
-      <details><summary>How do you know why a job is stuck?<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></summary><p>We read it in the posting: a clearance, five days in the office, heavy travel, a language, ten years or more. We also compare the pay with similar jobs in the same area. It’s a reason to ask about, not a fact from the company.</p></details>
-      <details><summary>Which companies are in it?<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></summary><p>US companies with up to 120 open jobs that hire through one of those three systems. Many are in software, robotics, space, biotech, finance, energy and media. If you place nurses, trades or hourly workers, this isn’t for you yet.</p></details>
-      <details><summary>Do I get names and phone numbers?<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></summary><p>No. You get who to ask for by title, and a link that looks for that person on LinkedIn. We don’t collect people’s private details.</p></details>
-      <details><summary>How do I cancel?<svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2v18M2 11h18" fill="none" stroke="currentColor" stroke-width="3.400"/></svg></summary><p>Write to <a href="mailto:jim.lau@placetta.com">jim.lau@placetta.com</a> and it’s done the same day. You keep what you’ve downloaded.</p></details>
-    </div></div></section>
 </main>
-<footer><div class="in"><span>Days Without, 1881 Page Mill Road, Palo Alto, CA 94304</span><nav><a href="/stuck/">Why jobs get stuck</a><a href="/sign/">Make a sign</a><a href="/desk/">Your page</a><a href="/terms/">Terms</a><a href="/privacy/">Privacy</a><a href="mailto:jim.lau@placetta.com">Write to us</a></nav></div></footer>
-<script src="/app.js"></script>
-<script>
-const PAY="https://buy.stripe.com/bJe7sN9XcgoA5c7fuM0x200"; // the Stripe payment link
-(async()=>{
-  const D=await(await fetch("/d/free.json")).json(),P=rowsOf(D.F,D.pub),q=new URLSearchParams(location.search),S=D.st;
-  const n={boards:S.boards.toLocaleString("en-US"),noag:S.noag.toLocaleString("en-US"),avg:usd(Math.round(S.avg/100)*100),years:Math.floor(S.avg/1188)};$$("[data-n]").forEach(e=>e.textContent=n[e.dataset.n]);
-  let see=D.see[q.get("see")];let d=see?see[0]:D.combo[q.get("place")]?q.get("place"):keep.get("d","eng"),a=see?see[1]:q.get("in")||keep.get("a","nyc"),c=keep.get("c",20),run=0,cur,k=see?see[2]:q.get("at")||"";if(!D.combo[d])d="eng";
-  /* a personal link can open on one kind of company, and the visitor can widen it again */
-  const at=()=>D.at[d+"|"+a+"|"+k];if(!at())k="";const had=k;
-  $("#desk").innerHTML=opts(DESKS,d,k=>D.combo[k]);$("#cut").innerHTML=cuts(c);
-  const pick=r=>{cur=r;$("#sheet").replaceChildren(call(r,c,{name:keep.get("name",""),firm:keep.get("firm","")},a));$$("#signs .hang").forEach(b=>$(".sign",b).setAttribute("aria-pressed",b.dataset.id===r.id))};
-  const draw=first=>{const me=++run;if(!D.combo[d][a])a="us";$("#area").innerHTML=opts(PLACES,a,k=>D.combo[d][k]);keep.set("d",d);keep.set("a",a);keep.set("c",c);keep.set("k",k);
-    if(!at())k="";$("#fieldbox").hidden=!Object.keys(D.at).some(x=>had&&x.startsWith(d+"|"+a+"|"));$("#field").innerHTML='<option value="">in any industry</option>'+opts(FIELDS,k,x=>D.at[d+"|"+a+"|"+x]);
-    const[m,f,ix,px,nw]=at()||D.combo[d][a],R=(first&&see?see[3]:ix).map(i=>P[i]),box=$("#signs");box.innerHTML=R.map(r=>sign(r,c)).join("");box.scrollLeft=0;
-    $$(".hang",box).forEach((b,i)=>{turn(b);live(b,R[i]);$(".sign",b).addEventListener("click",()=>{pick(R[i]);if(innerWidth<941||$("#call").getBoundingClientRect().top>innerHeight*.72)$("#call").scrollIntoView()})});
-    $("#sum").textContent=`${m.toLocaleString("en-US")} ${k?FIELDS[k].slice(3).replace("chips","chip")+" ":""}jobs like these are stuck ${PLACES[a]} right now. Filling the ones that post their pay would earn you ${big(f*c/20)}.`;
-    $("#all").textContent=`Get all ${m.toLocaleString("en-US")} for $99 a month`;
-    $("#resth").textContent=`${(m-3).toLocaleString("en-US")} more on your desk`;$("#restp").textContent=(nw>2?`${nw} of them passed 45 days this week. `:"")+"Here’s what comes next.";
-    const shown=new Set(R.map(r=>r.ts+r.f)),rest=px.map(i=>D.pre[i]).filter(x=>!shown.has(x[0]+x[3])).slice(0,8);
-    $("#restb").innerHTML=rest.map(([ts,p,pa,fd,lo,hi],j)=>{const r={f:fd,lo,hi,p,pa};return`<tr><td class="n">${days(fd)}</td><td>${esc(ts)}</td><td class="hide-s">${esc(town(r,a))}</td><td>${usd(Math.round(mid(r)*c/100/100)*100)}</td><td class="hide-s"><span class="cover" style="width:${[74,96,62,110,84,70,102,90][j]}px" role="img" aria-label="Shown to subscribers"></span></td></tr>`}).join("");$("#rest").hidden=rest.length<4;pick(R[0]);snug()};
-  $("#desk").onchange=e=>{d=e.target.value;draw()};$("#area").onchange=e=>{a=e.target.value;draw()};$("#cut").onchange=e=>{c=+e.target.value;draw()};$("#field").onchange=e=>{k=e.target.value;draw()};draw(true);
-  $$(".buy").forEach(b=>{if(PAY){b.href=PAY+(PAY.includes("?")?"&":"?")+"client_reference_id="+d+"_"+a;const now=()=>b.href=PAY+(PAY.includes("?")?"&":"?")+"client_reference_id="+d+"_"+a+(k?"_"+k:"");["pointerdown","focus","touchstart"].forEach(x=>b.addEventListener(x,now,{passive:true}));now()}else if(b.closest(".price"))b.addEventListener("click",e=>{e.preventDefault();toast("Checkout opens the moment this goes live")})});
-  const wall=$(".wall"),fit=()=>{const s=$("#signs").getBoundingClientRect(),w=wall.getBoundingClientRect();wall.style.setProperty("--dado-h",Math.round(w.bottom-s.top-s.height*.46)+"px")};fit();new ResizeObserver(fit).observe(wall);
-})();
-</script>
 </body>
 </html>
