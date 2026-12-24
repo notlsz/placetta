@@ -16,24 +16,31 @@
   const made = (n, seed) => { let a = seed | 0; const r = () => { a = Math.imul(a ^ a >>> 15, 2246822519) + 0x9e3779b9 | 0; return ((a ^ a >>> 13) >>> 0) / 4294967296; }; return Array.from({ length: n }, () => Math.max(3, Math.round(Math.exp(2.2 + r() * 4.6)))); };
   const SAMPLES = [[612, 5, 3, 1], [2148, 82, 4, 0], [38, 159, 5, 2]].map(([n, s, k, c]) => ({ n, c, plan: Rings.plan(made(n, s), k) })), GIFT = Rings.plan(made(74, 311), 12);
   function slab(cv, plan, o = {}) { const [c, w, h] = fit(cv); if (!w || !h) return; const s = Math.min(w, h), R = s * (o.sprig === false ? .435 : .405); Rings.draw(c, plan, { x: w / 2, y: h * (o.sprig === false ? .485 : .515), R, sprig: true, gap: 2.2 / R, ...o }); }
-  function hero(grow = 1) { const cv = $("demo"); if (!cv.offsetParent) return; const [c, w, h] = fit(cv), small = innerWidth <= 860, R = small ? w * .425 : Math.min(h * .565, w * .37), v = visit; Rings.draw(c, v ? v.plan : DEMO, { x: small ? w * .5 : w - R * .44, y: small ? h * .535 : Math.max(h * .66, R * 1.32), R, grow, sprig: true, sprigAt: small ? -.86 : -2.2, gap: 2.2 / R, pal: v ? Poster.COLORS[v.c].pal : undefined }); }
+  function hero(grow = 1) { const cv = $("demo"); if (!cv.offsetParent) return; const [c, w, h] = fit(cv), small = innerWidth <= 860, R = small ? w * .402 : Math.min(h * .565, w * .37), v = visit; Rings.draw(c, v ? v.plan : DEMO, { x: small ? w * .5 : w - R * .44, y: small ? h * .525 : Math.max(h * .66, R * 1.32), R, grow, sprig: true, sprigAt: small ? -.86 : -2.2, gap: 2.2 / R, pal: v ? Poster.COLORS[v.c].pal : undefined }); }
   const ease = t => 1 - Math.pow(1 - t, 3);
   function run(ms, f) { if (CALM) return f(1); const t0 = performance.now(); (function step(t) { const x = Math.min(1, (t - t0) / ms); f(ease(x)); if (x < 1) requestAnimationFrame(step); })(t0); }
   function poster(cv, o) { const [c, w, h] = fit(cv); if (w && h) Poster.draw(c, w, h, o); }
   function still() {
-    hero(); slab($("mark"), Rings.plan([5, 9, 14, 20, 30], "mark"), { crack: false }); slab($("one"), Rings.plan([100], "one"), { crack: false, sprig: false }); slab($("many"), DEMO, { sprig: false }); slab($("last"), DEMO);
-    $$("#three canvas").forEach((cv, i) => { const s = SAMPLES[i], [title, name] = W.s[i]; poster(cv, { title, name, count: count(s.n), plan: s.plan, color: Poster.COLORS[s.c] }); cv.setAttribute("aria-label", `${title}, ${count(s.n)}`); });
+    hero(); slab($("mark"), Rings.plan([5, 9, 14, 20, 30], "mark"), { crack: false }); slab($("last"), DEMO);
+    room();
     card($("gsample"), {}); if (!$("giftdesk").hidden) card($("gcard"), { to: $("g-to").value, from: $("g-from").value, url: gift() }); if (P) { mine(); shown(); }
   }
   const mine = (grow = 1) => slab($("mine"), P, { grow, hot });
-  const art = () => ({ title: $("m-title").value, name: $("m-name").value, count: count(G.n), plan: P, color: Poster.COLORS[color] });
-  function shown() { poster($("print"), art()); $("print").setAttribute("aria-label", `${$("m-title").value}, ${count(G.n)}`); }
+  /* the three sample prints, on a wall over a shelf. A phone sees the first two. */
+  function room() {
+    const cv = $("roomc"); if (!cv.offsetParent) return; const [c, w, h] = fit(cv), small = w < 640, n = small ? 2 : 3, k = Math.min(2.5, devicePixelRatio || 1), u = small ? w * .17 : w * .083, base = h - u * .62, gap = w * (small ? .075 : .06), pw = (w - gap * (n + 1)) / n * (small ? 1 : .94), left = (w - pw * n - gap * (n - 1)) / 2;
+    for (let i = 0; i < n; i++) { const s = SAMPLES[i], [title, name, line] = W.s[i]; Poster.frame(c, left + i * (pw + gap), u * .5, pw, pw * 1.25, { title, name, line, count: count(s.n), plan: s.plan, color: Poster.COLORS[s.c] }, k); } Poster.shelf(c, 0, base, w, u, 1); cv.setAttribute("aria-label", W.samples + ": " + W.s.slice(0, n).map((s, i) => `${s[0]}, ${count(SAMPLES[i].n)}`).join("; "));
+  }
+  const art = () => ({ title: $("m-title").value, name: $("m-name").value, line: $("m-line").value, count: count(G.n), plan: P, color: Poster.COLORS[color] });
+  /* the print on a wall, before anyone pays */
+  function shown() { const [c, w, h] = fit($("print")); if (w && h) { const u = w * .15, pw = w * .8; Poster.frame(c, (w - pw) / 2, w * .05, pw, pw * 1.25, art(), Math.min(2.5, devicePixelRatio || 1)); Poster.shelf(c, 0, h - u * .5, w, u); } $("print").setAttribute("aria-label", `${$("m-title").value}, ${count(G.n)}`); }
 
   /* ---------- words ---------- */
   function say() {
     W = TREE[L]; document.documentElement.lang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[L]; document.title = W.title;
-    $$("[data-t]").forEach(e => { e.textContent = W[e.dataset.t]; }); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L)); $("acc").querySelector("a").href = TILL || !PREVIEW ? `accused?lang=${L}` : "accused.html";
+    $$("[data-t]").forEach(e => { e.textContent = W[e.dataset.t]; }); $$(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L)); $("tips").replaceChildren(...tips()); $("acc").querySelector("a").href = TILL || !PREVIEW ? `accused?lang=${L}` : "accused.html";
     $("h1").textContent = guest ? W.rg_h : visit ? (visit.name ? fill(W.v_h, { x: visit.name }) : W.v_h0) : W.h1; $("sub").textContent = guest ? W.rg_p : visit ? fill(W.v_p, { t: visit.title || W.v_t0, n: count(visit.n) }) : W.sub; $("hero").classList.toggle("named", !!visit && !guest); $("cap").textContent = visit || guest ? "" : W.cap; $("demo").setAttribute("aria-label", visit ? count(visit.n) : W.cap);
+    $("tale0").replaceChildren(...W.tale.map(([v, t]) => v ? el("mark", "v" + (v - 1), t) : el("span", "", t)));
     $("qa").replaceChildren(...W.faq.map(([q, a]) => { const d = el("div"); d.append(el("h3", "", q), el("p", "", a)); return d; }));
     $$("#cols button").forEach((b, i) => b.setAttribute("aria-label", W.colors[i])); const s = $("size"), was = s.selectedIndex, order = L === "en" ? Poster.SIZES : [...Poster.SIZES.slice(5), ...Poster.SIZES.slice(0, 5)];
     s.replaceChildren(...order.map(z => { const o = el("option", "", z.name); o.value = z.name; return o; }), (o => { o.value = "phone"; return o; })(el("option", "", W.phone))); s.selectedIndex = was < 0 ? (L === "en" ? 2 : 1) : was;
@@ -43,12 +50,12 @@
   function mood() { const v = visit && !$("hero").hidden ? Poster.COLORS[visit.c] : null, r = document.body.style; for (const [k, x] of [["--sky", v?.bg], ["--top", v?.ink], ["--say", v?.ink], ["--btn", v?.ink], ["--btnt", v?.bg]]) x ? r.setProperty(k, x) : r.removeProperty(k); }
 
   /* ---------- opening a file ---------- */
-  const oops = m => { const e = $("err"); $("hero").hidden = false; $("result").hidden = $("maker").hidden = true; mood(); hero(); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: "center", behavior: CALM ? "auto" : "smooth" }); };
+  const oops = m => { const e = $("err"); $("hero").hidden = false; $("result").hidden = $("maker").hidden = $("story").hidden = true; mood(); hero(); e.textContent = m; e.hidden = false; e.scrollIntoView({ block: "center", behavior: CALM ? "auto" : "smooth" }); };
   const NEED = /^(word\/(document|settings)\.xml|docProps\/(app|core)\.xml)$/;
   function parse(u8) {
     if (u8[0] === 0xd0 && u8[1] === 0xcf) throw new Error("doc"); if (u8[0] === 0x25 && u8[1] === 0x50 && u8[2] === 0x44) throw new Error("pdf"); if (u8[0] !== 0x50 || u8[1] !== 0x4b) throw new Error("not");
     let z; try { z = fflate.unzipSync(u8, { filter: f => NEED.test(f.name) && f.originalSize < 150e6 }); } catch (_) { throw new Error("bad"); }
-    const o = {}; for (const k in z) o[k] = fflate.strFromU8(z[k]); if (!o["word/document.xml"]) throw new Error("not"); try { return Reader.read(o); } catch (_) { throw new Error("bad"); }
+    const o = {}; for (const k in z) o[k] = fflate.strFromU8(z[k]); if (!o["word/document.xml"]) throw new Error("not"); try { const d = Reader.read(o), m = /<dc:title[^>]*>([^<]*)</.exec(o["docProps/core.xml"] || ""); d.own = m ? m[1].replace(/&(amp|lt|gt|quot|apos);/g, (x, k) => ({ amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" })[k]) : ""; return d; } catch (_) { throw new Error("bad"); }
   }
   /* One huge paste would swallow the whole tree, so ring width grows more slowly than the text. A longer batch is still always a wider ring. */
   const soft = a => { const s = a.map(v => Math.pow(v, .55)), i = s.reduce((m, v, k) => v > s[m] ? k : m, 0), rest = s.reduce((x, y) => x + y, 0) - s[i]; if (s.length > 2 && s[i] > rest * .4) s[i] = Math.max(rest * .4, ...s.filter((_, k) => k !== i)); return s; };
@@ -60,20 +67,45 @@
   }
   /* Chinese counts characters as 字, and words in other languages as 词 */
   const unit = () => /[\u3400-\u9fff]{3}/.test(D.paras.slice(0, 40).map(s => s.map(x => x.t).join("")).join(" ")) ? "字" : L === "hant" ? "詞" : "词";
+  /* hours Word counted the file as open, when that number means something */
+  const hours = () => D && !D.stock && D.minutes >= 90 && D.minutes < 1.2e6 ? Math.round(D.minutes / 60) : 0;
+  const tips = () => [...(hours() ? [fill(W.line_h, { h: num(hours()) })] : []), ...W.lines].map(t => { const b = el("button", "tip", t); b.type = "button"; b.addEventListener("click", () => { $("m-line").value = $("m-line").value === t ? "" : t; shown(); }); return b; });
+  /* the paragraph written over the most saves */
+  function loved(d) {
+    if (d.rings.length < 8) return null; const real = new Set(d.rings.map(r => r.id)); let best = null;
+    for (const s of d.paras) { const w = Reader.count(s.map(x => x.t).join("")); if (w < 12) continue; const k = new Set(s.filter(x => real.has(x.id) && Reader.letters(x.t) >= 2).map(x => x.id)).size; if (k >= 3 && (!best || k > best.k || (k === best.k && w < best.w))) best = { k, w, s }; }
+    return best;
+  }
+  function story() {
+    const b = loved(D); $("story").hidden = !b || open; if (!b) return; $("st-p").textContent = fill(W.st_p, { k: num(b.k) });
+    /* the stamp that left the most text stays plain, and every other visit gets a color */
+    const size = new Map(); b.s.forEach(x => size.set(x.id, (size.get(x.id) || 0) + x.t.length)); const main = [...size].sort((x, y) => y[1] - x[1])[0][0], tone = new Map();
+    /* a long paragraph shows its busiest stretch */
+    let bits = b.s, cut = [false, false]; const max = 640; if (bits.reduce((a, x) => a + x.t.length, 0) > max) { let win = [0, 0, -1]; for (let i = 0; i < bits.length; i++) { let len = 0, j = i; const ids = new Set(); while (j < bits.length && (len < max * .6 || len + bits[j].t.length <= max)) { len += bits[j].t.length; ids.add(bits[j].id); j++; } if (ids.size > win[2]) win = [i, j, ids.size]; } cut = [win[0] > 0, win[1] < bits.length]; let left = max; bits = bits.slice(win[0], win[1]).map(x => { const t = x.t.slice(0, Math.max(0, left)); if (t.length < x.t.length) cut[1] = true; left -= x.t.length; return { id: x.id, t }; }).filter(x => x.t); }
+    $("tale").replaceChildren(...(cut[0] ? ["… "] : []), ...bits.map(x => { if (x.id === main || !x.id) return el("span", "", x.t); if (!tone.has(x.id)) tone.set(x.id, tone.size % 6); return el("mark", "v" + tone.get(x.id), x.t); }), ...(cut[1] ? [" …"] : []));
+  }
+  /* The title for the print: the document's own title, then a sensible file name, then a first line that reads like a title. The person can always change it. */
+  const JUNK = /^(microsoft word|word document|document|untitled|title|template|doc)\b|\.docx?$|\d{4,}|^文档|^新建|^[^\p{L}\p{N}]*$/iu, PLAIN = /\b(essay|paper|assignment|homework|thesis|dissertation|draft|final|report|project|copy|version|new|manuscript|chapter)\b|\d{2,}|作业|论文|终稿|初稿|文档|报告/i, FRONT = /university|college|institute|department|faculty|school|professor|instructor|course|student|submitted|abstract|keywords|contents|running head|copyright|http|www\.|大学|学院|学校|指导|姓名|学号|专业|摘要|目录|关键词|[@©]/i;
+  const calm = t => t.length > 12 && t === t.toUpperCase() && /[A-Z]{4}/.test(t) ? t.toLowerCase().replace(/(^|[\s:–—-]|\()([a-z])([a-z'’]*)/g, (m, a, b, c, i) => a + (i && /^(a|an|and|as|at|but|by|for|from|in|into|nor|of|on|or|over|the|to|with)$/.test(b + c) ? b : b.toUpperCase()) + c) : t;
+  function titled(name, d, own) {
+    const t = (own || "").replace(/\s+/g, " ").trim(), n = tidy(name), w = Reader.count(n); if (t.length > 3 && t.length < 130 && !JUNK.test(t)) return calm(t); if (n && !JUNK.test(n) && !PLAIN.test(n) && (w >= 2 || /[\u3400-\u9fff]{3}/.test(n))) return calm(n);
+    for (const s of d.paras.slice(0, 9)) { const l = s.map(x => x.t).join("").replace(/\s+/g, " ").trim(), k = Reader.count(l), zh = /[\u3400-\u9fff]{3}/.test(l); if (l.length >= 6 && l.length <= 120 && (zh ? k >= 4 && k <= 30 : k >= 3 && k <= 18) && !FRONT.test(l) && !/[.:;,，。：；]$/.test(l) && Reader.letters(l) > l.replace(/\s/g, "").length * .8 && !/\d{3,}/.test(l)) return calm(l); }
+    return n && !JUNK.test(n) ? n : W.untitled;
+  }
   const tidy = n => n.replace(/\.(docx|docm)$/i, "").replace(/[_]+/g, " ").replace(/\s*\(\d+\)\s*$/, "").replace(/[\s-]+(final|draft|copy|v\d+(\.\d+)?|终稿|最终版|定稿)(?=[\s-]|$)/gi, "").replace(/\s+/g, " ").trim();
   async function take(file, was) {
     if (!file) return; $("err").hidden = true; if (file.size > 80e6) return oops(W.e_big);
     let u8, d, g; try { u8 = new Uint8Array(await file.arrayBuffer()); d = parse(u8); } catch (e) { tick("wrong"); return oops(W["e_" + e.message] || W.e_bad); }
     g = sprout(d); if (!g) { tick("wrong"); return oops(W.e_short); }
     F = { name: file.name, size: file.size, u8 }; D = d; G = g; P = Rings.plan(soft(g.sizes), file.name + d.letters); hot = -1; tick("tree-" + g.mode);
-    const who = d.author && !d.stock && d.author.length < 40 && !/admin|user|microsoft|windows|office|python|docx|dell|lenovo|acer|asus|hp\b|pc$|用户|\d/i.test(d.author) ? d.author : "", when = (d.stock ? "" : d.changed || d.created).slice(0, 4);
-    $("m-title").value = was?.title ?? (tidy(file.name) || W.untitled); $("m-name").value = was?.name ?? [who, when].filter(Boolean).join(L === "en" ? ", " : "，"); if (was?.color >= 0) pick(was.color); show(true, !!was);
+    const by = d.author.replace(/\s*[（(\[].*?[)）\]]\s*/g, " ").trim(), who = by && !d.stock && by.length < 40 && !/admin|user|microsoft|windows|office|python|docx|dell|lenovo|acer|asus|hp\b|pc$|用户|\d|[@/\\_]/i.test(by) ? by : "", when = (d.stock ? "" : d.changed || d.created).slice(0, 4);
+    $("m-title").value = was?.title ?? titled(file.name, d, d.own); $("m-line").value = was?.line ?? ""; $("m-name").value = was?.name ?? [who, when].filter(Boolean).join(L === "en" ? ", " : "，"); if (was?.color >= 0) pick(was.color); show(true, !!was);
   }
 
   /* ---------- your tree ---------- */
   function show(fresh, stay) {
-    $("hero").hidden = true; ["result", "maker"].forEach(i => { $(i).hidden = false; }); ["wall", "end"].forEach(i => { $(i).hidden = true; }); $("why").hidden = $("gift").hidden = open; mood(); $("wait").hidden = true;
-    $("r-n").textContent = count(G.n); $("r-h").textContent = W.r_h; $("r-p").textContent = fill(W["r_" + G.mode], { n: num(G.n), w: num(D.words), u: unit() }); $("mine").setAttribute("aria-label", count(G.n)); $("scrub").max = G.n;
+    $("hero").hidden = true; ["result", "maker"].forEach(i => { $(i).hidden = false; }); ["wall", "end"].forEach(i => { $(i).hidden = true; }); story(); $("tips").replaceChildren(...tips()); $("why").hidden = $("gift").hidden = open; mood(); $("wait").hidden = true;
+    $("r-n").textContent = count(G.n); $("r-h").textContent = W.r_h; $("r-p").textContent = fill(W["r_" + G.mode], { n: num(G.n), w: num(D.words), u: unit() }) + (G.mode === "saves" && hours() ? fill(W.r_time, { h: num(hours()) }) : ""); $("mine").setAttribute("aria-label", count(G.n)); $("scrub").max = G.n;
     touch(hot < 0 ? G.sizes.reduce((a, v, i, z) => v > z[a] ? i : a, 0) : hot, true); $("m-h").textContent = open ? (guest ? W.rg_h : W.p_h) : W.m_h; $("m-pay").hidden = open; $("m-get").hidden = !open; $("m-keep").hidden = !order || guest || PREVIEW; $("r-hang").hidden = open; $("acc").hidden = open;
     $("a-go").textContent = W.a_btn; if (fresh && !stay) { scrollTo({ top: 0, behavior: "auto" }); run(1700, g => { mine(g); $("r-n").textContent = count(Math.max(2, Math.round(G.n * g))); }); } else mine(); shown(); if (stay) go($("maker"));
   }
@@ -105,10 +137,10 @@
   const DB = () => new Promise((ok, no) => { const r = indexedDB.open("rings", 1); r.onupgradeneeded = () => r.result.createObjectStore("f"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
   const keep = async (k, v) => { try { const d = await DB(); await new Promise((ok, no) => { const t = d.transaction("f", "readwrite"); v ? t.objectStore("f").put(v, k) : t.objectStore("f").delete(k); t.oncomplete = ok; t.onerror = no; }); } catch (_) {} };
   const kept = async k => { try { const d = await DB(); return await new Promise((ok, no) => { const r = d.transaction("f").objectStore("f").get(k); r.onsuccess = () => ok(r.result); r.onerror = no; }); } catch (_) { return null; } };
-  const pack = () => ({ name: F.name, u8: F.u8, at: Date.now(), is: { title: $("m-title").value, name: $("m-name").value, color } });
+  const pack = () => ({ name: F.name, u8: F.u8, at: Date.now(), is: { title: $("m-title").value, name: $("m-name").value, line: $("m-line").value, color } });
   async function buy(e) { e.preventDefault(); if (!F) return; if (PREVIEW) { open = true; order = "preview"; show(false); go($("maker")); return; } if (!TILL) return; $("buy").disabled = true; await keep("tree", pack()); tick("buy-print"); location.href = `${TILL}?buy=${L}&item=print`; }
   async function present(e) { e.preventDefault(); if (PREVIEW) { order = "preview"; await giving(); return; } if (!TILL) return; tick("buy-gift"); location.href = `${TILL}?buy=${L}&item=gift`; }
-  const hide = () => ["hero", "result", "maker", "wall", "why", "gift", "acc", "faq", "end"].forEach(i => { $(i).hidden = true; });
+  const hide = () => ["hero", "result", "story", "maker", "wall", "why", "gift", "acc", "faq", "end"].forEach(i => { $(i).hidden = true; });
   async function giving() { hide(); $("wait").hidden = true; $("giftdesk").hidden = false; try { await lib("lib/qr.js"); } catch (_) {} still(); scrollTo(0, 0); }
   const again = async () => { const f = await kept("tree"); if (f && f.u8 && Date.now() - f.at < 366 * 864e5) await take({ name: f.name, size: f.u8.length, arrayBuffer: async () => f.u8.buffer.slice(f.u8.byteOffset, f.u8.byteOffset + f.u8.byteLength) }, f.is || {}); return !!D; };
   const ask = async id => { try { return await (await fetch(`${TILL}?paid=${encodeURIComponent(id)}`, { credentials: "omit" })).json(); } catch (_) { return { ok: false, why: "down" }; } };
@@ -134,7 +166,7 @@
   addEventListener("drop", e => { if (!has(e)) return; e.preventDefault(); deep = 0; $("over").hidden = true; take(e.dataTransfer.files[0]); });
   $("mine").addEventListener("pointermove", e => { if (e.pointerType === "mouse") aim(e); }); $("mine").addEventListener("pointerdown", aim); $("scrub").addEventListener("input", e => touch(+e.target.value - 1));
   $("cols").replaceChildren(...Poster.COLORS.map((c, i) => { const b = el("button"); b.type = "button"; b.style.background = c.bg; if (c.bg === "#ffffff") b.dataset.w = 1; b.setAttribute("aria-pressed", i === 0); b.addEventListener("click", () => pick(i)); return b; }));
-  $("m-title").addEventListener("input", shown); $("m-name").addEventListener("input", shown); $("m-form").addEventListener("submit", buy); $("g-buy").addEventListener("click", present); $("r-friend").addEventListener("click", friend); $("r-pic").addEventListener("click", picture);
+  $("m-title").addEventListener("input", shown); $("m-name").addEventListener("input", shown); $("m-line").addEventListener("input", shown); $("m-form").addEventListener("submit", buy); $("g-buy").addEventListener("click", present); $("r-friend").addEventListener("click", friend); $("r-pic").addEventListener("click", picture);
   $("jpg").addEventListener("click", () => out("jpg")); $("pdf").addEventListener("click", () => out("pdf")); $("size").addEventListener("change", () => { $("pdf").hidden = $("size").value === "phone"; }); $("m-back").addEventListener("click", () => back("m")); $("g-back").addEventListener("click", () => back("g"));
   ["g-to", "g-from"].forEach(i => $(i).addEventListener("input", () => card($("gcard"), { to: $("g-to").value, from: $("g-from").value, url: gift() })));
   $("g-get").addEventListener("click", async () => { const cv = el("canvas"); card(cv, { to: $("g-to").value, from: $("g-from").value, url: gift() }, 1500, 2100); tick("got"); save(await new Promise(r => cv.toBlob(r, "image/jpeg", .94)), "a tree for you.jpg"); }); $("g-copy").addEventListener("click", () => copy(gift(), $("g-copy"), "gd_copy"));

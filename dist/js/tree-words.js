@@ -6,10 +6,10 @@ en: {
   open: "Open your Word file", note: "Free to look. Your file never leaves this device.", cap: "A real paper with 59 rings.",
   v_h: "{x} wrote a tree.", v_h0: "Your friend wrote a tree.", v_p: "{t} has {n}. Open something you wrote and see yours.", v_t0: "It",
   wall_h: "Years of work, on one wall.", wall_p: "Your rings, your title, your name. Pay once, and every size is ready to print.", price: "$19, once", make: "Make yours", give: "Give one", samples: "Sample prints",
-  s: [["The Seed Drawer", "Nora Whitfield, 2026"], ["Rivers That Changed Their Minds", "Tomás Arriaga, PhD"], ["Our Vows", "June and Theo"]],
+  s: [["The Seed Drawer", "Nora Whitfield, 2026", "For Grandma, who kept every envelope"], ["Rivers That Changed Their Minds", "Tomás Arriaga, PhD", ""], ["Our Vows", "June and Theo", ""]],
   why_h: "Every save leaves a ring", why_p: "Word marks the words you add between two saves, and we draw each mark as a ring. Your first page is in the middle and your last is at the bark. A wide ring means the words came fast.",
-  one: "Pasted in one go", one_n: "1 ring", many: "Written and rewritten", many_n: "59 rings",
-  g_h: "A gift that can’t arrive late.", g_p: "For someone who finished a thesis or a book this year. They open their own file, watch it grow and pick the color. You get a card to print or send today.", g_btn: "Give one for $19",
+  why_c: "Each color here is another save. Open yours to find the part you couldn’t leave alone.", tale: [[0, "Every spring my grandmother "], [1, "refused to throw away "], [0, "the seed envelopes from the year before. "], [2, "I thought she was being stubborn. "], [3, "She was running an experiment that had lasted, by my count, thirty-one years, and "], [4, "the drawer was her laboratory. "], [0, "Nobody had told her it was science, "], [5, "so nobody had told her to stop."]],
+  g_h: "A gift that can’t arrive late.", g_p: "Put your mom, your partner or your advisor on your own print: “For Mom, who read every draft.” Or send a card to someone who wrote something, and they open their own file.", g_make: "Make one for them", g_btn: "Send a card for $19",
   a_h: "Accused of using AI?", a_p: "The same rings can show that a paper was written bit by bit. See if yours can help you.", a_btn: "Check my paper", a_mini: "Accused of using AI? Check this file as evidence",
   faq_h: "Good questions", faq: [
     ["I wrote mine in Google Docs.", "Choose File, Download, Microsoft Word, and open that here. Google leaves no save marks, so each paragraph becomes a ring."],
@@ -20,9 +20,10 @@ en: {
     ["Does it show whether AI wrote it?", "No. It shows how the words went into the file. One ring means they all came in at once, and people do that too."]],
   end_h: "What did you write?", guide: "Free guide", accused: "For the accused", terms: "Terms", privacy: "Privacy",
   r_n: "{n} rings", r_1: "1 ring", r_h: "You grew this.", r_saves: "{w} words, added over {n} saves. Your first page is in the middle, and your last is at the bark.", r_paras: "This file has too few save marks to draw, so each of its {n} paragraphs is a ring. The first is in the middle, and the last is at the bark.", r_lines: "This file has too few save marks to draw, so each of its {n} sentences is a ring. The first is in the middle, and the last is at the bark.",
+  r_time: " Word had it open for {h} hours.", st_h: "The part you couldn’t leave alone.", st_p: "You added to this paragraph in {k} different saves, more than anywhere else. Each color is another visit.",
   hang: "Hang it up", friend: "Show a friend", pic: "Save a picture", again: "Open another file", linked: "Link copied", saved: "Saved",
   ring_at: "Ring {i} of {n}, {w} words", ring_at1: "Ring {i} of {n}, 1 word", touch: "Touch a ring to read what you wrote there.",
-  m_h: "Make your print", f_title: "Title", f_name: "Name and year", f_color: "Color", colors: ["Sky", "Forest", "Night", "Blossom", "Sun", "Ink"], untitled: "My thesis",
+  m_h: "Make your print", f_title: "Title", f_name: "Name and year", f_line: "One more line, if you like", lines: ["For Mom, who read every draft", "For my advisor, with thanks", "Written the slow way"], line_h: "{h} hours in Word", f_color: "Color", colors: ["Sky", "Forest", "Night", "Blossom", "Sun", "Ink"], untitled: "My thesis",
   buy: "Get my print for $19", buy_p: "Every size up to 24 × 36 in, for your wall and your phone. Money back in one tap for 30 days.", try: "Make it free in this preview", soon: "Checkout opens soon.",
   p_h: "It’s yours. Hang it up.", p_open: "Open the same Word file again to go on.", size: "Size", phone: "Phone wallpaper", jpg: "Download JPG", pdf: "Download PDF", making: "Making it", kinds: "Photo counters and phones take the JPG. Print shops like the PDF.", today: "In the US, Staples and CVS both sell same-day posters.",
   gd_h: "Your gift is ready to send.", gd_p: "Print the card, or send the link in a message. It works for a year.", gd_to: "To", gd_from: "From", gd_get: "Download the card", gd_copy: "Copy the link",
@@ -39,10 +40,10 @@ zh: {
   open: "打开我的 Word 文件", note: "免费查看，文件不会离开你的设备。", cap: "一篇真实论文，59 圈年轮。",
   v_h: "{x}写了一棵树。", v_h0: "你的朋友写了一棵树。", v_p: "{t}有 {n}。打开你写过的东西，看看你的。", v_t0: "它",
   wall_h: "几年的心血，挂上墙。", wall_p: "你的年轮、你的标题、你的名字。一次付款，各种尺寸都能直接打印。", price: "19 美元，一次付清", make: "做一张我的", give: "送一张", samples: "样图",
-  s: [["外婆的种子抽屉", "林知夏，2026"], ["改道的河", "周以宁，博士论文"], ["我们的誓词", "小满和阿川"]],
+  s: [["外婆的种子抽屉", "林知夏，2026", "送给外婆，每个信封她都留着"], ["改道的河", "周以宁，博士论文", ""], ["我们的誓词", "小满和阿川", ""]],
   why_h: "每存一次，就多一圈", why_p: "两次保存之间写下的字，Word 会盖上同一个章，我们把每个章画成一圈。第一页在中心，最后一页贴着树皮。圈越宽，说明那次写得越顺。",
-  one: "整篇粘贴", one_n: "1 圈", many: "边写边改", many_n: "59 圈",
-  g_h: "不会迟到的礼物。", g_p: "送给今年写完论文或书的人。对方打开自己的文件，看着它长大，再挑颜色。你会拿到一张卡片，今天就能打印或发出去。", g_btn: "送一张，19 美元",
+  why_c: "这里每种颜色，就是又保存了一次。打开你的，看看哪一段你一直放不下。", tale: [[0, "每年春天，外婆"], [1, "都不肯扔掉"], [0, "前一年的种子信封。"], [2, "我以为她只是固执。"], [3, "后来才明白，她在做一个实验，按我的推算，已经做了三十一年，"], [4, "那个抽屉就是她的实验室。"], [0, "没有人告诉她这叫科学，"], [5, "也就没有人让她停下来。"]],
+  g_h: "不会迟到的礼物。", g_p: "在你的画上写一句「送给妈妈，每一稿她都读过」，今晚就能送给她、爱人或导师。也可以送一张卡片给写过东西的人，让对方打开自己的文件。", g_make: "做一张送给他们", g_btn: "送一张卡片，19 美元",
   a_h: "被说用 AI 写论文？", a_p: "同样的年轮，也能说明论文是一点点写出来的。看看你的文件能不能帮上忙。", a_btn: "查我的论文", a_mini: "被说用 AI 写论文？看这份文件能不能当证据",
   faq_h: "你可能想问", faq: [
     ["我是用 Google Docs 或 WPS 写的。", "Google Docs 选「文件」「下载」「Microsoft Word」，WPS 另存为 .docx，再在这里打开。如果文件里没有保存记录，每一段就是一圈。"],
@@ -53,9 +54,10 @@ zh: {
     ["它能看出是不是 AI 写的吗？", "不能。它只显示文字是怎么进到文件里的。只有一圈，说明文字是一次进来的，人也常常这样做。"]],
   end_h: "你写过什么？", guide: "免费指南", accused: "被指控用 AI？", terms: "条款", privacy: "隐私",
   r_n: "{n} 圈年轮", r_1: "1 圈年轮", r_h: "这是你种出来的。", r_saves: "{w} {u}，分 {n} 次保存写成。第一页在中心，最后一页贴着树皮。", r_paras: "这份文件的保存记录太少，画不出来，所以 {n} 段文字，每段一圈。第一段在中心，最后一段贴着树皮。", r_lines: "这份文件的保存记录太少，画不出来，所以 {n} 句话，每句一圈。第一句在中心，最后一句贴着树皮。",
+  r_time: "Word 记着，它一共打开了 {h} 小时。", st_h: "你一直放不下的那一段。", st_p: "这一段你分 {k} 次保存写成，比哪一段都多。每种颜色，就是你又回来了一次。",
   hang: "挂上墙", friend: "发给朋友", pic: "保存图片", again: "换一个文件", linked: "链接已复制", saved: "已保存",
   ring_at: "第 {i} 圈，共 {n} 圈，{w} {u}", ring_at1: "第 {i} 圈，共 {n} 圈，1 {u}", touch: "点一圈，看看你在那里写了什么。",
-  m_h: "做成一张画", f_title: "标题", f_name: "名字和年份", f_color: "颜色", colors: ["天空", "森林", "夜晚", "花", "太阳", "墨"], untitled: "我的毕业论文",
+  m_h: "做成一张画", f_title: "标题", f_name: "名字和年份", f_line: "再加一句，不写也行", lines: ["送给妈妈，每一稿她都读过", "谢谢我的导师", "一个字一个字写出来的"], line_h: "在 Word 里的 {h} 小时", f_color: "颜色", colors: ["天空", "森林", "夜晚", "花", "太阳", "墨"], untitled: "我的毕业论文",
   buy: "19 美元，拿走这张画", buy_p: "从 A4 到 24 × 36 英寸，墙上和手机上都能用。30 天内点一下就退款。", try: "在预览里免费生成", soon: "很快开放付款。",
   p_h: "归你了，挂起来吧。", p_open: "请再打开一次同一个 Word 文件。", size: "尺寸", phone: "手机壁纸", jpg: "下载 JPG", pdf: "下载 PDF", making: "正在生成", kinds: "手机和照片冲印用 JPG，图文店用 PDF 更清晰。", today: "附近的图文店一般当天就能打出来。",
   gd_h: "礼物准备好了。", gd_p: "可以把卡片打印出来，也可以直接发链接。一年内都能用。", gd_to: "送给", gd_from: "来自", gd_get: "下载卡片", gd_copy: "复制链接",
@@ -90,26 +92,61 @@ TREE.hant = {
  "s": [
   [
    "外婆的種子抽屜",
-   "林知夏，2026"
+   "林知夏，2026",
+   "送給外婆，每個信封她都留著"
   ],
   [
    "改道的河",
-   "周以寧，博士論文"
+   "周以寧，博士論文",
+   ""
   ],
   [
    "我們的誓詞",
-   "小滿和阿川"
+   "小滿和阿川",
+   ""
   ]
  ],
  "why_h": "每存一次，就多一圈",
  "why_p": "兩次保存之間寫下的字，Word 會蓋上同一個章，我們把每個章畫成一圈。第一頁在中心，最後一頁貼著樹皮。圈越寬，說明那次寫得越順。",
- "one": "整篇粘貼",
- "one_n": "1 圈",
- "many": "邊寫邊改",
- "many_n": "59 圈",
+ "why_c": "這裡每種顏色，就是又保存了一次。打開你的，看看哪一段你一直放不下。",
+ "tale": [
+  [
+   {},
+   "每年春天，外婆"
+  ],
+  [
+   {},
+   "都不肯扔掉"
+  ],
+  [
+   {},
+   "前一年的種子信封。"
+  ],
+  [
+   {},
+   "我以為她只是固執。"
+  ],
+  [
+   {},
+   "後來才明白，她在做一個實驗，按我的推算，已經做了三十一年，"
+  ],
+  [
+   {},
+   "那個抽屜就是她的實驗室。"
+  ],
+  [
+   {},
+   "沒有人告訴她這叫科學，"
+  ],
+  [
+   {},
+   "也就沒有人讓她停下來。"
+  ]
+ ],
  "g_h": "不會遲到的禮物。",
- "g_p": "送給今年寫完論文或書的人。對方打開自己的文件，看著它長大，再挑顏色。你會拿到一張卡片，今天就能打印或發出去。",
- "g_btn": "送一張，19 美元",
+ "g_p": "在你的畫上寫一句「送給媽媽，每一稿她都讀過」，今晚就能送給她、愛人或導師。也可以送一張卡片給寫過東西的人，讓對方打開自己的文件。",
+ "g_make": "做一張送給他們",
+ "g_btn": "送一張卡片，19 美元",
  "a_h": "被說用 AI 寫論文？",
  "a_p": "同樣的年輪，也能說明論文是一點點寫出來的。看看你的文件能不能幫上忙。",
  "a_btn": "查我的論文",
@@ -152,6 +189,9 @@ TREE.hant = {
  "r_saves": "{w} {u}，分 {n} 次保存寫成。第一頁在中心，最後一頁貼著樹皮。",
  "r_paras": "這份文件的保存記錄太少，畫不出來，所以 {n} 段文字，每段一圈。第一段在中心，最後一段貼著樹皮。",
  "r_lines": "這份文件的保存記錄太少，畫不出來，所以 {n} 句話，每句一圈。第一句在中心，最後一句貼著樹皮。",
+ "r_time": "Word 記著，它一共打開了 {h} 小時。",
+ "st_h": "你一直放不下的那一段。",
+ "st_p": "這一段你分 {k} 次保存寫成，比哪一段都多。每種顏色，就是你又回來了一次。",
  "hang": "掛上牆",
  "friend": "發給朋友",
  "pic": "保存圖片",
@@ -164,6 +204,13 @@ TREE.hant = {
  "m_h": "做成一張畫",
  "f_title": "標題",
  "f_name": "名字和年份",
+ "f_line": "再加一句，不寫也行",
+ "lines": [
+  "送給媽媽，每一稿她都讀過",
+  "謝謝我的導師",
+  "一個字一個字寫出來的"
+ ],
+ "line_h": "在 Word 裡的 {h} 小時",
  "f_color": "顏色",
  "colors": [
   "天空",

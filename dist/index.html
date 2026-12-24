@@ -59,13 +59,19 @@
   </div>
 </section>
 
+<section class="story" id="story" hidden>
+  <div class="head"><h2 data-t="st_h">The part you couldn’t leave alone.</h2><p class="lead" id="st-p"></p></div>
+  <div class="paper tale"><p id="tale"></p></div>
+</section>
+
 <section class="maker" id="maker" hidden>
   <div class="frame"><canvas id="print" role="img"></canvas></div>
   <form class="say" id="m-form" novalidate>
     <h2 id="m-h"></h2>
+    <div class="fld"><span class="lab" id="c-lab" data-t="f_color">Color</span><div class="cols" id="cols" role="group" aria-labelledby="c-lab"></div></div>
     <div class="fld"><label for="m-title" data-t="f_title">Title</label><input id="m-title" maxlength="140" autocomplete="off"></div>
     <div class="fld"><label for="m-name" data-t="f_name">Name and year</label><input id="m-name" maxlength="70" autocomplete="off"></div>
-    <div class="fld"><span class="lab" id="c-lab" data-t="f_color">Color</span><div class="cols" id="cols" role="group" aria-labelledby="c-lab"></div></div>
+    <div class="fld"><label for="m-line" data-t="f_line">One more line, if you like</label><input id="m-line" maxlength="110" autocomplete="off"><div class="tips" id="tips"></div></div>
     <div id="m-pay" class="pay"><button type="submit" class="btn" id="buy" data-t="buy">Get my print for $19</button><p class="note" id="buy-p" data-t="buy_p"></p></div>
     <div id="m-get" class="pay" hidden>
       <div class="fld"><label for="size" data-t="size">Size</label><select id="size"></select></div>
@@ -79,18 +85,19 @@
 
 <section class="wall" id="wall">
   <div class="head"><h2 data-t="wall_h">Years of work, on one wall.</h2><p class="lead" data-t="wall_p"></p></div>
-  <div class="three" id="three"><canvas role="img"></canvas><canvas role="img"></canvas><canvas role="img"></canvas></div>
+  <div class="room" id="room"><canvas id="roomc" role="img"></canvas></div>
   <div class="foot"><p class="price" data-t="price">$19, once</p><div class="acts"><label class="btn" for="file" data-t="make">Make yours</label><a class="btn soft" href="#gift" data-t="give">Give one</a></div><p class="note" data-t="samples">Sample prints</p></div>
 </section>
 
 <section class="why" id="why">
   <h2 data-t="why_h">Every save leaves a ring</h2>
   <p class="lead" data-t="why_p"></p>
-  <div class="two"><figure><canvas id="one"></canvas><figcaption><b data-t="one">Pasted in one go</b><span data-t="one_n">1 ring</span></figcaption></figure><figure><canvas id="many"></canvas><figcaption><b data-t="many">Written and rewritten</b><span data-t="many_n">59 rings</span></figcaption></figure></div>
+  <div class="paper tale"><p id="tale0"></p></div>
+  <p class="hook" data-t="why_c"></p>
 </section>
 
 <section class="gift" id="gift">
-  <div class="say"><h2 data-t="g_h">A gift that can’t arrive late.</h2><p class="lead" data-t="g_p"></p><a class="btn" id="g-buy" href="#gift" data-t="g_btn">Give one for $19</a><p class="note" id="soon" data-t="soon" hidden></p></div>
+  <div class="say"><h2 data-t="g_h">A gift that can’t arrive late.</h2><p class="lead" data-t="g_p"></p><div class="acts"><label class="btn" for="file" data-t="g_make">Make one for them</label><a class="btn soft" id="g-buy" href="#gift" data-t="g_btn">Send a card for $19</a></div><p class="note" id="soon" data-t="soon" hidden></p></div>
   <div class="card5"><canvas id="gsample" role="img"></canvas></div>
 </section>
 

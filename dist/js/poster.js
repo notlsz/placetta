@@ -14,18 +14,20 @@
   const font = (w, s) => `${w} ${s}px ${FAM}`;
   /* Breaks a line at spaces, and between characters in Chinese and Japanese, keeping closing marks with the character before them. */
   function wrap(c, t, max) { const bits = t.trim().match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef][，。、；：！？）」』》”’…]*|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/gu) || [], out = []; let l = ""; for (const b of bits) { if (l && c.measureText((l + b).trimEnd()).width > max) { out.push(l.trimEnd()); l = b.trimStart(); } else l += b; } if (l.trim()) out.push(l.trimEnd()); return out; }
-  /* o: { title, name, count (words such as "612 rings"), plan, color, grow, site, phone } */
+  /* o: { title, name, line (a dedication or a sentence), count (words such as "612 rings"), plan, color, grow, site, phone } */
   function lay(c, W, H, o) {
     const m = W * .085, room = W - 2 * m, tall = H / W; let s = W * .1, lines; const title = (o.title || "").trim();
     c.font = font(800, s); for (;;) { c.font = font(800, s); lines = title ? wrap(c, title, room) : []; if (s < W * .034 || (lines.length <= (s > W * .062 ? 2 : 3) && lines.every(l => c.measureText(l).width <= room))) break; s *= .94; } lines = lines.slice(0, 4);
     /* even lines, so no word is left alone at the end */
     if (lines.length > 1) { let lo = room * .4, hi = room; const k = lines.length; for (let i = 0; i < 9; i++) { const v = (lo + hi) / 2, t = wrap(c, title, v); t.length <= k && t.every(l => c.measureText(l).width <= v) ? hi = v : lo = v; } const t = wrap(c, title, hi); if (t.length === k) lines = t; }
     let f = W * .036; c.font = font(600, f); const nm = (o.name || "").trim(), gap = W * .04; while (f > W * .02 && (nm ? c.measureText(nm).width + gap : 0) + c.measureText(o.count).width > room) { f *= .95; c.font = font(600, f); }
-    const foot = H - m * (o.phone ? 1.9 : 1) - (o.site ? W * .045 : 0), lead = s * 1.04, top = foot - f * 1.75 - lead * lines.length, head = o.phone ? H * .27 : m * .72, A = top - head - W * .02, R = Math.min(W * (tall > 1.3 ? .405 : .385), A / 2.62), y = head + (A - 2.62 * R) / 2 + 1.42 * R;
-    return { m, s, lines, f, foot, lead, top, R, x: W / 2, y, nm };
+    const say = (o.line || "").trim(); let q = W * .041, more = []; if (say) for (;;) { c.font = font(500, q); more = wrap(c, say, room); if (more.length <= 2 || q < W * .026) break; q *= .95; } more = more.slice(0, 3);
+    const foot = H - m * (o.phone ? 1.9 : 1) - (o.site ? W * .045 : 0), lead = s * 1.04, extra = more.length ? more.length * q * 1.28 + q * .7 : 0, top = foot - f * 1.75 - extra - lead * lines.length, head = o.phone ? H * .27 : m * .72, A = top - head - W * .02, R = Math.min(W * (tall > 1.3 ? .405 : .385), A / 2.62), y = head + (A - 2.62 * R) / 2 + 1.42 * R;
+    return { m, s, lines, f, foot, lead, top, R, x: W / 2, y, nm, q, more };
   }
   function words(c, W, H, o, L) {
     const ink = o.color.ink; c.fillStyle = ink; c.textBaseline = "alphabetic"; c.textAlign = "left"; c.font = font(800, L.s); L.lines.forEach((t, i) => c.fillText(t, L.m - L.s * .03, L.top + L.lead * (i + 1) - L.s * .12));
+    c.font = font(500, L.q); L.more.forEach((t, i) => c.fillText(t, L.m, L.top + L.lead * L.lines.length + L.q * (1.3 + i * 1.28)));
     c.font = font(600, L.f); if (L.nm) { c.fillText(L.nm, L.m, L.foot); c.textAlign = "right"; c.fillText(o.count, W - L.m, L.foot); c.textAlign = "left"; } else c.fillText(o.count, L.m, L.foot);
     if (o.site) { c.font = font(600, W * .024); c.globalAlpha = .75; c.fillText(o.site, L.m, H - L.m * .72); c.globalAlpha = 1; }
   }
@@ -56,5 +58,16 @@
     const y0 = Math.max(0, L.top - L.s * .3), hh = H - y0, q = Math.min(z.w * 300 / W, Math.sqrt(12e6 / (W * hh))); cv.width = Math.round(W * q); cv.height = Math.round(hh * q); c.setTransform(q, 0, 0, q, 0, -y0 * q); words(c, W, H, o, L); pg.drawImage(await doc.embedPng(cv.toDataURL("image/png")), { x: 0, y: 0, width: z.w * 72, height: hh * k });
     doc.setTitle(o.title || "Rings"); doc.setCreator("Count the Rings"); doc.setProducer("Count the Rings"); if (o.name) doc.setAuthor(o.name); return new Blob([await doc.save()], { type: "application/pdf" });
   }
-  return { COLORS, SIZES, PHONE, draw, jpg, pdf, pixels, wrap, font };
+  /* ---------- the wall ---------- */
+  const box = (c, x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); };
+  /* A framed print. x, y, w, h are the picture itself. */
+  function frame(c, x, y, w, h, o, k = 1) { const b = w * .034; c.save(); c.shadowColor = "rgba(90,52,20,.34)"; c.shadowBlur = w * .09 * k; c.shadowOffsetY = w * .045 * k; box(c, x - b, y - b, w + 2 * b, h + 2 * b, w * .006, "#ffffff"); c.restore(); c.fillStyle = "#e9dcc3"; c.fillRect(x - 1, y - 1, w + 2, h + 2); const t = document.createElement("canvas"); t.width = Math.round(w * k); t.height = Math.round(h * k); draw(t.getContext("2d"), t.width, t.height, o); c.drawImage(t, x, y, w, h); }
+  /* A shelf with drafts, a cup and something growing. y is the top of the wood, u the size of things. */
+  function shelf(c, x, y, w, u, side = 0) {
+    box(c, x, y, w, u * .17, u * .05, "#c88a4c"); box(c, x, y + u * .1, w, u * .1, u * .04, "#a2662f");
+    const L = x + w * .07, D = (dx, i, f) => box(c, L + dx, y - u * (.09 * (i + 1)), u * 1.24, u * .08, u * .02, f); [["#ffffff", 0], ["#fff6e2", .05], ["#ffffff", -.04], ["#ffe9bd", .03], ["#ffffff", 0]].forEach(([f, d], i) => D(d * u, i, f)); c.fillStyle = "#0d6b45"; c.fillRect(L + u * .16, y - u * .415, u * .56, u * .022);
+    const M = x + w * (side ? .47 : .52); c.strokeStyle = "#e8b91f"; c.lineWidth = u * .07; c.beginPath(); c.arc(M + u * .5, y - u * .25, u * .13, -1.4, 1.4); c.stroke(); box(c, M, y - u * .48, u * .5, u * .48, [u * .04, u * .04, u * .12, u * .12], "#ffd84d"); box(c, M, y - u * .48, u * .5, u * .09, u * .04, "#e8b91f");
+    const P = x + w * .84; Rings.sprig(c, P, y - u * .5, u * .86, .22); Rings.sprig(c, P - u * .03, y - u * .46, u * .62, -.9, ["#5fd98a", "#2bab63"]); c.fillStyle = "#d9674a"; c.beginPath(); c.moveTo(P - u * .29, y - u * .42); c.lineTo(P + u * .29, y - u * .42); c.lineTo(P + u * .21, y); c.lineTo(P - u * .21, y); c.closePath(); c.fill(); box(c, P - u * .33, y - u * .54, u * .66, u * .15, u * .03, "#c2553a");
+  }
+  return { COLORS, SIZES, PHONE, draw, jpg, pdf, pixels, wrap, font, frame, shelf };
 });
