@@ -30,6 +30,8 @@
                illustration marked to bleed off the edge (data-bleed, the cards around Finances' start)
      text      text that runs out of its own box without an ellipsis
      strip     a drawer or dialog whose content scrolls in a box under half its height while the rest stands still
+     moves     what a flow says holds still while a control is worked, and didn't: the button that goes to the next
+               license ran out from under the pointer when a longer line pushed it down (Dec 23)
    Findings go to <out>/findings.json, with a screenshot of each page that has any, the offenders outlined.
    Exits 1 when anything is found.
 
@@ -919,6 +921,10 @@ const STATES = [
   { name: "stores-map-world", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-places button"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-all", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); return true; } },
   { name: "stores-map-war", go: async p => { await open(p, "stores"); if (!(await click(p, ".wm-watch .w-all"))) return false; await p.waitForTimeout(1000); const m = p.locator(".wm-m.m-conflict").last(); if (!(await m.count())) return false; await m.click({ force: true }); await p.waitForTimeout(1200); return (await p.locator(".wm-card").count()) > 0; } },
+  // Step inside (src/road, Dec 23): the store as it is today, on opening day, from behind its counter, and an open store's year
+  { name: "stores-inside-soon", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-day button:last-child"))) return false; await p.waitForTimeout(900); return true; } },
+  { name: "stores-inside-end", go: async p => { await open(p, "stores"); const l = p.locator(".rd-step.next"); if (!(await l.count())) return false; await holds(p, ".rd-step.next"); for (let i = 0; i < 40 && await l.isEnabled(); i++) { await l.click(); await holds(p, ".rd-step.next"); } await p.waitForTimeout(600); return true; } },
+  { name: "stores-inside-year", go: async p => { await open(p, "stores"); if (!(await click(p, ".rd-stores button:first-child"))) return false; await p.waitForTimeout(900); return true; } },
   // Store tools (src/StoreTools.tsx): the list, then each tool in the same sheet
   { name: "stores-tools", go: async p => { await open(p, "stores"); return click(p, ".st-tools"); } },
   { name: "stores-plan-many", go: async p => { await open(p, "stores"); await p.locator(".st-tools").first().click().catch(() => {}); return click(p, '.stl-own[data-open="plan"]'); } },
@@ -993,12 +999,16 @@ if (SIGNIN) {
 }
 
 const findings = [], scrolls = [];
+/** Where something stands in its section, each time a flow asks: it must be the same place every time. */
+const stood = new Map();
+async function holds(p, sel) { await p.evaluate(() => document.fonts.ready); const y = await p.locator(sel).first().evaluate(e => Math.round(e.getBoundingClientRect().top - e.closest("section, .page, main").getBoundingClientRect().top)); (stood.get(sel) ?? stood.set(sel, new Set()).get(sel)).add(y); }
 const summary = {};
 const byKind = {};
 async function record(p, W, name) {
   const ATTR = ALIGN ? "data-al" : "data-fit";
   await p.evaluate(a => document.querySelectorAll(`[${a}]`).forEach(e => e.removeAttribute(a)), ATTR);
   const { out: found, notes } = ALIGN ? { out: await p.evaluate(align, INDENT_OK), notes: [] } : await p.evaluate(check, SIDEWAYS_OK);
+  for (const [sel, at] of stood) if (at.size > 1) found.push({ kind: "moves", sel, text: "", detail: `stood at ${[...at].sort((x, y) => x - y).join(", ")} px as it was worked` }); stood.clear();
   for (const f of found) { const k = (byKind[f.kind] ??= {}); k[W] = (k[W] ?? 0) + 1; }
   for (const n of notes) scrolls.push({ page: name, width: W, ...n });
   summary[`${name}@${W}`] = found.length;

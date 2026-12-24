@@ -328,3 +328,13 @@ Deno.test("every paid checkout reaches the website's event log, and a failure th
   await post({ ...deps(fakeDb()), sold: async (o) => { sold.push(String(o.id)); } }, event("checkout.session.completed", unpaid));
   assertEquals(sold, ["cs_test_sold"], "an unpaid checkout isn't a sale");
 });
+
+Deno.test("a one-click service and a visa each go to their own record, once each event, and never to a workspace", async () => {
+  const db = fakeDb(), got: string[] = [];
+  const paid = (kind: string, id: string) => ({ id, object: "checkout.session", mode: "payment", payment_status: "paid", amount_total: 9900, currency: "usd", metadata: { kind, service: "fda-food-renewal", qty: "1" } });
+  const d: Deps = { ...deps(db), servicePaid: async (o) => { got.push(`service ${o.id}`); }, visaPaid: async (o) => { got.push(`visa ${o.id}`); } };
+  const again = event("checkout.session.completed", paid("service", "cs_a"));
+  for (const ev of [again, again, event("checkout.session.completed", paid("visa", "cs_b"))]) assertEquals((await post(d, ev)).status, 200);
+  assertEquals(got, ["service cs_a", "visa cs_b"], "Stripe sent the first twice; it's recorded once");
+  assert(!db.rpcs.some((r) => /billing|license|credit/.test(r.fn)), "no workspace's billing is touched");
+});

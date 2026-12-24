@@ -7,6 +7,8 @@ import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { handle } from "./handler.ts";
 import { visaFromSession, type Data } from "../visa/order.ts";
 import { recordVisa } from "../visa/record.ts";
+import { serviceFromSession } from "../service/order.ts";
+import { recordService } from "../service/record.ts";
 import visaData from "../../../site/data/visas.json" with { type: "json" };
 import { reconcile, STRIPE_VERSION, type CardPurchase } from "../_shared/issuing.ts";
 
@@ -36,6 +38,8 @@ Deno.serve((req) => handle(req, {
   secret: () => webhookSecret(env, configStore(admin)),
   // a paid visa order from /visas: recorded once, with its task and its two emails (../visa/record.ts)
   visaPaid: async (o) => { const v = visaFromSession(o); if (v) await recordVisa(admin, env, v, visaData as unknown as Data); },
+  // a paid one-click service: the same way (../service/record.ts)
+  servicePaid: async (o) => { const v = serviceFromSession(o); if (v) await recordService(admin, env, v); },
   // every paid checkout, into the website's event log: what was bought, for how much, and, when the page sent them, the
   // visitor and the source that first brought them (site/track.js), so revenue is credited to its channel
   sold: async (o) => {

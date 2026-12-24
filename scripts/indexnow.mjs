@@ -22,11 +22,13 @@ const since = new Date(Date.now() - DAYS * 864e5).toISOString().slice(0, 10);
 // the workflow) only the sitemap entries that differ from that commit are sent. Without it, or when that commit isn't
 // in this checkout, the pages dated today or yesterday are.
 const BASE = arg("--base", process.env.INDEXNOW_BASE || "");
+/** Sitemaps kept beside their own pages rather than in site/sitemaps (scripts/pull-list-site.mjs). */
+const SHOPS = ["pull-list/sitemap.xml"];
 /** The URLs whose sitemap entry was added or changed since `base`, or null when git can't say. */
 export function changedSince(base, run = execFileSync) {
   if (!/^[0-9a-f]{7,40}$/i.test(base)) return null;
   try {
-    const diff = run("git", ["diff", "--unified=0", "--no-color", base, "HEAD", "--", "site/sitemaps"], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
+    const diff = run("git", ["diff", "--unified=0", "--no-color", base, "HEAD", "--", "site/sitemaps", ...SHOPS], { encoding: "utf8", maxBuffer: 1 << 28, stdio: ["ignore", "pipe", "ignore"] });
     return [...new Set([...diff.matchAll(/^\+[^+\n]*?<url><loc>([^<]+)<\/loc>/gm)].map(m => m[1]))];
   } catch { return null; }
 }
@@ -34,8 +36,8 @@ const urls = [];
 const diffed = !ALL && BASE ? changedSince(BASE) : null;
 const recent = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
 if (diffed) urls.push(...diffed);
-else for (const f of readdirSync("site/sitemaps").filter(f => f.endsWith(".xml")))
-  for (const m of readFileSync("site/sitemaps/" + f, "utf8").matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g))
+else for (const f of [...readdirSync("site/sitemaps").filter(f => f.endsWith(".xml")).map(f => "site/sitemaps/" + f), ...SHOPS])
+  for (const m of readFileSync(f, "utf8").matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g))
     if (ALL || !m[2] || m[2] >= (process.argv.includes("--days") ? since : recent)) urls.push(m[1]);
 const mine = urls.filter(u => { try { return new URL(u).host === HOST; } catch { return false; } });
 console.log(`indexnow: ${mine.length} URL(s) on ${HOST} ${ALL ? "in the sitemaps" : diffed ? `changed since the deploy at ${BASE.slice(0, 9)}` : `dated ${process.argv.includes("--days") ? since : recent} or later`}`);

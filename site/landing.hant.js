@@ -143,7 +143,7 @@ en:{
  "how.h":"Mapped by Odelia. Filed by Odelia.",
  "lm.plan":"Plan", "lm.wallet":"Renewal calendar",
  "st.label":"Where are you opening?", "st.ph":"Where are you opening? e.g. Los Angeles", "st.btn":"Start for free",
- "q.step":"Step {n} of {t}", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
+ "q.step":"Step {n} of {t}", "q.0t":"Where are you opening?", "q.0s":"A city and state, or a country. Three quick questions, under a minute.", "q.0ph":"e.g. Los Angeles, CA", "q.1t":"What are you opening?", "q.1a":"Industry", "q.1b":"Headquarters", "q.1ph":"Which country?", "q.2t":"When, and how many?", "q.2a":"Target opening", "q.2b":"Locations in the next 12 months", "q.3t":"Where should we send your plan?", "q.prev":"Your {m} plan will cover", "q.prevn":"The final list depends on your address and build-out.", "q.email":"Email", "q.wechat":"WeChat", "q.emailph":"name@company.com", "q.wechatph":"Your WeChat ID", "q.plang":"Plan language", "q.opt":"Add company details (optional)", "q.company":"Company", "q.site":"Website", "q.next":"Continue", "q.send":"Send me my plan", "q.slip":"Did you mean {m}?", "q.errEmail":"Enter an email like name@company.com.", "q.errWechat":"Enter your WeChat ID (at least 5 characters).", "q.leaveT":"Leave before you get your plan?", "q.leaveP":"Your answers are saved on this device. You're {n} away from your plan.", "q.one":"one step", "q.many":"{n} steps", "q.keep":"Keep going", "q.leave":"Leave", "q.n3":"Walk through it with us if you'd like. No obligation.", "q.sample":"See a sample plan while you wait",
  "resume":"Finish your {m} plan",
  "mbar.r":"Finish your plan, step {n} of 4", "mbar.b":"Get my plan", "mbar.rb":"Continue",
  "map.h":"Where we work", "map.sub":"From São Paulo to Nairobi to Kuala Lumpur, one team files the paperwork. Pick a market to see what opening there takes.", "map.us":"United States", "map.world":"Worldwide", "map.s1":"US states covered", "map.s2":"countries and territories covered", "map.desc":"Map of markets where Placetta handles compliance", "map.pick":"Choose a market", "map.prompt":"Pick a state or country to start a plan there.", "map.go":"Get your free plan for {m}", "map.t1":"Deepest coverage", "map.t2":"Full coverage", "map.t3":"Growing coverage", "map.t4":"Covered",
@@ -251,7 +251,7 @@ zh:{
  "how.h":"由 Odelia 梳理，由 Odelia 申報。",
  "lm.plan":"開店計劃", "lm.wallet":"續期日曆",
  "st.label":"您要在哪裡開店？", "st.ph":"您要在哪裡開店？例如：洛杉磯", "st.btn":"免費開始",
- "q.step":"第 {n} 步，共 {t} 步", "q.0t":"您要在哪裡開店？", "q.0s":"城市和州，或國家。共 3 個簡單問題，不到一分鐘。", "q.0ph":"例如：加州洛杉磯", "q.1t":"您要開什麼店？", "q.1a":"行業", "q.1b":"總部所在地", "q.1ph":"哪個國家？", "q.2t":"什麼時候開？開幾家？", "q.2a":"目標開業時間", "q.2b":"未來 12 個月門店數", "q.3t":"計劃發到哪裡？", "q.prev":"您的{m}開店計劃將包括", "q.prevn":"最終清單取決於具體地址和裝修情況。", "q.email":"郵箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信號", "q.plang":"計劃語言", "q.opt":"補充公司信息（選填）", "q.company":"公司名稱", "q.site":"網站", "q.next":"繼續", "q.send":"把計劃發給我", "q.errEmail":"請輸入有效郵箱，例如 name@company.com。", "q.errWechat":"請輸入微信號（至少 5 個字符）。", "q.leaveT":"還沒拿到計劃，確定要離開嗎？", "q.leaveP":"您的回答已保存在本設備上。距離拿到計劃只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"繼續填寫", "q.leave":"離開", "q.n3":"如有需要，我們可以和您一起逐項講解，不附帶任何義務。", "q.sample":"等待期間，先看看示例計劃",
+ "q.step":"第 {n} 步，共 {t} 步", "q.0t":"您要在哪裡開店？", "q.0s":"城市和州，或國家。共 3 個簡單問題，不到一分鐘。", "q.0ph":"例如：加州洛杉磯", "q.1t":"您要開什麼店？", "q.1a":"行業", "q.1b":"總部所在地", "q.1ph":"哪個國家？", "q.2t":"什麼時候開？開幾家？", "q.2a":"目標開業時間", "q.2b":"未來 12 個月門店數", "q.3t":"計劃發到哪裡？", "q.prev":"您的{m}開店計劃將包括", "q.prevn":"最終清單取決於具體地址和裝修情況。", "q.email":"郵箱", "q.wechat":"微信", "q.emailph":"name@company.com", "q.wechatph":"您的微信號", "q.plang":"計劃語言", "q.opt":"補充公司信息（選填）", "q.company":"公司名稱", "q.site":"網站", "q.next":"繼續", "q.send":"把計劃發給我", "q.slip":"您要填的是 {m} 嗎？", "q.errEmail":"請輸入有效郵箱，例如 name@company.com。", "q.errWechat":"請輸入微信號（至少 5 個字符）。", "q.leaveT":"還沒拿到計劃，確定要離開嗎？", "q.leaveP":"您的回答已保存在本設備上。距離拿到計劃只差 {n}。", "q.one":"1 步", "q.many":"{n} 步", "q.keep":"繼續填寫", "q.leave":"離開", "q.n3":"如有需要，我們可以和您一起逐項講解，不附帶任何義務。", "q.sample":"等待期間，先看看示例計劃",
  "resume":"完成您的{m}開店計劃",
  "mbar.r":"完成您的計劃（第 {n}/4 步）", "mbar.b":"獲取計劃", "mbar.rb":"繼續",
  "map.h":"業務覆蓋", "map.sub":"從聖保羅到內羅畢，再到吉隆坡，同一支團隊為您辦妥所有手續。選擇一個市場，看看在當地開業需要哪些手續。", "map.us":"美國", "map.world":"全球", "map.s1":"個美國州", "map.s2":"個國家和地區", "map.desc":"快哉提供合規服務的市場地圖", "map.pick":"選擇市場", "map.prompt":"點擊任意州或國家，開始規劃在當地開店。", "map.go":"獲取{m}免費開店計劃", "map.t1":"覆蓋最深", "map.t2":"全面覆蓋", "map.t3":"覆蓋擴展中", "map.t4":"已覆蓋",
@@ -899,6 +899,18 @@ function contactOk(){
   if (Q.contact === "wechat") return /^[A-Za-z0-9_+\-]{5,30}$/.test(Q.wechat.trim());
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(Q.email.trim());
 }
+/* An address one slip from a real one (gmail.con, gmial.com): asked about once, with the right one a tap away, then taken as
+   it was typed. On Dec 6, 2026 someone opening a restaurant asked for a plan at a ".con" address, and no answer could ever
+   reach them. The guides' form has the same function (scripts/guides.js). */
+function mailSlip(v){
+  const m = /^(\S+)@([^\s@]+)$/.exec(v.trim()); if (!m) return "";
+  const was = m[2].toLowerCase(), d = was.replace(/\.(con|cmo|ocm|comm|vom|xom|cim|coom)$/, ".com");
+  const near = {gmail: "gmial gmai gmal gnail gamil gmaill gmil ggmail gmali gmsil", hotmail: "hotmial hotmal hotmai hotmaill hotmil homail", yahoo: "yaho yahooo yhoo", outlook: "outlok outloo outlookk otlook", icloud: "iclod icoud iclould"};
+  const name = d.replace(/\.com$/, ""), fix = Object.keys(near).find(k => near[k].split(" ").includes(name)), to = fix ? fix + ".com" : d;
+  return to === was ? "" : m[1] + "@" + to;
+}
+let slipSeen = "";
+const slipLine = to => t("q.slip").replace("{m}", `<button type="button" class="qfix" data-fix="${esc(to)}">${esc(to)}</button>`);
 function chips(key, arr){ return `<div class="qchips" role="group">${arr.map(a => { const v = Array.isArray(a) ? a[0] : a; const lab = Array.isArray(a) ? (a.length === 2 ? a[L()] : a[1 + L()]) : a; return `<button type="button" data-k="${key}" data-v="${esc(v)}" aria-pressed="${Q[key] === v}">${lab}</button>`; }).join("")}</div>`; }
 
 // what the plan covers, from the answers so far: shown before the email, and again as the plan itself after it. Worded
@@ -1014,6 +1026,8 @@ document.getElementById("qBody")?.addEventListener("click", e => {
   if (ct){ Q.contact = ct.dataset.contact; errShown = false; save(); renderStep(); setTimeout(() => document.getElementById("q-contact").focus(), 30); return; }
   const pl = e.target.closest("[data-pl]");
   if (pl){ Q.plang = pl.dataset.pl; save(); pl.parentElement.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b === pl))); return; }
+  const fx = e.target.closest("[data-fix]");
+  if (fx){ Q.email = fx.dataset.fix; const inp = document.getElementById("q-contact"); if (inp) inp.value = Q.email; save(); submit(); return; }
   if (e.target.closest("[data-send]")){ submit(); return; }
   if (e.target.closest("[data-close]")){ closeForm(true); }
 });
@@ -1021,7 +1035,7 @@ document.getElementById("qBody")?.addEventListener("input", e => {
   const id = e.target.id, v = e.target.value;
   if (id === "q-market"){ Q.market = v; document.querySelectorAll('#qBody [data-k="market"]').forEach(b => b.setAttribute("aria-pressed","false")); }
   else if (id === "q-hqo") Q.hqOther = v;
-  else if (id === "q-contact"){ if (Q.contact === "wechat") Q.wechat = v; else Q.email = v; if (errShown){ document.getElementById("qErr").hidden = contactOk(); e.target.setAttribute("aria-invalid", String(!contactOk())); } }
+  else if (id === "q-contact"){ if (Q.contact === "wechat") Q.wechat = v; else Q.email = v; if (slipSeen && !errShown) document.getElementById("qErr").hidden = true; if (errShown){ document.getElementById("qErr").hidden = contactOk(); e.target.setAttribute("aria-invalid", String(!contactOk())); } }
   else if (id === "q-company") Q.company = v;
   else if (id === "q-site") Q.website = v;
   save(); refreshNext();
@@ -1070,6 +1084,8 @@ function submit(){
     errShown = true; const inp = document.getElementById("q-contact"); inp.setAttribute("aria-invalid","true"); document.getElementById("qErr").hidden = false; inp.focus();
     track("form_validation_error", {step: 4, field: Q.contact}); return;
   }
+  const slip = Q.contact === "wechat" || slipSeen === Q.email ? "" : mailSlip(Q.email);
+  if (slip){ slipSeen = Q.email; const er = document.getElementById("qErr"); er.innerHTML = slipLine(slip); er.hidden = false; track("form_email_slip", {step: 4, source}); return; }
   track("plan_request_submitted", {source, audience: audienceOf(source), preferred_language: Q.plang, contact_method: Q.contact, industry: Q.industry, hq: Q.hq === "other" ? (Q.hqOther || "other") : Q.hq, market: Q.market, opening: Q.opening, locations: Q.locations, has_company: !!Q.company});
   sendLead(leadRow());
   submitted = true;
@@ -2628,6 +2644,8 @@ function mnSubmit(){
     M.err = true; mnRender(); const inp = document.getElementById("mnIn"); if (inp) inp.focus();
     track("form_validation_error", {step: 4, field: M.contact, source: M.src}); return;
   }
+  const slip = wc || slipSeen === v ? "" : mailSlip(v);
+  if (slip) { slipSeen = v; const er = document.getElementById("mnErr"); if (er) { er.innerHTML = slipLine(slip); er.hidden = false; track("form_email_slip", {step: 4, source: M.src}); return; } }
   const sector = (mnIdx.kinds.find(x => x[0] === M.kind) || [])[3];
   Q = Object.assign(blankQ(), {market: M.city[1], industry: MN_IND[sector] || "other", contact: M.contact, email: wc ? "" : v, wechat: wc ? v : "", plang: lang,
     city: M.city[0], kind: M.kind, asked: M.text, via: "page_plan"});
@@ -2645,6 +2663,8 @@ document.getElementById("mnApp")?.addEventListener("click", e => {
   if (k) { M.kind = k.dataset.mk; M.want = M.kind; track("page_plan_kind", {source: M.src, city: M.city[0], kind: M.kind}); mnRender(); return; }
   if (c) { mnOpen(M.text, M.src, [c.dataset.mc, M.want]); return; }
   if (ct) { M.contact = ct.dataset.mct; M.val = ""; M.err = false; mnRender(); const inp = document.getElementById("mnIn"); if (inp) inp.focus(); return; }
+  const fx = e.target.closest("[data-fix]");
+  if (fx) { M.val = fx.dataset.fix; mnSubmit(); return; }
   if (e.target.closest("[data-melse]")) { const src = M.src, pre = M.city ? M.city[1] : (M.text || null); mnExit(); openForm(src, pre); }
 });
 document.getElementById("mnApp")?.addEventListener("input", e => { if (M && e.target.id === "mnIn") { M.val = e.target.value; if (M.err) { M.err = false; const er = document.getElementById("mnErr"); if (er) er.hidden = true; e.target.removeAttribute("aria-invalid"); } } });

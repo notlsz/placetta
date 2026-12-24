@@ -161,7 +161,9 @@ import { FORMS, METHOD, foodTrade, formById, formsFor, placeInfo, placesOf, sear
 /** The US state of an address or place ("Flushing, NY" is NY), or "" outside the US. */
 const placeState = (where: string) => (placesOf(where.split(";")[0]).find((c, k, all) => all[0] === "US" && k > 0 && /^[A-Z]{2}$/.test(c)) ?? "");
 import { assemblyRoom, seatsFact, seatsSaid } from "./plan/seats";
-import { seatsApplied, storeSeats } from "./plan/seatsStep";
+import { seatsApplied, storeSeats, wordsUndone, type SeatsRemoved } from "./plan/seatsStep";
+import { docSeats } from "./plan/seatsDoc";
+import { seatsCarried, seatsCarry, type SeatsLine } from "./plan/seatsLines";
 import { showsApplied } from "./plan/showsStep";
 import { atHome, dealsInFood, eventStall, libraryAnswer, liveShows, mobileFood, ownedAbroad, ownedAbroadFact, serviceNeeds, servicesOnly } from "./plan/preview";
 import { licensesFor } from "./plan/find";
@@ -635,13 +637,23 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
   const mark = () => { made.lastToolAt = textLen(); };
   // Seats that arrived after the plan (src/plan/seatsStep.ts): the city's place of assembly permit becomes a step of that
   // store's plan by itself, with why on it and in the audit trail, and what was added goes back with the tool's answer
-  const seatsNow = (): { added_to_plan: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; say: string } | Record<string, never> => {
+  // With a store whose count just changed (`was`, its count before), the count goes on that store's open forms too
+  // (src/plan/seatsLines.ts, item 100): every empty line that asks for seats, and the old count Placetta wrote there.
+  const seatsNow = (storeId?: string, was?: number): { added_to_plan?: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; taken_out_of_plan?: { application_id: string; store_id: string; official_form_id: string; seats: number; why: string }[]; seats_on_forms?: string[]; say?: string } => {
+    const carried = storeId ? seatsCarry(get(), storeId, was) : { lines: [] as SeatsLine[] };
+    if (storeId && carried.lines.length) { apply(w => seatsCarry(w, storeId, was).ws); for (const l of carried.lines) made.apps.add(l.application); }
+    const onForms = carried.lines.length ? { seats_on_forms: [...new Set(carried.lines.map(l => l.name.en))] } : {};
+    // a copy's permit only the original's words put there, held to this store's own count now (item 101)
+    const w0 = get(), undone = storeId ? wordsUndone(w0, storeId) : { ws: w0, removed: [] as SeatsRemoved[] };
+    if (storeId && undone.ws !== w0) apply(w => wordsUndone(w, storeId).ws);
+    const back = undone.removed.length ? { taken_out_of_plan: undone.removed.map(r => ({ application_id: r.app, store_id: r.store, official_form_id: r.form, seats: r.seats, why: r.why[lang] })) } : {};
+    const backSay = undone.removed.length ? ` Tell the person in one sentence that ${undone.removed.length === 1 ? "this step was" : "these steps were"} taken out of the plan and why (taken_out_of_plan: the store's count, the city's, and that only the business's words had put it there). Nothing was filed.` : "";
     const added = seatsApplied(get(), daysFromNow(0)).added;
-    if (!added.length) return {};
+    if (!added.length) return carried.lines.length || backSay ? { ...onForms, ...back, say: `${carried.lines.length ? seatsCarried(carried.lines)![lang] : ""}${backSay}`.trim() } : {};
     apply(w => seatsApplied(w, daysFromNow(0)).ws);
     for (const a of added) made.apps.add(a.app);
-    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })),
-      say: "Tell the person in one sentence that this step was added to the plan and why (the seats and the city's count), with the agency's words. Nothing was filed." };
+    return { added_to_plan: added.map(a => ({ application_id: a.app, store_id: a.store, official_form_id: a.form, seats: a.seats, why: a.why[lang] })), ...onForms, ...back,
+      say: `Tell the person in one sentence that this step was added to the plan and why (the seats and the city's count), with the agency's words.${carried.lines.length ? ` ${seatsCarried(carried.lines)!.en}` : ""} Nothing was filed.` };
   };
   // the job this run's set_plan calls keep updating: for a store's bot, its store's part from the start
   const job = { current: x.child?.job ?? "" };
@@ -1342,7 +1354,11 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // its phone, hours and address lines from the store record (src/connectorFacts.ts storeLines: kept there from the
         // business's own apps), so a store's hours are never asked for a second form
         if (!yours) apply(w => {
-          let r = storeLines(w, new Set([id])).ws, a = r.apps.find(x => x.id === id);
+          let r = storeLines(w, new Set([id])).ws;
+          // and its seats lines from the store's count (src/plan/seatsLines.ts, item 100), as its phone and hours
+          const sid = target?.id ?? ((r.stores ?? []).length === 1 ? r.stores![0].id : undefined);
+          if (sid) r = seatsCarry(r, sid, undefined, new Set([id])).ws;
+          let a = r.apps.find(x => x.id === id);
           // a store line the store record has nothing for keeps last time's answer
           if (a && last?.store.size) { a = { ...a, fields: a.fields.map(f => (isBlank(f.value) && last.store.get(f.id)) || f) }; r = setApp(id, { fields: a.fields })(r); }
           return a && a.status === "draft" && a.fields.length && !a.fields.some(f => isBlank(f.value)) && !a.checklist.some(c => c.state === "missing") ? setApp(id, { ...a, status: "ready" })(r) : r;
@@ -1937,7 +1953,9 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const said = contactSaid(r.what, r.lines);
           return { also_on_store: r.store!.name.en, ...(r.lines.length ? { store_applications_changed: [...new Set(r.lines.map(l => l.name.en))] } : {}), ...(said ? { say: said[lang] } : {}) };
         })();
-        const seated = seatsNow();
+        // a Seats fact is the count of the one store's forms (seatsOnFile): the old count it put there moves with it
+        const seatsStore = /^(number of )?seats$/i.test(label.trim()) && (get().stores ?? []).length === 1 ? get().stores![0].id : undefined;
+        const seated = seatsStore ? seatsNow(seatsStore, existing ? seatsFact([existing], 1) : undefined) : seatsNow();
         mark();
         return { ok: true, ...(existing ? { replaced: `${existing.label.en}: ${existing.value.en}` } : {}), ...(fed.length ? { also_updated_applications: fed } : {}), ...toStore, ...seated };
       },
@@ -2343,10 +2361,10 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         // the address, the store already there and the record itself: src/newStore.ts, shared with the owner's tap on Stores
         const address = storeAddress(street, city, abroad ? land!.en : st), twin = twinStore(get(), name, address, city);
         if (twin) {
-          const c = contactOn(twin.id);
+          const c = contactOn(twin.id), was = twin.seats;
           if (seats !== undefined && twin.seats !== seats)
             apply(w => audit("agent", L("Updated a store", "更新门店"), twin.name, same(`${seats} seats`))({ ...w, stores: (w.stores ?? []).map(x => (x.id === twin.id ? { ...x, seats } : x)) }));
-          const seated = seats !== undefined ? seatsNow() : {};
+          const seated = seats !== undefined ? seatsNow(twin.id, was) : {};
           mark(); return { store_id: twin.id, already_there: true, ...c, ...(seats !== undefined ? { seats } : {}), ...seated, ...fromApp };
         }
         const id = freshId(get(), slug(name));
@@ -2424,7 +2442,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           }
           if (str(i.name) || planned || seats !== undefined)
             apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
-          const contacted = contactNow(), seated = seatsNow();
+          const contacted = contactNow(), seated = seats !== undefined ? seatsNow(st.id, st.seats) : seatsNow();
           const both = [out.say as string | undefined, (contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
           mark(); return { ok: true, changed_now: true, ...out, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}), note: "The same place written more fully: changed now, not a move, so the store's local permits stay as they were." };
         }
@@ -2451,7 +2469,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           const contacted = contactNow();
           if (str(i.name) || planned || seats !== undefined)
             apply(w => audit("agent", L("Updated a store", "更新门店"), st.name, same([str(i.name, 80), planned, seats !== undefined ? `${seats} seats` : ""].filter(Boolean).join(", ")))({ ...w, stores: (w.stores ?? []).map(x => (x.id === st.id ? { ...x, name: str(i.name) ? same(str(i.name, 80)) : x.name, plannedOpen: planned ?? x.plannedOpen, ...(seats !== undefined ? { seats } : {}) } : x)) }));
-          const seated = seatsNow();
+          const seated = seats !== undefined ? seatsNow(st.id, st.seats) : seatsNow();
           const both = [(contacted as { say?: string }).say, (seated as { say?: string }).say].filter(Boolean);
           mark(); return { ok: true, changed_now: true, ...contacted, ...seated, ...(both.length ? { say: both.join(" ") } : {}) };
         }
@@ -3118,6 +3136,25 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
           apply(addDeadline({ id: "dl-renew-" + slug(name), date: exp, kind: "renewal", title: B(`${what} expires`, `${what}到期`), agency: str(o.issuer) ? same(str(o.issuer, 120)) : undefined,
             ask: B(`Renew the ${what}`, `续办${what}`), prompt: B(`Start the renewal of the ${what} (${name}), expiring ${exp}.`, `开始续办${what}（${name}），到期日 ${exp}。`) }));
         }
+        // A floor plan's seats on the store it is for (docs/AUTONOMY.md item 118, src/plan/seatsDoc.ts): with several stores,
+        // the store its application belongs to or its printed address names takes the count, which decides the place of
+        // assembly permit and fills that store's open seats lines (seatsNow), so the owner no longer types it on the page.
+        const seatsDocs: Record<string, unknown>[] = [];
+        for (const [name, o] of rows) {
+          const d = picked.find(p => p.name === name);
+          if (!d || !o?.business_facts?.length) continue;
+          const r = docSeats(get(), d, o.business_facts, x.child?.store);
+          if (r.kind === "none") continue;
+          o.business_facts = o.business_facts.filter(f => !/^(number of )?seats$/i.test(f.label.trim()));
+          if (!o.business_facts.length) delete o.business_facts;
+          if (r.kind === "whose") { seatsDocs.push({ document: name, seats: r.n, quote: r.quote, store: null, ask: "This plan doesn't say which store it is for (no application of one store, no store's address printed on it). Ask the person which store, in one question, then call update_store with that store_id and seats." }); continue; }
+          if (r.kind === "same") { seatsDocs.push({ document: name, store: r.store.name.en, seats: r.n, quote: r.quote, already_on_file: true }); continue; }
+          if (r.kind === "differs") { seatsDocs.push({ document: name, store: r.store.name.en, seats_on_file: r.had, document_says: r.n, quote: r.quote, unchanged: true, ask: `Tell the person ${r.store.name.en} has ${r.had} seats on file and ${name} says ${r.n} ("${r.quote}"). Change it with update_store seats only if they say so.` }); continue; }
+          const st = r.store, was = st.seats;
+          apply(w => audit("agent", L("Set how many it holds", "设定容纳人数"), st.name, L(`Holds ${r.n}, from ${name}: "${r.quote}"`, `容纳 ${r.n} 人，来自 ${name}：“${r.quote}”`))({ ...w, stores: (w.stores ?? []).map(s => (s.id === st.id ? { ...s, seats: r.n } : s)) }));
+          const seated = seatsNow(st.id, was);
+          seatsDocs.push({ document: name, store: st.name.en, store_id: st.id, seats: r.n, quote: r.quote, because: r.by === "application" ? "it was uploaded to that store's application" : r.by === "address" ? "the address printed on it is that store's" : "this is that store's job", ...seated });
+        }
         apply(audit("agent", B("Reviewed documents", "审阅文件"), same(`${rows.length}`), same(rows.map(r => r[0]).join(", "))));
         made.table = {
           title: B("Your documents", "您的文件"),
@@ -3130,6 +3167,7 @@ export function makeTools(get: () => Workspace, apply: (p: (w: Workspace) => Wor
         const stated = rows.some(([, o]) => o?.business_facts?.length);
         return { reviewed: rows.map(([name, o]) => ({ name, ...(o ?? { unreadable: true }) })), renewal_reminders_added: rows.filter(([, o]) => dated(o?.expires)).length,
           ...(stated ? { do_next: "business_facts is what each document states about the business, with the words it came from. Save each one that differs from the workspace's facts with remember (its label, its value), and tell the person each change with its quote. Leave alone what the workspace already has." } : {}),
+          ...(seatsDocs.length ? { seats_on_stores: seatsDocs, seats_note: "A plan's seats are on the store it names (seats_on_stores): tell the person in one sentence which store took which count, with the plan's words. Never save them with remember." } : {}),
           ...(found.length ? { instructions_found: found, note: FLAG_NOTE } : {}) };
       },
     },

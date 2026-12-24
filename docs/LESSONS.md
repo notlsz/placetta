@@ -14514,6 +14514,32 @@ form that takes a request is not done until the request has reached a person (`t
 On the way in: a city's "Do I need a business license?" first said yes for Beijing and named the food licence. "Yes" is
 only for a licence every kind of business there files.
 
+## 2026-12-23: what Odelia learned from one business was handed to the next as its answer
+What was wrong: a finished filing's steps are shared with every business (agent_skills), and a choice was recorded as the
+box that was ticked. The next business on the same form got the last one's "Yes". Of 24 made-up forms filed by a second
+business (worker/filer/test/gymkit.ts), one was sent with the first one's answer and three stopped at the review page.
+The review check let the one through because it looked for "No" anywhere on the page, and "North" has it.
+Why: replay was tested with the same business filing twice. The one thing sharing adds, another business, was never run.
+The fix: a recording keeps the question and the approved line that answered it, never the answer (worker/filer/src/mold.ts);
+the next business's own line is poured in; a choice no approved line answers is asked about every time; and the review
+page's yes or no is read beside its own question (guards.ts flipped).
+Rule: anything one business leaves for the others is tested with two businesses that share no answer, and with the page
+changed between them.
+## 2026-12-23: a worker weeks old, and a green run that mentioned it
+What was wrong: the filing worker that is live had 15 playbooks where main had 23. At least 50 changes to how Odelia files
+had passed every test, merged, and never reached her. "Deploy filer" needs the secret RENDER_FILER_DEPLOY_HOOK; without it
+the workflow printed a warning and finished green, every time.
+Why: the deploy reported on itself. Nothing asked the running worker what it was.
+The fix: /healthz says its commit, and the nightly quality run compares it with main and keeps one issue open while it is
+more than a day behind, with what to press (scripts/filer-behind.mjs; `npm run filer:live` by hand).
+Rule: "shipped" is read from the thing that is running, never from the pipeline that was meant to ship it. A step that is
+skipped for want of a key is a failure to tell someone, not a warning.
+## 2026-12-23: a plan request nobody could answer
+What was wrong: on December 6 someone opening a restaurant asked for a plan at an address ending in ".con". It passed the
+form's check, was saved, and no reply could ever reach them.
+The fix: an address one slip from a real one is asked about once, with the right one a tap away, in the site's two plan
+forms and the guides' (site/landing.js mailSlip, scripts/guides.js); a real address is never questioned.
+Rule: a contact detail is checked for whether it can be reached, not only for its shape, at the moment the person is there.
 
 ## 2026-12-23: six in ten of the site's own links sent Google to a redirect
 What was wrong, from Search Console (report of 2026-12-17: 4,960 pages indexed, 11,004 not) and a crawl of the built site:
@@ -14561,6 +14587,51 @@ application is mailed, claimed by one sweep at a time, tried twelve times; two r
 list compared with ours each hour.
 
 **The rule.** Work that follows a payment is done by the server until it is finished, never only by the page that paid.
+
+## 2026-12-23: the filings we sell, on the platforms agencies run: 15 of 36, on a gym that stood at 200 of 200
+
+**What happened.** The gym's 200 of 200 were forms of ten questions in our own words. A second room (`test/worlds.ts`:
+FDA renewal, EIN, city license, health permit, e-visa, trademark, each on nine kinds of site from ASP.NET to Element UI,
+asked in an agency's words) was filed exactly 15 times in 36. Nothing went out wrong at the end, but on the way there:
+- two filings of 36 went out with a yes-or-no question unanswered, because the review check looked for "no" anywhere on the
+  page and found it inside "Reno" and "Noodle";
+- every approved date in the first twelve days of a month was refused by boxes for the month, the day and the year,
+  though the approved line said "(mm/dd/yyyy)";
+- what was typed while a state portal's server redrew the form was dropped, and nobody noticed before the review page;
+- lists made of bare elements (Element UI, Ant Design: portals built in Asia) couldn't be opened, "Surname (as in
+  passport)" was read as the passport's number, every Accela box was read as "holder" from its own id, and Angular's Next
+  button was called "Nextchevron_right";
+- pinning that, "Số hộ chiếu" (a passport number, on Vietnam's own forms) turned out not to be known as a line only the
+  applicant fills, nor were the Thai, Korean, Turkish, Indonesian, Polish or Arabic words for it.
+
+**Why.** Each rule was written for the page it was found on, and read one thing where a person reads two: a word without its
+question, a box without what it is part of, a page without waiting for its server.
+
+**The guards.** guards.ts `reviewMismatch` takes a yes or a no only beside its question, and counts the ones left; derive.ts
+`dateOrder` reads a date as its own line says; hands.ts `settled` waits for the page's own request after each answer, and
+run.ts `kept` reads every answer back before she goes on and gives again what the page dropped; `chooseShown` and `pressNew`
+work a list by what the press brought into view; page.ts `spoken` leaves out an icon font's words.
+
+**After.** 90 filings nobody had looked at (WORLDS_SEED=52000): 90 exact, 89 again by a second business, none sent wrong,
+19.6 model steps and then 0.9. The one that stopped had kept the entry date's month as the birth date's; it is pinned.
+
+**The rules.** Test the filings we sell, on the platforms they are filed on, in words that aren't ours. What an answer is, is
+said by where it stands. Before going on, read back what was given.
+
+## 2026-12-23: a check for people was known by its American names, and the person was called before the form was filled
+
+**What happened.** She knew reCAPTCHA, hCaptcha, Turnstile and a few more. GeeTest, Yidun, Tencent's, Alibaba's, Yandex's and
+an agency's own picture of letters read as an ordinary page, or as a box she might type in. A slider couldn't be slid and a
+"press and hold" couldn't be held from the phone, and she called the person the moment a check showed, with the form
+still empty: by the time it was filled, the check had run out.
+
+**The guards.** `worker/filer/src/checks.ts` knows 22 families by their frames, marks and words in 25 languages, and says in
+one line what to do; she fills the rest of the page first (`fillsFirst`), waits a moment for a check that passes by itself,
+then calls; the live view slides and holds. She never answers one: `typedCheck` refuses the box, and no solver is built or
+called. An emailed or texted code is told apart from a picture's letters by the page saying it was sent (`codeSent`): the
+first version took an account's own code page for a picture, and the whole suite caught it.
+
+**The rule.** A check that asks for a person gets one, in seconds, with everything else already done.
 ## 2026-12-23: a type check that checked nothing
 What was wrong: three type errors in Odelia's web tools, one of them a page object passed to a card with its session
 missing, sat in a commit whose type check had passed. `npx tsc --noEmit` at the root reads tsconfig.json, which only
@@ -14619,6 +14690,66 @@ Git saw no conflict, since the two copies are in two files. Seen while rebasing,
 Rule: a function a migration replaces whole is copied from the newest migration on main, after the rebase, not before it.
 `npm run test:edges` (tick-keeps) replays every definition of tick() and fails when one runs less than the one before.
 
+## 2026-12-23: a merge left the checkout's function with a name and no setting (caught before it shipped)
+
+**What happened.** Two sessions each added a function at the end of supabase/config.toml. Both blocks end in the same line,
+`verify_jwt = false`, so git's conflict showed only the names, and keeping both names gave the setting to the second alone.
+The first, the checkout's, would have taken the default and refused every buyer, who has no account.
+
+**The guard.** `npm run test:paid`: every function named in config.toml says something under its name, and every checkout
+answers a buyer without an account.
+
+**The rule.** After resolving a conflict in a file of blocks, read each block whole, not the lines git marked.
+
+## 2026-12-23: a picture polished in the wrong direction
+
+The road ahead first shipped to review as a clean clay city, scored 9 and held back only because "the street is an
+illustration". Looking at the frames of what it was measured against showed that clay city was the style the other side had
+just replaced: more polish would have moved it further along the wrong road. Then, building the real one: a shader raised a
+hair-below-zero number to the fifth power (a cosine of 1.0000001), which is not a number, and one such pixel became a black
+square with a white glow, because the blur after it spreads what it is given; and two passes that draw the same leaves must
+throw the same ones away, or the leaves' cards show as solid plates.
+
+Then it was scored 9.5 with the parked cars, the largest things in the frame, still made of flat plates, because the eye
+that built it was on the far detail. A film of the whole drive, watched at full size, showed it in a second.
+
+Rules: look at the thing itself (its own frames, today's) before scoring against it, and say in a line what kind of picture
+it is; score a picture by what is nearest and largest in it, at full size and in motion, before its far detail; anything raised to a power is clamped at zero first, and what enters a blur or a running sum is checked for
+not-a-number; a cut-out (leaves, railings) is cut by one shared function in every pass.
+## 2026-12-23: a view that borrowed the subject along with the standard
+
+Asked for a map as good as a car's, we built a car's: the store's licenses stood across its real street as gates, and
+Odelia drove up to them. It was drawn well, passed every check and was scored high, and the founder's answer was "not
+autopilot, but makes sense under scope of what we do". A driver looks at a road because he is on it; someone opening a
+store looks at the store. The view is now the room itself, with each license on the thing it allows (docs/COMPARE-ALL.md,
+"Step inside").
+
+Rule: copy how good the other thing is, never what it is of. Before the first line, write in one sentence what our own
+customer would be looking at if nobody had built the other product.
+
+## 2026-12-23: a camera that was only looked at where it stops
+
+The camera taught to walk from the sign to the kitchen went through the open door, the end of the partition and the corner
+of the counter on 136 of 1,190 ways round. Turning right about, it swung through the floor, because two directions were
+blended as arrows and the middle of opposite arrows is any direction at all. Odelia jumped across the view when the place
+she was going to passed behind it. None of it showed in the places looked at, which were all ends of a walk.
+
+Rule: whatever moves is tested on every way between every two places, in steps of a sixtieth of a second: against a grid
+of what it could hit, for how fast it turns, and for how far anything jumps on the screen (`npm run test:road`). A
+direction is blended as a heading and a tilt, the short way round, never as an arrow.
+
+## 2026-12-23: four stains only a full-size picture showed
+
+Pink and green patches on a white wall: a photograph's format keeps color in coarse blocks, and the light in the room was
+stored as photographs. It is now stored as brightness, with its color written down exactly at a few points of each surface.
+Sun leaking in beside a window post: seen from the sun, a tree across the street hid the post, so the shadow map had never
+heard of it. A room knows where its window is, so the sun is tested against the opening itself. A veil of the last picture
+over the next one: what was drawn before a license changed was averaged into what came after. Lines that were pale at noon
+and black at night: they were drawn before the eye adapted. The exposure now lives in one place, and ink is drawn against it.
+
+Rule: every new kind of surface is looked at once at twice its size, in sun, in lamplight and just after something in it
+has changed.
+
 ## 2026-12-23: Odelia in Chrome answered nothing, and the researcher's second reading never ran
 What was wrong: `browser-step` (each step Odelia in Chrome takes) and the new researcher ask a question that has to come
 back through one tool, with tool_choice "tool". Claude Sonnet 5.5 refuses that with a 400, so every step in Chrome ended in
@@ -14674,3 +14805,87 @@ announcements, not on the page that published it.
 Rule: for a rule that isn't in force yet, or that a court is hearing, look for what the agency has said since, in the same
 sitting and again right before the push. Say "plans" for what isn't published, name both documents, and put the day to
 re-read it in the growth queue.
+## 2026-12-23: a plan with one step read from a government's page said when the shop would open
+What was wrong: the day plans abroad gained steps told from a government's own page (Iceland's company registration,
+South Korea's), Home in those two countries said "Opening around" a date. The date was counted from the plan's other
+three steps, which nobody has read: the rule that keeps a date off such a plan asked whether every step abstains, and a
+told step doesn't. The nightly walk caught it in a browser (`npm run test:abroad`, 6 of 38), and its own drawer check
+was a day behind too: it called the link to the government's page, opened at the sentence, a claim.
+Why: a new kind of row was added to the plan and each place that asks "is anything here confirmed?" had its own way of
+asking. The walk's cases were named for what the registry held on the day they were written.
+Rule: a told step says what a page says; it is not a form Placetta holds, and no date is counted from it or beside it
+(`workspaceEstimate`). When a row gains a new kind, every reader of the old kinds is read again, and the browser walk
+of that place is run before the push, not the night after. In a plan with nothing confirmed, the only outside link is
+a page read for that country, opened at its sentence.
+The same day, a second place: the fix above stopped the date on the screens (`workspaceEstimate`), and the plan made
+at sign-up still carried it (`projectedOpen`, src/plan/preview.ts, asking "does some step not abstain?"), from where
+the store, Odelia's own context, her quote and the report read it: she could still have said January 29. It is empty
+at its source now. Rule, added: fix a value where it is made, then where it is shown; grep every reader of the field.
+
+## 2026-12-23: four in ten of the researcher's looks opened no page, and the run said only "unreadable"
+What was wrong: of 24 dry looks at big countries (France, Germany, Japan, Colombia and six more among them), ten read no page
+at all. Each had paid 3.4 cents for a search first. The search named eight addresses, often three from one site; that site
+refused or asked for a person, and the look was over, though the same search had been shown other offices' pages. The run
+kept one word, "unreadable", so nothing said which door had been shut.
+Why: the first pages were listed for the small countries a person had read by hand, and the big ones had none. Failure was
+counted and never described.
+Rule: a job that finds nothing writes down what it tried and what each place answered (`world_runs.note`). What has been paid
+for is used up before the job gives in: every official page a search was shown, not only the ones a model chose to name. An
+office that is known and opens goes on the list first (`starts.json`, 210 countries, each page opened before it was listed),
+because reading it costs half a cent and searching for it costs four.
+
+## 2026-12-23: the landing's new pictures were live and some visitors still saw the old ones
+What was wrong: the four product pictures were retaken as close-ups under the same file names. Fourteen hours after the
+deploy, Cloudflare still handed out the old "Today's one thing" (the whole app, too small to read) and the old Chinese report
+in the new frames made for the close-ups. The deploy, CI and a look at the page that morning had all been fine. Found by
+opening the live page again before reporting it done, and comparing each picture's bytes with the repo's.
+Why: a picture's bytes changed and its address didn't, which the lesson of 2026-12-20 already forbids. That lesson was
+marked "no check can tell", so nothing stopped it from happening again three days later.
+Rule: the build names every picture by its bytes (`?v=`, `scripts/fast-site.mjs` `picturesNamed`), wherever a page or a
+sheet names one: src, srcset, preload, poster, a style. A picture changed in place is then a new address for everybody at
+once. One named only by a script (`site/landing.js`, the app) still gets a new file name. A lesson marked "neither" is asked
+once more whether the build could make the mistake impossible, not only whether a test could see it.
+## 2026-12-23 (evening): the walk gave Settings 220 ms to open a row, on a machine that took up to 250
+What happened: `npm run test:qa:sample` reported "a sweep down Settings opened 0 categories on the way" three times in
+two days (once in each of two fixing runs, English at 1280, and it is the likely "1 step" of the nightly walk of
+December 19). Each time the step passed when walked again, and two runs logged it as "did not recur".
+Why: the row the pointer rests on opens 70 ms and a frame after the pointer stops, then React draws it. The walk moved
+the pointer, waited a fixed 220 ms and read the page. Measured on fresh loads of Settings with three busy loops beside
+the browser on two CPUs: the row opened 110 to 250 ms after the last move reached the page, and always the right row,
+once. With four browsers at once the walk read the page before the row had opened. The product was right; the wait
+measured the machine.
+Rule: a step that waits for the page to do something waits for that thing, with a ceiling, and only then gives the
+fixed beat that would show anything extra. A fixed wait is for proving nothing more happens, never for proving
+something did. A finding that "did not recur" is not closed: the second time it is seen, it is reproduced under load
+with the page's own event times before anything else is written about it.
+
+## 2026-12-23: a look at South Africa died every time, and left only the word "started"
+What was wrong: the researcher's look at South African licences was stopped by Supabase (546, processor time) each time it
+ran, alone or not, and its row said "started" for good. The country's registry sends 1.3 MB of page and 312,000 letters of
+text on every page, and looking for our words in one of them took a third of a second of the two seconds a call has. A PDF
+could cost as much. Odelia's own reading (`browse`) has the same two seconds.
+Why: waiting for a site had limits everywhere (time, pages, bytes of one file), and the server's own work had none. Hundreds of
+spellings were looked for one after another through every line.
+Rule: work on what a stranger sends has a ceiling for the whole call, in bytes and in pages, not only for one page (`Reader`
+`page` and `bytes`, `serverNet` PDF pages), and says "too large" for what is over it. A line's words are looked up in a set
+(3.3 times faster on 82 real pages, the same lines on all of them). A run still marked "started" fifteen
+minutes later was stopped: the next run marks it "stopped", so it is seen in `world_runs`.
+
+## 2026-12-23: the button to the next license ran out from under the pointer
+What was wrong: on Stores, in "Step inside", what each license needs is said above the picture, in one to three lines. Going
+from one license to the next moved the picture, and the button under it, by up to 38 px. One line read "Needs from you:
+E-MAIL: Check to allow e-mail contact; Valid E-mail Address, CONTACT PERSON: Name, Contact Phone Number, E-mail Address…".
+Why: the words came straight off the form's labels, and the height above the button hung on them. Every still was right; it
+was only seen in a film of the page, going from license to license.
+Rule: what stands above a control that is pressed again and again keeps the height of its tallest value (`.rd-room`: every
+license's words, unseen, in the same place), and a button that comes and goes keeps its column. A form's label is not a
+sentence: `gist` (src/smart.ts) says it the way a person would, and what can't be named is counted. A layout check of one
+state can't see movement, so a flow says what must hold still while a control is worked (`holds`, reported as "moves").
+
+## 2026-12-23: the first thing anyone saw of the store was a dim brown room
+What was wrong: "Today", which the view opens on, was dark and brown with dark lines on it. "Opening day", one tap away,
+looked like a photograph, and that was the one every score had been given to.
+Why: the pictures were judged one by one, each at its best. The bare room still had a little light from lamps it hasn't got
+yet, and it was exposed for the patch of sun by the window.
+Rule: the state a person sees first is looked at first, at full size, and scored on its own. An empty room is lit by daylight
+only, exposed for itself and balanced to it (`empty` in src/road/gl.ts); the lamps bring their warmth when they hang there.

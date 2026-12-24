@@ -28,6 +28,12 @@ Deno.test("only web addresses on the public internet are asked for", () => {
   eq(address("cdtfa.ca.gov/services")?.href, "https://cdtfa.ca.gov/services"); eq(address("http://a.gov/x#y")?.href, "http://a.gov/x"); eq(address("//a.gov/x")?.href, "https://a.gov/x");
 });
 
+Deno.test("a reader with a ceiling leaves what is over it, and says the page was too large", async () => {
+  const big = html("Big", LONG.repeat(40)), w = web({ "https://a.gov/1": { body: big }, "https://a.gov/2": { body: big }, "https://a.gov/3": { body: html("Small", LONG) } }), n = new TextEncoder().encode(big).length;
+  const one = new Reader(w.net, { page: n - 1 }); eq([(await one.open("https://a.gov/1")).status, (await one.open("https://a.gov/3")).status], ["too_large", "ok"], "one page");
+  const all = new Reader(w.net, { bytes: Math.round(n * 1.5) }); eq([(await all.open("https://a.gov/1")).status, (await all.open("https://a.gov/2")).status], ["ok", "too_large"], "all of them together"); eq((await new Reader(w.net).open("https://a.gov/2")).status, "ok", "without one, as before");
+});
+
 Deno.test("a name or a redirect that leads inside a private network is refused, and nothing is asked of it", async () => {
   const w = web({ "https://a.gov/go": { status: 302, headers: { location: "https://inside.example.com/admin" } }, "https://inside.example.com/admin": { body: "secret" } }, { inside: ["inside.example.com"] });
   eq((await new Reader(w.net).open("https://a.gov/go")).status, "private"); ok(!w.asked.some((a) => a.url.includes("inside")));

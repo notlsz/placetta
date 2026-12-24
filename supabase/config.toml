@@ -78,6 +78,9 @@ verify_jwt = false
 [functions.visa]
 verify_jwt = false
 
+[functions.service]
+verify_jwt = false
+
 # The world researcher: only pg_cron calls it, with the monitor key it checks itself.
 [functions.research]
 verify_jwt = false

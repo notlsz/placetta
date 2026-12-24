@@ -1244,8 +1244,10 @@ export function previewPlan(what: string, where: string, opening?: string, o: Pr
   // where the chain puts the opening, with the same arithmetic the store cards use
   const store: Store = { id: o.storeId ?? "store", name: same(where), address: where, stage: "opening", plannedOpen: opening, rules: [], logs: [], certs: [], value: { closures: 0, fines: 0, caught: 0 }, apps: apps.map(a => a.id) };
   const w = { apps, approvals: [], stores: [store], facts: [], deadlines } as unknown as Workspace;
-  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read
-  const projectedOpen = apps.length && apps.some(a => !a.abstain) ? openingPath(store, w, today).landing : null;
+  // nothing confirmed (a country the registry doesn't hold): no opening date is counted from steps nobody has read.
+  // A row told by the government's own page (told, 2026-12-23) says that page's sentence and is not a step the registry
+  // holds: one office's "3 to 5 working days" is not when a restaurant opens, with three steps beside it unread
+  const projectedOpen = apps.length && apps.some(a => !a.abstain && !a.told) ? openingPath(store, w, today).landing : null;
 
   const layers: Record<Level, number> = { federal: 0, state: 0, county: 0, city: 0 };
   for (const a of apps) layers[a.level]++;
