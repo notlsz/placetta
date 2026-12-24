@@ -627,7 +627,8 @@ function vLoop(ts){
   vRaf = 0; if (!vVisible) { vLast = 0; return; }
   const dt = vLast ? vClamp((ts - vLast) / 1000, 0, .05) : 0; vLast = ts; let more = false;
   if (vMode === "intro"){ vt += dt; more = true; if (vt >= 0){ vt = 0; vMode = "scroll"; setPlay(false); vScrollTarget(); } paintApp(); }
-  else if (vMode === "scroll"){ const u = vStep(vt), d = vTarget - u, far = Math.abs(d); if (far > .002){ vt = vTime(u + Math.sign(d) * Math.min(far, dt * (1.25 + vClamp((far - 1.5) * .35, 0, 1.6)))); paintApp(); more = true; } }
+  // the last bit is taken whole: where a frame ended a hair short of the eighth permit the plan stopped there and the shop stayed shut, one visit in ten at 60 frames a second and one in five at 120
+  else if (vMode === "scroll"){ const u = vStep(vt), d = vTarget - u, far = Math.abs(d), go = dt * (1.25 + vClamp((far - 1.5) * .35, 0, 1.6)); if (far > 1e-6){ vt = vTime(far - go < .01 ? vTarget : u + Math.sign(d) * go); paintApp(); more = true; } }
   else if (vMode === "time" && vPlaying){ more = true; const u = vStep(vt); if (vt < 0) vt += dt; else if (u < LASTP) { vt = vTime(u + dt * .45); vHold = 0; } else if ((vHold += dt) > 4) { vHold = 0; vt = -INTRO; } paintApp(); }
   if (more) vWake(); else vLast = 0;
 }

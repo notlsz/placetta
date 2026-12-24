@@ -15275,3 +15275,14 @@ both in four minutes; on main they would have cost an hour each and held every d
 Rule: a box that must not change its size takes it from everything it will hold, measured where it is shown (thFit in
 site/landing.js), never from a number set by eye. A layout is tried in a wider font than ours (scripts/tea-test.mjs). A
 suite that is new to CI runs on CI's machine from a side branch before it goes to main.
+
+## 2026-12-24: the shop stayed shut one visit in ten (caught by CI before it was live)
+What was wrong: the opening plan ends on the open shop. Scrolled to its end, it stopped a five-hundredth of a permit short
+of the eighth in one visit in ten at 60 frames a second and one in five at 120, and the shop never opened, however long the
+visitor stayed.
+Why: each frame takes a step toward the place the page has reached, and stopped when less than two thousandths were left.
+Where a frame happened to end in that last bit, nothing took it. The test had said so three times, one run in ten ("then
+7"), and was taken for impatient: its wait was made longer, twice.
+Rule: what runs toward a place ends on it, not near it: the last bit is taken whole. A test that fails one time in ten is
+telling the truth about one visit in ten until someone has shown otherwise, and a chance is tried hundreds of times on a
+clock of our own, not once on the machine's.
