@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Your note | Bureau of Firsts</title>
+<meta name="description" content="We engrave your first sale into a note you can hang on the wall: your shop, your first customer, the exact amount. It costs what's printed on it.">
+<meta name="theme-color" content="#FFF6E3">
+<link rel="icon" href="icon.png" type="image/png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bureau of Firsts">
+<meta property="og:title" content="Your note | Bureau of Firsts">
+<meta property="og:description" content="We engrave your first sale into a note you can hang on the wall: your shop, your first customer, the exact amount. It costs what's printed on it.">
+<meta property="og:image" content="https://bureauoffirsts.placetta.pages.dev/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="preload" href="fonts/abril.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-root="" data-lang="en">
+<header class="in top"><a class="brand" href="./">Bureau of Firsts</a></header>
+<main class="in">
+<div class="mine" id="wait"><h1 id="waith">Your note is on the press.</h1><p id="waitp" hidden></p><p id="waitb" hidden><a class="btn" href="./">Make a note</a></p></div>
+<div class="mine" id="mine" hidden>
+  <h1>Hot off the press.</h1><p id="serial"></p>
+  <div class="frame"><div class="mat"><canvas id="note" width="2100" height="1000" role="img"></canvas></div></div>
+  <div class="do">
+    <div class="card sun" id="firstcard" hidden style="grid-column:1/-1"><h2>You're our first customer. Ever.</h2><p id="firstp">May we print your shop's name on our own note, No. 1? It stays there for good.</p><div class="row" id="firstrow"><button class="pill" id="firsty">Yes, print it</button><button class="text" id="firstn">No, leave it off</button></div></div>
+    <div class="card"><h2>Print it</h2>
+      <h3>For a photo counter</h3><p>A picture file for the machine at the pharmacy, or any print shop.</p><div class="row"><button class="pill" data-sheet="8x10">8 × 10 in</button><button class="pill" data-sheet="5x7">5 × 7 in</button></div>
+      <h3>For your own printer</h3><p>A PDF. Choose &quot;actual size&quot; when you print.</p><div class="row"><button class="pill" data-pdf="letter">Letter</button><button class="pill" data-pdf="a4">A4</button></div></div>
+    <div class="card"><h2>Post it</h2>
+      <div class="row" style="margin-top:20px"><button class="pill" data-post="square">Square</button><button class="pill" data-post="tall">Tall</button><button class="pill" data-post="wide">Wide</button></div>
+      <h3>Send customer No. 1 their copy</h3><p>They were there too.</p><div class="row"><button class="pill" data-them="square">Square</button><button class="pill" data-them="tall">Tall</button></div></div>
+    <div class="card sky"><h2 id="hangh">Hang it on our wall</h2><p id="hangp">Strangers will see your shop, the first name, the place and the amount.</p><div class="row"><button class="pill" id="hang">Hang it on our wall</button></div></div>
+    <div class="card"><h2>Changed your mind?</h2><p id="refundp"></p><div class="row" id="refundrow"><button class="text" id="refund">Refund my note</button></div></div>
+  </div>
+  <p style="margin-top:34px">Keep this page's address. It's the key to your note, and your receipt has it too.</p><p><button class="text" id="copylink">Copy this page's address</button></p>
+</div>
+</main>
+<footer><div class="in"><p>Bureau of Firsts is run by Placetta Inc., 1881 Page Mill Road, Palo Alto, CA 94304. <a href="mailto:support@placetta.com">support@placetta.com</a></p><nav><a href="terms">Terms</a><a href="privacy">Privacy</a></nav></div></footer>
+<dialog class="view" id="view"><p id="viewhow"></p><img id="viewimg" alt=""><div class="row"><button type="button" class="text" id="viewclose">Close</button></div></dialog>
+<script type="module" src="mine.js"></script>
+</body>
+</html>
