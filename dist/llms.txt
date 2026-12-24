@@ -4,6 +4,8 @@
 
 Run by Placetta Inc., Palo Alto, California. Free check: type a shop's website and see sites that copy it. $99 once to take down one fake (letters to the registrar, host, Google and Microsoft, robot checks, automatic refund if it's still up after 14 days). $49 a month to watch for new fakes.
 
+- [Is this shop real?](https://fakemustache.placetta.pages.dev/real): a shopper pastes any store's address and hears if it's one of the fakes we've caught, how old its name is, and whether an older shop looks the same. Link straight to an answer with https://fakemustache.placetta.pages.dev/real?the-shop.com
+- [Inside the fake shop factory](https://fakemustache.placetta.pages.dev/factory): 5842 fake shops of the DoppelCart network moved to new machines in one night, December 21 to 22, 2026, and how we know they belong together
 - [Somebody copied my shop, what now?](https://fakemustache.placetta.pages.dev/copied): eight free steps, who can switch a fake off, and a copyright notice to copy
 - [Free check](https://fakemustache.placetta.pages.dev/): find sites pretending to be a shop
 - [Terms](https://fakemustache.placetta.pages.dev/terms)
