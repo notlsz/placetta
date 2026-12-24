@@ -17,9 +17,9 @@ const X=P||{
  write:"Write to both mothers",next:d=>"Next good day: "+us(d,{weekday:"short",month:"short",day:"numeric"}),
  tell:d=>"Now tell them about "+us(d,{month:"long",day:"numeric"}),letter:(l,d)=>"Letter in "+l+" for "+us(d,{weekday:"long",month:"long",day:"numeric",year:"numeric"}),
  filming:"Making your video. It takes a few seconds.",novideo:"This browser can't make the video. The picture and the guest link work everywhere.",guest:"Copied. Send it to your guests.",again:"It's ready. Tap Send the video.",
- names:"Add both names first.",closed:"Checkout opens when the shop does.",paid:"Paid. Thank you. Your letters are ready.",inapp:"Open this page in Safari or Chrome to save that.",copied:"Copied. Open it on the other device and type your names again.",stripe:(n,s)=>"Stripe takes the payment for "+s+", and your card statement will show "+n+".",ours:"Our wedding",oursOf:n=>n+": our wedding"};
+ names:"Add both names first.",closed:"Checkout opens when the shop does.",paid:"Paid. Thank you. Your letters are ready.",inapp:"Open this page in Safari or Chrome to save that.",copied:"Copied. Open it on the other device.",stripe:(n,s)=>"Stripe takes the payment for "+s+", and your card statement will show "+n+".",mom:"Copied. Paste it in your chat with her.",oneYes:n=>n+"'s mother said yes",bothYes:"Both mothers said yes",tellAll:"Then tell everyone",ours:"Our wedding",oursOf:n=>n+": our wedding"};
 const THE=X.the,SAMPLE=X.sample,SAMPLE2=X.sample2;
-let S={a:"zh",b:"hi",y:2027,m:"w",city:"",births:["",""],i:null,n:["",""],l:["",""],h:["",""],w:["",""],wk:["",""],where:"",paid:""};
+let S={a:"zh",b:"hi",y:2027,m:"w",city:"",births:["",""],i:null,n:["",""],l:["",""],h:["",""],w:["",""],wk:["",""],where:"",yes:["",""],paid:""};
 let V={A:null,B:null,ok:[],wkd:[]};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(const k in S)if(typeof o[k]===typeof S[k]||k==="i")S[k]=o[k]}catch(e){}
@@ -27,7 +27,9 @@ try{const o=JSON.parse(localStorage.getItem(KEY)||"null");if(o)for(const k in S)
 const D=document.body.dataset;const setPair=(a,b)=>{if(S.a!==a||S.b!==b){S.a=a;S.b=b;S.i=null;S.l=["",""];S.h=["",""];S.w=["",""]}};
 if(D.a)setPair(D.a,D.b);const hp=/^#([a-z]{2})-([a-z]{2})$/.exec(location.hash);if(hp&&B.NAMES[hp[1]]&&B.NAMES[hp[2]])setPair(hp[1],hp[2]);
 if(D.day)S.i=B.index(D.day);
-const q=/[?&]s=(cs_(?:live|test)_[A-Za-z0-9]+)/.exec(location.search);if(q){S.paid=q[1];save();try{history.replaceState(null,"",location.pathname+"#letters")}catch(e){}}
+/* a link that comes back with her answer, or that moves everything to another phone */
+let back=null;{const m=/^#(y[01]|k)-([\w-]+)$/.exec(location.hash),v=m&&window.BM_CARD?BM_CARD.unpack(m[2]):null;if(v){back={k:m[1]==="k"?-1:+m[1][1]};setPair(v.a,v.b);S.i=v.i;S.y=B.year(v.i);S.n=[v.na,v.nb];S.l=[v.la,v.lb];S.where=v.where;if(v.cityKey)S.city=v.cityKey;const x=v.x||{};if(back.k<0)for(const f of ["h","w","wk","births","yes"])if(Array.isArray(x[f])&&x[f].length===2)S[f]=x[f].map(s=>String(s||"").slice(0,900));if(back.k>=0&&S.yes[1-back.k]!==B.key(v.i))S.yes[1-back.k]="";save()}}
+const q=/[?&]s=(cs_(?:live|test)_[A-Za-z0-9]+)/.exec(location.search)||(C.preview&&/[?&]s=(preview)/.exec(location.search));if(q){S.paid=q[1];save();try{history.replaceState(null,"",location.pathname+"#letters")}catch(e){}}
 if(!B.CITIES.some(c=>c[0]===S.city)){let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}S.city=(B.CITIES.find(c=>c[1]===(tz==="Asia/Calcutta"?"Asia/Kolkata":tz))||B.CITIES[0])[0]}
 const tz=()=>B.CITIES.find(c=>c[0]===S.city)[1],T=k=>k?S.b:S.a,opt=()=>({tz:tz(),city:S.city,births:S.births.filter(Boolean)}),we=i=>{const d=B.wday(i);return d===0||d===6};
 const today=B.index(new Date().getFullYear()+"-"+String(new Date().getMonth()+1).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0"));
@@ -53,17 +55,28 @@ function lang(k){const m=L[T(k)],l=S.l[k];return m[l]?l:P&&m[BM_L10N.script]?BM_
 function ctx(k){const i=good(),a=S.n[k].trim()||SAMPLE[T(k)],b=S.n[1-k].trim()||(S.a===S.b?SAMPLE2:SAMPLE)[T(1-k)];const x={t:T(k),o:T(1-k),i,tz:tz(),city:S.city,a,b,births:S.births.filter(Boolean),hi:S.h[k].trim()};const key=[x.t,x.o,lang(k),i].join();if(S.w[k]&&S.wk[k]===key)x.words=S.w[k].split(/\n+/).map(s=>s.trim()).filter(Boolean);return Object.assign(x,{key})}
 function forms(){[0,1].forEach(k=>{const m=L[T(k)],l=lang(k),s=$("#lang"+k);s.innerHTML=Object.keys(m).map(j=>'<option value="'+j+'">'+m[j].n+"</option>").join("");s.value=l;$("#langt"+k).textContent=m[l].n;$("#name"+k).value=S.n[k];$("#name"+k).placeholder=k&&S.a===S.b?SAMPLE2[T(k)]:SAMPLE[T(k)];$("#hi"+k).value=S.h[k];$("#hi"+k).placeholder=m[l].hi;$("#words"+k).dir=$("#hi"+k).dir=m[l].rtl?"rtl":"auto";const x=ctx(k);$("#words"+k).value=(x.words||m[l].lines(x)).join("\n")});
  $("#lh").textContent=X.tell(B.date(good()));paid()}
-let job=0;async function letters(){if(good()==null)return;const j=++job;for(const k of[0,1]){const c=document.createElement("canvas");try{await DR.draw(c,T(k),lang(k),ctx(k),{scale:.86,preview:!S.paid})}catch(e){continue}if(j!==job)return;const v=$("#cv"+k);v.width=c.width;v.height=c.height;v.getContext("2d").drawImage(c,0,0);v.setAttribute("aria-label",X.letter(L[T(k)][lang(k)].n,B.date(good())))}}
+/* each letter waits in its envelope and opens when it comes into view; a tap plays it again */
+const EN=[0,1].map(k=>BM_ENV.box($("#cv"+k)));if(window.IntersectionObserver)[0,1].forEach(k=>{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){o.disconnect();setTimeout(()=>EN[k].open(),k&&innerWidth>760?620:220)}},{threshold:.55});o.observe($("#cv"+k));$("#cv"+k).addEventListener("click",()=>{EN[k].shut();setTimeout(()=>EN[k].open(),260)})});else EN.forEach(e=>e.open());
+let job=0;async function letters(){if(good()==null)return;const j=++job;for(const k of[0,1]){const c=document.createElement("canvas");try{await DR.draw(c,T(k),lang(k),ctx(k),{scale:.86,preview:!S.paid})}catch(e){continue}if(j!==job)return;const v=$("#cv"+k),x=ctx(k),m=L[T(k)][lang(k)];EN[k].set({t:T(k),lang:lang(k),hi:x.hi||m.hi,from:m.bye(x),letter:c});v.setAttribute("aria-label",X.letter(L[T(k)][lang(k)].n,B.date(good())))}}
 /* ---- the save-the-date */
 const Q=()=>{const x=ctx(0),y=ctx(1),hi=S.a==="hi"||S.b==="hi";return{a:S.a,b:S.b,la:lang(0),lb:lang(1),i:good(),na:x.a,nb:y.a,where:S.where.trim(),city:S.where.trim()||(hi?X.cityName(S.city):""),cityKey:hi?S.city:"",lang:P?BM_L10N.script:"en"}};
 const CD=window.BM_CARD&&$("#card")?BM_CARD.player($("#card"),Object.assign(Q,{opt:()=>({preview:!S.paid})})):null;
 let tm=0,shown="";const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>{letters();if(CD&&good()!=null){const k=[S.a,S.b,good()].join();CD.load(shown&&shown!==k);shown=k}},160)};
-function paid(){$("#buy").hidden=!!S.paid;$("#done").hidden=!S.paid;$$(".send").forEach(b=>b.hidden=!S.paid)}
+function paid(){$("#buy").hidden=!!S.paid;$("#done").hidden=!S.paid;$$(".send").forEach(b=>b.hidden=!S.paid);yeses()}
 const phone=/Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
 async function give(b,n){const f=new File([b],n,{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]})&&phone){try{await navigator.share({files:[f]});return}catch(e){if(e.name==="AbortError")return}}down(b,n)}
 async function sendPic(){if(!names())return;note("");give(await DR.blob(await BM_CARD.picture(Q()),"image/png"),"save-the-date-"+B.key(good())+".png")}
 let reel=null;async function sendVid(){if(!names())return;const b=$("#cvid"),k=JSON.stringify(Q());if(reel&&reel.k===k){give(reel.b,"save-the-date-"+B.key(good())+(/mp4/.test(reel.b.type)?".mp4":".webm"));return}if(inApp&&!C.preview&&!(navigator.canShare&&navigator.canShare({files:[new File(["."],"a.mp4",{type:"video/mp4"})]}))){note(X.inapp);return}if(!await BM_CARD.canFilm()){note(X.novideo);return}b.disabled=true;note(X.filming,1);try{const v=await BM_CARD.film(Q(),p=>b.style.setProperty("--p",p));reel={k,b:v};note(phone?X.again:"");if(!phone)give(v,"save-the-date-"+B.key(good())+(/mp4/.test(v.type)?".mp4":".webm"))}catch(e){note(X.novideo)}b.disabled=false;b.style.removeProperty("--p")}
-function guestLink(){if(!names())return;const u=new URL((P?BM_L10N.script==="hant"?"zh-hant-":"zh-":"")+"day",location.href);u.search="";u.hash=BM_CARD.pack(Q());if(C.preview){location.href=u.href.replace("day#","day.html#");return}(navigator.clipboard?navigator.clipboard.writeText(u.href):Promise.reject()).then(()=>note(X.guest),()=>note(u.href))}
+const pre=P?BM_L10N.script==="hant"?"zh-hant":"zh":"",at=(f,q)=>{const u=new URL(f+(C.preview?".html":""),location.href);u.search="";u.hash=BM_CARD.pack(q);return u.href};
+const copy=s=>(navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{const t=document.createElement("textarea");t.value=s;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();const ok=document.execCommand("copy");t.remove();if(!ok)throw 0});
+function guestLink(){if(!names())return;const u=at((pre?pre+"-":"")+"day",Q());if(C.preview){location.href=u;return}copy(u).then(()=>note(X.guest),()=>note(u))}
+/* her own link: the envelope, the letter and a yes, all inside the address itself */
+async function momLink(k){if(!names())return;const t=T(k),l=lang(k),x=ctx(k),m=L[t][l],own=x.words||(B.CLASHES[t]&&x.births.length?m.lines(x):0),q=Q();q.x={k,p:pre,s:S.paid};if(x.hi)q.x.h=x.hi;if(own)q.x.w=own;q.cityKey=S.city;const u=at("mom-"+t+"-"+l,q);if(C.preview){location.href=u;return}
+ if(phone&&navigator.share&&!inApp){try{await navigator.share({title:BM_MOM[l].title,text:BM_MOM[l].title,url:u});return}catch(e){if(e.name==="AbortError")return}}copy(u).then(()=>note(X.mom),()=>note(u))}
+/* who has said yes, for this very day */
+const said=k=>!!S.yes[k]&&good()!=null&&S.yes[k]===B.key(good()),who=k=>S.n[k].trim()||SAMPLE[T(k)];
+function yeses(){[0,1].forEach(k=>{const b=$("#yes"+k);if(b)b.setAttribute("aria-pressed",said(k))});const n=said(0)+said(1),h=$("#allh");if(h)h.textContent=!S.paid||!n?X.tellAll:n===2?X.bothYes:X.oneYes(who(said(0)?0:1))}
+function mark(k,on){S.yes[k]=on?B.key(good()):"";yeses();save();if(on&&said(0)&&said(1)){$("#allh").scrollIntoView({block:innerWidth>1000?"center":"start"});if(CD)CD.load(true)}}
 let nt=0;const note=(s,stay)=>{const e=$("#msg");clearTimeout(nt);e.textContent=s;e.hidden=!s;if(s&&!stay&&!/^https?:/.test(s))nt=setTimeout(()=>e.hidden=true,7000)};
 const inApp=/MicroMessenger|Instagram|FBAN|FBAV|FB_IAB|Line\/|KAKAOTALK|BytedanceWebview|musical_ly|xhsdiscover/i.test(navigator.userAgent);
 function hold(blob){$("#holdi").src=URL.createObjectURL(blob);$("#hold").hidden=false}
@@ -86,16 +99,16 @@ $("#birthb").addEventListener("click",()=>{const b=$("#births");b.hidden=!b.hidd
  $("#lang"+k).addEventListener("change",e=>{S.l[k]=e.target.value;S.h[k]="";S.w[k]="";forms();soon();save()});
  $("#words"+k).addEventListener("input",e=>{S.w[k]=e.target.value.slice(0,900);S.wk[k]=ctx(k).key;soon();save()});
  $("#edit"+k).addEventListener("click",e=>{const w=$("#wordsf"+k);w.hidden=!w.hidden;e.currentTarget.setAttribute("aria-expanded",!w.hidden);if(!w.hidden)$("#words"+k).focus()});
- $("#send"+k).addEventListener("click",()=>send(k))});
+ $("#send"+k).addEventListener("click",()=>send(k));$("#link"+k).addEventListener("click",()=>momLink(k));$("#yes"+k).addEventListener("click",()=>mark(k,!said(k)))});
 if(CD){$("#cpic").addEventListener("click",sendPic);$("#cvid").addEventListener("click",sendVid);$("#cgo").addEventListener("click",guestLink);$("#where").value=S.where;$("#where").addEventListener("input",e=>{S.where=e.target.value.slice(0,40);soon();save()})}
 {const e=$("#season"),d=new Date(),k=(d.getMonth()+1)*100+d.getDate();if(e){const w=(k>=1220||k<=103?e.dataset.xmas:k>=120&&k<=222?e.dataset.cny:"")||e.dataset.any;if(e.textContent!==w)e.textContent=w}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-y],[data-m],[data-i],[data-pair]");if(!b)return;if(b.dataset.y){S.y=+b.dataset.y;days();save()}else if(b.dataset.m){S.m=b.dataset.m;days();day();save()}else if(b.dataset.i)pick(+b.dataset.i,true);else if(b.dataset.pair&&!D.a&&$("#venn")){e.preventDefault();const p=b.dataset.pair.split("-");setPair(p[0],p[1]);S.y=2027;all();scrollTo(0,0)}});
 $("#dgo").addEventListener("click",e=>{const t=e.currentTarget.dataset.to;if(t==="letters"){$("#day").classList.remove("open");$("#letters").scrollIntoView()}else pick(+t,false)});
 $("#dx").addEventListener("click",()=>$("#day").classList.remove("open"));addEventListener("keydown",e=>{if(e.key==="Escape")$("#day").classList.remove("open")});
 document.addEventListener("pointerdown",e=>{const d=$("#day");if(d.classList.contains("open")&&!d.contains(e.target)&&!e.target.closest("[data-i]"))d.classList.remove("open")});
-$("#go").addEventListener("click",buy);$("#pdf").addEventListener("click",print);$("#ics").addEventListener("click",ics);$("#holdx").addEventListener("click",()=>$("#hold").hidden=true);$("#keep").addEventListener("click",()=>{const u=location.origin+location.pathname+"?s="+S.paid+"#"+S.a+"-"+S.b;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>note(X.copied),()=>note(u))});
+$("#go").addEventListener("click",buy);$("#pdf").addEventListener("click",print);$("#ics").addEventListener("click",ics);$("#holdx").addEventListener("click",()=>$("#hold").hidden=true);$("#keep").addEventListener("click",()=>{const q=Q();q.cityKey=S.city;q.x={h:S.h,w:S.w,wk:S.wk,births:S.births,yes:S.yes};const u=location.origin+location.pathname+"?s="+S.paid+"#k-"+BM_CARD.pack(q);copy(u).then(()=>note(X.copied),()=>note(u))});
 $$(".price").forEach(e=>e.textContent="$"+(C.price||29));
 if(C.name&&C.link){const z=$("#stripe");if(z){z.textContent=X.stripe(C.name,C.seller);z.hidden=false}}
-all();if(q)note(X.paid);
+all();if(back&&back.k>=0&&S.paid){mark(back.k,true);const go=()=>$("#allh").scrollIntoView({block:innerWidth>1000?"center":"start",behavior:"instant"});go();setTimeout(go,400);setTimeout(go,1100);[0,1].forEach(k=>EN[k].open())}else if(q&&!back)note(X.paid);
 window.BM_APP={S,V,pick,all};
 })();

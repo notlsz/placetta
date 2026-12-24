@@ -79,5 +79,20 @@ const L={
      hans:{n:"简体中文",title:"把这天留给我们",hi:"妈妈",lines:any("hans"),bye:x=>both(x,"、"),end:"爱您的"},
      hant:{n:"繁體中文",title:"把這天留給我們",hi:"媽媽",lines:any("hant"),bye:x=>both(x,"、"),end:"愛您的"}}
 };
+/* what her own page says around the letter, and the answer she sends back */
+root.BM_MOM={
+ hant:{title:"有一封信給您",tap:"點一下打開",yes:"好！",talk:"先聊聊",thanks:"謝謝您！",send:"把答案傳給他們",copied:"已複製，回到聊天貼上就好。",msg:d=>"好！就"+d+"。",msg2:"我們先聊聊日子吧。",loc:"zh-TW"},
+ hans:{title:"有一封信给您",tap:"点一下打开",yes:"好！",talk:"先聊聊",thanks:"谢谢您！",send:"把答案发给他们",copied:"已复制，回到聊天粘贴就好。",msg:d=>"好！就"+d+"。",msg2:"我们先聊聊日子吧。",loc:"zh-CN"},
+ en:{title:"A letter for you",tap:"Tap to open",yes:"Yes!",talk:"Let's talk first",thanks:"Thank you!",send:"Send them your answer",copied:"Copied. Paste it in your chat.",msg:d=>"Yes! "+d+".",msg2:"Let's talk about the date first.",loc:"en-US"},
+ hi:{title:"आपके लिए एक पत्र",tap:"खोलने के लिए छुएँ",yes:"हाँ!",talk:"पहले बात करते हैं",thanks:"धन्यवाद!",send:"अपना जवाब भेजिए",copied:"कॉपी हो गया। अब चैट में पेस्ट कर दीजिए।",msg:d=>"हाँ! "+d+"।",msg2:"पहले तारीख़ पर बात करते हैं।",loc:"hi-IN"},
+ vi:{title:"Một lá thư gửi mẹ",tap:"Chạm để mở",yes:"Đồng ý!",talk:"Nói chuyện trước đã",thanks:"Cảm ơn mẹ!",send:"Gửi câu trả lời",copied:"Đã sao chép. Dán vào khung chat nhé.",msg:d=>"Đồng ý! Ngày "+d+".",msg2:"Mình nói chuyện về ngày cưới trước đã nhé.",loc:"vi-VN"},
+ ko:{title:"편지가 도착했어요",tap:"눌러서 열어 보세요",yes:"좋아!",talk:"먼저 얘기해 보자",thanks:"고맙습니다!",send:"답장 보내기",copied:"복사했어요. 대화창에 붙여 넣으세요.",msg:d=>"좋아! "+d+"로 하자.",msg2:"날짜는 먼저 얘기해 보자.",loc:"ko-KR"},
+ ja:{title:"お手紙が届いています",tap:"タップして開く",yes:"いいですね！",talk:"まず話しましょう",thanks:"ありがとうございます！",send:"返事を送る",copied:"コピーしました。チャットに貼り付けてください。",msg:d=>"いいですね！"+d+"にしましょう。",msg2:"日取りは、まず話しましょう。",loc:"ja-JP"},
+ he:{title:"מכתב בשבילך",tap:"לחצי כדי לפתוח",yes:"כן!",talk:"בואו נדבר קודם",thanks:"תודה!",send:"שליחת התשובה",copied:"הועתק. עכשיו אפשר להדביק בצ'אט.",msg:d=>"כן! "+d+".",msg2:"בואו נדבר קודם על התאריך.",loc:"he-IL",rtl:1},
+ el:{title:"Ένα γράμμα για σένα",tap:"Πάτησε για να ανοίξει",yes:"Ναι!",talk:"Ας μιλήσουμε πρώτα",thanks:"Ευχαριστούμε!",send:"Στείλε την απάντηση",copied:"Αντιγράφηκε. Επικόλλησέ το στη συνομιλία.",msg:d=>"Ναι! "+d+".",msg2:"Ας μιλήσουμε πρώτα για την ημερομηνία.",loc:"el-GR"},
+ es:{title:"Una carta para ti",tap:"Toca para abrir",yes:"¡Sí!",talk:"Hablemos primero",thanks:"¡Gracias!",send:"Enviar mi respuesta",copied:"Copiado. Pégalo en el chat.",msg:d=>"¡Sí! "+d+".",msg2:"Hablemos primero de la fecha.",loc:"es-MX"},
+ it:{title:"Una lettera per te",tap:"Tocca per aprire",yes:"Sì!",talk:"Parliamone prima",thanks:"Grazie!",send:"Invia la risposta",copied:"Copiato. Incollalo nella chat.",msg:d=>"Sì! "+d+".",msg2:"Parliamo prima della data.",loc:"it-IT"},
+ ar:{title:"رسالة لكِ",tap:"المسي لتفتحيها",yes:"نعم!",talk:"لنتحدث أولًا",thanks:"شكرًا لكِ!",send:"أرسلي جوابك",copied:"تم النسخ. الصقيه في المحادثة.",msg:d=>"نعم! "+d+".",msg2:"لنتحدث أولًا عن الموعد.",loc:"ar-u-nu-latn",rtl:1},
+ ur:{title:"آپ کے لیے ایک خط",tap:"کھولنے کے لیے چھوئیں",yes:"ہاں!",talk:"پہلے بات کرتے ہیں",thanks:"شکریہ!",send:"اپنا جواب بھیجیں",copied:"کاپی ہو گیا۔ اب چیٹ میں پیسٹ کر دیں۔",msg:d=>"ہاں! "+d+"۔",msg2:"پہلے تاریخ پر بات کرتے ہیں۔",loc:"ur-PK-u-nu-latn",rtl:1}};
 root.BM_LETTERS=L;
 })(typeof window!=="undefined"?window:globalThis);

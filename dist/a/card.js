@@ -10,7 +10,7 @@ let PUN="";const clamp=v=>v<0?0:v>1?1:v,spring=p=>p<=0?0:p>=1?1:1-Math.exp(-6.2*
 /* what is on the card */
 function scene(q){const d=B.date(q.i),z=q.lang&&q.lang!=="en",L=root.BM_LETTERS,ph=(t,l)=>{if(t==="no")return z?"大喜之日":"The big day";const m=L[t];return(m[l]||m[Object.keys(m)[0]]).title};
  return{sc:z&&q.lang!=="hant",a:q.a,b:q.b,na:q.na,nb:q.nb,pa:ph(q.a,q.la),pb:ph(q.b,q.lb),
-  top:z?(q.lang==="hant"?"這一天，請留給我們":"这一天，请留给我们"):"Save the date",
+  top:q.top?q.top:z?(q.lang==="hant"?"這一天，請留給我們":"这一天，请留给我们"):"Save the date",
   d:z?["星期"+"日一二三四五六"[d.getUTCDay()],(d.getUTCMonth()+1)+"月"+d.getUTCDate()+"日",d.getUTCFullYear()+"年"]:[d.toLocaleDateString("en-US",{weekday:"long",timeZone:"UTC"}),d.toLocaleDateString("en-US",{month:"long",day:"numeric",timeZone:"UTC"}),String(d.getUTCFullYear())],city:q.city||""}}
 async function ready(s){const t=[s.na,s.nb,s.pa,s.pb,s.top,...s.d,s.city].filter(Boolean),by={};for(const x of t){const h=hand(x);(by[h.css]||(by[h.css]={h,t:""})).t+=x}
  await Promise.all(Object.keys(by).map(c=>DR.sheet(c)));await Promise.race([Promise.all([...Object.values(by).map(({h,t})=>document.fonts.load(h.w+' 60px "'+h.n+'"',t)),...(s.sc?[document.fonts.load('900 60px "Noto Sans SC"',"，。、")]:[])]).catch(()=>{}),new Promise(r=>setTimeout(r,5000))]);
@@ -67,7 +67,7 @@ async function record(s,tick){const kind=KIND();if(!kind)throw new Error("no rec
 async function film(q,tick){const s=await ready(scene(q)),cfg=await config();if(cfg)try{return await encode(s,cfg,tick)}catch(e){}return record(s,tick)}
 const canFilm=async()=>!!(await config())||!!KIND();
 /* the guests' link carries the card in itself, after the #, so it never reaches a server */
-const pack=q=>{const u=new TextEncoder().encode(JSON.stringify([1,q.a,q.b,q.la,q.lb,B.key(q.i),q.cityKey||"",q.na,q.nb,q.where||""]));let s="";for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
-const unpack=h=>{try{const s=atob(h.replace(/-/g,"+").replace(/_/g,"/")),v=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));const i=B.index(v[5]);if(v[0]!==1||!B.NAMES[v[1]]||!B.NAMES[v[2]]||!(i>=0&&i<B.J.n))return null;return{a:v[1],b:v[2],la:v[3],lb:v[4],i,cityKey:String(v[6]||""),na:String(v[7]||"").slice(0,40),nb:String(v[8]||"").slice(0,40),where:String(v[9]||"").slice(0,40)}}catch(e){return null}};
+const pack=q=>{const u=new TextEncoder().encode(JSON.stringify([1,q.a,q.b,q.la,q.lb,B.key(q.i),q.cityKey||"",q.na,q.nb,q.where||"",...(q.x?[q.x]:[])]));let s="";for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const unpack=h=>{try{const s=atob(h.replace(/-/g,"+").replace(/_/g,"/")),v=JSON.parse(new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0))));const i=B.index(v[5]);if(v[0]!==1||!B.NAMES[v[1]]||!B.NAMES[v[2]]||!(i>=0&&i<B.J.n))return null;return{a:v[1],b:v[2],la:v[3],lb:v[4],i,cityKey:String(v[6]||""),na:String(v[7]||"").slice(0,40),nb:String(v[8]||"").slice(0,40),where:String(v[9]||"").slice(0,40),x:v[10]&&typeof v[10]==="object"?v[10]:null}}catch(e){return null}};
 root.BM_CARD={draw,scene,ready,player,picture,film,record,canFilm,pack,unpack,at,DUR,FILM};
 })(window);

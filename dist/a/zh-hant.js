@@ -34,5 +34,5 @@ root.BM_L10N={lang:"zh-hant",script:"hant",
   write:"給兩位媽媽寫信",next:d=>"下一個好日子："+md(d)+" "+wd(d),
   tell:d=>"把"+md(d)+"告訴她們",letter:(l,d)=>l+"的信，"+d.getUTCFullYear()+"年"+md(d),
   filming:"正在做影片，幾秒就好。",novideo:"這個瀏覽器做不了影片。圖片和客人的連結都能用。",guest:"複製好了，發給客人就行。",again:"做好了，再點一次「發影片」。",
-  names:"先把兩個人的名字填上。",closed:"開張那天就能付款了。",paid:"付款成功，謝謝。兩封信都打開了。",inapp:"請用 Safari 或 Chrome 打開這一頁再保存。",copied:"複製好了。在另一臺設備上打開，再填一次名字就行。",stripe:(n,s)=>"由 Stripe 收款，商家顯示 "+s+"，賬單上顯示 "+n+"。",ours:"我們的婚禮",oursOf:n=>n+"的婚禮"}};
+  names:"先把兩個人的名字填上。",closed:"開張那天就能付款了。",paid:"付款成功，謝謝。兩封信都打開了。",inapp:"請用 Safari 或 Chrome 打開這一頁再保存。",copied:"複製好了，在另一臺設備上打開就行。",stripe:(n,s)=>"由 Stripe 收款，商家顯示 "+s+"，賬單上顯示 "+n+"。",mom:"複製好了，粘貼到你和她的聊天裡。",oneYes:n=>n+"的媽媽點頭了",bothYes:"兩邊媽媽都點頭了",tellAll:"再告訴所有人",ours:"我們的婚禮",oursOf:n=>n+"的婚禮"}};
 })(typeof window!=="undefined"?window:globalThis);
