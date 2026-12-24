@@ -22,6 +22,7 @@ import { MONEY, TM } from "./money.mjs";
 import { FDA, fdaBody, fdaFaq, FDA_META, FDA_PATHS, fdaThanks } from "./fda.mjs";
 import { shownStories, storyInputs, storyPage } from "./stories.mjs";
 import { giftBody, giftThanksBody, referBody } from "./rewards-pages.mjs";
+import { startBody } from "./start-page.mjs";
 
 const CHECK = process.argv.includes("--check");
 const TODAY = process.env.SEO_TODAY ?? new Date().toISOString().slice(0, 10);
@@ -1620,6 +1621,14 @@ infoPage({ file: "site/visas-thanks.html", path: "/visas-thanks.html", title: "Y
   en: visaThanks("en"), zh: visaThanks("zh") });
 put("site/visas-thanks.html", out.get("site/visas-thanks.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
 
+/* The store plan's own pay page (/start, scripts/seo/start-page.mjs, supabase/functions/buy): a checkout, not an answer to
+   a search, so it's kept out of the index; /pricing is the page that ranks. */
+infoPage({ file: "site/start.html", path: "/start.html", title: "Start your store plan", titleZh: "开通门店方案", type: "WebPage", wide: true,
+  desc: "Pay for the Placetta store plan in one step, with no account first. Odelia finds every license your store needs, does them in order, and files when you say yes.",
+  headExtra: `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/start.css">\n<script src="/start.js" defer></script>\n`,
+  en: startBody("en", T.en), zh: startBody("zh", T.zh) });
+put("site/start.html", out.get("site/start.html").replace('<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">', '<meta name="robots" content="noindex">'));
+
 /* Referrals and gift cards (scripts/seo/rewards-pages.mjs; terms in src/rewards.ts). */
 const RW_HEAD = `\n<link rel="stylesheet" href="/government.css">\n<link rel="stylesheet" href="/rewards.css">\n<script src="/rewards.js" defer></script>\n`;
 infoPage({ file: "site/refer.html", path: "/refer.html", title: "Refer and earn", titleZh: "推荐有奖", type: "WebPage", wide: true, headExtra: RW_HEAD,
@@ -1775,7 +1784,8 @@ function moneyAlts(m) {
 const MONEY_CSS = `<style>.mlead{font-size:1.1em}.mcta{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0}.mcta .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600}.mcta .b-ink{background:#1f2a37;color:#fff}.mcta .b-out{border:1px solid currentColor;color:inherit}.moffers{display:grid;grid-template-columns:1fr;gap:16px;margin:24px 0}@media(min-width:600px){.moffers{grid-template-columns:1fr 1fr}}.moff{border:1px solid rgba(0,0,0,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:8px}.moff h2{margin:0;font-size:1rem;font-weight:500}.moff p{margin:0}.moff .mp{font-size:1.6rem;font-weight:600}.moff .mp small{font-size:.9rem;font-weight:400}.moff a{margin-top:auto}.mtw{overflow-x:auto}.mtw table{width:100%;border-collapse:collapse}.mtw th,.mtw td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid rgba(0,0,0,.08)}</style>`;
 function moneyPage(m, lang) {
   const path = m[lang], zhish = lang !== "en", L = lang === "en" ? "en" : "zh";
-  const conv = x => lang === "hant" ? toHant(x) : x;
+  // the pay page is one page in every script: a link from the Traditional page opens it in Traditional (site/hant.js)
+  const conv = x => lang === "hant" ? toHant(x).replace(/href="\/start\?lang=zh"/g, 'href="/start?lang=zh#script=hant"') : x;
   const title = conv(m.title[L]), desc = conv(m.desc[L]), h1 = conv(m.h1[L]), body = conv(m.body[L].join("\n"));
   const htmlLang = { en: "en", zh: "zh-CN", hant: "zh-Hant" }[lang], store = L;
   let html = shellHead.replace(/<html lang="[^"]*"/, `<html lang="${htmlLang}"`).replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)

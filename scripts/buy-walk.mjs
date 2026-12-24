@@ -1,0 +1,193 @@
+#!/usr/bin/env node
+/* npm run test:buy: every way in to a visitor's own plan, and from it to the pay page, walked in a real browser.
+
+   Why (docs/LESSONS.md, 2026-12-24): the plan a visitor asked for on a guide, or through a link that carried their own
+   words, opened as a password form, because the website handed over "San Jose" and the app reads "San Jose, CA"; so did
+   the app opened with nothing. Each page passed its own tests. What was never walked is the way from one to the next.
+   npm run test:pay (scripts/pay-walk.mjs) goes on from the pay page to an open workspace, with the real functions.
+
+   What it holds:
+     1. every way in ends on the plan, with no account and its price and "Have Odelia file them" on it, and that button
+        opens the pay page on the same store: the home page's plan, saved with an email or a WeChat ID; a business's guide,
+        a city's guide, a guide's form with a full address, with a neighborhood, a page in Japanese; counted in presses;
+     2. a link that carries someone's words (/app/?line=: an AI assistant's answer, a partner's plan box, a message from
+        us) and the app opened with nothing at all end on the plan too, never on a password form; what was said there is
+        kept for the account that opens later;
+     3. a mistyped email address is caught on every page that has a box for one, one tap puts it right, and an address that
+        can't exist is never sent.
+   The app is the preview build (VITE_PREVIEW=1: its backend stays in the browser). The website is site/, under
+   vercel.json's Content-Security-Policy. Nothing leaves this machine.
+
+   Before it: npm run beam && npm run site:check && npm run guides:build && npm run seo.
+   --dir <folder>  an existing preview build (the folder that holds app/)   --out <folder>  keep a screenshot of each step */
+import { spawnSync } from "node:child_process";
+import { createServer } from "node:http";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join, resolve } from "node:path";
+import { SIMPLE } from "../src/pricing.ts";
+
+const args = process.argv.slice(2), opt = k => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1]; };
+const ROOT = resolve(new URL("..", import.meta.url).pathname), SITE = join(ROOT, "site"), OUT = opt("out") && resolve(opt("out"));
+if (OUT) mkdirSync(OUT, { recursive: true });
+const { chromium } = await import(process.env.PLAYWRIGHT || "playwright").catch(() => import(join(ROOT, "worker/filer/node_modules/playwright-core/index.mjs")));
+let dir = opt("dir") && resolve(opt("dir"));
+if (!dir) {
+  dir = mkdtempSync(join(tmpdir(), "buy-"));
+  const b = spawnSync("npx", ["vite", "build", "--outDir", join(dir, "app"), "--emptyOutDir", "--logLevel", "error"], { stdio: "inherit", cwd: ROOT, env: { ...process.env, VITE_PREVIEW: "1" } });
+  if (b.status !== 0) process.exit(1);
+}
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".webp": "image/webp", ".avif": "image/avif", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".wasm": "application/wasm" };
+const CSP = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")).headers.find(h => h.source === "/((?!app/).*)").headers.find(h => h.key === "Content-Security-Policy").value
+  // site/ keeps its small scripts inside the page; the build moves each to a file of its own (vite.config.ts), so only here may they run inline
+  .replace("script-src 'self'", "script-src 'self' 'unsafe-inline'");
+const server = createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, "http://x").pathname), app = u === "/app" || u.startsWith("/app/");
+  // a page's name without .html, as the host serves it; the app's own files from the preview build, everything else from site/
+  const at = [join(app ? dir : SITE, u), join(app ? dir : SITE, u + ".html"), join(app ? dir : SITE, u, "index.html"), ...(app ? [join(dir, "app/index.html")] : [join(dir, u)])].find(f => existsSync(f) && !statSync(f).isDirectory());
+  if (!at) { res.writeHead(404); res.end(); return; }
+  res.writeHead(200, { "content-type": TYPES[extname(at)] || "application/octet-stream", ...(!app && at.endsWith(".html") ? { "content-security-policy": CSP } : {}) }); res.end(readFileSync(at));
+});
+await new Promise(r => server.listen(0, "127.0.0.1", r));
+const BASE = `http://127.0.0.1:${server.address().port}`;
+const b = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
+let pass = 0, fail = 0;
+const ok = (c, m, more = "") => { if (c) pass++; else fail++; if (!c || process.env.VERBOSE) console.log((c ? "ok   " : "FAIL ") + m + (c || !more ? "" : "  -> " + String(more).slice(0, 400))); };
+
+/** A visitor on a phone or a laptop. What the page would send to Placetta's servers is answered here and kept. */
+async function visitor(w, name, f) {
+  const c = await b.newContext({ viewport: { width: w, height: w < 500 ? 844 : 860 }, reducedMotion: "reduce" }), p = await c.newPage(), errs = [], sent = { leads: [] };
+  p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error" && /Content Security Policy|Refused to/.test(m.text())) errs.push(m.text()); });
+  const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
+  await p.route(u => !u.href.startsWith(BASE), async r => {
+    const u = r.request().url(), body = () => { try { return r.request().postDataJSON(); } catch { return null; } };
+    if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+    if (/\/rest\/v1\/plan_requests/.test(u)) { sent.leads.push(body()); return r.fulfill({ status: 201, headers: cors, body: "" }); }
+    return r.abort();
+  });
+  let n = 0; const shot = async s => { if (OUT) await p.screenshot({ path: join(OUT, `${name.replace(/\W+/g, "-")}-${w}-${++n}-${s}.png`) }); };
+  const open = async u => { await p.goto(BASE + u, { waitUntil: "load" }); await p.waitForTimeout(350); };
+  try { await f(p, { sent, shot, open }); } catch (e) { ok(false, `${name} at ${w}: walked to the end`, e.message.split("\n")[0]); await shot("stopped"); }
+  ok(!errs.length, `${name} at ${w}: no error on the page, and nothing its own security policy refuses`, errs[0]);
+  await c.close();
+}
+/** Nothing past the right edge of the screen. */
+const fits = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+/* 1. every way in ends on the plan, with its price and the pay page one press away, and no account asked for */
+const plan = async (p, name, presses, most, want) => {
+  await p.locator("[data-plan-build=done]").waitFor({ timeout: 15000 });
+  const h = await p.locator("h1").first().innerText(), hint = await p.locator(".pv-hint").innerText();
+  ok(want.test(h) && hint.includes(String(SIMPLE.planStoreMonthUsd)) && await p.locator("[data-plan-start]").isVisible() && presses <= most, `${name}: the plan for that place, with its price and the way to pay, in ${most} press${most === 1 ? "" : "es"} or fewer`, `${presses}: ${h} | ${hint}`);
+  ok(await fits(p) <= 0, `${name}: the plan fits the screen`, await fits(p));
+};
+/** The plan's first button: the pay page, with the same store on it. */
+const toPay = async (p, name, store) => {
+  await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/, { timeout: 8000 }); const V = "[data-start]:visible ";
+  await p.locator(V + ".st-row").first().waitFor({ timeout: 8000 }).catch(() => undefined);
+  const h = await p.locator(V + "h1").innerText(); ok(store.test(h) && await p.locator(V + "[data-go]").count() === 1, `${name}: the pay page opens on that store`, h);
+  ok(!/[?&](for|line)=/.test(p.url()), `${name}: what they typed stays out of the address`, p.url());
+};
+/** The box under the home page's plan takes an email or a WeChat ID, and starts on WeChat in Chinese. */
+const by = async (p, way) => { const b = p.locator(`[data-mct="${way}"]`); if (await b.count()) await b.click(); };
+const line = async (p, s) => { await p.fill("#st-hero", s); await p.keyboard.press("Enter"); await p.locator(".mn-go").waitFor({ timeout: 8000 }); };
+await visitor(390, "home, an email", async (p, { open, sent, shot }) => {
+  await open("/"); await line(p, "nail salon in Houston"); await shot("window"); await p.fill("#mnIn", "owner@shop.example"); await p.keyboard.press("Enter"); await p.locator(".mn-open").waitFor({ timeout: 5000 });
+  ok(sent.leads.length === 1 && sent.leads[0].email === "owner@shop.example", "home, someone who isn't ready: the team has their address", JSON.stringify(sent.leads)); await p.click(".mn-open"); await plan(p, "home, saved with an email", 3, 3, /Houston, TX/); await shot("plan"); await toPay(p, "home, saved with an email", /nail salon, open in Houston/);
+});
+await visitor(1280, "home zh, WeChat", async (p, { open, sent, shot }) => {
+  await open("/zh"); await line(p, "法拉盛 火锅店"); await by(p, "wechat"); await p.fill("#mnIn", "lin_hotpot88"); await p.keyboard.press("Enter"); await p.locator(".mn-open").waitFor({ timeout: 5000 }); await shot("saved");
+  ok(sent.leads.length === 1 && sent.leads[0].wechat === "lin_hotpot88", "home in Chinese, a WeChat ID: the team has it", JSON.stringify(sent.leads)); await p.click(".mn-open"); await plan(p, "home in Chinese, saved with a WeChat ID", 3, 3, /纽约/); await toPay(p, "home in Chinese", /火锅店开到/);
+});
+await visitor(390, "home, a Chinese keyboard's address", async (p, { open, sent }) => {
+  await open("/zh"); await line(p, "洛杉矶 奶茶店"); await by(p, "email"); await p.evaluate(() => { const i = document.getElementById("mnIn"); i.value = "lin＠qq。com"; i.dispatchEvent(new Event("input", { bubbles: true })); }); await p.locator("#mnForm button[type=submit]").click(); await p.locator(".mn-open").waitFor({ timeout: 5000 });
+  ok(sent.leads.length === 1 && sent.leads[0].email === "lin@qq.com", "home, an address typed on a Chinese keyboard is saved as it was meant", JSON.stringify(sent.leads));
+});
+await visitor(390, "a business's guide", async (p, { open, shot }) => {
+  await open("/guides/houston/restaurant.html"); ok(!(await p.locator(".dock").isVisible()), "a guide's first screen: the floating button stays away while the page's own is there"); await shot("guide");
+  await p.evaluate(() => scrollTo(0, 1600)); await p.waitForTimeout(350); ok(await p.locator(".dock").isVisible(), "and comes once the page's own has scrolled away");
+  await p.click(".dock"); await plan(p, "a business's guide", 1, 1, /Houston, TX/); await toPay(p, "a business's guide", /restaurant, open in Houston/);
+});
+await visitor(1280, "a business's guide zh", async (p, { open }) => { await open("/guides/zh/houston/hot-pot-restaurant.html"); await p.locator(".promise a.btn").click(); await plan(p, "a business's guide in Chinese", 1, 1, /休斯顿/); await toPay(p, "a business's guide in Chinese", /休斯顿/); });
+await visitor(390, "a city's guide", async (p, { open, shot }) => {
+  await open("/guides/san-jose/index.html"); await p.locator(".promise a.btn").click(); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 }); await shot("ask");
+  ok(/San Jose/.test(await p.locator("h1").first().innerText()) && !(await p.locator("#ask-where").count()), "a city's guide: asked only what they are opening, never where again"); await p.locator(".chips.ex .chip").nth(1).click(); await plan(p, "a city's guide", 2, 2, /San Jose, CA/); await toPay(p, "a city's guide", /San Jose/);
+});
+await visitor(1280, "a guide's form, an address", async (p, { open, sent }) => {
+  await open("/guides/san-jose/restaurant.html"); await p.fill("form[data-lead] [name=address]", "150 N First St, San Jose, CA 95113"); await p.click("form[data-lead] [type=submit]"); await plan(p, "a guide's form with a full address and no email", 1, 1, /San Jose, CA/);
+  ok(!sent.leads.length, "and with no email given, no request is made in their name");
+});
+await visitor(390, "a guide's form, a neighborhood", async (p, { open, sent }) => {
+  await open("/guides/houston/restaurant.html"); await p.fill("form[data-lead] [name=address]", "Midtown"); await p.fill("form[data-lead] [name=email]", "owner@shop.example"); await p.click("form[data-lead] [type=submit]"); await plan(p, "a guide's form with a neighborhood", 1, 1, /Houston, TX/);
+  ok(sent.leads.length === 1 && /Midtown/.test(sent.leads[0].market), "and the team hears of it, with the neighborhood as typed", JSON.stringify(sent.leads));
+});
+await visitor(390, "a page in Japanese", async (p, { open }) => {
+  await open("/guides/ja/beikoku-shohyo-toroku.html"); await p.evaluate(() => scrollTo(0, 900)); await p.waitForTimeout(350); await p.locator("a.dock").click(); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 });
+  ok(await p.evaluate(() => localStorage.getItem("placetta-speak")) === "ja-JP", "a page in Japanese: the app opens in Japanese"); await p.fill("#ask-what", "bakery in Portland, OR"); await p.keyboard.press("Enter"); await plan(p, "a page about no place", 2, 2, /Portland, OR/);
+});
+
+/* 2. a link with someone's own words in it, and the app with none: the plan, before any account */
+await visitor(390, "a link with their words", async (p, { open, shot }) => {
+  await open("/app/?line=Bakery+in+Houston%2C+TX&ref=PARTNER1"); await plan(p, "a link with their words", 0, 0, /Houston, TX/); await shot("line");
+  ok(!/line=/.test(p.url()), "a link with their words: the address is tidied", p.url());
+  await open("/app/?line=" + encodeURIComponent("洛杉矶 餐厅")); await plan(p, "a newer link, in Chinese", 0, 0, /Los Angeles, CA|洛杉矶/);
+});
+await visitor(390, "a link in words of its own", async (p, { open }) => {
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a boba shop", 0, 0, /Tampa, FL/); await toPay(p, "a boba shop", /milk tea shop, open in Tampa/);
+  await open("/app/?line=" + encodeURIComponent("Packaging factory in Fresno, CA")); await plan(p, "a business with no guide", 0, 0, /Fresno, CA/); await p.locator("[data-plan-start]").click(); await p.waitForURL(/\/start/);
+  await p.waitForFunction(() => [...document.querySelectorAll("[data-start] [data-title]")].some(x => x.offsetParent && /Packaging factory in Fresno, CA/.test(x.textContent)), null, { timeout: 8000 }); ok(true, "a business with no guide, in a town with none: their own words are over the price");
+});
+await visitor(1280, "a link that only names a city", async (p, { open }) => {
+  await open("/app/?line=Los+Angeles%2C+CA"); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 });
+  ok(/Los Angeles/.test(await p.locator("h1").first().innerText()) && !(await p.locator("#ask-where").count()), "a link that only names a city: asked what, not where", await p.locator("h1").first().innerText());
+  await p.locator(".chips.ex .chip").first().click(); await plan(p, "a link that only names a city", 1, 1, /Los Angeles, CA/);
+});
+await visitor(390, "the app with nothing said", async (p, { open, shot }) => {
+  await open("/app/"); await p.locator("[data-plan-first]").waitFor({ timeout: 15000 }); await shot("signin"); await p.click("[data-plan-first]"); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 });
+  await p.fill("#ask-what", "nail salon in Austin, TX"); await p.keyboard.press("Enter"); await plan(p, "the app with nothing said", 2, 2, /Austin, TX/);
+  await p.locator("[data-plan-next]").click(); await p.locator("#gate-email").waitFor({ timeout: 8000 });
+  ok(/nail salon in Austin, TX/i.test(await p.evaluate(() => JSON.parse(localStorage.getItem("placetta-handoff") || "{}").line || "")) && /Save your license plan/.test(await p.locator("h1").first().innerText()), "and saving it free keeps what they said for the workspace", await p.evaluate(() => localStorage.getItem("placetta-handoff")));
+});
+
+/* 3. a mistyped address, on every page that has a box for one: the site's own forms ask under the box (src/site/
+   email-check.ts), the home page and the guides when the button is pressed (mailSlip), and each asks once */
+{ const pages = [...readdirSync(SITE).filter(f => f.endsWith(".html")), "guides/index.html", "guides/houston/restaurant.html", "guides/zh/houston/index.html", "guides/ja/beikoku-shohyo-toroku.html"].filter(f => existsSync(join(SITE, f)));
+  const scripts = f => [...readFileSync(join(SITE, f), "utf8").matchAll(/<(?:script|link)[^>]*(?:src|href)="([^"?]+\.js)/g)].map(([, u]) => join(SITE, u.startsWith("/") ? u : join(f, "..", u))).filter(existsSync).map(at => readFileSync(at, "utf8"));
+  const how = f => { const js = scripts(f); return [js.some(x => x.includes("/email-check.js")), js.some(x => /mailSlip/.test(x))]; }, boxed = pages.filter(f => /type="?email/.test(readFileSync(join(SITE, f), "utf8")) || how(f)[1]);
+  ok(boxed.length >= 7 && boxed.every(f => how(f).filter(Boolean).length === 1), `every page with an email box asks about a slip, one way only (${boxed.length} pages)`, boxed.filter(f => how(f).filter(Boolean).length !== 1).map(f => `${f} ${how(f)}`)); }
+for (const w of [390, 1280]) for (const [u, form, extra] of [["/partners", "form[data-pt-form], form", {}], ["/sponsor", "form[data-sp-quick]", {}], ["/government", "form[data-gov-quick]", {}]]) await visitor(w, `a mistyped address on ${u}`, async (p, { open, sent, shot }) => {
+  await open(u); const f = p.locator(form).filter({ has: p.locator("input[type=email]") }).first(), box = f.locator("input[type=email]");
+  if (!(await box.isVisible())) { ok(false, `${u} at ${w}: an email box in view`); return; }
+  for (const [k, v] of Object.entries(extra)) await f.locator(`[name=${k}]`).fill(v);
+  const before = p.url(); await box.click(); await p.waitForTimeout(250); await box.fill("jane@gmail.con"); await box.blur(); await p.waitForTimeout(80);
+  const hint = p.locator(".em-fix"); ok(await hint.count() === 1 && /jane@gmail\.com/.test(await hint.innerText()), `${u} at ${w}: "gmail.con" is asked about under the box`, await hint.count());
+  await shot("asked");
+  const at = await p.evaluate(() => { const h = document.querySelector(".em-fix").getBoundingClientRect(), i = [...document.querySelectorAll("input[type=email]")].find(x => x.value).getBoundingClientRect(); return { below: h.top - i.bottom, over: document.documentElement.scrollWidth - innerWidth, tap: document.querySelector(".em-fix button").getBoundingClientRect().height }; });
+  ok(at.below >= 4 && at.below <= 12 && at.over <= 0 && at.tap >= 24, `${u} at ${w}: right under it, on the screen`, JSON.stringify(at));
+  await f.locator("[type=submit]").first().click(); await p.waitForTimeout(200);
+  ok(!sent.leads.length && p.url() === before, `${u} at ${w}: an address that can't exist is never sent`, JSON.stringify(sent.leads));
+  await hint.locator("button").click(); ok(await box.inputValue() === "jane@gmail.com" && !(await hint.count()), `${u} at ${w}: one tap puts it right`, await box.inputValue());
+  await box.fill("＠"); await box.fill("lin＠qq。com"); await box.blur(); await p.waitForTimeout(80); ok(await box.inputValue() === "lin@qq.com" && !(await hint.count()), `${u} at ${w}: a Chinese keyboard's ＠ and 。 are put right without asking`, await box.inputValue());
+});
+for (const w of [390, 1280]) await visitor(w, "a slip on a guide", async (p, { open, sent, shot }) => {
+  await open("/guides/houston/restaurant.html"); const f = p.locator("form[data-lead]"), go = f.locator("[type=submit]"); await f.locator("[name=address]").fill("12 Main St, Houston, TX"); await f.locator("[name=email]").fill("jane@gmail.con"); await go.click(); await p.waitForTimeout(250); await shot("asked");
+  ok(!sent.leads.length && /\/guides\//.test(p.url()) && await p.locator(".cv-fix").count() === 1 && !(await p.locator(".em-fix").count()), `a slip on a guide at ${w}: asked about, once, before anything is sent`, JSON.stringify(sent.leads));
+  await p.click(".cv-fix"); await plan(p, `a slip on a guide at ${w}`, 2, 2, /Houston, TX/); ok(sent.leads.length === 1 && sent.leads[0].email === "jane@gmail.com", `a slip on a guide at ${w}: one tap sends the right address`, JSON.stringify(sent.leads));
+});
+for (const w of [390, 1280]) await visitor(w, "a likely slip", async (p, { open, sent }) => {
+  await open("/sponsor"); const f = p.locator("form[data-sp-quick]").first(), box = f.locator("input[type=email]"), go = f.locator("[type=submit]");
+  await box.click(); await p.waitForTimeout(250); await box.fill("jane@gmial.com"); await go.click(); await p.waitForTimeout(800);
+  ok(!sent.leads.length && await p.locator(".em-fix").count() === 1, `a likely slip at ${w}: asked about once before it goes`); await go.click(); await p.waitForTimeout(300);
+  ok(sent.leads.length === 1 && sent.leads[0].email === "jane@gmial.com", `a likely slip at ${w}: sent as typed on the next press: it is theirs to say`, JSON.stringify(sent.leads));
+  await box.click(); await box.fill("jane@gmail.com"); await go.click(); await p.waitForTimeout(300); ok(sent.leads.length === 2, `an address that reads right at ${w}: one press`, sent.leads.length);
+});
+await visitor(390, "signing in with a slip", async (p, { open, shot }) => {
+  await open("/app/"); await p.locator("#gate-email").waitFor({ timeout: 15000 }); await p.fill("#gate-email", "jane@gmail.con"); await p.keyboard.press("Enter"); await p.waitForTimeout(200); await shot("asked");
+  ok(await p.locator(".email-fix").count() === 1 && await p.locator("#gate-email").count() === 1, "signing in: asked before the password"); await p.locator(".email-fix button").click();
+  ok(await p.inputValue("#gate-email") === "jane@gmail.com", "signing in: one tap puts it right"); await p.keyboard.press("Enter"); await p.click("button[type=submit]"); await p.locator("#gate-pw").waitFor({ timeout: 8000 });
+  ok(/jane@gmail\.com/.test(await p.locator(".gate-id").innerText()), "and the password screen is for the right address", await p.locator(".gate-id").innerText());
+});
+
+await b.close(); server.close();
+console.log(`${pass} checks passed${fail ? `, ${fail} failed` : ""}`);
+process.exit(fail ? 1 : 0);

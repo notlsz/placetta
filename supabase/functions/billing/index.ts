@@ -16,7 +16,7 @@
 // Scale is quoted by the team, so it has no checkout. Actions: prices (any member), checkout, portal, sync_locations (owners).
 import { createClient } from "npm:@supabase/supabase-js@2.117.2";
 import { aalOf, accessRpc, WORKS } from "../_shared/access.ts";
-import { billingHealth, ensureWebhook, ensurePaymentMethodsDaily, itemOf, priceId, verifiedSimplePrice, type Item } from "../_shared/stripe_catalog.ts";
+import { billingHealth, CARD_NAME, client, ensureWebhook, ensurePaymentMethodsDaily, itemOf, openCheckout, priceId, verifiedSimplePrice, type Item } from "../_shared/stripe_catalog.ts";
 import { applyCheckoutSession, applySubscription } from "../_shared/stripe_apply.ts";
 import { configStore, stripeDb } from "../_shared/stripe_db.ts";
 import { chargeStep, isChain, planQuantity, filingFactsOf, filingQuote, hqCheckout, licenseFactsOf, moduleApproval, moduleOf, QUOTE_TTL_S, modulePriceOk, moduleQuote, moduleUnits, ownerPriceOk, planCheckoutParams, planIntervalOf, planSubscriptionParams, prorationCents,
@@ -318,7 +318,7 @@ async function hqAction(body: Record<string, unknown>, user: { id: string; email
     if (person) { p[`line_items[${i}][price]`] = person; p[`line_items[${i}][quantity]`] = String(quote.extraPeople); i++; }
     if (quote.topUpUsd > 0) inline("Placetta brand plan: headquarters minimum", Math.round(quote.topUpUsd * 100), 1);
     if (plan.stripe_customer_id) p.customer = String(plan.stripe_customer_id); else p.customer_email = email;
-    const s = await stripe("checkout/sessions", p);
+    const s = await openCheckout(client(env), p);
     return json(200, { ok: true, url: s.url, quote });
   } catch (e) {
     console.error("billing hq:", String(body.action ?? ""), (e as Error).message.slice(0, 200));
@@ -354,12 +354,9 @@ async function giftRedeem(ws: string, typed: string, user: { id: string; email?:
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method !== "POST") return fail(405, "bad_request", "Use POST.");
-  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: auth } = await admin.auth.getUser(jwt);
-  const user = auth?.user;
-  if (!user) return fail(401, "unauthorized", "Sign in again.");
-
-  // The outcome sweep (pg_cron every minute while a charge is due, and the monitor): no person, the monitor key.
+  // The outcome sweep (tick(), every three minutes while a charge is due): no person, the monitor key. It comes before
+  // the sign-in check: until 2026-12-24 it stood after it, and the gateway wanted a sign-in too, so every sweep was
+  // answered 401 and no license approved by an agency would ever have been charged (docs/LESSONS.md).
   if (req.headers.get("x-monitor-key")) {
     const { data: good } = await admin.rpc("monitor_key_ok", { p_key: req.headers.get("x-monitor-key") });
     if (good !== true) return fail(401, "unauthorized", "unauthorized");
@@ -370,6 +367,10 @@ Deno.serve(async (req) => {
     try { return json(200, { ok: true, done: await sweep(outcomeDeps()) }); }
     catch (e) { console.error("outcome sweep:", (e as Error).message.slice(0, 200)); return fail(502, "upstream_error", "sweep failed"); }
   }
+  const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: auth } = await admin.auth.getUser(jwt);
+  const user = auth?.user;
+  if (!user) return fail(401, "unauthorized", "Sign in again.");
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return fail(400, "bad_request", "Send JSON."); }
   // Billing health, for staff with two-step: the key, the webhook and its events, the signing secret, the prices by
@@ -414,7 +415,7 @@ Deno.serve(async (req) => {
   const back = safeReturn(body.return_url, returnOrigins((k) => Deno.env.get(k)));
   if (!back) return fail(400, "bad_request", "Unknown return address. Add the app's origin to APP_ORIGINS.");
 
-  const { data: bill } = await admin.from("billing").select("stripe_customer_id, subscription_id, subscription_status, current_period_end, abroad_countries, charged_store_ids, entry_markets, entry_paid_at, entry_credited_at").eq("workspace_id", ws).maybeSingle();
+  const { data: bill } = await admin.from("billing").select("stripe_customer_id, subscription_id, subscription_status, current_period_end, abroad_countries, charged_store_ids, entry_markets, entry_paid_at, entry_credited_at, stores_bought").eq("workspace_id", ws).maybeSingle();
   const customer = bill?.stripe_customer_id as string | null | undefined;
   const model = await modelOf(ws);
 
@@ -506,7 +507,7 @@ Deno.serve(async (req) => {
         const sp: Record<string, string> = { mode: "setup", currency: "usd", customer: cus, client_reference_id: ws,
           success_url: `${back}?billing=success&session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${back}?billing=cancel` };
         for (const [k, v] of Object.entries(sm)) { sp[`metadata[${k}]`] = v; sp[`setup_intent_data[metadata][${k}]`] = v; }
-        const ss = await stripe("checkout/sessions", sp, `license-setup-${oc.id}`);
+        const ss = await openCheckout(client(env), sp, `license-setup-${oc.id}`);
         await auditO();
         return json(200, { ok: true, paid: false, authorized: false, url: ss.url, cents: q.cents });
       }
@@ -526,7 +527,7 @@ Deno.serve(async (req) => {
           let inv: { id?: string; status?: string } | null = null;
           try {
             await stripe("invoiceitems", { customer, "pricing[price]": pid!, quantity: "1", ...meta }, `license-item-${o.id}`);
-            inv = await stripe("invoices", { customer, collection_method: "charge_automatically", auto_advance: "false", pending_invoice_items_behavior: "include", default_payment_method: pm, description: `${q.tier === "renewal" ? "Renewal" : "License"}: ${facts.name}`.slice(0, 200), ...meta }, `license-inv-${o.id}`);
+            inv = await stripe("invoices", { customer, collection_method: "charge_automatically", auto_advance: "false", pending_invoice_items_behavior: "include", statement_descriptor: CARD_NAME, default_payment_method: pm, description: `${q.tier === "renewal" ? "Renewal" : "License"}: ${facts.name}`.slice(0, 200), ...meta }, `license-inv-${o.id}`);
             await stripe(`invoices/${inv!.id}/finalize`, {}, `license-fin-${o.id}`);
             const paid = await stripe(`invoices/${inv!.id}/pay`, { off_session: "true" }, `license-pay-${o.id}`);
             if (paid?.status !== "paid") throw new Error("not paid");
@@ -555,7 +556,7 @@ Deno.serve(async (req) => {
         "payment_intent_data[metadata][charge_id]": meta["metadata[charge_id]"], "payment_intent_data[metadata][ref]": ref,
       };
       if (customer) p.customer = customer; else { if (user.email) p.customer_email = user.email; p.customer_creation = "always"; }
-      const s = await stripe("checkout/sessions", p, `license-cs-${meta["metadata[charge_id]"]}`);
+      const s = await openCheckout(client(env), p, `license-cs-${meta["metadata[charge_id]"]}`);
       await audit("Approved a filing charge", "批准了申报费用");
       return json(200, { ok: true, paid: false, url: s.url, cents: q.cents });
     }
@@ -596,7 +597,7 @@ Deno.serve(async (req) => {
       }
       const p = planCheckoutParams({ ws, back, price: chain, qty, interval, consentAt, lang: body.lang === "zh" ? "zh" : "en" });
       if (customer) p.customer = customer; else if (user.email) p.customer_email = user.email;
-      const s = await stripe("checkout/sessions", p);
+      const s = await openCheckout(client(env), p);
       await admin.from("billing").update({ checkout_store_ids: all.map((x) => x.id) }).eq("workspace_id", ws);
       return json(200, { ok: true, url: s.url, stores: qty });
     }
@@ -639,7 +640,10 @@ Deno.serve(async (req) => {
       if (!subId) return json(200, { ok: true, synced: false });
       const sub = await stripeGet(`subscriptions/${encodeURIComponent(subId)}`);
       if (!["active", "trialing", "past_due"].includes(sub.status)) return json(200, { ok: true, synced: false });
-      const step = syncStep(sub.items?.data ?? [], (await stores(ws)).length, env);
+      // stores paid for on /start before the workspace had them: the count waits at what was paid until they're all in
+      const have = (await stores(ws)).length, bought = Number(bill?.stores_bought ?? 0);
+      const step = syncStep(sub.items?.data ?? [], Math.max(have, bought), env);
+      if (bought && have >= bought) await admin.from("billing").update({ stores_bought: null }).eq("workspace_id", ws);
       if (!step) return json(200, { ok: true, synced: false });
       if (step.change) await stripe(`subscription_items/${step.item}`, { quantity: String(step.qty), proration_behavior: "create_prorations" }, `sync-${subId}-${step.item}-${step.qty}-${Math.floor(Date.now() / 60_000)}`);
       return json(200, { ok: true, synced: true, stores: step.qty, changed: step.change });
@@ -756,7 +760,7 @@ Deno.serve(async (req) => {
         const credit = SIMPLE_PACK_CREDIT_USD * packs, tag = `${Math.floor(Date.now() / 60000)}`;
         try {
           const pi = await stripe("payment_intents", { amount: String(unit * packs), currency: "usd", customer: customer!, payment_method: pm, off_session: "true", confirm: "true",
-            description: `Odelia pack x${packs}`, ...(user.email ? { receipt_email: user.email } : {}),
+            description: `Odelia pack x${packs}`, statement_descriptor_suffix: CARD_NAME, ...(user.email ? { receipt_email: user.email } : {}),
             "metadata[workspace_id]": ws, "metadata[kind]": "pack", "metadata[packs]": String(packs), "metadata[credit_usd]": String(credit), "metadata[approved_by]": user.id }, `pack-pi-${ws}-${packs}-${tag}`);
           if (pi?.status === "succeeded") {
             const { data: added } = await admin.rpc("ai_credit_once", { p_ws: ws, p_usd: credit, p_key: `pack:${pi.id}` });
@@ -767,7 +771,7 @@ Deno.serve(async (req) => {
       }
       const p = packCheckoutParams({ ws, back, price: pack, packs, creditUsd: SIMPLE_PACK_CREDIT_USD });
       if (customer) p.customer = customer; else if (user.email) p.customer_email = user.email;
-      const s = await stripe("checkout/sessions", p);
+      const s = await openCheckout(client(env), p);
       return json(200, { ok: true, url: s.url });
     }
 

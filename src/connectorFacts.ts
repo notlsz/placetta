@@ -156,9 +156,18 @@ export function samePhone(a: string, b: string): boolean {
 /** A form line that asks for the store's own phone: not a person's (an owner's, a home, cell or emergency number), not a fax. */
 export const PHONE_LINE = /\b(phone|telephone|tel)\b|电话/i;
 export const NOT_STORE_PHONE = /\b(owner|officer|member|partner|applicant|contact person|manager|agent|preparer|home|personal|residen\w*|cell|mobile|fax|emergency|after.?hours|24.?hour)\b|传真|手机|紧急/i;
+/** A form's line that asks another person's or firm's phone, or a name beside it, so the store's number never goes
+ *  there (item 102, 2026-12-24: "Contractor: Name, ..., Phone Number", "Bookkeeper/accountant address and phone",
+ *  "Signer's phone" took the store's number). A remembered fact's label keeps NOT_STORE_PHONE: factStores says whose. */
+export const NOT_FORM_PHONE = /\b(contact|contractor|architect|engineer|design\w*|bookkeeper|accountant|signer|signing|submitting|landlord|tenant|inspector|books|lender|attorney|insurance|name)\b/i;
+export const notStorePhoneLine = (label: string) => NOT_STORE_PHONE.test(label) || NOT_FORM_PHONE.test(label);
 /** A line that asks when the store is open: not staff, delivery or construction hours. */
 export const HOURS_LINE = /hours of operation|operating hours|business hours|opening hours|hours open|days and hours|hours of business|营业时间/i;
 export const NOT_STORE_HOURS = /\b(employee|staff|work(ing)? hours|delivery|construction|loading)\b/i;
+/** A form's line that asks more than the week's hours, or one day's, or one time of it (item 102: "describe your
+ *  operations (include business hours)", "Hours of Operation: Open: Opening time", "Patio hours of operation"). */
+export const NOT_FORM_HOURS = /\b(describ\w*|patio|sidewalk|menu|present|change of|(opening|closing) time|(mon|tues|wednes|thurs|fri|satur|sun)day operating hours|mon\w*thurs)\b|:\s*(open|closed?|to)\s*$/i;
+export const notStoreHoursLine = (label: string) => NOT_STORE_HOURS.test(label) || NOT_FORM_HOURS.test(label);
 /** A line that asks where the store is (the business's own premises), not a mailing, home or agent's address. */
 export const PLACE_LINE = /\b(business|physical|street|premises|location|store|site|establishment|facility)\b.*\baddress\b|\baddress\b.*\b(business|physical|premises|location|store|site|establishment|facility)\b|^(line [\w.-]+:\s*)?address$|经营地址|营业地址/i;
 export const NOT_PLACE = new RegExp("mailing|agent|registered office|home|residen|books|records|owner|billing|previous|prior"
@@ -296,8 +305,8 @@ export function storeLines(w: Workspace, only?: Set<string>, facts: Fact[] = [],
         filled.push({ store: st.name.en, what: "line", application: a.name.en, line: label, value: v, source: fact?.source ?? "Stores" });
         return { ...f, value: v, from: fact ? { en: `From ${fact.source}`, zh: `来自 ${fact.source}` } : { en: "From Stores", zh: "来自门店" } };
       }
-      if (PHONE_LINE.test(label) && !NOT_STORE_PHONE.test(label)) return take("store_phone", st.phone) ?? f;
-      if (HOURS_LINE.test(label) && !NOT_STORE_HOURS.test(label)) return take("store_hours", st.hours) ?? f;
+      if (PHONE_LINE.test(label) && !notStorePhoneLine(label)) return take("store_phone", st.phone) ?? f;
+      if (HOURS_LINE.test(label) && !notStoreHoursLine(label)) return take("store_hours", st.hours) ?? f;
       if (PLACE_LINE.test(label) && !NOT_PLACE.test(label) && !MORE_THAN_PLACE(label)) return take("store_address", st.address) ?? f;
       return f;
     });

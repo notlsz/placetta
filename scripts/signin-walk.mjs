@@ -13,41 +13,21 @@
    password account on someone's email is out once its owner comes in with Google; a Microsoft account that claims an
    email Microsoft doesn't vouch for never gets into the account that has it.
 
-   --app <folder>  a build made for this stack (VITE_SUPABASE_URL=http://127.0.0.1:54321); made here if absent
+   --app <folder>  the app built for this stack (scripts/e2e/local.mjs buildApp); made here if absent
    --auth <folder> the auth server (bin/auth and etc/auth/migrations); fetched from ghcr.io if absent
    Needs deno, openssl, Postgres 15 or later and Playwright (PLAYWRIGHT). */
-import { spawn, execFileSync } from "node:child_process";
-import { createServer } from "node:http";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { extname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
 const args = process.argv.slice(2), opt = (k) => { const i = args.indexOf("--" + k); return i < 0 ? "" : args[i + 1]; };
 const ROOT = resolve(new URL("..", import.meta.url).pathname), WORK = mkdtempSync(join(existsSync("/dev/shm") ? "/dev/shm" : tmpdir(), "signin-"));
 const OUT = resolve(opt("out") || join(ROOT, "qa-out/signin-walk")); mkdirSync(OUT, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT || "playwright");
-
-const GOTRUE = "v2.188.1";
-async function authServer() {
-  if (opt("auth")) return opt("auth");
-  const dir = join(ROOT, "node_modules/.cache/placetta-e2e", `gotrue-${GOTRUE}`);
-  if (existsSync(join(dir, "bin/auth"))) return dir;
-  const get = async (u, h) => { const r = await fetch(u, { headers: h }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r; };
-  const { token } = await (await get("https://ghcr.io/token?scope=repository:supabase/gotrue:pull")).json();
-  const H = { Authorization: `Bearer ${token}`, Accept: "application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json" }, B = "https://ghcr.io/v2/supabase/gotrue/";
-  let m = await (await get(`${B}manifests/${GOTRUE}`, H)).json();
-  if (m.manifests) m = await (await get(`${B}manifests/${m.manifests.find(x => x.platform.architecture === (process.arch === "arm64" ? "arm64" : "amd64")).digest}`, H)).json();
-  mkdirSync(dir, { recursive: true });
-  for (const l of m.layers) {
-    const b = Buffer.from(await (await get(`${B}blobs/${l.digest}`, H)).arrayBuffer());
-    try { execFileSync("tar", ["-xzf", "-", "-C", dir, "--strip-components=2", "usr/local/bin/auth"], { input: b, stdio: ["pipe", "ignore", "ignore"], maxBuffer: 1 << 28 }); } catch { /* not in this layer */ }
-    try { execFileSync("tar", ["-xzf", "-", "-C", dir, "--strip-components=2", "usr/local/etc/auth/migrations"], { input: b, stdio: ["pipe", "ignore", "ignore"], maxBuffer: 1 << 28 }); } catch { /* not in this layer */ }
-  }
-  if (!existsSync(join(dir, "bin/auth"))) throw new Error("the auth server wasn't in its image");
-  return dir;
-}
+import { authServer, buildApp, serveBoth } from "./e2e/local.mjs";
 
 let failed = 0; const ok = (n, v, why = "") => { if (!v) failed++; console.log(`${v ? "ok  " : "FAIL"}  ${n}${v || !why ? "" : `: ${String(why).replace(/\s+/g, " ").slice(0, 300)}`}`); };
-const auth = await authServer();
+const auth = await authServer(opt("auth"));
 const stack = spawn("deno", ["run", "-A", "--no-check", "--no-lock", "--node-modules-dir=none", join(ROOT, "scripts/e2e/signin.ts"), auth, WORK], { stdio: ["pipe", "pipe", "pipe"] });
 let log = ""; stack.stderr.on("data", d => (log += d));
 const env = await new Promise((yes, no) => { let b = ""; stack.stdout.on("data", d => { b += d; const m = /READY (\{.*\})/.exec(b); if (m) yes(JSON.parse(m[1])); }); stack.on("exit", () => no(new Error("the stack didn't start:\n" + log.slice(-3000)))); });
@@ -56,19 +36,7 @@ const db = async q => { const r = await (await fetch(`http://127.0.0.1:${env.con
 const paid = async () => (await fetch(`http://127.0.0.1:${env.control}/paid`)).json();
 const as = async w => (await fetch(`http://127.0.0.1:${env.providers}/as`, { method: "POST", body: JSON.stringify(w) })).json();
 
-let appDir = opt("app");
-if (!appDir) {
-  appDir = join(WORK, "site");
-  execFileSync("npx", ["vite", "build", "--outDir", join(appDir, "app"), "--emptyOutDir", "--logLevel", "error"], { cwd: ROOT, stdio: "inherit", env: { ...process.env, VITE_SUPABASE_URL: API, VITE_SUPABASE_KEY: "e2e-anon", VITE_TURNSTILE_SITE_KEY: "" } });
-}
-const TYPE = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".woff2": "font/woff2", ".avif": "image/avif" };
-const site = createServer((q, r) => {
-  const path = decodeURIComponent(q.url.split("?")[0]); let f = join(appDir, path);
-  if (!existsSync(f) || statSync(f).isDirectory()) f = /\.\w+$/.test(path) ? "" : join(appDir, "app/index.html");
-  if (!f || !existsSync(f)) { r.writeHead(404); return r.end(); }
-  let b = readFileSync(f); if (/\.js$/.test(f) && b.includes("e2e-anon")) b = Buffer.from(b.toString().replaceAll("e2e-anon", env.anon));
-  r.writeHead(200, { "content-type": TYPE[extname(f)] ?? "application/octet-stream" }); r.end(b);
-}).listen(env.app, "127.0.0.1");
+const site = serveBoth({ env, app: opt("app") || buildApp(join(WORK, "app")) });
 
 const browser = await chromium.launch({ args: ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"] });
 const back = (url, q) => { const u = new URL(url), r = new URL(u.searchParams.get("redirect_uri")); r.searchParams.set("state", u.searchParams.get("state")); for (const [k, v] of Object.entries(q)) r.searchParams.set(k, v); return r.href; };

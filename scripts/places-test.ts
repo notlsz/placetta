@@ -3,7 +3,7 @@
    of 2026-12-09 is a row here, and so are the US places that share a name or a code with a place abroad, so a fix for
    one side can't break the other.
    npm run test:places            (PLACETTA_NO_PLACES_DB=1 to see what the lists alone read) */
-import { placeGuess, placeTypos, worldPlaces } from "../src/forms/world";
+import { CITIES, placeGuess, placeTypos, worldPlaces } from "../src/forms/world";
 import { codeAbroad, gazetteerLoaded, placesNamed } from "../src/geo/gazetteer";
 import { stateOf } from "../src/plan/preview";
 import { countryOf } from "../src/visas/index";
@@ -140,6 +140,21 @@ if (process.env.PLACETTA_NO_PLACES_DB !== "1") {
   for (const [part, where] of [["Tribeca", "New York, NY"], ["Gangnam", "Seoul, South Korea"], ["Brookyln", "Brooklyn, NY"], ["Paris TX", "Paris, TX"]]) if (readPart(part).where !== where) bad.push(`readers(answer ${part}): ${readPart(part).where}, want ${where}`);
   for (const [said, want] of [["Tribeca", "Tribeca, New York, NY"], ["Gangnam", "Gangnam, Seoul, South Korea"], ["Leslieville, ON", "Leslieville, Toronto, ON"], ["Tribeca, NY 10013", "Tribeca, New York, NY 10013"], ["Le Marais, Paris", "Le Marais, Paris"], ["Astoria", "Astoria"], ["Yorkville", "Yorkville"]]) if (hoodSaid(said) !== want) bad.push(`readers(hood ${said}): "${hoodSaid(said)}", want "${want}"`);
   for (const [typed, want] of [["Tribeka, NY", "Tribeca, NY"], ["Tribeca", "Tribeca"], ["Gangnam", "Gangnam"], ["Kowlon", "Kowloon"], ["Brookyln", "Brooklyn"]]) if (placeTypos(typed).text !== want) bad.push(`readers(${typed}): read as "${placeTypos(typed).text}", want "${want}"`);
+  // 2026-12-24: a visitor picks a business and a city on the website, pays, and the app reads that line back to open the
+  // workspace. Every US city the site offers, in both languages, as it's picked and as it's typed: 30 of the 55 read no
+  // place in Chinese (泽西市, 爱迪生, 李堡), and 在纽约市开奶茶店 named the account 市奶茶店.
+  const SOLD = [...CITIES.filter(c => c.country === "US" && (c.guide || c.page) && c.state).map(c => [c.en, c.zh, c.state!]), ["New York City", "纽约市", "NY"], ["Los Angeles", "洛杉矶", "CA"], ["Houston", "休斯顿", "TX"]];
+  if (SOLD.length < 55) bad.push(`readers(the site's US cities): ${SOLD.length}, want 55 or more`);
+  for (const [en, zh, st] of SOLD) for (const [k, z] of [["Milk tea shop", "奶茶店"], ["Warehouse or 3PL", "仓库或第三方物流"], ["Consumer products brand", "消费品品牌"], ["Restaurant", "餐厅"]])
+    for (const [line, what] of [[`${k} in ${en}${en.endsWith(st) ? "" : `, ${st}`}`, k], [`${z}，${zh}`, z], [`在${zh}开${z}`, z], ...(/县$/.test(zh) ? [] : [[`在${zh.replace(/市$/, "")}市开${z}`, z]])]) {
+      const s = readStart(line);
+      if (!s || s.state !== st || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${st}`);
+    }
+  const TOWNS: [string, string, string][] = [["新泽西爱迪生开火锅店", "Edison, NJ", "火锅店"], ["在紐約市開奶茶店", "New York, NY", "奶茶店"], ["纽约市中心奶茶店", "New York, NY", "奶茶店"], ["在洛杉矶市开了一家咖啡店", "Los Angeles, CA", "咖啡店"],
+    ["纽约市场推广公司", "New York, NY", "市场推广公司"], ["澤西市奶茶店", "Jersey City, NJ", "奶茶店"], ["昆西小吃店，Houston, TX", "Houston, TX", "昆西小吃店"]];
+  for (const [line, where, what] of TOWNS) { const s = readStart(line); if (s?.where !== where || s.what !== what) bad.push(`readers(${line}): ${s ? `"${s.what}" in ${s.where}` : "nothing"}, want "${what}" in ${where}`); }
+  // another state's town of the same Chinese name, and a state's name that holds a town's, are not the list's town
+  for (const [line, not] of [["德州阿灵顿奶茶店", "Arlington, VA"], ["新泽西市场推广公司", "Jersey City, NJ"], ["在洛杉矶注册品牌", "Los Angeles, CA"]]) { const s = readStart(line); if (s?.where === not) bad.push(`readers(${line}): "${s.what}" in ${s.where}, which it isn't`); }
   // and fast: a place read whole, slips and neighbourhoods included, in well under a millisecond on average
   const lines = WHERE.map(x => x[0].replace(/^.*?\bin\s+/, "")), w0 = performance.now();
   for (let r = 0; r < 20; r++) for (const l of lines) worldPlaces(placeTypos(`${l}${" ".repeat(r + 1)}`).text);
