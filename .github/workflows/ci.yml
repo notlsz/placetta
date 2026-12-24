@@ -166,6 +166,10 @@ jobs:
         run: npm run test:minify
       - name: Every page draws from its first response (the build's last step)
         run: npm run test:fast
+      # the settings files the live host is given, read the way it reads them, and the last version's files kept for a page
+      # that outlives them (docs/LESSONS.md, 2026-12-24)
+      - name: What the live host is told, and the app's page after a push
+        run: npm run test:host
       - name: Sign-in is its own small download
         run: npm run test:startup && npm run test:paid && npm run test:links
       - name: Production build

@@ -112,6 +112,7 @@
     "test:buy": "node scripts/buy-walk.mjs",
     "check:signin": "node scripts/check-signin.mjs",
     "test:fast": "node scripts/fast-site-test.mjs",
+    "test:host": "node scripts/host-test.mjs",
     "test:minify": "node scripts/minify-test.mjs",
     "landing:cities": "esbuild scripts/landing-city-prices.ts --bundle --platform=node --format=esm --outfile=.landing-cities.mjs '--external:*.pdf?inline' --log-level=error && node .landing-cities.mjs; s=$?; rm -f .landing-cities.mjs; exit $s",
     "test:demo": "esbuild scripts/demo-quality.ts --bundle --platform=node --format=esm --outfile=.demo-quality.mjs '--external:*.pdf?inline' --external:thinking-orbs --log-level=error && node .demo-quality.mjs; s=$?; rm -f .demo-quality.mjs; exit $s",

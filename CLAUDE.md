@@ -43,7 +43,8 @@ Vercel paused all of placetta.com for 30 days when a middleware that ran on ever
 4 hours of CPU (docs/LESSONS.md, 2026-12-12, two entries). A page visit runs no code of ours, on either host: on
 Vercel the one middleware matches `/app/region.json` only, with no function and no cron (`npm run test:agent`
 checks); on Cloudflare Pages `functions/[[path]].js` runs only on the paths `_routes.json` names
-(`scripts/cloudflare-pages.mjs` writes it from `vercel.json`). A redirect or a header is a line in `vercel.json`,
+(`scripts/cloudflare-pages.mjs` writes it from `vercel.json`; the app's own page is a file, and each build keeps the last
+version's app files, so a page never outlives them; `npm run test:host`). A redirect or a header is a line in `vercel.json`,
 written plainly enough for that script to carry; anything else is done at build time or on Supabase.
 Measure speed, layout and links on a local build (`npm run beam && npm run site:check && npm run guides:build`, then
 serve `site/`). The live site is measured once per deploy, three runs a page at most, never in a loop: our own

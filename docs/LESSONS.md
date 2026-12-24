@@ -14304,6 +14304,8 @@ or push.sh; "Deploy site" is the Vercel hook, unset, so its success meant nothin
 test:seo` "the build stays under the host's 20,000 files" fails with room to spare.
 Rule: a push isn't shipped until the live site serves it. After a push, fetch a file the push added before saying it's
 live; and when the test above fails, cut files or move to a host plan with a higher cap, never add past it.
+On 2026-12-24 the 690 files that test added for everything beside site/ had become 889, so it would have passed a build 149
+files over. It counts those folders now: a number measured once is a date, not a constant.
 ## 2026-12-21: a chain's apps were read again at every load
 What was wrong: the app reads each connected location app once per store and keeps a mark for each ("square:<store>"),
 and the list was cut to its last 200. Past that (67 stores with three apps, 200 with one) the first marks fell off, so
@@ -15858,3 +15860,32 @@ came slowly, the globe did what it does on a slow phone (it holds still and stay
 half an hour before, so a push that was right was held for a round of checks.
 Rule: a check of what something does when all is well gives it a clock that says all is well, and waits for the thing instead of counting
 in a fixed time. What it does when the machine is slow is a check of its own, with a slowness of its own making (check 12 there).
+## 2026-12-24: the page outlived its files
+What was wrong: Cloudflare said the 12:39 push was up at 12:43:17. At 12:43:26 and at 12:43:44 placetta.com/app/ still
+answered with the page of the version before, and the files that page names already answered 404. Whoever opened the app then
+saw Placetta's mark pulse and nothing else, for as long as they watched: the missing script was the one everything starts
+from, the retry of the entry above included. At 12:46:04 it was over. (That morning it had been the other way round: a new
+page, before one of its files.) Main takes twenty pushes on a quiet day.
+Why: the app's page came from a function and its files from the host's file store, and each turns to a new version in its own
+time. And a version's files left with it. They are named by their content, so a page from the version before, handed out or
+still open in a tab, names files that are nowhere.
+The fix, in three parts: the app's page and its data are plain files as well, from the same store as its code
+(`routesOf`, scripts/cloudflare-pages.mjs; the function answers only links deeper into the app). Each build keeps the files
+of the version it replaces, in the room the host's 20,000 leave (scripts/last-version.mjs; it is Cloudflare's own advice).
+And a small script whose name never changes opens the page again when the app's own can't be fetched, and says so
+(site/app-boot.js). Tried with that morning's build and the next one in Cloudflare's own runtime, halfway through a push:
+nothing after 20 seconds as it was, the plan in 2 as it is; new page and old files for four seconds, the plan in 9.
+Rule: a page and the files it names come from one place, and a version's files outlive it by one version. What has to work
+when the app's code is missing can't be part of the app's code.
+## 2026-12-24: for twelve days the site's pages went out without its security headers
+What was wrong: from the move to Cloudflare on December 12, every page outside the app and Pull List (home, guides, visas, the
+pay pages) was sent without the Content-Security-Policy, without X-Frame-Options (any site could have framed them), and
+without the Permissions-Policy and Cross-Origin-Opener-Policy vercel.json asks for. docs/pci/SAQ-A.md said they had a strict
+policy. Found by chance, comparing two answers of the host's runtime for something else.
+Why: vercel.json speaks of the whole site in three rules, so the script wrote three `/*` blocks into `_headers`, and Pages
+keeps only the last block of a path and says nothing. The last was one header long. Every test read vercel.json, and every
+walk sent its policy from a server of ours; nothing read `_headers` as the host reads it, or a live page's own headers.
+The fix: one block a path (`headersOf`). Before it was turned on again, all 16,707 pages were read against the policy and 348
+walked with it in Cloudflare's runtime, every kind of page, its buttons pressed: nothing was refused.
+Rule: a setting translated for another host is tested in that host's reading of it, and looked at once on the live site
+(`curl -I`). That its source is right proves nothing.

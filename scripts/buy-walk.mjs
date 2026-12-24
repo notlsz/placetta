@@ -20,7 +20,8 @@
 
    A page that asks for an address after something else is walked that far first (`office`, for /government).
    Before it: npm run beam && npm run site:check && npm run guides:build && npm run seo.
-   --dir <folder>  an existing preview build (the folder that holds app/)   --out <folder>  keep a screenshot of each step */
+   --dir <folder>  an existing preview build (the folder that holds app/)   --out <folder>  keep a screenshot of each step
+   --only <words>  only the visits whose name matches (a pattern) */
 import { spawnSync } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -57,6 +58,7 @@ const ok = (c, m, more = "") => { if (c) pass++; else fail++; if (!c || process.
 
 /** A visitor on a phone or a laptop. What the page would send to Placetta's servers is answered here and kept. */
 async function visitor(w, name, f) {
+  if (opt("only") && !new RegExp(opt("only")).test(name)) return;
   const c = await b.newContext({ viewport: { width: w, height: w < 500 ? 844 : 860 }, reducedMotion: "reduce" }), p = await c.newPage(), errs = [], sent = { leads: [] };
   p.on("pageerror", e => errs.push(e.message)); p.on("console", m => { if (m.type() === "error" && /Content Security Policy|Refused to/.test(m.text())) errs.push(m.text()); });
   const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*" };
@@ -151,6 +153,21 @@ await visitor(390, "a part of the app that never comes", async (p, { open, shot 
   await p.route(/\/assets\/After-[^/]+\.js/, r => r.fulfill({ status: 404, contentType: "text/html", body: "not found" }));
   await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); const said = await p.getByText("Something on this page broke").waitFor({ timeout: 40000 }).then(() => true, () => false); await shot("broke");
   ok(said, "a part that never comes: after half a minute it says so, with a way to reload, and doesn't reload for ever");
+});
+/* and the script the whole app starts from: none of the app is running then, so the page's own small guard does it (site/app-boot.js) */
+const GONE = { status: 404, contentType: "text/html", body: "not found" }, ENTRY = /\/app\/assets\/index-[^/]+\.js/;
+await visitor(390, "the app's own script isn't there yet", async (p, { open, shot }) => {
+  let first = 0, turned = 0; await p.route(ENTRY, r => { first ||= Date.now(); if (Date.now() - first < 2500) { turned++; return r.fulfill(GONE); } return r.fallback(); });
+  await open("/app/?line=" + encodeURIComponent("Boba shop in Tampa, FL")); await plan(p, "a script that arrives late", 0, 0, /Tampa, FL/); await shot("opened");
+  ok(turned >= 2 && turned <= 4, "the app's script takes two and a half seconds to be there: the page opens on the plan by itself", `turned away ${turned} times`);
+});
+for (const [w, speak, words, again] of [[320, "", /^This is taking longer than usual\.$/, "Try again"], [390, "zh-TW", /^比平常要久一些。$/, "重試"], [1280, "ar", /^يستغرق هذا/, "أعد المحاولة"]]) await visitor(w, `the app's own script never comes${speak && ", " + speak}`, async (p, { open, shot }) => {
+  let turned = 0; await p.route(ENTRY, r => { turned++; return r.fulfill(GONE); }); if (speak) await p.addInitScript(x => localStorage.setItem("placetta-speak", x), speak);
+  const box = q => p.evaluate(x => { const r = document.querySelector(x).getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, h: r.height }; }, q);
+  await open("/app/"); const before = await box("#boot svg"); await p.locator("#boot button").waitFor({ timeout: 9000 }); const mark = await box("#boot svg"), b = await box("#boot button"); await shot("says-so");
+  ok(words.test(await p.locator("#boot p").innerText()) && await p.locator("#boot button").innerText() === again && turned === 2, `${w}, ${speak || "en"}: from the second try on it says so, in the language they picked, with a button`, `${turned} | ${await p.locator("#boot").innerText()}`);
+  ok(mark.x === before.x && mark.y === before.y && b.y > mark.y + mark.h && b.h >= 44 && b.x >= 0 && b.r <= w && await fits(p) <= 0, `${w}: under the mark, which stays where it was, and a thumb can press it`, JSON.stringify([before, mark, b]));
+  await p.unroute(ENTRY); await p.locator("#boot button").click(); await p.locator("[data-plan-first]").waitFor({ timeout: 15000 }); ok(!(await p.locator("#boot").isVisible()), `${w}: pressed once the script is there, it opens the app, and the words are gone`);
 });
 await visitor(1280, "a link that only names a city", async (p, { open }) => {
   await open("/app/?line=Los+Angeles%2C+CA"); await p.locator("[data-plan-ask]").waitFor({ timeout: 15000 });

@@ -952,8 +952,11 @@ group("every customer story is on one template, with a full related row", () => 
 // no other, and a list the visas page lays out with flex says which way it runs.
 // The host (Cloudflare Pages, free plan) takes 20,000 files and refuses the whole deploy past that: on 2026-12-21 the
 // build reached 20,073 and nothing deployed for hours while every suite passed (docs/LESSONS.md). site/ is most of the
-// build; the app, the trip preview and the Markdown copies add about 690 (19,908 built from 19,218 that day). Fails
-// with room to spare, so the limit is met here and not on the live site.
+// build, and the folders beside it that the build copies in are counted too: three days later one number stood for all of
+// them, 690, and they were 889, so a build 149 files over would have passed here (2026-12-24). What is left to a number
+// is what only the build makes: the app's own files and its PDF reader's (305), the Markdown copies (98), the scripts moved
+// out of pages (26), the trip preview (3). Fails with room to spare, so the limit is met here and not on the live site,
+// and so the last version's code has a place in the new one (scripts/last-version.mjs, about 50 files).
 /* What a page about one filing offers (scripts/guides-offer.mts, 2026-12-23): the published price or nothing, a request
    that says what happens next, a city only where the filing is a city's, and renewal days that match the calendar. */
 group("a page about one filing offers that filing, at the published price", () => {
@@ -985,8 +988,9 @@ group("a page about one filing offers that filing, at the published price", () =
 });
 
 group("the build stays under the host's 20,000 files", () => {
-  const n = readdirSync("site", { recursive: true, withFileTypes: true }).filter((d) => d.isFile()).length;
-  check(`site/ holds ${n} files; with the app and the copies about ${n + 690} of 20,000`, n + 690 <= 19950, String(n));
+  const files = (d) => readdirSync(d, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).length;
+  const n = files("site"), beside = files("public") + files("opening-orders") + files("pull-list"), all = n + beside + 450;
+  check(`site/ holds ${n} files and the folders beside it ${beside}; with what the build makes about ${all} of 20,000`, all <= 19950, String(all));
 });
 
 group("a wide page keeps clear of the legal pages' bare rules", () => {
