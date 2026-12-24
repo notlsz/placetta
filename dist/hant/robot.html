@@ -5,7 +5,7 @@
 <h2>它來做什麼</h2><p>看看客人能不能付錢給你。它打開首頁，找點餐、預訂、捐款或購買的按鈕，再點進去看看。它不抄你的內容，也不拿去訓練任何東西。</p>
 <h2>它留下了什麼</h2><p>什麼也沒有。它不填表、不下單、不付款。如果是有人請它來的，它可能把一件商品放進購物車，再打開結帳頁。</p>
 <h2>要是它沒能付錢給你</h2><p>它會過幾小時再來確認一次。如果按鈕還是用不了，我們可能把你的店介紹給一位網站設計師：店名、你公開的電話，還有是哪個按鈕。只給一個人，只有一次。想知道機器人看到了什麼，在<a href="shops/">店主頁面</a>免費就能看。按鈕修好之後，機器人下次來看，一般一天之內，你的店就會從那裡消失。</p>
-<h2>怎麼認出它</h2><p>它每次來都帶著這一行：</p><code>Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; TakeMyMoney/1.0; +https://takemymoney.placetta.pages.dev/robot)</code>
+<h2>怎麼認出它</h2><p>它一般像手機那樣看你的網站，有時也像電腦那樣看。每次來都帶著其中一行：</p><code>Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; TakeMyMoney/1.0; +https://takemymoney.placetta.pages.dev/robot)</code><code>Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 (compatible; TakeMyMoney/1.0; +https://takemymoney.placetta.pages.dev/robot)</code>
 <h2>不想讓它來</h2><p>在 robots.txt 里加上這兩行，就算有人請它，它也不會進來。如果你的店已經在上面，第二天就會撤下：</p><code>User-agent: TakeMyMoney
 Disallow: /</code>
 <h2>想讓它進來</h2><p>如果你僱了它，卻被防火牆攔住，把名字裡帶 TakeMyMoney 的訪客放行就好。</p>
