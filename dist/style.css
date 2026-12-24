@@ -67,6 +67,27 @@ footer{max-width:1340px;margin:clamp(64px,9vw,120px) auto 0;padding:0 var(--gap)
 .facts{margin-top:18px;font-size:18px;line-height:1.5}
 .doc{max-width:760px;margin:0 auto;padding:40px var(--gap) 80px}.doc h1{font-size:clamp(38px,6vw,60px);margin-bottom:26px}.doc h2{font:700 21px/1.3 var(--text);letter-spacing:0;margin:30px 0 6px}.doc p{font-size:17.5px}.doc code{font:500 14.5px/1.5 var(--slip);background:var(--soft);padding:14px 16px;border-radius:12px;display:block;margin-top:10px;overflow-wrap:anywhere;white-space:pre-wrap}
 .top{background:var(--bg);color:var(--on)}.top .bar{max-width:760px}
+/* the board: receipts the robot couldn't pay, on the same green */
+.board:not(.mine) h1{font-size:clamp(40px,5.5vw,80px)}html[lang^=zh] .board:not(.mine) h1{font-size:clamp(40px,5.8vw,84px)}.board .stage{min-height:min(560px,64svh);padding-bottom:clamp(28px,5vh,56px)}.board .say>.btn{margin-top:30px}
+.shelf{max-width:1340px;margin:0 auto;padding:8px var(--gap) clamp(56px,8vw,104px);scroll-margin-top:12px}
+.pick{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px;font:700 clamp(25px,2.7vw,38px)/1.1 var(--text);letter-spacing:-.02em}html[lang^=zh] .pick{letter-spacing:0}
+.pick select{appearance:none;-webkit-appearance:none;height:56px;max-width:min(78vw,340px);border:0;border-radius:16px;padding:0 50px 0 20px;font:600 20px/1 var(--text);color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%2304220F' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 2l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 20px center;cursor:pointer;text-overflow:ellipsis}.pick select:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+html[lang^=zh] .pick>:nth-child(2){order:3}html[lang^=zh] .pick>:nth-child(3){order:2}html[lang^=zh] .pick>:nth-child(4){order:1}
+.count{margin:16px 0 26px;font-size:18px}.mineline{margin-bottom:22px;font-size:18px;font-weight:600}
+.deals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:stretch}.deals.empty{display:block}
+.deal{display:flex;flex-direction:column;padding:24px 24px 34px;height:100%;min-height:416px}.deal.blank{min-height:404px;opacity:.5}
+.who{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center}.who img{width:56px;height:56px}.who h3{font:700 21px/1.2 var(--text);letter-spacing:-.01em;color:var(--ink)}.slip .who p{font-size:16px;line-height:1.3;margin-top:3px;color:#4A5A51}html[lang^=zh] .slip .who p{color:#6B4A44}
+.rows{margin-top:16px}.deal .rows{margin-bottom:auto}.rows .row>:first-child{color:#5D6B63;flex:none;white-space:nowrap}.slip .rows .row>:last-child{white-space:normal;text-align:right;overflow-wrap:anywhere;min-width:0}
+.slip .note{font-size:16px;line-height:1.4;margin-top:18px}.deal .btn{width:100%;height:56px;margin-top:14px;font-size:17.5px;background:var(--ink);color:#fff}html[lang^=zh] .deal .btn{background:var(--link)}.slip .oops{font:600 16px/1.4 var(--text);color:var(--bad);margin-top:14px}.slip .oops.good{color:#0B7440}
+.deal.busy .who img{animation:knock .5s ease-in-out infinite}@keyframes knock{0%,100%{transform:none}40%{transform:translateY(-5px) rotate(-7deg)}70%{transform:translateY(1px) rotate(5deg)}}
+.shelf>.btn{margin-top:30px}.lead{font-size:clamp(19px,1.6vw,22px);line-height:1.45;max-width:30em;margin-top:18px}
+#rest .sample{max-width:none;background:var(--soft);padding:clamp(56px,8vw,108px) max(var(--gap),calc((100vw - 1340px)/2 + var(--gap)));display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:clamp(28px,5vw,80px);align-items:start}
+.proof{max-width:620px;justify-self:end;width:100%}.proof .panel{margin-top:16px}.proof>.fine{opacity:1;color:#4A5A51}html[lang^=zh] .proof>.fine{color:#6B4A44}#sample{min-height:640px}
+.client .btn{width:100%;margin-top:20px;background:var(--ink);color:#fff}html[lang^=zh] .client .btn{background:var(--link)}.client .rows .row{margin-top:12px}.client .leads+.row{margin-top:14px}
+.panel p{margin-top:10px}.panel h3+p{margin-top:6px}.speech{font:500 19px/1.5 var(--text)}.panel .plainbtn+h3,.panel p+h3{margin-top:22px}.panel p+h3{margin-top:26px}.panel>.plainbtn{color:var(--link);font-weight:600;text-decoration:none}.panel>.plainbtn:hover{text-decoration:underline}
+.pair{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.pair .plainbtn{background:var(--soft);border-radius:14px;padding:16px 20px;text-decoration:none;font-weight:600;line-height:1}.pair .plainbtn.on{background:var(--link);color:#fff}.pair+.btn{margin-top:12px;width:100%}
+.owner .btn{margin-top:26px}
+@media (min-width:861px) and (max-width:1120px){.deals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:860px){
   body{font-size:17px}.bar{height:62px}.mark{font-size:20px}html[lang^=zh] .mark{font-size:23px}
   .stage{grid-template-columns:1fr;min-height:0;padding-top:14px;padding-bottom:40px;gap:22px}
@@ -76,6 +97,8 @@ footer{max-width:1340px;margin:clamp(64px,9vw,120px) auto 0;padding:0 var(--gap)
   .slip{padding:22px 20px 36px;font-size:14.5px}.offer,.panel{padding:22px 20px}.days span{height:80px}
   .three{grid-template-columns:1fr;gap:34px}.leave .three>div{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:center}.three img{width:72px;height:72px;margin:0}
   .price>div{grid-template-columns:1fr}.price img{width:min(62vw,260px);order:-1}.price .btn{width:100%}.qs{grid-template-columns:1fr;gap:26px}
+  .board .stage{min-height:0;padding-bottom:30px}.board .say>.btn{width:100%;height:58px;border-radius:16px;margin-top:22px}.board:not(.mine) .bot{width:min(48vw,210px);order:-1}.shelf{padding-top:0}.pick{gap:10px 12px}.pick select{height:52px;font-size:18px;max-width:64vw}.count{font-size:17px;margin:14px 0 20px}
+  .board:not(.mine) h1,html[lang^=zh] .board:not(.mine) h1{font-size:clamp(37px,10.9vw,62px)}.deals{grid-template-columns:1fr;gap:18px}.deal{padding:22px 20px 34px;min-height:0}.shelf>.btn{width:100%}#rest .sample{grid-template-columns:1fr;gap:28px}.proof{justify-self:start}.toshops{display:none}.owner .btn{width:100%}
   .panel form{flex-direction:column}.panel .btn,.panel input{width:100%;flex:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

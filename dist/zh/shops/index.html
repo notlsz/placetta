@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hans" data-l="zh">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>财神敲门：每天有个机器人来给你送钱</title>
+<meta name="description" content="机器人每天早上去你的网站试着付钱：点餐、订位、买东西。哪天付不了，你第一个知道。一天 1 美元，第一次免费。">
+<link rel="canonical" href="https://takemymoney.placetta.pages.dev/zh/shops/"><link rel="alternate" hreflang="en" href="https://takemymoney.placetta.pages.dev/shops/"><link rel="alternate" hreflang="zh-Hans" href="https://takemymoney.placetta.pages.dev/zh/shops/"><link rel="alternate" hreflang="zh-Hant" href="https://takemymoney.placetta.pages.dev/hant/shops/"><link rel="alternate" hreflang="x-default" href="https://takemymoney.placetta.pages.dev/shops/">
+<meta property="og:title" content="财神敲门：每天有个机器人来给你送钱"><meta property="og:description" content="机器人每天早上去你的网站试着付钱：点餐、订位、买东西。哪天付不了，你第一个知道。一天 1 美元，第一次免费。"><meta property="og:type" content="website"><meta property="og:url" content="https://takemymoney.placetta.pages.dev/zh/shops/"><meta property="og:image" content="https://takemymoney.placetta.pages.dev/card-zh.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#DF271F">
+<link rel="icon" type="image/png" href="../../icon-zh.png"><link rel="apple-touch-icon" href="../../icon-zh.png">
+<link rel="preload" as="font" type="font/woff2" href="../../fonts/men.woff2" crossorigin>
+<link rel="stylesheet" href="../../style.css">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Service","name":"财神敲门","alternateName":"Take My Money","description":"机器人每天早上去你的网站试着付钱：点餐、订位、买东西。哪天付不了，你第一个知道。一天 1 美元，第一次免费。","url":"https://takemymoney.placetta.pages.dev/zh/shops/","provider":{"@type":"Organization","name":"Placetta Inc."},"offers":{"@type":"Offer","price":"7.00","priceCurrency":"USD","description":"7 天"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"它真的会付钱吗？","acceptedAnswer":{"@type":"Answer","text":"不会。走到刷卡那一步就停，你不会收到订单，也没有人被扣钱。"}},{"@type":"Question","name":"它能查什么？","acceptedAnswer":{"@type":"Answer","text":"点餐、订位、购票、捐款、礼品卡和网店。在你自己的网站上，或者在 Toast、Square、Shopify、Donorbox 这类平台上都可以。"}},{"@type":"Question","name":"它查不出什么？","acceptedAnswer":{"@type":"Answer","text":"它是读页面，不是看页面，按钮要是被弹窗挡住，它可能发现不了。有些网站不让任何机器人进，如果你的网站也这样，我们会在付款前告诉你。万一它看错了某个按钮，告诉它跳过就行。"}},{"@type":"Question","name":"它什么时候来？","acceptedAnswer":{"@type":"Answer","text":"加州早上 5 点左右，北京时间晚上 9 点左右。付款之后马上先去一次。"}},{"@type":"Question","name":"它怎么告诉我？","acceptedAnswer":{"@type":"Answer","text":"写在你的专属页面上。连上企业微信、飞书、钉钉、Slack 或 Discord，它一确认就在群里说。邮件提醒还没开通。"}},{"@type":"Question","name":"会自动续费吗？","acceptedAnswer":{"@type":"Answer","text":"不会。7 天、30 天或 365 天，都是一次付清。最后一次的前一天，它会问你要不要继续。"}},{"@type":"Question","name":"谁在做这个？","acceptedAnswer":{"@type":"Answer","text":"Placetta Inc.，在美国加州帕洛阿尔托。账单上会显示 JIMMY L. 开头，Stripe 的页面可能显示 Faramir，都是我们的收款账户。有事写信到 support@placetta.com。"}}]}]</script>
+</head>
+<body>
+<div class="hero">
+  <header class="bar"><a class="mark" href="../">财神敲门</a><nav class="langs"><a class="toshops" href="../">我是做网站的</a><a href="../../shops/" hreflang="en" lang="en">EN</a><a href="../../hant/shops/" hreflang="zh-Hant" lang="zh-Hant">繁體</a></nav></header>
+  <main class="stage" id="top">
+    <div class="say">
+      <h1 id="h1">每天都有个机器人，来给你送钱。</h1>
+      <p class="sub" id="sub">哪天这钱送不进去，你第一个知道。</p>
+      <form class="ask" id="ask" novalidate>
+        <label class="vh" for="u">你的网站</label>
+        <input id="u" name="u" type="text" inputmode="url" autocomplete="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="jinpaimian.com" aria-describedby="free oops">
+        <button class="btn" id="go">让它来试试</button>
+      </form>
+      <p class="fine" id="free">免费，大约十秒。它走到刷卡那一步就走，不会真的下单。</p>
+      <p class="oops" id="oops" role="alert" hidden></p>
+      <div class="slipbox" id="slipbox" hidden></div>
+    </div>
+    <div class="bot" id="bot" data-mood="offer"><span class="shade"></span><img id="face" src="../../art/zh-offer.webp" width="684" height="730" alt=""></div>
+  </main>
+</div>
+<div id="rest">
+<section class="leave"><h2>客人不会告诉你，他们直接走了。</h2><div class="three"><div><img src="../../art/1f961.webp" width="96" height="96" alt="" loading="lazy"><p>三月换了点餐系统，网站上还是旧按钮。</p></div><div><img src="../../art/1f96e.webp" width="96" height="96" alt="" loading="lazy"><p>中秋前一周，月饼券的页面打不开了。</p></div><div><img src="../../art/1f9e7.webp" width="96" height="96" alt="" loading="lazy"><p>订位按钮点进去，还是去年的年夜饭。</p></div></div></section>
+<section class="how"><h2>它跟普通客人一样走进来。</h2><div class="three steps"><div><p><b>每天早上来一趟。</b>打开你的网站，找到按钮，一路走到刷卡那一步。</p></div><div><p><b>先弄清楚。</b>哪里坏了，它等十分钟再试一次。只是网络抖一下，不会打扰你。</p></div><div><p><b>再告诉你。</b>在你的专属页面和工作群里说清楚是哪个按钮、什么毛病。之后每小时再去一次，直到能付钱为止。</p></div></div></section>
+<section class="price"><div><div><h2>一觉醒来，知道钱进得来。</h2><p class="big">一天 1 美元。</p><p>只付一次，不会自动续费。哪天不要了，剩下的天数按天退回。</p><a class="btn" href="#top" id="again">拿你的网站试试</a></div><img src="../../art/zh-yes.webp" width="684" height="730" alt="" loading="lazy"></div></section>
+<section class="qa"><h2>你可能想问</h2><div class="qs"><div><h3>它真的会付钱吗？</h3><p>不会。走到刷卡那一步就停，你不会收到订单，也没有人被扣钱。</p></div><div><h3>它能查什么？</h3><p>点餐、订位、购票、捐款、礼品卡和网店。在你自己的网站上，或者在 Toast、Square、Shopify、Donorbox 这类平台上都可以。</p></div><div><h3>它查不出什么？</h3><p>它是读页面，不是看页面，按钮要是被弹窗挡住，它可能发现不了。有些网站不让任何机器人进，如果你的网站也这样，我们会在付款前告诉你。万一它看错了某个按钮，告诉它跳过就行。</p></div><div><h3>它什么时候来？</h3><p>加州早上 5 点左右，北京时间晚上 9 点左右。付款之后马上先去一次。</p></div><div><h3>它怎么告诉我？</h3><p>写在你的专属页面上。连上企业微信、飞书、钉钉、Slack 或 Discord，它一确认就在群里说。邮件提醒还没开通。</p></div><div><h3>会自动续费吗？</h3><p>不会。7 天、30 天或 365 天，都是一次付清。最后一次的前一天，它会问你要不要继续。</p></div><div><h3>谁在做这个？</h3><p>Placetta Inc.，在美国加州帕洛阿尔托。账单上会显示 JIMMY L. 开头，Stripe 的页面可能显示 Faramir，都是我们的收款账户。有事写信到 support@placetta.com。</p></div></div></section>
+</div>
+<footer><nav><a href="../../zh/terms">条款</a><a href="../../zh/privacy">隐私</a><a href="../../zh/robot">关于这个机器人</a><a href="../">我是做网站的</a><a href="mailto:support@placetta.com">support@placetta.com</a></nav></footer>
+<script type="module" src="../../app.js"></script>
+</body></html>
