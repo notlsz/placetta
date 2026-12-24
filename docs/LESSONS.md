@@ -15172,3 +15172,27 @@ src/storeAgent.ts), not by the model's reading of a description.
 What was wrong: "Good afternoon, Christopher." ran off both sides of a phone, with half of Odelia's face.
 Why: the line was told not to shrink, and the sample's owner has a three-letter name.
 Rule: whatever holds a person's name is looked at with a long one.
+
+## 2026-12-24: the owner approved "Odelia files online" and got the form back to file themselves (caught before a customer met it)
+What was wrong: on a day Odelia can't use the agency's site (agency sites not switched on, her browser asleep, the site
+down, an account she may not make yet), an approved filing came back: "Placetta doesn't send this form to the agency by
+itself yet", with a packet to send. That was the step a customer pays for, on 409 forms in the library. The Terms say our
+filing team submits it, Settings says so, and since this morning the plan does too, right above its price: "never the owner".
+Why: the hand-back is from November 1, before specialists filed by hand (December 4), and that change covered only the forms
+with no route at all. The words were written from what the code was believed to do. The one test that says otherwise,
+`test:e2e`, had been red for nineteen days, and it wasn't in CI.
+Rule: what the approval card says is what happens. `weSaidWeFile` (supabase/functions/file/logic.ts) is held to the cards form
+by form, and every way a send can fail ends in one place that reads it (`toYou`). A sentence about what the product does is
+checked by running it. A red test is fixed or retired the day it goes red.
+Also: a specialist's task had the same key as the hand-back closed a line before it, so after a failed run nobody on the team
+had it. And a filing Odelia had begun reached the team as "in progress", with no Start button and no reminder.
+
+## 2026-12-24: "a specialist answers by Thursday", three weeks ago
+What was wrong: a question Odelia had put to a Placetta specialist in early December, with the time of the answer in it, still
+had no answer and no word to the owner. A filing given to a specialist would have waited the same way. And on Christmas Eve
+the time given was Christmas Day.
+Why: everything after the promise was an email to the team, and email has never been on. The wait had no end of its own.
+Rule: a wait on a person has an end. A business day after the time given, the owner is told that it's on us and can go on
+without it (`gloveLate`, file/logic.ts; `specialistLate`, monitor/initiative.ts), and the team still has it. What waits is
+counted beside Queue wherever a member of the team is in the app (`team_waiting`). A promised day is a business day:
+src/holidays.ts, one list for the app, the functions and the database.

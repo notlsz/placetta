@@ -119,10 +119,6 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   where the server's loop accepts it (src/serverRun.ts): a question with Chinese in it and a reply with almost none
   is asked once more for the same reply in Chinese, with a test on the scripted model.
 
-- `npm run test:e2e`: 5 checks of "f. filing" fail on main since the white-glove change (803951e6f): a filing with no
-  route Odelia may use now goes to a Placetta specialist, while the checks still expect it to go back to the business
-  with a packet. Decide which the product means (the white-glove commit says the specialist), then make the checks say
-  it. Not in CI, so nothing else catches it.
 - Pennsylvania (2026-12-05): the Department of Agriculture's page names the counties whose own health department
   licenses food places instead (Allegheny, Bucks, Chester, Delaware, Erie, Montgomery, Philadelphia). Their main
   towns are mapped (src/forms/usplace.ts) and the plan names "<County> health department" for them; read each
@@ -395,6 +391,15 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   FAQ answers 404: the department took its site and tax services offline after a cyberattack (Open work, moved
   pages). Seven pages newly refused the reader (Berlin 2, Vienna, Brunei, Senegal, Uzbekistan 2): last-seen days
   kept. Not widened: today's widening was done at 00:48.
+- 2026-12-24, what a customer approved is filed (the same request, its second half): `npm run test:e2e` was brought up to
+  date, and the first thing it showed was the step a customer pays for. On a day Odelia can't use the agency's site, an
+  approved filing went back to the owner with a packet, on 409 forms whose card says Placetta sends it, while the
+  Terms, Settings and the plan say our team files it. Now a specialist does (`weSaidWeFile`, file/logic.ts, held to the
+  cards form by form), new in the queue, with its own task and its Start button after a run that failed. A specialist
+  nobody has heard from a business day after the time the owner was given: the owner is told it's on us and may send it, or
+  Odelia goes on without the answer. No promise falls on a weekend or a federal holiday. The queue's count shows beside
+  Queue in the app. `test:e2e` runs in CI now. Still on the founder: email is off, so that count is the only word the team
+  gets, and the portal worker isn't deployed from pushes, so filings on agency sites are the team's by hand until it is.
 - 2026-12-24, a customer's job ends however long it is (the founder: "make placetta and odelia 100,000x better", read as:
   find what most stops a paying customer from getting a license through Odelia, and fix that first). It was the server:
   Supabase stops an instance at 2 seconds of processor time, and a job that needs more never ended, because every fresh
@@ -429,9 +434,8 @@ publish a claim about customers, or turn a failing check off to get a pass. What
   the Stores picture that froze a computer with no graphics card for a minute (and failed CI now and then). The presses from
   each way in are in docs/PRICING.md, held by `npm run test:buy`. Not measured yet: whether people pay. From December 21 to
   24, 63 visits had a person in them (a click, a scroll or a field), 34 pressed something, and nobody asked for a plan: too
-  few to tell one page from another, so more visitors is the next job. `test:e2e` has six checks from before the
-  specialists' route (a filing Odelia can't send goes to a specialist, not back to the owner) and isn't in CI: bring it up
-  to date or retire it.
+  few to tell one page from another, so more visitors is the next job. `test:e2e` had six checks from before the
+  specialists' route and wasn't in CI: brought up to date in the entry above.
 - 2026-12-24, paying for the store plan: from the homepage's plan to Stripe is three screens (it was 16), with no account
   first (/start, docs/PRICING.md "Paying before an account"). `npm run test:pay` walks it in 15 situations: a stranger on
   a phone, in Chinese by the month for two stores, a wallet, leaving Stripe, a lost webhook, a bank that pays later, a used

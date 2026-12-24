@@ -331,6 +331,13 @@ jobs:
         run: |
           PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
           PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/team.ts
+      # The backend end to end (scripts/e2e/run.ts): app chat, texts, calls, billing, a filing from the owner's approval to the
+      # agency or a specialist, headquarters and deletion, on the real functions and database. Outside CI it had been red
+      # for nineteen days with nobody looking (docs/LESSONS.md, 2026-12-24)
+      - name: End to end
+        run: |
+          PG_BIN=$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)
+          PG_BIN=$PG_BIN deno run -A --no-check --no-lock --node-modules-dir=none scripts/e2e/run.ts
       # What a job costs the server (scripts/e2e/cpu.ts): on Supabase's own runtime, at the limits production gives an
       # instance, every job ends done, and one that needs more than an instance crosses to the next with nothing done twice
       - name: Processor time of a job

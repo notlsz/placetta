@@ -4,6 +4,7 @@ import { type Dest, loginMatches, OWNER_KIND, OWNER_KIND_SAID, TEAM_ONLY } from 
 import { ACCOUNT_SAY, accountOf } from "./accounts.ts";
 import { CHANNEL_DAYS, captchaQuestion, type CaptchaChoice } from "./captcha.ts";
 import { envelopeName } from "./paper.ts";
+import { federalHolidays } from "../../../src/holidays.ts";
 
 export type Bi = { en: string; zh: string };
 /** "team" is the database's name for "not sent by Placetta": the business sends it with the packet Odelia prepares
@@ -68,6 +69,24 @@ export const gloveUntilOn = (d: Pick<Dest, "gloveUntilOn"> | undefined, env: Pic
 export const rerouteToGlove = (d: Pick<Dest, "gloveUntilOn" | "owner"> | undefined, route: string, problems: number): boolean =>
   !!d?.gloveUntilOn && !d.owner && (route === "team" || problems > 0);
 
+/** Every channel on, every login saved, a mailbox connected: how the owner's approval card is worked out
+ *  (src/forms/filingRoutes.json, written by scripts/filing-coverage.mjs). */
+const ALL_ON: Env = { agencies: [], channels: ["email", "fax", "mail", "portal"], portalWorker: true, dryRun: false, twoKey: 0, dailyCap: 0, fax: true, mail: true, holdMinutes: 0, checks: false };
+
+/** The card said Placetta sends this form: "Odelia files online", "Odelia mails it", "You sign it, then Odelia faxes it"
+ *  (src/approvalRoute.ts). When she can't (agency sites or the channel aren't switched on, her browser is asleep or down,
+ *  the agency's site failed, she may not make its account yet), our filing team does: the Terms, Settings and the plan
+ *  say so, and until 2026-12-24 the filing went back to the owner who had approved it (docs/LESSONS.md). Not a form
+ *  whose card said the owner sends it (the owner's packet, their own identity documents, an unconfirmed on-behalf rule),
+ *  nor a site that only the owner may sign in to (ID.me, Login.gov). logic_test.ts holds it to the cards, form by form. */
+export function weSaidWeFile(f: Filing, d: Dest | undefined): boolean {
+  if (!d || d.owner || d.ids || d.notReady || accountOf(d) === "individual") return false;
+  const asCard: Filing = { ...f, agent_log: [], payload: { ...f.payload, attachments: [] } };
+  const r = pick(asCard, d, ALL_ON, { hasLogin: true, mailConnected: true });
+  if (r === "portal" || r === "email" || r === "fax" || r === "mail") return true;
+  return r === "team" && d.signature === "wet" && !d.portal && wetPath(asCard, d, ALL_ON, { mailConnected: true }).path === "photo";
+}
+
 /** The name the filing forms or registers: the business's legal name line (coreFields' "core-legal-name"), else the
  *  form's own line for the entity's name ("Name of the limited liability company"), never an agent's or a person's. */
 const ENTITY_NAME = /^(?:[^:]{1,40}: )?(?:legal (?:business )?name|(?:entity|company|corporation|llc|limited liability company|(?:limited )?partnership|nonprofit(?: corporation)?)(?:'s)? name|name of (?:the )?(?:entity|company|corporation|limited liability company|(?:limited )?partnership|nonprofit corporation))\b/i;
@@ -90,15 +109,17 @@ export const OWN_APPLICATION = /^visa-/;
  *  hour on a business day (Monday to Friday, 9am to 6pm New York time); outside those hours, 10am the next business
  *  morning. The team is reminded 30 minutes before and everyone is told at the time if nobody has started
  *  (monitor/index.ts whiteGloveLadder). */
+/** Monday to Friday, and not a federal holiday: on Christmas Eve the owner was promised a start on Christmas Day. */
+const works = (day: Date): boolean => ![0, 6].includes(day.getUTCDay()) && !federalHolidays(day.getUTCFullYear()).has(day.toISOString().slice(0, 10));
 export function whiteGloveDue(now: Date): Date {
   const NY = "America/New_York";
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" }).formatToParts(now).map((x) => [x.type, x.value]));
-  const wd = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday), h = +p.hour;
-  if (wd >= 1 && wd <= 5 && h >= 9 && h < 18) return new Date(now.getTime() + 3600e3);
+  const h = +p.hour, today = new Date(Date.UTC(+p.year, +p.month - 1, +p.day));
+  if (works(today) && h >= 9 && h < 18) return new Date(now.getTime() + 3600e3);
   // the next business morning, 10am New York time
-  let add = h >= 18 || wd === 0 || wd === 6 ? 1 : 0;   // before 9am on a weekday: this morning
+  const add = h >= 18 || !works(today) ? 1 : 0;   // before 9am on a business day: this morning
   let day = new Date(Date.UTC(+p.year, +p.month - 1, +p.day) + add * 864e5);
-  while ([0, 6].includes(day.getUTCDay())) day = new Date(day.getTime() + 864e5);
+  while (!works(day)) day = new Date(day.getTime() + 864e5);
   // 10:00 in New York on that day: the offset read at that moment, so daylight saving is right
   const guess = Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), day.getUTCDate(), 10, 0, 0);
   const q = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: NY, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(new Date(guess)).map((x) => [x.type, x.value]));
@@ -106,16 +127,32 @@ export function whiteGloveDue(now: Date): Date {
   return new Date(guess - off);
 }
 /** The owner's line, with when a specialist starts on it (whiteGloveDue). */
-export function whiteGloveLine(dueIso: string | null): Bi {
-  if (!dueIso || isNaN(Date.parse(dueIso))) return WHITE_GLOVE;
+export function whiteGloveLine(dueIso: string | null, say: Bi = WHITE_GLOVE): Bi {
+  if (!dueIso || isNaN(Date.parse(dueIso))) return say;
   const t = new Date(dueIso), NY = "America/New_York";
   const en = new Intl.DateTimeFormat("en-US", { timeZone: NY, weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(t);
   const zh = new Intl.DateTimeFormat("zh-CN", { timeZone: NY, month: "long", day: "numeric", weekday: "short", hour: "numeric", minute: "2-digit", hourCycle: "h23" }).format(t);
-  return { en: `${WHITE_GLOVE.en} A specialist starts on it by ${en} ET.`, zh: `${WHITE_GLOVE.zh}专员将于美东时间 ${zh} 前开始办理。` };
+  return { en: `${say.en} A specialist starts on it by ${en} ET.`, zh: `${say.zh}专员将于美东时间 ${zh} 前开始办理。` };
+}
+/** A specialist's filing nobody has started a business day after the time its owner was given (logged at `at`): they are
+ *  told, and may send it themselves. */
+export function gloveLate(at: string | undefined, nowMs: number): boolean {
+  const from = Date.parse(at ?? "");
+  return Number.isFinite(from) && nowMs >= whiteGloveDue(new Date(whiteGloveDue(new Date(from)).getTime() + 864e5)).getTime();
 }
 export const WHITE_GLOVE: Bi = {
   en: "A Placetta specialist files this one for you by hand: the agency has no route Odelia may use on her own. They read the agency's own page, file it, and send you the confirmation. If the agency needs your signature or its fee, they ask you once.",
   zh: "这一份由快哉专员为您人工提交：该机构没有 Odelia 可以自行使用的途径。专员会查阅机构官方页面、完成提交，并把确认发给您。如机构需要您的签名或费用，专员只会联系您一次。",
+};
+/** The same for a form Odelia does have a way to send, on a day she can't (weSaidWeFile). */
+export const GLOVE_FOR_HER: Bi = {
+  en: "Odelia can't send this one herself today, so a Placetta specialist files it for you by hand. They read the agency's own page, file it, and send you the confirmation. If the agency needs your signature or its fee, they ask you once.",
+  zh: "Odelia 今天无法自行提交这一份，因此由快哉专员为您人工提交。专员会查阅机构官方页面、完成提交，并把确认发给您。如机构需要您的签名或费用，专员只会联系您一次。",
+};
+/** What the owner is told when nobody has started on it (gloveLate). The filing stays in the team's queue. */
+export const GLOVE_LATE: Bi = {
+  en: "Our specialist hasn't started on this one by the time we gave you. That's on us. It stays first in our queue if you'd rather wait.",
+  zh: "专员未能在告知您的时间前开始办理，这是我们的责任。如您愿意等待，它仍排在我们队列的最前面。",
 };
 
 export type Env = {
@@ -507,7 +544,7 @@ export function teachRefusal(f: Filing, d: Dest | undefined, env: Env): TeachRef
 }
 export const TEACH_REFUSED: Record<TeachRefusal, Bi> = {
   no_portal: { en: "This form isn't filed on an agency website, so there's nothing to show Odelia.", zh: "这份表格不在机构网站上提交，无需向 Odelia 演示。" },
-  worker_off: { en: "Filing on agency websites isn't switched on yet. Send this one with the packet in Documents.", zh: "机构网站提交功能尚未开启。请用“文件”中的材料包自行提交这一份。" },
+  worker_off: { en: "Filing on agency websites isn't switched on right now, so there's no site to show Odelia. A Placetta specialist files this one for you.", zh: "机构网站提交功能目前未开启，暂时无法向 Odelia 演示。这一份由快哉专员为您提交。" },
   finished: { en: "This filing has already gone to the agency.", zh: "这份申请已提交给机构。" },
   busy: { en: "Odelia is already working on this filing. Wait for it to finish or stop it first.", zh: "Odelia 正在办理这份申请，请等待完成或先停止。" },
 };
@@ -653,14 +690,16 @@ export const REVIEW_HOURS = 24;
 
 /** What the sweep does with a filing sitting with Placetta (agent state "handoff", not finished; channel "team" except
     during Placetta's check, which keeps the channel it would send on): reroute (the agency's site failed: try another way), check (something may have reached the
-    agency: the business checks first), review_late (Placetta's check took longer than REVIEW_HOURS), yours (any other
-    hand-back: the business gets the packet), or null (leave it: Placetta's check is still within its window, or the
+    agency: the business checks first), review_late (Placetta's check took longer than REVIEW_HOURS), glove_late (a
+    specialist hasn't started a business day after the time the owner was given), yours (any other hand-back: a
+    specialist when the card said Placetta sends it, else the business with its packet), or null (leave it: Placetta's check is still within its window, or the
     Placetta team has it by hand: taken over, a specialist's white glove, or sent as the business's agent). */
-export type HandBack = "reroute" | "check" | "review_late" | "yours";
+export type HandBack = "reroute" | "check" | "review_late" | "glove_late" | "yours";
 export function handBackDue(f: Pick<Filing, "channel" | "agent_state" | "submit_clicked_at" | "status" | "agent_log">, nowMs: number): HandBack | null {
   if (f.agent_state !== "handoff") return null;
   if (["canceled", "submitted", "accepted", "rejected"].includes(f.status)) return null;
   const last = f.agent_log[f.agent_log.length - 1];
+  if (last?.kind === "white_glove" && f.status === "requested" && gloveLate(last.at, nowMs)) return "glove_late";
   if (!last || TEAM_HAS.has(last.kind)) return null;
   // Placetta's check keeps the channel it would send on (email, fax, mail, or the agency's site)
   if (last.kind === "review_wait" || last.kind === "review_page") {

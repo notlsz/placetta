@@ -112,6 +112,14 @@ export function expectedTime(app?: RouteApp): Bi | undefined {
   return undefined;
 }
 
+/** The agency's time as a line of its own: "Usually takes about 3 weeks" for a length of time, the agency's own sentence as
+ *  it is otherwise. Until 2026-12-24 the licence's steps read "Usually takes Often issued the same day." */
+export function takesSaid(est: Bi): Bi {
+  const en = est.en.trim(), zh = est.zh.trim();
+  return B(/^(about|around|up to|a few|average|\d)/i.test(en) ? `Usually takes ${en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase())}` : en,
+    /^(约|大约|最长|最多|数|\d)/.test(zh) ? `通常需要${zh.replace(/^(\d)/, " $1")}` : zh);
+}
+
 /** What an approval card says under its title about who acts and how long it takes. null: a card with no filing (an
  *  upload is the owner's own step). */
 /** What the route line reads from a step: its form, the agency's time and the owner's expedite. A step saved before the
