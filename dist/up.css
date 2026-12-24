@@ -1,0 +1,74 @@
+@font-face{font-family:Jost;src:url(/jost-latin-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Jost;src:url(/jost-latin-ext-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* /up: leave a message on the moon. Its own styles, so nothing here can move anything in the shop. */
+:root{--ink:#15205C;--fog:#EDF1F8;--dim:#AEB4D2;--gut:clamp(20px,4.4vw,72px)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;background:#000}
+body{margin:0;overflow-x:clip;background:#000;color:#fff;font:400 18px/1.5 Jost,"PingFang SC","Noto Sans SC",system-ui,sans-serif}
+h1,h2,p{margin:0}h1,h2{font-weight:500;letter-spacing:-.018em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(42px,5.4vw,96px)}h2{font-size:clamp(32px,4vw,58px)}
+.lead{font-size:clamp(19px,1.5vw,23px);line-height:1.45;max-width:32em;text-wrap:pretty}
+a{color:inherit}button,input,textarea{font:inherit;color:inherit}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #F4772E;outline-offset:3px}h2:focus{outline:0}
+.hero .lead{text-wrap:balance}:lang(zh) :is(h1,h2,p,.by,.soon,.lead,.cap){word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+.ln{display:block}.n{font-variant-numeric:tabular-nums}
+.top{position:absolute;z-index:3;left:0;right:0;top:0;padding:20px var(--gut);display:flex}
+.mark{font-size:24px;font-weight:500;letter-spacing:-.01em;line-height:1;text-decoration:none;white-space:nowrap}
+.btn{height:60px;border:0;border-radius:30px;padding:0 30px;font-size:20px;font-weight:500;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:14px;text-decoration:none;white-space:nowrap}
+.btn:has(.n){justify-content:space-between}.btn:active{transform:scale(.985)}.btn[aria-busy=true]{opacity:.6;pointer-events:none}
+.light{background:#fff;color:var(--ink)}.ink{background:var(--ink);color:#fff}.glass{background:rgba(255,255,255,.16);color:#fff}
+.txt{border:0;background:none;cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:4px;font-size:18px;line-height:1.3}
+.txts{display:flex;flex-wrap:wrap;gap:0 26px}.txts:empty{display:none}
+.soon{font-size:17px;line-height:1.4;color:var(--dim);text-wrap:balance}.err{font-size:17px;line-height:1.4;font-weight:500;margin-top:14px;text-wrap:pretty}
+.acts{display:grid;gap:12px;max-width:540px;margin-top:32px}.acts:empty{display:none}
+.by{font-size:clamp(16px,1.25vw,20px);line-height:1.4;color:var(--dim);max-width:27em;margin-bottom:.9em;text-wrap:balance}
+.field{width:100%;height:62px;border:0;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;padding:0 20px;appearance:none;-webkit-appearance:none}.field::placeholder{color:var(--dim);opacity:1}
+.area{display:block;width:100%;max-width:540px;min-height:148px;border:0;border-radius:18px;background:#fff;color:var(--ink);font-size:20px;line-height:1.4;padding:16px 20px;margin-top:20px;resize:none}.area::placeholder{color:#56608F;opacity:.8}
+
+/* the moon, and the glow it takes on when somebody is talking: --v goes from 0 to 1 */
+.orb{--v:0;position:relative}.orb canvas{display:block;width:100%;height:100%;border-radius:50%;opacity:0;transition:opacity 1s}.orb.on canvas{opacity:1}
+.orb::before{content:"";position:absolute;inset:-58%;border-radius:50%;background:radial-gradient(closest-side,rgba(176,194,255,.62),rgba(176,194,255,.20) 58%,rgba(176,194,255,0) 100%);opacity:calc(.10 + .90*var(--v));transform:scale(calc(.80 + .20*var(--v)))}
+
+.hero{position:relative;min-height:100svh;overflow:hidden;display:flex;align-items:center}
+.hero .orb{--d:min(104vh,62vw);position:absolute;width:var(--d);height:var(--d);right:calc(var(--d)*-.25);top:calc(50% - var(--d)/2)}
+.hero .say{position:relative;z-index:1;width:min(52vw,820px);padding:110px 0 70px var(--gut)}.hero .lead{margin-top:22px}
+.code{position:absolute;right:var(--gut);bottom:30px;display:flex;align-items:center;gap:22px;z-index:2}.code p{font-size:18px;font-weight:500;line-height:1.45;text-align:right;white-space:pre-line}.code span{display:block;width:148px;height:148px;padding:15px;border-radius:18px;background:#fff;color:var(--ink)}.code svg{display:block;width:100%;height:100%}
+[data-view=door] #rest,[data-view=sent] #rest{display:none}
+
+.get{background:#000;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(34px,7vw,130px);align-items:center;padding:clamp(40px,5vw,80px) var(--gut) clamp(80px,9vw,150px)}
+.get .lead{margin-top:20px}.phone{justify-self:center;width:min(100%,330px);border-radius:44px;padding:9px;background:#23283F}.phone video{display:block;width:100%;height:auto;aspect-ratio:1/2;object-fit:cover;border-radius:36px;background:#070A22}
+.far,.year,.left,.last{padding:clamp(76px,9vw,150px) var(--gut)}
+.far{background:var(--ink)}.far .big{font-size:clamp(54px,10.5vw,190px);font-weight:500;letter-spacing:-.035em;line-height:1;margin:clamp(20px,2.4vw,40px) 0 clamp(18px,2vw,32px);white-space:nowrap}
+.year{background:var(--fog);color:var(--ink)}.year .lead{margin-top:20px}.year .btn{margin-top:32px;width:min(100%,540px)}.year .soon{margin-top:14px;color:#56608F}
+.left{background:#fff;color:var(--ink)}.left .lead{margin-top:20px}
+.last{background:#000}.last .lead{margin-top:16px;font-size:clamp(24px,2.4vw,36px);line-height:1.25;font-weight:500}.last .btn{margin-top:32px;width:min(100%,540px)}
+.qa{background:var(--fog);color:var(--ink);display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:12px clamp(32px,6vw,110px);align-items:start;padding:clamp(76px,9vw,150px) var(--gut)}
+.qa h2{grid-row:1/span 12}.qa details{background:#fff;border-radius:18px;padding:0 24px;grid-column:2}
+.qa summary{cursor:pointer;font-size:21px;font-weight:500;padding:19px 34px 19px 0;list-style:none;position:relative;line-height:1.3}.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:"";position:absolute;right:2px;top:50%;width:11px;height:11px;margin-top:-9px;border-right:2.5px solid;border-bottom:2.5px solid;transform:rotate(45deg)}.qa details[open] summary::after{transform:rotate(225deg);margin-top:-3px}
+.qa details p{padding:0 0 22px;max-width:40em}
+.foot{padding:34px var(--gut) 44px;display:grid;gap:14px;font-size:16px;line-height:1.45;color:#9AA0BC}.foot p{max-width:62em}.foot p:last-child a{margin-right:18px;display:inline-block}
+
+/* two screens that open over the page: talking, and looking up */
+.full{position:fixed;inset:0;z-index:20;background:#000;overflow:hidden}
+.x{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));left:calc(var(--gut) - 10px);height:48px;padding:0 10px;border:0;background:none;color:#fff;font-size:18px;font-weight:500;line-height:1;cursor:pointer}
+#talk{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center}#talk .orb{align-self:center;width:min(58vw,38svh,420px);aspect-ratio:1;margin-top:34px}
+#talk .say{width:min(100%,640px);min-height:352px;display:grid;align-content:end;padding:0 var(--gut) calc(26px + env(safe-area-inset-bottom))}#talk .lead{margin-top:10px;font-size:19px}#talk .acts{margin-top:24px;max-width:none}#talk .soon{margin-top:14px}#talk .soon:empty{display:none}#talk .txts{margin-top:4px}#talk .area{max-width:none}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#sky .tag{pointer-events:none}#sky .cv{outline:0}
+.ring{position:absolute;left:50%;top:50%;width:126px;height:126px;margin:-63px 0 0 -63px;fill:none;stroke:rgba(255,255,255,.55);stroke-width:2;transform:rotate(-90deg);transition:opacity .5s,transform .8s;pointer-events:none}.ring .fill{stroke:#fff;stroke-width:5;stroke-dasharray:var(--p,0) 100}.playing .ring,.done .ring{opacity:0;transform:rotate(-90deg) scale(1.9)}
+.way{position:absolute;z-index:1;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 1px 8px rgba(7,10,34,.8))}.way svg{display:block;width:44px;height:44px}
+.cap{position:absolute;left:var(--gut);right:var(--gut);bottom:calc(11% + env(safe-area-inset-bottom));text-align:center;font-size:clamp(23px,2.5vw,34px);line-height:1.3;font-weight:500;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 1px 18px rgba(7,10,34,.9);pointer-events:none;transition:opacity .45s;max-width:26em;margin:0 auto}.cap.off{opacity:0}.done .cap{display:none}
+#sky .say{position:absolute;left:0;right:0;bottom:0;padding:120px var(--gut) calc(26px + env(safe-area-inset-bottom));background:linear-gradient(rgba(7,10,34,0),rgba(7,10,34,.72) 45%,rgba(7,10,34,.86));opacity:0;visibility:hidden;transition:opacity .8s,visibility .8s}.done#sky .say{opacity:1;visibility:visible}#sky .say h2{max-width:14em}#sky .acts{margin-top:22px}#sky .txts{margin-top:4px}
+.noscroll,.noscroll body{overflow:hidden}
+
+@media (max-width:900px){
+  h1{font-size:clamp(40px,11.6vw,64px)}:lang(zh) h1{font-size:clamp(40px,12.6vw,64px)}
+  .hero{align-items:flex-end}.hero .orb{--d:min(74vw,35svh);right:calc(var(--d)*-.12);top:62px}
+  .hero .say{width:100%;padding:calc(62px + min(74vw,35svh) + 16px) var(--gut) 34px}.hero .lead{margin-top:12px;line-height:1.4}.hero .acts{margin-top:20px;gap:10px}.by{margin-bottom:10px;font-size:16px}
+  .acts .btn{width:100%}.code{display:none!important}
+  .get{grid-template-columns:minmax(0,1fr)}.phone{width:min(76vw,300px)}
+  .qa{grid-template-columns:minmax(0,1fr)}.qa h2{grid-row:auto;margin-bottom:12px}.qa details{grid-column:auto}
+}
+@media (max-width:900px) and (max-height:700px){.hero .orb{--d:min(62vw,27svh);top:56px}.hero .say{padding-top:calc(56px + min(62vw,27svh) + 8px)}h1,:lang(zh) h1{font-size:clamp(34px,10vw,52px)}.by{font-size:15px;line-height:1.35}.btn{height:54px}#talk .orb{width:min(48vw,30svh)}}
+@media (max-width:950px) and (max-height:500px) and (orientation:landscape){.hero{align-items:center}.hero .orb{--d:min(40vw,88svh);top:24px}.hero .say{padding:56px 0 24px var(--gut);width:58vw}h1,:lang(zh) h1{font-size:32px}.hero .lead{font-size:16px}#talk{grid-template-rows:none;grid-template-columns:auto 1fr;align-items:center}#talk .orb{width:44svh;margin:0 0 0 var(--gut)}}
+@media (prefers-reduced-motion:reduce){.orb canvas,.ring,.cap,#sky .say{transition:none}}
